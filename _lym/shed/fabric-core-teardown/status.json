@@ -1,11 +1,11 @@
 {
-  "current_producer": "Jacquard",
+  "current_producer": "Preflight",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Jacquard",
-    "last": "Motif → skipped",
+    "now": "Preflight",
+    "last": "Jacquard → done",
     "wait": ""
   },
   "history": [
@@ -15,6 +15,13 @@
       "output": "",
       "at": "2026-11-28T19:48:30Z",
       "reason": "the board entry is flagged discussed: its stored decision record is the run's, so the block's Discussion is passed over"
+    },
+    {
+      "producer": "Jacquard",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-11-28T19:48:30Z",
+      "started_at": "2026-11-28T19:48:30Z"
     }
   ],
   "product": {
