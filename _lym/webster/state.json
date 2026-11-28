@@ -1,0 +1,374 @@
+{
+  "runGuid": "54383ceb242aefdecb147c80aeaca147",
+  "planFingerprint": "26eb2a71f1b2be336e94e52636a7ab8bc69eff9e003d3bd7bf2d811700e8a4aa",
+  "planFileHashes": {
+    "00-overview.md": "d3ef3fb76e43ce88a449b45869ae44fc3f81e9e55c778120ba505ba40e012b36",
+    "01-landing-queue-store.md": "1f3a2adc496f3d2694dd34ebc3534747704c309fda153bf49ed178ba879d5339",
+    "02-gitrepo-commit-tree.md": "2266ea9c5ef2cf1c81a8f4135914e5d800ae11f701557f48bfecc3b09229fcc7",
+    "03-fabric-landing-chain.md": "bb0ea3f3ecccd6578ab8b6eb1bdee179f43d393f2f0537d64cb545a888a32c65",
+    "04-fabric-detached-checkout.md": "ee87dd8606c7ff5f04c1f7780d1a37b61b98eb45bca771c6ebdf27d22506e432",
+    "05-finalize-lock-free-merge.md": "a2047669f166ea5addc343d49ff781aa9ad00c601d2bd536f2f49831938899f0",
+    "06-landing-batch-max-key.md": "6b6de91bf013f0e57c417deb8d1da1345cbf4ed281f707fca3e18212a71b40d9",
+    "07-finalize-queue-entry.md": "06b1489bf62a532db263aaad18c83bb12dfd473b5984f88da50c51e83c4f709c",
+    "08-resume-restores-detached.md": "7b97d68cc1e685ee332af9486f471e73bb264a1927c6143bd896df4408718c3c",
+    "09-finalize-batch-leader.md": "1d94c6db9c0291bde7d10456feedd427f11b2fb18c0e69397ecf153bdf275665",
+    "10-finalize-batch-bisection.md": "fb9488f10e551c17781f6d2a9c6a630a300cff3b84bd0f38d3666b59c9d71ab7",
+    "11-fabric-lock-backstop.md": "8a4b19547ec4ec053828ca24f7f8366fcb54aa307640456d1b8f158bb55c3bba",
+    "12-landing-queue-docs.md": "6ddeb4e33ab82f5b58527caac96d518cd5669c522a5ba2182aad87cb88a7eabc"
+  },
+  "planOverviewFrameHash": "13055bbfde6c38a2d2cb691edef9a0f40da73257857b640ed69251fb9d77092a",
+  "partition": [
+    {
+      "cards": [
+        "01-landing-queue-store",
+        "02-gitrepo-commit-tree",
+        "03-fabric-landing-chain",
+        "04-fabric-detached-checkout"
+      ],
+      "profile": "wide",
+      "estimate": 284898,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 54988,
+        "read_union": 32600,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 936,
+            "reads": {
+              "file:internal/lymdirs/doc.go": 204,
+              "package:internal/landingqueue": 2000,
+              "package:internal/lymdirs": 2000,
+              "tests:internal/landingqueue": 2000,
+              "tests:internal/lymdirs": 2000
+            },
+            "messages": 156,
+            "written": 47736
+          },
+          {
+            "card": 2,
+            "card_text": 324,
+            "reads": {
+              "file:internal/gitrepo/doc.go": 1332,
+              "package:cmd/lym": 2000,
+              "package:internal/gitrepo": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/gitrepo": 2000
+            },
+            "messages": 68.5,
+            "written": 20874
+          },
+          {
+            "card": 3,
+            "card_text": 564,
+            "reads": {
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 174,
+            "written": 52764
+          },
+          {
+            "card": 4,
+            "card_text": 936,
+            "reads": {
+              "file:internal/fabricengine/doc.go": 8304,
+              "file:internal/lymdirs/doc.go": 204,
+              "package:internal/fabricengine": 2000,
+              "package:internal/lymdirs": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/lymdirs": 2000
+            },
+            "messages": 250,
+            "written": 75936
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-finalize-lock-free-merge",
+        "06-landing-batch-max-key"
+      ],
+      "profile": "wide",
+      "estimate": 217314,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 61988,
+        "read_union": 63664,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 600,
+            "reads": {
+              "package:internal/landingshed": 2000,
+              "tests:internal/landingshed": 2000
+            },
+            "messages": 108.5,
+            "written": 33150
+          },
+          {
+            "card": 6,
+            "card_text": 612,
+            "reads": {
+              "file:contracts/recipes/darn-recipe.yaml": 3888,
+              "file:contracts/recipes/hardener-recipe.yaml": 2304,
+              "file:contracts/recipes/sampler-recipe.yaml": 3360,
+              "file:contracts/recipes/tapestry-recipe.yaml": 6588,
+              "file:docs/overview.md": 25824,
+              "file:internal/landingshed/template.yaml": 420,
+              "file:internal/loomcli/doc.go": 4068,
+              "package:contracts/recipes": 2000,
+              "package:docs": 2000,
+              "package:internal/landingshed": 2000,
+              "package:internal/loomcli": 2000,
+              "tests:contracts/recipes": 2000,
+              "tests:docs": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:internal/loomcli": 2000
+            },
+            "messages": 193,
+            "written": 58512
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-finalize-queue-entry",
+        "08-resume-restores-detached"
+      ],
+      "profile": "wide",
+      "estimate": 289712,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 68988,
+        "read_union": 28184,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 1692,
+            "reads": {
+              "file:internal/loomcli/doc.go": 4068,
+              "package:internal/battencli": 2000,
+              "package:internal/landingshed": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/testkit/envkit": 2000,
+              "tests:internal/battencli": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/testkit/envkit": 2000
+            },
+            "messages": 352,
+            "written": 107292
+          },
+          {
+            "card": 8,
+            "card_text": 948,
+            "reads": {
+              "file:internal/loomcli/doc.go": 4068,
+              "file:internal/shedengine/doc.go": 1476,
+              "package:internal/battencli": 2000,
+              "package:internal/landingshed": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/shedengine": 2000,
+              "package:internal/testkit/envkit": 2000,
+              "tests:internal/battencli": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/shedengine": 2000,
+              "tests:internal/testkit/envkit": 2000
+            },
+            "messages": 281,
+            "written": 85248
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-finalize-batch-leader",
+        "10-finalize-batch-bisection"
+      ],
+      "profile": "wide",
+      "estimate": 258668,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 75988,
+        "read_union": 22624,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 1980,
+            "reads": {
+              "file:internal/loomcli/doc.go": 4068,
+              "package:internal/battencli": 2000,
+              "package:internal/landingshed": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/testkit/envkit": 2000,
+              "tests:internal/battencli": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/testkit/envkit": 2000
+            },
+            "messages": 390,
+            "written": 118980
+          },
+          {
+            "card": 10,
+            "card_text": 576,
+            "reads": {
+              "file:internal/loomcli/doc.go": 4068,
+              "package:internal/landingshed": 2000,
+              "package:internal/loomcli": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:internal/loomcli": 2000
+            },
+            "messages": 135,
+            "written": 41076
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "11-fabric-lock-backstop",
+        "12-landing-queue-docs"
+      ],
+      "profile": "wide",
+      "estimate": 151556,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 82988,
+        "read_union": 29604,
+        "cards": [
+          {
+            "card": 11,
+            "card_text": 516,
+            "reads": {
+              "file:internal/fabriccli/doc.go": 2028,
+              "package:internal/fabriccli": 2000,
+              "package:internal/runpusher": 2000,
+              "tests:internal/fabriccli": 2000,
+              "tests:internal/runpusher": 2000
+            },
+            "messages": 77,
+            "written": 23616
+          },
+          {
+            "card": 12,
+            "card_text": 348,
+            "reads": {
+              "file:PATTERN.md": 732,
+              "file:internal/heddleengine/glossary.md": 396,
+              "file:internal/landingshed/doc.go": 1344,
+              "file:pattern/PATTERN-landing.md": 240,
+              "package:.": 2000,
+              "package:internal/heddleengine": 2000,
+              "package:internal/landingshed": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:internal/heddleengine": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 50,
+            "written": 15348
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "landing-queue-store",
+      "cards": [
+        "01-landing-queue-store",
+        "02-gitrepo-commit-tree",
+        "03-fabric-landing-chain",
+        "04-fabric-detached-checkout"
+      ],
+      "cardHashes": {
+        "01-landing-queue-store": "1f3a2adc496f3d2694dd34ebc3534747704c309fda153bf49ed178ba879d5339",
+        "02-gitrepo-commit-tree": "2266ea9c5ef2cf1c81a8f4135914e5d800ae11f701557f48bfecc3b09229fcc7",
+        "03-fabric-landing-chain": "bb0ea3f3ecccd6578ab8b6eb1bdee179f43d393f2f0537d64cb545a888a32c65",
+        "04-fabric-detached-checkout": "ee87dd8606c7ff5f04c1f7780d1a37b61b98eb45bca771c6ebdf27d22506e432"
+      },
+      "startSha": "4a19e81cfc4572b903cf716a1daa756971100871",
+      "kind": "fork",
+      "spawnedAt": "2026-11-28T18:12:32Z",
+      "sessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
+    }
+  },
+  "currentBatch": 1,
+  "masterStrand": "5a9ba389bc36c7e4f70e75411324d636",
+  "masterSessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
+  "masterEngine": "claude",
+  "masterNotePaths": [
+    "/home/knatte/Code/loomyard-LYMHUB/landing-queue-batch/_lym/loom/friction/webster-master.md"
+  ],
+  "masterRecordsBase": "1ec8ec3feb7e45c77a3d8419165b49230e59480c"
+}
