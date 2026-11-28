@@ -9,7 +9,7 @@
      {{.lens_list}} is the fixer fan's lenses as one bullet per lens in fan order;
      {{.lens_report_path}} is the path each fork's report is saved at;
      and {{.lens_report_spec_path}} is the deployed spec of that report's format.
-lym-stencil: sha256=6be239463ddae0aa84fa6b9144b6eca1ea64d65c8ffc776741918716706ae282 build=ab62124456014059969959a5d1eb7f89d9ef6a56 time=2026-11-27T16:25:09Z -->
+lym-stencil: sha256=34417e68f47b84b387ce63681ebfa280a6b6815f9ac8c7198613f676044f4ea6 build=668ca07411e08e9009b039d74e65475eab020eb3 time=2026-11-28T17:47:42Z -->
 ## Self-check of your fix by forks (BLOCKING — after every fix, before the fixer-report)
 
 Once every finding has its disposition and every change is made, and before you write the fixer-report, run this procedure once.
@@ -43,7 +43,11 @@ Copy these lines verbatim into every fork's prompt, ahead of its lens text.
 - Your context already holds the review, the files as the fixer read and changed them, and the fix-check rubric, so never re-read what your context shows.
   Make at most 6 further tool calls, each for something your lens needs that your context lacks.
   End your report with one line per such call, saying what you read and why your context lacked it.
-- You are read-only: never write, edit or delete a file, run only git commands that read, such as `git diff`, `git log` or `git show`, and never one that changes the repository, its index, its refs or its working tree, and spawn no fork or subagent of your own.
+- You are read-only: never use a write or edit tool, never write, edit or delete a file outside a throwaway repository you created as below, on the target and every repository you did not create run only git commands that read, such as `git diff`, `git log` or `git show`, and spawn no fork or subagent of your own.
+  To check how git behaves you may change state only in a throwaway repository you create outside the target with `git init`, `git clone`, or `git worktree add` run from such a throwaway repository;
+  a push from it may go only to another such repository, by its path or by a remote you pointed there,
+  and after any `ln`, any `git remote` change run under `--git-dir` or `--work-tree` or after a bare `cd` or `cd -`,
+  or any git config key starting `remote.`, `url.`, `branch.`, `include.` or `includeif.`, every push breaks this rule.
 - Return your findings only as your final message, each with a severity (`BLOCKING`, `MEDIUM` or `LOW`, as the rubric defines them), the changed text it concerns, a one-line summary and the evidence, and start it with the list your lens asks for, if it asks for one; return "no findings" when you have none.
 
 A fork spawns nothing; only the fixer and the subagents it starts to make its fixes spawn.
