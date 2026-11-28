@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "internal/loomcli/sharedbootstrap.go, refuseMissingStoredRecord: does board.DecisionRecord apply D5's reading (flagged discussed and record file on the board, as entryRecordStored does in internal/battencli/startguard.go)? How do the two sites treat an absent entry, a stale record file on an unflagged entry, and a failed read?"
+  - "internal/loomcli/sharedbootstrap.go, seedAndCommitBootstrap: what has been written or committed by the time Step 1c refuses, is the status stat keyed on the right path, and do the callers that share the helper (start, step) report the refusal and its stage correctly?"
+  - "The way forward in noStoredRecordStartRefusal: walk both cases command by command against the verbs as implemented, from the state a refused first start leaves. Does each command succeed, including cancel of a pair with no status file, the board edits, re-seeding after rm with the recorded driver and parent, and the following start? Are the interpolated values safe to paste into a shell?"
+  - "internal/battencli/startguard.go: do the order of the StoredRecord check against the done-run, motif-run clear, raddle and leftover-parts checks, the !found condition, and the childRecipeSupported pass-through give D5's behaviour for both run and step, including a resume at Worktree-Create?"
+  - "internal/loomcli/decision.go, entryRecordRow and checkDarnRecord: is every D4 decision-verb path (add, replace, the missing, uncommitted, differing and lost-entry refusals) correct for jacquard, tapestry, darn, motif and raddle, with recordWritePending counting the right rows? Does any other consumer of RecordEngine or of the literal Record-Write or RecordWrite still leave a seed-row recipe out, in code or in help text?"
+  - "Acceptance criteria D4 and D5 against the new tests, notably internal/loomcli/jacquardrecord_integration_test.go: which stated outcomes (running Discussion on resume, each start site's way forward being reached, the cases that must not be refused) does a test hold, and which does none hold? Also check test economy across the new unit and integration tests."
+  - "_lym/landing/summary.md and the docs: check each claim against the diff, including the Merge danger door and blast radius against the packages changed, and whether any repository document or help text the repository's rules name for this change is left stale."
+---
+Seed focus for round 1, drawn from the decision record and the diff of the review range.
