@@ -1230,6 +1230,27 @@
       "body": "## Seen\n\nThe batchifier is its own swappable part, chosen today by the `active` key of `batcher.yaml`.\nWeaver and Webster read that one key: `internal/loomshed` resolves `batcher.Active` for either implementer, and the template's active profile is `wide`.\nThe `wide` estimator models a Webster fork: a start of the Merriam base plus `orientation` (31.4k) plus `batch_growth` (7k) per earlier batch, with a 300k budget and up to 6 cards.\nThe bench of 2026-11-28 (`docs/research/weaver/bench-2026-11-28/report.md`, plan 1) shows Weaver's batch sessions start at 15k and grow to 401k in batch 1, past the budget the estimator meant to hold.\nWebster's forks start at 102k to 112k, so few large batches pay off there; a Weaver session pays no inherited start, and each call re-reads the whole session, so its cost grows with batch length.\n\n## Decision (operator, 2026-11-28)\n\nWhich batch profile an implementer uses is that implementer's config, not the batchifier's:\n\n- `weaver.yaml` and `webster.yaml` each gain a key naming a profile under `batcher.yaml`'s `profiles`;\n- `batcher.yaml` keeps only the profiles, and its `active` key is retired, with the usual retired-key refusal and reconcile;\n- Webster's template names `wide`, Weaver's names `identity`, one card per batch, which needs no estimator to tune.\n\n## Idea\n\nWeaver runs its one-card batches on Haiku (operator, 2026-11-28): `weaver.ladder` led by Haiku, with Sonnet and Opus as the rungs a failed attempt climbs to.\nA detailed plan card keeps a one-card session small, where Haiku is cheap.\nEach batch runs its own card gate, so one card per batch means a gate run per card; the measurement counts them.\n\nMeasure it on the bench's plan 1 against the run already recorded, with `identity` and the Haiku ladder set in the bench's worktree layer: wall time, dollars, review findings, ladder climbs and gate runs.\n",
       "created": "2026-11-28T19:12:09Z",
       "revised": "2026-11-28T19:16:57Z"
+    },
+    {
+      "id": 1841,
+      "handle": "R2",
+      "slug": "weaver-bench-revised",
+      "title": "Bench the revised Weaver, one card per batch on Haiku, against Webster",
+      "kind": "note",
+      "labels": [
+        "research",
+        "weaver",
+        "webster"
+      ],
+      "issues": [],
+      "depends_on": [
+        "weaver-batch-profile"
+      ],
+      "isolated": false,
+      "brief": "A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder",
+      "body": "## Seen\n\nThe bench of 2026-11-28 (`docs/research/weaver/bench-2026-11-28/report.md`) ran one plan, board-viewer-server, and was ended there on the operator's word.\nWeaver took 114m29s and $11.39 against Webster's 97m20s and $12.28, with batches grown up to 401k on Sonnet.\n\n## Idea\n\nOnce Weaver runs one card per batch on a Haiku-led ladder, bench it again against Webster on the same plan the first bench ran (operator, 2026-11-28).\nRun it as darn docs, capped at one plan, one Weaver run and one Webster run, no repeats.\nReport wall time, dollars, review findings, ladder climbs and gate runs per card, beside the first bench's numbers.\n",
+      "created": "2026-11-28T19:20:50Z",
+      "revised": "2026-11-28T19:20:51Z"
     }
   ],
   "prime_owner": "neve",
