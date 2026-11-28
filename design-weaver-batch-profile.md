@@ -22,6 +22,4 @@ Which batch profile an implementer uses is that implementer's config, not the ba
 
 Weaver runs its one-card batches on Haiku (operator, 2026-11-28): `weaver.ladder` led by Haiku, with Sonnet and Opus as the rungs a failed attempt climbs to.
 A detailed plan card keeps a one-card session small, where Haiku is cheap.
-Each batch runs its own card gate, so one card per batch means a gate run per card; the measurement counts them.
-
-Measure it on the bench's plan 1 against the run already recorded, with `identity` and the Haiku ladder set in the bench's worktree layer: wall time, dollars, review findings, ladder climbs and gate runs.
+The bench that measures it is an entry of its own, which waits for this one.
