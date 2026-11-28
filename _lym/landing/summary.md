@@ -1,51 +1,60 @@
 # Add `lym reed retile` to put a hub's windows back in their zones
 
-A terminal window is placed on its KDE desktop and zone only when it opens.
-A window the operator drags out of its zone, or one KWin moves on its own (seen with two screens), stays out of place until it is opened again.
-`lym reed retile` puts every open window of the hub back where window placement remembers it, run by hand from any worktree of the hub.
+Window placement acts only when a window opens.
+A window dragged out of its zone, or moved by KWin on its own, stays out of place until it is opened again.
+`lym reed retile`, run by hand, puts every open, remembered terminal window of the hub holding the cwd
+back on its home desktop, tiled in its zone.
+Its envelope lists the windows `retiled`, `in_place` and `not_placed`, with a reason for each of the last.
+It runs only from a terminal of the KDE Plasma 6 Wayland session the windows are on.
 
-## What it does
+## Design
 
-`Flow.Retile` in `internal/kwinplace` takes the same placement lock an opening placement takes, queries KWin once, and plans one grid per home desktop:
+- The verb covers the whole hub, not one worktree, and no desktop-bar button runs it.
+- It holds the placement lock from its query through its applies, and uses the same apply script as the opening placement.
+- Each home desktop's grid holds the hub's windows homed there first, in order-key order,
+  then that desktop's other windows as they stand.
+  Those other windows, other programs' and other hubs' among them, can change zone and size.
+  Only this hub's remembered windows are ever moved to another desktop.
+- A desktop whose grid already stands as it would be built is left untouched.
+  A one-zone grid is the exception: it is always built again, and its window is listed under `retiled`.
+- A window stays where it is when its placement is still running, its worktree's mode is off or cannot be read,
+  it is minimized, it has no existing home desktop, or its home has no zone left.
+  On a full home, windows already sitting there keep their zones over ones coming in.
+- A window counts as retiled only when KWin's apply report shows it on its home desktop alone.
+  A window that did not get there is put back into the rebuilt grid of the desktop it sits on, while that grid has a zone.
+- No home or order key changes; only the last-seen desktop and output are recorded.
+  A window moved by hand that a later placement has rehomed therefore stays where it was moved.
+- A context that ends during the applies returns the partial report,
+  and the error envelope keeps its lists.
 
-- the hub's windows homed on that desktop come first, in their remembered order keys;
-- the desktop's other windows follow as they stand, and a window of no hub's entry is never moved off its desktop;
-- a hub window that sits on the desktop but is homed elsewhere is left out of that grid and moved to its own home.
+Existing code that changes:
 
-Each grid is built through the existing apply script, and a desktop whose tiles already hold its windows in that order is left untouched.
-A window stays where it is, and the report names why, when:
+- `ApplyOrder.Placed` becomes the list `Moved`, so one apply can move several windows.
+  `apply.js` is embedded and filled in-process, so no other binary reads the key.
+- `place-window`'s mode lookup moves into `windowPlacementMode`, shared with the verb.
+  Its error for a settings chain that cannot be resolved no longer ends with "then open the window again".
+- The `reed` group's pre-run is skipped for `retile`, so a `reed.yaml` that fails to load cannot stop it.
 
-- its placement is still running;
-- window placement is off for its worktree, or its mode cannot be read;
-- it is minimized;
-- it has no home desktop, or its home is no longer a desktop;
-- its home has no zone left once the desktop's other windows are counted.
+## To check by hand
 
-An apply that fails leaves only that desktop's windows unplaced, naming the failure; the other desktops are still retiled.
-The windows put back are recorded as last seen on their home, and no home or order key changes.
+- Run `lym reed retile` in a live Plasma session with windows dragged out of their zones, including on two screens.
+- The real-KWin apply test now moves two windows in one apply; it has been compiled but not run:
+  `lym gate test --tier 3 ./internal/kwinplace -- -run TestContract_TheRealKWinAppliesAsRecorded`.
+  It replaces a desktop's grid.
 
-The verb's envelope lists `retiled`, `in_place` and `not_placed` (each with its `reason`).
-It refuses outside a hub, and outside a KDE Plasma 6 Wayland session that has `qdbus6`, `journalctl` and `kscreen-doctor`.
+Points to confirm in the code:
 
-## Design decisions
-
-- **Home and scope.** The verb lives in `reed` beside `window` and the placement child, and covers the whole hub, since the places file is kept per hub.
-  It skips the reed pre-run and resolves its own location, so a `reed.yaml` that fails to load cannot stop it.
-- **No desktop-bar button ships with it.** A `desktop.yaml` button entry with `run: lym reed retile` adds one where the operator wants it.
-- **The apply order moves a list.** `ApplyOrder.Placed` becomes `ApplyOrder.Moved`, and `apply.js` moves each window named there, so one apply puts a whole desktop back.
-  An opening placement passes its one window as a one-item list.
-- **Per-worktree mode is honoured.** The mode lookup `place-window` used moves into `windowPlacementMode`, which both verbs call.
-  Its error texts drop the trailing "then open the window again".
-- **Rehoming is unchanged.** A window moved by hand takes the desktop it sits on as its home at the next placement of any window, as before.
-  If another window was placed after the drift, retile leaves the drifted window where it was moved.
-
-## Tests
-
-`TestFlow_Retile` drives the retile over the flow harness's hand-built snapshots: a drifted window going back, a standing grid left alone, a grid out of order rebuilt, a window homed elsewhere leaving a desktop's grid, every reason a window is left, a full home, a failed apply, a held lock and an unsupported tiling setup.
-`TestApplyScript_AddressesWindowsByInternalID` now pins the `moved` list in the script's input.
-The real-desktop contract test of the apply script is run by hand and was not run for this change.
+- **Open decision:** the verb is meant to move only the hub's windows,
+  yet rebuilding a home grid also re-zones and resizes other windows on that desktop
+  (`planRetile` in `internal/kwinplace/retile.go`).
+  The code accepts this, as the opening placement does; the alternative is to leave such desktops untouched.
+- A window trimmed from a full home counts among the windows of the desktop it sits on,
+  and all homes are trimmed before any grid is built (`planRetile`).
+- A window left behind by a failed apply is put back by rebuilding the grid of the desktop it sits on (`Flow.putBack`).
+- Tests of the verb cover its mode lookup and its refusal outside a hub (`internal/reedcli/retile.go`).
+  The success envelope's keys and the pre-run skip inside a hub have no direct test.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** kwinplace
+**Blast radius:** window-placement
