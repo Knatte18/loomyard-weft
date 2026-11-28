@@ -2,6 +2,8 @@
 
 `recorded-llm-session-standin` · Note · enhancement, testkit
 
+Depends on: [`landing-queue-batch`](design-landing-queue-batch.md)
+
 ## Seen
 
 In the run of `landing-queue-batch`, Plan-Burler-Fix round 3 finding F22:
