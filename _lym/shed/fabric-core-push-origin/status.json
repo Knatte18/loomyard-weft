@@ -2,6 +2,7 @@
   "current_producer": "Parent-Align",
   "state": "blocked",
   "error": "landing stop: the remote ref origin/fabric-core-push-origin moved during the fixer session of Parent-Align to d8a599bb7fb278576ccef1eb826d972727105c9f, which holds commits the task head 98be3b800e4fdcd29384017ac16c155bf587cb43 the session started from lacks; session: claude session 0418b4f8-9224-4e85-b76b-4b72abe55285; way forward: check the commits 98be3b800e4fdcd29384017ac16c155bf587cb43..d8a599bb7fb278576ccef1eb826d972727105c9f are the task's, then `lym loom resume`",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Parent-Align",
