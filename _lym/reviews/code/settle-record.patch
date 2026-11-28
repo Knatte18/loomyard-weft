@@ -1,0 +1,559 @@
+diff --git a/contracts/stencils/darn/darn-fragment-make-change-gated.md b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+index 9eacb1977..488008645 100644
+--- a/contracts/stencils/darn/darn-fragment-make-change-gated.md
++++ b/contracts/stencils/darn/darn-fragment-make-change-gated.md
+@@ -31,6 +31,9 @@
+    with the args by which the tier's runner selects one class.
+    The call names one package or project and selects one class, so it never starts a whole tier.
+    The args reach every tier the call runs, so they must suit each of them.
++   A test that call does not reach, one of a tier the key does not run or one a `//lym:only` marker holds for another key,
++   runs through `lym gate test --tier <its tier> <its package> -- <the args by which its tier's runner selects that one test>`,
++   with no `--gate`, which holds no test back.
+    Never learn how a tool behaves from processes you start in the shell, and never start a background or detached process from it:
+    such a process outlives your command and runs outside every memory cap lym sets.
+    Never run a raw test command for it: a raw run can exit 0 with no output when no test ran, and only the gate's report says so.
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 3b34030b2..22b9e35e2 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -74,7 +74,7 @@ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, reru
+ A key of scope card needs --card <id> per card, scope all runs every tier whole, and scope diff takes the default diff scope.
+ Scope marked runs only the key's //lym:only tests.
+ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:only tests.
+-Explicit <targets> beside --gate replace the key's scope.
++<targets> beside --gate replace the scope, or narrow scope marked.
+ --tier N names a tier and may repeat; the default is tier0 without --upto or --gate.
+ --upto N adds every declared tier from 0 through N, bar a manual one, which --tier alone runs.
+ Each tier takes the gate slots it asks for, bounded by its ` + tierKeyName("<tier>", tierTimeoutMinLeaf) + `.
+diff --git a/internal/gatecli/copies_test.go b/internal/gatecli/copies_test.go
+index 66e4be7f2..fd2b13670 100644
+--- a/internal/gatecli/copies_test.go
++++ b/internal/gatecli/copies_test.go
+@@ -144,18 +144,20 @@ func TestRunTierCopies(t *testing.T) {
+ 	keyTests := []struct {
+ 		name        string
+ 		tiers       []int
++		scope       string
+ 		wantRefusal string
+ 	}{
+-		{name: "KeyNamingTwoTiersIsRefused", tiers: []int{0, 1}, wantRefusal: "set the key to one tier below tier3 with lym config gate --set from the prime"},
+-		{name: "KeyNamingTheBilledTierIsRefused", tiers: []int{3}, wantRefusal: "set the key to one tier below tier3 with lym config gate --set from the prime"},
+-		{name: "KeyNamingOneLowerTierPasses", tiers: []int{1}},
++		{name: "KeyNamingTwoTiersIsRefused", tiers: []int{0, 1}, scope: "diff", wantRefusal: "set the key to one tier below tier3 with lym config gate --set from the prime"},
++		{name: "KeyNamingTheBilledTierIsRefused", tiers: []int{3}, scope: "diff", wantRefusal: "set the key to one tier below tier3 with lym config gate --set from the prime"},
++		{name: "KeyOfScopeMarkedIsRefused", tiers: []int{1}, scope: gateslot.ScopeMarked, wantRefusal: "drop --copies, or name a key of scope diff or all"},
++		{name: "KeyNamingOneLowerTierPasses", tiers: []int{1}, scope: "diff"},
+ 	}
+ 	for _, tt := range keyTests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			cfg := gateslot.Config{
+ 				Tiers: map[string]gateslot.Tier{"tier0": {}, "tier1": {}, "tier3": {}},
+-				Gates: map[string]gateslot.GateKey{"live": {Tiers: tt.tiers, Scope: "diff"}},
++				Gates: map[string]gateslot.GateKey{"live": {Tiers: tt.tiers, Scope: tt.scope}},
+ 			}
+ 			got := gateKeyRefusal(cfg, testRequest{gate: "live", copies: 2})
+ 			if tt.wantRefusal == "" {
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index a7cef2840..2897b8454 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -37,7 +37,7 @@
+ // A key of scope `card` takes the `--card` ids and is refused without one.
+ // A key of scope `all` is the `--all` form, and `diff` is the computed form.
+ // A key of scope `marked` runs only the tests marked for it, as Held tests below says.
+-// Explicit `<targets>` beside `--gate` replace the key's scope.
++// Explicit `<targets>` beside `--gate` replace the key's scope, bar a key of scope `marked`, whose call they narrow.
+ // Each run record carries the key as `gate_key`.
+ // `--gate` opens no flag combination the manual flags lack, except the key's lint steps.
+ //
+@@ -122,6 +122,7 @@
+ // `--all` sets `{targets}` to the tier's `all_targets`.
+ // A command holding neither `{targets}` nor `{test_targets}` runs once, whole, under any scope, and says so on stderr.
+ // Explicit targets that no listed tier's command takes are refused before any slot.
++// Beside a `--gate` key of scope `marked`, explicit targets instead narrow its guard step, as Held tests below says.
+ // Flag-shape refusals need no config and run before hub resolution:
+ // `--tags`; a negative `--upto`; `-C` without explicit targets; `--gate` beside `--tier`, `--upto`, `--all` or `--base`;
+ // more than one scope form; and `--main-packages` without `--card`.
+@@ -181,7 +182,8 @@
+ // the gates that run whole, such as `parent-align` and `finalize`, catch those.
+ //
+ // Once the config is loaded, planning refuses these before any slot, naming `lym config gate`:
+-// words after `--` for a tier whose command lacks `{args}`; explicit targets no listed tier's command takes;
++// words after `--` for a tier whose command lacks `{args}`;
++// explicit targets no listed tier's command takes, bar beside a `--gate` key of scope `marked`;
+ // an undeclared tier; a hub with no `tier0`, naming `gate.tiers.tier0` in full;
+ // a `--filter` after `--` for a command that holds a `--filter` of its own and no `{filter}`;
+ // a `covers` entry naming an undeclared tier; and a guard group whose tier the hub does not declare.
+@@ -288,6 +290,16 @@
+ // The key's tiers play no part in that, so no hub sets them to reach its marked tests, except for a manual tier:
+ // its marked tests run only when the key lists that tier or one that covers it, and any other call is refused.
+ // A marked test of a tier the hub does not declare refuses the call, as a guard test of such a tier does.
++// Explicit targets narrow the call to the marked tests in the packages they name, each still under its file's tier.
++// A target names a package by its path relative to the scanned module.
++// A target ending in `/...` names that package and the packages below it.
++// Targets that name no package holding a test marked for the key refuse the call.
++// The refusal names the call that runs a test the key does not reach:
++// `lym gate test --tier <its tier> <its package> -- -run '^<its name>$'`.
++// A narrowed call names on stderr the tests it keeps and each target that names no package holding one.
++// The guard step's `-run` replaces a `-run` among the words after `--`,
++// and that line then says so and names the same call.
++// `--copies` beside such a key is refused, since the guard step runs no copies.
+ // In a hub that declares tiers, a call that would run no test is refused too:
+ // no test is marked for the key, or the scanned directory holds no `go.mod`.
+ // The scope needs the `go` scoper, and a listing failure refuses the call, since the scope would run nothing.
+@@ -376,8 +388,10 @@
+ // It counts once the tier's slots are held.
+ // A tier that outlives it has its process tree killed, fails with exit code 1 and prints `gateslot.TierTimeoutLine`.
+ // The tree is the shell's process group and every process that carries the shell's marker in its environment.
+-// The bound counts wall-clock time as well as awake time, whichever has run further,
+-// so a tier the host slept through ends within seconds of the host waking;
++// The bound counts only the time the host was awake.
++// A tier the host suspended or hibernated through therefore keeps the time left on it.
++// The time passed is read at short polls,
++// and a reading that ran more than one poll past the wait before it spans a suspend and counts only that wait;
+ // the build's `gate.build.timeout_min` counts the same way.
+ // The work before the first tier is bounded by a ceiling;
+ // a step that outlives it fails naming the step, and the way forward is to run the same command again.
+diff --git a/internal/gatecli/only.go b/internal/gatecli/only.go
+index 8ad584fb0..47dd19fbc 100644
+--- a/internal/gatecli/only.go
++++ b/internal/gatecli/only.go
+@@ -10,6 +10,7 @@ import (
+ 	"io"
+ 	"maps"
+ 	"os"
++	"path"
+ 	"path/filepath"
+ 	"slices"
+ 	"sort"
+@@ -72,7 +73,7 @@ func withOnlyTests(ctx context.Context, cfg gateslot.Config, request testRequest
+ 	}
+ 	sort.Strings(request.held)
+ 	request.held = slices.Compact(request.held)
+-	// The caller's own filter decides what runs, in the listed runs and the guard step alike.
++	// A call with a filter of its own holds no test back, in the listed runs and the guard step alike.
+ 	if slices.ContainsFunc(request.args, isFilterFlag) {
+ 		request.held = nil
+ 	}
+@@ -81,10 +82,13 @@ func withOnlyTests(ctx context.Context, cfg gateslot.Config, request testRequest
+ 
+ // markedScope returns the scope of a key whose scope is gateslot.ScopeMarked: no listed tier runs a package,
+ // and the guard step runs the tests marked for the key, each under its file's tier.
++// Explicit targets narrow those tests to the packages the targets name.
++// A narrowed call names on request.stderr the tests it keeps and the targets that name no package holding one.
++// It also says there that a `-run` among the words after `--` is replaced.
+ // The key's listed tiers limit only the marked tests of a manual tier:
+ // every other marked test runs whatever the key lists, so a hub never sets them to reach a higher tier.
+-// It refuses a marked test of a manual tier that the key neither lists nor covers through a listed tier,
+-// and a module with no test marked for the key.
++// It refuses a marked test of a manual tier that the key neither lists nor covers through a listed tier.
++// It also refuses a module with no test marked for the key, and targets that name no package holding one.
+ // Any scoper but go is refused, since the scan is Go's.
+ func markedScope(cfg gateslot.Config, request testRequest) (scope, error) {
+ 	if cfg.Scoper != "go" {
+@@ -103,6 +107,16 @@ func markedScope(cfg gateslot.Config, request testRequest) (scope, error) {
+ 		return scope{}, fmt.Errorf("gate test: --gate %q has scope %s and would run no test: no test of the module at %s is marked //lym:only %s; way forward: mark a test of the module `//lym:only %s`, then re-run the same command",
+ 			request.gate, gateslot.ScopeMarked, moduleDir, request.gate, request.gate)
+ 	}
++	if len(request.targets) > 0 {
++		request.marked = markedInTargets(request.marked, request.targets)
++		if len(request.marked) == 0 {
++			return scope{}, fmt.Errorf("gate test: --gate %q has scope %s and would run no test: no package that %s names in the module at %s holds a test marked //lym:only %s; "+
++				"way forward: name as targets the packages that hold such a test, or drop the targets to run all of them, then re-run the same command; "+
++				"a target names a package only by its path relative to the module, such as ./internal/x or ./internal/x/..., so name the package that way; "+
++				"a test not marked for the key runs through %s, which holds no test back",
++				request.gate, gateslot.ScopeMarked, strings.Join(request.targets, " "), resolveRunDir(request.root, dir), request.gate, oneTestCall)
++		}
++	}
+ 	// A manual tier runs only when named, such as one that spends tokens, so a marker alone never starts it.
+ 	for _, number := range slices.Sorted(maps.Keys(request.marked)) {
+ 		named := slices.ContainsFunc(cfg.Gates[request.gate].Tiers, func(listed int) bool {
+@@ -119,9 +133,75 @@ func markedScope(cfg gateslot.Config, request testRequest) (scope, error) {
+ 		return scope{}, configRefusal("--gate %q marks %s in %s, which is manual and runs only when the key lists it or a tier that covers it; list %s in %s",
+ 			request.gate, strings.Join(names, ", "), tierName(number), tierName(number), keyName(gatesKey+"."+request.gate))
+ 	}
++	if len(request.targets) > 0 {
++		printLine(request.stderr, narrowedLine(request))
++	}
+ 	return scope{form: scopeMarked, guardStep: true, guardDir: dir, guards: request.marked}, nil
+ }
+ 
++// oneTestCall is the form of the call that runs one test whatever --gate key marks it.
++const oneTestCall = "lym gate test --tier <its tier> <its package> -- -run '^<its name>$'"
++
++// narrowedLine returns the line of a marked scope that explicit targets narrowed to request.marked.
++// It names the tests kept, the targets that name no package holding one and a replaced `-run` of the caller.
++func narrowedLine(request testRequest) string {
++	var names, dirs []string
++	for _, byDir := range request.marked {
++		for dir, inDir := range byDir {
++			dirs = append(dirs, dir)
++			names = append(names, inDir...)
++		}
++	}
++	slices.Sort(names)
++	line := fmt.Sprintf("gate test: --gate %q has scope %s, so these targets narrow it to %s", request.gate, gateslot.ScopeMarked, strings.Join(slices.Compact(names), ", "))
++	unmatched := slices.DeleteFunc(slices.Clone(request.targets), func(target string) bool {
++		return slices.ContainsFunc(dirs, func(dir string) bool { return targetNamesDir(target, dir) })
++	})
++	if len(unmatched) > 0 {
++		line += fmt.Sprintf("; no package that %s names holds a test marked //lym:only %s", strings.Join(unmatched, " "), request.gate)
++	}
++	if slices.ContainsFunc(request.args, func(arg string) bool { return testFlagName(arg) == "run" }) {
++		line += "; the guard step's -run over those names replaces the caller's -run; way forward for any other test: " + oneTestCall
++	}
++	return line
++}
++
++// markedInTargets returns the tests of marked whose package directory one of targets names.
++// A tier left with none is dropped.
++// marked groups tests by tier, then by module-relative, slash-separated package directory.
++// A target names a directory by its path relative to the module, such as `./internal/x` or `.`;
++// one ending in `/...` names that directory and every directory below it.
++// A target that is no relative path, such as an import path, names none.
++func markedInTargets(marked map[int]map[string][]string, targets []string) map[int]map[string][]string {
++	kept := map[int]map[string][]string{}
++	for number, byDir := range marked {
++		for dir, names := range byDir {
++			if !slices.ContainsFunc(targets, func(target string) bool { return targetNamesDir(target, dir) }) {
++				continue
++			}
++			if kept[number] == nil {
++				kept[number] = map[string][]string{}
++			}
++			kept[number][dir] = names
++		}
++	}
++	return kept
++}
++
++// targetNamesDir reports whether target, a package argument relative to a module, names the package directory dir.
++func targetNamesDir(target, dir string) bool {
++	target = filepath.ToSlash(target)
++	if !strings.HasPrefix(target, ".") {
++		return false
++	}
++	base, below := strings.CutSuffix(target, "/...")
++	base = path.Clean(base)
++	if !below {
++		return base == dir
++	}
++	return base == "." || base == dir || strings.HasPrefix(dir, base+"/")
++}
++
+ // withoutHeld returns guards with the held test names removed, dropping a directory or tier left with none.
+ // A nil guards stays nil, so a scope that has not scanned still reads as unscanned.
+ func withoutHeld(guards map[int]map[string][]string, held []string) map[int]map[string][]string {
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index b3a477f93..39f32c79d 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -458,6 +458,7 @@ func namesPackage(request testRequest) bool {
+ // gateKeyRefusal returns the refusal for a --gate key the config cannot run, or "" for a runnable key or none.
+ // An unknown key, an empty tier list and an undeclared tier carry the config's own way forward.
+ // A key of scope card with no --card and no explicit targets is refused, and the refusal names the key.
++// So is --copies beside a key of scope marked, whose tests run only in the guard step, which runs no copies.
+ func gateKeyRefusal(cfg gateslot.Config, request testRequest) string {
+ 	if request.gate == "" {
+ 		return ""
+@@ -469,6 +470,9 @@ func gateKeyRefusal(cfg gateslot.Config, request testRequest) string {
+ 	if key.Scope == scopeCard && len(request.cards) == 0 && len(request.targets) == 0 {
+ 		return fmt.Sprintf("gate test: --gate %q has scope card, which runs the packages of the cards named; way forward: pass --card <id> once per card, then re-run the same command", request.gate)
+ 	}
++	if request.copies > 0 && key.Scope == gateslot.ScopeMarked {
++		return fmt.Sprintf("gate test: --copies runs copies of a listed tier's run, and --gate %q has scope marked, whose tests run only in the guard step, which runs no copies; way forward: drop --copies, or name a key of scope diff or all, then re-run the same command", request.gate)
++	}
+ 	if request.copies > 0 && (len(key.Tiers) > 1 || slices.Contains(key.Tiers, gateslot.BilledTier)) {
+ 		return fmt.Sprintf("gate test: --copies runs one tier below tier%d, and --gate %q names tiers %v; way forward: set the key to one tier below tier3 with lym config gate --set from the prime%s", gateslot.BilledTier, request.gate, key.Tiers, roleClause)
+ 	}
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 78aea959c..701caa4e0 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -109,7 +109,7 @@ func (s scope) forTier(number int) scope {
+ // withGateScope returns request with the scope form its --gate key names in place of the scope flags.
+ // A key of scope all is the --all form, and a key of scope diff is the computed form.
+ // A key of scope card keeps the --card ids; the other scopes drop them.
+-// Explicit targets replace the key's scope and a call with no key is returned unchanged.
++// Explicit targets replace the key's scope, bar scope marked, and a call with no key is returned unchanged.
+ func withGateScope(cfg gateslot.Config, request testRequest) testRequest {
+ 	if request.gate == "" || len(request.targets) > 0 {
+ 		return request
+@@ -124,9 +124,10 @@ func withGateScope(cfg gateslot.Config, request testRequest) testRequest {
+ 	return request
+ }
+ 
+-// isMarkedCall reports whether request runs a --gate key of scope marked, with no explicit targets to replace it.
++// isMarkedCall reports whether request runs a --gate key of scope marked.
++// Explicit targets do not replace that scope: they narrow it to the marked tests of the packages they name.
+ func isMarkedCall(cfg gateslot.Config, request testRequest) bool {
+-	return request.gate != "" && len(request.targets) == 0 && cfg.Gates[request.gate].Scope == gateslot.ScopeMarked
++	return request.gate != "" && cfg.Gates[request.gate].Scope == gateslot.ScopeMarked
+ }
+ 
+ // skippedInside returns the guard tests of inside whose tier is none of numbers, nor a tier one of them covers.
+@@ -181,7 +182,7 @@ func skippedInside(cfg gateslot.Config, numbers []int, inside map[string][]impac
+ // A --card scope reads its changed files as the diff from the merge base with the parent branch.
+ // With no parent branch or an unreadable diff it skips none.
+ // A narrowed share's guard step also takes each guard test inside its set whose tier no tier of its base is or covers.
+-// A --gate key of scope marked takes markedScope instead, whatever the scoper.
++// A --gate key of scope marked takes markedScope instead, whatever the scoper and explicit targets included.
+ // A guard or watch scan error refuses with its file, line and way forward.
+ // ctx bounds the derivation, so a stalled `go list` is killed when it ends.
+ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, green *greenRun) (scope, error) {
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 58ec95cde..15c0e499d 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -589,7 +589,7 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		f.wantArgs(t, f.gate(t, f.pair, nil, "--tier", "1"), scoped, guardInvocation)
+ 	})
+ 
+-	t.Run("a --gate call skips a //lym:only test its marker does not name, a marked key runs only its marked tests or is refused, and a marker naming no gate key is refused", func(t *testing.T) {
++	t.Run("a --gate call skips a //lym:only test its marker does not name, a marked key runs only its marked tests in the targets' packages or is refused, and a marker naming no gate key is refused", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScopesHub(t)
+ 		plankit.WriteTree(t, f.pair, map[string]string{
+@@ -620,7 +620,41 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "batch", "--card", "1"),
+ 			[]string{"./lib", "./user", "-skip", skip}, []string{".", "-skip", skip}, guardInvocation)
+ 
+-		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./heldpkg"), []string{"./heldpkg", "-skip", "^(TestLandingGuard)$"})
++		// Explicit targets narrow a marked key's call to its marked tests in the packages they name.
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./heldpkg"), []string{"./heldpkg", "-run", "^(TestHeld)$"})
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./..."), []string{"./heldpkg", "-run", "^(TestHeld)$"})
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./heldpkg/..."), []string{"./heldpkg", "-run", "^(TestHeld)$"})
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./heldpkg/"), []string{"./heldpkg", "-run", "^(TestHeld)$"})
++		oneTest := "lym gate test --tier <its tier> <its package> -- -run '^<its name>$'"
++		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./lib"), "no package that ./lib names", "way forward",
++			"a target names a package only by its path relative to the module", oneTest)
++		// A name that only prefixes the directory, and a path without ./, name no package.
++		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./held/..."), "no package that ./held/... names")
++		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "heldpkg"), "no package that heldpkg names")
++
++		// A narrowed call names what it keeps and drops, and says so when it replaces the caller's -run.
++		narrowed := `gate test: --gate "upkeep" has scope marked, so these targets narrow it to TestHeld; no package that ./lib names holds a test marked //lym:only upkeep`
++		skipping := f.gate(t, f.pair, nil, "--gate", "upkeep", "./heldpkg", "./lib", "--", "-skip", "TestOther")
++		f.wantArgs(t, skipping, []string{"./heldpkg", "-skip", "TestOther", "-run", "^(TestHeld)$"})
++		if want := narrowed + "\n"; !strings.Contains(skipping.stdout.String(), want) {
++			t.Errorf("stdout = %q; want the line %q", skipping.stdout.String(), want)
++		}
++		running := f.gate(t, f.pair, nil, "--gate", "upkeep", "./heldpkg", "./lib", "--", "-run", "TestOther")
++		f.wantArgs(t, running, []string{"./heldpkg", "-run", "TestOther", "-run", "^(TestHeld)$"})
++		if want := narrowed + "; the guard step's -run over those names replaces the caller's -run; way forward for any other test: " + oneTest + "\n"; !strings.Contains(running.stdout.String(), want) {
++			t.Errorf("stdout = %q; want the line %q", running.stdout.String(), want)
++		}
++
++		// A pattern names the packages below its directory.
++		plankit.WriteTree(t, f.pair, map[string]string{
++			"deep/inner/i_test.go": "package inner\n\nimport \"testing\"\n\n//lym:only upkeep\nfunc TestInner(t *testing.T) {}\n",
++		})
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./deep/..."), []string{"./deep/inner", "-run", "^(TestInner)$"})
++		if err := os.RemoveAll(filepath.Join(f.pair, "deep")); err != nil {
++			t.Fatal(err)
++		}
++
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "-C", "nested", "."), []string{".", "-run", "^(TestNestedHeld)$"})
+ 		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "finalize", "-C", "nested", "."), []string{".", "-skip", "^(TestNestedHeld)$"})
+ 
+ 		f.writeScoper(t, "none")
+@@ -640,6 +674,8 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		if run, _ := guardRunRecordOf(t, upkeep.stdout.String(), 1); !run.GuardStep || run.Tier != 1 || run.Slots != 0 {
+ 			t.Errorf("tier1 guard run record = %+v; want a guard step of tier1 under its slots: all", run)
+ 		}
++		// A target naming the package runs its marked tier1 test under tier1 too, not under the key's tier0 alone.
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./heldpkg"), bothTiers...)
+ 
+ 		// A manual tier1 runs its marked test only for a key that lists it or a tier covering it.
+ 		writeManualTierOne := func(mutate func(cfg map[string]any)) {
+@@ -685,6 +721,7 @@ func TestGateTest_Scopes(t *testing.T) {
+ 			t.Errorf("stdout = %q; want it to hold %q", unlistable.stdout.String(), want)
+ 		}
+ 		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "upkeep"), "cannot list the packages of", "way forward")
++		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./heldpkg"), "cannot list the packages of", "way forward")
+ 	})
+ 
+ 	t.Run("--card under dotnet runs the project of the test class naming a card's member glyph target", func(t *testing.T) {
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index c169e4975..99d1b597e 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -243,39 +243,46 @@ const timeoutMinPoll = 10 * time.Second
+ // errTimeoutMinPassed is the cause of a context its gate.tiers.<tier>.timeout_min bound ended.
+ var errTimeoutMinPassed = errors.New("the timeout_min bound passed")
+ 
+-// withTimeoutMin returns a context under ctx that ends with the cause errTimeoutMinPassed once timeout has passed.
+-// The time passed counts from the call on the monotonic clock and on the wall clock, whichever has run further.
+-// The monotonic clock stands still while the host sleeps,
+-// so a bound the host slept through still ends the context within timeoutMinPoll of its waking.
+-// elapsed reads the time passed since the call on both clocks, and after waits as time.After does.
++// withTimeoutMin returns a context under ctx that is bounded by timeout of the time the host is awake.
++// The context ends with the cause errTimeoutMinPassed once that much time has passed.
++// A suspended host runs no command, so time it spent suspended never counts toward the bound.
++// The time passed is read on the monotonic clock at least every timeoutMinPoll.
++// Some platforms' monotonic clock goes on counting through a suspend,
++// so a poll whose reading ran more than timeoutMinPoll past the wait it asked for counts only that wait.
++// elapsed reads the monotonic time passed since the call, and after waits as time.After does.
+ // The cancel it returns ends the context and the goroutine that watches the bound.
+-func withTimeoutMin(ctx context.Context, timeout time.Duration, elapsed func() (monotonic, wall time.Duration), after func(time.Duration) <-chan time.Time) (context.Context, context.CancelFunc) {
++func withTimeoutMin(ctx context.Context, timeout time.Duration, elapsed func() time.Duration, after func(time.Duration) <-chan time.Time) (context.Context, context.CancelFunc) {
+ 	bounded, cancel := context.WithCancelCause(ctx)
+ 	go func() {
++		var awake, last, wait time.Duration
+ 		for {
+-			monotonic, wall := elapsed()
+-			left := timeout - max(monotonic, wall)
++			now := elapsed()
++			step := now - last
++			last = now
++			if step > wait+timeoutMinPoll {
++				step = wait
++			}
++			awake += step
++			left := timeout - awake
+ 			if left <= 0 {
+ 				cancel(errTimeoutMinPassed)
+ 				return
+ 			}
++			wait = min(left, timeoutMinPoll)
+ 			select {
+ 			case <-bounded.Done():
+ 				return
+-			case <-after(min(left, timeoutMinPoll)):
++			case <-after(wait):
+ 			}
+ 		}
+ 	}()
+ 	return bounded, func() { cancel(context.Canceled) }
+ }
+ 
+-// elapsedSinceNow returns a reading of the time passed since this call, on the monotonic clock and on the wall clock.
+-func elapsedSinceNow() func() (monotonic, wall time.Duration) {
++// elapsedSinceNow returns a reading of the monotonic time passed since this call.
++func elapsedSinceNow() func() time.Duration {
+ 	start := time.Now()
+-	return func() (time.Duration, time.Duration) {
+-		// Round(0) strips the monotonic reading, so the second difference is the wall clock's.
+-		return time.Since(start), time.Now().Round(0).Sub(start.Round(0))
+-	}
++	return func() time.Duration { return time.Since(start) }
+ }
+ 
+ // envOverrideLine returns the line naming each entry of tierEnv whose variable session sets to another value.
+@@ -801,9 +808,18 @@ func emptyTierFailure(run tierRun, root string, ran map[string]int, args []strin
+ // isFilterFlag reports whether arg is one of filterFlags.
+ // It accepts one or two dashes, with or without the `test.` prefix and with or without an `=` value.
+ func isFilterFlag(arg string) bool {
++	return slices.Contains(filterFlags, testFlagName(arg))
++}
++
++// testFlagName returns the name of the flag arg sets, without its dashes, `test.` prefix and `=` value.
++// It returns "" for an arg that is no flag.
++func testFlagName(arg string) string {
++	if !strings.HasPrefix(arg, "-") {
++		return ""
++	}
+ 	name := strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(arg, "-"), "-"), "test.")
+ 	name, _, _ = strings.Cut(name, "=")
+-	return strings.HasPrefix(arg, "-") && slices.Contains(filterFlags, name)
++	return name
+ }
+ 
+ // modulePathOf returns the module path that dir's go.mod declares, or "" when dir holds no readable go.mod.
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index 8c5e95ac6..a990508fd 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -148,8 +148,8 @@ func TestRetryTier(t *testing.T) {
+ }
+ 
+ // TestWithTimeoutMin pins the timeout_min bound on a fake clock.
+-// Either clock's reading past the bound ends the context at the next poll.
+-// The wall clock's reading is the one that passes it after the host slept.
++// The clock's reading past the bound ends the context at the next poll.
++// A poll whose reading ran more than timeoutMinPoll past its wait spans a suspend, and counts only its wait.
+ // A poll waits at most timeoutMinPoll, and no longer than what is left of the bound.
+ //
+ //testtiming:keep the poll lengths and the cause of the timeout_min bound on a fake clock
+@@ -157,12 +157,11 @@ func TestWithTimeoutMin(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	type reading struct{ monotonic, wall time.Duration }
+ 	tests := []struct {
+ 		name    string
+ 		timeout time.Duration
+-		// readings are the time passed on each clock, one per poll in order; the last repeats.
+-		readings []reading
++		// readings are the monotonic time passed, one per poll in order; the last repeats.
++		readings []time.Duration
+ 		// readyPolls is how many polls end at once; every later poll waits until the context ends.
+ 		readyPolls int
+ 		// wantPolls are the waits the bound asks for, in order.
+@@ -171,20 +170,28 @@ func TestWithTimeoutMin(t *testing.T) {
+ 		wantCause error
+ 	}{
+ 		{
+-			name: "AWallClockPastTheBoundEndsTheContextThoughTheMonotonicClockStoodStill", timeout: 35 * time.Minute,
+-			readings: []reading{{monotonic: time.Minute, wall: 21 * time.Hour}}, wantCause: errTimeoutMinPassed,
++			name: "ASuspendBetweenTwoPollsKeepsTheTimeLeftOnTheBound", timeout: 25 * time.Second,
++			readings: []time.Duration{0, 21 * time.Hour}, readyPolls: 1, wantPolls: []time.Duration{timeoutMinPoll, timeoutMinPoll},
+ 		},
+ 		{
+-			name: "AMonotonicClockPastTheBoundEndsTheContextThoughTheWallClockWasSetBack", timeout: 35 * time.Minute,
+-			readings: []reading{{monotonic: 36 * time.Minute, wall: -time.Hour}}, wantCause: errTimeoutMinPassed,
++			name: "APollLateByLessThanAPollCountsInFull", timeout: 25 * time.Second,
++			readings: []time.Duration{0, 19 * time.Second}, readyPolls: 1, wantPolls: []time.Duration{timeoutMinPoll, 6 * time.Second},
++		},
++		{
++			name: "AStepOfExactlyOnePollPastItsWaitCountsInFull", timeout: 25 * time.Second,
++			readings: []time.Duration{0, 20 * time.Second}, readyPolls: 1, wantPolls: []time.Duration{timeoutMinPoll, 5 * time.Second},
++		},
++		{
++			name: "AFirstReadingMoreThanAPollInCountsNothing", timeout: 25 * time.Second,
++			readings: []time.Duration{21 * time.Hour}, wantPolls: []time.Duration{timeoutMinPoll},
+ 		},
+ 		{
+ 			name: "ABoundNotYetPassedKeepsTheContextOpen", timeout: 35 * time.Minute,
+-			readings: []reading{{time.Minute, time.Minute}}, readyPolls: 1, wantPolls: []time.Duration{timeoutMinPoll, timeoutMinPoll},
++			readings: []time.Duration{time.Second}, readyPolls: 1, wantPolls: []time.Duration{timeoutMinPoll, timeoutMinPoll},
+ 		},
+ 		{
+ 			name: "TheLastPollWaitsOnlyWhatIsLeft", timeout: 3 * time.Second,
+-			readings: []reading{{time.Second, time.Second}, {3 * time.Second, 3 * time.Second}}, readyPolls: 1,
++			readings: []time.Duration{time.Second, 3 * time.Second}, readyPolls: 1,
+ 			wantPolls: []time.Duration{2 * time.Second}, wantCause: errTimeoutMinPassed,
+ 		},
+ 	}
+@@ -192,9 +199,8 @@ func TestWithTimeoutMin(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			var read atomic.Int32
+-			elapsed := func() (time.Duration, time.Duration) {
+-				at := tt.readings[min(int(read.Add(1))-1, len(tt.readings)-1)]
+-				return at.monotonic, at.wall
++			elapsed := func() time.Duration {
++				return tt.readings[min(int(read.Add(1))-1, len(tt.readings)-1)]
+ 			}
+ 			polls := make(chan time.Duration, len(tt.wantPolls)+1)
+ 			var polled atomic.Int32
+@@ -213,7 +219,17 @@ func TestWithTimeoutMin(t *testing.T) {
+ 
+ 			var got []time.Duration
+ 			for range tt.wantPolls {
+-				got = append(got, <-polls)
++				select {
++				case wait := <-polls:
++					got = append(got, wait)
++				case <-ctx.Done():
++					// Every poll is sent before the context ends, so one still buffered is taken here.
++					select {
++					case wait := <-polls:
++						got = append(got, wait)
++					default:
++					}
++				}
+ 			}
+ 			if tt.wantCause != nil {
+ 				<-ctx.Done()
