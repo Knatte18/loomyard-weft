@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -184,6 +184,52 @@
       "output": "",
       "at": "2026-11-28T17:37:09Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/review-fork-guard-ln-push/_lym/landing/summary.md",
+      "at": "2026-11-28T17:38:45Z",
+      "started_at": "2026-11-28T17:37:09Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T17:37:46.160068365Z",
+          "end": "2026-11-28T17:37:46.16012994Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T17:38:43.773525517Z",
+          "end": "2026-11-28T17:38:43.773582854Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-28T17:37:46.27829225Z",
+          "end": "2026-11-28T17:37:46.278534984Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-11-28T17:37:46.332122122Z",
+          "end": "2026-11-28T17:38:34.933620929Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-11-28T17:38:35.387046851Z",
+          "end": "2026-11-28T17:38:43.41474072Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-28T17:38:43.850263396Z",
+          "end": "2026-11-28T17:38:43.850287782Z"
+        }
+      ]
     }
   ],
   "product": {
