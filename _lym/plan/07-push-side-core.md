@@ -1,27 +1,27 @@
 # Card 7 — push-side-core
 
 **Create:**
-- `plan:internal/fabriccore#OutcomeTakeover` -> `const OutcomeTakeover OutcomeClass = "takeover"`
-- `plan:internal/fabriccore#OutcomeProtected` -> `const OutcomeProtected OutcomeClass = "protected"`
-- `plan:internal/fabriccore#OutcomeProtectedUnrejected` -> `const OutcomeProtectedUnrejected OutcomeClass = "protected_unrejected"`
-- `plan:internal/fabriccore#OutcomeReplayConflict` -> `const OutcomeReplayConflict OutcomeClass = "replay_conflict"`
-- `plan:internal/fabriccore#OutcomeOriginAhead` -> `const OutcomeOriginAhead OutcomeClass = "origin_ahead"`
-- `plan:internal/fabriccore#OutcomeDeferred` -> `const OutcomeDeferred OutcomeClass = "deferred"`
-- `plan:internal/fabriccore#OutcomeRetriesExhausted` -> `const OutcomeRetriesExhausted OutcomeClass = "retries_exhausted"`
-- `plan:internal/fabriccore#FieldPushSide` -> `const FieldPushSide Field = "push_side"`
-- `plan:internal/fabriccore#FieldPushJudgment` -> `const FieldPushJudgment Field = "push_judgment"`
-- `plan:internal/fabriccore#SeamRejectionRetry` -> `const SeamRejectionRetry = "rejection_retry"`
-- `plan:internal/fabriccore#PushSideFacts` -> `type PushSideFacts struct`
-- `plan:internal/fabriccore#PushSide` -> `func PushSide(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#PushVerdict` -> `type PushVerdict struct`
-- `plan:internal/fabriccore#JudgePush` -> `func JudgePush(snapshot Snapshot) PushVerdict`
-- `plan:internal/fabriccore#UnseededBoardRefusal` -> `func UnseededBoardRefusal(facts PushSideFacts) *Refusal`
-- `plan:internal/fabriccore_test#TestPushSide` -> `func TestPushSide(t *testing.T)`
-- `plan:internal/fabricengine#pushJob.read` -> `func (j *pushJob) read(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error`
-- `plan:internal/fabricengine#pushJob.runners` -> `func (j *pushJob) runners(retry func() (deferred bool, err error)) map[fabriccore.ActionKind]actionRunner`
-- `plan:internal/fabricengine#errRetryDeferred` -> `var errRetryDeferred error`
-- `plan:internal/fabricengine_test#TestPushClassified_Snapshot` -> `func TestPushClassified_Snapshot(t *testing.T)`
-- `plan:internal/fabricengine#PushClassifiedSnapshotForTest` -> `func PushClassifiedSnapshotForTest(hubPath, side, path string, opts SyncOptions) (fabriccore.Snapshot, error)`
+- `internal/fabriccore#OutcomeTakeover`
+- `internal/fabriccore#OutcomeProtected`
+- `internal/fabriccore#OutcomeProtectedUnrejected`
+- `internal/fabriccore#OutcomeReplayConflict`
+- `internal/fabriccore#OutcomeOriginAhead`
+- `internal/fabriccore#OutcomeDeferred`
+- `internal/fabriccore#OutcomeRetriesExhausted`
+- `internal/fabriccore#FieldPushSide`
+- `internal/fabriccore#FieldPushJudgment`
+- `internal/fabriccore#SeamRejectionRetry`
+- `internal/fabriccore#PushSideFacts`
+- `internal/fabriccore#PushSide`
+- `internal/fabriccore#PushVerdict`
+- `internal/fabriccore#JudgePush`
+- `internal/fabriccore#UnseededBoardRefusal`
+- `internal/fabriccore_test#TestPushSide`
+- `internal/fabricengine#pushJob.read`
+- `internal/fabricengine#pushJob.runners`
+- `internal/fabricengine#errRetryDeferred`
+- `internal/fabricengine_test#TestPushClassified_Snapshot`
+- `internal/fabricengine#PushClassifiedSnapshotForTest`
 
 **Edit:**
 - `internal/fabricengine#coalescePushSides`

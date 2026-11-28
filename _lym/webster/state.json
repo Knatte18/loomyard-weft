@@ -1,6 +1,6 @@
 {
   "runGuid": "fea4c5cf108ab5d47cb79b8d962a90b6",
-  "planFingerprint": "76923dfa1a05ea1226480a2aa2512cdc7827558bf2a74f1ada519e39187bafc2",
+  "planFingerprint": "58b244c1ad48aa8b341c6236c6df8420ec2dc2c14ce38a4d0946c9d80f1f59b4",
   "planFileHashes": {
     "00-overview.md": "cba8eba5b971f46ef0e91fdf0a94fec948533bbc9f1c8969ffdd118367a54e90",
     "01-core-required-seams.md": "3e869c1c4f85e37bc083d68c0ed52d2c086bacbe7a3c70aff20e7b4718db5fef",
@@ -9,7 +9,7 @@
     "04-origin-reads-seams.md": "6dfd71c33f9152760389d76d6946b0883f8706e1473ecefd4fdae5d61bdbfd62",
     "05-failed-push-core.md": "9360cb736c1e2a3daa6f27bcc36fae518537f494c1ba486d0d5185cdd108b8d9",
     "06-push-lock-holder-core.md": "23810e085e2be8ed89fdb3511d5e193016f5699c94a7f9746e433c9e001b7a12",
-    "07-push-side-core.md": "9eab8616fc1c2027100d9e5a4817897d4f43ed79c2fdd1ff2f077959817951f5",
+    "07-push-side-core.md": "d02f0ad87aaea0dd1c842a50695f2d59b19eda5d089ee1de9b7cedefc4d9d96d",
     "08-pair-push-core.md": "2efe01c60f8f2ea4138390314069538a26be4edf30824a81847731313871a09e",
     "09-origin-judge-core.md": "eccb1dbe5ae157a4a86b49a9b3df5210f13ae4fca506807ac2619ece5ae07f16",
     "10-origin-ended-core.md": "9b633fa46c618bee4654e96d04b7c98b43924ff893f32ce0e5523493ca377d3a",
@@ -529,18 +529,37 @@
         "07-push-side-core"
       ],
       "cardHashes": {
-        "07-push-side-core": "9eab8616fc1c2027100d9e5a4817897d4f43ed79c2fdd1ff2f077959817951f5"
+        "07-push-side-core": "d02f0ad87aaea0dd1c842a50695f2d59b19eda5d089ee1de9b7cedefc4d9d96d"
       },
       "startSha": "5b1121f7ab4cf16be74e96ee6dfdf4334d8d4091",
       "kind": "fork",
       "spawnedAt": "2026-11-28T17:15:40Z",
       "sessionId": "dacc6059-b7fb-493f-a0d3-1e7ef648a403",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-push-side-core",
+        "status": "done",
+        "head_sha": "21cf492364faa3f141b79a13077877451b2fceb4",
+        "deviations": [
+          "internal/fabriccore/pushside.go",
+          "internal/fabricengine/pushclassified.go",
+          "internal/fabricengine/pushdeferral_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "21cf492364faa3f141b79a13077877451b2fceb4"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-ad313da487ed509b2.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-ad313da487ed509b2.jsonl"
+      ]
     }
   },
-  "currentBatch": 7,
+  "currentBatch": 0,
   "masterStrand": "7099519bb1a6bd9665ae79f593b641af",
   "masterSessionId": "dacc6059-b7fb-493f-a0d3-1e7ef648a403",
   "masterEngine": "claude",
@@ -551,6 +570,7 @@
   "seenForkTranscripts": [
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a00f46a6222a0e445.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a748cfec567aa6f1c.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-aa99e7ef116945ce8.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-aa99e7ef116945ce8.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-ad313da487ed509b2.jsonl"
   ]
 }
