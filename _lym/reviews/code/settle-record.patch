@@ -1,0 +1,1522 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index bd656ca60..6f4e23456 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -346,7 +346,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/failuretrace/        traces a failed Parent-Align or Finalize verify log to the plan cards, batch commit ranges and untraced locations the landing failure record carries
+ ├── internal/darnengine/          the darn recipe's hub-wide `darn.yaml` config and the verify command every darn verify reads
+ ├── internal/desktophook/         the hub-wide `desktop.yaml` config with its window placement keys, the machine's window command, run after `lym reed window` and `lym ide` open a window and cancellable by its caller, and the machine's added status-bar buttons
+-├── internal/kwinplace/           the KWin and kscreen boundary and the flow that places a terminal window on a KDE Plasma desktop
++├── internal/kwinplace/           the KWin and kscreen boundary, the flow that places a terminal window on a KDE Plasma desktop, and the retile that puts a hub's windows back in their places
+ ├── internal/desktoplauncher/     the desktop launchers that run `lym machine start`, one per hub and one for every hub: a `.desktop` file on Linux, a `.cmd` file on the Windows desktop, through `wsl.exe` under WSL, and the sole namer of where they live
+ ├── internal/samplerengine/       the sampler recipe's hub-wide `sampler.yaml` config
+ ├── internal/heddleengine/        heddle's instruction layers, the one lym ships in its binary and the repository's `heddle.json`, their rendering into a worktree's CLAUDE and AGENTS files, its `.claude/settings.local.json` and a session's system prompt, the Bolt checkout's `HEDDLE.md` overview of every entry, and the hub-wide `heddle.yaml` that turns the hub's overrides of shipped entries on
+diff --git a/internal/kwinplace/apply.js b/internal/kwinplace/apply.js
+index 7cd3396ca..467d5c280 100644
+--- a/internal/kwinplace/apply.js
++++ b/internal/kwinplace/apply.js
+@@ -1,4 +1,4 @@
+-// apply.js moves one window to a desktop of the tiling output, builds that desktop's grid,
++// apply.js moves the told windows to a desktop of the tiling output, builds that desktop's grid,
+ // snaps the told windows into its zones and reports the result to the journal.
+ // Each line is the marker, the run id, a kind and one JSON object; the "end" line is the last.
+ 
+@@ -129,11 +129,13 @@ const input = __LYM_KWINPLACE_INPUT__;
+         byId[String(w.internalId)] = w;
+     });
+ 
+-    const placed = byId[input.placed];
+-    if (placed) {
+-        placed.desktops = [target];
+-        workspace.sendClientToScreen(placed, output);
+-    }
++    input.moved.forEach(function (id) {
++        const w = byId[id];
++        if (w) {
++            w.desktops = [target];
++            workspace.sendClientToScreen(w, output);
++        }
++    });
+ 
+     const root = workspace.rootTile(output, target);
+     buildGrid(root, input.rows, input.cols);
+diff --git a/internal/kwinplace/contract_test.go b/internal/kwinplace/contract_test.go
+index 6f04b9ddb..85fa9a824 100644
+--- a/internal/kwinplace/contract_test.go
++++ b/internal/kwinplace/contract_test.go
+@@ -185,7 +185,7 @@ func TestContract_TheRealKWinAnswersAsRecorded(t *testing.T) {
+ 	}
+ }
+ 
+-// TestContract_TheRealKWinAppliesAsRecorded moves a throwaway window onto a desktop that is not current.
++// TestContract_TheRealKWinAppliesAsRecorded moves two throwaway windows onto a desktop that is not current.
+ // It builds a grid there, replacing that desktop's grid, so run it only on purpose:
+ //
+ //	lym gate test --tier 3 ./internal/kwinplace -- -run TestContract_TheRealKWinAppliesAsRecorded
+@@ -203,34 +203,37 @@ func TestContract_TheRealKWinAppliesAsRecorded(t *testing.T) {
+ 		t.Fatalf("ReadTilingOutput() error = %v", err)
+ 	}
+ 
+-	title := "kwinplace-contract-" + randomRunID()
+-	window := exec.Command("konsole", "--separate", "-p", "tabtitle="+title, "-e", "sleep", "120")
+-	if err := window.Start(); err != nil {
+-		t.Fatal(err)
+-	}
+-	t.Cleanup(func() {
+-		proc.KillPID(window.Process.Pid)
+-		window.Wait()
+-	})
+-
+ 	var snapshot Snapshot
+-	var placed Window
+-	deadline := time.Now().Add(30 * time.Second)
+-	for placed.InternalID == "" {
+-		if time.Now().After(deadline) {
+-			t.Fatal("the throwaway window never appeared in KWin")
+-		}
+-		time.Sleep(time.Second)
+-		snapshot, _, err = runner.Query(ctx, tilingOutput, time.Now(), time.Minute)
+-		if err != nil {
+-			t.Fatalf("Query() error = %v", err)
++	openThrowaway := func() Window {
++		t.Helper()
++		title := "kwinplace-contract-" + randomRunID()
++		window := exec.Command("konsole", "--separate", "-p", "tabtitle="+title, "-e", "sleep", "120")
++		if err := window.Start(); err != nil {
++			t.Fatal(err)
+ 		}
+-		for _, w := range snapshot.Windows {
+-			if w.Matches(window.Process.Pid, title) {
+-				placed = w
++		t.Cleanup(func() {
++			proc.KillPID(window.Process.Pid)
++			window.Wait()
++		})
++		deadline := time.Now().Add(30 * time.Second)
++		for {
++			if time.Now().After(deadline) {
++				t.Fatal("the throwaway window never appeared in KWin")
++			}
++			time.Sleep(time.Second)
++			snapshot, _, err = runner.Query(ctx, tilingOutput, time.Now(), time.Minute)
++			if err != nil {
++				t.Fatalf("Query() error = %v", err)
++			}
++			for _, w := range snapshot.Windows {
++				if w.Matches(window.Process.Pid, title) {
++					return w
++				}
+ 			}
+ 		}
+ 	}
++	placed := []Window{openThrowaway(), openThrowaway()}
++	ids := []string{placed[0].InternalID, placed[1].InternalID}
+ 
+ 	target := ""
+ 	for _, desktop := range snapshot.Desktops {
+@@ -244,8 +247,8 @@ func TestContract_TheRealKWinAppliesAsRecorded(t *testing.T) {
+ 		Desktop:      target,
+ 		Rows:         1,
+ 		Cols:         2,
+-		Zones:        []string{placed.InternalID, ""},
+-		Placed:       placed.InternalID,
++		Zones:        ids,
++		Moved:        ids,
+ 	}
+ 	lines, err := runner.runScript(ctx, func(runID string) string { return ApplyScript(runID, order) }, time.Minute)
+ 	if err != nil {
+@@ -277,12 +280,14 @@ func TestContract_TheRealKWinAppliesAsRecorded(t *testing.T) {
+ 	}) {
+ 		t.Errorf("no tiles line carries a padding: %q", lines)
+ 	}
+-	i := slices.IndexFunc(report.Windows, func(w AppliedWindow) bool { return w.InternalID == placed.InternalID })
+-	if i < 0 {
+-		t.Fatalf("the placed window is not reported")
+-	}
+-	got := report.Windows[i]
+-	if !slices.Equal(got.Desktops, []string{target}) || got.Frame == (Rect{}) || got.Zone != 0 || !got.Tiled {
+-		t.Errorf("placed window = %+v; want it on %s alone with a frame, tiled in zone 0", got, target)
++	for zone, id := range ids {
++		i := slices.IndexFunc(report.Windows, func(w AppliedWindow) bool { return w.InternalID == id })
++		if i < 0 {
++			t.Fatalf("moved window %d is not reported", zone)
++		}
++		got := report.Windows[i]
++		if !slices.Equal(got.Desktops, []string{target}) || got.Frame == (Rect{}) || got.Zone != zone || !got.Tiled {
++			t.Errorf("moved window %d = %+v; want it on %s alone with a frame, tiled in zone %d", zone, got, target, zone)
++		}
+ 	}
+ }
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index 7bfad4bb6..14db58ec8 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -1,7 +1,7 @@
+ // doc.go carries the package-level doc comment for internal/kwinplace.
+ 
+-// Package kwinplace places a terminal window on a KDE Plasma desktop.
+-// It owns the KWin and kscreen boundary and the placement flow.
++// Package kwinplace places a terminal window on a KDE Plasma desktop, and puts a hub's windows back in their places.
++// It owns the KWin and kscreen boundary, the placement flow and the retile.
+ //
+ // It reaches KWin only by loading a generated script through qdbus6.
+ // A script returns nothing to its caller, so each script logs marker lines carrying a run id, ending with an end marker,
+@@ -38,4 +38,13 @@
+ //
+ // A placement runs in a detached process of its own, which Spawn starts,
+ // so the verb that opened the window returns at once.
++//
++// A retile, run by hand, puts the hub's open windows back on their home desktops under the same placement lock.
++// It rebuilds each home desktop's grid with the hub's windows homed there first, in order-key order.
++// That desktop's other windows follow as they stand, and a desktop whose grid already stands so is left untouched.
++// It leaves a window where it is while its placement runs or when its worktree's mode is off or cannot be read.
++// It also leaves a window that is minimized, has no home that is still a desktop, or whose home has no zone left for it.
++// A window that did not get to its home may still sit on a desktop whose grid was built.
++// It is put back into that grid while the grid has a zone for it.
++// It changes no home and no order key, so a window moved by hand that a later placement rehomed stays where it was moved.
+ package kwinplace
+diff --git a/internal/kwinplace/flow.go b/internal/kwinplace/flow.go
+index 7226fef70..08fb99628 100644
+--- a/internal/kwinplace/flow.go
++++ b/internal/kwinplace/flow.go
+@@ -280,7 +280,7 @@ func (f Flow) placeLocked(ctx context.Context, run *flowRun, needsAnchor *bool,
+ 		Rows:         plan.Grid.Rows,
+ 		Cols:         plan.Grid.Cols,
+ 		Zones:        plan.Zones,
+-		Placed:       plan.Placed,
++		Moved:        []string{plan.Placed},
+ 	})
+ 	if err != nil {
+ 		return false, err
+diff --git a/internal/kwinplace/flow_test.go b/internal/kwinplace/flow_test.go
+index d228501a3..9dd7b26fa 100644
+--- a/internal/kwinplace/flow_test.go
++++ b/internal/kwinplace/flow_test.go
+@@ -132,7 +132,7 @@ func newFlowHarness(t *testing.T) *flowHarness {
+ 			if h.report != nil {
+ 				return h.report(order)
+ 			}
+-			return ApplyReport{Windows: []AppliedWindow{{InternalID: order.Placed, Desktops: []string{order.Desktop}}}}, nil
++			return movedReport(order)
+ 		},
+ 		ReadTilingOutput: func(context.Context) (string, error) { return "DP", nil },
+ 		afterPlace: func(ctx context.Context) error {
+@@ -160,6 +160,15 @@ func newFlowHarness(t *testing.T) *flowHarness {
+ 	return h
+ }
+ 
++// movedReport answers an apply with every moved window on the order's desktop.
++func movedReport(order ApplyOrder) (ApplyReport, error) {
++	var report ApplyReport
++	for _, id := range order.Moved {
++		report.Windows = append(report.Windows, AppliedWindow{InternalID: id, Desktops: []string{order.Desktop}})
++	}
++	return report, nil
++}
++
+ // seed writes one entry to the places file.
+ func (h *flowHarness) seed(entry Entry) {
+ 	h.t.Helper()
+@@ -266,7 +275,7 @@ func TestFlow_Place(t *testing.T) {
+ 			t.Fatalf("Place() error = %v", err)
+ 		}
+ 		h.wantEnded(1)
+-		want := ApplyOrder{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 1, Zones: []string{"w1"}, Placed: "w1"}
++		want := ApplyOrder{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 1, Zones: []string{"w1"}, Moved: []string{"w1"}}
+ 		if got := h.applies[0]; fmt.Sprint(got) != fmt.Sprint(want) {
+ 			t.Errorf("apply order = %+v; want %+v", got, want)
+ 		}
+diff --git a/internal/kwinplace/retile.go b/internal/kwinplace/retile.go
+new file mode 100644
+index 000000000..26919f566
+--- /dev/null
++++ b/internal/kwinplace/retile.go
+@@ -0,0 +1,454 @@
++// retile.go puts a hub's open windows back on their home desktops and in their zones, run by hand.
++
++package kwinplace
++
++import (
++	"cmp"
++	"context"
++	"errors"
++	"fmt"
++	"maps"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// Why a retile does not place an open window.
++const (
++	reasonPlacing   = "its placement is still running"
++	reasonOff       = "window placement is off for its worktree"
++	reasonMinimized = "it is minimized"
++	reasonNoHome    = "it has no home desktop"
++	reasonHomeGone  = "its home desktop no longer exists"
++	reasonFull      = "its home desktop has no zone left for it"
++	reasonNotLanded = "KWin did not put it on its home desktop"
++)
++
++// RetileRequest is a hub whose open windows go back to their remembered places.
++type RetileRequest struct {
++	// BoltDir is the hub's Bolt checkout, under which the remembered places are kept.
++	BoltDir string
++	// MinTileWidth and MinTileHeight are the smallest zone a grid may have, both positive.
++	MinTileWidth  int
++	MinTileHeight int
++	// Mode returns the window placement mode in force for the window of a worktree: off, same or next.
++	Mode func(worktree string) (string, error)
++}
++
++// RetiledWindow is a window of the hub that sits in its zone on its home desktop.
++type RetiledWindow struct {
++	Worktree string `json:"worktree"`
++	// Desktop is the name of the window's home desktop.
++	Desktop string `json:"desktop"`
++}
++
++// UnplacedWindow is an open window of the hub that a retile did not place on its home, and why.
++type UnplacedWindow struct {
++	Worktree string `json:"worktree"`
++	Reason   string `json:"reason"`
++}
++
++// RetileReport is what a retile did with each open window of the hub.
++// A window whose worktree has an entry in the places file but whose window is not open is in none of the lists.
++type RetileReport struct {
++	// Retiled holds the windows put in their zones on desktops whose grid was built anew.
++	Retiled []RetiledWindow `json:"retiled"`
++	// InPlace holds the windows of desktops whose grid already stood as the retile would build it.
++	InPlace []RetiledWindow `json:"in_place"`
++	// NotPlaced holds the windows not placed on their homes.
++	NotPlaced []UnplacedWindow `json:"not_placed"`
++}
++
++// homeGrid is the grid a retile builds on one home desktop.
++type homeGrid struct {
++	desktop Desktop
++	order   ApplyOrder
++	// members are the hub's windows the grid holds, in zone order.
++	members []homedWindow
++	// inPlace reports that the desktop's grid already stands as order would build it.
++	inPlace bool
++}
++
++// homedWindow is an open window of the hub that goes back to its home desktop.
++type homedWindow struct {
++	worktree string
++	entry    Entry
++	window   Window
++}
++
++// Retile puts each open window of the hub back on its home desktop, tiled in its zone in order-key order.
++// It holds the placement lock throughout, so no placement runs between its query and its applies.
++// Each home desktop's grid holds the hub's windows homed there first, then the desktop's other windows as they stand;
++// a window of no hub's entry is never moved off its desktop.
++// A desktop whose grid already holds its windows so is left untouched.
++// A window is left where it is when its placement is still running or its worktree's mode is off or cannot be read.
++// It is also left when it is minimized, has no home that is still a desktop, or has a home with no zone left for it.
++// A window already on its home keeps its zone there over one coming from another desktop.
++// An error from the screen, the lock or the query means no window was placed.
++// A ctx that ends during the applies is returned with the report of what was done until then.
++// An apply that fails leaves that desktop's windows unplaced, naming the failure,
++// and the other desktops are still retiled.
++// A window that did not get to its home may still sit on a desktop whose grid was built.
++// It is put back into that grid after the desktop's other windows.
++// Its reason says so when the grid has no zone for it.
++// The windows put on their home are recorded as last seen there; no home or order key changes.
++func (f Flow) Retile(ctx context.Context, req RetileRequest) (RetileReport, error) {
++	tilingOutput, err := f.ReadTilingOutput(ctx)
++	if err != nil {
++		return RetileReport{}, fmt.Errorf("kwinplace: read the tiling screen: %w", err)
++	}
++	held, taken, err := acquireWithin(ctx, f.lockPath, f.lockWait, f.acquireLock)
++	if err != nil {
++		return RetileReport{}, fmt.Errorf("kwinplace: placement lock: %w", err)
++	}
++	if !taken {
++		return RetileReport{}, fmt.Errorf("kwinplace: placement lock %s not free within %s of waiting", f.lockPath, f.lockWait)
++	}
++	defer func() {
++		if err := held.Release(); err != nil {
++			logger.Warn("kwinplace: placement lock not released", "path", f.lockPath, "error", err)
++		}
++	}()
++
++	snap, _, err := f.Query(ctx, tilingOutput, f.now(), defaultScriptLockWait)
++	if err != nil {
++		return RetileReport{}, err
++	}
++	if !snap.PerDesktopTiling {
++		return RetileReport{}, errors.New("kwinplace: retiling is unsupported: KWin does not tile each desktop on its own")
++	}
++	screen := slices.IndexFunc(snap.Outputs, func(o Output) bool { return o.Name == tilingOutput })
++	if screen < 0 {
++		return RetileReport{}, fmt.Errorf("kwinplace: KWin reports no output %q", tilingOutput)
++	}
++	capacity := Capacity(snap.Outputs[screen].Geometry, req.MinTileWidth, req.MinTileHeight)
++
++	path := PlacesPath(req.BoltDir)
++	grids, moving, unplaced := planRetile(snap, ReadPlaces(path), tilingOutput, capacity, req.Mode)
++	report := RetileReport{Retiled: []RetiledWindow{}, InPlace: []RetiledWindow{}, NotPlaced: unplaced}
++	var landed []homedWindow
++	// Deferred after the lock's release, so it runs before it, however the applies end.
++	defer func() {
++		if err := recordRetiled(path, landed, tilingOutput); err != nil {
++			logger.Warn("kwinplace: retiled windows not recorded", "error", err)
++		}
++	}()
++
++	// applied holds the grids KWin built, and stranded the windows that did not get to their home.
++	var applied []homeGrid
++	var stranded []homedWindow
++	for _, grid := range grids {
++		if grid.inPlace {
++			report.InPlace = append(report.InPlace, retiledWindows(grid)...)
++			continue
++		}
++		applyReport, err := f.Apply(ctx, grid.order)
++		if err != nil {
++			if ctxErr := ctx.Err(); ctxErr != nil {
++				return report, ctxErr
++			}
++			for _, member := range grid.members {
++				report.NotPlaced = append(report.NotPlaced, UnplacedWindow{Worktree: member.worktree, Reason: err.Error()})
++			}
++			stranded = append(stranded, grid.members...)
++			continue
++		}
++		applied = append(applied, grid)
++		for _, member := range grid.members {
++			if !landedOn(applyReport, member.window.InternalID, grid.desktop.ID) {
++				report.NotPlaced = append(report.NotPlaced, UnplacedWindow{Worktree: member.worktree, Reason: reasonNotLanded})
++				stranded = append(stranded, member)
++				continue
++			}
++			report.Retiled = append(report.Retiled, RetiledWindow{Worktree: member.worktree, Desktop: grid.desktop.Name})
++			landed = append(landed, member)
++		}
++	}
++
++	if len(stranded) > 0 && len(applied) > 0 {
++		if err := f.putBack(ctx, snap, tilingOutput, capacity, applied, stranded, moving, report.NotPlaced); err != nil {
++			return report, err
++		}
++	}
++	return report, nil
++}
++
++// putBack builds again each applied grid whose desktop a stranded window still sits on, with that window in it.
++// It adds to the window's reason in unplaced when the window gets no zone back.
++// The only error it returns is that of an ended ctx.
++// snap is the one the grids were planned from, and moving holds the internal ids of the windows they hold.
++func (f Flow) putBack(ctx context.Context, snap Snapshot, tilingOutput string, capacity Grid, applied []homeGrid, stranded []homedWindow, moving map[string]bool, unplaced []UnplacedWindow) error {
++	// A failed apply may have moved its windows all the same, so where they sit is read again.
++	fresh, _, err := f.Query(ctx, tilingOutput, f.now(), defaultScriptLockWait)
++	switch {
++	case ctx.Err() != nil:
++		return ctx.Err()
++	case err != nil:
++		logger.Warn("kwinplace: windows not read again, taking them to sit where they did", "error", err)
++	default:
++		snap = fresh
++	}
++
++	givenBack := map[string]bool{}
++	for _, window := range stranded {
++		delete(moving, window.window.InternalID)
++		givenBack[window.window.InternalID] = true
++	}
++	for _, grid := range applied {
++		var back []homedWindow
++		for _, window := range stranded {
++			if slices.ContainsFunc(snap.Windows, func(w Window) bool {
++				return w.InternalID == window.window.InternalID && sitsOn(w, grid.desktop.ID, tilingOutput)
++			}) {
++				back = append(back, window)
++			}
++		}
++		if len(back) == 0 {
++			continue
++		}
++		// Never nil: the apply script reads a list.
++		moved := []string{}
++		for _, member := range grid.members {
++			if moving[member.window.InternalID] {
++				moved = append(moved, member.window.InternalID)
++			}
++		}
++		order := gridOrder(snap, grid.desktop.ID, tilingOutput, capacity, moved, moving, givenBack)
++		applyReport, err := f.Apply(ctx, order)
++		if ctx.Err() != nil {
++			return ctx.Err()
++		}
++		for _, window := range back {
++			id := window.window.InternalID
++			var more string
++			switch {
++			case err != nil:
++				more = "; the grid of the desktop it sits on was not built again around it: " + err.Error()
++			case !slices.Contains(order.Zones, id):
++				more = "; the desktop it sits on has no zone left for it"
++			case !slices.ContainsFunc(applyReport.Windows, func(w AppliedWindow) bool { return w.InternalID == id && w.Tiled }):
++				more = "; KWin did not tile it again where it sits"
++			default:
++				continue
++			}
++			i := slices.IndexFunc(unplaced, func(u UnplacedWindow) bool { return u.Worktree == window.worktree })
++			unplaced[i].Reason += more
++		}
++	}
++	return nil
++}
++
++// landedOn reports whether the apply report shows the window id on desktop alone.
++func landedOn(report ApplyReport, id, desktop string) bool {
++	return slices.ContainsFunc(report.Windows, func(w AppliedWindow) bool {
++		return w.InternalID == id && slices.Equal(w.Desktops, []string{desktop})
++	})
++}
++
++// planRetile returns, in desktop order, the grid of each home desktop that has a window of the hub to hold.
++// It also returns the internal ids of the windows those grids hold.
++// Its last result lists the open windows of the hub that are left where they are.
++func planRetile(snap Snapshot, places Places, tilingOutput string, capacity Grid, mode func(string) (string, error)) ([]homeGrid, map[string]bool, []UnplacedWindow) {
++	unplaced := []UnplacedWindow{}
++	byHome := map[string][]homedWindow{}
++	// moving holds the internal id of every window of the hub that a grid holds.
++	moving := map[string]bool{}
++	for _, worktree := range slices.Sorted(maps.Keys(places)) {
++		entry := places[worktree]
++		window, open := windowIn(snap, entry.PID, entry.Title)
++		if !open {
++			continue
++		}
++		if reason := leftReason(snap, entry, window, mode); reason != "" {
++			unplaced = append(unplaced, UnplacedWindow{Worktree: worktree, Reason: reason})
++			continue
++		}
++		byHome[entry.Home] = append(byHome[entry.Home], homedWindow{worktree: worktree, entry: entry, window: window})
++		moving[window.InternalID] = true
++	}
++
++	desktops := slices.SortedFunc(slices.Values(snap.Desktops), func(a, b Desktop) int { return cmp.Compare(a.Order, b.Order) })
++	for _, members := range byHome {
++		slices.SortFunc(members, func(a, b homedWindow) int {
++			return cmp.Or(cmp.Compare(a.entry.OrderKey, b.entry.OrderKey), cmp.Compare(a.worktree, b.worktree))
++		})
++	}
++	// A window that its full home leaves out stays where it sits and takes room there,
++	// so the homes are trimmed until none changes.
++	for trimmed := true; trimmed; {
++		trimmed = false
++		for _, desktop := range desktops {
++			members := byHome[desktop.ID]
++			room := max(0, capacity.Rows*capacity.Cols-len(otherWindows(snap, desktop.ID, tilingOutput, moving)))
++			if len(members) <= room {
++				continue
++			}
++			kept, left := trimToRoom(members, room, desktop.ID, tilingOutput)
++			byHome[desktop.ID] = kept
++			for _, member := range left {
++				delete(moving, member.window.InternalID)
++				unplaced = append(unplaced, UnplacedWindow{Worktree: member.worktree, Reason: reasonFull})
++			}
++			trimmed = true
++		}
++	}
++
++	var grids []homeGrid
++	for _, desktop := range desktops {
++		members := byHome[desktop.ID]
++		if len(members) == 0 {
++			continue
++		}
++		var moved []string
++		for _, member := range members {
++			moved = append(moved, member.window.InternalID)
++		}
++		order := gridOrder(snap, desktop.ID, tilingOutput, capacity, moved, moving, nil)
++		grids = append(grids, homeGrid{
++			desktop: desktop,
++			order:   order,
++			members: members,
++			inPlace: gridStands(snap.Tiles[desktop.ID], order.Zones, members, desktop.ID, tilingOutput),
++		})
++	}
++	return grids, moving, unplaced
++}
++
++// trimToRoom splits the members of a home, in zone order, into the room of them it keeps and the rest.
++// Members already on the home are kept first, and the kept ones stay in zone order.
++func trimToRoom(members []homedWindow, room int, desktop, tilingOutput string) (kept, left []homedWindow) {
++	var sitting, coming []homedWindow
++	for _, member := range members {
++		if sitsOn(member.window, desktop, tilingOutput) {
++			sitting = append(sitting, member)
++		} else {
++			coming = append(coming, member)
++		}
++	}
++	left = append(sitting, coming...)[room:]
++	for _, member := range members {
++		if !slices.ContainsFunc(left, func(l homedWindow) bool { return l.worktree == member.worktree }) {
++			kept = append(kept, member)
++		}
++	}
++	return kept, left
++}
++
++// sitsOn reports whether the window is on the tiling output and on desktop alone.
++func sitsOn(window Window, desktop, tilingOutput string) bool {
++	return window.Output == tilingOutput && slices.Equal(window.Desktops, []string{desktop})
++}
++
++// otherWindows returns the windows that take up room on desktop beside the ones moving names.
++func otherWindows(snap Snapshot, desktop, tilingOutput string, moving map[string]bool) []Window {
++	var others []Window
++	for _, window := range snap.Windows {
++		if !moving[window.InternalID] && !window.Minimized && sitsOn(window, desktop, tilingOutput) {
++			others = append(others, window)
++		}
++	}
++	return others
++}
++
++// gridOrder returns the apply of desktop's grid: the moved windows first, then its other windows as they stand.
++// The other windows givenBack names come last.
++// The grid has no more zones than capacity, so windows past it get none.
++func gridOrder(snap Snapshot, desktop, tilingOutput string, capacity Grid, moved []string, moving, givenBack map[string]bool) ApplyOrder {
++	zones := slices.Clone(moved)
++	var last []string
++	for _, id := range CurrentOrder(snap.Tiles[desktop], otherWindows(snap, desktop, tilingOutput, moving)) {
++		if givenBack[id] {
++			last = append(last, id)
++			continue
++		}
++		zones = append(zones, id)
++	}
++	zones = append(zones, last...)
++	zones = zones[:min(len(zones), capacity.Rows*capacity.Cols)]
++	grid := GridFor(len(zones), capacity)
++	for len(zones) < grid.Rows*grid.Cols {
++		zones = append(zones, "")
++	}
++	return ApplyOrder{
++		TilingOutput: tilingOutput,
++		Desktop:      desktop,
++		Rows:         grid.Rows,
++		Cols:         grid.Cols,
++		Zones:        zones,
++		Moved:        moved,
++	}
++}
++
++// leftReason returns why the open window of entry stays where it is, "" when it goes back to its home.
++func leftReason(snap Snapshot, entry Entry, window Window, mode func(string) (string, error)) string {
++	if !entry.Settled() {
++		return reasonPlacing
++	}
++	inForce, err := mode(entry.Worktree)
++	switch {
++	case err != nil:
++		return err.Error()
++	case inForce == beamsetting.WindowPlacementOff:
++		return reasonOff
++	case window.Minimized:
++		return reasonMinimized
++	case entry.Home == "":
++		return reasonNoHome
++	case !snap.hasDesktop(entry.Home):
++		return reasonHomeGone
++	}
++	return ""
++}
++
++// gridStands reports whether tiles already hold zones one window to a zone, with every member on desktop alone.
++// A one by one grid has no leaf zone to read, so it never stands.
++func gridStands(tiles []Tile, zones []string, members []homedWindow, desktop, tilingOutput string) bool {
++	if len(zones) < 2 || len(tiles) != len(zones) {
++		return false
++	}
++	for _, member := range members {
++		if !sitsOn(member.window, desktop, tilingOutput) {
++			return false
++		}
++	}
++	for i, id := range zones {
++		if id == "" {
++			if len(tiles[i].Windows) != 0 {
++				return false
++			}
++			continue
++		}
++		if !slices.Equal(tiles[i].Windows, []string{id}) {
++			return false
++		}
++	}
++	return true
++}
++
++func retiledWindows(grid homeGrid) []RetiledWindow {
++	windows := make([]RetiledWindow, 0, len(grid.members))
++	for _, member := range grid.members {
++		windows = append(windows, RetiledWindow{Worktree: member.worktree, Desktop: grid.desktop.Name})
++	}
++	return windows
++}
++
++// recordRetiled records each window put on its home as last seen there, on the tiling output.
++// An entry that has since taken a newer window is left unchanged.
++func recordRetiled(path string, landed []homedWindow, tilingOutput string) error {
++	if len(landed) == 0 {
++		return nil
++	}
++	return writePlaces(path, func(places Places) Places {
++		for _, member := range landed {
++			entry, found := places[member.worktree]
++			if !found || entry.PID != member.entry.PID {
++				continue
++			}
++			entry.LastDesktop, entry.Output = member.entry.Home, tilingOutput
++			places[member.worktree] = entry
++		}
++		return places
++	})
++}
+diff --git a/internal/kwinplace/retile_test.go b/internal/kwinplace/retile_test.go
+new file mode 100644
+index 000000000..b02722ec8
+--- /dev/null
++++ b/internal/kwinplace/retile_test.go
+@@ -0,0 +1,435 @@
++// retile_test.go pins the retile's grids, report, records and lock over hand-built snapshots.
++
++package kwinplace
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/google/go-cmp/cmp"
++)
++
++// retile runs the harness's flow over its hub, with mode answering each worktree's mode; nil answers same for all.
++func (h *flowHarness) retile(mode func(worktree string) (string, error)) (RetileReport, error) {
++	h.t.Helper()
++	return h.retileWithin(context.Background(), mode)
++}
++
++// retileWithin is retile under ctx.
++func (h *flowHarness) retileWithin(ctx context.Context, mode func(worktree string) (string, error)) (RetileReport, error) {
++	h.t.Helper()
++	if mode == nil {
++		mode = func(string) (string, error) { return "same", nil }
++	}
++	return h.flow.Retile(ctx, RetileRequest{
++		BoltDir:       h.req.BoltDir,
++		MinTileWidth:  h.req.MinTileWidth,
++		MinTileHeight: h.req.MinTileHeight,
++		Mode:          mode,
++	})
++}
++
++// wantReport checks the retile's report and that it ran the applies want names, in order.
++func (h *flowHarness) wantReport(got RetileReport, err error, want RetileReport, applies []ApplyOrder) {
++	h.t.Helper()
++	if err != nil {
++		h.t.Fatalf("Retile() error = %v", err)
++	}
++	for _, list := range []*[]RetiledWindow{&want.Retiled, &want.InPlace} {
++		if *list == nil {
++			*list = []RetiledWindow{}
++		}
++	}
++	if want.NotPlaced == nil {
++		want.NotPlaced = []UnplacedWindow{}
++	}
++	if diff := cmp.Diff(want, got); diff != "" {
++		h.t.Errorf("Retile() report mismatch (-want +got):\n%s", diff)
++	}
++	if diff := cmp.Diff(applies, h.applies); diff != "" {
++		h.t.Errorf("Retile() applies mismatch (-want +got):\n%s", diff)
++	}
++}
++
++func TestFlow_Retile(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	run := func(name string, body func(t *testing.T, h *flowHarness)) {
++		t.Run(name, func(t *testing.T) {
++			t.Parallel()
++			body(t, newFlowHarness(t))
++		})
++	}
++
++	run("ADriftedWindowGoesBackToItsZone", func(t *testing.T, h *flowHarness) {
++		// Window 1 has left its home d2 for d1; window 100 is no window of the hub.
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d2"), planWindow(100, "d2")}
++		h.seed(homed(1, "d2", 1))
++		h.seed(homed(2, "d2", 0))
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t2", "B1"}, {"t1", "B1"}}},
++			[]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 3, Zones: []string{"w2", "w1", "w100"}, Moved: []string{"w2", "w1"}}})
++		if entry := ReadPlaces(h.path)["t1"]; entry.LastDesktop != "d2" || entry.Output != "DP" || entry.Home != "d2" || entry.OrderKey != 1 {
++			t.Errorf("entry = %+v; want last seen on d2 on DP, still homed on d2 under key 1", entry)
++		}
++	})
++
++	run("AStandingGridIsLeftUntouched", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(1, "d2"), planWindow(2, "d2")}
++		h.tiles = map[string][]Tile{"d2": {{Windows: []string{"w2"}}, {Windows: []string{"w1"}}}}
++		h.seed(homed(1, "d2", 1))
++		h.seed(homed(2, "d2", 0))
++		got, err := h.retile(nil)
++		h.wantReport(got, err, RetileReport{InPlace: []RetiledWindow{{"t2", "B1"}, {"t1", "B1"}}}, nil)
++	})
++
++	run("AGridOutOfOrderIsBuiltAgain", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(1, "d2"), planWindow(2, "d2")}
++		h.tiles = map[string][]Tile{"d2": {{Windows: []string{"w1"}}, {Windows: []string{"w2"}}}}
++		h.seed(homed(1, "d2", 1))
++		h.seed(homed(2, "d2", 0))
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t2", "B1"}, {"t1", "B1"}}},
++			[]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 2, Zones: []string{"w2", "w1"}, Moved: []string{"w2", "w1"}}})
++	})
++
++	run("AWindowOnAnotherHomeLeavesThatDesktopsGrid", func(t *testing.T, h *flowHarness) {
++		// Window 1 sits on d2 but is homed on d3, so d2's grid holds window 2 alone.
++		h.windows = []Window{planWindow(1, "d2"), planWindow(2, "d2")}
++		h.seed(homed(1, "d3", 0))
++		h.seed(homed(2, "d2", 0))
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t2", "B1"}, {"t1", "B2"}}},
++			[]ApplyOrder{
++				{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 1, Zones: []string{"w2"}, Moved: []string{"w2"}},
++				{TilingOutput: "DP", Desktop: "d3", Rows: 1, Cols: 1, Zones: []string{"w1"}, Moved: []string{"w1"}},
++			})
++	})
++
++	run("WindowsLeftWhereTheyAreAreNamed", func(t *testing.T, h *flowHarness) {
++		minimized := planWindow(3, "d1")
++		minimized.Minimized = true
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d1"), minimized, planWindow(4, "d1"), planWindow(5, "d1"), planWindow(6, "d1")}
++		h.seed(Entry{Worktree: "t1", PID: 1, Title: "T1!", Home: "d2"})
++		h.seed(homed(2, "d2", 0))
++		h.seed(homed(3, "d2", 1))
++		h.seed(homed(4, "", 0))
++		h.seed(homed(5, "d9", 0))
++		h.seed(homed(6, "d2", 2))
++		// Worktree t7's window is not open, so the report leaves it out.
++		h.seed(homed(7, "d2", 3))
++		got, err := h.retile(func(worktree string) (string, error) {
++			switch worktree {
++			case "t2":
++				return "off", nil
++			case "t6":
++				return "", errors.New("mode unreadable")
++			}
++			return "same", nil
++		})
++		h.wantReport(got, err, RetileReport{NotPlaced: []UnplacedWindow{
++			{"t1", reasonPlacing},
++			{"t2", reasonOff},
++			{"t3", reasonMinimized},
++			{"t4", reasonNoHome},
++			{"t5", reasonHomeGone},
++			{"t6", "mode unreadable"},
++		}}, nil)
++	})
++
++	run("AFullHomeTakesTheWindowsThatFit", func(t *testing.T, h *flowHarness) {
++		// The screen takes three zones, and two of d2's hold windows of no hub.
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d1"), planWindow(100, "d2"), planWindow(101, "d2")}
++		h.seed(homed(1, "d2", 0))
++		h.seed(homed(2, "d2", 1))
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t1", "B1"}}, NotPlaced: []UnplacedWindow{{"t2", reasonFull}}},
++			[]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 3, Zones: []string{"w1", "w100", "w101"}, Moved: []string{"w1"}}})
++	})
++
++	run("AFailedApplyLeavesOnlyItsDesktopsWindows", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d1")}
++		h.seed(homed(1, "d2", 0))
++		h.seed(homed(2, "d3", 0))
++		h.report = func(order ApplyOrder) (ApplyReport, error) {
++			if order.Desktop == "d2" {
++				return ApplyReport{}, errors.New("apply broke")
++			}
++			return movedReport(order)
++		}
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t2", "B2"}}, NotPlaced: []UnplacedWindow{{"t1", "apply broke"}}},
++			[]ApplyOrder{
++				{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 1, Zones: []string{"w1"}, Moved: []string{"w1"}},
++				{TilingOutput: "DP", Desktop: "d3", Rows: 1, Cols: 1, Zones: []string{"w2"}, Moved: []string{"w2"}},
++			})
++		places := ReadPlaces(h.path)
++		if failed, moved := places["t1"].LastDesktop, places["t2"].LastDesktop; failed != "" || moved != "d3" {
++			t.Errorf("last desktops of t1, t2 = %q, %q; want none for the failed apply and d3", failed, moved)
++		}
++	})
++
++	run("AWindowTrimmedFromAFullHomeStaysInItsDesktopsGrid", func(t *testing.T, h *flowHarness) {
++		// d2 is full of windows of no hub; window 1 sits on d1, which gets a grid for window 2.
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d1"), planWindow(100, "d2"), planWindow(101, "d2"), planWindow(102, "d2")}
++		h.seed(homed(1, "d2", 0))
++		h.seed(homed(2, "d1", 0))
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t2", "B0"}}, NotPlaced: []UnplacedWindow{{"t1", reasonFull}}},
++			[]ApplyOrder{{TilingOutput: "DP", Desktop: "d1", Rows: 1, Cols: 2, Zones: []string{"w2", "w1"}, Moved: []string{"w2"}}})
++	})
++
++	run("ATrimmedWindowTakesRoomWhereItSits", func(t *testing.T, h *flowHarness) {
++		// d1 has room for window 2 only until window 1, trimmed from the full d2, counts there.
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d3"), planWindow(100, "d1"), planWindow(101, "d1"),
++			planWindow(102, "d2"), planWindow(103, "d2"), planWindow(104, "d2")}
++		h.seed(homed(1, "d2", 0))
++		h.seed(homed(2, "d1", 0))
++		got, err := h.retile(nil)
++		h.wantReport(got, err, RetileReport{NotPlaced: []UnplacedWindow{{"t1", reasonFull}, {"t2", reasonFull}}}, nil)
++	})
++
++	run("AFullHomeKeepsTheWindowAlreadyOnIt", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d2"), planWindow(100, "d2"), planWindow(101, "d2")}
++		h.seed(homed(1, "d2", 0))
++		h.seed(homed(2, "d2", 1))
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t2", "B1"}}, NotPlaced: []UnplacedWindow{{"t1", reasonFull}}},
++			[]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 3, Zones: []string{"w2", "w100", "w101"}, Moved: []string{"w2"}}})
++	})
++
++	// Window 1 sits on d2 and is homed on d3, where it does not get to; window 2 is at home on d2.
++	strandings := []struct {
++		name string
++		// d3 answers the apply of window 1's home.
++		d3 func(ApplyOrder) (ApplyReport, error)
++		// rebuild answers the second apply on d2; nil tiles every window of its zones.
++		rebuild func(ApplyOrder) (ApplyReport, error)
++		// queryFails fails every query after the first.
++		queryFails bool
++		wantReason string
++	}{
++		{
++			name:       "AWindowOfAFailedApplyIsPutBackWhereItSits",
++			d3:         func(ApplyOrder) (ApplyReport, error) { return ApplyReport{}, errors.New("apply broke") },
++			wantReason: "apply broke",
++		},
++		{
++			name:       "AWindowKWinKeptOffItsHomeIsPutBackWhereItSits",
++			d3:         func(ApplyOrder) (ApplyReport, error) { return ApplyReport{}, nil },
++			wantReason: reasonNotLanded,
++		},
++		{
++			name:       "AFailedPutBackIsNamed",
++			d3:         func(ApplyOrder) (ApplyReport, error) { return ApplyReport{}, errors.New("apply broke") },
++			rebuild:    func(ApplyOrder) (ApplyReport, error) { return ApplyReport{}, errors.New("rebuild broke") },
++			wantReason: "apply broke; the grid of the desktop it sits on was not built again around it: rebuild broke",
++		},
++		{
++			name:       "APutBackKWinDidNotTileIsNamed",
++			d3:         func(ApplyOrder) (ApplyReport, error) { return ApplyReport{}, errors.New("apply broke") },
++			rebuild:    movedReport,
++			wantReason: "apply broke; KWin did not tile it again where it sits",
++		},
++		{
++			name:       "AnUnreadSecondQueryPutsBackByTheFirst",
++			d3:         func(ApplyOrder) (ApplyReport, error) { return ApplyReport{}, errors.New("apply broke") },
++			queryFails: true,
++			wantReason: "apply broke",
++		},
++	}
++	for _, tt := range strandings {
++		run(tt.name, func(t *testing.T, h *flowHarness) {
++			h.windows = []Window{planWindow(1, "d2"), planWindow(2, "d2")}
++			h.seed(homed(1, "d3", 0))
++			h.seed(homed(2, "d2", 0))
++			h.report = func(order ApplyOrder) (ApplyReport, error) {
++				if order.Desktop == "d3" {
++					return tt.d3(order)
++				}
++				if len(h.applies) > 1 && tt.rebuild != nil {
++					return tt.rebuild(order)
++				}
++				return underAPanel(order)
++			}
++			if tt.queryFails {
++				query := h.flow.Query
++				h.flow.Query = func(ctx context.Context, tilingOutput string, after time.Time, within time.Duration) (Snapshot, time.Time, error) {
++					if len(h.queries) > 0 {
++						return Snapshot{}, time.Time{}, errors.New("query broke")
++					}
++					return query(ctx, tilingOutput, after, within)
++				}
++			}
++			got, err := h.retile(nil)
++			h.wantReport(got, err,
++				RetileReport{Retiled: []RetiledWindow{{"t2", "B1"}}, NotPlaced: []UnplacedWindow{{"t1", tt.wantReason}}},
++				[]ApplyOrder{
++					{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 1, Zones: []string{"w2"}, Moved: []string{"w2"}},
++					{TilingOutput: "DP", Desktop: "d3", Rows: 1, Cols: 1, Zones: []string{"w1"}, Moved: []string{"w1"}},
++					{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 2, Zones: []string{"w2", "w1"}, Moved: []string{"w2"}},
++				})
++			if last := ReadPlaces(h.path)["t1"].LastDesktop; last != "" {
++				t.Errorf("last desktop of t1 = %q; want none", last)
++			}
++		})
++	}
++
++	run("APutBackBuildsNoMoreZonesThanTheScreenTakes", func(t *testing.T, h *flowHarness) {
++		// Window 2 takes the zone window 1 was to leave on d2.
++		h.windows = []Window{planWindow(1, "d2"), planWindow(2, "d1"), planWindow(100, "d2"), planWindow(101, "d2")}
++		h.seed(homed(1, "d3", 0))
++		h.seed(homed(2, "d2", 0))
++		h.report = func(order ApplyOrder) (ApplyReport, error) {
++			if order.Desktop == "d3" {
++				return ApplyReport{}, errors.New("apply broke")
++			}
++			return movedReport(order)
++		}
++		got, err := h.retile(nil)
++		// Window 1 stacks below the others, and still it is the one left without a zone.
++		full := ApplyOrder{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 3, Zones: []string{"w2", "w100", "w101"}, Moved: []string{"w2"}}
++		h.wantReport(got, err,
++			RetileReport{
++				Retiled:   []RetiledWindow{{"t2", "B1"}},
++				NotPlaced: []UnplacedWindow{{"t1", "apply broke; the desktop it sits on has no zone left for it"}},
++			},
++			[]ApplyOrder{
++				full,
++				{TilingOutput: "DP", Desktop: "d3", Rows: 1, Cols: 1, Zones: []string{"w1"}, Moved: []string{"w1"}},
++				full,
++			})
++	})
++
++	run("AWindowAFailedApplyMovedAllTheSameIsNotPutBack", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(1, "d2"), planWindow(2, "d2")}
++		h.seed(homed(1, "d3", 0))
++		h.seed(homed(2, "d2", 0))
++		h.report = func(order ApplyOrder) (ApplyReport, error) {
++			if order.Desktop == "d3" {
++				h.windows[0] = planWindow(1, "d3")
++				return ApplyReport{}, errors.New("apply broke")
++			}
++			return movedReport(order)
++		}
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t2", "B1"}}, NotPlaced: []UnplacedWindow{{"t1", "apply broke"}}},
++			[]ApplyOrder{
++				{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 1, Zones: []string{"w2"}, Moved: []string{"w2"}},
++				{TilingOutput: "DP", Desktop: "d3", Rows: 1, Cols: 1, Zones: []string{"w1"}, Moved: []string{"w1"}},
++			})
++	})
++
++	run("AnEndedContextKeepsWhatWasDone", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d1")}
++		h.seed(homed(1, "d2", 0))
++		h.seed(homed(2, "d3", 0))
++		ctx, cancel := context.WithCancel(context.Background())
++		t.Cleanup(cancel)
++		h.report = func(order ApplyOrder) (ApplyReport, error) {
++			if order.Desktop == "d3" {
++				cancel()
++				return ApplyReport{}, ctx.Err()
++			}
++			return movedReport(order)
++		}
++		got, err := h.retileWithin(ctx, nil)
++		if !errors.Is(err, context.Canceled) {
++			t.Errorf("Retile() error = %v; want %v", err, context.Canceled)
++		}
++		want := RetileReport{Retiled: []RetiledWindow{{"t1", "B1"}}, InPlace: []RetiledWindow{}, NotPlaced: []UnplacedWindow{}}
++		if diff := cmp.Diff(want, got); diff != "" {
++			t.Errorf("Retile() report mismatch (-want +got):\n%s", diff)
++		}
++		if last := ReadPlaces(h.path)["t1"].LastDesktop; last != "d2" {
++			t.Errorf("last desktop of t1 = %q; want d2", last)
++		}
++	})
++
++	run("AMemberOnAnotherScreenBuildsTheGridAgain", func(t *testing.T, h *flowHarness) {
++		elsewhere := planWindow(1, "d2")
++		elsewhere.Output = "HDMI"
++		h.windows = []Window{elsewhere, planWindow(2, "d2")}
++		h.tiles = map[string][]Tile{"d2": {{Windows: []string{"w2"}}, {Windows: []string{"w1"}}}}
++		h.seed(homed(1, "d2", 1))
++		h.seed(homed(2, "d2", 0))
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t2", "B1"}, {"t1", "B1"}}},
++			[]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 2, Zones: []string{"w2", "w1"}, Moved: []string{"w2", "w1"}}})
++	})
++
++	run("AnEntryThatTookANewerWindowIsNotRecorded", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(1, "d1")}
++		h.seed(homed(1, "d2", 0))
++		h.report = func(order ApplyOrder) (ApplyReport, error) {
++			h.reopen("t1", 50)
++			return movedReport(order)
++		}
++		if _, err := h.retile(nil); err != nil {
++			t.Fatalf("Retile() error = %v", err)
++		}
++		if last := ReadPlaces(h.path)["t1"].LastDesktop; last != "" {
++			t.Errorf("last desktop of t1 = %q; want it unchanged", last)
++		}
++	})
++
++	run("AnApplyThatOmitsAWindowLeavesItUnplaced", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d1")}
++		h.seed(homed(1, "d2", 0))
++		h.seed(homed(2, "d2", 1))
++		h.report = func(order ApplyOrder) (ApplyReport, error) {
++			return ApplyReport{Windows: []AppliedWindow{{InternalID: "w1", Desktops: []string{order.Desktop}}}}, nil
++		}
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t1", "B1"}}, NotPlaced: []UnplacedWindow{{"t2", reasonNotLanded}}},
++			[]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 2, Zones: []string{"w1", "w2"}, Moved: []string{"w1", "w2"}}})
++		if last := ReadPlaces(h.path)["t2"].LastDesktop; last != "" {
++			t.Errorf("last desktop of t2 = %q; want none", last)
++		}
++	})
++
++	run("AHeldLockMovesNothing", func(t *testing.T, h *flowHarness) {
++		h.seed(homed(1, "d2", 0))
++		holder, err := lock.AcquireWriteLock(h.flow.lockPath)
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(func() { _ = holder.Release() })
++		h.flow.lockWait = 50 * time.Millisecond
++		want := fmt.Sprintf("kwinplace: placement lock %s not free within 50ms of waiting", h.flow.lockPath)
++		if _, err := h.retile(nil); err == nil || err.Error() != want {
++			t.Errorf("Retile() error = %v; want %q", err, want)
++		}
++		if len(h.queries) != 0 || len(h.applies) != 0 {
++			t.Errorf("queries, applies = %d, %d; want none", len(h.queries), len(h.applies))
++		}
++	})
++
++	run("NoPerDesktopTilingMovesNothing", func(t *testing.T, h *flowHarness) {
++		h.seed(homed(1, "d2", 0))
++		h.tiled = false
++		want := "kwinplace: retiling is unsupported: KWin does not tile each desktop on its own"
++		if _, err := h.retile(nil); err == nil || err.Error() != want {
++			t.Errorf("Retile() error = %v; want %q", err, want)
++		}
++		if len(h.applies) != 0 {
++			t.Errorf("applies = %d; want none", len(h.applies))
++		}
++	})
++}
+diff --git a/internal/kwinplace/scripts_test.go b/internal/kwinplace/scripts_test.go
+index bc5d386e9..c425e5786 100644
+--- a/internal/kwinplace/scripts_test.go
++++ b/internal/kwinplace/scripts_test.go
+@@ -21,7 +21,7 @@ func TestApplyScript_AddressesWindowsByInternalID(t *testing.T) {
+ 		Rows:         2,
+ 		Cols:         2,
+ 		Zones:        []string{"{a}", "{b}", "{c}", ""},
+-		Placed:       "{c}",
++		Moved:        []string{"{c}", "{a}"},
+ 	})
+ 
+ 	_, rest, found := strings.Cut(script, "const input = ")
+@@ -40,7 +40,7 @@ func TestApplyScript_AddressesWindowsByInternalID(t *testing.T) {
+ 		"rows":         2.0,
+ 		"cols":         2.0,
+ 		"zones":        []any{"{a}", "{b}", "{c}", ""},
+-		"placed":       "{c}",
++		"moved":        []any{"{c}", "{a}"},
+ 	}
+ 	if !reflect.DeepEqual(got, want) {
+ 		t.Errorf("input = %v; want %v", got, want)
+diff --git a/internal/kwinplace/snapshot.go b/internal/kwinplace/snapshot.go
+index 59e896341..2240f419b 100644
+--- a/internal/kwinplace/snapshot.go
++++ b/internal/kwinplace/snapshot.go
+@@ -83,14 +83,14 @@ func zoneHolding(tiles []Tile, windowID string) (int, bool) {
+ 
+ // ApplyOrder tells an apply what to build: a Rows by Cols grid on the target Desktop of TilingOutput.
+ // Zones names the window of each zone in reading order, "" for an empty one.
+-// Placed names the window to move onto that desktop and output.
++// Moved names the windows to move onto that desktop alone and onto that output.
+ type ApplyOrder struct {
+ 	TilingOutput string   `json:"tilingOutput"`
+ 	Desktop      string   `json:"desktop"`
+ 	Rows         int      `json:"rows"`
+ 	Cols         int      `json:"cols"`
+ 	Zones        []string `json:"zones"`
+-	Placed       string   `json:"placed"`
++	Moved        []string `json:"moved"`
+ }
+ 
+ // AppliedWindow is one window as an apply reports it after building the grid.
+diff --git a/internal/reedcli/cli.go b/internal/reedcli/cli.go
+index 725317559..3a1244591 100644
+--- a/internal/reedcli/cli.go
++++ b/internal/reedcli/cli.go
+@@ -1,7 +1,7 @@
+ // cli.go builds the cobra command tree for the reed module.
+ // The group's pre-run resolves the Engine once per invocation, and the verbs that need it read it from reedCLI.
+-// The watchdog, switch, follow, button, window and place-window verbs skip that resolution.
+-// None of them resolves anything from the cwd.
++// The watchdog, switch, follow, button, window, place-window and retile verbs skip that resolution.
++// None of them but retile resolves anything from the cwd.
+ 
+ package reedcli
+ 
+@@ -156,14 +156,15 @@ rather than booting substrate it cannot reach.`,
+ 		// emits a JSON error envelope instead of falling through to cobra's plain-text help.
+ 		RunE: clihelp.GroupRunE,
+ 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+-			// The group command and the watchdog, switch, follow, button, window and place-window verbs skip the resolution.
++			// The group command and the watchdog, switch, follow, button, window, place-window and retile verbs skip the resolution.
+ 			// place-window is told its hub on a flag and resolves the worktree from it.
+ 			// The watchdog daemon is told its hub path on its own flags, and it must never use c.eng.
+ 			// Running the normal pre-run would make it refuse to start outside a worktree and hold a geometry it must not use.
+ 			// switch, follow and button are told their inputs on flags and resolve no location from the cwd.
+ 			// They load no config, so a reed.yaml that fails to load cannot abort a click.
+ 			// window is told a worktree directory that may lie outside the hub's worktrees, so a location lookup would refuse it.
+-			if cmd.Name() == "reed" || cmd.Name() == "watchdog" || cmd.Name() == "switch" || cmd.Name() == "follow" || cmd.Name() == "button" || cmd.Name() == "window" || cmd.Name() == kwinplace.ChildVerbName {
++			// retile resolves its own location and moves windows only, so a reed.yaml that fails to load cannot stop it.
++			if cmd.Name() == "reed" || cmd.Name() == "watchdog" || cmd.Name() == "switch" || cmd.Name() == "follow" || cmd.Name() == "button" || cmd.Name() == "window" || cmd.Name() == kwinplace.ChildVerbName || cmd.Name() == retileVerbName {
+ 				return nil
+ 			}
+ 
+@@ -205,7 +206,7 @@ rather than booting substrate it cannot reach.`,
+ 		},
+ 	}
+ 
+-	parent.AddCommand(c.upCmd(), c.downCmd(), c.addCmd(), c.removeCmd(), c.statusCmd(), c.resumeCmd(), c.attachCmd(), c.windowCmd(), c.watchdogCmd(), c.listCmd(), c.switchCmd(), c.followCmd(), c.buttonCmd(), c.placeWindowCmd())
++	parent.AddCommand(c.upCmd(), c.downCmd(), c.addCmd(), c.removeCmd(), c.statusCmd(), c.resumeCmd(), c.attachCmd(), c.windowCmd(), c.watchdogCmd(), c.listCmd(), c.switchCmd(), c.followCmd(), c.buttonCmd(), c.placeWindowCmd(), c.retileCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/reedcli/doc.go b/internal/reedcli/doc.go
+index bd5b65094..58d69b252 100644
+--- a/internal/reedcli/doc.go
++++ b/internal/reedcli/doc.go
+@@ -26,4 +26,8 @@
+ // and the hidden `place-window` is run by the verbs that open a window, to place it in a process of its own.
+ // `follow` and `button` read no working directory, config or state and skip the root pre-run's stencil-seed pass.
+ // A failed `button` exits 0 and shows its message on the clicking client.
++//
++// `retile`, run by hand, puts the hub's open terminal windows back on their home desktops and tiling zones.
++// It reads each window's placement mode as `place-window` does.
++// A window whose mode is off or cannot be read stays where it is.
+ package reedcli
+diff --git a/internal/reedcli/placewindowchild.go b/internal/reedcli/placewindowchild.go
+index e5d4eaf57..1c3e06eb9 100644
+--- a/internal/reedcli/placewindowchild.go
++++ b/internal/reedcli/placewindowchild.go
+@@ -152,21 +152,15 @@ func placementRequest(location *lymcwd.Location, dirs configengine.Dirs, window
+ 		}
+ 	}
+ 
+-	perTaskKey := configengine.KeyName(dobbyengine.ConfigSpec().Name, dobbyengine.WindowPlacementKey)
+-	chain, err := hubgeom.TaskSettingChain(prime, slug)
+-	if err != nil {
+-		return kwinplace.Request{}, fmt.Errorf("resolve the chain %s is read over; way forward: repair what the error names, then open the window again: %w", perTaskKey, err)
+-	}
+-	perTask, err := dobbyengine.LookupWindowPlacement(chain)
+-	if err != nil {
+-		return kwinplace.Request{}, fmt.Errorf("read %s; way forward: run `lym config beam --set %s=<value>` in that worktree, or set it in the task's run_settings: %w",
+-			perTaskKey, dobbyengine.WindowPlacementKey, err)
+-	}
+ 	// The load's refusals of a desktop key name the command that sets it.
+ 	desktop, err := desktophook.LoadConfig(dirs)
+ 	if err != nil {
+ 		return kwinplace.Request{}, fmt.Errorf("load the desktop config: %w", err)
+ 	}
++	mode, err := windowPlacementMode(prime, slug, desktop.WindowPlacement)
++	if err != nil {
++		return kwinplace.Request{}, err
++	}
+ 
+ 	return kwinplace.Request{
+ 		BoltDir:       fabriclayout.BoltDir(window.hubPath),
+@@ -175,13 +169,29 @@ func placementRequest(location *lymcwd.Location, dirs configengine.Dirs, window
+ 		PID:           window.pid,
+ 		Prime:         window.prime,
+ 		Parent:        parent,
+-		Mode:          kwinplace.Mode(perTask, desktop.WindowPlacement),
++		Mode:          mode,
+ 		MinTileWidth:  desktop.Tiling.MinTileWidth,
+ 		MinTileHeight: desktop.Tiling.MinTileHeight,
+ 		Worktrees:     func() ([]string, error) { return hubWorktreeNames(location.AnchorPath()) },
+ 	}, nil
+ }
+ 
++// windowPlacementMode returns the window placement mode in force for the window of the worktree slug names.
++// An empty slug names the prime, and machineMode is the machine's own mode.
++func windowPlacementMode(prime *lymcwd.Location, slug, machineMode string) (string, error) {
++	perTaskKey := configengine.KeyName(dobbyengine.ConfigSpec().Name, dobbyengine.WindowPlacementKey)
++	chain, err := hubgeom.TaskSettingChain(prime, slug)
++	if err != nil {
++		return "", fmt.Errorf("resolve the chain %s is read over; way forward: repair what the error names: %w", perTaskKey, err)
++	}
++	perTask, err := dobbyengine.LookupWindowPlacement(chain)
++	if err != nil {
++		return "", fmt.Errorf("read %s; way forward: run `lym config beam --set %s=<value>` in that worktree, or set it in the task's run_settings: %w",
++			perTaskKey, dobbyengine.WindowPlacementKey, err)
++	}
++	return kwinplace.Mode(perTask, machineMode), nil
++}
++
+ // hubWorktreeNames returns the name of every worktree of the repository holding dir.
+ func hubWorktreeNames(dir string) ([]string, error) {
+ 	entries, err := fabricengine.List(dir)
+diff --git a/internal/reedcli/placewindowchild_integration_test.go b/internal/reedcli/placewindowchild_integration_test.go
+index 898b52b50..89f1d8d93 100644
+--- a/internal/reedcli/placewindowchild_integration_test.go
++++ b/internal/reedcli/placewindowchild_integration_test.go
+@@ -1,13 +1,16 @@
+ //go:build !windows
+ 
+ // placewindowchild_integration_test.go runs the detached placement child of a built binary against real hubs.
+-// It also resolves a placement request over a real hub.
++// It also resolves a placement request and the retile's mode lookup over a real hub.
++// One test runs the retile verb outside a hub.
+ // The child's PATH holds no program reaching a desktop.
+ // The window command is POSIX shell, so Windows is left out.
+ 
+ package reedcli
+ 
+ import (
++	"bytes"
++	"encoding/json"
+ 	"fmt"
+ 	"os"
+ 	"os/exec"
+@@ -19,11 +22,13 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/desktophook"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/kwinplace"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -160,6 +165,55 @@ func TestPlacementRequest(t *testing.T) {
+ 	}
+ }
+ 
++// TestRetileWindowMode reads the prime's mode and a task's over one hub.
++// The prime records the task as its parent, so a prime read under its own name would take the task's mode.
++func TestRetileWindowMode(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	hubforge.AddPair(t, h, "task")
++	taskDirs := configengine.Dirs{Board: fabriclayout.BoltDir(h.Location.HubPath), Anchor: h.PairCodeWorktree("task")}
++	if _, err := configengine.Set(taskDirs, dobbyengine.ConfigSpec(), configengine.LayerWorktree,
++		[]yamlengine.KV{{Key: dobbyengine.WindowPlacementKey, Value: "next"}}); err != nil {
++		t.Fatalf("set the task's beam key: %v", err)
++	}
++	primeName := h.Location.WorktreeName
++	if err := fabricengine.WriteOrigin(nil, h.Location, primeName, fabriclayout.Origin{ParentWorktree: "task", ParentBranch: "task"}); err != nil {
++		t.Fatalf("WriteOrigin(%q): %v", primeName, err)
++	}
++	mode := retileWindowMode(h.Location, primeName, "same")
++
++	for worktree, want := range map[string]string{primeName: "same", "task": "next"} {
++		if got, err := mode(worktree); err != nil || got != want {
++			t.Errorf("mode(%q) = %q, %v; want %q", worktree, got, err, want)
++		}
++	}
++}
++
++func TestRetileVerb_RefusesOutsideAHub(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	dir := t.TempDir()
++	gitkit.MustRun(t, dir, "git", "init")
++	var out bytes.Buffer
++
++	code := clihelp.ExecuteIn(Command(), dir, &out, []string{"retile"})
++
++	var envelope struct {
++		OK    bool   `json:"ok"`
++		Error string `json:"error"`
++	}
++	if err := json.Unmarshal(out.Bytes(), &envelope); err != nil {
++		t.Fatalf("decode %q: %v", out.String(), err)
++	}
++	want := "retile: the working directory belongs to no hub; way forward: run it from a worktree of the hub whose windows are to be retiled"
++	if code != 1 || envelope.OK || envelope.Error != want {
++		t.Errorf("retile = exit %d, %q; want exit 1 and error %q", code, out.String(), want)
++	}
++}
++
+ // TestPlaceWindowChild runs a child whose placement cannot reach a desktop, for each kind of window.
+ // It is not parallel: PATH and the run mark of the environment are process-global.
+ func TestPlaceWindowChild(t *testing.T) {
+diff --git a/internal/reedcli/retile.go b/internal/reedcli/retile.go
+new file mode 100644
+index 000000000..d9fc34f5e
+--- /dev/null
++++ b/internal/reedcli/retile.go
+@@ -0,0 +1,137 @@
++// retile.go implements the `retile` reed verb.
++// It puts a hub's open terminal windows back on their home desktops and tiling zones through internal/kwinplace.
++// The hub is the one holding the cwd.
++
++package reedcli
++
++import (
++	"context"
++	"errors"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/desktophook"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/kwinplace"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/spf13/cobra"
++)
++
++// retileVerbName is the name the retile verb is called by.
++const retileVerbName = "retile"
++
++// retileWindowMode returns the lookup, by worktree name, of the window placement mode in force in prime's hub.
++// primeName is the prime worktree's name, and machineMode is the machine's own mode.
++func retileWindowMode(prime *lymcwd.Location, primeName, machineMode string) func(string) (string, error) {
++	return func(worktree string) (string, error) {
++		// An empty slug names the prime to the settings chain.
++		slug := worktree
++		if worktree == primeName {
++			slug = ""
++		}
++		return windowPlacementMode(prime, slug, machineMode)
++	}
++}
++
++// retileHubWindows retiles the open windows of the hub holding location, under the desktop config of its worktree.
++func retileHubWindows(ctx context.Context, location *lymcwd.Location) (kwinplace.RetileReport, error) {
++	dirs := fabricengine.ConfigDirs(location)
++	if dirs.Board == "" {
++		return kwinplace.RetileReport{}, errors.New("the working directory belongs to no hub; way forward: run it from a worktree of the hub whose windows are to be retiled")
++	}
++	// Every window a placement recorded is a Konsole window, so the session alone is checked.
++	if err := kwinplace.PreLaunch(true); err != nil {
++		return kwinplace.RetileReport{}, fmt.Errorf("this session cannot move windows: %w; way forward: run it from a terminal of the KDE Plasma 6 Wayland session the windows are on", err)
++	}
++	// The load's refusals of a desktop key name the command that sets it.
++	desktop, err := desktophook.LoadConfig(dirs)
++	if err != nil {
++		return kwinplace.RetileReport{}, fmt.Errorf("load the desktop config: %w", err)
++	}
++	primeName, err := fabricengine.PrimeName(location)
++	if err != nil {
++		return kwinplace.RetileReport{}, fmt.Errorf("resolve the prime; way forward: repair the hub's worktrees, then retile again: %w", err)
++	}
++	prime, err := lymcwd.NamedWorktree(location.HubPath, primeName)
++	if err != nil {
++		return kwinplace.RetileReport{}, fmt.Errorf("resolve the prime's worktree; way forward: repair it, then retile again: %w", err)
++	}
++	runner, err := kwinplace.NewRunner()
++	if err != nil {
++		return kwinplace.RetileReport{}, err
++	}
++	return kwinplace.NewFlow(runner, nil).Retile(ctx, kwinplace.RetileRequest{
++		BoltDir:       fabriclayout.BoltDir(location.HubPath),
++		MinTileWidth:  desktop.Tiling.MinTileWidth,
++		MinTileHeight: desktop.Tiling.MinTileHeight,
++		Mode:          retileWindowMode(prime, primeName, desktop.WindowPlacement),
++	})
++}
++
++// retileCmd builds the `retile` subcommand.
++func (c *reedCLI) retileCmd() *cobra.Command {
++	return &cobra.Command{
++		Use:         retileVerbName,
++		Short:       "put the hub's terminal windows back on their home desktops and tiling zones",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `retile puts every open terminal window of this hub that window placement
++remembers back on its home desktop, tiled in its zone, and returns once
++KWin has been told. It takes the lock window placement takes, so it waits
++for a placement that is under way, and no window opens into the grid it
++builds. Each home desktop's grid holds the hub's windows homed there in
++their remembered order, then the desktop's other windows as they stand;
++a window that belongs to no hub is never moved off its desktop. A desktop
++whose grid already stands so is left untouched.
++
++A window is left where it is while its placement still runs, when window
++placement is off for its worktree, when it is minimized, when it has no
++home desktop or its home is no longer a desktop, and when its home has no
++zone left for it. A window moved by hand to another desktop takes that
++desktop as its home once another window is placed, and retile then leaves
++it there.
++
++The envelope lists the windows "retiled", the windows "in_place" and the
++windows "not_placed" with the reason for each. It runs only from a
++terminal of the KDE Plasma 6 Wayland session the windows are on.
++
++Example:
++  lym reed retile`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			ctx := cmd.Context()
++			if clihelp.ShouldAbort(ctx) {
++				return nil
++			}
++			out := cmd.OutOrStdout()
++
++			cwd, err := lymcwd.CwdFrom(ctx)
++			if err != nil {
++				clihelp.SetExit(ctx, output.Err(out, err.Error()))
++				return nil
++			}
++			location, err := lymcwd.Resolve(cwd)
++			if err != nil {
++				clihelp.SetExit(ctx, output.Err(out, err.Error()))
++				return nil
++			}
++			report, err := retileHubWindows(ctx, location)
++			fields := map[string]any{
++				"retiled":    report.Retiled,
++				"in_place":   report.InPlace,
++				"not_placed": report.NotPlaced,
++			}
++			if err != nil {
++				// A retile cut short has moved windows, so its error envelope keeps the lists.
++				if len(report.Retiled)+len(report.InPlace)+len(report.NotPlaced) == 0 {
++					fields = nil
++				}
++				clihelp.SetExit(ctx, output.ErrFields(out, fmt.Sprintf("%s: %v", retileVerbName, err), fields))
++				return nil
++			}
++			clihelp.SetExit(ctx, output.Ok(out, fields))
++			return nil
++		},
++	}
++}
