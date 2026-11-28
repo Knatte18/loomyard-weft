@@ -1,0 +1,14 @@
+{
+  "session_id": "dfb6bb40-46a2-4661-9809-86550973a132",
+  "row": "Plan-Burler-Fix",
+  "role": "plan-burler-fix",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 60,
+  "cache_write_tokens": 151751,
+  "cache_read_tokens": 1368719,
+  "output_tokens": 23185,
+  "cost_usd": 1.7195847999999996,
+  "started": "2026-11-28T21:04:26Z",
+  "ended": "2026-11-28T21:11:05Z"
+}
