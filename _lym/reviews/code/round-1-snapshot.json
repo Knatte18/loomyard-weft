@@ -19,5 +19,6 @@
       "title": "Card 5 also repairs the tests that relied on a zero lost-race count",
       "digest": "46cec5902d45a01fe19de11299125370af06824cac64c1a11d1fa6c227a2f357"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
