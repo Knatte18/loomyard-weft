@@ -1,0 +1,71 @@
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index ff601ef99..7bfad4bb6 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -24,6 +24,8 @@
+ // The planner is pure.
+ // From a snapshot, the remembered places and the mode, it chooses the desktop, the grid and the window order.
+ // A window goes back to its home desktop; one without a home is counted from its parent window's desktop.
++// A home that is no longer a desktop is forgotten once the window is placed,
++// and the window takes the desktop it lands on as its home unless it was placed on a stand-in anchor.
+ // A full desktop is never a target, and only the target desktop's windows are rearranged.
+ //
+ // A placement records its window, waits for it to appear, and then waits for its parent window's place.
+diff --git a/internal/kwinplace/places.go b/internal/kwinplace/places.go
+index 604a34999..73fb9b150 100644
+--- a/internal/kwinplace/places.go
++++ b/internal/kwinplace/places.go
+@@ -201,6 +201,8 @@ func removeUndecodablePlaces(path string) error {
+ 
+ // updatePlaces returns cur as a report leaves it.
+ // The placed window is settled where it landed, and windows moved by hand are rehomed.
++// A home of the placed window that is no longer a desktop is forgotten,
++// so a window placed without taking a home is left with none.
+ // An entry that names a newer window of the placed one's worktree is left unchanged.
+ // The order keys of disturbed desktops are renumbered, and the entries of removed worktrees are dropped.
+ func updatePlaces(cur Places, update ReportUpdate) Places {
+@@ -225,9 +227,12 @@ func updatePlaces(cur Places, update ReportUpdate) Places {
+ 	}
+ 	if placed.PID == update.PID {
+ 		placed.SettledBy, placed.Output, placed.RecordedAt = update.PID, update.Output, update.Now
++		if update.HomeGone {
++			placed.Home, placed.OrderKey = "", 0
++		}
+ 		if update.Landed != "" {
+ 			placed.LastDesktop = update.Landed
+-			if (placed.Home == "" || update.HomeGone) && !update.Fallback && !update.Overflowed {
++			if placed.Home == "" && !update.Fallback && !update.Overflowed {
+ 				rehome(places, &placed, update.Landed)
+ 			}
+ 		}
+diff --git a/internal/kwinplace/places_test.go b/internal/kwinplace/places_test.go
+index c9dab3d0c..9605e21c2 100644
+--- a/internal/kwinplace/places_test.go
++++ b/internal/kwinplace/places_test.go
+@@ -120,6 +120,13 @@ func TestUpdatePlaces(t *testing.T) {
+ 			placed: "p", landed: "d1", homeGone: true,
+ 			want: map[string]remembered{"p": at("d1", 0)},
+ 		},
++		{
++			name:   "GoneHomeIsForgottenUnderAFallbackAnchor",
++			cur:    map[string]remembered{"p": unsettled(at("d9", 2))},
++			placed: "p", landed: "d1", homeGone: true, fallback: true,
++			seen: []SeenWindow{seenAt("p", "d1", 0)},
++			want: map[string]remembered{"p": {last: "d1", settled: true}},
++		},
+ 		{
+ 			name:   "MinimizedWindowKeepsItsKey",
+ 			cur:    map[string]remembered{"a": at("d1", 0), "b": at("d1", 1), "c": at("d1", 2)},
+@@ -197,6 +204,12 @@ func TestUpdatePlaces(t *testing.T) {
+ 			placed: "p",
+ 			want:   map[string]remembered{"p": at("d1", 2)},
+ 		},
++		{
++			name:   "GoneHomeIsForgottenWithNoLandedDesktop",
++			cur:    map[string]remembered{"p": unsettled(at("d9", 2))},
++			placed: "p", homeGone: true,
++			want: map[string]remembered{"p": {last: "d9", settled: true}},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
