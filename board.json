@@ -1151,7 +1151,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nThe test-speed project's cuts have landed (parallel scenario rows in gatecli, battencli, webstercli and loomcli, the prebuilt lym built only when a test may use it, parallel .NET red-first rows, PR-Review tests over real reed).\nThe operator asked whether they had an effect (2026-11-28).\nThe machine will not be quiet for a long time, so the before and after sides run interleaved, under the same load.\n\n## Runs\n\nExactly these, and no more:\n\n- Sides: A is the tree of `ea00087ec` (before the cuts), B is the tree of `main` at the run's start.\n- Packages: `internal/gatecli`, `internal/battencli`, `internal/webstercli`, `internal/loomcli`, `cmd/lym`.\n- For each package, tier0 and tier1 through `lym gate test --tier`, in the order A, B, A, B: two repeats per side, side by side in time.\n- Side A runs in one extra worktree pair: ask the orch, which creates it from this task's worktree; commit A's tree on top of its branch there.\n  Do not push it; tell the orch when it can be removed.\n- Record the load average at each call's start.\n\n## Report\n\n`docs/research/speed/test-speed-effect-2026-11-28/report.md`, beside the earlier speed reports:\nwall time per package, tier and side, each repeat and the mean, the load at each call, and B against A as minutes and as a share.\nName where a cut shows and where it does not, and how the load limits what the numbers say.\nIt compares with `ea00087ec`'s package report only to name the packages; the earlier numbers ran under other load.\n",
-      "status": "running · Darn-Write",
+      "status": "landing · Finalize",
       "created": "2026-11-28T14:47:28Z",
       "revised": "2026-11-28T14:47:28Z",
       "profile": "docs",
@@ -1218,7 +1218,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #299](https://github.com/Knatte18/loomyard/issues/299).\n\n## What happened\n\nDuring a code-review fix round, an agent wrote an integration test that took its dependencies from `internal/loomcli`'s production wiring.\nThe test thereby ran the real record commit and push over a fixture pair whose origin is a github.com URL.\ngit asked for credentials through the desktop askpass helper, which opened a dialog on the operator's desktop.\nThe run hung for about eighteen minutes, until the test timeout.\n\n## Why it is abnormal\n\nA test run, unattended in an agent session, must neither reach the network nor prompt the operator.\nThe shared hermetic git environment (`internal/gitkit/hermetic.go`) stops neither, so any test that wires a real push can repeat this.\nThe one test that hit it now sets the variables itself, which protects no other test.\n\n## What to do\n\nSet these in the shared hermetic git environment, for every test:\n\n- `GIT_ALLOW_PROTOCOL=file`\n- `GIT_TERMINAL_PROMPT=0`\n- `GIT_ASKPASS` set to empty\n\nCheck whether `SSH_ASKPASS` needs the same treatment, and whether any test relies on a non-file protocol.\n\nProvenance: task `pr-session-mail-stand-ins`, note `burler-code-r2.md`.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-11-28T15:17:15Z",
       "revised": "2026-11-28T15:18:14Z",
       "profile": "light"
