@@ -2,8 +2,6 @@
 
 `git-protocol-file-only` · Note · bug, testkit, git
 
-Depends on: [`test-git-hermetic-network`](design-test-git-hermetic-network.md)
-
 ## Seen
 
 In the run of `test-git-hermetic-network`, Code-Review round 1 findings F1 and F2:
