@@ -1,6 +1,6 @@
 # boardengine and pairteardown tests stop waiting out the real push backoff
 
-`push-backoff-test-sleeps` · Task · enhancement, testkit, board, landing · running · Friction-Reflect
+`push-backoff-test-sleeps` · Task · enhancement, testkit, board, landing · done
 
 ## Aim
 
