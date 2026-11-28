@@ -1232,6 +1232,26 @@
       "revised": "2026-11-28T18:35:16Z",
       "profile": "light",
       "project": "test-speed"
+    },
+    {
+      "id": 1840,
+      "handle": "E3",
+      "slug": "weaver-batch-profile",
+      "title": "Weaver gets its own batch profile, sized for sessions that start empty",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "weaver",
+        "webster",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The cost batchifier models a Merriam fork that inherits about 100k; Weaver batches start at 15k and grow, so Weaver wants more, smaller batches",
+      "body": "## Seen\n\nWeaver and Webster share one batchifier: `internal/loomshed` resolves `batcher.Active` for either implementer, and the template's active profile is `wide`.\nThat profile's estimator models a Webster fork: a start of the Merriam base plus `orientation` (31.4k) plus `batch_growth` (7k) per earlier batch, with a 300k budget and up to 6 cards.\nThe bench of 2026-11-28 (`docs/research/weaver/bench-2026-11-28/report.md`, plan 1) shows Weaver's batch sessions start at 15k and grow to 401k in batch 1, past the budget the estimator meant to hold.\nWebster's forks start at 102k to 112k, so few large batches pay off there; a Weaver session pays no inherited start, and each call re-reads the whole session, so its cost grows with batch length.\n\n## Idea\n\nGive Weaver its own batch profile, chosen when the Weaver row runs:\n\n- an estimator whose start is Weaver's measured session start, with no `orientation` and no `batch_growth`, and whose in-batch coefficients are fitted on Weaver sessions;\n- a lower budget or `max_cards`, so Weaver runs more, smaller batches.\n\nMeasure it on the bench's plan 1 against the run already recorded.\n",
+      "created": "2026-11-28T19:12:09Z",
+      "revised": "2026-11-28T19:12:09Z"
     }
   ],
   "prime_owner": "neve",
