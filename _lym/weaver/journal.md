@@ -13,3 +13,13 @@ For review of the page: an edit form with unsent text keeps the revision it was 
 so another writer's change is refused as stale rather than overwritten.
 The projection carries only unmet dependencies, so the edit form sends depends_on only when "replace the list" is ticked.
 The page's in-browser behaviour was not run.
+
+## Batch 05-board-server-lifecycle, attempt 1
+
+Cards 5 and 6 are committed; the batch gate passed, and TestBoardServeScenario (tier1) passed on its own run before card 6's commit.
+Added outside card 5's targets: boardengine.BoardStoreFile exports the "board.json" name the watch loop filters on.
+watchBoard holds a file event back until one second after the previous wake.
+The four temporary testonlycode entries are deleted.
+The verbs live in internal/boardcli (viewer.go, spawnserver.go, opener_*.go); serve is audience internal, open operator.
+Not run: TestHardenFileGrantsOnlyTheOwner and the Windows opener (compile-checked with GOOS=windows go vet only), and a real browser against the launcher.
+A very short LockWait in a test can expire before the free lock is tried on a loaded machine.
