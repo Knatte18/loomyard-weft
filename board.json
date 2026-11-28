@@ -1210,9 +1210,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen\n\nIn the run of `test-git-hermetic-network`, Code-Review round 1 findings F1 and F2:\nthe hermetic test environment sets `GIT_ALLOW_PROTOCOL` to `file:ext:http`, not `file` alone,\nbecause `ext::` origins and the refused loopback origins at `http://127.0.0.1:1` need it.\nSo a test git command still connects to a plain `http://` origin on any host.\nThe `internal/gitkit/hermetic.go` header says the environment reaches no hosted origin, and `promptlessNetworkFreeEnv` calls it network-free, which is not true for http.\n\n## Idea\n\nAllow `file` only, and give the `ext::` and loopback-http tests a way to widen the list for their own git commands.\n`gitexec.childEnv` copies `os.Environ()`, and several of those tests run in parallel, so `t.Setenv` cannot do it; a per-command seam is needed.\nUntil then, reword the header and the slice name to say which transports are refused.\n",
+      "body": "## Seen\n\nIn the run of `test-git-hermetic-network`, Code-Review round 1 findings F1 and F2:\nthe hermetic test environment sets `GIT_ALLOW_PROTOCOL` to `file:ext:http`, not `file` alone,\nbecause `ext::` origins and the refused loopback origins at `http://127.0.0.1:1` need it.\nSo a test git command still connects to a plain `http://` origin on any host.\n\n## Idea\n\nAllow `file` only, and give the `ext::` and loopback-http tests a way to widen the list for their own git commands.\n`gitexec.childEnv` copies `os.Environ()`, and several of those tests run in parallel, so `t.Setenv` cannot do it; a per-command seam is needed.\n",
       "created": "2026-11-28T17:49:20Z",
-      "revised": "2026-11-28T17:49:21Z"
+      "revised": "2026-11-28T18:27:52Z"
     },
     {
       "id": 1835,
