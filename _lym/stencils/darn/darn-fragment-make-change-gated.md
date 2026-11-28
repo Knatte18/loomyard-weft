@@ -7,7 +7,7 @@
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=d2680b8e606bcaab23df4dbd5d0d770f05f17fe8a7050a0838f4118b38b07b73 build=e9a8aa10f1c68376fd6a088bc75faa4b8fbf8c67 time=2026-11-28T14:25:38Z -->
+lym-stencil: sha256=f0c87d50e8dae922ad775debfe811d048dc0182287fe7f43d7d734b5010fbed5 build=f99c60577b918fbdea0c1e1d6bf37e93decb9023 time=2026-11-28T19:34:22Z -->
 
 1. When the task starts from a reported test failure, ask your parent before you diagnose it or make any edit:
    send `lym creel post --parent --expect-reply "<text>"`, then end your turn to wait.
@@ -32,6 +32,9 @@ lym-stencil: sha256=d2680b8e606bcaab23df4dbd5d0d770f05f17fe8a7050a0838f4118b38b0
    with the args by which the tier's runner selects one class.
    The call names one package or project and selects one class, so it never starts a whole tier.
    The args reach every tier the call runs, so they must suit each of them.
+   A test that call does not reach, one of a tier the key does not run or one a `//lym:only` marker holds for another key,
+   runs through `lym gate test --tier <its tier> <its package> -- <the args by which its tier's runner selects that one test>`,
+   with no `--gate`, which holds no test back.
    Never learn how a tool behaves from processes you start in the shell, and never start a background or detached process from it:
    such a process outlives your command and runs outside every memory cap lym sets.
    Never run a raw test command for it: a raw run can exit 0 with no output when no test ran, and only the gate's report says so.
