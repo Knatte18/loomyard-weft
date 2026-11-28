@@ -12,4 +12,4 @@ Before run watch, a landing that succeeded sent nothing unless `beam.land_notice
 
 - At `stops`, a normal landing sends one line, at `landed`, and no line while it is landing.
 - A Land or Worktree-Teardown failure, a halt or a pause still sends its line as today.
-- Under autonomy the orch still hears of each landing through that one line, so it can follow the runs now and then (operator, 2026-11-28).
+- At the `unattended` autonomy level the orch still hears of each landing through that one line, so it can follow the runs now and then (operator, 2026-11-28).
