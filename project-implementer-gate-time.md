@@ -1,9 +1,9 @@
 # P8 Webster and Weaver spend less of their row in gate runs
 
-Rendered 2026-11-28 16:50 UTC; every age below is as of then.
+Rendered 2026-11-28 17:07 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`implementer-gate-time`](design-implementer-gate-time.md) · Age 4h · Owner `neve`
+[`implementer-gate-time`](design-implementer-gate-time.md) · Age 5h · Owner `neve`
 
 ## Aim (operator, 2026-11-28)
 
@@ -23,10 +23,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **The card gate runs over the card own packages and its fixer stops at the failed check** | [`card-gate-own-packages`](design-card-gate-own-packages.md) | darn · light | Code-Burler-Fix | neve | 4h<br>2h | gate, webster, weaver |
+| T1 | **The card gate runs over the card own packages and its fixer stops at the failed check** | [`card-gate-own-packages`](design-card-gate-own-packages.md) | darn · light | Code-Burler-Fix | neve | 5h<br>2h | gate, webster, weaver |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| E6 |  | **An implementer batch gets the files and symbols its cards name, so it starts editing sooner** | [`implementer-orientation-read`](design-implementer-orientation-read.md) | 4h<br>3h | webster, weaver, stencil |
+| E6 |  | **An implementer batch gets the files and symbols its cards name, so it starts editing sooner** | [`implementer-orientation-read`](design-implementer-orientation-read.md) | 5h<br>3h | webster, weaver, stencil |
