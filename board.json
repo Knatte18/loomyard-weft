@@ -1285,6 +1285,24 @@
       "body": "## Seen\n\nOn 2026-11-28 the landing queue task waited behind many other runs for one of two gate slots, while it is the task that would shorten every later landing.\nGate slots rank only by `gateslot.SlotPriority`: the parent lock's holder, then implementers, then the rest.\nNo task can be put first, so the orch had to pause five unrelated runs by hand to free slots for it.\n\n## Idea\n\nThe operator marks a task fast lane on its board entry.\nEvery gate call of that task's run waits at a rank above `PriorityImplementer`, below `PriorityLockHolder`, so it takes the next free slot before other runs' calls.\nThe mark is shown on the board and in `lym gate status`, and the operator clears it as easily as setting it.\n",
       "created": "2026-11-28T16:48:39Z",
       "revised": "2026-11-28T16:48:39Z"
+    },
+    {
+      "id": 1832,
+      "handle": "R1",
+      "slug": "septim-farm-followup",
+      "title": "Read the Septim gate farm study and decide each mode",
+      "kind": "note",
+      "labels": [
+        "research",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe Septim gate farm study has landed (`14bd8324e`): `docs/research/gate/septim-farm-study.md`.\nIt finds both modes realistic, recommends building the stored mode after a hand measurement, and waiting with the ephemeral mode.\nSeptim's speed against Neve is unmeasured, and it decides whether either mode is worth building.\n\n## Idea\n\nThe operator reads the study and settles, for each mode, whether it is built.\nThe decision so far, in `remote-gate-farm`, is the ephemeral mode alone; this note keeps the study's open points in view:\nwhether the guarantee is enough given Windows paging and hibernation, whether a kept RAM cache counts as stored,\nand whether a dependency-only cache copied into RAM per run is fast enough.\n",
+      "created": "2026-11-28T17:41:41Z",
+      "revised": "2026-11-28T17:41:41Z"
     }
   ],
   "prime_owner": "neve",
