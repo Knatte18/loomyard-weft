@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Burler-Fix",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Burler-Fix",
-    "last": "Plan-Burler-Review → bounced to Plan-Burler-Fix",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Burler-Fix → bounced to Plan-Bouncer",
     "wait": ""
   },
   "history": [
@@ -112,6 +112,43 @@
       ],
       "budget_exempt": true,
       "routed_to": "Plan-Burler-Fix",
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Plan-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-teardown/_lym/reviews/plan/round-1-review.md",
+      "at": "2026-11-28T20:39:48Z",
+      "started_at": "2026-11-28T20:27:21Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-11-28T20:36:22.488574976Z",
+          "end": "2026-11-28T20:38:44.421796002Z"
+        },
+        {
+          "gate": "plan",
+          "kind": "rework",
+          "start": "2026-11-28T20:38:45.018591936Z",
+          "end": "2026-11-28T20:39:05.129749702Z"
+        },
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-11-28T20:39:05.430398368Z",
+          "end": "2026-11-28T20:39:48.027565879Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-11-28T20:39:48.14618372Z",
+          "end": "2026-11-28T20:39:48.148356673Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Plan-Bouncer",
       "block": "Jacquard"
     }
   ],
