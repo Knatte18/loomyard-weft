@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -427,6 +427,53 @@
       "output": "",
       "at": "2026-11-28T19:37:25Z",
       "reason": "drift.enabled = false",
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-push-origin/_lym/landing/summary.md",
+      "at": "2026-11-28T19:42:32Z",
+      "started_at": "2026-11-28T19:37:25Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T19:39:14.26213064Z",
+          "end": "2026-11-28T19:39:14.262262687Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T19:42:30.832626082Z",
+          "end": "2026-11-28T19:42:30.83273689Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-28T19:39:14.310572294Z",
+          "end": "2026-11-28T19:39:14.310738695Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-11-28T19:39:14.332888904Z",
+          "end": "2026-11-28T19:41:52.944211024Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-11-28T19:41:53.581778111Z",
+          "end": "2026-11-28T19:42:29.848775978Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-28T19:42:30.90392719Z",
+          "end": "2026-11-28T19:42:30.903947478Z"
+        }
+      ],
       "block": "Jacquard"
     }
   ],
