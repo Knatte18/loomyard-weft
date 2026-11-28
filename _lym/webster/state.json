@@ -1,6 +1,6 @@
 {
   "runGuid": "fea4c5cf108ab5d47cb79b8d962a90b6",
-  "planFingerprint": "a1022dac5ecd805c8af8996bcebcd7d3afeecbce66006fad4ace4b89adcd314e",
+  "planFingerprint": "f867346ba29fea7e1098cc3215a3756539d152edce50ea6fe82f94414f7e1ce8",
   "planFileHashes": {
     "00-overview.md": "cba8eba5b971f46ef0e91fdf0a94fec948533bbc9f1c8969ffdd118367a54e90",
     "01-core-required-seams.md": "3e869c1c4f85e37bc083d68c0ed52d2c086bacbe7a3c70aff20e7b4718db5fef",
@@ -14,7 +14,7 @@
     "09-origin-judge-core.md": "8dda23e4f3ca85da0d0d952d8535e5f1cb64714fa7ee579ddc4b288aa0750377",
     "10-origin-ended-core.md": "d4e89369c022d15285628f04d7b0123cd09a0f26faa6f7e8801c924ef7f942b3",
     "11-origin-moves-core.md": "d93e85f33fc598fbc25fe1960cefc6e63c51bcdd1a40419c79548ee52cbf1b8f",
-    "12-board-test-moves.md": "94d2da82b114b3d12a849f3ebfe44be1c7fb429ceba97ca11bcaa34d41105f07"
+    "12-board-test-moves.md": "01289db23778cd70b076328082d53122a4282f08603704b3abe64d337bb11d7d"
   },
   "planOverviewFrameHash": "0adb8156c549f8a1dac4ea8a255ac7aff8460c9ba77830b841c00413388ca57f",
   "partition": [
@@ -502,15 +502,37 @@
         "12-board-test-moves"
       ],
       "cardHashes": {
-        "12-board-test-moves": "94d2da82b114b3d12a849f3ebfe44be1c7fb429ceba97ca11bcaa34d41105f07"
+        "12-board-test-moves": "01289db23778cd70b076328082d53122a4282f08603704b3abe64d337bb11d7d"
       },
       "startSha": "7ca4a2f317b5177c5f29125857f5f0705785f0e4",
       "kind": "fork",
       "spawnedAt": "2026-11-28T18:07:56Z",
       "sessionId": "dacc6059-b7fb-493f-a0d3-1e7ef648a403",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "12-board-test-moves",
+        "status": "done",
+        "head_sha": "4ac8ea21aae216966aae009c2967fb4b47fffdd7",
+        "deviations": [
+          "internal/boardengine/originreconcile_integration_test.go",
+          "internal/fabricengine/originreconcileended_integration_test.go",
+          "internal/fabricengine/originreconcilemoves_integration_test.go",
+          "internal/fabricengine/pushanchored_integration_test.go",
+          "internal/fabricengine/pushclasses_integration_test.go",
+          "internal/fabricengine/rejectedtakeover_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "4ac8ea21aae216966aae009c2967fb4b47fffdd7"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-afe815ff5eb818b9a.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-afe815ff5eb818b9a.jsonl"
+      ]
     },
     "4": {
       "slug": "origin-reads-seams",
@@ -687,7 +709,7 @@
       ]
     }
   },
-  "currentBatch": 12,
+  "currentBatch": 0,
   "masterStrand": "7099519bb1a6bd9665ae79f593b641af",
   "masterSessionId": "dacc6059-b7fb-493f-a0d3-1e7ef648a403",
   "masterEngine": "claude",
@@ -702,6 +724,7 @@
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-ad313da487ed509b2.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a9fbb1c6fca77204b.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-aac5c4bf4aef3498c.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a7a6324c1047dd572.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a7a6324c1047dd572.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-afe815ff5eb818b9a.jsonl"
   ]
 }

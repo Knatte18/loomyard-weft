@@ -1,15 +1,15 @@
 # Card 12 — board-test-moves
 
 **Create:**
-- `plan:internal/boardengine_test#TestReconcileOrigin_EndedRuns` -> `func TestReconcileOrigin_EndedRuns(t *testing.T)`
-- `plan:internal/boardengine_test#TestReconcileOrigin_OwnedElsewhere` -> `func TestReconcileOrigin_OwnedElsewhere(t *testing.T)`
-- `plan:internal/boardengine_test#TestPush_BoardReplay` -> `func TestPush_BoardReplay(t *testing.T)`
-- `plan:internal/boardengine_test#writeRunStatus` -> `func writeRunStatus(tb testing.TB, prime *lymcwd.Location, slug, producer string, history ...string)`
-- `plan:internal/boardengine_test#teardownRecorder` -> `type teardownRecorder struct`
-- `plan:internal/boardengine_test#requireTrackingRefPrunedWithUpstreamSet` -> `func requireTrackingRefPrunedWithUpstreamSet(t *testing.T, worktree, branch string)`
-- `plan:internal/gitkit#CommitOnBare` -> `func CommitOnBare(tb testing.TB, bare, branch, rel, content, message string) string`
-- `plan:internal/testkit/boardkit#BoardFile` -> `func BoardFile(entries ...string) string`
-- `plan:internal/fabricengine#RunStatusFileForTest` -> `func RunStatusFileForTest(prime *lymcwd.Location, slug string) string`
+- `internal/boardengine_test#TestReconcileOrigin_EndedRuns`
+- `internal/boardengine_test#TestReconcileOrigin_OwnedElsewhere`
+- `internal/boardengine_test#TestPush_BoardReplay`
+- `internal/boardengine_test#writeRunStatus`
+- `internal/boardengine_test#teardownRecorder`
+- `internal/boardengine_test#requireTrackingRefPrunedWithUpstreamSet`
+- `internal/gitkit#CommitOnBare`
+- `internal/testkit/boardkit#BoardFile`
+- `internal/fabricengine#RunStatusFileForTest`
 
 **Delete:**
 - `internal/fabricengine_test#TestReconcileOrigin_Ended`
