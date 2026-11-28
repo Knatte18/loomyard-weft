@@ -1,8 +1,6 @@
 # A lym verb puts the hub windows back in their desktops and tiling zones when they have drifted
 
-`window-retile-verb` · Task · feature, termwindow, desktop
-
-Depends on: [`kwin-home-desktop-gone`](design-kwin-home-desktop-gone.md)
+`window-retile-verb` · Task · feature, termwindow, desktop · starting · Worktree-Create
 
 ## Seen
 

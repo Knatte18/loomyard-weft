@@ -538,12 +538,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "kwin-home-desktop-gone"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe KDE placement task places a lym window only when the window opens, and lym moves no window by itself afterwards.\nA window the operator drags out of its zone, or one KWin moves on its own (seen with two screens, 2026-11-27), stays out of place until it is opened again.\nThe operator asked (2026-11-28) how windows that have come out of sync get tiled again.\n\n## Idea\n\nA verb, run by hand, that re-applies the stored placement to the hub's open lym windows:\neach goes back to its home desktop and zone, tiled, through the same KWin script path and lock the opening placement uses.\nIt moves only lym windows of the hub, and reports what it moved and what it could not place.\n\n## Open\n\n- Name and home of the verb (for example under `lym window`), and whether it covers one worktree or the whole hub.\n- Whether a desktop-bar button runs it.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-11-28T08:39:05Z",
       "revised": "2026-11-28T15:24:56Z",
       "profile": "light"
@@ -890,27 +889,6 @@
       "body": "## Seen (2026-11-28, `kde-window-placement-build`)\n\nAt a Webster run exit, the audit raised `parent-write` against `_lym/loom/friction/webster-master.md`, changed since Master spawned.\nThat file is Master's own friction note: `_lym/webster/state.json` lists it under `masterNotePaths`, and the finding's own text says Master may write its friction note.\nThe way forward it named, restoring the file to the records commit, deletes the note, since that commit does not hold it; `lym webster accept-audit` refuses while the file differs.\nSo the run lost its friction note to clear a false finding.\n\n## Idea\n\nThe parent-write audit admits every path in `masterNotePaths`, so a Master friction note never raises a finding.\n",
       "status": "running · Code-Burler-Fix",
       "created": "2026-11-28T13:33:40Z",
-      "revised": "2026-11-28T15:24:47Z",
-      "profile": "light"
-    },
-    {
-      "id": 1812,
-      "handle": "T35",
-      "slug": "kwin-home-desktop-gone",
-      "title": "A window whose home desktop no longer exists keeps that home after it is placed elsewhere",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "termwindow"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-11-28, Webster friction note of `kde-window-placement-build`)\n\nA batch fork reading `internal/kwinplace/places.go` noted that a window whose home desktop no longer exists is placed on another desktop but keeps the old home.\nIt left this unchanged as outside its cards, and nobody has verified it.\n\n## Idea\n\nVerify the case; when it holds, the placement records the desktop it used as the window's new home, or states why the old home is kept.\n",
-      "status": "done",
-      "created": "2026-11-28T13:33:41Z",
       "revised": "2026-11-28T15:24:47Z",
       "profile": "light"
     },
