@@ -12,11 +12,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`test-speed`](design-test-speed.md) · Age 1d · Owner `neve`
 
-### Draft (1)
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **boardengine and pairteardown tests stop waiting out the real push backoff** | [`push-backoff-test-sleeps`](design-push-backoff-test-sleeps.md) | darn · light | T20 | 0m<br>0m | testkit, board, landing |
+| T1 | **boardengine and pairteardown tests stop waiting out the real push backoff** | [`push-backoff-test-sleeps`](design-push-backoff-test-sleeps.md) | darn · light | T20 | 0m<br>0m | testkit, board, landing |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
@@ -206,7 +206,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) |  | 42m<br>42m | testkit, termwindow |
-| E2 |  | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) | T20 | 35m<br>34m | testkit |
+| E2 |  | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) | T20 | 35m<br>35m | testkit |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 6h<br>3h | weaver, shed |
 
 ### Features (6)

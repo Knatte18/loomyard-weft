@@ -1,6 +1,6 @@
 # boardengine and pairteardown tests stop waiting out the real push backoff
 
-`push-backoff-test-sleeps` · Task · enhancement, testkit, board, landing · draft
+`push-backoff-test-sleeps` · Task · enhancement, testkit, board, landing
 
 Depends on: [`landing-queue-batch`](design-landing-queue-batch.md)
 
