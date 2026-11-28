@@ -1,0 +1,455 @@
+diff --git a/internal/stopclass/doc.go b/internal/stopclass/doc.go
+new file mode 100644
+index 000000000..394e8e713
+--- /dev/null
++++ b/internal/stopclass/doc.go
+@@ -0,0 +1,28 @@
++// Package stopclass holds the stop classes of a run and the one settlement table that decides who settles each.
++// Settle takes a class, an autonomy level, the halt count at the stop's row and lym's settles of the class there.
++// It answers lym, the orch or the operator, with lym's bound for the class.
++//
++// The verdict is read in a fixed order:
++//
++//  1. The operator, when the level is "true" or "unattended" and the class's operator case holds:
++//     always, or at the third halt at the row and after.
++//  2. lym, while lym's settles of the class at the row are within its bound.
++//  3. The orch otherwise.
++//
++// At level "false" the operator case never applies, and a stop lym does not settle goes to the orch.
++// lym's bound applies at every level.
++//
++// A bound of one grants lym one settle of its own, such as a fresh start or a re-step, per class at the row.
++// An unlimited bound marks a wait lym always settles, such as a pause that lifts.
++// A bound of zero grants lym no settle from the table:
++// either the class has no lym settle,
++// or another settler already applies its own rule first and hands on only what it cannot settle.
++// Settle then answers the verdict of the stop that settler handed on.
++//
++// Some cases of the operator column rest on facts no count shows.
++// Examples are a driver still dead after the chase and an agent question showing a run cannot finish within its record.
++// Settle answers the counted cases alone.
++//
++// The package imports only the standard library and does no I/O,
++// so every reader of a stop's verdict reads the same table.
++package stopclass
+diff --git a/internal/stopclass/export_test.go b/internal/stopclass/export_test.go
+new file mode 100644
+index 000000000..b06a7fb1f
+--- /dev/null
++++ b/internal/stopclass/export_test.go
+@@ -0,0 +1,13 @@
++// export_test.go exposes the settlement table's class set to the external tests.
++
++package stopclass
++
++import (
++	"maps"
++	"slices"
++)
++
++// TableClasses returns the classes the settlement table holds a row for, in no fixed order.
++func TableClasses() []Class {
++	return slices.Collect(maps.Keys(table))
++}
+diff --git a/internal/stopclass/leaf_enforcement_test.go b/internal/stopclass/leaf_enforcement_test.go
+new file mode 100644
+index 000000000..2e9df914f
+--- /dev/null
++++ b/internal/stopclass/leaf_enforcement_test.go
+@@ -0,0 +1,17 @@
++// leaf_enforcement_test.go enforces internal/stopclass's import cap from PATTERN-leaf-packages:
++// production code in internal/stopclass imports the standard library alone.
++
++package stopclass_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/scankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestLeafInvariant_StandardLibraryOnly(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	scankit.AssertImportAllowlist(t, "internal/stopclass")
++}
+diff --git a/internal/stopclass/stopclass.go b/internal/stopclass/stopclass.go
+new file mode 100644
+index 000000000..c0dacae26
+--- /dev/null
++++ b/internal/stopclass/stopclass.go
+@@ -0,0 +1,152 @@
++// stopclass.go declares the stop classes, autonomy levels, verdicts, the settlement table and Settle, which reads it.
++
++package stopclass
++
++import "fmt"
++
++// Class names one row of the settlement table: a kind of stop a run can reach.
++// Its value is the stamp a halt records as its class.
++type Class string
++
++// The stop classes, one per row of the settlement table.
++const (
++	// ClassBoardClaim is a board claim push refused at Worktree-Create, a start failing on a held board lock among them.
++	ClassBoardClaim Class = "board-claim"
++	// ClassPause is a pause that covers the run.
++	ClassPause Class = "pause"
++	// ClassAgentFailure is an agent launch that failed, a session that timed out, a failed fixer fork or a lost strand.
++	ClassAgentFailure Class = "agent-failure"
++	// ClassStaleBuild is a run driven by a build older than the newest one.
++	ClassStaleBuild Class = "stale-build"
++	// ClassReviewEscalation is a review escalation of cause hard-cap, circling, decision or stalemate.
++	ClassReviewEscalation Class = "review-escalation"
++	// ClassBudgetEscalation is a review escalation of cause budget.
++	ClassBudgetEscalation Class = "budget-escalation"
++	// ClassBounceBudget is a row's bounce budget exhausted.
++	ClassBounceBudget Class = "bounce-budget"
++	// ClassGateAttempts is a Stuck after a row's gate attempts ran out.
++	ClassGateAttempts Class = "gate-attempts"
++	// ClassRowDefect is a Webster failure, a run-exit audit finding, or a defect or hub config fault at a row.
++	ClassRowDefect Class = "row-defect"
++	// ClassLanding is a landing stop or a deploy failure at Land.
++	ClassLanding Class = "landing"
++	// ClassDriverNotParked is a verb refused because the run's driver has not parked; the verb waits instead.
++	ClassDriverNotParked Class = "driver-not-parked"
++	// ClassDeadDriver is a dead driver or an agent API error, reported by the dobby's notices rather than at a row.
++	ClassDeadDriver Class = "dead-driver"
++	// ClassRunQuestion is an agent question, an entry overtaken, a scope change or a cancel, which the orch classifies.
++	ClassRunQuestion Class = "run-question"
++	// ClassOwnerHalt is a halt for the run's owner machine or a takeover.
++	ClassOwnerHalt Class = "owner-halt"
++	// ClassOperatorStep is a step only the operator can take, or a halt with no settling action open.
++	// The orch classifies it.
++	ClassOperatorStep Class = "operator-step"
++	// ClassUnnamed is a stop no other class names, which the stop tackler takes first.
++	ClassUnnamed Class = "unnamed"
++)
++
++// Level is a beam.autonomy level: how far the orch settles a run's halts without the operator.
++// Its values are the strings the config holds, so a level read from config converts with Level(value).
++type Level string
++
++// The autonomy levels.
++const (
++	// LevelOff relays to the operator every halt the orch does not settle.
++	LevelOff Level = "false"
++	// LevelOn has the orch settle every halt but the severe ones.
++	LevelOn Level = "true"
++	// LevelUnattended has the orch settle every halt and never ask the operator; only a severe halt reaches them.
++	LevelUnattended Level = "unattended"
++)
++
++// Verdict names who settles a stop.
++// Its value is the stamp a halt records as its settler.
++type Verdict string
++
++// The verdicts.
++const (
++	// VerdictLym has lym settle the stop itself.
++	VerdictLym Verdict = "lym"
++	// VerdictOrch hands the stop to the orch.
++	VerdictOrch Verdict = "orch"
++	// VerdictOperator makes the stop severe: it reaches the operator.
++	VerdictOperator Verdict = "operator"
++)
++
++// BoundUnlimited is the bound of a class lym settles every time: a wait that ends on its own.
++const BoundUnlimited = -1
++
++// severeHaltAtRow is the halt count at a row from which a third-halt operator case holds.
++const severeHaltAtRow = 3
++
++// Decision is the settlement table's answer for one stop.
++type Decision struct {
++	// Verdict names who settles the stop.
++	Verdict Verdict
++	// Bound is how many settles of the class at the row the table grants lym: zero, a count or BoundUnlimited.
++	Bound int
++}
++
++// operatorCase is when a class reaches the operator under the levels "true" and "unattended".
++type operatorCase int
++
++const (
++	// operatorNever is a class whose operator column holds no counted case.
++	operatorNever operatorCase = iota
++	// operatorThirdHalt is a class that reaches the operator at the third halt at its row.
++	operatorThirdHalt
++	// operatorAlways is a class that always reaches the operator.
++	operatorAlways
++)
++
++// settlement is one row of the settlement table.
++type settlement struct {
++	lymBound int
++	operator operatorCase
++}
++
++// table is the settlement table, one row per class.
++var table = map[Class]settlement{
++	ClassBoardClaim:       {lymBound: 1, operator: operatorThirdHalt},
++	ClassPause:            {lymBound: BoundUnlimited, operator: operatorNever},
++	ClassAgentFailure:     {lymBound: 1, operator: operatorThirdHalt},
++	ClassStaleBuild:       {lymBound: 0, operator: operatorThirdHalt},
++	ClassReviewEscalation: {lymBound: 0, operator: operatorThirdHalt},
++	ClassBudgetEscalation: {lymBound: 0, operator: operatorThirdHalt},
++	ClassBounceBudget:     {lymBound: 1, operator: operatorThirdHalt},
++	ClassGateAttempts:     {lymBound: 1, operator: operatorThirdHalt},
++	ClassRowDefect:        {lymBound: 0, operator: operatorThirdHalt},
++	ClassLanding:          {lymBound: 0, operator: operatorThirdHalt},
++	ClassDriverNotParked:  {lymBound: BoundUnlimited, operator: operatorNever},
++	ClassDeadDriver:       {lymBound: 0, operator: operatorNever},
++	ClassRunQuestion:      {lymBound: 0, operator: operatorNever},
++	ClassOwnerHalt:        {lymBound: 0, operator: operatorAlways},
++	ClassOperatorStep:     {lymBound: 0, operator: operatorAlways},
++	ClassUnnamed:          {lymBound: 0, operator: operatorThirdHalt},
++}
++
++// Settle decides who settles a stop of class at level, from the row's halt count and lym's settles of the class there.
++// It answers the operator when the level is "true" or "unattended" and the class's operator case holds.
++// Otherwise it answers lym while lymSettles is within the class's bound, and the orch after that.
++// It panics on a class or level outside its constants, which only a caller's own bug produces.
++func Settle(class Class, level Level, haltsAtRow, lymSettles int) Decision {
++	row, ok := table[class]
++	if !ok {
++		panic(fmt.Sprintf("stopclass: unknown class %q", class))
++	}
++	decision := Decision{Verdict: VerdictOrch, Bound: row.lymBound}
++	switch level {
++	case LevelOff:
++	case LevelOn, LevelUnattended:
++		if row.operator == operatorAlways || (row.operator == operatorThirdHalt && haltsAtRow >= severeHaltAtRow) {
++			decision.Verdict = VerdictOperator
++			return decision
++		}
++	default:
++		panic(fmt.Sprintf("stopclass: unknown level %q", level))
++	}
++	if row.lymBound == BoundUnlimited || lymSettles < row.lymBound {
++		decision.Verdict = VerdictLym
++	}
++	return decision
++}
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+new file mode 100644
+index 000000000..330f397a3
+--- /dev/null
++++ b/internal/stopclass/stopclass_test.go
+@@ -0,0 +1,177 @@
++// stopclass_test.go pins each class's verdicts and bound per autonomy level and halt count, and Settle's reading order.
++// It also pins the strings of the levels and verdicts.
++
++package stopclass_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++const (
++	lym      = stopclass.VerdictLym
++	orch     = stopclass.VerdictOrch
++	operator = stopclass.VerdictOperator
++)
++
++// verdictGrid holds a class's verdicts at the first, second and third halt at a row, per level.
++type verdictGrid map[stopclass.Level][3]stopclass.Verdict
++
++var (
++	// retriedOnce is a class lym retries once, then hands to the orch, and that turns severe at the third halt.
++	retriedOnce = verdictGrid{
++		stopclass.LevelOff:        {lym, orch, orch},
++		stopclass.LevelOn:         {lym, orch, operator},
++		stopclass.LevelUnattended: {lym, orch, operator},
++	}
++	// handedOn is a class the orch takes from the first halt and that turns severe at the third halt.
++	handedOn = verdictGrid{
++		stopclass.LevelOff:        {orch, orch, orch},
++		stopclass.LevelOn:         {orch, orch, operator},
++		stopclass.LevelUnattended: {orch, orch, operator},
++	}
++	// waited is a wait lym settles every time.
++	waited = verdictGrid{
++		stopclass.LevelOff:        {lym, lym, lym},
++		stopclass.LevelOn:         {lym, lym, lym},
++		stopclass.LevelUnattended: {lym, lym, lym},
++	}
++	// orchOnly is a class the orch takes at every halt, with no counted operator case.
++	orchOnly = verdictGrid{
++		stopclass.LevelOff:        {orch, orch, orch},
++		stopclass.LevelOn:         {orch, orch, orch},
++		stopclass.LevelUnattended: {orch, orch, orch},
++	}
++	// alwaysSevere is a class that reaches the operator at every halt under autonomy.
++	alwaysSevere = verdictGrid{
++		stopclass.LevelOff:        {orch, orch, orch},
++		stopclass.LevelOn:         {operator, operator, operator},
++		stopclass.LevelUnattended: {operator, operator, operator},
++	}
++)
++
++// TestSettle_TableRows pins each class's verdicts and bound.
++// The nth halt at a row is settled with lym's n-1 earlier settles counted, as when lym settled every earlier halt.
++func TestSettle_TableRows(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		class stopclass.Class
++		bound int
++		want  verdictGrid
++	}{
++		{stopclass.ClassBoardClaim, 1, retriedOnce},
++		{stopclass.ClassPause, stopclass.BoundUnlimited, waited},
++		{stopclass.ClassAgentFailure, 1, retriedOnce},
++		{stopclass.ClassStaleBuild, 0, handedOn},
++		{stopclass.ClassReviewEscalation, 0, handedOn},
++		{stopclass.ClassBudgetEscalation, 0, handedOn},
++		{stopclass.ClassBounceBudget, 1, retriedOnce},
++		{stopclass.ClassGateAttempts, 1, retriedOnce},
++		{stopclass.ClassRowDefect, 0, handedOn},
++		{stopclass.ClassLanding, 0, handedOn},
++		{stopclass.ClassDriverNotParked, stopclass.BoundUnlimited, waited},
++		{stopclass.ClassDeadDriver, 0, orchOnly},
++		{stopclass.ClassRunQuestion, 0, orchOnly},
++		{stopclass.ClassOwnerHalt, 0, alwaysSevere},
++		{stopclass.ClassOperatorStep, 0, alwaysSevere},
++		{stopclass.ClassUnnamed, 0, handedOn},
++	}
++	for _, tt := range tests {
++		t.Run(string(tt.class), func(t *testing.T) {
++			t.Parallel()
++			for level, verdicts := range tt.want {
++				for index, want := range verdicts {
++					halts := index + 1
++					got := stopclass.Settle(tt.class, level, halts, halts-1)
++					if got.Verdict != want || got.Bound != tt.bound {
++						t.Errorf("Settle(%s, %s, %d, %d) = %+v; want {Verdict:%s Bound:%d}",
++							tt.class, level, halts, halts-1, got, want, tt.bound)
++					}
++				}
++			}
++			if got := stopclass.Settle(tt.class, stopclass.LevelOff, 9, 9).Verdict; got == operator {
++				t.Errorf("Settle(%s, false, 9, 9).Verdict = %s; want a verdict other than operator", tt.class, got)
++			}
++		})
++	}
++
++	listed := make(map[stopclass.Class]bool, len(tests))
++	for _, tt := range tests {
++		listed[tt.class] = true
++	}
++	held := stopclass.TableClasses()
++	for _, class := range held {
++		if !listed[class] {
++			t.Errorf("TableClasses() holds %s; want a row for it in tests", class)
++		}
++	}
++	for class := range listed {
++		if !slices.Contains(held, class) {
++			t.Errorf("TableClasses() lacks %s, which tests lists", class)
++		}
++	}
++}
++
++// TestLevelAndVerdict_HoldTheirRecordedStrings pins the strings a config level converts from and a halt records.
++func TestLevelAndVerdict_HoldTheirRecordedStrings(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		got  string
++		want string
++	}{
++		{"LevelOff", string(stopclass.LevelOff), "false"},
++		{"LevelOn", string(stopclass.LevelOn), "true"},
++		{"LevelUnattended", string(stopclass.LevelUnattended), "unattended"},
++		{"VerdictLym", string(stopclass.VerdictLym), "lym"},
++		{"VerdictOrch", string(stopclass.VerdictOrch), "orch"},
++		{"VerdictOperator", string(stopclass.VerdictOperator), "operator"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if tt.got != tt.want {
++				t.Errorf("string(%s) = %q; want %q", tt.name, tt.got, tt.want)
++			}
++		})
++	}
++}
++
++// TestSettle_ReadsOperatorThenLymThenOrch pins the order Settle reads a row in:
++// the operator case before lym's bound, and lym's bound before the orch.
++func TestSettle_ReadsOperatorThenLymThenOrch(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name       string
++		class      stopclass.Class
++		level      stopclass.Level
++		haltsAtRow int
++		lymSettles int
++		want       stopclass.Verdict
++	}{
++		{"ThirdHaltOutranksLymBound", stopclass.ClassAgentFailure, stopclass.LevelUnattended, 3, 0, operator},
++		{"FourthHaltStaysSevere", stopclass.ClassGateAttempts, stopclass.LevelOn, 4, 3, operator},
++		{"ThirdHaltAtLevelOffLeavesLymBound", stopclass.ClassAgentFailure, stopclass.LevelOff, 3, 0, lym},
++		{"LymBoundOutranksOrch", stopclass.ClassBoardClaim, stopclass.LevelOn, 2, 0, lym},
++		{"PastLymBoundGoesToOrch", stopclass.ClassBounceBudget, stopclass.LevelUnattended, 1, 1, orch},
++		{"WaitIgnoresHaltCount", stopclass.ClassPause, stopclass.LevelUnattended, 5, 5, lym},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := stopclass.Settle(tt.class, tt.level, tt.haltsAtRow, tt.lymSettles).Verdict; got != tt.want {
++				t.Errorf("Settle(%s, %s, %d, %d).Verdict = %s; want %s",
++					tt.class, tt.level, tt.haltsAtRow, tt.lymSettles, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/stopclass/testmain_test.go b/internal/stopclass/testmain_test.go
+new file mode 100644
+index 000000000..4bc9184a3
+--- /dev/null
++++ b/internal/stopclass/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main,
++// so their temp files live in the process run directory and go with it.
++
++package stopclass_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/pattern/PATTERN-leaf-packages.md b/pattern/PATTERN-leaf-packages.md
+index af0dd2a84..5ce98ff5d 100644
+--- a/pattern/PATTERN-leaf-packages.md
++++ b/pattern/PATTERN-leaf-packages.md
+@@ -172,6 +172,12 @@ Imports only the standard library.
+ It holds the secret-file patterns lym ships and the matcher fabric and webster share, and reads no config:
+ each caller hands it the patterns a hub adds.
+ 
++## `internal/stopclass`
++
++Imports only the standard library and does no I/O.
++It holds the stop classes and the one settlement table that decides who settles each;
++no other package decides who settles a stop class.
++
+ ## `internal/runfsm`
+ 
+ Imports only the standard library and `internal/shedengine`, for the record type.
