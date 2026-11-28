@@ -35,6 +35,12 @@ Decision: The orch created six pairs from this task worktree: wbr-b1 to wbr-b6, 
 
 Rationale: A task session cannot run lym fabric add, so the orch makes the pairs from the task worktree and the task agent runs the bench (operator, 2026-11-16). One lym build across the bench avoids the first bench's mid-bench rebuild limit, and one plan at a time keeps the machine's load from swamping the comparison while each plan's two implementers still share it.
 
+### Added after Discussion (parent, 2026-11-28): Scope is plan 1 only
+
+Decision: The bench ends after plan 1. Do not run launch-manifest-parity or gate-test-map-mode. Write the change description for the plan-1 report as committed in ce77238aa, and land it.
+
+Rationale: Operator, 2026-11-28: one result is enough for now; a new bench follows once Weaver and its batch profile are revised.
+
 ## Constraints
 
 ## Auto-mode assumptions
