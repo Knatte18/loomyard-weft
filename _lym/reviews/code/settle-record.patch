@@ -1,0 +1,370 @@
+diff --git a/internal/hubgeom/webstergeom.go b/internal/hubgeom/webstergeom.go
+index b894181d7..68435c90d 100644
+--- a/internal/hubgeom/webstergeom.go
++++ b/internal/hubgeom/webstergeom.go
+@@ -21,6 +21,7 @@ import (
+ // PaneCwd is l.AnchorPath(), the directory webster's sessions run in.
+ // The two differ when the hub's anchor sits in a subdirectory of the worktree.
+ // ParentName is the parent's name; when the parent cannot be resolved, a warning is logged and it stays empty.
++// FrictionDir is loom's friction directory, set whether or not friction notes are on.
+ // DecisionRecordPath is the location's decision record, where the task's declared PATTERN changes are read from.
+ // GateConfig loads the hub's gate config over the hub's config dirs at each call.
+ func WebsterGeometry(l *lymcwd.Location) websterengine.Geometry {
+@@ -37,6 +38,7 @@ func WebsterGeometry(l *lymcwd.Location) websterengine.Geometry {
+ 		SpecsDir:           fabriclayout.SpecsDir(l.HubPath),
+ 		PlanDir:            planparser.PlanDir(anchorPath),
+ 		VerifyDir:          verifytree.Dir(anchorPath),
++		FrictionDir:        loomengine.LoomFrictionDir(l),
+ 		GateSlots:          GateSlots(l),
+ 		GateWaitDir:        gateslot.WaitDir(anchorPath),
+ 		GateConfig:         func() (gateslot.Config, error) { return gateslot.LoadConfig(fabricengine.ConfigDirs(l)) },
+diff --git a/internal/hubgeom/webstergeom_test.go b/internal/hubgeom/webstergeom_test.go
+index 6191751d3..5af288930 100644
+--- a/internal/hubgeom/webstergeom_test.go
++++ b/internal/hubgeom/webstergeom_test.go
+@@ -89,6 +89,9 @@ func TestWebsterGeometry(t *testing.T) {
+ 			if want := verifytree.Dir(anchorPath); got.VerifyDir != want {
+ 				t.Errorf("WebsterGeometry(l).VerifyDir = %q; want %q", got.VerifyDir, want)
+ 			}
++			if want := loomengine.LoomFrictionDir(l); got.FrictionDir != want {
++				t.Errorf("WebsterGeometry(l).FrictionDir = %q; want %q", got.FrictionDir, want)
++			}
+ 			if want := loomengine.DiscussionDecisionRecord(l); got.DecisionRecordPath != want {
+ 				t.Errorf("WebsterGeometry(l).DecisionRecordPath = %q; want %q", got.DecisionRecordPath, want)
+ 			}
+diff --git a/internal/webstercli/acceptaudit.go b/internal/webstercli/acceptaudit.go
+index 276cc6883..9a3c6ade0 100644
+--- a/internal/webstercli/acceptaudit.go
++++ b/internal/webstercli/acceptaudit.go
+@@ -29,19 +29,18 @@ It checks every suspect path against the last batch head and refuses, changing
+ nothing, while any differs or cannot be checked.
+ It also refuses while HEAD carries a commit past the last batch head other
+ than a clean parent merge or a verify-gate fixer's commit the gate passed at;
+-run lym webster reset --to last-batch-head first, which moves HEAD back to
+-that head.
++run lym webster reset --to last-batch-head first.
+ Restore the named paths with git first, then run it.
+ A path on the run's records side, outside webster's own run state, clears
+ when it is unchanged, absence included, since Master spawned.
++A new/edited friction note there clears as written; never restore it.
+ A contract file (outcome.yaml or summary.md) clears when it is absent or when
+ Master wrote it after every fork, recovery and verify-fixer session did; a file
+ a fork, recovery or verify-fixer session wrote last refuses, naming
+ rm as the way forward. Accepting on an absent contract file adds next, the
+ step that has Master write both files again.
+ It only edits state.json and never changes the task worktree.
+-With nothing pending it succeeds with an empty accepted list, so a repeated
+-call is harmless.
++With nothing pending it succeeds with an empty accepted list.
+ On success the envelope carries accepted: each finding's class, detail and
+ paths.
+ 
+diff --git a/internal/websterengine/auditledger.go b/internal/websterengine/auditledger.go
+index f3971a695..44ddddd6e 100644
+--- a/internal/websterengine/auditledger.go
++++ b/internal/websterengine/auditledger.go
+@@ -92,7 +92,9 @@ var acceptAuditHeadRefusal = headRefusal{resetStep: "lym webster reset --to last
+ // Every pending path must then match that head.
+ // That head cannot hold a path on the run's records side.
+ // Such a path must be unchanged since the records side's commit st.MasterRecordsBase, absence included.
+-// Without that commit it is unverifiable.
++// A path under geom.FrictionDir is the exception: a changed note that exists there is accepted as written.
++// A refusal names each such note as kept.
++// Without that commit a records-side path is unverifiable.
+ // A differing or unverifiable path, or a finding with no path, refuses with ErrAuditNotAcceptable.
+ // A refusal mutates nothing.
+ // A missing recorded commit refuses first, with the way forward for it.
+@@ -147,7 +149,7 @@ func AcceptPendingAudit(engines AuditEngines, st *State, geom Geometry, parentBr
+ 	if err != nil {
+ 		return nil, false, err
+ 	}
+-	unverifiable, recordsChanged, err := splitRecordsSidePaths(geom, st.MasterRecordsBase, unverifiable)
++	unverifiable, recordsChanged, keptNotes, err := splitRecordsSidePaths(geom, st.MasterRecordsBase, unverifiable)
+ 	if err != nil {
+ 		return nil, false, err
+ 	}
+@@ -169,6 +171,9 @@ func AcceptPendingAudit(engines AuditEngines, st *State, geom Geometry, parentBr
+ 	if len(gitDiffering) > 0 {
+ 		parts = append(parts, fmt.Sprintf("differs from the last batch head; %s", wayForwardSteps(restoreStep(head, gitDiffering), stepAcceptAudit)))
+ 	}
++	for _, p := range keptNotes {
++		parts = append(parts, p+": "+noteKeptFriction)
++	}
+ 	if len(recordsChanged) > 0 {
+ 		parts = append(parts, fmt.Sprintf("%s %s; %s", strings.Join(recordsChanged, ", "), noteChangedRecords, wayForwardSteps(recordsRestoreStep(st.MasterRecordsBase, recordsChanged), stepAcceptAudit)))
+ 	}
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index 2533bc2f2..8631cff7a 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -149,6 +149,9 @@
+ // A path on the run's records side, outside webster's own run state, has evidence of its own.
+ // State.MasterRecordsBase is the records side's HEAD from before Master spawned.
+ // Such a path clears when it is unchanged since that commit, absence included.
++// A changed friction note (Geometry.FrictionDir) that exists clears as written:
++// the way forward never restores one, since the restore could delete a note that commit lacks.
++// A deleted note is restored like any other path.
+ // Without that commit such a path cannot be checked.
+ // Run entry refuses with ErrPendingAuditFindings meanwhile.
+ // The paths that do not clear that way clear only through `lym webster reset --to start` and then `lym webster run`.
+diff --git a/internal/websterengine/findingtext.go b/internal/websterengine/findingtext.go
+index f4cc68c1f..3d0588a7a 100644
+--- a/internal/websterengine/findingtext.go
++++ b/internal/websterengine/findingtext.go
+@@ -36,6 +36,9 @@ const (
+ 	noteClearedRecords = "cleared: unchanged since Master spawned"
+ 	// noteChangedRecords is the note of a records-side path that differs from what it held when Master spawned.
+ 	noteChangedRecords = "changed since Master spawned"
++	// noteKeptFriction is the note of a changed records-side path that exists under the friction directory.
++	// Such a path is kept as written, never restored: the restore could delete a note the base commit lacks.
++	noteKeptFriction = "a friction note changed since Master spawned, kept as written"
+ 
+ 	// stepAcceptAudit is the step that accepts the pending findings.
+ 	stepAcceptAudit = "lym webster accept-audit"
+@@ -216,21 +219,59 @@ func recordsSideStatus(geom Geometry, base, path string) (onRecords, clean bool,
+ }
+ 
+ // splitRecordsSidePaths drops every clean records-side path from paths, judged against base.
+-// It returns the changed records-side paths apart from the rest, each in input order.
+-func splitRecordsSidePaths(geom Geometry, base string, paths []string) (rest, changed []string, err error) {
++// It returns apart from the rest the changed records-side paths to restore,
++// and those kept as written because they are friction notes, each list in input order.
++// The error is a link-resolution, stat or git probe failure.
++func splitRecordsSidePaths(geom Geometry, base string, paths []string) (rest, changed, kept []string, err error) {
+ 	for _, p := range paths {
+ 		onRecords, clean, err := recordsSideStatus(geom, base, p)
+ 		if err != nil {
+-			return nil, nil, err
++			return nil, nil, nil, err
+ 		}
+-		switch {
+-		case !onRecords:
++		if !onRecords {
+ 			rest = append(rest, p)
+-		case !clean:
++			continue
++		}
++		if clean {
++			continue
++		}
++		keep, err := isKeptFrictionNote(geom, p)
++		if err != nil {
++			return nil, nil, nil, err
++		}
++		if keep {
++			kept = append(kept, p)
++		} else {
+ 			changed = append(changed, p)
+ 		}
+ 	}
+-	return rest, changed, nil
++	return rest, changed, kept, nil
++}
++
++// isKeptFrictionNote reports whether path lies under geom.FrictionDir, compared in link-resolved form, and exists.
++// It reports false when geom names no friction directory.
++// The error is a link-resolution or stat failure.
++func isKeptFrictionNote(geom Geometry, path string) (bool, error) {
++	if geom.FrictionDir == "" {
++		return false, nil
++	}
++	canon, err := runplan.CanonicalPath(runplan.ResolveWritePath(geom.PaneCwd, path))
++	if err != nil {
++		return false, err
++	}
++	dir, err := runplan.CanonicalPath(geom.FrictionDir)
++	if err != nil {
++		return false, err
++	}
++	if !runplan.PathWithin(dir, canon) {
++		return false, nil
++	}
++	if _, err := os.Lstat(canon); errors.Is(err, os.ErrNotExist) {
++		return false, nil
++	} else if err != nil {
++		return false, fmt.Errorf("webster: stat %s: %w", canon, err)
++	}
++	return true, nil
+ }
+ 
+ // recordsRestoreStep is the step that restores records-side paths to the records side's commit base.
+diff --git a/internal/websterengine/geometry.go b/internal/websterengine/geometry.go
+index 6f76b0b0d..00e3bc7d6 100644
+--- a/internal/websterengine/geometry.go
++++ b/internal/websterengine/geometry.go
+@@ -55,6 +55,10 @@ type Geometry struct {
+ 	// VerifyDir is the told directory of the worktree's verified-tree record, running marker and verify log.
+ 	// The webster verify gate reads it.
+ 	VerifyDir string
++	// FrictionDir is the told absolute directory the run's sessions write their friction notes in.
++	// An audit's way forward keeps a changed note that exists there, since restoring it could delete a new note.
++	// Empty means no friction directory, as in standalone mode.
++	FrictionDir string
+ 	// GateSlots is the told pool every webster gate run acquires a gate slot from.
+ 	// Nil in standalone mode, where there is no hub, and runs unslotted.
+ 	GateSlots *gateslot.Pool
+diff --git a/internal/websterengine/runlevel.go b/internal/websterengine/runlevel.go
+index 2a634b10b..95d794e5e 100644
+--- a/internal/websterengine/runlevel.go
++++ b/internal/websterengine/runlevel.go
+@@ -1276,6 +1276,7 @@ func pendingFindingsText(engines AuditEngines, st *State, geom Geometry, items [
+ // restore-plan for plan paths that differ;
+ // a restore to st.MasterRecordsBase for a records-side path changed since that commit;
+ // rm for a contract path that a fork, recovery or verify-fixer session wrote last.
++// A changed records-side path that exists under geom.FrictionDir takes no restore: the note is kept as written.
+ // The error is a link-resolution or git probe failure.
+ func pendingPathsWayForward(geom Geometry, st *State, writes RunWrites, paths []string, pathless bool, reentry string) (steps []string, notes map[string]string, err error) {
+ 	notes = map[string]string{}
+@@ -1301,15 +1302,24 @@ func pendingPathsWayForward(geom Geometry, st *State, writes RunWrites, paths []
+ 		if err != nil {
+ 			return nil, nil, err
+ 		}
+-		switch {
+-		case !onRecords:
++		if !onRecords {
+ 			tracked = append(tracked, p)
+-		case clean:
++			continue
++		}
++		if clean {
+ 			notes[p] = noteClearedRecords
+-		default:
+-			notes[p] = noteChangedRecords
+-			recordsChanged = append(recordsChanged, p)
++			continue
++		}
++		keep, err := isKeptFrictionNote(geom, p)
++		if err != nil {
++			return nil, nil, err
++		}
++		if keep {
++			notes[p] = noteKeptFriction
++			continue
+ 		}
++		notes[p] = noteChangedRecords
++		recordsChanged = append(recordsChanged, p)
+ 	}
+ 	rest = tracked
+ 	unchecked := pathless
+diff --git a/internal/websterengine/suspect_test.go b/internal/websterengine/suspect_test.go
+index bfbe2aac1..89b182391 100644
+--- a/internal/websterengine/suspect_test.go
++++ b/internal/websterengine/suspect_test.go
+@@ -466,24 +466,41 @@ func TestAcceptPendingAudit_RefusesUnverifiablePath(t *testing.T) {
+ // TestAcceptPendingAudit_RecordsSidePath proves how a path on the run's records side is judged.
+ // It clears when unchanged since the recorded base commit, absence included.
+ // A changed one refuses toward restoring it.
++// A changed friction note is the exception: it clears as written and is never restored.
++// A deleted one is restored like any other path, and a refusal over a second path names the note as kept.
+ // The records side is a subdirectory of a second repository, which the worktree's `_lym` links to.
+ func TestAcceptPendingAudit_RecordsSidePath(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	const restore = "1) restore %s to records-side commit %s"
+ 	const reset = "1) lym webster reset --to start"
++	const kept = ": a friction note changed since Master spawned, kept as written)"
++	deleteCommittedNote := func(t *testing.T, repo string) {
++		if err := os.Remove(filepath.Join(repo, "anchor", "_lym", "loom", "friction", "committed.md")); err != nil {
++			t.Fatal(err)
++		}
++	}
+ 	tests := []struct {
+ 		name string
+ 		path string
++		// extra is a second path of the finding, a friction note written like path; empty adds none.
++		extra string
+ 		// write is the content written to path before the call; empty writes nothing.
+ 		write string
+ 		// after changes the records side once the base commit is recorded.
+ 		after func(t *testing.T, repo string)
+ 		// noBase leaves the state without a base commit.
+ 		noBase bool
++		// frictionDir sets the geometry's friction directory to `_lym/loom/friction`.
++		frictionDir bool
+ 		// wantRefusal is a fragment the refusal and the pending way forward hold; empty means accepted.
+ 		// A restore fragment takes the path and the base commit.
+ 		wantRefusal string
++		// wantNote is a fragment the accepted path's pending way forward holds.
++		wantNote string
+ 	}{
++		{name: "EditedFrictionNote", path: "_lym/loom/friction/committed.md", write: "edited", frictionDir: true, wantNote: kept},
++		{name: "UncommittedFrictionNote", path: "_lym/loom/friction/webster-master.md", write: "new", frictionDir: true, wantNote: kept},
++		{name: "UncommittedRecordOutsideTheFrictionDir", path: "_lym/loom/new.md", write: "new", frictionDir: true, wantRefusal: restore},
+ 		{name: "AbsentNote", path: "_lym/loom/friction/webster-master.md"},
+ 		{name: "CommittedNote", path: "_lym/loom/friction/committed.md"},
+ 		{name: "EditedNote", path: "_lym/loom/friction/committed.md", write: "edited", wantRefusal: restore},
+@@ -491,11 +508,10 @@ func TestAcceptPendingAudit_RecordsSidePath(t *testing.T) {
+ 		{name: "CommittedAfterTheBase", path: "_lym/loom/friction/late.md", wantRefusal: restore, after: func(t *testing.T, repo string) {
+ 			gitkit.CommitFile(t, repo, "anchor/_lym/loom/friction/late.md", "late", "sync")
+ 		}},
+-		{name: "DeletedAfterTheBase", path: "_lym/loom/friction/committed.md", wantRefusal: restore, after: func(t *testing.T, repo string) {
+-			if err := os.Remove(filepath.Join(repo, "anchor", "_lym", "loom", "friction", "committed.md")); err != nil {
+-				t.Fatal(err)
+-			}
+-		}},
++		{name: "DeletedAfterTheBase", path: "_lym/loom/friction/committed.md", wantRefusal: restore, after: deleteCommittedNote},
++		{name: "DeletedFrictionNote", path: "_lym/loom/friction/committed.md", frictionDir: true, wantRefusal: restore, after: deleteCommittedNote},
++		{name: "MixedFrictionAndRecord", path: "_lym/loom/new.md", extra: "_lym/loom/friction/webster-master.md", write: "new", frictionDir: true, wantRefusal: restore},
++		{name: "NoBaseFrictionNote", path: "_lym/loom/friction/committed.md", write: "edited", noBase: true, frictionDir: true, wantRefusal: reset},
+ 		{name: "Ignored", path: "_lym/loom/friction/note.tmp", write: "x", wantRefusal: restore},
+ 		{name: "NoBase", path: "_lym/loom/friction/committed.md", noBase: true, wantRefusal: reset},
+ 		{name: "RunState", path: "_lym/webster/state.json", wantRefusal: reset},
+@@ -512,6 +528,9 @@ func TestAcceptPendingAudit_RecordsSidePath(t *testing.T) {
+ 				fx.st.MasterRecordsBase = base
+ 			}
+ 			fx.geom.ReportsDir = filepath.Join(fx.geom.WorktreeRoot, "_lym", "reports")
++			if tt.frictionDir {
++				fx.geom.FrictionDir = filepath.Join(fx.geom.WorktreeRoot, "_lym", "loom", "friction")
++			}
+ 			// The fixture's run state moves to the records side, so the link can take the directory's place.
+ 			lym := filepath.Join(fx.geom.WorktreeRoot, "_lym")
+ 			if err := os.Rename(filepath.Join(lym, "webster"), filepath.Join(records, "webster")); err != nil {
+@@ -523,15 +542,21 @@ func TestAcceptPendingAudit_RecordsSidePath(t *testing.T) {
+ 			if err := fslink.CreateDirLink(lym, records); err != nil {
+ 				t.Fatal(err)
+ 			}
++			paths := []string{tt.path}
++			if tt.extra != "" {
++				paths = append(paths, tt.extra)
++			}
+ 			if tt.write != "" {
+-				if err := os.WriteFile(filepath.Join(fx.geom.WorktreeRoot, tt.path), []byte(tt.write), 0o644); err != nil {
+-					t.Fatal(err)
++				for _, p := range paths {
++					if err := os.WriteFile(filepath.Join(fx.geom.WorktreeRoot, p), []byte(tt.write), 0o644); err != nil {
++						t.Fatal(err)
++					}
+ 				}
+ 			}
+ 			if tt.after != nil {
+ 				tt.after(t, repo)
+ 			}
+-			fx.st.PendingAuditFindings = []PendingAuditFinding{{ID: "f1", Class: "parent-write", Detail: "d", Paths: []string{tt.path}}}
++			fx.st.PendingAuditFindings = []PendingAuditFinding{{ID: "f1", Class: "parent-write", Detail: "d", Paths: paths}}
+ 			wantRefusal := tt.wantRefusal
+ 			if wantRefusal == restore {
+ 				wantRefusal = fmt.Sprintf(restore, tt.path, base)
+@@ -549,6 +574,9 @@ func TestAcceptPendingAudit_RecordsSidePath(t *testing.T) {
+ 				if want := "1) lym webster accept-audit"; !strings.Contains(wayForward, want) {
+ 					t.Errorf("pending way forward = %q; want it to contain %q", wayForward, want)
+ 				}
++				if want := tt.path + tt.wantNote; tt.wantNote != "" && !strings.Contains(wayForward, want) {
++					t.Errorf("pending way forward = %q; want it to contain %q", wayForward, want)
++				}
+ 				return
+ 			}
+ 			if !errors.Is(err, ErrAuditNotAcceptable) || !strings.Contains(err.Error(), wantRefusal) {
+@@ -557,6 +585,14 @@ func TestAcceptPendingAudit_RecordsSidePath(t *testing.T) {
+ 			if !strings.Contains(wayForward, wantRefusal) {
+ 				t.Errorf("pending way forward = %q; want it to contain %q", wayForward, wantRefusal)
+ 			}
++			if tt.extra != "" {
++				if want := tt.extra + strings.TrimSuffix(kept, ")"); err == nil || !strings.Contains(err.Error(), want) {
++					t.Errorf("AcceptPendingAudit() error = %v; want it to contain %q", err, want)
++				}
++				if want := tt.extra + kept; !strings.Contains(wayForward, want) {
++					t.Errorf("pending way forward = %q; want it to contain %q", wayForward, want)
++				}
++			}
+ 			if len(fx.st.PendingAuditFindings) != 1 {
+ 				t.Errorf("PendingAuditFindings = %v; want unchanged", fx.st.PendingAuditFindings)
+ 			}
