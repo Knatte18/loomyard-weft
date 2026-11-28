@@ -23,3 +23,11 @@ The four temporary testonlycode entries are deleted.
 The verbs live in internal/boardcli (viewer.go, spawnserver.go, opener_*.go); serve is audience internal, open operator.
 Not run: TestHardenFileGrantsOnlyTheOwner and the Windows opener (compile-checked with GOOS=windows go vet only), and a real browser against the launcher.
 A very short LockWait in a test can expire before the free lock is tried on a loaded machine.
+
+## Batch 07-vscode-tasks-and-keys, attempt 1
+
+Cards 7 to 9 are committed and the batch gate passed (tier0 and tier1; its tier1 covers the cards' packages, not their dependents).
+Card 8 added a temporary testonlycode allowlist entry for fabricengine.InstallWorkspaceContent; card 9 deleted it.
+vscode.BuildWorkspace writes each extra member's comma on its own line, since the spliced settings may end in a line comment.
+RegenerateHubWorkspace now builds every file before writing; a failed write can still leave the files written before it.
+The tasks and key bindings were not tried in a real VS Code window.

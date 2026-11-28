@@ -303,6 +303,42 @@
       "cardShas": [
         "0ea437c5e9d622d7fe2a5d9b68daf77e66dc6f2a"
       ]
+    },
+    "7": {
+      "slug": "vscode-tasks-and-keys",
+      "cards": [
+        "07-vscode-tasks-and-keys",
+        "08-workspace-content-seam",
+        "09-beam-start-workspace-task"
+      ],
+      "cardHashes": {
+        "07-vscode-tasks-and-keys": "26bf4ab10eb7a217ba600e0f71cf2079605cdf74e17bd622daaa8b913a1375f7",
+        "08-workspace-content-seam": "549c51698866b1778cfa47003e12c6aa9cffc9ad424ea272354e72bcf89b3de8",
+        "09-beam-start-workspace-task": "076aa1ed6e8d6d4ecb1ce3b3cbe92533c669bce7939b1a3f22ac70a721f850a2"
+      },
+      "startSha": "0ea437c5e9d622d7fe2a5d9b68daf77e66dc6f2a",
+      "kind": "strand",
+      "spawnedAt": "2026-11-28T16:58:57Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-vscode-tasks-and-keys",
+        "status": "done",
+        "head_sha": "0d2a26d4b98abc8dd8d367acc50a23a00cdab4e1",
+        "deviations": [
+          "internal/fabricengine/hubworkspace.go",
+          "internal/fabricengine/hubworkspace_integration_test.go",
+          "internal/ideengine/spawn.go",
+          "internal/ideengine/spawn_hub_integration_test.go",
+          "internal/vscode/config.go",
+          "internal/vscode/config_test.go",
+          "internal/vscode/keybindings.go",
+          "internal/vscode/workspace.go"
+        ]
+      },
+      "cardShas": [
+        "0d2a26d4b98abc8dd8d367acc50a23a00cdab4e1"
+      ]
     }
   },
   "attempts": [
@@ -325,11 +361,22 @@
       "strandName": "ly:wbr-b1:weaver",
       "outcome": "done",
       "beganAt": "2026-11-28T16:25:08Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/wbr-b1/_lym/weaver/reports/07-vscode-tasks-and-keys-a1.yaml",
+      "strandGuid": "b2a3d0d4334b4e9e85060da231777700",
+      "strandName": "ly:wbr-b1:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-28T16:58:57Z"
     }
   ],
   "batchEnds": {
     "1": "821f143e20dfdba53359b9e1595e9767bb22675e",
-    "5": "0ea437c5e9d622d7fe2a5d9b68daf77e66dc6f2a"
+    "5": "0ea437c5e9d622d7fe2a5d9b68daf77e66dc6f2a",
+    "7": "0d2a26d4b98abc8dd8d367acc50a23a00cdab4e1"
   },
-  "lastEnd": "0ea437c5e9d622d7fe2a5d9b68daf77e66dc6f2a"
+  "lastEnd": "0d2a26d4b98abc8dd8d367acc50a23a00cdab4e1"
 }

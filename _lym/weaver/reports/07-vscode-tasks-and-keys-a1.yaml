@@ -1,0 +1,8 @@
+status: OK
+head_sha: 0d2a26d4b98abc8dd8d367acc50a23a00cdab4e1
+journal: |
+  Cards 7 to 9 are committed and the batch gate passed (tier0 and tier1; its tier1 covers the cards' packages, not their dependents).
+  Card 8 added a temporary testonlycode allowlist entry for fabricengine.InstallWorkspaceContent; card 9 deleted it.
+  vscode.BuildWorkspace writes each extra member's comma on its own line, since the spliced settings may end in a line comment.
+  RegenerateHubWorkspace now builds every file before writing; a failed write can still leave the files written before it.
+  The tasks and key bindings were not tried in a real VS Code window.
