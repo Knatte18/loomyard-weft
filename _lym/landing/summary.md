@@ -1,59 +1,48 @@
-# Fork audit names the broken git rule; a review halt names a way forward
+# burler: name the broken fork-audit rule and state a halt's way forward
 
-A cluster review round halted on a fork that experimented with git in a throwaway repository of its own.
-The fork ran an `ln`, then pushed from that repository.
-The audit counted the push, because every push after an `ln` counts (the link may lead out),
-but the message said the fork ran git "outside a repository it created", which the push did not.
-A reader of the halt could not tell why the command counted, and the halt named no way forward.
+A review fork that ran `ln` and then pushed from its own throwaway repository halted the run.
+The error said the fork ran git "outside a repository it created", which was not the rule it broke,
+and a review-round halt named no way forward.
+The fork briefs also forbade every state-changing git command, while the audit allowed some in throwaway repositories.
+
+Closes #296
 
 ## What changes
 
-- `mutatingGitCommands` now records, for each command it counts, the rule its first counted invocation broke.
-  The rules are named constants in `internal/burlerengine/cluster.go`:
-  a state-changing command outside every created repository,
-  a push after `ln`,
-  a push under or after a push-redirecting config key,
-  a push after a `git remote` change in an unresolvable directory,
-  a push with `--repo`,
-  a push with `-u`, `--set-upstream` or `--recurse-submodules` from outside,
-  a push with no destination,
-  a push to a remote not pointed into a created repository,
-  and a push to a URL or path outside every created repository.
-  The single `pushRedirected` flag became `pushRedirect`, the rule of the first call that made every later push count.
-- The violation message reads `ran a git-mutating command (...), counted as <rule> — ...`,
-  so the incident's message now says `counted as a push after ln, since a link may lead out of every repository the fork created`.
-- `auditClusterRound` appends the way forward to a review round's violation, as `auditFixRound` already did for a fixer's self-check.
-  `fixViolationWayForward` is renamed `violationWayForward`, since both paths use it.
-  For the incident it says no target change was found, names the repository the push came from,
-  and asks the reader to check that the destination is neither the target's repository nor one of its remotes before resuming.
-- The fork briefs in `burler-cluster-fan.md` and `burler-fix-self-check.md` now state the rule the audit enforces.
-  A fork never uses a write or edit tool, never changes a file of the target, and runs only reading git commands on any repository it did not create.
-  It may change state in a throwaway repository it creates with `git init`, `git clone` or `git worktree add`.
-  A push from that repository may go only to another such repository, by path or by a remote the fork pointed there,
-  and after any `ln` or push-redirecting config key every push breaks the rule.
-- The package doc's fork-discipline section names the rule-carrying message, the review-path way forward and the `ln` rule.
+- A git-mutating violation names the rule that the command's first counted invocation broke,
+  such as "a push after ln, since a link may lead out of every repository the fork created".
+- A fork-rule violation in a review round now ends with a way forward, as one in a fixer's self-check already did.
+- When a fork may have changed the target, the way forward says to inspect and undo changes
+  to the working tree, HEAD, branches, tags and remotes, not the working tree alone.
+- When the audit finds no target change, the message says what it checked:
+  no write or edit call, and no state-changing git command outside a repository a fork created.
+- `burler-cluster-fan.md` and `burler-fix-self-check.md` now state the throwaway-repository allowance and its limits,
+  including what makes every later push a violation.
+- The `burlerengine` package doc now states the narrowed file and git bans, the `include.` and `includeif.` config keys,
+  that a push fails after `ln` or after a `git remote` change in an unresolvable directory,
+  and the new error and way-forward wording.
 
 ## Design decisions
 
-- The brief states the allowance, with its limits, rather than forbidding throwaway repositories.
-  Checking how git behaves on a scratch repository is legitimate evidence for a review of git-handling code, and the audit already permits it.
-  The brief now matches the audit instead of forbidding more than the audit enforces.
-- A violation that left the target untouched still halts the run rather than rerunning the round.
-  For a push the audit could not place, as in the incident, "untouched" covers only the target's working tree:
-  the push may have reached one of the target's remotes, which only a person can check.
-  The way forward tells them what to check.
-  Violations with no push at all, a nested spawn or a named fork, break the fork contract itself and stay fail-loud.
-- The `ln` rule itself is kept: a link can lead a push anywhere, and the audit resolves paths lexically.
-- The assistant fan's brief (`burler-assist-cluster-fan.md`) is unchanged, since no fork audit covers an assistant's subagents.
+- **Which commands count is meant to be unchanged.**
+  `cluster.go` replaces the audit's yes/no result with the broken rule's name, where `""` means no violation.
+  A push after `ln` still counts.
+- **The first call that can redirect a push names the rule.**
+  A later `ln` after a redirecting config key does not replace the config-key rule.
+- **A violation still halts the run, even when the audit finds no target change.**
+  The issue asks to consider rerunning such a round without a `failed` halt; this change does not do that.
+- **The briefs are stricter than the audit about files.**
+  They forbid shell writes outside a throwaway repository,
+  while the audit's checks cover write and edit tool calls and git commands.
 
-## Tests
+## To check by hand
 
-- `TestMutatingGitCommandsNameTheBrokenRule` pins the rule named for each kind of counted command,
-  including that the first call that makes every later push count wins over a later `ln`.
-- `TestAuditClusterRound` gains a regression row with the incident's command sequence.
-  It asserts the message names the push-after-`ln` rule and the review error ends with the no-target-change way forward.
-  The review-path commit row now asserts its rule and the revert way forward.
-  Every row's way forward is checked on both the review and the fix paths.
+- The file-write ban in `burler-cluster-fan.md` and `burler-fix-self-check.md`
+  reaches every file outside a throwaway repository the fork created.
+  Confirm that this is intended, including for `mkdir` and `ln` in a scratch directory around such a repository.
+- The same two briefs allow `git worktree add` to create a throwaway repository only when run from a throwaway repository.
+  Confirm that this limit is intended.
+- No live review round was run with the new briefs.
 
 ## Merge danger
 
