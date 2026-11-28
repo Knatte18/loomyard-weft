@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-28T19:59:37Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-names-jacquard/_lym/landing/summary.md",
+      "at": "2026-11-28T20:14:06Z",
+      "started_at": "2026-11-28T19:59:38Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-28T20:04:28.79233765Z",
+          "end": "2026-11-28T20:04:28.806723367Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-28T20:04:28.87646113Z",
+          "end": "2026-11-28T20:13:28.94214893Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-28T20:13:28.983312671Z",
+          "end": "2026-11-28T20:13:28.986732627Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-28T20:13:29.077658159Z",
+          "end": "2026-11-28T20:13:29.406154068Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T20:13:29.447795121Z",
+          "end": "2026-11-28T20:13:29.4479231Z"
+        }
+      ]
     }
   ],
   "product": {
