@@ -1,6 +1,6 @@
 # The card gate runs over the card own packages and its fixer stops at the failed check
 
-`card-gate-own-packages` · Task · enhancement, gate, webster, weaver · landing · Finalize
+`card-gate-own-packages` · Task · enhancement, gate, webster, weaver · running · Friction-Reflect
 
 ## Seen
 
