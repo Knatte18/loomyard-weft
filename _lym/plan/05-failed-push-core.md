@@ -1,21 +1,21 @@
 # Card 5 — failed-push-core
 
 **Create:**
-- `plan:internal/fabriccore#VerbDirs` -> `type VerbDirs map[string]string`
-- `plan:internal/fabriccore#MergeFailedPush` -> `func MergeFailedPush(current fabriclayout.FailedPush, found bool, next fabriclayout.FailedPush, now time.Time) (merged fabriclayout.FailedPush, notify bool)`
-- `plan:internal/fabriccore#FailedPushNotice` -> `func FailedPushNotice(f fabriclayout.FailedPush, dirs VerbDirs) fabriclayout.PushNotice`
-- `plan:internal/fabriccore#FailedPushWayForward` -> `func FailedPushWayForward(f fabriclayout.FailedPush, dirs VerbDirs) string`
-- `plan:internal/fabriccore#PushStep` -> `func PushStep(f fabriclayout.FailedPush, dirs VerbDirs) string`
-- `plan:internal/fabriccore#CodeDivergedWayForward` -> `func CodeDivergedWayForward(worktree, branch string, prime bool, dirs VerbDirs, unmade ...string) string`
-- `plan:internal/fabriccore#RecordsConflictWayForward` -> `func RecordsConflictWayForward(worktree, branch string, paths, commits []string, pushVerb string) string`
-- `plan:internal/fabriccore#RewoundWayForward` -> `func RewoundWayForward(worktree, branch, originHead string, dropped []string, dirs VerbDirs) string`
-- `plan:internal/fabriccore#IsOwedClass` -> `func IsOwedClass(class fabriclayout.PushFailureClass) bool`
-- `plan:internal/fabriccore#OwedBy` -> `func OwedBy(records []fabriclayout.FailedPush, slug string) []fabriclayout.FailedPush`
-- `plan:internal/fabriccore#RefusedPushStands` -> `func RefusedPushStands(records []fabriclayout.FailedPush, recordsBranch, codeBranch string) bool`
-- `plan:internal/fabriccore_test#TestFailedPushWayForward` -> `func TestFailedPushWayForward(t *testing.T)`
-- `plan:internal/fabriccore_test#TestMergeFailedPush` -> `func TestMergeFailedPush(t *testing.T)`
-- `plan:internal/fabriccore_test#TestFailedPushFilters` -> `func TestFailedPushFilters(t *testing.T)`
-- `plan:internal/fabricengine#verbDirsOf` -> `func verbDirsOf(worktrees ...string) fabriccore.VerbDirs`
+- `internal/fabriccore#VerbDirs`
+- `internal/fabriccore#MergeFailedPush`
+- `internal/fabriccore#FailedPushNotice`
+- `internal/fabriccore#FailedPushWayForward`
+- `internal/fabriccore#PushStep`
+- `internal/fabriccore#CodeDivergedWayForward`
+- `internal/fabriccore#RecordsConflictWayForward`
+- `internal/fabriccore#RewoundWayForward`
+- `internal/fabriccore#IsOwedClass`
+- `internal/fabriccore#OwedBy`
+- `internal/fabriccore#RefusedPushStands`
+- `internal/fabriccore_test#TestFailedPushWayForward`
+- `internal/fabriccore_test#TestMergeFailedPush`
+- `internal/fabriccore_test#TestFailedPushFilters`
+- `internal/fabricengine#verbDirsOf`
 
 **Edit:**
 - `internal/fabricengine#recordPushFailure`

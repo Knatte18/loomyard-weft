@@ -49,7 +49,7 @@
 - `internal/fabricengine#refuseUnsuppliedSeams`
 - `internal/fabricengine#SetRunRecordPaths`
 - `internal/fabriccore#RefuseUnsupplied`
-- `plan:internal/fabriccore#VerbDirs`
+- `internal/fabriccore#VerbDirs`
 
 **Intent:**
 `ReconcileOrigin`'s judging half runs as phases of one core rule, `OriginJudge`, through `runRule` (D2, D3).

@@ -1,17 +1,17 @@
 {
   "runGuid": "fea4c5cf108ab5d47cb79b8d962a90b6",
-  "planFingerprint": "6332cdf7d7501668cc717ace3067b58d1a43d0528f2bc2a927b5f89c9faf52f2",
+  "planFingerprint": "76923dfa1a05ea1226480a2aa2512cdc7827558bf2a74f1ada519e39187bafc2",
   "planFileHashes": {
     "00-overview.md": "cba8eba5b971f46ef0e91fdf0a94fec948533bbc9f1c8969ffdd118367a54e90",
     "01-core-required-seams.md": "3e869c1c4f85e37bc083d68c0ed52d2c086bacbe7a3c70aff20e7b4718db5fef",
     "02-shed-status-adapter.md": "3d7219ae8d89d1ff6cd3bffa5385bd9449a5e3a901178d8c2d5d9710402ec5d6",
     "03-required-seam-installer.md": "3b622ecb4dc449c712988853309547271d03b0a823e9e4385bf944854c447b71",
     "04-origin-reads-seams.md": "6dfd71c33f9152760389d76d6946b0883f8706e1473ecefd4fdae5d61bdbfd62",
-    "05-failed-push-core.md": "eee7f5125236ff7bc5da95fc5a60f11d084afa1c9be185f6c8ab46605259ebe5",
-    "06-push-lock-holder-core.md": "76c68e79d5602da664efe15990dffd4c8119987a1c968af46349a1270d2b2426",
-    "07-push-side-core.md": "55383d06aaab3852d9f47b12aa9312182fefc1ec80f25c4e9378a382c1435300",
+    "05-failed-push-core.md": "9360cb736c1e2a3daa6f27bcc36fae518537f494c1ba486d0d5185cdd108b8d9",
+    "06-push-lock-holder-core.md": "23810e085e2be8ed89fdb3511d5e193016f5699c94a7f9746e433c9e001b7a12",
+    "07-push-side-core.md": "9eab8616fc1c2027100d9e5a4817897d4f43ed79c2fdd1ff2f077959817951f5",
     "08-pair-push-core.md": "2efe01c60f8f2ea4138390314069538a26be4edf30824a81847731313871a09e",
-    "09-origin-judge-core.md": "2463fd341570c81f53f4304f71a9d896da564b0127eb50be36bdc2fcf707a320",
+    "09-origin-judge-core.md": "eccb1dbe5ae157a4a86b49a9b3df5210f13ae4fca506807ac2619ece5ae07f16",
     "10-origin-ended-core.md": "9b633fa46c618bee4654e96d04b7c98b43924ff893f32ce0e5523493ca377d3a",
     "11-origin-moves-core.md": "0de4f289c94d131e2c73cf63dd853f08aa17d841ba665cf04147fc50d540c112",
     "12-board-test-moves.md": "94d2da82b114b3d12a849f3ebfe44be1c7fb429ceba97ca11bcaa34d41105f07"
@@ -495,19 +495,36 @@
         "06-push-lock-holder-core"
       ],
       "cardHashes": {
-        "05-failed-push-core": "eee7f5125236ff7bc5da95fc5a60f11d084afa1c9be185f6c8ab46605259ebe5",
-        "06-push-lock-holder-core": "76c68e79d5602da664efe15990dffd4c8119987a1c968af46349a1270d2b2426"
+        "05-failed-push-core": "9360cb736c1e2a3daa6f27bcc36fae518537f494c1ba486d0d5185cdd108b8d9",
+        "06-push-lock-holder-core": "23810e085e2be8ed89fdb3511d5e193016f5699c94a7f9746e433c9e001b7a12"
       },
       "startSha": "92c1a94b7f038fda129b4980401bfb5d65bca01f",
       "kind": "fork",
       "spawnedAt": "2026-11-28T16:56:56Z",
       "sessionId": "dacc6059-b7fb-493f-a0d3-1e7ef648a403",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-failed-push-core",
+        "status": "done",
+        "head_sha": "5b1121f7ab4cf16be74e96ee6dfdf4334d8d4091",
+        "deviations": [
+          "internal/fabriccore/failedpush.go"
+        ]
+      },
+      "cardShas": [
+        "5b1121f7ab4cf16be74e96ee6dfdf4334d8d4091"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-aa99e7ef116945ce8.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-aa99e7ef116945ce8.jsonl"
+      ]
     }
   },
-  "currentBatch": 5,
+  "currentBatch": 0,
   "masterStrand": "7099519bb1a6bd9665ae79f593b641af",
   "masterSessionId": "dacc6059-b7fb-493f-a0d3-1e7ef648a403",
   "masterEngine": "claude",
@@ -517,6 +534,7 @@
   "masterRecordsBase": "8fea47860ece3cf762a9dfce2fbaabb66b732bc4",
   "seenForkTranscripts": [
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a00f46a6222a0e445.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a748cfec567aa6f1c.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a748cfec567aa6f1c.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-aa99e7ef116945ce8.jsonl"
   ]
 }

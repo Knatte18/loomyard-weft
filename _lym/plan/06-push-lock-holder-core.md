@@ -1,13 +1,13 @@
 # Card 6 — push-lock-holder-core
 
 **Create:**
-- `plan:internal/fabriccore#PushLockHolder` -> `type PushLockHolder struct`
-- `plan:internal/fabriccore#DescribePushLockHolder` -> `func DescribePushLockHolder(holder PushLockHolder, found bool, readErr error, now time.Time, alive bool) string`
-- `plan:internal/fabriccore#SidesProgressed` -> `func SidesProgressed(before, after map[string]string) bool`
-- `plan:internal/fabriccore_test#TestDescribePushLockHolder` -> `func TestDescribePushLockHolder(t *testing.T)`
-- `plan:internal/fabriccore_test#TestSidesProgressed` -> `func TestSidesProgressed(t *testing.T)`
-- `plan:internal/fabriccore#FlaggedLoopNext` -> `func FlaggedLoopNext(stepRan, acquired, ownedFlagSet bool) (again, reportAcquired bool)`
-- `plan:internal/fabriccore_test#TestFlaggedLoopNext` -> `func TestFlaggedLoopNext(t *testing.T)`
+- `internal/fabriccore#PushLockHolder`
+- `internal/fabriccore#DescribePushLockHolder`
+- `internal/fabriccore#SidesProgressed`
+- `internal/fabriccore_test#TestDescribePushLockHolder`
+- `internal/fabriccore_test#TestSidesProgressed`
+- `internal/fabriccore#FlaggedLoopNext`
+- `internal/fabriccore_test#TestFlaggedLoopNext`
 
 **Edit:**
 - `internal/fabricengine#describePushLockHolder`
