@@ -1,17 +1,17 @@
 # Card 7 — finalize-queue-entry
 
 **Create:**
-- `plan:internal/landingshed#Finalize.joinQueue` -> `func (fz *Finalize) joinQueue(ctx context.Context, summary summaryparser.Summary, credit string) *ending`
-- `plan:internal/landingshed#Finalize.actOnOutcome` -> `func (fz *Finalize) actOnOutcome(ctx context.Context) (queueAction, *ending)`
-- `plan:internal/landingshed#queueAction` -> `type queueAction int`
-- `plan:internal/landingshed#Finalize.landHeld` -> `func (fz *Finalize) landHeld(ctx context.Context, notice string) *ending`
-- `plan:internal/landingshed#Finalize.ownLandingCommit` -> `func (fz *Finalize) ownLandingCommit() (string, bool, error)`
-- `plan:internal/landingshed#Finalize.mergeNeedsSession` -> `func (fz *Finalize) mergeNeedsSession() (bool, error)`
+- `internal/landingshed#Finalize.joinQueue`
+- `internal/landingshed#Finalize.actOnOutcome`
+- `internal/landingshed#queueAction`
+- `internal/landingshed#Finalize.landHeld`
+- `internal/landingshed#Finalize.ownLandingCommit`
+- `internal/landingshed#Finalize.mergeNeedsSession`
 - `internal/loomcli/finalize_queue_integration_test.go`
-- `plan:internal/loomcli#queueHub` -> `type queueHub struct`
-- `plan:internal/loomcli#newQueueHub` -> `func newQueueHub(t *testing.T, slugs ...string) *queueHub`
-- `plan:internal/loomcli#TestFinalizeQueue_EntryAndOutcome` -> `func TestFinalizeQueue_EntryAndOutcome(t *testing.T)`
-- `plan:internal/loomcli#spentFixerSeats` -> `type spentFixerSeats struct`
+- `internal/loomcli#queueHub`
+- `internal/loomcli#newQueueHub`
+- `internal/loomcli#TestFinalizeQueue_EntryAndOutcome`
+- `internal/loomcli#spentFixerSeats`
 
 **Edit:**
 - `internal/landingshed#Deps`

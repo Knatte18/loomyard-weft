@@ -1,11 +1,11 @@
 # Card 8 — resume-restores-detached
 
 **Create:**
-- `plan:internal/shedengine#Shed.restoreUnderRunLock` -> `func (s *Shed) restoreUnderRunLock() (StepResult, bool, error)`
-- `plan:internal/landingshed#Finalize.detachedStop` -> `func (fz *Finalize) detachedStop(ctx context.Context) *ending`
-- `plan:internal/loomcli#resumeRestore` -> `func resumeRestore(l *lymcwd.Location, runID string) func() error`
-- `plan:internal/loomcli#TestNewShed_RestoresADetachedTaskWorktree` -> `func TestNewShed_RestoresADetachedTaskWorktree(t *testing.T)`
-- `plan:internal/loomcli#TestFinalizeQueue_ResumedDetached` -> `func TestFinalizeQueue_ResumedDetached(t *testing.T)`
+- `internal/shedengine#Shed.restoreUnderRunLock`
+- `internal/landingshed#Finalize.detachedStop`
+- `internal/loomcli#resumeRestore`
+- `internal/loomcli#TestNewShed_RestoresADetachedTaskWorktree`
+- `internal/loomcli#TestFinalizeQueue_ResumedDetached`
 
 **Edit:**
 - `internal/shedengine#Shed`

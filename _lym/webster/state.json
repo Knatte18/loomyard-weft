@@ -1,6 +1,6 @@
 {
   "runGuid": "54383ceb242aefdecb147c80aeaca147",
-  "planFingerprint": "ae1df15113ae6faa68dfdfe88d5086246b1e55539a1504c92cb8b3418b6fa4b1",
+  "planFingerprint": "9ec0abd55404f98b482df8ec0a296bc9c71e2c9d584d755187fdf5381ca465cd",
   "planFileHashes": {
     "00-overview.md": "d3ef3fb76e43ce88a449b45869ae44fc3f81e9e55c778120ba505ba40e012b36",
     "01-landing-queue-store.md": "e2b0e27b37cadbb8e4a29ab3238fb6eda9025d30b893f0b55dbc8059c3d5e156",
@@ -9,8 +9,8 @@
     "04-fabric-detached-checkout.md": "6d120bbadb462d0282b03b11a76945081073ddae3b98a2f9ebdcefbfa78066d5",
     "05-finalize-lock-free-merge.md": "d7b4dc39fe92638c2495e2c0382d7738ae5614a96340ef4d3b1de5133416d914",
     "06-landing-batch-max-key.md": "ce4d61e67e6b8f68e0ea7a7be6e732852bbb7b871f874e9b80c8b32c7372eb30",
-    "07-finalize-queue-entry.md": "06b1489bf62a532db263aaad18c83bb12dfd473b5984f88da50c51e83c4f709c",
-    "08-resume-restores-detached.md": "7b97d68cc1e685ee332af9486f471e73bb264a1927c6143bd896df4408718c3c",
+    "07-finalize-queue-entry.md": "c5f64033b1bfa9b92db4dc4b43a648052e1c5e05c0274a54826566eb21c0ca1e",
+    "08-resume-restores-detached.md": "e8a2001db3c4a195ac4f47eb21c2e95d3decfdbe7b9c0c9dd5f52cf2b1a59b0d",
     "09-finalize-batch-leader.md": "1d94c6db9c0291bde7d10456feedd427f11b2fb18c0e69397ecf153bdf275665",
     "10-finalize-batch-bisection.md": "fb9488f10e551c17781f6d2a9c6a630a300cff3b84bd0f38d3666b59c9d71ab7",
     "11-fabric-lock-backstop.md": "8a4b19547ec4ec053828ca24f7f8366fcb54aa307640456d1b8f158bb55c3bba",
@@ -431,19 +431,40 @@
         "08-resume-restores-detached"
       ],
       "cardHashes": {
-        "07-finalize-queue-entry": "06b1489bf62a532db263aaad18c83bb12dfd473b5984f88da50c51e83c4f709c",
-        "08-resume-restores-detached": "7b97d68cc1e685ee332af9486f471e73bb264a1927c6143bd896df4408718c3c"
+        "07-finalize-queue-entry": "c5f64033b1bfa9b92db4dc4b43a648052e1c5e05c0274a54826566eb21c0ca1e",
+        "08-resume-restores-detached": "e8a2001db3c4a195ac4f47eb21c2e95d3decfdbe7b9c0c9dd5f52cf2b1a59b0d"
       },
       "startSha": "c4c671aa9d99b07be0328e4f82f65cad02218c4a",
       "kind": "fork",
       "spawnedAt": "2026-11-28T18:52:51Z",
       "sessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-finalize-queue-entry",
+        "status": "done",
+        "head_sha": "6a57f091c4cccfc89e762d35bd9bbba80e157971",
+        "deviations": [
+          "internal/landingshed/finalize.go",
+          "internal/landingshed/finalize_queue.go",
+          "internal/landingshed/seam_enforcement_test.go",
+          "internal/loomcli/wiring_seams_test.go",
+          "internal/shedengine/run.go"
+        ]
+      },
+      "cardShas": [
+        "6a57f091c4cccfc89e762d35bd9bbba80e157971"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a7875207bafc322ee.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a7875207bafc322ee.jsonl"
+      ]
     }
   },
-  "currentBatch": 7,
+  "currentBatch": 0,
   "masterStrand": "5a9ba389bc36c7e4f70e75411324d636",
   "masterSessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
   "masterEngine": "claude",
@@ -453,6 +474,7 @@
   "masterRecordsBase": "1ec8ec3feb7e45c77a3d8419165b49230e59480c",
   "seenForkTranscripts": [
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a261c0631db681379.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-af17802b8e3a3a657.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-af17802b8e3a3a657.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a7875207bafc322ee.jsonl"
   ]
 }
