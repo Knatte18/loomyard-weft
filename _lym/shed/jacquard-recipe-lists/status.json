@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-28T18:24:47Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/jacquard-recipe-lists/_lym/landing/summary.md",
+      "at": "2026-11-28T18:46:06Z",
+      "started_at": "2026-11-28T18:24:48Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-28T18:30:44.404899443Z",
+          "end": "2026-11-28T18:30:44.437402215Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-28T18:30:44.557380829Z",
+          "end": "2026-11-28T18:44:44.070797108Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-28T18:44:44.427955637Z",
+          "end": "2026-11-28T18:44:44.43513848Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-28T18:44:44.594874979Z",
+          "end": "2026-11-28T18:44:45.294765947Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T18:44:45.593607889Z",
+          "end": "2026-11-28T18:44:45.593831948Z"
+        }
+      ]
     }
   ],
   "product": {
