@@ -1,12 +1,12 @@
 {
   "runGuid": "54383ceb242aefdecb147c80aeaca147",
-  "planFingerprint": "26eb2a71f1b2be336e94e52636a7ab8bc69eff9e003d3bd7bf2d811700e8a4aa",
+  "planFingerprint": "305f554043ca254d38e2d537736d654add9b2c4681ebb1cde0cf1ac879f3a24d",
   "planFileHashes": {
     "00-overview.md": "d3ef3fb76e43ce88a449b45869ae44fc3f81e9e55c778120ba505ba40e012b36",
-    "01-landing-queue-store.md": "1f3a2adc496f3d2694dd34ebc3534747704c309fda153bf49ed178ba879d5339",
-    "02-gitrepo-commit-tree.md": "2266ea9c5ef2cf1c81a8f4135914e5d800ae11f701557f48bfecc3b09229fcc7",
-    "03-fabric-landing-chain.md": "bb0ea3f3ecccd6578ab8b6eb1bdee179f43d393f2f0537d64cb545a888a32c65",
-    "04-fabric-detached-checkout.md": "ee87dd8606c7ff5f04c1f7780d1a37b61b98eb45bca771c6ebdf27d22506e432",
+    "01-landing-queue-store.md": "e2b0e27b37cadbb8e4a29ab3238fb6eda9025d30b893f0b55dbc8059c3d5e156",
+    "02-gitrepo-commit-tree.md": "160299fe4b64b8a728da4430bc30dcfbde0432fe9a505a5291d5657d89776392",
+    "03-fabric-landing-chain.md": "e0bdcef0177a9a547abaa159e2fce48d402c408ee9d6c5aa973d7b14454d7c1d",
+    "04-fabric-detached-checkout.md": "6d120bbadb462d0282b03b11a76945081073ddae3b98a2f9ebdcefbfa78066d5",
     "05-finalize-lock-free-merge.md": "a2047669f166ea5addc343d49ff781aa9ad00c601d2bd536f2f49831938899f0",
     "06-landing-batch-max-key.md": "6b6de91bf013f0e57c417deb8d1da1345cbf4ed281f707fca3e18212a71b40d9",
     "07-finalize-queue-entry.md": "06b1489bf62a532db263aaad18c83bb12dfd473b5984f88da50c51e83c4f709c",
@@ -349,26 +349,48 @@
         "04-fabric-detached-checkout"
       ],
       "cardHashes": {
-        "01-landing-queue-store": "1f3a2adc496f3d2694dd34ebc3534747704c309fda153bf49ed178ba879d5339",
-        "02-gitrepo-commit-tree": "2266ea9c5ef2cf1c81a8f4135914e5d800ae11f701557f48bfecc3b09229fcc7",
-        "03-fabric-landing-chain": "bb0ea3f3ecccd6578ab8b6eb1bdee179f43d393f2f0537d64cb545a888a32c65",
-        "04-fabric-detached-checkout": "ee87dd8606c7ff5f04c1f7780d1a37b61b98eb45bca771c6ebdf27d22506e432"
+        "01-landing-queue-store": "e2b0e27b37cadbb8e4a29ab3238fb6eda9025d30b893f0b55dbc8059c3d5e156",
+        "02-gitrepo-commit-tree": "160299fe4b64b8a728da4430bc30dcfbde0432fe9a505a5291d5657d89776392",
+        "03-fabric-landing-chain": "e0bdcef0177a9a547abaa159e2fce48d402c408ee9d6c5aa973d7b14454d7c1d",
+        "04-fabric-detached-checkout": "6d120bbadb462d0282b03b11a76945081073ddae3b98a2f9ebdcefbfa78066d5"
       },
       "startSha": "4a19e81cfc4572b903cf716a1daa756971100871",
       "kind": "fork",
       "spawnedAt": "2026-11-28T18:12:32Z",
       "sessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-landing-queue-store",
+        "status": "done",
+        "head_sha": "b996fa1954ee547b51cfe37ce629f01456f4c143",
+        "deviations": [
+          "cmd/lym/destructiveguard_test.go",
+          "internal/fabricengine/detach.go",
+          "internal/landingqueue/queue.go"
+        ]
+      },
+      "cardShas": [
+        "b996fa1954ee547b51cfe37ce629f01456f4c143"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a261c0631db681379.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a261c0631db681379.jsonl"
+      ]
     }
   },
-  "currentBatch": 1,
+  "currentBatch": 0,
   "masterStrand": "5a9ba389bc36c7e4f70e75411324d636",
   "masterSessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
   "masterEngine": "claude",
   "masterNotePaths": [
     "/home/knatte/Code/loomyard-LYMHUB/landing-queue-batch/_lym/loom/friction/webster-master.md"
   ],
-  "masterRecordsBase": "1ec8ec3feb7e45c77a3d8419165b49230e59480c"
+  "masterRecordsBase": "1ec8ec3feb7e45c77a3d8419165b49230e59480c",
+  "seenForkTranscripts": [
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a261c0631db681379.jsonl"
+  ]
 }

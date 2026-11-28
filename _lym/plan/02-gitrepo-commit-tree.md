@@ -1,7 +1,7 @@
 # Card 2 — gitrepo-commit-tree
 
 **Create:**
-- `plan:internal/gitrepo#Repo.WriteCommitTree` -> `func (r *Repo) WriteCommitTree(tree string, parents []string, message string) (string, error)`
+- `internal/gitrepo#Repo.WriteCommitTree`
 
 **Edit:**
 - `internal/gitrepo_test#TestMergePrimitives`

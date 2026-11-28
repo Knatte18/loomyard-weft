@@ -1,19 +1,19 @@
 # Card 4 — fabric-detached-checkout
 
 **Create:**
-- `plan:internal/lymdirs#DetachMarkerName` -> `const DetachMarkerName = "detach-marker"`
-- `plan:internal/fabricengine#DetachMarkerPath` -> `func DetachMarkerPath(l *lymcwd.Location) string`
-- `plan:internal/fabricengine#WriteDetachMarker` -> `func WriteDetachMarker(l *lymcwd.Location, branch string) error`
-- `plan:internal/fabricengine#ReadDetachMarker` -> `func ReadDetachMarker(l *lymcwd.Location) (string, bool, error)`
-- `plan:internal/fabricengine#RemoveDetachMarker` -> `func RemoveDetachMarker(l *lymcwd.Location) error`
-- `plan:internal/fabricengine#Fabric.CheckoutDetached` -> `func (f *Fabric) CheckoutDetached(commit string) error`
-- `plan:internal/fabricengine#Fabric.CheckoutBranch` -> `func (f *Fabric) CheckoutBranch(branch string) error`
-- `plan:internal/fabricengine#DetachState` -> `type DetachState struct`
-- `plan:internal/fabricengine#ReadDetachState` -> `func ReadDetachState(l *lymcwd.Location) (DetachState, error)`
-- `plan:internal/fabricengine#RestoreDetached` -> `func RestoreDetached(l *lymcwd.Location) (DetachState, error)`
-- `plan:internal/fabricengine#detachWayForward` -> `func detachWayForward(l *lymcwd.Location) string`
+- `internal/lymdirs#DetachMarkerName`
+- `internal/fabricengine#DetachMarkerPath`
+- `internal/fabricengine#WriteDetachMarker`
+- `internal/fabricengine#ReadDetachMarker`
+- `internal/fabricengine#RemoveDetachMarker`
+- `internal/fabricengine#Fabric.CheckoutDetached`
+- `internal/fabricengine#Fabric.CheckoutBranch`
+- `internal/fabricengine#DetachState`
+- `internal/fabricengine#ReadDetachState`
+- `internal/fabricengine#RestoreDetached`
+- `internal/fabricengine#detachWayForward`
 - `internal/fabricengine/detach_integration_test.go`
-- `plan:internal/fabricengine_test#TestPushPairAnchored_HoldsOffTheCodeSideOfADetachedPair` -> `func TestPushPairAnchored_HoldsOffTheCodeSideOfADetachedPair(t *testing.T)`
+- `internal/fabricengine_test#TestPushPairAnchored_HoldsOffTheCodeSideOfADetachedPair`
 
 **Edit:**
 - `internal/fabricengine/doc.go`

@@ -1,13 +1,13 @@
 # Card 3 — fabric-landing-chain
 
 **Create:**
-- `plan:internal/fabricengine#ChainLink` -> `type ChainLink struct`
-- `plan:internal/fabricengine#ChainCommit` -> `type ChainCommit struct`
-- `plan:internal/fabricengine#ChainResult` -> `type ChainResult struct`
-- `plan:internal/fabricengine#Fabric.BuildLandingChain` -> `func (f *Fabric) BuildLandingChain(base string, links []ChainLink) (ChainResult, error)`
-- `plan:internal/fabricengine#Fabric.MergesClean` -> `func (f *Fabric) MergesClean(base, source string) (bool, error)`
-- `plan:internal/fabricengine#Fabric.MoveCodeTo` -> `func (f *Fabric) MoveCodeTo(base, tip string) (bool, error)`
-- `plan:internal/fabricengine#NewestLandingOf` -> `func NewestLandingOf(l *lymcwd.Location, branch, slug string) (string, bool, error)`
+- `internal/fabricengine#ChainLink`
+- `internal/fabricengine#ChainCommit`
+- `internal/fabricengine#ChainResult`
+- `internal/fabricengine#Fabric.BuildLandingChain`
+- `internal/fabricengine#Fabric.MergesClean`
+- `internal/fabricengine#Fabric.MoveCodeTo`
+- `internal/fabricengine#NewestLandingOf`
 - `internal/fabricengine/landingchain_integration_test.go`
 
 **Uses:**
@@ -15,7 +15,7 @@
 - `internal/fabricengine#landingCommitsOn`
 - `internal/fabricengine#MergeGuardError`
 - `internal/gitrepo#Repo.MergeTree`
-- `plan:internal/gitrepo#Repo.WriteCommitTree`
+- `internal/gitrepo#Repo.WriteCommitTree`
 
 **Intent:** Add fabric's batch-landing verbs (D4, and D6's guarded move), in a new file `internal/fabricengine/landingchain.go` beside `merge.go` and `mergelifecycle.go`, so `fabric-core-merge-landing` moves them with today's merge code.
 They take plain values and know nothing of the landing queue's records (`PATTERN-fabric-boundary`'s isolation rule).

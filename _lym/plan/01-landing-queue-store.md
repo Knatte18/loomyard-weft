@@ -2,28 +2,28 @@
 
 **Create:**
 - `internal/landingqueue/doc.go`
-- `plan:internal/lymdirs#LandingQueueDirName` -> `const LandingQueueDirName = "landing-queue"`
-- `plan:internal/landingqueue#Outcome` -> `type Outcome string`
-- `plan:internal/landingqueue#OutcomeLanded` -> `const OutcomeLanded Outcome = "landed"`
-- `plan:internal/landingqueue#OutcomeConflict` -> `const OutcomeConflict Outcome = "conflict"`
-- `plan:internal/landingqueue#OutcomeFailed` -> `const OutcomeFailed Outcome = "failed"`
-- `plan:internal/landingqueue#Entry` -> `type Entry struct`
-- `plan:internal/landingqueue#MoveMark` -> `type MoveMark struct`
-- `plan:internal/landingqueue#MarkMember` -> `type MarkMember struct`
-- `plan:internal/landingqueue#BackstopSeams` -> `type BackstopSeams struct`
-- `plan:internal/landingqueue#Store` -> `type Store struct`
-- `plan:internal/landingqueue#Dir` -> `func Dir(boardDir string) string`
-- `plan:internal/landingqueue#Store.Join` -> `func (s *Store) Join(entry Entry) error`
-- `plan:internal/landingqueue#Store.Read` -> `func (s *Store) Read(slug string) (Entry, bool, error)`
-- `plan:internal/landingqueue#Store.Entries` -> `func (s *Store) Entries() ([]Entry, error)`
-- `plan:internal/landingqueue#Store.Live` -> `func (s *Store) Live(entry Entry) bool`
-- `plan:internal/landingqueue#Store.SetOutcome` -> `func (s *Store) SetOutcome(slug string, outcome Outcome, commit string) error`
-- `plan:internal/landingqueue#Store.Remove` -> `func (s *Store) Remove(slug string) error`
-- `plan:internal/landingqueue#Store.Prune` -> `func (s *Store) Prune() ([]string, error)`
-- `plan:internal/landingqueue#Store.WriteMark` -> `func (s *Store) WriteMark(mark MoveMark) error`
-- `plan:internal/landingqueue#Store.ReadMark` -> `func (s *Store) ReadMark() (MoveMark, bool, error)`
-- `plan:internal/landingqueue#Store.RemoveMark` -> `func (s *Store) RemoveMark() error`
-- `plan:internal/landingqueue#Store.Backstop` -> `func (s *Store) Backstop(seams BackstopSeams) (int, error)`
+- `internal/lymdirs#LandingQueueDirName`
+- `internal/landingqueue#Outcome`
+- `internal/landingqueue#OutcomeLanded`
+- `internal/landingqueue#OutcomeConflict`
+- `internal/landingqueue#OutcomeFailed`
+- `internal/landingqueue#Entry`
+- `internal/landingqueue#MoveMark`
+- `internal/landingqueue#MarkMember`
+- `internal/landingqueue#BackstopSeams`
+- `internal/landingqueue#Store`
+- `internal/landingqueue#Dir`
+- `internal/landingqueue#Store.Join`
+- `internal/landingqueue#Store.Read`
+- `internal/landingqueue#Store.Entries`
+- `internal/landingqueue#Store.Live`
+- `internal/landingqueue#Store.SetOutcome`
+- `internal/landingqueue#Store.Remove`
+- `internal/landingqueue#Store.Prune`
+- `internal/landingqueue#Store.WriteMark`
+- `internal/landingqueue#Store.ReadMark`
+- `internal/landingqueue#Store.RemoveMark`
+- `internal/landingqueue#Store.Backstop`
 - `internal/landingqueue/queue_test.go`
 
 **Uses:**
