@@ -19,6 +19,7 @@
 
 **Delete:**
 - `internal/fabricengine#ownerArchiveSlug`
+- `internal/fabricengine_test#TestReadOwnerArchives_ListsEveryPairSortedBySlugSideAndTag`
 
 **Extends:**
 - `internal/fabriccore/doc.go`

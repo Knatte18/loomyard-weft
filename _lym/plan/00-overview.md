@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -30,7 +30,7 @@ The public teardown verbs keep their signatures, errors, printed text and mutati
 
 - **Decision:** the closed action set gains `ActionTagPush`, an archive tag push whose runner keeps `gitrepo.PushWithRetryReasons`' loop inside the one action (D3).
   An origin delete's runner is today's gated delete, unchanged, and keeps its result for the core to copy, so no outcome class is added.
-  When an action list ends on a failed action, the engine returns that runner's own error, so the sentinels callers match (`ErrPairBusy`, `ErrArchiveFailed`, `ErrStrayPathKept`) survive the move.
+  When an action list ends on a failed action, the engine returns that runner's own error, so the sentinels callers match (`ErrPairBusy`, `ErrArchiveFailed`) survive the move; `ErrStrayPathKept` survives as the engine's own return after the hand-off, as card 3 keeps it.
   A lock a verb takes by one try per slug is taken by the engine, and its answer reaches the rule as a fact: held, busy, or the lock error's text.
   A remote half that belongs to a later part's concern, the discard's origin steps, is one seam-call action whose runner is today's code (D9).
 - **Applies to:** cards 2–5

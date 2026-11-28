@@ -69,6 +69,7 @@
 **Uses:**
 - `internal/fabricengine#archiveTagNamespaceAt`
 - `internal/fabricengine#recordsRootOf`
+- `internal/fabricengine#originRemoteName`
 
 **Intent:** Move the remote teardown job and the wording rules of a failed remote step into `internal/fabriccore`, in a new file `teardownjob.go`.
 
@@ -80,7 +81,7 @@ One use sits in `taskbranchdiscard.go`, part 4's concern: `Topology.DiscardTaskB
 
 `TeardownOutcome` holds the outcome facts the wording reads, in fabric's vocabulary: the archive error text, the records-root lookup error text, the weft delete's `RemoteError`, and the task delete's kept reason with whether it failed.
 `remoteOutcome` gains a method or a field read that yields its `TeardownOutcome`, and keeps everything else.
-`ArchiveTagPush` carries the directory, the tag and the origin destination of a hand push; the engine fills it in `archiveTagPushOf` from `archiveTagNamespaceAt`, and leaves it nil where today's `withArchiveTagPush` falls back to the way forward alone (an unreadable namespace, an empty tip, an empty records root).
+`ArchiveTagPush` carries the directory, the tag, the origin destination and the remote's name of a hand push; the engine fills it in `archiveTagPushOf` from `archiveTagNamespaceAt` and `originRemoteName`, so the core spells no remote name of its own, and leaves it nil where today's `withArchiveTagPush` falls back to the way forward alone (an unreadable namespace, an empty tip, an empty records root).
 `FailedTeardownSteps` is today's `failedRemoteSteps` with the hand push passed in, its three kinds' way forwards included (`rerunWayForward`, `discardWayForward`, `recordsArchiveWayForward`, `discardRerunWayForward` become unexported core helpers).
 `TeardownNotice` composes today's one notice line, `TeardownWayForwards` today's join in `keepFailedTeardown` (each way forward once, in step order, joined with "; and "), and `PendingWayForward` today's `pendingTeardownWayForward`, the unknown kind included.
 `postRemoteTeardownNotice`, the logging and the record writes through `internal/state` stay in the engine.
@@ -98,5 +99,6 @@ Engine tests:
 - The remaining listed tests change only the job's type.
 
 `internal/fabricengine/doc.go` describes the job and the records by behaviour and names no moved symbol, so it stays as is.
+The file comment of `internal/fabricengine/remoteteardown.go`, which says the file holds the job, is rewritten by this card, which edits that file's members: the file holds the hold, the child's body and the notice of a failed remote step.
 
 **ImpactSummary:** One unexported engine type and its wording helpers move to the core; every use is inside `internal/fabricengine`, and the job's JSON bytes and every printed string stay as today.
