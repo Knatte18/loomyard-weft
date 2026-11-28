@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Plan-Bouncer",
+    "history_length": 18,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-28T22:11:39.848966613+01:00",
+  "deadline": "2026-11-28T22:41:39.848966613+01:00",
+  "strand_guid": "d63a4d58972828e67359aa900cdd83e7",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-teardown/_lym/shed/fabric-core-teardown/drive-reports/drive-envelope-20261128-221139-205c.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-teardown/_lym/shed/fabric-core-teardown/drive-reports/drive-report-20261128-221139-06be.md",
+  "snapshot": {
+    "head": "efd33ac6aed2c241978869c0ccfde5a8362cad97",
+    "branch": "fabric-core-teardown",
+    "dirty": {}
+  }
+}

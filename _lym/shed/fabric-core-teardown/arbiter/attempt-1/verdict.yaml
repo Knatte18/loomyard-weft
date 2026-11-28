@@ -1,0 +1,9 @@
+verdict: resume
+reason: |-
+  Hard-cap stop at Plan-Bouncer round 3. The two open design-wrong keys are F26 and F27, both raised in round 3 and both fixed by the round-3 fixer. I checked each fix in place against today's code, and both answer their findings.
+  F26: card 03-remove-rule now runs removeAfterTeardownHook, then the refill check, then deleteWarpBranch in the task branch's ActionRefDelete runner. It lists that action only when the sibling worktree is not left on disk, which matches removeSibling's error return at remove.go:285-288. Outside local mode the SeamTeardownChild runner clears the failed-push records, then runs dropHeldRecordsRef, housekeepHook and housekeepStores, and only then hands the job to the hold. That is the order of remove.go:312-327, all before hold.finish at remove.go:356. In local mode the card does the clears and the ref drop with no housekeeping, as remove.go:322 does. strayErr is still returned after the hand-off, as at remove.go:370-392. The seam test also pins the housekeeping hook ahead of the teardown-child read hook.
+  F27: card 02-teardown-child-rule now lists no records step when the records store has no origin or the records tip is empty. It keeps the skip reason in the no-origin case and still applies the DeleteTaskOnOrigin bullet. This matches remoteteardown.go:126-145, where archiveSkipped or an empty leaseTip skips only the records delete and deleteTaskBranchOnOrigin runs anyway, and archive.go:100-116 for the no-origin and empty-tip returns. TestTeardownChild gains both rows.
+  Because the fixes in place answer both findings, the hard-cap rule allows an accept, so I accepted the segment.
+verbs:
+  - |-
+    lym loom circling accept fabric-core-teardown
