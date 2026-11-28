@@ -1,14 +1,14 @@
 # Card 11 — origin-moves-core
 
 **Create:**
-- `plan:internal/fabriccore#MoveTarget` -> `type MoveTarget struct`
-- `plan:internal/fabriccore#MoveOrder` -> `func MoveOrder(targets []MoveTarget, pairs []string) (bolt, prime, pair []int)`
-- `plan:internal/fabriccore#MoveFacts` -> `type MoveFacts struct`
-- `plan:internal/fabriccore#MoveStep` -> `type MoveStep string`
-- `plan:internal/fabriccore#MoveVerdict` -> `func MoveVerdict(facts MoveFacts) MoveStep`
-- `plan:internal/fabriccore#RecordsMoveFacts` -> `type RecordsMoveFacts struct`
-- `plan:internal/fabriccore#RecordsMoveState` -> `func RecordsMoveState(facts RecordsMoveFacts) fabriclayout.BranchOutcome`
-- `plan:internal/fabriccore_test#TestMoveVerdict` -> `func TestMoveVerdict(t *testing.T)`
+- `internal/fabriccore#MoveTarget`
+- `internal/fabriccore#MoveOrder`
+- `internal/fabriccore#MoveFacts`
+- `internal/fabriccore#MoveStep`
+- `internal/fabriccore#MoveVerdict`
+- `internal/fabriccore#RecordsMoveFacts`
+- `internal/fabriccore#RecordsMoveState`
+- `internal/fabriccore_test#TestMoveVerdict`
 
 **Edit:**
 - `internal/fabricengine#originMover.moveAll`

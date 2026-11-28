@@ -1,6 +1,6 @@
 {
   "runGuid": "fea4c5cf108ab5d47cb79b8d962a90b6",
-  "planFingerprint": "2d6ca290509120df65b6b451f546ac94e553ea422e929e15db7806f02ff1c030",
+  "planFingerprint": "a1022dac5ecd805c8af8996bcebcd7d3afeecbce66006fad4ace4b89adcd314e",
   "planFileHashes": {
     "00-overview.md": "cba8eba5b971f46ef0e91fdf0a94fec948533bbc9f1c8969ffdd118367a54e90",
     "01-core-required-seams.md": "3e869c1c4f85e37bc083d68c0ed52d2c086bacbe7a3c70aff20e7b4718db5fef",
@@ -12,8 +12,8 @@
     "07-push-side-core.md": "d02f0ad87aaea0dd1c842a50695f2d59b19eda5d089ee1de9b7cedefc4d9d96d",
     "08-pair-push-core.md": "3a01e9a0e156dd84d5a5df0c09f1b099f44aa8740571c5affb05b82106daadbc",
     "09-origin-judge-core.md": "8dda23e4f3ca85da0d0d952d8535e5f1cb64714fa7ee579ddc4b288aa0750377",
-    "10-origin-ended-core.md": "9b633fa46c618bee4654e96d04b7c98b43924ff893f32ce0e5523493ca377d3a",
-    "11-origin-moves-core.md": "0de4f289c94d131e2c73cf63dd853f08aa17d841ba665cf04147fc50d540c112",
+    "10-origin-ended-core.md": "d4e89369c022d15285628f04d7b0123cd09a0f26faa6f7e8801c924ef7f942b3",
+    "11-origin-moves-core.md": "d93e85f33fc598fbc25fe1960cefc6e63c51bcdd1a40419c79548ee52cbf1b8f",
     "12-board-test-moves.md": "94d2da82b114b3d12a849f3ebfe44be1c7fb429ceba97ca11bcaa34d41105f07"
   },
   "planOverviewFrameHash": "0adb8156c549f8a1dac4ea8a255ac7aff8460c9ba77830b841c00413388ca57f",
@@ -465,16 +465,36 @@
         "11-origin-moves-core"
       ],
       "cardHashes": {
-        "10-origin-ended-core": "9b633fa46c618bee4654e96d04b7c98b43924ff893f32ce0e5523493ca377d3a",
-        "11-origin-moves-core": "0de4f289c94d131e2c73cf63dd853f08aa17d841ba665cf04147fc50d540c112"
+        "10-origin-ended-core": "d4e89369c022d15285628f04d7b0123cd09a0f26faa6f7e8801c924ef7f942b3",
+        "11-origin-moves-core": "d93e85f33fc598fbc25fe1960cefc6e63c51bcdd1a40419c79548ee52cbf1b8f"
       },
       "startSha": "5186a6dab267e64ba9f9b082b69566b8841f76ab",
       "kind": "fork",
       "spawnedAt": "2026-11-28T17:57:11Z",
       "sessionId": "dacc6059-b7fb-493f-a0d3-1e7ef648a403",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-origin-ended-core",
+        "status": "done",
+        "head_sha": "7ca4a2f317b5177c5f29125857f5f0705785f0e4",
+        "deviations": [
+          "internal/fabriccore/originended.go",
+          "internal/fabriccore/originmoves.go",
+          "internal/fabricengine/originreconcileended.go",
+          "internal/fabricengine/originreconcilemoves.go"
+        ]
+      },
+      "cardShas": [
+        "7ca4a2f317b5177c5f29125857f5f0705785f0e4"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a7a6324c1047dd572.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a7a6324c1047dd572.jsonl"
+      ]
     },
     "4": {
       "slug": "origin-reads-seams",
@@ -651,7 +671,7 @@
       ]
     }
   },
-  "currentBatch": 10,
+  "currentBatch": 0,
   "masterStrand": "7099519bb1a6bd9665ae79f593b641af",
   "masterSessionId": "dacc6059-b7fb-493f-a0d3-1e7ef648a403",
   "masterEngine": "claude",
@@ -665,6 +685,7 @@
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-aa99e7ef116945ce8.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-ad313da487ed509b2.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a9fbb1c6fca77204b.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-aac5c4bf4aef3498c.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-aac5c4bf4aef3498c.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a7a6324c1047dd572.jsonl"
   ]
 }

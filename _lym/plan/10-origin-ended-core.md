@@ -1,14 +1,14 @@
 # Card 10 — origin-ended-core
 
 **Create:**
-- `plan:internal/fabriccore#SeamTeardown` -> `const SeamTeardown = "teardown"`
-- `plan:internal/fabriccore#EndedFacts` -> `type EndedFacts struct`
-- `plan:internal/fabriccore#EndedTeardowns` -> `func EndedTeardowns(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#EndedEntries` -> `func EndedEntries(snapshot Snapshot) []fabriclayout.EntryOutcome`
-- `plan:internal/fabriccore#MergeEndedEntries` -> `func MergeEndedEntries(classified, ended []fabriclayout.EntryOutcome) []fabriclayout.EntryOutcome`
-- `plan:internal/fabriccore#WithoutRemovedPairs` -> `func WithoutRemovedPairs(branches []fabriclayout.BranchOutcome, entries []fabriclayout.EntryOutcome) []fabriclayout.BranchOutcome`
-- `plan:internal/fabriccore#StalePushFailures` -> `func StalePushFailures(records []fabriclayout.FailedPush, local map[string]bool) []fabriclayout.FailedPush`
-- `plan:internal/fabriccore_test#TestEndedTeardowns` -> `func TestEndedTeardowns(t *testing.T)`
+- `internal/fabriccore#SeamTeardown`
+- `internal/fabriccore#EndedFacts`
+- `internal/fabriccore#EndedTeardowns`
+- `internal/fabriccore#EndedEntries`
+- `internal/fabriccore#MergeEndedEntries`
+- `internal/fabriccore#WithoutRemovedPairs`
+- `internal/fabriccore#StalePushFailures`
+- `internal/fabriccore_test#TestEndedTeardowns`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`
