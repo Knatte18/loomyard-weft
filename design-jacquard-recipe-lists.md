@@ -1,6 +1,6 @@
 # Batten, loom verbs and the report admit jacquard where it walks tapestry's path, and cost cells count a discussed tapestry run as jacquard
 
-`jacquard-recipe-lists` · Task · feature, batten, loom, report, tools · running · Code-Burler-Review
+`jacquard-recipe-lists` · Task · feature, batten, loom, report, tools · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-jacquard-recipe-lists.md)
 
