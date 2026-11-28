@@ -17,6 +17,12 @@ and move the PR-Review session tests off `prkit.API` onto it.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-28): The GitHub contract test sits in tier 3 and the run makes no live GitHub call
+
+Decision: The ghrec contract test that drives real GitHub goes in tier 3, run by hand and by no gate. The run never runs it and never calls or edits a real repository or pull request. The run commits the ghrec kit, its tier-0 replay test and the contract test with its -ghrec.write mode. The PR-Review mail test stays on prkit until recordings exist. The change description names the recording step for the operator: which repository and pull request, and the tier-3 command.
+
+Rationale: Editing a real pull request is an outward-facing act that needs the operator's word for a named repository, which no run has. The kit lands now, and the recordings follow as their own step.
+
 ## Constraints
 
 ## Auto-mode assumptions
