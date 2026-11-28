@@ -1014,6 +1014,24 @@
       "body": "## Seen\n\nWith one card per batch, many cards of a plan touch disjoint files and could run at once (operator, 2026-11-28).\nWeaver and Webster run cards one at a time in one working tree: git's index is one file per worktree, so two committing sessions race on its lock, and a session would see another's uncommitted edits (`internal/websterengine/doc.go`, \"Why cards run one at a time\").\n\n## Idea\n\nWeaver runs independent cards in parallel, each in a worktree of its own, and merges each card's commit back in plan order.\nIt needs:\n\n- a plan that says which cards are independent, which today's plans do not carry;\n- a worktree per parallel card, and a merge of the cards' commits back onto the task branch;\n- a cap on parallel cards, since each card runs its own gate and parallel gates raise CPU load.\n\nA plan that ends in cards depending on all earlier ones gains little, so the bench result decides whether this is worth building.\n",
       "created": "2026-11-28T21:26:28Z",
       "revised": "2026-11-28T21:26:29Z"
+    },
+    {
+      "id": 1844,
+      "handle": "B2",
+      "slug": "inert-carry-exact-at-finalize",
+      "title": "Finalize and batch gates take no inert-history carry from another tree",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nIn gate-reuse-green-tree, Code-Review round 1, finding F8, accepted as a gap.\nIts entry says Finalize's post-merge gate and the batch gate reuse a pass only on the exact tree.\nThe inert-history carry still reuses an ancestor's pass on another tree for every gate key when `gate.inert_paths` is set.\nThis hub sets no `gate.inert_paths`, so it does not reach this hub.\n\n## Idea\n\n`carriesOverInert` returns false when the green run's call is the Finalize or batch gate:\n`openGreen` passes the gate key into its green run and compares it with the named key constants `gateslot` holds.\nCheck first which key constant names Finalize's post-merge gate in every run kind.\n",
+      "created": "2026-11-28T21:34:05Z",
+      "revised": "2026-11-28T21:34:05Z"
     }
   ],
   "prime_owner": "neve",
