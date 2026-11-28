@@ -1103,6 +1103,11 @@
       "status": "running · Plan-Bouncer",
       "created": "2026-11-28T13:38:15Z",
       "revised": "2026-11-28T15:21:15Z",
+      "run_settings": {
+        "beam": {
+          "land_notice": "on"
+        }
+      },
       "profile": "solid",
       "discussed": true,
       "record_body_sha256": "45e8fef4070b9a0522f6314138c267c24adce0007a78082b26a20538c6dcd516"
