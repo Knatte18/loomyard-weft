@@ -1100,6 +1100,27 @@
       "body": "Imported from [issue #303](https://github.com/Knatte18/loomyard/issues/303).\n\n## What happened\n\nA resumed webster Master started with every batch already recorded `done`, so it forked nothing and read no digest.\nThe summary contract in `contracts/stencils/webster/webster-template-master.md` asks for each batch's deviations, departures and scope guard result from the digests.\nA resumed Master is given no way to read the digests of batches an earlier session recorded:\n`lym webster status` reports only that each digest exists.\n\n## Why it is abnormal\n\nThe run ends `done` with a `summary.md` that says the batches' deviations, departures, renames and scope guard results are unknown.\nThat information was recorded and is lost to whatever reads the summary.\n\n## What to do\n\nGive a resumed Master the recorded digests, either rendered into its prompt's progress section or through a `lym webster` verb that prints them,\nor have lym write those lists into the summary from the run state.\n\nProvenance: task `kde-window-placement-build`; notes `webster-master.md`.\n",
       "created": "2026-11-28T21:36:32Z",
       "revised": "2026-11-28T21:36:32Z"
+    },
+    {
+      "id": 1848,
+      "handle": "E6",
+      "slug": "source-guards-in-batch-gate",
+      "title": "Tier guard violations from a Webster batch surface only at the landing gate",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "webster"
+      ],
+      "issues": [
+        307
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #307](https://github.com/Knatte18/loomyard/issues/307).\n\n## What happened\n\nA test added by an early Webster batch broke the tier guard `TestTierTags_OneTierPerTestFile` (`cmd/lym/tiertags_test.go`).\nNo card or batch gate reported it.\nA later batch's implementer noticed the failure outside its own batch, and no batch owned the fix.\nIt was fixed only by the Parent-Align merge fixer, after the landing gate failed.\n\n## Why it is abnormal\n\nThe guard is marked `//lym:only parent-align finalize`, so skipping it in earlier gates is the configured behavior.\nThe cost is that a violation any batch can introduce, and that a source scan detects, surfaces after Webster has finished,\nwhere it takes a fixer session and a second landing gate run to clear.\n\n## What to do\n\nDecide whether cheap source-scan guards such as this one should also run in the batch gate, at least over the test files the batch changed.\nIf the `//lym:only` restriction is intended to stay, close this.\n\n---\nProvenance: task `landing-queue-batch`, notes `webster-master.md`, `11-fabric-lock-backstop.md`.\n",
+      "created": "2026-11-28T21:36:35Z",
+      "revised": "2026-11-28T21:36:35Z"
     }
   ],
   "prime_owner": "neve",
