@@ -1,6 +1,6 @@
 # Fabric core: push classification, retries, origin reconcile and failed-push records move to the core
 
-`fabric-core-push-origin` · Task · enhancement, fabric, testkit, shed, board, pattern · running · Describe
+`fabric-core-push-origin` · Task · enhancement, fabric, testkit, shed, board, pattern · landing · Finalize
 
 Decision record: [Sketch](decision-fabric-core-push-origin.md)
 
