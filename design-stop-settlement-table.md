@@ -1,6 +1,6 @@
 # The settlement table of stop classes, loom verbs that wait for the driver to park, and the driver's halt count
 
-`stop-settlement-table` · Task · feature, enhancement, shed, loom, batten · starting · Open-Window
+`stop-settlement-table` · Task · feature, enhancement, shed, loom, batten · starting · Open-IDE
 
 Decision record: [Sketch](decision-stop-settlement-table.md)
 
