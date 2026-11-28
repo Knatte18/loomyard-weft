@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-28T18:14:29Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/kwin-home-desktop-gone/_lym/landing/summary.md",
+      "at": "2026-11-28T18:21:39Z",
+      "started_at": "2026-11-28T18:14:29Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-28T18:16:33.256863169Z",
+          "end": "2026-11-28T18:16:33.283461337Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-28T18:16:33.37432727Z",
+          "end": "2026-11-28T18:18:25.778620742Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-28T18:18:25.955649842Z",
+          "end": "2026-11-28T18:20:09.564116817Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-28T18:20:09.728667678Z",
+          "end": "2026-11-28T18:20:10.087602228Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T18:20:10.268145109Z",
+          "end": "2026-11-28T18:20:10.268334974Z"
+        }
+      ]
     }
   ],
   "product": {
