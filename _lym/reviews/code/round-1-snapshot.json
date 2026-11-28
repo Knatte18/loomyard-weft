@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "cec16ea62b8b3eedfa11ee5de63b39c2ed54cd8c",
+  "added_decisions": [
+    {
+      "title": "The GitHub contract test sits in tier 3 and the run makes no live GitHub call",
+      "digest": "f11d90ce1b7137fd615b7b6fd6ad81f61915aeecc55bcbd0879128c7ef514b44"
+    }
+  ]
+}
