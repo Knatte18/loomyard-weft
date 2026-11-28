@@ -1,0 +1,954 @@
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 2897b8454..87ef6d32f 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -366,7 +366,13 @@
+ // An entry records the held tests apart from its args.
+ // It covers a request, or serves as its base, only when that request holds back each test the entry held back.
+ // A tier with nothing left is carried: it takes no slot, runs no command and writes a run record with `carried` set.
++// Each entry names the logs of the runs whose passes it stands on.
++// The record of a tier carried whole or in part lists those logs as `reused_from`.
++// For a tier carried whole, a line before its summary line names them too.
+ // A tier with `carry: false` is never carried and writes no entry.
++// Neither `gateslot.BilledTier` nor a manual tier is carried, since such a tier runs only when a call names it.
++// Nor is any tier of a `--gate` call whose key sets `gate.gates.<key>.reuse` to false;
++// that call still writes its passes, so a later call of another key can carry them.
+ //
+ // A pass is recorded only when HEAD's tree is unchanged and the worktree still clean at that point.
+ // A tier writes a whole entry when its carried part and passed remainder cover every package of its `all_targets`;
+@@ -702,8 +708,10 @@
+ //
+ // `lym gate report [--slug <slug>] [--since <YYYY-MM-DD>]` prints one row per slug and gate key.
+ // It reads this machine's run records through `gateslot.ReadRunRecords`.
+-// A row holds the tier runs, the carried tiers, the summed wall time and slot wait,
++// A row holds the tier runs, the carried tiers, the partly carried tiers, the summed wall time and slot wait,
+ // and the launch time with its share.
++// A tier is partly carried when its record names earlier passes and it ran the rest.
++// Such a tier counts in `partly_carried` and not among the tier runs.
+ // A record marked abandoned counts only in the row's `abandoned_*` fields and adds nothing to the other totals.
+ // A malformed `--since` is refused naming the expected form before hub resolution.
+ // The verb carries the operator audience annotation, takes no slot and changes nothing.
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index d7bc76a04..be3bd71c5 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -60,8 +60,41 @@ type greenEntry struct {
+ 	// Whole means the tier passed over every target it can run.
+ 	Whole bool `json:"whole"`
+ 	// Packages are the module-relative package arguments that passed, when Whole is not set.
+-	Packages []string  `json:"packages,omitempty"`
+-	Written  time.Time `json:"written"`
++	Packages []string `json:"packages,omitempty"`
++	// Runs are the log paths of the runs whose passes the entry stands on, sorted,
++	// so a call that reuses the entry names them.
++	// "" stands for a run that named no log, and an entry with no Runs names none.
++	// An entry carried over inert history keeps the runs of the ancestor's entry.
++	Runs    []string  `json:"runs,omitempty"`
++	Written time.Time `json:"written"`
++}
++
++// reusedRuns returns the logs a call that reuses e names, "" alone when e names none.
++func (e greenEntry) reusedRuns() []string {
++	if len(e.Runs) == 0 {
++		return []string{""}
++	}
++	return e.Runs
++}
++
++// packagesOf returns the sorted union of the packages the entries passed.
++func packagesOf(entries []greenEntry) []string {
++	var packages []string
++	for _, entry := range entries {
++		packages = unionSorted(packages, entry.Packages)
++	}
++	return packages
++}
++
++// runsCovering returns the logs of the runs behind each entry that passed at least one of packages.
++func runsCovering(entries []greenEntry, packages []string) []string {
++	var runs []string
++	for _, entry := range entries {
++		if slices.ContainsFunc(entry.Packages, func(pkg string) bool { return slices.Contains(packages, pkg) }) {
++			runs = append(runs, entry.reusedRuns()...)
++		}
++	}
++	return runs
+ }
+ 
+ // greenRecord is the content of green.json.
+@@ -118,7 +151,7 @@ func readGreen(path string) greenRecord {
+ }
+ 
+ // recordGreen adds entry, stamped now, to the green record at path under the record's lock.
+-// A same-key whole entry replaces the key's entries and a same-key package entry joins the key's packages;
++// A same-key whole entry replaces the key's entries and a same-key package entry joins the key's packages and runs;
+ // a write drops the entries of other trees, except the whole entries with empty args of the newest commits.
+ // Each fingerprint keeps at most greenWholeCommitsKept of those commits.
+ // A malformed file is replaced by a record holding entry alone.
+@@ -153,6 +186,7 @@ func (r greenRecord) with(entry greenEntry, now time.Time) greenRecord {
+ 			return r
+ 		case !held.Whole && !entry.Whole:
+ 			entry.Packages = unionSorted(entry.Packages, held.Packages)
++			entry.Runs = unionSorted(entry.Runs, held.Runs)
+ 		}
+ 	}
+ 	entries = append(entries, entry)
+@@ -180,32 +214,32 @@ func (r greenRecord) with(entry greenEntry, now time.Time) greenRecord {
+ }
+ 
+ // covered returns what the record holds green for the tier of fingerprint on tree, in moduleDir, under args:
+-// whole when an entry passed over every target, else the union of the packages the matching entries passed.
++// the entry that passed over every target, else nil and the matching entries that passed some packages.
+ // An entry with empty args matches a request with empty args, the guard step's own -run filter and the watch skip;
+ // an entry with any other args matches only exactly.
+ // An entry matches only when the request's held tests, heldTests, include every test the entry held back.
+-func (r greenRecord) covered(fingerprint, tree, moduleDir string, args, heldTests []string) (whole bool, packages []string) {
+-	for _, held := range r.Entries {
++func (r greenRecord) covered(fingerprint, tree, moduleDir string, args, heldTests []string) (whole *greenEntry, parts []greenEntry) {
++	for i, held := range r.Entries {
+ 		if held.Fingerprint != fingerprint || held.Tree != tree || held.ModuleDir != moduleDir || !argsMatch(held.Args, args) || !heldWithin(held.Held, heldTests) {
+ 			continue
+ 		}
+ 		if held.Whole {
+-			return true, nil
++			return &r.Entries[i], nil
+ 		}
+-		packages = unionSorted(packages, held.Packages)
++		parts = append(parts, held)
+ 	}
+-	return false, packages
++	return nil, parts
+ }
+ 
+-// newestWholeAncestor returns the commit of the newest whole-green entry for the tier of fingerprint in moduleDir.
+-// The commit must be an ancestor of HEAD; the boolean reports whether there is one.
++// newestWholeAncestor returns the newest whole-green entry for the tier of fingerprint in moduleDir.
++// Its commit must be an ancestor of HEAD; the boolean reports whether there is one.
+ // isAncestor reports whether its first commit is an ancestor of its second, which may be "HEAD".
+ // Newest is by history: a commit that another accepted commit descends from loses to it.
+ // Only commits unrelated by history compare by write time.
+ // Only an entry that ran with empty args counts:
+ // a whole pass under `-- -run X` covers less than the tier, and a package entry covers only part of it.
+ // Nor does an entry that held back a test heldTests does not hold back, which the request runs.
+-func (r greenRecord) newestWholeAncestor(fingerprint, moduleDir string, heldTests []string, isAncestor func(commit, of string) bool) (string, bool) {
++func (r greenRecord) newestWholeAncestor(fingerprint, moduleDir string, heldTests []string, isAncestor func(commit, of string) bool) (greenEntry, bool) {
+ 	var newest greenEntry
+ 	found := false
+ 	for _, held := range r.Entries {
+@@ -223,7 +257,7 @@ func (r greenRecord) newestWholeAncestor(fingerprint, moduleDir string, heldTest
+ 			newest = held
+ 		}
+ 	}
+-	return newest.Commit, found
++	return newest, found
+ }
+ 
+ // argsMatch reports whether an entry that ran with entryArgs covers a request with requestArgs.
+@@ -270,6 +304,9 @@ type greenRun struct {
+ 	// cfg is the call's gate config.
+ 	// Its build step and gate.inert_paths join a tier's fingerprint, and its gate.inert_paths decide an inert carry.
+ 	cfg gateslot.Config
++	// noReuse is set for a call whose gate key sets `gate.gates.<key>.reuse` to false:
++	// it carries nothing, yet still records its passes.
++	noReuse bool
+ }
+ 
+ // fingerprint returns the fingerprint a pass of tier is recorded and looked up under.
+@@ -277,10 +314,19 @@ func (g *greenRun) fingerprint(tier gateslot.Tier) string {
+ 	return tierFingerprint(tier, g.cfg.Build, g.cfg.InertPaths)
+ }
+ 
++// reuses reports whether run may be carried on an earlier pass.
++// A tier whose `gate.tiers.<tier>.carry` is false never is, nor any tier of a call whose gate key opts out.
++// Neither is a manual tier or the billed tier: such a tier runs only when named, so a call that names it wants it run.
++func (g *greenRun) reuses(run tierRun) bool {
++	return !g.noReuse && !run.tier.NoCarry && !run.tier.Manual && run.number != gateslot.BilledTier
++}
++
+ // openGreen reads the green record for a call at root when the worktree is clean.
+ // It returns nil when the worktree is dirty or a status or HEAD read fails, so the call runs every tier.
+ // A failed read is logged.
+-func openGreen(gateDir, root, goBinary string, cfg gateslot.Config) *greenRun {
++// gate is the call's gate key, empty for a call with manual flags.
++// A key that sets `gate.gates.<key>.reuse` to false carries nothing.
++func openGreen(gateDir, root, goBinary string, cfg gateslot.Config, gate string) *greenRun {
+ 	dirty, err := verifytree.DirtyPaths(root)
+ 	if err != nil {
+ 		logger.Warn("gate test: could not check the worktree for the green record; running every tier", "cause", err)
+@@ -296,7 +342,8 @@ func openGreen(gateDir, root, goBinary string, cfg gateslot.Config) *greenRun {
+ 		return nil
+ 	}
+ 	recordPath := filepath.Join(gateDir, greenFileName)
+-	return &greenRun{path: recordPath, root: root, tree: tree, commit: commit, record: readGreen(recordPath), scoperGo: cfg.Scoper == "go", goBinary: goBinary, cfg: cfg}
++	noReuse := gate != "" && !cfg.Gates[gate].Reuses()
++	return &greenRun{path: recordPath, root: root, tree: tree, commit: commit, record: readGreen(recordPath), scoperGo: cfg.Scoper == "go", goBinary: goBinary, cfg: cfg, noReuse: noReuse}
+ }
+ 
+ // headIdentity returns HEAD's tree and commit in root.
+@@ -328,8 +375,20 @@ type greenPlan struct {
+ 	invocations []invocation
+ 	// carried maps a module key to the packages of its invocation the record held green.
+ 	carried map[string][]string
+-	// inertCarried lists module keys an ancestor's whole entry carries over an inert-only diff; each needs a whole entry.
+-	inertCarried []string
++	// inertCarried lists the modules an ancestor's whole entry carries over an inert-only diff; each needs a whole entry.
++	inertCarried []inertCarry
++	// carriedRuns maps a module key of carried to the log paths of the passes that held its packages green.
++	carriedRuns map[string][]string
++	// reusedFrom lists the logs of the earlier passes that carry an invocation whole or in part, in invocation order.
++	// A run that named no log adds "".
++	reusedFrom []string
++}
++
++// inertCarry is a module an ancestor's whole entry carries over an inert-only diff.
++// It holds the log paths of the runs that entry stands on.
++type inertCarry struct {
++	key  string
++	runs []string
+ }
+ 
+ // subtract returns run with what the record holds green for the current tree taken out.
+@@ -337,13 +396,13 @@ type greenPlan struct {
+ // Under the go scoper, a package entry drops the packages it names from the invocation's targets.
+ // A command whose targets render to more than greenCommandBudget bytes keeps the whole invocation.
+ // A command whose packages cannot be listed also keeps the whole invocation.
+-// A tier with carry: false keeps every invocation.
++// A run that may not reuse an earlier pass keeps every invocation.
+ // Under gate.inert_paths, a whole invocation the record holds nothing for can still be carried.
+ // That happens when an ancestor's whole entry stands for it over an inert-only diff,
+ // and its module key then joins the plan's inertCarried.
+ func (g *greenRun) subtract(ctx context.Context, run tierRun, env []string) greenPlan {
+-	plan := greenPlan{carried: map[string][]string{}}
+-	if run.tier.NoCarry {
++	plan := greenPlan{carried: map[string][]string{}, carriedRuns: map[string][]string{}}
++	if !g.reuses(run) {
+ 		plan.invocations = run.invocations
+ 		return plan
+ 	}
+@@ -351,13 +410,18 @@ func (g *greenRun) subtract(ctx context.Context, run tierRun, env []string) gree
+ 	hasTargets := gateslot.HoldsTargets(run.tier.Command)
+ 	for _, inv := range run.invocations {
+ 		key := moduleKey(g.root, inv.dir)
+-		whole, packages := g.record.covered(fingerprint, g.tree, key, run.greenArgs(), run.held)
+-		if whole {
++		whole, parts := g.record.covered(fingerprint, g.tree, key, run.greenArgs(), run.held)
++		if whole != nil {
++			plan.reusedFrom = append(plan.reusedFrom, whole.reusedRuns()...)
+ 			continue
+ 		}
+-		if len(packages) == 0 && g.carriesOverInert(ctx, run, inv, key, fingerprint) {
+-			plan.inertCarried = append(plan.inertCarried, key)
+-			continue
++		packages := packagesOf(parts)
++		if len(packages) == 0 {
++			if base, found := g.carriesOverInert(ctx, run, inv, key, fingerprint); found {
++				plan.inertCarried = append(plan.inertCarried, inertCarry{key: key, runs: base.Runs})
++				plan.reusedFrom = append(plan.reusedFrom, base.reusedRuns()...)
++				continue
++			}
+ 		}
+ 		if len(packages) == 0 || !g.scoperGo || !hasTargets || len(inv.targets) == 0 {
+ 			plan.invocations = append(plan.invocations, inv)
+@@ -374,10 +438,13 @@ func (g *greenRun) subtract(ctx context.Context, run tierRun, env []string) gree
+ 		case len(remainder) == len(listed):
+ 			plan.invocations = append(plan.invocations, inv)
+ 		case len(remainder) == 0:
++			plan.reusedFrom = append(plan.reusedFrom, runsCovering(parts, listed)...)
+ 		case len(strings.Join(remainder, " ")) > greenCommandBudget:
+ 			plan.invocations = append(plan.invocations, inv)
+ 		default:
+ 			plan.carried[key] = slices.DeleteFunc(slices.Clone(listed), func(pkg string) bool { return slices.Contains(remainder, pkg) })
++			plan.carriedRuns[key] = runsCovering(parts, plan.carried[key])
++			plan.reusedFrom = append(plan.reusedFrom, plan.carriedRuns[key]...)
+ 			inv.targets = remainder
+ 			plan.invocations = append(plan.invocations, inv)
+ 		}
+@@ -385,40 +452,59 @@ func (g *greenRun) subtract(ctx context.Context, run tierRun, env []string) gree
+ 	return plan
+ }
+ 
+-// carriesOverInert reports whether the whole invocation inv of run is carried over an inert-only diff.
++// carriesOverInert returns the ancestor's entry that carries the whole invocation inv of run over an inert-only diff.
++// The boolean reports whether there is one.
+ // The record must hold a whole entry under the same fingerprint, empty args and module key from an ancestor.
+ // That ancestor's diff to the working tree must be inert.
+ // Only a whole invocation of a tier's own run qualifies:
+ // not the guard or vet step, not a run with args, not a partial invocation.
+ // A hub with no gate.inert_paths carries nothing this way.
+-func (g *greenRun) carriesOverInert(ctx context.Context, run tierRun, inv invocation, key, fingerprint string) bool {
++func (g *greenRun) carriesOverInert(ctx context.Context, run tierRun, inv invocation, key, fingerprint string) (greenEntry, bool) {
+ 	if len(g.cfg.InertPaths) == 0 || len(run.greenArgs()) > 0 || run.guardStep || run.vetStep || inv.partial {
+-		return false
++		return greenEntry{}, false
+ 	}
+ 	if gateslot.HoldsTargets(run.tier.Command) && (key != moduleKey(g.root, run.tier.Dir) || !slices.Equal(inv.targets, strings.Fields(run.tier.AllTargets))) {
+-		return false
++		return greenEntry{}, false
+ 	}
+ 	isAncestor := func(commit, of string) bool {
+ 		held, err := gitrepo.New(g.root).IsAncestor(commit, of)
+ 		return err == nil && held
+ 	}
+ 	base, found := g.record.newestWholeAncestor(fingerprint, key, run.held, isAncestor)
+-	return found && allInertSince(ctx, g.cfg, g.root, base)
++	if !found || !allInertSince(ctx, g.cfg, g.root, base.Commit) {
++		return greenEntry{}, false
++	}
++	return base, true
+ }
+ 
+-// recordInertCarried writes a whole entry for the current tree for each module key plan carried over an inert-only diff.
+-// A later gate then carries each one directly.
++// recordInertCarried writes a whole entry for the current tree for each module plan carried over an inert-only diff.
++// A later gate then carries each one directly, naming the ancestor's runs.
+ // A failed write is logged and decides nothing.
+ func (g *greenRun) recordInertCarried(run tierRun, plan greenPlan, now time.Time) {
+ 	fingerprint := g.fingerprint(run.tier)
+-	for _, key := range plan.inertCarried {
+-		entry := greenEntry{Fingerprint: fingerprint, Tree: g.tree, Commit: g.commit, ModuleDir: key, Held: run.held, Whole: true}
++	for _, carried := range plan.inertCarried {
++		entry := greenEntry{Fingerprint: fingerprint, Tree: g.tree, Commit: g.commit, ModuleDir: carried.key, Held: run.held, Whole: true, Runs: carried.runs}
+ 		if err := recordGreen(g.path, entry, now); err != nil {
+ 			logger.Warn("gate test: could not write the green record", "tier", tierName(run.number), "cause", err)
+ 		}
+ 	}
+ }
+ 
++// reusedLine returns the stderr line a carried run prints, naming the earlier passes it reuses by their logs.
++// A pass whose entry names no log is named as such.
++func reusedLine(label string, logs []string) string {
++	named := make([]string, 0, len(logs))
++	for _, log := range logs {
++		if log == "" {
++			log = "an earlier run whose log the record does not name"
++		}
++		if !slices.Contains(named, log) {
++			named = append(named, log)
++		}
++	}
++	return fmt.Sprintf("gate test: %s reuses the earlier pass of this tree, run %s", label, strings.Join(named, ", "))
++}
++
+ // subtractPackages returns the packages of listed that green does not name, in listed's order.
+ func subtractPackages(listed, green []string) []string {
+ 	return slices.DeleteFunc(slices.Clone(listed), func(pkg string) bool { return slices.Contains(green, pkg) })
+@@ -436,7 +522,8 @@ func (g *greenRun) stillGreen() bool {
+ }
+ 
+ // recordPass records the invocations of run that just passed, when the tree is still the one the call started on.
+-// The carried packages that plan names count toward a whole entry.
++// Each entry names the pass's log path, log, which is "" for a pass that wrote none.
++// The carried packages that plan names count toward a whole entry, which then also names the runs that passed them.
+ // An invocation is recorded whole when it ran every target of its tier.
+ // It is also recorded whole when the packages it ran and the carried ones cover all_targets.
+ // Otherwise, under the go scoper, it records the packages it ran.
+@@ -444,7 +531,7 @@ func (g *greenRun) stillGreen() bool {
+ // A filtered pass therefore never stands in for a whole run.
+ // A tier with carry: false records nothing.
+ // A failed write is logged and decides nothing.
+-func (g *greenRun) recordPass(ctx context.Context, run tierRun, ran []invocation, plan greenPlan, env []string, now time.Time) {
++func (g *greenRun) recordPass(ctx context.Context, run tierRun, ran []invocation, plan greenPlan, env []string, log string, now time.Time) {
+ 	if !g.stillGreen() {
+ 		logger.Info("gate test: the tree changed during the run, so the pass is not recorded", "tier", tierName(run.number))
+ 		return
+@@ -455,7 +542,7 @@ func (g *greenRun) recordPass(ctx context.Context, run tierRun, ran []invocation
+ 	fingerprint := g.fingerprint(run.tier)
+ 	for _, inv := range ran {
+ 		key := moduleKey(g.root, inv.dir)
+-		entry := greenEntry{Fingerprint: fingerprint, Tree: g.tree, Commit: g.commit, ModuleDir: key, Args: run.greenArgs(), Held: run.held}
++		entry := greenEntry{Fingerprint: fingerprint, Tree: g.tree, Commit: g.commit, ModuleDir: key, Args: run.greenArgs(), Held: run.held, Runs: []string{log}}
+ 		switch {
+ 		case inv.partial:
+ 			continue
+@@ -480,6 +567,7 @@ func (g *greenRun) recordPass(ctx context.Context, run tierRun, ran []invocation
+ 		}
+ 		if entry.Whole {
+ 			entry.Packages = nil
++			entry.Runs = unionSorted(entry.Runs, plan.carriedRuns[key])
+ 		}
+ 		if err := recordGreen(g.path, entry, now); err != nil {
+ 			logger.Warn("gate test: could not write the green record", "tier", tierName(run.number), "cause", err)
+diff --git a/internal/gatecli/green_integration_test.go b/internal/gatecli/green_integration_test.go
+index 3fabd2b68..107b30c6c 100644
+--- a/internal/gatecli/green_integration_test.go
++++ b/internal/gatecli/green_integration_test.go
+@@ -48,7 +48,7 @@ func TestGreenRunRecordPass(t *testing.T) {
+ 			}
+ 			tier := gateslot.Tier{Command: "go test {args}", Dir: ".", Counter: "go-json", TimeoutMin: 1, Parallel: 1, Slots: 1, NoCarry: tt.noCarry}
+ 			run := tierRun{number: 1, tier: tier}
+-			green.recordPass(context.Background(), run, []invocation{{dir: "."}}, greenPlan{}, nil, time.Now())
++			green.recordPass(context.Background(), run, []invocation{{dir: "."}}, greenPlan{}, nil, "", time.Now())
+ 
+ 			if got := len(readGreen(green.path).Entries); got != tt.wantEntries {
+ 				t.Errorf("green record entries after recordPass = %d; want %d", got, tt.wantEntries)
+diff --git a/internal/gatecli/green_test.go b/internal/gatecli/green_test.go
+index 100650ad3..123a542ce 100644
+--- a/internal/gatecli/green_test.go
++++ b/internal/gatecli/green_test.go
+@@ -121,9 +121,10 @@ func TestGreenRecord(t *testing.T) {
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+-				whole, packages := record.covered(tt.fingerprint, tt.tree, tt.moduleDir, tt.args, tt.held)
+-				if whole != tt.wantWhole || !slices.Equal(packages, tt.wantPackages) {
+-					t.Errorf("covered(%q, %q, %q, %q, %q) = %v, %q; want %v, %q", tt.fingerprint, tt.tree, tt.moduleDir, tt.args, tt.held, whole, packages, tt.wantWhole, tt.wantPackages)
++				whole, parts := record.covered(tt.fingerprint, tt.tree, tt.moduleDir, tt.args, tt.held)
++				packages := packagesOf(parts)
++				if (whole != nil) != tt.wantWhole || !slices.Equal(packages, tt.wantPackages) {
++					t.Errorf("covered(%q, %q, %q, %q, %q) = %+v, %q; want whole %v, %q", tt.fingerprint, tt.tree, tt.moduleDir, tt.args, tt.held, whole, packages, tt.wantWhole, tt.wantPackages)
+ 				}
+ 			})
+ 		}
+@@ -133,36 +134,46 @@ func TestGreenRecord(t *testing.T) {
+ 		t.Parallel()
+ 		tier := greenTier()
+ 		root := t.TempDir()
++		bothTargets := [][]string{{"./a", "./b"}}
++		const passLog = "/runs/pass.log"
+ 		tests := []struct {
+ 			name        string
+ 			entry       greenEntry
+ 			scoperGo    bool
+ 			noCarry     bool
++			manual      bool
++			number      int
++			noReuse     bool
+ 			wantTargets [][]string
+ 			wantCarried []string
++			wantReused  []string
+ 		}{
+-			{name: "a carry: false tier keeps its invocation despite a whole entry", entry: greenEntry{Whole: true}, noCarry: true, wantTargets: [][]string{{"./a", "./b"}}},
+-			{name: "a whole entry carries under the none scoper", entry: greenEntry{Whole: true}},
+-			{name: "a package entry carries nothing under the none scoper", entry: greenEntry{Packages: []string{"./a"}}, wantTargets: [][]string{{"./a", "./b"}}},
+-			{name: "a package entry runs the rest under the go scoper", entry: greenEntry{Packages: []string{"./a"}}, scoperGo: true, wantTargets: [][]string{{"./b"}}, wantCarried: []string{"./a"}},
+-			{name: "a package entry naming every target carries under the go scoper", entry: greenEntry{Packages: []string{"./a", "./b"}}, scoperGo: true},
+-			{name: "a package entry naming other packages changes nothing", entry: greenEntry{Packages: []string{"./c"}}, scoperGo: true, wantTargets: [][]string{{"./a", "./b"}}},
++			{name: "a carry: false tier keeps its invocation despite a whole entry", entry: greenEntry{Whole: true}, noCarry: true, wantTargets: bothTargets},
++			{name: "a manual tier keeps its invocation despite a whole entry", entry: greenEntry{Whole: true}, manual: true, number: 4, wantTargets: bothTargets},
++			{name: "the billed tier keeps its invocation despite a whole entry", entry: greenEntry{Whole: true}, number: gateslot.BilledTier, wantTargets: bothTargets},
++			{name: "a call whose gate key opts out of reuse keeps its invocation despite a whole entry", entry: greenEntry{Whole: true}, noReuse: true, wantTargets: bothTargets},
++			{name: "a whole entry carries under the none scoper and names its run", entry: greenEntry{Whole: true, Runs: []string{passLog}}, wantReused: []string{passLog}},
++			{name: "a whole entry that names no run carries with an unnamed run", entry: greenEntry{Whole: true}, wantReused: []string{""}},
++			{name: "a package entry carries nothing under the none scoper", entry: greenEntry{Packages: []string{"./a"}}, wantTargets: bothTargets},
++			{name: "a package entry runs the rest under the go scoper and names its run", entry: greenEntry{Packages: []string{"./a"}, Runs: []string{passLog}}, scoperGo: true, wantTargets: [][]string{{"./b"}}, wantCarried: []string{"./a"}, wantReused: []string{passLog}},
++			{name: "a package entry naming every target carries under the go scoper and names its run", entry: greenEntry{Packages: []string{"./a", "./b"}, Runs: []string{passLog}}, scoperGo: true, wantReused: []string{passLog}},
++			{name: "a package entry naming other packages changes nothing", entry: greenEntry{Packages: []string{"./c"}}, scoperGo: true, wantTargets: bothTargets},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+ 				runTier := tier
+-				runTier.NoCarry = tt.noCarry
++				runTier.NoCarry, runTier.Manual = tt.noCarry, tt.manual
+ 				tt.entry.Fingerprint, tt.entry.Tree, tt.entry.ModuleDir = tierFingerprint(runTier, gateslot.BuildStep{}, nil), "t", "."
+-				run := tierRun{number: 0, tier: runTier, invocations: []invocation{{dir: ".", targets: []string{"./a", "./b"}}}}
+-				green := &greenRun{root: root, tree: "t", record: greenRecord{Entries: []greenEntry{tt.entry}}, scoperGo: tt.scoperGo}
++				run := tierRun{number: tt.number, tier: runTier, invocations: []invocation{{dir: ".", targets: []string{"./a", "./b"}}}}
++				green := &greenRun{root: root, tree: "t", record: greenRecord{Entries: []greenEntry{tt.entry}}, scoperGo: tt.scoperGo, noReuse: tt.noReuse}
+ 				plan := green.subtract(context.Background(), run, nil)
+ 				var gotTargets [][]string
+ 				for _, inv := range plan.invocations {
+ 					gotTargets = append(gotTargets, inv.targets)
+ 				}
+-				if !reflect.DeepEqual(gotTargets, tt.wantTargets) || !slices.Equal(plan.carried["."], tt.wantCarried) {
+-					t.Errorf("subtract() = targets %q, carried %q; want %q, %q", gotTargets, plan.carried["."], tt.wantTargets, tt.wantCarried)
++				if !reflect.DeepEqual(gotTargets, tt.wantTargets) || !slices.Equal(plan.carried["."], tt.wantCarried) || !slices.Equal(plan.reusedFrom, tt.wantReused) {
++					t.Errorf("subtract() = targets %q, carried %q, reused from %q; want %q, %q, %q", gotTargets, plan.carried["."], plan.reusedFrom, tt.wantTargets, tt.wantCarried, tt.wantReused)
+ 				}
+ 			})
+ 		}
+@@ -235,20 +246,21 @@ func TestGreenRecord(t *testing.T) {
+ 		for _, step := range []struct {
+ 			packages []string
+ 			whole    bool
++			run      string
+ 			want     greenEntry
+ 		}{
+-			{packages: []string{"./b"}, want: greenEntry{Packages: []string{"./b"}}},
+-			{packages: []string{"./a"}, want: greenEntry{Packages: []string{"./a", "./b"}}},
+-			{whole: true, want: greenEntry{Whole: true}},
+-			{packages: []string{"./c"}, want: greenEntry{Whole: true}},
++			{packages: []string{"./b"}, run: "1.log", want: greenEntry{Packages: []string{"./b"}, Runs: []string{"1.log"}}},
++			{packages: []string{"./a"}, run: "2.log", want: greenEntry{Packages: []string{"./a", "./b"}, Runs: []string{"1.log", "2.log"}}},
++			{whole: true, run: "3.log", want: greenEntry{Whole: true, Runs: []string{"3.log"}}},
++			{packages: []string{"./c"}, run: "4.log", want: greenEntry{Whole: true, Runs: []string{"3.log"}}},
+ 		} {
+ 			next := entry
+-			next.Packages, next.Whole = step.packages, step.whole
++			next.Packages, next.Whole, next.Runs = step.packages, step.whole, []string{step.run}
+ 			if err := recordGreen(path, next, now); err != nil {
+ 				t.Fatalf("recordGreen() = %v; want nil", err)
+ 			}
+ 			entries := readGreen(path).Entries
+-			if len(entries) != 1 || entries[0].Whole != step.want.Whole || !slices.Equal(entries[0].Packages, step.want.Packages) {
++			if len(entries) != 1 || entries[0].Whole != step.want.Whole || !slices.Equal(entries[0].Packages, step.want.Packages) || !slices.Equal(entries[0].Runs, step.want.Runs) {
+ 				t.Fatalf("entries after %+v = %+v; want one entry %+v", step, entries, step.want)
+ 			}
+ 		}
+@@ -340,8 +352,8 @@ func TestGreenRecord_NewestWholeAncestor(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			got, found := greenRecord{Entries: tt.entries}.newestWholeAncestor(fingerprint, ".", tt.held, tt.isAncestor)
+-			if got != tt.want || found != (tt.want != "") {
+-				t.Errorf("newestWholeAncestor() = (%q, %v); want (%q, %v)", got, found, tt.want, tt.want != "")
++			if got.Commit != tt.want || found != (tt.want != "") {
++				t.Errorf("newestWholeAncestor() = (%q, %v); want (%q, %v)", got.Commit, found, tt.want, tt.want != "")
+ 			}
+ 		})
+ 	}
+diff --git a/internal/gatecli/report.go b/internal/gatecli/report.go
+index a0b66c711..81dbdac83 100644
+--- a/internal/gatecli/report.go
++++ b/internal/gatecli/report.go
+@@ -32,7 +32,8 @@ func reportCmd() *cobra.Command {
+ 		Short:       "total this machine's tier runs per slug and gate key",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `report reads this machine's tier run records, from the board's gate run directory inside a hub and the worktree's own outside every hub, and prints one row per slug and gate key.
+-A row holds the tier runs, the carried tiers, the summed slot wait, the summed wall time, and the launch time with its share of the package time.
++A row holds the tier runs, the carried tiers, the partly carried tiers, the summed slot wait, the summed wall time, and the launch time with its share of the package time.
++A partly carried tier ran only what no earlier pass covered; it counts in partly_carried and not in tier_runs.
+ The build step's records count apart, in build_runs and build_seconds, and add nothing to tier_runs or wall_seconds.
+ A record written after its call was cancelled counts apart, in abandoned_runs, abandoned_wait_seconds and abandoned_wall_seconds, and adds nothing to the other totals, the build step's included.
+ A record from before --gate has no key and groups under its tier list and scope form, such as "tiers 0,1 all".
+@@ -97,8 +98,10 @@ type reportGroup struct {
+ 	slug, label string
+ 	runs        int
+ 	carried     int
+-	waitSeconds float64
+-	wallSeconds float64
++	// partlyCarried counts the runs of what was left of a tier an earlier pass covered in part.
++	partlyCarried int
++	waitSeconds   float64
++	wallSeconds   float64
+ 	// buildRuns and buildSeconds total the build step's records apart from the tier runs.
+ 	buildRuns    int
+ 	buildSeconds float64
+@@ -126,8 +129,11 @@ func recordLabel(record gateslot.RunRecord) string {
+ 
+ // runReport prints an ok envelope holding one row per slug and gate key of records, in slug then key order.
+ // A non-empty slug keeps that slug's records only, and a record started before since is dropped when since is set.
+-// A row carries the tier runs, the carried tiers, the summed slot wait and wall time in seconds,
+-// and the build step's runs and seconds and the records of cancelled calls, each counted apart;
++// A row carries the tier runs, the carried tiers and the partly carried tiers.
++// A partly carried tier is a run that names earlier passes it reuses.
++// It counts apart from the tier runs.
++// A row also carries the summed slot wait and wall time in seconds.
++// It carries the build step's runs and seconds and the records of cancelled calls too, each counted apart;
+ // when a record holds a launch list, the row adds the launch time and its share of the packages' summed time.
+ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since time.Time) int {
+ 	var groups []*reportGroup
+@@ -153,9 +159,12 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 			group.buildSeconds += record.WallSec
+ 			continue
+ 		}
+-		if record.Carried {
++		switch {
++		case record.Carried:
+ 			group.carried++
+-		} else {
++		case len(record.ReusedFrom) > 0:
++			group.partlyCarried++
++		default:
+ 			group.runs++
+ 		}
+ 		group.waitSeconds += record.SlotWaitSeconds()
+@@ -177,7 +186,7 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 	for i, group := range groups {
+ 		row := map[string]any{
+ 			"slug": group.slug, "gate_key": group.label,
+-			"tier_runs": group.runs, "carried": group.carried,
++			"tier_runs": group.runs, "carried": group.carried, "partly_carried": group.partlyCarried,
+ 			"wait_seconds": group.waitSeconds, "wall_seconds": group.wallSeconds,
+ 			"build_runs": group.buildRuns, "build_seconds": group.buildSeconds,
+ 			"abandoned_runs": group.abandonedRuns, "abandoned_wait_seconds": group.abandonedWaitSeconds, "abandoned_wall_seconds": group.abandonedWallSeconds,
+diff --git a/internal/gatecli/report_test.go b/internal/gatecli/report_test.go
+index fb4a2ffe4..24f3ba786 100644
+--- a/internal/gatecli/report_test.go
++++ b/internal/gatecli/report_test.go
+@@ -27,6 +27,7 @@ func TestGateReport(t *testing.T) {
+ 		{Slug: "s1", GateKey: "webster-fix", TierList: []int{0}, ScopeForm: "computed", WaitStart: at, Start: at.Add(2 * time.Second), WallSec: 10,
+ 			Launches: []gateslot.PackageLaunch{{Package: "a", LaunchSeconds: 0.5, ElapsedSeconds: 2}, {Package: "b", LaunchSeconds: 0.5, ElapsedSeconds: 2}}},
+ 		{Slug: "s1", GateKey: "webster-fix", TierList: []int{0}, ScopeForm: "computed", WaitStart: at, Start: at, Carried: true},
++		{Slug: "s1", GateKey: "webster-fix", TierList: []int{0}, ScopeForm: "computed", WaitStart: at, Start: at, WallSec: 1, ReusedFrom: []string{"/runs/pass.log"}},
+ 		{Slug: "s1", TierList: []int{0, 1}, ScopeForm: "all", Start: at, WallSec: 3},
+ 		{Slug: "s2", GateKey: "finalize", TierList: []int{0}, ScopeForm: "all", WaitStart: at.Add(-time.Second), Start: at, WallSec: 5},
+ 		{Slug: "s2", GateKey: "finalize", TierList: []int{0}, ScopeForm: "all", Start: at.Add(-72 * time.Hour), WallSec: 7},
+@@ -41,6 +42,7 @@ func TestGateReport(t *testing.T) {
+ 		GateKey       string   `json:"gate_key"`
+ 		TierRuns      int      `json:"tier_runs"`
+ 		Carried       int      `json:"carried"`
++		PartlyCarried int      `json:"partly_carried"`
+ 		WaitSeconds   float64  `json:"wait_seconds"`
+ 		WallSeconds   float64  `json:"wall_seconds"`
+ 		LaunchSeconds *float64 `json:"launch_seconds"`
+@@ -51,7 +53,7 @@ func TestGateReport(t *testing.T) {
+ 		AbandonedWait float64  `json:"abandoned_wait_seconds"`
+ 		AbandonedWall float64  `json:"abandoned_wall_seconds"`
+ 	}
+-	keyed := row{Slug: "s1", GateKey: "webster-fix", TierRuns: 1, Carried: 1, WaitSeconds: 2, WallSeconds: 10, LaunchSeconds: ptr(1), LaunchShare: ptr(0.25), AbandonedRuns: 1, AbandonedWait: 3, AbandonedWall: 6}
++	keyed := row{Slug: "s1", GateKey: "webster-fix", TierRuns: 1, Carried: 1, PartlyCarried: 1, WaitSeconds: 2, WallSeconds: 11, LaunchSeconds: ptr(1), LaunchShare: ptr(0.25), AbandonedRuns: 1, AbandonedWait: 3, AbandonedWall: 6}
+ 	unkeyed := row{Slug: "s1", GateKey: "tiers 0,1 all", TierRuns: 1, WallSeconds: 3}
+ 	finalize := row{Slug: "s2", GateKey: "finalize", TierRuns: 2, WaitSeconds: 1, WallSeconds: 12}
+ 	// An abandoned tier or build record counts in the abandoned totals alone, beside the finished records of its key.
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 39f32c79d..174fea45e 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -99,7 +99,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	request.hubEnv = hubEnv
+ 	request.sessionEnv = os.Environ()
+ 
+-	green := openGreen(gateslot.WaitDir(location.AnchorPath()), request.root, request.goBinary, cfg)
++	green := openGreen(gateslot.WaitDir(location.AnchorPath()), request.root, request.goBinary, cfg, request.gate)
+ 	if request.checkoutRoot != "" {
+ 		request.root = request.checkoutRoot
+ 	}
+@@ -381,6 +381,8 @@ type runEnd struct {
+ 	crash string
+ 	// pressureStop is set when the memory guard stopped the run and its rerun for a memory limit other load filled.
+ 	pressureStop bool
++	// log is the log path of the run's record, empty for a run that wrote none.
++	log string
+ }
+ 
+ // runLabel names a run in the closing line of failed runs: its tier.
+@@ -631,7 +633,8 @@ func (e *execution) printReport(inHub bool) {
+ 
+ // runListed runs one listed tier with its slots held, and returns how it ended.
+ // A tier with no invocation takes no slot.
+-// A tier the green record holds green for the current tree takes no slot either, and is reported as carried.
++// A tier the green record holds green for the current tree takes no slot either.
++// It is reported as carried, naming the earlier run it reuses.
+ // A tier the record holds green in part runs only the rest, and a pass is recorded.
+ // A tier with only a build to run takes its slots for the build,
+ // and a tier that opts into a build that failed is reported blocked.
+@@ -670,9 +673,10 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 		plan = e.green.subtract(e.ctx, run, e.env)
+ 		e.green.recordInertCarried(run, plan, time.Now())
+ 		if len(plan.invocations) == 0 {
+-			return e.reportCarried(run)
++			return e.reportCarried(run, plan.reusedFrom)
+ 		}
+ 		run.invocations = plan.invocations
++		run.reusedFrom = plan.reusedFrom
+ 	}
+ 	end := e.runWithSlots(run, false, func(env []string, wait slotWait) tierResult {
+ 		if run.tier.SharedBuild && !run.guardStep && !run.vetStep && !e.buildDone {
+@@ -685,20 +689,26 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 			return runTierChecked(e.ctx, e.out, run, env, e.request, before, listed)
+ 		}, func(first tierResult) {
+ 			first.record.WaitStart, first.record.SlotsHeld = wait.start, wait.held
++			first.record.ReusedFrom = run.reusedFrom
+ 			e.writeRecord(first.record, first.log, tierName(run.number))
+ 		})
+ 	})
+ 	if end.code == 0 && !end.halt && e.green != nil {
+-		e.green.recordPass(e.ctx, run, run.invocations, plan, e.env, time.Now())
++		e.green.recordPass(e.ctx, run, run.invocations, plan, e.env, end.log, time.Now())
+ 	}
+ 	return end
+ }
+ 
+ // reportCarried writes the run record and summary line of a tier the green record held green.
++// reusedFrom are the log paths of the earlier passes it reuses; the record carries them,
++// and a line naming them precedes the summary line.
+ // The tier took no slot and ran no command, and reportCarried returns its pass.
+-func (e *execution) reportCarried(run tierRun) runEnd {
++func (e *execution) reportCarried(run tierRun, reusedFrom []string) runEnd {
+ 	now := time.Now()
+-	record := gateslot.RunRecord{Tier: run.number, ScopeForm: run.scopeForm, Slots: run.tier.Slots, GuardStep: run.guardStep, Start: now, End: now, Outcome: "passed", Carried: true}
++	record := gateslot.RunRecord{Tier: run.number, ScopeForm: run.scopeForm, Slots: run.tier.Slots, GuardStep: run.guardStep, Start: now, End: now, Outcome: "passed", Carried: true, ReusedFrom: reusedFrom}
++	if len(reusedFrom) > 0 {
++		printLine(e.request.stderr, reusedLine(runLabel(run), reusedFrom))
++	}
+ 	return e.report(run, tierResult{record: record}, slotWait{start: now, held: now})
+ }
+ 
+@@ -772,6 +782,10 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 		// The slot wait is on the first run's record, so the rerun's own record waited for nothing.
+ 		record.WaitStart, record.SlotsHeld = record.Start, time.Time{}
+ 	}
++	// A carried record already names its passes; a run of the rest takes them from the run.
++	if !record.Carried {
++		record.ReusedFrom = run.reusedFrom
++	}
+ 	logPath := e.writeRecord(record, result.log, tierName(run.number))
+ 	if result.trimpathNote != "" {
+ 		printLine(e.request.stderr, result.trimpathNote)
+@@ -784,13 +798,20 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 	if e.request.observer.Ended != nil {
+ 		e.request.observer.Ended(record)
+ 	}
+-	return runEnd{code: record.ExitCode, halt: e.ctx.Err() != nil, ran: true, shortage: result.shortage, crash: result.crash, pressureStop: result.pressureStop}
++	endLog := logPath
++	if endLog == recordNotWritten {
++		endLog = ""
++	}
++	return runEnd{code: record.ExitCode, halt: e.ctx.Err() != nil, ran: true, shortage: result.shortage, crash: result.crash, pressureStop: result.pressureStop, log: endLog}
+ }
+ 
++// recordNotWritten stands where a log path is printed for a run record that could not be written.
++const recordNotWritten = "(not written)"
++
+ // writeRecord adds the call's worktree, slug, tier list, gate key and call id to record.
+ // It marks the record abandoned when the call's context is cancelled.
+ // It writes the record with log under a stamp later than the previous record's.
+-// It returns the log's path, or "(not written)" when the write failed.
++// It returns the log's path, or recordNotWritten when the write failed.
+ // run names the record in a failure.
+ func (e *execution) writeRecord(record gateslot.RunRecord, log []byte, run string) string {
+ 	record.Worktree = e.request.root
+@@ -808,7 +829,7 @@ func (e *execution) writeRecord(record gateslot.RunRecord, log []byte, run strin
+ 	path, err := gateslot.WriteRunRecord(e.runLogDir, record, log, stamp)
+ 	if err != nil {
+ 		logger.Warn("gate test: could not write the run record", "run", run, "cause", err)
+-		return "(not written)"
++		return recordNotWritten
+ 	}
+ 	return strings.TrimSuffix(path, ".json") + ".log"
+ }
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 701caa4e0..f3fc985ed 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -564,7 +564,9 @@ func diffBaseGroups(cfg gateslot.Config, location *lymcwd.Location, root string,
+ 		var base string
+ 		ok := false
+ 		if tier, err := cfg.Tier(number); err == nil && green != nil {
+-			base, ok = green.record.newestWholeAncestor(green.fingerprint(tier), moduleKey(root, tier.Dir), request.held, isAncestor)
++			var entry greenEntry
++			entry, ok = green.record.newestWholeAncestor(green.fingerprint(tier), moduleKey(root, tier.Dir), request.held, isAncestor)
++			base = entry.Commit
+ 		}
+ 		if !ok {
+ 			base, ok = parentMerge()
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 15c0e499d..e7c5e6068 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -1269,12 +1269,20 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScopesHub(t)
+ 		f.writeInert(t, "go", nil)
+-		f.wantArgs(t, f.real(t, "--all"), []string{"./..."})
++		first := f.real(t, "--all")
++		f.wantArgs(t, first, []string{"./..."})
++		firstLog := summaryLogPath(t, first.stdout.String(), 0)
+ 
+ 		current := f.commitChange(t, "docs/note.md", "an inert commit\n")
+-		f.wantCarried(t, f.real(t, "--all"))
+-		if !slices.ContainsFunc(readGreen(f.greenPath).Entries, func(entry greenEntry) bool { return entry.Commit == current && entry.Whole }) {
+-			t.Errorf("green record = %+v; want a whole entry for the current commit %s", readGreen(f.greenPath).Entries, current)
++		second := f.real(t, "--all")
++		f.wantCarried(t, second)
++		if run, _ := runRecordOf(t, second.stdout.String(), 0); !slices.Equal(run.ReusedFrom, []string{firstLog}) {
++			t.Errorf("inert-carried record reused_from = %q; want the ancestor's run %q", run.ReusedFrom, firstLog)
++		}
++		if !slices.ContainsFunc(readGreen(f.greenPath).Entries, func(entry greenEntry) bool {
++			return entry.Commit == current && entry.Whole && slices.Equal(entry.Runs, []string{firstLog})
++		}) {
++			t.Errorf("green record = %+v; want a whole entry for the current commit %s naming the run %s", readGreen(f.greenPath).Entries, current, firstLog)
+ 		}
+ 
+ 		// The entry written for the current tree carries the next call directly: removing the ancestor's leaves it alone.
+@@ -1289,6 +1297,25 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		f.wantCarried(t, f.real(t, "--all"))
+ 	})
+ 
++	t.Run("an --all run after a narrowed pass of the same tree runs the rest and names both runs", func(t *testing.T) {
++		t.Parallel()
++		f := newScopesHub(t)
++		first := f.real(t, "./lib")
++		f.wantArgs(t, first, []string{"./lib"})
++		firstLog := summaryLogPath(t, first.stdout.String(), 0)
++
++		second := f.real(t, "--all")
++		run, _ := runRecordOf(t, second.stdout.String(), 0)
++		if second.exit != 0 || run.Carried || !slices.Equal(run.ReusedFrom, []string{firstLog}) {
++			t.Errorf("--all = exit %d, record carried %v, reused_from %q; want a run of the rest naming %q", second.exit, run.Carried, run.ReusedFrom, firstLog)
++		}
++		want := []string{firstLog, summaryLogPath(t, second.stdout.String(), 0)}
++		slices.Sort(want)
++		if !slices.ContainsFunc(readGreen(f.greenPath).Entries, func(entry greenEntry) bool { return entry.Whole && slices.Equal(entry.Runs, want) }) {
++			t.Errorf("green record = %+v; want a whole entry naming the runs %q", readGreen(f.greenPath).Entries, want)
++		}
++	})
++
+ 	t.Run("an --all run runs after a committed non-inert change although a whole ancestor is green", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScopesHub(t)
+diff --git a/internal/gatecli/slotwait_test.go b/internal/gatecli/slotwait_test.go
+index adeac7dca..aa31a017c 100644
+--- a/internal/gatecli/slotwait_test.go
++++ b/internal/gatecli/slotwait_test.go
+@@ -109,7 +109,7 @@ func TestSummaryLineShowsTheSlotWaitAlone(t *testing.T) {
+ 
+ 			var end runEnd
+ 			if tt.carried {
+-				end = exe.reportCarried(run)
++				end = exe.reportCarried(run, nil)
+ 			} else {
+ 				end = exe.runGreenAware(run)
+ 			}
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index 2a22cc4e3..17008ce1d 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -901,6 +901,10 @@ func TestGateTest_Scenario(t *testing.T) {
+ 			if run, _ := runRecordOf(t, second.stdout.String(), tier); !run.Carried || run.ExitCode != 0 || run.Outcome != "passed" || run.GateKey != "finalize" {
+ 				t.Errorf("tier%d run record = %+v; want a carried pass of gate key finalize", tier, run)
+ 			}
++			firstLog := summaryLogPath(t, first.stdout.String(), tier)
++			if run, _ := runRecordOf(t, second.stdout.String(), tier); !slices.Equal(run.ReusedFrom, []string{firstLog}) {
++				t.Errorf("tier%d carried record reused_from = %q; want the first call's run %q", tier, run.ReusedFrom, firstLog)
++			}
+ 			if !strings.Contains(second.stdout.String(), "gate test: tier"+strconv.Itoa(tier)+" all carried wait 0.0s discovered 0 passed 0 failed 0 skipped 0") {
+ 				t.Errorf("stdout = %q; want tier%d's summary line marked carried", second.stdout.String(), tier)
+ 			}
+@@ -909,6 +913,49 @@ func TestGateTest_Scenario(t *testing.T) {
+ 		_ = secondLease.Release()
+ 	})
+ 
++	t.Run("the billed tier, a manual tier and a key with reuse false run again over the same clean tree, and the key's pass is still recorded", func(t *testing.T) {
++		t.Parallel()
++		f := newScenarioHub(t)
++		f.clean(t)
++		f.writeConfig(t, scenarioConfig(t, func(cfg map[string]any) {
++			tiers := cfg["tiers"].(map[string]any)
++			delete(tiers["tier3"].(map[string]any), "prebuilt_lym")
++			tiers["tier6"].(map[string]any)["manual"] = true
++			cfg["gates"] = map[string]any{
++				"finalize": map[string]any{"tiers": []int{0, gateslot.BilledTier, 6}, "scope": "all"},
++				"fresh":    map[string]any{"tiers": []int{0}, "scope": "all", "reuse": false},
++			}
++		}))
++		gate := func(key string) *runningGate {
++			g := startGate(t, gateRun{cwd: f.prime, args: []string{"test", "--gate", key}})
++			if code := g.wait(t); code != 0 {
++				t.Fatalf("gate %s = exit %d, stdout %q; want 0", key, code, g.stdout.String())
++			}
++			return g
++		}
++
++		if got, want := gate("finalize").tierArgs(t), [][]string{{"./pkg"}, {"./pkg"}, {"./pkg"}}; !reflect.DeepEqual(got, want) {
++			t.Fatalf("first finalize tier invocations = %q; want %q", got, want)
++		}
++		second := gate("finalize")
++		if got, want := second.tierArgs(t), [][]string{{"./pkg"}, {"./pkg"}}; !reflect.DeepEqual(got, want) {
++			t.Errorf("second finalize tier invocations = %q; want tier%d and tier6 run again", got, gateslot.BilledTier)
++		}
++		if run, _ := runRecordOf(t, second.stdout.String(), 0); !run.Carried {
++			t.Errorf("second finalize tier0 record = %+v; want it carried", run)
++		}
++
++		fresh := gate("fresh")
++		if got, want := fresh.tierArgs(t), [][]string{{"./pkg"}}; !reflect.DeepEqual(got, want) {
++			t.Errorf("fresh tier invocations = %q; want tier0 run again despite its green entry", got)
++		}
++		freshLog := summaryLogPath(t, fresh.stdout.String(), 0)
++		named := slices.ContainsFunc(readGreen(f.greenPath).Entries, func(entry greenEntry) bool { return entry.Whole && slices.Equal(entry.Runs, []string{freshLog}) })
++		if !named {
++			t.Errorf("green record entries = %+v; want a whole entry naming the fresh call's run %s", readGreen(f.greenPath).Entries, freshLog)
++		}
++	})
++
+ 	t.Run("a --copies run over a clean tree records no green pass", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScenarioHub(t)
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index 901c9e0bc..eab51f42d 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -66,6 +66,9 @@ type tierRun struct {
+ 	// otherTiers are the declared tiers no listed run of the call's plan is or covers, ascending.
+ 	// A run that reports no test under a filter of the call's own names them.
+ 	otherTiers []int
++	// reusedFrom names, by log path, the earlier passes of the targets the green record took out of this run.
++	// The run's records carry them; it is empty for a run the record took nothing out of.
++	reusedFrom []string
+ }
+ 
+ // greenArgs returns the args a green entry of run records and matches on: args without the held tests' skip.
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 9016a9de4..dff62bb06 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -85,6 +85,7 @@
+ // UpkeepGateKey names the key of the upkeep run, whose template scope is ScopeMarked.
+ // A GateKey may hold `lints`, which run after its tiers.
+ // It may also hold a `fixer` on the `card` key only.
++// `gate.gates.<key>.reuse` false keeps the key's call from carrying a tier on an earlier green pass.
+ // Config load fills a template key a tuned `gate.gates` entry lacks into that entry.
+ // It ignores a key the GateKey does not hold, such as the `reports` list of an older template.
+ // A Tier's `manual: true` keeps it out of a `lym gate test --upto` range.
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index c5e0e09f3..9a7e71427 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -80,6 +80,10 @@ type RunRecord struct {
+ 	// Carried is set for a tier the green record held green over an unchanged tree.
+ 	// The tier took no slot and ran no command.
+ 	Carried bool `json:"carried,omitempty"`
++	// ReusedFrom names, by log path, the earlier passes a tier carried whole or in part reuses;
++	// "" stands for a pass that named no log.
++	// It is empty on a record that reuses nothing, and on a record written before the field existed.
++	ReusedFrom []string `json:"reused_from,omitempty"`
+ 	// Build is set on the record of the build step.
+ 	// Its Tier is the first opted-in tier the build ran before, and its ScopeForm is build.
+ 	Build bool `json:"build,omitempty"`
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index ae4154324..45f8a9c52 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -23,6 +23,7 @@ tiers: {}
+ # The darn-write key's scope is not card and its tiers all hold {args} in their command, since the darn writer's measuring call passes the words that select one test class there.
+ # A key may also hold lints, the lint steps its call runs after the tiers against HEAD: comments (fixed-column-wrapped breaks and over-long lines in // comments) and pattern (PATTERN.md grown past its headroom line).
+ # The card key alone may also hold fixer, a model-spec such as sonnet[medium]: the cold fixer an agent's red lym gate test --gate card call hands its failures to; "" turns it off.
++# A key may also hold reuse: false, which keeps its call from skipping a tier an earlier call already passed over the same clean tree; the call still records its own passes for later calls; default true.
+ # No tier list may be empty.
+ # While gate.tiers is empty, every key runs with nothing to run; once any tier is declared, each tier a key names must be declared too.
+ gates:
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 0a096fc2d..5c182e76c 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -108,7 +108,8 @@ func HoldsTargets(command string) bool {
+ // It leaves room above the wall of the slowest package on a heavily loaded machine.
+ const DefaultTestTimeoutMin = 20
+ 
+-// GateKey is one gate.yaml key: the tiers a site runs, the scope its call runs them over, and its lints.
++// GateKey is one gate.yaml key: the tiers a site runs and the scope its call runs them over.
++// It also holds the call's lints and whether the call may reuse an earlier pass.
+ type GateKey struct {
+ 	// Tiers are the tier numbers the key runs, in order.
+ 	Tiers []int `yaml:"tiers"`
+@@ -119,6 +120,14 @@ type GateKey struct {
+ 	// Fixer is the model-spec of the cold fixer that a red agent call of this key hands its verdict to; empty turns it off.
+ 	// Only the card key may hold one.
+ 	Fixer string `yaml:"fixer"`
++	// Reuse, when false, keeps the key's call from carrying a tier on an earlier green pass; absent reads as true.
++	// The call still records its own passes.
++	Reuse *bool `yaml:"reuse,omitempty"`
++}
++
++// Reuses reports whether the key's call may carry a tier on an earlier green pass.
++func (k GateKey) Reuses() bool {
++	return k.Reuse == nil || *k.Reuse
+ }
+ 
+ // CardGateKey is the name of the gate.yaml key that runs a card's gate, the one key whose agent call may hold a fixer.
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 7ed2f1adc..1de64d7da 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -32,6 +32,10 @@ Code a gate run builds never locates the module root from a `runtime.Caller` pat
+ ### Gate carry
+ 
+ A test tier is skipped as already green only on `lym gate test`'s own green record, and only over a clean tree.
++The record never leaves the machine.
++It holds only passes, plus the entries an inert-only carry writes for the tree it carried to.
++A skipped tier names the earlier run it reuses.
++`gateslot.BilledTier`, a manual tier and every tier of a gate key whose `gate.gates.<key>.reuse` is false are never skipped so.
+ 
+ ### Self-check parity
+ 
