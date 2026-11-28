@@ -205,6 +205,12 @@ Rationale: the term is new, and "batch" alone already names Webster's unit of ca
 `internal/landingshed/doc.go` replaces its lock-free-pass and lost-race paragraphs with the queue's flow.
 Rationale: the leader lands other runs' work on the parent, which the rule must name.
 
+### Added after Discussion (parent, 2026-11-28): Session-turn rows use the standing session fakes
+
+Decision: The planned rows that need an agent session turn (card 7's conflict, needed-session and failing-gate fixer rows, card 9's conflicting fast-forward row, card 10's finalizingSeats and fixer rows) use the package's standing session fakes, shedfake.MergeShuttle and a FixerSeats fake, as a stated exception to PATTERN-test-stand-ins, because no recorded LLM-session stand-in exists yet (docs/research/no-fake-other-modules.md). The exception is named in each test's description. A recorded LLM-session stand-in below shuttleengine is out of this task.
+
+Rationale: Plan-Burler-Fix round 3 finding F22. The exception keeps the rows' coverage, while dropping them leaves D7 and D8 to code review alone. The operator authorized the orch to settle such review calls itself (2026-11-28), and this task is the landing priority.
+
 ## Constraints
 
 - `PATTERN-landing`: D12 changes it.
