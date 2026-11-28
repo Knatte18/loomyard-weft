@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=1cc13f51e8cc178156e288d595835133faa37b3b77c4ec2c866ad4de921028a9 build=f7465bd86b31478590683d0377771fca4647c425 time=2026-11-07T11:35:39Z -->
+<!-- lym-stencil: sha256=d9afdc3697f50cd54eaeeacc9b174878b423f0a5bdf213c9f65b06449bc31d9d build=0a6fb8d3816833e7a1e034c4d00a9acdc5a9d9f8 time=2026-11-28T20:39:49Z -->
 
 # Landing fixer report spec — what the merge fixer writes when a turn ends
 
@@ -30,7 +30,7 @@ An empty section is its heading with no bullet under it.
 - `fixed` — the fixer made every change the failure needed, and the row goes on to re-check.
 - `escalate` — a parent change conflicts with a decision of the record, which the fixer does not settle;
   the row halts with the `## Conflict` text:
-  to the arbiter first on a tapestry, darn or sampler run, and to the orch on a pawl run.
+  to the arbiter first on a tapestry, jacquard, darn or sampler run, and to the orch on a pawl run.
   An `escalate` report with no `## Conflict` section is invalid.
 
 ## Sole parser
