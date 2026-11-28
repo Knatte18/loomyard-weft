@@ -1,0 +1,2426 @@
+diff --git a/contracts/specs/implementer-spec.md b/contracts/specs/implementer-spec.md
+index d0e99caee..e486935d5 100644
+--- a/contracts/specs/implementer-spec.md
++++ b/contracts/specs/implementer-spec.md
+@@ -29,7 +29,9 @@ A run whose two implementers both hold begun batches is refused, and the refusal
+ - The task branch, checked out in the task's worktree, with the plan committed on it.
+ 
+ How the cards are grouped into units of work is the implementer's own call, configured by the implementer's own config:
+-webster batches through `batcher.yaml`, and weaver forms each batch from the cards that remain.
++each names a `batcher.yaml` profile under its `batch_profile` key, `webster.batch_profile` and `weaver.batch_profile`.
++Webster's template names the `wide` cost profile, and weaver's names `identity`, one card per batch,
++which weaver forms from the cards that remain.
+ The plan writer writes a flat plan and never groups its cards.
+ 
+ ## Out
+@@ -53,7 +55,7 @@ The plan writer writes a flat plan and never groups its cards.
+ 
+ A Stuck reason follows [refusal-spec.md](refusal-spec.md).
+ A fault in the implementer's own config is a Stuck the operator fixes before re-stepping the row.
+-A `batcher.yaml` that does not resolve is such a fault.
++A `batcher.yaml` that does not resolve, or a `batch_profile` naming no profile in it, is such a fault.
+ 
+ ## See also
+ 
+diff --git a/contracts/specs/webster-spec.md b/contracts/specs/webster-spec.md
+index 6e57e00f3..c97a2bc09 100644
+--- a/contracts/specs/webster-spec.md
++++ b/contracts/specs/webster-spec.md
+@@ -19,7 +19,7 @@ Its package documentation holds that design.
+ Webster consumes the pinned flat card-list plan-format via `internal/planparser`, the sole parser of `_lym/plan/`.
+ The format itself is pinned in the plan-format blocks that `contracts/stencils/loom/loom-template-plan.md` includes;
+ there is no separate reference doc.
+-Webster groups a plan's cards into execution batches via a batcher configured through `batcher.yaml`.
++Webster groups a plan's cards into execution batches via the `batcher.yaml` profile `webster.batch_profile` names.
+ The grouping is computed once per run and recorded in `state.json`, and every verb reads the recorded partition,
+ so a file the batches change never regroups the cards mid-run.
+ 
+diff --git a/contracts/stencils/webster/webster-template-master.md b/contracts/stencils/webster/webster-template-master.md
+index a0745473b..61c65762e 100644
+--- a/contracts/stencils/webster/webster-template-master.md
++++ b/contracts/stencils/webster/webster-template-master.md
+@@ -53,7 +53,7 @@ You never run git against `_lym` or the plan directory; they are committed for y
+ {{.batch_index}}
+ 
+ This is one line per execution batch, in the order webster derived from the cards' own declared dependencies — number, slug, one-line intent.
+-It is your navigation source, not the execution unit: `lym webster` groups this flat list into execution batches via the batchifier `batcher.active` names (one or more cards per batch; the identity batchifier gives one card per batch) — you drive the loop below by BATCH number, not by reasoning about grouping yourself.
++It is your navigation source, not the execution unit: `lym webster` groups this flat list into execution batches via the batcher profile `webster.batch_profile` names (one or more cards per batch; the identity batchifier gives one card per batch) — you drive the loop below by BATCH number, not by reasoning about grouping yourself.
+ Drive it STRICTLY in order: "in order" means the order listed above, top to bottom — NOT necessarily ascending batch number, since a batch's number is its identity, never its position, so the list may legitimately run `03` before `02`.
+ Each entry assumes every entry ABOVE it in the list is already committed,
+ and no batch is ever skipped or reordered because it "looks independent."
+diff --git a/docs/overview.md b/docs/overview.md
+index f38828aaa..6a86b1367 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -770,7 +770,7 @@ User-facing modules each get one `lym <module>` namespace:
+   bracket verbs (`begin-batch`/`record-batch`) drive each in-session fork (Master ends its turn while a backgrounded fork works and records the batch on the fork's completion notification, shuttle reading that turn end as waiting rather than done),
+   and a model escalation (recovery after a stuck/report-less fork) spawns a cold strand.
+   Consumes the flat card-list plan (pinned in the plan-format blocks `contracts/stencils/loom/loom-block-plan-*.md`, which `contracts/stencils/loom/loom-template-plan.md`, the Plan producer's own stencil, includes) via its own sole parser, `internal/planparser`.
+-  It groups cards into execution batches via `internal/batcher`, a separate config-selected registry module webster consumes (the `batcher.profiles` entries, the `wide` cost profile by default), then runs those batches in card order, refusing a backward dependency derived from the cards' own `Targets`/`Uses` refs.
++  It groups cards into execution batches via `internal/batcher`, a separate registry module webster consumes (the `batcher.profiles` entry `webster.batch_profile` names, the `wide` cost profile by default), then runs those batches in card order, refusing a backward dependency derived from the cards' own `Targets`/`Uses` refs.
+   It records the partition in `state.json` at first init.
+   The run-plan part of `state.json` and the batch machinery around it (report contract, plan fingerprint and conflict refusal, post-batch checks, suspect-path checks, digest, card gates, report await and verify-failure record) live in `internal/runplan`, which webster's `State` embeds and which names webster's way forward in each refusal only through what webster passes it.
+   It also carries the plan's `## verify:` command as a must-pass gate on Merriam's strand:
+@@ -1031,10 +1031,10 @@ User-facing modules each get one `lym <module>` namespace:
+   `internal/landingshed`'s `Finalize` and `internal/websterengine` consume it;
+   so do the `description` gate on loom's `Describe` row and the `lym loom validate-description` verb.
+   ✅ Implemented.
+-- **batcher** — the batchifier registry that groups a plan's flat card list into webster's execution batches.
+-  The named `batcher.profiles` define the groupings, and `batcher.active` picks one.
+-  The template default is the `wide` profile, the cost batchifier;
+-  an empty value resolves to identity, one card per batch.
++- **batcher** — the batchifier registry that groups a plan's flat card list into an implementer's execution batches.
++  The named `batcher.profiles` define the groupings, and each implementer picks one in its own config:
++  `webster.batch_profile` defaults to `wide`, the cost batchifier, and `weaver.batch_profile` to `identity`, one card per batch;
++  an empty value resolves to identity.
+   It is its own standalone configreg module, separate from webster's (`internal/batcher`).
+   ✅ Implemented.
+ - **stencil** — the operator surface over the hub's producer-prompt stencils:
+diff --git a/internal/batcher/config.go b/internal/batcher/config.go
+index 8a4deb503..6a1afc450 100644
+--- a/internal/batcher/config.go
++++ b/internal/batcher/config.go
+@@ -1,12 +1,15 @@
+ // config.go — configuration for the batcher module.
+ //
+-// Loads batcher.yaml through the layer stack and builds the batchifier its active profile names.
++// Loads batcher.yaml through the layer stack and builds the batchifier a named profile describes.
+ 
+ package batcher
+ 
+ import (
+ 	"errors"
+ 	"fmt"
++	"maps"
++	"slices"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"gopkg.in/yaml.v3"
+@@ -16,9 +19,8 @@ import (
+ // It is a constant rather than a parameter, since loading always reads batcher's own config file.
+ const moduleName = "batcher"
+ 
+-// config represents the resolved batcher.yaml configuration: the name of the active profile and the named profiles.
++// config represents the resolved batcher.yaml configuration: the named profiles.
+ type config struct {
+-	Active   string             `yaml:"active"`
+ 	Profiles map[string]profile `yaml:"profiles"`
+ }
+ 
+@@ -39,34 +41,49 @@ type profile struct {
+ 	layer configengine.Layer
+ }
+ 
+-// ErrRetiredKey marks a batcher.yaml profile that carries a retired key, one the cost model does not use;
++// ErrRetiredKey marks a batcher.yaml key the module no longer reads, such as a cost parameter the model dropped;
+ // such an error is also marked configengine.ErrInvalid.
+ var ErrRetiredKey = errors.New("retired key")
+ 
+-// retiredKeyError builds the refusal for a profile that carries a retired key, naming the layer file holding it.
++// retiredKeyError builds the refusal for a layer file that sets the retired key name, naming that file.
+ // It wraps ErrRetiredKey, is marked configengine.ErrInvalid, and ends in the way forward that layer calls for:
+-// delete the key by hand or run lym config reconcile --apply for a worktree or local file.
++// delete the key by hand, or, when reconcileRemoves says a reconcile drops it, run that layer's reconcile.
+ // Only a reconcile of the default layer rewrites the repo default.
+ // Its way forward is to delete the key by hand.
+ // It is also to run lym config reconcile --layer default --apply from the hub's prime worktree.
+ // A session lym refuses that verb and reports status: FAILED, so the orch runs it.
+-// A profile the template does not name is kept whole by reconcile, so its way forward is the hand delete alone.
+-func retiredKeyError(file string, layer configengine.Layer, profileName, key string) error {
++// A non-empty instead opens the way forward with where the setting lives now.
++func retiredKeyError(file string, layer configengine.Layer, name string, reconcileRemoves bool, instead string) error {
+ 	if file == "" {
+ 		file = moduleName + ".yaml"
+ 	}
+-	name := profileKeyName(profileName, key)
+ 	wayForward := fmt.Sprintf("delete %s by hand", name)
+-	if templateNamesProfile(profileName) {
++	if reconcileRemoves {
+ 		if layer == configengine.LayerDefault {
+ 			wayForward = fmt.Sprintf(`%s, or run "lym config reconcile --layer default --apply" from the hub's prime worktree, which removes a key the template lacks; a session lym refuses the verb from reports status: FAILED and the orch runs it`, wayForward)
+ 		} else {
+ 			wayForward = fmt.Sprintf(`%s, or run "lym config reconcile --apply", which removes a key the template lacks`, wayForward)
+ 		}
+ 	}
++	if instead != "" {
++		wayForward = instead + "; then " + wayForward
++	}
+ 	return configengine.MarkInvalid(fmt.Errorf("%s sets %s, which no longer exists (%w); way forward: %s", file, name, ErrRetiredKey, wayForward))
+ }
+ 
++// retiredProfileKeyError builds the refusal for a profile that carries the retired key below it.
++// A reconcile removes the key only from a profile the template names;
++// it keeps a profile of the operator's own whole, so that profile's way forward is the hand delete alone.
++func retiredProfileKeyError(file string, layer configengine.Layer, profileName, key string) error {
++	return retiredKeyError(file, layer, profileKeyName(profileName, key), templateNamesProfile(profileName), "")
++}
++
++// retiredActiveError builds the refusal for a layer file that still sets the retired top-level active key.
++// Each implementer now names its own profile, so the way forward opens with those keys.
++func retiredActiveError(file string, layer configengine.Layer) error {
++	return retiredKeyError(file, layer, keyName(retiredActiveKey), true, activeInstead())
++}
++
+ // templateNamesProfile reports whether the shipped template holds a profile of the given name.
+ func templateNamesProfile(profileName string) bool {
+ 	var template struct {
+@@ -87,38 +104,50 @@ func ConfigPerNameMaps() []string {
+ }
+ 
+ // ConfigSpec returns batcher's layered-load spec.
+-// Both keys, the active profile name and the profiles per-name map, only shape batching and meet no category,
+-// so the local layer may hold either.
++// The profiles per-name map only shapes batching and meets no category, so the local layer may hold it.
++// The retired active key held no category either, so a local file holding it reaches the load's own refusal,
++// and its way forward names the keys that choose a profile now;
++// a task's run settings that set it are refused with the same keys as the way forward.
+ func ConfigSpec() configengine.Spec {
+ 	return configengine.Spec{
+ 		Name:        moduleName,
+ 		Template:    []byte(ConfigTemplate()),
+ 		PerNameMaps: ConfigPerNameMaps(),
+ 		Categories: map[string]configengine.Category{
+-			"active":   configengine.CategoryNone,
+-			"profiles": configengine.CategoryNone,
++			profilesKey: configengine.CategoryNone,
++		},
++		RetiredKeys: map[string]configengine.Category{
++			retiredActiveKey: configengine.CategoryNone,
++		},
++		RetiredWayForward: map[string]string{
++			retiredActiveKey: activeInstead(),
+ 		},
+ 	}
+ }
+ 
+-// Active loads batcher.yaml through the layer stack under dirs and builds the batchifier its active: profile names.
+-// An empty active: and active: identity both resolve to the identity batchifier, even with no profile of that name;
++// activeInstead names where the profile choice the retired active key held is set now.
++func activeInstead() string {
++	return "name each implementer's profile in its own config instead, " + strings.Join(ChoiceKeyNames(), " and ")
++}
++
++// Named loads batcher.yaml through the layer stack under dirs and builds the batchifier the profile named name describes.
++// chooser is the full name of the config key that chose name, which a refusal of the name cites.
++// An empty name and identity both resolve to the identity batchifier, even with no profile of that name;
+ // a configured profile named identity wins over that default.
+ // An absent base layer resolves the embedded ConfigTemplate() instead of erroring,
+ // but a layer file that exists and is invalid still errors.
+-// An active: naming no profile is an error, as is a profile of an unknown batchifier kind.
++// A name naming no profile is an error, as is a profile of an unknown batchifier kind.
+ // A cost profile with a missing or invalid parameter is an error too.
+-// A retired alone_above, master_base or startup_context in any layer is an error as well.
++// A retired active, alone_above, master_base or startup_context in any layer is an error as well.
+ // Each such error is marked configengine.ErrInvalid.
+ // A retired-key error names the layer file that carries the key and the way forward that file calls for.
+-// The caller must resolve dirs first; Active never resolves the working directory itself.
+-func Active(dirs configengine.Dirs) (Batcher, error) {
++// The caller must resolve dirs first; Named never resolves the working directory itself.
++func Named(dirs configengine.Dirs, name, chooser string) (Batcher, error) {
+ 	cfg, err := loadConfig(dirs)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
+-	name := cfg.Active
+ 	if name == "" {
+ 		name = DefaultName
+ 	}
+@@ -127,8 +156,32 @@ func Active(dirs configengine.Dirs) (Batcher, error) {
+ 		if name == DefaultName {
+ 			return Identity(), nil
+ 		}
+-		return nil, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s %q names no profile under %s", keyName(activeKey), name, keyName(profilesKey)))
++		return nil, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s %q names no profile under %s", chooser, name, keyName(profilesKey)))
++	}
++	return buildProfile(name, prof)
++}
++
++// LoadProfiles loads batcher.yaml through the layer stack under dirs and builds every profile it holds, keyed by name.
++// It refuses what Named refuses of the file and of any one profile.
++// A check of the file therefore passes only when every profile an implementer could name builds.
++func LoadProfiles(dirs configengine.Dirs) (map[string]Batcher, error) {
++	cfg, err := loadConfig(dirs)
++	if err != nil {
++		return nil, err
++	}
++	built := make(map[string]Batcher, len(cfg.Profiles))
++	for _, name := range slices.Sorted(maps.Keys(cfg.Profiles)) {
++		batchifier, err := buildProfile(name, cfg.Profiles[name])
++		if err != nil {
++			return nil, err
++		}
++		built[name] = batchifier
+ 	}
++	return built, nil
++}
++
++// buildProfile builds the batchifier of the profile named name through the registry.
++func buildProfile(name string, prof profile) (Batcher, error) {
+ 	construct, ok := constructors[prof.Batchifier]
+ 	if !ok {
+ 		return nil, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s names an unknown batchifier %q", profileKeyName(name, batchifierLeaf), prof.Batchifier))
+@@ -138,6 +191,7 @@ func Active(dirs configengine.Dirs) (Batcher, error) {
+ 
+ // loadConfig loads and unmarshals batcher.yaml through the layer stack under dirs.
+ // It degrades to the embedded template on proven absence.
++// It refuses a layer that still sets the retired active key, naming the highest such layer.
+ // Each profile records the highest layer file holding it.
+ func loadConfig(dirs configengine.Dirs) (config, error) {
+ 	spec := ConfigSpec()
+@@ -149,20 +203,20 @@ func loadConfig(dirs configengine.Dirs) (config, error) {
+ 	if err != nil {
+ 		return config{}, err
+ 	}
+-	if len(cfg.Profiles) == 0 {
+-		return cfg, nil
+-	}
+ 
+ 	stack, err := configengine.StackLayers(dirs, spec)
+ 	if err != nil {
+ 		return config{}, err
+ 	}
+-	origins, err := profileOrigins(stack.Layers)
++	origins, err := layerOrigins(stack.Layers)
+ 	if err != nil {
+ 		return config{}, err
+ 	}
++	if origins.active != nil {
++		return config{}, retiredActiveError(origins.active.Path, origins.active.Layer)
++	}
+ 	for name, prof := range cfg.Profiles {
+-		if origin, held := origins[name]; held {
++		if origin, held := origins.profiles[name]; held {
+ 			prof.file, prof.layer = origin.Path, origin.Layer
+ 			cfg.Profiles[name] = prof
+ 		}
+@@ -170,22 +224,35 @@ func loadConfig(dirs configengine.Dirs) (config, error) {
+ 	return cfg, nil
+ }
+ 
+-// profileOrigins maps each profile name a layer file holds under profiles: to the highest layer holding it.
++// origins records the highest layer holding each batcher.yaml unit a refusal names.
++type origins struct {
++	// profiles maps each profile name a layer holds under profiles: to the highest layer holding it.
++	profiles map[string]configengine.LayerDoc
++	// active is the highest layer that sets the retired active key; nil when none does.
++	active *configengine.LayerDoc
++}
++
++// layerOrigins finds, across layers in stack order, the highest layer holding each profile and the retired active key.
+ // A layer whose profiles: is no mapping is an error marked configengine.ErrInvalid.
+-func profileOrigins(layers []configengine.LayerDoc) (map[string]configengine.LayerDoc, error) {
+-	origins := map[string]configengine.LayerDoc{}
++func layerOrigins(layers []configengine.LayerDoc) (origins, error) {
++	found := origins{profiles: map[string]configengine.LayerDoc{}}
+ 	for _, layer := range layers {
+ 		var document struct {
++			// A value, not a pointer: yaml.v3 hands the raw node only to a yaml.Node itself.
++			Active   yaml.Node            `yaml:"active"`
+ 			Profiles map[string]yaml.Node `yaml:"profiles"`
+ 		}
+ 		if err := yaml.Unmarshal(layer.Bytes, &document); err != nil {
+-			return nil, configengine.MarkInvalid(fmt.Errorf("unmarshal batcher config %s: %w", layer.Path, err))
++			return origins{}, configengine.MarkInvalid(fmt.Errorf("unmarshal batcher config %s: %w", layer.Path, err))
++		}
++		if !document.Active.IsZero() {
++			found.active = &layer
+ 		}
+ 		for name := range document.Profiles {
+-			origins[name] = layer
++			found.profiles[name] = layer
+ 		}
+ 	}
+-	return origins, nil
++	return found, nil
+ }
+ 
+ // unmarshalConfig decodes batcher.yaml's bytes, marking a failure configengine.ErrInvalid.
+diff --git a/internal/batcher/config_test.go b/internal/batcher/config_test.go
+index ece95d036..b9bc68c29 100644
+--- a/internal/batcher/config_test.go
++++ b/internal/batcher/config_test.go
+@@ -1,10 +1,11 @@
+-// config_test.go tests batcher.yaml: its template, Active's profile resolution and ProfileWeights.
++// config_test.go tests batcher.yaml: its template, Named's and LoadProfiles's profile resolution and ProfileWeights.
+ // Its fixtures are plain files in a temporary directory, with no git repository.
+ 
+ package batcher_test
+ 
+ import (
+ 	"errors"
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -16,6 +17,9 @@ import (
+ 	"gopkg.in/yaml.v3"
+ )
+ 
++// chooser is the implementer key the Named calls of these tests cite as the one that chose the profile.
++const chooser = "webster.batch_profile"
++
+ // assertRetiredKey fails the test unless err wraps ErrRetiredKey exactly when want is set.
+ // A retired-key error offers the reconcile way forward exactly when handDeleteOnly is not set.
+ func assertRetiredKey(t *testing.T, err error, want, handDeleteOnly bool) {
+@@ -36,6 +40,22 @@ func assertRetiredKey(t *testing.T, err error, want, handDeleteOnly bool) {
+ 	}
+ }
+ 
++// assertLoadError fails the test unless err is a load error marked configengine.ErrInvalid holding every wantErrWith.
++func assertLoadError(t *testing.T, call string, err error, wantErrWith []string) {
++	t.Helper()
++	if err == nil {
++		t.Fatalf("%s = nil error; want a load error", call)
++	}
++	for _, want := range wantErrWith {
++		if !strings.Contains(err.Error(), want) {
++			t.Errorf("%s error = %q; want it to contain %q", call, err.Error(), want)
++		}
++	}
++	if !errors.Is(err, configengine.ErrInvalid) {
++		t.Errorf("%s error = %q; want it marked configengine.ErrInvalid", call, err.Error())
++	}
++}
++
+ // seedConfig writes content to <baseDir>/_lym/config/<module>.yaml, creating the directories as needed.
+ // It writes the file directly, with no git spawn, since the config loader needs no repository.
+ func seedConfig(t *testing.T, baseDir, module, content string) {
+@@ -51,21 +71,29 @@ func seedConfig(t *testing.T, baseDir, module, content string) {
+ 	}
+ }
+ 
+-// TestActive asserts Active resolves the configured profile from batcher.yaml.
++// TestNamed asserts Named builds the profile it is told from batcher.yaml.
+ // Each layer's profiles add to the template's by name, merging key by key.
+-// An absent batcher.yaml or _lym/ degrades to the embedded template's wide batchifier,
+-// and every load error names batcher.yaml.
+-func TestActive(t *testing.T) {
++// An absent batcher.yaml or _lym/ degrades to the embedded template's profiles.
++// An empty name or identity resolves to the identity batchifier.
++// Every load error names batcher.yaml.
++// A layer that still sets the retired active key is refused whatever profile is asked for.
++func TestNamed(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	template := batcher.ConfigTemplate()
+-	if !strings.HasPrefix(template, `active: "wide"`) {
+-		t.Fatalf("ConfigTemplate() does not open with active: \"wide\":\n%s", template)
++	var templateKeys map[string]any
++	if err := yaml.Unmarshal([]byte(template), &templateKeys); err != nil {
++		t.Fatalf("ConfigTemplate() does not parse as YAML: %v", err)
++	}
++	if _, held := templateKeys["active"]; held {
++		t.Fatalf("ConfigTemplate() holds the retired active key:\n%s", template)
+ 	}
++	activeWayForward := []string{"batcher.active", "no longer exists", "webster.batch_profile", "weaver.batch_profile"}
+ 	tests := []struct {
+ 		name string
+ 		// seed prepares baseDir; a nil seed leaves it bare, with no _lym/ at all.
+ 		seed        func(t *testing.T, baseDir string)
++		profile     string
+ 		wantName    string
+ 		wantErrWith []string
+ 		// wantRetired asserts the error wraps ErrRetiredKey.
+@@ -74,35 +102,25 @@ func TestActive(t *testing.T) {
+ 		wantHandDeleteOnly bool
+ 	}{
+ 		{
+-			name: "templateDefaultResolvesWide",
+-			seed: func(t *testing.T, baseDir string) {
+-				var out map[string]any
+-				if err := yaml.Unmarshal([]byte(template), &out); err != nil {
+-					t.Fatalf("ConfigTemplate() does not parse as YAML: %v", err)
+-				}
+-				seedConfig(t, baseDir, "batcher", template)
+-			},
++			name:     "templateProfileResolvesByName",
++			seed:     func(t *testing.T, baseDir string) { seedConfig(t, baseDir, "batcher", template) },
++			profile:  "wide",
+ 			wantName: "wide",
+ 		},
+ 		{
+-			name: "emptyActiveOnTemplateResolvesIdentity",
+-			seed: func(t *testing.T, baseDir string) {
+-				seedConfig(t, baseDir, "batcher", strings.Replace(template, `active: "wide"`, `active: ""`, 1))
+-			},
++			name:     "emptyNameOnTemplateResolvesIdentity",
++			seed:     func(t *testing.T, baseDir string) { seedConfig(t, baseDir, "batcher", template) },
+ 			wantName: batcher.DefaultName,
+ 		},
+ 		{
+-			name: "emptyActiveWithoutProfilesResolvesIdentity",
+-			seed: func(t *testing.T, baseDir string) {
+-				seedConfig(t, baseDir, "batcher", `active: ""`+"\n")
+-			},
++			name:     "emptyNameWithoutProfilesResolvesIdentity",
++			seed:     func(t *testing.T, baseDir string) { seedConfig(t, baseDir, "batcher", "profiles: {}\n") },
+ 			wantName: batcher.DefaultName,
+ 		},
+ 		{
+-			name: "identityActiveWithoutProfilesResolvesIdentity",
+-			seed: func(t *testing.T, baseDir string) {
+-				seedConfig(t, baseDir, "batcher", `active: "identity"`+"\n")
+-			},
++			name:     "identityWithoutProfilesResolvesIdentity",
++			seed:     func(t *testing.T, baseDir string) { seedConfig(t, baseDir, "batcher", "profiles: {}\n") },
++			profile:  "identity",
+ 			wantName: "identity",
+ 		},
+ 		{
+@@ -112,46 +130,53 @@ func TestActive(t *testing.T) {
+ 					t.Fatalf("mkdir _lym: %v", err)
+ 				}
+ 			},
++			profile:  "wide",
+ 			wantName: "wide",
+ 		},
+ 		{
+ 			name:     "absentLymDirResolvesTemplate",
+-			wantName: "wide",
++			profile:  "cautious",
++			wantName: "cautious",
+ 		},
+ 		{
+-			name: "noSuchProfileErrors",
++			name: "noSuchProfileNamesTheChooser",
+ 			seed: func(t *testing.T, baseDir string) {
+-				seedConfig(t, baseDir, "batcher", "active: \"nope\"\nprofiles:\n  mine:\n    batchifier: identity\n")
++				seedConfig(t, baseDir, "batcher", "profiles:\n  mine:\n    batchifier: identity\n")
+ 			},
+-			wantErrWith: []string{"batcher.yaml", "nope"},
++			profile:     "nope",
++			wantErrWith: []string{"batcher.yaml", chooser, `"nope"`, "batcher.profiles"},
+ 		},
+ 		{
+ 			name: "profilesThatIsAListErrors",
+ 			seed: func(t *testing.T, baseDir string) {
+ 				seedConfig(t, baseDir, "batcher", "profiles:\n  - cautious\n")
+ 			},
++			profile:     "cautious",
+ 			wantErrWith: []string{"batcher.yaml", "profiles", "sequence"},
+ 		},
+ 		{
+ 			name: "operatorProfileAddsToTheTemplates",
+ 			seed: func(t *testing.T, baseDir string) {
+-				seedConfig(t, baseDir, "batcher", "active: \"cautious\"\nprofiles:\n  mine:\n    batchifier: identity\n")
++				seedConfig(t, baseDir, "batcher", "profiles:\n  mine:\n    batchifier: identity\n")
+ 			},
++			profile:  "cautious",
+ 			wantName: "cautious",
+ 		},
+ 		{
+ 			name: "unknownBatchifierErrors",
+ 			seed: func(t *testing.T, baseDir string) {
+-				seedConfig(t, baseDir, "batcher", "active: \"mine\"\nprofiles:\n  mine:\n    batchifier: bogus\n")
++				seedConfig(t, baseDir, "batcher", "profiles:\n  mine:\n    batchifier: bogus\n")
+ 			},
++			profile:     "mine",
+ 			wantErrWith: []string{"batcher.yaml", "mine", "bogus"},
+ 		},
+ 		{
+ 			name: "missingThresholdErrors",
+ 			seed: func(t *testing.T, baseDir string) {
+-				operatorCopy := strings.NewReplacer(`active: "wide"`, `active: "mine"`, "  wide:", "  mine:", "    budget: ", "    renamed_budget: ").Replace(template)
++				operatorCopy := strings.NewReplacer("  wide:", "  mine:", "    budget: ", "    renamed_budget: ").Replace(template)
+ 				seedConfig(t, baseDir, "batcher", operatorCopy)
+ 			},
++			profile:     "mine",
+ 			wantErrWith: []string{"batcher.yaml", "mine", "budget"},
+ 		},
+ 		{
+@@ -159,6 +184,7 @@ func TestActive(t *testing.T) {
+ 			seed: func(t *testing.T, baseDir string) {
+ 				seedConfig(t, baseDir, "batcher", strings.Replace(template, "budget: 300000", "budget: 0", 1))
+ 			},
++			profile:     "wide",
+ 			wantErrWith: []string{"batcher.yaml", "wide", "budget"},
+ 		},
+ 		{
+@@ -166,6 +192,7 @@ func TestActive(t *testing.T) {
+ 			seed: func(t *testing.T, baseDir string) {
+ 				seedConfig(t, baseDir, "batcher", strings.Replace(template, "    budget: ", "    alone_above: 1200000\n    budget: ", 1))
+ 			},
++			profile:     "wide",
+ 			wantErrWith: []string{"batcher.yaml", "wide", "alone_above"},
+ 			wantRetired: true,
+ 		},
+@@ -174,15 +201,17 @@ func TestActive(t *testing.T) {
+ 			seed: func(t *testing.T, baseDir string) {
+ 				seedConfig(t, baseDir, "batcher", strings.Replace(template, "orientation: 31400", "master_base: 52000", 1))
+ 			},
++			profile:     "wide",
+ 			wantErrWith: []string{"batcher.yaml", "wide", "master_base"},
+ 			wantRetired: true,
+ 		},
+ 		{
+ 			name: "retiredAloneAboveInAnOperatorNamedProfileOffersOnlyTheHandDelete",
+ 			seed: func(t *testing.T, baseDir string) {
+-				operatorCopy := strings.NewReplacer(`active: "wide"`, `active: "mine"`, "  wide:", "  mine:").Replace(template)
++				operatorCopy := strings.Replace(template, "  wide:", "  mine:", 1)
+ 				seedConfig(t, baseDir, "batcher", strings.Replace(operatorCopy, "    budget: ", "    alone_above: 1200000\n    budget: ", 1))
+ 			},
++			profile:            "mine",
+ 			wantErrWith:        []string{"batcher.yaml", "mine", "alone_above"},
+ 			wantRetired:        true,
+ 			wantHandDeleteOnly: true,
+@@ -192,8 +221,42 @@ func TestActive(t *testing.T) {
+ 			seed: func(t *testing.T, baseDir string) {
+ 				seedConfig(t, baseDir, "batcher", strings.Replace(template, "max_cards: 6", "max_cards: 1", 1))
+ 			},
++			profile:     "wide",
+ 			wantErrWith: []string{"batcher.yaml", "wide", "max_cards"},
+ 		},
++		{
++			name: "retiredActiveIsRefusedNamingTheImplementerKeys",
++			seed: func(t *testing.T, baseDir string) {
++				seedConfig(t, baseDir, "batcher", "active: wide\n"+template)
++			},
++			profile:     "wide",
++			wantErrWith: activeWayForward,
++			wantRetired: true,
++		},
++		{
++			name: "retiredActiveInTheLocalFileIsRefusedNamingThatFile",
++			seed: func(t *testing.T, baseDir string) {
++				seedConfig(t, baseDir, "batcher", template)
++				localFile := configengine.LocalFile(baseDir, "batcher")
++				if err := os.MkdirAll(filepath.Dir(localFile), 0o755); err != nil {
++					t.Fatalf("mkdir local config dir: %v", err)
++				}
++				if err := os.WriteFile(localFile, []byte("active: wide\n"), 0o644); err != nil {
++					t.Fatalf("write local config file: %v", err)
++				}
++			},
++			profile:     "wide",
++			wantErrWith: []string{"batcher.local.yaml", "batcher.active", "webster.batch_profile"},
++			wantRetired: true,
++		},
++		{
++			name: "retiredEmptyActiveIsRefusedToo",
++			seed: func(t *testing.T, baseDir string) {
++				seedConfig(t, baseDir, "batcher", `active: ""`+"\n")
++			},
++			wantErrWith: activeWayForward,
++			wantRetired: true,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -203,27 +266,17 @@ func TestActive(t *testing.T) {
+ 				tt.seed(t, baseDir)
+ 			}
+ 
+-			got, err := batcher.Active(configengine.Dirs{Anchor: baseDir})
++			got, err := batcher.Named(configengine.Dirs{Anchor: baseDir}, tt.profile, chooser)
+ 			if len(tt.wantErrWith) > 0 {
+-				if err == nil {
+-					t.Fatal("Active = nil error; want a load error")
+-				}
+-				for _, want := range tt.wantErrWith {
+-					if !strings.Contains(err.Error(), want) {
+-						t.Errorf("Active error = %q; want it to contain %q", err.Error(), want)
+-					}
+-				}
+-				if !errors.Is(err, configengine.ErrInvalid) {
+-					t.Errorf("Active error = %q; want it marked configengine.ErrInvalid", err.Error())
+-				}
++				assertLoadError(t, "Named", err, tt.wantErrWith)
+ 				assertRetiredKey(t, err, tt.wantRetired, tt.wantHandDeleteOnly)
+ 				return
+ 			}
+ 			if err != nil {
+-				t.Fatalf("Active = _, %v; want nil error", err)
++				t.Fatalf("Named(%q) = _, %v; want nil error", tt.profile, err)
+ 			}
+ 			if got.Name() != tt.wantName {
+-				t.Errorf("Active().Name() = %q; want %q", got.Name(), tt.wantName)
++				t.Errorf("Named(%q).Name() = %q; want %q", tt.profile, got.Name(), tt.wantName)
+ 			}
+ 		})
+ 	}
+@@ -232,40 +285,48 @@ func TestActive(t *testing.T) {
+ 		name         string
+ 		repoDefault  string
+ 		worktreeFile string
++		profile      string
+ 		wantName     string
+ 		wantErrWith  []string
+-		// wantDefaultFileInError asserts the error names the repo default's file.
++		// wantDefaultFileInError asserts the error names the repo default's file and wraps ErrRetiredKey.
+ 		wantDefaultFileInError bool
+ 	}{
+-		{
+-			name:         "activeSetOnlyInRepoDefaultSelectsItsProfile",
+-			repoDefault:  `active: "identity"` + "\n",
+-			worktreeFile: "profiles:\n  mine:\n    batchifier: identity\n",
+-			wantName:     "identity",
+-		},
+ 		{
+ 			name:         "worktreeProfilesAddToTheDefaults",
+ 			repoDefault:  template,
+ 			worktreeFile: "profiles:\n  mine:\n    batchifier: identity\n",
+-			wantName:     "wide",
++			profile:      "mine",
++			// The identity kind names its batchifier after itself, and an unmerged "mine" would refuse instead.
++			wantName: "identity",
+ 		},
+ 		{
+ 			name:        "repoDefaultTuningOneKeyKeepsTheTemplatesOthers",
+ 			repoDefault: "profiles:\n  wide:\n    budget: 250000\n",
++			profile:     "wide",
+ 			wantName:    "wide",
+ 		},
+ 		{
+ 			name:        "repoDefaultTunedKeyReachesTheProfile",
+ 			repoDefault: "profiles:\n  wide:\n    max_cards: 1\n",
++			profile:     "wide",
+ 			wantErrWith: []string{"batcher.yaml", "wide", "max_cards"},
+ 		},
+ 		{
+ 			name:                   "retiredKeyInRepoDefaultNamesDefaultFileAndDefaultLayerReconcile",
+ 			repoDefault:            strings.Replace(template, "    budget: ", "    alone_above: 1200000\n    budget: ", 1),
+ 			worktreeFile:           "profiles:\n  mine:\n    batchifier: identity\n",
++			profile:                "wide",
+ 			wantErrWith:            []string{"alone_above", `or run "lym config reconcile --layer default --apply"`, "the orch runs it"},
+ 			wantDefaultFileInError: true,
+ 		},
++		{
++			name:                   "retiredActiveInRepoDefaultNamesDefaultFileAndDefaultLayerReconcile",
++			repoDefault:            "profiles: {}\nactive: wide\n",
++			worktreeFile:           "profiles:\n  mine:\n    batchifier: identity\n",
++			profile:                "mine",
++			wantErrWith:            []string{"batcher.active", "webster.batch_profile", `or run "lym config reconcile --layer default --apply"`},
++			wantDefaultFileInError: true,
++		},
+ 	}
+ 	for _, tt := range hubTests {
+ 		t.Run("hubStack/"+tt.name, func(t *testing.T) {
+@@ -276,31 +337,86 @@ func TestActive(t *testing.T) {
+ 				seedConfig(t, anchor, "batcher", tt.worktreeFile)
+ 			}
+ 
+-			got, err := batcher.Active(configengine.Dirs{Anchor: anchor, Board: boardDir})
++			got, err := batcher.Named(configengine.Dirs{Anchor: anchor, Board: boardDir}, tt.profile, chooser)
+ 			if len(tt.wantErrWith) > 0 {
+-				if err == nil {
+-					t.Fatal("Active = nil error; want a load error")
+-				}
+-				for _, want := range tt.wantErrWith {
+-					if !strings.Contains(err.Error(), want) {
+-						t.Errorf("Active error = %q; want it to contain %q", err.Error(), want)
+-					}
+-				}
++				assertLoadError(t, "Named", err, tt.wantErrWith)
+ 				if tt.wantDefaultFileInError {
+ 					if wantFile := configengine.ConfigFile(boardDir, "batcher"); !strings.Contains(err.Error(), wantFile) {
+-						t.Errorf("Active error = %q; want it to name the repo default %q", err.Error(), wantFile)
++						t.Errorf("Named error = %q; want it to name the repo default %q", err.Error(), wantFile)
+ 					}
+-					if !errors.Is(err, batcher.ErrRetiredKey) || !errors.Is(err, configengine.ErrInvalid) {
+-						t.Errorf("Active error = %q; want it to wrap ErrRetiredKey and be marked configengine.ErrInvalid", err.Error())
++					if !errors.Is(err, batcher.ErrRetiredKey) {
++						t.Errorf("Named error = %q; want it to wrap ErrRetiredKey", err.Error())
+ 					}
+ 				}
+ 				return
+ 			}
+ 			if err != nil {
+-				t.Fatalf("Active = _, %v; want nil error", err)
++				t.Fatalf("Named(%q) = _, %v; want nil error", tt.profile, err)
+ 			}
+ 			if got.Name() != tt.wantName {
+-				t.Errorf("Active().Name() = %q; want %q", got.Name(), tt.wantName)
++				t.Errorf("Named(%q).Name() = %q; want %q", tt.profile, got.Name(), tt.wantName)
++			}
++		})
++	}
++}
++
++// TestLoadProfiles asserts LoadProfiles builds every profile batcher.yaml holds, keyed by name.
++// It also asserts a refusal of a file holding any profile that does not build, or the retired active key.
++func TestLoadProfiles(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		config string
++		// wantBuilt maps each profile name to the name of the batchifier built for it.
++		wantBuilt   map[string]string
++		wantErrWith []string
++		wantRetired bool
++	}{
++		{
++			name:      "templateBuildsItsProfiles",
++			wantBuilt: map[string]string{"cautious": "cautious", "identity": "identity", "wide": "wide"},
++		},
++		{
++			name:      "operatorProfileJoinsTheTemplates",
++			config:    "profiles:\n  mine:\n    batchifier: identity\n",
++			wantBuilt: map[string]string{"cautious": "cautious", "identity": "identity", "mine": "identity", "wide": "wide"},
++		},
++		{
++			name:        "profileNoImplementerNamesStillRefuses",
++			config:      "profiles:\n  mine:\n    batchifier: bogus\n",
++			wantErrWith: []string{"batcher.yaml", "mine", "bogus"},
++		},
++		{
++			name:        "retiredActiveRefuses",
++			config:      "active: cautious\n",
++			wantErrWith: []string{"batcher.active", "webster.batch_profile", "weaver.batch_profile"},
++			wantRetired: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			baseDir := t.TempDir()
++			if tt.config != "" {
++				seedConfig(t, baseDir, "batcher", tt.config)
++			}
++
++			got, err := batcher.LoadProfiles(configengine.Dirs{Anchor: baseDir})
++			if len(tt.wantErrWith) > 0 {
++				assertLoadError(t, "LoadProfiles", err, tt.wantErrWith)
++				assertRetiredKey(t, err, tt.wantRetired, false)
++				return
++			}
++			if err != nil {
++				t.Fatalf("LoadProfiles = _, %v; want nil error", err)
++			}
++			builtNames := map[string]string{}
++			for name, built := range got {
++				builtNames[name] = built.Name()
++			}
++			if !maps.Equal(builtNames, tt.wantBuilt) {
++				t.Errorf("LoadProfiles() batchifier names = %v; want %v", builtNames, tt.wantBuilt)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/batcher/doc.go b/internal/batcher/doc.go
+index b5dda2f1b..416ba9e01 100644
+--- a/internal/batcher/doc.go
++++ b/internal/batcher/doc.go
+@@ -1,24 +1,27 @@
+-// Package batcher groups a plan's flat card list into the execution units webster forks each run.
++// Package batcher groups a plan's flat card list into the execution units an implementer runs.
+ // The Batcher interface fronts a library of batchifier implementations.
+-// A registry maps each batchifier kind to its constructor, and Active is the config entry point.
+-// Batching, meaning how many cards land in one fork and in what grouping, is a standalone step webster consumes.
++// A registry maps each batchifier kind to its constructor, and Named is the config entry point.
++// Batching, meaning how many cards land in one fork and in what grouping, is a standalone step each implementer consumes.
+ // The plan does not decide it, since a plan-format card carries no batch-membership field.
+ // No LLM decides it either: grouping is pure orchestrator-side logic over the parsed Card list.
+ //
+ // batcher.yaml holds named profiles under profiles:.
+ // Each profile is a batchifier kind (identity or cost) with that kind's parameters.
+-// The active: key names the profile in force (see contracts/specs/loom-plan-spec.md).
++// Which profile batches a run is the implementer's own config, not this module's:
++// each implementer names one under the ChoiceKey key of its own file, webster.batch_profile and weaver.batch_profile.
+ // profiles: is a per-name map, keyed by names the operator chooses.
+ // A layer's profiles add to or override the template's by name, each profile merging key by key,
+ // so a layer holds only the profiles and keys it tunes.
+ // `lym config batcher --set profiles.<name>.<key>=<value>` sets one key of any profile.
+-// Active resolves the active profile at config-load time and builds it through the registry.
++// Named resolves the profile an implementer names at config-load time and builds it through the registry;
++// LoadProfiles builds every profile, so a config check refuses a profile no implementer names yet.
+ // A load error names batcher.yaml and the offending profile or key.
+ // A cost profile's budget must be present and positive;
+ // max_cards must be at least 2;
+ // and every weights coefficient must be present, non-negative and known.
+-// The retired keys are alone_above, and master_base and startup_context in weights:.
+-// A retired-key error wraps ErrRetiredKey and names the highest layer file holding the profile.
++// The retired keys are the top-level active, a profile's alone_above, and master_base and startup_context in weights:.
++// A retired-key error wraps ErrRetiredKey and names the highest layer file holding the key or its profile.
++// The active refusal's way forward opens with the implementer keys that choose a profile now.
+ // It ends with the way forward that file calls for.
+ // For a worktree or local file the way forward is deleting the key by hand or running "lym config reconcile --apply".
+ // For the repo default, only a reconcile of the default layer rewrites it.
+@@ -27,10 +30,11 @@
+ // A session lym refuses that verb and reports status: FAILED, so the orch runs it.
+ // Reconcile keeps a profile the template does not name whole.
+ // For such a profile the way forward is the hand delete alone.
+-// Any layer may hold the active: and profiles: keys, so a retired key in any layer reaches the retired-key refusal.
+-// The template ships active: wide, so a fresh repo groups cards with the cost batchifier without configuring it.
+-// Its cautious profile is the same cost batchifier at a tighter budget, kept for a repo that chooses it.
+-// An operator who wants one card per batch sets active: to identity or to an empty value.
++// Any layer may hold the profiles: key, so a retired key in any layer reaches the retired-key refusal.
++// A hub's base file loses its active key through RetireActive, which the hub-wide reconcile applies once.
++// An empty profile name and identity both resolve to the identity batchifier, one card per batch.
++// The template's wide profile is the cost batchifier at the budget a webster fork holds;
++// its cautious profile is the same cost batchifier at a tighter budget, kept for a repo that chooses it.
+ //
+ // The identity batcher (identity.go), one card per batch, is a production library entry.
+ //
+@@ -92,7 +96,7 @@
+ // and every grouping batchifier applies them.
+ // The rules' bound is that a file-level old side over-splits from a package-unit target in that file's directory.
+ //
+-// Webster's execution unit is always the batch the active profile derives,
++// An implementer's execution unit is always the batch its named profile derives,
+ // and this package's registry is the one place a batchifier kind is chosen.
+ // The partition is recorded in state.json at first init;
+ // a later run reads the recorded partition and does not derive it again, and only a rebaseline replaces it.
+diff --git a/internal/batcher/estimate.go b/internal/batcher/estimate.go
+index f22bbb623..932035f84 100644
+--- a/internal/batcher/estimate.go
++++ b/internal/batcher/estimate.go
+@@ -164,7 +164,7 @@ func ProfileWeights(dirs configengine.Dirs, profileName string) (Weights, error)
+ func profileWeights(profileName string, prof profile) (Weights, error) {
+ 	for _, retired := range []string{"master_base", "startup_context"} {
+ 		if _, ok := prof.Weights[retired]; ok {
+-			return Weights{}, retiredKeyError(prof.file, prof.layer, profileName, weightsLeaf+"."+retired)
++			return Weights{}, retiredProfileKeyError(prof.file, prof.layer, profileName, weightsLeaf+"."+retired)
+ 		}
+ 	}
+ 	known := make(map[string]bool, len(coefficients))
+diff --git a/internal/batcher/identity.go b/internal/batcher/identity.go
+index 4314e3008..2ff8c4d6b 100644
+--- a/internal/batcher/identity.go
++++ b/internal/batcher/identity.go
+@@ -7,7 +7,7 @@ import "github.com/Knatte18/loomyard/internal/planparser"
+ // identityBatcher puts each card in a Batch of its own.
+ type identityBatcher struct{}
+ 
+-// Identity returns the identity batchifier, whatever profile is active.
++// Identity returns the identity batchifier, whatever profile an implementer names.
+ func Identity() Batcher {
+ 	return identityBatcher{}
+ }
+diff --git a/internal/batcher/keynames.go b/internal/batcher/keynames.go
+index 887b9c6d4..4c742f78d 100644
+--- a/internal/batcher/keynames.go
++++ b/internal/batcher/keynames.go
+@@ -4,16 +4,30 @@ package batcher
+ 
+ import "github.com/Knatte18/loomyard/internal/configengine"
+ 
++// ChoiceKey is the key under which an implementer's own config names the batcher.yaml profile it batches with.
++const ChoiceKey = "batch_profile"
++
++// The config modules of the implementers that name a profile under ChoiceKey, which a refusal's way forward cites.
++const (
++	websterModule = "webster"
++	weaverModule  = "weaver"
++)
++
+ // The batcher.yaml key paths that messages cite, the last four below one profile's mapping.
+ const (
+-	activeKey      = "active"
+-	profilesKey    = "profiles"
+-	batchifierLeaf = "batchifier"
+-	budgetLeaf     = "budget"
+-	maxCardsLeaf   = "max_cards"
+-	weightsLeaf    = "weights"
++	retiredActiveKey = "active"
++	profilesKey      = "profiles"
++	batchifierLeaf   = "batchifier"
++	budgetLeaf       = "budget"
++	maxCardsLeaf     = "max_cards"
++	weightsLeaf      = "weights"
+ )
+ 
++// ChoiceKeyNames returns the full name of each implementer config key that chooses a profile.
++func ChoiceKeyNames() []string {
++	return []string{configengine.KeyName(websterModule, ChoiceKey), configengine.KeyName(weaverModule, ChoiceKey)}
++}
++
+ // keyName returns the full name of the batcher.yaml key at path.
+ func keyName(path string) string {
+ 	return configengine.KeyName(moduleName, path)
+diff --git a/internal/batcher/registry.go b/internal/batcher/registry.go
+index 797dbe78e..d62dbce8e 100644
+--- a/internal/batcher/registry.go
++++ b/internal/batcher/registry.go
+@@ -8,7 +8,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ )
+ 
+-// DefaultName is the profile name that an empty batcher.active key resolves to.
++// DefaultName is the profile name that an empty profile choice resolves to.
+ const DefaultName = "identity"
+ 
+ // constructors maps a profile's batchifier kind to the constructor that builds it, given the profile's name and settings.
+@@ -24,7 +24,7 @@ var constructors = map[string]func(name string, p profile) (Batcher, error){
+ // It also refuses a profile that still sets the retired alone_above key.
+ func newCostFromProfile(name string, p profile) (Batcher, error) {
+ 	if p.AloneAbove != nil {
+-		return nil, retiredKeyError(p.file, p.layer, name, "alone_above")
++		return nil, retiredProfileKeyError(p.file, p.layer, name, "alone_above")
+ 	}
+ 	if p.Budget == nil {
+ 		return nil, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s is missing", profileKeyName(name, budgetLeaf)))
+diff --git a/internal/batcher/reinterpret.go b/internal/batcher/reinterpret.go
+new file mode 100644
+index 000000000..d9b855c06
+--- /dev/null
++++ b/internal/batcher/reinterpret.go
+@@ -0,0 +1,61 @@
++// reinterpret.go carries a hub's batcher.yaml across the retirement of its active key.
++
++package batcher
++
++import (
++	"bytes"
++	"fmt"
++	"slices"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++)
++
++// RetiredActiveReinterpretationID names the change that moved the batch profile choice out of batcher.yaml.
++const RetiredActiveReinterpretationID = "batcher-active-retired"
++
++// RetireActive carries a hub batcher.yaml across the retirement of its top-level active key.
++// Each implementer now names its profile in its own config, so the key is removed whatever it named.
++// The rewrite line names the keys that choose a profile now.
++// It also names the value the key held, or says it held a non-scalar one.
++// A file with no active key is returned unchanged.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func RetireActive(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var document yaml.Node
++	if err := yaml.Unmarshal(existing, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the batcher config: %w", err)
++	}
++	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	root := document.Content[0]
++	at := -1
++	for i := 0; i+1 < len(root.Content); i += 2 {
++		if root.Content[i].Value == retiredActiveKey {
++			at = i
++			break
++		}
++	}
++	if at < 0 {
++		return existing, nil, nil, nil
++	}
++
++	held := "held a non-scalar value"
++	if value := root.Content[at+1]; value.Kind == yaml.ScalarNode {
++		held = fmt.Sprintf("named %q", value.Value)
++	}
++	root.Content = slices.Delete(root.Content, at, at+2)
++	var out bytes.Buffer
++	encoder := yaml.NewEncoder(&out)
++	encoder.SetIndent(2)
++	if err := encoder.Encode(&document); err != nil {
++		return nil, nil, nil, fmt.Errorf("write the batcher config: %w", err)
++	}
++	if err := encoder.Close(); err != nil {
++		return nil, nil, nil, fmt.Errorf("write the batcher config: %w", err)
++	}
++	return out.Bytes(), []string{fmt.Sprintf(
++		"removed %s, which %s; %s, set from the prime with `lym config <module> --layer default --set %s=<profile>`",
++		keyName(retiredActiveKey), held, activeInstead(), ChoiceKey)}, nil, nil
++}
+diff --git a/internal/batcher/reinterpret_test.go b/internal/batcher/reinterpret_test.go
+new file mode 100644
+index 000000000..43af683a5
+--- /dev/null
++++ b/internal/batcher/reinterpret_test.go
+@@ -0,0 +1,88 @@
++// reinterpret_test.go covers RetireActive over hub batcher.yaml bytes.
++
++package batcher_test
++
++import (
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/batcher"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRetireActive pins the outcomes of the rewrite.
++// An active key is removed whatever it named, and the rest of the file is kept.
++// The removal is reported with the keys that choose a profile now, and it is never flagged.
++// A file with no active key is returned unchanged, and a file that does not parse is an error.
++func TestRetireActive(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const instead = "name each implementer's profile in its own config instead, webster.batch_profile and weaver.batch_profile, " +
++		"set from the prime with `lym config <module> --layer default --set batch_profile=<profile>`"
++	tests := []struct {
++		name        string
++		input       string
++		want        string
++		wantRewrote []string
++		wantErr     bool
++	}{
++		{
++			name:        "ActiveBesideProfilesIsRemoved",
++			input:       "profiles: {}\nactive: wide\n",
++			want:        "profiles: {}\n",
++			wantRewrote: []string{`removed batcher.active, which named "wide"; ` + instead},
++		},
++		{
++			name:        "ActiveNamingAnOperatorProfileIsRemovedAndKeepsTheProfile",
++			input:       "active: mine\nprofiles:\n  mine:\n    batchifier: identity\n",
++			want:        "profiles:\n  mine:\n    batchifier: identity\n",
++			wantRewrote: []string{`removed batcher.active, which named "mine"; ` + instead},
++		},
++		{
++			name:        "NonScalarActiveIsRemovedAndSaidToBeOne",
++			input:       "active: [a, b]\nprofiles: {}\n",
++			want:        "profiles: {}\n",
++			wantRewrote: []string{"removed batcher.active, which held a non-scalar value; " + instead},
++		},
++		{
++			name:  "NoActiveKeyIsUnchanged",
++			input: "profiles:\n  wide:\n    budget: 250000\n",
++			want:  "profiles:\n  wide:\n    budget: 250000\n",
++		},
++		{
++			name:  "EmptyFileIsUnchanged",
++			input: "",
++			want:  "",
++		},
++		{
++			name:    "UnparsableFileErrors",
++			input:   "profiles: [not valid yaml\n",
++			wantErr: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, rewrote, flagged, err := batcher.RetireActive([]byte(tt.input), nil)
++			if tt.wantErr {
++				if err == nil {
++					t.Fatalf("RetireActive(%q) = nil error; want a parse error", tt.input)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("RetireActive(%q) error = %v; want nil", tt.input, err)
++			}
++			if string(got) != tt.want {
++				t.Errorf("RetireActive(%q) = %q; want %q", tt.input, got, tt.want)
++			}
++			if diff := cmp.Diff(tt.wantRewrote, rewrote); diff != "" {
++				t.Errorf("RetireActive() rewrote mismatch (-want +got):\n%s", diff)
++			}
++			if len(flagged) != 0 {
++				t.Errorf("RetireActive() flagged = %v; want none", flagged)
++			}
++		})
++	}
++}
+diff --git a/internal/batcher/template.yaml b/internal/batcher/template.yaml
+index 241bccc3d..00a042e5f 100644
+--- a/internal/batcher/template.yaml
++++ b/internal/batcher/template.yaml
+@@ -1,5 +1,4 @@
+-active: "wide"  # name of the active profile under batcher.profiles (internal/batcher.Active); the template default is the wide profile, and an empty value resolves to the identity batchifier (one card, one batch)
+-profiles:   # named batchifier settings, each chosen by batcher.active; the operator may add profiles of their own
++profiles:   # named batchifier settings; each implementer names the one it batches with in its own config (webster.batch_profile, weaver.batch_profile); the operator may add profiles of their own
+   identity:   # one card, one batch
+     batchifier: identity
+   wide:   # the cost batchifier: the fewest contiguous batches whose estimated peak fork context fits the budget
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 30bd1a8c4..fb70d801b 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -146,7 +146,7 @@ func checkLoadNamed[T any](load func(configengine.Dirs, string) (T, error), modu
+ func Modules() []Module {
+ 	modules := []Module{
+ 		{Name: agentconfig.ModuleName, Template: agentconfig.ConfigTemplate, OpenMaps: agentconfig.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(agentconfig.Load), Spec: agentconfig.ConfigSpec},
+-		{Name: "batcher", Template: batcher.ConfigTemplate, PerNameMaps: batcher.ConfigPerNameMaps(), CheckLoad: checkLoad(batcher.Active), Spec: batcher.ConfigSpec},
++		{Name: "batcher", Template: batcher.ConfigTemplate, PerNameMaps: batcher.ConfigPerNameMaps(), CheckLoad: checkLoad(batcher.LoadProfiles), Reinterpretations: []Reinterpretation{{ID: batcher.RetiredActiveReinterpretationID, Rewrite: batcher.RetireActive}}, Spec: batcher.ConfigSpec},
+ 		{Name: "batten", Template: battenshed.ConfigTemplate, CheckValues: battenshed.ValidateLocalValues, CheckLoad: checkLoad(battenshed.LoadConfig), Spec: battenshed.ConfigSpec},
+ 		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}}, Spec: dobbyengine.ConfigSpec},
+ 		{Name: "board", Template: boardengine.ConfigTemplate, OpenMaps: boardengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoadNamed(boardengine.LoadConfig, "board"), Spec: boardengine.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index b00aa3de1..374230bf7 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -45,6 +45,33 @@ func TestLookup_BeamCarriesThePullRequestModesReinterpretationAfterThePerTaskOne
+ 	}
+ }
+ 
++// TestLookup_BatcherRetiresActiveAndChecksEveryProfile pins a registration of the batcher module.
++// Dropping the reinterpretation leaves a hub whose batcher.yaml sets active refusing every load.
++// The load check builds every profile, so it refuses a broken one no implementer names.
++func TestLookup_BatcherRetiresActiveAndChecksEveryProfile(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	module, ok := Lookup("batcher")
++	if !ok {
++		t.Fatal("Lookup(batcher) found = false; want true")
++	}
++	if len(module.Reinterpretations) != 1 || module.Reinterpretations[0].ID != "batcher-active-retired" || module.Reinterpretations[0].Rewrite == nil {
++		t.Errorf("Lookup(batcher).Reinterpretations = %+v; want one %q with a Rewrite", module.Reinterpretations, "batcher-active-retired")
++	}
++
++	anchor := t.TempDir()
++	if err := os.MkdirAll(configengine.ConfigDir(anchor), 0o755); err != nil {
++		t.Fatalf("MkdirAll: %v", err)
++	}
++	if err := os.WriteFile(configengine.ConfigFile(anchor, "batcher"), []byte("profiles:\n  mine:\n    batchifier: bogus\n"), 0o644); err != nil {
++		t.Fatalf("WriteFile: %v", err)
++	}
++	err := module.CheckLoad(configengine.Dirs{Anchor: anchor})
++	if !errors.Is(err, configengine.ErrInvalid) || !strings.Contains(err.Error(), "bogus") {
++		t.Errorf("CheckLoad() = %v; want ErrInvalid naming %q", err, "bogus")
++	}
++}
++
+ // TestLookup_ProfilesCarriesTheJacquardBlocksReinterpretationAfterTheArrasOne pins the profiles reinterpretations.
+ // The jacquard blocks' carry runs last, so it judges the defaults the arras drop left.
+ // Dropping it gives a tuned profile's jacquard runs the template's values instead of the hub's tapestry ones.
+diff --git a/internal/configreg/runsettings_test.go b/internal/configreg/runsettings_test.go
+index 4b803b1c9..03dc7a62d 100644
+--- a/internal/configreg/runsettings_test.go
++++ b/internal/configreg/runsettings_test.go
+@@ -71,6 +71,13 @@ func TestPrepareRunSettings(t *testing.T) {
+ 			wantInvalid:      true,
+ 			wantWayForwardOf: "plan_max_bounces",
+ 		},
++		{
++			name:        "a batcher active is retired and refused naming the implementer keys",
++			settings:    map[string]any{"batcher": map[string]any{"active": "wide"}},
++			wantRefusal: `key "batcher.active" is retired; way forward: name each implementer's profile in its own config instead, webster.batch_profile and weaver.batch_profile`,
++			wantModule:  "batcher",
++			wantInvalid: true,
++		},
+ 		{
+ 			name:        "a review hard cap of zero is refused by loom's CheckValues",
+ 			settings:    map[string]any{"loom": map[string]any{"review": map[string]any{"hard_max_bounces": float64(0)}}},
+diff --git a/internal/configsync/configsync_test.go b/internal/configsync/configsync_test.go
+index b24785441..4d3e1b050 100644
+--- a/internal/configsync/configsync_test.go
++++ b/internal/configsync/configsync_test.go
+@@ -106,7 +106,7 @@ type moduleWant struct {
+ 	wantFile        *string
+ 	fileContains    []string
+ 	fileNotContains []string
+-	// loadsAsBatcher pins that batcher.Active loads the file after the run.
++	// loadsAsBatcher pins that batcher.LoadProfiles loads the file after the run.
+ 	loadsAsBatcher bool
+ 	// wantLoadedLenses is what lenses.Load resolves after the run; nil skips the check.
+ 	wantLoadedLenses *lenses.Config
+@@ -367,8 +367,8 @@ func TestReconcileAll(t *testing.T) {
+ 					}
+ 				}
+ 				if want.loadsAsBatcher {
+-					if _, err := batcher.Active(configengine.Dirs{Anchor: baseDir}); err != nil {
+-						t.Errorf("batcher.Active after the run = %v; want nil error", err)
++					if _, err := batcher.LoadProfiles(configengine.Dirs{Anchor: baseDir}); err != nil {
++						t.Errorf("batcher.LoadProfiles after the run = %v; want nil error", err)
+ 					}
+ 				}
+ 				if want.wantLoadedLenses != nil {
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index ab6676213..56813cecd 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -370,8 +370,8 @@ func newCommitStatusSeam(deps commitStatusDeps) func(producer, state string) err
+ // validate-plan loads the hub-wide language.yaml itself for its rename-tool-missing check;
+ // the full wiring does not load that file.
+ //
+-// It exists because the full wiring loads every module config, a model-spec registry and the active batchifier:
+-// a fault in any of them, even one a spawned agent causes by rewriting a config, refuses status and pause outright.
++// It exists because the full wiring loads every module config, a model-spec registry and Webster's batchifier.
++// A fault in any of them, even one a spawned agent causes by rewriting a config, refuses status and pause outright.
+ // pause is the documented graceful-stop mechanism;
+ // losing it to an unrelated config problem inverts the cost.
+ //
+@@ -688,9 +688,13 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	activeBatcher, err := batcher.Active(fabricengine.ConfigDirs(location))
++	activeBatcher, err := batcher.Named(fabricengine.ConfigDirs(location), websterCfg.BatchProfile, websterengine.BatchProfileKeyName())
++	if errors.Is(err, batcher.ErrRetiredKey) {
++		// The retired-key error already ends in its own way forward.
++		return fmt.Errorf("%w, then re-run the verb", err)
++	}
+ 	if err != nil {
+-		return err
++		return fmt.Errorf("%w; way forward: fix batcher.yaml, or %s where it names no profile, then re-run the verb", err, websterengine.BatchProfileKeyName())
+ 	}
+ 	reviewSettings, err := loomengine.ResolveReview(loomCfg, registry)
+ 	if err != nil {
+@@ -812,7 +816,8 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		return fmt.Errorf("loomcli: stat the origin record: %w", err)
+ 	}
+ 
+-	// Preflight loads batcher.yaml for a recipe with an Implementer row, so a broken file fails the first row.
++	// Preflight resolves each implementer's batch profile for a recipe with an Implementer row.
++	// A Weaver choice naming no profile, or a batcher.yaml fault arising after wiring, therefore fails the first row.
+ 	// A darn or pawl run leaves it nil and skips the load.
+ 	var preflightBatcher func() error
+ 	holdsImplementer, err := loomrecipe.HasEngine(c.recipe, "Implementer")
+@@ -821,8 +826,17 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	}
+ 	if holdsImplementer {
+ 		configDirs := fabricengine.ConfigDirs(location)
++		// weaver.yaml loads here, not in the check, so its fault is not reported as a batchifier one.
++		weaverCfg, err := weaverengine.LoadConfig(configDirs, "weaver")
++		if err != nil {
++			return fmt.Errorf("%w; way forward: fix weaver.yaml with `lym config weaver`", err)
++		}
++		websterProfile, weaverProfile := websterCfg.BatchProfile, weaverCfg.BatchProfile
+ 		preflightBatcher = func() error {
+-			_, err := batcher.Active(configDirs)
++			if _, err := batcher.Named(configDirs, websterProfile, websterengine.BatchProfileKeyName()); err != nil {
++				return err
++			}
++			_, err := batcher.Named(configDirs, weaverProfile, weaverengine.BatchProfileKeyName())
+ 			return err
+ 		}
+ 	}
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index 982b8d4e8..cbb7cdb4d 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -43,6 +43,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/weaverengine"
++	"github.com/Knatte18/loomyard/internal/websterengine"
+ 	"gopkg.in/yaml.v3"
+ )
+ 
+@@ -121,6 +123,95 @@ func TestWire_MissingHubLandingConfigNamesWayForward(t *testing.T) {
+ 	}
+ }
+ 
++// TestWire_BatchProfileFaults pins where a bad batch profile choice is refused, and what the refusal names.
++// A fault in what wire resolves refuses wire, and any other fails the batcher check wire tells Preflight.
++func TestWire_BatchProfileFaults(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	websterNaming := func(profile string) string {
++		return strings.Replace(websterengine.ConfigTemplate(), "batch_profile: wide", "batch_profile: "+profile, 1)
++	}
++	tests := []struct {
++		name string
++		// configs holds the pair's config files by module, written before wire.
++		configs map[string]string
++		// afterWire holds the config files rewritten between wire and the Preflight check.
++		afterWire        map[string]string
++		wantWireErr      []string
++		wantPreflightErr string
++	}{
++		{
++			name:    "UnknownWebsterProfileRefusesWire",
++			configs: map[string]string{"webster": websterNaming("nope")},
++			wantWireErr: []string{
++				`webster.batch_profile "nope"`,
++				"; way forward: fix batcher.yaml, or webster.batch_profile where it names no profile, then re-run the verb",
++			},
++		},
++		{
++			name:        "RetiredActiveKeyRefusesWireWithItsOwnWayForward",
++			configs:     map[string]string{"batcher": "active: wide\n"},
++			wantWireErr: []string{"batcher.active", "which removes a key the template lacks, then re-run the verb"},
++		},
++		{
++			name:        "UnloadableWeaverConfigRefusesWire",
++			configs:     map[string]string{"weaver": "ladder: [\n"},
++			wantWireErr: []string{"; way forward: fix weaver.yaml with `lym config weaver`"},
++		},
++		{
++			name:             "UnknownWeaverProfileFailsPreflight",
++			configs:          map[string]string{"weaver": strings.Replace(weaverengine.ConfigTemplate(), "batch_profile: identity", "batch_profile: nope", 1)},
++			wantPreflightErr: `weaver.batch_profile "nope"`,
++		},
++		{
++			name: "WebsterProfileRemovedAfterWireFailsPreflight",
++			configs: map[string]string{
++				"batcher": "profiles:\n  mine:\n    batchifier: identity\n",
++				"webster": websterNaming("mine"),
++			},
++			afterWire:        map[string]string{"batcher": "profiles: {}\n"},
++			wantPreflightErr: `webster.batch_profile "mine"`,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			loc := hubLocation(t, "pair", ".")
++			write := func(configs map[string]string) {
++				for module, content := range configs {
++					path := configengine.ConfigFile(loc.AnchorPath(), module)
++					if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++						t.Fatalf("WriteFile(%q) = %v; want nil", path, err)
++					}
++				}
++			}
++			write(tt.configs)
++
++			c := &loomCLI{runID: shedrun.SelfRunID}
++			err := c.wire(loc, loc.AnchorPath())
++			if len(tt.wantWireErr) > 0 {
++				if err == nil {
++					t.Fatal("wire() = nil; want a refusal")
++				}
++				for _, want := range tt.wantWireErr {
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("wire() error = %q; want it to contain %q", err.Error(), want)
++					}
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("wire() = %v; want nil", err)
++			}
++			write(tt.afterWire)
++			if err := c.env.PreflightBatcher(); err == nil || !strings.Contains(err.Error(), tt.wantPreflightErr) {
++				t.Errorf("c.env.PreflightBatcher() = %v; want an error containing %q", err, tt.wantPreflightErr)
++			}
++		})
++	}
++}
++
+ // TestWire_DefaultConfig drives wire once over the default config and asserts the assembled receiver.
+ // The steps read the one wired receiver and run in order.
+ // The last step writes a status file into the run directory the wired paths name, which no earlier step reads.
+@@ -230,8 +321,8 @@ func TestWire_DefaultConfig(t *testing.T) {
+ 		if deps.Roles == nil {
+ 			t.Error("runDeps.Roles = nil; want the resolved role map")
+ 		}
+-		if deps.Batcher == nil {
+-			t.Error("runDeps.Batcher = nil; want the active batchifier")
++		if deps.Batcher == nil || deps.Batcher.Name() != "wide" {
++			t.Errorf("runDeps.Batcher = %v; want the %q batchifier webster.yaml names", deps.Batcher, "wide")
+ 		}
+ 		if deps.Geom.WebsterDir == "" {
+ 			t.Error("runDeps.Geom.WebsterDir = \"\"; want the told webster geometry")
+diff --git a/internal/loomrecipe/fixture_test.go b/internal/loomrecipe/fixture_test.go
+index c8d372d82..331653ab5 100644
+--- a/internal/loomrecipe/fixture_test.go
++++ b/internal/loomrecipe/fixture_test.go
+@@ -466,7 +466,7 @@ func writeBatcherConfig(t *testing.T, anchorPath, content string) {
+ // Its shape matches the files under internal/planparser/testdata/goodplan.
+ // It is seeded unapproved, because both gate sites run planglyph.ValidateFormat, which never demands the approval flag.
+ // An approved seed would show a state the real Plan-Write producer never writes.
+-// No batcher.yaml is written, so batcher.Active resolves the embedded template.
++// No batcher.yaml is written, so batcher.Named resolves its profile from the embedded template.
+ //
+ // The status file is seeded through the production loomshed.Seed, never by hand-writing JSON.
+ // A regression in Seed therefore shows up here.
+diff --git a/internal/loomrecipe/resume_test.go b/internal/loomrecipe/resume_test.go
+index b56e20495..f82ed94b5 100644
+--- a/internal/loomrecipe/resume_test.go
++++ b/internal/loomrecipe/resume_test.go
+@@ -61,7 +61,7 @@ func resetCurrentProducer(t *testing.T, statusPath, statusLockPath, currentProdu
+ func TestResume_DoesNotRestartAtRowOne(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	_, env, paths := buildSequenceFixture(t)
+-	writeBatcherConfig(t, env.AnchorPath, "active: [not valid yaml\n")
++	writeBatcherConfig(t, env.AnchorPath, "profiles: [not valid yaml\n")
+ 
+ 	shed1, err := New(shedrun.RecipeTapestry, env, paths)
+ 	if err != nil {
+@@ -79,7 +79,7 @@ func TestResume_DoesNotRestartAtRowOne(t *testing.T) {
+ 		t.Fatalf("first Run() HaltedProducer = %q; want %q", result1.HaltedProducer, loomshed.NameWebster)
+ 	}
+ 
+-	writeBatcherConfig(t, env.AnchorPath, `active: "identity"`+"\n")
++	writeBatcherConfig(t, env.AnchorPath, "profiles: {}\n")
+ 
+ 	shed2, err := New(shedrun.RecipeTapestry, env, paths)
+ 	if err != nil {
+@@ -275,7 +275,7 @@ func TestBounceRouting_StuckContinuesAtDeclaredTarget(t *testing.T) {
+ func TestBounceRouting_EmptyTargetBlocksInstead(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	_, env, paths := buildSequenceFixture(t)
+-	writeBatcherConfig(t, env.AnchorPath, "active: [not valid yaml\n")
++	writeBatcherConfig(t, env.AnchorPath, "profiles: [not valid yaml\n")
+ 
+ 	shed, err := New(shedrun.RecipeTapestry, env, paths)
+ 	if err != nil {
+@@ -293,7 +293,7 @@ func TestBounceRouting_EmptyTargetBlocksInstead(t *testing.T) {
+ 		t.Errorf("Run() HaltedProducer = %q; want %q", result.HaltedProducer, loomshed.NameWebster)
+ 	}
+ 	// The block reason carries the batcher fault's own cause, not a generic missing-OnStuck message.
+-	const wantPrefix = "active batchifier did not resolve: "
++	const wantPrefix = "batchifier did not resolve: "
+ 	if !strings.HasPrefix(result.Reason, wantPrefix) {
+ 		t.Errorf("Run() Reason = %q; want prefix %q", result.Reason, wantPrefix)
+ 	}
+diff --git a/internal/loomshed/gatefindings_test.go b/internal/loomshed/gatefindings_test.go
+index 08760a686..230e1475f 100644
+--- a/internal/loomshed/gatefindings_test.go
++++ b/internal/loomshed/gatefindings_test.go
+@@ -128,7 +128,7 @@ func TestPlanGate_FailureSurfacesItsFindings(t *testing.T) {
+ 
+ // TestBatcherRows_StuckSurfacesTheBatcherError checks that a batcher-backed row logs its batcher error.
+ // The row carries no OnStuck, so its Stuck halts the run for a human.
+-// batcher.Active reports unknown-name, malformed YAML and I/O failure as one bare error with no sentinel,
++// batcher.Named reports unknown-name, malformed YAML and I/O failure as one bare error with no sentinel,
+ // so the error text is the only thing that tells an operator which of the three happened.
+ // It does not call t.Parallel, because logcapture.Capture redirects the process-global logger output.
+ //
+@@ -140,13 +140,12 @@ func TestBatcherRows_StuckSurfacesTheBatcherError(t *testing.T) {
+ 		new  func(anchorPath string) shedengine.ShedProducer
+ 	}{
+ 		{"Webster", func(anchorPath string) shedengine.ShedProducer {
+-			return NewWebsterProducer("Webster", configengine.Dirs{Anchor: anchorPath}, nil, websterengine.RunDeps{}, func() error { return nil }, weaverengine.ActiveDeps{AnchorRoot: anchorPath})
++			return NewWebsterProducer("Webster", configengine.Dirs{Anchor: anchorPath}, nil, websterengine.RunDeps{Config: websterengine.Config{BatchProfile: "no-such-batcher"}}, func() error { return nil }, weaverengine.ActiveDeps{AnchorRoot: anchorPath})
+ 		}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			anchorPath := t.TempDir()
+-			writeBatcherConfig(t, anchorPath, `active: "no-such-batcher"`+"\n")
+ 
+ 			buf := logcapture.Capture(t)
+ 			shedfake.RequireOutcome(t, tt.new(anchorPath), shedengine.Stuck)
+diff --git a/internal/loomshed/gates_test.go b/internal/loomshed/gates_test.go
+index 4072dd179..7ccca93ac 100644
+--- a/internal/loomshed/gates_test.go
++++ b/internal/loomshed/gates_test.go
+@@ -58,7 +58,6 @@ func TestGateRows_StopsNameAWayForward(t *testing.T) {
+ 		{"Webster", func(c func() error) shedengine.ShedProducer {
+ 			fake := &fakeWebsterRun{}
+ 			anchorPath := t.TempDir()
+-			writeBatcherConfig(t, anchorPath, `active: "identity"`+"\n")
+ 			return NewWebsterProducer("Webster", configengine.Dirs{Anchor: anchorPath}, fake.run, websterengine.RunDeps{}, c, weaverengine.ActiveDeps{AnchorRoot: anchorPath})
+ 		}},
+ 	} {
+@@ -148,26 +147,25 @@ func TestGateRows_StopsNameAWayForward(t *testing.T) {
+ 		make func(anchorPath string) shedengine.ShedProducer
+ 	}{
+ 		{"Webster", func(a string) shedengine.ShedProducer {
+-			return NewWebsterProducer("Webster", configengine.Dirs{Anchor: a}, (&fakeWebsterRun{}).run, websterengine.RunDeps{}, func() error { return nil }, weaverengine.ActiveDeps{AnchorRoot: a})
++			return NewWebsterProducer("Webster", configengine.Dirs{Anchor: a}, (&fakeWebsterRun{}).run, websterengine.RunDeps{Config: websterengine.Config{BatchProfile: "no-such-batcher"}}, func() error { return nil }, weaverengine.ActiveDeps{AnchorRoot: a})
+ 		}},
+ 	} {
+ 		t.Run("BrokenBatcherConfig"+tt.name, func(t *testing.T) {
+ 			anchorPath := t.TempDir()
+-			writeBatcherConfig(t, anchorPath, `active: "no-such-batcher"`+"\n")
+ 			p := tt.make(anchorPath)
+ 
+ 			outcome, pointer, err := p.Call(context.Background())
+ 			if err != nil || outcome != shedengine.Stuck {
+ 				t.Fatalf("Call() = (%q, %v); want Stuck with no error", outcome, err)
+ 			}
+-			if !strings.Contains(pointer.Reason, "way forward: fix batcher.yaml (batcher.active or the profile it names)") {
+-				t.Errorf("Reason = %q; want the batcher.yaml way forward", pointer.Reason)
++			if !strings.Contains(pointer.Reason, "way forward: fix webster.batch_profile or the batcher.yaml profile it names, then re-step") {
++				t.Errorf("Reason = %q; want the batch profile way forward", pointer.Reason)
+ 			}
+ 
+-			writeBatcherConfig(t, anchorPath, `active: "identity"`+"\n")
++			writeBatcherConfig(t, anchorPath, "profiles:\n  no-such-batcher:\n    batchifier: identity\n")
+ 			outcome, _, err = p.Call(context.Background())
+ 			if err != nil || outcome != shedengine.Done {
+-				t.Errorf("re-step Call() = (%q, %v); want Done after fixing active:", outcome, err)
++				t.Errorf("re-step Call() = (%q, %v); want Done after defining the profile", outcome, err)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/loomshed/weaver.go b/internal/loomshed/weaver.go
+index c634d7992..adb208304 100644
+--- a/internal/loomshed/weaver.go
++++ b/internal/loomshed/weaver.go
+@@ -46,7 +46,7 @@ func implementerGuard(this weaverengine.Implementer, active weaverengine.ActiveD
+ }
+ 
+ // weaverProducer is the lazy Weaver producer.
+-// On every Call it runs the implementer guard and resolves the active batchifier.
++// On every Call it runs the implementer guard and resolves the batchifier weaver.yaml names.
+ // It then delegates to shedadapters.WeaverProducer.
+ type weaverProducer struct {
+ 	name   string
+@@ -59,7 +59,8 @@ type weaverProducer struct {
+ var _ shedengine.ShedProducer = (*weaverProducer)(nil)
+ 
+ // NewWeaverProducer returns a producer identified as name.
+-// On every Call it runs the implementer guard over active and resolves the active batchifier from dirs.
++// On every Call it runs the implementer guard over active.
++// It also resolves from dirs the batchifier of the profile deps.Config names.
+ // It then drives run with a copy of deps that carries the resolved batchifier; the caller leaves deps.Batcher nil.
+ // Weaver commits its run record itself, so the producer takes no commit seam.
+ // The result is typed as shedengine.ShedProducer.
+@@ -88,7 +89,7 @@ func (w *weaverProducer) Call(ctx context.Context) (shedengine.Outcome, shedengi
+ 		return shedengine.Stuck, shedengine.OutputPointer{Reason: reason}, nil
+ 	}
+ 
+-	active, stuckReason, err := resolveActiveBatchifier(ctx, w.name, w.dirs)
++	resolved, stuckReason, err := resolveBatchifier(ctx, w.name, w.dirs, w.deps.Config.BatchProfile, weaverengine.BatchProfileKeyName())
+ 	if err != nil {
+ 		return "", shedengine.OutputPointer{}, err
+ 	}
+@@ -97,6 +98,6 @@ func (w *weaverProducer) Call(ctx context.Context) (shedengine.Outcome, shedengi
+ 	}
+ 
+ 	deps := w.deps
+-	deps.Batcher = active
++	deps.Batcher = resolved
+ 	return shedadapters.NewWeaverProducer(w.name, w.run, deps).Call(ctx)
+ }
+diff --git a/internal/loomshed/weaver_test.go b/internal/loomshed/weaver_test.go
+index a783b2247..06d515d29 100644
+--- a/internal/loomshed/weaver_test.go
++++ b/internal/loomshed/weaver_test.go
+@@ -193,7 +193,6 @@ func TestWeaverProducer_Call(t *testing.T) {
+ 	t.Run("GuardRefusalIsStuckAndSpawnsNothing", func(t *testing.T) {
+ 		t.Parallel()
+ 		anchorPath := t.TempDir()
+-		writeBatcherConfig(t, anchorPath, `active: "identity"`+"\n")
+ 		plantWebsterBegun(t, anchorPath)
+ 
+ 		fake := &fakeWeaverRun{}
+@@ -211,7 +210,6 @@ func TestWeaverProducer_Call(t *testing.T) {
+ 	t.Run("ProceedingRunReachesRunnerWithTheResolvedBatcher", func(t *testing.T) {
+ 		t.Parallel()
+ 		anchorPath := t.TempDir()
+-		writeBatcherConfig(t, anchorPath, `active: "identity"`+"\n")
+ 
+ 		fake := &fakeWeaverRun{}
+ 		active := weaverengine.ActiveDeps{AnchorRoot: anchorPath}
+@@ -228,15 +226,19 @@ func TestWeaverProducer_Call(t *testing.T) {
+ 	t.Run("BrokenBatcherConfigIsStuckAndSpawnsNothing", func(t *testing.T) {
+ 		t.Parallel()
+ 		anchorPath := t.TempDir()
+-		writeBatcherConfig(t, anchorPath, `active: "no-such-batcher"`+"\n")
+ 
+ 		fake := &fakeWeaverRun{}
+ 		active := weaverengine.ActiveDeps{AnchorRoot: anchorPath}
+-		p := NewWeaverProducer("Weaver", configengine.Dirs{Anchor: anchorPath}, fake.run, weaverengine.RunDeps{}, active)
++		deps := weaverengine.RunDeps{Config: weaverengine.Config{BatchProfile: "no-such-batcher"}}
++		p := NewWeaverProducer("Weaver", configengine.Dirs{Anchor: anchorPath}, fake.run, deps, active)
+ 		pointer := shedfake.RequireOutcome(t, p, shedengine.Stuck)
+ 		if !strings.HasPrefix(pointer.Reason, batchifierReasonPrefix) {
+ 			t.Errorf("Call() Reason = %q; want the batchifier prefix", pointer.Reason)
+ 		}
++		const wayForward = "way forward: fix weaver.batch_profile or the batcher.yaml profile it names, then re-step"
++		if !strings.Contains(pointer.Reason, wayForward) {
++			t.Errorf("Call() Reason = %q; want it to contain %q", pointer.Reason, wayForward)
++		}
+ 		if len(fake.receivedDeps) != 0 {
+ 			t.Errorf("fake runner was called %d time(s); want 0", len(fake.receivedDeps))
+ 		}
+diff --git a/internal/loomshed/webster.go b/internal/loomshed/webster.go
+index 26ca89287..0ef824914 100644
+--- a/internal/loomshed/webster.go
++++ b/internal/loomshed/webster.go
+@@ -1,4 +1,4 @@
+-// webster.go holds the lazy Webster producer, which resolves the active batchifier inside Call.
++// webster.go holds the lazy Webster producer, which resolves the batchifier its config names inside Call.
+ // It commits webster's durable run record once the run reports Done.
+ 
+ package loomshed
+@@ -16,20 +16,22 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
+-// batchifierReasonPrefix opens the Stuck reason of every row that resolves the active batchifier,
++// batchifierReasonPrefix opens the Stuck reason of every row that resolves its batchifier,
+ // so each row words the fault the same way; the error text follows.
+-const batchifierReasonPrefix = "active batchifier did not resolve: "
++const batchifierReasonPrefix = "batchifier did not resolve: "
+ 
+ // batchifierWayForward closes the Stuck reason with the next step for the operator.
+-// The fault sits in batcher.yaml, so that is where the operator fixes it.
+-var batchifierWayForward = "; way forward: fix batcher.yaml (" + configengine.KeyName("batcher", "active") + " or the profile it names), then re-step"
++// The fault sits in the implementer's profile choice or in batcher.yaml, so the step names both.
++func batchifierWayForward(chooser string) string {
++	return "; way forward: fix " + chooser + " or the batcher.yaml profile it names, then re-step"
++}
+ 
+ // websterProducer is the lazy Webster producer.
+-// It resolves the active batchifier on every Call and then delegates to shedadapters.WebsterProducer.
++// It resolves the batchifier webster.yaml names on every Call and then delegates to shedadapters.WebsterProducer.
+ //
+ // The batchifier is resolved at the start of every Call rather than at construction:
+ // a resumed run re-resolves it in the new process,
+-// and a config edited after an earlier load is the config Webster partitions the plan with.
++// and a batcher.yaml edited after an earlier load is the config Webster partitions the plan with.
+ type websterProducer struct {
+ 	name   string
+ 	dirs   configengine.Dirs
+@@ -42,7 +44,8 @@ type websterProducer struct {
+ var _ shedengine.ShedProducer = (*websterProducer)(nil)
+ 
+ // NewWebsterProducer returns a producer identified as name.
+-// On every Call it runs the implementer guard over active and resolves the active batchifier from dirs.
++// On every Call it runs the implementer guard over active.
++// It also resolves from dirs the batchifier of the profile deps.Config names.
+ // It then drives run with a copy of deps that carries the resolved value; the caller leaves deps.Batcher nil,
+ // and every Call overwrites it.
+ // The commit function commits webster's durable run directory and is invoked once the run reports Done.
+@@ -52,16 +55,17 @@ func NewWebsterProducer(name string, dirs configengine.Dirs, run shedadapters.We
+ 	return &websterProducer{name: name, dirs: dirs, run: run, deps: deps, commit: commit, active: active}
+ }
+ 
+-// resolveActiveBatchifier resolves batcher.Active(dirs) for the row named name.
+-// A batcher.Active error maps to a non-empty stuckReason, never to a returned error, so the run blocks for a human.
++// resolveBatchifier resolves batcher.Named(dirs, profile, chooser) for the row named name.
++// chooser is the full name of the implementer key that named profile.
++// A batcher.Named error maps to a non-empty stuckReason, never to a returned error, so the run blocks for a human.
+ // Stuck with an empty OnStuck persists the run as blocked and returns RunBlocked;
+ // a human resumes the run after fixing the config.
+ // Returning the error would instead persist the run as failed and abort it.
+ // The only returned error is a cancellation, which replaces the verdict.
+-func resolveActiveBatchifier(ctx context.Context, name string, dirs configengine.Dirs) (batcher.Batcher, string, error) {
+-	active, err := batcher.Active(dirs)
++func resolveBatchifier(ctx context.Context, name string, dirs configengine.Dirs, profile, chooser string) (batcher.Batcher, string, error) {
++	resolved, err := batcher.Named(dirs, profile, chooser)
+ 	if err == nil {
+-		return active, "", nil
++		return resolved, "", nil
+ 	}
+ 	if cerr := cancelErr(ctx, name); cerr != nil {
+ 		return nil, "", cerr
+@@ -71,15 +75,16 @@ func resolveActiveBatchifier(ctx context.Context, name string, dirs configengine
+ 	// The fault reaches the row only when the config changed after an earlier check passed,
+ 	// and an operator would not guess that without being told.
+ 	// The cause is returned as the row's reason, which reaches the persisted error and activity.wait, and also logged.
+-	logger.Warn("loomshed: active batchifier did not resolve", "producer", name, "anchorPath", dirs.Anchor, "cause", err)
+-	return nil, batchifierReasonPrefix + err.Error() + batchifierWayForward, nil
++	logger.Warn("loomshed: batchifier did not resolve", "producer", name, "anchorPath", dirs.Anchor, "profile", profile, "cause", err)
++	return nil, batchifierReasonPrefix + err.Error() + batchifierWayForward(chooser), nil
+ }
+ 
+-// Call implements shedengine.ShedProducer: it runs the implementer guard, resolves the active batchifier itself, fills
+-// the resolved value into a copy of w.deps, constructs a shedadapters.WebsterProducer over the
+-// result, and delegates to that producer's own Call.
++// Call implements shedengine.ShedProducer.
++// It runs the implementer guard and resolves the batchifier itself.
++// It then fills the resolved value into a copy of w.deps.
++// It constructs a shedadapters.WebsterProducer over that copy and delegates to the producer's own Call.
+ //
+-// A guard refusal and a batcher.Active error each map to shedengine.Stuck, never to a returned error,
++// A guard refusal and a batcher.Named error each map to shedengine.Stuck, never to a returned error,
+ // so the run blocks for a human and nothing is spawned.
+ // A guard wiring fault is a returned error.
+ func (w *websterProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
+@@ -98,7 +103,7 @@ func (w *websterProducer) Call(ctx context.Context) (shedengine.Outcome, shedeng
+ 		return shedengine.Stuck, shedengine.OutputPointer{Reason: reason}, nil
+ 	}
+ 
+-	active, stuckReason, err := resolveActiveBatchifier(ctx, w.name, w.dirs)
++	resolved, stuckReason, err := resolveBatchifier(ctx, w.name, w.dirs, w.deps.Config.BatchProfile, websterengine.BatchProfileKeyName())
+ 	if err != nil {
+ 		return "", shedengine.OutputPointer{}, err
+ 	}
+@@ -107,7 +112,7 @@ func (w *websterProducer) Call(ctx context.Context) (shedengine.Outcome, shedeng
+ 	}
+ 
+ 	deps := w.deps
+-	deps.Batcher = active
++	deps.Batcher = resolved
+ 
+ 	outcome, pointer, err := shedadapters.NewWebsterProducer(w.name, w.run, deps).Call(ctx)
+ 	if err != nil || outcome != shedengine.Done {
+diff --git a/internal/loomshed/webster_test.go b/internal/loomshed/webster_test.go
+index 24a8084df..88599e757 100644
+--- a/internal/loomshed/webster_test.go
++++ b/internal/loomshed/webster_test.go
+@@ -47,9 +47,9 @@ func (f *fakeWebsterRun) run(deps websterengine.RunDeps, _ websterengine.RunOpti
+ 
+ func TestWebsterProducer_Call(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	t.Run("BatcherActiveErrorMapsToStuckNotError", func(t *testing.T) {
++	t.Run("BatcherErrorMapsToStuckNotError", func(t *testing.T) {
+ 		anchorPath := t.TempDir()
+-		writeBatcherConfig(t, anchorPath, "active: [not valid yaml\n")
++		writeBatcherConfig(t, anchorPath, "profiles: [not valid yaml\n")
+ 
+ 		fake := &fakeWebsterRun{}
+ 		p := NewWebsterProducer("Webster", configengine.Dirs{Anchor: anchorPath}, fake.run, websterengine.RunDeps{}, func() error { return nil }, weaverengine.ActiveDeps{AnchorRoot: anchorPath})
+@@ -58,13 +58,12 @@ func TestWebsterProducer_Call(t *testing.T) {
+ 			t.Errorf("Call() Reason = %q; want the batchifier prefix", pointer.Reason)
+ 		}
+ 		if len(fake.receivedDeps) != 0 {
+-			t.Errorf("fake runner was called %d time(s); want 0 -- a batcher.Active error must never reach run", len(fake.receivedDeps))
++			t.Errorf("fake runner was called %d time(s); want 0 -- a batcher.Named error must never reach run", len(fake.receivedDeps))
+ 		}
+ 	})
+ 
+ 	t.Run("SuccessfulResolutionReachesRunnerWithNonNilBatcher", func(t *testing.T) {
+ 		anchorPath := t.TempDir()
+-		writeBatcherConfig(t, anchorPath, `active: "identity"`+"\n")
+ 
+ 		fake := &fakeWebsterRun{}
+ 		p := NewWebsterProducer("Webster", configengine.Dirs{Anchor: anchorPath}, fake.run, websterengine.RunDeps{}, func() error { return nil }, weaverengine.ActiveDeps{AnchorRoot: anchorPath})
+@@ -73,7 +72,7 @@ func TestWebsterProducer_Call(t *testing.T) {
+ 			t.Fatalf("fake runner was called %d time(s); want 1", len(fake.receivedDeps))
+ 		}
+ 		if fake.receivedDeps[0].Batcher == nil {
+-			t.Fatal("run() received a nil Batcher; want the resolved active batchifier")
++			t.Fatal("run() received a nil Batcher; want the resolved batchifier")
+ 		}
+ 		if got, want := fake.receivedDeps[0].Batcher.Name(), batcher.DefaultName; got != want {
+ 			t.Errorf("run() received Batcher.Name() = %q; want %q", got, want)
+@@ -82,14 +81,13 @@ func TestWebsterProducer_Call(t *testing.T) {
+ 
+ 	t.Run("NoCachedValue_SecondCallObservesMutatedConfig", func(t *testing.T) {
+ 		anchorPath := t.TempDir()
+-		writeBatcherConfig(t, anchorPath, `active: "identity"`+"\n")
+ 
+ 		fake := &fakeWebsterRun{}
+ 		p := NewWebsterProducer("Webster", configengine.Dirs{Anchor: anchorPath}, fake.run, websterengine.RunDeps{}, func() error { return nil }, weaverengine.ActiveDeps{AnchorRoot: anchorPath})
+ 
+ 		shedfake.RequireOutcome(t, p, shedengine.Done)
+ 
+-		writeBatcherConfig(t, anchorPath, `active: "no-such-batcher"`+"\n")
++		writeBatcherConfig(t, anchorPath, "profiles: [not valid yaml\n")
+ 
+ 		outcome2, _, err := p.Call(context.Background())
+ 		if err != nil {
+@@ -102,7 +100,6 @@ func TestWebsterProducer_Call(t *testing.T) {
+ 
+ 	t.Run("WeaversBegunBatchesStopTheRowBeforeTheRunner", func(t *testing.T) {
+ 		anchorPath := t.TempDir()
+-		writeBatcherConfig(t, anchorPath, `active: "identity"`+"\n")
+ 		plantWeaverBegun(t, anchorPath)
+ 
+ 		fake := &fakeWebsterRun{}
+@@ -118,7 +115,6 @@ func TestWebsterProducer_Call(t *testing.T) {
+ 
+ 	t.Run("CancelledContextReturnsErrorNotVerdict", func(t *testing.T) {
+ 		anchorPath := t.TempDir()
+-		writeBatcherConfig(t, anchorPath, `active: "identity"`+"\n")
+ 
+ 		ctx, cancel := context.WithCancel(context.Background())
+ 		cancel()
+@@ -159,7 +155,6 @@ func TestWebsterProducer_CommitsTheRunRecordOnDoneOnly(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			anchorPath := t.TempDir()
+-			writeBatcherConfig(t, anchorPath, `active: "identity"`+"\n")
+ 
+ 			commits := 0
+ 			commit := func() error {
+@@ -195,7 +190,6 @@ func TestWebsterProducer_CommitsTheRunRecordOnDoneOnly(t *testing.T) {
+ func TestWebsterProducer_PassesStuckReasonThrough(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	anchorPath := t.TempDir()
+-	writeBatcherConfig(t, anchorPath, `active: "identity"`+"\n")
+ 
+ 	run := func(websterengine.RunDeps, websterengine.RunOptions) (websterengine.RunResult, error) {
+ 		return websterengine.RunResult{Outcome: "stuck", StuckReason: "batch 03 exhausted recovery"}, nil
+diff --git a/internal/preflightshed/doc.go b/internal/preflightshed/doc.go
+index aad8ae1ec..a2310a530 100644
+--- a/internal/preflightshed/doc.go
++++ b/internal/preflightshed/doc.go
+@@ -18,7 +18,7 @@
+ //
+ // The wiring tells NewPreflightWithChecks optional checks, which run after the reconcile and before the check,
+ // so a fault they find stops the run before any agent row.
+-// A recipe that holds an Implementer row gets a batcher check, which loads `batcher.yaml`.
++// A recipe that holds an Implementer row gets a batcher check of both implementers' batch profiles in `batcher.yaml`.
+ // A stale file in any layer stops the run, and a retired key names the way forward its layer file calls for.
+ // A recipe whose writer row runs a seat table gets a stencils check, which refuses a stencil marker no value fills.
+ // A recipe that holds a Drift-Baseline row gets a drift check, which refuses a command a Drift row would refuse.
+diff --git a/internal/preflightshed/preflight.go b/internal/preflightshed/preflight.go
+index 92ce128b1..6f6700cd2 100644
+--- a/internal/preflightshed/preflight.go
++++ b/internal/preflightshed/preflight.go
+@@ -10,7 +10,6 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+-	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/hubreconcile"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -66,7 +65,7 @@ func wayForward(report preflight.Report) string {
+ // Checks holds the optional checks the Preflight row runs after the hub reconcile and before preflight.Check.
+ // They run in field order, and a nil field runs no check.
+ type Checks struct {
+-	// Batcher loads batcher.yaml.
++	// Batcher loads batcher.yaml and resolves each implementer's batch profile in it.
+ 	// A failure makes the row stuck, with the batchifier reason and the way forward its error calls for.
+ 	Batcher func() error
+ 	// Stencils composes the recipe's seat tables.
+@@ -93,11 +92,12 @@ type preflightProducer struct {
+ var _ shedengine.ShedProducer = (*preflightProducer)(nil)
+ 
+ // batchifierReasonPrefix leads the stuck reason of a failed batcher check; the error text follows.
+-const batchifierReasonPrefix = "active batchifier did not resolve: "
++const batchifierReasonPrefix = "batchifier did not resolve: "
+ 
+ // batchifierWayForward closes the batchifier reason;
+-// the fault is in batcher.yaml, so the operator fixes it there.
+-var batchifierWayForward = "; way forward: fix batcher.yaml (" + configengine.KeyName("batcher", "active") + " or the profile it names), then re-step"
++// the fault is in batcher.yaml or in an implementer's profile choice, so the step names both.
++var batchifierWayForward = "; way forward: fix batcher.yaml, or the implementer key (" +
++	strings.Join(batcher.ChoiceKeyNames(), " or ") + ") whose profile the error names, then re-step"
+ 
+ // retiredKeyWayForward completes the way forward that a retired-key error already ends with.
+ // The error's own text names the reconcile that removes the key from a worktree or local file,
+diff --git a/internal/preflightshed/preflight_test.go b/internal/preflightshed/preflight_test.go
+index 808a6a3b9..1d8893569 100644
+--- a/internal/preflightshed/preflight_test.go
++++ b/internal/preflightshed/preflight_test.go
+@@ -95,7 +95,7 @@ func TestPreflight_BatcherCheck(t *testing.T) {
+ 			name:       "FailingCheckIsStuckWithTheBatchifierReason",
+ 			check:      func(context.CancelFunc) func() error { return func() error { return plainErr } },
+ 			failure:    plainErr,
+-			wantReason: batchifierReasonPrefix + plainErr.Error() + batchifierWayForward,
++			wantReason: batchifierReasonPrefix + plainErr.Error() + "; way forward: fix batcher.yaml, or the implementer key (webster.batch_profile or weaver.batch_profile) whose profile the error names, then re-step",
+ 		},
+ 		{
+ 			name:       "RetiredKeyClosesWithTheReconcileHandOff",
+@@ -242,7 +242,7 @@ func TestPreflight_StencilsCheck(t *testing.T) {
+ 				return Checks{Batcher: failWith(batcherErr), Stencils: failWith(stencilsErr)}
+ 			},
+ 			failure:    batcherErr,
+-			wantReason: batchifierReasonPrefix + batcherErr.Error() + batchifierWayForward,
++			wantReason: batchifierReasonPrefix + batcherErr.Error() + "; way forward: fix batcher.yaml, or the implementer key (webster.batch_profile or weaver.batch_profile) whose profile the error names, then re-step",
+ 		},
+ 		{
+ 			name:       "FailingDriftCheckIsStuckWithTheDriftReason",
+diff --git a/internal/shedrecipe/fixture_test.go b/internal/shedrecipe/fixture_test.go
+index f4baa7f69..f6f07c857 100644
+--- a/internal/shedrecipe/fixture_test.go
++++ b/internal/shedrecipe/fixture_test.go
+@@ -290,6 +290,7 @@ func newTestEnv(t *testing.T) Env {
+ 		Burler:             &shedfake.BurlerHalfRunner{},
+ 		Seats:              &shedfake.SeatRunner{},
+ 		Models: modelspec.Registry{
++			"haiku":  {Engine: "claude", Model: "claude-haiku-test"},
+ 			"opus":   {Engine: "claude", Model: "claude-opus-test"},
+ 			"sonnet": {Engine: "claude", Model: "claude-sonnet-test"},
+ 		},
+diff --git a/internal/weaverengine/config.go b/internal/weaverengine/config.go
+index 6c9f550d3..dfd620c19 100644
+--- a/internal/weaverengine/config.go
++++ b/internal/weaverengine/config.go
+@@ -8,6 +8,7 @@ import (
+ 	_ "embed"
+ 	"fmt"
+ 
++	"github.com/Knatte18/loomyard/internal/batcher"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -29,6 +30,13 @@ type Config struct {
+ 	FixerTimeoutMin int `yaml:"fixer_timeout_min"`
+ 	// VerifyGate is the gate key of the plan-level verify Weaver's Done rests on.
+ 	VerifyGate string `yaml:"verify_gate"`
++	// BatchProfile names the batcher.yaml profile Weaver groups its cards with; empty means one card per batch.
++	BatchProfile string `yaml:"batch_profile"`
++}
++
++// BatchProfileKeyName returns the full name of the weaver.yaml key naming Weaver's batch profile.
++func BatchProfileKeyName() string {
++	return keyName(batcher.ChoiceKey)
+ }
+ 
+ // ConfigTemplate returns the default YAML template for weaver configuration.
+@@ -53,6 +61,7 @@ func ConfigSpec() configengine.Spec {
+ 			"attempt_timeout_min": configengine.CategoryNone,
+ 			"fixer_timeout_min":   configengine.CategoryNone,
+ 			"verify_gate":         configengine.CategoryGuard,
++			batcher.ChoiceKey:     configengine.CategoryNone,
+ 		},
+ 		OpenMaps: ConfigOpenMaps(),
+ 	}
+diff --git a/internal/weaverengine/config_test.go b/internal/weaverengine/config_test.go
+index eab9bca42..2d0aab3b7 100644
+--- a/internal/weaverengine/config_test.go
++++ b/internal/weaverengine/config_test.go
+@@ -36,10 +36,11 @@ func TestLoadConfig(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	templateDefaults := weaverengine.Config{
+-		Ladder:            []string{"sonnet[medium]", "opus[medium]", "opus[high]"},
++		Ladder:            []string{"haiku[medium]", "sonnet[medium]", "opus[high]"},
+ 		AttemptTimeoutMin: 90,
+ 		FixerTimeoutMin:   60,
+ 		VerifyGate:        "webster",
++		BatchProfile:      "identity",
+ 	}
+ 	tests := []struct {
+ 		name       string
+@@ -51,7 +52,7 @@ func TestLoadConfig(t *testing.T) {
+ 		{
+ 			name: "an absent key loads the template default",
+ 			body: "fixer_timeout_min: 30\n",
+-			want: weaverengine.Config{Ladder: templateDefaults.Ladder, AttemptTimeoutMin: 90, FixerTimeoutMin: 30, VerifyGate: "webster"},
++			want: weaverengine.Config{Ladder: templateDefaults.Ladder, AttemptTimeoutMin: 90, FixerTimeoutMin: 30, VerifyGate: "webster", BatchProfile: "identity"},
+ 		},
+ 		{name: "an unparseable ladder spec names the key", body: "ladder:\n  - \"opus \"\n", wantErrKey: "ladder"},
+ 		{name: "a zero attempt_timeout_min names the key", body: "attempt_timeout_min: 0\n", wantErrKey: "attempt_timeout_min"},
+@@ -98,6 +99,7 @@ func TestResolveLadder(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	registry := modelspec.Registry{
++		"haiku":  {Engine: "claude", Model: "haiku"},
+ 		"sonnet": {Engine: "claude", Model: "sonnet"},
+ 		"opus":   {Engine: "claude", Model: "opus"},
+ 	}
+@@ -113,8 +115,8 @@ func TestResolveLadder(t *testing.T) {
+ 			t.Fatalf("ResolveLadder() error = %v; want nil", err)
+ 		}
+ 		want := []shuttleengine.ModelChoice{
++			{Engine: "claude", Model: "haiku", Effort: "medium"},
+ 			{Engine: "claude", Model: "sonnet", Effort: "medium"},
+-			{Engine: "claude", Model: "opus", Effort: "medium"},
+ 			{Engine: "claude", Model: "opus", Effort: "high"},
+ 		}
+ 		if !reflect.DeepEqual(got, want) {
+diff --git a/internal/weaverengine/doc.go b/internal/weaverengine/doc.go
+index 108ed10a1..a34bdeab9 100644
+--- a/internal/weaverengine/doc.go
++++ b/internal/weaverengine/doc.go
+@@ -8,6 +8,8 @@
+ // `weaver.fixer_timeout_min` is the minutes a plan-level verify fixer may run.
+ // `weaver.verify_gate` is the gate key of the plan-level verify its Done rests on.
+ // The local override layer cannot change `weaver.verify_gate`, since a narrower key would hollow that guard.
++// `weaver.batch_profile` names the batcher.yaml profile that groups the cards into batches;
++// the template names identity, one card per batch, and its ladder starts on Haiku, which a one-card session suits.
+ //
+ // Weaver's durable run directory is `_lym/weaver/`.
+ // It holds the state file, the per-attempt reports, `journal.md`, `summary.md` and `outcome.yaml`.
+diff --git a/internal/weaverengine/template.yaml b/internal/weaverengine/template.yaml
+index 0c3a14e5b..825943da8 100644
+--- a/internal/weaverengine/template.yaml
++++ b/internal/weaverengine/template.yaml
+@@ -1,7 +1,8 @@
+-ladder:  # model-specs a batch attempt climbs in order, one rung per failed attempt; Claude-only by default
++ladder:  # model-specs a batch attempt climbs in order, one rung per failed attempt; Claude-only by default, led by Haiku since a one-card batch keeps its session small
++  - haiku[medium]
+   - sonnet[medium]
+-  - opus[medium]
+   - opus[high]
+ attempt_timeout_min: 90  # minutes from spawn, or from an attach after a crash, at which a batch attempt times out, gate waits and fixers included
+ fixer_timeout_min: 60  # minutes after spawn at which the plan-level verify fixer strand classifies dead
+ verify_gate: webster  # gate key of the plan-level verify Weaver's Done rests on
++batch_profile: identity  # profile under batcher.profiles that groups Weaver's cards into batches; identity, one card per batch, needs no estimator, since a Weaver session pays no inherited start and its cost grows with batch length
+diff --git a/internal/webstercli/cli_test.go b/internal/webstercli/cli_test.go
+index 915be54a8..f1ea95424 100644
+--- a/internal/webstercli/cli_test.go
++++ b/internal/webstercli/cli_test.go
+@@ -935,7 +935,7 @@ func TestStatusCmd(t *testing.T) {
+ var fakeDigest = websterengine.Digest{Batch: "01-first", Status: websterengine.DigestStatusDone}
+ 
+ // newRunTestCLI returns a newTestCLI CLI with the identity batcher selected.
+-// PersistentPreRunE selects that batcher for an empty active: value.
++// PersistentPreRunE selects that batcher for an empty or identity batch_profile value.
+ // The one-card plan is seeded too.
+ func newRunTestCLI(t *testing.T) *websterCLI {
+ 	t.Helper()
+diff --git a/internal/webstercli/rebaseline.go b/internal/webstercli/rebaseline.go
+index a3a128da1..af2dcdf16 100644
+--- a/internal/webstercli/rebaseline.go
++++ b/internal/webstercli/rebaseline.go
+@@ -25,7 +25,7 @@ func (c *websterCLI) rebaselineCmd() *cobra.Command {
+ 		Long: `rebaseline accepts the plan on disk as the run's plan after a mid-run edit,
+ keeping every batch record.
+ Batches up to the last begun one stay as recorded; the cards after them are
+-re-batched by the active batcher.yaml profile.
++re-batched by the batcher.yaml profile webster.batch_profile names.
+ It refuses, leaving state.json untouched, when the edit changes the cards of a
+ batch the run already begun (a begun card's content counts, not only its id),
+ or removes such a batch; the way forward then is
+diff --git a/internal/webstercli/validate.go b/internal/webstercli/validate.go
+index 4ead4c947..258810ef7 100644
+--- a/internal/webstercli/validate.go
++++ b/internal/webstercli/validate.go
+@@ -14,7 +14,7 @@
+ // validate surfaces that emptiness through the findings set rather than a distinct check,
+ // since a zero-card plan already fails planparser's index-file-consistency checks.
+ // With --batches the ok envelope also carries "profile" and "batches":
+-// the fresh partition the active batchifier forms for the plan.
++// the fresh partition the profile webster.batch_profile names forms for the plan.
+ // Each batch lists its card numbers and estimated peak context.
+ // It is computed without state, so it shows what a fresh run would form even while a run holds its recorded partition.
+ package webstercli
+@@ -163,9 +163,10 @@ The checked cards follow the run's progress, reported under "scope":
+ "whole-plan" before any batch is begun, approval gate included, and "pending"
+ once one is, leaving out the cards of begun batches.
+ 
+---batches adds "profile", the active batchifier's name, and "batches", the
+-partition it forms for the plan, one {"cards": [card numbers], "estimate":
+-peak context} per batch in run order, formed fresh as a new run would.
++--batches adds "profile", the name of the batchifier of the profile
++webster.batch_profile names, and "batches", the partition it forms for the
++plan, one {"cards": [card numbers], "estimate": peak context} per batch in run
++order, formed fresh as a new run would.
+ 
+ Examples:
+   lym webster validate
+@@ -284,6 +285,6 @@ Examples:
+ 		},
+ 	}
+ 
+-	cmd.Flags().BoolVar(&showBatches, "batches", false, "also print the active batchifier's profile and the partition it forms for the plan")
++	cmd.Flags().BoolVar(&showBatches, "batches", false, "also print the batchifier of the profile webster.batch_profile names and the partition it forms for the plan")
+ 	return cmd
+ }
+diff --git a/internal/webstercli/verbs_test.go b/internal/webstercli/verbs_test.go
+index c35531968..ac0050d00 100644
+--- a/internal/webstercli/verbs_test.go
++++ b/internal/webstercli/verbs_test.go
+@@ -131,7 +131,7 @@ func newVerbsFixture(t *testing.T) *verbsFixture {
+ 	}
+ 
+ 	// The default (empty) batcher name resolves to the identity batchifier.
+-	// PersistentPreRunE would resolve the same batcher via Active and store it on c.batcher.
++	// PersistentPreRunE would resolve the same batcher from webster.yaml's batch_profile and store it on c.batcher.
+ 	// This fixture bypasses that step along with the rest of PersistentPreRunE.
+ 	activeBatcher := batcher.Identity()
+ 
+@@ -1538,7 +1538,7 @@ func TestRunCmd_DiedMasterNotesExpiredShellOutcome(t *testing.T) {
+ 
+ // seedPersistentPreRunFixture returns a fresh real hub, built at anchor ("." or "backend").
+ // It seeds shuttle, reed, webster and batcher config.
+-// The batcher.yaml content is caller-supplied, so a test can override its active: key.
++// The batcher.yaml content is caller-supplied, so a test can override its profiles.
+ // Tests that use it drive Command()'s real PersistentPreRunE, never a hand-built *websterCLI literal.
+ // Load-time batcher selection is wired in PersistentPreRunE.
+ // Callers pass h.PrimeWorktree() (unanchored) or h.Location.AnchorPath() (anchored) to clihelp.ExecuteIn.
+@@ -1563,15 +1563,23 @@ func seedPersistentPreRunConfig(t *testing.T, h *hubforge.Hub, batcherConfig str
+ 	})
+ }
+ 
++// seedWebsterBatchProfile rewrites h's webster.yaml as the template with batch_profile set to profile.
++func seedWebsterBatchProfile(t *testing.T, h *hubforge.Hub, profile string) {
++	t.Helper()
++	hubforge.SeedConfig(t, h, map[string]string{
++		"webster": strings.Replace(websterengine.ConfigTemplate(), "batch_profile: wide", "batch_profile: "+profile, 1),
++	})
++}
++
+ // TestPersistentPreRunE_BatcherSelection proves the load-time batcher selection.
+-// PersistentPreRunE wires it through batcher.Active(baseDir).
++// PersistentPreRunE resolves the profile webster.yaml's batch_profile names under batcher.yaml's profiles.
+ // It runs through the `status` verb, which never touches the batcher itself.
+-// The test uses one hub whose batcher.yaml each step rewrites.
+-// An active: key naming no profile is a fail-fast gate: it aborts before any verb's RunE runs,
+-// and the output.Err envelope names batcher.yaml and the bad key.
++// The test uses one hub whose config each step rewrites.
++// A batch_profile naming no profile is a fail-fast gate: it aborts before any verb's RunE runs,
++// and the output.Err envelope names batcher.yaml, the key and the bad name.
+ // A rebaseline under a profile with a negative coefficient is refused the same way,
+ // and it leaves state.json byte-identical.
+-// The template's default active: key resolves its wide profile,
++// The template's default batch_profile resolves its wide profile,
+ // so the command proceeds through the rest of PersistentPreRunE into the verb's own RunE.
+ // A last step drives the config-load refusals of batcher.yaml and webster.yaml.
+ // Broken content, including a retired key whose way forward is the reconcile, carries `config_invalid: true`.
+@@ -1585,7 +1593,8 @@ func TestPersistentPreRunE_BatcherSelection(t *testing.T) {
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 
+ 	if !t.Run("unknown batcher fails fast", func(t *testing.T) {
+-		seedPersistentPreRunConfig(t, h, strings.Replace(batcher.ConfigTemplate(), `active: "wide"`, `active: "bogus"`, 1))
++		seedPersistentPreRunConfig(t, h, batcher.ConfigTemplate())
++		seedWebsterBatchProfile(t, h, "bogus")
+ 
+ 		var out strings.Builder
+ 		exitCode := clihelp.ExecuteIn(Command(), h.PrimeWorktree(), &out, []string{"status"})
+@@ -1599,7 +1608,7 @@ func TestPersistentPreRunE_BatcherSelection(t *testing.T) {
+ 		}
+ 		// The message is JSON-encoded, so its literal quotes appear as \".
+ 		// Match the substrings separately, not the raw Go-quoted form.
+-		for _, want := range []string{"batcher.yaml did not load", "bogus", "way forward: fix batcher.yaml under _lym/config"} {
++		for _, want := range []string{"batcher.yaml did not load", "webster.batch_profile", "bogus", "names no profile under batcher.profiles", "way forward: fix batcher.yaml, or webster.batch_profile where it names no profile, under _lym/config"} {
+ 			if !strings.Contains(got, want) {
+ 				t.Errorf("output missing %q; got %q", want, got)
+ 			}
+@@ -1676,7 +1685,7 @@ func TestPersistentPreRunE_BatcherSelection(t *testing.T) {
+ 					seedPersistentPreRunConfig(t, h, strings.Replace(batcher.ConfigTemplate(), "fork_messages: 4", "fork_messages: -1", 1))
+ 				},
+ 				wantConfig:   true,
+-				wantContains: []string{"batcher.yaml did not load", "fork_messages", "way forward: fix batcher.yaml under _lym/config, then re-run the verb"},
++				wantContains: []string{"batcher.yaml did not load", "fork_messages", "way forward: fix batcher.yaml, or webster.batch_profile where it names no profile, under _lym/config, then re-run the verb"},
+ 			},
+ 			{
+ 				name: "a batcher profile carrying master_base",
+diff --git a/internal/webstercli/wiring.go b/internal/webstercli/wiring.go
+index 8d85dc215..2769175e6 100644
+--- a/internal/webstercli/wiring.go
++++ b/internal/webstercli/wiring.go
+@@ -139,7 +139,7 @@ func (c *websterCLI) wireHub(loc *lymcwd.Location, stencilsDir, planDir, targetD
+ 	if err != nil {
+ 		return configLoadError("webster.yaml", err)
+ 	}
+-	activeBatcher, err := batcher.Active(fabricengine.ConfigDirs(loc))
++	activeBatcher, err := batcher.Named(fabricengine.ConfigDirs(loc), websterCfg.BatchProfile, websterengine.BatchProfileKeyName())
+ 	if err != nil {
+ 		return configLoadError("batcher.yaml", err)
+ 	}
+@@ -313,7 +313,7 @@ func (c *websterCLI) wireStandalone(cwd, stencilsDir, planDir, targetDirFlag str
+ 	if err != nil {
+ 		return configLoadError("webster.yaml", err)
+ 	}
+-	activeBatcher, err := batcher.Active(configengine.Dirs{Anchor: res.StateDir})
++	activeBatcher, err := batcher.Named(configengine.Dirs{Anchor: res.StateDir}, websterCfg.BatchProfile, websterengine.BatchProfileKeyName())
+ 	if err != nil {
+ 		return configLoadError("batcher.yaml", err)
+ 	}
+@@ -405,7 +405,12 @@ func configLoadError(file string, cause error) error {
+ 		// The retired-key cause already ends in its own way forward.
+ 		return configLoadRefusal{message: fmt.Sprintf("webster: %s did not load: %v, then re-run the verb", file, cause), invalid: true, cause: cause}
+ 	case errors.Is(cause, configengine.ErrInvalid):
+-		return configLoadRefusal{message: fmt.Sprintf("webster: %s did not load: %v; way forward: fix %s under _lym/config, then re-run the verb", file, cause, file), invalid: true, cause: cause}
++		fix := file
++		// A batcher.yaml refusal may be the fault of the webster.yaml key that names the profile.
++		if file == "batcher.yaml" {
++			fix = "batcher.yaml, or " + websterengine.BatchProfileKeyName() + " where it names no profile,"
++		}
++		return configLoadRefusal{message: fmt.Sprintf("webster: %s did not load: %v; way forward: fix %s under _lym/config, then re-run the verb", file, cause, fix), invalid: true, cause: cause}
+ 	default:
+ 		return configLoadRefusal{message: fmt.Sprintf("webster: %s could not be read: %v; way forward: transient, re-run the verb", file, cause), cause: cause}
+ 	}
+diff --git a/internal/webstercli/wiring_test.go b/internal/webstercli/wiring_test.go
+index c7ff8fb62..37e230b4f 100644
+--- a/internal/webstercli/wiring_test.go
++++ b/internal/webstercli/wiring_test.go
+@@ -256,6 +256,9 @@ func TestWire_StandaloneMode(t *testing.T) {
+ 	if c.gateTiers != "none" {
+ 		t.Errorf("c.gateTiers = %q; want none for a target with no gate.yaml", c.gateTiers)
+ 	}
++	if c.batcher == nil || c.batcher.Name() != "wide" {
++		t.Errorf("c.batcher = %v; want the %q batchifier webster.yaml names", c.batcher, "wide")
++	}
+ 	if c.geom.AnchorRoot != stateDir {
+ 		t.Errorf("geom.AnchorRoot = %q; want the derived state directory %q", c.geom.AnchorRoot, stateDir)
+ 	}
+diff --git a/internal/websterengine/config.go b/internal/websterengine/config.go
+index cc96c1b73..e6bcd4e21 100644
+--- a/internal/websterengine/config.go
++++ b/internal/websterengine/config.go
+@@ -9,6 +9,7 @@ package websterengine
+ import (
+ 	"fmt"
+ 
++	"github.com/Knatte18/loomyard/internal/batcher"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"gopkg.in/yaml.v3"
+@@ -39,6 +40,13 @@ type Config struct {
+ 	RecoveryTimeoutMin int `yaml:"recovery_timeout_min"`
+ 	// VerifyGateAttempts is how many attempts the plan-level verify gate gives the Master session before the run stops.
+ 	VerifyGateAttempts int `yaml:"verify_gate_attempts"`
++	// BatchProfile names the batcher.yaml profile Webster groups its cards with; empty means one card per batch.
++	BatchProfile string `yaml:"batch_profile"`
++}
++
++// BatchProfileKeyName returns the full name of the webster.yaml key naming Webster's batch profile.
++func BatchProfileKeyName() string {
++	return keyName(batcher.ChoiceKey)
+ }
+ 
+ // ConfigSpec returns webster's layered-load spec.
+@@ -54,6 +62,7 @@ func ConfigSpec() configengine.Spec {
+ 			"master_timeout_min":   configengine.CategoryNone,
+ 			"recovery_timeout_min": configengine.CategoryNone,
+ 			"verify_gate_attempts": configengine.CategoryNone,
++			batcher.ChoiceKey:      configengine.CategoryNone,
+ 		},
+ 		RetiredKeys: map[string]configengine.Category{
+ 			"kickstart_pack":          configengine.CategoryNone,
+diff --git a/internal/websterengine/config_test.go b/internal/websterengine/config_test.go
+index c7f48a67e..4e66fa296 100644
+--- a/internal/websterengine/config_test.go
++++ b/internal/websterengine/config_test.go
+@@ -90,6 +90,7 @@ func TestLoadConfig(t *testing.T) {
+ 		MasterTimeoutMin:   480,
+ 		RecoveryTimeoutMin: 60,
+ 		VerifyGateAttempts: 2,
++		BatchProfile:       "wide",
+ 	}
+ 	absentKnobs := websterengine.Config{
+ 		Master:             "sonnet",
+@@ -98,6 +99,7 @@ func TestLoadConfig(t *testing.T) {
+ 		MasterTimeoutMin:   480,
+ 		RecoveryTimeoutMin: 60,
+ 		VerifyGateAttempts: 2,
++		BatchProfile:       "wide",
+ 	}
+ 	tests := []struct {
+ 		name string
+@@ -117,6 +119,7 @@ func TestLoadConfig(t *testing.T) {
+ 				MasterTimeoutMin:   120,
+ 				RecoveryTimeoutMin: 30,
+ 				VerifyGateAttempts: 4,
++				BatchProfile:       "wide",
+ 			},
+ 		},
+ 		{
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index 8631cff7a..0788f6e13 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -17,6 +17,7 @@
+ // RenderForkPrompt and RenderRecoveryPrompt take no *planparser.Plan;
+ // both render a card's content from its SourcePath pointer, per the fork-context-hygiene Shared Decision.
+ // internal/batcher groups the plan's flat, unordered cards into execution batches.
++// The profile `webster.batch_profile` names decides the grouping.
+ // internal/webstercli hands the resolved batcher to Run via RunDeps.Batcher.
+ // BatchState is keyed by execution-batch number, not card number:
+ // a grouping batchifier puts several cards in one batch.
+@@ -100,7 +101,7 @@
+ //
+ // A foreign edit an operator means to keep is accepted with `lym webster rebaseline --card NN` (Rebaseline).
+ // It keeps every batch up to the last begun one as recorded.
+-// It regroups the cards after it with the active batchifier, and replaces State.Partition.
++// It regroups the cards after it with the profile webster.batch_profile names, and replaces State.Partition.
+ // The operator names every changed card; a changed card file not named is refused.
+ // A named card of a failed, dead or stuck batch has its CardHashes entry restamped.
+ // A named card of a dead batch or of an in-flight one is also recorded in AmendedCards with Rendered false.
+diff --git a/internal/websterengine/partition.go b/internal/websterengine/partition.go
+index 9e3a02c0c..35d8251a6 100644
+--- a/internal/websterengine/partition.go
++++ b/internal/websterengine/partition.go
+@@ -1,5 +1,6 @@
+ // partition.go resolves the batches every webster verb runs.
+-// It covers the partition the active batchifier forms once per run, and the copy of it that state.json records.
++// It covers the partition the profile webster.batch_profile names forms once per run,
++// and the copy of it that state.json records.
+ // It also covers the fallback for a run that started before partitions were recorded.
+ 
+ package websterengine
+@@ -41,10 +42,10 @@ func batchCards(plan *planparser.Plan, cards []planparser.Card, active batcher.B
+ 
+ // ExecutionBatches returns the batches every webster verb runs, in execution order.
+ // It asserts the order with CheckBatchOrder. The source of the batches depends on the state:
+-//   - with no state, the active batchifier's grouping of the whole plan, the partition validate and first init compute;
++//   - with no state, active's grouping of the whole plan, the partition validate and first init compute;
+ //   - with a recorded partition, its batches mapped onto the current plan's cards by id;
+ //     each keeping its recorded profile and estimate, so a changed size source or start base never regroups the run;
+-//   - with a state that records no partition, the identity batchifier over the whole plan, whatever profile is active;
++//   - with a state that records no partition, the identity batchifier over the whole plan, whatever active is;
+ //     so a run started before partitions were recorded runs on as it started.
+ func ExecutionBatches(plan *planparser.Plan, st *State, active batcher.Batcher, sizes batcher.SizeSource, base batcher.StartBase) ([]batcher.Batch, error) {
+ 	switch {
+diff --git a/internal/websterengine/partition_test.go b/internal/websterengine/partition_test.go
+index 50b4bb179..fa868766c 100644
+--- a/internal/websterengine/partition_test.go
++++ b/internal/websterengine/partition_test.go
+@@ -89,9 +89,9 @@ func (baseBatcher) Batch(_ *planparser.Plan, cards []planparser.Card, _ batcher.
+ }
+ 
+ // TestExecutionBatches asserts the batches each state shape resolves to.
+-// With no state, the active batchifier's grouping applies.
++// With no state, the told batchifier's grouping applies.
+ // A recorded partition keeps its profile and estimate, even after the size source changed.
+-// A state with no partition gets the identity batchifier, whatever batchifier is active.
++// A state with no partition gets the identity batchifier, whatever batchifier is told.
+ func TestExecutionBatches(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -115,7 +115,7 @@ func TestExecutionBatches(t *testing.T) {
+ 		wantStats [][2]any
+ 	}{
+ 		{
+-			name:      "no state returns the active batchifier's grouping",
++			name:      "no state returns the told batchifier's grouping",
+ 			sizes:     linesSizes(10),
+ 			want:      []string{"01-a+02-b+03-c"},
+ 			wantStats: [][2]any{{"size", 7.0}},
+@@ -134,7 +134,7 @@ func TestExecutionBatches(t *testing.T) {
+ 			wantStats: [][2]any{{"size", 7.0}},
+ 		},
+ 		{
+-			name:      "a state without a partition batches with identity while a grouping batchifier is active",
++			name:      "a state without a partition batches with identity while a grouping batchifier is told",
+ 			state:     &websterengine.State{},
+ 			sizes:     linesSizes(10),
+ 			want:      []string{"01-a", "02-b", "03-c"},
+diff --git a/internal/websterengine/rebaseline.go b/internal/websterengine/rebaseline.go
+index 6e035af00..64e2e126b 100644
+--- a/internal/websterengine/rebaseline.go
++++ b/internal/websterengine/rebaseline.go
+@@ -197,7 +197,7 @@ func rebaselineBatches(deps RebaselineDeps) ([]batcher.Batch, bool, error) {
+ 
+ // Rebaseline accepts the on-disk plan as the run's plan without discarding any batch record.
+ // With a recorded partition, it keeps every batch up to the last begun one as recorded.
+-// It re-batches the plan's cards after that batch with the active batchifier,
++// It re-batches the plan's cards after that batch with the batchifier of the profile webster.batch_profile names,
+ // and it replaces State.Partition with the result once every check passes.
+ // Cards added, removed or reordered after the last begun batch are accepted.
+ // It refuses, wrapping ErrRebaselineCardSetChanged, when a begun batch's card set changed in the plan:
+diff --git a/internal/websterengine/rebaseline_test.go b/internal/websterengine/rebaseline_test.go
+index b94bfffd7..9d63907ff 100644
+--- a/internal/websterengine/rebaseline_test.go
++++ b/internal/websterengine/rebaseline_test.go
+@@ -146,7 +146,7 @@ func rebaselineDeps(t *testing.T, planCards []planparser.Card, partition []webst
+ // TestRebaseline_CardSet proves Rebaseline compares each batch's cards up to the last begun one with the edited plan's.
+ // A removed, renumbered, reordered or inserted card at or before the last begun card refuses.
+ // The refusal names the batch, the card and the fresh-restart steps, whether or not the record carries a StartSHA.
+-// Cards after it are re-batched by the active batchifier.
++// Cards after it are re-batched by the told batchifier.
+ // The begun batch keeps its recorded profile and estimate, and the new partition replaces the old only on accept.
+ // A tail whose order breaks a dependency refuses with ErrBatchOrder.
+ // A state without a partition regroups by identity and records none.
+diff --git a/internal/websterengine/runlevel.go b/internal/websterengine/runlevel.go
+index 95d794e5e..be8cc2d60 100644
+--- a/internal/websterengine/runlevel.go
++++ b/internal/websterengine/runlevel.go
+@@ -47,7 +47,7 @@ var masterAwaitedShellPrefixes = []string{"lym webster recover-batch", fixVerify
+ var ErrRunBusy = errors.New("webster: run is already in progress")
+ 
+ // ErrNilBatcher is returned by Run when RunDeps.Batcher was never populated.
+-// webstercli populates it in PersistentPreRunE, which resolves batcher.Active.
++// webstercli populates it in PersistentPreRunE, which resolves the profile webster.batch_profile names.
+ // A nil interface would panic inside Batch instead of surfacing a diagnosable error.
+ var ErrNilBatcher = errors.New("webster: RunDeps.Batcher not populated")
+ 
+@@ -113,7 +113,7 @@ type MasterStarter interface {
+ // Geom is the told Geometry that every path is read from.
+ // RefMatcher is the injected fabric-reference class matcher that CheckParent and CheckFork consult; it is never nil.
+ // Config and Roles carry the loaded configuration and the pre-resolved role-to-model-spec map.
+-// Batcher carries the active batchifier.
++// Batcher carries the batchifier of the profile webster.batch_profile names.
+ type RunDeps struct {
+ 	Starter    MasterStarter
+ 	Stopper    StrandStopper
+@@ -121,7 +121,7 @@ type RunDeps struct {
+ 	ShuttleCfg shuttleengine.Config
+ 	Roles      map[Role]shuttleengine.ModelChoice
+ 	Config     Config
+-	// Batcher is the active batchifier, resolved by the CLI through batcher.Active.
++	// Batcher is the batchifier of the profile Config.BatchProfile names, resolved by the CLI through batcher.Named.
+ 	// webstercli's PersistentPreRunE populates it before Run is called.
+ 	// Run returns ErrNilBatcher when it is nil.
+ 	Batcher    batcher.Batcher
+@@ -497,7 +497,7 @@ func Run(deps RunDeps, opts RunOptions) (_ RunResult, err error) {
+ 	}
+ 
+ 	// The state phase decides which partition the run uses:
+-	// a new state forms one with the active batchifier and records it, and any other state reads its recorded one.
++	// a new state forms one with deps.Batcher and records it, and any other state reads its recorded one.
+ 	sizes := batcher.DiskSizes(deps.Geom.WorktreeRoot)
+ 	var batches []batcher.Batch
+ 	// rebaselineStep is the step the plan refusals name once an auto-rebaseline was accepted, and empty otherwise.
+diff --git a/internal/websterengine/runlevel_test.go b/internal/websterengine/runlevel_test.go
+index 0e052b222..2535f21fa 100644
+--- a/internal/websterengine/runlevel_test.go
++++ b/internal/websterengine/runlevel_test.go
+@@ -1342,7 +1342,7 @@ func TestRun_EntryHousekeeping(t *testing.T) {
+ 						t.Errorf("live state.json still carries the stale fingerprint; want it reinitialized fresh")
+ 					}
+ 					if got := loadRunState(t, fx).Partition; len(got) != 1 || !slices.Equal(got[0].Cards, []string{"01-batch1"}) || got[0].Profile != "identity" {
+-						t.Errorf("reinitialized State.Partition = %+v; want the active batchifier's partition recorded by the --fresh init", got)
++						t.Errorf("reinitialized State.Partition = %+v; want the told batchifier's partition recorded by the --fresh init", got)
+ 					}
+ 
+ 					if _, statErr := os.Stat(reportPath); !os.IsNotExist(statErr) {
+@@ -1681,7 +1681,7 @@ func TestRun_MasterSpawn(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			// The partition is formed once by the active batchifier and recorded before the spawn.
++			// The partition is formed once by the told batchifier and recorded before the spawn.
+ 			name:  "a first init under a grouping batcher records the partition with each batch's profile and estimate",
+ 			cards: 2,
+ 			prepare: func(t *testing.T, fx *runFixture) {
+diff --git a/internal/websterengine/template.yaml b/internal/websterengine/template.yaml
+index 0abef8389..db7191857 100644
+--- a/internal/websterengine/template.yaml
++++ b/internal/websterengine/template.yaml
+@@ -3,4 +3,5 @@ recovery: opus[high]  # model-spec for the cold, fresh recovery strand recover-b
+ self_fix_cap: 2  # max self-fix attempts a forked implementer makes before reporting stuck
+ master_timeout_min: 480  # minutes the Master session's own shuttle spawn is allowed to run; this is the WHOLE-RUN timeout (spanning every batch of the plan and every in-session fork) — never a per-batch timeout; a single Master session drives the whole plan, ending its turn while each backgrounded fork runs
+ recovery_timeout_min: 60  # minutes since spawn after which the cold recovery strand with no report and no live strand classifies dead (dead_reason: timeout); it applies only to recover-batch, whose call blocks until a terminal digest or this timeout
++batch_profile: wide  # profile under batcher.profiles that groups Webster's cards into the batches Merriam forks; a fork inherits Merriam's start, so few large batches pay off
+ verify_gate_attempts: 2  # attempts the plan-level verify gate on Merriam's strand gives Merriam to make the plan's verify pass before the gate stops the run; the last attempt, and one after a fixer that committed nothing, goes to the cold fixer at the webster.recovery model-spec, the others to a fixer fork
