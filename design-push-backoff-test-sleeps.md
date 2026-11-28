@@ -1,6 +1,6 @@
 # boardengine and pairteardown tests stop waiting out the real push backoff
 
-`push-backoff-test-sleeps` · Task · enhancement, testkit, board, landing · running · PR-Review
+`push-backoff-test-sleeps` · Task · enhancement, testkit, board, landing · landing · Finalize
 
 ## Aim
 
