@@ -4,3 +4,5 @@
 {"stop_key":{"current_producer":"Parent-Align","history_length":22,"state":"blocked"},"settler":"parent","action":"hand-back","outcome":"a landing halt: only the orch's resume lifts it","at":"2026-11-28T15:18:36.551221842+01:00"}
 {"stop_key":{"current_producer":"Parent-Align","history_length":22,"state":"blocked"},"settler":"parent","action":"hand-back","outcome":"a landing halt: only the orch's resume lifts it","at":"2026-11-28T15:47:41.639754507+01:00"}
 {"stop_key":{"current_producer":"Code-Bouncer","history_length":28,"state":"awaiting"},"settler":"parent","action":"hand-back","outcome":"an awaiting stop with a parent notice: relay it and hand back","at":"2026-11-28T18:42:54.414101064+01:00"}
+{"stop_key":{"current_producer":"Code-Bouncer","history_length":32,"state":"awaiting"},"settler":"arbiter","action":"spawn","outcome":"arbiter spawned","at":"2026-11-28T19:03:47.149505981+01:00","target":"attempt-2"}
+{"stop_key":{"current_producer":"Code-Bouncer","history_length":32,"state":"awaiting"},"settler":"parent","action":"hand-back","outcome":"the arbiter handed the stop on","at":"2026-11-28T19:03:47.149825448+01:00"}
