@@ -1,6 +1,6 @@
 # A gate call skips a tier already green on the same tree, tier and scope
 
-`gate-reuse-green-tree` · Task · enhancement, gate, landing · running · Drift-Recheck
+`gate-reuse-green-tree` · Task · enhancement, gate, landing · running · Describe
 
 ## Aim
 
