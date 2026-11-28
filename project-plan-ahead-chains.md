@@ -1,9 +1,9 @@
 # P5 Tapestry chains plan the next task while the one before still builds
 
-Rendered 2026-11-28 17:51 UTC; every age below is as of then.
+Rendered 2026-11-28 17:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 5h · Owner `neve`
+[`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 6h · Owner `neve`
 
 ## Aim (operator, 2026-11-28)
 
