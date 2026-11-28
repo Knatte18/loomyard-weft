@@ -1,0 +1,628 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 738565b4c..0a541c95b 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -43,7 +43,7 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
+    so you never start, stop or clean up a batten run on your own.
+    The run opens the operator's terminal window on its worktree, so never open one yourself.
+    The batten run creates the task pair and drives the run inside it.
+-   That inner run is a tapestry, motif, raddle, darn, sampler or hardener, as the entry's `recipe` says.
++   That inner run is a tapestry, jacquard, motif, raddle, darn, sampler or hardener, as the entry's `recipe` says.
+    `motif` is the recipe for a tapestry-sized note: it stores the decision record and leaves a Sketch,
+    which its raddle run splits into board entries once the Sketch is promoted.
+    A project's release is one release of its draft members.
+diff --git a/contracts/orchrole/role-beams.md b/contracts/orchrole/role-beams.md
+index ced40794a..0d7b5da24 100644
+--- a/contracts/orchrole/role-beams.md
++++ b/contracts/orchrole/role-beams.md
+@@ -74,7 +74,7 @@ A project that runs as a task run is no beam, and no repair of its worktree make
+ so it cannot tell them apart.
+ The entry's `kind` does (`lym board get <slug>`, project versus task),
+ and so does the inner run's current producer, read with `lym loom status` in the worktree:
+-a task run's is a tapestry, motif, darn or sampler row, a beam's is Beam-Up or a later pawl row.
++a task run's is a tapestry, jacquard, motif, darn or sampler row, a beam's is Beam-Up or a later pawl row.
+ The way forward is `lym batten cancel <slug> --remove` on the operator's word, then `lym beam create <slug>`.
+ Never repair a run with `lym fabric add`, which gives the wrong run a worktree back.
+ Never delete a worktree directory by hand.
+diff --git a/contracts/orchrole/role-landing-halts.md b/contracts/orchrole/role-landing-halts.md
+index e0989f1bb..3dbace463 100644
+--- a/contracts/orchrole/role-landing-halts.md
++++ b/contracts/orchrole/role-landing-halts.md
+@@ -30,7 +30,8 @@ Never answer one with a goto to Plan-Bouncer, since the plan does not change.
+   Either accept the change as it stands or have the findings fixed on the task branch by the run's agents.
+   Accepting is `lym loom circling accept <slug>`, which writes those findings into the change description.
+   Then run `lym loom resume`, which without an acceptance runs the fix reviews afresh.
+-- **A fixer that escalated a decision** on a tapestry, darn or sampler run halts with the landing-escalate prefix instead.
++- **A fixer that escalated a decision** halts with the landing-escalate prefix instead.
++  This holds on a tapestry, jacquard, darn or sampler run.
+   The arbiter judges it first, so it reaches you only as the arbiter's hand-on.
+   Record the deciding decision with `lym loom decision add`, then `lym loom resume`.
+   Once the task's scope is closed, as for a Parent-Align stop, file the call as a board note instead,
+diff --git a/contracts/specs/landing-fixer-report-spec.md b/contracts/specs/landing-fixer-report-spec.md
+index c1093a0c2..3a2c056f3 100644
+--- a/contracts/specs/landing-fixer-report-spec.md
++++ b/contracts/specs/landing-fixer-report-spec.md
+@@ -28,7 +28,7 @@ An empty section is its heading with no bullet under it.
+ - `fixed` — the fixer made every change the failure needed, and the row goes on to re-check.
+ - `escalate` — a parent change conflicts with a decision of the record, which the fixer does not settle;
+   the row halts with the `## Conflict` text:
+-  to the arbiter first on a tapestry, darn or sampler run, and to the orch on a pawl run.
++  to the arbiter first on a tapestry, jacquard, darn or sampler run, and to the orch on a pawl run.
+   An `escalate` report with no `## Conflict` section is invalid.
+ 
+ ## Sole parser
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index f17c619ae..33341add0 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -131,10 +131,10 @@ every other field is `Shed`'s, documented in `internal/shedengine`'s own package
+ `lym loom status` carries a top-level `hand_back` key, and the loop's stop envelope carries `loop.hand_back`.
+ Both are true only when the run is blocked and the recipe's told check answers true.
+ The check reads the status's `current_producer` and `error`; with no check told, both are false.
+-For tapestry and darn the check is `landingshed.HandsBack`:
++For tapestry, jacquard and darn the check is `landingshed.HandsBack`:
+ a blocked stop at Parent-Align or Finalize whose reason opens with the landing-stop prefix.
+ A true key marks a halt that goes to the orch, so every driver hands it back instead of routing it.
+-A tapestry, darn or sampler fixer's escalate halt opens with the landing-escalate prefix.
++A tapestry, jacquard, darn or sampler fixer's escalate halt opens with the landing-escalate prefix.
+ `landingshed.EscalateHalt` answers true for it, and the key stays false: the halt goes to the arbiter first.
+ 
+ ## The `restep_hold` key
+@@ -142,7 +142,7 @@ A tapestry, darn or sampler fixer's escalate halt opens with the landing-escalat
+ `lym loom status` carries a top-level `restep_hold` key, and the loop's stop envelope carries `loop.restep_hold`.
+ Both are true only when the run is blocked and the recipe's told check answers true.
+ The check reads the status's `current_producer` and `error`; with no check told, both are false.
+-For tapestry and darn the check is `landingshed.EscalateHalt`:
++For tapestry, jacquard and darn the check is `landingshed.EscalateHalt`:
+ a blocked stop at Parent-Align or Finalize whose reason opens with the landing-escalate prefix.
+ A true key marks a halt the LLM driver's own build re-launch and binary watch leave alone;
+ it still goes to the arbiter first, and only the arbiter's `resume` or the orch's `lym loom resume` moves it.
+diff --git a/contracts/specs/raddle-proposal-spec.md b/contracts/specs/raddle-proposal-spec.md
+index 8a88b7452..99fbd84c8 100644
+--- a/contracts/specs/raddle-proposal-spec.md
++++ b/contracts/specs/raddle-proposal-spec.md
+@@ -40,7 +40,8 @@ A part holds:
+ - `labels` — the module labels of the modules the part's own work changes, at least one, each listed once and each a module label of the board's vocabulary.
+   A label the Sketch does not carry is allowed, since a split can find a module the Sketch's labels missed.
+   Raddle-File files the part with its `type` and these labels, and the project with its `type` and every label its parts carry.
+-- `recipe` — `tapestry` or `darn`.
++- `recipe` — `jacquard` or `darn`.
++  A part is filed with its decision record, so a part that needs a plan names `jacquard`, which builds from that record, and never `tapestry`.
+ - `profile` — a profile of `profiles.yaml` that holds a block for that recipe.
+ - `decisions` — the Sketch decision ids the part builds, such as `D3`.
+ - `packages` — a list of `{path, size}`, `size` the rough number of changed lines.
+@@ -60,7 +61,7 @@ A part holds:
+ - `line` — one line saying what the figure rests on.
+ - `next_best` — `{split, expected_usd, line}`: the next-best split in one line, its expected cost and the line that says what that figure rests on.
+ - `cells` — the `lym report cost` cells both figures rest on, each `{recipe, profile, stored_record}`.
+-  A tapestry part is filed as discussed, so its cost rests on the jacquard cell with `stored_record` true,
++  A jacquard part is filed as discussed, so its cost rests on the jacquard cell with `stored_record` true,
+   where `lym report cost` counts such runs.
+ 
+ Shape `tapestry` has exactly one part, which builds every decision.
+@@ -99,7 +100,7 @@ The gate, `raddle-propose` and `raddle-approve` run the checks of the proposal a
+ - `depends-cycle` — a cycle in `depends_on`.
+ - `depends-unknown` — a `depends_on` that names no part, no board entry and no `board_checked` entry; a `board_checked` entry that is gone from the board passes as landed.
+ - `packages-shared` — two parts with no `depends_on` path between them that list a common package.
+-- `recipe-invalid` — a recipe that is neither `tapestry` nor `darn`.
++- `recipe-invalid` — a recipe that is neither `jacquard` nor `darn`; for a part naming `tapestry` the finding names `jacquard` as the recipe of a part filed from a Sketch.
+ - `profile-unknown` — a profile that `profiles.yaml` does not hold, or holds without a block for the part's recipe.
+ - `type-invalid` — a part's or the project's type that is not in the board's vocabulary, or is `sketch`.
+ - `labels-missing` — a part with no module label.
+@@ -145,7 +146,7 @@ Auto and perch mode file with no approval match, and `raddle-approve` refuses in
+       "title": "Usage record writer",
+       "type": "feature",
+       "labels": ["shed"],
+-      "recipe": "tapestry",
++      "recipe": "jacquard",
+       "profile": "standard",
+       "decisions": ["D1", "D2"],
+       "packages": [{"path": "internal/shedrun", "size": 120}],
+@@ -160,8 +161,8 @@ Auto and perch mode file with no approval match, and `raddle-approve` refuses in
+   ],
+   "cost": {
+     "expected_usd": null,
+-    "line": "one tapestry part; its cell reads too few runs",
+-    "next_best": {"split": "two parts", "expected_usd": null, "line": "two tapestry parts; the same cell reads too few runs"},
++    "line": "one jacquard part; its cell reads too few runs",
++    "next_best": {"split": "two parts", "expected_usd": null, "line": "two jacquard parts; the same cell reads too few runs"},
+     "cells": [{"recipe": "jacquard", "profile": "standard", "stored_record": true}]
+   }
+ }
+diff --git a/contracts/stencils/loom/loom-rubric-raddle-review.md b/contracts/stencils/loom/loom-rubric-raddle-review.md
+index 9598ab1e5..26e80377d 100644
+--- a/contracts/stencils/loom/loom-rubric-raddle-review.md
++++ b/contracts/stencils/loom/loom-rubric-raddle-review.md
+@@ -48,7 +48,7 @@ Judge the split's judgement, not its format:
+ - **Each part is bounded.**
+   A `darn` part past about 1,500 changed lines, deleted lines left out, or past about eight packages,
+   with a seam that holds, is a finding.
+-  So is a `tapestry` part with no shared interface or data shape that needs one plan.
++  So is a `jacquard` part with no shared interface or data shape that needs one plan.
+ - **Each part's recipe and profile fit it.**
+   `darn` is the default and `light` its profile; `solid` needs a data risk, a wide change or a bundle.
+   Each cost line rests on the cells it cites and states the sum of its part's package sizes.
+diff --git a/contracts/stencils/raddle/raddle-template-agent.md b/contracts/stencils/raddle/raddle-template-agent.md
+index 63a902b74..7f660bd70 100644
+--- a/contracts/stencils/raddle/raddle-template-agent.md
++++ b/contracts/stencils/raddle/raddle-template-agent.md
+@@ -53,9 +53,10 @@ Put no design question to the operator before the proposal passes the spec's che
+   into chained darns wherever a seam holds.
+   A saving in fixed cost is no reason to merge parts:
+   the operator takes smaller darns and more reviews over one large part.
+-- Keep work in one `tapestry` only when it shares one interface or data shape that a single plan must fix,
++- Keep work in one `jacquard` part only when it shares one interface or data shape that a single plan must fix,
+   and name that interface in the part's `cost_line`.
+-- A split with more than two `tapestry` parts is expensive.
++  A part is filed with its decision record, so a part that needs a plan names `jacquard`, never `tapestry`.
++- A split with more than two `jacquard` parts is expensive.
+   For each, say why it needs its own plan and cannot run as darns,
+   and put the cheaper split and its price in `next_best`.
+ - `darn` is the default recipe.
+diff --git a/docs/overview.md b/docs/overview.md
+index e3545950e..1301525c5 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1135,7 +1135,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A run with no seed gets `tapestry`.
+   `lym loom start` never rewrites a recorded recipe.
+   The `lym loom` verbs serve loom runs only:
+-  a recipe declaring `contract: loom` is served, among them tapestry, motif, raddle, darn, pawl and sampler,
++  a recipe declaring `contract: loom` is served, among them tapestry, jacquard, motif, raddle, darn, pawl and sampler,
+   and arras, which is kept in code but not offered.
+   A run of any other recipe is refused, naming the `lym shed` verbs;
+   a seed naming no recipe this lym knows is refused, naming the re-seed.
+@@ -1418,7 +1418,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A halt at `Parent-Align` or `Finalize` is handed back to the orch through every driver.
+   Its causes are a spent or over-cap fixer and fix reviews out of rounds.
+   The status marks the halt `hand_back`.
+-  On a loom run, tapestry, darn, pawl or sampler, a fixer's escalate halts with `EscalateStopPrefix` instead.
++  On a loom run, tapestry, jacquard, darn, pawl or sampler, a fixer's escalate halts with `EscalateStopPrefix` instead.
+   It is not marked `hand_back`, and it goes to the arbiter first, reaching the orch only as the arbiter's hand-on.
+   `Webster` reroutes to `Plan-Burler-Review` after begin-batch leaves a new plan conflict.
+   The plan fixer `lym webster fix-plan` could not clear that conflict.
+@@ -1711,10 +1711,12 @@ User-facing modules each get one `lym <module>` namespace:
+ - **batten** — drives one task worktree's whole lifecycle as a single Shed run from the hub's prime worktree.
+   The lifecycle is to create the worktree, seed the child's own inner run from the Board task's own `recipe`,
+   run it to a terminal state, land it into the prime, and tear down.
+-  The `recipe` is one of `tapestry`, `motif`, `raddle`, `darn` and `sampler`.
++  The `recipe` is one of `tapestry`, `jacquard`, `motif`, `raddle`, `darn` and `sampler`.
+   An empty `recipe` means `board.default_recipe`.
++  `tapestry` runs the `Motif` block and then the `Jacquard` block.
++  `jacquard` is for a child whose entry holds a stored decision record, such as a part raddle files: it runs tapestry's rows after Discussion.
+   `motif` is for a Discussion-only child that lands no code.
+-  `raddle` is for a child that files a Sketch's split on the board.
++  `raddle` is for a child that files a Sketch's split on the board, each part under `jacquard` or `darn`.
+   `arras` is no longer offered on the board: a tapestry-sized note runs `motif`.
+   `darn` is for a darn child, and `sampler` for a sampler child.
+   The code is `internal/battenshed`, `internal/battenrecipe` and `internal/battencli`.
+@@ -1791,8 +1793,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym config batten --layer default --set <key>=<value>` from the prime changes one.
+   A different value in the task worktree's own layers is ignored with a warning.
+   A failed command only warns, and the row passes on.
+-  The Board task's `recipe` must be `tapestry`, `darn` or empty.
+-  `Run-Shed` starts `lym loom start` inside the task worktree, which serves both recipes,
++  The Board task's `recipe` must be one that the task worktree's `lym loom start` bootstraps, such as `tapestry`, `jacquard` or `darn`, or empty.
++  `Run-Shed` starts `lym loom start` inside the task worktree,
+   so `Seed-Child` refuses any other registered recipe before writing a seed.
+   That avoids committing a seed the child's own bootstrap would refuse.
+   `Seed-Child` halts `blocked` with a named `stuck_reason`, not a hard failure, for each refusal `WriteSeed` can make.
+@@ -1984,7 +1986,7 @@ and the baseline capture is a detached registered process, not a gate tier.
+ See [internal/driftengine](../internal/driftengine/doc.go).
+ 
+ The batten Shed nests loom's, as its own recipe.
+-Its `Run-Shed` row seeds a task's run, tapestry, motif, raddle, darn, sampler or hardener,
++Its `Run-Shed` row seeds a task's run, tapestry, jacquard, motif, raddle, darn, sampler or hardener,
+ or arras, which is kept in code but not offered, and drives it as a child process,
+ and it polls that run's own persisted status for the verdict.
+ There are two status files by design:
+diff --git a/docs/reference/weaving-glossary.md b/docs/reference/weaving-glossary.md
+index 9e6623080..3b6291beb 100644
+--- a/docs/reference/weaving-glossary.md
++++ b/docs/reference/weaving-glossary.md
+@@ -50,7 +50,7 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ | shaft, harness | skaft | sv skaft; da skaft; fr lame, cadre; de Schaft | a frame of heddles raised or lowered together | module, state | – |
+ | treadle | tre (pl. trøer) | sv trampa; da trin; fr marche; de Tritt | the foot pedal that moves the shafts on a hand loom | module | – |
+ | dobby | skaftmaskin, dobby | sv skaftmaskin; fr ratière; de Schaftmaschine | the machine that drives the shafts from a pattern | agent role, module | Taken: `dobby`, the daemon that drives the batten runs of one beam worktree, one process per beam on its owning machine. |
+-| jacquard | jacquard | sv jacquard; fr jacquard; de Jacquard | the machine that controls warp threads singly | module, agent role | – |
++| jacquard | jacquard | sv jacquard; fr jacquard; de Jacquard | the machine that controls warp threads singly | module, agent role | Close: `jacquard`, the recipe described under the jacquard weave below. |
+ | cam, eccentric | eksentermaskin | fr came; de Exzenter | the mechanism that moves the shafts of a mechanical loom | module | – |
+ | warp beam | bom, renningsbom † | sv varpbom; fr ensouple; de Kettbaum | the roller that carries the warp | module, state | Close: `beam`, a long-lived pair (`lym beam`) that groups board work: its tasks fork from the beam's branch and land back into it. A beam is one unit of a dobby and an orch. |
+ | cloth beam | tøystokk | sv tygbom; fr ensouple de devant; de Warenbaum | the roller that takes up the finished cloth | module, artifact | Close: `beam`, as above. |
+@@ -67,7 +67,7 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ | selvedge, selvage | jare, jarekant | sv list; da kant; fr lisière; de Webkante | the firm edge that stops the cloth fraying | module, state | Taken: `Selvage`, the always-present console pane of the reed session. It sits outside the strands and carries no strand name or color. |
+ | fell | vevnadsfronten | fr chaîne tissée; de Gewebekante | the working edge of the cloth where the weft is beaten in | state | – |
+ | lease sticks | kryssstokker † | sv korsstavar; fr croix; de Kreuzstäbe | hold the crossing of warp threads in order | module | Close: the file locks of the `lock` package, which are file-based advisory locks (an exclusive write lock and a shared read lock) that coordinate processes. |
+-| tapestry loom, haute lisse, basse lisse | oppstadgogn, flatvevstol | fr haute lisse, basse lisse | the upright and the horizontal loom for pictorial weaving | module | Close: `tapestry`, the full recipe (Discussion, Plan, Webster, Code review, Describe, Finalize) loom drives for a task. |
++| tapestry loom, haute lisse, basse lisse | oppstadgogn, flatvevstol | fr haute lisse, basse lisse | the upright and the horizontal loom for pictorial weaving | module | Close: `tapestry`, the full recipe loom drives for a task, motif followed by jacquard. |
+ | tension weights | vevtyngder | sv varpvikter; de Kettgewichte | weights that hold the warp taut | module | – |
+ | comb | kam † | sv kam; fr peigne; de Kamm | straightens and aligns fibre or threads | module | – |
+ 
+@@ -126,10 +126,10 @@ Agent nouns name the one who does the work.
+ | twill | kypert, kypertbinding | sv kypert; da kipper; fr sergé; de Köper | diagonal ribs from a stepped binding | module, recipe | Taken: `twill`, the directive (rendered by `twilldirective`) that makes a writer which has settled its record review it through lenses, one fork per lens, before it ends. |
+ | satin | sateng, satengbinding | sv satäng; fr satin; de Atlas | long floats, smooth surface | recipe, state | – |
+ | damask | damask | sv damast; fr damas; de Damast | figured weave with a pattern in contrasting binding | artifact | – |
+-| jacquard weave | jacquard | fr jacquard | pictorial weave controlled thread by thread | artifact | – |
++| jacquard weave | jacquard | fr jacquard | pictorial weave controlled thread by thread | artifact, recipe | Taken: `jacquard`, the recipe that builds a task from its stored decision record: tapestry's rows after Discussion, Plan, Webster, Code review, Describe and Finalize, which tapestry runs as its Jacquard block. Raddle files each part it splits from a Sketch under `jacquard` or `darn`. |
+ | pile | flor †, polvarp (pile warp) | sv lugg; fr velours; de Flor | raised loops or cut ends on the surface | state | – |
+ | terry | frotté | fr éponge; de Frottee | pile of uncut loops | state | – |
+-| tapestry | billedvev, gobelenger (pl.) | sv gobelängvävnad; fr tapisserie; de Gobelin | weft-faced pictorial weave | recipe, artifact | Taken: `tapestry`, the full task recipe: Discussion, Plan, Webster, Code review, Describe and Finalize, each review step followed by its own fix step. |
++| tapestry | billedvev, gobelenger (pl.) | sv gobelängvävnad; fr tapisserie; de Gobelin | weft-faced pictorial weave | recipe, artifact | Taken: `tapestry`, the full task recipe: motif followed by jacquard, its Motif block running Discussion and its Jacquard block Plan, Webster, Code review, Describe and Finalize, each review step followed by its own fix step. |
+ | arras | – | fr arras | a tapestry hung as a wall covering | recipe | Taken: `arras`, a recipe kept in code but not offered: no board entry may be given it, and no starting run profile covers it; `motif` serves a tapestry-sized note. It discusses the task and splits its decision record into board entries under the split perch's review, and the entry becomes the family's project. |
+ | overshot | – † | sv opphämta †; de Überschuss | pattern from long weft floats on a plain ground | state | – |
+ | rep, ribbed weave | rips † | fr reps; de Rips | weave with fine crosswise ribs | state | – |
+@@ -149,7 +149,7 @@ Agent nouns name the one who does the work.
+ | cartoon | kartong | sv kartong; fr carton; de Karton | the full-size drawing placed behind the warp | artifact | Taken: `cartoon`, kept for a later Plan block by the shed-sub-run-block task. |
+ | sample, swatch | prøve, vevprøve † | sv provlapp; fr échantillon; de Muster, Probe | a small piece woven to test a design | artifact | Close: `sampler`, the recipe and agent role described above. |
+ | motif | motiv | sv motiv; fr motif; de Motiv | a repeated unit of a design | artifact, recipe | Taken: `motif`, a recipe a board task may name, which runs Discussion alone, and which tapestry runs inline as its Motif block, a shed block that runs a whole sub-recipe as one producer. |
+-| raddle | renningskam † | sv –; fr râteau; de – | the comb that spaces the warp threads as they are wound onto the beam | artifact, recipe | Taken: `raddle`, a recipe a board task runs on a Sketch, whose agent proposes how the Sketch splits into a tapestry, tasks, a project or a beam, and which files what the operator approves on the board. |
++| raddle | renningskam † | sv –; fr râteau; de – | the comb that spaces the warp threads as they are wound onto the beam | artifact, recipe | Taken: `raddle`, a recipe a board task runs on a Sketch, whose agent proposes how the Sketch splits into a tapestry, tasks, a project or a beam, and which files what the operator approves on the board, each part under `jacquard` or `darn`. |
+ | warp chain | renningskjede † | fr chaîne; de Kettfaden-Kette | the warp as a chain of ends after warping | artifact | – |
+ | yarn | garn | sv garn; da garn; fr fil; de Garn | spun fibre ready to weave | artifact | – |
+ | thread | tråd | sv tråd; fr fil; de Faden | a single strand | artifact | Close: `strand`, as below. |
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 813cf9251..c0b7cf3b6 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -1341,7 +1341,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				}
+ 				return sheddriver.RestepRecorded(records, status), nil
+ 			},
+-			// HandBack marks a blocked landing halt, decision halt or tapestry, darn or sampler escalate halt,
++			// HandBack marks a blocked landing halt, decision halt or tapestry, jacquard, darn or sampler escalate halt,
+ 			// so the binary re-step leaves it alone.
+ 			HandBack: restepSkips,
+ 			// PauseRequested reads batten's own status file, the one `lym batten pause` writes,
+@@ -1844,8 +1844,9 @@ func teardownPushSeams(location *lymcwd.Location, slug string, locateTask func()
+ 	return push, level
+ }
+ 
+-// restepSkips reports whether a child's status is a blocked halt the binary re-step leaves alone:
+-// a landing halt or a decision halt for the orch, or a tapestry, darn or sampler fixer's escalate halt for the arbiter.
++// restepSkips reports whether a child's status is a blocked halt the binary re-step leaves alone.
++// A landing halt or a decision halt for the orch is one.
++// So is a tapestry, jacquard, darn or sampler fixer's escalate halt for the arbiter.
+ // The halt is read from the status's current producer and error.
+ func restepSkips(status shedengine.Status) bool {
+ 	if status.State != shedengine.StateBlocked {
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index 55d3f04a1..c5c8a13d0 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -280,7 +280,8 @@ type InnerRunDeps struct {
+ 	// Restepped reports whether the child's settle records hold a re-step of the stop status names.
+ 	// A nil Restepped resolves to reporting false in NewInnerRun.
+ 	Restepped func(status shedengine.Status) (bool, error)
+-	// HandBack reports whether the child's blocked status is a landing, decision, tapestry, darn or sampler escalate halt.
++	// HandBack reports whether the child's blocked status is a landing, decision or escalate halt.
++	// An escalate halt here is one from a tapestry, jacquard, darn or sampler run.
+ 	// The binary re-step leaves such a halt alone; a nil HandBack resolves to marking nothing in NewInnerRun.
+ 	HandBack func(status shedengine.Status) bool
+ }
+diff --git a/internal/battenshed/innerrun_binaryrestep.go b/internal/battenshed/innerrun_binaryrestep.go
+index be387303b..dd26a9228 100644
+--- a/internal/battenshed/innerrun_binaryrestep.go
++++ b/internal/battenshed/innerrun_binaryrestep.go
+@@ -53,7 +53,7 @@ func restepStopKey(status shedengine.Status) string {
+ // binaryRestep re-steps a halted driverless go child once per halt and build, through the child's bootstrap.
+ // It acts only when every condition holds:
+ // the child is blocked or failed;
+-// its halt is not one that deps.HandBack marks as a landing, decision, tapestry, darn or sampler escalate halt;
++// its halt is not one that deps.HandBack marks as a landing, decision, tapestry, jacquard, darn or sampler escalate halt;
+ // its reed state holds no driver strand;
+ // neither its run lock nor its driver lock is held;
+ // the on-disk build differs from the child's last step's,
+diff --git a/internal/boardengine/raddlefile_test.go b/internal/boardengine/raddlefile_test.go
+index 54573b692..ef050ffc9 100644
+--- a/internal/boardengine/raddlefile_test.go
++++ b/internal/boardengine/raddlefile_test.go
+@@ -59,9 +59,9 @@ func startRaddleRun(t *testing.T, b *Board, slug, project string) Task {
+ 	return entryForRaddle(t, b, slug)
+ }
+ 
+-// raddlePart returns a filed task of recipe darn carrying the bug type label and the board label.
++// raddlePart returns a filed task of recipe jacquard carrying the bug type label and the board label.
+ func raddlePart(slug string, dependsOn ...string) RaddleEntry {
+-	return RaddleEntry{Slug: slug, Title: slug, Kind: KindTask, Labels: []string{"bug", "board"}, Recipe: "darn", DependsOn: dependsOn, Body: RaddlePartBodyPrefix("plan") + ".\n\nbody of " + slug, Record: []byte("record of " + slug + "\n")}
++	return RaddleEntry{Slug: slug, Title: slug, Kind: KindTask, Labels: []string{"bug", "board"}, Recipe: shedrun.RecipeJacquard, DependsOn: dependsOn, Body: RaddlePartBodyPrefix("plan") + ".\n\nbody of " + slug, Record: []byte("record of " + slug + "\n")}
+ }
+ 
+ // raddleProject returns the project a filing of the project or beam shape adds, with the type label enhancement.
+@@ -215,6 +215,13 @@ func TestFileRaddle(t *testing.T) {
+ 				if entry.Project != wantProject || !entry.Discussed {
+ 					t.Errorf("entry %q project, discussed = %q, %t; want %q, true", slug, entry.Project, entry.Discussed, wantProject)
+ 				}
++				wantRecipe := shedrun.RecipeJacquard
++				if tt.projectEntry != nil && slug == tt.projectEntry.Slug {
++					wantRecipe = ""
++				}
++				if entry.Recipe != wantRecipe {
++					t.Errorf("entry %q recipe = %q; want %q: a filed part keeps its recipe and a project has none", slug, entry.Recipe, wantRecipe)
++				}
+ 				if record, held, err := b.DecisionRecord(slug); err != nil || !held || string(record) != "record of "+slug+"\n" {
+ 					t.Errorf("DecisionRecord(%q) = %q, %t, %v; want the filed record", slug, record, held, err)
+ 				}
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index 905a40ea6..b10c1f6a6 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -14,6 +14,7 @@ A term settled that this list lacks is added here, in lym's repository at `inter
+ - **support log**: Discussion's interview, rejected alternatives and review rounds, beside the decision record.
+ - **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
+ - **recipe**: the rows a run walks in order, such as tapestry, darn or sampler. Never: profile, profil, pipeline.
++- **jacquard**: the recipe that builds a task from its stored decision record: tapestry's rows after Discussion.
+ - **row**: one step of a recipe, run by one producer and checked by its gates. Never: stage.
+ - **run**: one recipe walked for one task in the task's worktree. Never: job, build.
+ - **plan**: the cards the Plan row writes for Webster to implement.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index a3f269d59..d50dc309c 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -75,7 +75,7 @@
+ //
+ // HandsBack is the one predicate that names the halts the orch takes over:
+ // a blocked stop at Parent-Align or Finalize whose reason opens with LandingStopPrefix.
+-// An escalate report halts under EscalateStopPrefix on a tapestry, darn or sampler run, which is no hand-back.
++// An escalate report halts under EscalateStopPrefix on a tapestry, jacquard, darn or sampler run, which is no hand-back.
+ // On a pawl run it halts under LandingStopPrefix.
+ //
+ // Landing config is hub-wide.
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index 6b9392830..7ade79de6 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -380,8 +380,9 @@ func (s *fixerSession) judge() (shuttleengine.GateResult, error) {
+ 
+ // haltReason returns the reason the row halts with when its fixer run did not end fixed.
+ // It returns the empty string for a fixed end.
+-// Every reason except a tapestry, darn or sampler escalate opens with LandingStopPrefix and ends with a way forward;
+-// each is one line.
++// Each reason is one line.
++// Every reason except a tapestry, jacquard, darn or sampler escalate opens with LandingStopPrefix.
++// Each of those reasons also ends with a way forward.
+ // With escalateJudgedFirst true, an escalate end opens with EscalateStopPrefix instead;
+ // it names `lym loom decision add` as its way forward,
+ // and a board note with a fix on the task branch once the task's scope is closed.
+diff --git a/internal/landingshed/handback.go b/internal/landingshed/handback.go
+index f0f8b215b..b469ddbdc 100644
+--- a/internal/landingshed/handback.go
++++ b/internal/landingshed/handback.go
+@@ -1,6 +1,6 @@
+ // handback.go holds the predicates every driver reads to sort a blocked stop: HandsBack and EscalateHalt.
+ // HandsBack marks a landing halt that goes to the orch.
+-// EscalateHalt marks a tapestry, darn or sampler merge fixer's escalate halt that goes to the arbiter first.
++// EscalateHalt marks a tapestry, jacquard, darn or sampler merge fixer's escalate halt that goes to the arbiter first.
+ // Other stops are routed by the recipe itself.
+ 
+ package landingshed
+@@ -19,7 +19,7 @@ func HandsBack(producer, reason string) bool {
+ }
+ 
+ // EscalateHalt reports whether a blocked stop at producer with the persisted reason is an escalate halt.
+-// The tapestry, darn or sampler merge fixer raises such a halt.
++// The tapestry, jacquard, darn or sampler merge fixer raises such a halt.
+ // A stop at Parent-Align or Finalize whose reason opens with EscalateStopPrefix is one.
+ // An escalate halt is no hand-back: the arbiter judges it first, and batten's binary re-step leaves it alone.
+ func EscalateHalt(producer, reason string) bool {
+diff --git a/internal/landingshed/parentalign.go b/internal/landingshed/parentalign.go
+index e28569836..af278efff 100644
+--- a/internal/landingshed/parentalign.go
++++ b/internal/landingshed/parentalign.go
+@@ -124,7 +124,8 @@ func NewParentAlign(deps Deps) (*ParentAlign, error) {
+ // and every halt of that alignment is a Stuck with Halt whose reason opens with LandingStopPrefix.
+ // A gate whose result is a runner crash or a memory pressure stop judged no code:
+ // it halts the same way before any alignment, with no fixer.
+-// A fixer's escalate on a tapestry, darn or sampler run (Deps.EscalateJudgedFirst) opens with EscalateStopPrefix.
++// A fixer's escalate opens with EscalateStopPrefix on a tapestry, jacquard, darn or sampler run.
++// Deps.EscalateJudgedFirst tells the row it is on such a run.
+ // A failed record write and every infrastructure fault are errors.
+ func (m *ParentAlign) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	if err := entryErr(ctx, parentAlignName); err != nil {
+diff --git a/internal/loomcli/raddlecontext.go b/internal/loomcli/raddlecontext.go
+index 38c22c2dd..1281b40ef 100644
+--- a/internal/loomcli/raddlecontext.go
++++ b/internal/loomcli/raddlecontext.go
+@@ -112,7 +112,7 @@ func raddleBoardContext(location *lymcwd.Location, filing bool) (raddleparser.Bo
+ 		return raddleparser.BoardContext{}, fmt.Errorf("the board holds no entry for the run's Sketch %q; way forward: restore the entry with \"lym board upsert\", then run the check again", sketch)
+ 	}
+ 
+-	for _, recipe := range []string{raddleparser.RecipeTapestry, raddleparser.RecipeDarn} {
++	for _, recipe := range []string{raddleparser.RecipeJacquard, raddleparser.RecipeDarn} {
+ 		for _, name := range profiles.Names() {
+ 			if _, holds := profiles.ByName[name][recipe]; holds {
+ 				board.Profiles[recipe] = append(board.Profiles[recipe], name)
+diff --git a/internal/loomcli/raddlecontext_integration_test.go b/internal/loomcli/raddlecontext_integration_test.go
+index 8ffcbcee9..907b879df 100644
+--- a/internal/loomcli/raddlecontext_integration_test.go
++++ b/internal/loomcli/raddlecontext_integration_test.go
+@@ -106,7 +106,7 @@ func TestRaddleBoardContext(t *testing.T) {
+ 	if want := []string{"mod-a"}; !slices.Equal(got.LabelVocabulary, want) {
+ 		t.Errorf("LabelVocabulary = %v; want %v, the board config's module labels", got.LabelVocabulary, want)
+ 	}
+-	for _, recipe := range []string{raddleparser.RecipeTapestry, raddleparser.RecipeDarn} {
++	for _, recipe := range []string{raddleparser.RecipeJacquard, raddleparser.RecipeDarn} {
+ 		if len(got.Profiles[recipe]) == 0 {
+ 			t.Errorf("Profiles[%s] = none; want the profiles that hold a block for it", recipe)
+ 		}
+diff --git a/internal/loomcli/raddleverbs_test.go b/internal/loomcli/raddleverbs_test.go
+index 8743fac15..c1047105f 100644
+--- a/internal/loomcli/raddleverbs_test.go
++++ b/internal/loomcli/raddleverbs_test.go
+@@ -37,7 +37,7 @@ func raddleTestProposal(t *testing.T, costLine string, checked ...raddleparser.B
+ 		Shape:        raddleparser.ShapeTapestry,
+ 		BoardChecked: checked,
+ 		Parts: []raddleparser.Part{{
+-			Slug: "part-a", Title: "Part A", Type: "enhancement", Labels: []string{"mod-a"}, Recipe: raddleparser.RecipeTapestry, Profile: "standard",
++			Slug: "part-a", Title: "Part A", Type: "enhancement", Labels: []string{"mod-a"}, Recipe: raddleparser.RecipeJacquard, Profile: "standard",
+ 			Decisions: []string{"D1"}, Packages: []raddleparser.Package{{Path: "internal/a", Size: 10}},
+ 			Criteria: []string{"D1: first holds."}, CostLine: "one tapestry part",
+ 		}},
+@@ -61,7 +61,7 @@ func raddleTestBoard() raddleparser.BoardContext {
+ 		},
+ 		TypeLabels:      []string{"bug", "enhancement", "sketch"},
+ 		LabelVocabulary: []string{"mod-a"},
+-		Profiles:        map[string][]string{raddleparser.RecipeTapestry: {"standard"}},
++		Profiles:        map[string][]string{raddleparser.RecipeJacquard: {"standard"}},
+ 	}
+ }
+ 
+diff --git a/internal/loomshed/raddlecheck_test.go b/internal/loomshed/raddlecheck_test.go
+index 714e958e7..2df1c0e57 100644
+--- a/internal/loomshed/raddlecheck_test.go
++++ b/internal/loomshed/raddlecheck_test.go
+@@ -52,13 +52,13 @@ func validRaddleProposal() raddleparser.Proposal {
+ 		BoardChecked: []raddleparser.BoardCheck{{Slug: "other-open", Revised: "2026-11-01T10:00:00Z"}},
+ 		Parts: []raddleparser.Part{
+ 			{
+-				Slug: "part-a", Title: "Part A", Type: "feature", Labels: []string{"mod-a"}, Recipe: raddleparser.RecipeTapestry, Profile: "standard",
++				Slug: "part-a", Title: "Part A", Type: "feature", Labels: []string{"mod-a"}, Recipe: raddleparser.RecipeJacquard, Profile: "standard",
+ 				Decisions: []string{"D1"}, Packages: []raddleparser.Package{{Path: "internal/a", Size: 10}},
+ 				OpenRisks: []string{"Risk one"}, Criteria: []string{"D1: first holds."}, PatternChanges: []string{"PATTERN-a"},
+ 				CostLine: "one tapestry part",
+ 			},
+ 			{
+-				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-a", "mod-b"}, Recipe: raddleparser.RecipeTapestry, Profile: "standard",
++				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-a", "mod-b"}, Recipe: raddleparser.RecipeJacquard, Profile: "standard",
+ 				Decisions: []string{"D2"}, Packages: []raddleparser.Package{{Path: "internal/b", Size: 10}}, DependsOn: []string{"part-a"},
+ 				OpenRisks: []string{"Risk two"}, Criteria: []string{"D2: second holds."}, PatternChanges: []string{"PATTERN-b"},
+ 				CostLine: "one tapestry part",
+@@ -80,7 +80,7 @@ func validRaddleBoard() raddleparser.BoardContext {
+ 		},
+ 		TypeLabels:      []string{"feature", "fix", "sketch"},
+ 		LabelVocabulary: []string{"mod-a", "mod-b", "mod-z"},
+-		Profiles:        map[string][]string{raddleparser.RecipeTapestry: {"standard"}, raddleparser.RecipeDarn: {"quick"}},
++		Profiles:        map[string][]string{raddleparser.RecipeJacquard: {"standard"}, raddleparser.RecipeDarn: {"quick"}},
+ 	}
+ }
+ 
+diff --git a/internal/loomshed/raddlefile_test.go b/internal/loomshed/raddlefile_test.go
+index 0468b0493..fc9099f66 100644
+--- a/internal/loomshed/raddlefile_test.go
++++ b/internal/loomshed/raddlefile_test.go
+@@ -320,6 +320,9 @@ func TestRaddleFile(t *testing.T) {
+ 					if want := wantLabels[part.Slug]; !slices.Equal(part.Labels, want) || part.Kind != boardengine.KindTask {
+ 						t.Errorf("part %s labels/kind = %v/%q; want %v and a task", part.Slug, part.Labels, part.Kind, want)
+ 					}
++					if part.Recipe != raddleparser.RecipeJacquard {
++						t.Errorf("part %s recipe = %q; want %q, the recipe its proposal names", part.Slug, part.Recipe, raddleparser.RecipeJacquard)
++					}
+ 					for _, want := range []string{"`sketch-x`", "takes " + part.Slug, "delivers " + part.Slug, "Exports" + part.Slug, "(about 10 changed lines)"} {
+ 						if !strings.Contains(part.Body, want) {
+ 							t.Errorf("part %s body = %q; want it to contain %q", part.Slug, part.Body, want)
+diff --git a/internal/raddleparser/check.go b/internal/raddleparser/check.go
+index e34ec2b4b..09bb30d1c 100644
+--- a/internal/raddleparser/check.go
++++ b/internal/raddleparser/check.go
+@@ -413,7 +413,7 @@ func validType(label string, board BoardContext) bool {
+ 	return label != TypeSketch && slices.Contains(board.TypeLabels, label)
+ }
+ 
+-// vocabulary reports a part whose recipe is neither tapestry nor darn.
++// vocabulary reports a part whose recipe is neither jacquard nor darn, a part naming tapestry included.
+ // It also reports a part whose profile holds no block for its recipe.
+ // It also reports a part or project whose type is not a type label of the board other than the Sketch.
+ // It also reports a part that names no module label, and a part label that is no module label of the board;
+@@ -423,8 +423,8 @@ func validType(label string, board BoardContext) bool {
+ func (c *checker) vocabulary() []Finding {
+ 	var findings []Finding
+ 	for _, part := range c.proposal.Parts {
+-		if part.Recipe != RecipeTapestry && part.Recipe != RecipeDarn {
+-			findings = append(findings, Finding{Check: CheckRecipeInvalid, Part: part.Slug, Detail: fmt.Sprintf("recipe %q is neither %s nor %s", part.Recipe, RecipeTapestry, RecipeDarn)})
++		if part.Recipe != RecipeJacquard && part.Recipe != RecipeDarn {
++			findings = append(findings, Finding{Check: CheckRecipeInvalid, Part: part.Slug, Detail: fmt.Sprintf("recipe %q is neither %s nor %s; a part filed from a Sketch is filed with its decision record, and %s is the recipe that builds from it; way forward: set the part's recipe to %s or %s, then run lym loom raddle-propose again", part.Recipe, RecipeJacquard, RecipeDarn, RecipeJacquard, RecipeJacquard, RecipeDarn)})
+ 		} else if !slices.Contains(c.board.Profiles[part.Recipe], part.Profile) {
+ 			findings = append(findings, Finding{Check: CheckProfileUnknown, Part: part.Slug, Detail: fmt.Sprintf("profile %q holds no block for the %s recipe", part.Profile, part.Recipe)})
+ 		}
+diff --git a/internal/raddleparser/check_test.go b/internal/raddleparser/check_test.go
+index df2041aec..a5a72419b 100644
+--- a/internal/raddleparser/check_test.go
++++ b/internal/raddleparser/check_test.go
+@@ -91,6 +91,11 @@ func TestCheck(t *testing.T) {
+ 			p.Parts[1].Packages = p.Parts[0].Packages
+ 		}, []string{CheckPackagesShared}},
+ 		{"RecipeInvalid", func(p *Proposal, _ *BoardContext) { p.Parts[0].Recipe = "batten" }, []string{CheckRecipeInvalid}},
++		{"TapestryPartIsRecipeInvalid", func(p *Proposal, _ *BoardContext) { p.Parts[0].Recipe = "tapestry" }, []string{CheckRecipeInvalid}},
++		{"DarnPartPasses", func(p *Proposal, _ *BoardContext) {
++			p.Parts[0].Recipe = RecipeDarn
++			p.Parts[0].Profile = "quick"
++		}, nil},
+ 		{"ProfileUnknown", func(p *Proposal, _ *BoardContext) { p.Parts[0].Profile = "ghost" }, []string{CheckProfileUnknown}},
+ 		{"PartTypedSketch", func(p *Proposal, _ *BoardContext) { p.Parts[0].Type = TypeSketch }, []string{CheckTypeInvalid}},
+ 		{"PartWithNoModuleLabel", func(p *Proposal, _ *BoardContext) { p.Parts[0].Labels = nil }, []string{CheckLabelsMissing}},
+@@ -108,7 +113,7 @@ func TestCheck(t *testing.T) {
+ 		}, []string{CheckSlugTaken}},
+ 		{"SlugEqualToTheSketchs", func(p *Proposal, _ *BoardContext) { p.Parts[1].Slug = "sketch-x" }, []string{CheckSlugSketch}},
+ 		{"SlugFiledTwice", func(p *Proposal, _ *BoardContext) {
+-			p.Parts = append(p.Parts, Part{Slug: "part-b", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeTapestry, Profile: "standard", Packages: []Package{{Path: "internal/c", Size: 1}}})
++			p.Parts = append(p.Parts, Part{Slug: "part-b", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeJacquard, Profile: "standard", Packages: []Package{{Path: "internal/c", Size: 1}}})
+ 		}, []string{CheckSlugDuplicate}},
+ 		{"SlugTheBoardRefuses", func(p *Proposal, _ *BoardContext) { p.Parts[1].Slug = refusedSlug }, []string{CheckSlugInvalid}},
+ 		{"ProjectSlugTheBoardRefuses", func(p *Proposal, _ *BoardContext) {
+@@ -192,6 +197,10 @@ func TestCheck_DetailNamesTheWayForward(t *testing.T) {
+ 		{"SlugInvalid", CheckSlugInvalid, func(p *Proposal, _ *BoardContext) { p.Parts[1].Slug = refusedSlug }, []string{
+ 			`slug "refused-slug" is refused`, "pick a slug the board admits", "lym loom raddle-propose",
+ 		}},
++		{"TapestryPartNamesJacquard", CheckRecipeInvalid, func(p *Proposal, _ *BoardContext) { p.Parts[0].Recipe = "tapestry" }, []string{
++			`recipe "tapestry" is neither jacquard nor darn`, "a part filed from a Sketch is filed with its decision record",
++			"jacquard is the recipe that builds from it", "set the part's recipe to jacquard or darn", "lym loom raddle-propose",
++		}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/raddleparser/fixture_test.go b/internal/raddleparser/fixture_test.go
+index 1c73fd575..34831fe10 100644
+--- a/internal/raddleparser/fixture_test.go
++++ b/internal/raddleparser/fixture_test.go
+@@ -46,13 +46,13 @@ func validProposal() Proposal {
+ 		BoardChecked: []BoardCheck{{Slug: "other-open", Revised: "2026-11-01T10:00:00Z"}},
+ 		Parts: []Part{
+ 			{
+-				Slug: "part-a", Title: "Part A", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeTapestry, Profile: "standard",
++				Slug: "part-a", Title: "Part A", Type: "feature", Labels: []string{"mod-a"}, Recipe: RecipeJacquard, Profile: "standard",
+ 				Decisions: []string{"D1"}, Packages: []Package{{Path: "internal/a", Size: 10}},
+ 				OpenRisks: []string{"Risk one"}, Criteria: []string{"D1: first holds."}, PatternChanges: []string{"PATTERN-a"},
+ 				CostLine: "one tapestry part",
+ 			},
+ 			{
+-				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-b"}, Recipe: RecipeTapestry, Profile: "standard",
++				Slug: "part-b", Title: "Part B", Type: "feature", Labels: []string{"mod-b"}, Recipe: RecipeJacquard, Profile: "standard",
+ 				Decisions: []string{"D2"}, Packages: []Package{{Path: "internal/b", Size: 10}}, DependsOn: []string{"part-a"},
+ 				OpenRisks: []string{"Risk two"}, Criteria: []string{"D2: second holds."}, PatternChanges: []string{"PATTERN-b"},
+ 				CostLine: "one tapestry part",
+@@ -75,7 +75,7 @@ func validBoard() BoardContext {
+ 		},
+ 		TypeLabels:      []string{"feature", "fix", "sketch"},
+ 		LabelVocabulary: []string{"mod-a", "mod-b", "mod-z"},
+-		Profiles:        map[string][]string{RecipeTapestry: {"standard"}, RecipeDarn: {"quick"}},
++		Profiles:        map[string][]string{RecipeJacquard: {"standard"}, RecipeDarn: {"quick"}},
+ 		LivePattern:     func(id string) bool { return id == "PATTERN-live" },
+ 		ValidateSlug: func(slug string) error {
+ 			if slug == refusedSlug {
+diff --git a/internal/raddleparser/proposal.go b/internal/raddleparser/proposal.go
+index 2ff7be116..0a8a0ed0c 100644
+--- a/internal/raddleparser/proposal.go
++++ b/internal/raddleparser/proposal.go
+@@ -26,8 +26,9 @@ const (
+ )
+ 
+ // The recipes a part may name.
++// A filed part carries its decision record, so a part that needs a plan runs jacquard, which builds from that record.
+ const (
+-	RecipeTapestry = "tapestry"
++	RecipeJacquard = "jacquard"
+ 	RecipeDarn     = "darn"
+ )
+ 
+diff --git a/plugins/ly/skills/board-policy/SKILL.md b/plugins/ly/skills/board-policy/SKILL.md
+index 0374a92de..75ac87981 100644
+--- a/plugins/ly/skills/board-policy/SKILL.md
++++ b/plugins/ly/skills/board-policy/SKILL.md
+@@ -48,7 +48,7 @@ The commands that read and write the board are in the `ly:board` skill.
+   promoting the Sketch runs raddle, which splits it into tasks or a project.
+   The Sketch waits until it is promoted, so a design decided now can be split later, on code that is still changing.
+   A project's release is one release: it releases its draft members at once, and the project keeps the whole record.
+-  Raddle chooses each part's recipe, tapestry included, and that choice stands:
++  Raddle chooses each part's recipe, jacquard or darn, and that choice stands:
+   never change, on your own judgment, the recipe of a task raddle filed; the operator may still name darn for it.
+ - Every task runs through loom, bug fixes included.
+   Never set `recipe: darn` on a board entry yourself; a task runs darn only when the operator names darn for that task.
