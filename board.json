@@ -728,9 +728,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Aim (operator, 2026-11-28)\n\nA chain of tapestry tasks runs fully in series today, though the plan writer is the slowest row.\nStarting the next task's planning before the one before has finished building gains more than parallel batches inside one plan,\nwhich a card-graph study found buys about 1.6x at best (`docs/research/webster/parallel-batches-2026-10-17/report.md`).\n\n## Parts\n\n1. A recipe, `jacquard`, that runs the tapestry rows after Discussion and starts only from a stored decision record.\n2. Plan-ahead on that recipe: a dependent task plans from its dependency's record and plan, parks before building, re-aligns after the dependency lands, then builds.\n",
+      "body": "## Aim (operator, 2026-11-28)\n\nA chain of tapestry tasks runs fully in series today, though the plan writer is the slowest row.\nStarting the next task's planning before the one before has finished building gains more than parallel batches inside one plan,\nwhich a card-graph study found buys about 1.6x at best (`docs/research/webster/parallel-batches-2026-10-17/report.md`).\n\n## Parts\n\n1. A recipe, `jacquard`, that runs the tapestry rows after Discussion and starts only from a stored decision record.\n   Built: the recipe, its start refusal without a stored record, and raddle filing plan-needing parts under it.\n2. Plan-ahead on that recipe: a dependent task plans from its dependency's record and plan, parks before building, re-aligns after the dependency lands, then builds.\n",
       "created": "2026-11-28T11:53:28Z",
-      "revised": "2026-11-28T12:42:44Z",
+      "revised": "2026-11-28T20:41:49Z",
       "order": [
         "release-order-queue",
         "pipelined-chain-planning"
