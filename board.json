@@ -1316,6 +1316,48 @@
       "body": "## Seen\n\nIn the run of `landing-queue-batch`, Plan-Burler-Fix round 3 finding F22:\nthe rows that need an agent session turn have no stand-in `PATTERN-test-stand-ins` admits.\n`docs/research/no-fake-other-modules.md` says a recorded LLM-session stand-in does not exist yet,\nso the run uses `shedfake.MergeShuttle` and a `FixerSeats` fake as a stated exception.\n\n## Idea\n\nBuild a recorded LLM-session stand-in below `shuttleengine`, with its contract test,\nand move the landing queue's session-turn rows onto it, driving the real resolver and `seatengine`.\n",
       "created": "2026-11-28T17:51:06Z",
       "revised": "2026-11-28T17:51:12Z"
+    },
+    {
+      "id": 1836,
+      "handle": "E3",
+      "slug": "kwinplace-contract-compare-keys",
+      "title": "kwinplace contract test compares every field lym reads with the recordings",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "termwindow"
+      ],
+      "issues": [],
+      "depends_on": [
+        "kde-window-placement-build"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 2 finding F28:\n`TestContract_TheRealKWinAnswersAsRecorded` in `internal/kwinplace` leaves fields lym reads uncompared with the recordings: kscreen name, enabled and priority; window desktops, output, minimized and stacking; tile padding and windows.\nA renamed `priority` key reads as 0 on every output and the test still passes.\n\n## Idea\n\nCompare field names, not values. Per query line kind, build the set of JSON keys of the payloads (for tiles lines also the keys of the objects in their tiles array) over the real lines and the recorded ones, and assert the sets are equal.\nFor kscreen, call the runner with `kscreen-doctor -j`, decode its outputs and `neve-kscreen/kscreen.json`, and assert every real output holds name, enabled and priority as every recorded one does.\nThe test is tier3, the operator run, so the change is compiled only.",
+      "created": "2026-11-28T18:02:58Z",
+      "revised": "2026-11-28T18:02:58Z"
+    },
+    {
+      "id": 1837,
+      "handle": "E4",
+      "slug": "kwinplace-recorded-state-failure",
+      "title": "kwinplace runner test answers isScriptLoaded failure by a real timeout, not a hand-written error",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "termwindow"
+      ],
+      "issues": [],
+      "depends_on": [
+        "kde-window-placement-build"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 2 finding F29:\n`recordedExec` in `internal/kwinplace/runner_test.go` answers isScriptLoaded with a hand-written `errors.New(\"KWin does not answer\")`, where `PATTERN-test-stand-ins` asks that a failure it answers be a recorded one.\n\n## Idea\n\nReplace the `stateErr` field with a bool such as `hangState` that makes the isScriptLoaded case wait on `ctx.Done()` and return `ctx.Err()`, so the failure is the runner own per-call timeout.\nIn `ScriptThatStaysLoadedStopsTheNextRun` set it with a short `callTimeout` before the last Apply, and assert `errors.Is(err, context.DeadlineExceeded)` beside the existing substring checks.",
+      "created": "2026-11-28T18:02:58Z",
+      "revised": "2026-11-28T18:02:58Z"
     }
   ],
   "prime_owner": "neve",
