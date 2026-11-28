@@ -909,7 +909,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-28, Webster friction note of `kde-window-placement-build`)\n\nA batch fork reading `internal/kwinplace/places.go` noted that a window whose home desktop no longer exists is placed on another desktop but keeps the old home.\nIt left this unchanged as outside its cards, and nobody has verified it.\n\n## Idea\n\nVerify the case; when it holds, the placement records the desktop it used as the window's new home, or states why the old home is kept.\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-11-28T13:33:41Z",
       "revised": "2026-11-28T15:24:47Z",
       "profile": "light"
