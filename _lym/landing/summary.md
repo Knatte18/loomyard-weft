@@ -1,40 +1,50 @@
 # webster: keep a changed friction note instead of restoring it
 
-A pending `parent-write` finding on a records-side path that changed since Master spawned named this way forward:
-restore the path to the records-side commit, with `rm` for a path that commit does not hold.
-`lym webster accept-audit` refused while the path differed.
-For a friction note under `_lym/loom/friction`, that way forward deletes the note to clear the finding.
+A `parent-write` finding on a friction note could cost the run that note.
+The way forward named a restore to the records-side commit, with `rm` for a path that commit does not hold,
+and `webster accept-audit` refused while the path still differed.
 
-A changed records-side path under the friction directory now clears as written:
+A friction note that exists and has changed since Master spawned is now kept as written:
 
-- the findings clause notes it as `a friction note changed since Master spawned, kept as written`;
-- the way forward names no restore for it;
-- `accept-audit` accepts it.
+- the findings clause notes it as kept, and the way forward names no restore or `rm` for it;
+- `webster accept-audit` accepts it;
+- when `accept-audit` refuses over other paths, the refusal names each such note as kept,
+  and its restore step lists only the other paths.
 
-Every other changed records-side path is still restored to the records-side commit as before.
+The audit already lets Master write the notes named in its prompts (20d3c9ee1), and that is not changed here.
+This change covers the way forward when a finding on a friction note is raised anyway.
+
+Root-Cause: `pendingPathsWayForward` and `AcceptPendingAudit` judged a changed path under the friction directory
+like any other records-side path, so the way forward restored it to `MasterRecordsBase`,
+deleting a note that commit lacks, and `accept-audit` refused until it did.
 
 ## Design decisions
 
-- The audit already allows every friction note path listed in `masterNotePaths` (`State.MasterNotePaths`), at both `record-batch` and the run-exit cross-check, so that part of the reported finding needs no change.
-  The reported finding came from a long-running `lym webster run` process built before that admission.
-  Meanwhile newer binaries had moved the single `masterNotePath` key into `masterNotePaths`.
-  This change covers only the way forward.
-- `Geometry.FrictionDir` carries the friction directory.
-  The hub geometry sets it to loom's friction directory whether or not friction notes are on, since a note written earlier still needs keeping.
-  Standalone mode leaves it empty, so no path counts as a friction note there.
-- The keep applies only to a records-side path the records-side commit can judge and finds changed.
-  A friction path with no recorded base still takes the reset route, which never deletes records.
+- The rule covers every file under the friction directory, not only the paths in `masterNotePaths`.
+  An overwrite of another session's note there is therefore also accepted as written.
+- A deleted note is not kept.
+  It takes the ordinary restore step, which brings it back.
+- Without a recorded `MasterRecordsBase`, a friction note takes the same `reset --to start` route as other
+  records-side paths.
+- `websterengine.Geometry` gains `FrictionDir`.
+  Hub geometry sets it to loom's friction directory, whether or not friction notes are on.
+  An empty value, as in standalone mode, leaves the old behaviour.
+- The `accept-audit` help text states the new rule.
+  To stay under the length cap, it drops the explanation that `reset --to last-batch-head` moves HEAD
+  and the remark that a repeated call is harmless.
 
-## Tests
+## To check by hand
 
-`TestAcceptPendingAudit_RecordsSidePath` gains three rows:
-an edited committed note and a new note under the friction directory are accepted, and each one's way forward notes it as kept;
-a new record outside the friction directory still refuses toward the restore.
+- No live webster run has replayed a `parent-write` finding on a friction note.
+- Confirm that a deleted friction note is not accepted as kept,
+  in `isKeptFrictionNote` (`internal/websterengine/findingtext.go`) and the `DeletedFrictionNote` row.
+- Confirm that the mixed case (a friction note plus another records-side path) and the no-base case are tested,
+  in the `MixedFrictionAndRecord` and `NoBaseFrictionNote` rows of `TestAcceptPendingAudit_RecordsSidePath`
+  (`internal/websterengine/suspect_test.go`).
+- Confirm that the root cause of the bug is recorded: the `Root-Cause:` paragraph above states it
+  for `pendingPathsWayForward` (`internal/websterengine/runlevel.go`) and `AcceptPendingAudit`.
 
 ## Merge danger
 
 **Door:** two-way
 **Blast radius:** webster
-
-If the change is wrong, accept-audit could clear a finding on a changed friction note that should have blocked.
-A friction note holds no code or run state, so the cost is a missed audit signal, not a wrong delta.
