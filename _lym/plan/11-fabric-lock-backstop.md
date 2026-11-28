@@ -1,12 +1,12 @@
 # Card 11 — fabric-lock-backstop
 
 **Create:**
-- `plan:internal/fabriccli#queueBackstop` -> `func queueBackstop(location *lymcwd.Location, boltDir, branch string) error`
-- `plan:internal/fabriccli#AcquireBranchLockForTest` -> `func AcquireBranchLockForTest(ctx context.Context, location *lymcwd.Location, boltDir, verb string) (func(), error)`
+- `internal/fabriccli#queueBackstop`
+- `internal/fabriccli#AcquireBranchLockForTest`
 - `internal/fabriccli/anchorqueue_integration_test.go`
-- `plan:internal/fabriccli_test#TestAcquireBranchLock_WritesTheLandingsAStandingMarkOwes` -> `func TestAcquireBranchLock_WritesTheLandingsAStandingMarkOwes(t *testing.T)`
+- `internal/fabriccli_test#TestAcquireBranchLock_WritesTheLandingsAStandingMarkOwes`
 - `internal/runpusher/newdeps_conditions_integration_test.go`
-- `plan:internal/runpusher_test#TestNewDeps_ConditionsStopOnAHandOverMarkOrARefusedPush` -> `func TestNewDeps_ConditionsStopOnAHandOverMarkOrARefusedPush(t *testing.T)`
+- `internal/runpusher_test#TestNewDeps_ConditionsStopOnAHandOverMarkOrARefusedPush`
 
 **Edit:**
 - `internal/fabriccli#acquireBranchLock`

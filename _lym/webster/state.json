@@ -1,6 +1,6 @@
 {
   "runGuid": "54383ceb242aefdecb147c80aeaca147",
-  "planFingerprint": "1673d89ececa8a556993727a2e0ed778c2fb76f85a293bfd8ac63270e4c1d28e",
+  "planFingerprint": "028d35d9db312f32b304718a33bf41e04caaa0cff511f9bfa4a546ce10cab78e",
   "planFileHashes": {
     "00-overview.md": "d3ef3fb76e43ce88a449b45869ae44fc3f81e9e55c778120ba505ba40e012b36",
     "01-landing-queue-store.md": "e2b0e27b37cadbb8e4a29ab3238fb6eda9025d30b893f0b55dbc8059c3d5e156",
@@ -13,7 +13,7 @@
     "08-resume-restores-detached.md": "e8a2001db3c4a195ac4f47eb21c2e95d3decfdbe7b9c0c9dd5f52cf2b1a59b0d",
     "09-finalize-batch-leader.md": "b7fad27a50af8851e5ed8690a78de80738749760d490fcc1d123a3b4d3ee120b",
     "10-finalize-batch-bisection.md": "82ac2f2bf70299efe903510508d1bd170f4b96fdf63415ddc49663b60b62ef11",
-    "11-fabric-lock-backstop.md": "8a4b19547ec4ec053828ca24f7f8366fcb54aa307640456d1b8f158bb55c3bba",
+    "11-fabric-lock-backstop.md": "82e2b5f27b65d04f09b34e1f436bc3a746f38317ceec6353d6e4f1027100c811",
     "12-landing-queue-docs.md": "6ddeb4e33ab82f5b58527caac96d518cd5669c522a5ba2182aad87cb88a7eabc"
   },
   "planOverviewFrameHash": "13055bbfde6c38a2d2cb691edef9a0f40da73257857b640ed69251fb9d77092a",
@@ -388,7 +388,7 @@
         "12-landing-queue-docs"
       ],
       "cardHashes": {
-        "11-fabric-lock-backstop": "8a4b19547ec4ec053828ca24f7f8366fcb54aa307640456d1b8f158bb55c3bba",
+        "11-fabric-lock-backstop": "82e2b5f27b65d04f09b34e1f436bc3a746f38317ceec6353d6e4f1027100c811",
         "12-landing-queue-docs": "6ddeb4e33ab82f5b58527caac96d518cd5669c522a5ba2182aad87cb88a7eabc"
       },
       "startSha": "22b8458675c2ab152aaaa21b7e62dff3954f8ef7",
@@ -396,8 +396,22 @@
       "spawnedAt": "2026-11-28T19:28:09Z",
       "sessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "11-fabric-lock-backstop",
+        "status": "done",
+        "head_sha": "83c334fb10ca275d9623ac967933e347e3900510"
+      },
+      "cardShas": [
+        "83c334fb10ca275d9623ac967933e347e3900510"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a5ff98ef04d12f72d.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a5ff98ef04d12f72d.jsonl"
+      ]
     },
     "5": {
       "slug": "finalize-lock-free-merge",
@@ -520,7 +534,7 @@
       ]
     }
   },
-  "currentBatch": 11,
+  "currentBatch": 0,
   "masterStrand": "5a9ba389bc36c7e4f70e75411324d636",
   "masterSessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
   "masterEngine": "claude",
@@ -532,6 +546,7 @@
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a261c0631db681379.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-af17802b8e3a3a657.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a7875207bafc322ee.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-af8f3b4114f207186.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-af8f3b4114f207186.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a5ff98ef04d12f72d.jsonl"
   ]
 }
