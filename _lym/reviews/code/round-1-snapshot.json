@@ -1,0 +1,23 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "3e3a0db650d201794183b0b9c742b8cb2469e5ec",
+  "added_decisions": [
+    {
+      "title": "Session-turn rows use the standing session fakes",
+      "digest": "dc82f208c31b3264967a767ca0fbb8344287c042bcf2f8a0d6db3ec102ded1ec"
+    },
+    {
+      "title": "Card 7 and 9 tests run over the real pair, not hand-written fakes (plan F21)",
+      "digest": "d8b500cee531ecf9949957474eac77719e680507bd3270e74cdbe810db6d8919"
+    },
+    {
+      "title": "Queue acceptance tests sit in internal/loomcli",
+      "digest": "750ec8f8e6cd0f1581af4681817a320ee299649f92e3c28c0a58e1c9c866adc6"
+    },
+    {
+      "title": "Card 5 also repairs the tests that relied on a zero lost-race count",
+      "digest": "46cec5902d45a01fe19de11299125370af06824cac64c1a11d1fa6c227a2f357"
+    }
+  ]
+}
