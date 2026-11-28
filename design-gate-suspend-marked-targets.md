@@ -2,8 +2,6 @@
 
 `gate-suspend-marked-targets` · Task · bug, gate, hibernate
 
-Depends on: [`card-gate-own-packages`](design-card-gate-own-packages.md)
-
 Two gate bugs from intake, bundled because both live in the gate's tier run and target selection.
 
 ## Tier timeout counts hibernation (issue #295)
