@@ -19,5 +19,6 @@
       "title": "D6 clamp: leave windows tiled, no release and no frame setting",
       "digest": "d9def8638197a29c4071e90f50ced04a167cde99d81dd3f98f9c7a64551b41ea"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
