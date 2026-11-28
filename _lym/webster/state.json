@@ -423,9 +423,27 @@
       "bracketTranscripts": [
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-af17802b8e3a3a657.jsonl"
       ]
+    },
+    "7": {
+      "slug": "finalize-queue-entry",
+      "cards": [
+        "07-finalize-queue-entry",
+        "08-resume-restores-detached"
+      ],
+      "cardHashes": {
+        "07-finalize-queue-entry": "06b1489bf62a532db263aaad18c83bb12dfd473b5984f88da50c51e83c4f709c",
+        "08-resume-restores-detached": "7b97d68cc1e685ee332af9486f471e73bb264a1927c6143bd896df4408718c3c"
+      },
+      "startSha": "c4c671aa9d99b07be0328e4f82f65cad02218c4a",
+      "kind": "fork",
+      "spawnedAt": "2026-11-28T18:52:51Z",
+      "sessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 7,
   "masterStrand": "5a9ba389bc36c7e4f70e75411324d636",
   "masterSessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
   "masterEngine": "claude",
