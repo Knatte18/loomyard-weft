@@ -1,6 +1,6 @@
 # Gate tier timeout leaves out suspended time, and --gate with explicit targets runs or refuses marked tests
 
-`gate-suspend-marked-targets` · Task · bug, gate, hibernate · starting · Open-Window
+`gate-suspend-marked-targets` · Task · bug, gate, hibernate · starting · Seed-IDE
 
 Two gate bugs from intake, bundled because both live in the gate's tier run and target selection.
 
