@@ -458,6 +458,24 @@
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-push-origin/dacc6059-b7fb-493f-a0d3-1e7ef648a403/subagents/agent-a00f46a6222a0e445.jsonl"
       ]
     },
+    "10": {
+      "slug": "origin-ended-core",
+      "cards": [
+        "10-origin-ended-core",
+        "11-origin-moves-core"
+      ],
+      "cardHashes": {
+        "10-origin-ended-core": "9b633fa46c618bee4654e96d04b7c98b43924ff893f32ce0e5523493ca377d3a",
+        "11-origin-moves-core": "0de4f289c94d131e2c73cf63dd853f08aa17d841ba665cf04147fc50d540c112"
+      },
+      "startSha": "5186a6dab267e64ba9f9b082b69566b8841f76ab",
+      "kind": "fork",
+      "spawnedAt": "2026-11-28T17:57:11Z",
+      "sessionId": "dacc6059-b7fb-493f-a0d3-1e7ef648a403",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
+    },
     "4": {
       "slug": "origin-reads-seams",
       "cards": [
@@ -633,7 +651,7 @@
       ]
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 10,
   "masterStrand": "7099519bb1a6bd9665ae79f593b641af",
   "masterSessionId": "dacc6059-b7fb-493f-a0d3-1e7ef648a403",
   "masterEngine": "claude",
