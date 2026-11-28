@@ -508,7 +508,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `kde-window-placement`.\n\nTakes: termwindow's Launcher.OpenAttach and Resolve, desktophook's AfterWindow runner and config, dobbyengine's per-task lookup over hubgeom.TaskSettingChain, hubgeom.ParentOf, state.UpdateJSON, lock.AcquireWriteLock, standalonestate.UserStateDir, selfexec.LymBinary, runproc.Register, lymtemp, and the layout as fabric-core-foundation and whole-repo-guards-off-gates land it; the KWin facts Open risks lists, probed as the run's first step, each with a KWin script run through `qdbus6` and its console.log lines read from the journal: the read-only probes run first, the moving probes only once the operator runs or approves them, and a probe that contradicts a listed fact stops the run for the parent, with the probe's command and output, before any code rests on it\nDelivers: D1's pre-launch checks and --separate Konsole launch returning its pid; internal/kwinplace (new) with the script runner, script lock, query cache, kscreen reader, pure planner, places file and placement child; the hidden placement verb that lym reed window and lym machine start hand each window to; desktop.window_placement, desktop.tiling.min_tile_width and min_tile_height, and beam.window_placement; a cancellable window_command runner; the real-desktop contract test in a manual tier\nExports: kwinplace's placement entry and planner, termwindow's pid-returning launch and pre-launch check, dobbyengine.LookupWindowPlacement, the three desktop keys\n\nThe part changes these packages:\n\n- internal/kwinplace (about 2600 changed lines)\n- internal/termwindow (about 120 changed lines)\n- internal/desktophook (about 150 changed lines)\n- internal/reedcli (about 200 changed lines)\n- internal/machinecli (about 80 changed lines)\n- internal/beamsetting (about 30 changed lines)\n- internal/dobbyengine (about 100 changed lines)\n- internal/fabricengine (about 20 changed lines)\n- internal/lymdirs (about 10 changed lines)\n- internal/gateslot (about 20 changed lines)\n- cmd/lym (about 30 changed lines)\n- pattern (about 10 changed lines)\n- docs (about 20 changed lines)\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-11-27T14:33:20Z",
       "revised": "2026-11-27T14:33:20Z",
       "profile": "solid",
@@ -1316,69 +1316,6 @@
       "body": "## Seen\n\nIn the run of `landing-queue-batch`, Plan-Burler-Fix round 3 finding F22:\nthe rows that need an agent session turn have no stand-in `PATTERN-test-stand-ins` admits.\n`docs/research/no-fake-other-modules.md` says a recorded LLM-session stand-in does not exist yet,\nso the run uses `shedfake.MergeShuttle` and a `FixerSeats` fake as a stated exception.\n\n## Idea\n\nBuild a recorded LLM-session stand-in below `shuttleengine`, with its contract test,\nand move the landing queue's session-turn rows onto it, driving the real resolver and `seatengine`.\n",
       "created": "2026-11-28T17:51:06Z",
       "revised": "2026-11-28T17:51:12Z"
-    },
-    {
-      "id": 1836,
-      "handle": "E3",
-      "slug": "kwinplace-contract-compare-keys",
-      "title": "kwinplace contract test compares every field lym reads with the recordings",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "termwindow"
-      ],
-      "issues": [],
-      "depends_on": [
-        "kde-window-placement-build"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 2 finding F28:\n`TestContract_TheRealKWinAnswersAsRecorded` in `internal/kwinplace` leaves fields lym reads uncompared with the recordings: kscreen name, enabled and priority; window desktops, output, minimized and stacking; tile padding and windows.\nA renamed `priority` key reads as 0 on every output and the test still passes.\n\n## Idea\n\nCompare field names, not values. Per query line kind, build the set of JSON keys of the payloads (for tiles lines also the keys of the objects in their tiles array) over the real lines and the recorded ones, and assert the sets are equal.\nFor kscreen, call the runner with `kscreen-doctor -j`, decode its outputs and `neve-kscreen/kscreen.json`, and assert every real output holds name, enabled and priority as every recorded one does.\nThe test is tier3, the operator run, so the change is compiled only.",
-      "created": "2026-11-28T18:02:58Z",
-      "revised": "2026-11-28T18:02:58Z"
-    },
-    {
-      "id": 1837,
-      "handle": "E4",
-      "slug": "kwinplace-recorded-state-failure",
-      "title": "kwinplace runner test answers isScriptLoaded failure by a real timeout, not a hand-written error",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "termwindow"
-      ],
-      "issues": [],
-      "depends_on": [
-        "kde-window-placement-build"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 2 finding F29:\n`recordedExec` in `internal/kwinplace/runner_test.go` answers isScriptLoaded with a hand-written `errors.New(\"KWin does not answer\")`, where `PATTERN-test-stand-ins` asks that a failure it answers be a recorded one.\n\n## Idea\n\nReplace the `stateErr` field with a bool such as `hangState` that makes the isScriptLoaded case wait on `ctx.Done()` and return `ctx.Err()`, so the failure is the runner own per-call timeout.\nIn `ScriptThatStaysLoadedStopsTheNextRun` set it with a short `callTimeout` before the last Apply, and assert `errors.Is(err, context.DeadlineExceeded)` beside the existing substring checks.",
-      "created": "2026-11-28T18:02:58Z",
-      "revised": "2026-11-28T18:02:58Z"
-    },
-    {
-      "id": 1838,
-      "handle": "B2",
-      "slug": "reedcli-window-test-lymcwd",
-      "title": "reedcli window test uses lymcwd.Getwd, not os.Getwd",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "reed",
-        "termwindow"
-      ],
-      "issues": [],
-      "depends_on": [
-        "kde-window-placement-build"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 2 finding F30:\nthe new relative-directory row in `internal/reedcli/window_test.go` calls raw `os.Getwd`, which `PATTERN-cwd-resolution` bans outside `lymcwd`.\nThe guard test scans production files only, so it does not catch it.\n\n## Idea\n\nUse `lymcwd.Getwd()` there and drop the `os` import if nothing else needs it.\nWidening the guard to test files is a separate question.",
-      "created": "2026-11-28T18:02:59Z",
-      "revised": "2026-11-28T18:02:59Z"
     }
   ],
   "prime_owner": "neve",
