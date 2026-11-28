@@ -759,29 +759,6 @@
       "profile": "light"
     },
     {
-      "id": 1793,
-      "handle": "T31",
-      "slug": "creel-delivery-reed-tier1",
-      "title": "A tier1 creel delivery backed by real reed, so tests stop listing strands by hand in creelfake.Delivery",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "creel",
-        "reed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe Code-Review of `pr-session-mail-stand-ins` (round 1, finding F2) found that its new tier1 test reaches `creelfake.Delivery` through `startNoticeOrch`,\nwhose inventory verdict is \"real\", and that the halt row's unknown-strand refusal rests on the fake delivery's hand-written strand list.\nThe tree has no reed-backed creel delivery at tier1, so the parent accepted the use for that task.\n\n## Idea\n\nGive tier1 tests a creel delivery backed by a real reed, or by the recorded tmux kit, so a strand is known because reed holds it,\nand move `startNoticeOrch` and its callers onto it.\n",
-      "status": "done",
-      "created": "2026-11-28T10:32:33Z",
-      "revised": "2026-11-28T15:18:52Z",
-      "profile": "light"
-    },
-    {
       "id": 1794,
       "handle": "F2",
       "slug": "pipelined-chain-planning",
@@ -970,7 +947,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-28, `kde-window-placement-build`)\n\nAt a Webster run exit, the audit raised `parent-write` against `_lym/loom/friction/webster-master.md`, changed since Master spawned.\nThat file is Master's own friction note: `_lym/webster/state.json` lists it under `masterNotePaths`, and the finding's own text says Master may write its friction note.\nThe way forward it named, restoring the file to the records commit, deletes the note, since that commit does not hold it; `lym webster accept-audit` refuses while the file differs.\nSo the run lost its friction note to clear a false finding.\n\n## Idea\n\nThe parent-write audit admits every path in `masterNotePaths`, so a Master friction note never raises a finding.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-11-28T13:33:40Z",
       "revised": "2026-11-28T15:24:47Z",
       "profile": "light"
