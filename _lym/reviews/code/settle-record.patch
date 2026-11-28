@@ -1,0 +1,226 @@
+diff --git a/contracts/stencils/landing/landing-template-fixer.md b/contracts/stencils/landing/landing-template-fixer.md
+index 9995224b1..5fb15d0fc 100644
+--- a/contracts/stencils/landing/landing-template-fixer.md
++++ b/contracts/stencils/landing/landing-template-fixer.md
+@@ -43,7 +43,7 @@ When the landing failure record holds `build: true`, the gate failed in its buil
+ ## Rules
+ 
+ - Fix and commit on the task branch `{{.task_branch}}`, one commit per fix.
+-- Never push.
++- Never push, whatever the editing passage above permits: lym pushes the task branch's commits for you.
+ - Leave the working tree clean when you end your turn.
+ 
+ {{template "loom-fragment-loosened-check"}}
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 75464d0eb..a5df4f21f 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -77,7 +77,8 @@
+ // A failing gate spawns the merge fixer, whose whole change is judged against the size and kind caps.
+ // A change over the caps lands only behind the fix review's approval or the operator's acceptance.
+ // A move of the task branch's remote ref during a fixer session can halt the row.
+-// It does so only when the new tip holds commits that the task head the session started from lacks.
++// It does so only when the new tip holds commits that the task head after the session lacks,
++// so the fixer's own commits, pushed by the task branch's pusher while the session runs, pass.
+ // The halt says the ref moved, since the writer is unknown.
+ // A fixer or fix review halt names the session by its engine session id.
+ // That id outlives the run directory removed after a done session.
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index 7ade79de6..357cf3b12 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -58,7 +58,7 @@ const (
+ 	// fixerEndDirty is a turn that left the working tree dirty with no turn left to clean it.
+ 	fixerEndDirty fixerEnd = "dirty"
+ 	// fixerEndPushed is a session during which the task branch's remote ref was deleted or moved.
+-	// A move counts only when the new tip holds commits that the task head the session started from lacks.
++	// A move counts only when the new tip holds commits that the task head after the session lacks.
+ 	fixerEndPushed fixerEnd = "pushed"
+ 	// fixerEndUnjudged is a landing gate after a turn whose result judged no code:
+ 	// a runner crash or a memory pressure stop.
+@@ -80,8 +80,8 @@ type fixerOutcome struct {
+ 	remoteRef string
+ 	// remoteTip is remoteRef's tip after the session, "" for a deleted ref; set for a pushed end.
+ 	remoteTip string
+-	// startHead is the task head the session started from; set for a pushed end.
+-	startHead string
++	// taskHead is the task head after the session; set for a pushed end whose ref still has a tip.
++	taskHead string
+ 	// dirty lists the uncommitted or untracked paths the last turn left; set for a dirty end.
+ 	dirty []string
+ 	// unjudged is the landing gate's halt reason naming the runs that judged no code; set for an unjudged end.
+@@ -109,8 +109,10 @@ func newFixerRun(deps Deps, row string, gate verifyGate) fixerRun {
+ // The first turn's charge is taken back when the session fails to start with an error marked transient.
+ // An escalate report takes its own turn back.
+ // A deletion of the task branch's remote ref during the session ends the run pushed.
+-// A move of that ref does too, except to a commit the task head held when the session started.
+-// The session cannot have added such a commit.
++// A move of that ref does too, except to a commit the task head holds after the session.
++// Such a commit is in the task worktree: on a fixed end the landing gate passed over it,
++// and any other end halts the row on its own reason.
++// That holds for a commit older than the session and for one the session made and the branch's pusher sent.
+ func (f fixerRun) run(ctx context.Context, mode FixerMode, rec FixerAttempts, cap int, tips [2]string) (fixerOutcome, FixerAttempts, error) {
+ 	reportPath := filepath.Join(f.deps.ScratchDir, f.row+"-fixer-report.md")
+ 	attemptsPath := FixerAttemptsPath(f.deps.RecordsDir, f.row)
+@@ -143,10 +145,6 @@ func (f fixerRun) run(ctx context.Context, mode FixerMode, rec FixerAttempts, ca
+ 	if err != nil {
+ 		return fixerOutcome{}, rec, fmt.Errorf("landingshed: %s: read the task branch's remote tip: %w", f.row, err)
+ 	}
+-	startHead, err := f.deps.TaskHead()
+-	if err != nil {
+-		return fixerOutcome{}, rec, fmt.Errorf("landingshed: %s: read the task head: %w", f.row, err)
+-	}
+ 
+ 	original := rec
+ 	session := &fixerSession{run: f, ctx: ctx, rec: rec, cap: cap, attemptsPath: attemptsPath, turnLimit: turnLimit, outcome: fixerOutcome{reportPath: reportPath}}
+@@ -189,17 +187,21 @@ func (f fixerRun) run(ctx context.Context, mode FixerMode, rec FixerAttempts, ca
+ 	}
+ 	if remoteAfter != remoteBefore {
+ 		remoteRef := "origin/" + f.deps.TaskBranch
+-		predates := false
++		var taskHead string
++		held := false
+ 		if remoteAfter != "" {
+-			if predates, err = f.deps.IsAncestor(remoteAfter, startHead); err != nil {
+-				return fixerOutcome{}, session.rec, fmt.Errorf("landingshed: %s: test whether %s at %s predates the fixer session: %w", f.row, remoteRef, remoteAfter, err)
++			if taskHead, err = f.deps.TaskHead(); err != nil {
++				return fixerOutcome{}, session.rec, fmt.Errorf("landingshed: %s: read the task head: %w", f.row, err)
++			}
++			if held, err = f.deps.IsAncestor(remoteAfter, taskHead); err != nil {
++				return fixerOutcome{}, session.rec, fmt.Errorf("landingshed: %s: test whether the task head holds %s at %s: %w", f.row, remoteRef, remoteAfter, err)
+ 			}
+ 		}
+-		if predates {
+-			logger.Info("landingshed: the task branch's remote ref moved during the fixer session to a commit the session started from", "row", f.row, "ref", remoteRef, "tip", remoteAfter, "startHead", startHead)
++		if held {
++			logger.Info("landingshed: the task branch's remote ref moved during the fixer session to a commit the task head holds", "row", f.row, "ref", remoteRef, "tip", remoteAfter, "taskHead", taskHead)
+ 		} else {
+ 			outcome.end = fixerEndPushed
+-			outcome.remoteRef, outcome.remoteTip, outcome.startHead = remoteRef, remoteAfter, startHead
++			outcome.remoteRef, outcome.remoteTip, outcome.taskHead = remoteRef, remoteAfter, taskHead
+ 		}
+ 	}
+ 	logger.Info("landingshed: fixer run ended", "row", f.row, "mode", string(mode), "end", string(outcome.end), "spent", session.rec.Spent, "cap", cap)
+@@ -419,8 +421,8 @@ func (o fixerOutcome) haltReason(row string, escalateJudgedFirst bool) string {
+ 			wayForward = "check why the task branch is gone from origin, then `lym loom resume`"
+ 			break
+ 		}
+-		cause = fmt.Sprintf("the remote ref %s moved during the fixer session of %s to %s, which holds commits the task head %s the session started from lacks; session: %s", o.remoteRef, row, o.remoteTip, o.startHead, o.session)
+-		wayForward = fmt.Sprintf("check the commits %s..%s are the task's, then `lym loom resume`", o.startHead, o.remoteTip)
++		cause = fmt.Sprintf("the remote ref %s moved during the fixer session of %s to %s, which holds commits the task head %s lacks after the session; session: %s", o.remoteRef, row, o.remoteTip, o.taskHead, o.session)
++		wayForward = fmt.Sprintf("check the commits %s..%s are the task's, then `lym loom resume`", o.taskHead, o.remoteTip)
+ 	default:
+ 		return ""
+ 	}
+diff --git a/internal/landingshed/fixerrun_test.go b/internal/landingshed/fixerrun_test.go
+index 1edfc05b7..36bac0679 100644
+--- a/internal/landingshed/fixerrun_test.go
++++ b/internal/landingshed/fixerrun_test.go
+@@ -123,7 +123,7 @@ func (f *fakeFixerSeats) Run(table seatengine.Table) (seatengine.Result, error)
+ // fixerRunFixture wires one fixer run to a gate fixture, a fake seat runner, a fake clock and a fake remote tip.
+ // head is the task head a turn may move by committing.
+ // ancestors holds each "sha..ref" pair the ancestry seam answers true for; any other pair answers false.
+-// ancestorErr, when set, is the error the ancestry seam fails with.
++// ancestorErr and headErr, when set, are the errors the ancestry seam and the task head seam fail with.
+ type fixerRunFixture struct {
+ 	run         fixerRun
+ 	gate        *gateFixture
+@@ -134,6 +134,7 @@ type fixerRunFixture struct {
+ 	head        string
+ 	ancestors   map[string]bool
+ 	ancestorErr error
++	headErr     error
+ }
+ 
+ const (
+@@ -178,7 +179,7 @@ func newFixerRunFixture(t *testing.T) *fixerRunFixture {
+ 		Registry:           modelspec.Registry{},
+ 		FixerSeats:         fx.seats,
+ 		TaskRemoteTip:      func() (string, error) { return fx.remoteTip, nil },
+-		TaskHead:           func() (string, error) { return fx.head, nil },
++		TaskHead:           func() (string, error) { return fx.head, fx.headErr },
+ 		IsAncestor:         func(sha, ref string) (bool, error) { return fx.ancestors[sha+".."+ref], fx.ancestorErr },
+ 	}
+ 	fx.run = newFixerRun(fx.deps, fixerTestRow, fx.gate.gate)
+@@ -366,10 +367,11 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 			wantReason: []string{LandingStopPrefix, "test runner crashed", "tier1 (exit 134, SIGABRT)", "`lym loom resume`"},
+ 		},
+ 		{
+-			name: "a remote tip that moved during the session to a commit the start head lacks is the pushed end",
++			name: "a remote tip that moved during the session to a commit the task head lacks is the pushed end",
+ 			setup: func(t *testing.T, fx *fixerRunFixture) {
+ 				fx.seats.turns = []func(){func() {
+ 					fx.writeReport(t, fixedReport)
++					fx.head = "f1"
+ 					fx.remoteTip = "remote-2"
+ 				}}
+ 			},
+@@ -377,17 +379,29 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 			wantReason: []string{
+ 				LandingStopPrefix,
+ 				"the remote ref origin/task-branch moved during the fixer session of Parent-Align to remote-2",
+-				"the task head head-1 the session started from lacks",
++				"the task head f1 lacks after the session",
+ 				fakeFixerSession,
+-				"check the commits head-1..remote-2 are the task's",
++				"check the commits f1..remote-2 are the task's",
+ 				"`lym loom resume`",
+ 			},
+ 			avoidReason: []string{"pushed"},
+ 		},
+ 		{
+-			name: "a remote tip that moved during the session to a commit the start head holds is no push",
++			name: "a remote tip that moved during the session to the fixer's own commit is no push",
+ 			setup: func(t *testing.T, fx *fixerRunFixture) {
+-				fx.ancestors = map[string]bool{"head-1..head-1": true}
++				fx.ancestors = map[string]bool{"f1..f1": true}
++				fx.seats.turns = []func(){func() {
++					fx.writeReport(t, fixedReport)
++					fx.head = "f1"
++					fx.remoteTip = "f1"
++				}}
++			},
++			wantEnd: fixerEndFixed, wantSpent: 1, wantTurns: 1,
++		},
++		{
++			name: "a remote tip that moved during the session to the start head under the fixer's commit is no push",
++			setup: func(t *testing.T, fx *fixerRunFixture) {
++				fx.ancestors = map[string]bool{"head-1..f1": true}
+ 				fx.seats.turns = []func(){func() {
+ 					fx.writeReport(t, fixedReport)
+ 					fx.head = "f1"
+@@ -531,11 +545,33 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 		}}
+ 
+ 		_, _, err := fx.execute(t, FixerAttempts{Entry: 1})
+-		if !errors.Is(err, fx.ancestorErr) || !strings.Contains(err.Error(), "predates the fixer session") {
++		if !errors.Is(err, fx.ancestorErr) || !strings.Contains(err.Error(), "whether the task head holds") {
+ 			t.Errorf("run() error = %v; want it to wrap %v and say what the query tested", err, fx.ancestorErr)
+ 		}
+ 	})
+ 
++	t.Run("a failing task head read over a moved remote tip is returned as an error", func(t *testing.T) {
++		t.Parallel()
++		fx := newFixerRunFixture(t)
++		fx.headErr = errors.New("head read broke")
++		fx.seats.turns = []func(){func() {
++			fx.writeReport(t, fixedReport)
++			fx.remoteTip = "remote-2"
++		}}
++
++		_, rec, err := fx.execute(t, FixerAttempts{Entry: 1})
++		if !errors.Is(err, fx.headErr) || !strings.Contains(err.Error(), "read the task head") {
++			t.Errorf("run() error = %v; want it to wrap %v and say the task head read failed", err, fx.headErr)
++		}
++		if rec.Spent != 1 {
++			t.Errorf("run() record Spent = %d; want the turn kept spent", rec.Spent)
++		}
++		onDisk, readErr := ReadFixerAttempts(FixerAttemptsPath(fx.deps.RecordsDir, fixerTestRow), 1)
++		if readErr != nil || !reflect.DeepEqual(onDisk, rec) {
++			t.Errorf("attempt record on disk = %+v, %v; want the returned %+v", onDisk, readErr, rec)
++		}
++	})
++
+ 	t.Run("a failed start leaves the record as it was and returns a transient error", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newFixerRunFixture(t)
