@@ -1163,6 +1163,24 @@
       "body": "## Seen\n\nThe bench of 2026-11-28 (`docs/research/weaver/bench-2026-11-28/report.md`) ran one plan, board-viewer-server, and was ended there on the operator's word.\nWeaver took 114m29s and $11.39 against Webster's 97m20s and $12.28, with batches grown up to 401k on Sonnet.\n\n## Idea\n\nOnce Weaver runs one card per batch on a Haiku-led ladder, bench it again against Webster on the same plan the first bench ran (operator, 2026-11-28).\nHaiku's speed and cost depend much on its effort level; medium is the usual level, high the alternative, and no other level is worth testing (operator, 2026-11-28).\nRun it as darn docs, capped at one plan, one Webster run and two Weaver runs, `haiku[medium]` and `haiku[high]` as the first rung, no repeats.\nReport wall time, dollars, review findings, ladder climbs and gate runs per card, beside the first bench's numbers.\n",
       "created": "2026-11-28T19:20:50Z",
       "revised": "2026-11-28T19:28:54Z"
+    },
+    {
+      "id": 1842,
+      "handle": "E4",
+      "slug": "record-seed-stuck-resume-test",
+      "title": "Drive the Record-Seed Stuck recoveries through loom resume in a tier-2 test",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Seen in jacquard-start-refusal, Code-Review round 1, finding F3, accepted as a gap.\nIts Delivers clause and D4 ask that a tapestry run, and a jacquard run re-seeded as tapestry, each run Discussion on resume.\nThe landed tests stop at Discussion-Write before `lym loom resume`, and none reaches the Stuck reason's batten-pair case.\n\nIdea: a tier-2 test using the loomcli tmux smoke fixtures and the providerless shuttle config.\nFor each case it follows `lym loom goto --to Discussion-Write`, `lym loom start` where needed and `lym loom resume`,\nthen asserts the status file shows Discussion-Write running.\nFirst check that the providerless config lets Discussion-Write start without an LLM.\n",
+      "created": "2026-11-28T19:45:39Z",
+      "revised": "2026-11-28T19:45:39Z"
     }
   ],
   "prime_owner": "neve",
