@@ -1080,6 +1080,26 @@
       "body": "Imported from [issue #305](https://github.com/Knatte18/loomyard/issues/305).\n\n## What happened\n\nDuring a plan fix round, the first `lym loom validate-plan` run passed in seconds.\nA second run, after small edits to the plan, ran past 600 seconds.\nThree further runs capped at 120 to 300 seconds failed to finish.\nThe machine's load average stood near 30, and one uncapped foreground run then passed.\nThe agent meanwhile bisected its own edits through `lym loom validate-plan --overlay`, though none of them was the cause.\n\n## Why it is abnormal\n\nA check that takes seconds took over ten minutes under load.\nThe verb prints nothing while it runs, so a slow run cannot be told from a hung one without reading `/proc`.\nThe agent spent its time looking for a fault in its own input.\n\n## What to do\n\n- Print progress on stderr, at least the name of the check running once a run passes a few seconds.\n- Find which check scales so badly under load (a subprocess or a build or load of packages is a candidate, not verified) and bound or cache it.\n- Say in the output when a check is waiting on a lock or a subprocess.\n\nProvenance: task `fabric-core-push-origin`; notes `burler-plan-r3.md`.\n",
       "created": "2026-11-28T21:36:29Z",
       "revised": "2026-11-28T21:36:29Z"
+    },
+    {
+      "id": 1847,
+      "handle": "B6",
+      "slug": "resumed-master-reads-digests",
+      "title": "Resumed webster Master cannot read earlier batches' digests, so summary.md omits deviations",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "webster"
+      ],
+      "issues": [
+        303
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #303](https://github.com/Knatte18/loomyard/issues/303).\n\n## What happened\n\nA resumed webster Master started with every batch already recorded `done`, so it forked nothing and read no digest.\nThe summary contract in `contracts/stencils/webster/webster-template-master.md` asks for each batch's deviations, departures and scope guard result from the digests.\nA resumed Master is given no way to read the digests of batches an earlier session recorded:\n`lym webster status` reports only that each digest exists.\n\n## Why it is abnormal\n\nThe run ends `done` with a `summary.md` that says the batches' deviations, departures, renames and scope guard results are unknown.\nThat information was recorded and is lost to whatever reads the summary.\n\n## What to do\n\nGive a resumed Master the recorded digests, either rendered into its prompt's progress section or through a `lym webster` verb that prints them,\nor have lym write those lists into the summary from the run state.\n\nProvenance: task `kde-window-placement-build`; notes `webster-master.md`.\n",
+      "created": "2026-11-28T21:36:32Z",
+      "revised": "2026-11-28T21:36:32Z"
     }
   ],
   "prime_owner": "neve",
