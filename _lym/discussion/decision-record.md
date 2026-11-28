@@ -395,6 +395,14 @@ Rationale: Operator decision in chat, 2026-11-28: accept the hard-capped plan ro
   - push-assertion-kit-asserts-on-code-under-test (class design, severity BLOCKING, open in rounds 3)
 <!-- /lym:carry-over Plan-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - branch-stop-way-forward-rows-missing (class design, severity MEDIUM, open in rounds 1)
+  - engine-reads-unheld-after-test-deletions (class design, severity MEDIUM, open in rounds 1)
+  - unreachable-origin-retry-rows-vacuous (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: no file outside fabric imports `internal/fabricengine` while using only names `internal/fabriclayout` (new) holds, `internal/fabricengine` keeps no alias of a moved name, and every scan, owner map and PATTERN background naming a moved symbol names its new home (D1, D7).
