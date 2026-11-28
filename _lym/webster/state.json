@@ -381,6 +381,24 @@
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-landing-queue-batch/0ac608af-cdd2-4d7f-9447-182951eac411/subagents/agent-a261c0631db681379.jsonl"
       ]
     },
+    "11": {
+      "slug": "fabric-lock-backstop",
+      "cards": [
+        "11-fabric-lock-backstop",
+        "12-landing-queue-docs"
+      ],
+      "cardHashes": {
+        "11-fabric-lock-backstop": "8a4b19547ec4ec053828ca24f7f8366fcb54aa307640456d1b8f158bb55c3bba",
+        "12-landing-queue-docs": "6ddeb4e33ab82f5b58527caac96d518cd5669c522a5ba2182aad87cb88a7eabc"
+      },
+      "startSha": "22b8458675c2ab152aaaa21b7e62dff3954f8ef7",
+      "kind": "fork",
+      "spawnedAt": "2026-11-28T19:28:09Z",
+      "sessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
+    },
     "5": {
       "slug": "finalize-lock-free-merge",
       "cards": [
@@ -502,7 +520,7 @@
       ]
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 11,
   "masterStrand": "5a9ba389bc36c7e4f70e75411324d636",
   "masterSessionId": "0ac608af-cdd2-4d7f-9447-182951eac411",
   "masterEngine": "claude",
