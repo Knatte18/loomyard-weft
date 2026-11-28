@@ -1,6 +1,6 @@
 # Parent-Align halts when its own fixer pushes the task branch, reading the fixer commits as a foreign move
 
-`parent-align-fixer-own-push` · Task · bug, landing · starting · Worktree-Create
+`parent-align-fixer-own-push` · Task · bug, landing · running · Darn-Write
 
 Depends on: [`landing-queue-batch`](design-landing-queue-batch.md)
 

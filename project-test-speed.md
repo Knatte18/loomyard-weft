@@ -15,14 +15,9 @@ A survey from 2026-11-16 ran under coverage and overstates every time, so it is 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **boardengine and pairteardown tests stop waiting out the real push backoff** | [`push-backoff-test-sleeps`](design-push-backoff-test-sleeps.md) | darn · light | starting · Worktree-Create | neve | 2h<br>2h | testkit, board, landing |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A gate call skips a tier already green on the same tree, tier and scope** | [`gate-reuse-green-tree`](design-gate-reuse-green-tree.md) | darn · light |  | 2h<br>2h | gate, landing |
+| T1 | **boardengine and pairteardown tests stop waiting out the real push backoff** | [`push-backoff-test-sleeps`](design-push-backoff-test-sleeps.md) | darn · light | Darn-Write | neve | 2h<br>2h | testkit, board, landing |
+| T2 | **A gate call skips a tier already green on the same tree, tier and scope** | [`gate-reuse-green-tree`](design-gate-reuse-green-tree.md) | darn · light | starting · Worktree-Create | neve | 2h<br>2h | gate, landing |
