@@ -1,0 +1,5 @@
+titles:
+    - A first card runs the KWin probes
+    - KWin probes run on one output; cross-output facts stay open risks
+    - Probes run on the two enabled outputs DP-2 and HDMI-A-1
+    - 'D6 clamp: leave windows tiled, no release and no frame setting'
