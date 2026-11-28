@@ -26,7 +26,7 @@ tiers:
         about: tmux tests
         command: go test -json {test_targets} {args}
         all_targets: ./...
-        env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "2"}
+        env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "2", GOMAXPROCS: "6"}
         counter: go-json
         parallel: 4
         timeout_min: 30
