@@ -1,13 +1,13 @@
 {
   "current_producer": "Parent-Align",
-  "state": "blocked",
-  "error": "landing stop: the remote ref origin/landing-queue-batch moved during the fixer session of Parent-Align to 8f9d51c6f4c56a163742771e7b36bd7914927ddb, which holds commits the task head 78b6c01688c1929bebb723dd84ba994b70191d34 the session started from lacks; session: claude session faba51be-86ab-4ccd-962c-340fb4ee14f5; way forward: check the commits 78b6c01688c1929bebb723dd84ba994b70191d34..8f9d51c6f4c56a163742771e7b36bd7914927ddb are the task's, then `lym loom resume`",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Parent-Align",
     "last": "Parent-Align → stuck",
-    "wait": "landing stop: the remote ref origin/landing-queue-batch moved during the fixer session of Parent-Align to 8f9d51c6f4c56a163742771e7b36bd7914927ddb, which holds commits the task head 78b6c01688c1929bebb723dd84ba994b70191d34 the session started from lacks; session: claude session faba51be-86ab-4ccd-962c-340fb4ee14f5; way forward: check the commits 78b6c01688c1929bebb723dd84ba994b70191d34..8f9d51c6f4c56a163742771e7b36bd7914927ddb are the task's, then `lym loom resume`"
+    "wait": ""
   },
   "history": [
     {
