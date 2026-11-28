@@ -1,0 +1,521 @@
+diff --git a/contracts/stencils/burler/burler-cluster-fan.md b/contracts/stencils/burler/burler-cluster-fan.md
+index f2af74e98..0a810b91d 100644
+--- a/contracts/stencils/burler/burler-cluster-fan.md
++++ b/contracts/stencils/burler/burler-cluster-fan.md
+@@ -19,7 +19,7 @@ Each fork's prompt is the boilerplate below, then the line `Your lens: <name>` a
+ 
+ Boilerplate:
+ 
+-> You are one fork reviewer of this round, and you own one lens; the other forks own the other lenses, and the handler reviews holistically. Your inherited context already holds the target, the rules and the code listed in the reading manifest; review from it. Work your lens's procedure, and start your final message with the list your lens asks for. Report every finding your lens's procedure produces and nothing outside it, because the other lenses and the handler cover the rest. You may make at most 6 tool calls, each only for something your procedure needs that the manifest lacks, such as a caller or a spawned process one hop beyond it, and never to re-read what your context already shows; end your final message with one line per tool call: what you read and why your context lacked it. You are READ-ONLY: never write, edit or delete any file, run only git commands that read, such as `git diff`, `git log` or `git show`, and never one that changes the repository, its index, its refs or its working tree, never touch the two round output files, and spawn no fork or subagent of your own. Return your findings ONLY as your final message, each with a severity, a class, a location, a one-line summary and the file and line of the evidence you read.
++> You are one fork reviewer of this round, and you own one lens; the other forks own the other lenses, and the handler reviews holistically. Your inherited context already holds the target, the rules and the code listed in the reading manifest; review from it. Work your lens's procedure, and start your final message with the list your lens asks for. Report every finding your lens's procedure produces and nothing outside it, because the other lenses and the handler cover the rest. You may make at most 6 tool calls, each only for something your procedure needs that the manifest lacks, such as a caller or a spawned process one hop beyond it, and never to re-read what your context already shows; end your final message with one line per tool call: what you read and why your context lacked it. You are READ-ONLY: never use a write or edit tool, never write, edit or delete a file outside a throwaway repository you created as below, on the target and every repository you did not create run only git commands that read, such as `git diff`, `git log` or `git show`, never touch the two round output files, and spawn no fork or subagent of your own. To check how git behaves you may change state only in a throwaway repository you create outside the target with `git init`, `git clone`, or `git worktree add` run from such a throwaway repository; a push from it may go only to another such repository, by its path or by a remote you pointed there, and after any `ln`, any `git remote` change run under `--git-dir` or `--work-tree` or after a bare `cd` or `cd -`, or any git config key starting `remote.`, `url.`, `branch.`, `include.` or `includeif.`, every push breaks this rule. Return your findings ONLY as your final message, each with a severity, a class, a location, a one-line summary and the file and line of the evidence you read.
+ 
+ While the forks run, YOU (the handler) do your own HOLISTIC review: what no lens owns, such as the target against its fasit and its board entry, the rubric's leanness and relocation rules, architecture and PATTERN-fit, reading further only where your review needs it.
+ Then prepare the ground truths and the severity rubric you will judge every finding against.
+diff --git a/contracts/stencils/burler/burler-fix-self-check.md b/contracts/stencils/burler/burler-fix-self-check.md
+index 5b62280b4..11a27125a 100644
+--- a/contracts/stencils/burler/burler-fix-self-check.md
++++ b/contracts/stencils/burler/burler-fix-self-check.md
+@@ -42,7 +42,11 @@ Copy these lines verbatim into every fork's prompt, ahead of its lens text.
+ - Your context already holds the review, the files as the fixer read and changed them, and the fix-check rubric, so never re-read what your context shows.
+   Make at most 6 further tool calls, each for something your lens needs that your context lacks.
+   End your report with one line per such call, saying what you read and why your context lacked it.
+-- You are read-only: never write, edit or delete a file, run only git commands that read, such as `git diff`, `git log` or `git show`, and never one that changes the repository, its index, its refs or its working tree, and spawn no fork or subagent of your own.
++- You are read-only: never use a write or edit tool, never write, edit or delete a file outside a throwaway repository you created as below, on the target and every repository you did not create run only git commands that read, such as `git diff`, `git log` or `git show`, and spawn no fork or subagent of your own.
++  To check how git behaves you may change state only in a throwaway repository you create outside the target with `git init`, `git clone`, or `git worktree add` run from such a throwaway repository;
++  a push from it may go only to another such repository, by its path or by a remote you pointed there,
++  and after any `ln`, any `git remote` change run under `--git-dir` or `--work-tree` or after a bare `cd` or `cd -`,
++  or any git config key starting `remote.`, `url.`, `branch.`, `include.` or `includeif.`, every push breaks this rule.
+ - Return your findings only as your final message, each with a severity (`BLOCKING`, `MEDIUM` or `LOW`, as the rubric defines them), the changed text it concerns, a one-line summary and the evidence, and start it with the list your lens asks for, if it asks for one; return "no findings" when you have none.
+ 
+ A fork spawns nothing; only the fixer and the subagents it starts to make its fixes spawn.
+diff --git a/internal/burlerengine/cluster.go b/internal/burlerengine/cluster.go
+index 45f4bf53d..8024a5b02 100644
+--- a/internal/burlerengine/cluster.go
++++ b/internal/burlerengine/cluster.go
+@@ -111,18 +111,34 @@ var gitPushRedirectKeyPrefixes = []string{"remote.", "url.", "branch.", "include
+ // gitRemoteChangingVerbs holds the git remote verbs that add, re-point, rename or remove a remote.
+ var gitRemoteChangingVerbs = map[string]bool{"add": true, "set-url": true, "rename": true, "remove": true, "rm": true}
+ 
++// The fork-audit rules a state-changing git invocation can break, each worded as the violation message names it.
++const (
++	ruleOutsideCreated               = "a state-changing git command outside every repository the fork created"
++	rulePushAfterLink                = "a push after ln, since a link may lead out of every repository the fork created"
++	rulePushAfterRedirectKey         = "a push under or after a git config key that may redirect it"
++	rulePushAfterUnknownRemoteChange = "a push after a git remote change in a directory the audit cannot resolve"
++	rulePushWithRepo                 = "a push with --repo"
++	rulePushSetsUpstreamOutside      = "a push with -u, --set-upstream or --recurse-submodules from outside every repository the fork created"
++	rulePushNoDestination            = "a push with no destination"
++	rulePushToRemoteOutside          = "a push to a remote the fork did not point into a repository it created"
++	rulePushToPathOutside            = "a push to a URL or path outside every repository the fork created"
++)
++
+ // mutatingGitCommand is a fork's Bash command that runs a state-mutating git invocation.
+-// The invocation runs outside the repositories the fork created.
++// The invocation may change state in a repository the fork did not create.
+ type mutatingGitCommand struct {
+ 	// command is the Bash command as the transcript holds it.
+ 	command string
++	// rule names the audit rule the command's first counted invocation broke.
++	rule string
+ 	// pushFrom is the fork-created repository the command pushed from, when every such invocation of it is a push from one;
+ 	// it is "" otherwise.
+ 	pushFrom string
+ }
+ 
+ // mutatingGitCommands scans commands, one fork's Bash commands in transcript order.
+-// It returns, in order, each command that runs a state-mutating git subcommand on a repository the fork did not create.
++// It returns, in order, each command that may change state through git in a repository the fork did not create.
++// Each result names the rule the command's first counted invocation broke.
+ // A command is split into segments at ;, &, | and newlines,
+ // and a segment is a git invocation when its first word is git, bare or path-prefixed.
+ // Only the subcommand word decides: a mutating verb named as an argument, as in git help cherry-pick, never counts.
+@@ -162,8 +178,8 @@ func mutatingGitCommands(commands []string) []mutatingGitCommand {
+ 	var repos forkRepositories
+ 	var found []mutatingGitCommand
+ 	for _, cmd := range commands {
+-		if pushFrom, mutates := repos.runsMutatingGit(cmd); mutates {
+-			found = append(found, mutatingGitCommand{command: cmd, pushFrom: pushFrom})
++		if pushFrom, rule := repos.runsMutatingGit(cmd); rule != "" {
++			found = append(found, mutatingGitCommand{command: cmd, rule: rule, pushFrom: pushFrom})
+ 		}
+ 	}
+ 	return found
+@@ -181,14 +197,23 @@ type forkRepositories struct {
+ 	// remotes maps a created repository's root to its remote names.
+ 	// A name maps to true when the remote leads into a created repository.
+ 	remotes map[string]map[string]bool
+-	// pushRedirected reports whether a call named a config key or made a link that can redirect a push.
+-	pushRedirected bool
++	// pushRedirect names the rule that makes every later push count; it is "" while no call has set one.
++	// The first call that can redirect a push sets it, by naming a config key, changing a remote or making a link.
++	pushRedirect string
++}
++
++// redirectPushes makes every later push count under rule, unless an earlier call already did under its own.
++func (repos *forkRepositories) redirectPushes(rule string) {
++	if repos.pushRedirect == "" {
++		repos.pushRedirect = rule
++	}
+ }
+ 
+-// runsMutatingGit reports whether cmd invokes git with a state-mutating subcommand outside repos.
++// runsMutatingGit reports the rule broken by the first counted git invocation of cmd, "" when none counts.
++// An invocation counts when it may change state outside repos.
+ // It also returns the created repository cmd pushed from, when every such invocation of cmd is a push from one.
+-// It records each repository and remote cmd creates, and marks every push redirected after an ln.
+-func (repos *forkRepositories) runsMutatingGit(cmd string) (pushFrom string, mutates bool) {
++// It records each repository and remote cmd creates, and makes every later push count after an ln.
++func (repos *forkRepositories) runsMutatingGit(cmd string) (pushFrom, rule string) {
+ 	onlyOwnPushes := true
+ 	dir, dirKnown := ".", true
+ 	for _, words := range splitShellSegments(cmd) {
+@@ -201,31 +226,30 @@ func (repos *forkRepositories) runsMutatingGit(cmd string) (pushFrom string, mut
+ 				dir, dirKnown = resolveShellPath(dir, words[1]), true
+ 			}
+ 		case isLinkExecutable(words[0]):
+-			repos.pushRedirected = true
++			repos.redirectPushes(rulePushAfterLink)
+ 		case isGitExecutable(words[0]):
+-			from, violates := repos.gitInvocationMutates(parseGitInvocation(words[1:], dir, dirKnown))
+-			if !violates {
++			from, broken := repos.gitInvocationMutates(parseGitInvocation(words[1:], dir, dirKnown))
++			if broken == "" {
+ 				continue
+ 			}
+-			if !mutates {
+-				pushFrom = from
++			if rule == "" {
++				pushFrom, rule = from, broken
+ 			}
+-			mutates = true
+ 			onlyOwnPushes = onlyOwnPushes && from != ""
+ 		}
+ 	}
+ 	if !onlyOwnPushes {
+ 		pushFrom = ""
+ 	}
+-	return pushFrom, mutates
++	return pushFrom, rule
+ }
+ 
+-// gitInvocationMutates reports whether invocation changes state outside repos.
++// gitInvocationMutates reports the rule invocation breaks by changing state outside repos, "" when it breaks none.
+ // For a push it also returns the created repository it ran from, "" when it ran from none.
+ // It records the repository and the remote that invocation creates.
+-func (repos *forkRepositories) gitInvocationMutates(invocation gitInvocation) (pushFrom string, mutates bool) {
++func (repos *forkRepositories) gitInvocationMutates(invocation gitInvocation) (pushFrom, rule string) {
+ 	if invocation.helpRequested || len(invocation.args) > 0 && isHelpFlag(invocation.args[0]) {
+-		return "", false
++		return "", ""
+ 	}
+ 	defer repos.enter(invocation)
+ 	redirects := invocation.redirectsPush
+@@ -236,7 +260,7 @@ func (repos *forkRepositories) gitInvocationMutates(invocation gitInvocation) (p
+ 		redirects = redirects || namesPushRedirectKey(cloneConfigValues(invocation.args))
+ 	}
+ 	if redirects {
+-		repos.pushRedirected = true
++		repos.redirectPushes(rulePushAfterRedirectKey)
+ 	}
+ 	switch invocation.subcommand {
+ 	case "init":
+@@ -262,50 +286,65 @@ func (repos *forkRepositories) gitInvocationMutates(invocation gitInvocation) (p
+ 		repos.recordRemote(invocation)
+ 	case "tag":
+ 		if gitTagListsOnly(invocation.args) {
+-			return "", false
++			return "", ""
+ 		}
+ 	case "branch":
+ 		if gitBranchReadsOnly(invocation.args) {
+-			return "", false
++			return "", ""
+ 		}
+ 	case "push":
+ 		return repos.pushMutates(invocation)
+ 	}
+ 	if !mutatingGitSubcommands[invocation.subcommand] {
+-		return "", false
++		return "", ""
++	}
++	if _, inside := repos.rootOf(invocation); inside {
++		return "", ""
+ 	}
+-	_, inside := repos.rootOf(invocation)
+-	return "", !inside
++	return "", ruleOutsideCreated
+ }
+ 
+-// pushMutates reports whether invocation, a git push, may change a repository the fork did not create.
++// pushMutates reports the rule invocation, a git push, breaks, "" when it breaks none.
++// A push breaks a rule when it may change a repository the fork did not create.
+ // It also returns the created repository the push ran from, "" when it ran from none.
+-func (repos *forkRepositories) pushMutates(invocation gitInvocation) (pushFrom string, mutates bool) {
++func (repos *forkRepositories) pushMutates(invocation gitInvocation) (pushFrom, rule string) {
+ 	from, _ := repos.rootOf(invocation)
+-	if repos.pushRedirected {
+-		return from, true
++	if repos.pushRedirect != "" {
++		return from, repos.pushRedirect
+ 	}
+ 	for _, arg := range invocation.args {
+ 		if arg == "--repo" || strings.HasPrefix(arg, "--repo=") {
+-			return from, true
++			return from, rulePushWithRepo
+ 		}
+ 		// Outside every created repository, -u and --recurse-submodules write into the repository the push runs from.
+ 		if from == "" && (arg == "-u" || arg == "--set-upstream" || arg == "--recurse-submodules" || strings.HasPrefix(arg, "--recurse-submodules=")) {
+-			return from, true
++			return from, rulePushSetsUpstreamOutside
+ 		}
+ 	}
+ 	destinations := gitOperands(invocation.args, gitPushValuedOptions)
+ 	if len(destinations) == 0 {
+-		return from, true
++		return from, rulePushNoDestination
+ 	}
+ 	destination := destinations[0]
+ 	if leadsIn, named := repos.remotes[repos.configRoot(from)][destination]; named {
+-		return from, !leadsIn
++		if leadsIn {
++			return from, ""
++		}
++		return from, rulePushToRemoteOutside
++	}
++	if isGitURL(destination) {
++		return from, rulePushToPathOutside
+ 	}
+ 	// A destination that names no remote the fork pointed counts unless it is written as a path:
+ 	// a bare word may name a remote the transcript never shows being set.
+ 	looksLikePath := isAnchoredShellPath(destination) || strings.HasPrefix(destination, ".") || strings.Contains(destination, "/")
+-	return from, !looksLikePath || isGitURL(destination) || !repos.leadsInto(invocation, destination)
++	if !looksLikePath {
++		return from, rulePushToRemoteOutside
++	}
++	if !repos.leadsInto(invocation, destination) {
++		return from, rulePushToPathOutside
++	}
++	return from, ""
+ }
+ 
+ // recordClone records the repository a git clone creates.
+@@ -350,13 +389,13 @@ func cloneDirectoryName(source string) string {
+ // A set-url --delete never keeps it, since the URLs left are unknown.
+ // git remote rename and git remote remove forget every name they touch.
+ // A call whose directory is unknown may change the remotes of any created repository.
+-// It marks every push redirected.
++// It makes every later push count.
+ func (repos *forkRepositories) recordRemote(invocation gitInvocation) {
+ 	if len(invocation.args) == 0 || !gitRemoteChangingVerbs[invocation.args[0]] {
+ 		return
+ 	}
+ 	if !invocation.dirKnown {
+-		repos.pushRedirected = true
++		repos.redirectPushes(rulePushAfterUnknownRemoteChange)
+ 		return
+ 	}
+ 	root, inside := repos.rootOf(invocation)
+@@ -830,6 +869,7 @@ func isGitExecutable(word string) bool {
+ 
+ // auditClusterRound enforces the cluster-round fail-loud policy.
+ // Checks run in a fixed order; the first violation is returned as a hard error.
++// The error is wrapped with its way forward, which says when the audit found no target change.
+ func auditClusterRound(audit *shuttleengine.ForkAudit, wantN int) ([]string, error) {
+ 	gotN := 0
+ 	if audit != nil {
+@@ -840,7 +880,7 @@ func auditClusterRound(audit *shuttleengine.ForkAudit, wantN int) ([]string, err
+ 	}
+ 
+ 	if violation := forkViolation(audit); violation != nil {
+-		return nil, fmt.Errorf("burler: %w", violation)
++		return nil, fmt.Errorf("burler: %w; %s", violation, violationWayForward(violation))
+ 	}
+ 	return unreturnedForkWarnings(audit), nil
+ }
+@@ -848,8 +888,9 @@ func auditClusterRound(audit *shuttleengine.ForkAudit, wantN int) ([]string, err
+ // forkViolationError is the first fork rule an audit found broken.
+ type forkViolationError struct {
+ 	message string
+-	// targetUntouched reports whether no fork of the audit wrote a file or ran a git invocation that may change the target:
+-	// every state-changing git invocation a fork ran was a push from a repository it created.
++	// targetUntouched reports whether the audit found no target change.
++	// It holds when no fork made a write or edit call.
++	// Every counted git invocation must also be a push from a repository its fork created.
+ 	targetUntouched bool
+ 	// pushFrom is the fork-created repository the audit's first push-only command pushed from, "" when there is none.
+ 	pushFrom string
+@@ -887,7 +928,7 @@ func forkViolation(audit *shuttleengine.ForkAudit) *forkViolationError {
+ 	}
+ 	for _, fork := range audit.Forks {
+ 		if found := mutatingGitCommands(fork.BashCommands); len(found) > 0 {
+-			return violation("fork %q ran a git-mutating command (%q) — a fork must never run a state-mutating git command outside a repository it created", fork.TranscriptPath, found[0].command)
++			return violation("fork %q ran a git-mutating command (%q), counted as %s — a fork must never run a state-mutating git command that may change a repository it did not create", fork.TranscriptPath, found[0].command, found[0].rule)
+ 		}
+ 	}
+ 	if audit.NamedSpawns > 0 {
+@@ -896,16 +937,16 @@ func forkViolation(audit *shuttleengine.ForkAudit) *forkViolationError {
+ 	return nil
+ }
+ 
+-// fixViolationWayForward words what the target holds after violation and the way forward from it.
+-// It says when the audit found no target change, so the operator is never sent to revert what no fork wrote.
+-func fixViolationWayForward(violation *forkViolationError) string {
++// violationWayForward words what the target holds after violation and the way forward from it.
++// It says when the audit found no target change, so the operator is never sent to undo a change the audit did not find.
++func violationWayForward(violation *forkViolationError) string {
+ 	switch {
+ 	case violation.targetUntouched && violation.pushFrom != "":
+-		return fmt.Sprintf("no target change was found: no fork wrote a file or ran a state-changing git command in the target's working tree, and the push from %s went to a destination the audit could not place; way forward: check that destination is neither the target's repository nor one of its remotes, and resume the run", violation.pushFrom)
++		return fmt.Sprintf("no target change was found: the audit found no write or edit call and no state-changing git command outside a repository a fork created, and the push from %s went to a destination the audit could not place; way forward: check that destination is neither the target's repository nor one of its remotes, and resume the run", violation.pushFrom)
+ 	case violation.targetUntouched:
+-		return "no target change was found: no fork wrote a file or ran a state-changing git command outside a repository it created; way forward: resume the run"
++		return "no target change was found: the audit found no write or edit call and no state-changing git command outside a repository a fork created; way forward: resume the run"
+ 	}
+-	return "way forward: inspect the target's working-tree changes, revert what the fork wrote, and resume the run"
++	return "way forward: inspect the target's working tree, HEAD, branches, tags and remotes for what the fork changed, undo it, and resume the run"
+ }
+ 
+ // unreturnedForkWarnings returns one warning per fork of audit that never returned a final report.
+@@ -953,7 +994,7 @@ func auditFixRound(audit *shuttleengine.ForkAudit, wantN int) (warnings []string
+ 		}
+ 	}
+ 	if violation := forkViolation(&selfCheck); violation != nil {
+-		return nil, len(selfCheck.Forks), fmt.Errorf("burler: twill fixer %w; %s", violation, fixViolationWayForward(violation))
++		return nil, len(selfCheck.Forks), fmt.Errorf("burler: twill fixer %w; %s", violation, violationWayForward(violation))
+ 	}
+ 	forks = len(selfCheck.Forks)
+ 	if forks != wantN {
+diff --git a/internal/burlerengine/cluster_test.go b/internal/burlerengine/cluster_test.go
+index 1e4679ed8..7be69386e 100644
+--- a/internal/burlerengine/cluster_test.go
++++ b/internal/burlerengine/cluster_test.go
+@@ -4,6 +4,7 @@
+ // and a twill fixer's fresh subagent, which the fix-round audit neither checks nor counts.
+ // It matrixes mutatingGitCommands against mutating and non-mutating Bash command strings.
+ // It also runs it on fork command sequences that create their own repositories and push between them.
++// It pins the rule each counted command names.
+ 
+ package burlerengine
+ 
+@@ -25,11 +26,11 @@ func cleanFork(path string) shuttleengine.ForkReport {
+ 	}
+ }
+ 
+-// revertWayForward is the fix-round halt's way forward when a fork may have changed the target.
+-const revertWayForward = "way forward: inspect the target's working-tree changes, revert what the fork wrote, and resume the run"
++// revertWayForward is a fork-audit halt's way forward when a fork may have changed the target.
++const revertWayForward = "way forward: inspect the target's working tree, HEAD, branches, tags and remotes for what the fork changed, undo it, and resume the run"
+ 
+-// untouchedPushWayForward is the fix-round halt's way forward when no fork changed the target and one pushed from /tmp/r.
+-const untouchedPushWayForward = "no target change was found: no fork wrote a file or ran a state-changing git command in the target's working tree, and the push from /tmp/r went to a destination the audit could not place; way forward: check that destination is neither the target's repository nor one of its remotes, and resume the run"
++// untouchedPushWayForward is a fork-audit halt's way forward when no fork changed the target and one pushed from /tmp/r.
++const untouchedPushWayForward = "no target change was found: the audit found no write or edit call and no state-changing git command outside a repository a fork created, and the push from /tmp/r went to a destination the audit could not place; way forward: check that destination is neither the target's repository nor one of its remotes, and resume the run"
+ 
+ func TestAuditClusterRound(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -44,7 +45,7 @@ func TestAuditClusterRound(t *testing.T) {
+ 		// fix runs the case through the fix-round audit, and wantForks is the fork count that audit must report.
+ 		fix       bool
+ 		wantForks int
+-		// wantWayForward is the text a fix-round violation's error ends with.
++		// wantWayForward is the text a violation's error ends with.
+ 		wantWayForward string
+ 	}{
+ 		{
+@@ -225,7 +226,7 @@ func TestAuditClusterRound(t *testing.T) {
+ 			wantErr:        true,
+ 			errSubstr:      "twill fixer 1 fork(s) were spawned with a name",
+ 			fix:            true,
+-			wantWayForward: "no target change was found: no fork wrote a file or ran a state-changing git command outside a repository it created; way forward: resume the run",
++			wantWayForward: "no target change was found: the audit found no write or edit call and no state-changing git command outside a repository a fork created; way forward: resume the run",
+ 		},
+ 		{
+ 			name: "exact N passes clean",
+@@ -303,9 +304,25 @@ func TestAuditClusterRound(t *testing.T) {
+ 					{TranscriptPath: "b", ReportReturned: true, BashCommands: []string{"git status", "git commit -am wip"}},
+ 				},
+ 			},
+-			wantN:     2,
+-			wantErr:   true,
+-			errSubstr: "git-mutating command",
++			wantN:          2,
++			wantErr:        true,
++			errSubstr:      `ran a git-mutating command ("git commit -am wip"), counted as a state-changing git command outside every repository the fork created`,
++			wantWayForward: revertWayForward,
++		},
++		{
++			name: "a push after ln from a fork-made repository names the ln rule and finds no target change",
++			audit: &shuttleengine.ForkAudit{
++				Forks: []shuttleengine.ForkReport{
++					cleanFork("a"),
++					{TranscriptPath: "b", ReportReturned: true, BashCommands: []string{
++						"S=/wt/.scratch/exp2; mkdir -p $S; git init -q $S/r; git -C $S/r commit -q --allow-empty -m c; ln -s /nonexistent-mount/x.git $S/link.git; git -C $S/r remote add origin $S/link.git; git -C $S/r push origin HEAD 2>&1 | head -1",
++					}},
++				},
++			},
++			wantN:          2,
++			wantErr:        true,
++			errSubstr:      "counted as a push after ln, since a link may lead out of every repository the fork created",
++			wantWayForward: "no target change was found: the audit found no write or edit call and no state-changing git command outside a repository a fork created, and the push from $S/r went to a destination the audit could not place; way forward: check that destination is neither the target's repository nor one of its remotes, and resume the run",
+ 		},
+ 		{
+ 			name: "named spawns",
+@@ -341,12 +358,12 @@ func TestAuditClusterRound(t *testing.T) {
+ 				if !tt.wantErr && forks != tt.wantForks {
+ 					t.Errorf("auditFixRound() forks = %d; want %d", forks, tt.wantForks)
+ 				}
+-				if tt.wantErr && (err == nil || !strings.HasSuffix(err.Error(), "; "+tt.wantWayForward)) {
+-					t.Errorf("auditFixRound() error = %v; want it to end with %q", err, tt.wantWayForward)
+-				}
+ 			} else {
+ 				warnings, err = auditClusterRound(tt.audit, tt.wantN)
+ 			}
++			if tt.wantWayForward != "" && (err == nil || !strings.HasSuffix(err.Error(), "; "+tt.wantWayForward)) {
++				t.Errorf("audit error = %v; want it to end with %q", err, tt.wantWayForward)
++			}
+ 
+ 			if tt.wantErr {
+ 				if err == nil {
+@@ -719,3 +736,43 @@ func TestFirstMutatingGitCommandScopesToForkRepositories(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestMutatingGitCommandsNameTheBrokenRule pins the rule each counted command names, with a row for every rule.
++// A push after a call that makes every later push count names that call's rule, the first such call winning.
++// A command with several counted invocations names the first one's rule.
++func TestMutatingGitCommandsNameTheBrokenRule(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		commands []string
++		want     string
++	}{
++		{"commit outside every created repository", []string{"git commit -am x"}, ruleOutsideCreated},
++		{"push after ln", []string{"git init /tmp/r", "ln -s /srv/t.git /tmp/l.git", "git -C /tmp/r push /tmp/r main"}, rulePushAfterLink},
++		{"push after a config key and a later ln", []string{"git init /tmp/r && git -C /tmp/r config url.x.insteadOf y && ln -s a b && git -C /tmp/r push /tmp/r main"}, rulePushAfterRedirectKey},
++		{"push after a remote change in an unknown directory", []string{"git init /tmp/r", "git --git-dir=/tmp/x remote add o /x", "git -C /tmp/r push /tmp/r main"}, rulePushAfterUnknownRemoteChange},
++		{"push with --repo", []string{"git init /tmp/r", "git -C /tmp/r push --repo=/tmp/r"}, rulePushWithRepo},
++		{"push with -u from outside", []string{"git init --bare /tmp/b.git", "git push -u /tmp/b.git main"}, rulePushSetsUpstreamOutside},
++		{"push with no destination", []string{"git init /tmp/r", "git -C /tmp/r push"}, rulePushNoDestination},
++		{"push to a remote never pointed", []string{"git init /tmp/r", "git -C /tmp/r push origin main"}, rulePushToRemoteOutside},
++		{"push to a remote pointed outside", []string{"git init /tmp/r && git -C /tmp/r remote add origin /srv/t.git && git -C /tmp/r push origin main"}, rulePushToRemoteOutside},
++		{"push to a path outside", []string{"git init /tmp/r", "git -C /tmp/r push /srv/t.git main"}, rulePushToPathOutside},
++		{"push to a URL", []string{"git init /tmp/r", "git -C /tmp/r push file:///tmp/r main"}, rulePushToPathOutside},
++		{"push to an scp-style location", []string{"git init /tmp/r", "git -C /tmp/r push host:repo main"}, rulePushToPathOutside},
++		{"the first counted invocation names the rule", []string{"git commit -am x && git init /tmp/r && git -C /tmp/r push"}, ruleOutsideCreated},
++	}
++
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			found := mutatingGitCommands(tt.commands)
++			if len(found) == 0 {
++				t.Fatalf("mutatingGitCommands(%q) found none; want one naming %q", tt.commands, tt.want)
++			}
++			if got := found[0].rule; got != tt.want {
++				t.Errorf("mutatingGitCommands(%q) first rule = %q; want %q", tt.commands, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/burlerengine/doc.go b/internal/burlerengine/doc.go
+index 58668edbc..f908df0c3 100644
+--- a/internal/burlerengine/doc.go
++++ b/internal/burlerengine/doc.go
+@@ -105,7 +105,8 @@
+ // A done twill fixer is audited by `auditFixRound` before its gate is looked at.
+ // A fork that wrote, ran a mutating git command, called the Agent tool or was spawned with a name is a hard error,
+ // whether or not the gate passed.
+-// Its way forward says when the audit found no target change: no fork wrote a file or changed the target's repository.
++// Its way forward says when the audit found no target change:
++// no write or edit call, and no state-changing git command outside a repository a fork created.
+ // A wrong fork count or a fork that returned no report is a warning only, since the fix is on disk.
+ // Subagents the fixer starts to make its fixes are not audited.
+ // Such a subagent may spawn forks of its own: they are part of its work, so the audit neither checks nor counts them.
+@@ -252,13 +253,16 @@
+ // The consolidated review is accepted before the fix half spawns, so review-before-fix holds as in a solo round.
+ //
+ // Fork discipline is read-only evidence gathering:
+-// no write of any file;
+-// no git command that changes the repository, index, refs or working tree;
++// no write or edit tool call, and no write to a file outside a repository the fork created;
++// no git command that may change a repository the fork did not create;
+ // no touching the round's ReviewPath or FixerReportPath, and no nested Agent calls.
+ // `auditClusterRound` enforces it once the run reaches shuttleengine.OutcomeDone, rather than trusting the prompt.
+ // It fails loud: a fork transcript count other than len(clusterLenses) is ErrClusterForksMissing;
+ // that is never a degrade-to-solo.
+ // Any fork with Agent calls, writes, a git-mutating Bash command or a name is a hard error.
++// A git-mutating command's error names the rule it broke, such as a push after ln.
++// The error of a review round and of a fixer's self-check alike ends with its way forward.
++// The way forward says when the audit found no change to the target.
+ // A fork that ran clean but returned no report is a ReviewResult.ClusterWarnings entry and never fails the round.
+ //
+ // A Bash command is git-mutating when the subcommand word of one of its git invocations mutates.
+@@ -269,7 +273,11 @@
+ // --git-dir, --work-tree and an unresolvable directory never pass that way.
+ // A `git push` passes when its destination leads into such a repository:
+ // a remote that git remote add, git remote set-url or git clone pointed into one, or a path into one.
+-// A push with no destination or after a config key that may redirect it, a remote., url. or branch. key, never passes.
++// A push with no destination never passes.
++// Nor does one after a config key that may redirect it.
++// Such a key starts with remote., url., branch., include. or includeif.
++// Nor does a push after any ln, since the link may lead out.
++// Nor does a push after a git remote change in a directory the audit cannot resolve.
+ //
+ // Forks run in the handler's own session under the handler's own model; there is no model-per-fork axis.
+ // Named forks silently lose their inherited context in Claude Code releases up to and including 2.1.206.
+diff --git a/internal/burlerengine/fix_test.go b/internal/burlerengine/fix_test.go
+index 93dbca4d9..83020ff8f 100644
+--- a/internal/burlerengine/fix_test.go
++++ b/internal/burlerengine/fix_test.go
+@@ -351,7 +351,7 @@ func TestEngine_Fix_Outcomes(t *testing.T) {
+ 			if got.Forks != tt.wantForks || !slices.Equal(got.Warnings, tt.wantWarnings) {
+ 				t.Errorf("forks %d warnings %v; want %d and %v", got.Forks, got.Warnings, tt.wantForks, tt.wantWarnings)
+ 			}
+-			if tt.fixFan && tt.wantErrText != "" && !strings.Contains(err.Error(), "; way forward: inspect the target's working-tree changes") {
++			if tt.fixFan && tt.wantErrText != "" && !strings.Contains(err.Error(), "; way forward: inspect the target's working tree, HEAD, branches, tags and remotes") {
+ 				t.Errorf("Fix() error = %q; want the twill fixer violation's way forward", err)
+ 			}
+ 			if gotGate := got.Gate != nil && !got.Gate.Passed; gotGate != tt.wantGate {
