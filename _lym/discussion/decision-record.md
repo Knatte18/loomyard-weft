@@ -211,6 +211,12 @@ Decision: The planned rows that need an agent session turn (card 7's conflict, n
 
 Rationale: Plan-Burler-Fix round 3 finding F22. The exception keeps the rows' coverage, while dropping them leaves D7 and D8 to code review alone. The operator authorized the orch to settle such review calls itself (2026-11-28), and this task is the landing priority.
 
+### Added after Discussion (parent, 2026-11-28): Card 7 and 9 tests run over the real pair, not hand-written fakes (plan F21)
+
+Decision: Apply plan review round 3 finding F21 as written: card 7 drops lockReadingResolver and the tier0 TestFinalize_QueueEntryAndOutcome and adds tier1 TestFinalizeQueue_EntryAndOutcome in finalize_queue_integration_test.go over queueHub; queueHub does not build on newFinalizeAt, and builds each run's Deps with parent tips, holds-work, head and ancestry reads from the real pair (Fabric.ReadParentTips, Fabric.HoldsWork, Fabric.HeadSHA, Fabric.IsAncestor, fabricengine.ParentHoldsTaskWork), writes ledger landings through runpusher.RecordLanding on runpusher.ParentTarget, reads them with pushledger.Read, and provokes every failure through state such as permkit.Chmod, with no injected error. The two PullRequest.Mode rows move to a loomcli tier1 test. Card 9's WriteLedgerLanding closure records each call and passes it to runpusher.RecordLanding, and its RecordsToHold failure row comes from an unreadable ledger file. Session-turn rows keep the standing-fake exception already recorded for F22.
+
+Rationale: PATTERN-test-stand-ins; the fix is concrete and in scope. Settled by the orch under autonomy at the plan hard cap so the round can be accepted with the fix carried.
+
 ## Constraints
 
 - `PATTERN-landing`: D12 changes it.
