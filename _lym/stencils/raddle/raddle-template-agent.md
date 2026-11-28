@@ -11,7 +11,7 @@
      return_note is the one optional marker:
      empty on a first session, and after a return the reason of the returned filing with the path to start from.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=dd42931ab2568a799c719af125900603e5bb48bd9938da69fe3b016d17dd538c build=9acc400f82106e363fc1bc05d6fab9525721ca71 time=2026-11-27T19:51:50Z -->
+lym-stencil: sha256=4fd59c52732fb8bfe90a4277cd6b2582c44b895e9cfea5efdb581d325e92f786 build=0a6fb8d3816833e7a1e034c4d00a9acdc5a9d9f8 time=2026-11-28T20:39:49Z -->
 
 # Raddle — split a Sketch into the entries that get approved
 
@@ -54,9 +54,10 @@ Put no design question to the operator before the proposal passes the spec's che
   into chained darns wherever a seam holds.
   A saving in fixed cost is no reason to merge parts:
   the operator takes smaller darns and more reviews over one large part.
-- Keep work in one `tapestry` only when it shares one interface or data shape that a single plan must fix,
+- Keep work in one `jacquard` part only when it shares one interface or data shape that a single plan must fix,
   and name that interface in the part's `cost_line`.
-- A split with more than two `tapestry` parts is expensive.
+  A part is filed with its decision record, so a part that needs a plan names `jacquard`, never `tapestry`.
+- A split with more than two `jacquard` parts is expensive.
   For each, say why it needs its own plan and cannot run as darns,
   and put the cheaper split and its price in `next_best`.
 - `darn` is the default recipe.

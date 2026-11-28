@@ -4,7 +4,7 @@
      and the Raddle-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=e4cc0f2318321dc84f7019d8b0e67265699e35b408e350a29c0668be522d5c1a build=9acc400f82106e363fc1bc05d6fab9525721ca71 time=2026-11-27T19:51:50Z -->
+lym-stencil: sha256=49dc3560be36a5706d5bda3b0e29731c6c3b1a2e7bf7d456b1d5801b89effe13 build=0a6fb8d3816833e7a1e034c4d00a9acdc5a9d9f8 time=2026-11-28T20:39:49Z -->
 
 # Raddle-Review rubric
 
@@ -49,7 +49,7 @@ Judge the split's judgement, not its format:
 - **Each part is bounded.**
   A `darn` part past about 1,500 changed lines, deleted lines left out, or past about eight packages,
   with a seam that holds, is a finding.
-  So is a `tapestry` part with no shared interface or data shape that needs one plan.
+  So is a `jacquard` part with no shared interface or data shape that needs one plan.
 - **Each part's recipe and profile fit it.**
   `darn` is the default and `light` its profile; `solid` needs a data risk, a wide change or a bundle.
   Each cost line rests on the cells it cites and states the sum of its part's package sizes.
