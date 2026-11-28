@@ -11,7 +11,6 @@
 - `internal/fabricengine/landingchain_integration_test.go`
 
 **Uses:**
-- `internal/fabricengine/doc.go`
 - `internal/fabricengine#Fabric.HoldsWork`
 - `internal/fabricengine#landingCommitsOn`
 - `internal/fabricengine#MergeGuardError`
@@ -39,10 +38,10 @@ They take plain values and know nothing of the landing queue's records (`PATTERN
   Otherwise it fast-forwards the checked-out branch and its worktree to `tip` with `git merge --ff-only`, through `gitrepo`, and returns true.
   It never moves the records side.
 - `NewestLandingOf(l, branch, slug)` returns the newest commit on `branch`'s first-parent history in the repository at `l` whose `Lym-Landing` trailer names `slug`, origin's commits included, and whether one was found.
-  It reads trailers as `landingCommitsOn` does, but walks the whole first-parent chain rather than stopping at the tracking ref; it walks at most `maxLandingWalk` commits, a named constant of 500, and reports none past that.
+  It reads trailers as `landingCommitsOn` does, but walks the whole first-parent history in one `git log --first-parent` read, as `commitsPastUpstream` lists a range, rather than stopping at the tracking ref.
 
 `landingchain_integration_test.go` is tier1, in `package fabricengine_test`, over a `hubforge` hub with three task pairs off one parent pair.
 `TestBuildLandingChain` rows: three branches squashed build three commits, each with one parent, the previous one first, its run's message and `Lym-Landing` trailer, and a tree equal to the tree of merging the branches in turn by plain `git merge`; the same with the middle link true-merging gives it two parents, the second its task head; a middle branch conflicting with the first lands in `Conflicted` and the third commit's parent is the first commit; a link whose work `base` already holds lands in `Held`; a task head that names no commit returns an error naming its slug and writes no commit.
 `TestMergesClean` rows: the parent and task branch names of a clean pair read true; a branch conflicting with the parent reads false; a ref that does not resolve errors.
 `TestMoveCodeTo` rows: a head at `base` moves to the tip and returns true; a head moved past `base` returns false and leaves the head; a tip not descending from `base` errors and moves nothing; tracked dirt is a `*MergeGuardError` whose `WorktreeDirty` answers and moves nothing; a detached head is one whose `DetachedHead` answers.
-`TestNewestLandingOf` rows: the newest of two commits naming the slug is found past a commit origin holds; a slug no trailer names is not found; a slug whose only landing lies 501 first-parent commits back, written with `git commit-tree` in a loop, is not found.
+`TestNewestLandingOf` rows: the newest of two commits naming the slug is found past a commit origin holds; a slug no trailer names is not found.

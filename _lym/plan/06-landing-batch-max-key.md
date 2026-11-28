@@ -26,8 +26,6 @@
 **Uses:**
 - `internal/landingshed#Config.IdleRelease`
 - `internal/loomcli/doc.go`
-- `internal/testkit/envkit#TestNilSeams_ReportsExactPaths`
-- `internal/testkit/envkit#TestNilSeams_SkipsNilLegalPaths`
 
 **Intent:** Add `landing.batch_max` and remove `landing.finalize_lost_races` (D9).
 
