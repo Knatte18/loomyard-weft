@@ -1,6 +1,6 @@
 # A tier1 creel delivery backed by real reed, so tests stop listing strands by hand in creelfake.Delivery
 
-`creel-delivery-reed-tier1` · Task · enhancement, testkit, creel, reed · landing · Finalize
+`creel-delivery-reed-tier1` · Task · enhancement, testkit, creel, reed · running · Friction-Reflect
 
 ## Seen
 
