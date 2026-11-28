@@ -1,34 +1,37 @@
-# A merge fixer's own pushed commits no longer halt its landing row
+# landingshed: stop halting when a fixer's own commits reach origin
 
-The Parent-Align and Finalize merge fixer halts its row when the task branch's remote-tracking ref moves during the fixer session,
-since an unknown writer may have pushed commits nobody checked.
-It excused a move only when the new remote tip was an ancestor of the task head read before the session.
-The task branch's pusher sends every commit the fixer makes while the session still runs,
-so a fixer that committed a fix, and whose fix passed the post-merge check, still ended `pushed` and stopped the run for a manual resume.
+The merge fixer run that `Parent-Align` and `Finalize` share could halt after the fixer succeeded.
+The task branch's pusher sends the fixer's commits while its session is still running.
+The run excused a moved remote tip only when the task head read *before* the session held it,
+so the fixer's own commits read as a foreign move and the row stopped until someone resumed it.
 
-## Changes
+The run now reads the task head *after* the session and passes a remote tip that this head holds.
+It still ends `pushed` when the remote ref was deleted,
+or when its new tip holds commits that the task head lacks.
+The `pushed` halt reason and its way forward now name the head read after the session.
 
-- `internal/landingshed/fixerrun.go`: after the session, the run reads the task head and passes a moved remote tip that head holds.
-  This covers both the fixer's own pushed commits and a tip that predates the session, such as an earlier pushed merge commit.
-  A deleted remote ref, or a tip holding commits the task worktree lacks, still ends the run `pushed`.
-  The halt reason and its way forward now name the task head after the session instead of the start head.
-- `internal/landingshed/fixerrun_test.go`: a new row moves the remote tip to the fixer's own commit and expects a fixed end;
-  the existing rows read the ancestry against the head after the session.
-- `contracts/stencils/landing/landing-template-fixer.md`: the fixer prompt renders a shared editing passage that permits pushing one's own commits,
-  beside its own rule that says never push.
-  The rule now says it holds over that passage, since the task branch's pusher sends the fixer's commits.
-- `internal/landingshed/doc.go` states the new rule.
+The fixer prompt (`landing-template-fixer.md`) also settles a contradiction.
+Its "Never push" rule now says it holds over the shared editing passage rendered above it,
+which permits pushing one's own worktree's commits.
 
-## Design decisions
+Closes #297
 
-- The fix judges the remote tip against the task head after the session, not by holding the pusher off the task branch during the session.
-  The commits the head holds are the ones in the task worktree, which the post-merge check judged, so their push is no foreign move;
-  pausing the pusher would add a coordination point between two processes for the same result.
-- The head is read only when the remote ref moved, so an unmoved ref costs no extra read.
-- The fixer keeps the never-push rule rather than the shared passage's permission:
-  the pusher already sends its commits, and a fixer push would race it under the same ref.
+## Design notes
+
+- The test is whether the task head holds the remote tip, not who pushed it.
+  A commit that is in the task worktree passes even if the fixer pushed it itself or someone else did.
+- On a fixed end, the landing gate has passed over the head that holds those commits.
+  Any other end still halts the row on its own reason.
+- The pusher is not paused during fixer sessions.
+- The task head is read only when the remote ref moved and still has a tip.
+  A failed read there is returned as an error, and the spent turn stays recorded.
+
+## To check
+
+- The tests fake the remote tip, the task head and the ancestry query.
+  They do not cover a live fixer session with the pusher running beside it.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** landing
+**Blast radius:** landingshed
