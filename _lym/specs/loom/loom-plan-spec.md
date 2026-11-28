@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=9de88206d14353a1c6f84ba64d3db8e3aab0f3d326ad8cca4caa416122217fdb build=4e1ec297bfbcae28756a75237d61fcf6d02ca719 time=2026-11-28T17:19:08Z -->
+<!-- lym-stencil: sha256=6bfd2d29ba1fb1e5a2950777ad98e63dd081d933091268f6c1fe5c088676be63 build=0b653165836357fdbc91c41658f30b18785cded8 time=2026-11-28T18:13:51Z -->
 
 # Loom plan-spec — flat card list
 
@@ -350,7 +350,7 @@ so a plan names no gate, tier list or target list.
   A tier that runs whole is not narrowed.
   It then runs the `//lym:guard` tests its listed runs leave out.
 - **Per plan.** The `webster` gate runs once, a must-pass gate on Merriam that sends a failure back to Merriam.
-- Tier 3 tests drive a real LLM; no gate runs them.
+- Tier 3 tests drive a real LLM or a real desktop session; no gate runs them.
 
 Parent-Align and Finalize run their own gate keys whenever the tree differs from the last verified tree.
 `internal/verifytree` records that tree.
