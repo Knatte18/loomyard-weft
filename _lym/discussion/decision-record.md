@@ -132,6 +132,15 @@ Rationale: The board's standing rule, kept by the operator's board policy, is th
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class design, severity BLOCKING, open in rounds 1)
+  - F2 (class design, severity BLOCKING, open in rounds 1)
+  - F3 (class decision, severity MEDIUM, open in rounds 1)
+  - record-seed-stuck-recoveries-stop-before-resume (class decision, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D4: `loomrecipe.RecordEngine` returns DiscussionWrite for tapestry and RecordSeed for jacquard, and `lym loom decision add` on a jacquard run before and after Record-Seed takes the RecordWrite path (tier 0 and tier 1).
