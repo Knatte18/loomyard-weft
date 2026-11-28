@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -207,6 +207,52 @@
       "output": "",
       "at": "2026-11-28T18:15:22Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/stop-settlement-table/_lym/landing/summary.md",
+      "at": "2026-11-28T18:16:59Z",
+      "started_at": "2026-11-28T18:15:22Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T18:16:09.811235111Z",
+          "end": "2026-11-28T18:16:09.811286217Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T18:16:54.336496847Z",
+          "end": "2026-11-28T18:16:54.33655775Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-28T18:16:09.92503569Z",
+          "end": "2026-11-28T18:16:09.925237057Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-11-28T18:16:09.967591124Z",
+          "end": "2026-11-28T18:16:42.836536035Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-11-28T18:16:43.329092196Z",
+          "end": "2026-11-28T18:16:52.378053857Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-28T18:16:55.903069614Z",
+          "end": "2026-11-28T18:16:55.903095823Z"
+        }
+      ]
     }
   ],
   "product": {
