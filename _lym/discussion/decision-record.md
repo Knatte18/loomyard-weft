@@ -52,4 +52,12 @@ Provenance: task `gatecli-dotnet-redfirst-time`, note `Darn-Write.md`.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - darn-fragment-hardcodes-go-run-filter (class consistency, severity MEDIUM, open in rounds 1)
+  - marked-narrowed-call-silent-override-and-drop (class design, severity MEDIUM, open in rounds 1)
+  - marked-target-spellings-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
