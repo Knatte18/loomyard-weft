@@ -17,6 +17,12 @@ The parent-write audit admits every path in `masterNotePaths`, so a Master frict
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-28): Admit-all part is overtaken; fix the friction way forward
+
+Decision: The entry's Idea is already on main (20d3c9ee1); the kde-window-placement-build finding was the mixed-binary case. Make only this change: the parent-write audit's way forward for a path under the friction directory must not tell the master to delete the note (no rm); name keeping the note and restoring only non-friction paths. Add or adjust the test row that pins that wording.
+
+Rationale: The finding came from an old binary; the remaining real defect is a way forward that deletes a friction note. Settled by the orch under autonomy.
+
 ## Constraints
 
 ## Auto-mode assumptions
