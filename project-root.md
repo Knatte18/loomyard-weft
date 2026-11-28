@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-11-28 17:50 UTC; every age below is as of then.
+Rendered 2026-11-28 17:51 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -56,11 +56,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B1 |  | **Test git runs allow only the file protocol, widened per command for ext and loopback tests** | [`git-protocol-file-only`](design-git-protocol-file-only.md) | T10 | 1m<br>1m | testkit, git |
 | B5 |  | **Dobby posts a refused beam.autonomy on its own tick** | [`autonomy-refusal-own-tick`](design-autonomy-refusal-own-tick.md) |  | 2h<br>2h | dobby |
 
-## Enhancements (2)
+## Enhancements (3)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) | T2 | 7m<br>7m | testkit, termwindow |
+| E2 |  | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) |  | 0m<br>0m | testkit |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 6h<br>2h | weaver, shed |
 
 ## Features (4)

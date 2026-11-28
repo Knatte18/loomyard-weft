@@ -1321,6 +1321,24 @@
       "body": "## Seen\n\nIn the run of `test-git-hermetic-network`, Code-Review round 1 findings F1 and F2:\nthe hermetic test environment sets `GIT_ALLOW_PROTOCOL` to `file:ext:http`, not `file` alone,\nbecause `ext::` origins and the refused loopback origins at `http://127.0.0.1:1` need it.\nSo a test git command still connects to a plain `http://` origin on any host.\nThe `internal/gitkit/hermetic.go` header says the environment reaches no hosted origin, and `promptlessNetworkFreeEnv` calls it network-free, which is not true for http.\n\n## Idea\n\nAllow `file` only, and give the `ext::` and loopback-http tests a way to widen the list for their own git commands.\n`gitexec.childEnv` copies `os.Environ()`, and several of those tests run in parallel, so `t.Setenv` cannot do it; a per-command seam is needed.\nUntil then, reword the header and the slice name to say which transports are refused.\n",
       "created": "2026-11-28T17:49:20Z",
       "revised": "2026-11-28T17:49:21Z"
+    },
+    {
+      "id": 1835,
+      "handle": "E2",
+      "slug": "recorded-llm-session-standin",
+      "title": "A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nIn the run of `landing-queue-batch`, Plan-Burler-Fix round 3 finding F22:\nthe rows that need an agent session turn have no stand-in `PATTERN-test-stand-ins` admits.\n`docs/research/no-fake-other-modules.md` says a recorded LLM-session stand-in does not exist yet,\nso the run uses `shedfake.MergeShuttle` and a `FixerSeats` fake as a stated exception.\n\n## Idea\n\nBuild a recorded LLM-session stand-in below `shuttleengine`, with its contract test,\nand move the landing queue's session-turn rows onto it, driving the real resolver and `seatengine`.\n",
+      "created": "2026-11-28T17:51:06Z",
+      "revised": "2026-11-28T17:51:06Z"
     }
   ],
   "prime_owner": "neve",
