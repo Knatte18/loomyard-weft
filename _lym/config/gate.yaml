@@ -17,6 +17,7 @@ tiers:
         env:
             GOFLAGS: "-trimpath -p={parallel} -timeout=20m"
             LYM_TEST_TIER: "1"
+            GOMAXPROCS: "6"
         counter: go-json
         parallel: 4
         timeout_min: 30
