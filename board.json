@@ -1358,6 +1358,27 @@
       "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 2 finding F29:\n`recordedExec` in `internal/kwinplace/runner_test.go` answers isScriptLoaded with a hand-written `errors.New(\"KWin does not answer\")`, where `PATTERN-test-stand-ins` asks that a failure it answers be a recorded one.\n\n## Idea\n\nReplace the `stateErr` field with a bool such as `hangState` that makes the isScriptLoaded case wait on `ctx.Done()` and return `ctx.Err()`, so the failure is the runner own per-call timeout.\nIn `ScriptThatStaysLoadedStopsTheNextRun` set it with a short `callTimeout` before the last Apply, and assert `errors.Is(err, context.DeadlineExceeded)` beside the existing substring checks.",
       "created": "2026-11-28T18:02:58Z",
       "revised": "2026-11-28T18:02:58Z"
+    },
+    {
+      "id": 1838,
+      "handle": "B2",
+      "slug": "reedcli-window-test-lymcwd",
+      "title": "reedcli window test uses lymcwd.Getwd, not os.Getwd",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "reed",
+        "termwindow"
+      ],
+      "issues": [],
+      "depends_on": [
+        "kde-window-placement-build"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 2 finding F30:\nthe new relative-directory row in `internal/reedcli/window_test.go` calls raw `os.Getwd`, which `PATTERN-cwd-resolution` bans outside `lymcwd`.\nThe guard test scans production files only, so it does not catch it.\n\n## Idea\n\nUse `lymcwd.Getwd()` there and drop the `os` import if nothing else needs it.\nWidening the guard to test files is a separate question.",
+      "created": "2026-11-28T18:02:59Z",
+      "revised": "2026-11-28T18:02:59Z"
     }
   ],
   "prime_owner": "neve",
