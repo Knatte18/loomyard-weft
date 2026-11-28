@@ -6,7 +6,7 @@ tiers:
         about: unit tests
         command: go test -json {test_targets} {args}
         all_targets: ./...
-        env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "0"}
+        env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "0", GOMAXPROCS: "6"}
         counter: go-json
         parallel: 4
         timeout_min: 10
