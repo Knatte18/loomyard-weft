@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-fabric-core-teardown.md)
 
-Depends on: [`fabric-core-push-origin`](design-fabric-core-push-origin.md)
-
 Filed from the Sketch `fabric-git-free-core`.
 
 Takes: the push and origin part's core rules, installer and setters

@@ -2,8 +2,6 @@
 
 `reset-old-layout-leftovers` · Task · bug, fabric · running · Darn-Write
 
-Depends on: [`fabric-core-push-origin`](design-fabric-core-push-origin.md)
-
 ## Seen
 
 The Code-Review Bouncer of `clone-reset-keeps-unpushed` (2026-11-28) reports that a hub holding files of an earlier layout at the `_bolt` root,
