@@ -1,26 +1,24 @@
 # Forget a window's home once its desktop no longer exists
 
-A window whose remembered home desktop has been removed is counted from its parent window's desktop instead.
-When the parent's place is unknown, the window is placed on the current desktop as a stand-in anchor,
-and a window placed that way takes no home.
-Before this change the placement then kept the removed desktop as the window's home:
-`updatePlaces` cleared a gone home only inside the branch that rehomes the window on the desktop it landed on,
-and a stand-in anchor skips that branch.
+A window whose remembered home desktop had been removed could keep that desktop as its home after its placement was recorded.
+`updatePlaces` replaced a gone home only where the window also took a new one, so the old home stayed in two cases:
 
-`updatePlaces` in `internal/kwinplace/places.go` now forgets a home that is no longer a desktop, and its order key with it, before deciding the new home.
-A window placed from its parent's desktop still takes the desktop it lands on as its new home;
-a window placed on a stand-in anchor is left with no home, as one that never had a home is.
+- the window was placed on a stand-in anchor, the current desktop used for want of its parent's place;
+- the report had no single landed desktop, as when nothing was moved and the window sits on several desktops or on all.
 
-## Design decisions
+The placed window's gone home is now forgotten, together with its order key, whether or not it takes a new one:
 
-- The gone home is cleared rather than replaced by the stand-in desktop.
-  A window placed on a stand-in anchor takes no home by design, since that desktop is a guess, and a removed desktop never returns under its id.
-  Keeping the gone home had no effect on where the window goes next, so clearing it leaves placement unchanged and removes the stale entry.
+- Placed on a stand-in anchor, it is left with no home, as any window placed there is.
+- Recorded on no single desktop (on several or on all), it is also left with no home.
+- Otherwise it takes the desktop it lands on as its home, as before.
 
-## Tests
+Where a window is placed does not change, since the planner already treats a home that is no longer a desktop as no home.
+The difference is that the window's entry in the places file no longer has the removed desktop as its home.
+With no landed desktop, the entry's last-seen desktop can still name it.
+Only the placed window's entry is affected; other worktrees' entries are not checked for gone homes.
 
-A new `TestUpdatePlaces` row, `GoneHomeIsForgottenUnderAFallbackAnchor`, places a window whose home is gone on a stand-in anchor and expects it settled with no home.
-It fails on the code before this change, which keeps the gone home and its order key.
+The package doc and the `updatePlaces` doc comment state the rule,
+and `TestUpdatePlaces` gains a case for the stand-in anchor and one for a window with no landed desktop.
 
 ## Merge danger
 
