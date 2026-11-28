@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-28T20:47:48Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/push-backoff-test-sleeps/_lym/landing/summary.md",
+      "at": "2026-11-28T21:01:26Z",
+      "started_at": "2026-11-28T20:47:48Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-28T20:55:01.68960423Z",
+          "end": "2026-11-28T20:55:01.708536992Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-28T20:55:01.769249757Z",
+          "end": "2026-11-28T21:00:41.591216898Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-28T21:00:41.72924954Z",
+          "end": "2026-11-28T21:00:41.733606749Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-28T21:00:41.779153088Z",
+          "end": "2026-11-28T21:00:42.082073911Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T21:00:42.19837694Z",
+          "end": "2026-11-28T21:00:42.198618732Z"
+        }
+      ]
     }
   ],
   "product": {
