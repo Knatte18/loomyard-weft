@@ -1,11 +1,11 @@
 {
-  "current_producer": "Record-Seed",
+  "current_producer": "Drift-Baseline",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Record-Seed",
-    "last": "Preflight → done",
+    "now": "Drift-Baseline",
+    "last": "Record-Seed → done",
     "wait": ""
   },
   "history": [
@@ -29,6 +29,14 @@
       "output": "",
       "at": "2026-11-28T19:48:32Z",
       "started_at": "2026-11-28T19:48:32Z",
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Record-Seed",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-teardown/_lym/discussion/decision-record.md",
+      "at": "2026-11-28T19:48:33Z",
+      "started_at": "2026-11-28T19:48:33Z",
       "block": "Jacquard"
     }
   ],
