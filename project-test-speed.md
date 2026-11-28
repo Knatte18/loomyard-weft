@@ -20,4 +20,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **boardengine and pairteardown tests stop waiting out the real push backoff** | [`push-backoff-test-sleeps`](design-push-backoff-test-sleeps.md) | darn · light | T20 | 47m<br>47m | testkit, board, landing |
-| T2 | **A gate call skips a tier already green on the same tree, tier and scope** | [`gate-reuse-green-tree`](design-gate-reuse-green-tree.md) | darn · light | T20 | 37m<br>37m | gate, landing |
+| T2 | **A gate call skips a tier already green on the same tree, tier and scope** | [`gate-reuse-green-tree`](design-gate-reuse-green-tree.md) | darn · light | T20 | 38m<br>38m | gate, landing |
