@@ -355,6 +355,16 @@ Every decision is an auto-pick of this autonomous run; the support log's questio
   - script-run-reaches-another-script (class design, severity BLOCKING, open in rounds 3)
 <!-- /lym:carry-over Discussion-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F27 (class decision, severity BLOCKING, open in rounds 2)
+  - F28 (class design, severity BLOCKING, open in rounds 2)
+  - F29 (class design, severity BLOCKING, open in rounds 2)
+  - F30 (class consistency, severity BLOCKING, open in rounds 2)
+  - machinecli-kwinplace-stand-in (class decision, severity BLOCKING, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: with `KDE_SESSION_VERSION` unset, another desktop named, an X11 session, a missing tool or a launcher other than Konsole, the Konsole command line is today's and no KWin call is made; a placement error is a logged warning and the verb exits zero.
