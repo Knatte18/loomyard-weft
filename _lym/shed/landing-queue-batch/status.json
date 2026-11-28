@@ -1,12 +1,11 @@
 {
-  "current_producer": "Parent-Align",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Parent-Align",
-    "last": "Parent-Align → stuck",
+    "now": "Drift-Verify",
+    "last": "Parent-Align → done",
     "wait": ""
   },
   "history": [
@@ -299,6 +298,15 @@
       "at": "2026-11-28T19:46:05Z",
       "started_at": "2026-11-28T19:39:15Z",
       "budget_exempt": true,
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Parent-Align",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-11-28T19:53:08Z",
+      "started_at": "2026-11-28T19:46:23Z",
+      "by": "shed",
       "block": "Jacquard"
     }
   ],
