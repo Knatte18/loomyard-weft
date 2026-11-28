@@ -1,6 +1,8 @@
 # Tier guard violations from a Webster batch surface only at the landing gate
 
-`source-guards-in-batch-gate` · Note · enhancement, gate, webster
+`source-guards-in-batch-gate` · Task · enhancement, gate, webster · draft
+
+Depends on: [`gate-reuse-green-tree`](design-gate-reuse-green-tree.md)
 
 Imported from [issue #307](https://github.com/Knatte18/loomyard/issues/307).
 

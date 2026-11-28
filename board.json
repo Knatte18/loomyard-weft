@@ -1103,10 +1103,10 @@
     },
     {
       "id": 1848,
-      "handle": "E6",
+      "handle": "T8",
       "slug": "source-guards-in-batch-gate",
       "title": "Tier guard violations from a Webster batch surface only at the landing gate",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "gate",
@@ -1115,12 +1115,17 @@
       "issues": [
         307
       ],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "gate-reuse-green-tree"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #307](https://github.com/Knatte18/loomyard/issues/307).\n\n## What happened\n\nA test added by an early Webster batch broke the tier guard `TestTierTags_OneTierPerTestFile` (`cmd/lym/tiertags_test.go`).\nNo card or batch gate reported it.\nA later batch's implementer noticed the failure outside its own batch, and no batch owned the fix.\nIt was fixed only by the Parent-Align merge fixer, after the landing gate failed.\n\n## Why it is abnormal\n\nThe guard is marked `//lym:only parent-align finalize`, so skipping it in earlier gates is the configured behavior.\nThe cost is that a violation any batch can introduce, and that a source scan detects, surfaces after Webster has finished,\nwhere it takes a fixer session and a second landing gate run to clear.\n\n## What to do\n\nDecide whether cheap source-scan guards such as this one should also run in the batch gate, at least over the test files the batch changed.\nIf the `//lym:only` restriction is intended to stay, close this.\n\n---\nProvenance: task `landing-queue-batch`, notes `webster-master.md`, `11-fabric-lock-backstop.md`.\n",
+      "status": "draft",
       "created": "2026-11-28T21:36:35Z",
-      "revised": "2026-11-28T21:36:35Z"
+      "revised": "2026-11-28T21:39:05Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
