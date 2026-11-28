@@ -2,8 +2,6 @@
 
 `stop-halt-count` · Note · feature, shed, loom
 
-Depends on: [`stop-settlement-table`](design-stop-settlement-table.md)
-
 ## Seen
 
 The run of `stop-settlement-table` built only `internal/stopclass`: its decision record left this part of the bundled entry out, so it is not built. Its text from that entry follows.
