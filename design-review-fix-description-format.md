@@ -28,3 +28,26 @@ A search of `contracts/stencils/burler` and `contracts/stencils/loom` for the sp
 - In the fix step instructions, have a fixer that edits the change description run `lym loom validate-description` before ending its turn.
 
 Provenance: task `autonomy-unattended-level`, friction note `burler-code-r1.md`.
+
+
+## From issue #308
+
+Imported from [issue #308](https://github.com/Knatte18/loomyard/issues/308).
+
+## What happened
+
+During fixing code review round 1, a finding's `fix` key proposed a list of packages and callers on the description's `**Blast radius:**` line.
+That line accepts one word only.
+The fixing agent applied the proposal as written, and only the self-check's proposal lens caught the error.
+
+## Why it is abnormal
+
+The agent reports that neither the review rubric's "names less than the diff can break" bullet nor the fix instructions mention the one-word limit.
+A reviewer can therefore propose a fix that the description check rejects, and a fixer has no instruction that would stop it from applying it.
+
+## What to do
+
+- State the one-word rule for `**Blast radius:**` in that rubric bullet.
+- Or have the fix instructions require `lym loom validate-description` after any edit to the summary.
+
+Provenance: task `push-backoff-test-sleeps`, note `burler-code-r1.md`.
