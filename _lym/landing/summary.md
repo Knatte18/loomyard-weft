@@ -1,29 +1,38 @@
-# Hermetic git env refuses hosted origins and credential prompts
+# Stop test git using https or ssh and prompting for credentials
 
-A test that wired a real record commit and push over a fixture whose origin is a github.com URL made git ask for credentials through the desktop askpass helper.
-The run hung on the dialog until the test timeout.
-The shared hermetic git environment only neutralised the operator's git config, so any test that wires a real push could repeat this.
+`gitkit.HermeticGitEnv` now keeps a test's git off the https, ssh and git transports and stops it asking for credentials.
+Before, it only replaced the git config.
+A test that wired a real push over a fixture with a github.com origin opened a desktop askpass dialog
+and hung until the test timeout.
+Such a push now fails at once.
 
-`gitkit.HermeticGitEnv` now also sets, for every test binary and every process it spawns:
+Closes #299
 
-- `GIT_ALLOW_PROTOCOL=file:ext:http`, which refuses the https and ssh transports of a hosted origin before git connects;
-- `GIT_TERMINAL_PROMPT=0`, so git never prompts on a terminal;
-- `GIT_ASKPASS` and `SSH_ASKPASS` empty, so no askpass helper runs.
+The function now also sets these, which child processes of the test binary inherit:
 
-`TestPRReviewGateFailureMail` no longer sets these variables itself.
-A new `TestHermeticGitEnv_RefusesHostedOriginsAndPrompts` pins that an https `ls-remote` is refused as a disallowed transport and that the prompt variables are set.
-The package doc and `pattern/PATTERN-test-isolation.md` state the guarantee.
+- `GIT_ALLOW_PROTOCOL=file:ext:http`
+- `GIT_TERMINAL_PROMPT=0`
+- `GIT_ASKPASS` empty, which also keeps git from running the helper `SSH_ASKPASS` names
+- `SSH_ASKPASS` empty, so an ssh started by an `ext::` origin opens no desktop dialog
+
+`TestPRReviewGateFailureMail` drops its own copies of the first three.
+A new test in `internal/gitkit` checks the four values and that git refuses an https origin.
+The package doc and `pattern/PATTERN-test-isolation.md` state the new guarantee.
 
 ## Design decisions
 
-- **ext and http stay allowed.**
-  `GIT_ALLOW_PROTOCOL` overrides every `protocol.<name>.allow` setting, so a file-only list would break the tests that script an origin through an `ext::` command after setting `protocol.ext.allow`.
-  Many tests, among them the `gitexec` transport classification tests, point origin at `http://127.0.0.1:1/...` to get a refused connection;
-  several run in parallel and cannot set the variable per test.
-  Plain http stays for them; GitHub's https and ssh transports are refused.
-- **`SSH_ASKPASS` is cleared too.**
-  An empty `GIT_ASKPASS` already stops git falling back to `SSH_ASKPASS`, and ssh transports are refused;
-  clearing it also covers an ssh that an `ext::` command starts.
+- The issue asked for `GIT_ALLOW_PROTOCOL=file`; `ext` and `http` stay allowed as well.
+  Some tests script an origin's answer through `ext::`, and the variable overrides their `protocol.ext.allow` setting.
+  Others point origin at a refused loopback port over http and expect a connection failure.
+- The guarantee covers test binaries whose `TestMain` calls `HermeticGitEnv`.
+- An ssh started by an `ext::` origin can still prompt on a controlling terminal.
+
+## To check by hand
+
+- `internal/gitkit/hermetic.go`: because `http` is in `GIT_ALLOW_PROTOCOL`,
+  git still connects to a plain `http://` origin on a non-loopback host.
+  A test run can therefore still reach the network, which the issue says it must not.
+  Decide whether that gap is acceptable.
 
 ## Merge danger
 
