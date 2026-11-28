@@ -1,0 +1,1578 @@
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 5b2db52c2..68df61ad8 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -10,6 +10,9 @@
+ // Without --apply it is a dry run.
+ // `ClearMotifRun` (cleanup.go) removes one slug's records the same way.
+ // It acts only if its run is done and the child-recipe record Seed-Child writes in batten's run directory names motif.
++// A jacquard entry builds only from a stored decision record.
++// The start guard refuses its fresh run or step when it holds none, before any worktree is made.
++// A slug whose run is done meets the done-run refusal first.
+ // A run or step of a task with recipe raddle has the start guard judge the start as a fresh one first (startguard.go).
+ // `claimStart` (startguard.go) runs once the start's owner check has passed.
+ // A refused start therefore leaves the run in place.
+diff --git a/internal/battencli/startguard.go b/internal/battencli/startguard.go
+index 3e64eccce..76cc3dc17 100644
+--- a/internal/battencli/startguard.go
++++ b/internal/battencli/startguard.go
+@@ -1,6 +1,7 @@
+ // startguard.go holds batten's pre-run guard.
+ // It refuses a run a cancel is ending, a start over a dirty source, and a start over the left parts of an earlier pair.
+ // They are all raised before the pre-run writes anything.
++// It refuses a fresh start of an entry whose recipe builds only from a stored decision record when the entry holds none.
+ // It also judges a raddle entry's start over the done motif run under its own slug.
+ // It treats that start as the fresh start the run's removal makes.
+ // It removes the run only once the start's owner check has passed.
+@@ -20,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -63,10 +65,15 @@ type startGuard struct {
+ 	// A nil Unreleased reads every entry as released.
+ 	Unreleased func() (string, error)
+ 	// Raddle judges the start of a raddle entry.
+-	// It returns a raddleRefusal when the entry cannot start;
++	// It returns a startRefusal when the entry cannot start;
+ 	// any other error is a failed probe, and nil means an entry of another recipe.
+ 	// A nil Raddle checks nothing.
+ 	Raddle func() error
++	// StoredRecord judges the start of an entry whose recipe builds only from a stored decision record.
++	// It returns a startRefusal when the entry holds none;
++	// any other error is a failed probe, and nil means an entry that holds one or whose recipe writes its own.
++	// A nil StoredRecord checks nothing.
++	StoredRecord func() error
+ 	// ClearsMotifRun reports whether the slug's done run is the motif run of the raddle entry about to start.
+ 	// That start would remove the run; this reports without removing anything.
+ 	// A nil ClearsMotifRun reads every done run as one the start does not clear.
+@@ -77,14 +84,14 @@ type startGuard struct {
+ 	ClearMotifRun func() (bool, error)
+ }
+ 
+-// raddleRefusal reports that a raddle entry cannot start, as opposed to a failed probe.
++// startRefusal reports that an entry cannot start, as opposed to a failed probe.
+ // The guard returns it as it stands, and wraps any other probe error.
+-type raddleRefusal struct {
++type startRefusal struct {
+ 	message string
+ }
+ 
+ // Error returns the refusal's message.
+-func (r raddleRefusal) Error() string { return r.message }
++func (r startRefusal) Error() string { return r.message }
+ 
+ // hubStartGuard builds the startGuard over the hub of location:
+ // the cancel's intent and lock, the prime's tracked dirty paths, the slug's pair parts and its beam.
+@@ -155,6 +162,7 @@ func hubStartGuard(location *lymcwd.Location, slug string) startGuard {
+ 			return fabricengine.NewTopology(cfg).PairParts(location, slug)
+ 		},
+ 		Raddle:         func() error { return readRaddleStartRefusal(location, slug) },
++		StoredRecord:   func() error { return readStoredRecordStartRefusal(location, slug) },
+ 		ClearsMotifRun: func() (bool, error) { return clearsMotifRunOfRaddleEntry(location, slug) },
+ 		ClearMotifRun:  func() (bool, error) { return ClearMotifRun(location, slug) },
+ 	}
+@@ -217,13 +225,9 @@ func readRaddleStartRefusal(location *lymcwd.Location, slug string) error {
+ 	if boardRecipe(board, entry) != shedrun.RecipeRaddle {
+ 		return nil
+ 	}
+-	recordStored := false
+-	if entry.Discussed {
+-		_, statErr := os.Stat(filepath.Join(boardDir, boardengine.DecisionFileName(slug)))
+-		if statErr != nil && !errors.Is(statErr, fs.ErrNotExist) {
+-			return statErr
+-		}
+-		recordStored = statErr == nil
++	recordStored, err := entryRecordStored(boardDir, entry)
++	if err != nil {
++		return err
+ 	}
+ 	store, err := boardengine.ReadRaddleStore(boardDir)
+ 	if err != nil {
+@@ -232,6 +236,58 @@ func readRaddleStartRefusal(location *lymcwd.Location, slug string) error {
+ 	return raddleStartRefusal(entry, recordStored, store)
+ }
+ 
++// entryRecordStored reports whether entry is flagged discussed with its decision record in the board directory boardDir.
++func entryRecordStored(boardDir string, entry boardengine.Task) (bool, error) {
++	if !entry.Discussed {
++		return false, nil
++	}
++	_, err := os.Stat(filepath.Join(boardDir, boardengine.DecisionFileName(entry.Slug)))
++	if err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return false, err
++	}
++	return err == nil, nil
++}
++
++// readStoredRecordStartRefusal reads the slug's board entry and judges its start.
++// Only an entry whose recipe builds solely from a stored decision record is refused.
++// An absent entry passes, and so does an entry whose recipe no task worktree runs, which the child seed refuses itself.
++func readStoredRecordStartRefusal(location *lymcwd.Location, slug string) error {
++	boardDir := fabriclayout.BoardDir(location.HubPath)
++	tasks, err := boardengine.ReadTasks(boardDir)
++	if err != nil {
++		return err
++	}
++	index := slices.IndexFunc(tasks, func(task boardengine.Task) bool { return task.Slug == slug })
++	if index < 0 {
++		return nil
++	}
++	entry := tasks[index]
++	board, err := boardengine.OpenHub(location.HubPath)
++	if err != nil {
++		return err
++	}
++	recipe := boardRecipe(board, entry)
++	if !childRecipeSupported(recipe) {
++		return nil
++	}
++	needs, err := loomrecipe.NeedsStoredRecord(recipe)
++	if err != nil || !needs {
++		return err
++	}
++	recordStored, err := entryRecordStored(boardDir, entry)
++	if err != nil || recordStored {
++		return err
++	}
++	return storedRecordStartRefusal(slug)
++}
++
++// storedRecordStartRefusal refuses the start of slug, whose recipe builds from a stored decision record its entry lacks.
++// Its way forward sets the entry's recipe to tapestry, which discusses the entry first, and runs it again.
++func storedRecordStartRefusal(slug string) error {
++	return startRefusal{fmt.Sprintf("%s; way forward: run its Discussion first as %s: `lym board upsert '{\"slug\":\"%s\",\"recipe\":\"%s\"}'`, then `lym batten run %s`",
++		loomrecipe.NoStoredRecordRefusal(slug), shedrun.RecipeTapestry, slug, shedrun.RecipeTapestry, slug)}
++}
++
+ // raddleStartRefusal judges the start of a raddle entry.
+ // recordStored reports whether the entry is flagged discussed with its decision record in the board directory.
+ // It refuses an entry with no stored record, which the raddle recipe has nothing to split.
+@@ -243,7 +299,7 @@ func readRaddleStartRefusal(location *lymcwd.Location, slug string) error {
+ func raddleStartRefusal(entry boardengine.Task, recordStored bool, store boardengine.RaddleStore) error {
+ 	slug := entry.Slug
+ 	if !recordStored {
+-		return raddleRefusal{fmt.Sprintf("%s runs the raddle recipe, which splits a Sketch's stored decision record, and it holds none; way forward: run its Discussion first with a motif run: `lym board upsert '{\"slug\":\"%s\",\"recipe\":\"motif\"}'`, release it with `lym board set-status '{\"slug\":\"%s\",\"status\":null}'`, and once the motif run has made it a Sketch, `%s`", slug, slug, slug, boardengine.SketchPromoteCommand(slug))}
++		return startRefusal{fmt.Sprintf("%s runs the raddle recipe, which splits a Sketch's stored decision record, and it holds none; way forward: run its Discussion first with a motif run: `lym board upsert '{\"slug\":\"%s\",\"recipe\":\"motif\"}'`, release it with `lym board set-status '{\"slug\":\"%s\",\"status\":null}'`, and once the motif run has made it a Sketch, `%s`", slug, slug, slug, boardengine.SketchPromoteCommand(slug))}
+ 	}
+ 	held, isHeld := store.Holds(slug)
+ 	if !isHeld || (held.Sketch == slug && held.Created.Equal(entry.Created)) {
+@@ -256,7 +312,7 @@ func raddleStartRefusal(entry boardengine.Task, recordStored bool, store boarden
+ 		}
+ 		free = fmt.Sprintf("%s-%d", slug, suffix)
+ 	}
+-	return raddleRefusal{fmt.Sprintf("the raddle store holds %s as a slug of the Sketch %s, so a run of %s would collide with what that Sketch filed; way forward: run `lym board rename %s %s`, then `lym batten run %s`", slug, held.Sketch, slug, slug, free, free)}
++	return startRefusal{fmt.Sprintf("the raddle store holds %s as a slug of the Sketch %s, so a run of %s would collide with what that Sketch filed; way forward: run `lym board rename %s %s`, then `lym batten run %s`", slug, held.Sketch, slug, slug, free, free)}
+ }
+ 
+ // refuse judges verb's start or resume of slug, in order.
+@@ -279,6 +335,8 @@ func raddleStartRefusal(entry boardengine.Task, recordStored bool, store boarden
+ // A beam's cancel leaves its entry draft, and `lym beam create` starts its run again from there.
+ // A run or step with no status file of a raddle entry refuses when the entry holds no stored record.
+ // It also refuses when the entry's slug collides with the raddle store.
++// A run or step with no status file also checks recipes that build only from a stored decision record.
++// It refuses an entry of such a recipe that holds none, naming the re-run as tapestry.
+ // A run or step with no status file refuses on a leftover task worktree, records worktree or local records branch.
+ // A probe error refuses naming the probe and the verb's re-run.
+ // found and status describe the run's status file.
+@@ -338,7 +396,7 @@ func (g startGuard) refuse(slug, verb string, status shedengine.Status, found, t
+ 
+ 	if !found && g.Raddle != nil {
+ 		if err := g.Raddle(); err != nil {
+-			var refusal raddleRefusal
++			var refusal startRefusal
+ 			if errors.As(err, &refusal) {
+ 				return err
+ 			}
+@@ -346,6 +404,16 @@ func (g startGuard) refuse(slug, verb string, status shedengine.Status, found, t
+ 		}
+ 	}
+ 
++	if !found && g.StoredRecord != nil {
++		if err := g.StoredRecord(); err != nil {
++			var refusal startRefusal
++			if errors.As(err, &refusal) {
++				return err
++			}
++			return probeRefusal("the entry's stored decision record", slug, rerun, err)
++		}
++	}
++
+ 	atWorktreeCreate := found && status.CurrentProducer == battenrecipe.NameWorktreeCreate && !taskWorktreePresent
+ 	if (!found || atWorktreeCreate) && g.SourceDirty != nil {
+ 		fromPrime, err := g.forksFromPrime()
+diff --git a/internal/battencli/startguard_integration_test.go b/internal/battencli/startguard_integration_test.go
+index e253240de..4071f8cd2 100644
+--- a/internal/battencli/startguard_integration_test.go
++++ b/internal/battencli/startguard_integration_test.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+@@ -144,6 +145,50 @@ func TestArmAt_StartGuardRefusesBeforeAnyWrite(t *testing.T) {
+ 	})
+ }
+ 
++// TestArmAt_JacquardEntryWithNoStoredRecordRefusesBeforeAnyWrite runs a jacquard entry that holds no stored record.
++// The guard refuses before any write: no board pull or claim, no seed, no status file and no task worktree.
++// The refusal names the upsert that runs the entry as tapestry.
++func TestArmAt_JacquardEntryWithNoStoredRecordRefusesBeforeAnyWrite(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const slug = "jacquard-task"
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	cfg, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
++	if err != nil {
++		t.Fatalf("load board config: %v", err)
++	}
++	cfg.Path = h.BoardDir()
++	board := boardengine.New(cfg)
++	if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": slug, "kind": "task", "labels": []string{"bug"}, "recipe": shedrun.RecipeJacquard}); err != nil {
++		t.Fatalf("seed board entry %s: %v", slug, err)
++	}
++	// A new task is a draft, which a fresh run refuses before this check.
++	if err := board.SetStatus(slug, nil); err != nil {
++		t.Fatalf("release board task %s: %v", slug, err)
++	}
++	fake := &fakeOwners{machine: "here", owners: boardengine.Owners{Prime: "here", Entries: map[string]boardengine.OwnerEntry{}}}
++	c := &battenCLI{owner: fake.seams()}
++
++	_, err = c.armAt(h.Location, slug, true, "run")
++
++	if err == nil {
++		t.Fatal("armAt(run) of a jacquard entry with no stored record = nil; want a refusal")
++	}
++	for _, want := range []string{loomrecipe.NoStoredRecordRefusal(slug), `lym board upsert '{"slug":"` + slug + `","recipe":"tapestry"}'`} {
++		if !strings.Contains(err.Error(), want) {
++			t.Errorf("armAt(run) error = %q; want it to carry %q", err.Error(), want)
++		}
++	}
++	if fake.pulls != 0 || len(fake.sets) != 0 {
++		t.Errorf("owner seams saw %d pulls and writes %v; want none", fake.pulls, fake.sets)
++	}
++	assertNoRunWritten(t, h.Location, slug)
++	if _, err := os.Stat(h.PairCodeWorktree(slug)); !os.IsNotExist(err) {
++		t.Errorf("task worktree after the refused run: stat err %v; want none made", err)
++	}
++}
++
+ // assertNoRunWritten fails the test when slug has a seed or a status file under location.
+ func assertNoRunWritten(t *testing.T, location *lymcwd.Location, slug string) {
+ 	t.Helper()
+diff --git a/internal/battencli/startguard_test.go b/internal/battencli/startguard_test.go
+index b6f68d529..0be69a6e2 100644
+--- a/internal/battencli/startguard_test.go
++++ b/internal/battencli/startguard_test.go
+@@ -6,6 +6,7 @@ package battencli
+ import (
+ 	"encoding/json"
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -67,6 +68,8 @@ func TestStartGuard_Refuse(t *testing.T) {
+ 		unreleasedErr error
+ 		// raddle is the Raddle seam; nil leaves it unset.
+ 		raddle func() error
++		// storedRecord is the StoredRecord seam; nil leaves it unset.
++		storedRecord func() error
+ 		// noSeams leaves every seam nil.
+ 		noSeams bool
+ 		// wantExact is the refusal's whole text, "{verb}" standing for the verb under test.
+@@ -393,13 +396,13 @@ func TestStartGuard_Refuse(t *testing.T) {
+ 		{
+ 			name:      "RaddleRefusalOfAFreshStartIsReturnedAsItStands",
+ 			verbs:     []string{"run", "step"},
+-			raddle:    func() error { return raddleRefusal{"some-slug holds no record"} },
++			raddle:    func() error { return startRefusal{"some-slug holds no record"} },
+ 			wantExact: "some-slug holds no record",
+ 		},
+ 		{
+ 			name:     "RaddleRefusalIsNotJudgedForAResume",
+ 			verbs:    []string{"run", "step"},
+-			raddle:   func() error { return raddleRefusal{"some-slug holds no record"} },
++			raddle:   func() error { return startRefusal{"some-slug holds no record"} },
+ 			found:    true,
+ 			producer: battenrecipe.NameRunShed,
+ 		},
+@@ -409,6 +412,25 @@ func TestStartGuard_Refuse(t *testing.T) {
+ 			raddle:     func() error { return errors.New("store unreadable") },
+ 			wantErrors: []string{"the raddle entry's start", "store unreadable", `run "lym batten {verb} some-slug" again`},
+ 		},
++		{
++			name:         "StoredRecordRefusalOfAFreshStartIsReturnedAsItStands",
++			verbs:        []string{"run", "step"},
++			storedRecord: func() error { return startRefusal{"some-slug holds no stored record"} },
++			wantExact:    "some-slug holds no stored record",
++		},
++		{
++			name:         "StoredRecordRefusalIsNotJudgedForAResume",
++			verbs:        []string{"run", "step"},
++			storedRecord: func() error { return startRefusal{"some-slug holds no stored record"} },
++			found:        true,
++			producer:     battenrecipe.NameRunShed,
++		},
++		{
++			name:         "StoredRecordProbeErrorRefusesNamingTheProbeAndTheRerun",
++			verbs:        []string{"run", "step"},
++			storedRecord: func() error { return errors.New("board unreadable") },
++			wantErrors:   []string{"the entry's stored decision record", "board unreadable", `run "lym batten {verb} some-slug" again`},
++		},
+ 		{
+ 			name:    "NilSeamsCheckNothing",
+ 			verbs:   []string{"run", "step", "goto"},
+@@ -441,6 +463,7 @@ func TestStartGuard_Refuse(t *testing.T) {
+ 						PairMark:     func() (bool, bool, error) { return tt.marked, !tt.unreadable, nil },
+ 						Unreleased:   func() (string, error) { return tt.unreleased, tt.unreleasedErr },
+ 						Raddle:       tt.raddle,
++						StoredRecord: tt.storedRecord,
+ 					}
+ 				}
+ 
+@@ -500,7 +523,7 @@ func TestRefuseAtStart_JudgesADoneMotifRunAsTheFreshStartItsClearMakes(t *testin
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	clearsErr := errors.New("child recipe unreadable")
+-	refusal := raddleRefusal{"some-slug holds no record"}
++	refusal := startRefusal{"some-slug holds no record"}
+ 	tests := []struct {
+ 		name         string
+ 		verb         string
+@@ -816,6 +839,79 @@ func TestRaddleStartRefusal(t *testing.T) {
+ 	}
+ }
+ 
++// Over a fixture board, readStoredRecordStartRefusal refuses a jacquard entry that holds no stored record.
++// The recipe may be the entry's own or the board's default.
++// The refusal names the upsert to tapestry and the re-run.
++// An entry flagged discussed with its record file passes.
++// A tapestry entry, an absent entry and a recipe no task worktree runs pass too.
++// A board that does not read is a probe error.
++func TestReadStoredRecordStartRefusal(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const slug = "some-slug"
++	entryOf := func(name, recipe string, discussed bool) string {
++		return fmt.Sprintf(`{"id":0,"slug":%q,"title":"J","kind":"task","labels":["bug"],"recipe":%q,"discussed":%v}`, name, recipe, discussed)
++	}
++	refusal := "some-slug runs the jacquard recipe, which builds from a stored decision record, and it holds none; " +
++		"way forward: run its Discussion first as tapestry: " +
++		"`lym board upsert '{\"slug\":\"some-slug\",\"recipe\":\"tapestry\"}'`, then `lym batten run some-slug`"
++	tests := []struct {
++		name string
++		// board is the entry list of board.json, or the whole file when rawBoard is set.
++		board         string
++		rawBoard      bool
++		defaultRecipe string
++		// recordFile writes the slug's decision record file into the board directory.
++		recordFile  bool
++		wantRefusal bool
++		wantErr     bool
++	}{
++		{name: "AJacquardEntryWithNoStoredRecordIsRefused", board: entryOf(slug, shedrun.RecipeJacquard, false), wantRefusal: true},
++		{name: "AFlaggedJacquardEntryWithNoRecordFileIsRefused", board: entryOf(slug, shedrun.RecipeJacquard, true), wantRefusal: true},
++		{name: "AnEntryWithNoRecipeUnderAJacquardDefaultIsRefused", board: entryOf(slug, "", false), defaultRecipe: shedrun.RecipeJacquard, wantRefusal: true},
++		{name: "AnUnflaggedJacquardEntryWithAStaleRecordFileIsRefused", board: entryOf(slug, shedrun.RecipeJacquard, false), recordFile: true, wantRefusal: true},
++		{name: "AJacquardEntryWithAStoredRecordPasses", board: entryOf(slug, shedrun.RecipeJacquard, true), recordFile: true},
++		{name: "AnUndiscussedTapestryEntryPasses", board: entryOf(slug, shedrun.RecipeTapestry, false)},
++		{name: "ASlugTheBoardLacksPasses", board: entryOf("other-slug", shedrun.RecipeJacquard, false)},
++		{name: "ARecipeNoTaskWorktreeRunsIsLeftToTheChildSeed", board: entryOf(slug, "no-such-recipe", false)},
++		{name: "ABoardThatDoesNotReadIsAnError", board: "{not json", rawBoard: true, wantErr: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			location := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "main", AnchorRel: "."}
++			board := tt.board
++			if !tt.rawBoard {
++				board = `{"version":1,"entries":[` + board + `]}`
++			}
++			writeBoardHub(t, location, tt.defaultRecipe, board)
++			if tt.recordFile {
++				path := filepath.Join(fabriclayout.BoardDir(location.HubPath), boardengine.DecisionFileName(slug))
++				if err := os.WriteFile(path, []byte("# Record\n"), 0o644); err != nil {
++					t.Fatalf("write the stored record: %v", err)
++				}
++			}
++
++			err := readStoredRecordStartRefusal(location, slug)
++
++			var refused startRefusal
++			switch {
++			case tt.wantRefusal:
++				if !errors.As(err, &refused) || err.Error() != refusal {
++					t.Errorf("readStoredRecordStartRefusal() = %v; want the start refusal %q", err, refusal)
++				}
++			case tt.wantErr:
++				if err == nil || errors.As(err, &refused) {
++					t.Errorf("readStoredRecordStartRefusal() = %v; want a probe error", err)
++				}
++			case err != nil:
++				t.Errorf("readStoredRecordStartRefusal() = %v; want nil", err)
++			}
++		})
++	}
++}
++
+ // A cancel marker read at the seed write refuses the write with the cancel refusal.
+ // The seed is not written and no process is registered; an absent marker seeds as before.
+ func TestArmSeed_CancelMarkerRefusesTheWrite(t *testing.T) {
+diff --git a/internal/loomcli/decision.go b/internal/loomcli/decision.go
+index 80461f8f2..15bc33f49 100644
+--- a/internal/loomcli/decision.go
++++ b/internal/loomcli/decision.go
+@@ -57,6 +57,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrecipe"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+@@ -83,12 +84,8 @@ const (
+ 	decisionWayPattern   = `way forward: pass --pattern-entry and --pattern-action together, and --pattern-text for adds or changes, never for withdraws`
+ 	decisionWayWithdraw  = `way forward: read the record's "## PATTERN changes" section, then re-run the verb naming an entry it declares, or without the withdrawal when the entry was never declared`
+ 
+-	decisionWayRecordStart     = `the record exists once Record-Write has run; way forward: run "lym loom start", then re-run the verb once the run passed Record-Write`
+-	decisionWayRecordResume    = `the record exists once Record-Write has run; way forward: run "lym loom resume", then re-run the verb`
+-	decisionWayRecordGoto      = `way forward: run "lym loom goto --to Record-Write", then "lym loom resume", then re-run the verb`
+-	decisionWayUncommitted     = `way forward: run "lym loom resume", which commits the record and support log, then re-run the verb`
+-	decisionWayUncommittedGoto = `way forward: run "lym loom goto --to Record-Write", then "lym loom resume", which commits the existing record and support log without overwriting them, then re-run the verb`
+-	decisionWayEntryMissing    = `way forward: restore the entry and commit the record under _lym, then re-run the verb`
++	decisionWayUncommitted  = `way forward: run "lym loom resume", which commits the record and support log, then re-run the verb`
++	decisionWayEntryMissing = `way forward: restore the entry and commit the record under _lym, then re-run the verb`
+ 
+ 	decisionWayFromAlone = `way forward: put every entry's fields in the --from file and drop --title, --decision, --rationale and the --pattern-* flags`
+ 	decisionWayFromFile  = `way forward: write the --from file as a non-empty JSON array of objects with the keys title, decision, rationale and, for a PATTERN change, pattern_entry, pattern_action and pattern_text, then re-run the verb`
+@@ -120,6 +117,29 @@ const (
+ 	replaceWayTitle     = `way forward: shorten --title, then re-run "lym loom decision replace"`
+ )
+ 
++// decisionWayRecordStart returns the way forward for a run with no status file whose recordRow writes the record.
++func decisionWayRecordStart(recordRow string) string {
++	return fmt.Sprintf(`the record exists once %s has run; way forward: run "lym loom start", then re-run the verb once the run passed %s`, recordRow, recordRow)
++}
++
++// decisionWayRecordResume returns the way forward for a run that stands at or before recordRow.
++// recordRow is the row that writes the record.
++func decisionWayRecordResume(recordRow string) string {
++	return fmt.Sprintf(`the record exists once %s has run; way forward: run "lym loom resume", then re-run the verb`, recordRow)
++}
++
++// decisionWayRecordGoto returns the way forward for a run past recordRow with no record anywhere.
++// recordRow is the row that writes the record.
++func decisionWayRecordGoto(recordRow string) string {
++	return fmt.Sprintf(`way forward: run "lym loom goto --to %s", then "lym loom resume", then re-run the verb`, recordRow)
++}
++
++// decisionWayUncommittedGoto returns the way forward for a run past recordRow with an uncommitted record on disk.
++// recordRow is the row that writes the record.
++func decisionWayUncommittedGoto(recordRow string) string {
++	return fmt.Sprintf(`way forward: run "lym loom goto --to %s", then "lym loom resume", which commits the existing record and support log without overwriting them, then re-run the verb`, recordRow)
++}
++
+ // decisionWayRecordRestore returns the way forward for a run past its record row.
+ // It applies when the record is missing from the working copy but committed at HEAD.
+ // underLym is the record's path inside _lym.
+@@ -321,8 +341,10 @@ type decisionDeps struct {
+ 	now func() time.Time
+ 	// hasPlan reports whether the target's recipe has a Plan-Write row, so a plan exists to amend.
+ 	hasPlan func() (bool, error)
+-	// rowWritten reports whether the target's recipe writes the decision record in its Record-Write row.
+-	rowWritten func() (bool, error)
++	// recordRow returns the row of the target's recipe that writes the decision record from the board entry:
++	// its Record-Write row, or its Record-Seed row for a recipe that seeds the record from the stored one.
++	// written is false for a recipe whose Discussion writes the record, and row is then empty.
++	recordRow func() (row string, written bool, err error)
+ 	// readRecord reads the decision record's working copy.
+ 	readRecord func() ([]byte, error)
+ 	// committed reads the decision record as committed at HEAD; found is false when HEAD holds no record.
+@@ -599,21 +621,37 @@ func notifyLiveRuns(deps decisionDeps, halted shedengine.State, headings []strin
+ 	return notified, heldBack, failures
+ }
+ 
+-// recordWritePending reports whether the run's current row is Record-Write or an earlier one, so Record-Write has yet to finish.
++// recordWritePending reports whether the run's current row is recordRow or an earlier one.
++// recordRow is the row that writes the record, and a true result means it has yet to finish.
+ // An empty row, a run with no status file, is such a run.
+-func recordWritePending(currentRow string) bool {
+-	return currentRow == "" || currentRow == loomshed.NamePreflight || currentRow == loomshed.NameRecordWrite
++func recordWritePending(currentRow, recordRow string) bool {
++	return currentRow == "" || currentRow == loomshed.NamePreflight || currentRow == recordRow
+ }
+ 
+-// checkDarnRecord returns the refusal text for a Record-Write run's record that is not safe to append to, or empty when it is.
+-// The record is safe once Record-Write has committed it and nothing touched it since:
++// entryRecordRow returns the row of recipe that writes the decision record from the run's board entry, and true.
++// That is the row running Record-Write, or the Record-Seed row of a recipe whose only record source is its seed row.
++// It returns false for a recipe whose Discussion writes the record, and for one with no record row.
++func entryRecordRow(recipe string) (string, bool, error) {
++	engine, err := loomrecipe.RecordEngine(recipe)
++	if err != nil {
++		return "", false, err
++	}
++	if engine != shedrecipe.LoomRecordWriteEngine && engine != shedrecipe.LoomSeedEngine {
++		return "", false, nil
++	}
++	return loomrecipe.EngineRow(recipe, engine)
++}
++
++// checkDarnRecord judges whether the record that recordRow wrote is safe to append to.
++// It returns the refusal text when it is not, and empty when it is.
++// The record is safe once recordRow has committed it and nothing touched it since:
+ // it exists, is committed, equals its committed copy and holds every added entry its history held.
+ // Each refusal names the way forward by currentRow, the run's current row, empty for a run with no status file.
+ // A failed read of the record, its committed copy or its history is returned as an error.
+-func checkDarnRecord(deps decisionDeps, currentRow string) (string, error) {
++func checkDarnRecord(deps decisionDeps, recordRow, currentRow string) (string, error) {
+ 	working, err := deps.readRecord()
+ 	if errors.Is(err, fs.ErrNotExist) {
+-		return missingRecordRefusal(deps, currentRow)
++		return missingRecordRefusal(deps, recordRow, currentRow)
+ 	}
+ 	if err != nil {
+ 		return "", err
+@@ -623,10 +661,10 @@ func checkDarnRecord(deps decisionDeps, currentRow string) (string, error) {
+ 		return "", err
+ 	}
+ 	if !found {
+-		if recordWritePending(currentRow) {
++		if recordWritePending(currentRow, recordRow) {
+ 			return "the decision record is not committed at HEAD; " + decisionWayUncommitted, nil
+ 		}
+-		return "the decision record is not committed at HEAD; " + decisionWayUncommittedGoto, nil
++		return "the decision record is not committed at HEAD; " + decisionWayUncommittedGoto(recordRow), nil
+ 	}
+ 	if !bytes.Equal(working, committed) {
+ 		return "the decision record differs from its committed copy; " + decisionWayDiffers(deps.recordUnderLym), nil
+@@ -641,15 +679,16 @@ func checkDarnRecord(deps decisionDeps, currentRow string) (string, error) {
+ 	return "", nil
+ }
+ 
+-// missingRecordRefusal returns the refusal text for a Record-Write run whose decision record is absent from the working copy.
+-// A run past Record-Write is sent to restore the record from HEAD when HEAD holds one, else to redo the row.
+-func missingRecordRefusal(deps decisionDeps, currentRow string) (string, error) {
++// missingRecordRefusal returns the refusal text for a decision record that is absent from the working copy.
++// recordRow is the row of the run that writes that record.
++// A run past recordRow is sent to restore the record from HEAD when HEAD holds one, else to redo the row.
++func missingRecordRefusal(deps decisionDeps, recordRow, currentRow string) (string, error) {
+ 	prefix := fmt.Sprintf("the run has no decision record at %s; ", deps.recordPath)
+ 	switch {
+ 	case currentRow == "":
+-		return prefix + decisionWayRecordStart, nil
+-	case recordWritePending(currentRow):
+-		return prefix + decisionWayRecordResume, nil
++		return prefix + decisionWayRecordStart(recordRow), nil
++	case recordWritePending(currentRow, recordRow):
++		return prefix + decisionWayRecordResume(recordRow), nil
+ 	}
+ 	_, found, err := deps.committed()
+ 	if err != nil {
+@@ -658,7 +697,7 @@ func missingRecordRefusal(deps decisionDeps, currentRow string) (string, error)
+ 	if found {
+ 		return prefix + decisionWayRecordRestore(deps.recordUnderLym), nil
+ 	}
+-	return prefix + decisionWayRecordGoto, nil
++	return prefix + decisionWayRecordGoto(recordRow), nil
+ }
+ 
+ // committedLacksEntry returns the heading of the first entry of added that HEAD's record does not hold.
+@@ -1051,14 +1090,14 @@ func decisionVerb(out io.Writer, slug string, deps decisionDeps, input decisionI
+ 	if input.amendsPlan && !hasPlan {
+ 		return refuse("--amends-plan has no plan to amend on this run's recipe, which has no Plan-Write row; %s", decisionWayAmendsDarn)
+ 	}
+-	rowWritten, err := deps.rowWritten()
++	recordRow, rowWritten, err := deps.recordRow()
+ 	if err != nil {
+ 		return refuse("read the run's recipe: %s; %s", err, decisionWayRetry)
+ 	}
+ 	if rowWritten {
+-		refusal, err := checkDarnRecord(deps, currentRow)
++		refusal, err := checkDarnRecord(deps, recordRow, currentRow)
+ 		if err != nil {
+-			return refuse("read the darn run's decision record: %s; %s", err, decisionWayRetry)
++			return refuse("read the run's decision record: %s; %s", err, decisionWayRetry)
+ 		}
+ 		if refusal != "" {
+ 			return refuse("%s", refusal)
+@@ -1478,14 +1517,14 @@ func decisionReplaceVerb(out io.Writer, slug string, deps decisionDeps, input re
+ 	if inSpan {
+ 		return refuse(`the run stands at %s, past its plan's approval and not past its last Webster row, where each fresh Webster prompt renders only the record's Added after Discussion entries, so a fold would hide a call from every Webster session spawned later; %s, whose notice reaches Webster inline, and fold it with "lym loom decision replace" once the run has left its Webster rows`, currentRow, replaceWayAdd)
+ 	}
+-	rowWritten, err := deps.rowWritten()
++	recordRow, rowWritten, err := deps.recordRow()
+ 	if err != nil {
+ 		return refuse("read the run's recipe: %s; %s", err, replaceWayRetry)
+ 	}
+ 	if rowWritten {
+-		refusal, err := checkDarnRecord(deps, currentRow)
++		refusal, err := checkDarnRecord(deps, recordRow, currentRow)
+ 		if err != nil {
+-			return refuse("read the darn run's decision record: %s; %s", err, replaceWayRetry)
++			return refuse("read the run's decision record: %s; %s", err, replaceWayRetry)
+ 		}
+ 		if refusal != "" {
+ 			return refuse("%s", refusal)
+@@ -1721,13 +1760,12 @@ func (s *decisionState) preRun(cmd *cobra.Command, args []string) error {
+ 			}
+ 			return loomrecipe.HasEngine(recipe, "PlanWrite")
+ 		},
+-		rowWritten: func() (bool, error) {
++		recordRow: func() (string, bool, error) {
+ 			recipe, err := seedRecipe(target)
+ 			if err != nil {
+-				return false, err
++				return "", false, err
+ 			}
+-			engine, err := loomrecipe.RecordEngine(recipe)
+-			return engine == "RecordWrite", err
++			return entryRecordRow(recipe)
+ 		},
+ 		readRecord: func() ([]byte, error) { return os.ReadFile(recordPath) },
+ 		committed: func() ([]byte, bool, error) {
+@@ -2117,7 +2155,8 @@ It then notifies the run's other live agents.
+ strand). --title, --decision and --rationale are required without --from.
+ Callers other than an orch on the run's beam chain, the arbiter or the sampler
+ session (--by operator only) are refused, as is any call while Discussion-Write
+-runs or before a Record-Write recipe has committed the record.
++runs or before a recipe's Record-Write or Record-Seed row has committed the
++record.
+ 
+ From the first Code-Review round until Finalize only a bug's "No test seam" or
+ "No bug fixed" entry that changes nothing else is taken: file any other call
+diff --git a/internal/loomcli/decision_test.go b/internal/loomcli/decision_test.go
+index a08d592b4..9113cc580 100644
+--- a/internal/loomcli/decision_test.go
++++ b/internal/loomcli/decision_test.go
+@@ -75,6 +75,8 @@ type decisionFake struct {
+ 	// noPlan makes the has-a-Plan-Write-row seam answer false; recordRow makes the record-written seam answer true.
+ 	noPlan    bool
+ 	recordRow bool
++	// recordRowName is the row the record-written seam names, Record-Write when empty.
++	recordRowName string
+ 	// recipeErr is the error both recipe seams return.
+ 	recipeErr error
+ 	// readRecordErr, when set, is what the record's working-copy read returns in place of the file.
+@@ -345,9 +347,9 @@ func (f *decisionFake) deps() decisionDeps {
+ 			f.darnCalls++
+ 			return !f.noPlan, f.recipeErr
+ 		},
+-		rowWritten: func() (bool, error) {
++		recordRow: func() (string, bool, error) {
+ 			f.darnCalls++
+-			return f.recordRow, f.recipeErr
++			return cmp.Or(f.recordRowName, loomshed.NameRecordWrite), f.recordRow, f.recipeErr
+ 		},
+ 		readRecord: func() ([]byte, error) {
+ 			f.darnCalls++
+@@ -700,6 +702,36 @@ func TestDecisionVerb_AppendsAndCommits(t *testing.T) {
+ 	}
+ }
+ 
++// TestEntryRecordRow pins the row the decision verbs read as the one that writes the record from the board entry.
++// Darn's Record-Write row and jacquard's Record-Seed row write it; tapestry's and motif's Discussion writes it instead.
++func TestEntryRecordRow(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		recipe      string
++		wantRow     string
++		wantWritten bool
++	}{
++		{shedrun.RecipeDarn, loomshed.NameRecordWrite, true},
++		{shedrun.RecipeJacquard, loomshed.NameRecordSeed, true},
++		{shedrun.RecipeTapestry, "", false},
++		{shedrun.RecipeMotif, "", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.recipe, func(t *testing.T) {
++			t.Parallel()
++			row, written, err := entryRecordRow(tt.recipe)
++			if err != nil || row != tt.wantRow || written != tt.wantWritten {
++				t.Errorf("entryRecordRow(%q) = %q, %v, %v; want %q, %v, nil", tt.recipe, row, written, err, tt.wantRow, tt.wantWritten)
++			}
++		})
++	}
++	if _, _, err := entryRecordRow("nope"); err == nil {
++		t.Errorf("entryRecordRow(%q) error = nil; want a refusal of the unknown recipe", "nope")
++	}
++}
++
+ func TestDecisionVerb_Refusals(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	type refusalCase struct {
+@@ -758,6 +790,28 @@ func TestDecisionVerb_Refusals(t *testing.T) {
+ 			inputRefusal: true,
+ 			want:         []string{"not committed at HEAD", "way forward:", `"lym loom goto --to Record-Write", then "lym loom resume"`, "without overwriting them"},
+ 		},
++		{
++			name: "Record-Seed record not committed at HEAD with the current row Drift-Baseline",
++			setup: func(f *decisionFake, _ *decisionInput) {
++				f.recordRow, f.recordRowName = true, loomshed.NameRecordSeed
++				f.committedFound = false
++				f.found, f.status = true, shedengine.Status{CurrentProducer: loomshed.NameDriftBaseline}
++			},
++			inputRefusal: true,
++			want:         []string{"not committed at HEAD", "way forward:", `"lym loom goto --to Record-Seed", then "lym loom resume"`, "without overwriting them"},
++			notWant:      []string{loomshed.NameRecordWrite},
++		},
++		{
++			name: "Record-Seed record not committed at HEAD with the current row Record-Seed",
++			setup: func(f *decisionFake, _ *decisionInput) {
++				f.recordRow, f.recordRowName = true, loomshed.NameRecordSeed
++				f.committedFound = false
++				f.found, f.status = true, shedengine.Status{CurrentProducer: loomshed.NameRecordSeed}
++			},
++			inputRefusal: true,
++			want:         []string{"not committed at HEAD", "way forward:", `run "lym loom resume", which commits the record and support log`},
++			notWant:      []string{"goto"},
++		},
+ 		{
+ 			name: "Record-Write record with a working copy differing by an appended entry whose commit failed",
+ 			setup: func(f *decisionFake, _ *decisionInput) {
+@@ -1224,10 +1278,12 @@ func TestDecisionVerb_Refusals(t *testing.T) {
+ 			want:        []string{"no entry under \"Added after Discussion (parent, 2026-03-04): Drop the flag\"", "way forward:", `re-run "lym loom decision add"`},
+ 		},
+ 	}
++	// A row with recordRowName set is a run whose Record-Seed row seeds the record, which no refusal names as Record-Write.
+ 	missingRecord := []struct {
+-		name, row string
+-		committed bool
+-		want      []string
++		name, row     string
++		recordRowName string
++		committed     bool
++		want          []string
+ 	}{
+ 		{name: "no status file", want: []string{`run "lym loom start"`, "once the run passed Record-Write"}},
+ 		{name: "Preflight", row: loomshed.NamePreflight, want: []string{`run "lym loom resume"`}},
+@@ -1236,12 +1292,21 @@ func TestDecisionVerb_Refusals(t *testing.T) {
+ 		{name: "Drift-Await", row: "Drift-Await", want: []string{`"lym loom goto --to Record-Write", then "lym loom resume"`}},
+ 		{name: "Darn-Write", row: loomshed.NameDarnWrite, want: []string{`"lym loom goto --to Record-Write", then "lym loom resume"`}},
+ 		{name: "Darn-Write with a committed record at HEAD", row: loomshed.NameDarnWrite, committed: true, want: []string{"git -C _lym checkout HEAD -- discussion/decision-record.md"}},
++		{name: "no status file before Record-Seed", recordRowName: loomshed.NameRecordSeed, want: []string{`run "lym loom start"`, "once the run passed Record-Seed"}},
++		{name: "Preflight before Record-Seed", row: loomshed.NamePreflight, recordRowName: loomshed.NameRecordSeed, want: []string{"once Record-Seed has run", `run "lym loom resume"`}},
++		{name: "Record-Seed", row: loomshed.NameRecordSeed, recordRowName: loomshed.NameRecordSeed, want: []string{"once Record-Seed has run", `run "lym loom resume"`}},
++		{name: "Plan-Write past Record-Seed", row: loomshed.NamePlanWrite, recordRowName: loomshed.NameRecordSeed, want: []string{`"lym loom goto --to Record-Seed", then "lym loom resume"`}},
+ 	}
+ 	for _, mr := range missingRecord {
++		var notWant []string
++		if mr.recordRowName != "" {
++			notWant = []string{loomshed.NameRecordWrite}
++		}
+ 		tests = append(tests, refusalCase{
+-			name: "Record-Write record missing with " + mr.name,
++			name:    "record row's record missing with " + mr.name,
++			notWant: notWant,
+ 			setup: func(f *decisionFake, _ *decisionInput) {
+-				f.recordRow = true
++				f.recordRow, f.recordRowName = true, mr.recordRowName
+ 				f.readRecordErr = fmt.Errorf("read: %w", fs.ErrNotExist)
+ 				if mr.row != "" {
+ 					f.found, f.status = true, shedengine.Status{CurrentProducer: mr.row}
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 6ef8ef433..e7d4529ee 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -53,6 +53,8 @@
+ // `decision store` admits the same orchs.
+ // A chain that cannot be read still admits the orch the run's notices go to, here and at `parent-review answer`.
+ // `decision add`, `replace` and `store` refuse a raddle run, naming the goto or the filed parts.
++// Some recipes write the record in a Record-Write row, or in a Record-Seed row in place of a record row.
++// On those, `decision add` and `replace` refuse a record that row has not committed, and each way forward names that row.
+ // `decision add` with `--amends-plan` or a PATTERN change is refused while the run's drift judge session is open.
+ // `decision add` and `replace` refuse every caller once the task's scope is closed:
+ // from the recipe's first Code-Review row, or once that segment has run, until its Finalize row.
+@@ -83,6 +85,11 @@
+ // A first seed clears the friction directory and pins the body hash of every installed registry stencil.
+ // An unseeded run is seeded with the driver `shed.driver_kind` resolves to, `llm` by default;
+ // a seeded run keeps its recorded driver, and no flag chooses one.
++// A first start is one with no status file.
++// Some recipes build only from a stored decision record.
++// A first start of such a recipe refuses an entry that holds none.
++// It refuses before the status file is seeded, naming the re-run as tapestry.
++// A resume, and a start over an existing status file, pass over that check.
+ // It brings up the worktree's tmux session, ensures the status strand and spawns the per-hub watchdog best-effort.
+ // A failure of the follow-state and window selection is logged and never fails the start.
+ //
+diff --git a/internal/loomcli/jacquardrecord_integration_test.go b/internal/loomcli/jacquardrecord_integration_test.go
+new file mode 100644
+index 000000000..37c00b9f0
+--- /dev/null
++++ b/internal/loomcli/jacquardrecord_integration_test.go
+@@ -0,0 +1,349 @@
++// jacquardrecord_integration_test.go drives loom's verbs over real hub pairs.
++// Each pair's run builds from a stored decision record.
++// It pins the first start's refusal of an entry that holds none, the decision verbs' Record-Seed path,
++// and the Record-Seed Stuck recoveries up to the start that commits a re-seed.
++// No behavior here reaches a tmux server: every start that passes its bootstrap refuses at reed Up.
++
++package loomcli
++
++import (
++	"bytes"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// jacquardVerbTimeout bounds each lym verb these tests run as a subprocess.
++const jacquardVerbTimeout = 60 * time.Second
++
++// seedGoRun writes loc's self-run seed for recipe and the go driver, with the parent branch the origin record holds.
++// It returns that parent branch.
++func seedGoRun(t *testing.T, loc *lymcwd.Location, recipe string) string {
++	t.Helper()
++	recorded, found, err := fabricengine.ReadOrigin(loc)
++	if err != nil || !found {
++		t.Fatalf("ReadOrigin before seeding the %s run: found=%v err=%v", recipe, found, err)
++	}
++	seed := shedrun.Seed{Recipe: recipe, Driver: shedrun.DriverGo, Params: map[string]string{loomshed.SeedParentParam: recorded.ParentBranch}}
++	if err := shedrun.WriteSeed(loc, shedrun.SelfRunID, seed); err != nil {
++		t.Fatalf("WriteSeed(%s): %v", recipe, err)
++	}
++	return recorded.ParentBranch
++}
++
++// upsertBoardEntry writes a released task entry for slug on loc's hub board.
++// A non-nil record is stored as the entry's decision record, which flags it discussed.
++func upsertBoardEntry(t *testing.T, loc *lymcwd.Location, slug string, record []byte) {
++	t.Helper()
++	boardDir := fabriclayout.BoardDir(loc.HubPath)
++	cfg, err := boardengine.LoadConfig(configengine.Dirs{Board: boardDir}, "board")
++	if err != nil {
++		t.Fatalf("load the board config: %v", err)
++	}
++	cfg.Path = boardDir
++	board := boardengine.New(cfg)
++	if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": slug, "kind": "task", "labels": []string{"bug"}}); err != nil {
++		t.Fatalf("UpsertTask(%s): %v", slug, err)
++	}
++	if err := board.SetStatus(slug, nil); err != nil {
++		t.Fatalf("SetStatus(%s, nil): %v", slug, err)
++	}
++	if record == nil {
++		return
++	}
++	if err := board.StoreDecisionRecord(slug, record); err != nil {
++		t.Fatalf("StoreDecisionRecord(%s): %v", slug, err)
++	}
++}
++
++// writeRunStatus writes status as loc's self-run status file.
++func writeRunStatus(t *testing.T, loc *lymcwd.Location, status shedengine.Status) {
++	t.Helper()
++	lockPath := shedrun.StatusLock(loc, shedrun.SelfRunID)
++	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
++		t.Fatalf("create the status lock directory: %v", err)
++	}
++	if err := state.WriteJSON(shedrun.StatusFile(loc, shedrun.SelfRunID), lockPath, status); err != nil {
++		t.Fatalf("write the run status: %v", err)
++	}
++}
++
++// plantStuckAtRecordSeed seeds loc's status file for slug and leaves it blocked at Record-Seed.
++// The row leaves a run so when its record is missing and its entry holds no stored record.
++func plantStuckAtRecordSeed(t *testing.T, loc *lymcwd.Location, slug, parent string) {
++	t.Helper()
++	statusPath, lockPath := shedrun.StatusFile(loc, shedrun.SelfRunID), shedrun.StatusLock(loc, shedrun.SelfRunID)
++	if err := loomshed.Seed(statusPath, lockPath, slug, parent); err != nil {
++		t.Fatalf("loomshed.Seed: %v", err)
++	}
++	err := state.UpdateJSON(statusPath, lockPath, func(st shedengine.Status, _ bool) (shedengine.Status, error) {
++		st.State = shedengine.StateBlocked
++		st.CurrentProducer = loomshed.NameRecordSeed
++		st.Error = "the decision record is missing and the board entry holds no stored decision record, so there is no record to seed"
++		return st, nil
++	})
++	if err != nil {
++		t.Fatalf("leave the run blocked at Record-Seed: %v", err)
++	}
++}
++
++// readRunStatus reads loc's self-run status file, failing the test when it is absent.
++func readRunStatus(t *testing.T, loc *lymcwd.Location) shedengine.Status {
++	t.Helper()
++	status, found, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(loc, shedrun.SelfRunID), shedrun.StatusLock(loc, shedrun.SelfRunID))
++	if err != nil || !found {
++		t.Fatalf("read the run status: found=%v err=%v", found, err)
++	}
++	return status
++}
++
++// runLymVerb runs the built lym at exe in worktree with args, failing the test only when the process cannot be run.
++func runLymVerb(t *testing.T, exe, worktree string, args ...string) (string, int) {
++	t.Helper()
++	out, code, err := runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, jacquardVerbTimeout, args...)
++	if err != nil {
++		t.Fatalf("lym %s: %v; output: %s", strings.Join(args, " "), err, out)
++	}
++	return out, code
++}
++
++// TestLoomStart_JudgesAStoredRecordOnAFirstStartOnly pins the first start's check of a jacquard run's stored record.
++// A jacquard entry with none is refused before any status file is written, naming both ways forward.
++// A board that does not read is refused there too, with its own way forward.
++// An entry with a stored record, an undiscussed tapestry entry and a start over an existing status file pass the check,
++// so each goes on to refuse at reed Up instead.
++func TestLoomStart_JudgesAStoredRecordOnAFirstStartOnly(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	exe := lymbin.Build(t)
++	slug := badReedUpSlug
++	refusal := loomrecipe.NoStoredRecordRefusal(slug)
++
++	t.Run("NoStoredRecordRefusesTheFirstStart", func(t *testing.T) {
++		t.Parallel()
++		loc, worktree := newBadReedUpFixture(t, func(*testing.T, *lymcwd.Location) {})
++		parent := seedGoRun(t, loc, shedrun.RecipeJacquard)
++
++		out, code := runLymVerb(t, exe, worktree, "loom", "start")
++
++		if code != 1 {
++			t.Fatalf("lym loom start exit = %d; want 1; output: %s", code, out)
++		}
++		// The commands are quoted in the message, so they are matched after the envelope's JSON escaping is decoded.
++		message := envelope.RequireErr(t, out, refusal).Error
++		for _, want := range []string{
++			`"lym batten cancel ` + slug + ` --remove"`,
++			`"rm '` + shedrun.SeedFile(loc, shedrun.SelfRunID) + `'"`,
++			`"lym shed seed self --recipe tapestry --driver go --param parent=` + parent + `"`,
++		} {
++			if !strings.Contains(message, want) {
++				t.Errorf("lym loom start error lacks %q; error: %s", want, message)
++			}
++		}
++		if _, err := os.Stat(shedrun.StatusFile(loc, shedrun.SelfRunID)); !os.IsNotExist(err) {
++			t.Errorf("status file after the refused start: stat err %v; want none written", err)
++		}
++	})
++
++	t.Run("UnreadableBoardRefusesNamingTheWayForward", func(t *testing.T) {
++		t.Parallel()
++		loc, worktree := newBadReedUpFixture(t, func(t *testing.T, loc *lymcwd.Location) {
++			seedGoRun(t, loc, shedrun.RecipeJacquard)
++			path := filepath.Join(fabriclayout.BoardDir(loc.HubPath), "board.json")
++			if err := os.WriteFile(path, []byte("{not json"), 0o644); err != nil {
++				t.Fatalf("write the unparsable board: %v", err)
++			}
++		})
++
++		out, code := runLymVerb(t, exe, worktree, "loom", "start")
++
++		if code != 1 {
++			t.Fatalf("lym loom start exit = %d; want 1; output: %s", code, out)
++		}
++		// The hub reconcile logs a warning about the same board ahead of the envelope, which is the last line.
++		lines := strings.Split(strings.TrimSpace(out), "\n")
++		message := envelope.RequireErr(t, lines[len(lines)-1], "loom: read the entry's stored decision record: ").Error
++		if want := "; way forward: fix the cause it names, then run the verb again"; !strings.HasSuffix(message, want) {
++			t.Errorf("lym loom start error does not end in %q; error: %s", want, message)
++		}
++		if _, err := os.Stat(shedrun.StatusFile(loc, shedrun.SelfRunID)); !os.IsNotExist(err) {
++			t.Errorf("status file after the refused start: stat err %v; want none written", err)
++		}
++	})
++
++	passes := []struct {
++		name  string
++		setup func(t *testing.T, loc *lymcwd.Location)
++	}{
++		{"StoredRecordPassesTheCheck", func(t *testing.T, loc *lymcwd.Location) {
++			seedGoRun(t, loc, shedrun.RecipeJacquard)
++			upsertBoardEntry(t, loc, slug, loomshed.BoardRecord("The approved goal."))
++		}},
++		{"UndiscussedTapestryEntryPassesTheCheck", func(t *testing.T, loc *lymcwd.Location) {
++			seedGoRun(t, loc, shedrun.RecipeTapestry)
++			upsertBoardEntry(t, loc, slug, nil)
++		}},
++		{"StartOverAnExistingStatusFilePassesTheCheck", func(t *testing.T, loc *lymcwd.Location) {
++			seedGoRun(t, loc, shedrun.RecipeJacquard)
++			seedAndCommitStatus(t, loc, slug)
++		}},
++	}
++	for _, tt := range passes {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			loc, worktree := newBadReedUpFixture(t, tt.setup)
++
++			out, code := runLymVerb(t, exe, worktree, "loom", "start")
++
++			if code != 1 {
++				t.Fatalf("lym loom start exit = %d; want 1 at reed Up; output: %s", code, out)
++			}
++			if strings.Contains(out, refusal) {
++				t.Errorf("lym loom start refused for a missing stored record; want the check passed; output: %s", out)
++			}
++			if _, err := os.Stat(shedrun.StatusFile(loc, shedrun.SelfRunID)); err != nil {
++				t.Errorf("status file after a start past the check: %v; want it seeded", err)
++			}
++		})
++	}
++}
++
++// TestRecordSeedStuck_RecoveriesMoveTheRunOntoDiscussion follows the ways forward of a run Stuck at Record-Seed.
++// A tapestry run moves onto Discussion-Write with goto, where its resume runs Discussion.
++// A jacquard run in a pair batten did not make is re-seeded as tapestry and moved the same way,
++// and its next start commits the new seed while the run stays at Discussion-Write.
++// The resume that drives Discussion needs a tmux server, so this stops at the row the resume runs.
++func TestRecordSeedStuck_RecoveriesMoveTheRunOntoDiscussion(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	exe := lymbin.Build(t)
++	slug := badReedUpSlug
++
++	requireAtDiscussionWrite := func(t *testing.T, loc *lymcwd.Location) {
++		t.Helper()
++		if got := readRunStatus(t, loc).CurrentProducer; got != loomshed.NameDiscussionWrite {
++			t.Errorf("current row = %q; want %q", got, loomshed.NameDiscussionWrite)
++		}
++	}
++
++	t.Run("Tapestry", func(t *testing.T) {
++		t.Parallel()
++		loc, worktree := newBadReedUpFixture(t, func(*testing.T, *lymcwd.Location) {})
++		parent := seedGoRun(t, loc, shedrun.RecipeTapestry)
++		plantStuckAtRecordSeed(t, loc, slug, parent)
++
++		out, code := runLymVerb(t, exe, worktree, "loom", "goto", "--to", loomshed.NameDiscussionWrite)
++
++		if code != 0 {
++			t.Fatalf("lym loom goto --to %s exit = %d; want 0; output: %s", loomshed.NameDiscussionWrite, code, out)
++		}
++		requireAtDiscussionWrite(t, loc)
++	})
++
++	t.Run("ReseededJacquard", func(t *testing.T) {
++		t.Parallel()
++		loc, worktree := newBadReedUpFixture(t, func(*testing.T, *lymcwd.Location) {})
++		parent := seedGoRun(t, loc, shedrun.RecipeJacquard)
++		plantStuckAtRecordSeed(t, loc, slug, parent)
++
++		if err := os.Remove(shedrun.SeedFile(loc, shedrun.SelfRunID)); err != nil {
++			t.Fatalf("remove the jacquard seed: %v", err)
++		}
++		seedGoRun(t, loc, shedrun.RecipeTapestry)
++		out, code := runLymVerb(t, exe, worktree, "loom", "goto", "--to", loomshed.NameDiscussionWrite)
++		if code != 0 {
++			t.Fatalf("lym loom goto --to %s exit = %d; want 0; output: %s", loomshed.NameDiscussionWrite, code, out)
++		}
++		out, code = runLymVerb(t, exe, worktree, "loom", "start")
++
++		if code != 1 {
++			t.Fatalf("lym loom start exit = %d; want 1 at reed Up; output: %s", code, out)
++		}
++		committed, found, err := fabricengine.CommittedAnchoredFile(loc, shedrun.SeedRel(loc, shedrun.SelfRunID))
++		if err != nil || !found {
++			t.Fatalf("read the committed seed: found=%v err=%v", found, err)
++		}
++		var seed shedrun.Seed
++		if err := json.Unmarshal(committed, &seed); err != nil {
++			t.Fatalf("decode the committed seed %q: %v", committed, err)
++		}
++		if seed.Recipe != shedrun.RecipeTapestry {
++			t.Errorf("committed seed recipe = %q; want %q", seed.Recipe, shedrun.RecipeTapestry)
++		}
++		requireAtDiscussionWrite(t, loc)
++	})
++}
++
++// TestDecisionAdd_JacquardRunTakesTheRecordSeedPath drives `decision add` on a jacquard run before and past Record-Seed.
++// Before it, a run with no record is sent to resume; past it, an uncommitted record is sent to the Record-Seed goto.
++// It runs without t.Parallel: the strand environment variable is process-global.
++func TestDecisionAdd_JacquardRunTakesTheRecordSeedPath(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Setenv(agentname.StrandNameEnv, "")
++
++	tests := []struct {
++		name string
++		row  string
++		// writeRecord leaves a decision record on disk, uncommitted.
++		writeRecord bool
++		want        []string
++	}{
++		{name: "BeforeRecordSeed", row: loomshed.NamePreflight, want: []string{"no decision record", "once Record-Seed has run", `run "lym loom resume"`}},
++		{name: "PastRecordSeedWithAnUncommittedRecord", row: loomshed.NamePlanWrite, writeRecord: true, want: []string{"not committed at HEAD", `"lym loom goto --to Record-Seed"`}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			hub := hubforge.CopyHub(t, pairHubShape)
++			pair, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(hubforge.TemplatePairSlug))
++			if err != nil {
++				t.Fatalf("resolve the pair: %v", err)
++			}
++			seedGoRun(t, pair, shedrun.RecipeJacquard)
++			writeRunStatus(t, pair, shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: tt.row})
++			if tt.writeRecord {
++				record := runRecordOf(pair, shedrun.RecipeJacquard)
++				if err := os.MkdirAll(record.dir, 0o755); err != nil {
++					t.Fatalf("create the discussion directory: %v", err)
++				}
++				if err := os.WriteFile(record.path, []byte(decisionPriorRecord), 0o644); err != nil {
++					t.Fatalf("write the decision record: %v", err)
++				}
++			}
++
++			var out bytes.Buffer
++			code := clihelp.ExecuteIn(Command(), pair.WorktreePath(), &out, []string{"decision", "add", "--by", "operator", "--title", "T", "--decision", "D.", "--rationale", "R."})
++
++			if code != 1 {
++				t.Fatalf("decision add exit = %d; want 1; output: %s", code, out.String())
++			}
++			for _, want := range tt.want {
++				envelope.RequireErr(t, out.String(), want)
++			}
++			if strings.Contains(out.String(), loomshed.NameRecordWrite) {
++				t.Errorf("decision add output names %s; want the jacquard run's own Record-Seed; output: %s", loomshed.NameRecordWrite, out.String())
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/sharedbootstrap.go b/internal/loomcli/sharedbootstrap.go
+index 3e63f879e..a3f768245 100644
+--- a/internal/loomcli/sharedbootstrap.go
++++ b/internal/loomcli/sharedbootstrap.go
+@@ -12,6 +12,7 @@ package loomcli
+ import (
+ 	"errors"
+ 	"fmt"
++	"io/fs"
+ 	"os"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+@@ -20,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/friction"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+@@ -49,6 +51,7 @@ const (
+ 	// bootstrapStageSeed means the failure occurred while writing loom's shedrun.Seed or while seeding the status file.
+ 	// An existing seed or status file that already agrees with this run is not a failure.
+ 	// A seed that disagrees with an existing one fails here, as does any other write error.
++	// A first start also fails here, before the status file is seeded, when its stored-record check fails or refuses it.
+ 	bootstrapStageSeed
+ 	// bootstrapStageOwnership means the failure occurred while verifying the seeded status file's owner.
+ 	// The status file must belong to this task's own slug.
+@@ -74,6 +77,9 @@ const (
+ // An operator who wants a driver on one run pre-seeds it with "lym shed seed self --recipe tapestry --driver go".
+ // Without this read-through, a run already seeded for the llm driver would be refused here.
+ // WriteSeed rejects a disagreeing existing seed.
++// Some recipes build only from a stored decision record.
++// With no status file yet, such a recipe refuses an entry that holds none.
++// That refusal comes at bootstrapStageSeed and before the status file is seeded.
+ func (c *loomCLI) seedAndCommitBootstrap(slug, parentFlag string) (string, string, bootstrapStage, error) {
+ 	// Step 1: resolve the recorded parent branch, writing the provenance record only for a legacy
+ 	// worktree created before it existed.
+@@ -120,6 +126,13 @@ func (c *loomCLI) seedAndCommitBootstrap(slug, parentFlag string) (string, strin
+ 		return "", "", bootstrapStageSeed, err
+ 	}
+ 
++	// Step 1c: a first start of a recipe that builds only from a stored decision record refuses an entry that holds none.
++	// The stat of the status file judges this check alone: seeding still goes through loomshed.Seed's lock below,
++	// and a refused start writes no status file.
++	if err := c.refuseMissingStoredRecord(slug, seedRecipe, driver, parent); err != nil {
++		return "", "", bootstrapStageSeed, err
++	}
++
+ 	// Step 2: seed the status file, tolerating exactly the already-seeded sentinel so a re-run works.
+ 	// A stat-then-seed probe would reintroduce the race that the seeder's single lock closes.
+ 	// ErrSeedExists is therefore the only accepted outcome.
+@@ -252,10 +265,60 @@ func runUsageRecord(recipe string, entry boardengine.Task, found bool, defaultPr
+ // Its way forward clears the one file and re-seeds with the existing recipe, driver and recorded parent.
+ // Following it therefore cannot loop on the same refusal.
+ func disagreeingSeedRefusal(seedPath string, existing shedrun.Seed, parent string) error {
+-	return fmt.Errorf("%w: loom: the seed at %s records recipe %q, driver %q and params %v, which disagree with the recorded parent branch %q; way forward: rm %s, then lym shed seed self --recipe %s --driver %s --param %s=%s",
++	return fmt.Errorf("%w: loom: the seed at %s records recipe %q, driver %q and params %v, which disagree with the recorded parent branch %q; way forward: rm '%s', then lym shed seed self --recipe %s --driver %s --param %s=%s",
+ 		shedrun.ErrDisagreeingSeed, seedPath, existing.Recipe, existing.Driver, existing.Params, parent, seedPath, existing.Recipe, existing.Driver, loomshed.SeedParentParam, parent)
+ }
+ 
++// refuseMissingStoredRecord refuses the first start of the run of slug when a needed stored record is missing.
++// It is missing when the recipe builds only from a stored decision record and the board entry holds none.
++// An entry the board lacks holds none, so it is refused too.
++// A run with a status file passes, since its Record-Seed row guards an entry that lost its record later.
++// A recipe that writes a record of its own passes too.
++// driver and parent are the run's recorded driver and parent branch, which the re-seed of the way forward keeps.
++func (c *loomCLI) refuseMissingStoredRecord(slug, recipe, driver, parent string) error {
++	const wayForward = "way forward: fix the cause it names, then run the verb again"
++	if _, err := os.Stat(c.shedPaths.StatusPath); !errors.Is(err, fs.ErrNotExist) {
++		if err != nil {
++			return fmt.Errorf("loom: probe the run's status file: %w; %s", err, wayForward)
++		}
++		return nil
++	}
++	needs, err := loomrecipe.NeedsStoredRecord(recipe)
++	if err != nil || !needs {
++		return err
++	}
++	board, err := boardengine.OpenHub(c.location.HubPath)
++	if err != nil {
++		return fmt.Errorf("loom: open the board to read the entry's stored decision record: %w; %s", err, wayForward)
++	}
++	_, found, err := board.DecisionRecord(slug)
++	if err != nil {
++		return fmt.Errorf("loom: read the entry's stored decision record: %w; %s", err, wayForward)
++	}
++	if found {
++		return nil
++	}
++	return noStoredRecordStartRefusal(slug, shedrun.SeedFile(c.location, shedrun.SelfRunID), driver, parent)
++}
++
++// noStoredRecordStartRefusal renders the refusal of a first start that lacks a stored record.
++// The recipe needs that record and the entry slug holds none.
++// The run's recipe comes from the seed at seedPath, which a board edit does not change,
++// so the way forward runs the task as tapestry in both of its cases:
++// a pair batten made is cancelled and run again from the prime with its entry's recipe set to tapestry;
++// any other pair re-seeds as tapestry, keeping its driver and parent, and starts again.
++func noStoredRecordStartRefusal(slug, seedPath, driver, parent string) error {
++	return fmt.Errorf("loom: %s; way forward: run the task as %s, which discusses it first. "+
++		"For a pair batten made, from the hub's prime worktree: \"lym batten cancel %s --remove\", "+
++		"\"lym board upsert '{\"slug\":\"%s\",\"recipe\":\"%s\"}'\", "+
++		"\"lym board set-status '{\"slug\":\"%s\",\"status\":null}'\", then \"lym batten run %s\". "+
++		"For any other pair, from its task worktree: \"rm '%s'\", "+
++		"\"lym shed seed self --recipe %s --driver %s --param %s=%s\", then \"lym loom start\"",
++		loomrecipe.NoStoredRecordRefusal(slug), shedrun.RecipeTapestry,
++		slug, slug, shedrun.RecipeTapestry, slug, slug,
++		seedPath, shedrun.RecipeTapestry, driver, loomshed.SeedParentParam, parent)
++}
++
+ // resolveSeedDriver returns the driver a run records when it is seeded.
+ // It is the already-recorded seed's own Driver when one exists.
+ // It is kind only when no seed has been written yet.
+diff --git a/internal/loomcli/sharedbootstrap_test.go b/internal/loomcli/sharedbootstrap_test.go
+index ee1130f56..d4c263142 100644
+--- a/internal/loomcli/sharedbootstrap_test.go
++++ b/internal/loomcli/sharedbootstrap_test.go
+@@ -84,6 +84,26 @@ func TestSeedAndCommitBootstrap_SecondCallDoesNotDivergeOnErrSeedExists(t *testi
+ 	}
+ }
+ 
++// TestNoStoredRecordStartRefusal pins the first start's refusal of an entry with no stored record, filled in.
++// Both of its ways forward must run as typed: the batten pair's cancel and re-run, and any other pair's re-seed.
++func TestNoStoredRecordStartRefusal(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	got := noStoredRecordStartRefusal("t1", "/hub/t1/_lym/shed/self/seed.json", "go", "main").Error()
++
++	want := `loom: t1 runs the jacquard recipe, which builds from a stored decision record, and it holds none; ` +
++		`way forward: run the task as tapestry, which discusses it first. ` +
++		`For a pair batten made, from the hub's prime worktree: "lym batten cancel t1 --remove", ` +
++		`"lym board upsert '{"slug":"t1","recipe":"tapestry"}'", "lym board set-status '{"slug":"t1","status":null}'", ` +
++		`then "lym batten run t1". ` +
++		`For any other pair, from its task worktree: "rm '/hub/t1/_lym/shed/self/seed.json'", ` +
++		`"lym shed seed self --recipe tapestry --driver go --param parent=main", then "lym loom start"`
++	if got != want {
++		t.Errorf("noStoredRecordStartRefusal() = %q; want %q", got, want)
++	}
++}
++
+ // TestLoomSeedFor_WriteSeedIsIdempotent asserts that loomSeedFor's shape carries RecipeTapestry and the given driver.
+ // It also asserts that writing that shape a second time leaves the seed unchanged.
+ // The same parent, driver, location and run-id are used both times.
+diff --git a/internal/loomcli/smoke_prebootstrap_integration_test.go b/internal/loomcli/smoke_prebootstrap_integration_test.go
+index afc5317d6..67d7d340c 100644
+--- a/internal/loomcli/smoke_prebootstrap_integration_test.go
++++ b/internal/loomcli/smoke_prebootstrap_integration_test.go
+@@ -331,7 +331,7 @@ func TestLoomFailedReedUpRefuses(t *testing.T) {
+ 		}
+ 		message, _ := env["error"].(string)
+ 		for _, want := range []string{
+-			"rm " + shedrun.SeedFile(loc, shedrun.SelfRunID),
++			"rm '" + shedrun.SeedFile(loc, shedrun.SelfRunID) + "'",
+ 			"lym shed seed self --recipe tapestry --driver go --param parent=" + recorded.ParentBranch,
+ 		} {
+ 			if !strings.Contains(message, want) {
+diff --git a/internal/loomcli/start.go b/internal/loomcli/start.go
+index acf9c1e2b..075e182bc 100644
+--- a/internal/loomcli/start.go
++++ b/internal/loomcli/start.go
+@@ -537,6 +537,8 @@ It refuses with the kind "owned_elsewhere" over a run another machine owns,
+ naming the owner and "lym adopt".
+ While a pause covers this task it refuses and names "lym tender resume".
+ A run the act rule waits on, such as a cancelling or cancelled one, is refused with its way forward.
++A first start of a recipe that builds only from a stored decision record refuses an entry that holds none,
++and names how to run the task as tapestry.
+ 
+ Example:
+   lym loom start
+diff --git a/internal/loomrecipe/recipekeys.go b/internal/loomrecipe/recipekeys.go
+index 39798dd23..fec738449 100644
+--- a/internal/loomrecipe/recipekeys.go
++++ b/internal/loomrecipe/recipekeys.go
+@@ -1,5 +1,5 @@
+ // recipekeys.go holds the accessors that answer questions about a recipe, selected by name.
+-// They cover its contract, engines, Code-Review perch gate, record engine and verify source.
++// They cover its contract, engines, Code-Review perch gate, record engine, stored-record need and verify source.
+ // Consumers read a recipe's rows and keys through them instead of comparing the recipe name.
+ 
+ package loomrecipe
+@@ -13,6 +13,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedbuild"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrecipe"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
+ // loomContract is the value of a recipe's top-level contract key that declares it a loom recipe.
+@@ -172,6 +173,35 @@ func RecordEngine(recipe string) (string, error) {
+ 	return engine, nil
+ }
+ 
++// NeedsStoredRecord reports whether the named recipe builds only from a stored decision record:
++// its expanded rows hold a seed row and no record row, so no row of the run writes a record of its own.
++// A start of such a recipe on an entry that holds no stored record has nothing to build from.
++// An empty recipe name reads as the tapestry recipe, and a name that selects no embedded recipe is refused.
++func NeedsStoredRecord(recipe string) (bool, error) {
++	parsed, err := parseEmbeddedRecipe(recipe)
++	if err != nil {
++		return false, err
++	}
++	seed := false
++	for _, row := range parsed.Producers {
++		if slices.Contains(shedrecipe.LoomRecordEngines, row.Engine) {
++			return false, nil
++		}
++		if row.Engine == shedrecipe.LoomSeedEngine {
++			seed = true
++		}
++	}
++
++	return seed, nil
++}
++
++// NoStoredRecordRefusal words the opening of the refusal of a start that lacks a stored decision record.
++// The recipe needs that record and the entry slug holds none.
++// Each start site appends its own way forward.
++func NoStoredRecordRefusal(slug string) string {
++	return fmt.Sprintf("%s runs the %s recipe, which builds from a stored decision record, and it holds none", slug, shedrun.RecipeJacquard)
++}
++
+ // VerifySource returns the named recipe's top-level verify_source, empty when it sets none.
+ // An empty recipe name reads as the tapestry recipe, and a name that selects no embedded recipe is refused.
+ func VerifySource(recipe string) (string, error) {
+diff --git a/internal/loomrecipe/recipekeys_test.go b/internal/loomrecipe/recipekeys_test.go
+index 3d84cf998..45bcd2dac 100644
+--- a/internal/loomrecipe/recipekeys_test.go
++++ b/internal/loomrecipe/recipekeys_test.go
+@@ -227,6 +227,35 @@ func TestRecipeKeys(t *testing.T) {
+ 	}
+ }
+ 
++// TestNeedsStoredRecord covers the predicate a start refuses by:
++// a recipe whose rows hold a seed row and no record row needs a stored decision record.
++func TestNeedsStoredRecord(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		recipe string
++		want   bool
++	}{
++		{shedrun.RecipeJacquard, true},
++		{shedrun.RecipeTapestry, false},
++		{shedrun.RecipeDarn, false},
++		{shedrun.RecipeMotif, false},
++		{shedrun.RecipeRaddle, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.recipe, func(t *testing.T) {
++			t.Parallel()
++			if got, err := NeedsStoredRecord(tt.recipe); err != nil || got != tt.want {
++				t.Errorf("NeedsStoredRecord(%q) = %v, %v; want %v, nil", tt.recipe, got, err, tt.want)
++			}
++		})
++	}
++	if _, err := NeedsStoredRecord("nope"); err == nil || !strings.Contains(err.Error(), "nope") {
++		t.Errorf("NeedsStoredRecord(%q) error = %v; want a refusal naming the recipe", "nope", err)
++	}
++}
++
+ // assertRefusedByEveryAccessor fails unless every error-returning accessor refuses the recipe naming it.
+ func assertRefusedByEveryAccessor(t *testing.T, recipe string) {
+ 	t.Helper()
+diff --git a/internal/loomshed/recordseed.go b/internal/loomshed/recordseed.go
+index 6821c92e2..61a59304b 100644
+--- a/internal/loomshed/recordseed.go
++++ b/internal/loomshed/recordseed.go
+@@ -88,7 +88,7 @@ func recordSeedStuckReason(deps RecordSeedDeps) (string, error) {
+ 		"For a pair batten made, from the hub's prime worktree: \"lym batten cancel %s --remove\", "+
+ 		"\"lym board upsert '{\"slug\":\"%s\",\"recipe\":\"%s\"}'\", "+
+ 		"\"lym board set-status '{\"slug\":\"%s\",\"status\":null}'\", then \"lym batten run %s\". "+
+-		"For any other pair, from its task worktree: \"rm %s\", "+
++		"For any other pair, from its task worktree: \"rm '%s'\", "+
+ 		"\"lym shed seed self --recipe %s --driver %s --param %s=%s\", "+
+ 		"\"lym loom goto --to %s\", \"lym loom start\", then \"lym loom resume\"",
+ 		noStoredRecordReason, seed.Recipe,
+diff --git a/internal/loomshed/recordseed_test.go b/internal/loomshed/recordseed_test.go
+index 369289cb1..d0a43d0cd 100644
+--- a/internal/loomshed/recordseed_test.go
++++ b/internal/loomshed/recordseed_test.go
+@@ -120,8 +120,8 @@ func TestRecordSeed_Call(t *testing.T) {
+ 				`For a pair batten made, from the hub's prime worktree: "lym batten cancel my-task --remove", ` +
+ 					`"lym board upsert '{"slug":"my-task","recipe":"tapestry"}'", ` +
+ 					`"lym board set-status '{"slug":"my-task","status":null}'", then "lym batten run my-task".`,
+-				`For any other pair, from its task worktree: "rm `,
+-				`seed.json", "lym shed seed self --recipe tapestry --driver llm --param parent=main", ` +
++				`For any other pair, from its task worktree: "rm '`,
++				`seed.json'", "lym shed seed self --recipe tapestry --driver llm --param parent=main", ` +
+ 					`"lym loom goto --to Discussion-Write", "lym loom start", then "lym loom resume"`,
+ 			},
+ 		},
+diff --git a/internal/shedrecipe/doc.go b/internal/shedrecipe/doc.go
+index eb60ecc2d..4a21941c5 100644
+--- a/internal/shedrecipe/doc.go
++++ b/internal/shedrecipe/doc.go
+@@ -16,7 +16,8 @@
+ //
+ // # The loom engine sets
+ //
+-// LoomRecordEngines, LoomSeedEngine, LoomBuildEngines and LoomFinalizeEngine name the engines of a loom recipe's rows.
++// The engines of a loom recipe's rows are named by these identifiers.
++// They are LoomRecordEngines, LoomRecordWriteEngine, LoomSeedEngine, LoomBuildEngines and LoomFinalizeEngine.
+ // A seed row writes a missing record from the board entry's stored record, beside or in place of the record row.
+ // shedbuild reads them to check a recipe declaring `contract: loom`, so a new loom recipe needs no change to the check.
+ //
+diff --git a/internal/shedrecipe/entries_recordwrite.go b/internal/shedrecipe/entries_recordwrite.go
+index 6e5842ca6..b0a7158ca 100644
+--- a/internal/shedrecipe/entries_recordwrite.go
++++ b/internal/shedrecipe/entries_recordwrite.go
+@@ -13,7 +13,7 @@ import (
+ // The record, support log and discussion directory paths must be absolute.
+ // ReadBody, ReadStored and Commit must be non-nil; the refusal names the Env field.
+ func recordWriteEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
+-	const entry = "RecordWrite"
++	const entry = LoomRecordWriteEngine
+ 	if err := configRejectUnknown(cfg); err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/shedrecipe/registry.go b/internal/shedrecipe/registry.go
+index 06418dba9..53732b5d6 100644
+--- a/internal/shedrecipe/registry.go
++++ b/internal/shedrecipe/registry.go
+@@ -21,48 +21,51 @@ import (
+ // init() self-registration was rejected: the entries live in packages this one imports directly.
+ // Registering them from init would depend on link-time blank imports, an indirection with no benefit here.
+ var registry = map[string]Constructor{
+-	"Preflight":        preflightEntry,
+-	"ParentAlign":      parentAlignEntry,
+-	"DarnWrite":        darnWriteEntry,
+-	"SamplerSession":   samplerSessionEntry,
+-	"RecordWrite":      recordWriteEntry,
+-	LoomSeedEngine:     recordSeedEntry,
+-	"Finalize":         finalizeEntry,
+-	"FrictionReflect":  frictionReflectEntry,
+-	"Implementer":      implementerEntry,
+-	"DiscussionWrite":  discussionWriteEntry,
+-	"Describe":         describeEntry,
+-	"BeamUp":           beamUpEntry,
+-	"BeamAwait":        beamAwaitEntry,
+-	"BeamDown":         beamDownEntry,
+-	EngineBlock:        blockEntry,
+-	"PlanWrite":        planWriteEntry,
+-	"PartsWrite":       partsWriteEntry,
+-	"PartsPlanWrite":   partsPlanWriteEntry,
+-	"Stub":             stubEntry,
+-	"MultiLLM":         multiLLMEntry,
+-	"Bouncer":          bouncerEntry,
+-	"BurlerReview":     burlerReviewEntry,
+-	"BurlerFix":        burlerFixEntry,
+-	"HardenFix":        hardenFixEntry,
+-	"WorktreeCreate":   worktreeCreateEntry,
+-	"InnerRun":         innerRunEntry,
+-	"SeedChild":        seedChildEntry,
+-	"WorktreeTeardown": worktreeTeardownEntry,
+-	"Land":             landEntry,
+-	"Command":          commandEntry,
+-	"PRReview":         prReviewEntry,
+-	"DriftBaseline":    driftBaselineEntry,
+-	"DriftExpect":      driftExpectEntry,
+-	"DriftAwait":       driftAwaitEntry,
+-	"DriftVerify":      driftVerifyEntry,
+-	"RaddleWrite":      raddleWriteEntry,
+-	"RaddleFile":       raddleFileEntry,
++	"Preflight":           preflightEntry,
++	"ParentAlign":         parentAlignEntry,
++	"DarnWrite":           darnWriteEntry,
++	"SamplerSession":      samplerSessionEntry,
++	LoomRecordWriteEngine: recordWriteEntry,
++	LoomSeedEngine:        recordSeedEntry,
++	"Finalize":            finalizeEntry,
++	"FrictionReflect":     frictionReflectEntry,
++	"Implementer":         implementerEntry,
++	"DiscussionWrite":     discussionWriteEntry,
++	"Describe":            describeEntry,
++	"BeamUp":              beamUpEntry,
++	"BeamAwait":           beamAwaitEntry,
++	"BeamDown":            beamDownEntry,
++	EngineBlock:           blockEntry,
++	"PlanWrite":           planWriteEntry,
++	"PartsWrite":          partsWriteEntry,
++	"PartsPlanWrite":      partsPlanWriteEntry,
++	"Stub":                stubEntry,
++	"MultiLLM":            multiLLMEntry,
++	"Bouncer":             bouncerEntry,
++	"BurlerReview":        burlerReviewEntry,
++	"BurlerFix":           burlerFixEntry,
++	"HardenFix":           hardenFixEntry,
++	"WorktreeCreate":      worktreeCreateEntry,
++	"InnerRun":            innerRunEntry,
++	"SeedChild":           seedChildEntry,
++	"WorktreeTeardown":    worktreeTeardownEntry,
++	"Land":                landEntry,
++	"Command":             commandEntry,
++	"PRReview":            prReviewEntry,
++	"DriftBaseline":       driftBaselineEntry,
++	"DriftExpect":         driftExpectEntry,
++	"DriftAwait":          driftAwaitEntry,
++	"DriftVerify":         driftVerifyEntry,
++	"RaddleWrite":         raddleWriteEntry,
++	"RaddleFile":          raddleFileEntry,
+ }
+ 
+ // LoomRecordEngines are the engines whose row is a loom recipe's record row.
+ // That row writes the decision record before the build segment.
+-var LoomRecordEngines = []string{"DiscussionWrite", "RecordWrite"}
++var LoomRecordEngines = []string{"DiscussionWrite", LoomRecordWriteEngine}
++
++// LoomRecordWriteEngine is the engine of a loom recipe's Record-Write row.
++const LoomRecordWriteEngine = "RecordWrite"
+ 
+ // LoomSeedEngine is the engine whose row is a loom recipe's seed row.
+ // That row writes a missing decision record from the board entry's stored record, beside or in place of the record row.
