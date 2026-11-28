@@ -1,6 +1,6 @@
 # lym fabric clone --reset refuses a hub holding leftovers of an earlier _bolt layout
 
-`reset-old-layout-leftovers` · Task · bug, fabric · running · Friction-Reflect
+`reset-old-layout-leftovers` · Task · bug, fabric · done
 
 ## Seen
 
