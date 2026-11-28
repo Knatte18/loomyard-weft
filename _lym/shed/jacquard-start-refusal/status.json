@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-28T19:01:54Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/jacquard-start-refusal/_lym/landing/summary.md",
+      "at": "2026-11-28T19:25:48Z",
+      "started_at": "2026-11-28T19:01:55Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-28T19:14:24.769493997Z",
+          "end": "2026-11-28T19:14:24.795677015Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-28T19:14:24.871242342Z",
+          "end": "2026-11-28T19:24:23.001965796Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-28T19:24:23.240584142Z",
+          "end": "2026-11-28T19:24:23.250474992Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-28T19:24:23.350162054Z",
+          "end": "2026-11-28T19:24:23.990028906Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-28T19:24:24.19565235Z",
+          "end": "2026-11-28T19:24:24.195862593Z"
+        }
+      ]
     }
   ],
   "product": {
