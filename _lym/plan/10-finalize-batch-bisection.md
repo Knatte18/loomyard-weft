@@ -1,10 +1,10 @@
 # Card 10 — finalize-batch-bisection
 
 **Create:**
-- `plan:internal/landingshed#Finalize.bisectBatch` -> `func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base string, chain []fabricengine.ChainCommit, members []batchMember, failed verifytree.Result, notice string) *ending`
-- `plan:internal/landingshed#Finalize.failAsCulprit` -> `func (fz *Finalize) failAsCulprit(ctx context.Context, base string, result verifytree.Result) *ending`
-- `plan:internal/loomcli#TestFinalizeQueue_BisectsAFailedBatch` -> `func TestFinalizeQueue_BisectsAFailedBatch(t *testing.T)`
-- `plan:internal/loomcli#finalizingSeats` -> `type finalizingSeats struct`
+- `internal/landingshed#Finalize.bisectBatch`
+- `internal/landingshed#Finalize.failAsCulprit`
+- `internal/loomcli#TestFinalizeQueue_BisectsAFailedBatch`
+- `internal/loomcli#finalizingSeats`
 
 **Edit:**
 - `internal/landingshed#Finalize.leadBatch`

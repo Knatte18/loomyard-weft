@@ -1,21 +1,21 @@
 # Card 9 — finalize-batch-leader
 
 **Create:**
-- `plan:internal/landingshed#DetachDeps` -> `type DetachDeps struct`
-- `plan:internal/landingshed#batchMember` -> `type batchMember struct`
-- `plan:internal/landingshed#Finalize.takeBatch` -> `func (fz *Finalize) takeBatch(ctx context.Context) ([]batchMember, error)`
-- `plan:internal/landingshed#Finalize.leadBatch` -> `func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members []batchMember, notice string) (bool, *ending)`
-- `plan:internal/landingshed#Finalize.gateChainCommit` -> `func (fz *Finalize) gateChainCommit(ctx context.Context, commit string) (verifytree.Result, string, *ending)`
-- `plan:internal/landingshed#Finalize.judgeMember` -> `func (fz *Finalize) judgeMember(ctx context.Context, member batchMember) (bool, error)`
-- `plan:internal/landingshed#Finalize.landPrefix` -> `func (fz *Finalize) landPrefix(ctx context.Context, parent parentMerger, base string, prefix []fabricengine.ChainCommit, members []batchMember, notice string) (bool, *ending)`
-- `plan:internal/landingshed#newBatchGate` -> `func newBatchGate(deps Deps) verifyGate`
-- `plan:internal/landingshed#verifyGate.checkResult` -> `func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch string) (string, bool, verifytree.Result, error)`
-- `plan:internal/landingshed#recordingParentMerger.MoveCodeTo` -> `func (m *recordingParentMerger) MoveCodeTo(base, tip string) (bool, error)`
-- `plan:internal/loomcli#TestFinalizeQueue_LandsABatch` -> `func TestFinalizeQueue_LandsABatch(t *testing.T)`
-- `plan:internal/loomcli#TestFinalizeQueue_LeavesOutAMember` -> `func TestFinalizeQueue_LeavesOutAMember(t *testing.T)`
-- `plan:internal/loomcli#memberLandingDeps` -> `func memberLandingDeps(l *lymcwd.Location, cfg landingshed.Config, registry modelspec.Registry, runner *shuttleengine.Runner) func(pairPath string) (landingshed.Deps, error)`
-- `plan:internal/loomcli#judgeOnlyReconciler` -> `func judgeOnlyReconciler(l *lymcwd.Location, slug string) func() (fabriclayout.OriginReport, error)`
-- `plan:internal/loomcli#TestLandingDeps_TaskHeadReadsTheBranchWhileDetached` -> `func TestLandingDeps_TaskHeadReadsTheBranchWhileDetached(t *testing.T)`
+- `internal/landingshed#DetachDeps`
+- `internal/landingshed#batchMember`
+- `internal/landingshed#Finalize.takeBatch`
+- `internal/landingshed#Finalize.leadBatch`
+- `internal/landingshed#Finalize.gateChainCommit`
+- `internal/landingshed#Finalize.judgeMember`
+- `internal/landingshed#Finalize.landPrefix`
+- `internal/landingshed#newBatchGate`
+- `internal/landingshed#verifyGate.checkResult`
+- `internal/landingshed#recordingParentMerger.MoveCodeTo`
+- `internal/loomcli#TestFinalizeQueue_LandsABatch`
+- `internal/loomcli#TestFinalizeQueue_LeavesOutAMember`
+- `internal/loomcli#memberLandingDeps`
+- `internal/loomcli#judgeOnlyReconciler`
+- `internal/loomcli#TestLandingDeps_TaskHeadReadsTheBranchWhileDetached`
 
 **Edit:**
 - `internal/landingshed#Deps`
