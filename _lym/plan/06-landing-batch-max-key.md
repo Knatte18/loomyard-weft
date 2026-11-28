@@ -1,9 +1,9 @@
 # Card 6 — landing-batch-max-key
 
 **Create:**
-- `plan:internal/landingshed#batchMaxKey` -> `const batchMaxKey = "batch_max"`
-- `plan:internal/landingshed#Config.BatchSize` -> `func (c Config) BatchSize() int`
-- `plan:internal/landingshed#TestConfig_BatchSize` -> `func TestConfig_BatchSize(t *testing.T)`
+- `internal/landingshed#batchMaxKey`
+- `internal/landingshed#Config.BatchSize`
+- `internal/landingshed#TestConfig_BatchSize`
 
 **Edit:**
 - `internal/landingshed#Config`

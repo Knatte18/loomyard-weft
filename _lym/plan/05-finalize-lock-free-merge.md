@@ -1,8 +1,8 @@
 # Card 5 — finalize-lock-free-merge
 
 **Create:**
-- `plan:internal/landingshed#Finalize.mergeUnlocked` -> `func (fz *Finalize) mergeUnlocked(ctx context.Context, front bool) *ending`
-- `plan:internal/landingshed#TestFinalize_MergesWithNoLockAndGatesUnderTheLock` -> `func TestFinalize_MergesWithNoLockAndGatesUnderTheLock(t *testing.T)`
+- `internal/landingshed#Finalize.mergeUnlocked`
+- `internal/landingshed#TestFinalize_MergesWithNoLockAndGatesUnderTheLock`
 
 **Edit:**
 - `internal/landingshed#Finalize`
