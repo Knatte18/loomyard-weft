@@ -10,6 +10,6 @@ No task can be put first, so the orch had to pause five unrelated runs by hand t
 
 ## Idea
 
-The operator marks a task fast lane on its board entry.
-Every gate call of that task's run waits at a rank above `PriorityImplementer`, below `PriorityLockHolder`, so it takes the next free slot before other runs' calls.
+The operator marks one or more tasks fast lane on their board entries (operator, 2026-11-28: several tasks can have priority, not only one).
+Every gate call of a marked task's run waits at a rank above `PriorityImplementer`, below `PriorityLockHolder`, so marked runs take the next free slots before unmarked runs' calls; among marked runs the usual rank and arrival order hold.
 The mark is shown on the board and in `lym gate status`, and the operator clears it as easily as setting it.
