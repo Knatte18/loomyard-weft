@@ -1119,24 +1119,6 @@
       "revised": "2026-11-28T16:02:32Z"
     },
     {
-      "id": 1831,
-      "handle": "F6",
-      "slug": "gate-fast-lane",
-      "title": "A task the operator marks fast lane ranks first in the gate slot queue",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nOn 2026-11-28 the landing queue task waited behind many other runs for one of two gate slots, while it is the task that would shorten every later landing.\nGate slots rank only by `gateslot.SlotPriority`: the parent lock's holder, then implementers, then the rest.\nNo task can be put first, so the orch had to pause five unrelated runs by hand to free slots for it.\n\n## Idea\n\nThe operator marks one or more tasks fast lane on their board entries (operator, 2026-11-28: several tasks can have priority, not only one).\nEvery gate call of a marked task's run waits at a rank above `PriorityImplementer`, below `PriorityLockHolder`, so marked runs take the next free slots before unmarked runs' calls; among marked runs the usual rank and arrival order hold.\nThe mark is shown on the board and in `lym gate status`, and the operator clears it as easily as setting it.\n",
-      "created": "2026-11-28T16:48:39Z",
-      "revised": "2026-11-28T18:21:45Z"
-    },
-    {
       "id": 1832,
       "handle": "R1",
       "slug": "septim-farm-followup",
