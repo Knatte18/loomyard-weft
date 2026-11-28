@@ -18,3 +18,8 @@ The part changes these packages:
 - internal/shedrun (about 80 changed lines)
 - internal/shedengine (about 90 changed lines)
 - internal/loomcli (about 40 changed lines)
+
+## Source of D3, D5 and D7
+
+The decisions this entry names (D3, D5, D7) are in the decision record of the earlier self-healing-runs run: `git -C <hub>/loomyard-weft show archive/self-healing-runs/6ab80122505b:_lym/discussion/decision-record.md`.
+Read them there before Discussion.
