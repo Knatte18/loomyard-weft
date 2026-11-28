@@ -1,23 +1,23 @@
 # Card 1 — teardown-job-core
 
 **Create:**
-- `plan:internal/fabriccore#TeardownJob` -> `type TeardownJob struct`
-- `plan:internal/fabriccore#TeardownKind` -> `type TeardownKind string`
-- `plan:internal/fabriccore#TeardownKindRemove` -> `const TeardownKindRemove TeardownKind = "remove"`
-- `plan:internal/fabriccore#TeardownKindCleanup` -> `const TeardownKindCleanup TeardownKind = "cleanup"`
-- `plan:internal/fabriccore#TeardownKindDiscard` -> `const TeardownKindDiscard TeardownKind = "discard"`
-- `plan:internal/fabriccore#TeardownOutcome` -> `type TeardownOutcome struct`
-- `plan:internal/fabriccore#TeardownStepFailure` -> `type TeardownStepFailure struct`
-- `plan:internal/fabriccore#ArchiveTagPush` -> `type ArchiveTagPush struct`
-- `plan:internal/fabriccore#FailedTeardownSteps` -> `func FailedTeardownSteps(job TeardownJob, out TeardownOutcome, push *ArchiveTagPush) []TeardownStepFailure`
-- `plan:internal/fabriccore#TeardownNotice` -> `func TeardownNotice(slug string, failures []TeardownStepFailure) string`
-- `plan:internal/fabriccore#TeardownWayForwards` -> `func TeardownWayForwards(failures []TeardownStepFailure) string`
-- `plan:internal/fabriccore#UnknownKindWayForward` -> `func UnknownKindWayForward(slug string) string`
-- `plan:internal/fabriccore#PendingTeardownOf` -> `func PendingTeardownOf(job TeardownJob, handedAt time.Time) fabriclayout.PendingTeardown`
-- `plan:internal/fabriccore#PendingWayForward` -> `func PendingWayForward(record fabriclayout.PendingTeardown, push *ArchiveTagPush) string`
-- `plan:internal/fabriccore_test#TestFailedTeardownSteps` -> `func TestFailedTeardownSteps(t *testing.T)`
-- `plan:internal/fabriccore_test#TestPendingWayForward` -> `func TestPendingWayForward(t *testing.T)`
-- `plan:internal/fabricengine#archiveTagPushOf` -> `func archiveTagPushOf(dir, slug, tip string) *fabriccore.ArchiveTagPush`
+- `internal/fabriccore#TeardownJob`
+- `internal/fabriccore#TeardownKind`
+- `internal/fabriccore#TeardownKindRemove`
+- `internal/fabriccore#TeardownKindCleanup`
+- `internal/fabriccore#TeardownKindDiscard`
+- `internal/fabriccore#TeardownOutcome`
+- `internal/fabriccore#TeardownStepFailure`
+- `internal/fabriccore#ArchiveTagPush`
+- `internal/fabriccore#FailedTeardownSteps`
+- `internal/fabriccore#TeardownNotice`
+- `internal/fabriccore#TeardownWayForwards`
+- `internal/fabriccore#UnknownKindWayForward`
+- `internal/fabriccore#PendingTeardownOf`
+- `internal/fabriccore#PendingWayForward`
+- `internal/fabriccore_test#TestFailedTeardownSteps`
+- `internal/fabriccore_test#TestPendingWayForward`
+- `internal/fabricengine#archiveTagPushOf`
 
 **Delete:**
 - `internal/fabricengine#remoteTeardownJob`
