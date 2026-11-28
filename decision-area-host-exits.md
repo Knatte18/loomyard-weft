@@ -70,6 +70,12 @@ Decision: Every reader and writer of the area registry, lym area start and lym a
 
 Rationale: It holds the Goal's 'with the area off, everything works as it does today' without adding a host-side off verb, the narrower of the two options.
 
+### Added after Discussion (parent, 2026-11-28): The window verb carries KDE window placement
+
+Decision: Since `kde-window-placement-build` landed (0b6531658), `lym reed window` starts Konsole with `--separate` and a detached, hidden `lym reed place-window` child that takes the window over and places it on KDE Plasma 6. D13's `window` verb carries that: the placement process id and the detached `place-window` child cross the verb, so a window opened from inside an area is placed as one opened on the host.
+
+Rationale: Board tidy 2026-11-28 found the landed placement needs this from the window verb; operator approved adding it (2026-11-28).
+
 ## Constraints
 
 - Kernel facts, from `docs/research/platform/sandbox-without-new-kernel-2026-11-23.md` and its man-page sources:
@@ -128,3 +134,4 @@ Rationale: It holds the Goal's 'with the area off, everything works as it does t
 - D13: a `window` request for a worktree whose name holds `;` or `=` opens a window whose Konsole arguments carry neither character in the title.
 - D13: the `window` verb refuses a worktree that is no direct child of the hub root; the Land row's deploy inside an area records a pending deploy and runs nothing on the host; `lym area deploy` refuses a commit not on origin's parent branch; `lym ide` inside an area refuses with its reason.
 - D13: `lym hibernate request` inside an area reaches `systemctl hibernate` only through the `hibernate` verb.
+- D13: a window the `window` verb opens on KDE Plasma 6 is placed by a detached `lym reed place-window` child, as one opened on the host.
