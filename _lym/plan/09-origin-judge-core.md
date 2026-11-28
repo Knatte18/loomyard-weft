@@ -1,23 +1,23 @@
 # Card 9 — origin-judge-core
 
 **Create:**
-- `plan:internal/fabriccore#FieldReconcileTargets` -> `const FieldReconcileTargets Field = "reconcile_targets"`
-- `plan:internal/fabriccore#FieldMovedHeads` -> `const FieldMovedHeads Field = "moved_heads"`
-- `plan:internal/fabriccore#FieldBranchFacts` -> `const FieldBranchFacts Field = "branch_facts"`
-- `plan:internal/fabriccore#ReconcileFacts` -> `type ReconcileFacts struct`
-- `plan:internal/fabriccore#BranchFacts` -> `type BranchFacts struct`
-- `plan:internal/fabriccore#OriginJudge` -> `func OriginJudge(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#JudgeBranch` -> `func JudgeBranch(facts BranchFacts) fabriclayout.BranchOutcome`
-- `plan:internal/fabriccore#EntryFacts` -> `type EntryFacts struct`
-- `plan:internal/fabriccore#ClassifyEntry` -> `func ClassifyEntry(f EntryFacts) fabriclayout.EntryState`
-- `plan:internal/fabriccore#ClassifyEntries` -> `func ClassifyEntries(scope fabriclayout.ReconcileScope, recorded []string, branches []fabriclayout.BranchOutcome, owners, subjects map[string]string) []fabriclayout.EntryOutcome`
-- `plan:internal/fabriccore#BranchStopWayForward` -> `func BranchStopWayForward(b fabriclayout.BranchOutcome, dirs VerbDirs, emptyMarkerRefusal string) string`
-- `plan:internal/fabriccore_test#TestOriginJudge` -> `func TestOriginJudge(t *testing.T)`
-- `plan:internal/fabriccore_test#TestClassifyEntries` -> `func TestClassifyEntries(t *testing.T)`
-- `plan:internal/fabricengine#reconcileReader` -> `type reconcileReader struct`
-- `plan:internal/fabricengine_test#TestReconcileOrigin_RefusesAnUnsuppliedSeam` -> `func TestReconcileOrigin_RefusesAnUnsuppliedSeam(t *testing.T)`
-- `plan:internal/fabricengine_test#TestReconcileOrigin_Snapshot` -> `func TestReconcileOrigin_Snapshot(t *testing.T)`
-- `plan:internal/fabricengine#ReconcileJudgeSnapshotForTest` -> `func ReconcileJudgeSnapshotForTest(l *lymcwd.Location, scope fabriclayout.ReconcileScope, opts ReconcileOptions) (fabriccore.Snapshot, error)`
+- `internal/fabriccore#FieldReconcileTargets`
+- `internal/fabriccore#FieldMovedHeads`
+- `internal/fabriccore#FieldBranchFacts`
+- `internal/fabriccore#ReconcileFacts`
+- `internal/fabriccore#BranchFacts`
+- `internal/fabriccore#OriginJudge`
+- `internal/fabriccore#JudgeBranch`
+- `internal/fabriccore#EntryFacts`
+- `internal/fabriccore#ClassifyEntry`
+- `internal/fabriccore#ClassifyEntries`
+- `internal/fabriccore#BranchStopWayForward`
+- `internal/fabriccore_test#TestOriginJudge`
+- `internal/fabriccore_test#TestClassifyEntries`
+- `internal/fabricengine#reconcileReader`
+- `internal/fabricengine_test#TestReconcileOrigin_RefusesAnUnsuppliedSeam`
+- `internal/fabricengine_test#TestReconcileOrigin_Snapshot`
+- `internal/fabricengine#ReconcileJudgeSnapshotForTest`
 
 **Edit:**
 - `cmd/lym#remoteRefsLockFetchAllowlist`
