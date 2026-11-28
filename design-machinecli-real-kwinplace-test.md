@@ -2,8 +2,6 @@
 
 `machinecli-real-kwinplace-test` · Note · enhancement, testkit, termwindow
 
-Depends on: [`kde-window-placement-build`](design-kde-window-placement-build.md)
-
 ## Seen
 
 In the run of `kde-window-placement-build`, Code-Review round 1 finding F26:

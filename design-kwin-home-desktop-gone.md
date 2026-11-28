@@ -2,8 +2,6 @@
 
 `kwin-home-desktop-gone` · Task · bug, termwindow · running · Darn-Write
 
-Depends on: [`kde-window-placement-build`](design-kde-window-placement-build.md)
-
 ## Seen (2026-11-28, Webster friction note of `kde-window-placement-build`)
 
 A batch fork reading `internal/kwinplace/places.go` noted that a window whose home desktop no longer exists is placed on another desktop but keeps the old home.

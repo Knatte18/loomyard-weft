@@ -485,37 +485,6 @@
       "record_body_sha256": "0e72ce1980b0868b002c4e0aabe0f855e72374529077fe572aafd32db11d2338"
     },
     {
-      "id": 1730,
-      "handle": "T2",
-      "slug": "kde-window-placement-build",
-      "title": "Place lym's Konsole windows on KDE Plasma 6 desktops and tiling zones, remembered per hub",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "termwindow",
-        "desktop",
-        "reed",
-        "dobby",
-        "cwd",
-        "fabric",
-        "gate",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "tapestry",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `kde-window-placement`.\n\nTakes: termwindow's Launcher.OpenAttach and Resolve, desktophook's AfterWindow runner and config, dobbyengine's per-task lookup over hubgeom.TaskSettingChain, hubgeom.ParentOf, state.UpdateJSON, lock.AcquireWriteLock, standalonestate.UserStateDir, selfexec.LymBinary, runproc.Register, lymtemp, and the layout as fabric-core-foundation and whole-repo-guards-off-gates land it; the KWin facts Open risks lists, probed as the run's first step, each with a KWin script run through `qdbus6` and its console.log lines read from the journal: the read-only probes run first, the moving probes only once the operator runs or approves them, and a probe that contradicts a listed fact stops the run for the parent, with the probe's command and output, before any code rests on it\nDelivers: D1's pre-launch checks and --separate Konsole launch returning its pid; internal/kwinplace (new) with the script runner, script lock, query cache, kscreen reader, pure planner, places file and placement child; the hidden placement verb that lym reed window and lym machine start hand each window to; desktop.window_placement, desktop.tiling.min_tile_width and min_tile_height, and beam.window_placement; a cancellable window_command runner; the real-desktop contract test in a manual tier\nExports: kwinplace's placement entry and planner, termwindow's pid-returning launch and pre-launch check, dobbyengine.LookupWindowPlacement, the three desktop keys\n\nThe part changes these packages:\n\n- internal/kwinplace (about 2600 changed lines)\n- internal/termwindow (about 120 changed lines)\n- internal/desktophook (about 150 changed lines)\n- internal/reedcli (about 200 changed lines)\n- internal/machinecli (about 80 changed lines)\n- internal/beamsetting (about 30 changed lines)\n- internal/dobbyengine (about 100 changed lines)\n- internal/fabricengine (about 20 changed lines)\n- internal/lymdirs (about 10 changed lines)\n- internal/gateslot (about 20 changed lines)\n- cmd/lym (about 30 changed lines)\n- pattern (about 10 changed lines)\n- docs (about 20 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-27T14:33:20Z",
-      "revised": "2026-11-27T14:33:20Z",
-      "profile": "solid",
-      "discussed": true,
-      "record_body_sha256": "7185fadce0ac8aaffa290d00eb6dce06acc5c55751db769c75aba435c5cf6ef0"
-    },
-    {
       "id": 1736,
       "handle": "P1",
       "slug": "test-speed",
@@ -570,7 +539,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "kde-window-placement-build",
         "kwin-home-desktop-gone"
       ],
       "isolated": false,
@@ -965,9 +933,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "kde-window-placement-build"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-28, Webster friction note of `kde-window-placement-build`)\n\nA batch fork reading `internal/kwinplace/places.go` noted that a window whose home desktop no longer exists is placed on another desktop but keeps the old home.\nIt left this unchanged as outside its cards, and nobody has verified it.\n\n## Idea\n\nVerify the case; when it holds, the placement records the desktop it used as the window's new home, or states why the old home is kept.\n",
@@ -1249,9 +1215,7 @@
         "termwindow"
       ],
       "issues": [],
-      "depends_on": [
-        "kde-window-placement-build"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 1 finding F26:\nthe `internal/machinecli` start tests hand-write a stand-in for `kwinplace.Spawn` and for OpenWindow's answer, which `PATTERN-test-stand-ins` forbids.\nThe plan's card 14 asked for that stand-in, and no opener exists that can answer placing true without a real Konsole.\n\n## Idea\n\nDrive the real `kwinplace.Spawn` from the machinecli tests through a recording wrapper that passes each call on,\nin a tier1 test with a lymbin-built `lym` and a hub fixture, possibly rebuilt on `hubforge`.\nAdd a test opener that answers placing true without a real Konsole, then drop the hand-written stand-in.\n",
