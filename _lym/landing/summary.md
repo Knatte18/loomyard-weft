@@ -1,42 +1,44 @@
-# Add internal/stopclass: the table of who settles each stop class
+# stopclass: add the settlement table that decides who settles a stop
 
-A new leaf package, `internal/stopclass`, holds the stop classes as named constants and one settlement table.
-`stopclass.Settle(class, level, haltsAtRow, lymSettles)` returns a `Decision{Verdict, Bound}`:
-the verdict is `lym`, `orch` or `operator`, and the bound is how many settles of the class at the row the table grants lym.
-It reads each row in a fixed order:
+Adds the leaf package `internal/stopclass`: the stop classes a run can reach and one table that says who settles each.
+Having the table in one place lets every reader of a stop's verdict get the same answer.
+It imports only the standard library and does no I/O.
 
-1. `operator` when the level is `true` or `unattended` and the class's operator case holds, always or from the third halt at the row.
-2. `lym` while `lymSettles` is within the class's bound.
+Nothing imports the package yet, so no run behaves differently.
+`PATTERN-leaf-packages` gains its entry, including the rule that no other package decides who settles a stop class.
+
+`Settle(class, level, haltsAtRow, lymSettles)` returns `Decision{Verdict, Bound}`.
+The verdict is read in this order:
+
+1. `operator`, when the level is `true` or `unattended` and the class's operator case holds:
+   always, or from the third halt at the row.
+2. `lym`, while `lymSettles` is within the class's bound.
 3. `orch` otherwise.
 
-At level `false` the operator case never applies, so no class reaches `operator` there.
-
-The package exports `Class`, with one constant per row, `Level` (`LevelOff`, `LevelOn`, `LevelUnattended`) and `Verdict`.
-The `Level` values are the strings `beam.autonomy` holds, so a consumer converts a level read from config with `stopclass.Level(value)`.
-The package imports only the standard library and does no I/O.
-`pattern/PATTERN-leaf-packages.md` gains its entry, and `TestLeafInvariant_StandardLibraryOnly` enforces the import cap.
-Nothing calls `Settle` yet; the driver rows and the dobby's rules that take their bound from it follow separately.
-
-`stopclass_test.go` pins every class's verdict and bound at each level for the first, second and third halt at a row,
-and checks that no class reaches `operator` at `false`.
-A second table pins the read order: a third halt outranks lym's bound, and lym's bound outranks the orch.
+At level `false` the verdict is never `operator`, while lym's bound still applies.
 
 ## Design decisions
 
-- Each bound takes one of three values.
-  A bound of one covers lym's own retries: the board claim's sync and re-step, the fresh start after an agent failure, the resume past a bounce budget and the re-step after gate attempts run out.
-  `BoundUnlimited` covers the two waits lym always settles, a pause and a driver that has not parked.
-  Every other class has a bound of zero.
-  Either the class has no lym settle, or another settler applies its own rule first: the review arbiter, the stop tackler, the hand-over to a newer build, the landing's own handling, the dobby's respawn and revive caps.
-  `Settle` then answers the verdict for the stop that settler hands on.
-  So `Settle` never answers `lym` for a stop the arbiter or tackler is still handling, and the caller needs no second function for a hand-on.
-- `Settle` answers only the operator cases a count can show: always, or from the third halt at the row.
-  The dead-driver row's operator case, still dead after the chase, and the agent-question row's cases, a scope change or cancel under `true` and a run that cannot finish under `unattended`, rest on facts no count holds.
-  The orch or the dobby judges those, so `Settle` answers `orch` for both rows.
-- The third-halt case holds from the third halt onwards, so a fourth halt at the row stays severe.
-- `Settle` panics on a class or level outside the package's constants.
-  Callers convert levels from config that the config layer already validated, so an unknown value can only come from a caller's bug.
-- `Class` values are kebab-case words such as `board-claim` and `agent-failure`, so a halt can record its class with one word.
+- `Level` holds the same strings as `beam.autonomy`, so a consumer converts with `stopclass.Level(value)`
+  and the package needs no import of `internal/dobbyengine`.
+- A bound of one is one lym settle of the class at the row.
+  `BoundUnlimited` marks the waits lym always settles: a pause, and a driver that has not parked.
+- A bound of zero means the table grants lym no settle.
+  This covers classes with no lym settle, and classes another settler handles first, such as the review arbiter or the stop tackler.
+  For those, `Settle` answers for the stop that settler handed on.
+- `Settle` answers only the operator cases that the class and the halt count decide.
+  A driver that stays dead after a follow-up reminder (nothing sends one yet), a scope change or cancel under `true`,
+  and a run that cannot finish within its agreed scope under `unattended` rest on other facts.
+  `ClassDeadDriver` and `ClassRunQuestion` therefore always answer `orch`, and a caller has to detect those cases itself.
+- `Settle` panics on a class or level outside the declared constants, treating it as a caller bug.
+  A consumer must pass only a validated level.
+
+## Tests
+
+- Each class's verdicts and bound are pinned at every level, `false` included, at halt counts one, two and three.
+  No class reaches `operator` at `false`.
+- The reading order (operator, then lym, then orch) and the level and verdict strings are pinned.
+- A leaf enforcement test holds the package's production code to standard-library imports.
 
 ## Merge danger
 
