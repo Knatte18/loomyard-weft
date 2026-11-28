@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-28T18:48:51.111550253+01:00",
+  "deadline": "2026-11-28T19:18:51.111550253+01:00",
+  "strand_guid": "fd26d8f9c9701c7b4ef45c1674f83178",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/test-git-hermetic-network/_lym/shed/test-git-hermetic-network/drive-reports/drive-envelope-20261128-184850-41fe.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/test-git-hermetic-network/_lym/shed/test-git-hermetic-network/drive-reports/drive-report-20261128-184850-e2e1.md",
+  "snapshot": {
+    "head": "693957b3e04d5bda04aba740d8d11d5b009f5cb2",
+    "branch": "test-git-hermetic-network",
+    "dirty": {}
+  }
+}

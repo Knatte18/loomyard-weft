@@ -1,0 +1,28 @@
+verdict: hand-on
+reason: |-
+  The stop is a review escalation with cause decision at round 1, and the brief names no refusal.
+  The round's fixer already fixed F2 to F5, the wording findings, in commits d4dc2b048, 3da0c6500 and 693957b3e.
+  Only the decision finding F1 is left, and neither the board entry nor the decision record settles it.
+  The entry names GIT_ALLOW_PROTOCOL=file and says a test run must never reach the network.
+  It also asks for a check of whether any test relies on a non-file protocol, but it does not say what to do when one does.
+  The check found tests that do, and I confirmed them in the code.
+  Seven ext:: call sites set protocol.ext.allow: internal/gitexec/gitexec_unix_test.go, internal/fabricengine/pushanchored_integration_test.go:782 and internal/fabricengine/clone_singlerepo_integration_test.go:845.
+  GIT_ALLOW_PROTOCOL overrides protocol.ext.allow.
+  Seventeen test files point an origin at http://127.0.0.1:1 and expect a connection failure.
+  The diff therefore sets file:ext:http, and with that list a plain-http origin on a non-loopback host is still reached.
+  The decision record is empty apart from the goal, so it holds no answer either.
+  Choosing between keeping the wider list and requiring file only, which needs a new per-command seam, is a choice between designs that the entry leaves open.
+  The second option also adds work beyond the entry.
+  I cannot record a ruling, since the task's scope closed at the first Code-Review round and lym loom decision add refuses.
+  Ruling F1 in scope would hand the fixer a design the entry does not choose.
+  I ran no verbs and made no commit.
+verbs: []
+question: |-
+  Code-Review round 1 of test-git-hermetic-network has one open finding, F1 (decision, MEDIUM). F2 to F5 are already fixed in d4dc2b048, 3da0c6500 and 693957b3e.
+  The board entry asks for GIT_ALLOW_PROTOCOL=file. The diff sets file:ext:http in internal/gitkit/hermetic.go.
+  ext is kept because GIT_ALLOW_PROTOCOL overrides the protocol.ext.allow that the ext:: tests in internal/gitexec and internal/fabricengine set.
+  http is kept because 17 test files point an origin at http://127.0.0.1:1 and expect a connection failure.
+  The cost is that a plain-http origin on a non-loopback host is still reached over the network. No test uses one today.
+  Which do you choose?
+  (a) Accept file:ext:http: run lym loom circling accept test-git-hermetic-network. The prose already names only the https and ssh transports as refused.
+  (b) Require file only: those tests then need a new way to widen the list for each git command. t.Setenv is closed to them because they run in parallel and gitexec.childEnv copies os.Environ(). No such seam exists in the repository, so this adds work beyond the entry; a new task, or a scope ruling from you, would carry it.
