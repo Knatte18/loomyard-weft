@@ -1,0 +1,13 @@
+_lym/plan/00-overview.md
+_lym/plan/02-gitrepo-commit-tree.md
+_lym/plan/03-fabric-landing-chain.md
+_lym/plan/04-fabric-detached-checkout.md
+_lym/plan/06-landing-batch-max-key.md
+_lym/plan/07-finalize-queue-entry.md
+_lym/plan/08-finalize-batch-leader.md
+_lym/plan/08-resume-restores-detached.md
+_lym/plan/09-finalize-batch-bisection.md
+_lym/plan/09-finalize-batch-leader.md
+_lym/plan/10-finalize-batch-bisection.md
+_lym/plan/10-resume-restores-detached.md
+_lym/plan/11-fabric-lock-backstop.md
