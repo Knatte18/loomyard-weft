@@ -1,44 +1,39 @@
-# Notice tests run creel's daemon over the real hub delivery and tmuxrec
+# Run the notice tests over the hub's own creel delivery
 
-The notice tests in `loomcli` and `battencli` ran creel's daemon in process on `creelfake.Delivery`, whose strand list the test wrote by hand.
-The PR-Review halt row's unknown-strand refusal in `TestPRReviewGateFailureMail` rested on that hand-written list.
-Now the daemon runs over creel's real hub delivery:
-a strand is known because reed's state holds it, and its liveness comes from reed reading a recorded tmux.
+The notice tests in `loomcli` and `battencli` ran creel's daemon on `creelfake.Delivery`,
+whose strand list each test wrote by hand.
+So creel's refusal of a mail to an unknown strand was tested against that list and not against what reed holds.
+The `AMailCreelRefusesHaltsAndRecordsNoMailedHead` case of `TestPRReviewGateFailureMail` depends on that refusal.
 
-## What changes
+Both `startNoticeOrch` helpers now run the daemon over the hub's own delivery.
+It lists the strands in reed's state, and its reed reads a `tmuxrec` recording in which no session runs.
+Every strand therefore reads as not live, and posted mail waits unread in the log the tests read.
+Production behaviour is unchanged.
 
-- `creelcli.NewHubDelivery(hubPath, outside)` is the exported constructor of the hub delivery.
-  It takes the `reedengine.Outside` each worktree's reed reaches.
-  The daemon and `HubStrands` pass a zero outside, so production still reaches real tmux.
-  It replaces the unexported `newProductionHubDelivery`; `wireShuttle` builds reed with `reedengine.NewOver`.
-- `tmuxrec` recordings hold reed's session name as the `{session}` placeholder.
-  A session the kit builds binds it to `pr-session`, so every existing replay sees the same calls as before.
-  `tmuxrec.PlayOutside(t, name, session)` returns a replay as a `reedengine.Outside` for a reed of any worktree.
-  It binds only the session name, skips on an operating system other than the recording's, and fails the test at cleanup on a call the recording could not answer.
-- `startNoticeOrch` in both packages writes the orch strand, plus the extra strands a test names, into reed's state through `reedengine.SaveState`.
-  It then runs the daemon over `NewHubDelivery`, with reed replaying `session-not-started`.
-  Every strand reads not live, so a posted mail waits unread in the log the tests read.
-  The fake's "busy" scripting had done that job before.
-  The loomcli helper now takes strand names rather than `creelengine.Strand` values, and returns nothing, since no caller read its results.
-- The stand-in inventory row for these tests records the replacement as done.
+## Design
 
-## Design decisions
+- `creelcli.NewHubDelivery(hubPath, outside)` replaces `newProductionHubDelivery` and is exported for tests in other packages.
+  Each worktree's reed is built with `reedengine.NewOver` and the given `reedengine.Outside`.
+  The daemon and `HubStrands` pass the zero value, which reaches the real tmux, process table and user manager.
+- `tmuxrec.PlayOutside(t, name, session)` serves a stored recording to a reed the caller builds.
+  It binds only the session name, so it suits calls that name no path from the recording's hub.
+  It fails the test at cleanup when a call has no recorded answer, or when no call reached the replay.
+- Recordings now hold reed's session name as `{session}` instead of `pr-session`, so one recording serves any worktree.
+  The stored `session-*.json` recordings are recorded again from real tmux,
+  so their diffs also carry what differs between recording runs, such as dates, timestamps, pane ages
+  and a window name that reads `bash` where it read `tmux`.
+- In `loomcli`, `startNoticeOrch` takes extra strand names, writes them into reed's state and returns nothing.
+- The `creelfake.Delivery` row in `docs/research/no-fake-other-modules/loom-landing.md` is marked done for the `loomcli` tests.
+  The fake clocks stay.
 
-- **The recorded tmux kit, not real tmux.**
-  The tests run at tier1, which allows no tmux server.
-  None of them spawns tmux through reed today, so the replay keeps them free of the tmux binary.
-- **The placeholder went into the stored recordings without re-recording them.**
-  Every recorded occurrence of `pr-session` became `{session}`.
-  None of them sits in a call's standard input or in a reading, so the files now hold what the recorder writes with the new binding.
-  Their source lines stay as recorded.
-- **The `creelfake.Clock` stays**, as the stand-in inventory rules for a clock.
-- **Out of scope:** `orchcli`, `beamcli`, `reedcli` and `dobbyengine` still run their own copies of the daemon on `creelfake.Delivery`.
-  They can move onto `NewHubDelivery` and `PlayOutside` the same way.
+## To check
+
+- `PlayOutside` skips the calling test on an operating system other than the one the recording was made on.
+  The stored recording is from Linux, so the tests that call `startNoticeOrch` skip elsewhere.
+  For the cases of `TestPRReviewGateFailureMail` this is no change, since they already replay a Linux recording;
+  for the other callers the skip is new.
 
 ## Merge danger
 
 **Door:** two-way
 **Blast radius:** creel
-
-The production change is a constructor rename plus `reedengine.NewOver` given a zero outside, which behaves exactly as `reedengine.New` does.
-The notice tests now skip on Windows and macOS, as the recordings are Linux-only, so they cover less there than before.
