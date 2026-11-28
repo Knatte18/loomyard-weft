@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-28T22:33:22.889360126+01:00",
+  "deadline": "2026-11-28T23:03:22.889360126+01:00",
+  "strand_guid": "677d4a70b8b467cb58850e1859441ad6",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/gate-reuse-green-tree/_lym/shed/gate-reuse-green-tree/drive-reports/drive-envelope-20261128-223322-eb8f.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/gate-reuse-green-tree/_lym/shed/gate-reuse-green-tree/drive-reports/drive-report-20261128-223322-bb49.md",
+  "snapshot": {
+    "head": "8f3c2bfe74af092b5f7cdc53d28267609733e6f1",
+    "branch": "gate-reuse-green-tree",
+    "dirty": {}
+  }
+}
