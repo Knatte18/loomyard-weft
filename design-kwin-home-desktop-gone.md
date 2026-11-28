@@ -1,6 +1,6 @@
 # A window whose home desktop no longer exists keeps that home after it is placed elsewhere
 
-`kwin-home-desktop-gone` · Task · bug, termwindow · running · Code-Burler-Fix
+`kwin-home-desktop-gone` · Task · bug, termwindow · running · Code-Bouncer
 
 ## Seen (2026-11-28, Webster friction note of `kde-window-placement-build`)
 
