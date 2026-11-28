@@ -1,4 +1,4 @@
-# Weaver gets its own batch profile, sized for sessions that start empty
+# Weaver runs one card per batch on Haiku
 
 `weaver-batch-profile` · Note · enhancement, weaver, webster, config
 
@@ -11,12 +11,12 @@ Webster's forks start at 102k to 112k, so few large batches pay off there; a Wea
 
 ## Idea
 
-Give Weaver its own batch profile, chosen when the Weaver row runs, and run its small batches on Haiku (operator, 2026-11-28):
+Weaver runs one card per batch on Haiku (operator, 2026-11-28), which needs no estimator to tune:
 
-- an estimator whose start is Weaver's measured session start, with no `orientation` and no `batch_growth`, and whose in-batch coefficients are fitted on Weaver sessions;
-- a low budget, about 75k peak, so each batch stays where Haiku is cheap and works well;
-- `weaver.ladder` led by Haiku, with Sonnet and Opus as the rungs a failed attempt climbs to.
+- the Weaver row takes a batch profile of its own, the shipped `identity` batchifier, while Webster keeps the active profile;
+- `weaver.ladder` is led by Haiku, with Sonnet and Opus as the rungs a failed attempt climbs to.
 
-Each batch runs its own card gate, so more batches mean more gate runs; the profile keeps that cost in view.
+A detailed plan card keeps a one-card session small, where Haiku is cheap.
+Each batch runs its own card gate, so one card per batch means a gate run per card; the measurement counts them.
 
-Measure it on the bench's plan 1 against the run already recorded: wall time, dollars, review findings and gate runs.
+Measure it on the bench's plan 1 against the run already recorded: wall time, dollars, review findings, ladder climbs and gate runs.
