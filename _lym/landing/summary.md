@@ -1,46 +1,36 @@
 # clone --reset passes over the lock files earlier layouts left
 
-A hub made by an earlier binary still holds lock files beside the files they guarded,
-such as `.gitrepo-push.lock` and `board.json.swaplock` at the `_bolt` root.
-The exclude lines that binary wrote hide them from git, so the reset's work check saw them as ignored files.
-It counted them as work and refused a plain `lym fabric clone --reset` on such a hub.
-No current code writes those files, so they hold no work.
-
-## What changes
-
-- **Leftover lock files are skipped.**
-  `internal/fabricengine/clone.go` gains `earlierLayoutLockFiles`, the lock file names earlier layouts kept in a checkout's tree:
-  `.gitrepo-push.lock`, `board.lock`, `board.push.lock`, the `board.json`, `tasks.json` and `notes.json` swap locks,
-  and the generation and settle record locks.
-  `mayHoldWork` passes over an ignored file of one of those names in every store: the prime code store, the prime's records store and `_bolt`.
-- **`_bolt`'s written list shrinks to the render manifest.**
-  `board.lock` and `board.push.lock` were on it, though current code keeps those locks under `.lym/locks`.
-  The new list covers them now.
-- **Test.**
-  A new subtest, `ResetProceedsOverTheLockFilesAnEarlierLayoutLeft` in `clone_singlerepo_integration_test.go`,
-  leaves those leftovers in all three stores, ignored by exclude lines as an earlier binary wrote them,
-  and asserts that a plain `--reset` replaces the hub.
-  On the code before this change, that reset is refused over the leftovers.
-- The `fabricengine` package doc and step F12 of `tools/sandbox/SANDBOX-FABRIC-SUITE.md` name the skipped leftovers.
+A hub made by an earlier binary can still hold lock files beside the files they guarded,
+such as `.gitrepo-push.lock` and `board.json.swaplock` at the `_bolt` root, hidden by its git exclude.
+The work check of `lym fabric clone --reset` counted them as ignored work, so a plain `--reset` was refused.
+It now passes over them, and the reset replaces such a hub.
 
 ## Design decisions
 
-- **The work check skips the files; the hub is not cleaned.**
-  The other way would remove the leftovers in a reconcile step.
-  Skipping them changes one check and deletes nothing, and `--reset` removes the whole hub anyway.
-- **A file is matched by name anywhere in a store.**
-  The review-record locks sat beside their records under `_lym`, not at a checkout root, so the match takes no fixed path.
-  A directory entry never matches: only a file of a listed name is skipped.
-- **The list is the one the earlier exclude seeding wrote.**
-  These are the names `seedWeftArtifactExcludes` added to `.git/info/exclude` before that seeding was trimmed.
+- The reset skips the leftovers in its work check.
+  No reconcile step removes them beforehand.
+- The skipped names are the closed list `earlierLayoutLockFiles` in `internal/fabricengine/clone.go`.
+  A file matches by base name at any depth, since record locks sat beside their records under `_lym`.
+- The skip applies to the records store and the `_bolt` checkout only.
+  In the prime code store an ignored file of a listed name still refuses the reset.
+- A wholly ignored directory that holds at least one file, and only files of listed names, is skipped too.
+  An empty directory, or one holding any other file, is still named as work.
+  A directory's own name never gets it skipped.
+- The cost: a file of a listed name that something else put in the records store or `_bolt` is removed
+  by the reset without being named.
+
+The package doc and the reset step in `tools/sandbox/SANDBOX-FABRIC-SUITE.md` state the new exception.
 
 ## To check by hand
 
-- On a hub still holding the leftovers, as the live loomyard hub's `_bolt` does, run `lym fabric clone --reset` with no `--discard-work`.
-  It should proceed, or refuse only over other work.
-- **Same name, real content.**
-  An operator's own ignored file named, say, `board.lock` in the code store is now removed unnamed.
-  Decide whether that is acceptable.
+- Confirm that a directory holding only leftover lock files no longer refuses a plain `--reset`
+  (`ignoredWork` in `internal/fabricengine/clone.go`).
+- Confirm that `ResetProceedsOverTheLockFilesAnEarlierLayoutLeft`, in
+  `internal/fabricengine/clone_singlerepo_integration_test.go`, pins the base-name match below a store's root
+  through `_lym/runs/old/settle-record.json.lock` beside a tracked record.
+- The new test rows were not mutation-checked to see that they fail without the code they pin.
+- The edited reset step of the fabric sandbox suite was not run.
+- A plain `--reset` against a real hub made by an earlier binary was not run.
 
 ## Merge danger
 
