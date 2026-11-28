@@ -2,8 +2,6 @@
 
 `push-backoff-test-sleeps` · Task · enhancement, testkit, board, landing · running · Darn-Write
 
-Depends on: [`landing-queue-batch`](design-landing-queue-batch.md)
-
 ## Aim
 
 Part of project test-speed: cut tier1 time where tests wait out real push backoff delays (operator, 2026-11-28: prioritise everything that lowers gate CPU and time).

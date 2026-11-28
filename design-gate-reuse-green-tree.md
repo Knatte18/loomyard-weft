@@ -2,8 +2,6 @@
 
 `gate-reuse-green-tree` · Task · enhancement, gate, landing · running · Darn-Write
 
-Depends on: [`landing-queue-batch`](design-landing-queue-batch.md)
-
 ## Aim
 
 Part of project test-speed (operator, 2026-11-28: prioritise everything that lowers gate CPU and gate time and raises the landing rate).

@@ -2,8 +2,6 @@
 
 `parent-align-fixer-own-push` · Task · bug, landing · running · Darn-Write
 
-Depends on: [`landing-queue-batch`](design-landing-queue-batch.md)
-
 ## Seen
 
 `kde-window-placement-build` halted twice at Parent-Align on 2026-11-28 (14:18 and 14:47 UTC) with
