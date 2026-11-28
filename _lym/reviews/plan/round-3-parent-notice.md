@@ -1,0 +1,1 @@
+Review segment of task `landing-queue-batch` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/landing-queue-batch/_lym/reviews/plan/round-3-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept landing-queue-batch".
