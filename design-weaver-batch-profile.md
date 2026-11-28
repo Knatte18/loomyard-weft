@@ -1,6 +1,6 @@
 # Weaver and Webster each name their batch profile in their own config, and Weaver runs one card per batch on Haiku
 
-`weaver-batch-profile` · Task · enhancement, weaver, webster, config · running · Code-Burler-Review
+`weaver-batch-profile` · Task · enhancement, weaver, webster, config · running · Code-Burler-Fix
 
 ## Seen
 
