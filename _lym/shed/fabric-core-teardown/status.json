@@ -1,11 +1,11 @@
 {
-  "current_producer": "Preflight",
+  "current_producer": "Record-Seed",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Preflight",
-    "last": "Jacquard → done",
+    "now": "Record-Seed",
+    "last": "Preflight → done",
     "wait": ""
   },
   "history": [
@@ -22,6 +22,14 @@
       "output": "",
       "at": "2026-11-28T19:48:30Z",
       "started_at": "2026-11-28T19:48:30Z"
+    },
+    {
+      "producer": "Preflight",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-11-28T19:48:32Z",
+      "started_at": "2026-11-28T19:48:32Z",
+      "block": "Jacquard"
     }
   ],
   "product": {
