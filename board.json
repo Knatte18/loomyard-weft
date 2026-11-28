@@ -585,7 +585,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "stop-halt-count"
+        "stop-halt-count-task"
       ],
       "isolated": false,
       "brief": "",
@@ -893,10 +893,10 @@
     },
     {
       "id": 1837,
-      "handle": "F8",
-      "slug": "stop-halt-count",
+      "handle": "T6",
+      "slug": "stop-halt-count-task",
       "title": "The driver gives each stop an identity, counts halts at a row with lym retries, and records a halt four facts",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "feature",
         "shed",

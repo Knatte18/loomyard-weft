@@ -1,6 +1,6 @@
 # The driver gives each stop an identity, counts halts at a row with lym retries, and records a halt four facts
 
-`stop-halt-count` · Note · feature, shed, loom
+`stop-halt-count-task` · Task · feature, shed, loom
 
 ## Seen
 
