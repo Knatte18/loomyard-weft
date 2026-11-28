@@ -1,6 +1,6 @@
 # A lym verb puts the hub windows back in their desktops and tiling zones when they have drifted
 
-`window-retile-verb` · Task · feature, termwindow, desktop · running · Code-Burler-Fix
+`window-retile-verb` · Task · feature, termwindow, desktop · running · Code-Bouncer
 
 ## Seen
 
