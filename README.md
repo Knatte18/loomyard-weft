@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-28 17:42 UTC; every age below is as of then.
+Rendered 2026-11-28 17:43 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 Hub-wide default: autonomy `on` · PR setting `off`.
@@ -152,7 +152,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- |
 | E6 |  | **An implementer batch gets the files and symbols its cards name, so it starts editing sooner** | [`implementer-orientation-read`](design-implementer-orientation-read.md) | 5h<br>4h | webster, weaver, stencil |
 
-## [P0 Root: entries under no project](project-root.md) (21)
+## [P0 Root: entries under no project](project-root.md) (22)
 
 Owner `neve`
 
@@ -204,10 +204,11 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | --- | --- | --- | --- | --- | --- |
 | B5 |  | **Dobby posts a refused beam.autonomy on its own tick** | [`autonomy-refusal-own-tick`](design-autonomy-refusal-own-tick.md) | 2h<br>2h | dobby |
 
-### Enhancements (1)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
+| E1 |  | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) | T2 | 0m<br>0m | testkit, termwindow |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 5h<br>2h | weaver, shed |
 
 ### Features (4)

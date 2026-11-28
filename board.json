@@ -1303,6 +1303,27 @@
       "body": "## Seen\n\nThe Septim gate farm study has landed (`14bd8324e`): `docs/research/gate/septim-farm-study.md`.\nIt finds both modes realistic, recommends building the stored mode after a hand measurement, and waiting with the ephemeral mode.\nSeptim's speed against Neve is unmeasured, and it decides whether either mode is worth building.\n\n## Idea\n\nThe operator reads the study and settles, for each mode, whether it is built.\nThe decision so far, in `remote-gate-farm`, is the ephemeral mode alone; this note keeps the study's open points in view:\nwhether the guarantee is enough given Windows paging and hibernation, whether a kept RAM cache counts as stored,\nand whether a dependency-only cache copied into RAM per run is fast enough.\n",
       "created": "2026-11-28T17:41:41Z",
       "revised": "2026-11-28T17:41:41Z"
+    },
+    {
+      "id": 1833,
+      "handle": "E1",
+      "slug": "machinecli-real-kwinplace-test",
+      "title": "machinecli start tests drive the real kwinplace.Spawn through a recording wrapper",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "termwindow"
+      ],
+      "issues": [],
+      "depends_on": [
+        "kde-window-placement-build"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 1 finding F26:\nthe `internal/machinecli` start tests hand-write a stand-in for `kwinplace.Spawn` and for OpenWindow's answer, which `PATTERN-test-stand-ins` forbids.\nThe plan's card 14 asked for that stand-in, and no opener exists that can answer placing true without a real Konsole.\n\n## Idea\n\nDrive the real `kwinplace.Spawn` from the machinecli tests through a recording wrapper that passes each call on,\nin a tier1 test with a lymbin-built `lym` and a hub fixture, possibly rebuilt on `hubforge`.\nAdd a test opener that answers placing true without a real Konsole, then drop the hand-written stand-in.\n",
+      "created": "2026-11-28T17:43:28Z",
+      "revised": "2026-11-28T17:43:29Z"
     }
   ],
   "prime_owner": "neve",
