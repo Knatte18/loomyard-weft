@@ -17,3 +17,8 @@ The part changes these packages:
 - internal/loomcli (about 420 changed lines)
 - internal/battencli (about 60 changed lines)
 - internal/battenshed (about 50 changed lines)
+
+## Source of D3, D5 and D7
+
+The decisions this entry names (D3, D5, D7) are in the decision record of the earlier self-healing-runs run: `git -C <hub>/loomyard-weft show archive/self-healing-runs/6ab80122505b:_lym/discussion/decision-record.md`.
+Read them there before Discussion.
