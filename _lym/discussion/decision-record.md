@@ -217,6 +217,18 @@ Decision: Apply plan review round 3 finding F21 as written: card 7 drops lockRea
 
 Rationale: PATTERN-test-stand-ins; the fix is concrete and in scope. Settled by the orch under autonomy at the plan hard cap so the round can be accepted with the fix carried.
 
+### Added after Discussion (arbiter, 2026-11-28): Queue acceptance tests sit in internal/loomcli
+
+Decision: The acceptance criteria that read 'Tier 1, internal/landingshed' for the queue behaviour of D1, D3 and D5 to D8 are met by tier1 tests in internal/loomcli, as plan cards 7 (finalize-queue-entry), 8 (resume-restores-detached), 9 (finalize-batch-leader) and 10 (finalize-batch-bisection) plan them in finalize_queue_integration_test.go over parentFixture and landingDeps. Read each such criterion's package as internal/loomcli; its behaviour is unchanged.
+
+Rationale: Plan review round 3 finding F21 (PATTERN-test-stand-ins): every seam a queued Finalize reads is filled by unexported internal/loomcli code (landLocally, oldestHeldRecords, writeLedgerLanding, pullRequestModeSeam, the Backstop fills), so a test in internal/landingshed would have to copy those fills by hand. The pattern puts a test that cannot drive the real module in that module. The round 3 fixer moved the tests and deferred this record correction.
+
+### Added after Discussion (arbiter, 2026-11-28): Card 5 also repairs the tests that relied on a zero lost-race count
+
+Decision: Plan card 5 (finalize-lock-free-merge) also edits internal/landingshed/finalize_integration_test.go: newFinalizeAt sets the Deps' ReadParentTips (and any other read the always-run lock-free merge now reaches) from the real parent pair it builds, instead of keeping landingshed.NewTestDeps' literal parent-tip, so TestFinalize_OverRealHub and every other test built on newFinalizeAt keep their assertions with the lock-free merge running. The same holds for any other internal/landingshed or internal/loomcli test that left Config.FinalizeLostRaces zero to skip the lock-free pass and fails once card 5 makes every Finalize run it: card 5 fixes that test's fixture so the lock-free merge reads real state, and keeps the test's rows.
+
+Rationale: D1 removes the lost-race loop and keeps the lock-free merge, so every Finalize now runs it. newFinalizeAt leaves FinalizeLostRaces zero, so today it runs no lock-free pass; after card 5 parentMergeTip returns NewTestDeps' literal upstream 'parent-tip' (internal/landingshed/publish_test.go), which no repository holds, and the merge fails. Plan review round 3 observed this outside its finding rule; card 5's targets and ImpactSummary do not cover it.
+
 ## Constraints
 
 - `PATTERN-landing`: D12 changes it.
