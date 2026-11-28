@@ -2,8 +2,6 @@
 
 `source-guards-in-batch-gate` · Task · enhancement, gate, webster
 
-Depends on: [`gate-reuse-green-tree`](design-gate-reuse-green-tree.md)
-
 Imported from [issue #307](https://github.com/Knatte18/loomyard/issues/307).
 
 ## What happened
