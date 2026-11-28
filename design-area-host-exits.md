@@ -22,3 +22,8 @@ The part changes these packages:
 - internal/battenshed (about 60 changed lines)
 - internal/battencli (about 40 changed lines)
 - internal/idecli (about 20 changed lines)
+
+## Window placement through the window verb
+
+Since `kde-window-placement-build` landed (0b6531658), `lym reed window` starts Konsole with `--separate` and a detached, hidden `lym reed place-window` child that takes the window over and places it on KDE Plasma 6.
+The supervisor's window verb must carry that: the placement process id and the detached `place-window` child cross the verb, so a window opened from inside an area is placed as one opened on the host.
