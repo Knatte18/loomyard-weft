@@ -1282,9 +1282,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "When the Septim study lands, its report under `docs/research/gate/` answers how much work, and how real, a WSL2 gate farm on Septim is in its stored and ephemeral modes.\n\nThe operator reads it with the orch and decides, for each mode, whether to build it.\nA mode chosen to build goes into note `remote-gate-farm`, which then runs as a motif; a mode not chosen is dropped from that note.\n",
+      "body": "The Septim study has landed (`14bd8324e`): `docs/research/gate/septim-farm-study.md` answers how much work, and how real, a WSL2 gate farm on Septim is in its stored and ephemeral modes.\n\nThe operator reads it with the orch and decides, for each mode, whether to build it.\nA mode chosen to build goes into note `remote-gate-farm`, which then runs as a motif; a mode not chosen is dropped from that note.\n",
       "created": "2026-11-28T15:49:21Z",
-      "revised": "2026-11-28T15:49:22Z"
+      "revised": "2026-11-28T17:35:05Z"
     },
     {
       "id": 1831,
