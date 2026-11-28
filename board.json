@@ -1037,6 +1037,28 @@
       "body": "## Seen\n\nIn gate-reuse-green-tree, Code-Review round 1, finding F8, accepted as a gap.\nIts entry says Finalize's post-merge gate and the batch gate reuse a pass only on the exact tree.\nThe inert-history carry still reuses an ancestor's pass on another tree for every gate key when `gate.inert_paths` is set.\nThis hub sets no `gate.inert_paths`, so it does not reach this hub.\n\n## Idea\n\n`carriesOverInert` returns false when the green run's call is the Finalize or batch gate:\n`openGreen` passes the gate key into its green run and compares it with the named key constants `gateslot` holds.\nCheck first which key constant names Finalize's post-merge gate in every run kind.\n",
       "created": "2026-11-28T21:34:05Z",
       "revised": "2026-11-28T21:34:05Z"
+    },
+    {
+      "id": 1845,
+      "handle": "B3",
+      "slug": "review-fix-description-format",
+      "title": "Code review fix on the change description can be invalid: review and fix stencils name neither its format nor validate-description",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "burler",
+        "stencil",
+        "loom"
+      ],
+      "issues": [
+        300
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #300](https://github.com/Knatte18/loomyard/issues/300).\n\n## What happened\n\nIn round 1 of a loom code review, a finding's proposed fix asked for prose in the `**Door:**` and `**Blast radius:**` lines of the change description.\nThe description validator refuses prose there.\nThe fixer applied the fix and wrote an invalid section, which only the self-check forks caught.\n\nThe friction note, in full:\n\n\u003e F2's proposed fix asked for prose in the `**Door:**` and `**Blast radius:**` lines, which the description validator refuses.\n\u003e Neither the review nor the fix instructions name that format or point at `lym loom validate-description`, so the section was written invalid and only the self-check forks caught it.\n\u003e A review rubric that checks a `fix` on the change description against its spec would avoid this.\n\n## Why it is abnormal\n\nThe change description has a fixed format (`contracts/specs/loom-final-summary-spec.md`) with its own validator.\nThe Describe and darn writer stencils name both and require a clean `lym loom validate-description` run.\nA search of `contracts/stencils/burler` and `contracts/stencils/loom` for the spec name and the verb found no mention of either, so a reviewer can propose, and a fixer can apply, an edit the validator rejects.\n\n## What to do\n\n- In the code review rubric (`contracts/stencils/loom/loom-rubric-code-review.md`), require a proposed fix on the change description to conform to the final-summary spec.\n- In the fix step instructions, have a fixer that edits the change description run `lym loom validate-description` before ending its turn.\n\nProvenance: task `autonomy-unattended-level`, friction note `burler-code-r1.md`.\n",
+      "created": "2026-11-28T21:36:23Z",
+      "revised": "2026-11-28T21:36:23Z"
     }
   ],
   "prime_owner": "neve",
