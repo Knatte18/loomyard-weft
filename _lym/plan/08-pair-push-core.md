@@ -1,17 +1,17 @@
 # Card 8 — pair-push-core
 
 **Create:**
-- `plan:internal/fabriccore#SeamPushSide` -> `const SeamPushSide = "push_side"`
-- `plan:internal/fabriccore#RecordsLandingFacts` -> `type RecordsLandingFacts struct`
-- `plan:internal/fabriccore#RecordsSideLanding` -> `func RecordsSideLanding(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#RecordsLandingVerdict` -> `func RecordsLandingVerdict(snapshot Snapshot) fabriclayout.PushFailureClass`
-- `plan:internal/fabriccore#BranchReading` -> `type BranchReading struct`
-- `plan:internal/fabriccore#BranchAhead` -> `func BranchAhead(b BranchReading) bool`
-- `plan:internal/fabriccore#BranchHeldOnOrigin` -> `func BranchHeldOnOrigin(b BranchReading) bool`
-- `plan:internal/fabriccore#RunAhead` -> `func RunAhead(prime bool, records, code BranchReading) bool`
-- `plan:internal/fabriccore#TipsHeldOnOrigin` -> `func TipsHeldOnOrigin(prime bool, records, code BranchReading) bool`
-- `plan:internal/fabriccore_test#TestRecordsSideLanding` -> `func TestRecordsSideLanding(t *testing.T)`
-- `plan:internal/fabriccore_test#TestRunAhead` -> `func TestRunAhead(t *testing.T)`
+- `internal/fabriccore#SeamPushSide`
+- `internal/fabriccore#RecordsLandingFacts`
+- `internal/fabriccore#RecordsSideLanding`
+- `internal/fabriccore#RecordsLandingVerdict`
+- `internal/fabriccore#BranchReading`
+- `internal/fabriccore#BranchAhead`
+- `internal/fabriccore#BranchHeldOnOrigin`
+- `internal/fabriccore#RunAhead`
+- `internal/fabriccore#TipsHeldOnOrigin`
+- `internal/fabriccore_test#TestRecordsSideLanding`
+- `internal/fabriccore_test#TestRunAhead`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`
