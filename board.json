@@ -553,7 +553,7 @@
       "recipe": "darn",
       "depends_on": [
         "driver-settles-stops",
-        "loom-verbs-await-park"
+        "loom-verbs-await-park-task"
       ],
       "isolated": false,
       "brief": "",
@@ -872,10 +872,10 @@
     },
     {
       "id": 1836,
-      "handle": "F7",
-      "slug": "loom-verbs-await-park",
+      "handle": "T5",
+      "slug": "loom-verbs-await-park-task",
       "title": "lym loom resume and lym loom start wait for the driver to park, with a no-wait option batten passes",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "feature",
         "loom",
