@@ -1,13 +1,12 @@
 {
-  "current_producer": "Webster",
-  "state": "running",
+  "current_producer": "Parent-Align",
+  "state": "paused",
   "error": "",
   "pause_requested": false,
-  "pause_after": "Webster",
-  "pause_after_by": "bench",
+  "pause_reason": "paused after Webster, as requested by bench",
   "activity": {
-    "now": "Webster",
-    "last": "Preflight → done",
+    "now": "Parent-Align",
+    "last": "Webster → done",
     "wait": ""
   },
   "history": [
@@ -17,6 +16,21 @@
       "output": "",
       "at": "2026-11-28T15:28:40Z",
       "started_at": "2026-11-28T15:28:40Z"
+    },
+    {
+      "producer": "Webster",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/wbr-b1/_lym/weaver/summary.md",
+      "at": "2026-11-28T17:23:30Z",
+      "started_at": "2026-11-28T15:29:01Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-28T17:19:24.405895626Z",
+          "end": "2026-11-28T17:23:30.343834769Z"
+        }
+      ]
     }
   ],
   "product": {
