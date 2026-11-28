@@ -1300,6 +1300,27 @@
       "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 1 finding F26:\nthe `internal/machinecli` start tests hand-write a stand-in for `kwinplace.Spawn` and for OpenWindow's answer, which `PATTERN-test-stand-ins` forbids.\nThe plan's card 14 asked for that stand-in, and no opener exists that can answer placing true without a real Konsole.\n\n## Idea\n\nDrive the real `kwinplace.Spawn` from the machinecli tests through a recording wrapper that passes each call on,\nin a tier1 test with a lymbin-built `lym` and a hub fixture, possibly rebuilt on `hubforge`.\nAdd a test opener that answers placing true without a real Konsole, then drop the hand-written stand-in.\n",
       "created": "2026-11-28T17:43:28Z",
       "revised": "2026-11-28T17:43:29Z"
+    },
+    {
+      "id": 1834,
+      "handle": "B1",
+      "slug": "git-protocol-file-only",
+      "title": "Test git runs allow only the file protocol, widened per command for ext and loopback tests",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "testkit",
+        "git"
+      ],
+      "issues": [],
+      "depends_on": [
+        "test-git-hermetic-network"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nIn the run of `test-git-hermetic-network`, Code-Review round 1 findings F1 and F2:\nthe hermetic test environment sets `GIT_ALLOW_PROTOCOL` to `file:ext:http`, not `file` alone,\nbecause `ext::` origins and the refused loopback origins at `http://127.0.0.1:1` need it.\nSo a test git command still connects to a plain `http://` origin on any host.\nThe `internal/gitkit/hermetic.go` header says the environment reaches no hosted origin, and `promptlessNetworkFreeEnv` calls it network-free, which is not true for http.\n\n## Idea\n\nAllow `file` only, and give the `ext::` and loopback-http tests a way to widen the list for their own git commands.\n`gitexec.childEnv` copies `os.Environ()`, and several of those tests run in parallel, so `t.Setenv` cannot do it; a per-command seam is needed.\nUntil then, reword the header and the slice name to say which transports are refused.\n",
+      "created": "2026-11-28T17:49:20Z",
+      "revised": "2026-11-28T17:49:21Z"
     }
   ],
   "prime_owner": "neve",
