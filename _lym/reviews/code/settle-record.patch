@@ -1,0 +1,467 @@
+diff --git a/contracts/specs/loom-plan-spec.md b/contracts/specs/loom-plan-spec.md
+index 4ed66185c..76d667667 100644
+--- a/contracts/specs/loom-plan-spec.md
++++ b/contracts/specs/loom-plan-spec.md
+@@ -328,7 +328,7 @@ The hub's tests run through `lym gate test`.
+ It runs the numbered tiers `gate.yaml` declares over a scope lym computes.
+ A gate key names a site's tiers and scope, `card`, `diff` or `all`.
+ A Go site runs `lym gate test --wait --gate <key>`; an agent's card, batch and `webster-fix` calls carry no `--wait`.
+-The `card` key runs per card over the cards' packages and the packages that depend on them,
++The `card` key runs per card over the cards' packages alone,
+ and the `batch` key per batch, scoped as its bullet below states;
+ `webster-fix` in Webster's verify fixers;
+ `webster` once for the whole plan;
+@@ -337,8 +337,8 @@ The plan writer and reviewer get the hub's tiers and gate keys in their prompts,
+ so a plan names no gate, tier list or target list.
+ 
+ - **Per card.** The fork runs `lym gate test --gate card --card <card id>`.
+-  The call computes the card's packages from the plan and adds every package whose build or tests reach one of them.
+-  It runs the `//lym:guard` tests and the lints the key lists.
++  The call computes the card's packages from the plan and runs every tier the key lists over them alone.
++  It runs the lints the key lists, and no `//lym:guard` test outside those packages.
+   It does not test the rest of the module or the tiers the key leaves out,
+   and a passing call names the declared tiers it did not run.
+ - **Per batch.** The fork runs `lym gate test --gate batch` after its last card.
+@@ -346,6 +346,7 @@ so a plan names no gate, tier list or target list.
+   Its tier0 run holds the packages that depend on the cards' packages;
+   each tier above tier0 that does not cover tier0 runs the cards' packages alone.
+   A tier that runs whole is not narrowed.
++  It then runs the `//lym:guard` tests its listed runs leave out.
+ - **Per plan.** The `webster` gate runs once, a must-pass gate on Merriam that sends a failure back to Merriam.
+ - Tier 3 tests drive a real LLM; no gate runs them.
+ 
+diff --git a/contracts/stencils/gatefix/gatefix-body-card.md b/contracts/stencils/gatefix/gatefix-body-card.md
+index b9bbea355..589a8c85f 100644
+--- a/contracts/stencils/gatefix/gatefix-body-card.md
++++ b/contracts/stencils/gatefix/gatefix-body-card.md
+@@ -24,6 +24,24 @@ You never run a Bash call in the background.
+ - Commit nothing: the fork commits the card, and your uncommitted change stays in the worktree for it to read.
+ - Leave every failure whose fix would add, remove or change a decision, an acceptance criterion, a PATTERN change, a card or a card's scope, or a test's intended assertion, or that needs a choice the plan or the card does not make.
+   Name each one you leave in your reply, with why.
+-- Re-run the check that failed first, then run `{{.gate_call}}` as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
++- Re-run only each check that failed, as a foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}, and fix what it still reports.
++  The report heads each failed run with its label, such as `tier0`, `vet tier1`, `build` or `lint comments`, and the label decides the re-run:
++  - A failed C# test of a `tier<N>` run: `lym gate test --tier <N> <its test project> -- --filter 'FullyQualifiedName~<its name without arguments>'`.
++    A filtered run passes even when it matched no test, so count the test as checked only when the re-run's summary line counts it as passed.
++  - A failed Go test of a `tier<N>` or `guard tier<N>` run: `lym gate test --tier <N> <its package> -- -run '<pattern>'`.
++    The pattern anchors each level of the test's path apart: split the reported name at each `/`, and anchor each part as its own `^<part>$`.
++    `TestX/case` takes `-run '^TestX$/^case$'`, and a top-level test takes `-run '^TestX$'`.
++    Escape each regular expression metacharacter in a part, and write each `'` as `.`.
++    A filtered run passes even when it matched no test, and a parent test passes when none of its subtests matched.
++    Read the log that the re-run's summary line names, and count the test as checked only when it holds a `--- PASS:` line with the test's full path.
++  - A failure of a `tier<N>` run outside any test: `lym gate test --tier <N> <its package>`, with no `--` filter.
++    A run that names no failing package is run the same way over the card's packages.
++  - A failure of a `vet tier<N>` run: `go vet -tags tier<N> <the packages its errors name>`.
++  - A `build` failure: `lym gate test --tier <N> <the package or test project its errors name>`, which runs the build first.
++    The report's `build before tier<N>` line gives the `<N>`.
++  - A `lint comments` failure: `lym loom lint-comments`; a `lint pattern` failure: `lym loom lint-pattern`.
++  - A package of a nested module, one whose `go.mod` lies below the worktree root, is given relative to that module.
++    Its call takes `-C <the module's worktree-relative directory>` right after `lym gate test` or `go vet`.
++- Never run the whole card gate call `{{.gate_call}}`: it runs again over your tree after you end, and that run judges the fix.
+ 
+ {{template "loom-fragment-tooling-names"}}
+diff --git a/contracts/stencils/govalues_test.go b/contracts/stencils/govalues_test.go
+index 85c2fcfa9..63d9799bd 100644
+--- a/contracts/stencils/govalues_test.go
++++ b/contracts/stencils/govalues_test.go
+@@ -1,7 +1,7 @@
+ // govalues_test.go pins the Go-declared values the stencils name and the host-neutral ban on the twill stencils.
+ // It also pins the ban on Go verify-tier commands in the planning and implementer stencils.
+ // The tests carry the `//lym:guard` marker,
+-// so a card that renames a value outside this package still fails its own card gate.
++// so a card that renames a value outside this package still fails its batch's gate.
+ 
+ package stencils
+ 
+diff --git a/contracts/stencils/weaver/weaver-template-batch.md b/contracts/stencils/weaver/weaver-template-batch.md
+index 1d284ba37..09ff1d772 100644
+--- a/contracts/stencils/weaver/weaver-template-batch.md
++++ b/contracts/stencils/weaver/weaver-template-batch.md
+@@ -89,6 +89,7 @@ The hub's tiers and gate lists follow:
+ {{.batch_gate}}
+ 
+ Run it once after the last card's commit, as a foreground Bash call, and fix what it reports.
++It runs the packages that depend on the cards' packages and the repository's `//lym:guard` tests, which the card gates leave out, so a failure there may name a file no card lists.
+ A call that ends with `--main-packages` also runs the module's main packages, which the plan-level verify runs next.
+ A failure in them is yours to fix even when an earlier batch caused it.
+ A gate call that exits with code `75` and answers `done: false` is not a failure: run the same command again.
+diff --git a/contracts/stencils/webster/webster-body-implementer.md b/contracts/stencils/webster/webster-body-implementer.md
+index 10152180c..edff3cbaa 100644
+--- a/contracts/stencils/webster/webster-body-implementer.md
++++ b/contracts/stencils/webster/webster-body-implementer.md
+@@ -42,7 +42,7 @@ For EACH card file listed above, in the order listed:
+ Make exactly the changes the card describes, in exactly the targets its type labels name.
+    A deviation is a change outside the batch's card targets as the scope guard counts them: a member target covers that member, a file target every member of that file, a package target every member of the files directly in its directory, and a rename is inside when either its old or its new name is a target.
+    `**Uses:**` entries add no coverage, so a change to a member a card only reads is a deviation unless a target of some card in the batch covers it.
+-   Three deviations are sanctioned, each within its bound: the guard-test fix in step 3, only in a file a `//lym:guard` test's failure names; a fix to a failure the card caused, under the bounded self-fix section's two-pronged test and its attempt cap; and the retired-name sweep edit below, only to a hit that references a name the card retires.
++   Three deviations are sanctioned, each within its bound: the guard-test fix in the batch gate section below, only in a file a `//lym:guard` test's failure names; a fix to a failure the card caused, under the bounded self-fix section's two-pronged test and its attempt cap; and the retired-name sweep edit below, only to a hit that references a name the card retires.
+    No other change outside the targets is made.
+    The scope guard records every deviation, sanctioned ones included; you list, compare and report none, and a deviation alone never makes the report `FAILED`.
+    The plan's glyph names are the contract: keep every name a card gives a symbol, and rename nothing the plan does not declare.
+@@ -70,11 +70,8 @@ Make exactly the changes the card describes, in exactly the targets its type lab
+ {{.card_gates}}{{.card_gate_fixer}}
+ 
+    A failing gate call closes with a failure report that lists every failure at once, its lint findings included, with each failure's `file:line` and the log path; fix every failure it lists before you run the gate again.
+-   The gate call computes the card's packages from the plan, with every package that depends on them, and runs the guard step itself, the step over the repository's `//lym:guard` tests.
+-   The gate call's runs, the listed tiers over the dependent packages as well as the guard step, can fail on a file the card does not list, such as the pinned set in a `cmd/lym` test.
+-   When a `//lym:guard` test fails so, in either, fix it under the card's commit.
+-   Fix the code that broke the guard where that is the right fix, and change a pinned set or an allowlist only when the pin itself must move.
+-   Change only a file that guard test's failure names this way, the first sanctioned deviation in step 2's rule.
++   The gate call computes the card's packages from the plan and runs its tiers over them alone.
++   The batch gate below runs the packages that depend on them and the guard step, the step over the repository's `//lym:guard` tests.
+ 
+ 4. Commit the card to the repo — normal dev git, run from your working directory — never any `_lym` path.
+    One commit per card is the norm.
+@@ -118,6 +115,10 @@ The sandbox ban covers mutating `lym fabric` verbs only.
+ 
+ After the last card's commit and its `lym gate card-verify` call, and before writing the report, run the batch gate once, as a foreground Bash call under the gate rule.
+ A failure counts as a gate failure under the self-fix bound below and makes the report `FAILED` once the bound runs out.
++The batch gate's runs, its tier0 run over the packages that depend on the cards' packages as well as its guard step, can fail on a file no card lists, such as the pinned set in a `cmd/lym` test.
++When a `//lym:guard` test fails so, in either, fix it in a ` (fix)` commit of the card that caused it, as step 6 names.
++Fix the code that broke the guard where that is the right fix, and change a pinned set or an allowlist only when the pin itself must move.
++Change only a file that guard test's failure names this way, the first sanctioned deviation in step 2's rule.
+ A batch gate call that ends with `--main-packages` belongs to the plan's last batch, and it also runs the packages that flag adds, which the plan-level `webster` gate runs next.
+ A failure in those packages is yours to fix under the self-fix bound even when an earlier batch caused it: the one exception to the rules below, in the self-fix bound and in the report's `status`, that leave such a failure to that gate.
+ 
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 93071d37a..3b34030b2 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -86,7 +86,7 @@ Each tier's stderr summary line shows its slot wait as wait and its run time wit
+ Without --gate the scope is the explicit <targets>, --all, --card <id>, --base <rev>, or the diff from the merge base with the pair's parent branch.
+ Arguments after "--" fill each tier's {args}.
+ A --filter among them is ANDed with the tier's filter where the tier's command holds {filter}.
+---guards, and a narrower scope while ` + keyName(scoperKey) + ` is go, also run the //lym:guard tests outside the scope; --card adds tier-skipped ones.
++--guards, and a narrower scope while ` + keyName(scoperKey) + ` is go bar a --gate card call's, also run the //lym:guard tests outside the scope.
+ 
+ Examples:
+ 
+@@ -122,7 +122,7 @@ Examples:
+ 	testCmd.Flags().StringVar(&gate, "gate", "", "key of "+keyName(gatesKey)+" whose tiers and scope the call runs; goes with none of --tier, --upto, --all and --base")
+ 	testCmd.Flags().IntSliceVar(&tiers, "tier", nil, "tier number to run; repeatable, default 0")
+ 	testCmd.Flags().IntVar(&upto, "upto", 0, "run every declared tier numbered 0 through N but the manual ones")
+-	testCmd.Flags().StringArrayVar(&cards, "card", nil, "plan card id whose packages, and the packages that depend on them, are the scope; under --gate batch a tier above tier0 that does not cover tier0 runs the cards' packages alone; repeatable")
++	testCmd.Flags().StringArrayVar(&cards, "card", nil, "plan card id whose packages, and the packages that depend on them, are the scope; under --gate card every tier runs the cards' packages alone with no guard step; under --gate batch a tier above tier0 that does not cover tier0 runs the cards' packages alone; repeatable")
+ 	testCmd.Flags().BoolVar(&mainPackages, gateslot.MainPackagesFlag, false, "with --card under the go scoper, add every package main of tier0's module to the scope")
+ 	testCmd.Flags().StringVar(&base, "base", "", "revision whose diff to the working tree is the scope")
+ 	testCmd.Flags().BoolVar(&all, "all", false, "run every tier over its all_targets")
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 5134692a2..a7cef2840 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -148,9 +148,11 @@
+ // Under the `go` scoper a computed or `--base` scope is `impactset.DeriveTargets` of the base-to-working-tree diff.
+ // It falls back to whole wherever the derivation does, naming the reason on stderr.
+ // A `--card` scope is the cards' packages and, per module, every package whose build or tests reach one of them.
+-// So a test outside the cards that asserts on what they change runs at the card's gate;
++// So a test outside the cards that asserts on what they change runs in the same call;
+ // a module `go list` cannot list keeps the cards' packages alone, which the call names on stderr.
+ // With `--main-packages` it also holds every `package main` package of tier0's module.
++// Under `--gate card` every listed tier runs the cards' packages alone, and the call plans no guard step.
++// It says so on stderr, since a `--gate batch` call over the cards runs the dependent packages and the guard step.
+ // Under `--gate batch` only tier0, and a listed tier that covers it, run that scope.
+ // Each other listed tier runs the cards' packages alone, with the main packages when asked,
+ // and the call names it on stderr.
+@@ -235,7 +237,7 @@
+ // # Guard step
+ //
+ // The verb runs the guard step after the listed tiers when given `--guards`.
+-// Under the `go` scoper it also runs after any computed, `--base` or `--card` scope.
++// Under the `go` scoper it also runs after any computed, `--base` or `--card` scope, bar a `--gate card` call's.
+ // It covers the module's `//lym:guard` tests outside the scope, so a narrower gate keeps full guard coverage.
+ // It also covers a scope package's guard test whose tier no listed tier is or covers, which the listed runs skip:
+ // under `--card` for the cards' scope, and under a computed or `--base` scope for each base's impacted set and tiers.
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 6de3b1960..78aea959c 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -74,6 +74,7 @@ type scope struct {
+ 	// A tier it does not name takes whole and modules.
+ 	tiers map[int]tierScope
+ 	// guardStep means the scope form plans a guard step: a computed, --base or --card scope under the go scoper.
++	// A --card scope under the card key plans none.
+ 	guardStep bool
+ 	// guardDir is the run directory of that guard step, relative to the worktree root.
+ 	// Empty means the directory of each guard group's own tier.
+@@ -169,7 +170,8 @@ func skippedInside(cfg gateslot.Config, numbers []int, inside map[string][]impac
+ // It leaves the guard tests to the module scan, as a whole tier does.
+ // A set that cannot be narrowed falls back to whole, naming the reason on request.stderr.
+ // A --card scope is the cards' packages per module.
+-// It holds every package of that module whose build or tests reach one of them too.
++// Under the card key it holds them alone at every tier, plans no guard step and says so on request.stderr.
++// Otherwise it holds every package of that module whose build or tests reach one of them too.
+ // With request.mainPackages it also holds every package main of tier0's module, listed once.
+ // Under the batch key, each listed tier above tier0 that does not cover tier0 runs the cards' packages alone.
+ // A tier that runs whole is not narrowed.
+@@ -239,15 +241,24 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 				return scope{}, fmt.Errorf("gate test: --%s cannot list the main packages of the module at %s: %w; way forward: fix the module until \"go list ./...\" succeeds there, then re-run the same command", gateslot.MainPackagesFlag, mainsDir, err)
+ 			}
+ 		}
++		// The batch key's call after the batch's last card runs the dependent packages and the guard step,
++		// so the card key's call leaves both to it.
++		ownOnly := request.gate == gateslot.CardGateKey
+ 		modules := make([]moduleTargets, len(cardModules))
+ 		own := make([]moduleTargets, len(cardModules))
+ 		for i, module := range cardModules {
+-			modules[i] = moduleTargets{dir: module.Dir, targets: cardDependents(ctx, root, module, request.stderr)}
++			modules[i] = moduleTargets{dir: module.Dir, targets: slices.Clone(module.Packages)}
++			if !ownOnly {
++				modules[i].targets = cardDependents(ctx, root, module, request.stderr)
++			}
+ 			own[i] = moduleTargets{dir: module.Dir, targets: slices.Clone(module.Packages)}
+ 		}
+ 		modules = withMainPackages(modules, mainsDir, mains)
+ 		own = withMainPackages(own, mainsDir, mains)
+-		sc := scope{form: form, modules: modules, guardStep: true, guardDir: tier0.Dir, tagTiers: tagTiers(cfg, root, modules)}
++		sc := scope{form: form, modules: modules, guardStep: !ownOnly, guardDir: tier0.Dir, tagTiers: tagTiers(cfg, root, modules)}
++		if ownOnly {
++			printLine(request.stderr, fmt.Sprintf("gate test: --gate %s runs the cards' packages alone and no guard step; --gate %s runs the packages that depend on them and the guard step", request.gate, gateslot.BatchGateKey))
++		}
+ 		ownTiers := ownPackageTiers(cfg, request)
+ 		var ownSkip []string
+ 		sc.changed, sc.changesRead = cardChanges(ctx, location, root)
+@@ -325,7 +336,7 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ }
+ 
+ // cardDependents returns module's packages and every package of that module whose build or tests reach one of them.
+-// A test outside the cards' packages that asserts on what a card changes then runs at the card's own gate.
++// A test outside the cards' packages that asserts on what a card changes then runs in the same call.
+ // When the module's packages cannot be listed it returns the cards' packages alone.
+ // It then names the narrowing and its cause in the log and on stderr.
+ func cardDependents(ctx context.Context, root string, module planparser.ModulePackages, stderr io.Writer) []string {
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 779d6f75b..58ec95cde 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -530,7 +530,7 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		f.wantArgs(t, f.gate(t, f.pair, nil, "--card", "1", "--tier", "1"), scoped, []string{"."}, guardInvocation)
+ 	})
+ 
+-	t.Run("--gate batch runs tier1 over the cards' and main packages alone, with their own watch skip, and its guard step takes a dependent's tier1 guard, unless tier1 covers tier0", func(t *testing.T) {
++	t.Run("--gate batch runs tier1 over the cards' and main packages alone, with their own watch skip, and its guard step takes a dependent's tier1 guard, unless tier1 covers tier0; --gate card runs every tier over the cards' packages alone and no guard step", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScopesHub(t)
+ 		// A watched test runs when its own file changed, so this file sits at the merge base.
+@@ -569,7 +569,7 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		if want := "gate test: --gate batch runs tier1 over the cards' packages alone, not the packages that depend on them"; !strings.Contains(batch.stdout.String(), want) {
+ 			t.Errorf("stdout = %q; want it to hold %q", batch.stdout.String(), want)
+ 		}
+-		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "card", "--card", "1"), scoped, nested, scoped, nested, guardInvocation)
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "card", "--card", "1"), []string{"./lib"}, []string{"."}, []string{"./lib"}, []string{"."})
+ 
+ 		writeCardKeys(true)
+ 		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "batch", "--card", "1"), scoped, nested, guardInvocation)
+@@ -617,7 +617,7 @@ func TestGateTest_Scopes(t *testing.T) {
+ 
+ 		// The card scope leaves heldpkg out, so only the guard step could run its held guard.
+ 		skip := "^(TestHeld|TestLandingGuard)$"
+-		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "card", "--card", "1"),
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "batch", "--card", "1"),
+ 			[]string{"./lib", "./user", "-skip", skip}, []string{".", "-skip", skip}, guardInvocation)
+ 
+ 		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "upkeep", "./heldpkg"), []string{"./heldpkg", "-skip", "^(TestLandingGuard)$"})
+@@ -738,7 +738,7 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		f.wantArgs(t, f.gate(t, f.prime, nil, "--card", "1"), []string{"./watched"}, guardInvocation)
+ 	})
+ 
+-	t.Run("--card vets a card's packages per module under the tag of a tier that adds a file to one, between the listed tier and the guard step", func(t *testing.T) {
++	t.Run("--card vets a card's packages per module under the tag of a tier that adds a file to one, between the listed tier and the guard step, and under --gate card too", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScopesHub(t)
+ 		f.edit(t, "lib/use_test.go", fmt.Sprintf(tier1File, "One"))
+@@ -750,6 +750,7 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		if want := "gate test: tier1, tier2, tier3, tier5, tier6, tier7" + notRunSuffix + "\n"; !strings.Contains(g.stdout.String(), want) {
+ 			t.Errorf("stdout = %q; want the line %q, which names tier1 since its vet run does not run the tier", g.stdout.String(), want)
+ 		}
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "card", "--card", "1"), []string{"./lib"}, []string{"."}, []string{"vet", "-tags", "tier1", "./lib"}, []string{"vet", "-tags", "tier1", "."})
+ 		f.requireFree(t)
+ 	})
+ 
+@@ -826,18 +827,24 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "card"), `"card"`, "--card <id>", "way forward")
+ 	})
+ 
+-	t.Run("--gate with scope card runs the --card packages and records the key", func(t *testing.T) {
++	t.Run("--gate card runs the cards' packages alone with no guard step, says so and records the key", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScopesHub(t)
+ 		f.edit(t, "docs/note.md", "a dirtying note\n")
+ 		g := f.gate(t, f.pair, nil, "--gate", "card", "--card", "1")
+-		f.wantArgs(t, g, []string{"./lib", "./user"}, []string{"."}, guardInvocation)
++		f.wantArgs(t, g, []string{"./lib"}, []string{"."})
+ 		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "card" || run.GateKey != "card" {
+ 			t.Errorf("tier0 run record = %+v; want the card scope form and gate key card", run)
+ 		}
++		if want := "gate test: --gate card runs the cards' packages alone and no guard step; --gate batch runs the packages that depend on them and the guard step\n"; !strings.Contains(g.stdout.String(), want) {
++			t.Errorf("stdout = %q; want the line %q", g.stdout.String(), want)
++		}
+ 		if want := "gate test: tier1, tier2, tier3, tier5, tier6, tier7" + notRunSuffix + "\n"; !strings.Contains(g.stdout.String(), want) {
+ 			t.Errorf("stdout = %q; want the line naming every declared tier the pass did not run, %q", g.stdout.String(), want)
+ 		}
++		// A tree of its own, so the previous green run is not carried over it.
++		f.edit(t, "lib/lib.go", "package lib\n\nfunc One() int { return 4 }\n")
++		f.wantArgs(t, f.gate(t, f.pair, nil, "--gate", "card", "--card", "1", "--guards"), []string{"./lib"}, []string{"."}, guardInvocation)
+ 	})
+ 
+ 	t.Run("--card with --main-packages adds the module's main packages to the card's packages", func(t *testing.T) {
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 2e4e31d20..80f3d9b4d 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -518,7 +518,7 @@ func decodeGates(entries map[string]yaml.Node) (map[string]GateKey, error) {
+ 		}
+ 		switch key.Scope {
+ 		case scopeCard:
+-			if name != cardGateKey && name != BatchGateKey {
++			if name != CardGateKey && name != BatchGateKey {
+ 				return nil, guidedError{fmt.Errorf("config key %q: scope card is only for the card and batch keys; fix it with \"lym config gate\" from the prime%s", path, roleClause)}
+ 			}
+ 		case scopeDiff, scopeAll, ScopeMarked:
+@@ -533,7 +533,7 @@ func decodeGates(entries map[string]yaml.Node) (map[string]GateKey, error) {
+ 			}
+ 		}
+ 		if key.Fixer != "" {
+-			if name != cardGateKey {
++			if name != CardGateKey {
+ 				return nil, guidedError{fmt.Errorf("config key %q: a fixer is only for the card key, since only its agent call hands a red verdict to a fixer; remove fixer from that key with \"lym config gate\" from the prime%s", path+".fixer", roleClause)}
+ 			}
+ 			if _, err := modelspec.Parse(key.Fixer); err != nil {
+diff --git a/internal/gateslot/priority.go b/internal/gateslot/priority.go
+index 5a9d92e77..3e85b390a 100644
+--- a/internal/gateslot/priority.go
++++ b/internal/gateslot/priority.go
+@@ -33,9 +33,6 @@ const (
+ 	PriorityLockHolder
+ )
+ 
+-// batchGateKey is the name of the gate.yaml key that runs a batch's gate.
+-const batchGateKey = "batch"
+-
+ // SlotPriority returns the priority a call of the gate key key takes its slots with.
+ // A call whose run holds a parent lock comes first, whatever its key.
+ // A call of the card or batch key comes next, and every other call, one with no key included, comes last.
+@@ -43,7 +40,7 @@ func SlotPriority(key string, holdsParentLock bool) Priority {
+ 	switch {
+ 	case holdsParentLock:
+ 		return PriorityLockHolder
+-	case key == cardGateKey || key == batchGateKey:
++	case key == CardGateKey || key == BatchGateKey:
+ 		return PriorityImplementer
+ 	default:
+ 		return PriorityOther
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 405a81d9c..ae4154324 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -15,7 +15,7 @@ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may ad
+ tiers: {}
+ 
+ # gate.gates maps a gate key to the tiers that site runs and the scope it runs them over, written {tiers: [<n>...], scope: card|diff|all|marked}.
+-# The keys lym reads: card and batch (scope card, the cards' packages and the packages that depend on them; a batch tier above tier0 that does not cover tier0 runs the cards' packages alone), webster, parent-align, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it), webster-fix, darn-write, code-burler-fix, harden-burler-fix, harden-live and pr-review (scope diff, the diff from the merge base), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
++# The keys lym reads: card and batch (scope card: card runs the cards' packages alone and no guard step; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, parent-align, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it), webster-fix, darn-write, code-burler-fix, harden-burler-fix, harden-live and pr-review (scope diff, the diff from the merge base), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
+ # Under the go scoper a Go test marked //lym:only <key>... runs only in a --gate call whose key the marker names, and a call without --gate; every other key's call skips it.
+ # Scope marked runs only the tests marked for the key, each under its file's tier whatever tiers the key lists, so gate.gates.upkeep needs no tier1 to run marked tier1 tests; a manual tier's marked tests run only when the key lists that tier or one that covers it; a marked test of a manual tier the key names in neither way or of a tier the hub does not declare, and a key no test is marked for, refuse the call.
+ # The two harden keys name tier 0, the tier a key may name before the hub declares more, so a hardener run needs no gate write; a hub whose live tests sit in a higher tier may point harden-live at one tier below tier3, since the run's concurrent copies call runs that same key.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index b2fb4afc3..0a096fc2d 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -121,8 +121,8 @@ type GateKey struct {
+ 	Fixer string `yaml:"fixer"`
+ }
+ 
+-// cardGateKey is the name of the gate.yaml key that runs a card's gate, the one key whose agent call may hold a fixer.
+-const cardGateKey = "card"
++// CardGateKey is the name of the gate.yaml key that runs a card's gate, the one key whose agent call may hold a fixer.
++const CardGateKey = "card"
+ 
+ // BatchGateKey is the name of the gate.yaml key that runs an implementer batch's gate over the batch's cards.
+ const BatchGateKey = "batch"
+@@ -154,7 +154,7 @@ const (
+ )
+ 
+ // goReadGates are the gate keys the Go verify sites read, in the order TiersValue lists them.
+-var goReadGates = []string{"card", BatchGateKey, "webster", "parent-align", "finalize", "adopt", "webster-fix", "darn-write", "code-burler-fix", "harden-burler-fix", "harden-live", "pr-review"}
++var goReadGates = []string{CardGateKey, BatchGateKey, "webster", "parent-align", "finalize", "adopt", "webster-fix", "darn-write", "code-burler-fix", "harden-burler-fix", "harden-live", "pr-review"}
+ 
+ var (
+ 	tierKeyPattern   = regexp.MustCompile(`^tier(0|[1-9][0-9]*)$`)
+diff --git a/internal/runplan/cardgate.go b/internal/runplan/cardgate.go
+index 55a6b71e7..16995c0f6 100644
+--- a/internal/runplan/cardgate.go
++++ b/internal/runplan/cardgate.go
+@@ -25,7 +25,7 @@ func CardPointerPath(c planparser.Card, planDirDisplay string) string {
+ // The call also runs the lint steps that the `card` key lists.
+ // It refuses, with the config's way forward, a hub whose `card` list the config does not hold.
+ func CardGateCommand(card planparser.Card, gate gateslot.Config) ([]string, error) {
+-	call, err := gate.AgentGateCall("card", card.ID())
++	call, err := gate.AgentGateCall(gateslot.CardGateKey, card.ID())
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/weaverengine/strand.go b/internal/weaverengine/strand.go
+index 9de92ba86..aab93383c 100644
+--- a/internal/weaverengine/strand.go
++++ b/internal/weaverengine/strand.go
+@@ -21,9 +21,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+-// gateKeyCard is the gate key a batch attempt's per-card gates render their calls from.
+-const gateKeyCard = "card"
+-
+ // batchGateAttempts is the re-prompt budget of each of a batch attempt's own gate entries.
+ const batchGateAttempts = 3
+ 
+@@ -110,7 +107,7 @@ func batchGateCalls(geom Geometry, cards []planparser.Card, last bool) ([]string
+ 	calls := make([]string, 0, len(cards)+1)
+ 	ids := make([]string, 0, len(cards))
+ 	for _, card := range cards {
+-		call, err := cfg.GateCall(gateKeyCard, card.ID())
++		call, err := cfg.GateCall(gateslot.CardGateKey, card.ID())
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -139,7 +136,7 @@ func batchGateSpec(geom Geometry, cards []planparser.Card, last bool, rowGates s
+ 	for i, call := range calls {
+ 		name := gateslot.BatchGateKey
+ 		if i < len(cards) {
+-			name = gateKeyCard + " " + cards[i].ID()
++			name = gateslot.CardGateKey + " " + cards[i].ID()
+ 		}
+ 		spec = append(spec, shuttleengine.GateEntry{Name: name, Gate: batchGateClosure(geom, name, call), Attempts: batchGateAttempts})
+ 	}
+diff --git a/internal/webstercli/beginbatch.go b/internal/webstercli/beginbatch.go
+index 857711d23..1fc05fa7d 100644
+--- a/internal/webstercli/beginbatch.go
++++ b/internal/webstercli/beginbatch.go
+@@ -61,7 +61,7 @@ func (c *websterCLI) beginDeps(plan *planparser.Plan, batches []batcher.Batch, s
+ // cardFixerOn reports whether a failed card gate call goes through a cold fixer first:
+ // the pair has a slug and the gate config's `card` key carries a non-empty `fixer`.
+ func cardFixerOn(gate gateslot.Config, slug string) bool {
+-	key, found := gate.Gates["card"]
++	key, found := gate.Gates[gateslot.CardGateKey]
+ 	return slug != "" && found && key.Fixer != ""
+ }
+ 
+@@ -73,7 +73,7 @@ func (c *websterCLI) loadGateConfig() (gateslot.Config, error) {
+ 	if err != nil {
+ 		return gateslot.Config{}, err
+ 	}
+-	for _, name := range []string{"card", gateslot.BatchGateKey} {
++	for _, name := range []string{gateslot.CardGateKey, gateslot.BatchGateKey} {
+ 		if _, err := gate.TierList(name); err != nil {
+ 			return gateslot.Config{}, err
+ 		}
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index d1b8ad00a..84f1cb389 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -123,6 +123,7 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+ 
+ - A test that reads repository files outside its own package directory carries `//lym:guard`.
+   The marker sits directly above the test's `func Test…` line, the way `//testtiming:keep` sits above a kept test.
++- The `card` gate key's call plans no guard step: the `batch` key's call after the batch's last card runs it.
+ - A narrowed gate's guard step runs every marked test by name under its file's tier, whatever the impacted set.
+   A guard's result depends on files no import edge names.
+   It runs a marked test inside the impacted set too when no listed tier is or covers that test's tier.
