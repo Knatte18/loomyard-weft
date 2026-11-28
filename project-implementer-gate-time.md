@@ -1,9 +1,9 @@
 # P8 Webster and Weaver spend less of their row in gate runs
 
-Rendered 2026-11-28 18:57 UTC; every age below is as of then.
+Rendered 2026-11-28 19:01 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`implementer-gate-time`](design-implementer-gate-time.md) · Age 6h · Owner `neve`
+[`implementer-gate-time`](design-implementer-gate-time.md) · Age 7h · Owner `neve`
 
 ## Aim (operator, 2026-11-28)
 
