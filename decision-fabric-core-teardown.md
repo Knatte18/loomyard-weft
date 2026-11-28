@@ -315,6 +315,18 @@ Decision: Every part shrinks the fabric test code it touches, with no fixed targ
 
 Rationale: The operator has asked several times to cut fabric's test suite, and agents have always answered that every test is needed. Fabric's tests are 1.6 times its production code, and their size is what makes the gates slow.
 
+### Added after Discussion (parent, 2026-11-28): Card 03 remove-rule keeps the local steps before the teardown-child hand-off
+
+Decision: Card 03 (03-remove-rule): only the workspace regeneration runs after the rule ends. The ActionRefDelete runner of the local task branch first runs removeAfterTeardownHook, then the refill check when the pair had a registered task worktree, then deleteWarpBranch; the rule lists that action only when the sibling removal did not leave the sibling worktree on disk. Outside local mode the SeamTeardownChild runner does the failed-push record clears, dropHeldRecordsRef and the housekeeping (housekeepHook, then housekeepStores) before it hands the job to the teardown hold; in local mode, which lists no seam call, the engine does the clears and the ref drop after runRule and runs no housekeeping. strayErr stays as written. TestRemove_Snapshot adds that a hook set through SetHousekeepHookForTest fires before the one set through SetTeardownChildReadHookForTest.
+
+Rationale: Plan-Review round 3 finding F26: today remove.go runs these steps before hold.finish, under the teardown lock; after the hand-off they would run unlocked and race the detached child, and the refill check would move after the task-branch delete.
+
+### Added after Discussion (parent, 2026-11-28): Card 02 teardown-child-rule keeps the task-branch delete when only the records store has no origin
+
+Decision: Card 02 (02-teardown-child-rule): with no origin remote on the records store, or with no records tip (the branch is neither local nor on origin), the rule lists no records step (no branch push, tag, tag push or records delete), records today's skip reason in the no-origin case, and goes on to the DeleteTaskOnOrigin bullet, which applies unchanged. The removal-list bullet says the same. TestTeardownChild adds two rows: a removal with delete_task_on_origin whose records store has no origin still lists the task branch's delete, and one whose records tip is empty lists that delete and no records action.
+
+Rationale: Plan-Review round 3 finding F27: today remoteteardown.go skips only the records steps in these cases and still runs deleteTaskBranchOnOrigin.
+
 ## Constraints
 
 - `PATTERN-fabric-boundary`: only `internal/fabricengine` runs git on warp or weft; destructive primitives only in `internal/fabricengine/destroy.go`; store gc only in `housekeeping.go`; the bare-side vocabulary owner set gains the new packages.
