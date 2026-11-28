@@ -1,6 +1,6 @@
 # Released tasks start in a queue order the board shows and the operator can change
 
-`release-order-queue` · Task · feature, board, dobby
+`release-order-queue` · Task · feature, board, dobby · starting · Worktree-Create
 
 ## Seen (operator, 2026-11-28)
 
