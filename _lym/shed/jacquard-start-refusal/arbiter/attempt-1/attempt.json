@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-28T20:43:25.817549743+01:00",
+  "deadline": "2026-11-28T21:13:25.817549743+01:00",
+  "strand_guid": "51bfc5510a4668ecafecfd5224b29879",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/jacquard-start-refusal/_lym/shed/jacquard-start-refusal/drive-reports/drive-envelope-20261128-204325-6f92.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/jacquard-start-refusal/_lym/shed/jacquard-start-refusal/drive-reports/drive-report-20261128-204325-2712.md",
+  "snapshot": {
+    "head": "a327de291ec54802afd673a0e8b988ec66895d2b",
+    "branch": "jacquard-start-refusal",
+    "dirty": {}
+  }
+}

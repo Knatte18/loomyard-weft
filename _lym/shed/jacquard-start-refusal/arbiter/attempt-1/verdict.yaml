@@ -1,0 +1,19 @@
+verdict: hand-on
+reason: |-
+  The stop is a round-1 decision escalation at Code-Bouncer. Its one decision finding, F3, says the Record-Seed Stuck recoveries are not exercised through the resume.
+  The record already asks for that coverage. The board entry's Delivers clause says the recoveries "work end to end". The decision record's D4 acceptance criteria ask that a tapestry run Stuck at Record-Seed "runs Discussion on resume", and that a re-seeded jacquard run "runs Discussion after lym loom start and lym loom resume".
+  TestRecordSeedStuck_RecoveriesMoveTheRunOntoDiscussion (internal/loomcli/jacquardrecord_integration_test.go:237) stops at Discussion-Write before the resume.
+  The tier-2 smoke fixtures (smoke_test.go, with the providerless shuttle config) already show Discussion-Write becoming the current producer, so option (a) can be built and adds only a test.
+  That is within scope, and my ruling was `continue --in-scope F3`. The round's BLOCKING findings F1 and F2 are resolved in the ledger, and round 1 is below the hard cap.
+  The verb refused: "loom: circling continue: a decision is already recorded for the escalated round at Code-Bouncer; way forward: the decision for this round is recorded and stays; run \"lym loom resume\" in the task worktree to resume the run".
+  The file _lym/reviews/code/round-1-circling-decision.md already holds `decision: accept, cause: decision, settled: false, automatic: false`. It was written at 20:43:47, 22 seconds after this arbiter attempt spawned (20:43:25) and before my call. Another session recorded it, not this arbiter.
+  I made no commit and changed nothing else.
+verbs:
+  - |-
+    lym loom circling continue jacquard-start-refusal --in-scope F3
+question: |-
+  Round 1 of Code-Review for jacquard-start-refusal already holds an `accept` decision. It is in _lym/reviews/code/round-1-circling-decision.md, written at 20:43:47 by a session other than the arbiter. So my `lym loom circling continue jacquard-start-refusal --in-scope F3` was refused.
+  The accept ends the review segment with F3 open. F3 says the Record-Seed Stuck recoveries are not driven through `lym loom resume`.
+  The record asks for that coverage: the Delivers clause says "work end to end", and the D4 acceptance criteria say the run "runs Discussion on resume".
+  The test would sit at tier 2, using the tmux smoke fixtures and the providerless shuttle config, because tier 1 cannot drive a resume.
+  Do you keep that accept and leave the gap, perhaps filed as a board note for a later test-coverage task? Or do you withdraw it so that `continue --in-scope F3` hands the tier-2 resume test to the next round's fixer?
