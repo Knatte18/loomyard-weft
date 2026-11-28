@@ -1,6 +1,6 @@
 # PR-Review session tests drive pullrequest.Client over a recorded GitHub stand-in instead of prkit.API
 
-`pr-review-github-recorded` · Task · enhancement, testkit, landing · running · Code-Burler-Review
+`pr-review-github-recorded` · Task · enhancement, testkit, landing · running · Code-Burler-Fix
 
 ## Seen
 
