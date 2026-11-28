@@ -3,7 +3,7 @@
 Rendered 2026-11-28 19:53 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 7h · Owner `neve`
+[`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 8h · Owner `neve`
 
 ## Aim (operator, 2026-11-28)
 
