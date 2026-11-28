@@ -9,6 +9,7 @@ Depends on: [`weaver-batch-profile`](design-weaver-batch-profile.md)
 The bench of 2026-11-28 (`docs/research/weaver/bench-2026-11-28/report.md`) ran one plan, board-viewer-server, and was ended there on the operator's word.
 Weaver took 114m29s and $11.39 against Webster's 97m20s and $12.28, with batches grown up to 401k on Sonnet.
 Webster forks start at 102k to 112k, which made one card per batch dear there; a Weaver batch session started at about 15k.
+Each Weaver batch is a fresh session that loads the implementer role's skills and the hub's language skills, which a Webster fork inherits.
 
 ## Idea
 
@@ -29,5 +30,5 @@ Beside the first bench's numbers, report for each run:
 - wall time and dollars;
 - review findings;
 - per card: attempts, ladder climbs, turns and gate runs;
-- per batch: start context, peak context and the tokens spent reading code, so code read again across batches shows;
+- per batch: start context, the tokens its skill loads cost, peak context, and the tokens spent reading code, so code read again across batches shows;
 - how many Haiku batches passed 100k context, and what they cost against those under it.
