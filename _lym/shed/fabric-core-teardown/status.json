@@ -1,14 +1,22 @@
 {
-  "current_producer": "",
+  "current_producer": "Jacquard",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "",
-    "last": "",
+    "now": "Jacquard",
+    "last": "Motif → skipped",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Motif",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-11-28T19:48:30Z",
+      "reason": "the board entry is flagged discussed: its stored decision record is the run's, so the block's Discussion is passed over"
+    }
+  ],
   "product": {
     "slug": "fabric-core-teardown",
     "parent": "main",
