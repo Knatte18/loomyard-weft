@@ -1,23 +1,23 @@
 # Card 2 — teardown-child-rule
 
 **Create:**
-- `plan:internal/fabriccore#ActionTagPush` -> `const ActionTagPush ActionKind = "tag_push"`
-- `plan:internal/fabriccore#FieldArchiveTags` -> `const FieldArchiveTags Field = "archive_tags"`
-- `plan:internal/fabriccore#FieldTeardownOrigin` -> `const FieldTeardownOrigin Field = "teardown_origin"`
-- `plan:internal/fabriccore#FieldTeardownAncestry` -> `const FieldTeardownAncestry Field = "teardown_ancestry"`
-- `plan:internal/fabriccore#FieldTeardownDeletes` -> `const FieldTeardownDeletes Field = "teardown_deletes"`
-- `plan:internal/fabriccore#SeamDiscardOrigin` -> `const SeamDiscardOrigin = "discard_origin"`
-- `plan:internal/fabriccore#TeardownFacts` -> `type TeardownFacts struct`
-- `plan:internal/fabriccore#TeardownSide` -> `type TeardownSide struct`
-- `plan:internal/fabriccore#OwedTagPushes` -> `func OwedTagPushes(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#TeardownChild` -> `func TeardownChild(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#TeardownResult` -> `func TeardownResult(snapshot Snapshot) TeardownOutcome`
-- `plan:internal/fabriccore_test#TestTeardownChild` -> `func TestTeardownChild(t *testing.T)`
-- `plan:internal/fabriccore_test#TestTeardownResult` -> `func TestTeardownResult(t *testing.T)`
-- `plan:internal/fabricengine#RemoteTeardownSnapshotForTest` -> `func RemoteTeardownSnapshotForTest(l *lymcwd.Location, job fabriccore.TeardownJob) (fabriccore.Snapshot, error)`
-- `plan:internal/fabricengine#teardownChildReadHook` -> `var teardownChildReadHook func()`
-- `plan:internal/fabricengine#SetTeardownChildReadHookForTest` -> `func SetTeardownChildReadHookForTest(hook func()) (restore func())`
-- `plan:internal/fabricengine#pushOwedTagsByRule` -> `func pushOwedTagsByRule(rec *Mutations, l *lymcwd.Location, job fabriccore.TeardownJob, sleep func(time.Duration)) error`
+- `internal/fabriccore#ActionTagPush`
+- `internal/fabriccore#FieldArchiveTags`
+- `internal/fabriccore#FieldTeardownOrigin`
+- `internal/fabriccore#FieldTeardownAncestry`
+- `internal/fabriccore#FieldTeardownDeletes`
+- `internal/fabriccore#SeamDiscardOrigin`
+- `internal/fabriccore#TeardownFacts`
+- `internal/fabriccore#TeardownSide`
+- `internal/fabriccore#OwedTagPushes`
+- `internal/fabriccore#TeardownChild`
+- `internal/fabriccore#TeardownResult`
+- `internal/fabriccore_test#TestTeardownChild`
+- `internal/fabriccore_test#TestTeardownResult`
+- `internal/fabricengine#RemoteTeardownSnapshotForTest`
+- `internal/fabricengine#teardownChildReadHook`
+- `internal/fabricengine#SetTeardownChildReadHookForTest`
+- `internal/fabricengine#pushOwedTagsByRule`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`
