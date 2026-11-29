@@ -264,6 +264,33 @@
       "cardShas": [
         "e5b2dd11132ae43c7c5c4d681f66cd50cb90a705"
       ]
+    },
+    "8": {
+      "slug": "workspace-content-seam",
+      "cards": [
+        "08-workspace-content-seam"
+      ],
+      "cardHashes": {
+        "08-workspace-content-seam": "549c51698866b1778cfa47003e12c6aa9cffc9ad424ea272354e72bcf89b3de8"
+      },
+      "startSha": "e5b2dd11132ae43c7c5c4d681f66cd50cb90a705",
+      "kind": "strand",
+      "spawnedAt": "2026-11-29T08:16:24Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-workspace-content-seam",
+        "status": "done",
+        "head_sha": "11fcf90405b92474bae0bca611ac7cd3cd5a659f",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go",
+          "internal/fabricengine/hubworkspace.go",
+          "internal/fabricengine/hubworkspace_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "11fcf90405b92474bae0bca611ac7cd3cd5a659f"
+      ]
     }
   },
   "attempts": [
@@ -336,6 +363,16 @@
       "strandName": "ly:weaver-bench-revised-b2:weaver",
       "outcome": "done",
       "beganAt": "2026-11-29T08:07:25Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b2/_lym/weaver/reports/08-workspace-content-seam-a1.yaml",
+      "strandGuid": "0716af2209f8cbd9bfdb6b30a9d12ecd",
+      "strandName": "ly:weaver-bench-revised-b2:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-29T08:16:24Z"
     }
   ],
   "batchEnds": {
@@ -345,7 +382,8 @@
     "4": "33a4724dd4ccb49706a07973df35837a7f05cc1b",
     "5": "7374a05fd2cb21c03c6f41fdf41d628f6d90e46d",
     "6": "edc8d6d506e06b4df269f2857e71f7be04bd7c32",
-    "7": "e5b2dd11132ae43c7c5c4d681f66cd50cb90a705"
+    "7": "e5b2dd11132ae43c7c5c4d681f66cd50cb90a705",
+    "8": "11fcf90405b92474bae0bca611ac7cd3cd5a659f"
   },
-  "lastEnd": "e5b2dd11132ae43c7c5c4d681f66cd50cb90a705"
+  "lastEnd": "11fcf90405b92474bae0bca611ac7cd3cd5a659f"
 }

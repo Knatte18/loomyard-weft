@@ -73,3 +73,11 @@ writeAttachTask became writeWorktreeTasks, which writes reed attach and board op
 Card 9 must not put beam start into a worktree tasks.json: the card's tests assert exactly two tasks there.
 Two tests the card did not list asserted a single task and were updated: TestWriteConfigFallsBackToBareName and TestWriteConfigLeavesUndecodableSettingsAlone.
 The card gate's summary line printed "118 failed" with exit 0 and no FAIL line in the output; judge a gate by its exit code and the FAIL lines in its stdout.
+
+## Batch 08-workspace-content-seam, attempt 1
+
+Card 8 added fabricengine.WorkspaceContent and InstallWorkspaceContent; vscode.BuildWorkspace takes a members map and splices it after settings.
+InstallWorkspaceContent has no production caller until card 9 installs the ide hook from cmd/lym, so cmd/lym/testonlycode_linux_test.go lists it; card 9 must remove that entry.
+regenerateHubWorkspace now builds every file before its first write; a hook refusal writes nothing.
+The card gate's summary printed failures with exit 0; judge by the --- FAIL and ^FAIL lines in the stdout file.
+The tier1 regeneration tests run only in the batch gate, not the card gate.

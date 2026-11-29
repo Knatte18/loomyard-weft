@@ -1,0 +1,8 @@
+status: OK
+head_sha: 11fcf90405b92474bae0bca611ac7cd3cd5a659f
+journal: |
+  Card 8 added fabricengine.WorkspaceContent and InstallWorkspaceContent; vscode.BuildWorkspace takes a members map and splices it after settings.
+  InstallWorkspaceContent has no production caller until card 9 installs the ide hook from cmd/lym, so cmd/lym/testonlycode_linux_test.go lists it; card 9 must remove that entry.
+  regenerateHubWorkspace now builds every file before its first write; a hook refusal writes nothing.
+  The card gate's summary printed failures with exit 0; judge by the --- FAIL and ^FAIL lines in the stdout file.
+  The tier1 regeneration tests run only in the batch gate, not the card gate.
