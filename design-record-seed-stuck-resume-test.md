@@ -1,6 +1,6 @@
 # Drive the Record-Seed Stuck recoveries through loom resume in a tier-2 test
 
-`record-seed-stuck-resume-test` · Task · enhancement, loom · running · Record-Write
+`record-seed-stuck-resume-test` · Task · enhancement, loom · running · Darn-Write
 
 Seen in jacquard-start-refusal, Code-Review round 1, finding F3, accepted as a gap.
 Its Delivers clause and D4 ask that a tapestry run, and a jacquard run re-seeded as tapestry, each run Discussion on resume.
