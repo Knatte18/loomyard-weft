@@ -330,7 +330,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the teardown part's tree, with the installer and the shed adapter\nDelivers: the rules of merge, mergeguards, mergelifecycle, mergestate, mergestateactive, mergestage, mergepaths, mergeerrors, midmerge, handover, takeover, takeoverwrite, integrateweft, taskpatch and taskbranchdiscard in internal/fabriccore; the shedengine.Status and shedengine.Takeover uses cut: OriginParentRunStatus and OriginBattenStatus return bytes and found, their callers decode through shed, ReadUpstreamTakeover and the result types that carried shedengine.Takeover carry fabric's own takeover entry of machine, subject and time filled by the seam's decoder, and the takeover write stays a state.WriteJSON patch of the one takeover key; the shed-module test written against today's code before the cut that pins the takeover write's status bytes, an undeclared key included, and the JSON-key parity of fabric's and shed's takeover types; the D12 moves of handover, takeoverrun and rejectedtakeover's shed tests to the shed module. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: fabric's takeover entry type in internal/fabriclayout and the takeover decoder seam\n\nThe part changes these packages:\n\n- internal/fabricengine (about 3000 changed lines)\n- internal/fabriccore (about 2200 changed lines)\n- internal/fabriclayout (about 200 changed lines)\n- internal/testkit/fabrickit (about 100 changed lines)\n- internal/shedengine (about 900 changed lines)\n- internal/battencli (about 100 changed lines)\n- internal/landingshed (about 100 changed lines)\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-26T21:44:40Z",
       "revised": "2026-11-26T21:44:40Z",
       "profile": "solid",
@@ -688,28 +688,6 @@
       "profile": "light"
     },
     {
-      "id": 1860,
-      "handle": "T12",
-      "slug": "readme-refresh-module-layers",
-      "title": "Bring the repository README up to date",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-11-29)\n\nThe repository's `README.md` has fallen behind what lym does today.\n\n## Change\n\nRewrite the stale parts of `README.md` against the code and `docs/overview.md` as they stand on main:\nwhat lym is, its recipes, its main verbs and how a run goes from the board to a landing.\nKeep it an entry point that links to `docs/` for depth, not a second overview.\nAdd no module or architecture figure (operator, 2026-11-29).\n\n## Bounds\n\nDocs only: no change to Go code.\n",
-      "status": "done",
-      "created": "2026-11-29T10:15:56Z",
-      "revised": "2026-11-29T10:23:44Z",
-      "released": "2026-11-29T10:15:57Z",
-      "profile": "docs"
-    },
-    {
       "id": 1865,
       "handle": "T19",
       "slug": "pause-lift-own-stops-only",
@@ -918,7 +896,7 @@
       "isolated": false,
       "brief": "",
       "body": "## From note `failbatch-test-needs-git`\n\n### Seen\n\nIn the Septim bench (2026-11-29) the tree was sent by `git archive` with no `.git`, and `TestFailBatch` in `internal/websterengine`, a tier0 test, failed there.\nThe farm design in `remote-gate-farm` sends trees with no git checkout, so every tier would fail this test there.\n\n### Idea\n\nMake the test build the git repository it needs in its own temp directory, instead of reading the checkout it runs in.\n\n## From note `verify-parse-interleaved`\n\nImported from [issue #309](https://github.com/Knatte18/loomyard/issues/309).\n\n### What happened\n\nThe webster verify gate ran its verify command, `lym gate test`, and the first run failed on one subtest of `internal/battencli`.\nThe rerun passed.\nThe `webster-verify-triage` friction note and the integration triage section of the webster summary named only the package\n`github.com/Knatte18/loomyard/internal/battencli`, not the failing test.\nThe output tail kept under that identity was the last lines before the package's `FAIL` line:\n`--- PASS` lines, many from other packages' tests, and no failure message.\n\nThe log did name the test. In order, with line numbers from that run's verify log:\n\n```text\n1955: --- FAIL: TestBattenIntegration_GoneTaskWorktree/ALandedPairIsRestoredFromItsArchiveTagAndReadopted (0.98s)\n1985: ok  \tgithub.com/Knatte18/loomyard/internal/boardcli\t8.232s\n2136: ok  \tgithub.com/Knatte18/loomyard/internal/burlercli\t1.210s\n2279: --- FAIL: TestBattenIntegration_GoneTaskWorktree (0.00s)\n2351: ok  \tgithub.com/Knatte18/loomyard/internal/boardengine/boardtest\t8.395s\n2420: ok  \tgithub.com/Knatte18/loomyard/internal/cleanupcli\t4.235s\n2514: FAIL\n2515: FAIL\tgithub.com/Knatte18/loomyard/internal/battencli\t19.341s\n```\n\nThe failure report that `lym gate test` printed at the end of the same log named the package and subtest correctly.\n\n### Why it is abnormal\n\n`ParseVerifyRun` in `internal/runplan/verifyparse.go` assumes that one package's output is contiguous.\nIt starts a new package block at every `ok` line, so another package's `ok` line discards the `--- FAIL:` headers\ncollected so far.\nThe `lym gate test` log interleaves the output of concurrent test binaries, so that assumption does not hold.\n\nEffects:\n\n- A named test failure degrades to a package identity.\n- The kept tail shows unrelated passing tests, so a reader of the triage note cannot find the cause and may read\n  a real defect as environment flakiness.\n- By the same rule, headers that survive can be credited to whichever package prints the next `FAIL` line.\n  This was not observed here; it follows from the parser's logic.\n- The same parser feeds the verify-failure findings that go to a fixer.\n\n### What to do\n\nTake the failing identities from something that survives interleaving: the failure report `lym gate test` already prints,\nor its structured per-run results.\nAlternatively, have the gate write each test binary's output as one contiguous block.\nAdd a parser case with another package's `ok` line between a `--- FAIL:` header and its package's `FAIL` line.\n\nProvenance: task slug `fabric-core-teardown`; note `webster-verify-triage.md`.\n\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-11-29T12:17:55Z",
       "revised": "2026-11-29T12:36:52Z",
       "released": "2026-11-29T12:37:31Z",
