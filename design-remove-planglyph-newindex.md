@@ -7,7 +7,7 @@
 The upkeep check `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`)
 failed on main at `27d89c844`:
 `internal/planglyph.NewIndex` (`internal/planglyph/index.go`) is reached by no main package of the module.
-The production callers use `planglyph.NewSlottedIndex`;
+`27d89c844` (`validate-plan-slow-silent`) removed its last production caller, `NewSlottedIndex`'s call for a nil slot pool.
 `NewIndex` is called by tests in `internal/planglyph` and `internal/loomshed`.
 `internal/planglyph/doc.go` still names it as the real `planindex.Index`.
 
