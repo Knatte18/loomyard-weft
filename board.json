@@ -703,7 +703,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-11-29)\n\nThe repository's `README.md` has fallen behind what lym does today.\n\n## Change\n\nRewrite the stale parts of `README.md` against the code and `docs/overview.md` as they stand on main:\nwhat lym is, its recipes, its main verbs and how a run goes from the board to a landing.\nKeep it an entry point that links to `docs/` for depth, not a second overview.\nAdd no module or architecture figure (operator, 2026-11-29).\n\n## Bounds\n\nDocs only: no change to Go code.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-11-29T10:15:56Z",
       "revised": "2026-11-29T10:23:44Z",
       "released": "2026-11-29T10:15:57Z",
