@@ -1,63 +1,40 @@
-# sheddriver: count refused attempts and unreadable stops once each
+# sheddriver: close three known gaps in halt counting
 
-The Go driver records halt facts (`class`, `settle`, `halts_at_row`, `halt`) on every hand-back of a stop in the settlement table,
-and `stopclass.Settle` reads the halt count at the row to decide who settles the stop.
-Three hand-backs fell outside that: they recorded no facts, or counted a halt twice.
-This change closes all three.
+The driver's bound check reads the number of halts at a row.
+Three paths in `internal/sheddriver` could leave a halt unstamped, uncounted or counted twice.
 
-## What changes
+**Refused arbiter attempt.**
+While the status still shows the stop the arbiter judged, the hand-back keeps that stop's identity and class,
+records its facts and carries the `class:`, `settle:`, `halts_at_row:` and `halt:` stamps.
+With the status unreadable or absent, it is handed back at the judged stop's key.
+A different stop shown by the status is classified without facts,
+so one that has no class that way, such as an awaiting stop, is not stamped.
+The stop report now quotes the refusal's error.
 
-- **A step that refuses the arbiter's attempt.**
-  The refusal's envelope carries no loop object, so its stop key is empty, and the driver had already closed the stop the arbiter judged before the step.
-  The hand-back therefore recorded no facts, its notice had no `settle:` stamp, and its settle record named no row.
-  Now a step handed an attempt closes the open stop only once it took the attempt.
-  A refusal is handed back at the stop the status shows, under the identity and class of the stop the arbiter judged.
-  The stop report quotes the refusal's error.
-  An unreadable status still hands back at the refusal's envelope.
-- **A stop whose facts cannot be read.**
-  `classOf` with no facts reads an awaiting stop as a wait by design, with no class, so the hand-back carried no class and no stamp.
-  Now such a stop takes the `unnamed` class when it reads no class without its facts (`trackUnreadableFacts`).
-  The class it reads without facts, or an escalation class a restarted driver took over, still holds.
-- **Counting `Awaiting` entries.**
-  `CountAtRow` counted an `Awaiting` entry only when a hand-back of a review or budget escalation named it.
-  It now counts the entry once when a hand-back of any class a halt counts names it, so the unnamed awaiting stop above counts.
-  A wait by design, which has no class, still counts nothing.
-- **An unreadable stop record.**
-  `openFoundStop` opened no identity at the stop found before the first step when `go-stop.json` could not be read.
-  A resumed open attempt or a refused blocked start then opened a fresh identity,
-  and a halt with no history entry counted twice: once under the identity its earlier settle records carry, and once under the new one.
-  Now the found stop takes the identity, class and history index the newest settle record at its stop key carries, and the record is rewritten with it.
-  It opens a new identity, with an `opened` settle record, only when no settle record names the stop, as it already did for a readable record with no open stop.
-  When the settle records cannot be read either, it opens none, as before.
+- A step handed an attempt no longer closes the open stop before it runs.
+  The stop closes once the envelope is read and does not refuse the attempt.
+  If a step handed an attempt fails to run and the status still shows the judged stop,
+  the hand-back therefore also keeps that stop's identity.
+- `CountAtRow` now counts an `Awaiting` entry when a hand-back of any halt-counting class names it,
+  not only a review or budget escalation.
 
-## Design decisions
+**Unreadable stop facts.**
+A stop that has no class without its facts, such as a fresh awaiting stop, now takes the unnamed class.
+Its hand-back is stamped and counts as a halt at its row.
+A class the stop reads without facts, or an escalation class taken over after a restart, is kept.
 
-- **No new stop class.**
-  The settlement table's existing `unnamed` class, a stop no other class names, covers a stop whose facts cannot be read.
-  `stopclass` is unchanged.
-- **The identity is derived, not refused.**
-  For the unreadable stop record, the run state still holds the identity in the settle records, so the driver takes it from there instead of refusing to open one.
-  The newest settle record at the stop key wins.
-  If a driver died between a re-step's settle record and the next stop's tracking, at the same stop key, the next stop is counted under the earlier one's identity.
-  That window is narrow and needs an unreadable stop record as well.
-- **Behaviour change in an existing test row.**
-  "an unreadable record opens no identity at the stop it finds" (`TestGoDriver_BrokenHaltStores`) now expects the found stop to open an identity and count.
-  With no settle record naming it, that stop was never counted, so the hand-back after the step reports `halts_at_row: 2`, not 1.
+**Unreadable stop record.**
+A restarted driver now gives the stop it finds the identity from the newest settle record at the same stop key
+that names one, so a halt already counted is not counted again under a second identity.
 
-## Tests
-
-- `TestGoDriver_RefusedArbiterAttemptKeepsTheEscalation` (new): an arbiter resume, then a refused attempt.
-  The hand-back keeps the escalation's identity, records the facts on the stop record and the `Awaiting` entry, and is stamped.
-  The halt count is 1.
-- `TestGoDriver_HandBackClassOfAStop`: a row for an awaiting stop whose arbiter eligibility cannot be read.
-- `TestGoDriver_BrokenHaltStores`: a row where an unreadable stop record takes the found stop's identity from its settle records at a refused blocked start, and the updated row above.
-- `TestCountAtRow`: a row for an `Awaiting` entry handed back under the `unnamed` class.
-
-Each new test or row fails on the code before this change.
+- The match is on the stop key alone: current producer, history length and state.
+- When no settle record names the stop, the driver now opens a new identity and records the found stop as opened.
+  Before, it opened none there, so such a stop can now add to the row's count.
+- When the settle records are unreadable too, the driver opens no identity before its first step.
+  The stop takes a new identity if the driver later tracks it or hands it back,
+  so counting once is not guaranteed in this case.
 
 ## Merge danger
 
-**Door:** one-way
-**Blast radius:** shed
-
-The door is one-way because the driver now writes halt facts onto history entries and settle records that it left empty before, and a revert leaves them in place.
+**Door:** two-way
+**Blast radius:** sheddriver
