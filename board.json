@@ -1246,6 +1246,11 @@
       "created": "2026-11-29T15:02:54Z",
       "revised": "2026-11-29T15:02:54Z",
       "released": "2026-11-29T15:04:33Z",
+      "run_settings": {
+        "beam": {
+          "land_notice": "on"
+        }
+      },
       "profile": "solid",
       "project": "gate-farm",
       "discussed": true,
