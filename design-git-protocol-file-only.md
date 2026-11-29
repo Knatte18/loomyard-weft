@@ -1,6 +1,6 @@
 # Test git runs allow only the file protocol, widened per command for ext and loopback tests
 
-`git-protocol-file-only` · Task · bug, testkit, git · starting · Seed-IDE
+`git-protocol-file-only` · Task · bug, testkit, git · starting · Open-IDE
 
 ## Seen
 
