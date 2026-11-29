@@ -1,0 +1,14 @@
+{
+  "session_id": "fa1e34aa-afbe-478e-9c5b-42059d0edef4",
+  "row": "Friction-Reflect",
+  "role": "friction",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 28,
+  "cache_write_tokens": 27376,
+  "cache_read_tokens": 328974,
+  "output_tokens": 3334,
+  "cost_usd": 0.1676308,
+  "started": "2026-11-29T12:40:41Z",
+  "ended": "2026-11-29T12:41:17Z"
+}
