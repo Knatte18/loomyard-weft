@@ -1,0 +1,400 @@
+{
+  "runGuid": "dce8eec0cf748a6ce61c35b183e1767d",
+  "planFingerprint": "5e6366f6373e855d5a8e34f00eb952e954ebc3503a32a4d132feb9d0038146e9",
+  "planFileHashes": {
+    "00-overview.md": "6c7890d8e6615387ee9753d25afce5485a80f9e8a7ac332597f8bfa62de06606",
+    "01-takeover-status-bytes-test.md": "4fd487928db6b533bbc960a2acd398dd60a74c325d48d55f1508d00f7892dcd9",
+    "02-takeover-entry-seam.md": "e7fd6f179f9ff0521fb3783d9fe1c269d361586e19bf94046ff301ec6332bfaf",
+    "03-takeover-stop-rule.md": "4315d2f40f773fdc008f75819f5a2d3c025100c8b917de1b9921bad7da5f5f35",
+    "04-takeover-shed-cut.md": "e0110246533afdebe05bcec39854ce3b7a8642b336b899774c8bfc072f45f7b4",
+    "05-takeover-write-rule.md": "33a408944247b7f3385d1a0f14c1146a163181bdb88d35577050b258f02d5f31",
+    "06-handover-rule.md": "2a788052849d5a1dcd3e511ed61a93a6ae05c7c07460d6e42407f060117e0702",
+    "07-integrate-rule.md": "45280a0c68f9f3402abd9902ebfa7f5aceef58801e17d9a378675bbe9c73594c",
+    "08-task-patch-discard-rules.md": "79f781212c5d9ea0c1f7f2fd28458a6efca3699b82c716a6724ba9752ac9cacd",
+    "09-merge-rules.md": "d122bbcb76a073a55e3fce1e1fcaabde0577aa14f271fbb401ddf6c0e84e7114",
+    "10-merge-in-rule.md": "e135a710d1a6527bdd563a0610a23e5103c41e00d7f404d7107d19d0e218131d",
+    "11-merge-lifecycle-rule.md": "d186cc610285e6eb01c47cee3591420cf5fc9f234bfe147b794ee87ffdcd877f"
+  },
+  "planOverviewFrameHash": "c325aaeb26563a6d1fea079a05ed794769000a0d2ea00b9df124da6f5dddff11",
+  "partition": [
+    {
+      "cards": [
+        "01-takeover-status-bytes-test",
+        "02-takeover-entry-seam",
+        "03-takeover-stop-rule"
+      ],
+      "profile": "wide",
+      "estimate": 253308,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 55360,
+        "read_union": 35096,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 456,
+            "reads": {
+              "package:internal/shedengine": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 61.5,
+            "written": 18906
+          },
+          {
+            "card": 2,
+            "card_text": 624,
+            "reads": {
+              "file:internal/fabriccli/doc.go": 2148,
+              "file:internal/fabricengine/doc.go": 8652,
+              "file:internal/fabriclayout/doc.go": 144,
+              "file:internal/shedengine/doc.go": 1560,
+              "package:internal/fabriccli": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/fabriclayout": 2000,
+              "package:internal/shedengine": 2000,
+              "tests:internal/fabriccli": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/fabriclayout": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 242.5,
+            "written": 73374
+          },
+          {
+            "card": 3,
+            "card_text": 672,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 840,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 233,
+            "written": 70572
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-takeover-shed-cut"
+      ],
+      "profile": "wide",
+      "estimate": 289500,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 62360,
+        "read_union": 47752,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 2088,
+            "reads": {
+              "file:internal/adoptcli/doc.go": 912,
+              "file:internal/fabricengine/doc.go": 8652,
+              "file:internal/loomcli/doc.go": 4308,
+              "file:internal/pairteardown/doc.go": 2856,
+              "file:pattern/PATTERN-run-fsm.md": 936,
+              "package:internal/adoptcli": 2000,
+              "package:internal/fabriccli": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/pairteardown": 2000,
+              "package:internal/shedengine": 2000,
+              "package:pattern": 2000,
+              "tests:internal/adoptcli": 2000,
+              "tests:internal/fabriccli": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/pairteardown": 2000,
+              "tests:internal/shedengine": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 591,
+            "written": 179388
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-takeover-write-rule",
+        "06-handover-rule"
+      ],
+      "profile": "wide",
+      "estimate": 279656,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 69360,
+        "read_union": 12068,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 1548,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 840,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 349,
+            "written": 106248
+          },
+          {
+            "card": 6,
+            "card_text": 1680,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 840,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 301,
+            "written": 91980
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-integrate-rule",
+        "08-task-patch-discard-rules"
+      ],
+      "profile": "wide",
+      "estimate": 241608,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 76360,
+        "read_union": 10844,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 504,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 840,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 187,
+            "written": 56604
+          },
+          {
+            "card": 8,
+            "card_text": 1500,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 840,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 321,
+            "written": 97800
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-merge-rules"
+      ],
+      "profile": "wide",
+      "estimate": 355516,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 83360,
+        "read_union": 11348,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 2508,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 840,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 861,
+            "written": 260808
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-merge-in-rule"
+      ],
+      "profile": "wide",
+      "estimate": 249320,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 90360,
+        "read_union": 19676,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 2184,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 840,
+              "file:internal/fabricengine/doc.go": 8652,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 457,
+            "written": 139284
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "11-merge-lifecycle-rule"
+      ],
+      "profile": "wide",
+      "estimate": 243600,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 97360,
+        "read_union": 19316,
+        "cards": [
+          {
+            "card": 11,
+            "card_text": 1824,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 840,
+              "file:internal/fabricengine/doc.go": 8652,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 417,
+            "written": 126924
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "takeover-status-bytes-test",
+      "cards": [
+        "01-takeover-status-bytes-test",
+        "02-takeover-entry-seam",
+        "03-takeover-stop-rule"
+      ],
+      "cardHashes": {
+        "01-takeover-status-bytes-test": "4fd487928db6b533bbc960a2acd398dd60a74c325d48d55f1508d00f7892dcd9",
+        "02-takeover-entry-seam": "e7fd6f179f9ff0521fb3783d9fe1c269d361586e19bf94046ff301ec6332bfaf",
+        "03-takeover-stop-rule": "4315d2f40f773fdc008f75819f5a2d3c025100c8b917de1b9921bad7da5f5f35"
+      },
+      "startSha": "2f6e79a6be5b3b12e4392614ddee6251b7d598a8",
+      "kind": "fork",
+      "spawnedAt": "2026-11-29T09:49:26Z",
+      "sessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
+    }
+  },
+  "currentBatch": 1,
+  "masterStrand": "d307df88589ade3695d7325a637caa9d",
+  "masterSessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
+  "masterEngine": "claude",
+  "masterNotePaths": [
+    "/home/knatte/Code/loomyard-LYMHUB/fabric-core-merge-landing/_lym/loom/friction/webster-master.md"
+  ],
+  "masterRecordsBase": "87ec8311aad4158ac68c5c0bbb78eaea3272eef9"
+}
