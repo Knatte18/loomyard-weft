@@ -1,6 +1,6 @@
 # A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats
 
-`recorded-llm-session-standin` · Task · sketch, testkit
+`recorded-llm-session-standin` · Task · sketch, testkit · starting · Worktree-Create
 
 Decision record: [Sketch](decision-recorded-llm-session-standin.md)
 

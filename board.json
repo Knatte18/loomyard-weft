@@ -556,6 +556,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn the run of `landing-queue-batch`, Plan-Burler-Fix round 3 finding F22:\nthe rows that need an agent session turn have no stand-in `PATTERN-test-stand-ins` admits.\n`docs/research/no-fake-other-modules.md` says a recorded LLM-session stand-in does not exist yet,\nso the run uses `shedfake.MergeShuttle` and a `FixerSeats` fake as a stated exception.\n\n## Idea\n\nBuild a recorded LLM-session stand-in below `shuttleengine`, with its contract test,\nand move the landing queue's session-turn rows onto it, driving the real resolver and `seatengine`.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-11-28T17:51:06Z",
       "revised": "2026-11-29T12:49:09Z",
       "released": "2026-11-29T12:49:09Z",
