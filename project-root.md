@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-11-29 08:37 UTC; every age below is as of then.
+Rendered 2026-11-29 08:38 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -44,6 +44,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Read the Septim gate farm study and decide each mode** | [`septim-farm-followup`](design-septim-farm-followup.md) | 14h<br>14h | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) | 11d<br>11d | shuttle |
+
+## Bugs (1)
+
+| # | Prio | Note | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| B1 |  | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) | 0m<br>0m | webster |
 
 ## Enhancements (6)
 
