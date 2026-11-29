@@ -31,6 +31,8 @@ The agents stay on the hub's machine (Neve for loomyard, OSL-1046 for work hubs)
 - Only the mode above is built, for loomyard and work hubs alike; a mode with the code checked out on Septim's disk is not built.
   If it works for loomyard on Neve, it serves OSL-1046 the same way.
 - A hub opts in; a hub that does not never sends a gate run to Septim.
+- Built first for loomyard from Neve alone (operator, 2026-11-29).
+  Work hubs from OSL-1046 come later: only while OSL-1046 is on the home LAN, and only once the employer has approved work code on Septim.
 
 ## Bounds (operator, 2026-11-28)
 
