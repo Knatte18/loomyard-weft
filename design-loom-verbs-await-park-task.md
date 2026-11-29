@@ -1,6 +1,6 @@
 # lym loom resume and lym loom start wait for the driver to park, with a no-wait option batten passes
 
-`loom-verbs-await-park-task` · Task · feature, loom, batten · landing · Finalize
+`loom-verbs-await-park-task` · Task · feature, loom, batten · running · Friction-Reflect
 
 ## Seen
 
