@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-dobby-pause-lift-resume.md)
 
-Depends on: [`driver-settles-stops`](design-driver-settles-stops.md), [`loom-verbs-await-park-task`](design-loom-verbs-await-park-task.md)
+Depends on: [`driver-settles-stops`](design-driver-settles-stops.md)
 
 ## The dobby resumes a run handed back for a pause once the pause lifts, and never a run the orch holds
 
