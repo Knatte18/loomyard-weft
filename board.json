@@ -544,7 +544,7 @@
       "id": 1843,
       "handle": "E3",
       "slug": "weaver-parallel-cards",
-      "title": "Weaver runs independent one-card batches in parallel, each in its own worktree",
+      "title": "Weaver runs independent batches in parallel, each in its own worktree",
       "kind": "note",
       "labels": [
         "enhancement",
@@ -554,9 +554,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen\n\nWith one card per batch, many cards of a plan touch disjoint files and could run at once (operator, 2026-11-28).\nWeaver and Webster run cards one at a time in one working tree: git's index is one file per worktree, so two committing sessions race on its lock, and a session would see another's uncommitted edits (`internal/websterengine/doc.go`, \"Why cards run one at a time\").\n\n## Idea\n\nWeaver runs independent cards in parallel, each in a worktree of its own, and merges each card's commit back in plan order.\nIt needs:\n\n- a plan that says which cards are independent, which today's plans do not carry;\n- a worktree per parallel card, and a merge of the cards' commits back onto the task branch;\n- a cap on parallel cards, since each card runs its own gate and parallel gates raise CPU load.\n\nA plan that ends in cards depending on all earlier ones gains little.\nThe bench `docs/research/weaver-bench-revised.md` ran its cards one at a time and did not measure how many could run at once, so whether this is worth building is still open.\n",
+      "body": "## Seen\n\nWith one card per batch, many cards of a plan touch disjoint files and could run at once (operator, 2026-11-28).\nWeaver and Webster run cards one at a time in one working tree: git's index is one file per worktree, so two committing sessions race on its lock, and a session would see another's uncommitted edits (`internal/websterengine/doc.go`, \"Why cards run one at a time\").\n\nSince `3630becca` (`weaver-tuning`) Weaver no longer defaults to one card per batch:\nits `dag` batchifier (`internal/batcher/dag.go`) puts up to 6 cards in a batch within a context budget.\nThe batches still run one at a time.\n\n## Idea\n\nWeaver runs independent batches in parallel, each in a worktree of its own, and merges their commits back in plan order.\nIt needs:\n\n- the dependencies between batches: the `dag` batchifier already derives a dependency graph over a plan's cards from their refs\n  (a card that deletes or renames depends on every earlier card), and nothing yet uses it to run batches side by side;\n- a worktree per parallel batch, and a merge of their commits back onto the task branch;\n- a cap on parallel batches, since each batch runs its own gate and parallel gates raise CPU load.\n\nA plan that ends in cards depending on all earlier ones gains little.\nThe bench `docs/research/weaver-bench-revised.md` ran its cards one at a time and did not measure how many could run at once, so whether this is worth building is still open.\n",
       "created": "2026-11-28T21:26:28Z",
-      "revised": "2026-11-29T11:49:20Z"
+      "revised": "2026-11-29T14:40:06Z"
     },
     {
       "id": 1850,
