@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -249,6 +249,52 @@
       "output": "",
       "at": "2026-11-29T14:15:53Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/weaver-tuning/_lym/landing/summary.md",
+      "at": "2026-11-29T14:18:17Z",
+      "started_at": "2026-11-29T14:15:53Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-29T14:16:50.300030195Z",
+          "end": "2026-11-29T14:16:50.300117779Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-29T14:18:15.026216937Z",
+          "end": "2026-11-29T14:18:15.026275847Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-29T14:16:50.449186997Z",
+          "end": "2026-11-29T14:16:50.44940223Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-11-29T14:16:50.501427097Z",
+          "end": "2026-11-29T14:18:02.97394164Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-11-29T14:18:03.55286055Z",
+          "end": "2026-11-29T14:18:13.608472145Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-29T14:18:15.177644736Z",
+          "end": "2026-11-29T14:18:15.177676315Z"
+        }
+      ]
     }
   ],
   "product": {
