@@ -1,6 +1,6 @@
 # Flaky test: battencli landed-pair readopt subtest depends on another test registering the Bolt replayer
 
-`readopt-test-needs-replayer` · Task · bug, batten, testkit · draft
+`readopt-test-needs-replayer` · Task · bug, batten, testkit
 
 Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md)
 

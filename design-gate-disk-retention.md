@@ -1,6 +1,6 @@
 # Gate run logs and the Go build cache get a retention bound
 
-`gate-disk-retention` · Task · enhancement, gate, cleanup · draft
+`gate-disk-retention` · Task · enhancement, gate, cleanup
 
 Depends on: [`gate-run-hygiene`](design-gate-run-hygiene.md)
 
