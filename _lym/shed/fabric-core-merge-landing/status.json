@@ -1,11 +1,11 @@
 {
-  "current_producer": "Webster",
+  "current_producer": "Parent-Align",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Webster",
-    "last": "Drift-Expect → skipped",
+    "now": "Parent-Align",
+    "last": "Webster → done",
     "wait": ""
   },
   "history": [
@@ -220,6 +220,29 @@
       "output": "",
       "at": "2026-11-29T09:48:48Z",
       "reason": "drift.enabled = false",
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Webster",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-merge-landing/_lym/webster/summary.md",
+      "at": "2026-11-29T11:35:41Z",
+      "started_at": "2026-11-29T09:48:48Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-29T11:30:22.307179792Z",
+          "end": "2026-11-29T11:30:23.28252071Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-29T11:30:23.600242141Z",
+          "end": "2026-11-29T11:35:39.609505775Z"
+        }
+      ],
       "block": "Jacquard"
     }
   ],
