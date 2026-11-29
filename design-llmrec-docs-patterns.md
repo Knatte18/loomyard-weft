@@ -1,6 +1,6 @@
 # The inventory docs and three PATTERN backgrounds name llmrec; a board note lists the session fakes left
 
-`llmrec-docs-patterns` · Task · enhancement, docs, pattern · draft
+`llmrec-docs-patterns` · Task · enhancement, docs, pattern
 
 Decision record: [Sketch](decision-llmrec-docs-patterns.md)
 

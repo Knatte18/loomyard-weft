@@ -1,6 +1,6 @@
 # The landing queue's session-turn rows drive the real resolver and seats over llmrec worlds
 
-`queue-rows-on-llmrec` · Task · enhancement, loom · draft
+`queue-rows-on-llmrec` · Task · enhancement, loom
 
 Decision record: [Sketch](decision-queue-rows-on-llmrec.md)
 
