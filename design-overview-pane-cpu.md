@@ -1,6 +1,6 @@
 # lym batten overview uses about 29% of a core while it runs
 
-`overview-pane-cpu` · Task · bug, batten · running · Code-Bouncer
+`overview-pane-cpu` · Task · bug, batten · running · Code-Burler-Review
 
 ## Seen (2026-11-29, Neve)
 
