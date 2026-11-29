@@ -1,0 +1,24 @@
+# Relevant files
+
+- `docs/research/gate/septim-farm-study.md` — the LoomYard side's cut, the parts that move, and what can linger on Septim
+- `docs/research/gate/septim-gate-measure.md` — NAT against mirrored networking, the transfer cost and missing tools
+- `docs/research/gate/septim-gate-bench.md` — warm and cold tier times, slot estimate, cache sizes and the no-`.git` failure
+- `internal/gatecli/tierrun.go` `runInvocations`, `runTierCommands`, `runTierChecked`, `retryTier` — the tier attempt the executor seam wraps, and the rerun the fallback shares
+- `internal/gatecli/run.go` `gateEnv`, `runWithSlots` — builds the gate env the farm attempt sends and takes the slot lease
+- `internal/gatecli/counters.go` `newCounter` — the line-splitting writer the farm's output frames feed
+- `internal/gatecli/strayfiles.go` `untrackedBeforeRun`, `checkStrayFiles` — the stray-file check the farm attempt runs remotely
+- `internal/gatecli/prebuild.go` `prebuildLym` — the prebuilt `lym` the runner builds on the farm
+- `internal/gatecli/detachfront.go` `chooseCap`, `longWait` — reads recent run records per gate key for the detached wait cap
+- `internal/gatecli/status.go` — `lym gate status`, which gains the farm and each slot's host
+- `internal/gateslot/template.yaml` — the gate module's keys and their layers, where the farm keys join
+- `internal/gateslot/pool.go` `Pool`, `Pool.Acquire`, `WithTestCacheOff` — the local slot pool and lease the farm lease stands beside, and the test-cache-off entry
+- `internal/gateslot/priority.go` — the priority tickets a farm-queued call does not hold
+- `internal/gateslot/wait.go` — the Wait records the chooser counts as waiters ahead
+- `internal/gateslot/runlog.go` `RunRecord`, `ReadRunRecords` — the run record that gains the host
+- `internal/gateslot/doc.go` — documents the slot pool and its non-tier holders
+- `internal/boardserve/run.go` — an on-demand single-instance hub server, the model for the listener's start
+- `internal/creelengine/server.go` — a unix-socket daemon that exits when its binary is replaced
+- `internal/toolfloor/toolfloor.go` `CheckGit`, `CheckTmux` — the tool floors provisioning holds the farm to
+- `internal/lymtemp/root.go` `ProcessRoot` — lym's temp root follows `os.TempDir`, so a redirected `TMPDIR` keeps it in RAM
+- `internal/machinename/machinename.go` `ReadIdentity` — the machine name a record's host takes
+- `pattern/PATTERN-gate-slot.md` — the slot rule and the green record that never leaves the machine
