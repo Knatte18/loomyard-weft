@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-plan-ahead-check.md)
 
-Depends on: [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md), [`board-readme-views`](design-board-readme-views.md)
+Depends on: [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md)
 
 Filed from the Sketch `pipelined-chain-planning`.
 

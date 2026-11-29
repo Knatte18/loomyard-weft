@@ -2,8 +2,6 @@
 
 `readme-queue-adopt-hold` · Note · enhancement, board
 
-Depends on: [`board-readme-views`](design-board-readme-views.md)
-
 ## Seen (2026-11-29, board-readme-views Code-Review round 1, F7)
 
 The README shows a queue number only on a startable task, but counts only dependencies.
