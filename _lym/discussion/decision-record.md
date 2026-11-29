@@ -367,6 +367,19 @@ Rationale: Plan-Review round 3 finding F27: today remoteteardown.go skips only t
   - remove-local-steps-run-after-child-hand-off (class design, severity BLOCKING, open in rounds 3)
 <!-- /lym:carry-over Plan-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - gone-pair-settle-rule-left-in-engine (class scope, severity MEDIUM, open in rounds 1)
+  - origin-read-transport-error-chain-lost (class design, severity MEDIUM, open in rounds 1)
+  - owner-archive-containment-and-branch-name-untested (class design, severity MEDIUM, open in rounds 1)
+  - prune-pair-slugs-read-untested (class design, severity MEDIUM, open in rounds 1)
+  - refused-records-push-untested (class design, severity MEDIUM, open in rounds 1)
+  - removal-reads-records-tip-twice (class design, severity MEDIUM, open in rounds 1)
+  - remove-result-mapping-untested (class design, severity MEDIUM, open in rounds 1)
+  - removed-base-tests-lack-loosened-check (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: no file outside fabric imports `internal/fabricengine` while using only names `internal/fabriclayout` (new) holds, `internal/fabricengine` keeps no alias of a moved name, and every scan, owner map and PATTERN background naming a moved symbol names its new home (D1, D7).
