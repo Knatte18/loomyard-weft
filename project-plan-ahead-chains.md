@@ -24,4 +24,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| S1 |  | **A dependent task plans ahead from its dependency's record and plan, and waits only to build** | [`pipelined-chain-planning`](design-pipelined-chain-planning.md)<br>[Sketch](decision-pipelined-chain-planning.md) | 1d<br>0m | loom, batten, shed |
+| S1 |  | **A dependent task plans ahead from its dependency's record and plan, and waits only to build** | [`pipelined-chain-planning`](design-pipelined-chain-planning.md)<br>[Sketch](decision-pipelined-chain-planning.md) | 1d<br>1m | loom, batten, shed |
