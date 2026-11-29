@@ -2,8 +2,6 @@
 
 `pipelined-chain-planning` · Note · feature, loom, batten, shed
 
-Depends on: [`release-order-queue`](design-release-order-queue.md)
-
 ## Seen (operator, 2026-11-28)
 
 A chain of tapestry tasks where B depends on A runs fully in series: B's Discussion and Plan wait until A has landed, though the plan writer is the slowest row.
