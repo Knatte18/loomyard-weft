@@ -788,7 +788,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe landing of `readme-refresh-module-layers` (`abeb7b235`) says the opening of `docs/overview.md` and the `lym loom --help` text are stale, and left both as they were.\n\n## Idea\n\nBring the opening of `docs/overview.md` and the `lym loom --help` text up to date with the refreshed README.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Drift-Recheck",
       "created": "2026-11-29T12:49:33Z",
       "revised": "2026-11-29T14:10:50Z",
       "released": "2026-11-29T14:11:05Z",
