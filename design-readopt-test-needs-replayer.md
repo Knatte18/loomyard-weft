@@ -2,8 +2,6 @@
 
 `readopt-test-needs-replayer` · Task · bug, batten, testkit
 
-Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md)
-
 Imported from [issue #310](https://github.com/Knatte18/loomyard/issues/310).
 
 ## What happened

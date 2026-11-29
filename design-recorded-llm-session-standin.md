@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-recorded-llm-session-standin.md)
 
-Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md), [`ghrec-first-recording`](design-ghrec-first-recording.md)
+Depends on: [`ghrec-first-recording`](design-ghrec-first-recording.md)
 
 ## Seen
 
