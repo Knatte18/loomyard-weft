@@ -33,6 +33,12 @@ End with a recommendation, from the numbers alone, whether the gate farm is wort
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-29): No run on Neve
+
+Decision: No measurement runs on Neve; Neve figures come from its gate history.
+
+Rationale: Operator, 2026-11-29: nothing of this task runs on Neve, only on Septim.
+
 ## Constraints
 
 ## Auto-mode assumptions
