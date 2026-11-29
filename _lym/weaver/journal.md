@@ -17,3 +17,18 @@ Board.Expecting has no production caller yet, so it was not reachable from a mai
 I added it to testOnlyCodeAllowed in cmd/lym/testonlycode_linux_test.go, naming the later board server as its caller.
 The board server's change must remove that entry when it wires Expecting into production code.
 The card gate's lint-comments step rejected two over-long comment sentences, fixed by a cold fixer in comment-only edits before the commit.
+
+## Batch 03-viewer-page-asset, attempt 1
+
+Card 3 (viewer-page-asset) is committed as a331ed4b1, with its batch-gate fix in 1136410ac.
+internal/boardengine/board.html is the embedded viewer page; viewer.go declares viewerPage, ViewerPage and BoardPageFile.
+renderFiles writes board.html beside board-data.js; FabricReplay.Claims claims both names.
+ViewerPage has no production caller until the board server lands, so cmd/lym/testonlycode_linux_test.go lists it;
+the server change must remove that entry when it wires ViewerPage in.
+The page reads the token from the URL fragment as t=<token> (fragment #t=<token>) and keeps it in sessionStorage;
+the launcher written by open must use that fragment form.
+The projection carries waits_on handles only, not the full depends_on slugs, so the edit form cannot prefill depends_on:
+a blank field omits depends_on, so a page edit cannot clear dependencies.
+The server's write route must accept an omitted depends_on as keep.
+The page builds its markdown body as DOM nodes with textContent, not through an escape function; no JavaScript runtime runs here,
+so the in-browser behaviour is untested.

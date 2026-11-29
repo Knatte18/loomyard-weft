@@ -127,6 +127,31 @@
       "cardShas": [
         "686f100b5617935b90c8967c8be3d6975dababdd"
       ]
+    },
+    "3": {
+      "slug": "viewer-page-asset",
+      "cards": [
+        "03-viewer-page-asset"
+      ],
+      "cardHashes": {
+        "03-viewer-page-asset": "41ef7fe846f20c1ad3b53f52d89af07561e9556beb3600d21b78fd323fdfff65"
+      },
+      "startSha": "686f100b5617935b90c8967c8be3d6975dababdd",
+      "kind": "strand",
+      "spawnedAt": "2026-11-29T06:58:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-viewer-page-asset",
+        "status": "done",
+        "head_sha": "1136410ac3dabd2dc8f1f8780f4b70143a379ffe",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go"
+        ]
+      },
+      "cardShas": [
+        "1136410ac3dabd2dc8f1f8780f4b70143a379ffe"
+      ]
     }
   },
   "attempts": [
@@ -149,11 +174,22 @@
       "strandName": "ly:weaver-bench-revised-b2:weaver",
       "outcome": "done",
       "beganAt": "2026-11-29T06:48:14Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b2/_lym/weaver/reports/03-viewer-page-asset-a1.yaml",
+      "strandGuid": "9493db44a28b5ac99417fc5a0208274f",
+      "strandName": "ly:weaver-bench-revised-b2:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-29T06:58:17Z"
     }
   ],
   "batchEnds": {
     "1": "ea3bd94a91e386c9b3578dd7531ef2f64b10fec8",
-    "2": "686f100b5617935b90c8967c8be3d6975dababdd"
+    "2": "686f100b5617935b90c8967c8be3d6975dababdd",
+    "3": "1136410ac3dabd2dc8f1f8780f4b70143a379ffe"
   },
-  "lastEnd": "686f100b5617935b90c8967c8be3d6975dababdd"
+  "lastEnd": "1136410ac3dabd2dc8f1f8780f4b70143a379ffe"
 }
