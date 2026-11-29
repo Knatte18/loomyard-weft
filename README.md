@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **The arbiter takes budget escalations, and nothing lands a round with an open blocking finding unattended** | [`arbiter-budget-escalations-task`](design-arbiter-budget-escalations-task.md) | darn · solid | Code-Burler-Review | neve | 1h<br>51m | arbiter, shed, loom, burler |
-| T32 | **The dobby resumes lifted pauses, posts severe halts to Slack, keeps quiet on correct waits and chases unsettled stalls** | [`dobby-pause-lift-resume`](design-dobby-pause-lift-resume.md)<br>[Sketch](decision-dobby-pause-lift-resume.md) | darn · solid | Code-Bouncer | neve | 1d<br>16h | dobby, tender, batten, slack, creel, shuttle, loom, config |
+| T32 | **The dobby resumes lifted pauses, posts severe halts to Slack, keeps quiet on correct waits and chases unsettled stalls** | [`dobby-pause-lift-resume`](design-dobby-pause-lift-resume.md)<br>[Sketch](decision-dobby-pause-lift-resume.md) | darn · solid | halted · Code-Bouncer | neve | 1d<br>16h | dobby, tender, batten, slack, creel, shuttle, loom, config |
 
 ### Layer A (1)
 
@@ -106,20 +106,20 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) | darn · light | landing · Finalize | neve | 2h<br>51m | webster |
+| T2 | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) | darn · light | landing · Finalize | neve | 2h<br>52m | webster |
 | T4 | **Bench the revised Weaver, one card per batch on Haiku, against Webster**<br>• A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder | [`weaver-bench-revised`](design-weaver-bench-revised.md) | darn · docs | Darn-Write | neve | 15h<br>13h | weaver, webster |
 
 ### Ready (7)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A placement child under next never settles its window, which stays where KWin opened it** | [`place-window-child-never-settles`](design-place-window-child-never-settles.md) | darn · light |  | 1 | 39m<br>37m | termwindow, desktop |
-| T6 | **Remote teardown tests: a true doc comment and a pinned transport error chain** | [`remote-teardown-test-gaps`](design-remote-teardown-test-gaps.md) | darn · light |  | 9 | 1h<br>49m | fabric, testkit |
+| T1 | **A placement child under next never settles its window, which stays where KWin opened it** | [`place-window-child-never-settles`](design-place-window-child-never-settles.md) | darn · light |  | 1 | 40m<br>38m | termwindow, desktop |
+| T6 | **Remote teardown tests: a true doc comment and a pinned transport error chain** | [`remote-teardown-test-gaps`](design-remote-teardown-test-gaps.md) | darn · light |  | 9 | 1h<br>50m | fabric, testkit |
 | T8 | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) | darn · light |  | 10 | 17h<br>49m | testkit, termwindow |
 | T9 | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) | motif |  | 11 | 17h<br>49m | testkit |
-| T10 | **Study: which hub and beam settings the Bolt README should show** | [`bolt-readme-settings-study`](design-bolt-readme-settings-study.md) | darn · docs |  | 12 | 42m<br>42m | board, config |
-| T12 | **Bring the repository README up to date** | [`readme-refresh-module-layers`](design-readme-refresh-module-layers.md) | darn · docs |  | 13 | 42m<br>34m | docs |
-| T13 | **Record the first ghrec GitHub scenario and move the PR-Review mail test onto it** | [`ghrec-first-recording`](design-ghrec-first-recording.md) | darn · light |  | 14 | 4h<br>23m | testkit, landing |
+| T10 | **Study: which hub and beam settings the Bolt README should show** | [`bolt-readme-settings-study`](design-bolt-readme-settings-study.md) | darn · docs |  | 12 | 43m<br>43m | board, config |
+| T12 | **Bring the repository README up to date** | [`readme-refresh-module-layers`](design-readme-refresh-module-layers.md) | darn · docs |  | 13 | 42m<br>35m | docs |
+| T13 | **Record the first ghrec GitHub scenario and move the PR-Review mail test onto it** | [`ghrec-first-recording`](design-ghrec-first-recording.md) | darn · light |  | 14 | 4h<br>24m | testkit, landing |
 
 ### Layer A (1)
 
@@ -144,7 +144,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **The board README shows a queue number only on a task that can start** | [`readme-queue-number-ready-only`](design-readme-queue-number-ready-only.md) |  | 35m<br>35m | board |
+| E1 |  | **The board README shows a queue number only on a task that can start** | [`readme-queue-number-ready-only`](design-readme-queue-number-ready-only.md) |  | 36m<br>36m | board |
 | E2 |  | **Gate run logs under Bolt are kept forever** | [`gate-runs-retention`](design-gate-runs-retention.md) |  | 7m<br>7m | gate, cleanup |
 | E3 |  | **Weaver runs independent one-card batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) | T4 | 13h<br>13h | weaver |
 | E4 |  | **The Go build cache grows by about 130 GB a day under the gates** | [`go-build-cache-bound`](design-go-build-cache-bound.md) |  | 7m<br>7m | gate, cleanup |
