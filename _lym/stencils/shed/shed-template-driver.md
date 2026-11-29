@@ -1,17 +1,21 @@
-<!-- This is the shed driver's launch prompt: the whole procedure of the session that drives one seeded run through the detached `lym shed step --until-stop` loop.
-     It is filled via internal/stencil.Fill (internal/loomcli's driverPrompt) and typed into the driver session as its entire instruction set, replacing the skill the driver once loaded.
+<!-- This is the shed driver's launch prompt: the whole procedure of the session that drives one seeded run
+     through the detached `lym shed step --until-stop` loop.
+     It is filled via internal/stencil.Fill (internal/loomcli's RenderDriverPrompt)
+     and typed into the driver session as its entire instruction set.
      Every marker below is a top-level {{.X}} substitution and every one is required non-empty:
      {{.run_id}} is the run the session drives, {{.report_path}} the file every stop report is written to,
      {{.park_command}} the command a parking driver runs after its stop report,
-     {{.arbiter_command}} the command a driver runs at a stop it cannot settle, with its envelope and report placeholders left for the driver to fill,
+     {{.arbiter_command}} the command a driver runs at a stop it cannot settle,
+     with its envelope and report placeholders left for the driver to fill,
      {{.teardown_command}} the end-of-session command run at done and at busy,
      {{.guide_path}} the deployed repair guide the one-shot fork reads,
      {{.parent_directive}} the shared parent directive rendered by internal/parentdirective,
-     {{.edit_directive}} the shared edit directive rendered by internal/editdirective,
-     and {{.parent_notify}} the parent-notification rule, whichever of the shed-template-driver-notify stencils fits the run.
-     The body is recipe-blind: it names no recipe, no state-directory path and no recipe-owned command, which arrive only through the markers.
+     {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective,
+     and {{.parent_notify}} the parent-notification rule, the matching shed-template-driver-notify stencil.
+     The body is recipe-blind: it names no recipe, no state-directory path and no recipe-owned command,
+     which arrive only through the markers.
      Refusal text and its ways forward live in the refusal messages and are quoted from them, never restated.
-lym-stencil: sha256=265e723287d2a37d3758e8954828752561e24b31c618702c5376c41e6cc2d4f8 build=71a46b116782d6d26b494fb5f745efa8a50d756d time=2026-10-28T10:55:47Z -->
+lym-stencil: sha256=138b43db8c3cb12ab243f01cf3151adc889b5f563c84bbe1ced103da164a0fb9 build=51f7afe852861036776839cc3c3bbcec37f35240 time=2026-11-29T12:07:23Z -->
 
 # Driver for run `{{.run_id}}`
 
@@ -124,6 +128,7 @@ Act on its envelope:
 - An error envelope from that re-launch carrying `arbiter_attempt`: take the hand-on path below, with the verdict path.
 - `verdict: hand-on` or the job's observed exit without an envelope: write the stop report with the arbiter's `reason`, `question` and `verdict_path` when present, then park and notify the parent exactly as before, the parent notice relayed verbatim at an `awaiting` stop.
 - A refusal from the arbiter command other than a wake re-run's, at an `awaiting` stop, is the planned hand-off: write the refusal into the stop report with no claim of failure, relay the `parent_notice` verbatim and park.
+  A refusal saying a board note could not be filed is also relayed to the parent whole, since its way forward is the parent's.
 - A refusal from the arbiter command other than a wake re-run's, at any other stop, takes that stop's existing handling under `## Stopping on a non-running state` or `## Error and interrupted stops`.
 
 On a wake that finds the session unparked with no loop job and no arbiter job running, re-run the arbiter command only when your own last action for the current stop was running it and its job ended without an envelope you hold, as after a compaction or a driver revive mid-arbiter; never on the wake of the loop job's own exit.

@@ -1,7 +1,7 @@
 <!-- This is the decision detail of the Bouncer's escalation brief for cause `decision`: the questions the review cannot settle itself, the BLOCKING findings the round's review holds, the refusal the recorded answer would meet, and the verbs that record it.
      renderDecisionDetail fills it and passes the result as the brief's cause_detail marker, after the cause list.
      Every marker below is a top-level {{.X}} substitution: decision_findings, blocking_findings, refusal, answer_route and decide_verbs, each Go-filled and non-empty.
-lym-stencil: sha256=2bf27c72639089a4c8b1ca4061b19862c15a145e0d0c2a04b22951e5f11d44ec build=41f21291af2270176d3d37d61d9637fb4dc57008 time=2026-11-27T11:01:14Z -->
+lym-stencil: sha256=e98ec7b9847b7b8cbc0e1b0f64b00ef04f3600ca9a552baff5045c71871fc85a build=51f7afe852861036776839cc3c3bbcec37f35240 time=2026-11-29T12:07:23Z -->
 
 ### Decision findings
 
@@ -20,7 +20,8 @@ Settle each remaining finding yourself when it is a run-level call, and put it t
 {{.refusal}}
 
 When a refusal is named, the round is re-judged before the recorded answer acts while budget is left.
-An `accept` passes the round over every BLOCKING finding listed once a judgment is admitted, except that over a CONTINUE or CIRCLING verdict an open BLOCKING ledger entry of another class holds it: the round then runs another round, or inside the soft-cap window escalates again with cause budget, which only the parent accepts. An `accept` at or past the hard cap halts the run if the refusal still holds at the budget.
+An `accept` passes the round over every BLOCKING finding listed once a judgment is admitted, except that over a CONTINUE or CIRCLING verdict an open BLOCKING ledger entry of another class holds it: the round then runs another round, or inside the soft-cap window escalates again with cause budget, which no automatic accept passes. An `accept` at or past the hard cap halts the run if the refusal still holds at the budget.
+While the task's `beam.autonomy` is `unattended`, or cannot be read, the accept verb refuses a round that holds an open BLOCKING ledger entry of any class, a red live gate or an input that could not be read.
 A `continue` runs another round whose fresh reviewers re-review the artifact, so a listed BLOCKING finding reaches that round's fixer only if they raise it again.
 
 ### Way forward
