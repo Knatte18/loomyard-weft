@@ -1,0 +1,1 @@
+Review segment of task `gate-run-hygiene` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/gate-run-hygiene/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept gate-run-hygiene" or "lym loom circling continue gate-run-hygiene".
