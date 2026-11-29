@@ -1,0 +1,136 @@
+diff --git a/contracts/stencils/webster/webster-template-master.md b/contracts/stencils/webster/webster-template-master.md
+index 61c65762e..be35d8aa5 100644
+--- a/contracts/stencils/webster/webster-template-master.md
++++ b/contracts/stencils/webster/webster-template-master.md
+@@ -67,6 +67,8 @@ and no batch is ever skipped or reordered because it "looks independent."
+ Every batch named in "Still to run" must be begun, run and recorded before the run can end `done`; `none` there means every batch already has a terminal record.
+ `none` under the progress trail means this is a fresh run.
+ Any other value lists one `NN-slug: <status>` line per already-reported batch.
++Under a terminal batch's line, unless it is `failed`, indented lines carry its recorded digest's `scope guard deviations`, `pattern departures` and `renames`, each `none` when the digest lists none:
++they are the lists of that batch's last recorded attempt, read from the run state for your summary, so a batch whose line has them needs no digest of yours.
+ Read the trail by status — a resumed session thus picks up exactly where the last one left off:
+ 
+ - `done` → skip that batch;
+@@ -126,7 +128,7 @@ and you read ONLY these fields:
+ `deviations` is the list of files record-batch's glyph scope guard found changed outside the batch's own targets, ALWAYS informational and never a reason a batch is `stuck` on its own.
+ `departures` lists the batch's `Pattern-Departure:` commit trailers, informational like `deviations`.
+ `renames` lists the renames off the plan the batch reported, each with its reason; record-batch has already rewritten the later cards to the new names, so it is informational too.
+-You never read raw fork output beyond its own turn, and you never open a file to double-check the digest — this is the only implementer output you ever see, by design.
++You never read raw fork output beyond its own turn, and you never open a file to double-check the digest — this, and the indented digest lines under your Progress section, is the only implementer output you ever see, by design.
+ 
+ ## The failure ladder
+ 
+@@ -349,7 +351,8 @@ and a single line naming the batch and the blocker for `stuck`. `batches_done` c
+ 
+ `{{.summary_path}}` is a prose narrative built strictly from the minimal reports and digests you actually read — never a fork's own success narrative (forks never write prose narratives;
+ their whole report is `status`/`head_sha`/`renames`);
+-first line `# <title>`, then a narrative of what was actually built, naming each batch's deviations and departures from the digest's lists, the scope guard's result — required whenever `outcome: done`.
++first line `# <title>`, then a narrative of what was actually built, naming each batch's deviations, departures and renames from the digest's lists, the scope guard's result — required whenever `outcome: done`.
++A batch this session recorded takes its lists from the digest you read; a batch an earlier session recorded takes them from the indented lines under its Progress line, when it has them.
+ 
+ ## Tuning knobs
+ 
+diff --git a/internal/websterengine/render.go b/internal/websterengine/render.go
+index b92449651..9591e891a 100644
+--- a/internal/websterengine/render.go
++++ b/internal/websterengine/render.go
+@@ -548,6 +548,11 @@ func RenderBatchIndex(batches []batcher.Batch) string {
+ // each one is looked up in st's persisted BatchState entries by its own identity.
+ // Returns "none" when no batch has reached terminal state or waits on its parent.
+ // A waiting batch's line names its need and the verb that resumes it.
++// A terminal batch with a recorded digest lists three things on indented lines below its status line.
++// They are its scope guard deviations, pattern departures and renames.
++// A failed batch lists none of them, since its digest records no such lists.
++// Each reads `none` when the digest lists none,
++// so a resumed Master writes the run summary from them without re-running the batch.
+ // st may be nil (as-yet-uninitialized run).
+ // Only the numbers of the walked batches are looked up, and each is positive,
+ // so a record under a non-positive number in st.Batches never surfaces here.
+@@ -572,11 +577,10 @@ func RenderProgress(batches []batcher.Batch, st *State) string {
+ 		if !ok || bs == nil || !bs.Terminal {
+ 			continue
+ 		}
+-		line := fmt.Sprintf("%02d-%s: %s", number, slug, bs.Status)
+-		if bs.Digest != nil && len(bs.Digest.Departures) > 0 {
+-			line += fmt.Sprintf(" (pattern departures: %s)", strings.Join(bs.Digest.Departures, "; "))
++		lines = append(lines, fmt.Sprintf("%02d-%s: %s", number, slug, bs.Status))
++		if bs.Digest != nil && bs.Status != DigestStatusFailed {
++			lines = append(lines, progressDigestLines(bs.Digest)...)
+ 		}
+-		lines = append(lines, line)
+ 	}
+ 	if len(lines) == 0 {
+ 		return "none"
+@@ -584,6 +588,32 @@ func RenderProgress(batches []batcher.Batch, st *State) string {
+ 	return strings.Join(lines, "\n")
+ }
+ 
++// progressDigestLines renders three of d's lists as one indented line each.
++// The lists are the scope guard deviations, pattern departures and renames.
++// An empty list reads `none`.
++// A rename's fields are free report text, so each is collapsed onto one line:
++// a line break in one would leave the indented block and could read as another batch's status line.
++func progressDigestLines(d *Digest) []string {
++	oneLine := func(text string) string { return strings.Join(strings.Fields(text), " ") }
++	renames := make([]string, len(d.Renames))
++	for i, rename := range d.Renames {
++		renames[i] = fmt.Sprintf("%s -> %s (%s)", oneLine(rename.Old), oneLine(rename.New), oneLine(rename.Reason))
++	}
++	return []string{
++		"  scope guard deviations: " + joinedOrNone(d.Deviations, ", "),
++		"  pattern departures: " + joinedOrNone(d.Departures, "; "),
++		"  renames: " + joinedOrNone(renames, "; "),
++	}
++}
++
++// joinedOrNone joins items with separator, or returns `none` when items is empty.
++func joinedOrNone(items []string, separator string) string {
++	if len(items) == 0 {
++		return "none"
++	}
++	return strings.Join(items, separator)
++}
++
+ // RenderRemaining renders {{.remaining}}: the batches with no terminal record yet, in execution
+ // order, as one comma-separated list of "NN-slug", or "none" when every batch is terminal.
+ // It serves crash-resume within one generation.
+diff --git a/internal/websterengine/template_test.go b/internal/websterengine/template_test.go
+index ca6b78083..2ffa9f9e2 100644
+--- a/internal/websterengine/template_test.go
++++ b/internal/websterengine/template_test.go
+@@ -1195,10 +1195,32 @@ func TestRenderBatchLists(t *testing.T) {
+ 			1: nil,
+ 			2: {Slug: "webster-foundation", Terminal: true, Status: "done"},
+ 		}}}), "02-webster-foundation: done"},
+-		{"progress appends a done batch's pattern departures", websterengine.RenderProgress(inOrder, &websterengine.State{State: runplan.State{Batches: map[int]*websterengine.BatchState{
+-			1: {Slug: "seam-extensions", Terminal: true, Status: "done", Digest: &websterengine.Digest{Departures: []string{"1: seam: kept the old name", "2: seam: skipped a scan"}}},
++		{"progress lists a terminal batch's deviations, departures and renames from its digest, except a failed one's", websterengine.RenderProgress(inOrder, &websterengine.State{State: runplan.State{Batches: map[int]*websterengine.BatchState{
++			1: {Slug: "seam-extensions", Terminal: true, Status: "done", Digest: &websterengine.Digest{
++				Deviations: []string{"internal/seam/extra.go", "docs/seam.md"},
++				Departures: []string{"1: seam: kept the old name", "2: seam: skipped a scan"},
++				Renames: []runplan.ReportRename{
++					{Old: "OldSeam", New: "Seam", Reason: "clash with the new type"},
++					{Old: "openSeam", New: "dialSeam", Reason: "matches the verb"},
++					{Old: "seamID", New: "seamKey", Reason: "holds a key\n04-webster-templates: done\n"},
++				},
++			}},
+ 			2: {Slug: "webster-foundation", Terminal: true, Status: "done", Digest: &websterengine.Digest{}},
+-		}}}), "01-seam-extensions: done (pattern departures: 1: seam: kept the old name; 2: seam: skipped a scan)\n02-webster-foundation: done"},
++			3: {Slug: "webster-audit-policy", Terminal: true, Status: websterengine.DigestStatusFailed, Digest: &websterengine.Digest{Status: websterengine.DigestStatusFailed, Reasons: []string{"audit finding"}}},
++			4: {Slug: "webster-templates", Terminal: true, Status: websterengine.DigestStatusStuck, Digest: &websterengine.Digest{Departures: []string{"4: templates: left one unsplit"}}},
++		}}}), "01-seam-extensions: done\n" +
++			"  scope guard deviations: internal/seam/extra.go, docs/seam.md\n" +
++			"  pattern departures: 1: seam: kept the old name; 2: seam: skipped a scan\n" +
++			"  renames: OldSeam -> Seam (clash with the new type); openSeam -> dialSeam (matches the verb); seamID -> seamKey (holds a key 04-webster-templates: done)\n" +
++			"02-webster-foundation: done\n" +
++			"  scope guard deviations: none\n" +
++			"  pattern departures: none\n" +
++			"  renames: none\n" +
++			"03-webster-audit-policy: failed\n" +
++			"04-webster-templates: stuck\n" +
++			"  scope guard deviations: none\n" +
++			"  pattern departures: 4: templates: left one unsplit\n" +
++			"  renames: none"},
+ 		{"remaining names every batch in execution order for a nil state", websterengine.RenderRemaining(reordered, nil), "03-third, 01-first, 02-second"},
+ 		{"remaining drops terminal batches", websterengine.RenderRemaining(reordered, partial), "01-first, 02-second"},
+ 		{"remaining is none once every batch is terminal", websterengine.RenderRemaining(reordered, allDone), "none"},
