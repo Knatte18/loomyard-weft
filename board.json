@@ -930,6 +930,25 @@
       "body": "## Seen\n\nThe Weaver tuning change (Sonnet-first ladder, dag batching, slim batch prompts, journal reads, own-package batch gate) landed without its measurements.\nIts decision record asked for three before-and-after figures on one bench run:\nthe start-of-batch context, the re-read tokens, and the test time per batch.\n\n## Idea\n\nOne Weaver bench run of the landed change on the same bench plan as `docs/research/weaver-bench-revised.md`,\ncompared with that document's `sonnet[medium]` Weaver row as the before figures.\nReport the three figures per batch and in total, with the batch count and the dollars, in a results document beside the bench.\n",
       "created": "2026-11-29T13:04:48Z",
       "revised": "2026-11-29T13:04:48Z"
+    },
+    {
+      "id": 1890,
+      "handle": "B1",
+      "slug": "darn-asks-parent-for-test-run",
+      "title": "darn writer asks its parent to run a reported failure test, which the orch never does",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "darn",
+        "stencil"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-11-29, Neve)\n\nTwo darn writers in one hour, `webster-test-fixes` and `readopt-test-needs-replayer`, asked the orch by creel to run the one test their task's reported failure names.\n`internal/darnengine/spec.go` says so by design: with `GateFixed`, \"the writer asks its parent for the single run of the test a task's reported failure names\".\nThe orch role forbids the orch any test run (`lym gate test` included), so each ask costs a round trip, and the writer then runs the call itself.\n\n## Idea\n\nLet the writer run that single reported-failure run itself, as it runs its single measuring run, and drop the ask to the parent from the darn stencil and `DarnTable`.\n",
+      "created": "2026-11-29T13:09:22Z",
+      "revised": "2026-11-29T13:09:22Z"
     }
   ],
   "prime_owner": "neve",
