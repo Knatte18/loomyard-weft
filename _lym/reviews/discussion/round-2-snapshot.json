@@ -14,5 +14,6 @@
       "title": "Fallback when the tier3 recordings are not made",
       "digest": "bdff1aa16ec4cc8f60645e857d39a4f6714e360805bc9a31017444011b352846"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
