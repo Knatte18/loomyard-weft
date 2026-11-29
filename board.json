@@ -1059,6 +1059,43 @@
       "body": "## Seen\n\nThe bench `docs/research/weaver-bench-revised.md` found `haiku[medium]` slower than `sonnet[medium]` on model time alone, with three times the blocking findings;\nits only gain was price.\nThe shipped default in `internal/weaverengine/template.yaml` leads the ladder with `haiku[medium]`, and its comment says why.\n\n## Decision (operator, 2026-11-29)\n\nWeaver stays, run on `sonnet[medium]`.\nThe shipped ladder becomes `sonnet[medium]`, then `opus[medium]`, and the template comment drops the Haiku reasoning.\nThe loomyard hub already sets this ladder in its own `weaver.yaml`.\n",
       "created": "2026-11-29T11:32:33Z",
       "revised": "2026-11-29T11:33:48Z"
+    },
+    {
+      "id": 1870,
+      "handle": "E9",
+      "slug": "weaver-dag-batching",
+      "title": "Weaver batches cards by shared files across the card DAG, not only in a row",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "weaver"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`internal/batcher` has two batchifiers: `identity`, one card per batch, and `cost`,\nwhich splits the card sequence into the fewest contiguous batches whose estimated peak context fits a budget.\nWeaver runs `identity`, chosen for Haiku's 100k line (`docs/research/weaver-bench-revised.md`).\nOn `sonnet[medium]` one card per batch cost 24% more than Webster and 17% more than three-card batches,\nsince every batch pays its cold start, its plan and record reads and its code reads again.\n\n## Idea (operator, 2026-11-29)\n\nWeaver runs on Sonnet, which has no 100k limit, so batches hold several cards.\nBatching is smart: a batch may hold cards that are not next to each other in the plan, as long as it breaks no edge of the card DAG.\nCards that touch the same files or packages go together, so the batch reads that code once.\nA card joins a batch only when every card it depends on is in an earlier batch or in the same one, ordered before it there.\nA context budget per batch still bounds it, around 200k on Sonnet, from the same estimate `cost` uses.\n",
+      "created": "2026-11-29T11:36:41Z",
+      "revised": "2026-11-29T11:36:41Z"
+    },
+    {
+      "id": 1871,
+      "handle": "E10",
+      "slug": "weaver-journal-carries-reads",
+      "title": "A Weaver batch passes on what it found in the code, so the next one reads less again",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "weaver",
+        "stencil"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe bench `docs/research/weaver-bench-revised.md` measured file reads that hit a file an earlier batch had already read:\n336k to 381k tokens in the Haiku runs and 85k in the `sonnet[medium]` run, over nine one-card batches.\nThe run journal carries only what earlier batches struggled with and what later ones must keep in mind.\n\n## Idea\n\nA batch's report adds to the journal the files and spans it found its cards needed, with one line on what each holds.\nThe next batch reads those spans directly instead of searching and reading whole files again.\nMeasure re-read tokens before and after on one bench run.\n",
+      "created": "2026-11-29T11:36:42Z",
+      "revised": "2026-11-29T11:36:42Z"
     }
   ],
   "prime_owner": "neve",
