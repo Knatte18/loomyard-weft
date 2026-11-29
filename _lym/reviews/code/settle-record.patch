@@ -1,0 +1,1115 @@
+diff --git a/cmd/lym/llmtier_test.go b/cmd/lym/llmtier_test.go
+index 253a4ef1e..a088f6e4a 100644
+--- a/cmd/lym/llmtier_test.go
++++ b/cmd/lym/llmtier_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/tierlint"
+ )
+ 
+ // llmTier is the tier whose tests may reach an LLM.
+@@ -159,7 +160,7 @@ func llmTierFailures(t *testing.T, opts scankit.Options, allow *scankit.Allowlis
+ 			}
+ 			return
+ 		}
+-		if importsPath(file, llmkitImportPath) && len(testFunctions(file)) > 0 && impactset.FileTier(file) != llmTier {
++		if importsPath(file, llmkitImportPath) && len(tierlint.TestFunctions(file)) > 0 && impactset.FileTier(file) != llmTier {
+ 			failures = append(failures, fmt.Sprintf("%s: imports llmkit but holds tests below tier3; open each with tiergate.Require(t, 3), or move them to a file of their own", f.Rel))
+ 		}
+ 		if bin := lookPathLLMBinary(file); bin != "" {
+diff --git a/cmd/lym/tierpurity_test.go b/cmd/lym/tierpurity_test.go
+index 120269636..8a04a3ff4 100644
+--- a/cmd/lym/tierpurity_test.go
++++ b/cmd/lym/tierpurity_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/tierlint"
+ )
+ 
+ // tmuxTier is the lowest tier whose tests may start a tmux server.
+@@ -113,7 +114,7 @@ func TestTierPurity_UntaggedTestsSpawnNothing(t *testing.T) {
+ // A tier0 file fails on a banned spawn token or a long literal sleep unless the matching allowlist lists it;
+ // a tier1 file fails on a tmuxkit spawn reference unless tmuxless lists it.
+ func tierPurityFailures(rel, abs string, data []byte, file *ast.File, spawners, sleepers, tmuxless *scankit.Allowlist) []string {
+-	if len(testFunctions(file)) == 0 {
++	if len(tierlint.TestFunctions(file)) == 0 {
+ 		return nil
+ 	}
+ 	var failures []string
+diff --git a/cmd/lym/tiertags_test.go b/cmd/lym/tiertags_test.go
+index 3d199a4fc..2c8507787 100644
+--- a/cmd/lym/tiertags_test.go
++++ b/cmd/lym/tiertags_test.go
+@@ -1,122 +1,19 @@
+-// tiertags_test.go enforces the tier half of `PATTERN-test-speed`.
++// tiertags_test.go enforces the tier half of `PATTERN-test-speed` over every test file of the repository.
+ // Each test function opens with `tiergate.Require` naming its tier, and the test functions of one file name one tier.
+ // No test file carries a tier build tag or a retired tier spelling.
+-// The scan parses each file, so a function inside a string literal is not a function of the file.
+ 
+ package main
+ 
+ import (
+-	"fmt"
+-	"go/ast"
+-	"go/build/constraint"
+-	"go/parser"
+-	"go/token"
+-	"slices"
+ 	"sort"
+ 	"strings"
+ 	"testing"
+-	"unicode"
+-	"unicode/utf8"
+ 
+-	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/tierlint"
+ )
+ 
+-// tierTagNames are the build tags a test file must not name in its constraint.
+-// `tiergate.Require` selects the tier at run time, so no file names one.
+-var tierTagNames = []string{"tier0", "tier1", "tier2", "tier3"}
+-
+-// retiredTierSpellings maps each old build tag, superseded by the `tierN` tags, to the tier it named.
+-var retiredTierSpellings = map[string]string{"integration": "tier1", "tmux": "tier2", "llm": "tier3"}
+-
+-// holdsTestFunction reports whether the name is a `Test`, `Benchmark`, `Fuzz` or `Example` function that go test runs;
+-// `TestMain` is not one.
+-func holdsTestFunction(name string) bool {
+-	if name == "TestMain" {
+-		return false
+-	}
+-	for _, prefix := range []string{"Test", "Benchmark", "Fuzz", "Example"} {
+-		rest, ok := strings.CutPrefix(name, prefix)
+-		if !ok {
+-			continue
+-		}
+-		r, _ := utf8.DecodeRuneInString(rest)
+-		return rest == "" || !unicode.IsLower(r)
+-	}
+-	return false
+-}
+-
+-// testFunctions returns the file's top-level functions that go test runs.
+-func testFunctions(file *ast.File) []*ast.FuncDecl {
+-	var tests []*ast.FuncDecl
+-	for _, decl := range file.Decls {
+-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv == nil && holdsTestFunction(fn.Name.Name) {
+-			tests = append(tests, fn)
+-		}
+-	}
+-	return tests
+-}
+-
+-// firstTierTerm returns the first tier tag or retired tier spelling the constraint names, left to right.
+-// A negated term counts too; it returns "" when the constraint names none.
+-// It walks the expression tree because Eval short-circuits, which would skip an operand to the right of a false term.
+-func firstTierTerm(expr constraint.Expr) string {
+-	switch e := expr.(type) {
+-	case *constraint.TagExpr:
+-		if _, retired := retiredTierSpellings[e.Tag]; retired || slices.Contains(tierTagNames, e.Tag) {
+-			return e.Tag
+-		}
+-	case *constraint.NotExpr:
+-		return firstTierTerm(e.X)
+-	case *constraint.AndExpr:
+-		if found := firstTierTerm(e.X); found != "" {
+-			return found
+-		}
+-		return firstTierTerm(e.Y)
+-	case *constraint.OrExpr:
+-		if found := firstTierTerm(e.X); found != "" {
+-			return found
+-		}
+-		return firstTierTerm(e.Y)
+-	}
+-	return ""
+-}
+-
+-// tierFailure returns the failure line for a test file that breaks the tier rule, or "" when the file passes.
+-func tierFailure(rel string, data []byte) string {
+-	file, err := parser.ParseFile(token.NewFileSet(), rel, data, parser.ParseComments|parser.SkipObjectResolution)
+-	if err != nil {
+-		return fmt.Sprintf("%s: does not parse: %v", rel, err)
+-	}
+-	if term := firstTierTerm(buildConstraint(file)); term != "" {
+-		if tier, retired := retiredTierSpellings[term]; retired {
+-			return fmt.Sprintf("%s: its constraint names the retired tier tag `%s`; drop the term and open each test function with tiergate.Require for %s", rel, term, tier)
+-		}
+-		return fmt.Sprintf("%s: its constraint names the tier tag `%s`, which splits the package's test binary by tier; drop the term and open each test function with tiergate.Require", rel, term)
+-	}
+-	tiers := map[int]bool{}
+-	for _, fn := range testFunctions(file) {
+-		if strings.HasPrefix(fn.Name.Name, "Example") {
+-			return fmt.Sprintf("%s: %s is an Example function, which cannot select its tier; write it as a Test function", rel, fn.Name.Name)
+-		}
+-		tier, ok := impactset.RequiredTier(file, fn)
+-		if !ok {
+-			return fmt.Sprintf("%s: %s does not open with tiergate.Require(t, N) naming its tier", rel, fn.Name.Name)
+-		}
+-		tiers[tier] = true
+-	}
+-	if len(tiers) > 1 {
+-		var named []string
+-		for tier := range tiers {
+-			named = append(named, fmt.Sprintf("tier%d", tier))
+-		}
+-		sort.Strings(named)
+-		return fmt.Sprintf("%s: its test functions name %s; keep one tier per file and move the others to a file of their own", rel, strings.Join(named, " and "))
+-	}
+-	return ""
+-}
+-
+ // TestTierTags_OneTierPerTestFile fails for a test function that does not open with `tiergate.Require`.
+ // It also fails for a test file whose functions name two tiers.
+ // It also fails for a test file whose constraint names a tier tag or a retired tier spelling.
+@@ -127,7 +24,7 @@ func TestTierTags_OneTierPerTestFile(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	var failures []string
+ 	scanned := scankit.Walk(t, scankit.Options{Filter: scankit.Test}, func(f *scankit.File) {
+-		if failure := tierFailure(f.Rel, f.Data); failure != "" {
++		if failure := tierlint.FileFailure(f.Rel, f.Data); failure != "" {
+ 			failures = append(failures, failure)
+ 		}
+ 	})
+@@ -137,42 +34,3 @@ func TestTierTags_OneTierPerTestFile(t *testing.T) {
+ 		t.Errorf("`PATTERN-test-speed` violated:\n%s", strings.Join(failures, "\n"))
+ 	}
+ }
+-
+-func TestTierFailure_FixtureSources(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	const header = "package p\n\nimport (\n\t\"testing\"\n\n\t\"github.com/Knatte18/loomyard/internal/testkit/tiergate\"\n)\n\n"
+-	const tier0Func = header + "func TestX(t *testing.T) {\n\ttiergate.Require(t, 0)\n}\n"
+-	const tier1Func = header + "func TestY(t *testing.T) {\n\ttiergate.Require(t, 1)\n}\n"
+-	const mainOnly = "package p\n\nimport (\n\t\"os\"\n\t\"testing\"\n)\n\nfunc TestMain(m *testing.M) { os.Exit(m.Run()) }\n\nfunc helper() {}\n"
+-	const literalOnly = "package p\n\nconst src = \"func TestX(t *testing.T) {}\"\n"
+-
+-	tests := []struct {
+-		name     string
+-		source   string
+-		wantFail bool
+-	}{
+-		{"RequiredTestFunction", tier0Func, false},
+-		{"TestFunctionWithoutRequire", "package p\n\nimport \"testing\"\n\nfunc TestX(t *testing.T) {}\n", true},
+-		{"RequireNotFirst", header + "func TestX(t *testing.T) {\n\tt.Parallel()\n\ttiergate.Require(t, 0)\n}\n", true},
+-		{"BenchmarkWithRequire", header + "func BenchmarkX(b *testing.B) {\n\ttiergate.Require(b, 0)\n}\n", false},
+-		{"ExampleFunction", "package p\n\nfunc ExampleX() {}\n", true},
+-		{"TwoTiersInOneFile", tier0Func + "\nfunc TestY(t *testing.T) {\n\ttiergate.Require(t, 1)\n}\n", true},
+-		{"TierTag", "//go:build tier1\n\n" + tier1Func, true},
+-		{"TierTagBesidePlatformTerm", "//go:build tier2 && !windows\n\n" + tier1Func, true},
+-		{"NegatedTierTagOnSupport", "//go:build !tier1\n\n" + mainOnly, true},
+-		{"RetiredSpelling", "//go:build integration\n\n" + tier1Func, true},
+-		{"PlatformTermOnly", "//go:build !windows\n\n" + tier1Func, false},
+-		{"MainAndHelpers", mainOnly, false},
+-		{"FunctionInsideStringLiteral", literalOnly, false},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			got := tierFailure("p/a_test.go", []byte(tt.source))
+-			if (got != "") != tt.wantFail {
+-				t.Errorf("tierFailure(%q) = %q; want failure %v", tt.name, got, tt.wantFail)
+-			}
+-		})
+-	}
+-}
+diff --git a/contracts/stencils/gatefix/gatefix-body-card.md b/contracts/stencils/gatefix/gatefix-body-card.md
+index 589a8c85f..65d2c1d78 100644
+--- a/contracts/stencils/gatefix/gatefix-body-card.md
++++ b/contracts/stencils/gatefix/gatefix-body-card.md
+@@ -39,7 +39,8 @@ You never run a Bash call in the background.
+   - A failure of a `vet tier<N>` run: `go vet -tags tier<N> <the packages its errors name>`.
+   - A `build` failure: `lym gate test --tier <N> <the package or test project its errors name>`, which runs the build first.
+     The report's `build before tier<N>` line gives the `<N>`.
+-  - A `lint comments` failure: `lym loom lint-comments`; a `lint pattern` failure: `lym loom lint-pattern`.
++  - A `lint comments` failure: `lym loom lint-comments`; a `lint pattern` failure: `lym loom lint-pattern`;
++    a `lint tiers` failure: `lym loom lint-tiers`.
+   - A package of a nested module, one whose `go.mod` lies below the worktree root, is given relative to that module.
+     Its call takes `-C <the module's worktree-relative directory>` right after `lym gate test` or `go vet`.
+ - Never run the whole card gate call `{{.gate_call}}`: it runs again over your tree after you end, and that run judges the fix.
+diff --git a/contracts/stencils/webster/webster-body-implementer.md b/contracts/stencils/webster/webster-body-implementer.md
+index edff3cbaa..cb0f974ec 100644
+--- a/contracts/stencils/webster/webster-body-implementer.md
++++ b/contracts/stencils/webster/webster-body-implementer.md
+@@ -106,7 +106,7 @@ A scratch hub is a Go test fixture over local bare repositories (`hubforge`).
+ `lym fabric` refuses its mutating verbs from your strand; the refusal is the rule's owner.
+ When the work itself needs a refused verb, stop and report `status: NEEDS_PARENT` naming the verb, so your parent runs it (see "A step only your parent can take" below).
+ 
+-The card gate steps, the batch gate steps, `lym gate card-verify`, `lym loom lint-comments`, `lym loom lint-pattern` and `lym quarry resolve` are always allowed from any strand, and none of them is a fabric reference.
++The card gate steps, the batch gate steps, `lym gate card-verify`, `lym loom lint-comments`, `lym loom lint-pattern`, `lym loom lint-tiers` and `lym quarry resolve` are always allowed from any strand, and none of them is a fabric reference.
+ The sandbox ban covers mutating `lym fabric` verbs only.
+ 
+ ## The batch gate — once, after the last card
+diff --git a/docs/overview.md b/docs/overview.md
+index 89fc86849..8a01e9e7c 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -410,6 +410,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/shellguard/          the one neutral table of the guards lym installs against shell commands, rendered by each engine
+ ├── internal/commentlint/        the comment line lint: fixed-column wraps and over-long lines in the `//` comment blocks a diff creates, over a told worktree and base
+ ├── internal/patternlint/        the PATTERN headroom lint: growth of the overview past its headroom line, over a told worktree and base
++├── internal/tierlint/           the test tier lint: a test file whose functions do not each name one tier through `tiergate.Require`, over one file's source or the test files a told worktree changes against a told base
+ ├── internal/impactset/          the impacted-set command a gate key's `diff` scope runs: the packages a diff reaches over the import graph, plus the `//lym:guard` tests, or a fallback reason to run the full verify
+ ├── internal/testcover/          the per-test coverage engine of `cmd/testtiming -redundancy`: runs each test of a package alone under a coverage binary and judges contained and removable tests
+ ├── internal/testreach/          the tests a diff adds or changes, found from the file contents of both sides; runs no git
+@@ -1066,7 +1067,7 @@ User-facing modules each get one `lym <module>` namespace:
+   its `Motif` block runs `motif-recipe.yaml`'s Discussion rows and its `Jacquard` block runs `jacquard-recipe.yaml`'s rows after them.
+   The packages are `internal/loomcli` + `internal/loomengine` + `internal/loomshed`.
+   Two more packages serve it: `internal/loomrecipe` and `internal/shedverbs`.
+-  The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|lint-comments|lint-pattern|fmt|circling accept|continue|decision add|decision replace|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
++  The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
+   `lym loom raddle-propose` checks the raddle agent's proposal against the format checks.
+   `lym loom raddle-approve` records the operator's approval of a proposal that passed.
+   `internal/shedverbs` owns the generic `run`/`step`/`status`/`pause` verb bodies that `loomcli` arms;
+@@ -1302,7 +1303,10 @@ User-facing modules each get one `lym <module>` namespace:
+   it compares `PATTERN.md` at HEAD with the working tree's, or at `--base` with HEAD's.
+   It fails when the overview grew past its headroom line, naming the bytes to cut.
+   An overview that stays above the line or shrinks passes.
+-  Both lints only read git and files.
++  `lint-tiers [--base <commit>]` runs `internal/tierlint` over the worktree:
++  it reports each `_test.go` file the working tree changes that breaks the test tier rule, untracked files included.
++  It compares the working tree with HEAD, or with `--base` when given.
++  The lints only read git and files.
+   The same functions run as the lint steps that a `gate.yaml` gate key lists, such as the template's `card` key.
+   They run inside that key's `lym gate test` call.
+   `fmt <file>...` rewrites each named `.go` file inside the worktree to its `go/format` form in-process.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 87ef6d32f..dab5a3321 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -450,7 +450,7 @@
+ //
+ // A `--gate` key's `lints` run in the key's order after every tier, vet and guard run of an uncancelled call.
+ // Each runs over the worktree against HEAD, untracked files included:
+-// `comments` through `commentlint.Lint` and `pattern` through `patternlint.Lint`.
++// `comments` through `commentlint.Lint`, `pattern` through `patternlint.Lint` and `tiers` through `tierlint.Lint`.
+ // A step that finds something, or cannot run, is a failed run labelled `lint <name>`.
+ // Its exit code is 1 when no earlier run failed, and its findings go into the failure report.
+ // A call with manual flags runs none.
+diff --git a/internal/gatecli/failurereport.go b/internal/gatecli/failurereport.go
+index d822b970f..59a290b17 100644
+--- a/internal/gatecli/failurereport.go
++++ b/internal/gatecli/failurereport.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/patternlint"
++	"github.com/Knatte18/loomyard/internal/tierlint"
+ )
+ 
+ const (
+@@ -40,6 +41,7 @@ const (
+ var lintWayForward = map[string]string{
+ 	gateslot.LintComments: "break each wrapped comment at its sentence boundaries, one sentence per line, and split each over-long one into shorter sentences",
+ 	gateslot.LintPattern:  patternlint.WayForward,
++	gateslot.LintTiers:    tierlint.WayForward,
+ }
+ 
+ // bareGoFile matches a line that opens with a Go file's bare name and a line number.
+@@ -125,6 +127,8 @@ func runLints(root string, names []string) []failedRun {
+ 			if found {
+ 				findings = []string{"PATTERN.md: " + finding.Message}
+ 			}
++		case gateslot.LintTiers:
++			findings, err = tierlint.Lint(root, "")
+ 		}
+ 		if run, ok := lintFailedRun(name, findings, err); ok {
+ 			failed = append(failed, run)
+diff --git a/internal/gatecli/failurereport_integration_test.go b/internal/gatecli/failurereport_integration_test.go
+index 8ff3ecdc4..b1eb55a0a 100644
+--- a/internal/gatecli/failurereport_integration_test.go
++++ b/internal/gatecli/failurereport_integration_test.go
+@@ -21,8 +21,30 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pattern"
+ 	"github.com/Knatte18/loomyard/internal/patternlint"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/tierlint"
+ )
+ 
++func TestRunLints_TierRule(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	dir := t.TempDir()
++	gitkit.Git(t, dir, "init", "-q")
++	gitkit.Git(t, dir, "commit", "-q", "--allow-empty", "-m", "base")
++	if err := os.WriteFile(filepath.Join(dir, "bare_test.go"), []byte("package p\n\nimport \"testing\"\n\nfunc TestBare(t *testing.T) {}\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++
++	got := runLints(dir, []string{gateslot.LintTiers})
++	want := []failedRun{{
++		label: "lint tiers", outcome: "1 finding", wayForward: tierlint.WayForward,
++		failures: []runFailure{{lines: []string{"bare_test.go: TestBare does not open with tiergate.Require(t, N) naming its tier"}}},
++	}}
++	if diff := cmp.Diff(want, got, cmp.AllowUnexported(failedRun{}, runFailure{})); diff != "" {
++		t.Errorf("runLints() mismatch (-want +got):\n%s", diff)
++	}
++}
++
+ func TestTouchedFiles(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 80f3d9b4d..c6542f7c0 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -528,8 +528,8 @@ func decodeGates(entries map[string]yaml.Node) (map[string]GateKey, error) {
+ 			return nil, guidedError{fmt.Errorf("config key %q: scope %q; want card, diff, all or marked; fix it with \"lym config gate\" from the prime%s", path, key.Scope, roleClause)}
+ 		}
+ 		for _, lint := range key.Lints {
+-			if lint != LintComments && lint != LintPattern {
+-				return nil, guidedError{fmt.Errorf("config key %q: lint %q; want %s or %s; fix it with \"lym config gate\" from the prime%s", path, lint, LintComments, LintPattern, roleClause)}
++			if lint != LintComments && lint != LintPattern && lint != LintTiers {
++				return nil, guidedError{fmt.Errorf("config key %q: lint %q; want %s, %s or %s; fix it with \"lym config gate\" from the prime%s", path, lint, LintComments, LintPattern, LintTiers, roleClause)}
+ 			}
+ 		}
+ 		if key.Fixer != "" {
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 0b2d5dc9d..6cbcbd903 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -331,12 +331,12 @@ func TestLoadConfig(t *testing.T) {
+ 			"the retired scope coverage names the migrating way forward", baseKeys + "gates:\n  webster-fix: {tiers: [0], scope: coverage}\n", Config{},
+ 			`config key "gate.gates.webster-fix": scope coverage is retired, since the gate no longer selects tests from the coverage maps; set gate.gates.webster-fix.scope to diff with "lym config gate" from the prime` + roleClause,
+ 		},
+-		{"an unknown lint", baseKeys + "gates:\n  parent-align: {tiers: [0], scope: all, lints: [spelling]}\n", Config{}, `config key "gate.gates.parent-align": lint "spelling"; want comments or pattern` + fixIt},
++		{"an unknown lint", baseKeys + "gates:\n  parent-align: {tiers: [0], scope: all, lints: [spelling]}\n", Config{}, `config key "gate.gates.parent-align": lint "spelling"; want comments, pattern or tiers` + fixIt},
+ 		{
+-			"a key's lints load in order", baseKeys + "gates:\n  parent-align: {tiers: [0], scope: all, lints: [pattern, comments]}\n",
++			"a key's lints load in order", baseKeys + "gates:\n  parent-align: {tiers: [0], scope: all, lints: [pattern, tiers, comments]}\n",
+ 			hubWith(func(c *Config) {
+ 				c.Gates = maps.Clone(templateDefaults.Gates)
+-				c.Gates["parent-align"] = GateKey{Tiers: []int{0}, Scope: "all", Lints: []string{"pattern", "comments"}}
++				c.Gates["parent-align"] = GateKey{Tiers: []int{0}, Scope: "all", Lints: []string{"pattern", "tiers", "comments"}}
+ 			}), "",
+ 		},
+ 		{"a key in the retired list shape", baseKeys + "gates:\n  card: [0]\n", Config{}, `config key "gate.gates.card": the retired list shape; write it as a mapping with tiers and scope, such as {tiers: [0], scope: diff}, with "lym config gate" from the prime` + roleClause},
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 45f8a9c52..cb3dfae60 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -21,7 +21,7 @@ tiers: {}
+ # The two harden keys name tier 0, the tier a key may name before the hub declares more, so a hardener run needs no gate write; a hub whose live tests sit in a higher tier may point harden-live at one tier below tier3, since the run's concurrent copies call runs that same key.
+ # The scope card is only for the card and batch keys.
+ # The darn-write key's scope is not card and its tiers all hold {args} in their command, since the darn writer's measuring call passes the words that select one test class there.
+-# A key may also hold lints, the lint steps its call runs after the tiers against HEAD: comments (fixed-column-wrapped breaks and over-long lines in // comments) and pattern (PATTERN.md grown past its headroom line).
++# A key may also hold lints, the lint steps its call runs after the tiers against HEAD: comments (fixed-column-wrapped breaks and over-long lines in // comments), pattern (PATTERN.md grown past its headroom line) and tiers (a changed Go test file whose test functions do not each open with tiergate.Require naming one tier for the whole file, or whose build constraint names a tier tag; for a repository whose tests select their tier through tiergate, so no template key lists it).
+ # The card key alone may also hold fixer, a model-spec such as sonnet[medium]: the cold fixer an agent's red lym gate test --gate card call hands its failures to; "" turns it off.
+ # A key may also hold reuse: false, which keeps its call from skipping a tier an earlier call already passed over the same clean tree; the call still records its own passes for later calls; default true.
+ # No tier list may be empty.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 5c182e76c..a505ba9b1 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -115,7 +115,8 @@ type GateKey struct {
+ 	Tiers []int `yaml:"tiers"`
+ 	// Scope is card, diff, all or ScopeMarked.
+ 	Scope string `yaml:"scope"`
+-	// Lints are the lint steps the key's call runs after its tiers, in order, each LintComments or LintPattern; empty runs none.
++	// Lints are the lint steps the key's call runs after its tiers, in order, each LintComments, LintPattern or LintTiers;
++	// empty runs none.
+ 	Lints []string `yaml:"lints"`
+ 	// Fixer is the model-spec of the cold fixer that a red agent call of this key hands its verdict to; empty turns it off.
+ 	// Only the card key may hold one.
+@@ -160,6 +161,9 @@ const (
+ 	LintComments = "comments"
+ 	// LintPattern is the PATTERN headroom lint: it flags PATTERN.md growth past its headroom line versus HEAD.
+ 	LintPattern = "pattern"
++	// LintTiers is the test tier lint: it flags a `_test.go` file changed versus HEAD that breaks the test tier rule.
++	// A hub opts in on a key, since the rule holds only where tests select their tier through `tiergate.Require`.
++	LintTiers = "tiers"
+ )
+ 
+ // goReadGates are the gate keys the Go verify sites read, in the order TiersValue lists them.
+diff --git a/internal/impactset/guards.go b/internal/impactset/guards.go
+index 93315a220..6f44ac311 100644
+--- a/internal/impactset/guards.go
++++ b/internal/impactset/guards.go
+@@ -236,7 +236,7 @@ func FileTier(file *ast.File) int {
+ 	if tier >= 0 {
+ 		return tier
+ 	}
+-	expr := buildConstraint(file)
++	expr := BuildConstraint(file)
+ 	if expr == nil {
+ 		return 0
+ 	}
+@@ -308,8 +308,8 @@ func positiveTierTags(expr constraint.Expr) []int {
+ 	return nil
+ }
+ 
+-// buildConstraint returns the `//go:build` expression in the comments above the package clause, nil when there is none.
+-func buildConstraint(file *ast.File) constraint.Expr {
++// BuildConstraint returns the `//go:build` expression in the comments above the package clause, nil when there is none.
++func BuildConstraint(file *ast.File) constraint.Expr {
+ 	for _, group := range file.Comments {
+ 		if group.End() > file.Package {
+ 			break
+diff --git a/internal/loomcli/arm_seed_test.go b/internal/loomcli/arm_seed_test.go
+index 6bd5b56a1..8c0645175 100644
+--- a/internal/loomcli/arm_seed_test.go
++++ b/internal/loomcli/arm_seed_test.go
+@@ -54,6 +54,7 @@ func TestResolveRunID(t *testing.T) {
+ 		{name: "validate-plan never refuses", verb: "validate-plan"},
+ 		{name: "lint-comments never refuses", verb: "lint-comments"},
+ 		{name: "lint-pattern never refuses", verb: "lint-pattern"},
++		{name: "lint-tiers never refuses", verb: "lint-tiers"},
+ 		{name: "insert-card's position is not a run-id", verb: "insert-card", args: []string{"3", "slug"}, wantRunID: shedrun.SelfRunID},
+ 		{name: "remove-card's position is not a run-id", verb: "remove-card", args: []string{"3"}, wantRunID: shedrun.SelfRunID},
+ 		{name: "fmt's file arguments are not a run-id", verb: "fmt", args: []string{"internal/x/y.go"}, wantRunID: shedrun.SelfRunID},
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 2b8819d3f..ba6724e07 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -359,7 +359,7 @@ func inReviewGroup(cmd *cobra.Command) bool {
+ // That includes `step`, which drives a producer through `shedengine.Shed.Step`.
+ func verbUsesLightweightWiring(name string) bool {
+ 	switch name {
+-	case "status", "pause", "goto", "validate-discussion", "validate-plan", "validate-parts", "validate-description", "lint-comments", "lint-pattern", "fmt", "commit-records", "insert-card", "remove-card", "restore-renumber", "raddle-propose", "raddle-approve":
++	case "status", "pause", "goto", "validate-discussion", "validate-plan", "validate-parts", "validate-description", "lint-comments", "lint-pattern", "lint-tiers", "fmt", "commit-records", "insert-card", "remove-card", "restore-renumber", "raddle-propose", "raddle-approve":
+ 		return true
+ 	default:
+ 		return false
+@@ -564,7 +564,7 @@ Example:
+ 	pauseVerb.Args = cobra.MaximumNArgs(1)
+ 	gotoVerb.Args = cobra.MaximumNArgs(1)
+ 
+-	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.fmtCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd())
++	parent.AddCommand(c.startCmd(), c.resumeCmd(), runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, c.validateDiscussionCmd(), c.validatePlanCmd(), c.validatePartsCmd(), c.joinPartsCmd(), c.insertCardCmd(), c.removeCardCmd(), c.restoreRenumberCmd(), c.validateDescriptionCmd(), c.lintCommentsCmd(), c.lintPatternCmd(), c.lintTiersCmd(), c.fmtCmd(), c.commitRecordsCmd(), c.prContinueCmd(), c.samplerDoneCmd(), c.raddleProposeCmd(), c.raddleApproveCmd(), c.circlingCmd(), c.decisionCmd(), c.parentReviewCmd(), c.peersCmd(), c.arbiterCmd(), c.checklistCmd(), c.driveCmd(), c.pusherCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/loomcli/linttiers.go b/internal/loomcli/linttiers.go
+new file mode 100644
+index 000000000..3cbc9cc4b
+--- /dev/null
++++ b/internal/loomcli/linttiers.go
+@@ -0,0 +1,64 @@
++// linttiers.go implements the `lint-tiers` loom verb: a tier rule lint of the test files the current change touches.
++// It calls `tierlint.Lint`, the check a gate key's `tiers` lint step also runs inside `lym gate test`.
++
++package loomcli
++
++import (
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/tierlint"
++	"github.com/spf13/cobra"
++)
++
++// lintTiersCmd builds the `lint-tiers` subcommand.
++// It only reads git and files; a finding fails the gate whose command runs it, never the run.
++func (c *loomCLI) lintTiersCmd() *cobra.Command {
++	var base string
++
++	cmd := &cobra.Command{
++		Use:         "lint-tiers",
++		Short:       "find the test files the current change touches that break the test tier rule",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `lint-tiers runs tierlint.Lint over the current worktree -- the check
++a gate key's tiers lint step also runs inside lym gate test -- and reports the result as one JSON
++envelope. It lints the _test.go files the working tree changes, uncommitted
++edits and untracked files included, so a fix is checked before it is
++committed: against HEAD without --base, and against that commit with --base.
++A finding is a changed test file with a test function that does not open
++with tiergate.Require naming its tier, test functions naming two tiers, an
++Example function, or a build constraint naming a tier tag; the envelope
++lists each as the file's path and the break. It takes no arguments.
++
++Example:
++  lym loom lint-tiers
++  lym loom lint-tiers --base 1a2b3c4`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			out := cmd.OutOrStdout()
++
++			failures, err := tierlint.Lint(c.env.WorktreeRoot, base)
++			if err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(out, "loom: lint test tiers in "+c.env.WorktreeRoot+": "+err.Error()))
++				return nil
++			}
++			if len(failures) > 0 {
++				clihelp.SetExit(cmd.Context(), output.ErrFields(out, "loom: changed test files break the test tier rule; "+tierlint.WayForward, map[string]any{
++					"findings": failures,
++				}))
++				return nil
++			}
++
++			clihelp.SetExit(cmd.Context(), output.Ok(out, map[string]any{
++				"worktree": c.env.WorktreeRoot,
++			}))
++			return nil
++		},
++	}
++
++	cmd.Flags().StringVar(&base, "base", "", "lint the working tree against this commit instead of against HEAD")
++
++	return cmd
++}
+diff --git a/internal/loomcli/linttiers_integration_test.go b/internal/loomcli/linttiers_integration_test.go
+new file mode 100644
+index 000000000..35dda1c4e
+--- /dev/null
++++ b/internal/loomcli/linttiers_integration_test.go
+@@ -0,0 +1,80 @@
++// linttiers_integration_test.go drives the lint-tiers verb over a real repository.
++
++package loomcli
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/shedrecipe"
++	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestLintTiersCmd_OverARepository lints one repository with an uncommitted break, then with that break committed.
++// It also lints against a base commit and against a base git cannot read.
++// The steps share the repository and run in order, so the test is parallel as a whole and no step is.
++func TestLintTiersCmd_OverARepository(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	dir := t.TempDir()
++	gitkit.Git(t, dir, "init", "-q")
++	gitkit.Git(t, dir, "commit", "-q", "--allow-empty", "-m", "base")
++	base := gitkit.Git(t, dir, "rev-parse", "HEAD")
++
++	c := &loomCLI{env: shedrecipe.Env{WorktreeRoot: dir}}
++	lint := func(args ...string) (int, envelope.Envelope) {
++		t.Helper()
++		var out bytes.Buffer
++		exitCode := clihelp.Execute(c.lintTiersCmd(), &out, args)
++		return exitCode, envelope.Decode(t, out.String())
++	}
++	wantFindings := []any{"bare_test.go: TestBare does not open with tiergate.Require(t, N) naming its tier"}
++
++	if err := os.WriteFile(filepath.Join(dir, "bare_test.go"), []byte("package p\n\nimport \"testing\"\n\nfunc TestBare(t *testing.T) {}\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	t.Run("an uncommitted break fails with its finding", func(t *testing.T) {
++		exitCode, env := lint()
++		if exitCode != 1 || env.OK {
++			t.Fatalf("exit code = %d, ok = %v; want 1, false", exitCode, env.OK)
++		}
++		if findings, _ := env.Raw["findings"].([]any); !slices.Equal(findings, wantFindings) {
++			t.Errorf("findings = %v; want %v", findings, wantFindings)
++		}
++	})
++
++	gitkit.Git(t, dir, "add", "-A")
++	gitkit.Git(t, dir, "commit", "-q", "-m", "break")
++	t.Run("a clean tree succeeds, and --base lints the committed break", func(t *testing.T) {
++		if exitCode, env := lint(); exitCode != 0 || !env.OK {
++			t.Errorf("worktree form: exit code = %d, ok = %v; want 0, true for a committed tree", exitCode, env.OK)
++		}
++		exitCode, env := lint("--base", base)
++		if exitCode != 1 || env.OK {
++			t.Fatalf("--base form: exit code = %d, ok = %v; want 1, false", exitCode, env.OK)
++		}
++		if findings, _ := env.Raw["findings"].([]any); !slices.Equal(findings, wantFindings) {
++			t.Errorf("--base findings = %v; want %v", findings, wantFindings)
++		}
++	})
++
++	t.Run("a base git cannot read is an error envelope", func(t *testing.T) {
++		exitCode, env := lint("--base", "no-such-revision")
++		if exitCode != 1 || env.OK {
++			t.Fatalf("exit code = %d, ok = %v; want 1, false", exitCode, env.OK)
++		}
++		const wantPrefix = "loom: lint test tiers in "
++		const wantCause = "impactset: list the files changed since no-such-revision"
++		if !strings.HasPrefix(env.Error, wantPrefix) || !strings.Contains(env.Error, wantCause) {
++			t.Errorf("error = %q; want it to open with %q and hold %q", env.Error, wantPrefix, wantCause)
++		}
++	})
++}
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index cbb7cdb4d..344a3e228 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -799,6 +799,7 @@ func TestVerbUsesLightweightWiring(t *testing.T) {
+ 		{"ValidatePlan", "validate-plan", true},
+ 		{"LintComments", "lint-comments", true},
+ 		{"LintPattern", "lint-pattern", true},
++		{"LintTiers", "lint-tiers", true},
+ 		{"Fmt", "fmt", true},
+ 		{"InsertCard", "insert-card", true},
+ 		{"RemoveCard", "remove-card", true},
+diff --git a/internal/tierlint/doc.go b/internal/tierlint/doc.go
+new file mode 100644
+index 000000000..0b89a9206
+--- /dev/null
++++ b/internal/tierlint/doc.go
+@@ -0,0 +1,16 @@
++// Package tierlint checks Go test files against the repository's test tier rule.
++// Each test function opens with `tiergate.Require` naming its tier, and the test functions of one file name one tier.
++// No test file holds an `Example` function, and no file's build constraint names a tier tag or a retired tier spelling.
++// The check parses each file, so a function inside a string literal is not a function of the file.
++//
++// FileFailure checks the source of one file.
++// Lint checks the `_test.go` files a worktree's working tree changes against a base, untracked files included,
++// so a gate catches a break in the files a change touches without scanning the whole tree.
++// A path under a directory whose name holds `testdata` is a fixture and is not checked.
++// Nor is a path under `.git`, `_lym`, `.lym`, `_mill`, `.scratch`, `.wiki` or `_raddle`,
++// and a changed path the working tree no longer holds, deleted or renamed away, is skipped.
++// Lint is told the worktree and the base and resolves no cwd.
++//
++// The rule holds only in a repository whose tests select their tier through `tiergate`,
++// so a gate key runs Lint only when its hub lists the lint step.
++package tierlint
+diff --git a/internal/tierlint/lint.go b/internal/tierlint/lint.go
+new file mode 100644
+index 000000000..9005dc2e2
+--- /dev/null
++++ b/internal/tierlint/lint.go
+@@ -0,0 +1,171 @@
++// lint.go checks one test file's source against the tier rule, and lints the test files a working tree changes.
++
++package tierlint
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"go/ast"
++	"go/build/constraint"
++	"go/parser"
++	"go/token"
++	"io/fs"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"sort"
++	"strings"
++	"unicode"
++	"unicode/utf8"
++
++	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// WayForward is the fix a tier finding calls for.
++const WayForward = "open each test function with tiergate.Require naming its tier, keep one tier per test file, " +
++	"and drop every tier tag from the file's build constraint"
++
++// tierTagNames are the build tags a test file must not name in its constraint.
++// `tiergate.Require` selects the tier at run time, so no file names one.
++var tierTagNames = []string{"tier0", "tier1", "tier2", "tier3"}
++
++// retiredTierSpellings maps each old build tag, superseded by the `tierN` tags, to the tier it named.
++var retiredTierSpellings = map[string]string{"integration": "tier1", "tmux": "tier2", "llm": "tier3"}
++
++// skippedDirNames are the directory names, besides any holding `testdata`, whose files Lint does not check.
++// They are the directories the whole-tree source scans never enter.
++var skippedDirNames = []string{".git", lymdirs.LymDirName, lymdirs.DotLymDirName, "_mill", ".scratch", ".wiki", "_raddle"}
++
++// holdsTestFunction reports whether the name is a `Test`, `Benchmark`, `Fuzz` or `Example` function that go test runs;
++// `TestMain` is not one.
++func holdsTestFunction(name string) bool {
++	if name == "TestMain" {
++		return false
++	}
++	for _, prefix := range []string{"Test", "Benchmark", "Fuzz", "Example"} {
++		rest, ok := strings.CutPrefix(name, prefix)
++		if !ok {
++			continue
++		}
++		r, _ := utf8.DecodeRuneInString(rest)
++		return rest == "" || !unicode.IsLower(r)
++	}
++	return false
++}
++
++// TestFunctions returns the file's top-level functions that go test runs:
++// its `Test`, `Benchmark`, `Fuzz` and `Example` functions, but not `TestMain` or a method.
++func TestFunctions(file *ast.File) []*ast.FuncDecl {
++	var tests []*ast.FuncDecl
++	for _, decl := range file.Decls {
++		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv == nil && holdsTestFunction(fn.Name.Name) {
++			tests = append(tests, fn)
++		}
++	}
++	return tests
++}
++
++// firstTierTerm returns the first tier tag or retired tier spelling the constraint names, left to right.
++// A negated term counts too; it returns "" when the constraint names none.
++// It walks the expression tree because Eval short-circuits, which would skip an operand to the right of a false term.
++func firstTierTerm(expr constraint.Expr) string {
++	switch e := expr.(type) {
++	case *constraint.TagExpr:
++		if _, retired := retiredTierSpellings[e.Tag]; retired || slices.Contains(tierTagNames, e.Tag) {
++			return e.Tag
++		}
++	case *constraint.NotExpr:
++		return firstTierTerm(e.X)
++	case *constraint.AndExpr:
++		if found := firstTierTerm(e.X); found != "" {
++			return found
++		}
++		return firstTierTerm(e.Y)
++	case *constraint.OrExpr:
++		if found := firstTierTerm(e.X); found != "" {
++			return found
++		}
++		return firstTierTerm(e.Y)
++	}
++	return ""
++}
++
++// FileFailure returns the failure line of a test file, or "" when the file keeps the tier rule.
++// rel is the file's slash-separated path and data its source.
++// The line opens with rel and names the first break found and its fix.
++// A file that does not parse fails with the parse error.
++func FileFailure(rel string, data []byte) string {
++	file, err := parser.ParseFile(token.NewFileSet(), rel, data, parser.ParseComments|parser.SkipObjectResolution)
++	if err != nil {
++		return fmt.Sprintf("%s: does not parse: %v", rel, err)
++	}
++	if term := firstTierTerm(impactset.BuildConstraint(file)); term != "" {
++		if tier, retired := retiredTierSpellings[term]; retired {
++			return fmt.Sprintf("%s: its constraint names the retired tier tag `%s`; drop the term and open each test function with tiergate.Require for %s", rel, term, tier)
++		}
++		return fmt.Sprintf("%s: its constraint names the tier tag `%s`, which splits the package's test binary by tier; drop the term and open each test function with tiergate.Require", rel, term)
++	}
++	tiers := map[int]bool{}
++	for _, fn := range TestFunctions(file) {
++		if strings.HasPrefix(fn.Name.Name, "Example") {
++			return fmt.Sprintf("%s: %s is an Example function, which cannot select its tier; write it as a Test function", rel, fn.Name.Name)
++		}
++		tier, ok := impactset.RequiredTier(file, fn)
++		if !ok {
++			return fmt.Sprintf("%s: %s does not open with tiergate.Require(t, N) naming its tier", rel, fn.Name.Name)
++		}
++		tiers[tier] = true
++	}
++	if len(tiers) > 1 {
++		var named []string
++		for tier := range tiers {
++			named = append(named, fmt.Sprintf("tier%d", tier))
++		}
++		sort.Strings(named)
++		return fmt.Sprintf("%s: its test functions name %s; keep one tier per file and move the others to a file of their own", rel, strings.Join(named, " and "))
++	}
++	return ""
++}
++
++// Lint returns the failure lines of the `_test.go` files in worktree's working tree that differ from base.
++// It returns one line per file that breaks the tier rule, ordered by path.
++// It reads the working tree, uncommitted edits and untracked files included,
++// so a fix is checked before it is committed.
++// An empty base is HEAD.
++func Lint(worktree, base string) ([]string, error) {
++	if base == "" {
++		base = "HEAD"
++	}
++	paths, err := impactset.ChangedPaths(context.Background(), worktree, base)
++	if err != nil {
++		return nil, err
++	}
++	slices.Sort(paths)
++	var failures []string
++	for _, rel := range slices.Compact(paths) {
++		if !strings.HasSuffix(rel, "_test.go") || underSkippedDir(rel) {
++			continue
++		}
++		data, err := os.ReadFile(filepath.Join(worktree, filepath.FromSlash(rel)))
++		if errors.Is(err, fs.ErrNotExist) {
++			continue
++		}
++		if err != nil {
++			return nil, fmt.Errorf("tierlint: read %s: %w", rel, err)
++		}
++		if failure := FileFailure(rel, data); failure != "" {
++			failures = append(failures, failure)
++		}
++	}
++	return failures, nil
++}
++
++// underSkippedDir reports whether a directory of the slash-separated path rel is one whose files are not checked.
++func underSkippedDir(rel string) bool {
++	return slices.ContainsFunc(strings.Split(path.Dir(rel), "/"), func(dir string) bool {
++		return strings.Contains(dir, "testdata") || slices.Contains(skippedDirNames, dir)
++	})
++}
+diff --git a/internal/tierlint/lint_integration_test.go b/internal/tierlint/lint_integration_test.go
+new file mode 100644
+index 000000000..61a2e5814
+--- /dev/null
++++ b/internal/tierlint/lint_integration_test.go
+@@ -0,0 +1,113 @@
++// lint_integration_test.go drives Lint over a real repository.
++
++package tierlint_test
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/tierlint"
++)
++
++// TestLint_UnreadableChangedFileIsAnError replaces a committed test file with a directory.
++// Git lists that path as changed, and it cannot be read as a file.
++func TestLint_UnreadableChangedFileIsAnError(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	dir := t.TempDir()
++	file := filepath.Join(dir, "a_test.go")
++	gitkit.Git(t, dir, "init", "-q")
++	if err := os.WriteFile(file, []byte("package p\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	gitkit.Git(t, dir, "add", "-A")
++	gitkit.Git(t, dir, "commit", "-q", "-m", "base")
++	if err := os.Remove(file); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Mkdir(file, 0o755); err != nil {
++		t.Fatal(err)
++	}
++
++	const wantPrefix = "tierlint: read a_test.go: "
++	if _, err := tierlint.Lint(dir, ""); err == nil || !strings.HasPrefix(err.Error(), wantPrefix) {
++		t.Errorf("Lint() error = %v; want it to open with %q", err, wantPrefix)
++	}
++}
++
++// TestLint_ChangedTestFiles lints a working tree that edits, adds, deletes and leaves test files.
++// It lints against HEAD and against an older base.
++// Only a changed `_test.go` file outside the unchecked directories that breaks the rule is a finding.
++func TestLint_ChangedTestFiles(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const good = "package p\n\nimport (\n\t\"testing\"\n\n\t\"github.com/Knatte18/loomyard/internal/testkit/tiergate\"\n)\n\n" +
++		"func TestGood(t *testing.T) {\n\ttiergate.Require(t, 0)\n}\n"
++	const twoTiers = good + "\nfunc TestHigher(t *testing.T) {\n\ttiergate.Require(t, 1)\n}\n"
++	const bare = "package p\n\nimport \"testing\"\n\nfunc TestBare(t *testing.T) {}\n"
++
++	dir := t.TempDir()
++	write := func(rel, content string) {
++		t.Helper()
++		abs := filepath.Join(dir, filepath.FromSlash(rel))
++		if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(abs, []byte(content), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++	commitAll := func(message string) string {
++		t.Helper()
++		gitkit.Git(t, dir, "add", "-A")
++		gitkit.Git(t, dir, "commit", "-q", "-m", message)
++		return gitkit.Git(t, dir, "rev-parse", "HEAD")
++	}
++	gitkit.Git(t, dir, "init", "-q")
++	write("a_test.go", good)
++	write("gone_test.go", good)
++	base := commitAll("good tests")
++	write("old_test.go", bare)
++	commitAll("a committed break")
++
++	write("a_test.go", twoTiers)
++	write("new_test.go", bare)
++	write("testdata/fixture_test.go", bare)
++	write(lymdirs.LymDirName+"/fixture_test.go", bare)
++	write("helper.go", bare)
++	if err := os.Remove(filepath.Join(dir, "gone_test.go")); err != nil {
++		t.Fatal(err)
++	}
++
++	const editedFailure = "a_test.go: its test functions name tier0 and tier1; keep one tier per file and move the others to a file of their own"
++	const untrackedFailure = "new_test.go: TestBare does not open with tiergate.Require(t, N) naming its tier"
++	const committedFailure = "old_test.go: TestBare does not open with tiergate.Require(t, N) naming its tier"
++	tests := []struct {
++		name string
++		base string
++		want []string
++	}{
++		{"AgainstHEAD", "", []string{editedFailure, untrackedFailure}},
++		{"AgainstAnOlderBase", base, []string{editedFailure, untrackedFailure, committedFailure}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := tierlint.Lint(dir, tt.base)
++			if err != nil {
++				t.Fatalf("Lint(%q) error = %v", tt.base, err)
++			}
++			if !slices.Equal(got, tt.want) {
++				t.Errorf("Lint(%q) = %q; want %q", tt.base, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/tierlint/lint_test.go b/internal/tierlint/lint_test.go
+new file mode 100644
+index 000000000..451ece261
+--- /dev/null
++++ b/internal/tierlint/lint_test.go
+@@ -0,0 +1,49 @@
++// lint_test.go checks FileFailure over fixture sources held as string literals.
++
++package tierlint_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/tierlint"
++)
++
++func TestFileFailure_FixtureSources(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const header = "package p\n\nimport (\n\t\"testing\"\n\n\t\"github.com/Knatte18/loomyard/internal/testkit/tiergate\"\n)\n\n"
++	const tier0Func = header + "func TestX(t *testing.T) {\n\ttiergate.Require(t, 0)\n}\n"
++	const tier1Func = header + "func TestY(t *testing.T) {\n\ttiergate.Require(t, 1)\n}\n"
++	const mainOnly = "package p\n\nimport (\n\t\"os\"\n\t\"testing\"\n)\n\nfunc TestMain(m *testing.M) { os.Exit(m.Run()) }\n\nfunc helper() {}\n"
++	const literalOnly = "package p\n\nconst src = \"func TestX(t *testing.T) {}\"\n"
++
++	tests := []struct {
++		name     string
++		source   string
++		wantFail bool
++	}{
++		{"RequiredTestFunction", tier0Func, false},
++		{"TestFunctionWithoutRequire", "package p\n\nimport \"testing\"\n\nfunc TestX(t *testing.T) {}\n", true},
++		{"RequireNotFirst", header + "func TestX(t *testing.T) {\n\tt.Parallel()\n\ttiergate.Require(t, 0)\n}\n", true},
++		{"BenchmarkWithRequire", header + "func BenchmarkX(b *testing.B) {\n\ttiergate.Require(b, 0)\n}\n", false},
++		{"ExampleFunction", "package p\n\nfunc ExampleX() {}\n", true},
++		{"TwoTiersInOneFile", tier0Func + "\nfunc TestY(t *testing.T) {\n\ttiergate.Require(t, 1)\n}\n", true},
++		{"TierTag", "//go:build tier1\n\n" + tier1Func, true},
++		{"TierTagBesidePlatformTerm", "//go:build tier2 && !windows\n\n" + tier1Func, true},
++		{"NegatedTierTagOnSupport", "//go:build !tier1\n\n" + mainOnly, true},
++		{"RetiredSpelling", "//go:build integration\n\n" + tier1Func, true},
++		{"PlatformTermOnly", "//go:build !windows\n\n" + tier1Func, false},
++		{"MainAndHelpers", mainOnly, false},
++		{"FunctionInsideStringLiteral", literalOnly, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got := tierlint.FileFailure("p/a_test.go", []byte(tt.source))
++			if (got != "") != tt.wantFail {
++				t.Errorf("FileFailure(%q) = %q; want failure %v", tt.name, got, tt.wantFail)
++			}
++		})
++	}
++}
+diff --git a/internal/tierlint/testmain_test.go b/internal/tierlint/testmain_test.go
+new file mode 100644
+index 000000000..7893ce656
+--- /dev/null
++++ b/internal/tierlint/testmain_test.go
+@@ -0,0 +1,18 @@
++// testmain_test.go runs the test binary under the hermetic git environment and tmux isolation.
++// It serves every tier's tests, since the package's one test binary holds them all.
++
++package tierlint_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++// TestMain installs the hermetic git environment and runs the tests under tmuxkit.Main.
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/websterengine/template_test.go b/internal/websterengine/template_test.go
+index ca6b78083..b309dd7cb 100644
+--- a/internal/websterengine/template_test.go
++++ b/internal/websterengine/template_test.go
+@@ -872,7 +872,7 @@ func TestRenderPrompts(t *testing.T) {
+ 					"## The FRESH-READ rule\n\nNo code reaches you from Master",
+ 					"1. Read the card file.\n   It is your whole instruction for that card.",
+ 					"   Locate them with one `lym quarry resolve <glyph>...` call",
+-					"`lym loom lint-pattern` and `lym quarry resolve` are always allowed",
++					"`lym loom lint-tiers` and `lym quarry resolve` are always allowed",
+ 					"does not make it `FAILED`, except a failure in the packages the last batch's `--main-packages` call adds.\n",
+ 				}}
+ 		}},
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 1de64d7da..512ccd6af 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -66,6 +66,7 @@ A mechanical gate's **closure** and its CLI self-check verb call the same packag
+ - A gate key's `pattern` lint step in `lym gate test` and `lym loom lint-pattern`:
+   `patternlint.Lint` over `pattern.Headroom`.
+   The Webster-Burler-Fix round gate (`loomshed.NewVerifyGate`) is the pair's third caller when it is told a merge base.
++- A gate key's `tiers` lint step in `lym gate test` and `lym loom lint-tiers`: `tierlint.Lint`.
+ - Every burler round's `review` gate and `lym burler validate-review`:
+   `burlerengine.CheckReviewFile`, over `ParseReview`.
+ 
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 4fff34189..686167fa4 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -26,7 +26,9 @@ The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier3`, and
+   so every tier compiles the same files;
+   a platform term stays (`!windows`).
+   A support file holds no test function, such as `TestMain` and helpers, and names no tier.
+-  Enforced by `cmd/lym/tiertags_test.go`.
++  Enforced over the whole tree at landing by `cmd/lym/tiertags_test.go`,
++  and over each card's changed test files by the `tiers` lint step when the hub lists it on its `card` key.
++  Both call `internal/tierlint`'s one check of a file.
+ - A `//lym:guard` test names its tier like any other test.
+ - A test needing two substrates takes the higher tier.
+ - `tier3` tests, and with them `internal/testkit/llmkit`, compile into every test binary of their package,
+@@ -47,7 +49,7 @@ No site spells a tier list, a scope or a test command.
+ 
+ | Key | Site | Template scope |
+ |---|---|---|
+-| `card` | each Webster or Weaver card, through `--card`, then the comment lint and the headroom lint | `card` |
++| `card` | each Webster or Weaver card, through `--card`, then the comment lint, the headroom lint and any lint the hub adds, such as the tier lint | `card` |
+ | `batch` | each Webster or Weaver batch, each tier run failing on a tmux server socket its end-of-package check finds | `card` |
+ | `webster-fix` | Webster-Burler-Fix's verify fixers, after the headroom and comment lints | `diff` |
+ | `webster` | Webster's end gate, and Weaver's plan-level verify | `all` |
+@@ -155,6 +157,10 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+   Each catches a break, runs once at landing over the whole tree, and leaves the task gates,
+   where `cmd/lym`'s test binary would otherwise run it on nearly every change.
+   Naming both landing keys lets Finalize carry Parent-Align's pass over an unchanged tree.
++- A landing guard whose rule holds file by file can also run as a gate key's lint step over the files a change touches.
++  The step runs in-process and builds no test binary, so the `card` key catches a card's own break before its commit;
++  the landing guard stays the backstop over the whole tree.
++  The tier guard does so through the `tiers` lint step.
+ - A check that need not stop a task names `upkeep`:
+   the dead-code guard of [PATTERN-test-only-code](PATTERN-test-only-code.md),
+   and every test that builds a real .NET project, whatever its package and whether or not it is watched.
