@@ -69,3 +69,14 @@ For card 6:
   WriteLauncher(paths, port, token) returns the launcher path.
 The temporary testOnlyCodeAllowed entries are unchanged; boardserve is still imported by no main, and none was added.
 docs/overview.md's line for internal/boardserve still describes the HTTP handler alone.
+
+## Batch 06-board-serve-open-verbs, attempt 1
+
+Card and batch gates pass (commit 3f764c9ae); TestBoardServeScenario ran and passed in tier1, and a GOOS=windows vet of
+internal/boardcli passes (opener_windows.go has not run). The card gate's comment lint failed once and its cold fixer
+rewrapped internal/boardcli/doc.go only.
+boardserve is now wired into lym, so the four temporary testOnlyCodeAllowed entries and their comment are removed.
+`lym board open` and `lym board serve` exist for the VS Code task of card 7.
+Beyond the card: serve also writes a Run error to stderr (the server log of a spawned server), since its JSON envelope
+goes to a discarded stdout there.
+Still open, in no card's targets: docs/overview.md's line for internal/boardserve describes the HTTP handler alone.
