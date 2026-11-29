@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-29T11:04:57Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/place-window-child-never-settles/_lym/landing/summary.md",
+      "at": "2026-11-29T11:21:57Z",
+      "started_at": "2026-11-29T11:04:57Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-29T11:09:46.991686447Z",
+          "end": "2026-11-29T11:09:47.070920736Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-29T11:09:47.492171815Z",
+          "end": "2026-11-29T11:20:35.830980564Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-29T11:20:36.13508207Z",
+          "end": "2026-11-29T11:20:36.952901854Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-29T11:20:37.170847867Z",
+          "end": "2026-11-29T11:20:37.60390054Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-29T11:20:37.669059031Z",
+          "end": "2026-11-29T11:20:37.669275877Z"
+        }
+      ]
     }
   ],
   "product": {
