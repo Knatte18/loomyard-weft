@@ -1,8 +1,6 @@
 # Halt counting closes its known gaps: refused attempts, unreadable facts and double-counted identities
 
-`halt-count-known-gaps` · Task · bug, shed, loom
-
-Depends on: [`driver-settles-stops`](design-driver-settles-stops.md)
+`halt-count-known-gaps` · Task · bug, shed, loom · starting · Worktree-Create
 
 ## Seen
 

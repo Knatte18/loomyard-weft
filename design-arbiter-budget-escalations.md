@@ -2,8 +2,6 @@
 
 `arbiter-budget-escalations` · Note · feature, arbiter, shed, loom, burler
 
-Depends on: [`driver-settles-stops`](design-driver-settles-stops.md)
-
 ## Seen
 
 This part was the second section of the `driver-settles-stops` entry, filed from the Sketch `self-healing-runs` (D6).

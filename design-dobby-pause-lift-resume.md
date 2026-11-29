@@ -1,10 +1,8 @@
 # The dobby resumes lifted pauses, posts severe halts to Slack, keeps quiet on correct waits and chases unsettled stalls
 
-`dobby-pause-lift-resume` · Task · feature, enhancement, dobby, tender, batten, slack, creel, shuttle, loom, config · starting · Open-IDE
+`dobby-pause-lift-resume` · Task · feature, enhancement, dobby, tender, batten, slack, creel, shuttle, loom, config · running · Darn-Write
 
 Decision record: [Sketch](decision-dobby-pause-lift-resume.md)
-
-Depends on: [`driver-settles-stops`](design-driver-settles-stops.md)
 
 ## The dobby resumes a run handed back for a pause once the pause lifts, and never a run the orch holds
 
