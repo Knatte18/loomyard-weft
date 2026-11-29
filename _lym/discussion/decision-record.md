@@ -56,6 +56,12 @@ Provenance: task `push-backoff-test-sleeps`, note `burler-code-r1.md`.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-29): No test seam: the fix is stencil prose only
+
+Decision: The change edits only contracts/stencils/loom/loom-rubric-code-review.md and contracts/stencils/burler/burler-step-fix.md and changes no Go behavior, so it carries no red-first test. The writer checks that the stencils render and that the repository's stencil checks pass.
+
+Rationale: A test asserting a stencil's static prose would itself be a test-economy finding, and no test can fail on the merge base and pass with a prose-only fix.
+
 ## Constraints
 
 ## Auto-mode assumptions
