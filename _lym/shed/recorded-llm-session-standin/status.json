@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Burler-Review",
+  "current_producer": "Discussion-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Burler-Review",
-    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
+    "now": "Discussion-Burler-Fix",
+    "last": "Discussion-Burler-Review → bounced to Discussion-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -100,6 +100,30 @@
       "started_at": "2026-11-29T12:28:20Z",
       "routed_to": "Discussion-Burler-Review",
       "by": "shed"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/recorded-llm-session-standin/_lym/reviews/discussion/round-2-review.md",
+      "at": "2026-11-29T12:39:53Z",
+      "started_at": "2026-11-29T12:28:21Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-11-29T12:39:52.568549248Z",
+          "end": "2026-11-29T12:39:52.571930484Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-11-29T12:39:52.713189121Z",
+          "end": "2026-11-29T12:39:52.715780549Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix"
     }
   ],
   "product": {

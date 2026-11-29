@@ -1,0 +1,18 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "cce8ab3762e592bc9c48337dcde90e48c43ea16d8d6eb40c1706beb720426229",
+  "added_decisions": [
+    {
+      "title": "Order against fabric-core-merge-landing",
+      "digest": "f9a13094cf28bdd6e2b4fccc1ce79fcebc7f7a85024c89a4650464a533ea67d3"
+    },
+    {
+      "title": "Fallback when the tier3 recordings are not made",
+      "digest": "bdff1aa16ec4cc8f60645e857d39a4f6714e360805bc9a31017444011b352846"
+    }
+  ]
+}
