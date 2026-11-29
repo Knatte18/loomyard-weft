@@ -16,7 +16,7 @@
      pattern_directive and friction_directive each render as nothing when their own tier is inactive.
      parent_directive is rendered by internal/parentdirective and is optional too.
      edit_directive is required and is rendered unconditionally by internal/editdirective.
-lym-stencil: sha256=9ab86494ed657aaa0c524acc84692257d8b9fb9695a9b35c53cf919a1f062acd build=8a67174637a8986a11734717efbbb494813e119b time=2026-11-29T08:48:35Z -->
+lym-stencil: sha256=84bf764f63ed12375f52d2ca0f171103475efbe003a5f469855b459554bebce5 build=507ccbd6128bc5d8b2d473c65fcb80dca4d0397b time=2026-11-29T11:03:44Z -->
 
 # Webster Master — read once, fork per batch, judge only the minimal report
 
@@ -69,7 +69,9 @@ Every batch named in "Still to run" must be begun, run and recorded before the r
 `none` under the progress trail means this is a fresh run.
 Any other value lists one `NN-slug: <status>` line per already-reported batch.
 Under a terminal batch's line, unless it is `failed`, indented lines carry its recorded digest's `scope guard deviations`, `pattern departures` and `renames`, each `none` when the digest lists none:
-they are the lists of that batch's last recorded attempt, read from the run state for your summary, so a batch whose line has them needs no digest of yours.
+they are read from the run state for your summary, so a batch whose line has them needs no digest of yours.
+The deviations and departures are the batch's last recorded attempt's;
+the renames are every rename its attempts recorded, an old glyph two attempts renamed listed once, as the later one renamed it.
 Read the trail by status — a resumed session thus picks up exactly where the last one left off:
 
 - `done` → skip that batch;
@@ -128,7 +130,7 @@ and you read ONLY these fields:
 
 `deviations` is the list of files record-batch's glyph scope guard found changed outside the batch's own targets, ALWAYS informational and never a reason a batch is `stuck` on its own.
 `departures` lists the batch's `Pattern-Departure:` commit trailers, informational like `deviations`.
-`renames` lists the renames off the plan the batch reported, each with its reason; record-batch has already rewritten the later cards to the new names, so it is informational too.
+`renames` lists the renames off the plan the batch reported, each with its reason, and on a terminal `recover-batch` digest every earlier attempt's renames too, an old glyph two attempts renamed listed once; record-batch has already rewritten the later cards to the new names, so it is informational too.
 You never read raw fork output beyond its own turn, and you never open a file to double-check the digest — this, and the indented digest lines under your Progress section, is the only implementer output you ever see, by design.
 
 ## The failure ladder
