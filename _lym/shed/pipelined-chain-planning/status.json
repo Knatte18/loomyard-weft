@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Burler-Fix",
+  "current_producer": "Discussion-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Burler-Fix",
-    "last": "Discussion-Burler-Review → bounced to Discussion-Burler-Fix",
+    "now": "Discussion-Bouncer",
+    "last": "Discussion-Burler-Fix → bounced to Discussion-Bouncer",
     "wait": ""
   },
   "history": [
@@ -56,6 +56,42 @@
       ],
       "budget_exempt": true,
       "routed_to": "Discussion-Burler-Fix"
+    },
+    {
+      "producer": "Discussion-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/pipelined-chain-planning/_lym/reviews/discussion/round-1-review.md",
+      "at": "2026-11-29T10:45:37Z",
+      "started_at": "2026-11-29T10:33:07Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-11-29T10:43:08.620029383Z",
+          "end": "2026-11-29T10:44:03.439680786Z"
+        },
+        {
+          "gate": "discussion",
+          "kind": "rework",
+          "start": "2026-11-29T10:44:04.166976258Z",
+          "end": "2026-11-29T10:44:19.238401591Z"
+        },
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-11-29T10:44:19.702791718Z",
+          "end": "2026-11-29T10:45:35.757315879Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-11-29T10:45:36.340464637Z",
+          "end": "2026-11-29T10:45:36.343039823Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Bouncer"
     }
   ],
   "product": {
