@@ -36,4 +36,12 @@ Provenance: task `fabric-core-push-origin`; notes `burler-plan-r3.md`.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - change-description-blast-radius-too-narrow (class consistency, severity MEDIUM, open in rounds 1)
+  - stage-reporter-production-wiring-untested (class design, severity MEDIUM, open in rounds 1)
+  - stage-reporter-timer-behaviour-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
