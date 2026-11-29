@@ -1,6 +1,6 @@
 # docs/overview.md opening and lym loom --help text are stale
 
-`overview-and-loom-help-stale` · Task · enhancement, docs, loom · landing · Finalize
+`overview-and-loom-help-stale` · Task · enhancement, docs, loom · running · Friction-Reflect
 
 ## Seen
 
