@@ -944,7 +944,7 @@
       "isolated": false,
       "brief": "The upkeep dead-code check fails on planglyph.NewIndex",
       "body": "## Seen\n\nThe upkeep check `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`)\nfailed on main at `27d89c844`:\n`internal/planglyph.NewIndex` (`internal/planglyph/index.go`) is reached by no main package of the module.\n`27d89c844` (`validate-plan-slow-silent`) removed its last production caller, `NewSlottedIndex`'s call for a nil slot pool.\n`NewIndex` is called by tests in `internal/planglyph` and `internal/loomshed`.\n`internal/planglyph/doc.go` still names it as the real `planindex.Index`.\n\n## Idea\n\nRemove `NewIndex`, or give it a first production caller.\nOn removal, its test callers move to `NewSlottedIndex` with a nil slot pool and nil progress, or to a helper in a `_test.go` file,\nand the package doc and `NewSlottedIndex`'s doc comment stop naming it (`PATTERN-test-only-code`).\n",
-      "status": "starting · Open-Window",
+      "status": "running · Record-Write",
       "created": "2026-11-29T08:59:14Z",
       "revised": "2026-11-29T09:03:37Z",
       "released": "2026-11-29T09:03:38Z",
