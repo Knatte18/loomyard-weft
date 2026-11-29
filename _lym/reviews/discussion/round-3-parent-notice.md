@@ -1,0 +1,1 @@
+Review segment of task `pipelined-chain-planning` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/pipelined-chain-planning/_lym/reviews/discussion/round-3-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept pipelined-chain-planning".
