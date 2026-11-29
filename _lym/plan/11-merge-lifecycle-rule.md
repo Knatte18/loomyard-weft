@@ -1,19 +1,19 @@
 # Card 11 — merge-lifecycle-rule
 
 **Create:**
-- `plan:internal/fabriccore#ActionStageResolved` -> `const ActionStageResolved ActionKind = "stage_resolved"`
-- `plan:internal/fabriccore#ActionStageTracked` -> `const ActionStageTracked ActionKind = "stage_tracked"`
-- `plan:internal/fabriccore#MergeContinueRule` -> `func MergeContinueRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#MergeAbortRule` -> `func MergeAbortRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#MergeStageResolvedRule` -> `func MergeStageResolvedRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#MergeStageTrackedRule` -> `func MergeStageTrackedRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#NotConflictedText` -> `func NotConflictedText(path string) string`
-- `plan:internal/fabriccore#JudgeMidMerge` -> `func JudgeMidMerge(record *MergeRecord, probes ForeignProbes, unified []string, unmappable bool) (fabriclayout.MidMergeState, bool)`
-- `plan:internal/fabriccore#RecordsMidMerge` -> `func RecordsMidMerge(mergeHead bool, conflicted []string) bool`
-- `plan:internal/fabriccore_test#TestMergeLifecycleFlows` -> `func TestMergeLifecycleFlows(t *testing.T)`
-- `plan:internal/fabriccore_test#TestJudgeMidMerge` -> `func TestJudgeMidMerge(t *testing.T)`
-- `plan:internal/fabricengine#MergeLifecycleSnapshotForTest` -> `func MergeLifecycleSnapshotForTest(f *Fabric, verb, msg string, paths []string) (fabriccore.Snapshot, error)`
-- `plan:internal/fabricengine_test#TestMergeLifecycle_Snapshot` -> `func TestMergeLifecycle_Snapshot(t *testing.T)`
+- `internal/fabriccore#ActionStageResolved`
+- `internal/fabriccore#ActionStageTracked`
+- `internal/fabriccore#MergeContinueRule`
+- `internal/fabriccore#MergeAbortRule`
+- `internal/fabriccore#MergeStageResolvedRule`
+- `internal/fabriccore#MergeStageTrackedRule`
+- `internal/fabriccore#NotConflictedText`
+- `internal/fabriccore#JudgeMidMerge`
+- `internal/fabriccore#RecordsMidMerge`
+- `internal/fabriccore_test#TestMergeLifecycleFlows`
+- `internal/fabriccore_test#TestJudgeMidMerge`
+- `internal/fabricengine#MergeLifecycleSnapshotForTest`
+- `internal/fabricengine_test#TestMergeLifecycle_Snapshot`
 
 **Edit:**
 - `internal/fabriccore#MergeFacts`
