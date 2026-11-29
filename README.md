@@ -207,7 +207,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | T29 | **Agent sessions build Go without -trimpath, so their compile checks share no cache** | [`agent-builds-trimpath`](design-agent-builds-trimpath.md) | darn · light | starting · Worktree-Create | neve | 1h<br>1h | shuttle, gate |
 | T31 | **darn writer asks its parent to run a reported failure test, which the orch never does** | [`darn-asks-parent-for-test-run`](design-darn-asks-parent-for-test-run.md) | darn · light | Code-Burler-Review | neve | 2h<br>1h | darn, stencil |
 | T32 | **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | darn · light | Code-Burler-Review | neve | 1h<br>1h | config, dobby |
-| T33 | **lym batten overview uses about 29% of a core while it runs** | [`overview-pane-cpu`](design-overview-pane-cpu.md) | darn · light | Code-Burler-Fix | neve | 52m<br>52m | batten |
+| T33 | **lym batten overview uses about 29% of a core while it runs** | [`overview-pane-cpu`](design-overview-pane-cpu.md) | darn · light | Code-Burler-Fix | neve | 53m<br>52m | batten |
 
 ### Ready (1)
 
