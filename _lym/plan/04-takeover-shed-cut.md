@@ -56,10 +56,10 @@
 - `internal/fabricengine_test#primeRunsAhead.requireTakeoversError`
 
 **Uses:**
-- `plan:internal/fabriclayout#TakeoverEntry`
-- `plan:internal/shedengine_test#takeoverHub`
-- `plan:internal/shedengine_test#newTakeoverHub`
-- `plan:internal/shedengine_test#writeShedStatus`
+- `internal/fabriclayout#TakeoverEntry`
+- `internal/shedengine_test#takeoverHub`
+- `internal/shedengine_test#newTakeoverHub`
+- `internal/shedengine_test#writeShedStatus`
 - `internal/fabricengine#StatusCodec`
 - `internal/fabricengine#RunLocks`
 - `internal/fabricengine#RunRecordPaths`
@@ -82,7 +82,7 @@
 - `internal/testkit/boardkit#InstallReplay`
 - `internal/hubforge#CopyHub`
 - `internal/hubforge#AddPair`
-- `plan:internal/fabriccore#JudgeTakeover`
+- `internal/fabriccore#JudgeTakeover`
 - `internal/adoptcli/doc.go`
 - `internal/pairteardown/doc.go`
 - `internal/loomcli/doc.go`

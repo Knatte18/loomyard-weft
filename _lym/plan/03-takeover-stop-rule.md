@@ -1,17 +1,17 @@
 # Card 3 — takeover-stop-rule
 
 **Create:**
-- `plan:internal/fabriccore#TakeoverFacts` -> `type TakeoverFacts struct`
-- `plan:internal/fabriccore#TakeoverVerdict` -> `type TakeoverVerdict string`
-- `plan:internal/fabriccore#TakeoverNone` -> `const TakeoverNone TakeoverVerdict = "none"`
-- `plan:internal/fabriccore#TakeoverReadEntry` -> `const TakeoverReadEntry TakeoverVerdict = "read_entry"`
-- `plan:internal/fabriccore#TakeoverReadMark` -> `const TakeoverReadMark TakeoverVerdict = "read_mark"`
-- `plan:internal/fabriccore#TakeoverHandedOver` -> `const TakeoverHandedOver TakeoverVerdict = "handed_over"`
-- `plan:internal/fabriccore#TakeoverPending` -> `const TakeoverPending TakeoverVerdict = "pending"`
-- `plan:internal/fabriccore#JudgeTakeover` -> `func JudgeTakeover(facts TakeoverFacts) TakeoverVerdict`
-- `plan:internal/fabriccore#TakeoverSlugs` -> `func TakeoverSlugs(trailers []string, runSlug string) []string`
-- `plan:internal/fabriccore_test#TestJudgeTakeover` -> `func TestJudgeTakeover(t *testing.T)`
-- `plan:internal/fabriccore_test#TestTakeoverSlugs` -> `func TestTakeoverSlugs(t *testing.T)`
+- `internal/fabriccore#TakeoverFacts`
+- `internal/fabriccore#TakeoverVerdict`
+- `internal/fabriccore#TakeoverNone`
+- `internal/fabriccore#TakeoverReadEntry`
+- `internal/fabriccore#TakeoverReadMark`
+- `internal/fabriccore#TakeoverHandedOver`
+- `internal/fabriccore#TakeoverPending`
+- `internal/fabriccore#JudgeTakeover`
+- `internal/fabriccore#TakeoverSlugs`
+- `internal/fabriccore_test#TestJudgeTakeover`
+- `internal/fabriccore_test#TestTakeoverSlugs`
 
 **Edit:**
 - `internal/fabricengine#takeoverStop`

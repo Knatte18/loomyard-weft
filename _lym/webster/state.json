@@ -1,12 +1,12 @@
 {
   "runGuid": "dce8eec0cf748a6ce61c35b183e1767d",
-  "planFingerprint": "5e6366f6373e855d5a8e34f00eb952e954ebc3503a32a4d132feb9d0038146e9",
+  "planFingerprint": "690098330381c92c4492fe7325f09ff225823b446d52532d6ae73f3e8a946047",
   "planFileHashes": {
     "00-overview.md": "6c7890d8e6615387ee9753d25afce5485a80f9e8a7ac332597f8bfa62de06606",
-    "01-takeover-status-bytes-test.md": "4fd487928db6b533bbc960a2acd398dd60a74c325d48d55f1508d00f7892dcd9",
-    "02-takeover-entry-seam.md": "e7fd6f179f9ff0521fb3783d9fe1c269d361586e19bf94046ff301ec6332bfaf",
-    "03-takeover-stop-rule.md": "4315d2f40f773fdc008f75819f5a2d3c025100c8b917de1b9921bad7da5f5f35",
-    "04-takeover-shed-cut.md": "e0110246533afdebe05bcec39854ce3b7a8642b336b899774c8bfc072f45f7b4",
+    "01-takeover-status-bytes-test.md": "f423c48be03a28406ff8c76876ea64d9c438b104eb93e3acdc656476449dddf0",
+    "02-takeover-entry-seam.md": "6f6efe7384f5e5901320ce2e1f74ed70a3b4e0948c8fec1b688b14ac647cb13f",
+    "03-takeover-stop-rule.md": "e0fb6f8ea58bced986f37a13c63c10a41d1e1df80f087f1107e4cf00ca6b62f5",
+    "04-takeover-shed-cut.md": "78c0cbb36403319fd9f3e02896bd7c6db50fff7382aa7a27a1d0bc2f0b4ef2ef",
     "05-takeover-write-rule.md": "33a408944247b7f3385d1a0f14c1146a163181bdb88d35577050b258f02d5f31",
     "06-handover-rule.md": "2a788052849d5a1dcd3e511ed61a93a6ae05c7c07460d6e42407f060117e0702",
     "07-integrate-rule.md": "45280a0c68f9f3402abd9902ebfa7f5aceef58801e17d9a378675bbe9c73594c",
@@ -376,25 +376,46 @@
         "03-takeover-stop-rule"
       ],
       "cardHashes": {
-        "01-takeover-status-bytes-test": "4fd487928db6b533bbc960a2acd398dd60a74c325d48d55f1508d00f7892dcd9",
-        "02-takeover-entry-seam": "e7fd6f179f9ff0521fb3783d9fe1c269d361586e19bf94046ff301ec6332bfaf",
-        "03-takeover-stop-rule": "4315d2f40f773fdc008f75819f5a2d3c025100c8b917de1b9921bad7da5f5f35"
+        "01-takeover-status-bytes-test": "f423c48be03a28406ff8c76876ea64d9c438b104eb93e3acdc656476449dddf0",
+        "02-takeover-entry-seam": "6f6efe7384f5e5901320ce2e1f74ed70a3b4e0948c8fec1b688b14ac647cb13f",
+        "03-takeover-stop-rule": "e0fb6f8ea58bced986f37a13c63c10a41d1e1df80f087f1107e4cf00ca6b62f5"
       },
       "startSha": "2f6e79a6be5b3b12e4392614ddee6251b7d598a8",
       "kind": "fork",
       "spawnedAt": "2026-11-29T09:49:26Z",
       "sessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-takeover-status-bytes-test",
+        "status": "done",
+        "head_sha": "d66351514915d09177bd6cb75422866bfeae4a8f",
+        "deviations": [
+          "internal/fabricengine/takeover.go",
+          "internal/shedengine/takeoverrun_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "d66351514915d09177bd6cb75422866bfeae4a8f"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-ac6cf11a20d844c7f.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-ac6cf11a20d844c7f.jsonl"
+      ]
     }
   },
-  "currentBatch": 1,
+  "currentBatch": 0,
   "masterStrand": "d307df88589ade3695d7325a637caa9d",
   "masterSessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
   "masterEngine": "claude",
   "masterNotePaths": [
     "/home/knatte/Code/loomyard-LYMHUB/fabric-core-merge-landing/_lym/loom/friction/webster-master.md"
   ],
-  "masterRecordsBase": "87ec8311aad4158ac68c5c0bbb78eaea3272eef9"
+  "masterRecordsBase": "87ec8311aad4158ac68c5c0bbb78eaea3272eef9",
+  "seenForkTranscripts": [
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-ac6cf11a20d844c7f.jsonl"
+  ]
 }

@@ -1,13 +1,13 @@
 # Card 2 — takeover-entry-seam
 
 **Create:**
-- `plan:internal/fabriclayout#TakeoverEntry` -> `type TakeoverEntry struct`
-- `plan:internal/fabriccli#statusCodec` -> `func statusCodec() *fabricengine.StatusCodec`
-- `plan:internal/fabriccli#runLocks` -> `func runLocks() *fabricengine.RunLocks`
-- `plan:internal/fabriccli#takeoverEntryOf` -> `func takeoverEntryOf(data []byte) (fabriclayout.TakeoverEntry, bool, error)`
-- `plan:internal/fabriccli#StatusCodecForTest` -> `func StatusCodecForTest() *fabricengine.StatusCodec`
-- `plan:internal/fabriccli#RunLocksForTest` -> `func RunLocksForTest() *fabricengine.RunLocks`
-- `plan:internal/shedengine_test#TestTakeoverEntry_DeclaresShedsTakeoverKeys` -> `func TestTakeoverEntry_DeclaresShedsTakeoverKeys(t *testing.T)`
+- `internal/fabriclayout#TakeoverEntry`
+- `internal/fabriccli#statusCodec`
+- `internal/fabriccli#runLocks`
+- `internal/fabriccli#takeoverEntryOf`
+- `internal/fabriccli#StatusCodecForTest`
+- `internal/fabriccli#RunLocksForTest`
+- `internal/shedengine_test#TestTakeoverEntry_DeclaresShedsTakeoverKeys`
 
 **Edit:**
 - `internal/fabricengine#StatusCodec`

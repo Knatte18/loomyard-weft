@@ -1,10 +1,10 @@
 # Card 1 — takeover-status-bytes-test
 
 **Create:**
-- `plan:internal/shedengine_test#TestTakeOverRun_KeepsTheStatusFileBytes` -> `func TestTakeOverRun_KeepsTheStatusFileBytes(t *testing.T)`
-- `plan:internal/shedengine_test#takeoverHub` -> `type takeoverHub struct`
-- `plan:internal/shedengine_test#newTakeoverHub` -> `func newTakeoverHub(t *testing.T, slug string) *takeoverHub`
-- `plan:internal/shedengine_test#writeShedStatus` -> `func writeShedStatus(t *testing.T, path, lockPath string, status shedengine.Status)`
+- `internal/shedengine_test#TestTakeOverRun_KeepsTheStatusFileBytes`
+- `internal/shedengine_test#takeoverHub`
+- `internal/shedengine_test#newTakeoverHub`
+- `internal/shedengine_test#writeShedStatus`
 
 **Edit:**
 - `internal/shedengine#TestMain`
