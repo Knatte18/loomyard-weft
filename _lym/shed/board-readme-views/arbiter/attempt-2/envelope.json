@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 escalated with cause `decision`, refusal none, at the hard cap, so accept is its one option.\nIts BLOCKING finding F1 is closed. Commit f30eda1c7 makes readBeamSetting log its key as configengine.KeyName(dobbyengine.ConfigSpec().Name, key), at internal/hubgeom/beammodes.go:194. round-2-verification.md confirms the fix, and the ledger marks config-key-names-literal-in-beammodes-warnings resolved. No BLOCKING ledger entry is open and the live gate is not red, so the accept is open even under unattended.\nThe one decision finding, F2 (LOW), carries round 1's F7: should an adopt hold take a task's Queue number away? The parent already settled that question after attempt 1 handed it on. The board note `readme-queue-adopt-hold` (_bolt/design-readme-queue-adopt-hold.md) says \"The parent took the dependency-only reading for that run\". It files the adopt-hold extension as a new task that depends on board-readme-views, which is the closed-scope way forward the brief names. summary.md states the same reading: holds the render cannot see do not take a number away. F2 adds no new question, so asking the parent again would only repeat its own ruling.\nThe task's scope is closed, so no decision entered the record. I made no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept board-readme-views"
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/board-readme-views/_lym/shed/board-readme-views/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/board-readme-views/_lym/shed/board-readme-views/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step board-readme-views --until-stop --arbiter-attempt 2"
+}
