@@ -1,0 +1,11 @@
+_lym/plan/00-overview.md
+_lym/plan/01-takeover-status-bytes-test.md
+_lym/plan/02-takeover-entry-seam.md
+_lym/plan/03-takeover-stop-rule.md
+_lym/plan/04-takeover-shed-cut.md
+_lym/plan/05-takeover-write-rule.md
+_lym/plan/06-handover-rule.md
+_lym/plan/08-task-patch-discard-rules.md
+_lym/plan/09-merge-rules.md
+_lym/plan/10-merge-in-rule.md
+_lym/plan/11-merge-lifecycle-rule.md
