@@ -455,32 +455,6 @@
       "record_body_sha256": "c07654bfe0d45dc11a33b03fc9c820c5c9715e20b597a645a0a4b8d4b649e017"
     },
     {
-      "id": 1794,
-      "handle": "T2",
-      "slug": "pipelined-chain-planning",
-      "title": "A dependent task plans ahead from its dependency's record and plan, and waits only to build",
-      "kind": "task",
-      "labels": [
-        "sketch",
-        "loom",
-        "batten",
-        "shed"
-      ],
-      "issues": [],
-      "recipe": "raddle",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-11-28)\n\nA chain of tapestry tasks where B depends on A runs fully in series: B's Discussion and Plan wait until A has landed, though the plan writer is the slowest row.\nThe six serial parts of project `fabric-core` are the case at hand.\n\nIn Millhouse, which LoomYard grew from, the operator sped such chains up by hand, with success:\n\n- Once A's discussion record was approved, B's Discussion started, told to build on everything A had decided.\n- Plan writing for B likewise started before A was done, from A's record.\n- When A had landed, B merged A's changes, and a small fixer read the code changes and updated B's discussion and plan for what had moved.\n- Only then did B's builders start, so the builders were the only part that waited for A.\n\n## Design (operator, 2026-11-28)\n\nOnly for the recipe that starts from a stored decision record (jacquard): darn has no separate plan row to run ahead,\nand a run with its Discussion still to run never plans ahead, so B always plans from a record already approved.\nThe model of plan and build as two recipes sharing one standing pair was weighed and dropped:\nit would leave a pair on disk with no run, against the rule that only a run has a worktree on disk.\n\n1. B depends on A.\n2. When A's plan is approved, B is released.\n3. B runs Plan as usual, Plan Perch included, with A's record and plan as input.\n4. After B's plan is approved, a new producer row waits for B's dependencies: B parks there until A has landed.\n5. When A has landed, that row merges B's parent into B, bringing in A's change,\n   and a fixer updates B's decision record and plan for what A's change brought.\n   This stays small when A kept to its own plan.\n6. B then goes on to Webster as today.\n\nThe merge in step 5 also brings in whatever else landed on the parent, not only A.\nThat is no new cost: Parent-Align already meets the same landings later today.\nRunning the chain in a beam of its own keeps the parent quiet, so the merge in step 5 brings in little beside A.\n\n## One dependency list (operator, 2026-11-28)\n\n- `depends_on` keeps one list and one meaning: B builds only after each entry in it has landed.\n- When B may start planning is derived from that list, with no second field:\n  a jacquard task B may start once each of its dependencies has landed or has an approved plan.\n  A dependency with no plan row of its own, such as a darn task, counts only once it has landed:\n  darn runs are short, and its record is too thin to plan ahead from.\n  The wait row of step 4 then holds B until every dependency has landed.\n- While B plans or parks ahead of a dependency that has not landed, the board marks it beside its status, such as `plans ahead of \u003cslug\u003e`.\n\n## A parked run (operator, 2026-11-28)\n\n- A run parked in the wait row of step 4 holds none of `beam.max_runs`'s run places, no tmux session and no Konsole window, so it leaves the KDE tiling alone.\n  Its pair stays on disk, local; nothing it needs is trusted to origin.\n- When its dependencies are done, dobby reopens its session and window and resumes it.\n- A parked run whose dependencies are done is resumed before dobby starts any new task:\n  it was released when it began planning, so it never rejoins the back of the ready queue.\n\n## Bounds\n\n- The choice is made up front, before B plans ahead, never after: a plan written ahead and then thrown away is the waste to avoid.\n  From A's record and plan, estimate how much of what B builds on A will change;\n  when A is estimated to change too much of it, B does not plan ahead and waits as today.\n- Each link planned ahead of landed code adds error to the plans, so the cascade is kept short:\n  one parked run per chain. C may plan ahead only once B has passed step 5, so C plans from a plan re-aligned against A's landed code.\n- Not for now (operator, 2026-11-28).\n",
-      "status": "done",
-      "created": "2026-11-28T11:14:18Z",
-      "revised": "2026-11-29T11:25:32Z",
-      "released": "2026-11-29T11:25:32Z",
-      "project": "plan-ahead-chains",
-      "discussed": true,
-      "record_body_sha256": "5dac5ae84a6a42275ae32f925d872b0eb4eefca03e644d82fec4ca9feb8d4e61"
-    },
-    {
       "id": 1799,
       "handle": "F4",
       "slug": "shed-dynamic-rows",
@@ -540,10 +514,7 @@
       "brief": "",
       "body": "## Aim (operator, 2026-11-28)\n\nA chain of tapestry tasks runs fully in series today, though the plan writer is the slowest row.\nStarting the next task's planning before the one before has finished building gains more than parallel batches inside one plan,\nwhich a card-graph study found buys about 1.6x at best (`docs/research/webster/parallel-batches-2026-10-17/report.md`).\n\n## Parts\n\n1. A recipe, `jacquard`, that runs the tapestry rows after Discussion and starts only from a stored decision record.\n   Built: the recipe, its start refusal without a stored record, and raddle filing plan-needing parts under it.\n2. Plan-ahead on that recipe: a dependent task plans from its dependency's record and plan, parks before building, re-aligns after the dependency lands, then builds.\n",
       "created": "2026-11-28T11:53:28Z",
-      "revised": "2026-11-28T20:41:49Z",
-      "order": [
-        "pipelined-chain-planning"
-      ]
+      "revised": "2026-11-28T20:41:49Z"
     },
     {
       "id": 1828,
@@ -676,7 +647,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-11-29 one `lym loom decision add` of a single entry took 43 to 44 s from the orch on Neve, at load 16 to 25 on 12 cores;\na second one hung past a minute and the operator stopped it.\nA code read (no timings) found that the verb itself never pushes or fetches, but it waits with no time limit on two file locks:\n\n- `board.lock`, in `copyRecordToBoard` through `StoreDecisionRecord` (`internal/boardengine/decision.go`, `board.go`).\n  Other verbs hold `board.lock` across a wait on the Bolt push lock and then a fetch:\n  `PullThenCommitWritten` and `Bolt.Pull` through `pullFirst` (`internal/fabricengine/bolt.go`),\n  called from `SetStatusPushed`, the dobby's `pullBolt`, hubreconcile, ownerset and batten catchup.\n  The background pusher holds the push lock for its whole push, retries included, so with many runs these waits queue up.\n- The weft write lock, in the record commit (`commitweftpaths.go`), which `lockWeftForReplay` holds across the push-lock wait in the same way (`pull.go`).\n\nSmaller costs: `checkDarnRecord` runs one `git show` per past version of the record, and `notifyLiveRuns` backs off from 1 s when the creel daemon must start.\n\n## Idea (operator, 2026-11-29)\n\nPushing is asynchronous and batched in the background, so no verb waits on a push, directly or through a lock held by a pusher or puller.\n\n- Never hold `board.lock` or the weft write lock across a push-lock wait or a fetch:\n  fetch without the write lock, then take it only for the local replay and commit.\n- `decision add` returns once the record is committed locally and the live agents are told, in about a second.\n- Measure each step of the verb under load before and after.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-11-29T11:09:54Z",
       "revised": "2026-11-29T12:37:13Z",
       "released": "2026-11-29T12:37:33Z",
