@@ -1,6 +1,6 @@
 # Dependency-Await re-captures drift, runs the gate and the ahead-align fixer, records within a cap and reroutes to Plan-Review
 
-`dependency-await-realign` · Task · feature, loom, landing, drift, stencil · draft
+`dependency-await-realign` · Task · feature, loom, landing, drift, stencil
 
 Decision record: [Sketch](decision-dependency-await-realign.md)
 

@@ -1,6 +1,6 @@
 # The dobby starts a jacquard task ahead of a dependency whose plan is approved, one parked run per chain
 
-`plan-ahead-start` · Task · feature, dobby, shed, batten · draft
+`plan-ahead-start` · Task · feature, dobby, shed, batten
 
 Decision record: [Sketch](decision-plan-ahead-start.md)
 
