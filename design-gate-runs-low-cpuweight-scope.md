@@ -2,8 +2,6 @@
 
 `gate-runs-low-cpuweight-scope` · Note · enhancement, gate, process, reed
 
-Depends on: [`gate-run-hygiene`](design-gate-run-hygiene.md)
-
 ## Seen (2026-11-29)
 
 `gate-run-hygiene` runs gate tier and build shells at nice 10, and its code review found (F1, accepted as unconverged by the arbiter) that this does not reach the operator's desktop:

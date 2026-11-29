@@ -723,31 +723,6 @@
       "profile": "light"
     },
     {
-      "id": 1883,
-      "handle": "T3",
-      "slug": "gate-run-hygiene",
-      "title": "Gate test runs at low CPU priority and write no core dumps",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "bug",
-        "gate",
-        "process",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## From note `gate-runs-at-low-priority`\n\n### Seen\n\nOn Neve (2026-11-29) the operator's typing lags everywhere, Chrome included: keys hang, then appear all at once.\nCPU pressure stood at `some avg10=68` with 22 to 48 runnable tasks on 12 cores, and every gate test process (`gatecli.test` and others) ran at nice 0,\nthe same priority as kwin, Chrome and the user-space key remapper `xremap`, which relays every keyboard and mouse event through uinput.\nWhen test processes saturate the CPU, the remapper's event loop waits its turn, so input arrives in bursts.\n\n### Idea\n\nStart every gate tier run, and the test binaries it spawns, at a low priority: `nice` 10 or more, or a systemd scope with a low `CPUWeight`.\nInteractive programs then win the CPU at once, while gate throughput on an otherwise idle machine is unchanged.\nAgent sessions and lym daemons keep normal priority.\n\n## From note `tests-dump-core-files`\n\n### Seen\n\n`coredumpctl list --since -24h` on Neve (2026-11-29) shows 480 core dumps of `/usr/bin/dash` in 24 hours, 27 in the last hour, about 23 KB each.\nThe stack is `__kill` from dash, so a test's shell script kills itself or is killed with a core-dumping signal (SIGQUIT or SIGABRT).\nEach dump runs `systemd-coredump` and KDE's crash handler: 16 `drkonqi-coredump-launcher` processes hang since boot,\nand the journal logs `drkonqi-coredump-launcher.socket: Too many incoming connections (16), dropping connection`.\n\n### Idea\n\nFind the tests whose shell children die by a core-dumping signal and make them use SIGTERM or SIGKILL,\nor set `RLIMIT_CORE` to 0 for test children (`ulimit -c 0` in the gate's run environment).\n\n",
-      "status": "done",
-      "created": "2026-11-29T11:55:05Z",
-      "revised": "2026-11-29T12:36:50Z",
-      "released": "2026-11-29T12:37:28Z",
-      "profile": "light"
-    },
-    {
       "id": 1884,
       "handle": "T4",
       "slug": "gate-disk-retention",
@@ -760,9 +735,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "gate-run-hygiene"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## From note `gate-runs-retention`\n\n### Seen (2026-11-29, Neve)\n\n`_bolt/.lym/gate/runs` held 13 GB of per-tier run logs and envelopes, the oldest from 2026-11-15.\n`lym cleanup` lists no segment for them, so nothing ever removes them.\n\n### Idea\n\nGive gate run files a retention bound like the trace logs' and add them to `lym cleanup`'s `logs` segment,\nkeeping what `lym gate report` needs for its window.\n\n## From note `go-build-cache-bound`\n\n### Seen (2026-11-29, Neve)\n\n`~/.cache/go-build` held 298 GB; 134 GB of it was written or used in the last 24 hours.\nGo trims only entries unused for five days, so with many worktrees building at once the cache can reach several hundred GB.\nThe orch removed entries unused for a day by hand (`find ~/.cache/go-build -type f -mmin +1440 -delete`), which freed 170 GB.\n\n### Idea\n\nFind why the gates write so much new cache per day, such as per-worktree paths, flags or env that defeat sharing between worktrees,\nand add a bounded trim of the cache to `lym cleanup` or to the dobby, for entries unused past a set age.\n\n",
@@ -1142,9 +1115,7 @@
         "reed"
       ],
       "issues": [],
-      "depends_on": [
-        "gate-run-hygiene"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-29)\n\n`gate-run-hygiene` runs gate tier and build shells at nice 10, and its code review found (F1, accepted as unconverged by the arbiter) that this does not reach the operator's desktop:\na nice value orders processes only inside one cgroup, and the gate tree, Chrome, kwin and `xremap` sit in sibling scopes under a cpu-controlled `app.slice`, where only `cpu.weight` divides the CPU.\nSo the typing lag on Neve under gate load stays.\nThe fixer deferred the fix because a CPU-only scope would move an uncapped tier out of its pane scope's memory cap (`reed.pane_memory_max_mib`).\n\n## Idea\n\nStart each tier and build shell in its own `systemd-run --user --scope` with a low `CPUWeight` (such as 1, or `idle`) and the same `MemoryMax` as the pane scope it leaves, so the memory cap still holds;\nkeep the nice value as the fallback where no scope starter is found.\nAgent sessions and lym daemons keep normal weight.\nCheck by hand under gate load that typing in Chrome no longer lags.\n",
