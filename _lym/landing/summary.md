@@ -1,59 +1,60 @@
-# Gate run logs and the Go build cache get a retention bound
+# Bound the disk use of gate run logs and the Go build cache
 
-The hub's gate run directory held 14 GB.
-Its `.log` outputs made up almost all of it, between 0.3 and 2.6 GB a day, against 114 MB for every `.json` record together.
-The existing bound removed both kinds after 14 days, so it never limited the size.
-The Go build cache grew to 298 GB, because the go command trims only entries unused for five days.
+Two stores grew without a useful bound.
+A hub's gate run directory reached 13 GB of logs and records, and `lym cleanup` listed nothing that removed them.
+The Go build cache reached 298 GB, since the go command trims only entries unused for five days.
 
-## What changes
+## Gate run logs
 
-- **Gate run log retention** (`internal/gateslot/runlog.go`).
-  A run record (`.json`) is still kept two weeks, the window `lym gate report` reads.
-  A run's full output (`.log`) is now kept three days, and only while the newer outputs total at most 4 GiB.
-  A log may now go before its record.
-  `SweepRunLog` lists, and on apply removes, what falls outside these bounds.
-  Every `WriteRunRecord` applies it before writing, as the old prune did.
-- **Build cache trim** (new `internal/buildcache`).
-  `Trim` looks up the hub's gate scoper in a table keyed by scoper name.
-  The `go` row reads the cache directory from `go env GOCACHE` and removes entry files (`<2 hex>/<64 hex>-a|-d`) no build used for `MaxUnused`, one day.
-  The go command refreshes an entry's modification time on use, at most hourly, so that time marks the last use.
-  The row refuses a directory without the go command's `README`, so a wrong `GOCACHE` removes nothing.
-  A scoper with no row, or a host with no `go` on PATH, is reported as skipped rather than failed.
-- **`lym cleanup`** (`internal/cleanupcli`).
-  The `logs` segment also sweeps the hub's gate run log through `SweepRunLog`.
-  A new `buildcache` segment, between `logs` and `temp`, calls `buildcache.Trim` for the scoper in the hub's gate config.
-  The segment lists `scoper`, `dir`, `removed_files` and `removed_bytes` rather than paths, since a build cache holds hundreds of thousands of entries.
-  Segments now receive the command's context, which bounds the `go env` child.
+- A run's `.log` output is now kept three days, and within a 4 GiB total, newest first.
+- A run's `.json` record is still kept two weeks, which is what reports over the run log read.
+  A log can therefore be gone while its record remains.
+- Each run record write applies these bounds.
+  `lym cleanup`'s `logs` segment runs the same sweep (`gateslot.SweepRunLog`) over the Bolt checkout's gate run log.
+
+## Build cache
+
+`lym cleanup` has a new `buildcache` segment, between `logs` and `temp`, backed by the new `internal/buildcache` package.
+It trims the cache of the language `gate.scoper` names.
+Only `go` has an implementation; any other scoper is reported as skipped, as is a host with no go command or with `GOCACHE=off`.
+
+- The go trim removes entries in the directory `go env GOCACHE` names that no build used for a day.
+  The go command may leave an entry's modification time up to an hour behind its last use,
+  so an entry goes only once that time is more than 25 hours old.
+- It refuses a directory without the go command's `README`, and removes only entry-named files and directories
+  in the two-hex-digit subdirectories.
+- The segment reports counts and bytes, not paths.
+- `lym cleanup` without `--apply` counts the same entries and removes nothing.
+- The cache is trimmed only when `lym cleanup --apply` runs; this change adds no schedule for it.
+- A build that looked an entry up just before the trim removed it can fail on the missing file, and passes when run again.
+
+The scoper names are now the constants `gateslot.ScoperGo`, `ScoperNone` and `ScoperDotnet`, replacing the string literals.
 
 ## Why the Go cache grows
 
-I sampled 300 cache entries of 1–20 MB written in the last 24 hours.
-35 of them, about 9% of the sampled bytes, contain a worktree's absolute path, so they come from builds without `-trimpath`.
-Gate runs set `-trimpath`, so those entries come from agent sessions' own `go build` and `go vet` checks, and no other worktree can reuse them.
-The other 91% are trimmed builds of distinct source trees, which is what many worktrees changing low-level packages cost.
-Nothing in the gate's flags or environment prevents sharing between worktrees.
-Exporting `GOFLAGS=-trimpath` to agent sessions is filed as the follow-up `agent-builds-trimpath`, since it is a hub config choice rather than a code change.
+A sample of 300 cache entries of 1–20 MB, all written in the preceding 24 hours, showed:
 
-## Design decisions
+- 35 of them, about 9% of the sampled bytes, hold a worktree's absolute path.
+  They come from builds without `-trimpath`, such as a direct `go build` or `go vet` in an agent session,
+  and no other worktree can reuse them.
+- The other 91% of the bytes are trimmed builds of distinct source trees.
+- Nothing in the flags or environment of `lym gate test` prevents sharing between worktrees.
 
-- The trim is part of `lym cleanup` rather than the daemon, which the entry allowed.
-  Between cleanups the go command's own five-day trim still applies.
-- The bounds are named constants, not config keys, because no hub has asked to tune them.
-- The trim is keyed by scoper, so the cleanup code never branches on a language and other scopers can add a row later.
-- The cleanup package's test main sets `GOCACHE` to an empty directory, so no cleanup test can trim the operator's real cache.
+This change bounds the cache and leaves the cause as it is.
+Exporting `GOFLAGS=-trimpath` to agent sessions is left out, as a choice for each hub's config.
 
-## Tests
+## To check by hand
 
-- `TestSweepRunLog` covers the size cap keeping the newest logs, the age bounds, untouched non-run files, a dry run listing without removing, and an absent directory.
-- `TestWriteRunRecord` now covers the record and log ages applied on write.
-- `TestTrimGoCache` (tier 0) covers which cache files a trim counts and removes, the dry run, and the refusal of a directory without the README.
-- `TestTrim` (tier 1) runs the real `go env GOCACHE` against a seeded cache, and covers the skip for a scoper with no row.
-- The cleanup integration test checks the new segment order, the old gate log listed and then removed while a young one stays, and the `none` scoper skipped.
+- Check that `HostWithoutTheGoCommandIsSkipped` in `internal/buildcache/buildcache_integration_test.go`
+  covers the skip on a host with no go command in `buildcache.Trim`.
+- Check that an applied `sweepRunLog` in `internal/gateslot/runlog.go` returns only the paths that are gone.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** cleanup
+**Blast radius:** machine
 
-Gate logs and cache entries the new bounds remove cannot be brought back by a revert.
-The cache entries are rebuilt on the next build.
+The trim deletes from the `GOCACHE` that every Go build of the user shares, whatever the project.
+Every run record write (`gateslot.WriteRunRecord`) now applies the new log bounds.
+A revert does not bring back deleted run logs, records or cache entries.
+Cache entries are rebuilt by later builds; run logs and records are not.
