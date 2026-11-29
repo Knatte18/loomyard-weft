@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-pipelined-chain-planning.md)
 
-Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md), [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md)
+Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md)
 
 ## Seen (operator, 2026-11-28)
 

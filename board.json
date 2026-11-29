@@ -524,8 +524,7 @@
       "issues": [],
       "recipe": "raddle",
       "depends_on": [
-        "fabric-core-merge-landing",
-        "run-watch-quiet-landings"
+        "fabric-core-merge-landing"
       ],
       "isolated": false,
       "brief": "",
@@ -614,13 +613,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "run-watch-quiet-landings"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn the run of `autonomy-unattended-level`, Code-Review round 1 finding F7:\nthe halt notices loom and batten post through `NotifyParentHalt` and `NotifyRunFromHalt` stamp a run's autonomy through `hubgeom.Autonomy`, which drops the refusal.\nThe orch hears of a refused `beam.autonomy` value only when the dobby builds one of its own stamped mails about the run.\nUnder `beam.run_watch` off, a run whose halts come only from loom or batten is stamped `false`, and its refusal is never posted.\n\n## Idea\n\nThe dobby checks each listed run's `beam.autonomy` value on its own tick, whether or not it posts a mail,\nand posts a refusal through the same `runAutonomyStamps` episode, so a mistyped level never passes unseen.\n",
-      "status": "running · Drift-Baseline",
+      "status": "running · Darn-Write",
       "created": "2026-11-28T15:07:24Z",
       "revised": "2026-11-29T06:16:04Z",
       "profile": "light"
@@ -727,27 +724,6 @@
       "revised": "2026-11-29T11:49:20Z"
     },
     {
-      "id": 1849,
-      "handle": "T11",
-      "slug": "run-watch-quiet-landings",
-      "title": "Run watch sends one line per normal landing, not two",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nAt `beam.run_watch: stops`, the default, the dobby's run watch (`internal/dobbyengine/runwatch.go`) counts a child's shed done and the derived state `landed` as stops.\nEach normal landing then mails the orch two lines, `landing` and `landed`, neither asking for any action, and each wakes the orch for a turn.\nBefore run watch, a landing that succeeded sent nothing unless `beam.land_notice` was on.\n\n## Idea\n\n- At `stops`, a normal landing sends one line, at `landed`, and no line while it is landing.\n- A Land or Worktree-Teardown failure, a halt or a pause still sends its line as today.\n- At the `unattended` autonomy level the orch still hears of each landing through that one line, so it can follow the runs now and then (operator, 2026-11-28).\n",
-      "status": "done",
-      "created": "2026-11-28T21:44:29Z",
-      "revised": "2026-11-29T06:15:31Z",
-      "profile": "light"
-    },
-    {
       "id": 1850,
       "handle": "E7",
       "slug": "autonomy-level-full",
@@ -791,29 +767,6 @@
       "revised": "2026-11-29T10:34:33Z",
       "released": "2026-11-29T10:34:33Z",
       "profile": "light"
-    },
-    {
-      "id": 1859,
-      "handle": "T10",
-      "slug": "bolt-readme-settings-study",
-      "title": "Study: which hub and beam settings the Bolt README should show",
-      "kind": "task",
-      "labels": [
-        "research",
-        "board",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-11-29)\n\nWindow placement is set per beam through `beam.window_placement`, with `desktop.window_placement` as the machine's default.\nIt was `off` everywhere, so the landed KDE placement did nothing, and nothing the operator reads showed it.\nThe orch set `next` on the prime; the operator wants settings like this one rendered in the Bolt README beside the board.\n\n## Study\n\nFind which settings are useful and relevant to show in the Bolt README, and how.\n\n- List the settings an operator acts on or is surprised by, per hub, per beam and per machine:\n  candidates such as `beam.window_placement`, `beam.autonomy` and its level, `beam.max_runs`, `gate.slots`, `beam.run_watch`, PR review, the default recipe and profile.\n  Read the config templates and the board's README renderer (`internal/boardengine`) for what exists and what is rendered today.\n- For each, state why it belongs or does not, where its value is read from (layer and chain),\n  and whether it differs per beam so the README shows it per beam or once.\n- Propose the README section: its place, its layout and a sample rendered from this hub's current values.\n- Name the cost: what the renderer must read, and when the README is rendered again after a config change.\n\n## Bounds\n\nA read-only study of code and config: no runs, no trials, no agent sessions beyond the run's own.\nThe report lands under `docs/research/` and files the build as a note; it changes no code.\n",
-      "status": "done",
-      "created": "2026-11-29T10:15:31Z",
-      "revised": "2026-11-29T10:15:31Z",
-      "released": "2026-11-29T10:15:32Z",
-      "profile": "docs"
     },
     {
       "id": 1860,

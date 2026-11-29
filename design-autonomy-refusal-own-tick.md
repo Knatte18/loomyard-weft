@@ -1,8 +1,6 @@
 # Dobby posts a refused beam.autonomy on its own tick
 
-`autonomy-refusal-own-tick` · Task · bug, dobby · running · Drift-Baseline
-
-Depends on: [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md)
+`autonomy-refusal-own-tick` · Task · bug, dobby · running · Darn-Write
 
 ## Seen
 
