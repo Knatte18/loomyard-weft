@@ -1,0 +1,468 @@
+diff --git a/internal/gatecli/build.go b/internal/gatecli/build.go
+index 29a35746b..b9e30e7e2 100644
+--- a/internal/gatecli/build.go
++++ b/internal/gatecli/build.go
+@@ -10,15 +10,12 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
+-	"os/exec"
+-	"runtime"
+ 	"slices"
+ 	"sort"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+ 
+ // scopeBuild labels the run record of the build step.
+@@ -44,14 +41,13 @@ func (e *execution) runBuild(run tierRun, env []string) (result tierResult, ok b
+ 	defer cancel()
+ 
+ 	var logBuffer bytes.Buffer
+-	shellName, shellFlag := verifyrun.ShellFor(runtime.GOOS)
+-	cmd := exec.CommandContext(buildCtx, shellName, shellFlag, step.Command)
++	cmd := newShellChild(buildCtx, step.Command)
+ 	cmd.Dir = dir
+ 	cmd.Env = slices.Concat(env, renderBuildEnv(step))
+ 	cmd.Stdout = io.MultiWriter(e.out, &logBuffer)
+ 	cmd.Stderr = io.MultiWriter(e.out, &logBuffer)
+ 	logger.Info("gate test: spawning the build", "before", tierName(run.number), "dir", dir, "command", step.Command)
+-	_, runErr := runTiedChild(cmd, e.request.pipeWaitDelay, 0, nil)
++	_, runErr := runTiedChild(cmd, e.request.pipeWaitDelay, e.request.niceness, 0, nil)
+ 	exit := exitCodeOf(runErr)
+ 	logger.Info("gate test: the build ended", "before", tierName(run.number), "exit", exit, "error", runErr)
+ 	if cmd.Process == nil && e.ctx.Err() == nil {
+diff --git a/internal/gatecli/child.go b/internal/gatecli/child.go
+index 8d9aee445..0e7fcd9bb 100644
+--- a/internal/gatecli/child.go
++++ b/internal/gatecli/child.go
+@@ -1,5 +1,5 @@
+-// child.go runs a tier's or the build's shell as a child tied to this process.
+-// It ends what the shell leaves behind and names the signals that end the verb early.
++// child.go runs a tier's or the build's shell as a child tied to this process, and a `go` command at low CPU priority.
++// It ends what a shell leaves behind and names the signals that end the verb early.
+ 
+ package gatecli
+ 
+@@ -45,10 +45,11 @@ var terminatingSignalSet = []os.Signal{syscall.SIGINT, syscall.SIGTERM, syscall.
+ // What is left of the child's process group is then killed, on Windows through the child's kill-on-close job.
+ // So is every process that carries the child's marker, an environment entry cmd gets on top of its own.
+ // That reaches a process of the tree that left the group, such as a test host in a session of its own.
++// Once the child runs, lowerGroupPriority lowers the CPU priority of its process group to niceness, 0 for the default.
+ // A non-nil started is called with the child's pid once it is running, before the wait.
+ // A memoryLimit above 0 caps the memory of the child's tree at that many bytes through `proc.RunMemoryCappedVia`.
+ // capKilled reports that the kernel killed a process of the tree at the cap.
+-func runTiedChild(cmd *exec.Cmd, pipeWaitDelay time.Duration, memoryLimit int64, started func(pid int)) (capKilled bool, err error) {
++func runTiedChild(cmd *exec.Cmd, pipeWaitDelay time.Duration, niceness int, memoryLimit int64, started func(pid int)) (capKilled bool, err error) {
+ 	cmd.WaitDelay = pipeWaitDelay
+ 	env := cmd.Env
+ 	if env == nil {
+@@ -77,6 +78,7 @@ func runTiedChild(cmd *exec.Cmd, pipeWaitDelay time.Duration, memoryLimit int64,
+ 			return nil, err
+ 		}
+ 		tied.Store(handle)
++		lowerGroupPriority(handle.Record().PGID, niceness)
+ 		if started != nil {
+ 			started(cmd.Process.Pid)
+ 		}
+@@ -102,6 +104,17 @@ func runTiedChild(cmd *exec.Cmd, pipeWaitDelay time.Duration, memoryLimit int64,
+ 	return capKilled, waitErr
+ }
+ 
++// runAtLowPriority runs cmd as cmd.Run does, at the low CPU priority.
++// cmd starts in a process group of its own, as proc.ConfigureGroupKill makes it, so the priority reaches all it starts.
++func runAtLowPriority(cmd *exec.Cmd) error {
++	startInLowPriorityClass(cmd)
++	if err := cmd.Start(); err != nil {
++		return err
++	}
++	lowerGroupPriority(cmd.Process.Pid, 0)
++	return cmd.Wait()
++}
++
+ // killLeftovers kills what a tied child's shell left in its process group,
+ // so no leftover goes on holding the output pipe or running inside the slots.
+ // The kill reaches nothing on Windows, where closing the child's job has already ended its tree.
+diff --git a/internal/gatecli/child_unix.go b/internal/gatecli/child_unix.go
+new file mode 100644
+index 000000000..055eac04a
+--- /dev/null
++++ b/internal/gatecli/child_unix.go
+@@ -0,0 +1,48 @@
++//go:build !windows
++
++// child_unix.go starts a tier's or the build's shell on Unix with core dumps off.
++// It also lowers the CPU priority of a started process group.
++
++package gatecli
++
++import (
++	"context"
++	"os/exec"
++	"runtime"
++	"syscall"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/verifyrun"
++)
++
++// childNiceness is the default nice value of a process group a test run starts to build, list or test,
++// so its processes yield the CPU to the default-priority processes of their own cgroup.
++const childNiceness = 10
++
++// coreDumpsOffPrelude opens every tier's and build's shell command.
++// It sets the shell's core file size limit to 0, which every process the shell starts inherits,
++// so a test that ends a child with a core-dumping signal on purpose writes no core dump.
++const coreDumpsOffPrelude = "ulimit -c 0; "
++
++// newShellChild returns the command that runs command through the platform shell under ctx.
++// The shell command opens with coreDumpsOffPrelude.
++func newShellChild(ctx context.Context, command string) *exec.Cmd {
++	shellName, shellFlag := verifyrun.ShellFor(runtime.GOOS)
++	return exec.CommandContext(ctx, shellName, shellFlag, coreDumpsOffPrelude+command)
++}
++
++// startInLowPriorityClass does nothing on Unix, where a process group's priority is lowered once it runs.
++func startInLowPriorityClass(*exec.Cmd) {}
++
++// lowerGroupPriority sets the nice value of every process in the process group pgid to niceness.
++// A niceness of 0 stands for childNiceness.
++// The group holds every process started in it before the call, and every later one inherits the value.
++// A group whose nice value already stands higher keeps it, since an unprivileged process may not lower one.
++func lowerGroupPriority(pgid, niceness int) {
++	if niceness == 0 {
++		niceness = childNiceness
++	}
++	if err := syscall.Setpriority(syscall.PRIO_PGRP, pgid, niceness); err != nil {
++		logger.Debug("gate test: could not lower the CPU priority of a process group", "pgid", pgid, "niceness", niceness, "cause", err)
++	}
++}
+diff --git a/internal/gatecli/child_windows.go b/internal/gatecli/child_windows.go
+new file mode 100644
+index 000000000..57d096cf6
+--- /dev/null
++++ b/internal/gatecli/child_windows.go
+@@ -0,0 +1,33 @@
++// child_windows.go builds a tier's or the build's shell command on Windows.
++// It starts that shell and other commands of a run in the below-normal priority class.
++
++package gatecli
++
++import (
++	"context"
++	"os/exec"
++	"runtime"
++	"syscall"
++
++	"golang.org/x/sys/windows"
++
++	"github.com/Knatte18/loomyard/internal/verifyrun"
++)
++
++// newShellChild returns the command that runs command through the platform shell under ctx.
++// The shell starts in the below-normal priority class, which every process it starts inherits,
++// so an interactive program wins the CPU over a gate run at once.
++func newShellChild(ctx context.Context, command string) *exec.Cmd {
++	shellName, shellFlag := verifyrun.ShellFor(runtime.GOOS)
++	cmd := exec.CommandContext(ctx, shellName, shellFlag, command)
++	startInLowPriorityClass(cmd)
++	return cmd
++}
++
++// startInLowPriorityClass makes cmd start in the below-normal priority class, replacing its SysProcAttr.
++func startInLowPriorityClass(cmd *exec.Cmd) {
++	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.BELOW_NORMAL_PRIORITY_CLASS}
++}
++
++// lowerGroupPriority does nothing on Windows, where a process takes its low priority class as it starts.
++func lowerGroupPriority(int, int) {}
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 22b9e35e2..03fc651b8 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -157,6 +157,8 @@ type testRequest struct {
+ 	rerunDelay time.Duration
+ 	// pipeWaitDelay is how long a tier's or the build's output is still read after its shell exits.
+ 	pipeWaitDelay time.Duration
++	// niceness is the nice value of a tier's or the build's shell on Unix; 0 is the default.
++	niceness int
+ 	// stderr receives the verb's lines beside its output:
+ 	// the CPU watchdog's quit, the memory guard's kills, a tier's timeout or memory cap, and each tier's summary.
+ 	stderr io.Writer
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 0f25bdb72..6f84735e0 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -570,6 +570,22 @@
+ // Bound: a process that cleared its environment, or runs where no environment is readable by pid, escapes that kill;
+ // on Windows the shell's kill-on-close job ends its tree instead.
+ //
++// A tier's or the build's shell runs at a low CPU priority.
++// So do the `go build` of a prebuilt `lym` and the `go list` that expands a tier's package pattern.
++// On Unix the verb sets the nice value of each one's process group to 10 once it runs,
++// and every process it starts inherits it; a group already at a higher nice value keeps it.
++// On Windows each starts in the below-normal priority class.
++// The verb itself keeps its own priority.
++// Bound: on Linux the nice value orders these processes only against the others of their own cgroup.
++// For a run with no memory cap that cgroup also holds the session that started the verb.
++// A capped tier's command runs in a scope of its own where the host can cap one.
++// Sibling cgroups share the CPU by their `cpu.weight` whatever the nice values inside them.
++// A program in another cgroup, such as a desktop application, therefore gains no priority over the run.
++// Bound: the other `go list` runs of a call, such as those that derive its scope, keep the verb's priority.
++// On Unix every shell command opens with `ulimit -c 0`, so no process such a shell starts writes a core dump.
++// This includes a child that a test ends with SIGABRT or SIGSEGV on purpose.
++// Bound: a process that leaves its process group before the verb lowers the priority keeps its own.
++//
+ // # CPU watchdog
+ //
+ // While a tier's command runs, the verb samples its child tree through `proc.TreeSample`.
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index 8baa2ca03..b1b7162e7 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -4,6 +4,7 @@
+ package gatecli
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"crypto/sha256"
+ 	"encoding/hex"
+@@ -25,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+@@ -613,7 +615,7 @@ var buildTagsPattern = regexp.MustCompile(`-tags[= ]+"?([A-Za-z0-9_,!.-]+)"?`)
+ 
+ // expandPackages returns the targets as sorted, unique, module-relative package arguments of the module at moduleDir.
+ // A target with no `...` is only cleaned;
+-// a pattern is listed with goBinary's `go list` under the build tags the tier's command names.
++// a pattern is listed with goBinary's `go list`, at a low CPU priority, under the build tags the tier's command names.
+ func expandPackages(ctx context.Context, goBinary, moduleDir string, tier gateslot.Tier, targets []string, env []string) ([]string, error) {
+ 	if !slices.ContainsFunc(targets, func(target string) bool { return strings.Contains(target, "...") }) {
+ 		packages := make([]string, len(targets))
+@@ -632,13 +634,17 @@ func expandPackages(ctx context.Context, goBinary, moduleDir string, tier gatesl
+ 	cmd := exec.CommandContext(ctx, goBinary, args...)
+ 	cmd.Dir = moduleDir
+ 	cmd.Env = slices.Concat(env, renderTierEnv(tier))
++	proc.ConfigureGroupKill(cmd, func(pid int, groupErr error) {
++		logger.Info("gate test: killed the process group of go list", "pid", pid, "error", groupErr)
++	})
++	var out bytes.Buffer
++	cmd.Stdout = &out
+ 	logger.Info("gate test: spawning go list", "dir", moduleDir, "targets", strings.Join(targets, " "))
+-	out, err := cmd.Output()
+-	if err != nil {
++	if err := runAtLowPriority(cmd); err != nil {
+ 		return nil, fmt.Errorf("go list %s in %s: %w", strings.Join(targets, " "), moduleDir, err)
+ 	}
+ 	var packages []string
+-	for _, listed := range strings.Fields(string(out)) {
++	for _, listed := range strings.Fields(out.String()) {
+ 		relative, err := filepath.Rel(moduleDir, listed)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("package directory %s outside %s: %w", listed, moduleDir, err)
+diff --git a/internal/gatecli/prebuild.go b/internal/gatecli/prebuild.go
+index 20492d186..a5fa66516 100644
+--- a/internal/gatecli/prebuild.go
++++ b/internal/gatecli/prebuild.go
+@@ -6,6 +6,7 @@
+ package gatecli
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"crypto/sha256"
+ 	"encoding/hex"
+@@ -88,7 +89,7 @@ func buildRoot(location *lymcwd.Location, dir string) string {
+ }
+ 
+ // prebuildLym builds `<root>/cmd/lym` with goBinary into a fresh directory in the process run directory.
+-// The build runs under the run's `-p` cap and with `-trimpath`,
++// The build runs at a low CPU priority, under the run's `-p` cap and with `-trimpath`,
+ // and it returns the binary path and a cleanup that removes what the run does not keep.
+ // With storeDir non-empty, the binary is published into storeDir under a name derived from its content,
+ // and that path is returned, so two runs on an unchanged tree export the same path and go test's cache keys stay stable.
+@@ -117,14 +118,16 @@ func prebuildLym(ctx context.Context, goBinary, root string, parallel int, store
+ 	cmd.WaitDelay = pipeWait
+ 	cmd.Env = env
+ 	logger.Info("gate test: spawning go build of lym", "binary", goBinary, "args", strings.Join(cmd.Args[1:], " "))
+-	out, buildErr := cmd.CombinedOutput()
++	var out bytes.Buffer
++	cmd.Stdout, cmd.Stderr = &out, &out
++	buildErr := runAtLowPriority(cmd)
+ 	if errors.Is(buildErr, exec.ErrWaitDelay) {
+ 		buildErr = nil
+ 	}
+ 	logger.Info("gate test: go build of lym ended", "error", buildErr)
+ 	if buildErr != nil {
+ 		cleanup()
+-		return "", nil, fmt.Errorf("%s build -C %s ./cmd/lym: %w\n%s", goBinary, root, buildErr, out)
++		return "", nil, fmt.Errorf("%s build -C %s ./cmd/lym: %w\n%s", goBinary, root, buildErr, out.Bytes())
+ 	}
+ 	if storeDir == "" {
+ 		return bin, cleanup, nil
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 99d1b597e..534b2d481 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -15,7 +15,6 @@ import (
+ 	"io"
+ 	"maps"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"slices"
+@@ -32,7 +31,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+-	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+ 
+ // tierResult is how one tier run ended.
+@@ -576,7 +574,6 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 		}
+ 	}
+ 
+-	shellName, shellFlag := verifyrun.ShellFor(runtime.GOOS)
+ 	marker := runMarker(env)
+ 	capFor := request.processCapFor
+ 	if capFor == nil {
+@@ -618,7 +615,7 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 		commands = append(commands, command)
+ 		discoveredBefore := counter.Counts().discovered
+ 
+-		cmd := exec.CommandContext(ctx, shellName, shellFlag, command)
++		cmd := newShellChild(ctx, command)
+ 		cmd.Dir = dir
+ 		cmd.Env = env
+ 		cmd.Stdout = counter
+@@ -626,7 +623,7 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 		logger.Info("gate test: spawning tier command", "tier", tierName(run.number), "dir", dir, "command", command)
+ 		watchCtx, stopWatching := context.WithCancel(ctx)
+ 		var watchdogDone sync.WaitGroup
+-		capKilled, runErr := runTiedChild(cmd, request.pipeWaitDelay, run.tier.MemoryLimit(), func(pid int) {
++		capKilled, runErr := runTiedChild(cmd, request.pipeWaitDelay, request.niceness, run.tier.MemoryLimit(), func(pid int) {
+ 			if marker != "" && request.samplePeriod > 0 {
+ 				watchdogDone.Add(1)
+ 				go func() {
+diff --git a/internal/gatecli/tierrun_spawn_test.go b/internal/gatecli/tierrun_spawn_test.go
+index a04c51f03..cf1a64344 100644
+--- a/internal/gatecli/tierrun_spawn_test.go
++++ b/internal/gatecli/tierrun_spawn_test.go
+@@ -1,8 +1,9 @@
+ //go:build !windows
+ 
+ // tierrun_spawn_test.go covers the tier runs that start a POSIX shell and a tool such as cp.
+-// They cover a vstest tier's verdict on the results file the gate asks for, the env line of a tier run,
+-// and the kill of a command's process that left its process group.
++// They cover a vstest tier's verdict on the results file the gate asks for.
++// They also cover the env line of a tier run and the kill of a command's process that left its process group.
++// Last, they cover the priority and core limit of a tier's and the build's shell.
+ 
+ package gatecli
+ 
+@@ -12,6 +13,7 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"os"
++	"os/exec"
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
+@@ -326,6 +328,86 @@ func TestRunTierKillsWhatLeftTheProcessGroup(t *testing.T) {
+ 	}
+ }
+ 
++// TestTierAndBuildShellsRunAtLowPriorityWithCoreDumpsOff pins how a tier's and the build's shell are started.
++// The nice value a row wants lies above this process's own, so an inherited value never satisfies it.
++// The row for the default is therefore skipped in a process already at that value or higher.
++// The command waits until its shell holds that value, which is set after the shell starts,
++// so a shell left at another value runs into its timeout.
++// The core limit is read off the shell's command line:
++// a process that already runs under a zero hard limit hands it on, which hides the limit's own effect.
++func TestTierAndBuildShellsRunAtLowPriorityWithCoreDumpsOff(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	out, err := exec.Command("ps", "-o", "nice=", "-p", strconv.Itoa(os.Getpid())).Output()
++	if err != nil {
++		t.Fatalf("read this process's nice value: %v", err)
++	}
++	own, err := strconv.Atoi(strings.TrimSpace(string(out)))
++	if err != nil {
++		t.Fatalf("parse this process's nice value %q: %v", out, err)
++	}
++	const highestNiceness = 19
++	if own >= highestNiceness {
++		t.Skipf("this process already runs at nice %d, so no shell can be asked for a higher value", own)
++	}
++	// A request of 0 asks for the default, so a requested value stays above it.
++	requested := max(1, min(own+3, highestNiceness))
++	const defaultNiceness = 10
++	env := []string{"PATH=" + os.Getenv("PATH")}
++
++	tierShell := func(t *testing.T, dir, command string, request testRequest) {
++		run := tierRun{number: 1, tier: gateslot.Tier{Command: command, Counter: counterGoJSON, TimeoutMin: 1}, invocations: []invocation{{dir: dir}}}
++		result := runTier(context.Background(), io.Discard, run, env, request)
++		if result.refusal != "" || result.record.ExitCode != 0 {
++			t.Fatalf("runTier() = refusal %q, exit %d, log %q; want exit 0 and no refusal", result.refusal, result.record.ExitCode, result.log)
++		}
++	}
++	buildShell := func(t *testing.T, dir, command string, request testRequest) {
++		e := &execution{
++			ctx:       context.Background(),
++			out:       io.Discard,
++			request:   request,
++			cfg:       gateslot.Config{Build: gateslot.BuildStep{Command: command, Dir: dir, TimeoutMin: 1}},
++			runLogDir: t.TempDir(),
++		}
++		if result, ok := e.runBuild(tierRun{number: 0}, env); !ok {
++			t.Fatalf("runBuild() = refusal %q, buildFailed %v; want a passed build", result.refusal, result.buildFailed)
++		}
++	}
++	tests := []struct {
++		name string
++		// niceness is the request's value, and want the nice value the shell then holds.
++		niceness, want int
++		run            func(t *testing.T, dir, command string, request testRequest)
++	}{
++		{name: "ATiersShell", niceness: requested, want: requested, run: tierShell},
++		{name: "TheBuildsShell", niceness: requested, want: requested, run: buildShell},
++		{name: "ATiersShellByDefault", want: defaultNiceness, run: tierShell},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if own >= tt.want {
++				t.Skipf("this process already runs at nice %d, so an inherited value would satisfy %d", own, tt.want)
++			}
++			dir := t.TempDir()
++			argsFile, nicenessFile := filepath.Join(dir, "args"), filepath.Join(dir, "niceness")
++			command := fmt.Sprintf(`until [ $(ps -o nice= -p $$) -eq %d ]; do sleep 0.01; done; ps -o args= -p $$ > "%s"; sh -c 'ps -o nice= -p $$' > "%s"; true`, tt.want, argsFile, nicenessFile)
++			request := testRequest{root: dir, stderr: io.Discard, timeoutUnit: 30 * time.Second, pipeWaitDelay: defaultPipeWaitDelay, niceness: tt.niceness}
++
++			tt.run(t, dir, command, request)
++
++			if got := strings.Join(linesOf(t, argsFile), "\n"); !strings.Contains(got, " -c ulimit -c 0; until ") {
++				t.Errorf("the shell's command line = %q; want its command to open with \"ulimit -c 0; \"", got)
++			}
++			if got := strings.TrimSpace(strings.Join(linesOf(t, nicenessFile), "\n")); got != strconv.Itoa(tt.want) {
++				t.Errorf("the nice value of a child of the shell = %q; want %d", got, tt.want)
++			}
++		})
++	}
++}
++
+ // TestRunTierNamesEnvThatDiffersFromTheSession pins the env line of a tier run.
+ // The line names each env value the session sets otherwise, with the tier's value and never the session's.
+ // It prints once, however many copies the run starts.
