@@ -31,5 +31,6 @@
       "title": "Card 02 teardown-child-rule keeps the task-branch delete when only the records store has no origin",
       "digest": "da830fdd539ecc0905756891c71e31ad45fc9fe97c1bdcc8471b59261d3c8be2"
     }
-  ]
+  ],
+  "decisions_routed": true
 }

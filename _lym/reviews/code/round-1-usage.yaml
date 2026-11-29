@@ -7,6 +7,12 @@ lenses:
     - code-affected-set
     - code-tests
     - code-scope
+fix_lenses:
+    - fix-code-correctness
+    - fix-consistency
+    - fix-proposal
+    - fix-affected-set
+fix_forks: 4
 review:
     engine: claude
     model: sonnet
@@ -21,6 +27,16 @@ review:
     fork_fresh_tokens: 593928
     fork_cache_read_tokens: 6806820
     fork_fresh_share: 0.5062690353382824
+fix:
+    engine: claude
+    model: sonnet
+    effort: medium
+    start: 2026-11-29T07:31:31Z
+    end: 2026-11-29T09:18:33.560617475+01:00
+    wall_seconds: 2822.560617475
+    tokens_known: true
+    fresh_tokens: 1297249
+    cache_read_tokens: 24600135
 seed:
     - engine: claude
       model: sonnet
