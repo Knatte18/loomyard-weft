@@ -1,6 +1,6 @@
 # Board README: queue numbers only on startable tasks, and a settings section
 
-`board-readme-views` · Task · enhancement, board, config · starting · Open-IDE
+`board-readme-views` · Task · enhancement, board, config · running · Drift-Baseline
 
 ## From note `readme-queue-number-ready-only`
 
