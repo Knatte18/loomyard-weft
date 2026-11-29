@@ -1,24 +1,30 @@
-# Keep a code-review fix on the change description valid
+# burler, loom: keep a review fix on the change description valid
 
-A code-review finding could propose a fix to the change description that its validator refuses,
-such as prose on the `**Door:**` line or a list of packages on the `**Blast radius:**` line,
-and the fixer applied it as written.
-Neither the review rubric nor the fix instructions named the description's format or its validator.
+A code review could propose a `fix` on the change description that `lym loom validate-description` refuses,
+such as prose or a list on the `## Merge danger` lines, and the fixer could apply it as written.
+Neither the code-review rubric nor the fix step named the format or the validator.
 
-## Changes
+- `loom-rubric-code-review.md` now requires a `fix` key that edits the change description to follow the format in `loom-final-summary-spec.md`.
+  It states that the `**Door:**` line holds `one-way` or `two-way` alone and the `**Blast radius:**` line one word alone.
+  The bullet on a too-narrow blast radius asks for the one word that covers what the diff can break.
+- `burler-step-fix.md` gains a "Change description rule" section:
+  a fixer that edits `_lym/landing/summary.md` runs `lym loom validate-description` after its last edit and fixes every finding before ending its turn.
+  A `fix` key proposing text the validator refuses is never applied as proposed.
 
-- `contracts/stencils/loom/loom-rubric-code-review.md`: the change-description bullet now requires a `fix` key that edits the description to follow the final-summary spec, which `lym loom validate-description` checks.
-  It states that `**Door:**` holds `one-way` or `two-way` alone and `**Blast radius:**` one word alone.
-  The merge-danger bullet's blast-radius finding now proposes the one word that covers what the diff can break.
-- `contracts/stencils/burler/burler-step-fix.md`: a new change-description rule has a fixer that edits `_lym/landing/summary.md` run `lym loom validate-description` after its last edit and fix every finding before ending its turn.
-  A `fix` key that proposes refused text is fixed differently, in a form the validator accepts.
+Closes #300
+Closes #308
 
 ## Design decisions
 
-- The fixer's rule lives in the shared fix step rather than in one recipe's row instructions, so every recipe's code-review fixer gets it.
-  The rule applies only when the fixer edits the description, so plan and discussion fixers are unaffected.
-- No test is added.
-  The change is stencil prose only, and a test asserting a stencil's static prose is no test of behavior.
+- A refused `fix` key does not force the finding to be fixed.
+  The finding still gets its disposition in the fix step's usual order, and only a finding that is fixed is marked fixed differently, with a form the validator accepts.
+- Only stencil prose changes, with no Go behavior, so no test is added: a test could only assert the static wording.
+
+## To check by hand
+
+- In the "Change description rule" section of `contracts/stencils/burler/burler-step-fix.md`,
+  the sentences on a refused `fix` key are worded so that they do not override the disposition order stated above them.
+  Check that a finding with such a key can still take any disposition that order allows.
 
 ## Merge danger
 
