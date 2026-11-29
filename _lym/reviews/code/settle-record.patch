@@ -1,0 +1,2351 @@
+diff --git a/internal/battencli/commitstatus.go b/internal/battencli/commitstatus.go
+index 754e63099..9f02424de 100644
+--- a/internal/battencli/commitstatus.go
++++ b/internal/battencli/commitstatus.go
+@@ -94,7 +94,8 @@ var spawnStatusPush = fabricengine.SpawnStatusPush
+ 
+ // battenRunCommitPaths returns the anchor-relative paths a commit of the run's records stages.
+ // It always stages the run's status file.
+-// It stages the seed, dobby's notice marker, settle records, child-recipe record and filing mark when each is on disk.
++// It stages the seed, dobby's notice marker, settle records, stop record, child-recipe record and filing mark.
++// Each of those is staged when it is on disk.
+ // It stages the driver's drive-reports, tackler and arbiter directories whenever each holds a file.
+ //
+ // The status and the seed belong on the pair, since a run directory is durable, fabric-synced state.
+@@ -117,6 +118,9 @@ func battenRunCommitPaths(location *lymcwd.Location, runID string) []string {
+ 	if _, err := os.Stat(shedrun.SettleRecords(location, runID)); err == nil {
+ 		paths = append(paths, shedrun.SettleRecordsRel(location, runID))
+ 	}
++	if _, err := os.Stat(shedrun.StopRecordFile(location, runID)); err == nil {
++		paths = append(paths, shedrun.StopRecordRel(location, runID))
++	}
+ 	if _, err := os.Stat(shedrun.ChildRecipeFile(location, runID)); err == nil {
+ 		paths = append(paths, shedrun.ChildRecipeRel(location, runID))
+ 	}
+diff --git a/internal/battencli/commitstatus_test.go b/internal/battencli/commitstatus_test.go
+index d9a1470d7..7fc2986d6 100644
+--- a/internal/battencli/commitstatus_test.go
++++ b/internal/battencli/commitstatus_test.go
+@@ -250,7 +250,7 @@ func TestStatusPushSpawns_TellTheirLocationAndGateSlug(t *testing.T) {
+ }
+ 
+ // TestBattenRunCommitPaths asserts a commit of the run's records stages each of these once it exists:
+-// the run's seed; dobby's run notice marker; the settle records; the child-recipe record;
++// the run's seed; dobby's run notice marker; the settle records; the stop record; the child-recipe record;
+ // and each driver directory holding a file alongside its status.
+ // The status alone is committed while none of them exists.
+ // A run directory is durable, fabric-synced state:
+@@ -297,6 +297,14 @@ func TestBattenRunCommitPaths(t *testing.T) {
+ 		t.Errorf("battenRunCommitPaths with settle records on disk = %v; want %v", got, want)
+ 	}
+ 
++	if err := os.WriteFile(shedrun.StopRecordFile(loc, runID), []byte("{}\n"), 0o644); err != nil {
++		t.Fatalf("write the stop record: %v", err)
++	}
++	got = battenRunCommitPaths(loc, runID)
++	if want = append(want, shedrun.StopRecordRel(loc, runID)); !reflect.DeepEqual(got, want) {
++		t.Errorf("battenRunCommitPaths with the stop record on disk = %v; want %v", got, want)
++	}
++
+ 	if err := shedrun.WriteChildRecipe(loc, runID, shedrun.RecipeMotif); err != nil {
+ 		t.Fatalf("write child recipe: %v", err)
+ 	}
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index 7c815a818..1c5225a99 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -44,6 +44,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+ // battenTacklerRecipe is the one-line description of a batten run the tackler's prompt names under its run heading.
+@@ -235,6 +236,7 @@ func (c *battenCLI) driverGoto(ctx context.Context, target string) error {
+ // its own reason names the goto that clears it.
+ // A stop at Land or Worktree-Teardown sends the row-stop notice with the stop's reason and the report at reportPath,
+ // and any other stop sends line.
++// Both lines carry the stop's halt stamp, and a stop with a halt key of its own is noticed under that key.
+ func battenHandBackNotice(deps battenshed.RowNoticeDeps, slug, scratchDir string, stop sheddriver.Stop, line, reportPath string) bool {
+ 	if stop.Key().State == string(shedengine.StatePaused) {
+ 		return false
+@@ -244,9 +246,9 @@ func battenHandBackNotice(deps battenshed.RowNoticeDeps, slug, scratchDir string
+ 		if strings.HasPrefix(stop.Reason, battenshed.PauseHonouredPrefix) {
+ 			return false
+ 		}
+-		return battenshed.RowStopNotice(context.Background(), deps, slug, scratchDir, stop.CurrentProducer, stop.Reason, reportPath, stop.HistoryLength)
++		return battenshed.RowStopNotice(context.Background(), deps, slug, scratchDir, stop.CurrentProducer, stop.Reason, reportPath, stop.HistoryLength, stop.HaltKey, stop.HaltStamp)
+ 	}
+-	return battenshed.HandBackNotice(context.Background(), deps, slug, scratchDir, stop.CurrentProducer, stop.HistoryLength, line)
++	return battenshed.HandBackNotice(context.Background(), deps, slug, scratchDir, stop.CurrentProducer, stop.HistoryLength, stop.HaltKey, line)
+ }
+ 
+ // driverDepsFor fills the shed driver's seams for batten's run in the prime.
+@@ -366,8 +368,16 @@ func (c *battenCLI) driverDepsFor() (sheddriver.Deps, error) {
+ 		CommitRecords: func() error {
+ 			return commitRunRecords(c.runRecordsDeps(), slug)
+ 		},
+-		Arbiter: c.arbiterSeam(runID),
+-		Now:     time.Now,
++		Arbiter:    c.arbiterSeam(runID),
++		Now:        time.Now,
++		StopRecord: sheddriver.StopRecordPaths{Path: shedrun.StopRecordFile(location, slug), LockPath: shedrun.StopRecordLock(location, slug)},
++		Autonomy: func() stopclass.Level {
++			return stopclass.Level(hubgeom.Autonomy(location, slug))
++		},
++		RecordHalt: func(index int, row string, facts shedengine.HaltFacts) error {
++			_, err := shedengine.RecordHaltFacts(c.shedPaths.StatusPath, c.shedPaths.StatusLockPath, index, row, facts)
++			return err
++		},
+ 	}, nil
+ }
+ 
+diff --git a/internal/battencli/driverdeps_test.go b/internal/battencli/driverdeps_test.go
+index 7cd0a42f2..dea00b61f 100644
+--- a/internal/battencli/driverdeps_test.go
++++ b/internal/battencli/driverdeps_test.go
+@@ -317,6 +317,12 @@ func TestBattenHandBackNotice(t *testing.T) {
+ 			wantSent: true,
+ 			wantLine: "Worktree-Teardown failed: session shutdown failed: boom; report /reports/stop.md; way forward: fix the cause, then run \"lym batten run a-slug\"",
+ 		},
++		{
++			name:     "ALandStopsRowStopLineEndsWithTheHaltStamp",
++			stop:     sheddriver.Stop{State: "blocked", CurrentProducer: battenrecipe.NameLand, HistoryLength: 3, Reason: "boom", HaltKey: "Land/s-1", HaltStamp: "; class: landing; settle: orch; halts_at_row: 1; halt: Land/s-1"},
++			wantSent: true,
++			wantLine: "way forward: fix the cause, then run \"lym batten run a-slug\"; class: landing; settle: orch; halts_at_row: 1; halt: Land/s-1",
++		},
+ 		{
+ 			name: "APauseHonouredLandStopPostsNothing",
+ 			stop: sheddriver.Stop{State: "blocked", CurrentProducer: battenrecipe.NameLand, HistoryLength: 3, Reason: battenshed.PauseHonouredPrefix + ": a pause was requested"},
+diff --git a/internal/battenshed/handbacknotice_test.go b/internal/battenshed/handbacknotice_test.go
+index 4a279d13b..b177b0cda 100644
+--- a/internal/battenshed/handbacknotice_test.go
++++ b/internal/battenshed/handbacknotice_test.go
+@@ -61,7 +61,7 @@ func TestHandBackNotice(t *testing.T) {
+ 			}
+ 
+ 			for range tt.calls {
+-				HandBackNotice(context.Background(), deps, "a-slug", scratchDir, "Run-Shed", historyLen, "line")
++				HandBackNotice(context.Background(), deps, "a-slug", scratchDir, "Run-Shed", historyLen, "", "line")
+ 			}
+ 			if notifies != tt.wantNotifies {
+ 				t.Errorf("Notify calls = %d; want %d", notifies, tt.wantNotifies)
+@@ -89,11 +89,11 @@ func TestHandBackNotice(t *testing.T) {
+ 			OrchStrandRecorded: func() (bool, error) { return recorded, nil },
+ 		}
+ 		scratchDir := t.TempDir()
+-		if HandBackNotice(context.Background(), deps, "a-slug", scratchDir, "Run-Shed", historyLen, "line") {
++		if HandBackNotice(context.Background(), deps, "a-slug", scratchDir, "Run-Shed", historyLen, "", "line") {
+ 			t.Fatal("HandBackNotice() = true with no orch strand recorded; want false")
+ 		}
+ 		recorded = true
+-		if !HandBackNotice(context.Background(), deps, "a-slug", scratchDir, "Run-Shed", historyLen, "line") || notifies != 1 {
++		if !HandBackNotice(context.Background(), deps, "a-slug", scratchDir, "Run-Shed", historyLen, "", "line") || notifies != 1 {
+ 			t.Errorf("HandBackNotice() after the strand was recorded queued %d lines; want it to send once", notifies)
+ 		}
+ 	})
+@@ -120,7 +120,7 @@ func TestRowStopNotice(t *testing.T) {
+ 		t.Parallel()
+ 
+ 		var lines []string
+-		if !RowStopNotice(context.Background(), newDeps(&lines), "a-slug", t.TempDir(), "Land", "pull failed:\nboom", reportPath, 5) {
++		if !RowStopNotice(context.Background(), newDeps(&lines), "a-slug", t.TempDir(), "Land", "pull failed:\nboom", reportPath, 5, "", "") {
+ 			t.Fatal("RowStopNotice() = false; want it posted")
+ 		}
+ 		want := noticePrefix + " a-slug: Land failed: pull failed: boom; report " + reportPath + "; way forward: fix the cause, then run \"lym batten run a-slug\""
+@@ -134,19 +134,36 @@ func TestRowStopNotice(t *testing.T) {
+ 
+ 		var lines []string
+ 		deps, scratchDir := newDeps(&lines), t.TempDir()
+-		RowStopNotice(context.Background(), deps, "a-slug", scratchDir, "Land", "boom", reportPath, 5)
+-		if RowStopNotice(context.Background(), deps, "a-slug", scratchDir, "Land", "boom", reportPath, 5) || len(lines) != 1 {
++		RowStopNotice(context.Background(), deps, "a-slug", scratchDir, "Land", "boom", reportPath, 5, "", "")
++		if RowStopNotice(context.Background(), deps, "a-slug", scratchDir, "Land", "boom", reportPath, 5, "", "") || len(lines) != 1 {
+ 			t.Errorf("a repeated stop posted again; notices = %q", lines)
+ 		}
+-		if !RowStopNotice(context.Background(), deps, "a-slug", scratchDir, "Land", "boom", reportPath, 7) || len(lines) != 2 {
++		if !RowStopNotice(context.Background(), deps, "a-slug", scratchDir, "Land", "boom", reportPath, 7, "", "") || len(lines) != 2 {
+ 			t.Errorf("a later stop was not posted; notices = %q", lines)
+ 		}
+ 	})
+ 
++	t.Run("two stops at one history length are told apart by their halt keys", func(t *testing.T) {
++		t.Parallel()
++
++		var lines []string
++		deps, scratchDir := newDeps(&lines), t.TempDir()
++		var posted []bool
++		for _, haltKey := range []string{"Land/s-1", "Land/s-1", "Land/s-2"} {
++			posted = append(posted, RowStopNotice(context.Background(), deps, "a-slug", scratchDir, "Land", "boom", reportPath, 5, haltKey, "; halt: "+haltKey))
++		}
++		if want := []bool{true, false, true}; !slices.Equal(posted, want) {
++			t.Errorf("posted = %v; want %v", posted, want)
++		}
++		if len(lines) != 2 || !strings.HasSuffix(lines[1], "; halt: Land/s-2") {
++			t.Errorf("notices = %q; want two, the second ending in its halt stamp", lines)
++		}
++	})
++
+ 	t.Run("a nil Notify posts nothing", func(t *testing.T) {
+ 		t.Parallel()
+ 
+-		if RowStopNotice(context.Background(), RowNoticeDeps{}, "a-slug", t.TempDir(), "Land", "boom", reportPath, 5) {
++		if RowStopNotice(context.Background(), RowNoticeDeps{}, "a-slug", t.TempDir(), "Land", "boom", reportPath, 5, "", "") {
+ 			t.Error("RowStopNotice() = true with a nil Notify; want false")
+ 		}
+ 	})
+diff --git a/internal/battenshed/rownotice.go b/internal/battenshed/rownotice.go
+index d02bbbad3..3799a6d00 100644
+--- a/internal/battenshed/rownotice.go
++++ b/internal/battenshed/rownotice.go
+@@ -23,7 +23,8 @@ const rowNoticeFileSuffix = "-row-notice"
+ // rowNoticeRetrySpacing is the pause between two delivery attempts of one row notice.
+ const rowNoticeRetrySpacing = 30 * time.Second
+ 
+-// rowNoticeHandBackPrefix leads the marker line that records the history length of the last stop handed back.
++// rowNoticeHandBackPrefix leads the marker line that records the last stop handed back:
++// its halt key, or its history length when it has none.
+ const rowNoticeHandBackPrefix = "handback "
+ 
+ // runMarkerSuffixes lists the file-name suffixes of every marker that must last exactly one batten run.
+@@ -129,25 +130,30 @@ func (n rowNotifier) setMarkerLine(prefix, line string) {
+ 
+ // RowStopNotice sends the notice of a stop at the row producer after Run-Shed, and reports whether it was posted.
+ // The stop was handed back with the report at reportPath, and historyLen is the history length of its stop key.
+-// The line names the row, the reason cut to one line, the report and the way forward.
+-// A stop is noticed once: a second notice for the same historyLen sends nothing.
+-func RowStopNotice(ctx context.Context, deps RowNoticeDeps, slug, scratchDir, producer, reason, reportPath string, historyLen int) bool {
+-	line := fmt.Sprintf("%s %s: %s failed: %s; report %s; way forward: fix the cause, then run \"lym batten run %s\"",
+-		noticePrefix, slug, producer, oneLine(reason, noticeErrorMax), reportPath, slug)
+-	return HandBackNotice(ctx, deps, slug, scratchDir, producer, historyLen, line)
++// The line names the row, the reason cut to one line, the report and the way forward, and ends with haltStamp.
++// A stop is noticed once, told apart by haltKey, or by historyLen when haltKey is empty.
++// A second notice for the same stop sends nothing.
++func RowStopNotice(ctx context.Context, deps RowNoticeDeps, slug, scratchDir, producer, reason, reportPath string, historyLen int, haltKey, haltStamp string) bool {
++	line := fmt.Sprintf("%s %s: %s failed: %s; report %s; way forward: fix the cause, then run \"lym batten run %s\"%s",
++		noticePrefix, slug, producer, oneLine(reason, noticeErrorMax), reportPath, slug, haltStamp)
++	return HandBackNotice(ctx, deps, slug, scratchDir, producer, historyLen, haltKey, line)
+ }
+ 
+-// HandBackNotice sends line for the stop at the batten row producer whose stop key's history length is historyLen.
+-// It reports whether the line was posted.
+-// It sends nothing for a stop already handed back: the marker records `handback <historyLen>`.
+-// The line is retried on failure, and a posted line records `handback <historyLen>` in the marker.
++// HandBackNotice sends line for a stop at the batten row producer, and reports whether the line was posted.
++// The stop is told apart by haltKey, or by historyLen, its stop key's history length, when haltKey is empty.
++// It sends nothing for a stop already handed back, as the marker records it.
++// The line is retried on failure, and a posted line records the stop in the marker.
+ // A nil deps.Notify or a cancelled context sends nothing.
+-func HandBackNotice(ctx context.Context, deps RowNoticeDeps, slug, scratchDir, producer string, historyLen int, line string) bool {
++func HandBackNotice(ctx context.Context, deps RowNoticeDeps, slug, scratchDir, producer string, historyLen int, haltKey, line string) bool {
+ 	if deps.Notify == nil || ctx.Err() != nil {
+ 		return false
+ 	}
+ 	notifier := newRowNotifier(producer, slug, scratchDir, deps)
+-	handBackMarker := rowNoticeHandBackPrefix + strconv.Itoa(historyLen)
++	stopName := haltKey
++	if stopName == "" {
++		stopName = strconv.Itoa(historyLen)
++	}
++	handBackMarker := rowNoticeHandBackPrefix + stopName
+ 	if slices.Contains(notifier.readMarker(), handBackMarker) {
+ 		return false
+ 	}
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index b9828320e..1e9dd4560 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -1,6 +1,6 @@
+ // drivewiring.go wires the Go driver's seams to the real run:
+ // the loop's step and goto, the status and lock reads, the records, reports and pause reads;
+-// the hand-back, the agents, the worktree reads and the hand-over.
++// the hand-back, the stop record and halt facts, the agents, the worktree reads and the hand-over.
+ // It also holds loom's hidden `drive` verb and the detached spawn of a driver.
+ 
+ package loomcli
+@@ -36,12 +36,14 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedarbiter"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+ 	"github.com/Knatte18/loomyard/internal/shedworktree"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+ // driveRefusal is the refusal of a second Go driver for a run one already drives.
+@@ -151,6 +153,13 @@ func loomArbiterSeam(arbiterDeps shedarbiter.Deps, runID string) *sheddriver.Arb
+ 	seam.JudgesFirst = func(producer, reason string) bool {
+ 		return producer == loomshed.NameWebster || landingshed.EscalateHalt(producer, reason)
+ 	}
++	seam.BudgetEscalation = func(producer string) (bool, error) {
++		if arbiterDeps.Stop.PendingEscalation == nil {
++			return false, nil
++		}
++		cause, _, pending, err := arbiterDeps.Stop.PendingEscalation(producer)
++		return pending && cause == shedadapters.EscalationBudget, err
++	}
+ 	return seam
+ }
+ 
+@@ -333,6 +342,16 @@ func (c *loomCLI) goDriverDepsFor(release func() error) (sheddriver.Deps, error)
+ 		},
+ 		StartCheck: c.finalizeGuard(),
+ 		HandsBack:  arbiterstop.HandsBack,
++		// The shed loom drives restores the task branch before any row, and a failed restore halts with the history unchanged.
++		PreconditionHaltsLeaveNoEntry: true,
++		StopRecord:                    sheddriver.StopRecordPaths{Path: shedrun.StopRecordFile(location, c.runID), LockPath: shedrun.StopRecordLock(location, c.runID)},
++		Autonomy: func() stopclass.Level {
++			return stopclass.Level(hubgeom.Autonomy(location, location.WorktreeName))
++		},
++		RecordHalt: func(index int, row string, facts shedengine.HaltFacts) error {
++			_, err := shedengine.RecordHaltFacts(c.shedPaths.StatusPath, c.shedPaths.StatusLockPath, index, row, facts)
++			return err
++		},
+ 	}
+ 	// A beam run's Beam-Await stamps each wake it completes;
+ 	// the stamp restarts the repair count of an interrupted stop at the row.
+diff --git a/internal/loomcli/drivewiring_test.go b/internal/loomcli/drivewiring_test.go
+index 45bc85498..e2185f840 100644
+--- a/internal/loomcli/drivewiring_test.go
++++ b/internal/loomcli/drivewiring_test.go
+@@ -10,8 +10,10 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/arbiterstop"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedarbiter"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+@@ -112,6 +114,35 @@ func TestLoomArbiterSeam_JudgesFirst(t *testing.T) {
+ 	}
+ }
+ 
++// TestLoomArbiterSeam_BudgetEscalation pins that only a pending escalation of cause budget reads as a budget escalation.
++func TestLoomArbiterSeam_BudgetEscalation(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	pending := func(cause shedadapters.EscalationCause, isPending bool) func(string) (shedadapters.EscalationCause, string, bool, error) {
++		return func(string) (shedadapters.EscalationCause, string, bool, error) { return cause, "", isPending, nil }
++	}
++	tests := []struct {
++		name    string
++		reading func(string) (shedadapters.EscalationCause, string, bool, error)
++		want    bool
++	}{
++		{name: "a pending budget cause", reading: pending(shedadapters.EscalationBudget, true), want: true},
++		{name: "another pending cause", reading: pending(shedadapters.EscalationHardCap, true)},
++		{name: "a budget cause that is not pending", reading: pending(shedadapters.EscalationBudget, false)},
++		{name: "no pending reader"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			seam := loomArbiterSeam(shedarbiter.Deps{Stop: arbiterstop.Readers{PendingEscalation: tt.reading}}, "run-1")
++			if got, err := seam.BudgetEscalation(loomshed.NameWebster); got != tt.want || err != nil {
++				t.Errorf("BudgetEscalation() = (%t, %v); want (%t, nil)", got, err, tt.want)
++			}
++		})
++	}
++}
++
+ // TestGoDriverSeams_LabelShed covers the Go driver's goto and step seams.
+ // The goto labels the entry it appends with the shed label.
+ // The step sets the shed label as the pending label before the loop is spawned.
+diff --git a/internal/loomcli/notifystamp_integration_test.go b/internal/loomcli/notifystamp_integration_test.go
+index d0b572459..5c327a4bb 100644
+--- a/internal/loomcli/notifystamp_integration_test.go
++++ b/internal/loomcli/notifystamp_integration_test.go
+@@ -170,6 +170,7 @@ func TestHaltNoticeSeams_CarryTheRunsAutonomy(t *testing.T) {
+ }
+ 
+ // TestGoDriverDeps_CarryTheConfiguredNetworkWait pins the Go driver's network wait ceiling and wait record path.
++// It also pins that loom's precondition halts are told to leave no history entry.
+ func TestGoDriverDeps_CarryTheConfiguredNetworkWait(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -194,6 +195,9 @@ func TestGoDriverDeps_CarryTheConfiguredNetworkWait(t *testing.T) {
+ 	if want := shedrun.DriveWaitRecord(pair, shedrun.SelfRunID); deps.NetworkWaitCeiling != 77*time.Second || deps.WaitRecordPath != want {
+ 		t.Errorf("ceiling = %s, wait record = %q; want 1m17s and %q", deps.NetworkWaitCeiling, deps.WaitRecordPath, want)
+ 	}
++	if !deps.PreconditionHaltsLeaveNoEntry {
++		t.Error("PreconditionHaltsLeaveNoEntry = false; want true, since loom's shed restores before any row")
++	}
+ }
+ 
+ // TestVerifyBudgetNotice_NamesTheRun pins that a darn run's verify-budget notice opens with the run's slug.
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index ab6676213..88a344658 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -90,7 +90,8 @@ type commitStatusDeps struct {
+ }
+ 
+ // statusCommitPathspec returns the fabric-sibling pathspec one status commit stages.
+-// The status file is always included, and the settle records join when their file exists.
++// The status file is always included.
++// The settle records and the driver's stop record each join when their file exists.
+ // The reviews directory, the durable directory and the usage directory each join when they hold a file.
+ // The driver records join per directory (drive reports, arbiter, tackler) when each holds a file.
+ // The pull request record joins when its file exists.
+@@ -120,6 +121,9 @@ func statusCommitPathspec(location *lymcwd.Location, runID string) []string {
+ 	if _, err := os.Stat(shedrun.SettleRecords(location, runID)); err == nil {
+ 		paths = append(paths, shedrun.SettleRecordsRel(location, runID))
+ 	}
++	if _, err := os.Stat(shedrun.StopRecordFile(location, runID)); err == nil {
++		paths = append(paths, shedrun.StopRecordRel(location, runID))
++	}
+ 	if shedrun.HoldsFile(shedrun.UsageDir(location)) {
+ 		paths = append(paths, shedrun.UsageDirRel())
+ 	}
+diff --git a/internal/loomcli/wiring_commitstatus_test.go b/internal/loomcli/wiring_commitstatus_test.go
+index 9adcedcf5..84336373f 100644
+--- a/internal/loomcli/wiring_commitstatus_test.go
++++ b/internal/loomcli/wiring_commitstatus_test.go
+@@ -245,7 +245,9 @@ func TestStatusCommitPathspec(t *testing.T) {
+ 		wantArbiter bool
+ 		wantTackler bool
+ 		wantSettle  bool
+-		wantUsage   bool
++		// wantStop is whether the driver's stop record joins the pathspec.
++		wantStop  bool
++		wantUsage bool
+ 		// wantPullRequest is whether the pull request record joins the pathspec.
+ 		wantPullRequest bool
+ 	}{
+@@ -278,6 +280,15 @@ func TestStatusCommitPathspec(t *testing.T) {
+ 			},
+ 			wantSettle: true,
+ 		},
++		{
++			name: "settle records and the stop record",
++			setup: func(t *testing.T, loc *lymcwd.Location) {
++				writeFile(t, shedrun.SettleRecords(loc, shedrun.SelfRunID), "{}\n")
++				writeFile(t, shedrun.StopRecordFile(loc, shedrun.SelfRunID), "{}\n")
++			},
++			wantSettle: true,
++			wantStop:   true,
++		},
+ 		{
+ 			name: "arbiter directory holding only an empty attempt directory",
+ 			setup: func(t *testing.T, loc *lymcwd.Location) {
+@@ -412,6 +423,9 @@ func TestStatusCommitPathspec(t *testing.T) {
+ 			if tt.wantSettle {
+ 				want = append(want, shedrun.SettleRecordsRel(location, shedrun.SelfRunID))
+ 			}
++			if tt.wantStop {
++				want = append(want, shedrun.StopRecordRel(location, shedrun.SelfRunID))
++			}
+ 			if tt.wantUsage {
+ 				want = append(want, shedrun.UsageDirRel())
+ 			}
+diff --git a/internal/reportengine/timing_test.go b/internal/reportengine/timing_test.go
+index 1acb67b18..7e33f33d5 100644
+--- a/internal/reportengine/timing_test.go
++++ b/internal/reportengine/timing_test.go
+@@ -1376,6 +1376,7 @@ func TestComputeTiming(t *testing.T) {
+ 				}
+ 				batten = append(batten, entryAt(battenrecipe.NameLand, secondsAfter(run, 8600)))
+ 				stopRun(w, "settlers", loom, batten, []shedrun.SettleRecord{
++					settleRecord(loomshed.NamePlanWrite, 2, "blocked", shedrun.SettlerGoRule, shedrun.SettleOpened),
+ 					settleRecord(loomshed.NamePlanWrite, 2, "blocked", shedrun.SettlerGoRule, shedrun.SettleRestep),
+ 					settleRecord(loomshed.NameWebster, 4, "blocked", shedrun.SettlerTackler, shedrun.SettleRestep),
+ 					settleRecord(loomshed.NamePartsPlanWrite, 10, "blocked", shedrun.SettlerGoRule, shedrun.SettleMoved),
+@@ -1470,6 +1471,7 @@ func TestComputeTiming(t *testing.T) {
+ 					changeAt("child running → blocked", secondsAfter(run, 650)),
+ 					entryAt(battenrecipe.NameLand, secondsAfter(run, 700)),
+ 				}, []shedrun.SettleRecord{
++					settleRecord(loomshed.NamePlanWrite, 2, "blocked", shedrun.SettlerGoRule, shedrun.SettleOpened),
+ 					settleRecord(loomshed.NamePlanWrite, 2, "blocked", shedrun.SettlerGoRule, shedrun.SettleRestep),
+ 				}, nil, mergeFiles(
+ 					blockedNote("loom-halt.md", loomshed.NamePlanWrite),
+@@ -1527,6 +1529,7 @@ func TestComputeTiming(t *testing.T) {
+ 					halted,
+ 					entryAt(battenrecipe.NameLand, secondsAfter(run, 400)),
+ 				}, nil, []shedrun.SettleRecord{
++					settleRecord(battenrecipe.NameLand, 3, "blocked", shedrun.SettlerGoRule, shedrun.SettleOpened),
+ 					settleRecord(battenrecipe.NameLand, 3, "blocked", shedrun.SettlerGoRule, shedrun.SettleRestep),
+ 				}, blockedNote("loom-halt.md", loomshed.NamePlanWrite))
+ 				convergence, err := Compute(w.sources(), Options{Since: at(0)})
+diff --git a/internal/reportengine/timingstops.go b/internal/reportengine/timingstops.go
+index 22cc4d95b..728e89760 100644
+--- a/internal/reportengine/timingstops.go
++++ b/internal/reportengine/timingstops.go
+@@ -6,6 +6,7 @@ package reportengine
+ import (
+ 	"errors"
+ 	"fmt"
++	"slices"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
+@@ -56,6 +57,7 @@ type TimingStop struct {
+ // readSettles reads the run's two settle-record files through shedrun.ParseSettleRecords:
+ // the tapestry run's at tag, and batten's at the commit holding the run's batten record.
+ // An absent file holds no record, and a line that does not decode is a finding naming the file and the line.
++// A record that opens a stop's identity settles nothing, so it is left out.
+ func (row *RunRow) readSettles(records Reader, tag gitrepo.TagRef) ([]Finding, error) {
+ 	rels, err := shedrun.TreeRunRels(row.Slug)
+ 	if err != nil {
+@@ -75,7 +77,7 @@ func (row *RunRow) readSettles(records Reader, tag gitrepo.TagRef) ([]Finding, e
+ 		for _, skip := range skipped {
+ 			findings = append(findings, Finding{Tag: tag.Name, File: rels.SettleRecords, Error: label + skip.Error()})
+ 		}
+-		return parsed, nil
++		return slices.DeleteFunc(parsed, func(record shedrun.SettleRecord) bool { return record.Action == shedrun.SettleOpened }), nil
+ 	}
+ 
+ 	if row.childSettles, err = read(tag.Commit, ""); err != nil {
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index 710e3c4de..4e29d3933 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -57,6 +57,26 @@
+ // The repair cap, the one hand-over per build and the open tackler attempt are counted from them,
+ // so a restarted driver keeps every cap.
+ //
++// # Stops and halts
++//
++// The driver gives each stop it steps an identity, kept in the stop record at `Deps.StopRecord`.
++// It closes the record's open stop before each step and opens a new identity when the step ends in a stop.
++// A restarted driver that finds the record's stop open at the run's stop key takes that identity over;
++// at a halted run with no open stop at its key it opens a new one before its first step,
++// so a driver that died before writing the record still counts the stop;
++// an unreadable record opens none there.
++// Every settle record of a stop carries its identity, its settlement-table class and the history index of its halt entry.
++// A precondition-unmet halt has no halt entry when `Deps.PreconditionHaltsLeaveNoEntry` says so.
++// A stop handed over to a newer build takes the stale-build class, which counts as no halt.
++//
++// `CountAtRow` computes the halt count at a row and lym's settles of a class there, over the run's whole history.
++// A hand-back reads the verdict from `stopclass.Settle` for the stop's class, the run's level and those counts.
++// It records the class, the verdict, the count and the halt key on the stop record.
++// When the stop left a history entry, it records the same four on that entry through `Deps.RecordHalt`.
++// Its notices carry them as `class:`, `settle:`, `halts_at_row:` and `halt:` stamps.
++// A verdict of lym is handed back as `orch`, since lym did not settle the stop.
++// A stop outside the table, such as a wait by design, records and stamps none.
++//
+ // # Seams a recipe fills
+ //
+ // The step, status, run-lock, envelope, report, pause, hand-back, tackler, open-attempts and clock seams are required.
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index e5153dba6..985554d6a 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+ // DriveWait records that a driver is waiting out a network failure.
+@@ -167,6 +168,20 @@ type Deps struct {
+ 	// CompletedWake reads the stamp of the row's last completed wake, and whether one is recorded; nil reads none.
+ 	// A stamp at least wakeRestartGap after a key's last re-step restarts its repair count, so a long wait gets re-stepped.
+ 	CompletedWake func(row string) (at time.Time, found bool, err error)
++	// StopRecord is where the driver keeps the stop record that gives each stop its identity.
++	// An empty Path keeps the record in memory.
++	// A restarted driver then neither takes an identity over nor opens one at the stop it finds.
++	// A record that cannot be read opens none at the found stop either.
++	StopRecord StopRecordPaths
++	// Autonomy reads the run's beam.autonomy level at a hand-back; nil reads the level "false".
++	Autonomy func() stopclass.Level
++	// RecordHalt writes a hand-back's halt facts on the halt entry at index of the run's status, an entry at row;
++	// nil writes them on the stop record alone.
++	RecordHalt func(index int, row string, facts shedengine.HaltFacts) error
++	// PreconditionHaltsLeaveNoEntry is true when the run's precondition-unmet halts append no history entry.
++	// Such a halt comes from a restore that fails before any row runs.
++	// False takes the newest entry as such a halt's own.
++	PreconditionHaltsLeaveNoEntry bool
+ }
+ 
+ // ArbiterSeam is the stronger agent a tackler escalation, or a stop only it may judge, goes to.
+@@ -179,6 +194,9 @@ type ArbiterSeam struct {
+ 	AttemptEnvelope func(attemptDir string) (envelopePath string, err error)
+ 	// JudgesFirst reports whether a blocked stop goes to the arbiter before the tackler judges it; nil marks no stop.
+ 	JudgesFirst func(producer, reason string) bool
++	// BudgetEscalation reports whether the awaiting stop at producer is a review escalation of cause budget.
++	// The stop's class names such an escalation; nil marks none.
++	BudgetEscalation func(producer string) (bool, error)
+ }
+ 
+ // ArbiterOutcome is what the driver reads off the arbiter's verdict envelope.
+@@ -232,17 +250,24 @@ type TamperSeam struct {
+ // judgedKey is the key of the stop it was asked about.
+ // A stop other than that one is not a judged stop, whatever judged says.
+ // waitSince is when the standing wait record's first wait started, zero while the driver keeps none.
++// stops is the stop record, read once when stopsRead turns true, and stopsUnreadable is set when that read failed.
++// tracked is whether this driver classified the stop at trackedKey since its last step.
+ // exit is how the run ended.
+ type goDriver struct {
+-	deps           Deps
+-	rules          []string
+-	attempts       []driveAttemptNote
+-	pendingAttempt string
+-	pendingNotice  *arbiterSettledNotice
+-	judged         bool
+-	judgedKey      StopKey
+-	waitSince      time.Time
+-	exit           Exit
++	deps            Deps
++	rules           []string
++	attempts        []driveAttemptNote
++	pendingAttempt  string
++	pendingNotice   *arbiterSettledNotice
++	judged          bool
++	judgedKey       StopKey
++	waitSince       time.Time
++	stops           shedrun.StopRecord
++	stopsRead       bool
++	stopsUnreadable bool
++	tracked         bool
++	trackedKey      StopKey
++	exit            Exit
+ }
+ 
+ // arbiterSettledNotice is what the parent hears once the arbiter's resume is consumed:
+@@ -271,6 +296,7 @@ func (d *goDriver) run(ctx context.Context) error {
+ 	if err != nil {
+ 		return d.handBackFailure(fmt.Errorf("reading the status before the first step: %w", err))
+ 	}
++	d.openFoundStop(status, statusFound)
+ 	stop, resumed, err := d.resumeOpenAttempt(ctx, status, statusFound)
+ 	if err != nil {
+ 		return d.handBackFailure(err)
+@@ -286,6 +312,7 @@ func (d *goDriver) run(ctx context.Context) error {
+ 			return err
+ 		}
+ 		if !resumed {
++			d.closeStop()
+ 			raw, err := d.deps.Step(ctx, attempt)
+ 			if err != nil {
+ 				return d.handBackFailure(fmt.Errorf("the step failed to run: %w", err))
+@@ -348,6 +375,9 @@ func (d *goDriver) settleStop(ctx context.Context, stop Stop) (attempt string, e
+ 		}
+ 		decision := decideDrive(stop, facts)
+ 		d.rules = append(d.rules, decision.Rule)
++		if decision.Action != driveActionDone && decision.Action != driveActionBusyExit {
++			d.trackStop(stop, classOf(stop, decision, facts))
++		}
+ 		if decision.Wait == 0 {
+ 			d.endWait()
+ 		}
+@@ -442,12 +472,16 @@ func (d *goDriver) handOver(ctx context.Context, stop Stop) error {
+ 	}
+ 	onDisk, err := seam.OnDiskBuild()
+ 	if err != nil {
++		// The run is not handed over, so the stop loses the hand-over's class and counts as a halt.
++		d.trackStop(stop, classOf(stop, driveDecision{}, driveFacts{}))
+ 		return d.handBackAs(stop, driveHandBack{Rules: []string{"reading the on-disk build: " + err.Error()}}, "the on-disk build could not be read")
+ 	}
+ 
+ 	build := onDisk.Label()
++	d.ensureTracked(stop)
+ 	record := SettleRecord{StopKey: stop.Key(), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleHandOver, Outcome: "handed over to a fresh driver", At: d.deps.Now(), Build: build}
+-	if err := AppendSettleRecord(d.deps.SettlePath, record); err != nil {
++	if err := AppendSettleRecord(d.deps.SettlePath, d.stamped(record)); err != nil {
++		d.trackStop(stop, classOf(stop, driveDecision{}, driveFacts{}))
+ 		return d.handBackAs(stop, driveHandBack{Rules: []string{"recording the hand-over: " + err.Error()}}, "the hand-over could not be recorded")
+ 	}
+ 	if err := d.handBack(stop, driveHandBack{Rules: []string{"handing the run over to a fresh driver of the on-disk build " + build}}); err != nil {
+@@ -858,6 +892,13 @@ func (d *goDriver) facts(stop Stop) (driveFacts, error) {
+ 		}
+ 		facts.EscalationPending = pending
+ 	}
++	if key.State == string(shedengine.StateAwaiting) && d.deps.Arbiter != nil && d.deps.Arbiter.BudgetEscalation != nil {
++		budget, err := d.deps.Arbiter.BudgetEscalation(key.CurrentProducer)
++		if err != nil {
++			logger.Warn("sheddriver: drive: the escalation's cause is unreadable; reading it as no budget escalation", "run", d.deps.RunID, "row", key.CurrentProducer, "error", err)
++		}
++		facts.BudgetEscalation = budget && err == nil
++	}
+ 	if key.State == string(shedengine.StateBlocked) && d.deps.Arbiter != nil && d.deps.Arbiter.JudgesFirst != nil {
+ 		// A status-built stop carries the halt text in Error.
+ 		reason := stop.Reason
+@@ -985,9 +1026,10 @@ func (d *goDriver) settle(stop Stop, settler, action, outcome, target string) {
+ 	d.appendSettle(SettleRecord{StopKey: stop.Key(), Settler: settler, Action: action, Outcome: outcome, At: d.deps.Now(), Target: target})
+ }
+ 
+-// appendSettle appends record to the run's settle records; a failed append is logged and never stops the driver.
++// appendSettle appends record to the run's settle records, carrying the identity of the open stop it names.
++// A failed append is logged and never stops the driver.
+ func (d *goDriver) appendSettle(record SettleRecord) {
+-	if err := AppendSettleRecord(d.deps.SettlePath, record); err != nil {
++	if err := AppendSettleRecord(d.deps.SettlePath, d.stamped(record)); err != nil {
+ 		logger.Warn("sheddriver: drive: appending a settle record failed", "run", d.deps.RunID, "action", record.Action, "error", err)
+ 	}
+ }
+@@ -1097,6 +1139,7 @@ func (d *goDriver) wait(ctx context.Context, delay time.Duration) error {
+ // handBackAs records the hand-back in the settle records, with outcome as its reason.
+ // Then the stop report is written, the run parked and the parent notified.
+ func (d *goDriver) handBackAs(stop Stop, h driveHandBack, outcome string) error {
++	d.ensureTracked(stop)
+ 	d.settle(stop, shedrun.SettlerParent, shedrun.SettleHandBack, outcome, "")
+ 	return d.handBack(stop, h)
+ }
+@@ -1114,10 +1157,15 @@ func (d *goDriver) handBackFailure(cause error) error {
+ }
+ 
+ // handBack builds the stop report for stop and h.
+-// It then writes the report, parks the run and sends the parent's notices.
++// It records the stop's halt facts, then writes the report, parks the run and sends the parent's notices.
++// The notices carry the facts.
+ // The report quotes the rules applied and the agents' attempts at the stop so far, then h's own.
+ func (d *goDriver) handBack(stop Stop, h driveHandBack) error {
+ 	d.exit = ExitHandBack
++	if facts := d.recordHalt(stop); facts.Class != "" {
++		h.Stamp = haltStamp(facts)
++		stop.HaltStamp, stop.HaltKey = h.Stamp, facts.Halt
++	}
+ 	reportPath := d.deps.NewReportPath()
+ 	park := d.deps.HandBack
+ 	park.ReportPath = reportPath
+diff --git a/internal/sheddriver/drivehandback.go b/internal/sheddriver/drivehandback.go
+index af2dd4b7a..a8115acc0 100644
+--- a/internal/sheddriver/drivehandback.go
++++ b/internal/sheddriver/drivehandback.go
+@@ -33,6 +33,7 @@ type driveAttemptNote struct {
+ // Question is the parent question, and Relay the parent notice to relay verbatim.
+ // DoneFrictionFailed is set when a done run reported friction: failed, which notifies without parking.
+ // Judged is set when the tackler or the arbiter was asked to judge the stop, whatever it answered.
++// Stamp is the halt facts' stamps every notice of the hand-back ends with, empty for a stop outside the settlement table.
+ type driveHandBack struct {
+ 	RunID              string
+ 	ReportPath         string
+@@ -43,6 +44,7 @@ type driveHandBack struct {
+ 	Relay              string
+ 	DoneFrictionFailed bool
+ 	Judged             bool
++	Stamp              string
+ }
+ 
+ // driveNotices returns the messages a hand-back sends its parent, each ending in driveNoticeTail.
+@@ -52,6 +54,7 @@ type driveHandBack struct {
+ // Batten still sends its own state-changed notice once the run parks, so the parent hears both at such a stop.
+ // Unwatched, the same are sent, plus that run-id line at every other hand-back;
+ // a done stop sends nothing else.
++// Every notice ends with h.Stamp.
+ func driveNotices(h driveHandBack, watched bool) []string {
+ 	var notices []string
+ 	if h.Relay != "" {
+@@ -68,6 +71,9 @@ func driveNotices(h driveHandBack, watched bool) []string {
+ 	if (!watched || judgedBlocked) && len(notices) == 0 && !done {
+ 		notices = append(notices, fmt.Sprintf("Run %s stopped; stop report %s. %s", h.RunID, h.ReportPath, driveNoticeTail))
+ 	}
++	for i := range notices {
++		notices[i] += h.Stamp
++	}
+ 	return notices
+ }
+ 
+diff --git a/internal/sheddriver/drivehandback_test.go b/internal/sheddriver/drivehandback_test.go
+index ab81670b5..ab570f582 100644
+--- a/internal/sheddriver/drivehandback_test.go
++++ b/internal/sheddriver/drivehandback_test.go
+@@ -47,6 +47,14 @@ func TestDriveNotices(t *testing.T) {
+ 		{name: "watched blocked stop an agent judged sends the run-id line", h: driveHandBack{Stop: blocked, Judged: true}, watched: true, want: []string{generic}},
+ 		{name: "watched blocked stop no agent judged sends nothing", h: driveHandBack{Stop: blocked}, watched: true},
+ 		{name: "watched awaiting stop an agent judged sends nothing", h: driveHandBack{Stop: awaiting, Judged: true}, watched: true},
++		{
++			name: "every notice of a hand-back ends with its halt stamp",
++			h:    driveHandBack{Stop: awaiting, Relay: "review is ready", Question: "widen the task?", Stamp: "; class: unnamed; settle: orch; halts_at_row: 1; halt: Build/seeded-1"},
++			want: []string{
++				"review is ready" + tail + "; class: unnamed; settle: orch; halts_at_row: 1; halt: Build/seeded-1",
++				question + "; class: unnamed; settle: orch; halts_at_row: 1; halt: Build/seeded-1",
++			},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -60,7 +68,7 @@ func TestDriveNotices(t *testing.T) {
+ 				t.Errorf("driveNotices() = %q; want %q", got, tt.want)
+ 			}
+ 			for _, notice := range got {
+-				if !strings.HasSuffix(notice, driveNoticeTail) {
++				if !strings.HasSuffix(notice, driveNoticeTail+tt.h.Stamp) {
+ 					t.Errorf("notice %q does not end with the tail", notice)
+ 				}
+ 			}
+diff --git a/internal/sheddriver/driverules.go b/internal/sheddriver/driverules.go
+index 9d3322508..42da686c3 100644
+--- a/internal/sheddriver/driverules.go
++++ b/internal/sheddriver/driverules.go
+@@ -76,6 +76,10 @@ type Stop struct {
+ 	Restep bool
+ 	// HandBack is true on a blocked stop that is a landing halt only the orch's resume lifts, as the loop's envelope marks it or the driver's told check answers for a status.
+ 	HandBack bool
++	// HaltStamp and HaltKey are the stamps and the halt key a hand-back recorded for the stop, for a recipe's notify seam.
++	// Both are empty before the hand-back and for a stop outside the settlement table.
++	HaltStamp string
++	HaltKey   string
+ }
+ 
+ // parseDriveStop decodes the envelope shedverbs.RunUntilStop prints.
+@@ -178,6 +182,8 @@ type driveFacts struct {
+ 	// EscalationPending is true when the arbiter would admit the awaiting stop:
+ 	// its eligibility, not whether an escalation is pending.
+ 	EscalationPending bool
++	// BudgetEscalation is true when the awaiting stop is a review escalation of cause budget.
++	BudgetEscalation bool
+ 	// Watched is true when a live batten watches the run.
+ 	Watched bool
+ 	// BuildChanged is true when the on-disk build differs from the last step's.
+diff --git a/internal/sheddriver/seam_enforcement_test.go b/internal/sheddriver/seam_enforcement_test.go
+index 1f85ceec1..3c9c9ce14 100644
+--- a/internal/sheddriver/seam_enforcement_test.go
++++ b/internal/sheddriver/seam_enforcement_test.go
+@@ -36,6 +36,8 @@ var sheddriverAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/state",
+ 	"github.com/Knatte18/loomyard/internal/stencil",
+ 	"github.com/Knatte18/loomyard/internal/stencilstore",
++	// stopclass holds the settlement table a hand-back's verdict reads.
++	"github.com/Knatte18/loomyard/internal/stopclass",
+ 	// yaml.v3 decodes the verdict and the config documents.
+ 	"gopkg.in/yaml.v3",
+ }
+diff --git a/internal/sheddriver/stopcount.go b/internal/sheddriver/stopcount.go
+new file mode 100644
+index 000000000..aa12083b7
+--- /dev/null
++++ b/internal/sheddriver/stopcount.go
+@@ -0,0 +1,73 @@
++// stopcount.go holds the two counts the settlement table reads at a stop:
++// the halt count at the stop's row and lym's settles of the stop's class there, both over the run's whole history.
++
++package sheddriver
++
++import (
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// CountAtRow returns the halt count at row over a run's whole history, and lym's settles of class at row.
++// Each stop at the row counts once, through what it left:
++//
++//   - a halt entry, a Stuck at the row with no routed_to, counts one plus its repeats;
++//   - an Awaiting entry at the row counts once when a hand-back of a review escalation names it;
++//   - a stop that left no history entry counts once through its stop identity, when its class is one a halt counts.
++//
++// A settle record adds no stop of its own, so a retry, a resume or a fresh start counts through the stop it settled.
++// A stop of no class, such as a network wait or a re-step of an interrupted step, counts nothing.
++// A pause, a verb's wait for the driver to park, a dead driver and a hand-over to a newer build count nothing either.
++// lym's settles are the rule table's re-steps of class at the row.
++// Neither count ever restarts, so a wake that restarts the repair count restores no bound the table set.
++func CountAtRow(history []shedengine.HistoryEntry, records []SettleRecord, row string, class stopclass.Class) (haltsAtRow, lymSettles int) {
++	for index, entry := range history {
++		if entry.Producer != row {
++			continue
++		}
++		switch {
++		case entry.Outcome == shedengine.Stuck && entry.RoutedTo == "":
++			haltsAtRow += 1 + entry.Repeats
++		case entry.Outcome == shedengine.Awaiting && escalationHandedOn(records, row, index):
++			haltsAtRow++
++		}
++	}
++	entryless := map[string]bool{}
++	for _, record := range records {
++		if record.StopKey.CurrentProducer != row {
++			continue
++		}
++		if record.StopID != "" && record.HistoryIndex == nil && countsAsHalt(stopclass.Class(record.Class)) {
++			entryless[record.StopID] = true
++		}
++		if class != "" && record.Class == string(class) && record.Settler == shedrun.SettlerGoRule && record.Action == shedrun.SettleRestep {
++			lymSettles++
++		}
++	}
++	return haltsAtRow + len(entryless), lymSettles
++}
++
++// escalationHandedOn reports whether a hand-back of a review escalation at row names the history entry at index.
++func escalationHandedOn(records []SettleRecord, row string, index int) bool {
++	for _, record := range records {
++		if record.StopKey.CurrentProducer != row || record.Action != shedrun.SettleHandBack || record.HistoryIndex == nil || *record.HistoryIndex != index {
++			continue
++		}
++		switch stopclass.Class(record.Class) {
++		case stopclass.ClassReviewEscalation, stopclass.ClassBudgetEscalation:
++			return true
++		}
++	}
++	return false
++}
++
++// countsAsHalt reports whether a stop of class counts toward the halt count at its row.
++// A stop of no class is outside the settlement table, and the waits that end on their own count nothing.
++func countsAsHalt(class stopclass.Class) bool {
++	switch class {
++	case "", stopclass.ClassPause, stopclass.ClassDriverNotParked, stopclass.ClassDeadDriver, stopclass.ClassStaleBuild:
++		return false
++	}
++	return true
++}
+diff --git a/internal/sheddriver/stopcount_test.go b/internal/sheddriver/stopcount_test.go
+new file mode 100644
+index 000000000..b80ba49bb
+--- /dev/null
++++ b/internal/sheddriver/stopcount_test.go
+@@ -0,0 +1,155 @@
++// stopcount_test.go pins CountAtRow: which stops at a row count toward its halt count, once each.
++// It also pins which of lym's settles count toward a class's bound.
++
++package sheddriver
++
++import (
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// historyIndex returns a pointer to index, as a settle record names a halt entry.
++func historyIndex(index int) *int {
++	return &index
++}
++
++func TestCountAtRow(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	plan := shedengine.HistoryEntry{Producer: "Plan", Outcome: shedengine.Done}
++	stuck := shedengine.HistoryEntry{Producer: "Build", Outcome: shedengine.Stuck}
++	awaiting := shedengine.HistoryEntry{Producer: "Build", Outcome: shedengine.Awaiting}
++	failedKey := StopKey{CurrentProducer: "Build", HistoryLength: 1, State: "failed"}
++	blockedKey := StopKey{CurrentProducer: "Build", HistoryLength: 2, State: "blocked"}
++	awaitingKey := StopKey{CurrentProducer: "Build", HistoryLength: 2, State: "awaiting"}
++	runningKey := StopKey{CurrentProducer: "Build", HistoryLength: 1, State: "running"}
++	record := func(key StopKey, id string, class stopclass.Class, index *int, settler, action string) SettleRecord {
++		return SettleRecord{StopKey: key, StopID: id, Class: string(class), HistoryIndex: index, Settler: settler, Action: action, At: driveTestEpoch}
++	}
++	repeated := stuck
++	repeated.Repeats = 2
++	routed := stuck
++	routed.RoutedTo = "Fix"
++
++	tests := []struct {
++		name          string
++		history       []shedengine.HistoryEntry
++		records       []SettleRecord
++		wantHalts     int
++		wantLymSettle int
++	}{
++		{name: "a halt entry with repeats counts one plus its repeats", history: []shedengine.HistoryEntry{plan, repeated}, wantHalts: 3},
++		{name: "a Stuck that routed the run on counts nothing", history: []shedengine.HistoryEntry{plan, routed}},
++		{
++			name: "a stop with no history entry counts once through its identity, whatever settled it",
++			records: []SettleRecord{
++				record(failedKey, "s-1", stopclass.ClassUnnamed, nil, shedrun.SettlerTackler, shedrun.SettleSpawn),
++				record(failedKey, "s-1", stopclass.ClassUnnamed, nil, shedrun.SettlerTackler, shedrun.SettleRestep),
++				record(failedKey, "s-1", stopclass.ClassUnnamed, nil, shedrun.SettlerParent, shedrun.SettleHandBack),
++			},
++			wantHalts: 1,
++		},
++		{
++			name:      "a settle record naming a halt entry adds no stop of its own",
++			history:   []shedengine.HistoryEntry{plan, stuck},
++			records:   []SettleRecord{record(blockedKey, "s-1", stopclass.ClassUnnamed, historyIndex(1), shedrun.SettlerParent, shedrun.SettleHandBack)},
++			wantHalts: 1,
++		},
++		{
++			name:    "a halt entry the tackler resumed counts once, its spawn and re-step records adding nothing",
++			history: []shedengine.HistoryEntry{plan, stuck},
++			records: []SettleRecord{
++				record(blockedKey, "s-1", stopclass.ClassUnnamed, historyIndex(1), shedrun.SettlerTackler, shedrun.SettleSpawn),
++				record(blockedKey, "s-1", stopclass.ClassUnnamed, historyIndex(1), shedrun.SettlerTackler, shedrun.SettleRestep),
++			},
++			wantHalts: 1,
++		},
++		{
++			name:      "a hand-over to a newer build adds nothing to the halt it hands over",
++			history:   []shedengine.HistoryEntry{plan, stuck},
++			records:   []SettleRecord{record(blockedKey, "s-1", stopclass.ClassUnnamed, historyIndex(1), shedrun.SettlerGoRule, shedrun.SettleHandOver)},
++			wantHalts: 1,
++		},
++		{
++			name: "network waits count nothing",
++			records: []SettleRecord{
++				record(failedKey, "s-1", "", nil, shedrun.SettlerGoRule, shedrun.SettleRestep),
++				record(failedKey, "s-2", "", nil, shedrun.SettlerGoRule, shedrun.SettleRestep),
++			},
++		},
++		{
++			name:    "an interrupted-reinvoke re-step after a driver wake counts nothing",
++			records: []SettleRecord{record(runningKey, "s-1", "", nil, shedrun.SettlerGoRule, shedrun.SettleRestep)},
++		},
++		{
++			name:    "a pause counts nothing",
++			records: []SettleRecord{record(StopKey{CurrentProducer: "Build", HistoryLength: 1, State: "paused"}, "s-1", stopclass.ClassPause, nil, shedrun.SettlerParent, shedrun.SettleHandBack)},
++		},
++		{
++			name:    "an escalation the arbiter resumed counts nothing",
++			history: []shedengine.HistoryEntry{plan, awaiting},
++			records: []SettleRecord{
++				record(awaitingKey, "s-1", stopclass.ClassReviewEscalation, historyIndex(1), shedrun.SettlerArbiter, shedrun.SettleSpawn),
++				record(awaitingKey, "s-1", stopclass.ClassReviewEscalation, historyIndex(1), shedrun.SettlerArbiter, shedrun.SettleRestep),
++			},
++		},
++		{name: "an escalation the arbiter accepted counts nothing", history: []shedengine.HistoryEntry{plan, awaiting, {Producer: "Build", Outcome: shedengine.Done}}},
++		{
++			name:    "an escalation the arbiter handed on counts its Awaiting entry once",
++			history: []shedengine.HistoryEntry{plan, awaiting},
++			records: []SettleRecord{
++				record(awaitingKey, "s-1", stopclass.ClassReviewEscalation, historyIndex(1), shedrun.SettlerArbiter, shedrun.SettleSpawn),
++				record(awaitingKey, "s-1", stopclass.ClassReviewEscalation, historyIndex(1), shedrun.SettlerParent, shedrun.SettleHandBack),
++			},
++			wantHalts: 1,
++		},
++		{
++			name:      "a handed-on budget escalation counts its Awaiting entry once",
++			history:   []shedengine.HistoryEntry{plan, awaiting},
++			records:   []SettleRecord{record(awaitingKey, "s-1", stopclass.ClassBudgetEscalation, historyIndex(1), shedrun.SettlerParent, shedrun.SettleHandBack)},
++			wantHalts: 1,
++		},
++		{
++			name:    "a wait by design handed back counts nothing",
++			history: []shedengine.HistoryEntry{plan, awaiting},
++			records: []SettleRecord{record(awaitingKey, "s-1", "", historyIndex(1), shedrun.SettlerParent, shedrun.SettleHandBack)},
++		},
++		{
++			name:    "stops at another row count nothing",
++			history: []shedengine.HistoryEntry{plan, {Producer: "Plan", Outcome: shedengine.Stuck}},
++			records: []SettleRecord{record(StopKey{CurrentProducer: "Plan", HistoryLength: 1, State: "failed"}, "s-1", stopclass.ClassUnnamed, nil, shedrun.SettlerParent, shedrun.SettleHandBack)},
++		},
++		{
++			name:    "a record written before stops had an identity counts nothing",
++			records: []SettleRecord{record(failedKey, "", "", nil, shedrun.SettlerParent, shedrun.SettleHandBack)},
++		},
++		{
++			name: "lym's re-steps of the class count over the whole history, an hour apart, and each stop they settled counts once",
++			records: []SettleRecord{
++				record(failedKey, "s-1", stopclass.ClassAgentFailure, nil, shedrun.SettlerGoRule, shedrun.SettleRestep),
++				func() SettleRecord {
++					later := record(failedKey, "s-2", stopclass.ClassAgentFailure, nil, shedrun.SettlerGoRule, shedrun.SettleRestep)
++					later.At = driveTestEpoch.Add(time.Hour)
++					return later
++				}(),
++				record(failedKey, "s-3", stopclass.ClassUnnamed, nil, shedrun.SettlerGoRule, shedrun.SettleRestep),
++			},
++			wantHalts: 3, wantLymSettle: 2,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			halts, lymSettles := CountAtRow(tt.history, tt.records, "Build", stopclass.ClassAgentFailure)
++			if halts != tt.wantHalts || lymSettles != tt.wantLymSettle {
++				t.Errorf("CountAtRow = (%d, %d); want (%d, %d)", halts, lymSettles, tt.wantHalts, tt.wantLymSettle)
++			}
++		})
++	}
++}
+diff --git a/internal/sheddriver/stopidentity.go b/internal/sheddriver/stopidentity.go
+new file mode 100644
+index 000000000..5fa802d73
+--- /dev/null
++++ b/internal/sheddriver/stopidentity.go
+@@ -0,0 +1,239 @@
++// stopidentity.go gives each stop the driver steps an identity, kept in the stop record.
++// It records the halt facts of a hand-back on the stop record and on the halt's history entry.
++
++package sheddriver
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shedverbs"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// stopIDTimeLayout is the UTC time layout a stop identity opens with.
++const stopIDTimeLayout = "20060102T150405.000000000Z"
++
++// StopRecordPaths names the stop record the driver keeps and the lock guarding it.
++type StopRecordPaths struct {
++	Path     string
++	LockPath string
++}
++
++// classOf returns the settlement table's class of stop, decided as decision says with facts.
++// It returns "" for a stop outside the table.
++// A stop handed over to a newer build is a stale build, whatever left it.
++// Otherwise a network failure and a re-step of an interrupted step are waits outside the table,
++// and an awaiting stop that is no review escalation is a wait by design.
++func classOf(stop Stop, decision driveDecision, facts driveFacts) stopclass.Class {
++	state := stop.Key().State
++	switch {
++	case decision.Action == driveActionHandOver:
++		return stopclass.ClassStaleBuild
++	case decision.Action == driveActionRestep, networkFailure(stop):
++		return ""
++	case stop.Kind == shedverbs.KindOwnership:
++		return stopclass.ClassOwnerHalt
++	case state == string(shedengine.StatePaused):
++		return stopclass.ClassPause
++	case stop.HandBack && state == string(shedengine.StateBlocked):
++		return stopclass.ClassLanding
++	case budgetExhausted(stop):
++		return stopclass.ClassBounceBudget
++	// The cause decides before eligibility does, so an admitted budget escalation keeps its own class.
++	case state == string(shedengine.StateAwaiting) && facts.BudgetEscalation:
++		return stopclass.ClassBudgetEscalation
++	case state == string(shedengine.StateAwaiting) && facts.EscalationPending:
++		return stopclass.ClassReviewEscalation
++	case state == string(shedengine.StateAwaiting):
++		return ""
++	}
++	return stopclass.ClassUnnamed
++}
++
++// haltEntryIndex returns the index of the history entry a blocked or awaiting stop's halt left, nil for any other stop.
++// preconditionLeavesNone says that the run's precondition-unmet halts append no entry,
++// so the newest entry of such a stop belongs to an earlier verdict.
++func haltEntryIndex(stop Stop, preconditionLeavesNone bool) *int {
++	state := stop.Key().State
++	if stop.HistoryLength == 0 || (state != string(shedengine.StateBlocked) && state != string(shedengine.StateAwaiting)) {
++		return nil
++	}
++	if preconditionLeavesNone && preconditionUnmet(stop) {
++		return nil
++	}
++	index := stop.HistoryLength - 1
++	return &index
++}
++
++// loadStops reads the stop record once per driver; an absent record reads as no stop yet.
++// An unreadable record is logged and read as empty, so a broken record never stops the driver.
++func (d *goDriver) loadStops() {
++	if d.stopsRead {
++		return
++	}
++	d.stopsRead = true
++	paths := d.deps.StopRecord
++	if paths.Path == "" {
++		return
++	}
++	record, _, err := state.ReadJSON[shedrun.StopRecord](paths.Path, paths.LockPath)
++	if err != nil {
++		logger.Warn("sheddriver: drive: the stop record is unreadable; starting a fresh one", "run", d.deps.RunID, "error", err)
++		d.stopsUnreadable = true
++		return
++	}
++	d.stops = record
++}
++
++// saveStops writes the stop record; a failed write is logged and never stops the driver.
++func (d *goDriver) saveStops() {
++	paths := d.deps.StopRecord
++	if paths.Path == "" {
++		return
++	}
++	if err := state.WriteJSON(paths.Path, paths.LockPath, d.stops); err != nil {
++		logger.Warn("sheddriver: drive: writing the stop record failed", "run", d.deps.RunID, "error", err)
++	}
++}
++
++// trackStop gives stop its identity, with class as its class.
++// A stop the record holds open at the same stop key keeps its identity, so a restarted driver takes it over;
++// any other stop opens a new identity.
++func (d *goDriver) trackStop(stop Stop, class stopclass.Class) {
++	d.loadStops()
++	key := stop.Key()
++	d.tracked, d.trackedKey = true, key
++	if d.stops.Open && d.stops.Stop.StopKey == key {
++		if d.stops.Stop.Class != string(class) {
++			d.stops.Stop.Class = string(class)
++			d.saveStops()
++		}
++		return
++	}
++	d.stops.Opened++
++	d.stops.Stop = shedrun.RecordedStop{
++		ID:           fmt.Sprintf("%s-%d", d.deps.Now().UTC().Format(stopIDTimeLayout), d.stops.Opened),
++		StopKey:      key,
++		HistoryIndex: haltEntryIndex(stop, d.deps.PreconditionHaltsLeaveNoEntry),
++		Class:        string(class),
++	}
++	d.stops.Open = true
++	d.saveStops()
++}
++
++// ensureTracked gives stop an identity when the driver reached it without deciding it, as a hand-back of a failure does.
++// A stop this driver already tracks keeps its identity and class, and a stop with no state gets none.
++// A stop it takes over from the record keeps a recorded escalation class, since that class rests on facts not read here.
++// Any other recorded class is classified afresh, so a class this binary does not know is never read.
++func (d *goDriver) ensureTracked(stop Stop) {
++	key := stop.Key()
++	if key.State == "" || (d.tracked && d.trackedKey == key) {
++		return
++	}
++	d.loadStops()
++	if d.stops.Open && d.stops.Stop.StopKey == key {
++		switch stopclass.Class(d.stops.Stop.Class) {
++		case stopclass.ClassReviewEscalation, stopclass.ClassBudgetEscalation:
++			d.tracked, d.trackedKey = true, key
++			return
++		}
++	}
++	d.trackStop(stop, classOf(stop, driveDecision{}, driveFacts{}))
++}
++
++// openFoundStop opens an identity, before the first step, at a halted run whose record holds no open stop at its key.
++// Such a stop is one an earlier driver persisted and died before recording,
++// so the settle record of the opening counts it all the same.
++// A stop the record holds open keeps its identity, and a running, done or cancelled run opens none.
++// A driver with no stop record path, or an unreadable record, opens none either.
++// Without the record it cannot tell an unrecorded stop from a recorded one.
++func (d *goDriver) openFoundStop(status shedengine.Status, found bool) {
++	if !found || d.deps.StopRecord.Path == "" {
++		return
++	}
++	switch status.State {
++	case shedengine.StateRunning, shedengine.StateDone, shedengine.StateCancelled:
++		return
++	}
++	d.loadStops()
++	if d.stopsUnreadable || (d.stops.Open && d.stops.Stop.StopKey == StopKeyOf(status)) {
++		return
++	}
++	stop := stopFromStatus(status, d.deps.HandsBack)
++	d.trackStop(stop, classOf(stop, driveDecision{}, driveFacts{}))
++	d.settle(stop, shedrun.SettlerGoRule, shedrun.SettleOpened, "a stop an earlier driver left unrecorded", "")
++}
++
++// closeStop closes the record's open stop before the driver steps the run, so the step's stop opens a new identity.
++func (d *goDriver) closeStop() {
++	d.loadStops()
++	d.tracked = false
++	if !d.stops.Open {
++		return
++	}
++	d.stops.Open = false
++	d.saveStops()
++}
++
++// stamped returns record carrying the identity, class and halt entry of the open stop when the record names that stop.
++func (d *goDriver) stamped(record SettleRecord) SettleRecord {
++	if d.stops.Open && d.stops.Stop.StopKey == record.StopKey {
++		record.StopID, record.Class, record.HistoryIndex = d.stops.Stop.ID, d.stops.Stop.Class, d.stops.Stop.HistoryIndex
++	}
++	return record
++}
++
++// level returns the run's autonomy level; an unwired Autonomy reads the level "false".
++func (d *goDriver) level() stopclass.Level {
++	if d.deps.Autonomy == nil {
++		return stopclass.LevelOff
++	}
++	return d.deps.Autonomy()
++}
++
++// recordHalt works out the halt facts of the hand-back at stop and records them.
++// The facts go on the stop record and, for a stop that left a halt entry, on that entry through RecordHalt.
++// The verdict is the settlement table's for the stop's class, the run's level and the counts at its row;
++// a stop the table gives lym is handed back to the orch, since lym did not settle it.
++// It returns the facts, the zero value for a stop outside the table, which records nothing.
++func (d *goDriver) recordHalt(stop Stop) shedengine.HaltFacts {
++	key := stop.Key()
++	if !d.stops.Open || d.stops.Stop.StopKey != key || d.stops.Stop.Class == "" {
++		return shedengine.HaltFacts{}
++	}
++	current := &d.stops.Stop
++	var history []shedengine.HistoryEntry
++	if status, found, err := d.deps.ReadStatus(); err != nil {
++		logger.Warn("sheddriver: drive: the status is unreadable; counting the halt without its history", "run", d.deps.RunID, "error", err)
++	} else if found {
++		history = status.History
++	}
++	records, err := ReadSettleRecords(d.deps.SettlePath)
++	if err != nil {
++		logger.Warn("sheddriver: drive: the settle records are unreadable; counting the halt without them", "run", d.deps.RunID, "error", err)
++	}
++	records = append(records, SettleRecord{StopKey: key, StopID: current.ID, Class: current.Class, HistoryIndex: current.HistoryIndex})
++	class := stopclass.Class(current.Class)
++	halts, lymSettles := CountAtRow(history, records, key.CurrentProducer, class)
++	verdict := stopclass.Settle(class, d.level(), halts, lymSettles).Verdict
++	if verdict == stopclass.VerdictLym {
++		verdict = stopclass.VerdictOrch
++	}
++	current.Facts = shedengine.HaltFacts{Class: current.Class, Settle: string(verdict), HaltsAtRow: halts, Halt: shedrun.HaltKey(key, current.ID)}
++	d.saveStops()
++	if current.HistoryIndex != nil && d.deps.RecordHalt != nil {
++		if err := d.deps.RecordHalt(*current.HistoryIndex, key.CurrentProducer, current.Facts); err != nil {
++			logger.Warn("sheddriver: drive: recording the halt facts on the history entry failed", "run", d.deps.RunID, "error", err)
++		}
++	}
++	return current.Facts
++}
++
++// haltStamp renders facts as the stamps a hand-back's notice carries, each opening with "; ".
++func haltStamp(facts shedengine.HaltFacts) string {
++	return fmt.Sprintf("; class: %s; settle: %s; halts_at_row: %d; halt: %s", facts.Class, facts.Settle, facts.HaltsAtRow, facts.Halt)
++}
+diff --git a/internal/sheddriver/stopidentity_test.go b/internal/sheddriver/stopidentity_test.go
+new file mode 100644
+index 000000000..6518f1b52
+--- /dev/null
++++ b/internal/sheddriver/stopidentity_test.go
+@@ -0,0 +1,671 @@
++// stopidentity_test.go pins the driver's stop identities and halt facts over fake seams and a temp run directory:
++// a restarted driver keeps or opens an identity as the stop record says.
++// Every hand-back records its class, verdict, halt count and key on the stop record or the halt's entry.
++// Every hand-back also stamps its notice.
++// The third stop at a row is severe whoever settled the first two.
++
++package sheddriver
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// haltRun is one driver run at the Build row of a run directory under root.
++// steps is how many steps it scripts, each ending in envelope.
++// A nil envelope is an error with no kind, which leaves no history entry.
++// initial is the status before the first step, nil for none; after a step the run shows after, nil for haltFailedStatus.
++// startRefusal, when set, refuses a blocked start, which hands back with no step.
++// The other fields wire or break one seam each; stopPaths, when set, moves the stop record, which is then not read back.
++type haltRun struct {
++	steps        int
++	initial      *shedengine.Status
++	startRefusal string
++	level        stopclass.Level
++
++	envelope               []byte
++	after                  *shedengine.Status
++	arbiter                *ArbiterSeam
++	handOver               *HandOverSeam
++	completedWake          func(row string) (time.Time, bool, error)
++	openAttemptsErr        error
++	preconditionHasNoEntry bool
++	stopPaths              *StopRecordPaths
++	recordHaltErr          error
++	unwiredHaltSeams       bool
++	// wantExit is how the driver must end; empty is a hand-back.
++	wantExit Exit
++}
++
++// haltRecording is one RecordHalt call.
++type haltRecording struct {
++	index int
++	row   string
++	facts shedengine.HaltFacts
++}
++
++// haltOutcome is what one haltRun left.
++// It holds the notices, the stop each was sent at, the RecordHalt calls, the stop record and the settle records.
++type haltOutcome struct {
++	lines      []string
++	stops      []Stop
++	recordings []haltRecording
++	record     shedrun.StopRecord
++	settle     []SettleRecord
++}
++
++// haltFailedStatus is the run after a step that failed at Build before it wrote a history entry.
++var haltFailedStatus = shedengine.Status{
++	State: shedengine.StateFailed, CurrentProducer: "Build", Error: "the agent never became ready",
++	History: []shedengine.HistoryEntry{{Producer: "Plan", Outcome: shedengine.Done, At: driveTestEpoch.Format(time.RFC3339)}},
++}
++
++// haltBlockedStatus is the run halted at Build, its Stuck the last history entry.
++var haltBlockedStatus = shedengine.Status{
++	State: shedengine.StateBlocked, CurrentProducer: "Build",
++	History: []shedengine.HistoryEntry{
++		{Producer: "Plan", Outcome: shedengine.Done, At: driveTestEpoch.Format(time.RFC3339)},
++		{Producer: "Build", Outcome: shedengine.Stuck, At: driveTestEpoch.Add(time.Second).Format(time.RFC3339)},
++	},
++}
++
++// haltStopPaths returns the stop record paths of the run directory under root.
++func haltStopPaths(root string) StopRecordPaths {
++	return StopRecordPaths{Path: filepath.Join(root, "run", "go-stop.json"), LockPath: filepath.Join(root, "locks", "go-stop.json.lock")}
++}
++
++// driveHaltRun runs the driver once over run, in the run directory under root, and returns what it left.
++func driveHaltRun(t *testing.T, root string, run haltRun) haltOutcome {
++	t.Helper()
++	var outcome haltOutcome
++	stepsTaken, reports := 0, 0
++	failure := driveEnvelopeJSON(t, map[string]any{"ok": false, "error": "the agent never became ready"},
++		map[string]any{"state": "failed", "current_producer": "Build", "history_length": 1})
++	if run.envelope != nil {
++		failure = run.envelope
++	}
++	after := haltFailedStatus
++	if run.after != nil {
++		after = *run.after
++	}
++	wantExit := run.wantExit
++	if wantExit == "" {
++		wantExit = ExitHandBack
++	}
++	stopPaths := haltStopPaths(root)
++	if run.stopPaths != nil {
++		stopPaths = *run.stopPaths
++	}
++	settlePath := filepath.Join(root, "run", "go-settle.jsonl")
++	deps := Deps{
++		RunID: "run-1",
++		Step: func(context.Context, string) ([]byte, error) {
++			if stepsTaken >= run.steps {
++				t.Fatalf("Step called %d times; the run scripts %d", stepsTaken+1, run.steps)
++			}
++			stepsTaken++
++			return failure, nil
++		},
++		ReadStatus: func() (shedengine.Status, bool, error) {
++			if stepsTaken > 0 {
++				return after, true, nil
++			}
++			if run.initial == nil {
++				return shedengine.Status{}, false, nil
++			}
++			return *run.initial, true, nil
++		},
++		RunLockHeld: func() (bool, error) { return false, nil },
++		SaveEnvelope: func(raw []byte) (string, error) {
++			path := filepath.Join(root, "envelopes", fmt.Sprintf("envelope-%d.json", stepsTaken))
++			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++				return "", err
++			}
++			return path, os.WriteFile(path, raw, 0o644)
++		},
++		SettlePath: settlePath,
++		Pause:      func(time.Time) (pauserecord.Coverage, error) { return pauserecord.Coverage{}, nil },
++		PauseHold:  func(context.Context) error { return nil },
++		NewReportPath: func() string {
++			reports++
++			return filepath.Join(root, "reports", fmt.Sprintf("report-%d.md", reports))
++		},
++		HandBack: HandBackDeps{
++			Notify: func(stop Stop, line string) (bool, error) {
++				outcome.stops = append(outcome.stops, stop)
++				outcome.lines = append(outcome.lines, line)
++				return true, nil
++			},
++			OrchRecorded: func() (bool, error) { return true, nil },
++			Park:         func(string) error { return nil },
++			Now:          func() time.Time { return driveTestEpoch },
++		},
++		Tackler: func(Stop, string) (TacklerEnvelope, error) {
++			t.Fatal("the tackler was called; no stop of this test reaches it")
++			return TacklerEnvelope{}, nil
++		},
++		ConsumeTackler: func(string) error { return nil },
++		OpenAttempts:   func(StopKey) (string, string, bool, error) { return "", "", false, run.openAttemptsErr },
++		Now:            func() time.Time { return driveTestEpoch },
++		StopRecord:     stopPaths,
++		Autonomy:       func() stopclass.Level { return run.level },
++		RecordHalt: func(index int, row string, facts shedengine.HaltFacts) error {
++			outcome.recordings = append(outcome.recordings, haltRecording{index: index, row: row, facts: facts})
++			return run.recordHaltErr
++		},
++		Arbiter:                       run.arbiter,
++		HandOver:                      run.handOver,
++		CompletedWake:                 run.completedWake,
++		PreconditionHaltsLeaveNoEntry: run.preconditionHasNoEntry,
++	}
++	if run.unwiredHaltSeams {
++		deps.Autonomy, deps.RecordHalt = nil, nil
++	}
++	if run.startRefusal != "" {
++		deps.StartCheck = func(string) (string, error) { return run.startRefusal, nil }
++	}
++	if exit, err := Run(context.Background(), deps); err != nil || exit != wantExit {
++		t.Fatalf("Run() = (%q, %v); want %q", exit, err, wantExit)
++	}
++	if stepsTaken != run.steps {
++		t.Errorf("steps taken = %d; want %d", stepsTaken, run.steps)
++	}
++	if run.stopPaths == nil {
++		record, found, err := state.ReadJSON[shedrun.StopRecord](stopPaths.Path, stopPaths.LockPath)
++		if err != nil || !found {
++			t.Fatalf("read the stop record = (found %t, %v); want it written", found, err)
++		}
++		outcome.record = record
++	}
++	var err error
++	outcome.settle, err = ReadSettleRecords(settlePath)
++	if err != nil {
++		t.Fatalf("ReadSettleRecords: %v", err)
++	}
++	return outcome
++}
++
++// seedHaltRecords writes the stop record and the settle records an earlier driver left in the run directory under root.
++func seedHaltRecords(t *testing.T, root string, record *shedrun.StopRecord, settle []SettleRecord) {
++	t.Helper()
++	if record != nil {
++		paths := haltStopPaths(root)
++		if err := state.WriteJSON(paths.Path, paths.LockPath, *record); err != nil {
++			t.Fatalf("seed the stop record: %v", err)
++		}
++	}
++	for _, r := range settle {
++		if err := AppendSettleRecord(filepath.Join(root, "run", "go-settle.jsonl"), r); err != nil {
++			t.Fatalf("seed a settle record: %v", err)
++		}
++	}
++}
++
++// checkHandBackStamp pins that the hand-back's one notice ends with the four facts the stop record holds.
++// It also pins that the stop handed to the notify seam carries that stamp and the halt key.
++func checkHandBackStamp(t *testing.T, outcome haltOutcome) {
++	t.Helper()
++	facts := outcome.record.Stop.Facts
++	want := fmt.Sprintf("; class: %s; settle: %s; halts_at_row: %d; halt: %s", facts.Class, facts.Settle, facts.HaltsAtRow, facts.Halt)
++	if len(outcome.lines) != 1 || !strings.HasSuffix(outcome.lines[0], want) {
++		t.Errorf("hand-back notices = %q; want one ending in %q", outcome.lines, want)
++	}
++	if len(outcome.stops) != 1 || outcome.stops[0].HaltStamp != want || outcome.stops[0].HaltKey != facts.Halt {
++		t.Errorf("notified stops = %+v; want one with halt stamp %q and halt key %q", outcome.stops, want, facts.Halt)
++	}
++}
++
++// haltStatus is a run at Build in state, its history a done Plan followed by entries at Build of the given outcomes.
++func haltStatus(state shedengine.State, outcomes ...shedengine.Outcome) *shedengine.Status {
++	status := shedengine.Status{State: state, CurrentProducer: "Build", History: []shedengine.HistoryEntry{{Producer: "Plan", Outcome: shedengine.Done, At: driveTestEpoch.Format(time.RFC3339)}}}
++	for i, outcome := range outcomes {
++		status.History = append(status.History, shedengine.HistoryEntry{Producer: "Build", Outcome: outcome, At: driveTestEpoch.Add(time.Duration(i+1) * time.Second).Format(time.RFC3339)})
++	}
++	return &status
++}
++
++// handsOnArbiter is an arbiter that answers the eligibility and budget readings given and hands every stop it judges on.
++func handsOnArbiter(pending, budget bool, budgetErr error) *ArbiterSeam {
++	return &ArbiterSeam{
++		EscalationPending: func(string) (bool, error) { return pending, nil },
++		BudgetEscalation:  func(string) (bool, error) { return budget, budgetErr },
++		Judge: func(string, string, string) (ArbiterOutcome, error) {
++			return ArbiterOutcome{Verdict: "hand-on", Role: arbiterTestRole, Reason: "because", Attempt: 1, AttemptDir: "arbiter/1", VerdictPath: "arbiter/1/verdict.yaml"}, nil
++		},
++	}
++}
++
++// newerBuildSeam is a hand-over seam that reads a changed build.
++// readableOnce makes the on-disk build unreadable after its first reading.
++func newerBuildSeam(readableOnce bool) *HandOverSeam {
++	reads := 0
++	return &HandOverSeam{
++		OnDiskBuild: func() (buildvcs.Identity, error) {
++			reads++
++			if readableOnce && reads > 1 {
++				return buildvcs.Identity{}, errors.New("the executable is gone")
++			}
++			return buildvcs.Identity{Revision: "abc123"}, nil
++		},
++		BuildChanged:   func(buildvcs.Identity) bool { return true },
++		ReleaseLock:    func() error { return nil },
++		SpawnSuccessor: func(string) error { return nil },
++	}
++}
++
++// TestGoDriver_HandBackClassOfAStop pins the class a stop takes for each kind of stop the driver tells apart.
++// It also pins what that class records and counts at the row.
++// A stop outside the settlement table records and stamps nothing.
++func TestGoDriver_HandBackClassOfAStop(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	envelope := func(top, loop map[string]any) []byte {
++		loop["current_producer"] = "Build"
++		return driveEnvelopeJSON(t, top, loop)
++	}
++	awaitingEnvelope := envelope(map[string]any{"ok": true, "state": "awaiting"}, map[string]any{"state": "awaiting", "history_length": 2})
++	awaiting := haltStatus(shedengine.StateAwaiting, shedengine.Awaiting)
++	failedProducer := envelope(map[string]any{"ok": false, "kind": "producer", "error": "boom"}, map[string]any{"state": "failed", "history_length": 1})
++	blocked := haltStatus(shedengine.StateBlocked, shedengine.Stuck)
++
++	tests := []struct {
++		name         string
++		level        stopclass.Level
++		envelope     []byte
++		status       *shedengine.Status
++		arbiter      *ArbiterSeam
++		readableOnce bool
++		handOver     bool
++		wantExit     Exit
++		wantClass    stopclass.Class
++		// wantSettle is empty for a stop that records no facts.
++		wantSettle string
++		wantHalts  int
++		wantIndex  *int
++	}{
++		{name: "a review escalation the arbiter hands on", envelope: awaitingEnvelope, status: awaiting, arbiter: handsOnArbiter(true, false, nil),
++			wantClass: stopclass.ClassReviewEscalation, wantSettle: "orch", wantHalts: 1, wantIndex: historyIndex(1)},
++		{name: "a budget escalation", envelope: awaitingEnvelope, status: awaiting, arbiter: handsOnArbiter(false, true, nil),
++			wantClass: stopclass.ClassBudgetEscalation, wantSettle: "orch", wantHalts: 1, wantIndex: historyIndex(1)},
++		{name: "a budget escalation the arbiter admits keeps its cause's class", envelope: awaitingEnvelope, status: awaiting, arbiter: handsOnArbiter(true, true, nil),
++			wantClass: stopclass.ClassBudgetEscalation, wantSettle: "orch", wantHalts: 1, wantIndex: historyIndex(1)},
++		{name: "an awaiting stop that is no escalation is a wait by design", envelope: awaitingEnvelope, status: awaiting, arbiter: handsOnArbiter(false, false, nil), wantIndex: historyIndex(1)},
++		{name: "an unreadable escalation cause reads as no budget escalation", envelope: awaitingEnvelope, status: awaiting, arbiter: handsOnArbiter(false, true, errors.New("unreadable")), wantIndex: historyIndex(1)},
++		{name: "an ownership error", level: stopclass.LevelOn,
++			envelope: envelope(map[string]any{"ok": false, "kind": "ownership", "error": "owned elsewhere"}, map[string]any{"state": "failed", "history_length": 1}),
++			status:   &haltFailedStatus, wantClass: stopclass.ClassOwnerHalt, wantSettle: "operator", wantHalts: 1},
++		{name: "a paused run", envelope: envelope(map[string]any{"ok": true, "state": "paused", "reason": "pause requested"}, map[string]any{"state": "paused", "history_length": 1}),
++			status: haltStatus(shedengine.StatePaused), wantClass: stopclass.ClassPause, wantSettle: "orch"},
++		{name: "a landing halt", envelope: envelope(map[string]any{"ok": true, "state": "blocked"}, map[string]any{"state": "blocked", "history_length": 2, "hand_back": true}),
++			status: blocked, wantClass: stopclass.ClassLanding, wantSettle: "orch", wantHalts: 1, wantIndex: historyIndex(1)},
++		{name: "an exhausted bounce budget", envelope: envelope(map[string]any{"ok": true, "state": "blocked", "reason": shedengine.ReasonBounceBudgetExhausted + " for Build"}, map[string]any{"state": "blocked", "history_length": 2}),
++			status: blocked, wantClass: stopclass.ClassBounceBudget, wantSettle: "orch", wantHalts: 1, wantIndex: historyIndex(1)},
++		{name: "a hand-over to a newer build counts no halt", envelope: failedProducer, status: &haltFailedStatus, handOver: true, wantExit: ExitHandOver,
++			wantClass: stopclass.ClassStaleBuild, wantSettle: "orch"},
++		{name: "a hand-over of a network failure is a stale build too", status: &haltFailedStatus, handOver: true, wantExit: ExitHandOver,
++			envelope:  envelope(map[string]any{"ok": false, "kind": "bootstrap", "transient": string(shedengine.TransientGitTransport), "error": "fetch failed"}, map[string]any{"state": "failed", "history_length": 1}),
++			wantClass: stopclass.ClassStaleBuild, wantSettle: "orch"},
++		{name: "a hand-over that cannot read the build counts the stop", envelope: failedProducer, status: &haltFailedStatus, handOver: true, readableOnce: true,
++			wantClass: stopclass.ClassUnnamed, wantSettle: "orch", wantHalts: 1},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			level := tt.level
++			if level == "" {
++				level = stopclass.LevelOff
++			}
++			run := haltRun{steps: 1, level: level, envelope: tt.envelope, after: tt.status, arbiter: tt.arbiter, wantExit: tt.wantExit}
++			if tt.handOver {
++				run.handOver = newerBuildSeam(tt.readableOnce)
++			}
++			outcome := driveHaltRun(t, t.TempDir(), run)
++
++			stop := outcome.record.Stop
++			if stop.Class != string(tt.wantClass) {
++				t.Errorf("stop record class = %q; want %q", stop.Class, tt.wantClass)
++			}
++			last := outcome.settle[len(outcome.settle)-1]
++			if last.Class != string(tt.wantClass) || !reflect.DeepEqual(last.HistoryIndex, tt.wantIndex) {
++				t.Errorf("last settle record = %+v; want class %q and history index %v", last, tt.wantClass, tt.wantIndex)
++			}
++			if halts, _ := CountAtRow(tt.status.History, outcome.settle, "Build", tt.wantClass); halts != tt.wantHalts {
++				t.Errorf("halts at the row = %d; want %d", halts, tt.wantHalts)
++			}
++			var wantFacts shedengine.HaltFacts
++			if tt.wantSettle != "" {
++				wantFacts = shedengine.HaltFacts{Class: string(tt.wantClass), Settle: tt.wantSettle, HaltsAtRow: tt.wantHalts, Halt: "Build/" + stop.ID}
++			}
++			if stop.Facts != wantFacts {
++				t.Errorf("facts on the stop record = %+v; want %+v", stop.Facts, wantFacts)
++			}
++			var wantRecordings []haltRecording
++			if tt.wantSettle != "" && tt.wantIndex != nil {
++				wantRecordings = []haltRecording{{index: *tt.wantIndex, row: "Build", facts: wantFacts}}
++			}
++			if !slices.Equal(outcome.recordings, wantRecordings) {
++				t.Errorf("RecordHalt calls = %+v; want %+v", outcome.recordings, wantRecordings)
++			}
++			if tt.wantSettle != "" {
++				checkHandBackStamp(t, outcome)
++			} else if slices.ContainsFunc(outcome.lines, func(line string) bool { return strings.Contains(line, "; class:") }) {
++				t.Errorf("hand-back notices = %q; want no stamp", outcome.lines)
++			}
++		})
++	}
++}
++
++// TestGoDriver_RestartKeepsARecordedEscalationClass pins the class of an escalation a restarted driver cannot read.
++// The driver hands the open escalation back under the class the stop record holds.
++func TestGoDriver_RestartKeepsARecordedEscalationClass(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	root := t.TempDir()
++	key := StopKey{CurrentProducer: "Build", HistoryLength: 2, State: "awaiting"}
++	seedHaltRecords(t, root, &shedrun.StopRecord{Stop: shedrun.RecordedStop{ID: "seeded-1", StopKey: key, HistoryIndex: historyIndex(1), Class: string(stopclass.ClassReviewEscalation)}, Open: true, Opened: 1}, nil)
++
++	outcome := driveHaltRun(t, root, haltRun{initial: haltStatus(shedengine.StateAwaiting, shedengine.Awaiting), openAttemptsErr: errors.New("attempts unreadable"), level: stopclass.LevelOff})
++
++	last := outcome.settle[len(outcome.settle)-1]
++	if last.Action != shedrun.SettleHandBack || last.Class != string(stopclass.ClassReviewEscalation) {
++		t.Errorf("last settle record = %+v; want a hand-back of class review-escalation", last)
++	}
++	want := shedengine.HaltFacts{Class: string(stopclass.ClassReviewEscalation), Settle: "orch", HaltsAtRow: 1, Halt: "Build/seeded-1"}
++	if outcome.record.Stop.Facts != want {
++		t.Errorf("facts on the stop record = %+v; want %+v", outcome.record.Stop.Facts, want)
++	}
++	checkHandBackStamp(t, outcome)
++}
++
++// TestGoDriver_PreconditionHalt pins where a precondition-unmet halt records its facts.
++// A halt that leaves no entry counts once through its identity and leaves the earlier verdict's entry alone.
++// Otherwise the newest entry is the halt's own.
++func TestGoDriver_PreconditionHalt(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name           string
++		newest         shedengine.Outcome
++		leavesNoEntry  bool
++		wantRecordings int
++	}{
++		{name: "a halt that leaves no entry", newest: shedengine.Awaiting, leavesNoEntry: true},
++		{name: "a halt whose own entry is the newest", newest: shedengine.Stuck, wantRecordings: 1},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			status := haltStatus(shedengine.StateBlocked, tt.newest)
++			status.Error = shedengine.ReasonPreconditionUnmet + ": the checkout is dirty"
++
++			outcome := driveHaltRun(t, t.TempDir(), haltRun{initial: status, startRefusal: "refused", level: stopclass.LevelOff, preconditionHasNoEntry: tt.leavesNoEntry})
++
++			want := shedengine.HaltFacts{Class: string(stopclass.ClassUnnamed), Settle: "orch", HaltsAtRow: 1, Halt: "Build/" + outcome.record.Stop.ID}
++			if outcome.record.Stop.Facts != want {
++				t.Errorf("facts on the stop record = %+v; want %+v", outcome.record.Stop.Facts, want)
++			}
++			if len(outcome.recordings) != tt.wantRecordings {
++				t.Errorf("RecordHalt calls = %+v; want %d", outcome.recordings, tt.wantRecordings)
++			}
++		})
++	}
++}
++
++// TestGoDriver_BrokenHaltStores pins that a stop record or a halt seam that fails or is unwired never stops a hand-back.
++// The notice still carries the facts.
++func TestGoDriver_BrokenHaltStores(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	thirdHalt := haltStatus(shedengine.StateBlocked, shedengine.Stuck)
++	thirdHalt.History[1].Repeats = 2
++
++	tests := []struct {
++		name string
++		run  haltRun
++		// corruptRecord seeds a stop record that does not decode; blockRecord puts a file where its directory would be.
++		corruptRecord bool
++		blockRecord   bool
++		wantStamp     string
++		wantActions   []string
++	}{
++		{
++			name: "an unreadable record opens no identity at the stop it finds", corruptRecord: true,
++			run:       haltRun{steps: 1, initial: &haltFailedStatus},
++			wantStamp: "; class: unnamed; settle: orch; halts_at_row: 1; halt: Build/", wantActions: []string{shedrun.SettleHandBack},
++		},
++		{
++			name: "a record that cannot be read or written", blockRecord: true,
++			run:       haltRun{steps: 1},
++			wantStamp: "; class: unnamed; settle: orch; halts_at_row: 1; halt: Build/", wantActions: []string{shedrun.SettleHandBack},
++		},
++		{
++			name:      "a failing write of the facts on the history entry",
++			run:       haltRun{initial: &haltBlockedStatus, startRefusal: "refused", recordHaltErr: errors.New("status locked")},
++			wantStamp: "; class: unnamed; settle: orch; halts_at_row: 1; halt: Build/", wantActions: []string{shedrun.SettleOpened, shedrun.SettleHandBack},
++		},
++		{
++			name:      "unwired autonomy and history writes read the level false",
++			run:       haltRun{initial: thirdHalt, startRefusal: "refused", unwiredHaltSeams: true},
++			wantStamp: "; class: unnamed; settle: orch; halts_at_row: 3; halt: Build/", wantActions: []string{shedrun.SettleOpened, shedrun.SettleHandBack},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			run := tt.run
++			run.level = stopclass.LevelOff
++			if tt.corruptRecord {
++				path := haltStopPaths(root).Path
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatalf("create the run directory: %v", err)
++				}
++				if err := os.WriteFile(path, []byte("not json"), 0o644); err != nil {
++					t.Fatalf("seed the corrupt stop record: %v", err)
++				}
++			}
++			if tt.blockRecord {
++				blocker := filepath.Join(root, "blocker")
++				if err := os.WriteFile(blocker, []byte("x"), 0o644); err != nil {
++					t.Fatalf("seed the blocking file: %v", err)
++				}
++				run.stopPaths = &StopRecordPaths{Path: filepath.Join(blocker, "go-stop.json"), LockPath: filepath.Join(blocker, "go-stop.json.lock")}
++			}
++
++			outcome := driveHaltRun(t, root, run)
++
++			if len(outcome.lines) != 1 || !strings.Contains(outcome.lines[0], tt.wantStamp) {
++				t.Errorf("hand-back notices = %q; want one holding %q", outcome.lines, tt.wantStamp)
++			}
++			var actions []string
++			for _, record := range outcome.settle {
++				actions = append(actions, record.Action)
++			}
++			if !slices.Equal(actions, tt.wantActions) {
++				t.Errorf("settle actions = %q; want %q", actions, tt.wantActions)
++			}
++			if !tt.blockRecord && (outcome.record.Stop.Facts.Settle != "orch" || outcome.record.Stop.Facts.Class != string(stopclass.ClassUnnamed)) {
++				t.Errorf("facts on the stop record = %+v; want class unnamed and settle orch", outcome.record.Stop.Facts)
++			}
++		})
++	}
++}
++
++// TestGoDriver_RepeatedFailedHandBacks pins that each failed stop at a row gets its own identity and key.
++// Each such stop is handed back and resumed, and the halt count counts it once.
++// The third is severe under autonomy but not with autonomy off.
++func TestGoDriver_RepeatedFailedHandBacks(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		level       stopclass.Level
++		wantSettles []string
++	}{
++		{name: "level true", level: stopclass.LevelOn, wantSettles: []string{"orch", "orch", "operator"}},
++		{name: "level unattended", level: stopclass.LevelUnattended, wantSettles: []string{"orch", "orch", "operator"}},
++		{name: "level false", level: stopclass.LevelOff, wantSettles: []string{"orch", "orch", "orch"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			var keys []string
++			for i, wantSettle := range tt.wantSettles {
++				run := haltRun{steps: 1, level: tt.level}
++				if i > 0 {
++					run.initial = &haltFailedStatus
++				}
++				outcome := driveHaltRun(t, root, run)
++				facts := outcome.record.Stop.Facts
++				wantFacts := shedengine.HaltFacts{Class: string(stopclass.ClassUnnamed), Settle: wantSettle, HaltsAtRow: i + 1, Halt: "Build/" + outcome.record.Stop.ID}
++				if facts != wantFacts {
++					t.Errorf("hand-back %d facts on the stop record = %+v; want %+v", i+1, facts, wantFacts)
++				}
++				if slices.Contains(keys, facts.Halt) {
++					t.Errorf("hand-back %d halt key %q repeats an earlier one in %q", i+1, facts.Halt, keys)
++				}
++				keys = append(keys, facts.Halt)
++				if len(outcome.recordings) != 0 {
++					t.Errorf("hand-back %d RecordHalt calls = %+v; want none for a stop with no history entry", i+1, outcome.recordings)
++				}
++				last := outcome.settle[len(outcome.settle)-1]
++				if last.Action != shedrun.SettleHandBack || last.StopID != outcome.record.Stop.ID || last.Class != string(stopclass.ClassUnnamed) || last.HistoryIndex != nil {
++					t.Errorf("hand-back %d settle record = %+v; want a hand-back carrying stop %q, class unnamed and no history index", i+1, last, outcome.record.Stop.ID)
++				}
++				checkHandBackStamp(t, outcome)
++			}
++		})
++	}
++}
++
++// TestGoDriver_HaltCountCountsEarlierStops pins the halt count a hand-back records after earlier stops at the row.
++// Those stops were settled by lym alone, or left unrecorded by a driver that died before it opened their identity.
++func TestGoDriver_HaltCountCountsEarlierStops(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	failedKey := StopKey{CurrentProducer: "Build", HistoryLength: 1, State: "failed"}
++	tests := []struct {
++		name       string
++		record     *shedrun.StopRecord
++		settle     []SettleRecord
++		initial    *shedengine.Status
++		wake       func(row string) (time.Time, bool, error)
++		wantHalts  int
++		wantSettle string
++		wantOpened int
++	}{
++		{
++			name: "a wake past the restart gap restores no bound",
++			settle: []SettleRecord{
++				{StopKey: failedKey, StopID: "earlier-1", Class: string(stopclass.ClassAgentFailure), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep, At: driveTestEpoch},
++				{StopKey: failedKey, StopID: "earlier-2", Class: string(stopclass.ClassAgentFailure), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep, At: driveTestEpoch},
++			},
++			wake:      func(string) (time.Time, bool, error) { return driveTestEpoch.Add(time.Hour), true, nil },
++			wantHalts: 3, wantSettle: "operator", wantOpened: 1,
++		},
++		{
++			name: "two earlier stops lym re-stepped make the third severe",
++			settle: []SettleRecord{
++				{StopKey: failedKey, StopID: "earlier-1", Class: string(stopclass.ClassAgentFailure), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep, At: driveTestEpoch},
++				{StopKey: failedKey, StopID: "earlier-2", Class: string(stopclass.ClassAgentFailure), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep, At: driveTestEpoch},
++			},
++			wantHalts: 3, wantSettle: "operator", wantOpened: 1,
++		},
++		{
++			name:   "a stop a dead driver persisted with the record closed opens an identity of its own before the step",
++			record: &shedrun.StopRecord{Stop: shedrun.RecordedStop{ID: "first-1", StopKey: failedKey, Class: string(stopclass.ClassUnnamed)}, Opened: 1},
++			settle: []SettleRecord{
++				{StopKey: failedKey, StopID: "first-1", Class: string(stopclass.ClassUnnamed), Settler: shedrun.SettlerParent, Action: shedrun.SettleHandBack, At: driveTestEpoch},
++			},
++			initial:   &haltFailedStatus,
++			wantHalts: 3, wantSettle: "operator", wantOpened: 3,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			seedHaltRecords(t, root, tt.record, tt.settle)
++			outcome := driveHaltRun(t, root, haltRun{steps: 1, initial: tt.initial, level: stopclass.LevelOn, completedWake: tt.wake})
++			facts := outcome.record.Stop.Facts
++			if facts.HaltsAtRow != tt.wantHalts || facts.Settle != tt.wantSettle {
++				t.Errorf("hand-back facts = %+v; want halts_at_row %d and settle %s", facts, tt.wantHalts, tt.wantSettle)
++			}
++			if outcome.record.Opened != tt.wantOpened {
++				t.Errorf("stop record opened = %d; want %d", outcome.record.Opened, tt.wantOpened)
++			}
++			checkHandBackStamp(t, outcome)
++		})
++	}
++}
++
++// TestGoDriver_RestartAtABlockedStop pins what a driver restarted at a blocked stop does.
++// It keeps the identity the record holds open, and it opens a new one when the record holds it closed.
++// It records the hand-back's facts on the halt's history entry as well as on the stop record.
++func TestGoDriver_RestartAtABlockedStop(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	blockedKey := StopKey{CurrentProducer: "Build", HistoryLength: 2, State: "blocked"}
++	tests := []struct {
++		name        string
++		open        bool
++		wantID      string
++		wantOpened  int
++		wantActions []string
++		// wantStamp, when set, is the literal the notice ends with.
++		wantStamp string
++	}{
++		{name: "an open stop at the run's key keeps its identity", open: true, wantID: "seeded-1", wantOpened: 1, wantActions: []string{shedrun.SettleHandBack},
++			wantStamp: "; class: unnamed; settle: orch; halts_at_row: 1; halt: Build/seeded-1"},
++		{name: "a closed stop at the run's key opens a new identity", wantID: driveTestEpoch.UTC().Format(stopIDTimeLayout) + "-2", wantOpened: 2, wantActions: []string{shedrun.SettleOpened, shedrun.SettleHandBack}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			seedHaltRecords(t, root, &shedrun.StopRecord{Stop: shedrun.RecordedStop{ID: "seeded-1", StopKey: blockedKey, HistoryIndex: historyIndex(1)}, Open: tt.open, Opened: 1}, nil)
++			outcome := driveHaltRun(t, root, haltRun{initial: &haltBlockedStatus, startRefusal: "the parent's checkout is dirty", level: stopclass.LevelOn})
++			if outcome.record.Stop.ID != tt.wantID || outcome.record.Opened != tt.wantOpened || !outcome.record.Open {
++				t.Errorf("stop record = %+v; want stop %q open, %d opened", outcome.record, tt.wantID, tt.wantOpened)
++			}
++			var actions []string
++			for _, record := range outcome.settle {
++				actions = append(actions, record.Action)
++				if record.StopID != tt.wantID || record.HistoryIndex == nil || *record.HistoryIndex != 1 || record.Class != string(stopclass.ClassUnnamed) {
++					t.Errorf("settle record = %+v; want stop %q, history index 1 and class unnamed", record, tt.wantID)
++				}
++			}
++			if !slices.Equal(actions, tt.wantActions) {
++				t.Errorf("settle actions = %q; want %q", actions, tt.wantActions)
++			}
++			if tt.wantStamp != "" && (len(outcome.lines) != 1 || !strings.HasSuffix(outcome.lines[0], tt.wantStamp)) {
++				t.Errorf("hand-back notices = %q; want one ending in %q", outcome.lines, tt.wantStamp)
++			}
++			wantFacts := shedengine.HaltFacts{Class: string(stopclass.ClassUnnamed), Settle: "orch", HaltsAtRow: 1, Halt: "Build/" + tt.wantID}
++			if outcome.record.Stop.Facts != wantFacts {
++				t.Errorf("facts on the stop record = %+v; want %+v", outcome.record.Stop.Facts, wantFacts)
++			}
++			if want := []haltRecording{{index: 1, row: "Build", facts: wantFacts}}; !slices.Equal(outcome.recordings, want) {
++				t.Errorf("RecordHalt calls = %+v; want %+v", outcome.recordings, want)
++			}
++			checkHandBackStamp(t, outcome)
++		})
++	}
++}
+diff --git a/internal/shedengine/haltfacts.go b/internal/shedengine/haltfacts.go
+new file mode 100644
+index 000000000..05177d830
+--- /dev/null
++++ b/internal/shedengine/haltfacts.go
+@@ -0,0 +1,34 @@
++// haltfacts.go declares the status-file write that records a hand-back's halt facts on the halt's history entry.
++// It lives here, beside the other status-file writes, so History stays written by this package alone.
++
++package shedengine
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// RecordHaltFacts writes facts on the history entry at index of the status file at statusPath, under its lock.
++// It serves the Go driver's hand-back of a halt that left that entry.
++// It reports false and changes nothing when the history no longer holds index, or the entry there is not at producer.
++// Every other field of the file is left as it is.
++// A missing or unreadable status file is an error.
++func RecordHaltFacts(statusPath, statusLockPath string, index int, producer string, facts HaltFacts) (bool, error) {
++	recorded := false
++	err := state.UpdateJSON(statusPath, statusLockPath, func(cur Status, found bool) (Status, error) {
++		if !found {
++			return Status{}, fmt.Errorf("shedengine: status file %q does not exist; Shed never seeds one", statusPath)
++		}
++		if index < 0 || index >= len(cur.History) || cur.History[index].Producer != producer {
++			return cur, nil
++		}
++		cur.History[index].HaltFacts = facts
++		recorded = true
++		return cur, nil
++	})
++	if err != nil {
++		return false, err
++	}
++	return recorded, nil
++}
+diff --git a/internal/shedengine/haltfacts_test.go b/internal/shedengine/haltfacts_test.go
+new file mode 100644
+index 000000000..b85b20971
+--- /dev/null
++++ b/internal/shedengine/haltfacts_test.go
+@@ -0,0 +1,67 @@
++// haltfacts_test.go pins RecordHaltFacts: it writes the facts on the named entry alone.
++// It changes nothing for an index or producer the history no longer holds.
++
++package shedengine
++
++import (
++	"path/filepath"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRecordHaltFacts(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	facts := HaltFacts{Class: "unnamed", Settle: "orch", HaltsAtRow: 2, Halt: "Build/s-1"}
++	history := []HistoryEntry{
++		{Producer: "Plan", Outcome: Done, At: "t0"},
++		{Producer: "Build", Outcome: Stuck, At: "t1"},
++	}
++	tests := []struct {
++		name         string
++		index        int
++		producer     string
++		wantRecorded bool
++	}{
++		{name: "the named entry takes the facts", index: 1, producer: "Build", wantRecorded: true},
++		{name: "an index past the history changes nothing", index: 2, producer: "Build"},
++		{name: "an entry at another producer changes nothing", index: 0, producer: "Build"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			statusPath, lockPath := filepath.Join(dir, "status.json"), filepath.Join(dir, "status.json.lock")
++			seeded := Status{State: StateBlocked, CurrentProducer: "Build", Error: "stuck", History: cloneHistory(history)}
++			if err := state.WriteJSON(statusPath, lockPath, seeded); err != nil {
++				t.Fatalf("WriteJSON: %v", err)
++			}
++			recorded, err := RecordHaltFacts(statusPath, lockPath, tt.index, tt.producer, facts)
++			if err != nil {
++				t.Fatalf("RecordHaltFacts: %v", err)
++			}
++			if recorded != tt.wantRecorded {
++				t.Errorf("RecordHaltFacts recorded = %t; want %t", recorded, tt.wantRecorded)
++			}
++			want := seeded
++			want.History = cloneHistory(history)
++			if tt.wantRecorded {
++				want.History[tt.index].HaltFacts = facts
++			}
++			if got := readStatus(t, statusPath, lockPath); !reflect.DeepEqual(got.History, want.History) || got.Error != want.Error || got.State != want.State {
++				t.Errorf("status after RecordHaltFacts = %+v; want %+v", got, want)
++			}
++		})
++	}
++
++	t.Run("a missing status file is an error", func(t *testing.T) {
++		t.Parallel()
++		dir := t.TempDir()
++		if _, err := RecordHaltFacts(filepath.Join(dir, "status.json"), filepath.Join(dir, "status.json.lock"), 0, "Build", facts); err == nil {
++			t.Error("RecordHaltFacts over a missing status file = nil; want an error")
++		}
++	})
++}
+diff --git a/internal/shedengine/historyfold_test.go b/internal/shedengine/historyfold_test.go
+index 13ad0e501..6e5db3aa0 100644
+--- a/internal/shedengine/historyfold_test.go
++++ b/internal/shedengine/historyfold_test.go
+@@ -66,9 +66,14 @@ func TestAppendOrFold_Folds(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			var h []HistoryEntry
+-			for _, e := range tt.entries {
++			for i, e := range tt.entries {
+ 				e.StartedAt = "s" + e.At
+ 				h = appendOrFold(h, e)
++				if i > 0 && h[0].HaltFacts != (HaltFacts{}) {
++					t.Errorf("HaltFacts after fold %d = %+v; want them cleared", i, h[0].HaltFacts)
++				}
++				// The hand-back of each halt records its facts on the entry; the next fold is a new halt.
++				h[0].HaltFacts = HaltFacts{Class: "unnamed", Settle: "orch", HaltsAtRow: i + 1, Halt: "Wait/" + e.At}
+ 			}
+ 			if len(h) != 1 {
+ 				t.Fatalf("len = %d; want 1", len(h))
+diff --git a/internal/shedengine/run.go b/internal/shedengine/run.go
+index 67992587f..9bcd2bdde 100644
+--- a/internal/shedengine/run.go
++++ b/internal/shedengine/run.go
+@@ -739,6 +739,7 @@ func segmentEnders(producers []ProducerDef, def ProducerDef) []string {
+ // Otherwise entry is appended unchanged.
+ // A fold keeps the last element's At and StartedAt and increments its Repeats.
+ // It sets LastAt to entry.At and appends entry's GateSpans to the last element's own.
++// It clears the last element's HaltFacts, since the folded call is a new halt.
+ // The last element's Repeats, LastAt and spans never take part in the match.
+ // It never writes through history's backing array or its entries' span arrays.
+ func appendOrFold(history []HistoryEntry, entry HistoryEntry) []HistoryEntry {
+@@ -747,6 +748,7 @@ func appendOrFold(history []HistoryEntry, entry HistoryEntry) []HistoryEntry {
+ 	if n := len(next); n > 0 && foldsInto(next[n-1], entry) {
+ 		next[n-1].Repeats++
+ 		next[n-1].LastAt = entry.At
++		next[n-1].HaltFacts = HaltFacts{}
+ 		if len(entry.GateSpans) != 0 {
+ 			spans := make([]GateSpan, 0, len(next[n-1].GateSpans)+len(entry.GateSpans))
+ 			spans = append(spans, next[n-1].GateSpans...)
+diff --git a/internal/shedengine/status.go b/internal/shedengine/status.go
+index 37b63e7ab..51c2e4042 100644
+--- a/internal/shedengine/status.go
++++ b/internal/shedengine/status.go
+@@ -133,6 +133,23 @@ type HistoryEntry struct {
+ 	// It is the enclosing block rows' names, outermost first, joined by "/", and it is empty outside every block.
+ 	// A status file written before the field existed decodes as empty.
+ 	Block string `json:"block,omitempty"`
++	// HaltFacts are the facts the Go driver's hand-back of the halt this entry records wrote on it.
++	// They are empty on every other entry, and a fold into the entry clears them.
++	// A status file written before the fields existed decodes them as empty.
++	HaltFacts
++}
++
++// HaltFacts are what a hand-back records about a halt beside the autonomy level.
++// The JSON keys are the stamps a hand-back's notice carries.
++type HaltFacts struct {
++	// Class is the settlement table's class of the halt.
++	Class string `json:"class,omitempty"`
++	// Settle is the verdict of who settles the halt: orch or operator.
++	Settle string `json:"settle,omitempty"`
++	// HaltsAtRow is the halt count at the halt's row, the halt itself among them.
++	HaltsAtRow int `json:"halts_at_row,omitempty"`
++	// Halt is the halt's key, distinct for every stop, which readers treat as an opaque string.
++	Halt string `json:"halt,omitempty"`
+ }
+ 
+ // CancelFinish records how a cancel ended.
+@@ -177,6 +194,7 @@ type Takeover struct {
+ //
+ // Field ownership follows who writes each field.
+ // CurrentProducer, State, PauseReason, Error, Activity, and History are Shed-owned and rewritten on every persist.
++// The one exception is a history entry's HaltFacts, which RecordHaltFacts writes for the Go driver's hand-back.
+ // PauseRequested is shared write-to-clear.
+ // An outside actor sets it true; Shed writes it false, exactly once, in the persist that records StatePaused.
+ // PauseBefore and PauseAfter are set from outside.
+diff --git a/internal/shedrun/doc.go b/internal/shedrun/doc.go
+index 3e63689b9..2016afce0 100644
+--- a/internal/shedrun/doc.go
++++ b/internal/shedrun/doc.go
+@@ -18,7 +18,8 @@
+ // A run's parent is resolved at use from the pair's origin record alone; see internal/agentname's package doc.
+ //
+ // The package also declares the paths and record formats of a run's durable and ephemeral files.
+-// These cover the loop's files, the arbiter, the Go driver and its tackler and the settle records.
++// These cover the loop's files, the arbiter, the Go driver and its tackler, the settle records and the stop record.
++// The stop record gives each stop the driver steps an identity, which every settle record of that stop carries.
+ // They also cover the batten-watched marker, the stencil pins, the wake and row-notice records and the usage directory.
+ // Each has its own doc comment.
+ // Every record is written through internal/state and read tolerantly, so an unknown key is kept and never refused.
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index 95bb99e42..2d9409d4e 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -50,6 +50,12 @@ const driveWaitFileName = "drive-wait.json"
+ // settleRecordsFileName is the filename of the Go driver's settle records, whose path SettleRecords returns.
+ const settleRecordsFileName = "go-settle.jsonl"
+ 
++// stopRecordFileName is the filename of the Go driver's stop record, whose path StopRecordFile returns.
++const stopRecordFileName = "go-stop.json"
++
++// stopRecordLockSuffix ends the name of the lock guarding the run's stop record.
++const stopRecordLockSuffix = ".lock"
++
+ // mergeInBaseFileName is the filename of the merge-in base file, whose path MergeInBaseFile returns.
+ const mergeInBaseFileName = "merge-in-base"
+ 
+@@ -336,6 +342,24 @@ func SettleRecordsRel(l *lymcwd.Location, runID string) string {
+ 	return filepath.Join(lymdirs.LymDirName, shedDirName, runSegment(l, runID), settleRecordsFileName)
+ }
+ 
++// StopRecordFile returns the path to the Go driver's durable stop record, stopRecordFileName under RunDir(l, runID).
++// It sits beside the settle records, and a status commit stages it through StopRecordRel.
++func StopRecordFile(l *lymcwd.Location, runID string) string {
++	return filepath.Join(RunDir(l, runID), stopRecordFileName)
++}
++
++// StopRecordLock returns the path to the advisory lock guarding StopRecordFile(l, runID).
++// lock.TrackedFileLockPath places it in the never-tracked lock directory, outside the tracked run directory.
++func StopRecordLock(l *lymcwd.Location, runID string) string {
++	return lock.TrackedFileLockPath(StopRecordFile(l, runID), stopRecordLockSuffix)
++}
++
++// StopRecordRel returns the worktree-anchor-relative form of StopRecordFile's path.
++// It exists so a caller building a fabric commit pathspec never has to name a segment shedrun owns.
++func StopRecordRel(l *lymcwd.Location, runID string) string {
++	return filepath.Join(lymdirs.LymDirName, shedDirName, runSegment(l, runID), stopRecordFileName)
++}
++
+ // noticeEpisodeFileName is the file in a run's durable directory holding the keys of the notices dobby sent for it.
+ // It holds one key per line.
+ const noticeEpisodeFileName = "notice-episode"
+diff --git a/internal/shedrun/paths_test.go b/internal/shedrun/paths_test.go
+index 7c4647715..403c1bc11 100644
+--- a/internal/shedrun/paths_test.go
++++ b/internal/shedrun/paths_test.go
+@@ -135,6 +135,14 @@ func TestPathConstructors(t *testing.T) {
+ 			func(l *lymcwd.Location) string { return filepath.Join("_lym", "shed", worktreeName, "seed.json") }},
+ 		{"SettleRecordsRel", func(l *lymcwd.Location) string { return SettleRecordsRel(l, "self") },
+ 			func(l *lymcwd.Location) string { return filepath.Join("_lym", "shed", worktreeName, "go-settle.jsonl") }},
++		{"StopRecordFile", func(l *lymcwd.Location) string { return StopRecordFile(l, "self") },
++			func(l *lymcwd.Location) string { return filepath.Join(RunDir(l, "self"), "go-stop.json") }},
++		{"StopRecordLock", func(l *lymcwd.Location) string { return StopRecordLock(l, "self") },
++			func(l *lymcwd.Location) string {
++				return lock.TrackedFileLockPath(filepath.Join(RunDir(l, "self"), "go-stop.json"), ".lock")
++			}},
++		{"StopRecordRel", func(l *lymcwd.Location) string { return StopRecordRel(l, "self") },
++			func(l *lymcwd.Location) string { return filepath.Join("_lym", "shed", worktreeName, "go-stop.json") }},
+ 		{"StatusRel", func(l *lymcwd.Location) string { return StatusRel(l, "self") },
+ 			func(l *lymcwd.Location) string { return filepath.Join("_lym", "shed", worktreeName, "status.json") }},
+ 	}
+@@ -145,7 +153,7 @@ func TestPathConstructors(t *testing.T) {
+ 			if got, want := tt.got(l), tt.want(l); got != want {
+ 				t.Errorf("%s = %q; want %q", tt.name, got, want)
+ 			}
+-			if strings.HasPrefix(tt.name, "CancelMarker") || tt.name == "PullRequestRecordLock" {
++			if strings.HasPrefix(tt.name, "CancelMarker") || tt.name == "PullRequestRecordLock" || tt.name == "StopRecordLock" {
+ 				for _, dir := range []string{RunDir(l, "self"), ScratchDir(l, "self")} {
+ 					if strings.HasPrefix(tt.got(l), dir+string(filepath.Separator)) {
+ 						t.Errorf("%s = %q lies under %q", tt.name, tt.got(l), dir)
+diff --git a/internal/shedrun/settle.go b/internal/shedrun/settle.go
+index 9ca673fa0..a92a90756 100644
+--- a/internal/shedrun/settle.go
++++ b/internal/shedrun/settle.go
+@@ -34,6 +34,8 @@ const (
+ 	SettleBusyExit    = "busy-exit"
+ 	SettleRunningExit = "running-exit"
+ 	SettleMoved       = "moved"
++	// SettleOpened opens an identity at a stop a driver found with none open, which retried nothing.
++	SettleOpened = "opened"
+ )
+ 
+ // SettleRecord is one line of the settle-records file.
+@@ -49,6 +51,12 @@ type SettleRecord struct {
+ 	Build   string    `json:"build,omitempty"`
+ 	Target  string    `json:"target,omitempty"`
+ 	Commits []string  `json:"commits,omitempty"`
++	// StopID is the identity of the stop the action was taken at, empty on a record written before stops had one.
++	StopID string `json:"stop_id,omitempty"`
++	// Class is the settlement table's class of that stop, empty for a stop outside the table, such as a network wait.
++	Class string `json:"class,omitempty"`
++	// HistoryIndex is the index of the stop's halt entry in the status history, nil for a stop that left none.
++	HistoryIndex *int `json:"history_index,omitempty"`
+ }
+ 
+ // ParseSettleRecords decodes the bytes of a settle-records file into one record per non-blank line, in order.
+diff --git a/internal/shedrun/settle_test.go b/internal/shedrun/settle_test.go
+index 48e2bc634..89cb75ea0 100644
+--- a/internal/shedrun/settle_test.go
++++ b/internal/shedrun/settle_test.go
+@@ -19,6 +19,7 @@ func TestParseSettleRecords(t *testing.T) {
+ 		first  = `{"stop_key":{"current_producer":"Plan-Write","history_length":2,"state":"blocked"},"settler":"go-rule","action":"restep","outcome":"ok","at":"2026-01-02T03:04:05Z"}`
+ 		second = `{"stop_key":{"current_producer":"Publish","history_length":5,"state":"blocked"},"settler":"go-rule","action":"verify-retry","outcome":"spent","at":"2026-01-02T03:05:05Z","build":"abc123","target":"Publish"}`
+ 		newer  = `{"stop_key":{"current_producer":"B","history_length":1,"state":"failed"},"settler":"tackler","action":"spawn","outcome":"ok","at":"2026-01-02T03:04:05Z","from_a_newer_binary":true}`
++		stop   = `{"stop_key":{"current_producer":"Build","history_length":3,"state":"blocked"},"settler":"parent","action":"hand-back","outcome":"ok","at":"2026-01-02T03:04:05Z","stop_id":"s-2","class":"unnamed","history_index":2}`
+ 		torn   = `{"stop_key":{"current_prod`
+ 	)
+ 	firstWant := SettleRecord{
+@@ -61,6 +62,16 @@ func TestParseSettleRecords(t *testing.T) {
+ 			At:      time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+ 		}}, wantSkipLine: []int{3}},
+ 		{name: "no bytes", lines: nil},
++		{name: "a record of a stop carries its identity, class and halt entry", lines: []string{stop}, want: []SettleRecord{{
++			StopKey:      StopKey{CurrentProducer: "Build", HistoryLength: 3, State: "blocked"},
++			Settler:      SettlerParent,
++			Action:       SettleHandBack,
++			Outcome:      "ok",
++			At:           time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
++			StopID:       "s-2",
++			Class:        "unnamed",
++			HistoryIndex: func() *int { index := 2; return &index }(),
++		}}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/shedrun/stoprecord.go b/internal/shedrun/stoprecord.go
+new file mode 100644
+index 000000000..72bdbbb5e
+--- /dev/null
++++ b/internal/shedrun/stoprecord.go
+@@ -0,0 +1,41 @@
++// stoprecord.go declares the Go driver's stop record.
++// It holds the identity of a run's newest stop and the halt facts its hand-back recorded.
++
++package shedrun
++
++import "github.com/Knatte18/loomyard/internal/shedengine"
++
++// StopRecord is the Go driver's record of a run's newest stop.
++// The driver opens a stop when a step ends in it and closes it before it steps the run again.
++// A restarted driver that finds the stop open at the run's stop key takes its identity over,
++// so a stop keeps one identity across a driver restart.
++type StopRecord struct {
++	// Stop is the newest stop the driver opened, the zero value before the first.
++	Stop RecordedStop `json:"stop"`
++	// Open is true from the stop's opening until the driver steps the run again.
++	Open bool `json:"open"`
++	// Opened counts the identities the driver opened for the run, so each new identity is distinct.
++	Opened int `json:"opened"`
++}
++
++// RecordedStop is one stop of a run as the stop record holds it.
++// Its halt facts are empty until the driver hands the stop back.
++type RecordedStop struct {
++	// ID is the stop's identity, unique within the run.
++	ID string `json:"id"`
++	// StopKey is the status's stop key at the stop.
++	StopKey StopKey `json:"stop_key"`
++	// HistoryIndex is the index of the stop's halt entry in the status history, nil for a stop that left none.
++	HistoryIndex *int `json:"history_index,omitempty"`
++	// Class is the settlement table's class of the stop, empty for a stop outside the table.
++	Class string `json:"class,omitempty"`
++	// Facts are the halt facts the stop's hand-back recorded.
++	Facts shedengine.HaltFacts `json:"facts"`
++}
++
++// HaltKey returns the key of the halt at the stop key with identity id: the row's producer and the identity, joined.
++// The identity makes every stop's key distinct, so a halt that folds into the same history entry gets a key of its own.
++// Readers treat the key as an opaque string.
++func HaltKey(key StopKey, id string) string {
++	return key.CurrentProducer + "/" + id
++}
