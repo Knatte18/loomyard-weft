@@ -1,14 +1,13 @@
 {
   "current_producer": "Discussion-Bouncer",
-  "state": "awaiting",
-  "error": "bouncer Discussion-Bouncer: round 4 escalated to the parent (cause: hard-cap); brief at /home/knatte/Code/loomyard-LYMHUB/remote-gate-farm/_lym/reviews/discussion/round-4-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: decide with `lym loom circling accept remote-gate-farm`, then run `lym loom resume` in the task worktree to resume",
-  "parent_notice": "Review segment of task `remote-gate-farm` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/remote-gate-farm/_lym/reviews/discussion/round-4-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept remote-gate-farm\".",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
     "last": "Discussion-Bouncer → awaiting",
-    "wait": "bouncer Discussion-Bouncer: round 4 escalated to the parent (cause: hard-cap); brief at /home/knatte/Code/loomyard-LYMHUB/remote-gate-farm/_lym/reviews/discussion/round-4-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: decide with `lym loom circling accept remote-gate-farm`, then run `lym loom resume` in the task worktree to resume"
+    "wait": ""
   },
   "history": [
     {

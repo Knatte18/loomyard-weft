@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Discussion-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-29T15:35:57.409505632+01:00",
+  "deadline": "2026-11-29T16:05:57.409505632+01:00",
+  "strand_guid": "a3cde4849f851aaa0c852a8ef028c5c4",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/remote-gate-farm/_lym/shed/remote-gate-farm/drive-reports/drive-envelope-20261129-153557-f2b6.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/remote-gate-farm/_lym/shed/remote-gate-farm/drive-reports/drive-report-20261129-153557-742f.md",
+  "snapshot": {
+    "head": "46a86844295c529aaf9ac088507ff5e576c1cde7",
+    "branch": "remote-gate-farm",
+    "dirty": {}
+  }
+}

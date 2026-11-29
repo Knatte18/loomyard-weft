@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause hard-cap at round 4 of Discussion-Bouncer. The autonomy level is `true`, the \"on\" level (internal/beamsetting AutonomyOn), not `unattended`, so the unattended rule against accepting with open BLOCKING findings does not apply. The open ledger entries are F49, F50 and F52 (design-wrong) and F51 (mechanical). The round-4 fixer edited the decision record after the review, and the fix now in the record answers each of them:\n- F49 (remount-pass-fails-on-hidden-mounts): D11 now lists the exempt types in full, including binfmt_misc and autofs (decision-record.md:236). The remount pass skips an entry at or below /proc, at or below a masked path, or covered by a later entry (238-240). The Neve reproduction is in the Evidence (283), and the D11 tier1 criterion covers a host whose old /proc holds a submount (508).\n- F50 (core-dump-limit-lowerable-by-run): the seccomp filter holds RLIMIT_CORE at 1. setrlimit and prlimit64 with a new limit return 0 without running, and prlimit64 that also reads the old limit gets EPERM (253-256). The Bound states this (272), and the criterion checks that the limit still reads 1 after a command sets it to 0 (507).\n- F51 (gate-farm-pattern-text-narrower-than-decisions): the PATTERN-gate-farm text is now the review's proposed text word for word (525). It lets run settings travel.\n- F52 (stand-ins-lack-recording-and-contract-test): parts 1 to 3 are made as proposed. The contract test checks only the fields the reader reads (455-456, 503). The RAM-root recording seam is gone, and the tmpfs is mounted for real in a user and mount namespace (434-435). apt-get update is contract-tested unprivileged against a file: source (447-448). Part 4 is replaced by the parent's Septim-recordings decision (410-414), which gives the 9p line, wsl.conf and Seccomp lines verbatim. Open risks names who records the root apt-get update, held-lock and install answers, with which commands, in what order, into which path, and before the implementation run (477-484). That is what F52's fix asked the record to say.\nWhat is left is outside the record: the parent asking the operator for the root apt-get recordings before the implementation run, as Open risks and the Auto-mode assumption (465-466) say. Accepting closes the segment unconverged on round 4. I recorded no decision and made no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept remote-gate-farm"
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/remote-gate-farm/_lym/shed/remote-gate-farm/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/remote-gate-farm/_lym/shed/remote-gate-farm/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step remote-gate-farm --until-stop --arbiter-attempt 2"
+}
