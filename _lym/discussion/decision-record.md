@@ -35,4 +35,12 @@ Provenance: task `landing-queue-batch`, notes `webster-master.md`, `11-fabric-lo
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F5 (class decision, severity LOW, open in rounds 1)
+  - gate-slot-parity-list-bullet-order (class consistency, severity MEDIUM, open in rounds 1)
+  - tiers-lint-config-load-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
