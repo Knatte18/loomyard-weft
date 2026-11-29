@@ -1,6 +1,8 @@
 # A dependent task plans ahead from its dependency's record and plan, and waits only to build
 
-`pipelined-chain-planning` · Task · feature, loom, batten, shed · halted · Discussion-Bouncer
+`pipelined-chain-planning` · Note · sketch, loom, batten, shed
+
+Decision record: [Sketch](decision-pipelined-chain-planning.md)
 
 ## Seen (operator, 2026-11-28)
 
