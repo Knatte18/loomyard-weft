@@ -7,5 +7,6 @@
       "title": "No test seam: the fix is stencil prose only",
       "digest": "9280189ae8e9526af973502cfb1fe021449612631867b2f777115f650fe69279"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
