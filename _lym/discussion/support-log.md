@@ -85,7 +85,7 @@ The lenses reviewed the first draft, before the parent decision of turn 4 and th
 - **One TCP connection per slot or per run.** Avoids a multiplexer, but the entry names one held connection.
 - **TLS on the farm connection.** The network is closed by the operator's confirmation; a token proof and per-frame MAC give authentication and integrity without certificates.
 - **A runner binary shipped per run beside a fixed server.** Superseded by the parent's self-update decision: the server is the caller's build, so it serves as the runner.
-- **Shipping gcc, git or tmux binaries from the caller.** Neve runs a newer Ubuntu than Septim's WSL2, so its binaries need libraries the farm lacks.
+- **Shipping gcc, git or tmux binaries from the caller.** The caller's binaries need the libraries of the caller's release, which the farm's need not match; Septim's upgrade to Neve's Ubuntu 26.04 makes them match only for now.
 - **A firewall rule inside WSL2 for network reach.** A rule a run cannot check; a per-run namespace is enforced and tested in code.
 - **Queue on both machines and drop the loser (the study).** Takes whichever slot frees first, not the machine expected to finish first, which the operator asked for.
 - **A per-run empty build cache or a dependency-only cache.** The operator allowed a kept RAM cache inside WSL2.
@@ -111,7 +111,7 @@ _No rounds yet._
 - How does the first server binary reach a base distro? Auto-pick: the pairing snippet fetches it from the listener over bash's `/dev/tcp` (D2).
 - How are OS packages provisioned? Auto-pick on the parent decision: the farm installs them with apt as root at the caller's request (D8); told to the parent in #3833.
 - How is "no network reach beyond the caller" ensured? Auto-pick: a loopback-only network namespace per run, with its own PID and mount namespaces; a farm that cannot create them serves nothing (D11).
-- How are crash dumps kept off Windows? Auto-pick: `RLIMIT_CORE` 1, which the kernel honours for a piped dump (D11).
+- How are crash dumps kept off Windows? Auto-pick: `RLIMIT_CORE` 1, which the kernel honours for a piped dump, held at 1 by the seccomp filter (D11).
 - How does a tree without a checkout pass the stray-file check and git-using tests? Auto-pick: `git init` with no commit in the run directory (D10).
 - How are modules supplied for a run? Auto-pick: the caller sends missing `cache/download` entries; the farm uses them as a file proxy (D13).
 - How is the RAM cache bounded? Auto-pick: an LRU trim over one bound, holding grants back until active runs end (D13).
