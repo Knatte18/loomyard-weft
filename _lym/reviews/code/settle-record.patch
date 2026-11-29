@@ -1,0 +1,353 @@
+diff --git a/contracts/stencils/webster/webster-template-master.md b/contracts/stencils/webster/webster-template-master.md
+index be35d8aa5..ccbcd8883 100644
+--- a/contracts/stencils/webster/webster-template-master.md
++++ b/contracts/stencils/webster/webster-template-master.md
+@@ -68,7 +68,9 @@ Every batch named in "Still to run" must be begun, run and recorded before the r
+ `none` under the progress trail means this is a fresh run.
+ Any other value lists one `NN-slug: <status>` line per already-reported batch.
+ Under a terminal batch's line, unless it is `failed`, indented lines carry its recorded digest's `scope guard deviations`, `pattern departures` and `renames`, each `none` when the digest lists none:
+-they are the lists of that batch's last recorded attempt, read from the run state for your summary, so a batch whose line has them needs no digest of yours.
++they are read from the run state for your summary, so a batch whose line has them needs no digest of yours.
++The deviations and departures are the batch's last recorded attempt's;
++the renames are every rename its attempts recorded, an old glyph two attempts renamed listed once, as the later one renamed it.
+ Read the trail by status — a resumed session thus picks up exactly where the last one left off:
+ 
+ - `done` → skip that batch;
+@@ -127,7 +129,7 @@ and you read ONLY these fields:
+ 
+ `deviations` is the list of files record-batch's glyph scope guard found changed outside the batch's own targets, ALWAYS informational and never a reason a batch is `stuck` on its own.
+ `departures` lists the batch's `Pattern-Departure:` commit trailers, informational like `deviations`.
+-`renames` lists the renames off the plan the batch reported, each with its reason; record-batch has already rewritten the later cards to the new names, so it is informational too.
++`renames` lists the renames off the plan the batch reported, each with its reason, and on a terminal `recover-batch` digest every earlier attempt's renames too, an old glyph two attempts renamed listed once; record-batch has already rewritten the later cards to the new names, so it is informational too.
+ You never read raw fork output beyond its own turn, and you never open a file to double-check the digest — this, and the indented digest lines under your Progress section, is the only implementer output you ever see, by design.
+ 
+ ## The failure ladder
+diff --git a/internal/runplan/digest.go b/internal/runplan/digest.go
+index 27b53d977..f1f23996f 100644
+--- a/internal/runplan/digest.go
++++ b/internal/runplan/digest.go
+@@ -40,6 +40,7 @@ type Digest struct {
+ 	// informational only, never affects Status.
+ 	Departures []string `json:"departures,omitempty"`
+ 	// Renames are the glyph renames the batch's report lists; the post-batch pass applies them to the cards not yet begun.
++	// A recovery's done, stuck or dead digest also lists those of the batch's earlier attempts.
+ 	Renames []ReportRename `json:"renames,omitempty"`
+ 	// DeadReason is set only when Status is Dead.
+ 	DeadReason string `json:"dead_reason,omitempty"`
+diff --git a/internal/runplan/state.go b/internal/runplan/state.go
+index 7ee9c0c42..3d95ecb94 100644
+--- a/internal/runplan/state.go
++++ b/internal/runplan/state.go
+@@ -166,6 +166,10 @@ type BatchState struct {
+ 	// and a crash-resumed run rebuilds its progress context from it.
+ 	// The report is never re-distilled against a HEAD that has since moved.
+ 	Digest *Digest `json:"digest,omitempty"`
++	// EarlierRenames is every rename the batch's earlier attempts recorded, oldest first.
++	// The post-batch pass has already applied each to the later cards.
++	// A recovery carries them onto its fresh record, and its done, stuck or dead digest lists them beside its own.
++	EarlierRenames []ReportRename `json:"earlierRenames,omitempty"`
+ 	// CardSHAs is the ordered per-card commit SHA trail for this batch.
+ 	// The resume trail and the verify gate's card-hint trail both use it.
+ 	CardSHAs []string `json:"cardShas,omitempty"`
+diff --git a/internal/websterengine/batchfail.go b/internal/websterengine/batchfail.go
+index 0ef8a1139..1fbfb3da5 100644
+--- a/internal/websterengine/batchfail.go
++++ b/internal/websterengine/batchfail.go
+@@ -78,6 +78,9 @@ type failBatchInput struct {
+ 	SuspectPaths   []string
+ 	Uncheckable    []string
+ 	NewTranscripts []string
++	// Renames are the attempt's renames the post-batch pass applied before the failure; the failed digest lists them.
++	// A failure ahead of that pass leaves it empty.
++	Renames []ReportRename
+ 	// WayForward is the alternative way forward reported in the failure; empty selects the default.
+ 	WayForward string
+ 	Now        func() time.Time
+@@ -89,6 +92,8 @@ type failBatchInput struct {
+ // failBatch archives the batch's report, records it terminal failed with its reasons, and clears State.CurrentBatch.
+ // Every amendment not yet rendered into a recovery prompt adds its own reason and sets CardAmended on the error,
+ // so the failure carries it whatever else failed; it is never recorded as uncheckable.
++// A batch failed again after it was recorded terminal keeps the renames its recorded digest lists.
++// The post-batch pass applied them when the batch was recorded.
+ // The returned error is an I/O failure of the blob probes or of the archive;
+ // both run before any mutation, so a failure leaves State untouched.
+ func failBatch(in failBatchInput) (*BatchFailedError, error) {
+@@ -136,6 +141,10 @@ func failBatch(in failBatchInput) (*BatchFailedError, error) {
+ 	if len(in.Uncheckable) > 0 {
+ 		in.Batch.Uncheckable = in.Uncheckable
+ 	}
++	renames := in.Renames
++	if in.Batch.Terminal && in.Batch.Digest != nil {
++		renames = in.Batch.Digest.Renames
++	}
+ 	in.Batch.Terminal = true
+ 	in.Batch.Status = DigestStatusFailed
+ 	in.Batch.Digest = &Digest{
+@@ -143,6 +152,7 @@ func failBatch(in failBatchInput) (*BatchFailedError, error) {
+ 		Status:  DigestStatusFailed,
+ 		HeadSHA: in.HeadSHA,
+ 		Reasons: reasons,
++		Renames: renames,
+ 	}
+ 	in.State.CurrentBatch = 0
+ 
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index 0788f6e13..3dd032b43 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -211,6 +211,10 @@
+ // The distilled Digest is persisted into BatchState.Digest at terminal classification.
+ // begin-batch(N+1) and a crash-resumed Master read it, and nothing re-Distills a report.
+ // That is because the report's originating HEAD may have moved.
++// A recovery's done, stuck or dead digest also lists every rename its batch's earlier attempts recorded.
++// The post-batch pass already applied each of those to the later cards.
++// A failed digest lists only the renames its own attempt's pass applied before the failure.
++// That holds for a failed digest that replaces the attempt's earlier terminal digest too.
+ //
+ // # Engine/cli split: webster is fabric-blind
+ //
+diff --git a/internal/websterengine/recordbatch.go b/internal/websterengine/recordbatch.go
+index 3e01d4677..28a494e92 100644
+--- a/internal/websterengine/recordbatch.go
++++ b/internal/websterengine/recordbatch.go
+@@ -617,6 +617,7 @@ func RecordBatch(deps RecordDeps, batchNumber int) (*RecordResult, error) {
+ 			WorktreeRoot: deps.Geom.WorktreeRoot,
+ 			Git:          deps.Geom.Git,
+ 			HeadSHA:      report.HeadSHA,
++			Renames:      report.Renames,
+ 			Now:          time.Now,
+ 		})
+ 		if ferr != nil {
+diff --git a/internal/websterengine/recordbatch_test.go b/internal/websterengine/recordbatch_test.go
+index 18d96a7d4..acdf174af 100644
+--- a/internal/websterengine/recordbatch_test.go
++++ b/internal/websterengine/recordbatch_test.go
+@@ -604,13 +604,19 @@ func TestRecordBatch_AuditOutcomes(t *testing.T) {
+ 			prepare: func(t *testing.T, fx *recordFixture) {
+ 				fx.Deps.State.Batches[1].AmendedCards = []websterengine.AmendedCard{{Card: "01-json-flag"}}
+ 			},
+-			report:     okReport,
++			report: func(fx *recordFixture) string {
++				return okReport(fx) + "renames:\n  - old: internal/foo#Emit\n    new: internal/foo#EmitJSON\n    reason: Emit is taken\n"
++			},
+ 			wantFailed: true,
+ 			check: func(t *testing.T, fx *recordFixture, result *websterengine.RecordResult, err error) {
+ 				var failed *websterengine.BatchFailedError
+ 				if !errors.As(err, &failed) || !failed.CardAmended {
+ 					t.Errorf("err = %v; want a BatchFailedError with CardAmended", err)
+ 				}
++				wantRename := websterengine.ReportRename{Old: "internal/foo#Emit", New: "internal/foo#EmitJSON", Reason: "Emit is taken"}
++				if got := result.Digest.Renames; !slices.Equal(got, []websterengine.ReportRename{wantRename}) {
++					t.Errorf("Digest.Renames = %+v; want %+v", got, wantRename)
++				}
+ 				if !warningsContain(result.Digest.Reasons, "card 01-json-flag was amended after this attempt began") {
+ 					t.Errorf("Reasons = %v; want the amended card named", result.Digest.Reasons)
+ 				}
+@@ -1236,6 +1242,7 @@ func TestRecordBatch_NamedSpawnWarnsOnceAcrossBatches(t *testing.T) {
+ 
+ // TestRecordBatch_ForgedTerminalRecordFails proves a fork's own state.json write is audited before the refusal:
+ // the batch fails with its reasons naming fork-state-write.
++// The failed digest keeps the renames the replaced done digest listed.
+ // A terminal batch with no new transcript still refuses untouched.
+ func TestRecordBatch_ForgedTerminalRecordFails(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -1244,7 +1251,8 @@ func TestRecordBatch_ForgedTerminalRecordFails(t *testing.T) {
+ 	}})
+ 	fx.Deps.State.Batches[1].Terminal = true
+ 	fx.Deps.State.Batches[1].Status = websterengine.DigestStatusDone
+-	fx.Deps.State.Batches[1].Digest = &websterengine.Digest{Batch: "01-json-flag", Status: websterengine.DigestStatusDone, HeadSHA: fx.HeadSHA}
++	applied := []websterengine.ReportRename{{Old: "internal/foo#Emit", New: "internal/foo#EmitJSON", Reason: "Emit is taken"}}
++	fx.Deps.State.Batches[1].Digest = &websterengine.Digest{Batch: "01-json-flag", Status: websterengine.DigestStatusDone, HeadSHA: fx.HeadSHA, Renames: applied}
+ 
+ 	// No new transcript: the refusal stands and nothing moves.
+ 	fx.Deps.State.SeenForkTranscripts = []string{"subagents/f1.jsonl"}
+@@ -1284,6 +1292,9 @@ func TestRecordBatch_ForgedTerminalRecordFails(t *testing.T) {
+ 	if !warningsContain(result.Digest.Reasons, "fork-state-write") {
+ 		t.Errorf("Reasons = %v; want fork-state-write named", result.Digest.Reasons)
+ 	}
++	if !slices.Equal(result.Digest.Renames, applied) {
++		t.Errorf("Digest.Renames = %+v; want %+v", result.Digest.Renames, applied)
++	}
+ }
+ 
+ // TestRecordBatch_TerminalAuditSkipsAnotherForksTranscript proves a done batch never takes another fork's transcript.
+diff --git a/internal/websterengine/recoverbatch.go b/internal/websterengine/recoverbatch.go
+index 643cfdc47..9b641d078 100644
+--- a/internal/websterengine/recoverbatch.go
++++ b/internal/websterengine/recoverbatch.go
+@@ -270,6 +270,7 @@ func rendersNewAmendment(prior *BatchState) bool {
+ // It records that run's engine under the same id in RecoveryEngines.
+ // The record counts the spawn in Recoveries unless a new amendment is rendered or prior waits on its parent.
+ // The record carries HEAD at the spawn as RecoveryStartSHA.
++// It carries every rename the prior record's attempts recorded as EarlierRenames.
+ // HEAD is read before anything is stopped or started, so a failed read starts nothing and counts nothing.
+ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prevDigest string, clk Clock) (*BatchState, error) {
+ 	number, slug := runplan.BatchIdentity(batch)
+@@ -440,9 +441,35 @@ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prev
+ 		RecoverySessions: recoverySessions,
+ 		RecoveryEngines:  recoveryEngines,
+ 		RecoveryStartSHA: head,
++		EarlierRenames:   recordedRenames(prior),
+ 	}, nil
+ }
+ 
++// recordedRenames returns every rename prior's attempts recorded, oldest first:
++// those its record carries from earlier attempts, then those its own digest lists.
++// A waiting digest's renames are left out, since no post-batch pass has applied them.
++func recordedRenames(prior *BatchState) []ReportRename {
++	if prior == nil {
++		return nil
++	}
++	if prior.Digest == nil || prior.Digest.Status == DigestStatusWaiting {
++		return prior.EarlierRenames
++	}
++	return mergeRenames(prior.EarlierRenames, prior.Digest.Renames)
++}
++
++// mergeRenames returns the entries of earlier whose old glyph later does not list, followed by later.
++// An old glyph both list is kept once, as later renames it.
++func mergeRenames(earlier, later []ReportRename) []ReportRename {
++	var merged []ReportRename
++	for _, rename := range earlier {
++		if !slices.ContainsFunc(later, func(l ReportRename) bool { return l.Old == rename.Old }) {
++			merged = append(merged, rename)
++		}
++	}
++	return append(merged, later...)
++}
++
+ // RecoveryRetry reports whether batch n's dead recovery earns one more recovery.
+ // It also reports how many counted recoveries the batch has.
+ // It is true for a terminal dead recovery record with no counted recovery, the state a `reset --to batch-start` leaves.
+@@ -670,6 +697,9 @@ func RecoverAwait(deps RecoverDeps, batchNumber int, bs *BatchState, wait time.D
+ // PersistRecoveryTerminal runs the shared post-batch mechanical pass and merges a terminal digest into st.
+ // The caller loads st fresh under the lease, after the unleased wait.
+ // It marks the batch terminal and clears the in-flight cursor.
++// The merged digest lists every rename the batch's earlier attempts recorded beside the recovery's own.
++// The pass already applied each of the earlier ones to the later cards.
++// An old glyph the recovery renames again is listed once.
+ // It returns the pass's informational warnings alongside any error, so a caller never loses them.
+ //
+ // The mechanical pass is required here.
+@@ -808,6 +838,7 @@ func PersistRecoveryTerminal(deps RecoverDeps, st *State, batchNumber int, diges
+ 			WorktreeRoot: deps.Geom.WorktreeRoot,
+ 			Git:          deps.Geom.Git,
+ 			HeadSHA:      head,
++			Renames:      digest.Renames,
+ 			Now:          time.Now,
+ 		})
+ 		if ferr != nil {
+@@ -823,6 +854,8 @@ func PersistRecoveryTerminal(deps RecoverDeps, st *State, batchNumber int, diges
+ 
+ 	digest.Deviations = deviations
+ 	digest.Departures = departures
++	// The earlier attempts' renames stay out of the pass above, which already applied them on an earlier record.
++	digest.Renames = mergeRenames(bs.EarlierRenames, digest.Renames)
+ 	bs.Digest = digest
+ 	bs.Terminal = true
+ 	bs.Status = digest.Status
+diff --git a/internal/websterengine/recoverbatch_test.go b/internal/websterengine/recoverbatch_test.go
+index 0e8195185..85d8717f6 100644
+--- a/internal/websterengine/recoverbatch_test.go
++++ b/internal/websterengine/recoverbatch_test.go
+@@ -891,6 +891,88 @@ func recoverRemovedLaterTarget(t *testing.T, renames, wantPending string) {
+ 	}
+ }
+ 
++// TestRecoverBatch_DigestKeepsEarlierAttemptsRenames walks a stuck fork's batch through four recoveries:
++// stuck, failed on a card amended while it ran, waiting on the parent, and the done resume.
++// The post-batch pass applied the stuck and failed attempts' renames to the later cards,
++// so the done recovery's persisted digest lists them beside its own.
++// A failed digest lists its own attempt's renames, and a waiting digest's renames are never carried on.
++// An old glyph a recovery renames again is listed once, as the recovery renames it.
++func TestRecoverBatch_DigestKeepsEarlierAttemptsRenames(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	fx := newRecoverFixture(t)
++	clk := &recoverFakeClock{now: time.Unix(0, 0)}
++
++	forkRename := websterengine.ReportRename{Old: "internal/foo#Parse", New: "internal/foo#ParseFlags", Reason: "Parse collides with an existing function"}
++	stuckRename := websterengine.ReportRename{Old: "internal/foo#Render", New: "internal/foo#RenderJSON", Reason: "Render is taken"}
++	amendedRename := websterengine.ReportRename{Old: "internal/foo#Emit", New: "internal/foo#EmitJSON", Reason: "Emit is taken"}
++	waitingRename := websterengine.ReportRename{Old: "internal/foo#Load", New: "internal/foo#LoadFile", Reason: "Load is taken"}
++	doneRename := websterengine.ReportRename{Old: "internal/foo#Parse", New: "internal/foo#ParseArgs", Reason: "ParseFlags is taken too"}
++	// The answer is read only by the spawn that resumes the waiting recovery.
++	fx.Deps.Answer = "keep it"
++	fx.Deps.State.Batches[1] = &websterengine.BatchState{
++		Slug: "json-flag", Kind: "fork", Terminal: true, Status: websterengine.DigestStatusStuck, StartSHA: fx.Git.head,
++		Digest: &websterengine.Digest{
++			Batch: "01-json-flag", Status: websterengine.DigestStatusStuck, HeadSHA: fx.Git.head,
++			Renames: []websterengine.ReportRename{forkRename},
++		},
++	}
++
++	steps := []struct {
++		name   string
++		report string
++		// amend accepts a card amendment while the recovery runs, which fails it.
++		amend       bool
++		wantStatus  string
++		wantRenames []websterengine.ReportRename
++	}{
++		{
++			name:        "stuck recovery",
++			report:      "status: FAILED\nrenames:\n  - old: internal/foo#Render\n    new: internal/foo#RenderJSON\n    reason: Render is taken\n",
++			wantStatus:  websterengine.DigestStatusStuck,
++			wantRenames: []websterengine.ReportRename{forkRename, stuckRename},
++		},
++		{
++			name:        "recovery failed on an amended card",
++			report:      "status: OK\nrenames:\n  - old: internal/foo#Emit\n    new: internal/foo#EmitJSON\n    reason: Emit is taken\n",
++			amend:       true,
++			wantStatus:  websterengine.DigestStatusFailed,
++			wantRenames: []websterengine.ReportRename{amendedRename},
++		},
++		{
++			name:        "waiting recovery",
++			report:      "status: NEEDS_PARENT\nneed: keep the old flag?\nrenames:\n  - old: internal/foo#Load\n    new: internal/foo#LoadFile\n    reason: Load is taken\n",
++			wantStatus:  websterengine.DigestStatusWaiting,
++			wantRenames: []websterengine.ReportRename{waitingRename},
++		},
++		{
++			name:        "done recovery",
++			report:      "status: OK\nrenames:\n  - old: internal/foo#Parse\n    new: internal/foo#ParseArgs\n    reason: ParseFlags is taken too\n",
++			wantStatus:  websterengine.DigestStatusDone,
++			wantRenames: []websterengine.ReportRename{stuckRename, amendedRename, doneRename},
++		},
++	}
++	for _, step := range steps {
++		if res, err := driveRecoverBatch(fx.Deps, 1, time.Second, clk); err != nil || !res.Spawned || !res.Running {
++			t.Fatalf("%s: spawn = %+v, %v; want a running spawned recovery", step.name, res, err)
++		}
++		if step.amend {
++			fx.Deps.State.Batches[1].AmendedCards = []websterengine.AmendedCard{{Card: "01-json-flag"}}
++		}
++		writeRecoverReport(t, fx.ReportsDir, "head_sha: "+fx.Git.head+"\n"+step.report)
++		if _, err := driveRecoverBatch(fx.Deps, 1, time.Second, clk); errors.Is(err, websterengine.ErrBatchFailed) != step.amend || (!step.amend && err != nil) {
++			t.Fatalf("%s: RecoverBatch() error = %v; want a batch failure %v and no other error", step.name, err, step.amend)
++		}
++		bs := fx.Deps.State.Batches[1]
++		if bs.Status != step.wantStatus || bs.Digest == nil {
++			t.Fatalf("%s: record = status %q, digest %+v; want status %q with a digest", step.name, bs.Status, bs.Digest, step.wantStatus)
++		}
++		if !slices.Equal(bs.Digest.Renames, step.wantRenames) {
++			t.Errorf("%s: persisted Digest.Renames = %+v; want %+v", step.name, bs.Digest.Renames, step.wantRenames)
++		}
++	}
++}
++
+ // TestRecoverBatch_AmendedCards walks one batch's amendment through its recoveries.
+ // A spawn renders the amended card into the prompt and carries the entry as rendered.
+ // The rendering recovery's own stuck record is therefore not forced failed.
+diff --git a/internal/websterengine/state_test.go b/internal/websterengine/state_test.go
+index 03ba39471..e03969dff 100644
+--- a/internal/websterengine/state_test.go
++++ b/internal/websterengine/state_test.go
+@@ -83,6 +83,7 @@ func TestState_RoundTrip(t *testing.T) {
+ 
+ 				RecoverySessions: []string{"r1", "r2"},
+ 				RecoveryEngines:  map[string]string{"r1": "claude", "r2": "fake"},
++				EarlierRenames:   []websterengine.ReportRename{{Old: "internal/foo#Parse", New: "internal/foo#ParseFlags", Reason: "collides"}},
+ 			},
+ 		}},
+ 		SeenForkTranscripts: []string{"subagents/abc.jsonl"},
