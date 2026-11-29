@@ -661,10 +661,10 @@
     },
     {
       "id": 1850,
-      "handle": "E7",
+      "handle": "T21",
       "slug": "autonomy-level-full",
       "title": "The unattended autonomy level is renamed full, and the glossary admits auto and full auto",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "dobby",
@@ -673,12 +673,18 @@
         "heddle"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "autonomy-refusal-own-tick",
+        "pause-lift-own-stops-only"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`beam.autonomy` takes `false`, `true` or `unattended` (`internal/dobbyengine/tasksetting.go`, `internal/hubgeom/beammodes.go`).\nThe operator calls the setting \"auto\" and its highest level \"full\", and finds \"full\" the clearer name (operator, 2026-11-28).\nThe shipped glossary (`internal/heddleengine/glossary.md`) lists \"full auto\" among the words never to use for autonomy, and has no line for the `unattended` level.\nThe hub's `nicknames` heddle entry now reads \"auto\" as `beam.autonomy` and \"auto full\" or \"full auto\" as its `unattended` level.\n\n## Decision (operator, 2026-11-28)\n\n- The level `unattended` is renamed `full` everywhere: the config value, the code's names, the stencils, the orch role texts, the docs and the glossary.\n- The glossary's autonomy line drops \"full auto\" from its never-list, and the glossary gains a line for the `full` level.\n- The rename is mechanical and runs alone, after the tasks that write the `unattended` level's rules.\n\nOnce it lands, the hub's `nicknames` entry reads \"auto full\" as the `full` level.\n",
       "created": "2026-11-28T21:51:07Z",
-      "revised": "2026-11-28T21:51:08Z"
+      "revised": "2026-11-29T12:39:35Z",
+      "released": "2026-11-29T12:39:36Z",
+      "profile": "light"
     },
     {
       "id": 1851,

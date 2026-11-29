@@ -1,6 +1,8 @@
 # The unattended autonomy level is renamed full, and the glossary admits auto and full auto
 
-`autonomy-level-full` · Note · enhancement, dobby, config, orch, heddle
+`autonomy-level-full` · Task · enhancement, dobby, config, orch, heddle
+
+Depends on: [`autonomy-refusal-own-tick`](design-autonomy-refusal-own-tick.md), [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md)
 
 ## Seen
 
