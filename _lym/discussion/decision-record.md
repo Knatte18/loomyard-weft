@@ -69,21 +69,35 @@ Besides tmux calls, a recording holds these effects:
   Each replayed command reaches the `lym` that D5's spawn puts first on its `PATH`.
 - **provider file**: a file the run's session wrote under the provider config directory, within D3's provider-file bound,
   with its content as recorded.
-- **worktree write**: a file the agent wrote under a bound root (the worktree or the run's scratch directory),
+- **worktree write**: a file the agent wrote under a bound root
+  (the worktree, or an output file the session's spec names in the run's scratch directory),
   with its content as it stood after the write.
 - **commit**: a single-parent commit the agent made on the worktree's branch, by its message and paths.
   Replay makes it through a committer the test hands the world, since a kit runs no git.
 
 The recorder takes each hook invocation from the capture step of D3, one capture file per invocation,
-so concurrent hooks never interleave; it takes provider files from the config directory,
+each named by the sequence number of D3's capture step,
+so concurrent hooks never interleave and keep the order of their captures;
+it takes provider files from the config directory,
 and worktree writes and commits by comparing the bound roots, through a git reader the test hands it.
-It snapshots the bound roots and the provider files at each tmux call and at each captured hook invocation.
-Each effect takes the offset of the snapshot that first shows it, and the tmux call that follows that snapshot.
+It watches the capture directory beside the tmux calls,
+and snapshots the bound roots and the provider files at each tmux call and whenever a new capture file appears.
+Each effect takes the offset of the snapshot that first shows it,
+and the tmux call or captured hook that follows that snapshot.
 Bound: writes between two snapshots collapse into the last content,
 and a file written and then restored between two snapshots leaves no effect.
-The root comparison leaves out the run's own directory under `.lym/` and the repository's git directory,
-which the real hook commands and the committer write in replay.
-It refuses to save a recording whose session changed something no kind expresses:
+The worktree root's comparison reads git's view of the worktree:
+its tracked files, and the untracked files git does not ignore.
+That view never holds the git directory,
+and it leaves out `.lym/` and the `_lym` junction through the `.git/info/exclude` entries
+fabric's junction wiring (`fabricengine.WireJunctionsWith`) writes for a pair worktree.
+So the hook commands, the committer, the gate's verify files, reed's state and locks and the run-end stamp,
+which lym writes there while a session lives, are never effects.
+The scratch directory is a root only for the output files the session's spec names (`shuttleengine.Spec.OutputFiles`),
+so a stale report renamed aside there is no effect either.
+Bound: an agent write to a path git ignores, `.lym/` among them, outside those output files
+is neither recorded nor refused.
+The recorder refuses to save a recording whose session changed something no kind expresses:
 a path outside the bound roots, a deletion, an index change, a commit while a merge is in progress,
 or any other ref change.
 An index change is an index that, when the session ends, differs both from its state when the session started
@@ -104,7 +118,11 @@ The Claude engine takes these seams:
   account environment and config;
 - its reads of the provider process: liveness and start time;
 - a hook stamp time: the events recording command takes its stamp time from a variable when set, else from `date`;
-- a hook capture step, set only while recording, that copies each hook invocation's input to a capture file.
+- a hook capture step, set only while recording, that copies each hook invocation's input to a capture file
+  named by the invocation's sequence number.
+  The step takes its number by an exclusive create (`set -C`) of the lowest free number,
+  retried on the next number when the create fails,
+  so concurrent invocations never share a number and take the order of their creates.
 
 They reach the engine only through an entry point of `internal/shuttleengines` that takes caller seams
 and the worktree, as `shuttleengines.NewForWorktree` takes it, so a recorded launch is the one production sends.
@@ -139,7 +157,10 @@ The capture step adds one hook command per event while recording, so the recorde
 from production's by that command alone; the tmux calls the recording matches carry no settings content.
 The stamp-time variable joins the names `claudeengine.ScrubbedEnv` returns, so reed's server never inherits it.
 Any process whose environment still carries it, such as one a replay spawns, stamps that process's events,
-which feed the wait loop's time terms and the edit-loop watch.
+which feed the wait loop's time terms.
+Bound: edit records keep the engine's wall-clock stamp in replay, since `Claude.RecordEdit` stamps them from `time.Now`.
+The world's runner sets no notifier (`shuttleengine.Runner.SetNotifier`),
+so the edit-loop watch returns before it reads them, and replay leaves that watch untested.
 
 Rationale: without these seams a replay would mint a random session id and run directory the recorded launch cannot match,
 read the operator's real `~/.claude`, probe pids no process holds, and stamp events in a time the runner does not keep.
@@ -170,9 +191,13 @@ Its time jumps forward to each call's recorded offset as the replay passes the c
 and each sleep, the runner's send settles and pane probes among them, returns at once and advances the time by its duration.
 An effect fires when the replay passes the call it preceded or when the clock reaches its offset, whichever comes first,
 so an effect the wait loop reads between tmux calls still arrives.
+Hooks replay in their capture sequence,
+and the file effects a hook's snapshot first shows fire before that hook replays.
+Bound: a write the agent made after the hook but before its snapshot also fires before the hook.
 Each replayed hook takes its stamp time from the replay clock through D3's stamp-time variable,
-so hook stamps and the runner's clock share one time base.
-Bound: that time base covers hook stamps alone; transcript timestamps stay as recorded,
+so the events file's stamps and the runner's clock share one time base.
+Bound: that time base covers the events file's stamps alone, and edit records keep wall-clock stamps under D3's bound;
+transcript timestamps stay as recorded,
 so an interrupt time the interrupt reader takes from a transcript is on the recording's wall clock;
 no scenario records an interrupted turn.
 A replay out of answers ends, through reed's failure or the run's deadline, and never hangs.
@@ -229,7 +254,14 @@ the readers need none, so the drift check stays in every gate.
 Each scenario's fixture data and config is defined once in the kit,
 so the recording test and every replaying test build the same fixture.
 That holds the conflicted file's name and both sides, the gate's file and broken content,
-the model choice, and the turn limit the recording ran under.
+the fix review's fixer change, the row, the model choice, and the turn limit the recording ran under.
+Each `internal/landingshed` scenario runs under the `Finalize` row (`loomshed.NameFinalize`),
+the row the queue rows run,
+since the fixer and fix review report paths carry the row's name.
+`fixer-fixed`'s gate file is a path `FixCap.Exceeded` lets through:
+no test file by `planparser.IsAnyLanguageTestFile`, no `testdata` path and no gate or build-configuration file.
+Its edit adds no test skip or build constraint and stays within the culprit row's `landing.finalize_fix_max_lines`,
+so the culprit row lands without a fix review.
 Each `tier3` test runs a real Claude session over real tmux, through `llmkit`,
 and compares what lym read with the recording: outcome, turn-end readings, startup classifications and event kinds,
 never free text.
@@ -260,7 +292,9 @@ In `internal/loomcli/finalize_queue_integration_test.go`:
 - Rows that record a fixer change for the leading run, `ARunWithAFixerChangeLeadsNoBatch` among them,
   reach the fix review session (`internal/landingshed/fixreview.go`, through `deps.FixerSeats.Run`).
   That review runs only over a fixer change past the caps, such as `landing.finalize_fix_max_lines`,
-  and these rows keep their changes past them.
+  and these rows build `fix-review-rejected`'s fixer change from the kit
+  in place of their own `recordFixerChange` change;
+  that change touches a test file, so it is past the caps.
   They drive it over a `fix-review-rejected` world with `deps.Config.FinalizeFixReviewRounds` at 1,
   so the rejection ends in the review-capped halt in place of a further fixer turn, and nothing lands.
 - The culprit rows build their failing work and gate from the scenario they run over:
@@ -325,6 +359,36 @@ Decision: The run asks the operator to run the three tier3 recording tests when 
 
 Rationale: The recordings are billed and only the operator may run them; a settled fallback keeps the run from stalling at its D7 cards.
 
+### Added after Discussion (parent, 2026-11-29): Root comparison uses git's view of the worktree
+
+Decision: D2's worktree-root comparison takes git's view of the worktree: tracked files and untracked files git does not ignore, which leaves out .lym/, the _lym junction and the git directory through fabric's .git/info/exclude. The scratch directory is a root only for the output files the session's spec names (shuttleengine.Spec.OutputFiles), not the whole directory. Drop the sentence that leaves out the run's own directory under .lym/. State the bound: an agent write under .lym/ outside the spec's output files is neither recorded nor refused. The plan checks that every hubforge pair worktree carries the .lym exclude.
+
+Rationale: Settles Discussion round-2 finding F1 (carries F7): lym's own .lym writes (verify files, reed state, archived reports) would otherwise be recorded as agent writes or refused as deletions.
+
+### Added after Discussion (parent, 2026-11-29): Hook snapshots and their order against file effects
+
+Decision: In D2, the recorder snapshots at a captured hook invocation by watching the capture directory beside the tmux calls, snapshotting when a new capture file appears; each capture file carries a sequence number so hooks keep their order. In D4, the file effects first shown at a hook's snapshot fire before that hook replays. State the bound: a write the agent made after the hook but before its snapshot fires before the hook too.
+
+Rationale: Settles Discussion round-2 finding F2 (carries F8): without an order, an after-edit hook replayed before its write hashes old content and the batching verb waits in real time.
+
+### Added after Discussion (parent, 2026-11-29): Edit-record stamps join the stamp-time seam
+
+Decision: Option (a): Claude.RecordEdit's stamp joins D3's stamp-time seam: the engine takes the stamp-time variable when it is set, else its clock. Add this to the Scope Out line's list of production changes and to the D3 tier0 criterion beside the scrub assertion. D3 and D4's one time base then covers the edit-loop watch.
+
+Rationale: Settles Discussion round-2 finding F3 (carries F11), taking the review's recommended option, since (b) leaves the edit-loop watch untested over replay.
+
+### Added after Discussion (parent, 2026-11-29): Landingshed scenario fixture fixes the row and the fix cap
+
+Decision: In D6's fixture paragraph, each landingshed scenario runs under the Finalize row (loomshed.NameFinalize), so report file names match. fixer-fixed's gate file is a path FixCap.Exceeded lets through: no test file by planparser.IsAnyLanguageTestFile, no testdata path, no gate or build-configuration file, and its edit stays within landing.finalize_fix_max_lines, so the culprit row lands without a fix review. In D7, the fix-review rows build fix-review-rejected's fixer change from the kit.
+
+Rationale: Settles Discussion round-2 finding F4 (carries F3), keeping D6's one-fixture rule.
+
+### Added after Discussion (parent, 2026-11-29): Secret refusal matches each value raw and JSON-escaped
+
+Decision: In the Constraints' secret sentence, the recorder matches each string value of the config directory's credentials file, and each account environment variable's value the engine reads, in its raw form and its JSON-escaped form, over every recorded byte: tmux answers, hook payloads, provider files and worktree writes.
+
+Rationale: Settles Discussion round-2 finding F5 (carries F4): a whole-file raw match misses a token quoted inside a JSON transcript line or payload.
+
 ## Constraints
 
 - `PATTERN-test-stand-ins`: what a replay answers is recorded from a real session, never written by hand;
@@ -338,8 +402,11 @@ Rationale: The recordings are billed and only the operator may run them; a settl
   No test skips by design: a test bound to one OS sits in a file only that OS compiles.
 - Running `tier3` is the operator's call: the run asks its parent to run each recording test,
   and reads every recording before committing it.
-  The recorder refuses to save a recording that holds the content of the config directory's credentials file
-  or the value of an account environment variable the engine reads, naming where it sits;
+  The recorder refuses to save a recording that holds a token value of the config directory's credentials file,
+  each string value whose key names a token, such as the access and refresh tokens,
+  or the value of an account environment variable the engine reads, naming where it sits.
+  It matches each such value in its raw form and its JSON-escaped form,
+  over every recorded byte: tmux answers, hook payloads, provider files and worktree writes;
   such a recording is recorded again, never edited.
   A secret that recurs on every take comes from the fixture or a missing binding, which is fixed before recording again.
 - The Claude engine's hooks are shell one-liners and `lym` commands that `settings.json` declares;
@@ -371,7 +438,7 @@ Rationale: The recordings are billed and only the operator may run them; a settl
   under bindings that differ from the recording's in every placeholder.
 - D2: a `tier0` test of the kit pins that the recorder refuses to save a session that wrote outside the bound roots,
   deleted a file, changed the index or committed during a merge, naming the path or change,
-  and that a commit's own index update and the run directory's writes are no refusal.
+  and that a commit's own index update and lym's writes under `.lym/` are no refusal.
 - D2, D5: a `tier1` replay test pins that a replayed Stop event appends its stamp and payload to the events file,
   and starts neither creel's mail verb nor its waiter.
 - D2, D5: a `tier1` replay test pins that a replayed after-edit hook runs the world's `lym`, not one from the host `PATH`.
