@@ -33,5 +33,6 @@
       "title": "Origin record readers return the tree path so the printed parse error stays",
       "digest": "a9dcb5b8b6857b6d0974df0a203fccedfdb95ef0e21f4ee49e9169dda10f105b"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
