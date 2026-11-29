@@ -606,28 +606,6 @@
       "record_body_sha256": "af87c4dd2e4aa69249a3fc380e6d9586d3df95e86cdae4398d3f2842f6f68ff8"
     },
     {
-      "id": 1792,
-      "handle": "T30",
-      "slug": "pr-review-github-recorded",
-      "title": "PR-Review session tests drive pullrequest.Client over a recorded GitHub stand-in instead of prkit.API",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "landing"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe Code-Review of `pr-session-mail-stand-ins` (round 1, finding F2) found that its new tier1 PR-Review mail test adds uses of `prkit.API`,\nwhose stand-in inventory verdict is \"goes\".\nThe tree has no recorded GitHub stand-in to drive `pullrequest.Client` over, so the parent accepted the use for that task.\n\n## Idea\n\nGive testkit a recorded GitHub stand-in, in the manner of the recorded tmux kit, that `pullrequest.Client` runs over,\nand move the PR-Review session tests off `prkit.API` onto it.\n",
-      "status": "done",
-      "created": "2026-11-28T10:32:32Z",
-      "revised": "2026-11-28T15:18:50Z",
-      "profile": "light"
-    },
-    {
       "id": 1794,
       "handle": "F2",
       "slug": "pipelined-chain-planning",
