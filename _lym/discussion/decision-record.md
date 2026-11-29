@@ -233,8 +233,10 @@ the probes' injected set replaces the list.
 The tmpfs over `/run` hides every socket the host's daemons keep there, such as the system D-Bus, systemd-resolved and journald, as well as WSL init's interop sockets under `/run/WSL`.
 It remounts `/` read-only in its namespace with a bind remount, which changes the flags of that one mount alone and only in that namespace's view;
 the root filesystem's writable directories, the run user's home and `/var/crash` among them, are then read-only to the run.
-It then reads its namespace's `/proc/mounts` and remounts read-only, the same way and keeping each mount's other flags, every other mount whose filesystem type is not one of a named list of memory and kernel types (`tmpfs`, `proc`, `sysfs`, `devtmpfs`, `devpts`, `mqueue`, `cgroup2` and the like), and every path the probes' injected set names whatever its type;
-it leaves the RAM root and its own masks writable and skips a mount at or below a masked path, which the mask already hides.
+It then reads its namespace's `/proc/mounts` and remounts read-only, the same way and keeping each mount's other flags, every other mount whose filesystem type is not one of a named list of memory and kernel types (`tmpfs`, `ramfs`, `proc`, `sysfs`, `devtmpfs`, `devpts`, `mqueue`, `cgroup`, `cgroup2`, `securityfs`, `debugfs`, `tracefs`, `bpf`, `configfs`, `fusectl`, `hugetlbfs`, `binfmt_misc`, `autofs` and `nsfs`), and every path the probes' injected set names whatever its type;
+it leaves the RAM root and its own masks writable.
+It skips every entry the namespace no longer reaches, whose remount fails:
+an entry at or below `/proc`, whose old subtree the fresh `/proc` hides, an entry at or below a masked path, which the mask hides, and any other entry that a later entry of `/proc/mounts` covers at its own mount point or a parent directory of it, since `/proc/mounts` lists mounts in the order they were made.
 A disk mount such as `/boot/efi`, a `drvfs` or `9p` mount and a type the list does not name are thus read-only to the run.
 Before the first command it sets `no_new_privs` and installs a seccomp filter, which every process of the run inherits:
 it refuses `socket()` with `AF_VSOCK`, the transport to the Windows host, refuses `io_uring_setup`, which can create sockets past such a filter, and refuses every syscall of a non-native ABI.
@@ -248,6 +250,8 @@ it replaces the run marker `LYM_GATE_TEST_PID` with its own pid as its namespace
 `internal/gaterun` (new) takes a final override set, applied after the tier env and the test-cache-off `GOFLAGS` rewrite;
 the runner's settings above and `-mod=readonly` appended to `GOFLAGS` (D13) go there, so a sent entry or a tier env entry for any of them is overridden.
 `RLIMIT_CORE` is set to 1, soft and hard, for the server, the runner and its tree.
+The seccomp filter keeps it at 1: a `setrlimit` call, and a `prlimit64` call with a non-null new limit, whose resource argument is `RLIMIT_CORE` return 0 without running (`SECCOMP_RET_ERRNO` with data 0);
+a command that sets the limit to 0, such as `ulimit -c 0`, thus succeeds and leaves it at 1.
 The server and runner log connection, slot, update and install events, never commands' output.
 In runner mode every spawn line of `internal/gaterun` (new) names the tier alone, without a directory, path or command, the prebuild's `go build` spawn line included;
 other lines of shared code, such as git calls and guard lines, may name tree paths and test names.
@@ -263,18 +267,21 @@ Bound: a farm on which the namespaces cannot be created serves nothing (D9).
 A network namespace cuts neither filesystem unix sockets nor `AF_VSOCK`:
 the masks hide the sockets under the masked paths, and the seccomp filter refuses a vsock socket.
 A socket file elsewhere on a read-only mount stays connectable when its mode lets the run user connect, since a read-only mount does not stop a connect; the host's daemons keep theirs under `/run`.
-With these, the code closes network reach beyond loopback, the sockets under the masked paths, vsock to the Windows host, writes to WSL2's disk, swap, Windows interop, mounted Windows drives (D9) and core dumps;
+With these, the code closes network reach beyond loopback, the sockets under the masked paths, vsock to the Windows host, writes to WSL2's disk, swap, Windows interop, mounted Windows drives (D9) and core dumps, whose limit the seccomp filter holds at 1;
 Windows paging and hibernation of the VM's memory stay on the operator (D19).
 Runs of different pairings share the run user and the build cache, so a run of one hub can read another hub's tree and builds; this holds while the farm serves loomyard alone, and a farm serving work hubs needs a uid per pairing.
 
 Evidence: the kernel aborts a piped core dump when `RLIMIT_CORE` is 1 (`fs/coredump.c` in Linux's source, `do_coredump`), whereas `RLIMIT_CORE` 0 is ignored for a piped dump (core(5)); the study states, unverified, that WSL keeps piped dumps in `%Temp%\wsl-crashes`, and the limit of 1 stops a dump either way.
+seccomp(2) says `SECCOMP_RET_ERRNO` passes its data to user space as the errno without executing the call, so data 0 makes the call return 0.
 On Neve, `findmnt -no PROPAGATION` printed `shared` for both `/` and `/proc`.
 Go 1.26.8's `syscall/exec_linux.go` (lines 466–478) marks `/` `MS_REC|MS_PRIVATE` in the child only when `Unshareflags` holds `CLONE_NEWNS`, so with a `CLONE_NEWNS` clone flag alone the runner's `/proc` mount would propagate into the server's namespace and cover its `/proc`.
 WSLg's socket paths under `/mnt/wslg` and `/tmp/.X11-unix` and its clipboard bridge to Windows come from WSL's documentation and were not checked on Septim; the masks hold either way.
 On Neve, `/run/dbus/system_bus_socket`, `/run/systemd/resolve/io.systemd.Resolve` and the sockets under `/run/systemd/journal` are mode `srw-rw-rw-`.
 `unshare -Urm sh -c 'mount -o remount,bind,ro / && findmnt -rno TARGET,FSTYPE,OPTIONS'` on Neve shows `/` read-only while `/dev`, `/dev/shm`, `/run`, `/tmp` and `/boot/efi` (vfat, on disk) stay writable.
+On Neve, inside `unshare -Urnpm --fork --mount-proc`, `/proc/mounts` still lists an `autofs` and a `binfmt_misc` entry at `/proc/sys/fs/binfmt_misc`, and `mount -o remount,bind,ro` on that path exits 32 (reproduced in review);
+Septim registers `WSLInterop` under that path, so the mount is inferred there too.
 Linux added vsock network namespaces in 7.0 for the vhost-vsock and loopback transports only (https://stefano-garzarella.github.io/posts/2026-02-11-vsock-netns/), not for the Hyper-V guest transport WSL2 uses, and WSL's interop listens on vsock; not driven on a WSL machine.
-On Neve, `/proc/self/status` carries a `Seccomp` line, so its kernel has seccomp; that Septim's WSL2 kernel has it is unverified, and D9's probe refuses a start without it.
+`/proc/self/status` carries a `Seccomp` line on Neve, and on Septim's WSL2 the operator read `Seccomp: 0` and `Seccomp_filters: 0` (the added Septim entry), so both kernels have seccomp; D9's probe still refuses a start without it.
 
 Rationale: the entry asks the design to ensure no crash dump, log or network reach leaves WSL2; tier runs need no network beyond loopback, since output travels through the runner's pipes; root creates the namespaces and the runner drops to the run user before any command, so no capability reaches a run; the test-cache-off entry keeps the shared warm cache from answering tests from Go's test-result cache; a fresh `/proc` lets the guards read the namespace's own process ids.
 
@@ -404,6 +411,12 @@ Decision: The operator ran, in WSL2 on Septim (user henri, 2026-11-29): grep -E 
 
 Rationale: Replaces the Auto-mode assumption that the operator records these on Septim before the implementation run, and settles the unverified seccomp premise of D9 and D11.
 
+### Added after Discussion (parent, 2026-11-29): Septim runs Ubuntu 26.04
+
+Decision: Septim's WSL2 distribution is Ubuntu 26.04.1 LTS (resolute) from 2026-11-29, kernel 6.6.87.2-microsoft-standard-WSL2; the farm's setup and its apt answers target 26.04.
+
+Rationale: The operator upgraded Septim from 24.04.5 after the earlier recordings; the kernel is unchanged, so the seccomp and mount recordings stand.
+
 ## Constraints
 
 - Every Go gate build on the farm keeps `-trimpath`, so worktrees at different paths share the farm's build cache, and the hub's tier env (`-p=4`, `GOMAXPROCS=4`) applies unchanged.
@@ -415,19 +428,29 @@ Rationale: Replaces the Auto-mode assumption that the operator records these on 
 - Git on the caller and the runner's `git init` go through `internal/gitexec` and `internal/gitrepo` (`PATTERN-gitrepo-client-boundary`).
 - New keys are classified in the gate module's `ConfigSpec` (`PATTERN-config-layers`).
 - The server and listener are repository modules, so tests drive both for real on one machine (`PATTERN-test-stand-ins`).
-  The server has a non-root mode, selected by a test-only option, that skips the run-user creation, the RAM root's tmpfs mount and the uid drop.
-  In it the server starts the runner as the current user in an unprivileged user namespace mapped to that uid, with D11's network, PID and mount namespaces, and keeps its RAM root, install directory and probe paths in directories the test names.
+  The server has a non-root mode, selected by a test-only option, that skips the run-user creation and the uid drop.
+  A test starts it in an unprivileged user and mount namespace mapped to the test's uid, through the `CLONE_NEWUSER` and `CLONE_NEWNS` clone flags, where it mounts the RAM root's tmpfs for real at a directory the test names.
+  In that mode the server starts the runner in a further unprivileged user namespace nested in its own and mapped to the same uid, with D11's network, PID and mount namespaces, and keeps its install directory and probe paths in directories the test names.
+  That the runner's nested user namespace starts inside the server's is unverified; an implementation run that finds it refused stops and asks its parent.
   Before the runner's mount steps it bind-mounts a test directory at a path the probes' injected set names for the read-only remount, standing in for a second disk mount.
   The start script reads its install directory from the pairing, so a test runs it as the current user, without the `wsl` prefix, against a directory the test names.
   On Neve (Linux 7.0, `kernel.apparmor_restrict_unprivileged_userns = 0`), `unshare -Urnpf --mount-proc sh -c 'ip link set lo up && ...'` runs unprivileged: the shell sees itself as pid 1, loopback is `UP`, and the fresh `/proc` lists only the namespace's processes.
-  Left untested in that mode, each behind one seam: the run-user creation and the uid drop (the privilege seam), the tmpfs mount (the RAM root seam), and `apt-get` (the installer seam, which a test replaces with a recorded stand-in).
-- Every stand-in for an outside thing answers recordings only, each naming its source, date and version beside it, and is held to them by a contract test (`PATTERN-test-stand-ins`):
-  - `apt-get`: its answers are recorded from the real tool, as root.
-    A `tier1` contract test runs the real `apt-get -s install` of a package the sources lack, unprivileged, and compares its exit code and the package it names with that answer's recording.
-    The update, install and held-lock answers need root, which no gate test has, so the D21 trial compares them.
-  - The swap, mount-table and `wsl.conf` contents behind D9's injected probe paths and the mount table behind D10's RAM root seam: recorded lines only, never hand-written ones.
-    A `tier0` test runs the production reader over every recording, and a `tier1` contract test reads this host's real `/proc/swaps` and `/proc/mounts` and compares a swap entry's presence and each mount's type and source with the recordings.
-  - A Windows-drive `drvfs` line, a `9p` line with no drive letter and a WSL `wsl.conf` can only be recorded on a WSL machine, so the operator records them on Septim before the implementation run.
+  Inside `unshare -Urm` on Neve, a tmpfs mounted with `size=10m`, and a remount below its use was refused (reproduced in review).
+  Left untested in that mode, each behind one seam: the run-user creation and the uid drop (the privilege seam), and `apt-get` (the installer seam, which a test replaces with a recorded stand-in).
+- Every stand-in for an outside thing answers recordings only, each naming its source, date and version beside it, and is held to them by a contract test (`PATTERN-test-stand-ins`);
+  a test may cut a recording to some of its lines, never rewrite one:
+  - `apt-get`: its answers are recorded from the real tool.
+    A `tier1` contract test runs the real `apt-get update` unprivileged inside a user and mount namespace, with `Dir::State`, `Dir::State::status`, `Dir::Cache` and the source list redirected into a test directory, a `file:` source the test writes and `APT::Sandbox::User=root`.
+    It compares the exit code and whether the output names a held lock with the update answer's recording; on Neve such a run exited 0 inside `unshare -Urm` (reproduced in review).
+    The same test runs the real `apt-get -s install` of a package the sources lack and compares its exit code and the package it names with that answer's recording.
+    The install and held-lock answers need root, which no gate test has: the operator records them on Septim before the implementation run (Open risks), and the D21 trial compares them again.
+  - The swap, mount-table and `wsl.conf` contents behind D9's injected probe paths: recorded lines only, never hand-written ones.
+    Neve's `/proc/swaps` and `/proc/mounts` are recorded on Neve, and Septim's `9p` line and `wsl.conf` are the operator's recordings in the added Septim entry.
+    A `wsl.conf` lacking `[interop] enabled=false` is a missing file, as on Neve, and a swap list with no swap is Neve's `/proc/swaps` cut to its header line.
+    A `tier0` test runs the production reader over every recording.
+    A `tier1` contract test runs the production reader over this host's real `/proc/swaps` and `/proc/mounts` and checks that the fields it reads, a swap entry's file name and a mount's source, mount point and type, are found where the recordings have them;
+    it requires no equal swap presence, type or source.
+  - Septim holds no Windows-drive mount line while D19 keeps automount off, so none is recorded, and D9's drive-mount refusal is left untested.
   The private remount of the runner's mount namespace is also left untested there: a mount namespace made inside a user namespace turns the copied shared mounts slave, so a missing remount propagates nothing in that mode.
   Apart from those, only the Windows side is untested.
 - A tier run on the farm holds a farm lease from `internal/gateslot`, so `PATTERN-gate-slot`'s rule that a gate test runs in held gateslot slots holds unchanged; its slot count now holds per machine.
@@ -435,8 +458,8 @@ Rationale: Replaces the Auto-mode assumption that the operator records these on 
 ## Auto-mode assumptions
 
 - The farm's machine name comes from `internal/machinename` inside WSL2.
-- The operator records the `drvfs` and `9p` mount lines and `wsl.conf` on Septim before the implementation run.
-  An implementation run that finds them missing asks its parent for them before it writes the D9 tests that read them.
+- The operator records the root `apt-get` install and held-lock answers on Septim before the implementation run (Open risks).
+  An implementation run that finds them missing asks its parent for them before it writes the D8 tests that read them.
 
 ## Open risks
 
@@ -447,6 +470,12 @@ Rationale: Replaces the Auto-mode assumption that the operator records these on 
 - The RAM root's 16 GB and WSL2's 24 GB are first values: with no swap, a RAM root filled to its floor leaves about 12 GB for two runs whose peak memory is unmeasured, and an oversized tmpfs can deadlock the machine (`docs/research/gate/septim-farm-study.md`); the D21 trial measures it.
 - Card `**Verify:**` lines stay local, so implementer rows gain only through their tier calls.
 - WSL2 resolves the caller's host name only through its DNS forwarding to Windows, unverified on Septim; a caller whose address changed while the farm was down, with a host name that does not resolve, stays unreachable until a new pairing.
+- The installer stand-in's install and held-lock answers need root on Septim's Ubuntu 24.04, and the parent must ask the operator for them before the implementation run.
+  As root in WSL2 on Septim, the operator first records the held-lock answers:
+  while a second root shell holds the locks through `apt-get install jq` left at its confirmation prompt, they run `apt-get update` and `DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=0 install -y --no-install-recommends jq`.
+  Whether that prompt holds the lock `apt-get update` takes, and whether `jq` brings dependencies that make it prompt, are unverified; the recording shows both.
+  They then record the install answer with the same install command and `DPkg::Lock::Timeout=300`, on a distro that lacks `jq`.
+  Each command runs as `<command> >stdout 2>stderr; echo $? >exit`, with the outputs of `apt-get --version | head -1`, `grep VERSION= /etc/os-release` and `date -u` beside it, in a directory per answer under `internal/farmserve/testdata/apt-get/` (new), which the parent commits to the task branch.
 
 ## Acceptance criteria
 
@@ -463,13 +492,14 @@ Rationale: Replaces the Auto-mode assumption that the operator records these on 
 - D6, D16: a `tier1` test shows a hub without `gate.farm.enabled`, or a machine with an empty `gate.farm.listen`, never contacts the listener, and that a nested call inheriting its parent's slot and a `shared_build` tier run locally.
 - D7: a `tier1` test connects a server of another build id; the caller sends its binary, the server probes, swaps and re-execs, and serves a run; a caller whose `lymfarm` differs only by a dirty-tree change is updated the same way; while the update is pending, a second caller's request is not granted; a binary whose probe fails leaves the old server running and the farm down with the cause; a new server whose start probes fail after its swap execs the previous binary, which serves the next run.
 - D8: a `tier0` test pins the provisioning rule over hello values (Go version exact, missing packages, git and tmux floors), the package-name rule and the rendered `apt-get` argv and environment; a `tier1` test shows a missing Go version is sent and used by the next run, including a `GOROOT` whose `src` is a relative link to a directory outside it, and that a missing package is installed through the installer seam's recorded stand-in before any grant.
-- D9: a `tier1` test shows the server refuses to start, naming the cause, when its closed-port probe hangs past 1 s through an injected probe address, and for each of a listed swap, a `wsl.conf` lacking `[interop] enabled=false` and a Windows-drive `drvfs` mount through injected probe paths, while a `9p` mount of a source with no drive letter and a `wsl.conf` that sets it pass; every probe content is a recording.
+- D9: a `tier1` test shows the server refuses to start, naming the cause, when its closed-port probe hangs past 1 s through an injected probe address, and for each of a listed swap and a missing `wsl.conf` through injected probe paths, while Septim's `9p` mount of `drivers`, which has no drive letter, a swap list with no swap and Septim's `wsl.conf` pass; every probe content is a recording.
 - Stand-ins: a `tier0` test runs the production readers over every recording of `/proc/swaps`, `/proc/mounts`, `wsl.conf` and `apt-get`;
-  a `tier1` contract test compares a swap entry's presence and each mount's type and source, read from this host's real `/proc/swaps` and `/proc/mounts`, with the recordings;
-  a `tier1` contract test runs the real `apt-get -s install` of a package the sources lack, unprivileged, and compares its exit code and the package it names with the recording.
+  a `tier1` contract test runs the production readers over this host's real `/proc/swaps` and `/proc/mounts` and finds the fields they read where the recordings have them;
+  a `tier1` contract test runs the real `apt-get update`, unprivileged in a user and mount namespace against a `file:` source, and the real `apt-get -s install` of a package the sources lack, and compares each one's exit code and the output the installer reads with its recording.
 - D10, D12: a `tier1` test runs a tier over a fixture module with an uncommitted edit and an untracked file on the farm; the tests see both, a file the test writes into the tree is reported as a stray file by the farm and not by a local check, the runner's own files are not, and the run directory is gone after the result.
-- D10: a `tier1` test shows the server sweeps a leftover run directory at start, that a start finding the RAM root already mounted keeps one mount and sweeps the leftover run directory in it, through the RAM root seam, and that the server answers busy when free space is still under its floor after a trim.
-- D11: a `tier1` test shows a command in a farm run cannot connect to a listener on a non-loopback address of the host, can connect on loopback, cannot connect to a unix socket the test creates at an injected masked path and sees each masked path empty, cannot write to a directory of the root filesystem that the test's user can write outside the run, cannot write to a second disk-backed or injected writable mount, such as the test directory the non-root mode bind-mounts at an injected read-only path, can write to its run directory and each mask, cannot create an `AF_VSOCK` socket, sees `HOME`, `TMPDIR` and `GOCACHE` under the run's RAM directory even when the tier env sets `HOME` and `GOCACHE`, has a `TMPDIR` that is an `internal/lymtemp` run directory, has `RLIMIT_CORE` 1, has the test-cache-off flag and `-mod=readonly` in `GOFLAGS`, carries a run marker other than the caller's, and does not see a variable set only in the caller's session environment.
+- D10: a `tier1` test shows the server sweeps a leftover run directory at start, that a start finding the RAM root already mounted keeps one mount and sweeps the leftover run directory in it, on a real tmpfs the server mounted in its user namespace, and that the server answers busy when free space is still under its floor after a trim.
+- D11: a `tier1` test shows a command in a farm run cannot connect to a listener on a non-loopback address of the host, can connect on loopback, cannot connect to a unix socket the test creates at an injected masked path and sees each masked path empty, cannot write to a directory of the root filesystem that the test's user can write outside the run, cannot write to a second disk-backed or injected writable mount, such as the test directory the non-root mode bind-mounts at an injected read-only path, can write to its run directory and each mask, cannot create an `AF_VSOCK` socket, sees `HOME`, `TMPDIR` and `GOCACHE` under the run's RAM directory even when the tier env sets `HOME` and `GOCACHE`, has a `TMPDIR` that is an `internal/lymtemp` run directory, has `RLIMIT_CORE` 1, which still reads 1 after a command sets it to 0 and exits 0, has the test-cache-off flag and `-mod=readonly` in `GOFLAGS`, carries a run marker other than the caller's, and does not see a variable set only in the caller's session environment;
+  the runner starts while the old `/proc` holds a submount, such as Neve's `binfmt_misc` mount at `/proc/sys/fs/binfmt_misc`.
 - D12: a `tier1` test shows a farm run's output and failure report match those of the same tier run locally over the same fixture, that the prebuilt binary's build identity carries the caller's revision and modified flag, that a runner whose input closes ends its process tree, that a tier `dir` inside the worktree is rewritten under the run's tree, and that a farm run of a package whose command lacks its tier tag fails as it does locally.
 - D13: a `tier0` test pins the trim's choice of files by last use, its target, and that it skips a binary in use; a `tier1` test shows a grant over the bound waits for active runs and trims before granting, that a module the farm lacks is sent and the build succeeds with `GOPROXY` on the file proxy, that a module missing from the caller's cache is downloaded and sent, and that a module the caller cannot get runs the tier locally.
 - D14: a `tier0` test pins the farm queue's order by priority then arrival, `slots: all` and a slot count above the farm's both taking every farm slot, and the release of a grant that reaches a cancelled request; a `tier1` test kills a gate client mid-run and shows the farm ends its runner, and that a process which left the runner's process group is gone, before granting the slot again.
@@ -486,4 +516,4 @@ Rationale: Replaces the Auto-mode assumption that the operator records these on 
 ## PATTERN changes
 
 - `PATTERN-cli-cobra` — changes: Adding or wiring a CLI module: a cobra subtree under one root in `cmd/lym/main.go`; standalone wiring only through `internal/cliwire`; the farm server `cmd/lymfarm` (new) is the one other program. (test)
-- `PATTERN-gate-farm` — adds: Sending a gate tier run to a farm: only via `farmlisten` and `farmserve` over `farmwire`, dialling out; only the tree, excludes, tier env, commands, guard settings and caller builds, toolchain and modules travel; a run stays in RAM and loopback-only, `/run` masked, vsock refused. (test)
+- `PATTERN-gate-farm` — adds: Sending a gate tier run to a farm: only via `farmlisten` and `farmserve` over `farmwire`, dialling out; of the caller's files only the tree, excludes, builds, toolchain and modules travel, beside run settings; a run stays in RAM and loopback-only, `/run` masked, vsock refused. (test)

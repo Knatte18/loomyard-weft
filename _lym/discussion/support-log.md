@@ -93,6 +93,8 @@ The lenses reviewed the first draft, before the parent decision of turn 4 and th
 - **A shortcut target that carries the pairing.** The shortcut dialog's Target field was taken to hold 260 characters (Windows' `MAX_PATH`), unverified, since Neve has no Windows to check it on.
   A loader target that carried the token, a start script's digest and three candidates and fetched the script over `/dev/tcp` measured 376 characters, and about 280 with one candidate, a truncated digest and a base64 token, so the pairing cannot travel in the target.
 - **Refusing a start while the `WSLInterop` binfmt entry exists.** WSL2 may register it for the whole VM whatever the distro sets, so a Septim set up as D19 says could never start the farm; D9 reads `wsl.conf` instead.
+- **Refusing a run's `RLIMIT_CORE` change with `EPERM`.** A test script that runs `ulimit -c 0` would fail; errno 0 skips the call and keeps the limit at 1 (D11).
+- **A RAM root seam answering recorded mount-table lines.** A recording names the mount point it was taken at, which a test may cut but not rewrite, while the non-root mode keeps its RAM root in a directory the test names; a tmpfs mounts for real inside an unprivileged user namespace.
 
 ## Review rounds
 
