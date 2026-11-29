@@ -1,0 +1,1994 @@
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index 33341add0..38c00a3bb 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -69,6 +69,8 @@ It carries `state: "running"`, empty `history`, and a `product` with only `slug`
+     {"producer": "Preflight", "outcome": "done", "output": "", "at": "2026-07-17T10:01:30Z"}
+     // a reroute entry also carries "routed_to": "<target row>"; so does a Stuck entry whose on_stuck edge bounced the run
+     // the Stuck entry of a reroute-cap halt carries "reroute_capped": true
++    // a Stuck entry whose producer named a cause carries "stuck_cause": "gate-attempts" or "session-timeout",
++    // omitted otherwise, and two halts fold into one entry only when their causes match
+     // an entry of a row inside a block carries "block": "<block path>", omitted outside every block
+     // the block path is the enclosing block rows' names joined by "/"
+   ],
+diff --git a/contracts/stencils/friction/friction-template-reflection.md b/contracts/stencils/friction/friction-template-reflection.md
+index 55d8cdbd8..6a1da70d0 100644
+--- a/contracts/stencils/friction/friction-template-reflection.md
++++ b/contracts/stencils/friction/friction-template-reflection.md
+@@ -49,8 +49,9 @@ A `build-skew` halt is dropped too: the run's lym was older than a board stencil
+ which is a binary to update and not a lym defect;
+ the driver hands such a run to a fresh driver when a newer build is on disk.
+ A `transient-stop` halt is dropped too: an infrastructure failure that lym classed transient, which a re-step can clear.
+-A step loop re-steps it once.
+-The Go driver re-steps only a git-transport or GitHub API stop with waits, for as long as it stays network-class.
++A step loop re-steps it once, except a board-claim, agent-start, strand-lost or fixer-fork failure of a Go-driven run.
++The Go driver settles those within its bound.
++It re-steps a git-transport or GitHub API stop with waits, for as long as it stays network-class.
+ It sends every other class to the tackler;
+ the prompt-driven driver repairs what outlasts the loop's re-step under its repair cap.
+ File one only when the notes show such halts at one row that the re-steps never cleared,
+diff --git a/internal/battencli/arm.go b/internal/battencli/arm.go
+index d6b3febc4..a4ec11595 100644
+--- a/internal/battencli/arm.go
++++ b/internal/battencli/arm.go
+@@ -490,6 +490,8 @@ func battenLoopSpec(location *lymcwd.Location, slug string) shedverbs.LoopSpec {
+ 		TraceFiles:    func(traceID string) ([]string, error) { return logger.TraceFilesFor(logger.TraceDir(), traceID) },
+ 		LoopTraceFile: logger.TraceFile,
+ 		Executable:    executable,
++		// Batten's own run is always Go-driven.
++		LeavesToDriver: shedengine.TransientClass.DriverBounded,
+ 		OnStart: func() {
+ 			if err := runproc.Register(fabriclayout.RunProcDir(location.HubPath), slug, runproc.SelfRecord(runproc.RoleLoop)); err != nil {
+ 				logger.Warn("battencli: could not register the loop process", "slug", slug, "error", err.Error())
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index 1c5225a99..28cf1d933 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/arbiterstop"
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
+ 	"github.com/Knatte18/loomyard/internal/battenshed"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+@@ -378,6 +379,11 @@ func (c *battenCLI) driverDepsFor() (sheddriver.Deps, error) {
+ 			_, err := shedengine.RecordHaltFacts(c.shedPaths.StatusPath, c.shedPaths.StatusLockPath, index, row, facts)
+ 			return err
+ 		},
++		// Worktree-Create's board claim is the one board push a batten row makes, and a refused one is synced before its re-step.
++		BoardSync: func() error {
++			skip := boardengine.ApplySkipEnv(boardengine.Config{})
++			return boardengine.Sync(fabriclayout.BoardDir(location.HubPath), skip.SkipGit, skip.SkipPush)
++		},
+ 	}, nil
+ }
+ 
+diff --git a/internal/battencli/driverdeps_test.go b/internal/battencli/driverdeps_test.go
+index dea00b61f..a9ae4304c 100644
+--- a/internal/battencli/driverdeps_test.go
++++ b/internal/battencli/driverdeps_test.go
+@@ -77,6 +77,7 @@ func TestBattenDriverDeps(t *testing.T) {
+ 		"CommitRecords":         deps.CommitRecords != nil,
+ 		"Arbiter":               deps.Arbiter != nil,
+ 		"Now":                   deps.Now != nil,
++		"BoardSync":             deps.BoardSync != nil,
+ 		"HandBack.Notify":       deps.HandBack.Notify != nil,
+ 		"HandBack.OrchRecorded": deps.HandBack.OrchRecorded != nil,
+ 		"HandBack.Park":         deps.HandBack.Park != nil,
+@@ -88,6 +89,10 @@ func TestBattenDriverDeps(t *testing.T) {
+ 		}
+ 	}
+ 
++	if leaves := battenLoopSpec(c.location, c.slug).LeavesToDriver; leaves == nil || !leaves(shedengine.TransientBoardClaim) {
++		t.Error("battenLoopSpec() leaves a refused board claim to the loop's re-step; want it left to the driver")
++	}
++
+ 	if pending, err := deps.Arbiter.EscalationPending(battenrecipe.NameRunShed); pending || err != nil {
+ 		t.Errorf("Arbiter.EscalationPending() = (%v, %v); want (false, nil), since a batten stop never awaits a review escalation", pending, err)
+ 	}
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index ec1f31060..a6d658440 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -287,7 +287,7 @@ func (b *Board) SetStatusPushed(slug string, status *string) error {
+ 	default:
+ 		return fmt.Errorf("board: the status write was refused, since the board could not be brought up to date: %s", result.SkipDetail)
+ 	}
+-	return pushOwnerCommit(bolt, opts, rec, time.Sleep)
++	return pushOwnerCommit(bolt, opts, rec, time.Sleep, false)
+ }
+ 
+ // SetRunStatus sets status on the entry slug under the write lock.
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index c0d2a4bc6..8c19140f7 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -33,6 +33,11 @@ const ownerPushRetryWait = time.Second
+ // Callers match it with errors.Is.
+ var ErrOwnerOriginUnreachable = errors.New("board: origin is unreachable, so the owner write was not pushed")
+ 
++// ErrClaimPushRefused is returned, wrapped, by a claim write committed locally and not pushed.
++// Origin refused the push over a moved ref, or the push stayed deferred, as under a held board lock.
++// A sync of the board and a retry of the claim can clear it; callers match it with errors.Is.
++var ErrClaimPushRefused = errors.New("board: the claim was committed and its push was refused")
++
+ // PullBolt brings the Bolt at boardDir level with its upstream through a pull-first write of nothing.
+ // BOARD_SKIP_GIT and BOARD_SKIP_PUSH skip the pull, as they skip the owner write's.
+ // An unreachable origin returns an error wrapping ErrOwnerOriginUnreachable.
+@@ -122,6 +127,8 @@ type OwnerWrite struct {
+ // An unreachable origin returns ErrOwnerOriginUnreachable, wrapped with its detail.
+ // A pull that cannot bring the board up to date is refused with an error naming the way forward.
+ // A push that stays deferred is refused the same way.
++// A claim push that origin refuses over a moved ref, or that a held lock keeps deferred, returns ErrClaimPushRefused.
++// That error is wrapped with the push's error.
+ // BOARD_SKIP_GIT writes board.json with no pull, commit or push, and BOARD_SKIP_PUSH commits with no pull or push.
+ func SetOwners(boardDir string, req OwnerRequest) (OwnerWrite, error) {
+ 	if req.Machine == "" {
+@@ -184,7 +191,7 @@ func SetOwners(boardDir string, req OwnerRequest) (OwnerWrite, error) {
+ 		if sleep == nil {
+ 			sleep = time.Sleep
+ 		}
+-		if err := pushOwnerCommit(bolt, opts, rec, sleep); err != nil {
++		if err := pushOwnerCommit(bolt, opts, rec, sleep, req.Claim != ""); err != nil {
+ 			return OwnerWrite{}, err
+ 		}
+ 	}
+@@ -356,14 +363,20 @@ func renderOwnerWrite(boardDir string, tasks []Task, primeOwner string) ([]strin
+ // When a held lock deferred the first push, it pushes once more after sleep.
+ // An unreachable origin is ErrOwnerOriginUnreachable wrapped with the push's error,
+ // and any other failed push is returned wrapped with its way forward.
+-func pushOwnerCommit(bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec *fabricengine.Mutations, sleep func(time.Duration)) error {
++// For a claim, a push rejected over a moved ref and one still deferred also wrap ErrClaimPushRefused.
++func pushOwnerCommit(bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec *fabricengine.Mutations, sleep func(time.Duration), claim bool) error {
+ 	for attempt := 1; ; attempt++ {
+ 		if err := bolt.PushRecorded(opts, rec); err != nil {
+ 			var failed *fabricengine.PushFailedError
+-			if errors.As(err, &failed) && failed.Record.Class == fabriclayout.PushFailureTransport {
++			classified := errors.As(err, &failed)
++			if classified && failed.Record.Class == fabriclayout.PushFailureTransport {
+ 				return fmt.Errorf("%w: %w", ErrOwnerOriginUnreachable, err)
+ 			}
+-			return fmt.Errorf("board: the commit was kept locally and not pushed: %w", err)
++			kept := fmt.Errorf("board: the commit was kept locally and not pushed: %w", err)
++			if claim && classified && failed.Record.Class == fabriclayout.PushFailureNotFastForward {
++				return fmt.Errorf("%w: %w", ErrClaimPushRefused, kept)
++			}
++			return kept
+ 		}
+ 		ahead, err := bolt.HasUnpushed()
+ 		if err != nil {
+@@ -373,7 +386,11 @@ func pushOwnerCommit(bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec
+ 			return nil
+ 		}
+ 		if attempt == 2 {
+-			return errors.New("board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb")
++			deferred := errors.New("board: a held board lock deferred the push of the commit, and the board is still ahead of origin: run `lym board sync`, then re-run the verb")
++			if claim {
++				return fmt.Errorf("%w: %w", ErrClaimPushRefused, deferred)
++			}
++			return deferred
+ 		}
+ 		sleep(ownerPushRetryWait)
+ 	}
+diff --git a/internal/boardengine/ownerset_integration_test.go b/internal/boardengine/ownerset_integration_test.go
+index bc9c9911a..233b1f88e 100644
+--- a/internal/boardengine/ownerset_integration_test.go
++++ b/internal/boardengine/ownerset_integration_test.go
+@@ -319,9 +319,13 @@ func TestSetOwners(t *testing.T) {
+ 	refusals := []struct {
+ 		name string
+ 		// setup runs after the fixture is built and before SetOwners, and may return a BeforePush.
+-		setup      func(t *testing.T, f *ownerFixture) (beforePush func())
+-		machine    string
+-		wantIs     error
++		setup   func(t *testing.T, f *ownerFixture) (beforePush func())
++		machine string
++		// claim makes the write a claim.
++		claim  bool
++		wantIs error
++		// wantNotIs is an error the refusal must not match.
++		wantNotIs  error
+ 		wantSubstr string
+ 		// wantKept requires the owner commit to stay in the local board, ahead of origin.
+ 		wantKept bool
+@@ -353,6 +357,18 @@ func TestSetOwners(t *testing.T) {
+ 			wantKept:    true,
+ 			wantBackoff: []time.Duration{time.Second, 2 * time.Second, 4 * time.Second},
+ 		},
++		{
++			name: "ClaimTransportFailureAtPush",
++			setup: func(t *testing.T, f *ownerFixture) func() {
++				return func() { gitkit.Git(t, f.boardDir, "remote", "set-url", "origin", unreachableOrigin) }
++			},
++			machine:     "neve",
++			claim:       true,
++			wantIs:      ErrOwnerOriginUnreachable,
++			wantNotIs:   ErrClaimPushRefused,
++			wantKept:    true,
++			wantBackoff: []time.Duration{time.Second, 2 * time.Second, 4 * time.Second},
++		},
+ 		{
+ 			name: "DivergedPull",
+ 			setup: func(t *testing.T, f *ownerFixture) func() {
+@@ -390,7 +406,13 @@ func TestSetOwners(t *testing.T) {
+ 			var delays []time.Duration
+ 			recordDelay := func(delay time.Duration) { delays = append(delays, delay) }
+ 			req := OwnerRequest{Machine: tt.machine, Slugs: []string{"beamer"}, BeforePush: beforePush, Sleep: failOnSleep(t), BackoffSleep: recordDelay}
++			if tt.claim {
++				req.Claim = RunStatus("running", "Worktree-Create")
++			}
+ 			got, err := SetOwners(f.boardDir, req)
++			if tt.wantNotIs != nil && errors.Is(err, tt.wantNotIs) {
++				t.Errorf("SetOwners() error = %v; want it not to match %v", err, tt.wantNotIs)
++			}
+ 			if !slices.Equal(delays, tt.wantBackoff) {
+ 				t.Errorf("SetOwners() backoff delays = %v; want %v", delays, tt.wantBackoff)
+ 			}
+@@ -574,13 +596,36 @@ func TestSetOwners(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("Refusal_ClaimRejectedOverAMovedRef", func(t *testing.T) {
++		t.Parallel()
++		f := newOwnerFixture(t, "neve")
++
++		_, err := SetOwners(f.boardDir, OwnerRequest{
++			Machine: "neve", Slugs: []string{"beamer"}, Claim: RunStatus("running", "Worktree-Create"),
++			Sleep: failOnSleep(t), BackoffSleep: func(time.Duration) {},
++			// Both sides change one file, so the replay of the rejected push conflicts.
++			BeforePush: func() {
++				gitkit.CommitFile(t, f.boardDir, "notes/c.md", "mine\n", "local note")
++				gitkit.CommitFile(t, f.otherDir, "notes/c.md", "theirs\n", "other note")
++				gitkit.Git(t, f.otherDir, "push", "origin", "main")
++			},
++		})
++
++		if !errors.Is(err, ErrClaimPushRefused) {
++			t.Errorf("SetOwners() error = %v; want it to match %v", err, ErrClaimPushRefused)
++		}
++	})
++
+ 	deferrals := []struct {
+ 		name string
+ 		// releaseOnSleep releases the held board lock on the first wait, so the retried push lands.
+ 		releaseOnSleep bool
++		// claim makes the write a claim.
++		claim bool
+ 	}{
+ 		{name: "RetriedPushLands", releaseOnSleep: true},
+-		{name: "PushStillAheadIsRefused", releaseOnSleep: false},
++		{name: "PushStillAheadIsRefused"},
++		{name: "ClaimPushStillAheadIsRefused", claim: true},
+ 	}
+ 	for _, tt := range deferrals {
+ 		t.Run("DeferredPush_"+tt.name, func(t *testing.T) {
+@@ -626,6 +671,9 @@ func TestSetOwners(t *testing.T) {
+ 				},
+ 			}
+ 
++			if tt.claim {
++				req.Claim = RunStatus("running", "Worktree-Create")
++			}
+ 			got, err := SetOwners(f.boardDir, req)
+ 			if len(waits) != 1 || waits[0] != time.Second {
+ 				t.Errorf("SetOwners() waited %v; want one wait of %v", waits, time.Second)
+@@ -634,6 +682,9 @@ func TestSetOwners(t *testing.T) {
+ 				if err == nil || !strings.Contains(err.Error(), "lym board sync") {
+ 					t.Fatalf("SetOwners() error = %v; want a refusal naming `lym board sync`", err)
+ 				}
++				if errors.Is(err, ErrClaimPushRefused) != tt.claim {
++					t.Errorf("SetOwners() error = %v matches %v: %v; want %v", err, ErrClaimPushRefused, !tt.claim, tt.claim)
++				}
+ 				return
+ 			}
+ 			if err != nil {
+diff --git a/internal/boardengine/registrysetter.go b/internal/boardengine/registrysetter.go
+index 9d88f97b3..9061cdb26 100644
+--- a/internal/boardengine/registrysetter.go
++++ b/internal/boardengine/registrysetter.go
+@@ -189,5 +189,5 @@ func commitBoardWriteAndPush(boardDir, message string, write func() ([]string, e
+ 	if beforePush != nil {
+ 		beforePush()
+ 	}
+-	return pushOwnerCommit(bolt, opts, rec, time.Sleep)
++	return pushOwnerCommit(bolt, opts, rec, time.Sleep, false)
+ }
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index c4d2a4fdb..d7e876816 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -15,8 +15,9 @@
+ // the driver hands such a run to a fresh driver when a newer build is on disk.
+ // A failed halt whose status records a transient class carries `transient-stop`:
+ // an infrastructure failure classed transient, which a re-step can clear and which is no producer defect.
+-// A step loop re-steps it once.
+-// The Go driver re-steps only a git-transport or GitHub API stop with waits, for as long as it stays network-class.
++// A step loop re-steps it once, except a board-claim, agent-start, strand-lost or fixer-fork failure of a Go-driven run.
++// The Go driver settles those within its bound.
++// It re-steps a git-transport or GitHub API stop with waits, for as long as it stays network-class.
+ // It sends every other class to the tackler;
+ // the prompt-driven driver repairs what outlasts the loop's re-step under its repair cap.
+ //
+diff --git a/internal/loomcli/looparm.go b/internal/loomcli/looparm.go
+index 6d6cee5b3..0d2ff80a1 100644
+--- a/internal/loomcli/looparm.go
++++ b/internal/loomcli/looparm.go
+@@ -59,6 +59,15 @@ func loopSpecFor(loc *lymcwd.Location, runID, executable string, idle time.Durat
+ 		IdleTimeout:   idle,
+ 		Activity:      activity,
+ 		OnStart:       func() { registerRunProcess(loc, loc.WorktreeName, runproc.RoleLoop) },
++		// Only a Go-driven run has a rule table to settle these; a prompt-driven one keeps the loop's re-step.
++		LeavesToDriver: func(class shedengine.TransientClass) bool {
++			seed, found, err := shedrun.ReadSeed(loc, runID)
++			if err != nil {
++				logger.Warn("loom: the run's seed is unreadable, so the loop re-steps a transient failure itself", "run", runID, "error", err.Error())
++				return false
++			}
++			return found && seed.Driver == shedrun.DriverGo && class.DriverBounded()
++		},
+ 		Pause: func(now time.Time) (pauserecord.Coverage, error) {
+ 			geometry, err := hubgeom.PauseGeometry(loc)
+ 			if err != nil {
+diff --git a/internal/loomcli/looparm_test.go b/internal/loomcli/looparm_test.go
+index a831ffcb0..ddab81222 100644
+--- a/internal/loomcli/looparm_test.go
++++ b/internal/loomcli/looparm_test.go
+@@ -13,6 +13,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+@@ -70,6 +72,41 @@ func TestRegisterRunProcess(t *testing.T) {
+ 	}
+ }
+ 
++// TestLoopSpec_LeavesBoundedClassesToAGoDriverOnly pins which transient failures the loop does not re-step.
++// The answer depends on the run's seeded driver.
++func TestLoopSpec_LeavesBoundedClassesToAGoDriverOnly(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		driver string
++		class  shedengine.TransientClass
++		want   bool
++	}{
++		{name: "a bounded class under the Go driver", driver: shedrun.DriverGo, class: shedengine.TransientAgentStart, want: true},
++		{name: "another class under the Go driver", driver: shedrun.DriverGo, class: shedengine.TransientGitTransport},
++		{name: "a bounded class under the prompt driver", driver: shedrun.DriverLLM, class: shedengine.TransientAgentStart},
++		{name: "an unseeded run", class: shedengine.TransientAgentStart},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			loc := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "slug-1", AnchorRel: "."}
++			if tt.driver != "" {
++				if err := shedrun.WriteSeed(loc, shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeTapestry, Driver: tt.driver}); err != nil {
++					t.Fatalf("WriteSeed() = %v; want nil", err)
++				}
++			}
++
++			got := loopSpecFor(loc, shedrun.SelfRunID, "", 0, nil).LeavesToDriver(tt.class)
++
++			if got != tt.want {
++				t.Errorf("LeavesToDriver(%q) = %v; want %v", tt.class, got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestStepRunsNote_StopsTheStepsRunsAndNamesTheRest(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	type stopFunc = func(shuttleengine.StepTie) (shuttleengine.StepStopReport, error)
+diff --git a/internal/loomengine/anomaly.go b/internal/loomengine/anomaly.go
+index f56de6c8b..6c9ffdb42 100644
+--- a/internal/loomengine/anomaly.go
++++ b/internal/loomengine/anomaly.go
+@@ -33,8 +33,9 @@ const (
+ 	AnomalyBuildSkew AnomalyKind = "build-skew"
+ 	// AnomalyTransientStop marks a failed halt whose error carries a transient class:
+ 	// an infrastructure failure classed transient, which a re-step can clear, so no producer is at fault.
+-	// A step loop re-steps it once.
+-	// The Go driver re-steps only a git-transport or GitHub API stop with waits, for as long as it stays network-class.
++	// A step loop re-steps it once, except a board-claim, agent-start, strand-lost or fixer-fork failure of a Go-driven run.
++	// The Go driver settles those within its bound.
++	// It re-steps a git-transport or GitHub API stop with waits, for as long as it stays network-class.
+ 	// It sends every other class to the tackler;
+ 	// the prompt-driven driver repairs what outlasts the loop's re-step under its repair cap.
+ 	AnomalyTransientStop AnomalyKind = "transient-stop"
+diff --git a/internal/shedadapters/burlerfix.go b/internal/shedadapters/burlerfix.go
+index 4feaa307a..44c6a59b5 100644
+--- a/internal/shedadapters/burlerfix.go
++++ b/internal/shedadapters/burlerfix.go
+@@ -388,7 +388,7 @@ func (p *BurlerFixProducer) errorExit(ctx context.Context, round int, token, ver
+ // It serves a spawned, a resumed and a skipped fix alike.
+ //
+ // A failed fixer gate archives the review, fixer report and acceptance record.
+-// It returns a counted Stuck with an empty Path, plus the gate's reason and attempts.
++// It returns a counted Stuck with an empty Path, plus the gate's reason and attempts and the gate-attempts cause.
+ // The Bouncer's next round then reviews afresh; a gate exhaustion is a determinate verdict, so it consumes no retry.
+ // Otherwise it merges the fix half's usage, and a twill fixer's lenses and fork count, into the round's usage record.
+ // It then returns Stuck with the review as Path and BudgetExempt set.
+@@ -400,7 +400,7 @@ func (p *BurlerFixProducer) fixedExit(ctx context.Context, round int, result bur
+ 			return "", shedengine.OutputPointer{}, cerr
+ 		}
+ 		logger.Warn("shedadapters: burler fix's gate did not pass", "producer", p.name, "engine", burlerFixEngineLabel, "round", round, "attempts", result.Gate.Attempts, "findingsPath", result.Gate.FindingsPath)
+-		return shedengine.Stuck, shedengine.OutputPointer{GateAttempts: gateAttemptsPointer(result.Gate), GateSpans: gateSpansOf(result.Gate), Reason: gateFailedReason(result.Gate, p.gateFindingsPath)}, nil
++		return shedengine.Stuck, shedengine.OutputPointer{GateAttempts: gateAttemptsPointer(result.Gate), GateSpans: gateSpansOf(result.Gate), Reason: gateFailedReason(result.Gate, p.gateFindingsPath), StuckCause: shedengine.StuckGateAttempts}, nil
+ 	}
+ 	if cerr := cancelErr(ctx, p.name, burlerFixEngineLabel); cerr != nil {
+ 		return "", shedengine.OutputPointer{}, cerr
+diff --git a/internal/shedadapters/burlerfix_test.go b/internal/shedadapters/burlerfix_test.go
+index f53df7ba5..987b17dcb 100644
+--- a/internal/shedadapters/burlerfix_test.go
++++ b/internal/shedadapters/burlerfix_test.go
+@@ -440,6 +440,9 @@ func TestBurlerFixProducer_Call_GateFailedAndChangedReviewArchiveTheWholeRound(t
+ 				if err != nil || outcome != shedengine.Stuck || ptr.Path != "" || ptr.BudgetExempt || ptr.Reason != wantReason || ptr.GateAttempts == nil || *ptr.GateAttempts != 3 {
+ 					t.Errorf("Call() = %q, %+v, %v; want a counted Stuck with an empty Path, reason %q and 3 attempts", outcome, ptr, err, wantReason)
+ 				}
++				if ptr.StuckCause != shedengine.StuckGateAttempts {
++					t.Errorf("Call() pointer StuckCause = %q; want %q", ptr.StuckCause, shedengine.StuckGateAttempts)
++				}
+ 				if tt.name == "a failed gate" {
+ 					wantSpans := []shedengine.GateSpan{{Gate: "verify", Kind: shedengine.GateSpanKindGate, Start: "2026-08-16T15:00:00Z", End: "2026-08-16T15:00:03Z"}}
+ 					if !reflect.DeepEqual(ptr.GateSpans, wantSpans) {
+diff --git a/internal/shedadapters/multillm.go b/internal/shedadapters/multillm.go
+index 60f0f8302..a4ddbad6c 100644
+--- a/internal/shedadapters/multillm.go
++++ b/internal/shedadapters/multillm.go
+@@ -40,6 +40,8 @@ var _ SeatRunner = (*seatengine.Engine)(nil)
+ // An advisor's result is logged only, since an advisor's death weakens nothing the chair decided;
+ // a writer that ended the step decides it instead.
+ // A chair that started and timed out is Stuck, not an error, so the run halts blocked with a reason that can be resumed.
++// Such a Stuck names the session-timeout cause.
++// A Stuck for a gate that ran out of attempts names the gate-attempts cause.
+ type MultiLLMProducer struct {
+ 	name  string
+ 	table seatengine.Table
+@@ -189,7 +191,7 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ 				return "", shedengine.OutputPointer{}, cerr
+ 			}
+ 			logger.Warn("shedadapters: chair's gate did not pass", "producer", p.name, "engine", multiLLMEngineLabel, "attempts", chair.Gate.Attempts, "findingsPath", chair.Gate.FindingsPath, "sessionID", chair.SessionID, "strandGUID", chair.StrandGUID)
+-			return shedengine.Stuck, shedengine.OutputPointer{Path: result.ChairOutputs[0], GateAttempts: gateAttemptsPointer(chair.Gate), GateSpans: gateSpansOf(chair.Gate), Reason: gateFailedReason(chair.Gate, p.gateFindingsPath)}, nil
++			return shedengine.Stuck, shedengine.OutputPointer{Path: result.ChairOutputs[0], GateAttempts: gateAttemptsPointer(chair.Gate), GateSpans: gateSpansOf(chair.Gate), Reason: gateFailedReason(chair.Gate, p.gateFindingsPath), StuckCause: shedengine.StuckGateAttempts}, nil
+ 		}
+ 		return shedengine.Done, shedengine.OutputPointer{Path: result.ChairOutputs[0], GateAttempts: gateAttemptsPointer(chair.Gate), GateSpans: gateSpansOf(chair.Gate)}, nil
+ 
+@@ -208,7 +210,7 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): shuttle run outcome %s: %w", p.name, multiLLMEngineLabel, chair.Outcome, shuttleengine.ErrAgentDied)
+ 		}
+ 		reason := fmt.Sprintf("%s (%s): the chair's session timed out and was stopped; %s; %s", p.name, multiLLMEngineLabel, timeoutDetail(chair, table.Chair().Timeout, table.Timeout), timeoutWayForward)
+-		return shedengine.Stuck, shedengine.OutputPointer{GateAttempts: gateAttemptsPointer(chair.Gate), GateSpans: gateSpansOf(chair.Gate), Reason: reason}, nil
++		return shedengine.Stuck, shedengine.OutputPointer{GateAttempts: gateAttemptsPointer(chair.Gate), GateSpans: gateSpansOf(chair.Gate), Reason: reason, StuckCause: shedengine.StuckSessionTimeout}, nil
+ 
+ 	default:
+ 		if cerr := cancelErr(ctx, p.name, multiLLMEngineLabel); cerr != nil {
+@@ -261,6 +263,7 @@ func timeoutDetail(run shuttleengine.Result, seatTimeout, tableTimeout time.Dura
+ // A timeout, a failed gate, an Accept error, and a writer lost at resume with its outputs missing are Stuck.
+ // The pointer is the seat's first output, so the part's files are committed.
+ // The reason names the seat and its part; a timeout's reason adds the elapsed time, the limit and the last session state.
++// A timeout names the session-timeout cause and a failed gate the gate-attempts cause.
+ // Any other end is an error naming the writer and its outcome.
+ // A cancelled context returns the context error first: no writer end is a success.
+ func (p *MultiLLMProducer) writerExit(ctx context.Context, table seatengine.Table, seat seatengine.SeatResult) (shedengine.Outcome, shedengine.OutputPointer, error) {
+@@ -270,8 +273,8 @@ func (p *MultiLLMProducer) writerExit(ctx context.Context, table seatengine.Tabl
+ 	logger.Warn("shedadapters: writer seat ended the step", "producer", p.name, "engine", multiLLMEngineLabel, "seat", seat.Name, "outcome", seat.Outcome, "startError", seat.StartError, "strandGUID", seat.StrandGUID)
+ 
+ 	label := fmt.Sprintf("writer seat %s of part %s", seat.Name, seat.Name)
+-	stuck := func(reason string, gate *shuttleengine.GateOutcome) (shedengine.Outcome, shedengine.OutputPointer, error) {
+-		return shedengine.Stuck, shedengine.OutputPointer{Path: seat.Outputs[0], GateAttempts: gateAttemptsPointer(gate), GateSpans: gateSpansOf(gate), Reason: reason + "; " + writerResumeWayForward}, nil
++	stuck := func(reason string, gate *shuttleengine.GateOutcome, cause shedengine.StuckCause) (shedengine.Outcome, shedengine.OutputPointer, error) {
++		return shedengine.Stuck, shedengine.OutputPointer{Path: seat.Outputs[0], GateAttempts: gateAttemptsPointer(gate), GateSpans: gateSpansOf(gate), Reason: reason + "; " + writerResumeWayForward, StuckCause: cause}, nil
+ 	}
+ 	gate := seat.Result.Gate
+ 
+@@ -287,13 +290,13 @@ func (p *MultiLLMProducer) writerExit(ctx context.Context, table seatengine.Tabl
+ 				seatTimeout = tableSeat.Timeout
+ 			}
+ 		}
+-		return stuck(label+" timed out; "+timeoutDetail(seat.Result, seatTimeout, table.Timeout), nil)
++		return stuck(label+" timed out; "+timeoutDetail(seat.Result, seatTimeout, table.Timeout), nil, shedengine.StuckSessionTimeout)
+ 	case seat.Outcome == shuttleengine.OutcomeDone && gate != nil && !gate.Passed:
+-		return stuck(label+": "+gateFailedReason(gate, seat.GateFindingsPath), gate)
++		return stuck(label+": "+gateFailedReason(gate, seat.GateFindingsPath), gate, shedengine.StuckGateAttempts)
+ 	case seat.AcceptErr != nil:
+-		return stuck(fmt.Sprintf("%s: its part did not pass the part check: %v", label, seat.AcceptErr), gate)
++		return stuck(fmt.Sprintf("%s: its part did not pass the part check: %v", label, seat.AcceptErr), gate, "")
+ 	case seat.StrandGUID == "" && seat.Outcome == "":
+-		return stuck(label+": its outputs were missing at resume", nil)
++		return stuck(label+": its outputs were missing at resume", nil, "")
+ 	default:
+ 		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %s ended with the unrecognized outcome %q; %s", p.name, multiLLMEngineLabel, label, seat.Outcome, writerResumeWayForward)
+ 	}
+diff --git a/internal/shedadapters/multillm_test.go b/internal/shedadapters/multillm_test.go
+index 7522194ac..fa82abeef 100644
+--- a/internal/shedadapters/multillm_test.go
++++ b/internal/shedadapters/multillm_test.go
+@@ -282,6 +282,8 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 		tableTimeout, chairTimeout time.Duration
+ 		// wantEmptyPath says the Stuck pointer carries no path.
+ 		wantEmptyPath bool
++		// wantCause is the cause the Stuck pointer names.
++		wantCause shedengine.StuckCause
+ 		// wantErr is a substring of the error, and "" means no error.
+ 		wantErr        string
+ 		wantNotStarted bool
+@@ -324,6 +326,7 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			},
+ 			wantReason:   "the gate said no",
+ 			keepFindings: true,
++			wantCause:    shedengine.StuckGateAttempts,
+ 		},
+ 		{
+ 			name:         "done with a failing non-terminal gate keeps its findings in the told file",
+@@ -333,6 +336,7 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			wantReason:   "gate did not pass after 2 attempts; findings: {path}",
+ 			keepFindings: true,
+ 			wantFindings: "the gate's findings",
++			wantCause:    shedengine.StuckGateAttempts,
+ 		},
+ 		{
+ 			name:         "done with a passing gate keeps the findings file an earlier halt names",
+@@ -358,6 +362,7 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			wantOutcome:   shedengine.Stuck,
+ 			wantEmptyPath: true,
+ 			wantReason:    "multi (seats): the chair's session timed out and was stopped; elapsed 30m0s, limit 30m0s, last session state idle-stalled (cause interrupted); way forward: run lym loom resume, which starts the row over in a fresh session",
++			wantCause:     shedengine.StuckSessionTimeout,
+ 		},
+ 		{
+ 			name:          "a timeout with no times, no states and no limit reads unknown and none recorded",
+@@ -365,6 +370,7 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			wantOutcome:   shedengine.Stuck,
+ 			wantEmptyPath: true,
+ 			wantReason:    "multi (seats): the chair's session timed out and was stopped; elapsed unknown, limit unknown, last session state none recorded; way forward: run lym loom resume, which starts the row over in a fresh session",
++			wantCause:     shedengine.StuckSessionTimeout,
+ 		},
+ 		{
+ 			name:          "a timeout names the chair seat's own limit over the table's",
+@@ -374,6 +380,7 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			wantOutcome:   shedengine.Stuck,
+ 			wantEmptyPath: true,
+ 			wantReason:    "multi (seats): the chair's session timed out and was stopped; elapsed 45m0s, limit 45m0s, last session state busy; way forward: run lym loom resume, which starts the row over in a fresh session",
++			wantCause:     shedengine.StuckSessionTimeout,
+ 		},
+ 		{name: "a timeout of a chair that never started", result: shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout, NotStarted: true}, wantErr: "shuttle run outcome timeout", wantNotStarted: true},
+ 		{
+@@ -442,7 +449,7 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("Call() error = %v, want nil", err)
+ 			}
+-			want := shedengine.OutputPointer{Path: output, GateAttempts: tt.wantAttempts, GateSpans: tt.wantSpans, Reason: tt.wantReason}
++			want := shedengine.OutputPointer{Path: output, GateAttempts: tt.wantAttempts, GateSpans: tt.wantSpans, Reason: tt.wantReason, StuckCause: tt.wantCause}
+ 			if tt.wantEmptyPath {
+ 				want.Path = ""
+ 			}
+@@ -475,6 +482,8 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 		wantReason   string
+ 		wantAttempts *int
+ 		wantFindings string
++		// wantCause is the cause the Stuck pointer names.
++		wantCause shedengine.StuckCause
+ 		// wantErr is a substring of the error, and "" means a Stuck outcome.
+ 		wantErr        string
+ 		wantNotStarted bool
+@@ -492,6 +501,7 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 			}},
+ 			tableTimeout: 20 * time.Minute,
+ 			wantReason:   label + " timed out; elapsed 20m0s, limit 20m0s, last session state asking (cause question); " + wayForward,
++			wantCause:    shedengine.StuckSessionTimeout,
+ 		},
+ 		{
+ 			name:         "a timeout with no times or states and the seat's own limit",
+@@ -499,6 +509,7 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 			tableTimeout: 20 * time.Minute,
+ 			seatTimeout:  10 * time.Minute,
+ 			wantReason:   label + " timed out; elapsed unknown, limit 10m0s, last session state none recorded; " + wayForward,
++			wantCause:    shedengine.StuckSessionTimeout,
+ 		},
+ 		{
+ 			name:         "a failed gate keeps its findings in the seat's file",
+@@ -506,6 +517,7 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 			wantReason:   label + ": gate did not pass after 2 attempts; findings: {path}; " + wayForward,
+ 			wantAttempts: &two,
+ 			wantFindings: "the part's findings",
++			wantCause:    shedengine.StuckGateAttempts,
+ 		},
+ 		{name: "an accept error", seat: seatengine.SeatResult{StrandGUID: "guid", Outcome: shuttleengine.OutcomeDone, AcceptErr: acceptErr}, wantReason: label + ": its part did not pass the part check: handle-dangling; " + wayForward},
+ 		{name: "a writer lost at resume with outputs missing", seat: seatengine.SeatResult{}, wantReason: label + ": its outputs were missing at resume; " + wayForward},
+@@ -558,7 +570,7 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("Call() error = %v, want nil", err)
+ 			}
+-			want := shedengine.OutputPointer{Path: writerOutput, GateAttempts: tt.wantAttempts, Reason: strings.ReplaceAll(tt.wantReason, "{path}", findingsPath)}
++			want := shedengine.OutputPointer{Path: writerOutput, GateAttempts: tt.wantAttempts, Reason: strings.ReplaceAll(tt.wantReason, "{path}", findingsPath), StuckCause: tt.wantCause}
+ 			if outcome != shedengine.Stuck || !reflect.DeepEqual(pointer, want) {
+ 				t.Errorf("Call() = %q, %+v, want %q, %+v", outcome, pointer, shedengine.Stuck, want)
+ 			}
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index 4e29d3933..192ec2cda 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -30,29 +30,46 @@
+ //   - an ownership error, or an error with no kind: hand back;
+ //   - a paused run: hold, and hand back;
+ //   - a blocked stop the loop's envelope marks `hand_back`, or the told `Deps.HandsBack` check marks: hand back;
+-//   - a blocked stop whose reason starts with the bounce-budget-exhausted or the precondition-unmet prefix: hand back;
++//   - a blocked stop whose reason starts with the bounce-budget-exhausted prefix:
++//     re-step within the settlement table's bound, which grants one more budget, and hand back past it;
++//   - a blocked stop whose reason starts with the precondition-unmet prefix: hand back;
+ //   - an awaiting stop the arbiter would admit: the arbiter decides;
+ //   - an awaiting stop with a parent notice: relay the notice and hand back;
+ //   - any other awaiting stop: hand back;
+ //   - a stop the on-disk build could change, after the last step ran another build:
+ //     hand over to a fresh driver of the on-disk build, once per build;
++//   - a refused board claim, when `Deps.BoardSync` is wired:
++//     sync the board and re-step within the table's bound, and hand back past it;
++//   - an agent that never became ready, a lost strand, a failed fixer spawn or a timed-out session:
++//     start the row's producer afresh within the table's bound, and hand back past it;
++//   - a Stuck after the row's gate attempts ran out: re-step in a fresh producer session within the table's bound,
++//     and hand back past it;
+ //   - a stop an applied tackler resume returned to: the arbiter decides;
+ //   - a blocked stop the told `ArbiterSeam.JudgesFirst` marks: the arbiter decides, with no tackler call;
+ //   - a git transport or GitHub API failure: wait for the remote, then re-step, with no cap on the re-steps;
+-//   - any other transient error that outlived its re-step: the tackler decides;
++//   - any other transient error no earlier row settles: the tackler decides;
+ //   - an interrupted step under the re-invoke policy, below the repair cap: re-step;
+ //   - an interrupted step under the hand-back policy: hand back;
+ //   - a producer, bootstrap or unseeded error, an interrupted step over the repair cap, or a blocked stop:
+ //     the tackler decides;
+ //   - anything else: hand back.
+ //
+-// Only `git-transport` and `github-api` stops are re-stepped with waits, for as long as they stay network-class;
+-// every other class goes to the tackler.
++// Only `git-transport` and `github-api` stops are re-stepped with waits, for as long as they stay network-class.
++// The bounded rows settle their own classes, and every other class goes to the tackler.
+ // The waits start at 15 s, double with each re-step of the stop and stop growing at `Deps.NetworkWaitCeiling`.
+ // While the driver waits one out it keeps a `DriveWait` record at `Deps.WaitRecordPath`.
+-// The landing-halt, budget-exhausted and precondition-unmet rows only hand back; they never resume a run.
++// The landing-halt and precondition-unmet rows only hand back; they never resume a run.
+ // A recipe's told `GotoGuard` rejects a tackler verdict whose goto it refuses or cannot decide.
+ //
++// The bounded rows read no class from other error text.
++// Their sources are the stop's transient class, its halt entry's Stuck cause and the bounce-budget prefix.
++// Their bound is the one `stopclass.Settle` gives for the class, the run's level and `CountAtRow`'s counts.
++// Those counts include the stop itself.
++// The step loop of a Go-driven run re-steps none of the bounded transient classes, so each re-step of one is counted.
++// A re-step within the bound sends the parent no notice.
++// Its settle record carries the class, which the next count at the row reads as one of lym's settles.
++// A stop past the bound is handed back with the table's verdict.
++//
+ // The settle records at `shedrun.SettleRecords` hold one line per action taken at a stop.
+ // The repair cap, the one hand-over per build and the open tackler attempt are counted from them,
+ // so a restarted driver keeps every cap.
+@@ -81,7 +98,7 @@
+ //
+ // The step, status, run-lock, envelope, report, pause, hand-back, tackler, open-attempts and clock seams are required.
+ // The rest are optional, and an unwired one only removes rows or agents from the table, `Wait` excepted:
+-// `Arbiter`, `Arbiter.JudgesFirst`, `HandOver`, `Tamper`, `StartCheck`, `HandsBack` and `Watched`;
++// `Arbiter`, `Arbiter.JudgesFirst`, `HandOver`, `Tamper`, `StartCheck`, `HandsBack`, `Watched` and `BoardSync`;
+ // also `CommitRecords` and `WriteFrictionNote`.
+ // An unwired `Wait` removes no row: the driver then waits on the real clock before a re-step.
+ // A stop a removed row would have caught meets the later rows unchanged.
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index 985554d6a..002ca837c 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -182,6 +182,9 @@ type Deps struct {
+ 	// Such a halt comes from a restore that fails before any row runs.
+ 	// False takes the newest entry as such a halt's own.
+ 	PreconditionHaltsLeaveNoEntry bool
++	// BoardSync brings the board level with origin before the re-step of a refused board claim;
++	// nil removes the board-claim rows, and such a stop meets the later rows.
++	BoardSync func() error
+ }
+ 
+ // ArbiterSeam is the stronger agent a tackler escalation, or a stop only it may judge, goes to.
+@@ -418,6 +421,14 @@ func (d *goDriver) settleStop(ctx context.Context, stop Stop) (attempt string, e
+ 
+ 		switch decision.Action {
+ 		case driveActionRestep:
++			if decision.SyncBoard {
++				if err := d.deps.BoardSync(); err != nil {
++					failed := driveDecision{Rule: "a refused board claim: the board sync failed, hand back"}
++					// The stop report quotes the rules applied, so this one takes the place of the re-step that never happened.
++					d.rules[len(d.rules)-1] = failed.Rule
++					return "", true, d.handBackStop(stop, failed, fmt.Errorf("syncing the board before the re-step: %w", err))
++				}
++			}
+ 			d.settle(stop, shedrun.SettlerGoRule, shedrun.SettleRestep, decision.Rule, "")
+ 			return "", false, nil
+ 		case driveActionTackler, driveActionArbiter:
+@@ -922,6 +933,22 @@ func (d *goDriver) facts(stop Stop) (driveFacts, error) {
+ 			facts.RepairCount = 0
+ 		}
+ 	}
++	facts.BoardSync = d.deps.BoardSync != nil
++	// A blocked stop's cause is on its halt entry, and a bounded class counts the halts the history holds.
++	if key.State == string(shedengine.StateBlocked) || lymClassOf(stop, "") != "" {
++		status, found, err := d.deps.ReadStatus()
++		if err != nil {
++			return driveFacts{}, fmt.Errorf("reading the status for the stop's halt entry: %w", err)
++		}
++		var history []shedengine.HistoryEntry
++		if found {
++			history = status.History
++		}
++		facts.StuckCause = haltCause(stop, history)
++		if class := lymClassOf(stop, facts.StuckCause); class != "" {
++			facts.LymSettles = d.withinLymBound(stop, class, history, records)
++		}
++	}
+ 	_, _, applied, err := d.deps.OpenAttempts(key)
+ 	if err != nil {
+ 		return driveFacts{}, fmt.Errorf("listing the stop's attempts: %w", err)
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index 81cadba0c..e14434564 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -287,9 +288,11 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			wantReportHas: map[int][]string{1: {"paused with no recorded reason"}},
+ 		},
+ 		{
+-			name: "a budget halt hands back with no tackler, arbiter or hand-over call", steps: []func(*testing.T) []byte{budgetHalt}, buildChanged: true, escalation: true,
+-			wantCalls: []string{"step"}, wantActions: []string{shedrun.SettleHandBack}, wantReports: 1, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
+-			wantReportHas: map[int][]string{1: {"only the parent's resume lifts it"}},
++			name:  "a budget halt past the table's bound hands back with no tackler, arbiter or hand-over call",
++			steps: []func(*testing.T) []byte{budgetHalt}, buildChanged: true, escalation: true,
++			settleSeed: []SettleRecord{{StopKey: blockedKey, StopID: "earlier-1", Class: string(stopclass.ClassBounceBudget), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep}},
++			wantCalls:  []string{"step"}, wantActions: []string{shedrun.SettleRestep, shedrun.SettleHandBack}, wantReports: 1, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
++			wantReportHas: map[int][]string{1: {"past the settlement table's bound"}},
+ 		},
+ 		{
+ 			name:  "a tackler resume the consume refuses with a guard refusal on an unmoved run hands back quoting it",
+@@ -488,9 +491,12 @@ func TestGoDriver_Settle(t *testing.T) {
+ 					map[string]any{"state": "blocked", "current_producer": "Build", "history_length": 3})
+ 			}},
+ 			judgesFirst: "Build", watched: true, orchRecorded: true, arbiterReturns: arbiterOutcome("resume", 1),
+-			wantCalls:   []string{"step", "arbiter:", "step:1"},
+-			wantActions: []string{shedrun.SettleSpawn, shedrun.SettleRestep, shedrun.SettleHandBack}, wantSettlers: []string{shedrun.SettlerArbiter, shedrun.SettlerArbiter, shedrun.SettlerParent},
+-			wantReports: 2, wantParked: true, wantNotifies: 0, wantHandBack: true, wantExit: ExitHandBack,
++			// The row's one budget resume is already spent, so the budget halt is handed back by rule.
++			settleSeed:   []SettleRecord{{StopKey: StopKey{CurrentProducer: "Build", HistoryLength: 1, State: "blocked"}, StopID: "earlier-1", Class: string(stopclass.ClassBounceBudget), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep}},
++			wantCalls:    []string{"step", "arbiter:", "step:1"},
++			wantActions:  []string{shedrun.SettleRestep, shedrun.SettleSpawn, shedrun.SettleRestep, shedrun.SettleHandBack},
++			wantSettlers: []string{shedrun.SettlerGoRule, shedrun.SettlerArbiter, shedrun.SettlerArbiter, shedrun.SettlerParent},
++			wantReports:  2, wantParked: true, wantNotifies: 0, wantHandBack: true, wantExit: ExitHandBack,
+ 		},
+ 		{
+ 			name:  "an arbiter hand-on after its own commits names them in the stop report's attempt line",
+diff --git a/internal/sheddriver/driverules.go b/internal/sheddriver/driverules.go
+index 42da686c3..c03618353 100644
+--- a/internal/sheddriver/driverules.go
++++ b/internal/sheddriver/driverules.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
++	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+ // driveRepairCap is how many re-steps of one interrupted stop the driver makes before the tackler is asked.
+@@ -198,6 +199,12 @@ type driveFacts struct {
+ 	ArbiterFirst bool
+ 	// NetworkCeiling is the longest wait before a re-step of a network failure.
+ 	NetworkCeiling time.Duration
++	// StuckCause is the cause the halt entry of a blocked stop names, empty for any other stop.
++	StuckCause shedengine.StuckCause
++	// LymSettles is true when the settlement table gives lym the stop's class at its row, the stop itself counted.
++	LymSettles bool
++	// BoardSync is true when the recipe wires the board sync the board-claim rows need.
++	BoardSync bool
+ }
+ 
+ // driveAction is what the loop does for a decision.
+@@ -218,11 +225,13 @@ const (
+ // Rule is the rule text the stop report quotes.
+ // FrictionNote asks for a friction note on a paused stop that carries no reason, from the envelope or the status.
+ // Wait is how long a re-step waits before it steps; zero steps at once.
++// SyncBoard asks for a board sync before the re-step.
+ type driveDecision struct {
+ 	Action       driveAction
+ 	Rule         string
+ 	FrictionNote bool
+ 	Wait         time.Duration
++	SyncBoard    bool
+ }
+ 
+ // binaryEligible reports whether a newer on-disk build could change what happens at the stop:
+@@ -267,6 +276,7 @@ func lastRestepAt(records []SettleRecord, key StopKey) (time.Time, bool) {
+ // decideDrive returns the first row of the rule table that matches the stop, and a hand-back when none does.
+ func decideDrive(stop Stop, facts driveFacts) driveDecision {
+ 	state := stop.Key().State
++	lymClass := lymClassOf(stop, facts.StuckCause)
+ 	switch {
+ 	case stop.OK && state == string(shedengine.StateDone):
+ 		return driveDecision{Action: driveActionDone, Rule: "the run is done"}
+@@ -278,8 +288,10 @@ func decideDrive(stop Stop, facts driveFacts) driveDecision {
+ 		return driveDecision{Action: driveActionHandBack, Rule: "the run is paused: hold and hand back", FrictionNote: stop.Reason == ""}
+ 	case stop.HandBack && state == string(shedengine.StateBlocked):
+ 		return driveDecision{Action: driveActionHandBack, Rule: "a landing halt: only the orch's resume lifts it"}
++	case budgetExhausted(stop) && facts.LymSettles:
++		return driveDecision{Action: driveActionRestep, Rule: "a bounce-budget-exhausted halt within the settlement table's bound: resume it, which grants one more budget"}
+ 	case budgetExhausted(stop):
+-		return driveDecision{Action: driveActionHandBack, Rule: "a bounce-budget-exhausted halt: only the parent's resume lifts it"}
++		return driveDecision{Action: driveActionHandBack, Rule: "a bounce-budget-exhausted halt past the settlement table's bound: hand back"}
+ 	case preconditionUnmet(stop):
+ 		return driveDecision{Action: driveActionHandBack, Rule: "a precondition-unmet halt: hand back, no tackler settles it"}
+ 	case state == string(shedengine.StateAwaiting) && facts.EscalationPending:
+@@ -290,6 +302,18 @@ func decideDrive(stop Stop, facts driveFacts) driveDecision {
+ 		return driveDecision{Action: driveActionHandBack, Rule: "an awaiting stop: planned hand-back"}
+ 	case binaryEligible(stop) && facts.BuildChanged && !facts.HandedOver:
+ 		return driveDecision{Action: driveActionHandOver, Rule: "the on-disk build changed since the last step: hand over to a fresh driver"}
++	case lymClass == stopclass.ClassBoardClaim && facts.BoardSync && facts.LymSettles:
++		return driveDecision{Action: driveActionRestep, SyncBoard: true, Rule: "a refused board claim within the settlement table's bound: sync the board, then re-step"}
++	case lymClass == stopclass.ClassBoardClaim && facts.BoardSync:
++		return driveDecision{Action: driveActionHandBack, Rule: "a refused board claim past the settlement table's bound: hand back"}
++	case lymClass == stopclass.ClassAgentFailure && facts.LymSettles:
++		return driveDecision{Action: driveActionRestep, Rule: "a failed agent launch, session, fixer spawn or strand within the settlement table's bound: start the row's producer afresh"}
++	case lymClass == stopclass.ClassAgentFailure:
++		return driveDecision{Action: driveActionHandBack, Rule: "a failed agent launch, session, fixer spawn or strand past the settlement table's bound: hand back"}
++	case lymClass == stopclass.ClassGateAttempts && facts.LymSettles:
++		return driveDecision{Action: driveActionRestep, Rule: "a Stuck after the row's gate attempts ran out, within the settlement table's bound: re-step the row in a fresh producer session"}
++	case lymClass == stopclass.ClassGateAttempts:
++		return driveDecision{Action: driveActionHandBack, Rule: "a Stuck after the row's gate attempts ran out, past the settlement table's bound: hand back"}
+ 	case facts.ResumeReturned:
+ 		return driveDecision{Action: driveActionArbiter, Rule: "a tackler resume returned to the same stop: the arbiter decides"}
+ 	case state == string(shedengine.StateBlocked) && facts.ArbiterFirst:
+@@ -297,7 +321,7 @@ func decideDrive(stop Stop, facts driveFacts) driveDecision {
+ 	case networkFailure(stop):
+ 		return driveDecision{Action: driveActionRestep, Rule: "a network failure: wait for the remote, then re-step", Wait: networkWait(facts.RepairCount, facts.NetworkCeiling)}
+ 	case !stop.OK && stop.Transient != "":
+-		return driveDecision{Action: driveActionTackler, Rule: "a transient error that outlived its re-step: the tackler decides"}
++		return driveDecision{Action: driveActionTackler, Rule: "a transient error no earlier rule settles: the tackler decides"}
+ 	case stop.Kind == shedverbs.KindInterrupted && stop.InterruptPolicy == shedverbs.InterruptPolicyReinvoke && facts.RepairCount < driveRepairCap:
+ 		return driveDecision{Action: driveActionRestep, Rule: "an interrupted step under the reinvoke policy: re-step"}
+ 	case stop.Kind == shedverbs.KindInterrupted && (stop.InterruptPolicy == shedverbs.InterruptPolicyHandback || stop.InterruptPolicy == ""):
+@@ -321,10 +345,58 @@ func networkFailure(stop Stop) bool {
+ 	return false
+ }
+ 
++// lymClassOf returns the settlement-table class of a stop the rule table settles itself, and "" for any other stop.
++// The rule table does so only within the settlement table's bound.
++// A blocked stop reads its class from cause, the Stuck cause its halt entry names, or from the bounce-budget prefix;
++// a failed stop reads it from its transient class.
++// An error at a run still blocked reads its transient class like a failed stop, since the halt entry is not what failed.
++// No class is read from a reason's or an error's own text.
++func lymClassOf(stop Stop, cause shedengine.StuckCause) stopclass.Class {
++	if budgetExhausted(stop) {
++		return stopclass.ClassBounceBudget
++	}
++	if stop.OK && stop.Key().State == string(shedengine.StateBlocked) {
++		if stop.HandBack || preconditionUnmet(stop) {
++			return ""
++		}
++		switch cause {
++		case shedengine.StuckGateAttempts:
++			return stopclass.ClassGateAttempts
++		case shedengine.StuckSessionTimeout:
++			return stopclass.ClassAgentFailure
++		}
++		return ""
++	}
++	if stop.OK {
++		return ""
++	}
++	switch shedengine.TransientClass(stop.Transient) {
++	case shedengine.TransientBoardClaim:
++		return stopclass.ClassBoardClaim
++	case shedengine.TransientAgentStart, shedengine.TransientStrandLost, shedengine.TransientFixerFork:
++		return stopclass.ClassAgentFailure
++	}
++	return ""
++}
++
++// haltCause returns the Stuck cause the halt entry of a blocked stop names, read from history at the stop's own entry.
++// It returns none for any other stop, and for a stop whose newest entry is no Stuck at its row.
++func haltCause(stop Stop, history []shedengine.HistoryEntry) shedengine.StuckCause {
++	index := stop.HistoryLength - 1
++	if stop.Key().State != string(shedengine.StateBlocked) || index < 0 || index >= len(history) {
++		return ""
++	}
++	entry := history[index]
++	if entry.Producer != stop.CurrentProducer || entry.Outcome != shedengine.Stuck {
++		return ""
++	}
++	return entry.StuckCause
++}
++
+ // budgetExhausted reports whether stop is a blocked stop halted by an exhausted bounce budget.
+ // The halt shows as a reason starting with shedengine.ReasonBounceBudgetExhausted.
+ // For a stop built from a status, the error carries that prefix instead.
+-// Only the parent's resume lifts such a halt, so the table hands it back and never resumes it.
++// A re-step of such a halt grants one more budget, as the parent's resume does.
+ func budgetExhausted(stop Stop) bool {
+ 	if stop.Key().State != string(shedengine.StateBlocked) {
+ 		return false
+diff --git a/internal/sheddriver/driverules_test.go b/internal/sheddriver/driverules_test.go
+index 6c7d90dd0..ce005b4ce 100644
+--- a/internal/sheddriver/driverules_test.go
++++ b/internal/sheddriver/driverules_test.go
+@@ -38,6 +38,17 @@ func TestDecideDrive(t *testing.T) {
+ 	restepRecord := func(key StopKey) SettleRecord {
+ 		return SettleRecord{StopKey: key, Action: shedrun.SettleRestep}
+ 	}
++	bootstrapAtBlockedRun := Stop{State: "blocked", LoopState: "blocked", Kind: shedverbs.KindBootstrap, Transient: string(shedengine.TransientGitTransport), CurrentProducer: "Plan-Write", HistoryLength: 3}
++	timeoutTextStop := blockedStop
++	timeoutTextStop.Reason = "Build (seats): the chair's session timed out and was stopped"
++	producerErrorReading := func(text string) Stop {
++		stop := errorStop(shedverbs.KindProducer, "")
++		stop.Error = text
++		return stop
++	}
++	bounded := driveFacts{LymSettles: true, BoardSync: true}
++	agentStartAtBlockedRun := bootstrapAtBlockedRun
++	agentStartAtBlockedRun.Transient = string(shedengine.TransientAgentStart)
+ 
+ 	tests := []struct {
+ 		name  string
+@@ -49,6 +60,8 @@ func TestDecideDrive(t *testing.T) {
+ 		wantFrictionNote bool
+ 		// wantWait is the wait before a re-step.
+ 		wantWait time.Duration
++		// wantSyncBoard says the re-step syncs the board first.
++		wantSyncBoard bool
+ 	}{
+ 		{name: "done", stop: Stop{OK: true, State: "done", LoopState: "done"}, want: driveActionDone},
+ 		{name: "busy kind", stop: errorStop(shedverbs.KindBusy, ""), want: driveActionBusyExit},
+@@ -61,6 +74,8 @@ func TestDecideDrive(t *testing.T) {
+ 		{name: "marked landing halt hands back", stop: landingHaltStop, want: driveActionHandBack},
+ 		{name: "marked landing halt on a changed build with an escalation pending still hands back", stop: landingHaltStop, facts: driveFacts{BuildChanged: true, EscalationPending: true}, want: driveActionHandBack},
+ 		{name: "unmarked reroute-cap halt goes to the tackler", stop: Stop{OK: true, State: "blocked", LoopState: "blocked", Reason: shedengine.ReasonRerouteCapReached + " for Webster", CurrentProducer: "Webster", HistoryLength: 3}, want: driveActionTackler},
++		{name: "budget halt within the table's bound resumes", stop: budgetHaltStop, facts: driveFacts{LymSettles: true}, want: driveActionRestep},
++		{name: "budget halt from the status within the table's bound resumes", stop: stopFromStatus(shedengine.Status{State: shedengine.StateBlocked, Error: budgetHaltReason}, nil), facts: driveFacts{LymSettles: true}, want: driveActionRestep},
+ 		{name: "budget halt from the envelope hands back", stop: budgetHaltStop, want: driveActionHandBack},
+ 		{name: "budget halt from the status hands back", stop: stopFromStatus(shedengine.Status{State: shedengine.StateBlocked, Error: budgetHaltReason}, nil), want: driveActionHandBack},
+ 		{name: "budget halt on a changed build still hands back", stop: budgetHaltStop, facts: driveFacts{BuildChanged: true}, want: driveActionHandBack},
+@@ -83,7 +98,37 @@ func TestDecideDrive(t *testing.T) {
+ 		{name: "landing halt at a row the arbiter judges first still hands back", stop: landingHaltStop, facts: driveFacts{ArbiterFirst: true}, want: driveActionHandBack},
+ 		{name: "budget halt at a row the arbiter judges first still hands back", stop: budgetHaltStop, facts: driveFacts{ArbiterFirst: true}, want: driveActionHandBack},
+ 		{name: "precondition halt at a row the arbiter judges first still hands back", stop: preconditionHaltStop, facts: driveFacts{ArbiterFirst: true}, want: driveActionHandBack},
+-		{name: "transient error of a class other than a network failure goes to the tackler", stop: errorStop(shedverbs.KindProducer, string(shedengine.TransientAgentStart)), want: driveActionTackler},
++		{name: "transient error of a class no bounded row names goes to the tackler", stop: errorStop(shedverbs.KindProducer, string(shedengine.TransientHostResources)), want: driveActionTackler},
++		{name: "a refused board claim within the bound syncs the board and re-steps", stop: errorStop(shedverbs.KindProducer, string(shedengine.TransientBoardClaim)), facts: driveFacts{LymSettles: true, BoardSync: true}, want: driveActionRestep, wantSyncBoard: true},
++		{name: "a refused board claim past the bound hands back", stop: errorStop(shedverbs.KindProducer, string(shedengine.TransientBoardClaim)), facts: driveFacts{BoardSync: true}, want: driveActionHandBack},
++		{name: "a refused board claim with no board sync wired goes to the tackler", stop: errorStop(shedverbs.KindProducer, string(shedengine.TransientBoardClaim)), facts: driveFacts{LymSettles: true}, want: driveActionTackler},
++		{name: "a launch never ready within the bound starts afresh", stop: errorStop(shedverbs.KindProducer, string(shedengine.TransientAgentStart)), facts: driveFacts{LymSettles: true}, want: driveActionRestep},
++		{name: "a launch never ready past the bound hands back", stop: errorStop(shedverbs.KindProducer, string(shedengine.TransientAgentStart)), want: driveActionHandBack},
++		{name: "a lost strand within the bound starts afresh", stop: errorStop(shedverbs.KindProducer, string(shedengine.TransientStrandLost)), facts: driveFacts{LymSettles: true}, want: driveActionRestep},
++		{name: "a failed fixer spawn past the bound hands back", stop: errorStop(shedverbs.KindProducer, string(shedengine.TransientFixerFork)), want: driveActionHandBack},
++		{name: "a session timeout within the bound starts afresh", stop: blockedStop, facts: driveFacts{StuckCause: shedengine.StuckSessionTimeout, LymSettles: true}, want: driveActionRestep},
++		{name: "a session timeout past the bound hands back", stop: blockedStop, facts: driveFacts{StuckCause: shedengine.StuckSessionTimeout}, want: driveActionHandBack},
++		{name: "a gate-attempts Stuck within the bound re-steps", stop: blockedStop, facts: driveFacts{StuckCause: shedengine.StuckGateAttempts, LymSettles: true}, want: driveActionRestep},
++		{name: "a gate-attempts Stuck past the bound hands back", stop: blockedStop, facts: driveFacts{StuckCause: shedengine.StuckGateAttempts}, want: driveActionHandBack},
++		{name: "a gate-attempts Stuck on a changed build hands over", stop: blockedStop, facts: driveFacts{StuckCause: shedengine.StuckGateAttempts, LymSettles: true, BuildChanged: true}, want: driveActionHandOver},
++		{name: "a precondition halt whose newest entry names a cause still hands back", stop: preconditionHaltStop, facts: driveFacts{StuckCause: shedengine.StuckGateAttempts, LymSettles: true}, want: driveActionHandBack},
++		{
++			name: "a blocked stop whose reason reads as an exhausted gate but names no cause goes to the tackler",
++			stop: Stop{OK: true, State: "blocked", LoopState: "blocked", Reason: "gate did not pass after 3 attempts; findings: f.md", CurrentProducer: "Plan-Write", HistoryLength: 3},
++			want: driveActionTackler,
++		},
++		{
++			name: "a producer error whose text reads as a never-ready launch but carries no class goes to the tackler",
++			stop: Stop{State: "failed", LoopState: "failed", Kind: shedverbs.KindProducer, Error: "shuttle: the provider never became ready", CurrentProducer: "Plan-Write", HistoryLength: 3},
++			want: driveActionTackler,
++		},
++		{name: "a blocked stop whose reason reads as a session timeout but names no cause goes to the tackler", stop: timeoutTextStop, facts: bounded, want: driveActionTackler},
++		{name: "a producer error whose text reads as a lost strand but carries no class goes to the tackler", stop: producerErrorReading("shuttle: strand \"g\" has no live pane"), facts: bounded, want: driveActionTackler},
++		{name: "a producer error whose text reads as a failed fixer spawn but carries no class goes to the tackler", stop: producerErrorReading("webster: spawn the cold verify-gate fixer: boom"), facts: bounded, want: driveActionTackler},
++		{name: "a producer error whose text reads as a refused claim but carries no class goes to the tackler", stop: producerErrorReading("board: the claim was committed and its push was refused"), facts: bounded, want: driveActionTackler},
++		{name: "a network error at a gate-attempts halt waits for the remote", stop: bootstrapAtBlockedRun, facts: driveFacts{StuckCause: shedengine.StuckGateAttempts, LymSettles: true, NetworkCeiling: 300 * time.Second}, want: driveActionRestep, wantWait: 15 * time.Second},
++		{name: "a network error at a gate-attempts halt past the bound still waits for the remote", stop: bootstrapAtBlockedRun, facts: driveFacts{StuckCause: shedengine.StuckGateAttempts, NetworkCeiling: 300 * time.Second}, want: driveActionRestep, wantWait: 15 * time.Second},
++		{name: "a launch never ready at a blocked run within the bound starts afresh", stop: agentStartAtBlockedRun, facts: driveFacts{LymSettles: true}, want: driveActionRestep},
+ 		{name: "first GitHub API failure waits 15 s and re-steps", stop: errorStop(shedverbs.KindProducer, string(shedengine.TransientGitHubAPI)), facts: driveFacts{NetworkCeiling: 300 * time.Second}, want: driveActionRestep, wantWait: 15 * time.Second},
+ 		{name: "fifth git transport failure doubles the wait to four minutes", stop: errorStop(shedverbs.KindBootstrap, string(shedengine.TransientGitTransport)), facts: driveFacts{RepairCount: 4, NetworkCeiling: 300 * time.Second}, want: driveActionRestep, wantWait: 240 * time.Second},
+ 		{name: "a later git transport failure re-steps at the ceiling", stop: errorStop(shedverbs.KindBootstrap, string(shedengine.TransientGitTransport)), facts: driveFacts{RepairCount: 6, NetworkCeiling: 300 * time.Second}, want: driveActionRestep, wantWait: 300 * time.Second},
+@@ -125,6 +170,9 @@ func TestDecideDrive(t *testing.T) {
+ 			if got.Wait != tt.wantWait {
+ 				t.Errorf("decideDrive() = wait %s; want %s", got.Wait, tt.wantWait)
+ 			}
++			if got.SyncBoard != tt.wantSyncBoard {
++				t.Errorf("decideDrive() = sync board %v; want %v", got.SyncBoard, tt.wantSyncBoard)
++			}
+ 			if got.Rule == "" {
+ 				t.Error("decideDrive() carries no rule text for the stop report")
+ 			}
+diff --git a/internal/sheddriver/lymsettle_test.go b/internal/sheddriver/lymsettle_test.go
+new file mode 100644
+index 000000000..4067bb389
+--- /dev/null
++++ b/internal/sheddriver/lymsettle_test.go
+@@ -0,0 +1,254 @@
++// lymsettle_test.go pins the rule table's bounded rows over fake seams and a temp run directory.
++// Each row settles its class itself within the settlement table's bound and sends no notice.
++// It hands the next stop past the bound back with the table's verdict.
++// The bound counts lym's settles over the row's whole history, across a hand-back, a resume and a wake.
++
++package sheddriver
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// failedTransientEnvelope is the envelope of a step that failed at Build with transient, leaving no history entry.
++func failedTransientEnvelope(t *testing.T, transient shedengine.TransientClass) []byte {
++	t.Helper()
++	return driveEnvelopeJSON(t, map[string]any{"ok": false, "kind": "producer", "transient": string(transient), "error": "the step failed"},
++		map[string]any{"state": "failed", "current_producer": "Build", "history_length": 1})
++}
++
++// failedTransientStatus is the run after a step that failed at Build with transient.
++func failedTransientStatus(transient shedengine.TransientClass) shedengine.Status {
++	status := haltFailedStatus
++	status.Transient = string(transient)
++	return status
++}
++
++// blockedEnvelope is the envelope of a step that halted blocked at Build with reason and the history length given.
++func blockedEnvelope(t *testing.T, reason string, historyLength int) []byte {
++	t.Helper()
++	return driveEnvelopeJSON(t, map[string]any{"ok": true, "state": "blocked", "reason": reason},
++		map[string]any{"state": "blocked", "current_producer": "Build", "history_length": historyLength})
++}
++
++// stuckStatus is the run blocked at Build with reason, its history a done Plan followed by the Build Stucks given.
++func stuckStatus(reason string, stucks ...shedengine.HistoryEntry) shedengine.Status {
++	status := shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Build", Error: reason,
++		History: []shedengine.HistoryEntry{{Producer: "Plan", Outcome: shedengine.Done, At: driveTestEpoch.Format(time.RFC3339)}}}
++	for i, stuck := range stucks {
++		stuck.Producer, stuck.Outcome = "Build", shedengine.Stuck
++		stuck.At = driveTestEpoch.Add(time.Duration(i+1) * time.Second).Format(time.RFC3339)
++		status.History = append(status.History, stuck)
++	}
++	return status
++}
++
++// TestGoDriver_BoundedRowsSettleOnceThenHandBack pins each bounded row over two stops of its class at one row.
++// The first is settled by the row's own action, which leaves a go-rule re-step record of the class and sends no notice.
++// The second is past the table's bound and is handed back with settle orch.
++// Each row's class comes from the stop's transient class, its halt entry's Stuck cause or the bounce-budget prefix.
++func TestGoDriver_BoundedRowsSettleOnceThenHandBack(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const timedOut = "Build (seats): the chair's session timed out and was stopped"
++	const gateFailed = "gate did not pass after 3 attempts; findings: f.md"
++	budget := shedengine.ReasonBounceBudgetExhausted + " for Build; way forward: resume the row"
++	tests := []struct {
++		name string
++		// transient, when set, makes both stops failures of that class, and envelopes and afters go unread.
++		transient shedengine.TransientClass
++		envelopes [][]byte
++		afters    []shedengine.Status
++		boardSync bool
++		wantClass stopclass.Class
++		// wantIndex is the history index the hand-back's settle record names, nil for a stop with no entry.
++		wantIndex *int
++	}{
++		{name: "a refused board claim is synced and re-stepped", transient: shedengine.TransientBoardClaim, boardSync: true, wantClass: stopclass.ClassBoardClaim},
++		{name: "a launch that never became ready starts afresh", transient: shedengine.TransientAgentStart, wantClass: stopclass.ClassAgentFailure},
++		{name: "a lost strand starts afresh", transient: shedengine.TransientStrandLost, wantClass: stopclass.ClassAgentFailure},
++		{name: "a failed fixer spawn starts afresh", transient: shedengine.TransientFixerFork, wantClass: stopclass.ClassAgentFailure},
++		{
++			name:      "a session timeout starts afresh",
++			envelopes: [][]byte{blockedEnvelope(t, timedOut, 2), blockedEnvelope(t, timedOut, 2)},
++			afters: []shedengine.Status{
++				stuckStatus(timedOut, shedengine.HistoryEntry{StuckCause: shedengine.StuckSessionTimeout, BudgetExempt: true}),
++				stuckStatus(timedOut, shedengine.HistoryEntry{StuckCause: shedengine.StuckSessionTimeout, BudgetExempt: true, Repeats: 1}),
++			},
++			wantClass: stopclass.ClassAgentFailure, wantIndex: historyIndex(1),
++		},
++		{
++			name:      "an exhausted bounce budget is resumed",
++			envelopes: [][]byte{blockedEnvelope(t, budget, 2), blockedEnvelope(t, budget, 3)},
++			afters: []shedengine.Status{
++				stuckStatus(budget, shedengine.HistoryEntry{BudgetCapped: true}),
++				stuckStatus(budget, shedengine.HistoryEntry{BudgetCapped: true}, shedengine.HistoryEntry{BudgetCapped: true}),
++			},
++			wantClass: stopclass.ClassBounceBudget, wantIndex: historyIndex(2),
++		},
++		{
++			name:      "a gate-attempts Stuck is re-stepped in a fresh session",
++			envelopes: [][]byte{blockedEnvelope(t, gateFailed, 2), blockedEnvelope(t, gateFailed, 2)},
++			afters: []shedengine.Status{
++				stuckStatus(gateFailed, shedengine.HistoryEntry{StuckCause: shedengine.StuckGateAttempts, BudgetExempt: true}),
++				stuckStatus(gateFailed, shedengine.HistoryEntry{StuckCause: shedengine.StuckGateAttempts, BudgetExempt: true, Repeats: 1}),
++			},
++			wantClass: stopclass.ClassGateAttempts, wantIndex: historyIndex(1),
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			envelopes, afters := tt.envelopes, tt.afters
++			if tt.transient != "" {
++				envelope := failedTransientEnvelope(t, tt.transient)
++				envelopes, afters = [][]byte{envelope, envelope}, []shedengine.Status{failedTransientStatus(tt.transient)}
++			}
++			syncs := 0
++			run := haltRun{steps: 2, level: stopclass.LevelOn, envelopes: envelopes, afters: afters}
++			if tt.boardSync {
++				run.boardSync = func() error {
++					syncs++
++					return nil
++				}
++			}
++
++			outcome := driveHaltRun(t, t.TempDir(), run)
++
++			var actions []string
++			for _, record := range outcome.settle {
++				actions = append(actions, record.Action)
++			}
++			if want := []string{shedrun.SettleRestep, shedrun.SettleHandBack}; !slices.Equal(actions, want) {
++				t.Fatalf("settle actions = %q; want %q", actions, want)
++			}
++			settled, handedBack := outcome.settle[0], outcome.settle[1]
++			if settled.Settler != shedrun.SettlerGoRule || settled.Class != string(tt.wantClass) {
++				t.Errorf("settle record of the first stop = %+v; want a go-rule re-step of class %q", settled, tt.wantClass)
++			}
++			if handedBack.Class != string(tt.wantClass) || !equalIndex(handedBack.HistoryIndex, tt.wantIndex) || handedBack.StopID == settled.StopID {
++				t.Errorf("hand-back settle record = %+v; want class %q, history index %v and a stop other than %q", handedBack, tt.wantClass, tt.wantIndex, settled.StopID)
++			}
++			want := shedengine.HaltFacts{Class: string(tt.wantClass), Settle: string(stopclass.VerdictOrch), HaltsAtRow: 2, Halt: "Build/" + outcome.record.Stop.ID}
++			if outcome.record.Stop.Facts != want {
++				t.Errorf("facts on the stop record = %+v; want %+v", outcome.record.Stop.Facts, want)
++			}
++			checkHandBackStamp(t, outcome)
++			wantSyncs := 0
++			if tt.boardSync {
++				wantSyncs = 1
++			}
++			if syncs != wantSyncs {
++				t.Errorf("board syncs = %d; want %d", syncs, wantSyncs)
++			}
++		})
++	}
++}
++
++// TestGoDriver_FailedBoardSyncHandsBackWithNoRestep pins that a board claim whose board sync fails is not re-stepped.
++func TestGoDriver_FailedBoardSyncHandsBackWithNoRestep(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	root := t.TempDir()
++	status := failedTransientStatus(shedengine.TransientBoardClaim)
++
++	outcome := driveHaltRun(t, root, haltRun{
++		steps: 1, level: stopclass.LevelOn, after: &status,
++		envelope:  failedTransientEnvelope(t, shedengine.TransientBoardClaim),
++		boardSync: func() error { return errors.New("the board diverged") },
++	})
++
++	var actions []string
++	for _, record := range outcome.settle {
++		actions = append(actions, record.Action)
++	}
++	if want := []string{shedrun.SettleHandBack}; !slices.Equal(actions, want) {
++		t.Errorf("settle actions = %q; want %q", actions, want)
++	}
++	report, err := os.ReadFile(filepath.Join(root, "reports", "report-1.md"))
++	if err != nil {
++		t.Fatalf("read the stop report: %v", err)
++	}
++	for _, want := range []string{"syncing the board before the re-step: the board diverged", "the board sync failed, hand back"} {
++		if !strings.Contains(string(report), want) {
++			t.Errorf("stop report = %q; want it to contain %q", report, want)
++		}
++	}
++	if unwanted := "sync the board, then re-step"; strings.Contains(string(report), unwanted) {
++		t.Errorf("stop report = %q; want no re-step rule %q", report, unwanted)
++	}
++}
++
++// equalIndex reports whether two history indexes name the same entry, or both none.
++func equalIndex(a, b *int) bool {
++	return (a == nil && b == nil) || (a != nil && b != nil && *a == *b)
++}
++
++// TestGoDriver_ThirdAgentFailureAtARowIsSevere pins that a third failed agent launch at one row reaches the operator.
++// The failed launches leave no history entry.
++// The first failure gets lym's one fresh start and the second is handed back;
++// the parent's resume then meets the third, which is severe whoever settled the first two.
++func TestGoDriver_ThirdAgentFailureAtARowIsSevere(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	root := t.TempDir()
++	envelope := failedTransientEnvelope(t, shedengine.TransientAgentStart)
++	status := failedTransientStatus(shedengine.TransientAgentStart)
++
++	first := driveHaltRun(t, root, haltRun{steps: 2, level: stopclass.LevelOn, envelope: envelope, after: &status})
++	if facts := first.record.Stop.Facts; facts.Settle != string(stopclass.VerdictOrch) || facts.HaltsAtRow != 2 {
++		t.Errorf("first hand-back facts = %+v; want settle orch at 2 halts", facts)
++	}
++
++	resumed := driveHaltRun(t, root, haltRun{steps: 1, level: stopclass.LevelOn, initial: &status, envelope: envelope, after: &status})
++
++	want := shedengine.HaltFacts{Class: string(stopclass.ClassAgentFailure), Settle: string(stopclass.VerdictOperator), HaltsAtRow: 3, Halt: "Build/" + resumed.record.Stop.ID}
++	if resumed.record.Stop.Facts != want {
++		t.Errorf("facts after the resume = %+v; want %+v", resumed.record.Stop.Facts, want)
++	}
++	var actions []string
++	for _, record := range resumed.settle {
++		actions = append(actions, record.Action)
++	}
++	if want := []string{shedrun.SettleRestep, shedrun.SettleHandBack, shedrun.SettleHandBack}; !slices.Equal(actions, want) {
++		t.Errorf("settle actions = %q; want %q", actions, want)
++	}
++	checkHandBackStamp(t, resumed)
++}
++
++// TestGoDriver_WakeRestoresNoLymBound pins that a completed wake restores none of lym's bound.
++// A wake past wakeRestartGap restarts the repair count only.
++// A stop of a class lym already settled once at the row is handed back, not settled again.
++func TestGoDriver_WakeRestoresNoLymBound(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	root := t.TempDir()
++	failedKey := StopKey{CurrentProducer: "Build", HistoryLength: 1, State: "failed"}
++	lastRestep := driveTestEpoch.Add(-time.Hour)
++	seedHaltRecords(t, root, nil, []SettleRecord{
++		{StopKey: failedKey, StopID: "earlier-1", Class: string(stopclass.ClassAgentFailure), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep, At: lastRestep},
++	})
++	status := failedTransientStatus(shedengine.TransientAgentStart)
++	wake := func(string) (time.Time, bool, error) { return lastRestep.Add(wakeRestartGap), true, nil }
++
++	outcome := driveHaltRun(t, root, haltRun{steps: 1, level: stopclass.LevelOff, envelope: failedTransientEnvelope(t, shedengine.TransientAgentStart), after: &status, completedWake: wake})
++
++	last := outcome.settle[len(outcome.settle)-1]
++	if len(outcome.settle) != 2 || last.Action != shedrun.SettleHandBack {
++		t.Errorf("settle records = %+v; want the seeded re-step and one hand-back", outcome.settle)
++	}
++	want := shedengine.HaltFacts{Class: string(stopclass.ClassAgentFailure), Settle: string(stopclass.VerdictOrch), HaltsAtRow: 2, Halt: "Build/" + outcome.record.Stop.ID}
++	if outcome.record.Stop.Facts != want {
++		t.Errorf("facts on the stop record = %+v; want %+v", outcome.record.Stop.Facts, want)
++	}
++}
+diff --git a/internal/sheddriver/stopidentity.go b/internal/sheddriver/stopidentity.go
+index 5fa802d73..2787fee66 100644
+--- a/internal/sheddriver/stopidentity.go
++++ b/internal/sheddriver/stopidentity.go
+@@ -5,6 +5,7 @@ package sheddriver
+ 
+ import (
+ 	"fmt"
++	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -17,6 +18,9 @@ import (
+ // stopIDTimeLayout is the UTC time layout a stop identity opens with.
+ const stopIDTimeLayout = "20060102T150405.000000000Z"
+ 
++// pendingStopID is the identity a stop counts under before the driver gives it one of its own.
++const pendingStopID = "pending"
++
+ // StopRecordPaths names the stop record the driver keeps and the lock guarding it.
+ type StopRecordPaths struct {
+ 	Path     string
+@@ -26,6 +30,7 @@ type StopRecordPaths struct {
+ // classOf returns the settlement table's class of stop, decided as decision says with facts.
+ // It returns "" for a stop outside the table.
+ // A stop handed over to a newer build is a stale build, whatever left it.
++// A stop of a class the rule table settles within the table's bound keeps that class, re-stepped or handed back.
+ // Otherwise a network failure and a re-step of an interrupted step are waits outside the table,
+ // and an awaiting stop that is no review escalation is a wait by design.
+ func classOf(stop Stop, decision driveDecision, facts driveFacts) stopclass.Class {
+@@ -33,6 +38,8 @@ func classOf(stop Stop, decision driveDecision, facts driveFacts) stopclass.Clas
+ 	switch {
+ 	case decision.Action == driveActionHandOver:
+ 		return stopclass.ClassStaleBuild
++	case lymClassOf(stop, facts.StuckCause) != "":
++		return lymClassOf(stop, facts.StuckCause)
+ 	case decision.Action == driveActionRestep, networkFailure(stop):
+ 		return ""
+ 	case stop.Kind == shedverbs.KindOwnership:
+@@ -233,6 +240,21 @@ func (d *goDriver) recordHalt(stop Stop) shedengine.HaltFacts {
+ 	return current.Facts
+ }
+ 
++// withinLymBound reports whether the settlement table gives lym stop, of class, at its row.
++// It reads the table for the run's level and the counts at the row over history and records.
++// The counts include the stop itself, under the identity the stop record holds open at its key, or a pending one.
++func (d *goDriver) withinLymBound(stop Stop, class stopclass.Class, history []shedengine.HistoryEntry, records []SettleRecord) bool {
++	d.loadStops()
++	key := stop.Key()
++	id := pendingStopID
++	if d.stops.Open && d.stops.Stop.StopKey == key {
++		id = d.stops.Stop.ID
++	}
++	current := SettleRecord{StopKey: key, StopID: id, Class: string(class), HistoryIndex: haltEntryIndex(stop, d.deps.PreconditionHaltsLeaveNoEntry)}
++	halts, lymSettles := CountAtRow(history, append(slices.Clone(records), current), key.CurrentProducer, class)
++	return stopclass.Settle(class, d.level(), halts, lymSettles).Verdict == stopclass.VerdictLym
++}
++
+ // haltStamp renders facts as the stamps a hand-back's notice carries, each opening with "; ".
+ func haltStamp(facts shedengine.HaltFacts) string {
+ 	return fmt.Sprintf("; class: %s; settle: %s; halts_at_row: %d; halt: %s", facts.Class, facts.Settle, facts.HaltsAtRow, facts.Halt)
+diff --git a/internal/sheddriver/stopidentity_test.go b/internal/sheddriver/stopidentity_test.go
+index 6518f1b52..af4864511 100644
+--- a/internal/sheddriver/stopidentity_test.go
++++ b/internal/sheddriver/stopidentity_test.go
+@@ -39,8 +39,14 @@ type haltRun struct {
+ 	startRefusal string
+ 	level        stopclass.Level
+ 
+-	envelope               []byte
+-	after                  *shedengine.Status
++	envelope []byte
++	after    *shedengine.Status
++	// envelopes, when set, is the envelope each step ends in, in order, in place of envelope.
++	envelopes [][]byte
++	// afters, when set, is the status after each step, the last repeating, in place of after.
++	afters []shedengine.Status
++	// boardSync, when set, is wired as the board sync seam.
++	boardSync              func() error
+ 	arbiter                *ArbiterSeam
+ 	handOver               *HandOverSeam
+ 	completedWake          func(row string) (time.Time, bool, error)
+@@ -120,9 +126,15 @@ func driveHaltRun(t *testing.T, root string, run haltRun) haltOutcome {
+ 				t.Fatalf("Step called %d times; the run scripts %d", stepsTaken+1, run.steps)
+ 			}
+ 			stepsTaken++
++			if len(run.envelopes) > 0 {
++				return run.envelopes[stepsTaken-1], nil
++			}
+ 			return failure, nil
+ 		},
+ 		ReadStatus: func() (shedengine.Status, bool, error) {
++			if stepsTaken > 0 && len(run.afters) > 0 {
++				return run.afters[min(stepsTaken, len(run.afters))-1], true, nil
++			}
+ 			if stepsTaken > 0 {
+ 				return after, true, nil
+ 			}
+@@ -173,6 +185,7 @@ func driveHaltRun(t *testing.T, root string, run haltRun) haltOutcome {
+ 		HandOver:                      run.handOver,
+ 		CompletedWake:                 run.completedWake,
+ 		PreconditionHaltsLeaveNoEntry: run.preconditionHasNoEntry,
++		BoardSync:                     run.boardSync,
+ 	}
+ 	if run.unwiredHaltSeams {
+ 		deps.Autonomy, deps.RecordHalt = nil, nil
+@@ -314,8 +327,6 @@ func TestGoDriver_HandBackClassOfAStop(t *testing.T) {
+ 			status: haltStatus(shedengine.StatePaused), wantClass: stopclass.ClassPause, wantSettle: "orch"},
+ 		{name: "a landing halt", envelope: envelope(map[string]any{"ok": true, "state": "blocked"}, map[string]any{"state": "blocked", "history_length": 2, "hand_back": true}),
+ 			status: blocked, wantClass: stopclass.ClassLanding, wantSettle: "orch", wantHalts: 1, wantIndex: historyIndex(1)},
+-		{name: "an exhausted bounce budget", envelope: envelope(map[string]any{"ok": true, "state": "blocked", "reason": shedengine.ReasonBounceBudgetExhausted + " for Build"}, map[string]any{"state": "blocked", "history_length": 2}),
+-			status: blocked, wantClass: stopclass.ClassBounceBudget, wantSettle: "orch", wantHalts: 1, wantIndex: historyIndex(1)},
+ 		{name: "a hand-over to a newer build counts no halt", envelope: failedProducer, status: &haltFailedStatus, handOver: true, wantExit: ExitHandOver,
+ 			wantClass: stopclass.ClassStaleBuild, wantSettle: "orch"},
+ 		{name: "a hand-over of a network failure is a stale build too", status: &haltFailedStatus, handOver: true, wantExit: ExitHandOver,
+diff --git a/internal/shedengine/budgetexempt_test.go b/internal/shedengine/budgetexempt_test.go
+index 2c0566333..d7ceef857 100644
+--- a/internal/shedengine/budgetexempt_test.go
++++ b/internal/shedengine/budgetexempt_test.go
+@@ -5,6 +5,7 @@ package shedengine
+ import (
+ 	"context"
+ 	"encoding/json"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -63,6 +64,52 @@ func TestStep_GenerationStartSkipsBudgetComparison(t *testing.T) {
+ 	}
+ }
+ 
++// TestStep_StuckCauseOnItsEntry pins that a halting Stuck's cause is recorded on its history entry,
++// and that two halts at a row fold into one entry only when their causes match.
++func TestStep_StuckCauseOnItsEntry(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// causes are the causes of the row's Stuck verdicts, one step each.
++		causes      []StuckCause
++		wantEntries []StuckCause
++	}{
++		{name: "a halt records its cause", causes: []StuckCause{StuckGateAttempts}, wantEntries: []StuckCause{StuckGateAttempts}},
++		{name: "a halt naming no cause records none", causes: []StuckCause{""}, wantEntries: []StuckCause{""}},
++		{name: "halts of one cause fold", causes: []StuckCause{StuckSessionTimeout, StuckSessionTimeout}, wantEntries: []StuckCause{StuckSessionTimeout}},
++		{name: "halts of two causes stay apart", causes: []StuckCause{StuckGateAttempts, StuckSessionTimeout}, wantEntries: []StuckCause{StuckGateAttempts, StuckSessionTimeout}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			shed, statusPath, _, statusLockPath := newTestShed(t)
++			call := 0
++			shed.Producers = []ProducerDef{{
++				Name: "Gate",
++				Producer: &funcProducer{fn: func(ctx context.Context) (Outcome, OutputPointer, error) {
++					cause := tt.causes[call]
++					call++
++					return Stuck, OutputPointer{Reason: "the gate is still failing", StuckCause: cause}, nil
++				}},
++			}}
++			seedStatus(t, statusPath, statusLockPath, commonSeed("Gate"))
++			for range tt.causes {
++				if res, err := shed.Step(context.Background()); err != nil || res.State != StateBlocked {
++					t.Fatalf("Step = %+v, %v; want a blocked halt", res, err)
++				}
++			}
++			var got []StuckCause
++			for _, entry := range readStatus(t, statusPath, statusLockPath).History {
++				got = append(got, entry.StuckCause)
++			}
++			if !slices.Equal(got, tt.wantEntries) {
++				t.Errorf("history causes = %q; want %q", got, tt.wantEntries)
++			}
++		})
++	}
++}
++
+ func TestStep_ExemptStuckRoutesAndPersistsFlag(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	shed, statusPath, statusLockPath := scriptedStuckShed(t, 1, []bool{true})
+diff --git a/internal/shedengine/doc.go b/internal/shedengine/doc.go
+index 740542e2b..73fe00e40 100644
+--- a/internal/shedengine/doc.go
++++ b/internal/shedengine/doc.go
+@@ -114,6 +114,13 @@
+ // A gate verdict (blocked, awaiting, paused) never carries it.
+ // A mark added at a new site changes what an automated driver re-steps without a human deciding.
+ //
++// # The Stuck cause
++//
++// A Stuck verdict may name why it stopped through OutputPointer.StuckCause, whose set is closed in producer.go.
++// The engine copies the cause onto the Stuck's history entry and never routes on it,
++// so a driver that reads the status can settle that cause by its own rule.
++// Two halts fold into one entry only when their causes match.
++//
+ // # The ShedProducer contract
+ //
+ // Two obligations Shed cannot enforce mechanically.
+diff --git a/internal/shedengine/producer.go b/internal/shedengine/producer.go
+index efedc8dab..d9f13b456 100644
+--- a/internal/shedengine/producer.go
++++ b/internal/shedengine/producer.go
+@@ -79,8 +79,22 @@ type OutputPointer struct {
+ 	// That verdict is recorded as counted, never halts on the budget, and restarts the episode count.
+ 	// Only a producer that starts a generation sets it, once per generation.
+ 	GenerationStart bool
++	// StuckCause names why a Stuck verdict stopped, for a rule outside the producer that settles that cause.
++	// The engine copies it onto the Stuck's history entry, never routes on it, and ignores it on every other outcome.
++	StuckCause StuckCause
+ }
+ 
++// StuckCause names why a producer's Stuck verdict stopped, where a rule outside the producer settles that cause.
++// The set is closed at the constants below, and the empty cause names none.
++type StuckCause string
++
++const (
++	// StuckGateAttempts is a Stuck after the call's gate ran out of attempts with a check still failing.
++	StuckGateAttempts StuckCause = "gate-attempts"
++	// StuckSessionTimeout is a Stuck after the call's agent session started and ran past its time limit.
++	StuckSessionTimeout StuckCause = "session-timeout"
++)
++
+ // ShedProducer is the seam Shed drives once per iteration.
+ // Call runs one producer to a verdict and reports it, an optional output pointer, and a hard error.
+ // Two obligations bind every implementation, and Shed cannot enforce either mechanically:
+diff --git a/internal/shedengine/run.go b/internal/shedengine/run.go
+index 9bcd2bdde..ee4d93bdd 100644
+--- a/internal/shedengine/run.go
++++ b/internal/shedengine/run.go
+@@ -370,6 +370,7 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 			GenerationStart: outcome == Stuck && output.GenerationStart,
+ 			Machine:         s.Machine,
+ 			Block:           def.Block,
++			StuckCause:      stuckCause(outcome, output),
+ 		})
+ 	}
+ 
+@@ -759,8 +760,16 @@ func appendOrFold(history []HistoryEntry, entry HistoryEntry) []HistoryEntry {
+ 	return append(next, entry)
+ }
+ 
++// stuckCause returns the cause a Stuck verdict's pointer names, and none for every other outcome.
++func stuckCause(outcome Outcome, output OutputPointer) StuckCause {
++	if outcome != Stuck {
++		return ""
++	}
++	return output.StuckCause
++}
++
+ // foldsInto reports whether entry folds into last.
+-// Both must be budget-exempt Stucks with equal Producer, Output, RoutedTo and GateAttempts values.
++// Both must be budget-exempt Stucks with equal Producer, Output, RoutedTo, StuckCause and GateAttempts values.
+ // Neither may be a reroute-cap halt.
+ func foldsInto(last, entry HistoryEntry) bool {
+ 	if entry.Outcome != Stuck || !entry.BudgetExempt || last.Outcome != Stuck || !last.BudgetExempt {
+@@ -769,7 +778,7 @@ func foldsInto(last, entry HistoryEntry) bool {
+ 	if entry.RerouteCapped || last.RerouteCapped {
+ 		return false
+ 	}
+-	if last.Producer != entry.Producer || last.Output != entry.Output || last.RoutedTo != entry.RoutedTo {
++	if last.Producer != entry.Producer || last.Output != entry.Output || last.RoutedTo != entry.RoutedTo || last.StuckCause != entry.StuckCause {
+ 		return false
+ 	}
+ 	if (last.GateAttempts == nil) != (entry.GateAttempts == nil) {
+diff --git a/internal/shedengine/status.go b/internal/shedengine/status.go
+index 51c2e4042..889eef09d 100644
+--- a/internal/shedengine/status.go
++++ b/internal/shedengine/status.go
+@@ -133,6 +133,9 @@ type HistoryEntry struct {
+ 	// It is the enclosing block rows' names, outermost first, joined by "/", and it is empty outside every block.
+ 	// A status file written before the field existed decodes as empty.
+ 	Block string `json:"block,omitempty"`
++	// StuckCause is the cause a Stuck entry's producer named, empty on every other entry and on a Stuck that named none.
++	// A status file written before the field existed decodes as empty.
++	StuckCause StuckCause `json:"stuck_cause,omitempty"`
+ 	// HaltFacts are the facts the Go driver's hand-back of the halt this entry records wrote on it.
+ 	// They are empty on every other entry, and a fold into the entry clears them.
+ 	// A status file written before the fields existed decodes them as empty.
+diff --git a/internal/shedengine/transient.go b/internal/shedengine/transient.go
+index b53d62021..cd2f66404 100644
+--- a/internal/shedengine/transient.go
++++ b/internal/shedengine/transient.go
+@@ -26,8 +26,25 @@ const (
+ 	// TransientHostResources is a process start the host refused for a temporary resource shortage:
+ 	// EAGAIN from fork or exec, or an agent dying soon after such a refusal; any other death or a timeout never qualifies.
+ 	TransientHostResources TransientClass = "host-resources"
++	// TransientBoardClaim is a board claim committed locally whose push was refused, for a held board lock or a moved ref.
++	// A sync of the board and a re-step can clear it; an entry another machine owns never qualifies.
++	TransientBoardClaim TransientClass = "board-claim"
++	// TransientStrandLost is an agent whose strand can take no keys: reed does not track it or its pane is gone.
++	TransientStrandLost TransientClass = "strand-lost"
++	// TransientFixerFork is a fixer the run's agent asked for whose spawn failed.
++	TransientFixerFork TransientClass = "fixer-fork"
+ )
+ 
++// DriverBounded reports whether the Go driver's rule table settles a failure of class c itself, within its bound.
++// Such a failure of a Go-driven run takes no other automatic retry, so that the bound counts every fresh start.
++func (c TransientClass) DriverBounded() bool {
++	switch c {
++	case TransientAgentStart, TransientBoardClaim, TransientStrandLost, TransientFixerFork:
++		return true
++	}
++	return false
++}
++
+ // transientError carries a class beside the error it wraps.
+ // Error and Unwrap pass the wrapped error through untouched,
+ // so the status file's error text and every errors.Is match come from the wrapped error alone.
+diff --git a/internal/shedtransient/doc.go b/internal/shedtransient/doc.go
+index 9bea06160..29739c1ff 100644
+--- a/internal/shedtransient/doc.go
++++ b/internal/shedtransient/doc.go
+@@ -10,6 +10,9 @@
+ // The refusal is read from proc's spawn-refusal record.
+ // A death with no refusal in that window stays a hard failure.
+ //
+-// Import allowlist: stdlib, shedengine, shuttleengine, gitexec, githubclient and proc, and nothing else;
+-// seam_enforcement_test.go enforces it.
++// Some failures are read from the named error their own package raises, never from the error's text.
++// They are a never-ready agent start, a lost strand, a fixer whose spawn failed and a refused board claim push.
++//
++// Import allowlist: stdlib, shedengine, shuttleengine, websterengine, boardengine, gitexec, githubclient and proc.
++// Nothing else is imported; seam_enforcement_test.go enforces the list.
+ package shedtransient
+diff --git a/internal/shedtransient/seam_enforcement_test.go b/internal/shedtransient/seam_enforcement_test.go
+index 2be6651a9..53a6f0048 100644
+--- a/internal/shedtransient/seam_enforcement_test.go
++++ b/internal/shedtransient/seam_enforcement_test.go
+@@ -12,11 +12,13 @@ import (
+ 
+ // shedtransientAllowedImports are the only non-stdlib import paths production code in this package may use.
+ var shedtransientAllowedImports = []string{
++	"github.com/Knatte18/loomyard/internal/boardengine",
+ 	"github.com/Knatte18/loomyard/internal/gitexec",
+ 	"github.com/Knatte18/loomyard/internal/githubclient",
+ 	"github.com/Knatte18/loomyard/internal/proc",
+ 	"github.com/Knatte18/loomyard/internal/shedengine",
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine",
++	"github.com/Knatte18/loomyard/internal/websterengine",
+ }
+ 
+ // TestImportAllowlistOnly verifies that every non-test .go file imports only stdlib or an entry in shedtransientAllowedImports.
+diff --git a/internal/shedtransient/shedtransient.go b/internal/shedtransient/shedtransient.go
+index 00f32c206..a2138ec91 100644
+--- a/internal/shedtransient/shedtransient.go
++++ b/internal/shedtransient/shedtransient.go
+@@ -6,29 +6,44 @@ import (
+ 	"errors"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/githubclient"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
+ // spawnRefusalWindow is how long after this process saw a spawn refused for EAGAIN an agent's death still counts as the host's resource shortage.
+ const spawnRefusalWindow = 2 * time.Minute
+ 
+ // Class returns the transient class of err, or the empty class when err is nil or not transient.
+-// A mark already on err wins, so a class set closer to the failure is never overridden;
+-// otherwise a never-ready agent start, a spawn the host refused for EAGAIN, an agent that died within spawnRefusalWindow of such a refusal in this process, a git transport failure and a transient GitHub API failure are tried in that order.
++// A fixer whose spawn failed is matched first.
++// The seam such a fixer starts through marks the same error as a never-ready start.
++// For every other error a mark already on err wins, so a class set closer to the failure is never overridden.
++// Otherwise err is matched in this order:
++//   - a never-ready agent start, a lost strand or a refused board claim push;
++//   - a spawn the host refused for EAGAIN, or an agent death within spawnRefusalWindow of one seen in this process;
++//   - a git transport failure;
++//   - a transient GitHub API failure.
+ func Class(err error) shedengine.TransientClass {
+ 	if err == nil {
+ 		return ""
+ 	}
++	if errors.Is(err, websterengine.ErrFixerFork) {
++		return shedengine.TransientFixerFork
++	}
+ 	if class := shedengine.TransientOf(err); class != "" {
+ 		return class
+ 	}
+ 	switch {
+ 	case errors.Is(err, shuttleengine.ErrNotStarted):
+ 		return shedengine.TransientAgentStart
++	case errors.Is(err, shuttleengine.ErrStrandGone):
++		return shedengine.TransientStrandLost
++	case errors.Is(err, boardengine.ErrClaimPushRefused):
++		return shedengine.TransientBoardClaim
+ 	case proc.IsSpawnAgain(err), errors.Is(err, shuttleengine.ErrAgentDied) && spawnRefusedRecently(time.Now()):
+ 		return shedengine.TransientHostResources
+ 	case gitexec.IsTransportFailure(err):
+@@ -46,10 +61,11 @@ func spawnRefusedRecently(now time.Time) bool {
+ }
+ 
+ // Mark returns err marked with Class(err): err unchanged when nothing matches,
+-// and never double-wrapped when err already carries a mark.
++// and never double-wrapped when err already carries a mark of that class.
+ func Mark(err error) error {
+-	if shedengine.TransientOf(err) != "" {
++	class := Class(err)
++	if class == shedengine.TransientOf(err) {
+ 		return err
+ 	}
+-	return shedengine.MarkTransient(Class(err), err)
++	return shedengine.MarkTransient(class, err)
+ }
+diff --git a/internal/shedtransient/shedtransient_test.go b/internal/shedtransient/shedtransient_test.go
+index 37bf708d5..ed6623e22 100644
+--- a/internal/shedtransient/shedtransient_test.go
++++ b/internal/shedtransient/shedtransient_test.go
+@@ -9,11 +9,13 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/websterengine"
+ 	"github.com/google/go-github/v75/github"
+ )
+ 
+@@ -41,6 +43,10 @@ func TestClassAndMark(t *testing.T) {
+ 	plain := errors.New("boom")
+ 	refused := fmt.Errorf("read task patch: %w", &os.PathError{Op: "fork/exec", Path: "/usr/bin/git", Err: syscall.EAGAIN})
+ 	died := fmt.Errorf("seats: shuttle run outcome died: %w", shuttleengine.ErrAgentDied)
++	strandLost := fmt.Errorf("gate re-prompt: %w", shuttleengine.ErrStrandGone)
++	fixerFork := fmt.Errorf("webster: fix-verify: %w", websterengine.ErrFixerFork)
++	claimRefused := fmt.Errorf("battencli: claim the board entry: %w", boardengine.ErrClaimPushRefused)
++	claimUnreachable := fmt.Errorf("battencli: claim the board entry: %w", boardengine.ErrOwnerOriginUnreachable)
+ 
+ 	tests := []struct {
+ 		name string
+@@ -50,6 +56,11 @@ func TestClassAndMark(t *testing.T) {
+ 		before func()
+ 	}{
+ 		{name: "not started wrapped twice", err: notStarted, want: shedengine.TransientAgentStart},
++		{name: "strand lost", err: strandLost, want: shedengine.TransientStrandLost},
++		{name: "fixer spawn failed", err: fixerFork, want: shedengine.TransientFixerFork},
++		{name: "fixer spawn the start seam marked", err: shedengine.MarkTransient(shedengine.TransientAgentStart, fixerFork), want: shedengine.TransientFixerFork},
++		{name: "board claim push refused", err: claimRefused, want: shedengine.TransientBoardClaim},
++		{name: "board claim with origin unreachable is no claim refusal", err: claimUnreachable},
+ 		{name: "git transport", err: transport, want: shedengine.TransientGitTransport},
+ 		{name: "rejected push", err: rejected},
+ 		{name: "github 503", err: ghError(http.StatusServiceUnavailable), want: shedengine.TransientGitHubAPI},
+diff --git a/internal/shedverbs/doc.go b/internal/shedverbs/doc.go
+index 86d5d1024..1f8ca2238 100644
+--- a/internal/shedverbs/doc.go
++++ b/internal/shedverbs/doc.go
+@@ -41,6 +41,7 @@
+ // error and interrupted write the status file failed while it still reads running.
+ // busy is another holder of the run lock, and it writes nothing.
+ // A transient error gets one immediate re-step, reported as restep.
++// Spec.Loop.LeavesToDriver names the classes the run's driver settles itself, which get none.
+ // An interrupted stop also covers an absent or unreadable status file at an iteration's top;
+ // the status file is left as found, and the error ends with a way forward split by cause.
+ // The loop never re-steps an interrupted step itself;
+diff --git a/internal/shedverbs/loop.go b/internal/shedverbs/loop.go
+index d6bcd9965..e0c906393 100644
+--- a/internal/shedverbs/loop.go
++++ b/internal/shedverbs/loop.go
+@@ -127,6 +127,9 @@ type LoopSpec struct {
+ 	LockGrace time.Duration
+ 	// BootID reports the id of the machine's current boot, and false when it cannot tell; nil selects proc.BootID.
+ 	BootID func() (string, bool)
++	// LeavesToDriver reports whether the run's driver settles a failure of class itself, so the loop makes no re-step of it.
++	// Nil re-steps every transient class.
++	LeavesToDriver func(class shedengine.TransientClass) bool
+ }
+ 
+ // ChildRequest is everything a ChildRunner needs to start one child step.
+@@ -197,7 +200,8 @@ func (r childResult) ok() bool {
+ // runLoop is the detached loop: it holds the loop lock and the named job for its life, records itself in the pid file, runs child steps until one stops the run, writes the loop's one envelope under loopID and prints it on out.
+ // It returns the stop step's exit code.
+ // argv is the child's command line after the executable, the loop's own without the flag that selects the loop.
+-// A transient error gets one immediate re-step; an error or interrupted stop on a run still reading running writes it failed.
++// A transient error gets one immediate re-step, unless LoopSpec.LeavesToDriver claims its class.
++// An error or interrupted stop on a run still reading running writes it failed.
+ // The exception is a stop on the status read at an iteration's top, absent or unreadable: nothing can be written without destroying the evidence, so the file is left as found.
+ // A read error that is not a decode failure gets the same one re-step, as a re-read.
+ // LoopSpec.OnStart runs once in the loop after the start is logged and before the first step.
+@@ -460,7 +464,8 @@ func stepUntilStop(ctx context.Context, spec *Spec, loopID string, argv []string
+ 				run.stop = LoopStopBusy
+ 				return run
+ 			}
+-			if transient != "" && !restepped {
++			leftToDriver := loop.LeavesToDriver != nil && loop.LeavesToDriver(shedengine.TransientClass(transient))
++			if transient != "" && !restepped && !leftToDriver {
+ 				restepped = true
+ 				obj.Restep = &loopRestep{Producer: run.before.CurrentProducer, Error: errText, Transient: transient}
+ 				logger.Warn("shed: loop re-steps a transient failure", "producer", run.before.CurrentProducer, "transient", transient, "error", errText)
+diff --git a/internal/shedverbs/loop_test.go b/internal/shedverbs/loop_test.go
+index 0253d2cc7..8d80a45c8 100644
+--- a/internal/shedverbs/loop_test.go
++++ b/internal/shedverbs/loop_test.go
+@@ -1015,6 +1015,35 @@ func TestLoop_TransientRestepOnce(t *testing.T) {
+ 	}
+ }
+ 
++// TestLoop_ClassLeftToTheDriverIsNotRestepped pins that the loop ends at the first failure of a class left to the driver.
++// Another transient class under the same spec keeps its one re-step.
++func TestLoop_ClassLeftToTheDriverIsNotRestepped(t *testing.T) {
++	tiergate.Require(t, 0)
++	tests := []struct {
++		name         string
++		class        shedengine.TransientClass
++		wantChildren int
++	}{
++		{name: "a refused board claim", class: shedengine.TransientBoardClaim, wantChildren: 1},
++		{name: "a class not left to the driver", class: shedengine.TransientGitTransport, wantChildren: 2},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			failure := failing(KindProducer, string(tt.class), "failure")
++			fx := newLoopFixture(t, failure, failure)
++			fx.spec.Loop.LeavesToDriver = shedengine.TransientClass.DriverBounded
++
++			env, _ := fx.execute()
++
++			loop := loopOf(t, env)
++			assertLoopKeys(t, loop, tt.wantChildren > 1)
++			if loop["stop"] != string(LoopStopError) || len(fx.requests) != tt.wantChildren {
++				t.Errorf("loop stop/children = %v/%d; want %s/%d", loop["stop"], len(fx.requests), LoopStopError, tt.wantChildren)
++			}
++		})
++	}
++}
++
+ func TestLoop_FailureStopLeavesStatusFailedUnlessBusy(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Run("an error stop writes failed", func(t *testing.T) {
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 4f97f6edb..8e16c612c 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -1638,16 +1638,17 @@ type paneNotReadyError struct{ msg string }
+ func (e paneNotReadyError) Error() string { return e.msg }
+ func (e paneNotReadyError) Unwrap() error { return ErrPaneNotReady }
+ 
+-// errStrandGone reports that a strand can take no keys.
++// ErrStrandGone reports that a strand can take no keys.
+ // Reed does not track it, holds no pane id for it, or its pane is dead.
+-var errStrandGone = errors.New("shuttle: the strand can take no keys")
++// A caller matches it with errors.Is to tell a lost strand from every other failure of a run.
++var ErrStrandGone = errors.New("shuttle: the strand can take no keys")
+ 
+-// strandGoneError carries the liveness lookup's full message while it satisfies errors.Is(err, errStrandGone).
++// strandGoneError carries the liveness lookup's full message while it satisfies errors.Is(err, ErrStrandGone).
+ // The message is kept exactly as operators and tests know it.
+ type strandGoneError struct{ msg string }
+ 
+ func (e strandGoneError) Error() string { return e.msg }
+-func (e strandGoneError) Unwrap() error { return errStrandGone }
++func (e strandGoneError) Unwrap() error { return ErrStrandGone }
+ 
+ // requireLiveStrand fails unless guid's strand is tracked by reed and bound
+ // to a live pane. This guards against tmux send-keys exiting 0 on dead panes.
+@@ -1658,7 +1659,7 @@ func requireLiveStrand(reed ReedOps, guid string) error {
+ 
+ // liveStrand returns guid's strand as reed reports it.
+ // It fails unless the strand is tracked and bound to a live pane;
+-// an untracked strand, a cleared pane binding and a dead pane fail with an error wrapping errStrandGone.
++// an untracked strand, a cleared pane binding and a dead pane fail with an error wrapping ErrStrandGone.
+ func liveStrand(reed ReedOps, guid string) (reedengine.StrandStatus, error) {
+ 	status, err := reed.Status()
+ 	if err != nil {
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index 25c4131e4..6fd3adf27 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -617,7 +617,7 @@ func (run *Run) handleGatedBoundary() (Result, bool, error) {
+ 		reprompt = render(run.gateFindingsPath)
+ 	}
+ 	serr := run.sendWithin(reprompt)
+-	if errors.Is(serr, errStrandGone) {
++	if errors.Is(serr, ErrStrandGone) {
+ 		result, finished, rerr := run.relaunchForReprompt(reprompt)
+ 		switch {
+ 		case finished:
+diff --git a/internal/websterengine/planfixer.go b/internal/websterengine/planfixer.go
+index 1ed4f3dfc..861803859 100644
+--- a/internal/websterengine/planfixer.go
++++ b/internal/websterengine/planfixer.go
+@@ -169,7 +169,7 @@ func FixPlanSpawnOrAttach(deps FixPlanDeps, st *State, clk Clock) (*PlanFixerSta
+ 	}
+ 	run, err := deps.Starter.Start(spec)
+ 	if err != nil {
+-		return nil, false, fmt.Errorf("webster: start the plan fixer: %w; way forward: transient, re-run `%s`", shuttleengine.ModelKey{Module: "webster", Key: string(RoleMaster)}.Wrap(err), fixPlanCommand)
++		return nil, false, fixerForkError{err: fmt.Errorf("webster: start the plan fixer: %w; way forward: transient, re-run `%s`", shuttleengine.ModelKey{Module: "webster", Key: string(RoleMaster)}.Wrap(err), fixPlanCommand)}
+ 	}
+ 	runState, runDir, err := shuttleengine.FindRun(deps.ShuttleCfg, deps.Geom.AnchorRoot, run.StrandGUID())
+ 	if err != nil {
+diff --git a/internal/websterengine/verifyfixer.go b/internal/websterengine/verifyfixer.go
+index 355a2d01d..2af0971c6 100644
+--- a/internal/websterengine/verifyfixer.go
++++ b/internal/websterengine/verifyfixer.go
+@@ -24,6 +24,16 @@ import (
+ // fixVerifyCommand is the verb that runs the cold fixer, the one the gate's way forward message names.
+ const fixVerifyCommand = "lym webster fix-verify"
+ 
++// ErrFixerFork reports that a cold fixer the run's Master asked for could not be spawned.
++// A fresh start of the run's row can clear it; callers match it with errors.Is.
++var ErrFixerFork = errors.New("webster: the fixer could not be spawned")
++
++// fixerForkError carries a fixer spawn failure's own message while it satisfies errors.Is(err, ErrFixerFork).
++type fixerForkError struct{ err error }
++
++func (e fixerForkError) Error() string   { return e.err.Error() }
++func (e fixerForkError) Unwrap() []error { return []error{e.err, ErrFixerFork} }
++
+ // verifyFixBodyStencil is the shared verify-gate fixer body both fixers' prompts carry.
+ const verifyFixBodyStencil = "webster-body-verify-fix"
+ 
+@@ -236,7 +246,7 @@ func FixVerifySpawnOrAttach(deps FixVerifyDeps, st *State, clk Clock) (*VerifyFi
+ 		Timeout:      time.Duration(deps.Config.RecoveryTimeoutMin) * time.Minute,
+ 	})
+ 	if err != nil {
+-		return nil, false, fmt.Errorf("webster: spawn the cold verify-gate fixer: %w; way forward: transient, re-run `%s`", shuttleengine.ModelKey{Module: "webster", Key: string(RoleRecovery)}.Wrap(err), fixVerifyCommand)
++		return nil, false, fixerForkError{err: fmt.Errorf("webster: spawn the cold verify-gate fixer: %w; way forward: transient, re-run `%s`", shuttleengine.ModelKey{Module: "webster", Key: string(RoleRecovery)}.Wrap(err), fixVerifyCommand)}
+ 	}
+ 	return st.VerifyFixers[len(st.VerifyFixers)-1], spawned, nil
+ }
+diff --git a/internal/websterengine/verifyfixer_test.go b/internal/websterengine/verifyfixer_test.go
+index b8a0e276c..382278d3f 100644
+--- a/internal/websterengine/verifyfixer_test.go
++++ b/internal/websterengine/verifyfixer_test.go
+@@ -17,6 +17,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/gatefixer"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedtransient"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -242,6 +244,62 @@ func TestFixVerifySpawnOrAttach(t *testing.T) {
+ 	})
+ }
+ 
++// failingStarter is a Starter whose every start fails with err.
++type failingStarter struct{ err error }
++
++func (s failingStarter) Start(shuttleengine.Spec) (*shuttleengine.Run, error) { return nil, s.err }
++
++// TestFixerSpawnFailureIsAForkError pins that a cold fixer whose start fails reports a fork failure.
++// The error keeps the start's own error and message, and classes as a fixer-fork transient.
++func TestFixerSpawnFailureIsAForkError(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	startFailed := errors.New("no pane")
++	tests := []struct {
++		name       string
++		spawn      func(t *testing.T) error
++		wantPrefix string
++	}{
++		{
++			name: "the cold verify-gate fixer",
++			spawn: func(t *testing.T) error {
++				_, deps := newFixVerifyFixture(t, true)
++				deps.Starter = failingStarter{err: startFailed}
++				_, _, err := websterengine.FixVerifySpawnOrAttach(deps, &websterengine.State{}, &recoverFakeClock{now: time.Unix(0, 0)})
++				return err
++			},
++			wantPrefix: "webster: spawn the cold verify-gate fixer: ",
++		},
++		{
++			name: "the plan fixer",
++			spawn: func(t *testing.T) error {
++				_, deps := newFixPlanFixture(t, testConflictFindings)
++				deps.Starter = failingStarter{err: startFailed}
++				_, _, err := websterengine.FixPlanSpawnOrAttach(deps, &websterengine.State{}, &recoverFakeClock{now: time.Unix(0, 0)})
++				return err
++			},
++			wantPrefix: "webster: start the plan fixer: ",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			err := tt.spawn(t)
++
++			if !errors.Is(err, websterengine.ErrFixerFork) || !errors.Is(err, startFailed) {
++				t.Fatalf("spawn error = %v; want it to match ErrFixerFork and the start's error", err)
++			}
++			if !strings.HasPrefix(err.Error(), tt.wantPrefix) {
++				t.Errorf("spawn error = %q; want it to start with %q", err, tt.wantPrefix)
++			}
++			if class := shedtransient.Class(err); class != shedengine.TransientFixerFork {
++				t.Errorf("Class() = %q; want %q", class, shedengine.TransientFixerFork)
++			}
++		})
++	}
++}
++
+ // TestFixVerifyAwait pins the wait's classification and what each outcome stops, reads and removes.
+ func TestFixVerifyAwait(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/pattern/PATTERN-shed-driver.md b/pattern/PATTERN-shed-driver.md
+index 75f4feb7f..6eeb61ec1 100644
+--- a/pattern/PATTERN-shed-driver.md
++++ b/pattern/PATTERN-shed-driver.md
+@@ -18,6 +18,11 @@ A `git-transport` or `github-api` stop is re-stepped with no cap on the re-steps
+ The waits start at 15 seconds and double up to `fabric.push_ceiling_s`,
+ and the driver keeps a wait record while it waits.
+ 
++A refused board claim, a failed agent, an exhausted bounce budget and a Stuck after a row's gate attempts ran out
++are settled by the rule table itself within the bound `internal/stopclass`'s settlement table gives,
++and handed back past it.
++Each row matches its class by a named error kind, a Stuck cause or the bounce-budget prefix, never by other message text.
++
+ ### Told geometry
+ 
+ - `sheddriver` is a told-geometry engine:
+@@ -33,7 +38,7 @@ and the driver keeps a wait record while it waits.
+ The arming module fills `Deps` and `TacklerDeps`; the optional groups are the recipe-specific part.
+ 
+ - `Arbiter`, `Verify`, `HandOver` and `Tamper` are optional groups on `Deps`.
+-  `Watched`, `CommitRecords`, `WriteFrictionNote` and `Wait` are optional closures.
++  `Watched`, `CommitRecords`, `WriteFrictionNote`, `Wait` and `BoardSync` are optional closures.
+ - `TacklerDeps.Snapshot` and `GotoRoutedFrom` shape the tackler's tamper comparison and the rows its resume may name.
+ - A nil group or closure, `Wait` excepted, only removes rows or agents from the rule table.
+   A nil `Wait` removes no row: the driver waits on the real clock before a re-step.
