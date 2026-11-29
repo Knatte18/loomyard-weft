@@ -1,6 +1,8 @@
 # Run watch sends one line per normal landing, not two
 
-`run-watch-quiet-landings` · Note · enhancement, dobby
+`run-watch-quiet-landings` · Task · enhancement, dobby · draft
+
+Depends on: [`dobby-pause-lift-resume`](design-dobby-pause-lift-resume.md)
 
 ## Seen
 
