@@ -32,4 +32,23 @@ fix:
     tokens_known: true
     fresh_tokens: 853425
     cache_read_tokens: 14757572
+judge:
+    - engine: claude
+      model: sonnet
+      effort: medium
+      start: 2026-11-29T12:47:40Z
+      end: 2026-11-29T13:48:09.463821967+01:00
+      wall_seconds: 29.463821967
+      tokens_known: true
+      fresh_tokens: 34500
+      cache_read_tokens: 130531
+    - engine: claude
+      model: sonnet
+      effort: medium
+      start: 2026-11-29T12:48:10Z
+      end: 2026-11-29T13:48:52.621648954+01:00
+      wall_seconds: 42.621648954
+      tokens_known: true
+      fresh_tokens: 86092
+      cache_read_tokens: 435411
 attempt: "2"
