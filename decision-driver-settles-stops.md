@@ -172,6 +172,12 @@ Decision: The Discussion review's round-3 finding F37, that a producer error lea
 
 Rationale: appendHistory in internal/shedengine/run.go skips an empty outcome and StopKey in internal/shedrun/settle.go is the producer, history length and state, so the premise holds; the round-3 fix adds each part the finding's fix asked for: the identity, the narrowed nothing-count bullet, the stop record as the home of the four facts, the identity in the halt key, and the three-failure launch, second failed halt and restart criteria.
 
+### Added after Discussion (parent, 2026-11-29): The failed fixer fork stop is raised as a named websterengine kind at the cold fixer spawns
+
+Decision: Add a named error kind websterengine.ErrFixerFork, wrap it on the spawn failures of the cold verify-gate fixer (verifyfixer.go) and the plan fixer (planfixer.go), and have shedtransient classify it as a fixer-fork transient that the driver row gives one fresh start. The in-session fixer fork Merriam spawns stays out of scope, since an agent spawns it and no lym error carries its failure. The test pins the classification on a wrapped error reaching the row. The change description states that today these verbs return the failure to the Master, so the kind reaches a row only when a spawn failure ends the webster row, and names that as the bound.
+
+Rationale: The record names the fixer fork in internal/websterengine as the site, and the cold fixer spawns are the only lym-side fixer fork failures there; a named kind keeps the class ready for every path that does end the row, without inventing a stop the engine does not raise.
+
 ## Constraints
 
 - PATTERN-config-layers: `beam.autonomy` stays read only through `dobbyengine`'s one lookup; its booleans keep their meaning, so no reinterpretation ships (D1).

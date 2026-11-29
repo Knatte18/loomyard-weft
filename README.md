@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-29 07:34 UTC; every age below is as of then.
+Rendered 2026-11-29 07:35 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 Hub-wide default: autonomy `on` · PR setting `off`.
