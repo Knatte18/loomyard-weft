@@ -831,27 +831,6 @@
       "profile": "docs"
     },
     {
-      "id": 1842,
-      "handle": "T12",
-      "slug": "record-seed-stuck-resume-test",
-      "title": "Drive the Record-Seed Stuck recoveries through loom resume in a tier-2 test",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Seen in jacquard-start-refusal, Code-Review round 1, finding F3, accepted as a gap.\nIts Delivers clause and D4 ask that a tapestry run, and a jacquard run re-seeded as tapestry, each run Discussion on resume.\nThe landed tests stop at Discussion-Write before `lym loom resume`, and none reaches the Stuck reason's batten-pair case.\n\nIdea: a tier-2 test using the loomcli tmux smoke fixtures and the providerless shuttle config.\nFor each case it follows `lym loom goto --to Discussion-Write`, `lym loom start` where needed and `lym loom resume`,\nthen asserts the status file shows Discussion-Write running.\nFirst check that the providerless config lets Discussion-Write start without an LLM.\n",
-      "status": "done",
-      "created": "2026-11-28T19:45:39Z",
-      "revised": "2026-11-29T06:15:31Z",
-      "profile": "light"
-    },
-    {
       "id": 1843,
       "handle": "E3",
       "slug": "weaver-parallel-cards",
@@ -937,7 +916,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #305](https://github.com/Knatte18/loomyard/issues/305).\n\n## What happened\n\nDuring a plan fix round, the first `lym loom validate-plan` run passed in seconds.\nA second run, after small edits to the plan, ran past 600 seconds.\nThree further runs capped at 120 to 300 seconds failed to finish.\nThe machine's load average stood near 30, and one uncapped foreground run then passed.\nThe agent meanwhile bisected its own edits through `lym loom validate-plan --overlay`, though none of them was the cause.\n\n## Why it is abnormal\n\nA check that takes seconds took over ten minutes under load.\nThe verb prints nothing while it runs, so a slow run cannot be told from a hung one without reading `/proc`.\nThe agent spent its time looking for a fault in its own input.\n\n## What to do\n\n- Print progress on stderr, at least the name of the check running once a run passes a few seconds.\n- Find which check scales so badly under load (a subprocess or a build or load of packages is a candidate, not verified) and bound or cache it.\n- Say in the output when a check is waiting on a lock or a subprocess.\n\nProvenance: task `fabric-core-push-origin`; notes `burler-plan-r3.md`.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-11-28T21:36:29Z",
       "revised": "2026-11-29T06:11:54Z",
       "profile": "light"
