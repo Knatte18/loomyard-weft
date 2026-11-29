@@ -968,7 +968,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-29, Neve, lym deployed from main 25108256e)\n\n`lym config beam --set autonomy=unattended` is refused: \"config would not load after this write: unmarshal beam config: yaml: cannot decode !!str `unattended` as a !!bool\".\n`internal/beamsetting` and `internal/dobbyengine/config.go` take `unattended`, so some loader of the beam config the write check runs still types `autonomy` as a bool.\nSo the unattended level cannot be set in any hub.\n\n## Idea\n\nFind the beam config struct that decodes `autonomy` as bool and give it the level type `dobbyengine` uses; add a test that `lym config beam --set autonomy=unattended` lands and reads back.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-11-29T13:23:12Z",
       "revised": "2026-11-29T14:10:52Z",
       "released": "2026-11-29T14:11:07Z",
