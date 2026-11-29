@@ -1,0 +1,32 @@
+{
+  "session_id": "3fcc5932-3022-4a67-954a-175a44e1fa22",
+  "row": "Discussion-Burler-Review",
+  "role": "discussion-burler-review",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 48,
+  "cache_write_tokens": 332826,
+  "cache_read_tokens": 2446430,
+  "output_tokens": 82355,
+  "cost_usd": 1.80072377,
+  "started": "2026-11-29T13:49:04Z",
+  "ended": "2026-11-29T13:58:56Z",
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 103278,
+      "cache_read_tokens": 10977,
+      "output_tokens": 11014,
+      "cost_usd": 0.026273170000000005
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 40,
+      "cache_write_tokens": 229548,
+      "cache_read_tokens": 2435453,
+      "output_tokens": 71341,
+      "cost_usd": 1.7744506
+    }
+  ]
+}
