@@ -64,3 +64,12 @@ The four boardengine entries in testOnlyCodeAllowed are gone: main reaches them 
 startOpener lives in open.go, not the per-platform files: the spawn-observability guard needs internal/logger in any file calling exec.Command. The platform files keep openerName and openerArgs; recorded as a Pattern-Departure trailer.
 The integration test uses hubforge.TemplatePairSlug; hubforge refuses any other pair name.
 The Windows opener and owner-only paths were compiled by the test build for linux only; the windows files are unbuilt here.
+
+## Batch 07-vscode-tasks-and-keys, attempt 1
+
+Card 7 is committed as e5b2dd111 ("7: ide: board open task and the board and beam keys").
+The card gate and the batch gate both exited 0; tier0 and tier1 passed, and tier2 and tier3 did not run.
+writeAttachTask became writeWorktreeTasks, which writes reed attach and board open; beamStartTaskLabel is declared in internal/vscode and used only by the keybindings table so far.
+Card 9 must not put beam start into a worktree tasks.json: the card's tests assert exactly two tasks there.
+Two tests the card did not list asserted a single task and were updated: TestWriteConfigFallsBackToBareName and TestWriteConfigLeavesUndecodableSettingsAlone.
+The card gate's summary line printed "118 failed" with exit 0 and no FAIL line in the output; judge a gate by its exit code and the FAIL lines in its stdout.

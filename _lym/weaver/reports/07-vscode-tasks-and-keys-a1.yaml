@@ -1,0 +1,10 @@
+status: OK
+head_sha: e5b2dd11132ae43c7c5c4d681f66cd50cb90a705
+renames: []
+journal: |
+  Card 7 is committed as e5b2dd111 ("7: ide: board open task and the board and beam keys").
+  The card gate and the batch gate both exited 0; tier0 and tier1 passed, and tier2 and tier3 did not run.
+  writeAttachTask became writeWorktreeTasks, which writes reed attach and board open; beamStartTaskLabel is declared in internal/vscode and used only by the keybindings table so far.
+  Card 9 must not put beam start into a worktree tasks.json: the card's tests assert exactly two tasks there.
+  Two tests the card did not list asserted a single task and were updated: TestWriteConfigFallsBackToBareName and TestWriteConfigLeavesUndecodableSettingsAlone.
+  The card gate's summary line printed "118 failed" with exit 0 and no FAIL line in the output; judge a gate by its exit code and the FAIL lines in its stdout.
