@@ -1,67 +1,51 @@
-# loom start and resume wait for the driver to park, with --no-wait
+# loom start and resume wait for the driver to park; add --no-wait
 
-`lym loom start` and `lym loom resume` refused with `driver_not_parked` whenever a run had halted but its driver had not parked yet, or a lock of the driver's post-run work was still held.
-The driver parks within seconds, so every caller wrapped the verb in a retry loop of its own.
-Both verbs now wait for the park themselves and then act.
+`lym loom start` and `lym loom resume` refused with `driver_not_parked` when they reached a halted run
+whose driver had not parked yet, and left the caller to retry.
+Both verbs now wait for the park and then act.
 
 ## What changes
 
-- **The wait.**
-  Where `start` and `resume` refused with `driver_not_parked`, they now wait and try again:
-  for a live driver over a halted run to write its park marker, for a Go driver's driver lock to be released,
-  and, in `resume`, for a run lock held over a non-running run to be released.
-  Once the driver parks or the lock is free, the verb acts as it would have on a first try: it wakes the parked driver or spawns a fresh one.
-- **Its bound.**
-  The wait wakes after one second, doubling to eight seconds, and ends at the keep-warm cap of the calling strand's role, read through `shuttleengines.KeepWarm`.
-  A caller that is no strand, such as the operator's shell, gets the resolver's fallback cap.
-  Past the cap the verb refuses with `driver_not_parked` and the same message as before, which names the retry.
-- **`--no-wait`.**
-  Both verbs take `--no-wait` (`shedrun.NoWaitFlag`), which keeps the immediate refusal.
-- **A driver waiting out a network failure.**
-  A Go driver that holds its driver lock and keeps a wait record (`sheddriver.ReadDriveWait`) is still driving the run, not about to park.
-  Both verbs answer at once with a success envelope.
-  Its `message` says the driver drives the run, and its `waiting` field holds the record.
-  Nothing else changes, since the driver steps again once the wait ends.
-- **Batten.**
-  Batten starts its child with `lym loom start --no-wait`.
-  `childSpawnError` still maps the refusal to `battenshed.ErrChildNotParked`, which the inner run retries on a later probe,
-  so no batten or dobby tick blocks on the wait.
+- Over a halted run, both verbs wait while a live driver has not written its park marker,
+  while the run lock is held, or while a Go driver still holds its driver lock to settle the stop.
+- The wait lasts at most the keep-warm cap of the calling strand's role.
+  A caller that is no strand, such as an operator's shell, gets the resolver's fallback cap.
+  Past the cap the verb refuses with `driver_not_parked`.
+- `--no-wait`, new on both verbs, refuses at once instead.
+- A Go driver that holds its driver lock and keeps a wait record for a network failure is answered at once.
+  The success envelope names the wait under `waiting`, and the driver is left waiting.
+- `start` now treats a held run lock over a halted run as not parked in two more cases:
+  with a parked driver, which it does not wake under the lock, and with neither a live driver nor a held driver lock,
+  where it spawns only after the lock is released.
+- Batten starts its child run with `--no-wait`, so a tick never blocks on the child's park.
+  Inner-Run keeps retrying the refusal on later probes as before.
 
 ## Design decisions
 
-- **The bootstrap lock is released while the verb waits.**
-  Each attempt takes the bootstrap lock, and an attempt that finds the park pending gives it up before the pause.
-  The `step` verb a Go driver runs takes that same lock.
-  Holding it through the wait would stall a settling driver until the cap and then refuse anyway.
-  `resume`'s attempt loop sits in its command.
-  `start` gains `spawnOrAwaitPark`, which re-runs `runDriverSpawnAndWait` after each pause and releases the lock on every path out.
-- **The refusal is the attempt's own.**
-  `runDriverSpawnAndWait` and `resumeFromRunState` take a `*parkWaiter`.
-  Where they would refuse with `driver_not_parked` while the waiter may still wait, they write nothing and report the park pending.
-  The past-cap refusal is therefore the same refusal, at the same site, as before.
-  A nil waiter, or a receiver whose park-wait seams are unset, waits not at all, so the existing refusal tests stand unchanged.
-- **The cap is resolved lazily,** on the first attempt that finds the park pending.
-  A call whose driver is parked or absent never loads the shuttle config to resolve it.
-- **The answer to a waiting driver is a success, not a refusal.**
-  The run is being driven, like the existing no-op success for a running run.
-  Batten's `--no-wait` start therefore reads it as nothing to retry.
-- **An unreadable wait record reads as none.**
-  It is logged at Warn, and the verb goes on to the park wait, which ends in today's refusal at worst, so a corrupt record cannot wedge the verbs.
-- **The run lock wait is `resume`'s alone.**
-  `start` never refused a held run lock over a non-running run with `driver_not_parked`, so it gains no wait for one.
-- **The wait is listed as a waiting loop** in `pattern/PATTERN-daemon-wakeups.md` and in the scanned file list of `cmd/lym/daemonwakeups_test.go`.
+- The pause starts at one second and doubles to eight.
+  The wait is listed in `pattern/PATTERN-daemon-wakeups.md` and in the unbounded-wait file list its test reads.
+- The bootstrap lock is released during every pause and taken again for each attempt,
+  so a Go driver's own step, which takes that lock, is not held off.
+- A pause, a change of owner or a cancel can land during the wait,
+  so those restart checks (now one helper, `refuseRestart`) run again before each further attempt.
+- A pause cut short by its context ends the wait, and the verb refuses as it would past the cap.
+- An unreadable wait record is warned and read as none.
+- The flag name is `shedrun.NoWaitFlag`.
+  The one `lym loom` call batten makes today is that child start;
+  any `lym loom resume` it comes to run needs the flag too.
+- The `start` and `resume` help texts are shortened to fit the help length cap.
+  The detail they drop is in the `internal/loomcli` package doc.
 
-## Tests
+## To check by hand
 
-`internal/loomcli/parkwait_test.go` holds two tier0 table tests over an injected clock.
-Each pause of the clock advances it and changes the run as a parking or settling driver would.
-
-- `TestResumeVerb_WaitsForThePark` pins that `resume` waits for a driver that parks, a run lock that is released and a Go driver lock that is released, and then wakes or spawns.
-  It also pins that `resume` refuses with `driver_not_parked` naming the retry once the cap passes, refuses at once under `--no-wait`, and answers a driver with a wait record at once.
-- `TestSpawnOrAwaitPark` pins the same for `start`, through its parked-driver resume and its spawn.
-
-Both tests assert that every pause runs with the bootstrap lock released.
-They also assert the pause sequence of a wait that reaches its cap: 1s, 2s, 4s, then the 3s left of a 10s cap.
+- No test runs `start`'s `RunE` through to the park wait (`internal/loomcli/start.go`),
+  or asserts that batten's spawn closure uses `childStartArgs` (`internal/battencli/wire.go`).
+  Check both call sites by reading them.
+- `start` waits for a held run lock over a halted run (`internal/loomcli/start.go`, `runDriverSpawnAndWait`).
+  Check the condition that selects this wait: the run lock is held, and either a live driver is parked,
+  or there is neither a live driver strand nor a held driver lock.
+- The new tests use a fake clock and fake driver seams.
+  A wait against a live driver that is still writing its stop report is worth trying once.
 
 ## Merge danger
 
