@@ -29,4 +29,14 @@ Rationale: Editing a real pull request is an outward-facing act that needs the o
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - recorded-transport-failure-replays-other-text (class design, severity MEDIUM, open in rounds 1)
+  - recorder-replay-behaviours-uncovered (class design, severity MEDIUM, open in rounds 1)
+  - short-bound-values-and-link-header-stay-literal (class design, severity MEDIUM, open in rounds 1)
+  - tier0-replay-runs-no-subtest (class design, severity MEDIUM, open in rounds 1)
+  - write-mode-saves-failed-run (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
