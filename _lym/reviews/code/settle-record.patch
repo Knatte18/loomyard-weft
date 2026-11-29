@@ -1,0 +1,1165 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 282e02b51..60f8e0dd2 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -298,6 +298,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/hubissues/           the GitHub issues of the hub's own repository that `lym board intake` lists, reads, comments on and closes
+ ├── internal/pullrequest/         the run's pull-request record and its GitHub calls, for PR-Review, Finalize and pair teardown
+ ├── internal/cleanupcli/          the cleanup CLI command (`lym cleanup`, the routine cleanups of the hub prime's leftover state, a dry run by default)
++├── internal/buildcache/          the trim of the hub scoper's shared build cache, such as the go command's GOCACHE, of entries unused for a day
+ ├── internal/fabriccli/           the fabric CLI command (git coordination of code and records)
+ ├── internal/fabricengine/        the fabric domain kernel
+ ├── internal/gatecli/             the gate CLI command (`lym gate test`, the tier runner: the hub's test tiers over a scope, slotted, bounded, counted and logged; `lym gate status`, the holders of the hub's gate slots; `lym gate report`, the machine's run records totalled per slug and gate key; `lym gate red-first`, the tests the worktree's diff adds or changes, run once on the merge base's code)
+@@ -822,7 +823,7 @@ User-facing modules each get one `lym <module>` namespace:
+ - **cleanup** — the routine cleanups of the hub prime's leftover state, as one verb (`internal/cleanupcli`; `lym cleanup [--apply]`, from the prime and from any beam).
+   Without `--apply` it is a dry run that lists, per segment, what `--apply` would remove.
+   The segments run in order and each calls its owner's own cleanup in-process:
+-  `lym batten cleanup`, `lym board prune`, the orch's handoff cleanup, the `.scratch/` children at the prime's anchor older than 14 days that no open board entry cites, logger's trace retention sweep, and the temp root's sweep of dead owners' run directories.
++  `lym batten cleanup`, `lym board prune`, the orch's handoff cleanup, the `.scratch/` children at the prime's anchor older than 14 days that no open board entry cites, logger's trace retention sweep with the gate run log's sweep, the trim of the hub scoper's build cache, and the temp root's sweep of dead owners' run directories.
+   A failing segment never stops the later ones.
+   ✅ Implemented. See the `internal/cleanupcli` package documentation.
+ - **adopt** — the takeover of beam projects, or of root, and of the runs under them from another machine of the operator, as one verb (`internal/adoptcli`; `lym adopt <beam>...`, `lym adopt root` and `lym adopt --all`, from the prime and from any beam).
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index a68dc51c4..296b74d2a 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -577,7 +577,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 				return "", fmt.Errorf("load the gate config: %w", err)
+ 			}
+ 			// Only the go scoper finds the marked tests, so under any other the call would always be refused.
+-			if cfg.Scoper != "go" {
++			if cfg.Scoper != gateslot.ScoperGo {
+ 				return "", nil
+ 			}
+ 			return cfg.AgentGateCall(gateslot.UpkeepGateKey)
+diff --git a/internal/buildcache/buildcache.go b/internal/buildcache/buildcache.go
+new file mode 100644
+index 000000000..340d5a24f
+--- /dev/null
++++ b/internal/buildcache/buildcache.go
+@@ -0,0 +1,195 @@
++// Package buildcache trims the shared build cache of the hub's language of the entries no build used for a set age.
++// The language is the gate's scoper:
++// a table keyed by scoper name holds each language's trim, and a scoper with no row keeps no cache this package trims.
++//
++// The go row reads the cache directory from `go env GOCACHE`.
++// The go command refreshes an entry's modification time when a build uses it, but only once that time is an hour old,
++// so the time lags the entry's last use by at most an hour.
++// The go command's own trim takes only entries unused for five days, too loose a bound when many worktrees build at once.
++// The row removes only entries in the cache's two-hex-digit subdirectories:
++// the entry files, and the directories that hold a cached executable.
++// It refuses a directory without the README the go command writes into every cache it opens,
++// so a wrong path removes nothing.
++// A build that looks up an entry after the trim removed it rebuilds it;
++// a build that looked it up just before the removal can fail on the missing file, and passes when run again.
++package buildcache
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"regexp"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// MaxUnused is how long a build cache entry may go unused before a trim removes it.
++const MaxUnused = 24 * time.Hour
++
++const (
++	// goCommand is the go toolchain's command, which names its cache directory.
++	goCommand = "go"
++	// goCacheReadme is the file the go command writes at the root of every build cache it opens.
++	goCacheReadme = "README"
++	// goCacheOff is what the go command reports as its cache directory when it has no cache.
++	goCacheOff = "off"
++	// goMtimeRefreshInterval is the most by which the go command lets an entry's modification time lag its last use.
++	goMtimeRefreshInterval = time.Hour
++)
++
++// errGoCacheOff is the go row's locate error for a host whose go build cache is disabled.
++var errGoCacheOff = errors.New("go env GOCACHE reports the build cache as off")
++
++var (
++	goCacheSubdirPattern = regexp.MustCompile(`^[0-9a-f]{2}$`)
++	goCacheEntryPattern  = regexp.MustCompile(`^[0-9a-f]{64}-[ad]$`)
++)
++
++// Report is the outcome of one trim.
++// RemovedFiles and RemovedBytes count the entries the trim removed, or in a dry run would remove.
++// Skipped says why the trim touched no cache, and is empty when it read one.
++type Report struct {
++	Scoper       string `json:"scoper"`
++	Dir          string `json:"dir,omitempty"`
++	RemovedFiles int    `json:"removed_files"`
++	RemovedBytes int64  `json:"removed_bytes"`
++	Skipped      string `json:"skipped,omitempty"`
++}
++
++// languageTrim is one language's row: how to find its build cache, and how to trim the entries of it unused since cutoff.
++type languageTrim struct {
++	locate func(ctx context.Context) (string, error)
++	trim   func(dir string, cutoff time.Time, apply bool) (files int, bytes int64, err error)
++}
++
++// trims holds each language's build cache trim, keyed by scoper name.
++var trims = map[string]languageTrim{
++	gateslot.ScoperGo: {locate: locateGoCache, trim: trimGoCache},
++}
++
++// Trim finds the build cache of the language scoper names and counts its entries unused for MaxUnused before now.
++// It removes them only when apply is true, so a dry run and an apply count the same entries.
++// A scoper with no row reports Skipped and no error.
++// So does the go row on a host with no go command or with its build cache disabled.
++// A failed removal is returned once every other entry has been tried, beside the counts of the entries removed.
++func Trim(ctx context.Context, scoper string, now time.Time, apply bool) (Report, error) {
++	report := Report{Scoper: scoper}
++	row, ok := trims[scoper]
++	if !ok {
++		report.Skipped = fmt.Sprintf("the %q scoper has no build cache to trim", scoper)
++		return report, nil
++	}
++	dir, err := row.locate(ctx)
++	if errors.Is(err, exec.ErrNotFound) || errors.Is(err, errGoCacheOff) {
++		report.Skipped = err.Error()
++		return report, nil
++	}
++	if err != nil {
++		return report, err
++	}
++	report.Dir = dir
++	report.RemovedFiles, report.RemovedBytes, err = row.trim(dir, now.Add(-MaxUnused), apply)
++	return report, err
++}
++
++// locateGoCache returns the build cache directory the go command on PATH uses.
++// An absent go command is an error matching exec.ErrNotFound, and a disabled cache one matching errGoCacheOff.
++func locateGoCache(ctx context.Context) (string, error) {
++	cmd := exec.CommandContext(ctx, goCommand, "env", "GOCACHE")
++	logger.Info("build cache trim: spawning go env GOCACHE")
++	out, err := cmd.Output()
++	logger.Info("build cache trim: go env GOCACHE ended", "error", err)
++	if err != nil {
++		return "", fmt.Errorf("build cache trim: go env GOCACHE: %w", err)
++	}
++	dir := strings.TrimSpace(string(out))
++	if dir == goCacheOff {
++		return "", errGoCacheOff
++	}
++	return dir, nil
++}
++
++// trimGoCache counts the entries of the Go build cache at dir unused since cutoff, with their total size.
++// An entry's modification time may lag its last use, so it takes only one older than cutoff by that lag too.
++// It removes them when apply is true.
++// It refuses a dir that holds no README, and it touches nothing outside the two-hex-digit subdirectories.
++// An entry another process removed first is no error.
++func trimGoCache(dir string, cutoff time.Time, apply bool) (files int, bytes int64, err error) {
++	if _, err := os.Stat(filepath.Join(dir, goCacheReadme)); err != nil {
++		return 0, 0, fmt.Errorf("build cache trim: %s holds no %s, so it is no go build cache: %w; way forward: point GOCACHE at the go command's cache, then re-run lym cleanup", dir, goCacheReadme, err)
++	}
++	subdirs, err := os.ReadDir(dir)
++	if err != nil {
++		return 0, 0, fmt.Errorf("build cache trim: list %s: %w", dir, err)
++	}
++	modifiedBefore := cutoff.Add(-goMtimeRefreshInterval)
++	var failures []error
++	for _, subdir := range subdirs {
++		if !subdir.IsDir() || !goCacheSubdirPattern.MatchString(subdir.Name()) {
++			continue
++		}
++		subdirPath := filepath.Join(dir, subdir.Name())
++		entries, err := os.ReadDir(subdirPath)
++		if err != nil {
++			failures = append(failures, err)
++			continue
++		}
++		for _, entry := range entries {
++			if !(entry.IsDir() || entry.Type().IsRegular()) || !goCacheEntryPattern.MatchString(entry.Name()) {
++				continue
++			}
++			info, err := entry.Info()
++			if err != nil || !info.ModTime().Before(modifiedBefore) {
++				continue
++			}
++			path := filepath.Join(subdirPath, entry.Name())
++			size, remove := info.Size(), os.Remove
++			if entry.IsDir() {
++				remove = os.RemoveAll
++				if size, err = executableEntrySize(path); err != nil {
++					if !errors.Is(err, os.ErrNotExist) {
++						failures = append(failures, err)
++					}
++					continue
++				}
++			}
++			if apply {
++				if err := remove(path); err != nil {
++					if !errors.Is(err, os.ErrNotExist) {
++						failures = append(failures, err)
++					}
++					continue
++				}
++			}
++			files++
++			bytes += size
++		}
++	}
++	if len(failures) > 0 {
++		return files, bytes, fmt.Errorf("build cache trim: %d entries or subdirectories failed under %s: %w", len(failures), dir, errors.Join(failures...))
++	}
++	return files, bytes, nil
++}
++
++// executableEntrySize returns the total size of the files in the directory the go command keeps a cached executable in.
++func executableEntrySize(dir string) (int64, error) {
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		return 0, err
++	}
++	var size int64
++	for _, entry := range entries {
++		info, err := entry.Info()
++		if err != nil {
++			return 0, err
++		}
++		size += info.Size()
++	}
++	return size, nil
++}
+diff --git a/internal/buildcache/buildcache_integration_test.go b/internal/buildcache/buildcache_integration_test.go
+new file mode 100644
+index 000000000..122db05e8
+--- /dev/null
++++ b/internal/buildcache/buildcache_integration_test.go
+@@ -0,0 +1,74 @@
++// buildcache_integration_test.go covers Trim through the go command's own report of its cache directory.
++
++package buildcache_test
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/buildcache"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestTrim is not parallel: it points GOCACHE at a seeded cache with t.Setenv, so the trim never reaches the real one.
++func TestTrim(t *testing.T) {
++	tiergate.Require(t, 1)
++
++	cache := t.TempDir()
++	t.Setenv("GOCACHE", cache)
++	if err := os.WriteFile(filepath.Join(cache, "README"), []byte("cache"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	now := time.Now()
++	old := filepath.Join(cache, "ab", "ab"+strings.Repeat("0", 62)+"-d")
++	if err := os.MkdirAll(filepath.Dir(old), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(old, []byte("123"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Chtimes(old, now.Add(-buildcache.MaxUnused-2*time.Hour), now.Add(-buildcache.MaxUnused-2*time.Hour)); err != nil {
++		t.Fatal(err)
++	}
++
++	// The skips run first, while the seeded entry is still there to survive them.
++	for _, tt := range []struct {
++		name, variable, value string
++	}{
++		{"HostWithoutTheGoCommandIsSkipped", "PATH", t.TempDir()},
++		{"DisabledGoCacheIsSkipped", "GOCACHE", "off"},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Setenv(tt.variable, tt.value)
++
++			report, err := buildcache.Trim(t.Context(), "go", now, true)
++			if err != nil || report.Skipped == "" || report.Dir != "" || report.RemovedFiles != 0 {
++				t.Errorf("Trim(go) with %s=%s = %+v, %v; want a skip that reads no cache", tt.variable, tt.value, report, err)
++			}
++			if _, err := os.Stat(old); err != nil {
++				t.Errorf("a skipped trim touched the seeded entry: %v", err)
++			}
++		})
++	}
++
++	t.Run("GoScoperTrimsTheCacheTheGoCommandNames", func(t *testing.T) {
++		report, err := buildcache.Trim(t.Context(), "go", now, true)
++		want := buildcache.Report{Scoper: "go", Dir: cache, RemovedFiles: 1, RemovedBytes: 3}
++		if err != nil || report != want {
++			t.Errorf("Trim(go) = %+v, %v; want %+v, nil", report, err, want)
++		}
++		if _, err := os.Stat(old); !os.IsNotExist(err) {
++			t.Errorf("the unused entry survived the trim: stat err %v", err)
++		}
++	})
++
++	t.Run("ScoperWithoutARowIsSkipped", func(t *testing.T) {
++		report, err := buildcache.Trim(t.Context(), "none", now, true)
++		if err != nil || report.Skipped == "" || report.Dir != "" || report.RemovedFiles != 0 {
++			t.Errorf("Trim(none) = %+v, %v; want a skip that reads no cache", report, err)
++		}
++	})
++}
+diff --git a/internal/buildcache/gotrim_test.go b/internal/buildcache/gotrim_test.go
+new file mode 100644
+index 000000000..fa37d474c
+--- /dev/null
++++ b/internal/buildcache/gotrim_test.go
+@@ -0,0 +1,142 @@
++// gotrim_test.go covers which entries of a Go build cache the go row's trim counts and removes.
++// It is an internal test because the row's walk runs only after `go env GOCACHE`, which a tier0 test cannot spawn.
++
++package buildcache
++
++import (
++	"io/fs"
++	"os"
++	"path/filepath"
++	"runtime"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestTrimGoCache(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 11, 29, 12, 0, 0, 0, time.UTC)
++	cutoff := now.Add(-24 * time.Hour)
++	entry := func(prefix, suffix string) string {
++		return filepath.Join(prefix[:2], prefix+strings.Repeat("0", 64-len(prefix))+suffix)
++	}
++	// Each seeded entry's path under the cache, its age and whether a trim at cutoff takes it.
++	// An executable entry is a directory holding one file.
++	// The entry aged 24h30m may have been used up to an hour after its modification time, so it is kept.
++	seeded := []struct {
++		rel        string
++		age        time.Duration
++		taken      bool
++		executable bool
++	}{
++		{rel: entry("ab", "-a"), age: 26 * time.Hour, taken: true},
++		{rel: entry("cd", "-d"), age: 48 * time.Hour, taken: true},
++		{rel: entry("0a", "-d"), age: 48 * time.Hour, taken: true, executable: true},
++		{rel: entry("0b", "-d"), age: 2 * time.Hour, executable: true},
++		{rel: entry("ef", "-d"), age: 24*time.Hour + 30*time.Minute},
++		{rel: "trim.txt", age: 48 * time.Hour},
++		{rel: filepath.Join("fuzz", "corpus"), age: 48 * time.Hour},
++		{rel: filepath.Join("ab", "not-an-entry"), age: 48 * time.Hour},
++	}
++	seed := func(t *testing.T) string {
++		t.Helper()
++		dir := t.TempDir()
++		if err := os.WriteFile(filepath.Join(dir, goCacheReadme), []byte("cache"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		for _, file := range seeded {
++			path := filepath.Join(dir, file.rel)
++			content := path
++			if file.executable {
++				content = filepath.Join(path, "tool")
++			}
++			if err := os.MkdirAll(filepath.Dir(content), 0o755); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(content, []byte("12345"), 0o644); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.Chtimes(path, now.Add(-file.age), now.Add(-file.age)); err != nil {
++				t.Fatal(err)
++			}
++		}
++		return dir
++	}
++	const wantFiles, wantBytes = 3, 15
++
++	for _, tt := range []struct {
++		name  string
++		apply bool
++	}{
++		{"DryRunCountsTheOldEntriesAndRemovesNothing", false},
++		{"ApplyRemovesOnlyTheOldEntries", true},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			dir := seed(t)
++			files, bytes, err := trimGoCache(dir, cutoff, tt.apply)
++			if err != nil || files != wantFiles || bytes != wantBytes {
++				t.Errorf("trimGoCache(apply %v) = %d, %d, %v; want %d, %d, nil", tt.apply, files, bytes, err, wantFiles, wantBytes)
++			}
++			for _, file := range seeded {
++				_, statErr := os.Stat(filepath.Join(dir, file.rel))
++				if gone, wantGone := os.IsNotExist(statErr), tt.apply && file.taken; gone != wantGone {
++					t.Errorf("%s removed = %v; want %v", file.rel, gone, wantGone)
++				}
++			}
++		})
++	}
++
++	for _, tt := range []struct {
++		name string
++		mode fs.FileMode
++	}{
++		{"AFailedRemovalIsReturnedAfterTheOtherEntriesAreTried", 0o555},
++		{"AnUnlistableSubdirectoryIsReturnedAfterTheOtherEntriesAreTried", 0o000},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if runtime.GOOS == "windows" || os.Geteuid() == 0 {
++				t.Skip("permission bits do not block a directory's listing or writes on Windows or for root")
++			}
++
++			dir := seed(t)
++			permkit.Chmod(t, filepath.Join(dir, "ab"), tt.mode)
++			files, bytes, err := trimGoCache(dir, cutoff, true)
++			// Every taken entry but the one under the restricted subdirectory is removed and counted.
++			if err == nil || files != wantFiles-1 || bytes != wantBytes-5 {
++				t.Errorf("trimGoCache() with a %v subdirectory = %d, %d, %v; want %d, %d and an error", tt.mode, files, bytes, err, wantFiles-1, wantBytes-5)
++			}
++			if _, err := os.Stat(filepath.Join(dir, entry("ab", "-a"))); os.IsNotExist(err) {
++				t.Errorf("the entry of the restricted subdirectory is gone: %v", err)
++			}
++			if _, err := os.Stat(filepath.Join(dir, entry("cd", "-d"))); !os.IsNotExist(err) {
++				t.Errorf("the entry of another subdirectory survived: stat err %v", err)
++			}
++		})
++	}
++
++	t.Run("RefusesADirectoryWithoutTheReadme", func(t *testing.T) {
++		t.Parallel()
++
++		dir := seed(t)
++		if err := os.Remove(filepath.Join(dir, goCacheReadme)); err != nil {
++			t.Fatal(err)
++		}
++		files, _, err := trimGoCache(dir, cutoff, true)
++		if err == nil || !strings.Contains(err.Error(), "way forward") || files != 0 {
++			t.Errorf("trimGoCache() without a README = %d files, %v; want a refusal naming the way forward", files, err)
++		}
++		for _, file := range seeded {
++			if _, err := os.Stat(filepath.Join(dir, file.rel)); err != nil {
++				t.Errorf("%s was removed from a directory without the README: %v", file.rel, err)
++			}
++		}
++	})
++}
+diff --git a/internal/buildcache/testmain_test.go b/internal/buildcache/testmain_test.go
+new file mode 100644
+index 000000000..2fdd6916f
+--- /dev/null
++++ b/internal/buildcache/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main.
++// Their temp files live in the process run directory and go with it.
++
++package buildcache_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/cleanupcli/cleanup_integration_test.go b/internal/cleanupcli/cleanup_integration_test.go
+index d136cd934..6b1d5af3a 100644
+--- a/internal/cleanupcli/cleanup_integration_test.go
++++ b/internal/cleanupcli/cleanup_integration_test.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/fslink"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hibernateengine"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+@@ -136,10 +137,16 @@ func TestCleanupVerb_RefusesOutsideThePrimeThenListsAndThenRemovesEverySeededLef
+ 	writeAged(t, loggerconfig.ConfigPath(anchor), "trace_retention_count: 100\ntrace_retention_days: 1\n", 0)
+ 	traceFile := filepath.Join(logger.LogsDirAt(anchor), "trace-20260101T000000Z-0123456789abcdef-2147483.log")
+ 	writeAged(t, traceFile, "trace", 3*24*time.Hour)
++	// logs: a gate run log past its age bound, beside a younger one.
++	gateRunLog := gateslot.RunLogDir(gateslot.Dir(fabriclayout.BoltDir(h.Path)))
++	oldGateLog := filepath.Join(gateRunLog, "20260101T000000Z-tier0-2147483.log")
++	writeAged(t, oldGateLog, "output", 4*24*time.Hour)
++	youngGateLog := filepath.Join(gateRunLog, "20260101T000001Z-tier0-2147483.log")
++	writeAged(t, youngGateLog, "output", time.Hour)
+ 
+ 	assertLeftoversRemain := func(t *testing.T, step string) {
+ 		t.Helper()
+-		for _, path := range []string{runDir, oldHandoff, keptHandoff, scratchChild, traceFile} {
++		for _, path := range []string{runDir, oldHandoff, keptHandoff, scratchChild, traceFile, oldGateLog, youngGateLog} {
+ 			if !exists(path) {
+ 				t.Errorf("%s: %s was removed", step, path)
+ 			}
+@@ -194,11 +201,16 @@ func TestCleanupVerb_RefusesOutsideThePrimeThenListsAndThenRemovesEverySeededLef
+ 		names = append(names, segment["name"].(string))
+ 		listed[segment["name"].(string)] = segment["listed"].(map[string]any)
+ 	}
+-	if want := []string{"batten", "board", "orch", "scratch", "logs", "temp"}; !slices.Equal(names, want) {
++	if want := []string{"batten", "board", "orch", "scratch", "logs", "buildcache", "temp"}; !slices.Equal(names, want) {
+ 		t.Errorf("dry run segments = %v, want %v", names, want)
+ 	}
+-	if removed := listed["logs"]["removed"].([]any); len(removed) != 1 || removed[0] != traceFile {
+-		t.Errorf("dry run logs segment lists %v, want the seeded trace group %s", removed, traceFile)
++	if removed, want := listed["logs"]["removed"].([]any), []any{traceFile, oldGateLog}; !slices.Equal(removed, want) {
++		t.Errorf("dry run logs segment lists %v, want the seeded trace group and the old gate run log %v", removed, want)
++	}
++	cache := listed["buildcache"]
++	// An unskipped report carries no skipped key at all, so the assertion reads it as a string.
++	if skipped, _ := cache["skipped"].(string); cache["scoper"] != "none" || skipped == "" || cache["removed_files"] != float64(0) {
++		t.Errorf("dry run buildcache segment lists %v, want the none scoper skipped", cache)
+ 	}
+ 	assertLeftoversRemain(t, "dry run")
+ 	requireEmptyRecord(t, "dry run", dry, false)
+@@ -298,7 +310,10 @@ func TestCleanupVerb_RefusesOutsideThePrimeThenListsAndThenRemovesEverySeededLef
+ 	}
+ 	restoreOrigin()
+ 	requireList(t, applied, "failed_pushes")
+-	for _, path := range []string{runDir, oldHandoff, scratchChild, traceFile} {
++	if !exists(youngGateLog) {
++		t.Errorf("--apply removed the young gate run log %s", youngGateLog)
++	}
++	for _, path := range []string{runDir, oldHandoff, scratchChild, traceFile, oldGateLog} {
+ 		if exists(path) {
+ 			t.Errorf("--apply left %s", path)
+ 		}
+diff --git a/internal/cleanupcli/cli.go b/internal/cleanupcli/cli.go
+index cfc91c2f8..12456a84d 100644
+--- a/internal/cleanupcli/cli.go
++++ b/internal/cleanupcli/cli.go
+@@ -35,13 +35,15 @@ reconcile error, refuses --apply with the report and runs no segment; a stop on
+ pair is only reported, and an unreachable origin is a warning.
+ 
+ Segments, in order, each calling its owner's own cleanup in-process:
+-  batten   done runs' records and scratch, and aged orphan scratch (lym batten cleanup);
+-           push_spawned says its records push was started, not that origin took it
+-  board    done board entries (lym board prune)
+-  orch     every handoff but the last one the orchestrator cycled from
+-  scratch  old children of the prime's .scratch/ that no open board entry cites
+-  logs     trace files past the retention bounds, in the prime and the board
+-  temp     temp directories left by dead lym processes
++  batten      done runs' records and scratch, and aged orphan scratch (lym batten cleanup);
++              push_spawned says its records push was started, not that origin took it
++  board       done board entries (lym board prune)
++  orch        every handoff but the last one the orchestrator cycled from
++  scratch     old children of the prime's .scratch/ that no open board entry cites
++  logs        trace files past the retention bounds, in the prime and the board, and
++              gate run records and logs past theirs
++  buildcache  build cache entries unused for a day, listed as counts and bytes
++  temp        temp directories left by dead lym processes
+ 
+ Every segment runs even when an earlier one fails; the failing ones are named in
+ the error. Nothing is removed that the segment's own verb would refuse to remove.
+@@ -103,7 +105,7 @@ Example:
+ 				fields["reconcile_error"] = reconcileErr.Error()
+ 			}
+ 
+-			results, allSucceeded := runSegments(primeSegments(location), apply)
++			results, allSucceeded := runSegments(primeSegments(ctx, location), apply)
+ 			fields["segments"] = results
+ 			if allSucceeded {
+ 				clihelp.SetExit(ctx, output.Ok(out, fields))
+diff --git a/internal/cleanupcli/cli_test.go b/internal/cleanupcli/cli_test.go
+index deb6ee689..2ac1241c9 100644
+--- a/internal/cleanupcli/cli_test.go
++++ b/internal/cleanupcli/cli_test.go
+@@ -60,7 +60,7 @@ func TestPrimeSegments(t *testing.T) {
+ 	hub := t.TempDir()
+ 	location := locationkit.Location(hub, "prime", "")
+ 	beam := locationkit.Location(hub, "b", "")
+-	segments := segmentsOver(location, func(*lymcwd.Location) ([]*lymcwd.Location, error) {
++	segments := segmentsOver(t.Context(), location, func(*lymcwd.Location) ([]*lymcwd.Location, error) {
+ 		return []*lymcwd.Location{location, beam}, nil
+ 	})
+ 
+@@ -68,7 +68,7 @@ func TestPrimeSegments(t *testing.T) {
+ 	for _, s := range segments {
+ 		names = append(names, s.name)
+ 	}
+-	if want := []string{"batten", "board", "orch", "scratch", "logs", "temp"}; !slices.Equal(names, want) {
++	if want := []string{"batten", "board", "orch", "scratch", "logs", "buildcache", "temp"}; !slices.Equal(names, want) {
+ 		t.Fatalf("segment names = %v, want %v", names, want)
+ 	}
+ 
+diff --git a/internal/cleanupcli/doc.go b/internal/cleanupcli/doc.go
+index ae2719a6a..8638963bf 100644
+--- a/internal/cleanupcli/doc.go
++++ b/internal/cleanupcli/doc.go
+@@ -48,7 +48,10 @@
+ //   - orch: `orchengine.CleanupHandoffs` over the prime's orch and each beam's.
+ //     It removes nothing outside the idle phase.
+ //   - scratch: this package's own segment, below.
+-//   - logs: `logger.SweepDir` over the prime's anchor and the Bolt checkout, with the bounds the exit sweep picks.
++//   - logs: `logger.SweepDir` over the prime's anchor and the Bolt checkout, with the bounds the exit sweep picks,
++//     then `gateslot.SweepRunLog` over the Bolt checkout's gate run log, with the bounds each gate run's write applies.
++//   - buildcache: `buildcache.Trim` for the scoper the hub's gate config names.
++//     It lists counts and bytes, never paths, since a build cache holds hundreds of thousands of entries.
+ //   - temp: `lymtemp`'s sweep of the dead owners' run directories, failing when the root fails its checks
+ //     or the sweep reports a failure.
+ //
+diff --git a/internal/cleanupcli/segments.go b/internal/cleanupcli/segments.go
+index 6ee78e0c2..3af6229f1 100644
+--- a/internal/cleanupcli/segments.go
++++ b/internal/cleanupcli/segments.go
+@@ -4,6 +4,7 @@
+ package cleanupcli
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"path/filepath"
+@@ -11,9 +12,11 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/buildcache"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loggerconfig"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -65,12 +68,13 @@ func battenListed(report battencli.CleanupReport) map[string]any {
+ 
+ // primeSegments returns the cleanup segments of the hub prime at location and of the handoffs of every orch of the hub.
+ // The verb runs them in the order they are listed here.
+-func primeSegments(location *lymcwd.Location) []segment {
+-	return segmentsOver(location, orchcli.HubOrchs)
++func primeSegments(ctx context.Context, location *lymcwd.Location) []segment {
++	return segmentsOver(ctx, location, orchcli.HubOrchs)
+ }
+ 
+ // segmentsOver returns the cleanup segments for location, with hubOrchs listing the orch worktrees to clean.
+-func segmentsOver(location *lymcwd.Location, hubOrchs func(*lymcwd.Location) ([]*lymcwd.Location, error)) []segment {
++// ctx bounds the processes a segment starts.
++func segmentsOver(ctx context.Context, location *lymcwd.Location, hubOrchs func(*lymcwd.Location) ([]*lymcwd.Location, error)) []segment {
+ 	openBoard := func() (*boardengine.Board, error) {
+ 		return boardengine.OpenHub(location.HubPath)
+ 	}
+@@ -137,7 +141,16 @@ func segmentsOver(location *lymcwd.Location, hubOrchs func(*lymcwd.Location) ([]
+ 				}
+ 				removed = append(removed, paths...)
+ 			}
+-			return map[string]any{"removed": removed}, nil
++			paths, err := gateslot.SweepRunLog(gateslot.RunLogDir(gateslot.Dir(fabriclayout.BoltDir(location.HubPath))), time.Now(), apply)
++			removed = append(removed, paths...)
++			return map[string]any{"removed": removed}, err
++		}},
++		{name: "buildcache", run: func(apply bool) (any, error) {
++			cfg, err := gateslot.LoadConfig(fabricengine.ConfigDirs(location))
++			if err != nil {
++				return nil, err
++			}
++			return buildcache.Trim(ctx, cfg.Scoper, time.Now(), apply)
+ 		}},
+ 		{name: "temp", run: func(apply bool) (any, error) {
+ 			root, err := lymtemp.ProcessRoot()
+diff --git a/internal/cleanupcli/testmain_test.go b/internal/cleanupcli/testmain_test.go
+index 3364e7702..4fca8406f 100644
+--- a/internal/cleanupcli/testmain_test.go
++++ b/internal/cleanupcli/testmain_test.go
+@@ -1,18 +1,28 @@
+ // testmain_test.go runs the package's tests under the hermetic git environment and tmuxkit.Main.
+ // The hermetic git environment keeps the hub-backed integration test off the operator's gitconfig,
+ // and every temp file lives in the process run directory.
++// GOCACHE points at an empty directory, which a go build cache trim refuses,
++// so no cleanup run of these tests can reach the operator's build cache.
+ 
+ package cleanupcli
+ 
+ import (
++	"fmt"
+ 	"os"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
+ func TestMain(m *testing.M) {
+ 	gitkit.HermeticGitEnv()
++	cache, err := lymtemp.MkdirTemp("cleanup-gocache-")
++	if err != nil {
++		fmt.Fprintln(os.Stderr, "cleanupcli TestMain: create the stand-in GOCACHE:", err)
++		os.Exit(1)
++	}
++	os.Setenv("GOCACHE", cache)
+ 	os.Exit(tmuxkit.Main(m))
+ }
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index b1b7162e7..cdb77295f 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -363,7 +363,7 @@ func openGreen(gateDir, root, goBinary string, cfg gateslot.Config, gate string)
+ 	recordPath := filepath.Join(gateDir, greenFileName)
+ 	noReuse := gate != "" && !cfg.Gates[gate].Reuses()
+ 	return &greenRun{
+-		path: recordPath, root: root, tree: tree, commit: commit, record: readGreen(recordPath), scoperGo: cfg.Scoper == "go", goBinary: goBinary, cfg: cfg,
++		path: recordPath, root: root, tree: tree, commit: commit, record: readGreen(recordPath), scoperGo: cfg.Scoper == gateslot.ScoperGo, goBinary: goBinary, cfg: cfg,
+ 		noReuse: noReuse, exactTreeOnly: gate == gateslot.FinalizeGateKey,
+ 	}
+ }
+diff --git a/internal/gatecli/only.go b/internal/gatecli/only.go
+index 47dd19fbc..d9708df4a 100644
+--- a/internal/gatecli/only.go
++++ b/internal/gatecli/only.go
+@@ -33,7 +33,7 @@ const scopeMarked = "marked"
+ // a key of scope marked, which would then run nothing, is refused instead.
+ // ctx bounds the package listing.
+ func withOnlyTests(ctx context.Context, cfg gateslot.Config, request testRequest) (testRequest, error) {
+-	if request.gate == "" || cfg.Scoper != "go" {
++	if request.gate == "" || cfg.Scoper != gateslot.ScoperGo {
+ 		return request, nil
+ 	}
+ 	dir, err := guardScanDir(cfg, request, scope{})
+@@ -91,7 +91,7 @@ func withOnlyTests(ctx context.Context, cfg gateslot.Config, request testRequest
+ // It also refuses a module with no test marked for the key, and targets that name no package holding one.
+ // Any scoper but go is refused, since the scan is Go's.
+ func markedScope(cfg gateslot.Config, request testRequest) (scope, error) {
+-	if cfg.Scoper != "go" {
++	if cfg.Scoper != gateslot.ScoperGo {
+ 		return scope{}, configRefusal("--gate %q has scope %s, which needs the go scoper to find the //lym:only tests, but %s is %q; set the key's scope to diff or all, or set the scoper to go", request.gate, gateslot.ScopeMarked, keyName(scoperKey), cfg.Scoper)
+ 	}
+ 	dir, err := guardScanDir(cfg, request, scope{})
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 174fea45e..63b5d716a 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -119,7 +119,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	}
+ 
+ 	// The guard groups come from the scan's tiers, so the scan runs before the plan.
+-	if (request.guards || sc.guardStep) && cfg.Scoper == "go" && sc.guards == nil {
++	if (request.guards || sc.guardStep) && cfg.Scoper == gateslot.ScoperGo && sc.guards == nil {
+ 		if sc.guardDir, err = guardScanDir(cfg, request, sc); err != nil {
+ 			return output.Err(out, err.Error())
+ 		}
+@@ -246,7 +246,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	if code == 0 && sc.form == scopeCard {
+ 		printNotRunTiers(request.stderr, notRunTiers(cfg, plan))
+ 	}
+-	if cfg.Scoper == "dotnet" {
++	if cfg.Scoper == gateslot.ScoperDotnet {
+ 		for _, line := range unrunProjectLines(cfg, plan, sc) {
+ 			printLine(request.stderr, line)
+ 		}
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 00d60b27b..fa568644f 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -207,7 +207,7 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 	)
+ 	if len(request.cards) > 0 {
+ 		form = scopeCard
+-		if cfg.Scoper == "dotnet" {
++		if cfg.Scoper == gateslot.ScoperDotnet {
+ 			plan, cards, err := readCards(location, request.cards)
+ 			if err != nil {
+ 				return scope{}, err
+@@ -220,13 +220,13 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 			}
+ 		}
+ 	}
+-	if cfg.Scoper == "dotnet" {
++	if cfg.Scoper == gateslot.ScoperDotnet {
+ 		return dotnetScope(ctx, cfg, location, root, request, form, cardSeeds, green)
+ 	}
+-	if cfg.Scoper == "none" && form != scopeCard && len(cfg.InertPaths) > 0 {
++	if cfg.Scoper == gateslot.ScoperNone && form != scopeCard && len(cfg.InertPaths) > 0 {
+ 		return noneScope(ctx, cfg, location, root, request, form, green), nil
+ 	}
+-	if cfg.Scoper != "go" {
++	if cfg.Scoper != gateslot.ScoperGo {
+ 		return scope{form: form, whole: true}, nil
+ 	}
+ 
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index eab51f42d..51c21c6e1 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -193,7 +193,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 		return nil, fmt.Errorf("gate test: no command of %s holds {targets} or {test_targets}, so the targets %s reach no tier this call runs; way forward: drop the targets to run %s whole, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run \"lym config gate\" from the prime%s", names, strings.Join(request.targets, " "), names, roleClause)
+ 	}
+ 
+-	if sc.form == scopeCard && cfg.Scoper == "go" {
++	if sc.form == scopeCard && cfg.Scoper == gateslot.ScoperGo {
+ 		for _, number := range sc.tagTiers {
+ 			if slices.Contains(numbers, number) || slices.ContainsFunc(kept, func(listed int) bool { return slices.Contains(tiers[listed].Covers, number) }) {
+ 				continue
+@@ -210,10 +210,10 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 		printRunWholeNotices(request, wholeTiers)
+ 		return withOtherTiers(cfg, runs), nil
+ 	}
+-	if cfg.Scoper == "dotnet" {
+-		return nil, errors.New("gate test: --guards needs the go scoper to find the guard tests, but " + keyName(scoperKey) + " is \"dotnet\"; way forward: drop --guards, then re-run the same command")
++	if cfg.Scoper == gateslot.ScoperDotnet {
++		return nil, errors.New("gate test: --guards needs the go scoper to find the guard tests, but " + keyName(scoperKey) + " is \"" + gateslot.ScoperDotnet + "\"; way forward: drop --guards, then re-run the same command")
+ 	}
+-	if cfg.Scoper != "go" {
++	if cfg.Scoper != gateslot.ScoperGo {
+ 		return nil, configRefusal("--guards needs the go scoper to find the guard tests, but %s is %q; drop --guards, or set it to go", keyName(scoperKey), cfg.Scoper)
+ 	}
+ 
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index c6542f7c0..f0d94e3cd 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -56,6 +56,16 @@ type Config struct {
+ 	InertPaths []string `yaml:"inert_paths"`
+ }
+ 
++// The scoper names the gate.scoper key takes.
++const (
++	// ScoperGo maps a scope to Go packages.
++	ScoperGo = "go"
++	// ScoperNone maps no scope to targets, for a repository with no language of its own to scope by.
++	ScoperNone = "none"
++	// ScoperDotnet maps a scope to .NET projects.
++	ScoperDotnet = "dotnet"
++)
++
+ // RedFirstMode is how `lym gate red-first` runs the changed tests of a scoper on the diff's base.
+ type RedFirstMode int
+ 
+@@ -70,7 +80,8 @@ const (
+ )
+ 
+ // scoperRedFirstMode says, per scoper, how the red-first check runs its changed tests.
+-var scoperRedFirstMode = map[string]RedFirstMode{"go": RedFirstOverlay, "none": RedFirstUnsupported, "dotnet": RedFirstCheckout}
++// Its keys are the values gate.scoper accepts.
++var scoperRedFirstMode = map[string]RedFirstMode{ScoperGo: RedFirstOverlay, ScoperNone: RedFirstUnsupported, ScoperDotnet: RedFirstCheckout}
+ 
+ // RedFirstMode returns how the red-first check runs the config's scoper's changed tests on the diff's base.
+ func (c Config) RedFirstMode() RedFirstMode {
+@@ -335,8 +346,8 @@ func decodeConfig(data []byte, machineLayerApplies bool) (Config, error) {
+ 	if err != nil {
+ 		return Config{}, err
+ 	}
+-	if file.Scoper != "go" && file.Scoper != "none" && file.Scoper != "dotnet" {
+-		return Config{}, fmt.Errorf("config key %q: %q; want go, none or dotnet", keyName("scoper"), file.Scoper)
++	if _, known := scoperRedFirstMode[file.Scoper]; !known {
++		return Config{}, fmt.Errorf("config key %q: %q; want %s, %s or %s", keyName("scoper"), file.Scoper, ScoperGo, ScoperNone, ScoperDotnet)
+ 	}
+ 	build, err := decodeBuild(file.Build)
+ 	if err != nil {
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index dff62bb06..033ae5618 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -129,6 +129,10 @@
+ // WriteRunRecord writes one RunRecord per tier run, and the build step's record has its `build` field set.
+ // ReadRunRecords skips a file that does not decode.
+ // The record is a domain log that no run reads to proceed.
++// Each write first sweeps the directory, and SweepRunLog runs the same sweep for a cleanup's dry run or apply.
++// A record is kept two weeks, the window reports over it read.
++// A run's full output, which dominates the directory's size, is kept three days and within a total size cap,
++// so a log may go before its record.
+ //
+ // # Wait records
+ //
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 9a7e71427..865b7d2c3 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -21,7 +21,13 @@ import (
+ 
+ const (
+ 	runLogDirName = "runs"
+-	runLogMaxAge  = 14 * 24 * time.Hour
++
++	// runRecordMaxAge is how long a run record is kept; reports over the run log read the records alone.
++	runRecordMaxAge = 14 * 24 * time.Hour
++	// runOutputMaxAge is how long a run's full output is kept, which is read only to diagnose a recent run.
++	runOutputMaxAge = 3 * 24 * time.Hour
++	// runOutputMaxBytes caps the total size of the kept outputs, since a busy day's outputs add up to GBs.
++	runOutputMaxBytes = 4 << 30
+ 
+ 	tierTimeoutPrefix = "lym gate test: tier timeout: "
+ 	tierTimeoutMid    = " exceeded timeout_min "
+@@ -163,8 +169,9 @@ func RunLogDir(gateDir string) string {
+ // WriteRunRecord writes record in dir and returns the path of the record file.
+ // The file is named `<stamp>-tier<N>-<pid>.json`, or `<stamp>-build-<pid>.json` for a build record.
+ // The run's full output goes beside it as the same stem with `.log`.
+-// Both files are written atomically, the log first, so a record always has its log.
+-// It first removes every `.json` and `.log` file in dir last modified more than `runLogMaxAge` before now.
++// Both files are written atomically, the log first, so a record has its log when written.
++// It first applies the run log's retention at now, as SweepRunLog does with apply set,
++// so a log may go before its record.
+ // A failed removal is logged and never returned.
+ func WriteRunRecord(dir string, record RunRecord, output []byte, now time.Time) (string, error) {
+ 	if err := os.MkdirAll(dir, 0o755); err != nil {
+@@ -223,27 +230,92 @@ func ReadRunRecords(dir string) ([]RunRecord, error) {
+ }
+ 
+ func pruneRunLog(dir string, now time.Time) {
++	if _, err := SweepRunLog(dir, now, true); err != nil {
++		logger.Warn("prune gate run log", "dir", dir, "error", err.Error())
++	}
++}
++
++// runLogBounds holds the limits that decide which files of a run log a sweep removes.
++type runLogBounds struct {
++	recordMaxAge   time.Duration
++	outputMaxAge   time.Duration
++	outputMaxBytes int64
++}
++
++// SweepRunLog returns, sorted, the run records and logs in dir that fall outside the run log's retention at now.
++// A dry run lists what an apply would remove;
++// with apply true it removes them and returns the paths that are gone.
++// A `.json` record goes once it is two weeks old.
++// A `.log` output goes once it is three days old, or once the newer outputs' sizes add up past a cap of 4 GiB.
++// No other file is touched, and an absent dir holds nothing to remove.
++// A failed removal is returned once every other path has been tried.
++func SweepRunLog(dir string, now time.Time, apply bool) ([]string, error) {
++	return sweepRunLog(dir, runLogBounds{recordMaxAge: runRecordMaxAge, outputMaxAge: runOutputMaxAge, outputMaxBytes: runOutputMaxBytes}, now, apply)
++}
++
++func sweepRunLog(dir string, bounds runLogBounds, now time.Time, apply bool) ([]string, error) {
+ 	entries, err := os.ReadDir(dir)
++	if errors.Is(err, os.ErrNotExist) {
++		return nil, nil
++	}
+ 	if err != nil {
+-		if !errors.Is(err, os.ErrNotExist) {
+-			logger.Warn("list gate run log for pruning", "dir", dir, "error", err.Error())
+-		}
+-		return
++		return nil, fmt.Errorf("list gate run log: %w", err)
+ 	}
+-	cutoff := now.Add(-runLogMaxAge)
++	type output struct {
++		path    string
++		modTime time.Time
++		size    int64
++	}
++	var doomed []string
++	var outputs []output
+ 	for _, entry := range entries {
+ 		ext := filepath.Ext(entry.Name())
+ 		if entry.IsDir() || (ext != ".json" && ext != ".log") {
+ 			continue
+ 		}
+ 		info, err := entry.Info()
+-		if err != nil || !info.ModTime().Before(cutoff) {
++		if err != nil {
+ 			continue
+ 		}
+-		if err := os.Remove(filepath.Join(dir, entry.Name())); err != nil && !errors.Is(err, os.ErrNotExist) {
+-			logger.Warn("prune gate run log", "file", entry.Name(), "error", err.Error())
++		path := filepath.Join(dir, entry.Name())
++		switch {
++		case ext == ".json":
++			if info.ModTime().Before(now.Add(-bounds.recordMaxAge)) {
++				doomed = append(doomed, path)
++			}
++		case info.ModTime().Before(now.Add(-bounds.outputMaxAge)):
++			doomed = append(doomed, path)
++		default:
++			outputs = append(outputs, output{path: path, modTime: info.ModTime(), size: info.Size()})
++		}
++	}
++	slices.SortFunc(outputs, func(a, b output) int {
++		if order := b.modTime.Compare(a.modTime); order != 0 {
++			return order
++		}
++		return strings.Compare(b.path, a.path)
++	})
++	var kept int64
++	for _, o := range outputs {
++		kept += o.size
++		if kept > bounds.outputMaxBytes {
++			doomed = append(doomed, o.path)
++		}
++	}
++	slices.Sort(doomed)
++	if !apply {
++		return doomed, nil
++	}
++	var removed []string
++	var failures []error
++	for _, path := range doomed {
++		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
++			failures = append(failures, err)
++			continue
+ 		}
++		removed = append(removed, path)
+ 	}
++	return removed, errors.Join(failures...)
+ }
+ 
+ // TierTimeoutLine renders the line the gate prints to stderr and into the log when tier outlives timeout.
+diff --git a/internal/gateslot/runlog_test.go b/internal/gateslot/runlog_test.go
+index d14167f9a..d51f5533d 100644
+--- a/internal/gateslot/runlog_test.go
++++ b/internal/gateslot/runlog_test.go
+@@ -8,10 +8,13 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"runtime"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -119,32 +122,22 @@ func TestWriteRunRecord(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("PrunesOnlyFilesOlderThanFourteenDays", func(t *testing.T) {
++	t.Run("PrunesRecordsPastTwoWeeksAndLogsPastThreeDays", func(t *testing.T) {
+ 		t.Parallel()
+ 
+ 		dir := RunLogDir(t.TempDir())
+-		if err := os.MkdirAll(dir, 0o755); err != nil {
+-			t.Fatal(err)
+-		}
++		day := 24 * time.Hour
+ 		files := map[string]time.Duration{
+-			"old.json": 15 * 24 * time.Hour, "old.log": 15 * 24 * time.Hour,
+-			"recent.json": 13 * 24 * time.Hour, "recent.log": 13 * 24 * time.Hour,
+-		}
+-		for name, age := range files {
+-			path := filepath.Join(dir, name)
+-			if err := os.WriteFile(path, []byte("x"), 0o644); err != nil {
+-				t.Fatal(err)
+-			}
+-			if err := os.Chtimes(path, now.Add(-age), now.Add(-age)); err != nil {
+-				t.Fatal(err)
+-			}
++			"old.json": 15 * day, "recent.json": 13 * day,
++			"old.log": 4 * day, "recent.log": 2 * day,
+ 		}
++		seedRunLog(t, dir, now, files, 1)
+ 		if _, err := WriteRunRecord(dir, RunRecord{Tier: 0}, nil, now); err != nil {
+ 			t.Fatalf("WriteRunRecord() error = %v", err)
+ 		}
+-		for name, age := range files {
++		for name := range files {
+ 			_, err := os.Stat(filepath.Join(dir, name))
+-			wantGone := age > 14*24*time.Hour
++			wantGone := strings.HasPrefix(name, "old.")
+ 			if gone := os.IsNotExist(err); gone != wantGone {
+ 				t.Errorf("%s removed = %v; want %v", name, gone, wantGone)
+ 			}
+@@ -158,6 +151,91 @@ func TestWriteRunRecord(t *testing.T) {
+ 	})
+ }
+ 
++// seedRunLog writes each named file in dir with size bytes, last modified its age before now.
++func seedRunLog(t *testing.T, dir string, now time.Time, files map[string]time.Duration, size int) {
++	t.Helper()
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	for name, age := range files {
++		path := filepath.Join(dir, name)
++		if err := os.WriteFile(path, []byte(strings.Repeat("x", size)), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.Chtimes(path, now.Add(-age), now.Add(-age)); err != nil {
++			t.Fatal(err)
++		}
++	}
++}
++
++// TestSweepRunLog pins that a sweep keeps the newest logs within the size cap.
++// A dry run lists what an apply removes and removes nothing.
++// An apply lists no file it failed to remove.
++func TestSweepRunLog(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 3, 20, 12, 0, 0, 0, time.UTC)
++	// The cap holds exactly the two newest 10-byte logs.
++	bounds := runLogBounds{recordMaxAge: 10 * time.Hour, outputMaxAge: 5 * time.Hour, outputMaxBytes: 20}
++	files := map[string]time.Duration{
++		"newest.log": time.Hour, "middle.log": 2 * time.Hour, "oldest.log": 3 * time.Hour,
++		"aged.log": 6 * time.Hour, "aged.json": 11 * time.Hour, "young.json": 9 * time.Hour,
++		"notes.txt": 20 * time.Hour,
++	}
++	wantRemoved := []string{"aged.json", "aged.log", "oldest.log"}
++
++	for _, apply := range []bool{false, true} {
++		dir := t.TempDir()
++		seedRunLog(t, dir, now, files, 10)
++		removed, err := sweepRunLog(dir, bounds, now, apply)
++		var names []string
++		for _, path := range removed {
++			names = append(names, filepath.Base(path))
++		}
++		if err != nil || !reflect.DeepEqual(names, wantRemoved) {
++			t.Errorf("sweepRunLog(apply %v) = %v, %v; want %v, nil", apply, names, err, wantRemoved)
++		}
++		for name := range files {
++			_, statErr := os.Stat(filepath.Join(dir, name))
++			wantGone := apply && slices.Contains(wantRemoved, name)
++			if gone := os.IsNotExist(statErr); gone != wantGone {
++				t.Errorf("apply %v: %s removed = %v; want %v", apply, name, gone, wantGone)
++			}
++		}
++	}
++
++	if removed, err := SweepRunLog(filepath.Join(t.TempDir(), "absent"), now, true); err != nil || len(removed) != 0 {
++		t.Errorf("SweepRunLog(absent dir) = %v, %v; want nothing and no error", removed, err)
++	}
++
++	notADir := filepath.Join(t.TempDir(), "file")
++	if err := os.WriteFile(notADir, nil, 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if removed, err := SweepRunLog(notADir, now, true); err == nil || len(removed) != 0 {
++		t.Errorf("SweepRunLog(a file) = %v, %v; want nothing and the listing error", removed, err)
++	}
++
++	t.Run("AnApplyLeavesOutAFileItCouldNotRemove", func(t *testing.T) {
++		t.Parallel()
++		if runtime.GOOS == "windows" || os.Geteuid() == 0 {
++			t.Skip("a read-only directory does not block writes on Windows or for root")
++		}
++
++		readOnly := t.TempDir()
++		seedRunLog(t, readOnly, now, map[string]time.Duration{"aged.log": 6 * time.Hour}, 10)
++		permkit.Chmod(t, readOnly, 0o555)
++		kept := filepath.Join(readOnly, "aged.log")
++		if removed, err := sweepRunLog(readOnly, bounds, now, true); err == nil || slices.Contains(removed, kept) {
++			t.Errorf("sweepRunLog(read-only dir) = %v, %v; want an error and the file left out", removed, err)
++		}
++		if _, err := os.Stat(kept); err != nil {
++			t.Errorf("the log of the read-only directory is gone: %v", err)
++		}
++	})
++}
++
+ func testFailedTier(t *testing.T) {
+ 	t.Helper()
+ 
