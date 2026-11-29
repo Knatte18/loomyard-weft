@@ -452,6 +452,14 @@ Rationale: Round 3 is at the review's hard cap. Each finding's fix rests on code
   This record reads it as the reason the entry runs motif and is stored as a Sketch, not as a cut of any bound or part.
   This is for the parent to confirm.
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 3: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-3-review.md; fixer report: _lym/reviews/discussion/round-3-fixer-report.md.
+  - drift-recapture-refused-by-precondition (class design, severity BLOCKING, open in rounds 1, 2, 3)
+  - goto-refuses-parked-run (class design, severity BLOCKING, open in rounds 3)
+  - parked-state-order-act-and-resume (class design, severity BLOCKING, open in rounds 1, 2, 3)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - D1: dobby's start pass starts a jacquard task, and a tapestry task on a discussed entry, whose one dependency is a tapestry or jacquard task with status `running · Webster` and no plan-ahead mark. Tier0 table test.
