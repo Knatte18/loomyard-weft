@@ -7,5 +7,6 @@
       "title": "The GitHub contract test sits in tier 3 and the run makes no live GitHub call",
       "digest": "f11d90ce1b7137fd615b7b6fd6ad81f61915aeecc55bcbd0879128c7ef514b44"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
