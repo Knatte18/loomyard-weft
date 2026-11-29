@@ -3,6 +3,7 @@
   "state": "awaiting",
   "error": "bouncer Discussion-Bouncer: round 2 escalated to the parent (cause: circling); brief at /home/knatte/Code/loomyard-LYMHUB/recorded-llm-session-standin/_lym/reviews/discussion/round-2-escalation.md; decide with `lym loom circling accept recorded-llm-session-standin` or `lym loom circling continue recorded-llm-session-standin`, then run `lym loom resume` in the task worktree to resume",
   "parent_notice": "Review segment of task `recorded-llm-session-standin` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/recorded-llm-session-standin/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept recorded-llm-session-standin\" or \"lym loom circling continue recorded-llm-session-standin\".",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
