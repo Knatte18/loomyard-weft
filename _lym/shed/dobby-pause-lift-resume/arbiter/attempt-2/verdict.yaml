@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  Cause decision at round 2. The refusal is none, no BLOCKING finding is open, and the judge's verdict is CONVERGED. The fixer was not spawned, so HEAD is still 08d378240.
+  The task's scope closed at the first Code-Review round, so `lym loom decision add` would refuse. There is nothing to rule in scope, since neither finding is one the record asks this task to build.
+  F1 (carries round-1 F4, every covered stop counts as the hand-back): the parent already took this call after round 1. It filed the narrowing as board note B1 `pause-lift-own-stops-only` ("Pause lift resumes only stops the pause caused", depends on dobby-pause-lift-resume), which is the brief's closed-scope way for a call the record does not ask for. It then continued round 1 with no `--in-scope`. Round 2 reraises the same unchanged code, so another round would only circle. The call is handled outside this task.
+  F2 (carries round-1 F14, an entry-less stop before the dobby's first tick is not resumed): the record settles it as option (a), accept the gap. D4's Bound says the dobby resumes a paused run "only from that pause's hand-back". Option (b)'s status-file mtime fallback could count a stop made before the pause. The change description (_lym/landing/summary.md, "What counts as the hand-back") already states the gap and why it is deliberate. No fix is needed.
+  With every decision finding answered or filed, accept closes the segment. I made no commit, so no goto.
+verbs:
+  - |-
+    lym loom circling accept dobby-pause-lift-resume
