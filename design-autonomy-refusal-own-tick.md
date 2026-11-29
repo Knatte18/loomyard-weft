@@ -1,6 +1,6 @@
 # Dobby posts a refused beam.autonomy on its own tick
 
-`autonomy-refusal-own-tick` · Task · bug, dobby · starting · Worktree-Create
+`autonomy-refusal-own-tick` · Task · bug, dobby · starting · Open-IDE
 
 Depends on: [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md)
 
