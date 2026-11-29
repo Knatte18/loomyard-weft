@@ -1,0 +1,1 @@
+Review segment of task `remote-gate-farm` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/remote-gate-farm/_lym/reviews/discussion/round-4-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept remote-gate-farm".
