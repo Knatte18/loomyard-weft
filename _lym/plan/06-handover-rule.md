@@ -1,25 +1,25 @@
 # Card 6 — handover-rule
 
 **Create:**
-- `plan:internal/fabriccore#FieldOwedTip` -> `const FieldOwedTip Field = "owed_tip"`
-- `plan:internal/fabriccore#FieldOwedTipAncestry` -> `const FieldOwedTipAncestry Field = "owed_tip_ancestry"`
-- `plan:internal/fabriccore#FieldOwedTipNamed` -> `const FieldOwedTipNamed Field = "owed_tip_named"`
-- `plan:internal/fabriccore#FieldParentAhead` -> `const FieldParentAhead Field = "parent_ahead"`
-- `plan:internal/fabriccore#ActionOwnerTag` -> `const ActionOwnerTag ActionKind = "owner_tag"`
-- `plan:internal/fabriccore#ActionParentReset` -> `const ActionParentReset ActionKind = "parent_reset"`
-- `plan:internal/fabriccore#ActionNoticePost` -> `const ActionNoticePost ActionKind = "notice_post"`
-- `plan:internal/fabriccore#ActionHandOverMarkWrite` -> `const ActionHandOverMarkWrite ActionKind = "hand_over_mark_write"`
-- `plan:internal/fabriccore#HandOverFacts` -> `type HandOverFacts struct`
-- `plan:internal/fabriccore#HandOverRule` -> `func HandOverRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#HandOverOutcome` -> `type HandOverOutcome struct`
-- `plan:internal/fabriccore#HandOverVerdict` -> `func HandOverVerdict(snapshot Snapshot) HandOverOutcome`
-- `plan:internal/fabriccore_test#TestHandOverFlows` -> `func TestHandOverFlows(t *testing.T)`
-- `plan:internal/fabricengine#HandOverSnapshotForTest` -> `func HandOverSnapshotForTest(prime *lymcwd.Location, req HandOverRequest) (fabriccore.Snapshot, HandOverResult, error)`
+- `internal/fabriccore#FieldOwedTip`
+- `internal/fabriccore#FieldOwedTipAncestry`
+- `internal/fabriccore#FieldOwedTipNamed`
+- `internal/fabriccore#FieldParentAhead`
+- `internal/fabriccore#ActionOwnerTag`
+- `internal/fabriccore#ActionParentReset`
+- `internal/fabriccore#ActionNoticePost`
+- `internal/fabriccore#ActionHandOverMarkWrite`
+- `internal/fabriccore#HandOverFacts`
+- `internal/fabriccore#HandOverRule`
+- `internal/fabriccore#HandOverOutcome`
+- `internal/fabriccore#HandOverVerdict`
+- `internal/fabriccore_test#TestHandOverFlows`
+- `internal/fabricengine#HandOverSnapshotForTest`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`
 - `internal/fabriccore#Action`
-- `plan:internal/fabriccore#ActionOwnerArchive`
+- `internal/fabriccore#ActionOwnerArchive`
 - `internal/fabricengine#HandOverTips`
 - `internal/fabricengine_test#TestHandOverTips`
 

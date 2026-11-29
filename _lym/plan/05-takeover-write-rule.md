@@ -1,29 +1,29 @@
 # Card 5 — takeover-write-rule
 
 **Create:**
-- `plan:internal/fabriccore#FieldTakeoverFetch` -> `const FieldTakeoverFetch Field = "takeover_fetch"`
-- `plan:internal/fabriccore#FieldTakeoverBranch` -> `const FieldTakeoverBranch Field = "takeover_branch"`
-- `plan:internal/fabriccore#FieldTakeoverPush` -> `const FieldTakeoverPush Field = "takeover_push"`
-- `plan:internal/fabriccore#FieldTakeoverRetry` -> `const FieldTakeoverRetry Field = "takeover_retry"`
-- `plan:internal/fabriccore#ActionOwnerArchive` -> `const ActionOwnerArchive ActionKind = "owner_archive"`
-- `plan:internal/fabriccore#ActionDropLocal` -> `const ActionDropLocal ActionKind = "drop_local"`
-- `plan:internal/fabriccore#ActionTakeoverLand` -> `const ActionTakeoverLand ActionKind = "takeover_land"`
-- `plan:internal/fabriccore#ActionTakeoverEntryCommit` -> `const ActionTakeoverEntryCommit ActionKind = "takeover_entry_commit"`
-- `plan:internal/fabriccore#ActionTakeoverPush` -> `const ActionTakeoverPush ActionKind = "takeover_push"`
-- `plan:internal/fabriccore#ActionTakeoverReplay` -> `const ActionTakeoverReplay ActionKind = "takeover_replay"`
-- `plan:internal/fabriccore#ActionTakeoverEntryDrop` -> `const ActionTakeoverEntryDrop ActionKind = "takeover_entry_drop"`
-- `plan:internal/fabriccore#ActionUpstreamFastForward` -> `const ActionUpstreamFastForward ActionKind = "upstream_fast_forward"`
-- `plan:internal/fabriccore#ActionHandOverMarkDrop` -> `const ActionHandOverMarkDrop ActionKind = "hand_over_mark_drop"`
-- `plan:internal/fabriccore#TakeOverRunFacts` -> `type TakeOverRunFacts struct`
-- `plan:internal/fabriccore#TakeoverLandFacts` -> `type TakeoverLandFacts struct`
-- `plan:internal/fabriccore#TakeOverRule` -> `func TakeOverRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#TakeoverLandRule` -> `func TakeoverLandRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#TakeoverLandStop` -> `type TakeoverLandStop string`
-- `plan:internal/fabriccore#TakeoverLandVerdict` -> `func TakeoverLandVerdict(snapshot Snapshot) TakeoverLandStop`
-- `plan:internal/fabriccore#TakeoverLockRefusal` -> `func TakeoverLockRefusal(pair, run string) string`
-- `plan:internal/fabriccore_test#TestTakeOverFlows` -> `func TestTakeOverFlows(t *testing.T)`
-- `plan:internal/fabriccore_test#TestTakeoverLockRefusal` -> `func TestTakeoverLockRefusal(t *testing.T)`
-- `plan:internal/fabricengine#TakeOverSnapshotForTest` -> `func TakeOverSnapshotForTest(prime *lymcwd.Location, req TakeOverRequest) (fabriccore.Snapshot, []fabriccore.Snapshot, fabriclayout.TakeOverResult, error)`
+- `internal/fabriccore#FieldTakeoverFetch`
+- `internal/fabriccore#FieldTakeoverBranch`
+- `internal/fabriccore#FieldTakeoverPush`
+- `internal/fabriccore#FieldTakeoverRetry`
+- `internal/fabriccore#ActionOwnerArchive`
+- `internal/fabriccore#ActionDropLocal`
+- `internal/fabriccore#ActionTakeoverLand`
+- `internal/fabriccore#ActionTakeoverEntryCommit`
+- `internal/fabriccore#ActionTakeoverPush`
+- `internal/fabriccore#ActionTakeoverReplay`
+- `internal/fabriccore#ActionTakeoverEntryDrop`
+- `internal/fabriccore#ActionUpstreamFastForward`
+- `internal/fabriccore#ActionHandOverMarkDrop`
+- `internal/fabriccore#TakeOverRunFacts`
+- `internal/fabriccore#TakeoverLandFacts`
+- `internal/fabriccore#TakeOverRule`
+- `internal/fabriccore#TakeoverLandRule`
+- `internal/fabriccore#TakeoverLandStop`
+- `internal/fabriccore#TakeoverLandVerdict`
+- `internal/fabriccore#TakeoverLockRefusal`
+- `internal/fabriccore_test#TestTakeOverFlows`
+- `internal/fabriccore_test#TestTakeoverLockRefusal`
+- `internal/fabricengine#TakeOverSnapshotForTest`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`

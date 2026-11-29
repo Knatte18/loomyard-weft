@@ -1,14 +1,14 @@
 {
   "runGuid": "dce8eec0cf748a6ce61c35b183e1767d",
-  "planFingerprint": "54c3a1c03943b7dd73010574553a2b6c4cded3681c485cb6a66ac2c4c636c042",
+  "planFingerprint": "bf9319083643bababe6ff6f7f53a2c64ae746255d84b21279f7d1e56727767ed",
   "planFileHashes": {
     "00-overview.md": "6c7890d8e6615387ee9753d25afce5485a80f9e8a7ac332597f8bfa62de06606",
     "01-takeover-status-bytes-test.md": "f423c48be03a28406ff8c76876ea64d9c438b104eb93e3acdc656476449dddf0",
     "02-takeover-entry-seam.md": "6f6efe7384f5e5901320ce2e1f74ed70a3b4e0948c8fec1b688b14ac647cb13f",
     "03-takeover-stop-rule.md": "e0fb6f8ea58bced986f37a13c63c10a41d1e1df80f087f1107e4cf00ca6b62f5",
     "04-takeover-shed-cut.md": "8e724c378c4751cba22862ccf2deb1aa48be4a4d55e02f6dd1fda1d9b7354ca5",
-    "05-takeover-write-rule.md": "33a408944247b7f3385d1a0f14c1146a163181bdb88d35577050b258f02d5f31",
-    "06-handover-rule.md": "2a788052849d5a1dcd3e511ed61a93a6ae05c7c07460d6e42407f060117e0702",
+    "05-takeover-write-rule.md": "3b51bbe0b7b4296dea3fd284245188ed64b15c68f22539feb5cdf48d1183d6f3",
+    "06-handover-rule.md": "103cc7ccfe4ff6450e0fbd6a1cd73c5434b70acd59e745223808c208888ee57f",
     "07-integrate-rule.md": "45280a0c68f9f3402abd9902ebfa7f5aceef58801e17d9a378675bbe9c73594c",
     "08-task-patch-discard-rules.md": "79f781212c5d9ea0c1f7f2fd28458a6efca3699b82c716a6724ba9752ac9cacd",
     "09-merge-rules.md": "d122bbcb76a073a55e3fce1e1fcaabde0577aa14f271fbb401ddf6c0e84e7114",
@@ -450,19 +450,41 @@
         "06-handover-rule"
       ],
       "cardHashes": {
-        "05-takeover-write-rule": "33a408944247b7f3385d1a0f14c1146a163181bdb88d35577050b258f02d5f31",
-        "06-handover-rule": "2a788052849d5a1dcd3e511ed61a93a6ae05c7c07460d6e42407f060117e0702"
+        "05-takeover-write-rule": "3b51bbe0b7b4296dea3fd284245188ed64b15c68f22539feb5cdf48d1183d6f3",
+        "06-handover-rule": "103cc7ccfe4ff6450e0fbd6a1cd73c5434b70acd59e745223808c208888ee57f"
       },
       "startSha": "33feeedd66759ff1ad3ee1d19b7f249f4e796285",
       "kind": "fork",
       "spawnedAt": "2026-11-29T10:13:10Z",
       "sessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-takeover-write-rule",
+        "status": "done",
+        "head_sha": "b4ee9f4fc53ac70009d6132614a98d0b6b0c62f4",
+        "deviations": [
+          "internal/fabriccore/action.go",
+          "internal/fabriccore/handover.go",
+          "internal/fabriccore/takeover.go",
+          "internal/fabriccore/takeover_test.go",
+          "internal/fabricengine/handover.go",
+          "internal/fabricengine/takeoverwrite.go"
+        ]
+      },
+      "cardShas": [
+        "b4ee9f4fc53ac70009d6132614a98d0b6b0c62f4"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a1a36427d8d78b449.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a1a36427d8d78b449.jsonl"
+      ]
     }
   },
-  "currentBatch": 5,
+  "currentBatch": 0,
   "masterStrand": "d307df88589ade3695d7325a637caa9d",
   "masterSessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
   "masterEngine": "claude",
@@ -472,6 +494,7 @@
   "masterRecordsBase": "87ec8311aad4158ac68c5c0bbb78eaea3272eef9",
   "seenForkTranscripts": [
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-ac6cf11a20d844c7f.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a28ef8add38d8364d.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a28ef8add38d8364d.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a1a36427d8d78b449.jsonl"
   ]
 }
