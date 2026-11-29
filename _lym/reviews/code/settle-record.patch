@@ -1,0 +1,72 @@
+diff --git a/internal/fabricengine/export_test.go b/internal/fabricengine/export_test.go
+index 51ecf3e0e..b012a6b24 100644
+--- a/internal/fabricengine/export_test.go
++++ b/internal/fabricengine/export_test.go
+@@ -714,6 +714,12 @@ func RunRemoteTeardownForTest(l *lymcwd.Location, job fabriccore.TeardownJob) er
+ 	return runRemoteTeardown(NewMutations(l.HubPath), l, job, nil).err
+ }
+ 
++// PushOwedTagsForTest pushes from l the archive tags of job's slug that origin lacks, with no lock taken.
++// It returns the error that stopped the pushes.
++func PushOwedTagsForTest(l *lymcwd.Location, job fabriccore.TeardownJob) error {
++	return pushOwedTagsByRule(NewMutations(l.HubPath), l, job, nil)
++}
++
+ // RemoveSnapshotForTest reads the snapshot of a removal of slug as the removal does, with no lock taken.
+ // The snapshot's phases are those of the refusals followed by those of the removal.
+ func RemoveSnapshotForTest(t *Topology, l *lymcwd.Location, slug string, force, remote bool) (fabriccore.Snapshot, error) {
+diff --git a/internal/fabricengine/remoteteardown_integration_test.go b/internal/fabricengine/remoteteardown_integration_test.go
+index 6c6e7e386..abc82eabc 100644
+--- a/internal/fabricengine/remoteteardown_integration_test.go
++++ b/internal/fabricengine/remoteteardown_integration_test.go
+@@ -1,6 +1,7 @@
+ // remoteteardown_integration_test.go covers the teardown child running a hand-written job against a real hub.
+ // It checks what the child reads, the order of its remote steps under the teardown lock and what it records.
+ // It also checks what a failure that only git shows leaves behind.
++// It also covers the push of the archive tags an earlier teardown left owed.
+ //
+ // Every hub is built through hubforge.CopyHub, with the hub's RecordsBare as the weft origin.
+ // Package fabricengine_test; shares the single TestMain in testmain_test.go.
+@@ -112,6 +113,7 @@ func installUpdateHook(t *testing.T, bare, body string) {
+ // The child reads the job's facts, pushes the tip, tags it and then deletes the branch on origin.
+ // It holds the teardown lock at each step and releases it on return.
+ // A failed step keeps the branch, mails one notice and keeps the pending record.
++// A failed read of origin's archive tags fails the push of an earlier teardown's tags with the read's transport error.
+ // The rows set package-level hooks and install the process's push notifier.
+ // So neither the test nor its rows are parallel.
+ func TestRunTeardownChild_RunsTheRemoteStepsInOrderUnderTheLock(t *testing.T) {
+@@ -254,6 +256,21 @@ func TestRunTeardownChild_RunsTheRemoteStepsInOrderUnderTheLock(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AnUnreachableOriginFailsTheOwedTagPushWithItsTransportError", func(t *testing.T) {
++		f := newChildFixture(t, "child-owed-broken")
++		gitkit.MustRun(t, f.weftRoot, "git", "tag", wantArchiveTag(f.job.Slug, gitkit.RevParse(t, f.weftRoot, "HEAD")))
++		mustBreakOrigin(t, f.weftRoot)
++
++		err := fabricengine.PushOwedTagsForTest(f.hub.Location, f.job)
++
++		if !errors.Is(err, fabricengine.ErrArchiveFailed) {
++			t.Errorf("PushOwedTagsForTest() error = %v; want one wrapping ErrArchiveFailed", err)
++		}
++		if !gitexec.IsTransportFailure(err) {
++			t.Errorf("PushOwedTagsForTest() error = %v; want it to wrap the read's git transport failure", err)
++		}
++	})
++
+ 	t.Run("AFailedTaskTipLookupFailsTheTaskDeleteAlone", func(t *testing.T) {
+ 		f := newChildFixture(t, "child-task-lookup")
+ 		f.job.WarpBranch, f.job.DeleteTaskOnOrigin = f.job.Slug, true
+diff --git a/internal/fabricengine/remove_archive_integration_test.go b/internal/fabricengine/remove_archive_integration_test.go
+index 5aa25f27e..8018fe7a2 100644
+--- a/internal/fabricengine/remove_archive_integration_test.go
++++ b/internal/fabricengine/remove_archive_integration_test.go
+@@ -34,7 +34,7 @@ func archiveTagsAt(t *testing.T, repoRoot string) []string {
+ }
+ 
+ // TestRemove_UnreachableOriginFailsClosed covers an unreachable origin.
+-// Remove errors and leaves both worktrees and both branches in place.
++// Remove errors, removes both worktrees and keeps the weft tip under its local archive tag.
+ func TestRemove_UnreachableOriginFailsClosed(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
