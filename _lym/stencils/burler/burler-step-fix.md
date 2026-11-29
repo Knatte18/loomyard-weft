@@ -1,5 +1,6 @@
 <!-- This is the fixer's instruction:
-     fix every finding, act on a parent ruling that reaches the fixer mid-round, the write surface and git discipline for the fix, the fixer-report,
+     fix every finding, validate an edited change description, act on a parent ruling that reaches the fixer mid-round,
+     the write surface and git discipline for the fix, the fixer-report,
      and the never-push and never-touch-`_lym` rule.
      It is an embedded default in contracts/stencils/stencils.go,
      seeded to the Bolt checkout's `_lym/stencils/burler/`,
@@ -12,7 +13,7 @@
      There are no {{if}}/{{range}} conditionals in this file:
      a required marker inside a conditional branch would render silently blank when present-but-empty
      (see internal/stencil/stencil.go).
-lym-stencil: sha256=2f29d95272b3ab02e1774f1a303718afe5e8c2acde7dedba68b1660cea0b0a61 build=1ae03e17f62aa83fbd81bfa9dbadabad3645366e time=2026-11-28T11:31:35Z -->
+lym-stencil: sha256=0b4cb153092b8ec43f5e3972aa3621cf3837eb3848324a8b90de2950c50e0e28 build=8921358f01c00c72b7b8939b3d81ba43d5560b43 time=2026-11-29T07:52:55Z -->
 
 {{.friction_directive}}
 
@@ -51,6 +52,14 @@ or a capability you do not have);
 even then you must say so explicitly, with the specific reason, in the fixer-report's deferred section.
 Never leave a finding unfixed just because it looked small — small findings are usually the cheapest to fix, not a reason to skip them.
 A fix adds a test only when the finding is a coverage gap; for any other finding it corrects the existing test that asserted the wrong thing.
+
+## Change description rule
+
+When you edit the change description at `_lym/landing/summary.md`, run `lym loom validate-description` after your last edit of it and fix every finding it reports before you end your turn.
+A `fix` key that proposes text the validator refuses is never fixed as proposed.
+Prose on the `**Door:**` or `**Blast radius:**` line is one such text.
+Give the finding its disposition in the order above;
+when you fix it, mark it fixed differently and write a form the validator accepts.
 
 ## Parent ruling rule — a ruling on a `decision`-class finding that reaches you this round
 
