@@ -1,6 +1,6 @@
 # Remote teardown tests: a true doc comment and a pinned transport error chain
 
-`remote-teardown-test-gaps` · Task · bug, fabric, testkit · running · Describe
+`remote-teardown-test-gaps` · Task · bug, fabric, testkit · landing · Finalize
 
 ## Doc comment of TestRemove_UnreachableOriginFailsClosed
 
