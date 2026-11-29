@@ -1,6 +1,6 @@
 # A dependent task plans ahead from its dependency's record and plan, and waits only to build
 
-`pipelined-chain-planning` · Note · feature, loom, batten, shed
+`pipelined-chain-planning` · Task · feature, loom, batten, shed · draft
 
 ## Seen (operator, 2026-11-28)
 
