@@ -270,9 +270,27 @@
       "bracketTranscripts": [
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-a1922a3881f670a97.jsonl"
       ]
+    },
+    "5": {
+      "slug": "board-server-lifecycle",
+      "cards": [
+        "05-board-server-lifecycle",
+        "06-board-serve-open-verbs"
+      ],
+      "cardHashes": {
+        "05-board-server-lifecycle": "fcd79135eea48fddeae7d518df2cb54d281e36804fd61f0fa87878efdcadc430",
+        "06-board-serve-open-verbs": "ad56df7eb1f8c65548bd29fe422dd7ee295e4c80a21968e0eec6a04d54ecff29"
+      },
+      "startSha": "d9aa7300bc6da43d5231c8872e75f97126455b89",
+      "kind": "fork",
+      "spawnedAt": "2026-11-29T06:49:28Z",
+      "sessionId": "a16a0121-55bb-4cd2-993d-952d67f6ec0c",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 5,
   "masterStrand": "b03fab28268302911e3a1d635f3e5829",
   "masterSessionId": "a16a0121-55bb-4cd2-993d-952d67f6ec0c",
   "masterEngine": "claude",
