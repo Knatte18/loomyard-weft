@@ -5,39 +5,36 @@ its real-GitHub test had never run, and the PR-Review mail test still drove the 
 
 ## What changes
 
-- **`testdata/pull-request-edit.json`**: the first recording.
-  `TestRecordings_RealGitHub` recorded it once, in write mode, against a throwaway pull request on the sandbox repository `Knatte18/lym-test`.
-  The run read the base branch's rules and the pull request's status,
-  set the scenario's text, read the status again, and set the pull request's own text back.
-  Afterwards the pull request was closed and its branch deleted.
-  Write mode saves a recording only if it replays, so `TestRecordings_Replay` now replays it over a real `pullrequest.Client`.
+- **`internal/testkit/ghrec/testdata/pull-request-edit.json`**: the first recording,
+  taken from a throwaway pull request on a public sandbox repository.
+  It reads the base branch's rules and the pull request's status, sets the scenario's text,
+  reads the status again, and sets the pull request's own text back.
+  `TestRecordings_Replay` now replays it over a real `pullrequest.Client`.
 - **`internal/loomcli/prreview_mail_integration_test.go`**: the test no longer uses `prkit.API`.
-  It builds `pullrequest.NewWithClient` over a `ghrec.Replay` of that recording.
-  The replay is bound to the test's pull request, `acme/widgets#7` into the fixture parent.
+  It builds `pullrequest.NewWithClient` over a `ghrec.Replay` of that recording,
+  bound to the test's pull request, `acme/widgets#7` into the fixture parent.
   The pull request is open at the record's gated head with earlier text,
   and holds the change description's title and body once the row sets them.
-  So the row's entry edit matches the recorded change, and later polls read the edited status, which needs no further edit.
   The test fails on any request the recording holds no answer to.
-- **`internal/testkit/ghrec/recordings_test.go`**: three new tests cover what was left to check by hand.
-  - `TestRecorder_DropsA401OnlyWhenTheSameRequestFollows`: a retried 401 is dropped.
-    A 401 followed by another request, or by nothing, is kept.
-  - `TestReplay_FailsWithTheTextTheClientReadWhenRecorded`: a transport failure and a failed read of an answer body are recorded as the bare cause.
-    The replay fails with the text the client read when recorded, with the API root bound to the replay's.
-  - `TestRecorderAndReplay_KeepTheHeadersGoGithubReads`: a 301's `Location` and the rate-limit, `Retry-After` and `X-GitHub-OTP` headers are kept.
-    Over the replay, go-github follows the redirect and reads the rate from them.
-- `docs/research/no-fake-other-modules/loom-landing.md` marks the mail test as done on the `prkit` row.
+- **`internal/testkit/ghrec/recordings_test.go`**: new tests cover behaviour that had only been left to check by hand.
+  - A 401 is dropped when the same request follows it, and kept when another request or nothing follows.
+  - A failed read of an answer body is recorded as the bare cause,
+    and replays with the text the client read when recorded, naming the replayed request's URL.
+  - A 301's `Location` and the rate-limit, `Retry-After` and `X-GitHub-OTP` headers are kept.
+    Over the replay, go-github follows the redirect and reads the rate.
+  - The replayed text of a transport failure needs no new test:
+    `TestRecorderAndReplay_BindTheTestsOwnValues` already compares it whole.
+- **`docs/research/no-fake-other-modules/loom-landing.md`**: the `prkit` row notes that the mail test is done.
 
 ## Design decisions
 
-- The mail test binds `{head}` to the record's gated head, so the PR-Review row sees no commit pushed by hand and pushes nothing at entry.
-  This matches the old fake, which reported no head.
-- The recording's short values (`main` and the number `4`) stay literal in answer bodies, and none sits in a `Link` header.
-  This follows the kit's rule for values under six bytes; the client reads none of them.
-- GitHub's own URI template `compare/{base}...{head}` in the answers holds two of the kit's placeholder names.
-  A replay binds them like any other placeholder.
-  No client reads that field, so nothing changes for a test.
-- The recording holds GitHub's answer bodies for a public sandbox repository: ids, avatar URLs and the repository's description.
-  It holds no credential or other secret.
+- The mail test binds `{head}` to the record's gated head,
+  so the PR-Review row sees no commit pushed by hand.
+- The pull request number `4` stays literal in answer bodies, and the base branch `main` in some of their fields.
+  The kit leaves values under six bytes unbound there.
+- GitHub's URI template `compare/{base}...{head}` in the answers holds two of the kit's placeholder names,
+  so a replay binds them like any other placeholder.
+- The recording keeps GitHub's answer bodies for the sandbox repository, such as ids, avatar URLs and its description.
 
 ## Merge danger
 
