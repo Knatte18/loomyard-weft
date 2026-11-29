@@ -1,6 +1,6 @@
 # Bench gate tier1 and tier2 on Septim with all cores and honest warm runs
 
-`septim-gate-bench` · Task · research, gate · running · Drift-Recheck
+`septim-gate-bench` · Task · research, gate · landing · Finalize
 
 ## Why
 
