@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-11-29 11:48 UTC; every age below is as of then.
+Rendered 2026-11-29 11:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T1 | **A placement child under next never settles its window, which stays where KWin opened it** | [`place-window-child-never-settles`](design-place-window-child-never-settles.md) | darn · light | landing · Finalize | neve | 1h<br>1h | termwindow, desktop |
 | T8 | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) | darn · light | Darn-Write | neve | 18h<br>1h | testkit, termwindow |
 | T11 | **Run watch sends one line per normal landing, not two** | [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md) | darn · light | Darn-Write | neve | 14h<br>5h | dobby |
-| T19 | **Measure gate tier1 and tier2 on Septim against Neve** | [`septim-gate-measure`](design-septim-gate-measure.md) | darn · docs | Darn-Write | neve | 45m<br>45m | gate |
+| T19 | **Measure gate tier1 and tier2 on Septim against Neve** | [`septim-gate-measure`](design-septim-gate-measure.md) | darn · docs | Darn-Write | neve | 46m<br>46m | gate |
 
 ## Ready (4)
 
@@ -46,18 +46,18 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | 49m<br>49m | dobby, tender, batten |
-| B2 |  | **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | 38m<br>32m | loom, board, fabric |
+| B2 |  | **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | 39m<br>32m | loom, board, fabric |
 
 ## Enhancements (11)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **The board README shows a queue number only on a task that can start** | [`readme-queue-number-ready-only`](design-readme-queue-number-ready-only.md) |  | 1h<br>1h | board |
-| E2 |  | **Gate run logs under Bolt are kept forever** | [`gate-runs-retention`](design-gate-runs-retention.md) |  | 57m<br>57m | gate, cleanup |
-| E3 |  | **Weaver runs independent one-card batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 14h<br>14h | weaver |
-| E4 |  | **The Go build cache grows by about 130 GB a day under the gates** | [`go-build-cache-bound`](design-go-build-cache-bound.md) |  | 57m<br>57m | gate, cleanup |
+| E2 |  | **Gate run logs under Bolt are kept forever** | [`gate-runs-retention`](design-gate-runs-retention.md) |  | 58m<br>58m | gate, cleanup |
+| E3 |  | **Weaver runs independent one-card batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 14h<br>0m | weaver |
+| E4 |  | **The Go build cache grows by about 130 GB a day under the gates** | [`go-build-cache-bound`](design-go-build-cache-bound.md) |  | 58m<br>58m | gate, cleanup |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 1d<br>20h | weaver, shed |
-| E6 |  | **A Weaver batch reads only its own slice of the plan and record** | [`weaver-batch-reads-own-slice`](design-weaver-batch-reads-own-slice.md) |  | 16m<br>16m | weaver, stencil |
+| E6 |  | **A Weaver batch reads only its own slice of the plan and record** | [`weaver-batch-reads-own-slice`](design-weaver-batch-reads-own-slice.md) |  | 17m<br>17m | weaver, stencil |
 | E7 |  | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | T38 | 13h<br>13h | dobby, config, orch, heddle |
 | E8 |  | **Weaver default ladder starts at sonnet medium, no Haiku** | [`weaver-ladder-sonnet-first`](design-weaver-ladder-sonnet-first.md) |  | 16m<br>15m | weaver |
 | E9 |  | **Weaver batches cards by shared files across the card DAG, not only in a row** | [`weaver-dag-batching`](design-weaver-dag-batching.md) |  | 12m<br>12m | weaver |
@@ -69,5 +69,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Autonomy takes in new GitHub issues and runs them, so findings do not wait for the operator** | [`autonomy-intake-runs`](design-autonomy-intake-runs.md) | T38 | 1d<br>1d | board, orch, dobby |
-| F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 1d<br>20h | shed, weaver |
+| F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 1d<br>0m | shed, weaver |
 | F5 |  | **Gate runs on a LAN machine: Septim takes gate slots through a lym service in WSL2** | [`remote-gate-farm`](design-remote-gate-farm.md) |  | 20h<br>0m | gate, process, hibernate, slack |

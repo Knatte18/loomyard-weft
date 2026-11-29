@@ -16,4 +16,5 @@ It needs:
 - a worktree per parallel card, and a merge of the cards' commits back onto the task branch;
 - a cap on parallel cards, since each card runs its own gate and parallel gates raise CPU load.
 
-A plan that ends in cards depending on all earlier ones gains little, so the bench result decides whether this is worth building.
+A plan that ends in cards depending on all earlier ones gains little.
+The bench `docs/research/weaver-bench-revised.md` ran its cards one at a time and did not measure how many could run at once, so whether this is worth building is still open.
