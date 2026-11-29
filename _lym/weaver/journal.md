@@ -32,3 +32,16 @@ BoardChanged(revision) stores the revision and wakes long polls; applyWrite call
 The status writes (release, draft, undraft) build their stale refusal from the view, repeating boardengine's stale wording in write.go (staleRemovedFormat, staleChangedFormat); exporting boardengine's wording would remove the repeat.
 Create has no view pre-check; the write section refuses an existing slug and answers its fresh entry.
 An edit that omits depends_on passes no depends_on key to UpsertTaskReporting; whether the store keeps the stored list in that case was not checked here.
+
+## Batch 05-board-server-lifecycle, attempt 1
+
+Card 5 (boardserve lifecycle) is committed as 818df2aad; the card gate and the batch gate (tier0 and tier1, guard included) pass.
+The launcher writes the token as the fragment parameter `#t=<token>`, not the bare `#<token>` the card's Intent names:
+the page reads the fragment through URLSearchParams and takes `t`. Card 6's launcher path goes through WriteLauncher, so it inherits this.
+Run takes its lock on server.lock and reads or writes the state file under state.lock (StatePaths.StateLock), since ReadJSON on the held server.lock would block.
+Options.Watch takes boardserve's EventSource interface, not *fswatch.Watcher, so tests can inject events.
+Card 6's production wiring must wrap fswatch.Watch and return a nil EventSource on error, never a typed nil.
+Options.Log is written in append mode, and Run empties paths.Log itself before its first line.
+Run is not yet reached from main; the test-only-code guard passed without allowlist entries, so card 6 adds none to remove.
+Probe returns bool, and Live, ReadState and Paths are the names the card gives.
+The state directory is BoardServeDirName = "board-serve" under the hub's board-level .lym.
