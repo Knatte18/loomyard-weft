@@ -7,5 +7,6 @@
       "title": "No test seam: the defect is the test's own missing replayer registration",
       "digest": "5d96819b964a68a8a17b9a215ea9ac649f7bb2bc03be10b179af11d1fc8baf75"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
