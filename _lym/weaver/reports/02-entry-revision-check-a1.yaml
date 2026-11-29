@@ -1,0 +1,8 @@
+status: OK
+head_sha: 686f100b5617935b90c8967c8be3d6975dababdd
+journal: |
+  Card 2 added Board.Expecting, the StaleEntryError type and the checkExpected check in boardCriticalSection.
+  Board.Expecting has no production caller yet, so it was not reachable from a main package and the test-only-code guard flagged it;
+  I added it to testOnlyCodeAllowed in cmd/lym/testonlycode_linux_test.go, naming the later board server as its caller.
+  The board server's change must remove that entry when it wires Expecting into production code.
+  The card gate's lint-comments step rejected two over-long comment sentences, fixed by a cold fixer in comment-only edits before the commit.
