@@ -8,7 +8,8 @@ Weaver runs its batches in its own Go loop inside tapestry's implementer row, be
 a recipe is a fixed file of rows and edges, and a producer's `Yield` ends the driver's loop (Weaver's decision record, Q1).
 About 15–20% of Weaver's production code, its stop and re-entry glue, part of its resume and its run lock, therefore repeats in concept what Shed does.
 Review rounds are a loop too.
-The plan-ahead waits do not need such a row: the decision record of `pipelined-chain-planning` designs them as fixed rows that park by `Yield`.
+The plan-ahead waits do not need such a row: the tasks filed from the Sketch `pipelined-chain-planning`
+(`ahead-await-merge`, `parked-run-state`, `dependency-await-realign`) build them as fixed rows that park by `Yield`.
 
 ## Idea
 

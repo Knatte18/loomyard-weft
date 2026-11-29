@@ -11,6 +11,10 @@ The Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tie
 In tier2, `internal/loomcli` took 57 of 58 s, and the run averaged 1.3 cores.
 More cores barely help: the gate waits on one package's serial tail, on Neve as on Septim.
 
+The bench predates `03ffb8c68`, which moved fabric's merge, takeover and discard rules and many of their tests into `internal/fabriccore`,
+so fabricengine's figure needs a new measurement.
+That landing notes that the test code of `fabricengine`, `fabriccore` and `fabriccli` together barely shrank, and asks whether more should go.
+
 ## Tried before
 
 `docs/research/speed/fabricengine-shards-2026-11-09/report.md` sharded fabricengine's tier1 tests into two and four processes on OSL-1046 under load.
@@ -27,4 +31,4 @@ The cuts measured in `docs/research/speed/test-speed-effect-2026-11-28/report.md
 Cut the wall time of those two packages by the levers the shard report names:
 fewer git processes in fabricengine's serial phase, and more of its top-level tests marked parallel where they share no process-wide state (working directory, environment, registered replayers).
 Splitting into packages comes only after those, and only if a measurement on a quiet machine shows it moves the wall.
-The fabric-core tasks already move fabricengine's code and tests into `internal/fabriccore`; this work follows them, so it builds on the moved tests.
+The remaining fabric-core tasks move more of fabricengine's code and tests into `internal/fabriccore`; this work follows them, so it builds on the moved tests.
