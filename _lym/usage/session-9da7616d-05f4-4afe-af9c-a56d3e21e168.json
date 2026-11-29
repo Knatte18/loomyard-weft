@@ -1,0 +1,14 @@
+{
+  "session_id": "9da7616d-05f4-4afe-af9c-a56d3e21e168",
+  "row": "Darn-Write",
+  "role": "darn",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 138,
+  "cache_write_tokens": 274030,
+  "cache_read_tokens": 7523618,
+  "output_tokens": 55988,
+  "cost_usd": 2.7499545999999992,
+  "started": "2026-11-29T11:08:26Z",
+  "ended": "2026-11-29T11:51:58Z"
+}
