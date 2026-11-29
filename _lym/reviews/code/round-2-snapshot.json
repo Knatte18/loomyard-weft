@@ -1,0 +1,35 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "f9d64112da6094e045cea1d6ecc75c79acede67a",
+  "added_decisions": [
+    {
+      "title": "push-retry-not-halt waits for the whole chain",
+      "digest": "9cde3159c035cebeed5a4a81eda687bcf575082840c34db2ac06f9ef76b7fb4c"
+    },
+    {
+      "title": "hubforge, boardkit and envkit keep their import sets in this task",
+      "digest": "efb424cc7b8a2dbecbaddcc4235c0bd2823da464534e829a42545527542dc07e"
+    },
+    {
+      "title": "The secret-path refusal reaches the core as a snapshot fact",
+      "digest": "73aaa60be69d45cc7bb5d05d03dfef2966b0a41d68ce8f9115d291e82eb84f49"
+    },
+    {
+      "title": "Process-installed seams follow the sequential rule, not OriginSeams' per-call shape",
+      "digest": "18be77c80080c2dd28fda264237983f9f6b6501128d451b2b32a2c0de42b5989"
+    },
+    {
+      "title": "The restructure cuts fabric's test code, it does not only move it",
+      "digest": "a04c6f1cc28cec12c63da4ef755867580caf293bba445956955994770a8ef756"
+    },
+    {
+      "title": "TakeOverRun, HandOverTips and DiscardTaskBranch carry D3 as core rules",
+      "digest": "3a175dd90271fbd63a58561dc6d2700d948eea42170ad402e21403f5fa12f217"
+    },
+    {
+      "title": "Origin record readers return the tree path so the printed parse error stays",
+      "digest": "a9dcb5b8b6857b6d0974df0a203fccedfdb95ef0e21f4ee49e9169dda10f105b"
+    }
+  ]
+}
