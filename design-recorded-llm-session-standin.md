@@ -1,8 +1,10 @@
 # A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats
 
-`recorded-llm-session-standin` · Note · sketch, testkit
+`recorded-llm-session-standin` · Task · sketch, testkit
 
 Decision record: [Sketch](decision-recorded-llm-session-standin.md)
+
+Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md), [`ghrec-first-recording`](design-ghrec-first-recording.md)
 
 ## Seen
 
