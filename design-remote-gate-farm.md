@@ -13,8 +13,11 @@ The study `docs/research/gate/septim-farm-study.md` sizes the work and recommend
 The agents stay on the hub's machine (Neve for loomyard, OSL-1046 for work hubs); only Septim's processing power is used, for gate tier runs.
 
 - Septim runs a `lym` gate service inside WSL2 (Linux), started at Windows boot and reachable over SSH on the LAN.
-- The gate slot pool gains Septim's slots beside the caller's local ones; a gate call takes a free remote slot first.
-  Every tier runs there, `tier0` included (operator, 2026-11-29): the tree is sent anyway, and its transfer took 1.7 s in the first Septim measurement.
+- One gate slot pool spans both machines, and each machine has its own slot count (operator, 2026-11-29):
+  Septim more (perhaps 3 to 4, set from the bench), the caller's machine fewer (perhaps 1 to 2), since its agents and the operator's desktop need CPU there.
+- A gate call goes where it is expected to finish first, from each machine's gate history for that tier plus the wait in its queue (operator, 2026-11-29):
+  waiting for a Septim slot can beat a slower local run.
+  Every tier may go to Septim, `tier0` included: the tree is sent anyway, and its transfer took 1.7 s in the first Septim measurement.
 - A gate call sends the worktree, uncommitted edits included, from the hub's machine into a RAM disk (tmpfs) inside Septim's WSL2,
   runs the tier there, streams the `go-json` results back so the caller sees the same report as a local run, and deletes the tree when the run ends.
   No git checkout is made on Septim.
