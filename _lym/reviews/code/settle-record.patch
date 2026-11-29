@@ -1,0 +1,1562 @@
+diff --git a/docs/research/weaver-bench-revised-reviews/weaver-haiku-high.md b/docs/research/weaver-bench-revised-reviews/weaver-haiku-high.md
+new file mode 100644
+index 000000000..6830835d5
+--- /dev/null
++++ b/docs/research/weaver-bench-revised-reviews/weaver-haiku-high.md
+@@ -0,0 +1,352 @@
++---
++verdict: BLOCKING
++findings:
++  - id: F1
++    severity: BLOCKING
++    class: design
++    location: internal/boardengine/board.html#saveEdit
++    summary: a live refresh moves an unsent edit onto the newer revision, so Save overwrites another writer's change instead of being refused as stale
++    fix: "In board.html keep the revision an edit was started on. In onInput, when state.drafts[key] is first created for an `edit:<slug>` key, store `revision: knownEntry(slug).revision` in the draft. In saveEdit send the draft's revision when a draft exists, else entry.revision. In onAnswer, on a stale refusal with a fresh entry set `state.drafts[\"edit:\" + slug].revision = answer.entry.revision` so a resend after comparing goes through. On a successful action (draft, undraft, release, promote) set a kept draft's revision to the answered entry's revision only when the draft held the revision that action sent. A live refresh must never change a draft's revision."
++    origin: lens:code-correctness
++  - id: F2
++    severity: BLOCKING
++    class: design
++    location: internal/boardserve/run.go#watchBoard
++    summary: a file event wakes the watch loop with no one-second floor, so a burst of events reads the board many times a second (PATTERN-daemon-wakeups)
++    fix: "In watchBoard keep the time of the last wake from opts.Now(). After an event wake that comes less than watchFloor after it, wait the remainder on opts.After (still returning on ctx.Done) before calling opts.Replaced and reading the revision, so no two wakes are closer than one second. This also keeps the two-sighting rule behind opts.Replaced from spanning milliseconds. In run_test.go, changeWakesWaitingPollThroughWatch relies on the injected timer never firing, so make it advance the fake clock past the floor or fire the floor timer, and assert that an event inside the floor does not read the board before the floor timer fires."
++    origin: lens:code-correctness
++  - id: F3
++    severity: BLOCKING
++    class: consistency
++    location: internal/boardserve/write.go#draftStatus
++    summary: "boardserve re-declares names and messages boardengine owns: the draft status, board.json and two stale-refusal formats (PATTERN-code-conventions, named constants)"
++    fix: "In internal/boardserve/write.go delete draftStatus and use the exported boardengine.StatusDraft. In internal/boardserve/run.go delete boardFileName and pass the exported boardengine.BoardFileRel() to opts.Watch and into the watch error log line. Delete staleRemovedFormat, staleChangedFormat and the staleEntry type: export a constructor from internal/boardengine/expected.go that takes the slug and the fresh *ViewEntry (nil means removed) and returns the *StaleEntryError with the matching message, use it both in checkExpected's paths and in statusWrite, and drop the second errors.As branch in applyWrite."
++    origin: lens:code-affected-set
++  - id: F4
++    severity: MEDIUM
++    class: design
++    location: internal/boardengine/board.html#poll
++    summary: with no board.json the revision is empty, so the page re-requests with no delay and page and server busy-loop
++    fix: "In poll, never call poll() again at once when the next request cannot long-poll: when the answer's revision is empty, schedule the next poll with a backoff (RETRY_FIRST_MS doubling to RETRY_LAST_MS). Take answer.revision as it is (drop the `|| state.revision` fallback), so a board.json removed after a first read does not leave a stale `after` that never matches."
++    origin: lens:code-correctness
++  - id: F5
++    severity: MEDIUM
++    class: design
++    location: internal/boardengine/board.html#poll
++    summary: one ok:false answer, such as a transient 500, ends the poll chain, so live refresh stops until a reload with no retry (D11)
++    fix: "In poll, treat an ok:false answer like a failed request: retry with backoff for the bounded minute and show the lym board open line only when the bound is spent. The simplest way is to have the poll's fetch reject on ok:false inside fetchJSON's retried chain, while writes keep reading their ok:false answers."
++    origin: lens:code-correctness
++  - id: F6
++    severity: MEDIUM
++    class: design
++    location: internal/boardengine/board.html#applyBoard
++    summary: every live refresh rebuilds the create and edit forms, so the field the operator is typing in loses focus and caret
++    fix: "In renderAll (or applyBoard), before rebuilding record document.activeElement's data-draft and data-field and its selectionStart and selectionEnd, and after rebuilding focus the matching control and restore the selection."
++    origin: lens:code-correctness
++  - id: F7
++    severity: MEDIUM
++    class: design
++    location: .gitattributes
++    summary: the new embedded board.html is not pinned to LF, so a CRLF checkout hashes CRLF text into the CSP and the browser blocks the page's script and style
++    fix: "Add `internal/boardengine/board.html text eol=lf` to .gitattributes beside the other go:embed targets. That a browser hashes the newline-normalized text comes from the HTML specification and was not driven here."
++    origin: lens:code-affected-set
++  - id: F8
++    severity: MEDIUM
++    class: scope
++    location: internal/boardserve/write.go#runWrite
++    summary: the page's write API creates projects (create with kind project) and edits them, which D10 and Scope Out exclude
++    fix: "In internal/boardserve/write.go refuse, before any write, a create whose fields[\"kind\"] is present and is neither boardengine.KindTask nor boardengine.KindNote, and an edit whose slug names a project (read it with the exported s.board.GetTask(request.Slug) and compare Task.Kind with boardengine.KindProject). Each refusal names a way forward. Add a row for each to the refused-writes table in server_test.go."
++    origin: lens:code-scope
++  - id: F9
++    severity: MEDIUM
++    class: design
++    location: internal/boardcli/open.go#spawnServer
++    summary: serve prints its start failures to stdout, which the spawn discards, so the server log open points to holds no reason
++    fix: "In spawnServer set cmd.Stdout = logFile as well as cmd.Stderr, so the error envelope of PersistentPreRunE and serveVerb lands in the server log. A failure before startLog appends below the previous server's pid line, so reword serverSilent to tell the operator to read the log for the server's error first and to end the process named there only if it still runs and hangs (keep the log path and `way forward:`)."
++    origin: lens:code-correctness
++  - id: F10
++    severity: MEDIUM
++    class: design
++    location: internal/fabricengine/hubworkspace.go:126
++    summary: a hook member named lym.generated is refused only for a beam's file and is written into the hub's own file, against D6's acceptance criterion
++    fix: "In workspaceMembers drop `&& beam != \"\"`, update its doc comment and the `# The hub workspace file` sentence in internal/fabricengine/doc.go that says the refusal is on a beam's file, and add a TestRegenerateHubWorkspace row whose hook returns lym.generated for the hub's file only, asserting the error and that no file changed."
++    origin: lens:code-correctness
++  - id: F11
++    severity: MEDIUM
++    class: design
++    location: internal/boardserve/run_test.go#fakeClock.After
++    summary: no test pins the watch loop's one-second start, doubling to eight seconds or reset on a change, since the fake timer discards the wait
++    fix: "Have fakeClock.After record the duration it is given, and add a TestRun row that fires the timer repeatedly over an unchanged board and asserts the waits 1s, 2s, 4s, 8s, 8s, then changes board.json, fires once more and asserts the next wait is 1s."
++    origin: lens:code-tests
++  - id: F12
++    severity: MEDIUM
++    class: design
++    location: internal/boardcli/open.go#openerCap
++    summary: "the verb wiring is untested: the opener cap by strand name, an orch strand proceeding, and the server board's emptied strand name"
++    fix: "Add tests in internal/boardcli: openerCap returns zero for an empty strand and the keep-warm cap for a strand name; refuseRunAgent returns nil for an orch strand name and for an empty one; and a server started with a run agent's or orch's strand in its config creates a task through the write API. For the last, extract the `serverConfig.StrandName = \"\"` step into a function serveVerb calls and the test reaches, or run the tier1 scenario's server with an orch LYM_STRAND_NAME. Whether a config layout for openerCap can be built in tier0 was not checked."
++    origin: lens:code-tests
++  - id: F13
++    severity: MEDIUM
++    class: design
++    location: internal/boardserve/server_test.go#TestServer
++    summary: no test sends a same-origin write or a stale promote, so a wrong server origin or a promote without Expecting passes
++    fix: "In internal/boardserve/server_test.go add a row that sends a write with Origin `http://127.0.0.1:<the fixture's port>` and expects 200, and a conflict row that sends a promote carrying an older revision of a note and expects 409 with the fresh entry and board.json unchanged."
++    origin: lens:code-tests
++  - id: F14
++    severity: MEDIUM
++    class: design
++    location: internal/boardengine/view_test.go#TestRenderBoardData
++    summary: no test asserts an entry's title, brief or kind or a project's title, brief or labels in the projection
++    fix: "In TestRenderBoardData's fixture give one task, one note and one project a Brief, and assert literal title, brief and kind for those entries and title, brief and labels for that project in the decoded board-data.js."
++    origin: lens:code-tests
++  - id: F15
++    severity: LOW
++    class: design
++    location: internal/boardengine/board.html#saveEdit
++    summary: Save re-sends labels as types then areas, rewriting their stored order and tripping the run lock on a save that changed no locked field
++    fix: "In saveEdit set fields.labels only when the draft holds a labels value (state.drafts[key].labels !== undefined). An edited labels field still sends the order the operator typed."
++    origin: lens:code-correctness
++  - id: F16
++    severity: LOW
++    class: design
++    location: internal/boardengine/board.html#fetchJSON
++    summary: a POST whose answer is lost is sent again, so a saved write is reported as already existing or stale
++    fix: "Do not retry writes in send: issue one fetch, and on a network failure or unreadable answer show a message that the write's outcome is unknown and to check the entry. Keep the backoff retry for the GET poll."
++    origin: lens:code-correctness
++  - id: F17
++    severity: LOW
++    class: design
++    location: internal/boardengine/board.html#renderCreate
++    summary: a successful create closes the form and its Saved message is drawn only while the form is open, so it never shows
++    fix: "In renderCreate append messageNode(CREATE_KEY) whether or not state.createOpen is set."
++    origin: lens:code-correctness
++  - id: F18
++    severity: LOW
++    class: design
++    location: internal/boardserve/write.go#upsert
++    summary: the decision-record warning of an edit or promote is dropped, so the page reports Saved with no hint that the run will not see the change
++    fix: "In upsert and promote keep the RecordWarning of the UpsertResult and PromoteResult, return it through runWrite to applyWrite, add it to the success envelope as `warning`, and show answer.warning as text beside the Saved message in board.html's onAnswer."
++    origin: lens:code-correctness
++  - id: F19
++    severity: LOW
++    class: design
++    location: internal/boardserve/write.go#applyWrite
++    summary: applyWrite and the watch loop can publish revisions out of order, leaving the server on an older revision until the next change
++    fix: "Give Server one method that reads boardengine.BoardRevision and stores it, waking waiters only when it differs, all under one mutex that serializes callers; call it from applyWrite and from watchBoard in place of their separate read and BoardChanged. watchBoard's initial `known` should be the server's stored revision, so a change between NewServer and the loop's start is not missed."
++    origin: lens:code-correctness
++  - id: F20
++    severity: LOW
++    class: design
++    location: internal/boardserve/state.go#Probe
++    summary: a live server whose board does not load answers the probe with 500, so open reports a silent server and hides the board error
++    fix: "Have Probe count any answer that passed the token check (200, or the 500 serveBoard writes for a View failure) as the live server, so the page opens and shows the board's error. Together with F5's change the page shows it."
++    origin: lens:code-correctness
++  - id: F21
++    severity: LOW
++    class: design
++    location: internal/boardcli/open.go#awaitServer
++    summary: the start bound counts only sleeps, not probes of up to two seconds each, so the stated 15s can run to about 45s
++    fix: "In awaitServer compute a deadline once (time.Now().Add(deps.StartBound)) and give up when it has passed, instead of summing deps.Poll."
++    origin: lens:code-correctness
++  - id: F22
++    severity: LOW
++    class: design
++    location: internal/boardserve/server_test.go#fileRoute
++    summary: "untested behaviour: serving decision and project design files, the CSP's default-src and connect-src, a real opener's failure status, and a beam with an unreadable anchor"
++    fix: "In fileRoute also serve a listed decision file and a project's design file. In pageServesTheEmbeddedPage assert `default-src 'none'` and `connect-src 'self'` as literals. In internal/boardcli add a test of launchOpener over a command that fails, asserting its channel carries the error, in a tier that may spawn. Add a TestRegenerateHubWorkspace row where a beam's anchor cannot be read, asserting its file is written with no tasks key."
++    origin: lens:code-tests
++  - id: F23
++    severity: LOW
++    class: consistency
++    location: internal/boardserve/server_test.go#apiRequestRecordsItsTime
++    summary: the test of the unexported lastAPIRequest duplicates TestRun/IdleBoundCountsFromTheLastAPIRequest
++    fix: "Delete apiRequestRecordsItsTime and its t.Run line in TestServer."
++    origin: lens:code-tests
++  - id: F24
++    severity: LOW
++    class: consistency
++    location: internal/boardengine/doc.go:349
++    summary: the doc says a write checks the entry revision before it saves, but only a write on an Expecting copy does
++    fix: "Replace `A write checks that revision before it saves.` with `A write made through Board.Expecting checks that revision before it saves; the CLI's verbs carry none.`"
++    origin: lens:code-affected-set
++  - id: F25
++    severity: LOW
++    class: consistency
++    location: docs/overview.md:464
++    summary: the board module's entry says nothing of lym board open, lym board serve, the viewer page or the two new render outputs
++    fix: "Add to the board bullet in docs/overview.md: every write also renders board-data.js and board.html; `lym board open` opens the viewer page, served on loopback by `lym board serve`, which edits the board with a per-entry stale-write check."
++    origin: lens:code-affected-set
++  - id: F26
++    severity: NIT
++    class: consistency
++    location: internal/ideengine/spawn.go:34
++    summary: the LymBinary comment says the path is stamped only into a worktree's .vscode config, but the workspace files now carry it too
++    fix: "Reword the comment to `LymBinary resolves the absolute lym path stamped into a worktree's .vscode/ config and into the hub's and beams' workspace files.`"
++    origin: lens:code-affected-set
++---
++
++The diff builds the decisions D1 to D13, but the page defeats the stale-write refusal the task is built around (F1).
++The watch loop breaks `PATTERN-daemon-wakeups` (F2), and `boardserve` repeats names `boardengine` owns (F3).
++I judged these from reading the code; I ran no build or test and drove no browser.
++No constraint conflicted with the prompt, and the directive declares no PATTERN change.
++
++### [BLOCKING] A live refresh disarms the stale-write refusal
++
++**Location:** `internal/boardengine/board.html`, `saveEdit` and `applyBoard`
++
++**Issue:** The long poll replaces `state.board` while a draft is open, and `saveEdit` sends the entry's current revision with the old draft text.
++Another writer's change to a drafted field is overwritten with no refusal, against the Goal and D8.
++
++### [BLOCKING] The watch loop has no one-second floor on events
++
++**Location:** `internal/boardserve/run.go`, `watchBoard`
++
++**Issue:** An event wake goes straight to `opts.Replaced()` and `BoardRevision`.
++`PATTERN-daemon-wakeups` requires wakes at least a second apart.
++
++### [BLOCKING] boardserve repeats names boardengine owns
++
++**Location:** `internal/boardserve/write.go`, `internal/boardserve/run.go`
++
++**Issue:** `draftStatus` repeats `boardengine.StatusDraft`, `boardFileName` repeats what `boardengine.BoardFileRel()` returns, and two refusal formats are copied from `expected.go`.
++`PATTERN-code-conventions` asks for one named constant referenced everywhere.
++
++### [MEDIUM] The page busy-loops with no board.json
++
++**Location:** `internal/boardengine/board.html`, `poll`
++
++**Issue:** An empty revision sends no `after`, the server answers at once, and `poll` calls itself with no delay.
++
++### [MEDIUM] One refused poll ends live refresh
++
++**Location:** `internal/boardengine/board.html`, `poll`
++
++**Issue:** On `ok:false` the function shows the error and returns without scheduling another request.
++
++### [MEDIUM] A live refresh takes focus from the form being typed in
++
++**Location:** `internal/boardengine/board.html`, `applyBoard` and `renderAll`
++
++**Issue:** The forms are destroyed and recreated on every board change; draft text survives, focus and caret do not.
++
++### [MEDIUM] board.html is embedded without an LF pin
++
++**Location:** `.gitattributes`, `internal/boardengine/viewer.go`
++
++**Issue:** The CSP hashes the embedded bytes, which a CRLF checkout changes.
++Machines with different checkouts would also rewrite the file in the board repository back and forth.
++
++### [MEDIUM] The write API creates and edits projects
++
++**Location:** `internal/boardserve/write.go`, `opFields`, `upsert`
++
++**Issue:** `kind` is passed through unchecked, `normalizeTask` accepts `project`, and `edit` never looks at the target's kind.
++
++### [MEDIUM] Server start failures never reach the log
++
++**Location:** `internal/boardcli/open.go`, `spawnServer`; `serve.go`, `serveVerb`
++
++**Issue:** Only stderr goes to the log, while `outputError` writes to stdout.
++The refusal then sends the operator to a log that is empty or still holds an earlier server's pid.
++
++### [MEDIUM] The lym.generated refusal skips the hub's file
++
++**Location:** `internal/fabricengine/hubworkspace.go`, `workspaceMembers`
++
++**Issue:** The refusal is conditioned on `beam != ""`; D6, its acceptance criterion and card 8 state it without condition.
++
++### [MEDIUM] The watch loop's backoff is untested
++
++**Location:** `internal/boardserve/run_test.go`, `fakeClock.After`
++
++**Issue:** The duration is discarded, so a constant or zero wait passes every test.
++
++### [MEDIUM] Verb wiring is untested
++
++**Location:** `internal/boardcli/open.go`, `serve.go`
++
++**Issue:** `TestRunOpen` injects the cap, and the scenario runs with an empty strand name, so neither the cap selection nor the emptied strand name is pinned.
++
++### [MEDIUM] Same-origin writes and stale promotes are untested
++
++**Location:** `internal/boardserve/server_test.go`
++
++**Issue:** Only a foreign `Origin` is sent, and the conflict rows cover edit, create and release.
++
++### [MEDIUM] Projection fields are unasserted
++
++**Location:** `internal/boardengine/view_test.go`
++
++**Issue:** The fixture sets no brief, and no assertion reads a title, brief or entry kind that D1 lists.
++
++### [LOW] Save reorders labels
++
++**Location:** `internal/boardengine/board.html`, `saveEdit`
++
++**Issue:** Labels are always sent as types then areas, and `scopeChanged` compares them in order.
++
++### [LOW] Writes are retried
++
++**Location:** `internal/boardengine/board.html`, `fetchJSON`
++
++**Issue:** `send` uses the retrying fetch for a non-idempotent POST.
++
++### [LOW] The create confirmation never shows
++
++**Location:** `internal/boardengine/board.html`, `renderCreate`
++
++**Issue:** `onAnswer` closes the form that the message is drawn inside.
++
++### [LOW] The record warning is dropped
++
++**Location:** `internal/boardserve/write.go`, `upsert` and `promote`
++
++**Issue:** Both discard the result that carries `RecordWarning`, which the CLI prints.
++
++### [LOW] Revisions can be published out of order
++
++**Location:** `internal/boardserve/write.go`, `applyWrite`
++
++**Issue:** The read and the store are not one step, so an older revision can overwrite the watcher's newer one while the watcher records the newer as known.
++
++### [LOW] The probe hides a board that does not load
++
++**Location:** `internal/boardserve/state.go`, `Probe`
++
++**Issue:** Only a 200 counts, so a `View` failure reads as no answer.
++
++### [LOW] The start bound overruns
++
++**Location:** `internal/boardcli/open.go`, `awaitServer`
++
++**Issue:** `waited` ignores the time each probe takes.
++
++### [LOW] Smaller coverage gaps
++
++**Location:** `internal/boardserve/server_test.go` and the sites the fix names
++
++**Issue:** Each listed behaviour can break with every test passing.
++
++### [LOW] A per-helper test duplicates the public-surface one
++
++**Location:** `internal/boardserve/server_test.go`, `apiRequestRecordsItsTime`
++
++**Issue:** `TestRun/IdleBoundCountsFromTheLastAPIRequest` covers the same behaviour.
++
++### [LOW] The doc overstates the revision check
++
++**Location:** `internal/boardengine/doc.go`
++
++**Issue:** The sentence contradicts the file's Concurrency section and D8.
++
++### [LOW] The overview omits the viewer
++
++**Location:** `docs/overview.md`, the board module entry
++
++**Issue:** The user-facing description of the board does not mention the new verbs or outputs.
++
++### [NIT] Stale LymBinary comment
++
++**Location:** `internal/ideengine/spawn.go`
++
++**Issue:** The comment names only the worktree config as the destination of the path.
+diff --git a/docs/research/weaver-bench-revised-reviews/weaver-haiku-medium.md b/docs/research/weaver-bench-revised-reviews/weaver-haiku-medium.md
+new file mode 100644
+index 000000000..fbe66c0dd
+--- /dev/null
++++ b/docs/research/weaver-bench-revised-reviews/weaver-haiku-medium.md
+@@ -0,0 +1,289 @@
++---
++verdict: BLOCKING
++findings:
++  - id: F1
++    severity: BLOCKING
++    class: design
++    location: "internal/boardserve/run.go#watchBoard"
++    summary: "The watch loop reads the board on every board.json event with no minimum spacing, so it can wake many times a second, against PATTERN-daemon-wakeups"
++    fix: "In watchBoard, keep the time of the last revision read (opts.Now). When an event wakes the loop less than watchFloor after it, wait out the remainder through opts.After, still returning on ctx.Done, before reviseBoard runs. Add a TestRun row that sends two events in a row and asserts the second read waits for the floor. The FileWatchWakesWaitingPoll row relies on the injected timer never firing while its fake clock stands still, so update it to advance the clock past the floor."
++    origin: "lens:code-correctness"
++  - id: F2
++    severity: BLOCKING
++    class: design
++    location: "internal/boardcli/open.go#startDetached"
++    summary: "The opener is waited on but its exit is never logged; PATTERN-child-processes says a spawn logs its teardown wherever it waits for one"
++    fix: "In startDetached's goroutine, take err := cmd.Wait(), log it through logger.Info (opener name and error), then send err on the exited channel."
++    origin: handler
++  - id: F3
++    severity: BLOCKING
++    class: consistency
++    location: "internal/boardserve/run.go:27"
++    summary: "boardserve repeats the literal board.json, which boardengine already declares as boardFile, and repeats the loopback host and token parameter as bare literals, against PATTERN-code-conventions' named-constant rule"
++    fix: "In internal/boardengine/store.go declare an exported constant for the store file name (no identifier BoardFile or StoreFileName was found in use, StoreFileName unverified) and define boardFile from it; use it in run.go in place of boardFileName. In internal/boardserve declare one constant for 127.0.0.1, used by Server.host (server.go:180), serverURL (state.go:115) and listenAddress (run.go:29), and one for the token parameter t, used by Server.authorized (server.go:192) and WriteLauncher's #t= (state.go:122)."
++    origin: handler
++  - id: F4
++    severity: MEDIUM
++    class: design
++    location: "internal/boardserve/server.go:223"
++    summary: "serveBoard builds the view first and reads the revision afterwards, so a change in between pairs the old projection with the new revision and the page never sees that change until another write"
++    fix: "In serveBoard, read revision := s.currentRevision() before s.board.View() and answer with that value. A revision older than the view only costs one extra poll."
++    origin: "lens:code-correctness"
++  - id: F5
++    severity: MEDIUM
++    class: design
++    location: "internal/boardengine/board.html#adoptProjection"
++    summary: "A live refresh keeps the first revision seen for every entry even with no unsent edit, so the first save or action on an entry another writer changed is refused as stale although the page shows the current entry"
++    fix: "In adoptProjection, set state.revisions[slug] to the projection's revision whenever state.drafts[slug] is absent; keep the held revision only while a draft exists. Drop state.revisions for slugs the projection no longer holds and that have no draft."
++    origin: "lens:code-correctness"
++  - id: F6
++    severity: MEDIUM
++    class: design
++    location: "internal/boardcli/open.go#spawnServer"
++    summary: "Only the server's stderr goes to the log, while a config error or a Run failure is written to stdout and lost, so open's refusal points at a log with no cause"
++    fix: "In spawnServer set cmd.Stdout = logFile beside cmd.Stderr, so the pre-run's and serveVerb's error envelopes land in the server log. Add an assertion that a server failing at startup leaves its error in the log."
++    origin: "lens:code-correctness"
++  - id: F7
++    severity: MEDIUM
++    class: design
++    location: ".gitattributes"
++    summary: "board.html is a go:embed target with no eol=lf pin; a CRLF checkout embeds CRLF, the CSP hashes then differ from what the browser hashes after newline normalisation, and the served page's script and style are blocked"
++    fix: "Add the line `internal/boardengine/board.html text eol=lf` to .gitattributes beside the other embed pins."
++    origin: "lens:code-correctness"
++  - id: F8
++    severity: MEDIUM
++    class: design
++    location: "internal/boardengine/board.html#pollBoard"
++    summary: "With board.json absent the revision is empty, the page then omits after, the server answers at once and the page loops without any delay"
++    fix: "Have the page send ?after=<revision> on every poll after the first answer, even when the revision is empty, and have serveBoard (server.go:218-219) hold the answer when the after parameter is present (r.URL.Query().Has) and equals the current revision, empty included. Add a long-poll row over a board with no board.json."
++    origin: "lens:code-correctness"
++  - id: F9
++    severity: MEDIUM
++    class: design
++    location: "internal/boardengine/board.html#applyWriteAnswer"
++    summary: "A create whose slug a project holds is answered with a null entry, which the page reads as a removal and shows as Removed entry, another write removed this entry"
++    fix: "In applyWriteAnswer, when key is CREATE_KEY and the refusal's entry is null, only set the message: no removeEntry and no orphan. When a create is refused with an existing entry, also show its freshBox in createArea beside the unsent form, not only inside that entry's expanded row."
++    origin: "lens:code-correctness"
++  - id: F10
++    severity: MEDIUM
++    class: design
++    location: "internal/boardengine/board.html#editDefaults"
++    summary: "The edit form opens with depends_on empty and omits an empty value, so current dependencies are invisible, typing one replaces the whole list, and they cannot be cleared"
++    fix: "Add DependsOn []string with JSON key depends_on to ViewEntry (view.go) filled from the task, prefill the field from it in editDefaults, and on a task edit always send depends_on, empty list included, in requestFields. Unverified: that ApplyPatch clears the list on an empty array, which was not read; check it and add a server row. Hide the Depends on field for a note create, whose typed value is dropped today."
++    origin: "lens:code-correctness"
++  - id: F11
++    severity: MEDIUM
++    class: design
++    location: "internal/boardengine/board.html:275"
++    summary: "A successful release, draft, undraft or promote deletes the entry's draft, silently discarding an unsent edit typed in its form"
++    fix: "Pass the op into applyWriteAnswer and delete state.drafts[key] only on a successful create or edit."
++    origin: "lens:code-correctness"
++  - id: F12
++    severity: MEDIUM
++    class: design
++    location: "internal/boardengine/board.html#renderAll"
++    summary: "Every live refresh replaces the whole app tree, toolbar and forms included, so the operator loses focus and caret in the search box or an edit form whenever anything else writes the board"
++    fix: "In renderAll, before replacing the children, record which control has focus (form key and control name, or the search box) with its selection range, and restore focus and selection on the rebuilt control; or keep the toolbar and open forms' DOM nodes across a refresh."
++    origin: handler
++  - id: F13
++    severity: MEDIUM
++    class: design
++    location: "internal/boardserve/write.go:88"
++    summary: "Card 4's refusal of an unknown top-level key was dropped under a Pattern-Departure naming PATTERN-tolerant-records, which covers Go-written JSON records and does not forbid refusing a key of the page's HTTP request"
++    fix: "In serveWrite, also decode the body into map[string]json.RawMessage and refuse a key other than op, slug, revision and fields with a 400 that names the four keys. Do not use DisallowUnknownFields, which cmd/lym/tolerantrecords_test.go bans. Add a refusals row."
++    origin: "lens:code-scope"
++  - id: F14
++    severity: MEDIUM
++    class: scope
++    location: "internal/boardserve/server_test.go"
++    summary: "No row sends a write with the server's own Origin, a promote with an older revision, or a disallowed field on an edit or a no-field op, so breaking any of the three leaves the tests green"
++    fix: "Add to TestServer: a write carrying Origin http://127.0.0.1:<port> that succeeds; a promote with an older revision answering 409 and changing nothing; an edit carrying status and a release carrying a field, each refused and changing nothing."
++    origin: "lens:code-tests"
++  - id: F15
++    severity: MEDIUM
++    class: scope
++    location: "internal/boardserve/run_test.go:413"
++    summary: "The watch timer's one-second start, doubling, eight-second ceiling and reset on change are unpinned because the fake clock's After discards the duration"
++    fix: "Have fakeClock.After record each requested duration, and add a TestRun row asserting 1s, 2s, 4s, 8s, 8s while the board holds and 1s after a change."
++    origin: "lens:code-tests"
++  - id: F16
++    severity: MEDIUM
++    class: scope
++    location: "internal/boardcli/open_test.go"
++    summary: "Verb wiring is untested: a failing Probe, serve's runproc registration under HubOwner and RoleBoardServer, an orch strand proceeding, and the keep-warm cap chosen only for a strand caller"
++    fix: "Add a TestRunOpen row whose Probe fails and expects the bound refusal; in serve_linux_integration_test.go assert the hub's run-process records hold the server's pid under HubOwner with RoleBoardServer; add an orch-strand row to TestServeOpenRefusals that reaches the --board-path refusal instead of the run-agent one; add a tier0 row over productionOpenDeps asserting OpenerCap is zero with an empty strand and non-zero with a strand name (unverified: that productionOpenDeps runs over a location built without a git hub; use the integration tier if not)."
++    origin: "lens:code-tests"
++  - id: F17
++    severity: LOW
++    class: scope
++    location: "internal/boardserve/server_test.go:462"
++    summary: "Further rows are missing: serving a decision file and a project's design file, the other CSP directives, the 405 and non-JSON 400 refusals, the waits_on slug fallback, project labels, a non-prime owner, and a beam with an unreadable anchor"
++    fix: "Extend ServesListedFilesOnly with a decision file and a project design file; assert the whole CSP string's default-src, connect-src, base-uri, form-action and frame-ancestors directives; add 405 and 400 refusal rows; in view_test.go add a dependency with no handle, compare project labels and give one entry an owner other than the prime's; add a TestRegenerateHubWorkspace row for a beam whose anchor cannot be read."
++    origin: "lens:code-tests"
++  - id: F18
++    severity: LOW
++    class: scope
++    location: "internal/boardcli/open.go:231"
++    summary: "startOpener moved out of the platform files under a Pattern-Departure naming PATTERN-child-processes, which does not forbid the card's placement"
++    fix: "Declare startOpener in opener_linux.go and opener_windows.go as card 6 places it, each importing internal/logger and logging its spawn, sharing the detach-and-wait code; remove the one in open.go."
++    origin: "lens:code-scope"
++  - id: F19
++    severity: LOW
++    class: consistency
++    location: "internal/boardcli/serve.go:24"
++    summary: "The lock wait is 3s and the long-poll bound 30s where cards 5 and 4 set five and 50 seconds, with no trailer explaining either"
++    fix: "Set serveLockWait to 5 * time.Second and servePollBound to 50 * time.Second."
++    origin: "lens:code-scope"
++  - id: F20
++    severity: LOW
++    class: design
++    location: "internal/boardengine/board.html#requestFields"
++    summary: "Every save resends all fields, with labels reordered types first and body line endings normalised by the textarea, so a brief-only edit also rewrites labels and body"
++    fix: "On an edit, send only the fields whose form value differs from the value editDefaults gives for the entry (compare body with CRLF normalised to LF, labels as the split list)."
++    origin: "lens:code-correctness"
++  - id: F21
++    severity: LOW
++    class: design
++    location: "internal/boardserve/write.go:131"
++    summary: "The RecordWarning of an edit or promote is discarded, so the page never says that a body edit of a discussed entry does not reach its run"
++    fix: "Have runOp return the RecordWarning of UpsertTaskReporting and PromoteTo, add it to the success answer as warning, and show it as text in board.html."
++    origin: "lens:code-correctness"
++  - id: F22
++    severity: LOW
++    class: design
++    location: "internal/boardserve/write.go:115"
++    summary: "If BoardChanged or the fresh view fails after the write was saved, the answer is ok false, so the page reports a refusal for a write that happened"
++    fix: "After a successful runOp, answer 200 ok true even when BoardChanged or freshEntry fails, with entry null and a warning saying the write was saved and to reload."
++    origin: "lens:code-correctness"
++  - id: F23
++    severity: LOW
++    class: design
++    location: "internal/boardserve/write.go#create"
++    summary: "The server accepts kind project on a create and edits a project slug, though the record limits the page to tasks and notes and puts project create and edit out of scope"
++    fix: "In create, refuse a kind field other than task or note; in the edit path, refuse a slug whose entry is a project (Board.GetTask gives its kind). Each refusal names lym board upsert as the way forward. Add refusal rows."
++    origin: handler
++  - id: F24
++    severity: LOW
++    class: design
++    location: "internal/boardengine/board.html#buildProject"
++    summary: "A project's group shows neither its brief nor its labels, which D4 lists among the projection values the page renders"
++    fix: "In buildProject, after the heading, append the project's brief and its labels as text elements when non-empty."
++    origin: handler
++  - id: F25
++    severity: NIT
++    class: consistency
++    location: "pattern/PATTERN-daemon-wakeups.md:69"
++    summary: "The new list item ends with a period in a list whose other items end with commas"
++    fix: "Replace the period ending the board server's watch loop item with a comma."
++    origin: "lens:code-affected-set"
++---
++
++Reviewed `e9204c57..HEAD` against the decision record and cards 1 to 9.
++`GOOS=windows go vet ./internal/boardserve ./internal/boardcli` passes.
++`lym gate test` over the changed board, vscode and runproc packages reused an earlier tier0 pass of this tree and ran nothing again.
++The page's behaviour was judged by reading, since nothing ran it in a browser.
++No `_lym/landing/summary.md` exists, so there was no change description to check.
++
++### [BLOCKING] Watch loop has no one-second floor
++**Location:** `internal/boardserve/run.go:206-227`
++**Issue:** Each `board.json` event runs `reviseBoard` and the binary check at once. A burst of writes wakes the loop several times within a second. Two events close together also satisfy the replaced-binary check's two consecutive reads within milliseconds.
++
++### [BLOCKING] Opener teardown is not logged
++**Location:** `internal/boardcli/open.go:233-241`
++**Issue:** `startDetached` logs the spawn and waits through `cmd.Wait`, but logs nothing when the wait returns. `PATTERN-child-processes` requires the teardown log wherever a spawn is waited on.
++
++### [BLOCKING] Repeated literals for names that can go stale
++**Location:** `internal/boardserve/run.go:27`, `server.go:180`, `server.go:192`, `state.go:115`, `state.go:122`
++**Issue:** `board.json` is declared again beside `boardengine`'s `boardFile`. The loopback host and the token parameter are written out in more than one place.
++
++### [MEDIUM] Projection and revision can disagree
++**Location:** `internal/boardserve/server.go:223-228`
++**Issue:** `currentRevision` is read after `View`. A write landing in between gives the page the new revision with the old entries, and its next poll waits on that revision.
++
++### [MEDIUM] Live refresh leaves stale revisions
++**Location:** `internal/boardengine/board.html:192-200`
++**Issue:** `adoptProjection` never updates a revision it already holds, while the form and action buttons are built from the new entry.
++
++### [MEDIUM] Server startup errors are discarded
++**Location:** `internal/boardcli/open.go:219-222`, `internal/boardcli/serve.go:62-64`
++**Issue:** The spawned server's stdout is not wired, and that is where its errors go. When the failure precedes the lock, the log also still opens with an earlier server's pid, which the refusal tells the operator to end.
++
++### [MEDIUM] board.html is not pinned to LF
++**Location:** `.gitattributes`, `internal/boardserve/csp.go:25`
++**Issue:** The other embed targets are pinned and this one is not. On a CRLF checkout the policy hashes do not match what the browser computes.
++
++### [MEDIUM] Page busy-loops with no board.json
++**Location:** `internal/boardengine/board.html:228-243`
++**Issue:** An empty revision is treated as no revision, so each answer triggers the next request immediately and a re-render.
++
++### [MEDIUM] Create over a project slug shows a removal
++**Location:** `internal/boardengine/board.html:286-296`, `internal/boardengine/board.go:134-147`
++**Issue:** The projection's entries exclude projects, so the refusal carries `entry: null`, which the page treats as a removed entry.
++
++### [MEDIUM] Dependencies cannot be edited safely
++**Location:** `internal/boardengine/board.html:606-637`
++**Issue:** D10 includes editing the slugs a task depends on. The form never shows them, replaces them wholesale and cannot clear them.
++
++### [MEDIUM] An action discards the unsent edit
++**Location:** `internal/boardengine/board.html:274-276`
++**Issue:** Every successful op deletes `state.drafts[key]`, including ops that sent none of the draft.
++
++### [MEDIUM] Live refresh drops focus
++**Location:** `internal/boardengine/board.html:893-906`
++**Issue:** `renderAll` runs on every board change and rebuilds the toolbar, the create form and every expanded form. The draft text survives, but typing is interrupted.
++
++### [MEDIUM] Unknown top-level key accepted on an unsupported departure
++**Location:** `internal/boardserve/write.go:87-91`
++**Issue:** The entry named by commit `33a4724dd`'s trailer governs readers of Go-written records. A misspelled key in the page's request is silently ignored.
++
++### [MEDIUM] Server request checks lack rows
++**Location:** `internal/boardserve/server_test.go`
++**Issue:** The only `Origin` row is the foreign one. No row sends a stale promote, and the field allowlist is tested for create alone.
++
++### [MEDIUM] Watch timer backoff is untested
++**Location:** `internal/boardserve/run_test.go:413`
++**Issue:** `fakeClock.After` ignores its argument, so any delay schedule passes.
++
++### [MEDIUM] Verb wiring is untested
++**Location:** `internal/boardcli/open_test.go`, `internal/boardcli/serveopen_test.go`, `internal/boardcli/serve.go:51-53`
++**Issue:** Every `Probe` stub returns nil, nothing reads the server's run-process record, and neither an orch strand nor the cap selection has a row.
++
++### [LOW] Smaller coverage gaps
++**Location:** `internal/boardserve/server_test.go`, `internal/boardengine/view_test.go`, `internal/fabricengine/hubworkspace_integration_test.go`
++**Issue:** The behaviours the finding's summary lists have no distinguishing row.
++
++### [LOW] Unsupported departure for the opener's placement
++**Location:** `internal/boardcli/open.go:231-247`
++**Issue:** A platform file that imports `internal/logger` satisfies the pattern and its guard, so the trailer does not justify leaving card 6's placement.
++
++### [LOW] Server bounds differ from the plan
++**Location:** `internal/boardcli/serve.go:22-29`
++**Issue:** The values still satisfy the record's wording, but not the cards' figures.
++
++### [LOW] A save rewrites untouched fields
++**Location:** `internal/boardengine/board.html:606-637`
++**Issue:** The store keeps the sent label order, which the form changes. The run lock compares label order, so the reorder counts as a scope change.
++
++### [LOW] Record warnings are dropped
++**Location:** `internal/boardserve/write.go:131`, `internal/boardserve/write.go:173`
++**Issue:** The CLI surfaces this warning; the page's answer has no field for it.
++
++### [LOW] Saved write reported as refused
++**Location:** `internal/boardserve/write.go:115-121`
++**Issue:** A failure after the save answers 500 with `ok: false`, and the page keeps the draft.
++
++### [LOW] Project writes are reachable through the API
++**Location:** `internal/boardserve/write.go:43-47`, `internal/boardserve/write.go:129-132`
++**Issue:** `kind` is an allowed create field with no value check, and edit has no kind check. The page itself never offers either.
++
++### [LOW] Project brief and labels are not rendered
++**Location:** `internal/boardengine/board.html:759-794`
++**Issue:** The group shows only handle, title, count and the design link.
++
++### [NIT] List punctuation
++**Location:** `pattern/PATTERN-daemon-wakeups.md:69`
++**Issue:** The inserted item breaks the list's punctuation.
++
++## Rejected
++
++- `lens:code-affected-set` F4, the anchor change not ending the board server: D11 asks for the server to end on a hub takeover only, and its stated bound is that config is read once at server start. The lens also did not establish what the anchor change's role list covers.
+diff --git a/docs/research/weaver-bench-revised-reviews/weaver-sonnet-medium.md b/docs/research/weaver-bench-revised-reviews/weaver-sonnet-medium.md
+new file mode 100644
+index 000000000..1e7956551
+--- /dev/null
++++ b/docs/research/weaver-bench-revised-reviews/weaver-sonnet-medium.md
+@@ -0,0 +1,322 @@
++---
++verdict: BLOCKING
++findings:
++  - id: F1
++    severity: BLOCKING
++    class: consistency
++    location: internal/vscode/workspace.go:83
++    summary: "WorkspaceTasks repeats the literals `lym` and `2.0.0` that config.go already spells, against PATTERN-code-conventions' one named constant rule"
++    fix: "In internal/vscode (package vscode) declare unexported constants for the bare binary name `lym` and the tasks schema version `2.0.0`, and use them at both sites of each: `WriteConfig` and `writeWorktreeTasks` in config.go, and `WorkspaceTasks` in workspace.go. Tests keep their literals."
++    origin: handler
++  - id: F2
++    severity: MEDIUM
++    class: design
++    location: internal/boardengine/board.html:306
++    summary: "An edit form silently drops a typed depends_on list when the replace box is unchecked, reports success and clears the field"
++    fix: "In `makeEditor`, in the `!creating` branch, add an `input` listener on `inputs.dependsOn` that sets `inputs.replaceDependencies.checked = inputs.dependsOn.value.trim() !== ''`. Clearing every dependency stays possible by ticking the box by hand."
++    origin: handler
++  - id: F3
++    severity: MEDIUM
++    class: design
++    location: internal/boardengine/board.html:344
++    summary: "A dirty form whose selected project leaves the project list reads as the root, so Save silently moves the entry there"
++    fix: "In `editor.offerProjects`, after the options are built and before `inputs.project.value = chosen`, add an option for `chosen` whenever no option holds that value: labelled `(unchanged)` for `keepProject`, else with the slug itself. This replaces the current `keepProject`-only branch."
++    origin: lens:code-correctness
++  - id: F4
++    severity: MEDIUM
++    class: design
++    location: internal/boardengine/board.html:475
++    summary: "A successful row action hands an already stale dirty form the newest revision, so its next Save overwrites another writer's change with no stale refusal"
++    fix: "In `runAction`, advance `editor.revision` on a successful answer only when `editor.revision === entry.revision` before the update, where `entry` is the argument the action was sent with. A form already behind keeps its old revision, so its Save is refused and shows the fresh entry. Leave the refused-answer branch as it is."
++    origin: lens:code-correctness
++  - id: F5
++    severity: MEDIUM
++    class: design
++    location: internal/boardcli/open.go:184
++    summary: "A spawned server that fails before Run loses its error, since only stderr is captured, and open's refusal points at an empty log or an earlier server's pid"
++    fix: "In `spawnServer` set `cmd.Stdout = logFile` beside `cmd.Stderr`, so the pre-run's and the verb's JSON error lines reach the log. In `awaitServer` reword the refusal to say to read the log for the server's error, and to end the pid it opens with only if that process still runs and hangs. Keep `did not answer`, the log path and `way forward:`, which TestRunOpen asserts."
++    origin: lens:code-correctness
++  - id: F6
++    severity: MEDIUM
++    class: design
++    location: internal/boardserve/server_test.go:398
++    summary: "No test sends a stale promote, so dropping Expecting from the promote write would pass every test"
++    fix: "In the `Stale` subtest of TestServer add a promote row: take the revision of the note `idea`, change `idea` through `f.board.UpsertTaskReporting` before `before` is read, then send `opPromote` with the old revision. Want 409, the changed-entry message naming `idea`, and the fresh entry."
++    origin: lens:code-tests
++  - id: F7
++    severity: MEDIUM
++    class: design
++    location: internal/boardcli/serve_linux_integration_test.go:95
++    summary: "Nothing tests that lym board serve registers itself in runproc as RoleBoardServer under HubOwner"
++    fix: "In TestBoardServeScenario, after the first open, read the records of `runproc.HubOwner` in `fabricengine.RunProcDir(hub.Path)` through runproc's `List` (its exact signature is unverified; I read only its doc line in record.go) and assert one has the server state's PID and role `runproc.RoleBoardServer`."
++    origin: lens:code-tests
++  - id: F8
++    severity: MEDIUM
++    class: design
++    location: internal/boardengine/view_test.go:222
++    summary: "No test sees a decision_file for an existing record, or serves a decision file or a project's design file"
++    fix: "In the `Projection` subtest of TestRenderBoardData assert the `sketched` entry's DecisionFile is `decision-sketched.md`. In the `File` subtest of TestServer give the fixture directory a discussed entry with its decision file and a project with a body, and assert both files are served with their content."
++    origin: lens:code-tests
++  - id: F9
++    severity: LOW
++    class: design
++    location: internal/boardserve/write.go:67
++    summary: "A page edit or promote of a Sketch discards the board's RecordWarning, so the operator is not told the stored decision record is behind the body"
++    fix: "Make `applyWrite` return the `RecordWarning` of `UpsertTaskReporting` and `PromoteTo` beside its error, add it as `warning` to serveWrite's 200 answer when non-empty, and have board.html show `answer.warning` through `showNotice` in the submit handler and `runAction`. Add one server_test row for the warning."
++    origin: handler
++  - id: F10
++    severity: LOW
++    class: design
++    location: internal/boardserve/run.go:100
++    summary: "A hand-run lym board serve empties server.log and writes its pid to the terminal, leaving the lock holder's log without the pid D11 and open's refusal rely on"
++    fix: "In `Run`, write the pid line to the file at `opts.Paths.Log`, opened with O_APPEND, O_CREATE and O_WRONLY, in place of the `fmt.Fprintf(opts.Log, ...)` call. A spawned server's stderr is that same file, so it still gets the line once. TestRun's `Serves` and `LockHeld` assertions hold."
++    origin: lens:code-correctness
++  - id: F11
++    severity: LOW
++    class: design
++    location: internal/boardengine/expected_test.go:99
++    summary: "Nothing fails if View or checkExpected takes revisions over the record-stripped copy of a discussed entry with a missing record"
++    fix: "Add a TestExpectingRevision row seeding `boardJSON` with a discussed entry that has no decision file: an edit at the revision `View` gives is saved. Also assert that revision equals `EntryRevision` of the stored, still discussed entry."
++    origin: lens:code-tests
++  - id: F12
++    severity: LOW
++    class: design
++    location: internal/boardcli/open_test.go:268
++    summary: "Nothing tests that productionOpenDeps sets the opener cap for a strand name and none without"
++    fix: "Add a tier0 case in package boardcli calling `productionOpenDeps` with a `&lymcwd.Location{HubPath: t.TempDir(), WorktreeName: \"x\", AnchorRel: \".\"}`: strand `ly:orch` gives a non-zero OpenerCap (KeepWarm answers its fallback cap rather than an error), and an empty strand gives zero. That the call runs over such a bare location is unverified by a run."
++    origin: lens:code-tests
++  - id: F13
++    severity: LOW
++    class: design
++    location: internal/boardengine/view_test.go:184
++    summary: "No literal assertion covers an entry's brief or body, or a project's title, brief or labels, in the projection"
++    fix: "In the `Projection` subtest assert `base`'s Body is the fixture's string, give an entry a brief and assert it, and assert project `alpha`'s Title `Alpha`, Brief `The first.` and Labels `[enhancement]`."
++    origin: lens:code-tests
++  - id: F14
++    severity: LOW
++    class: design
++    location: internal/boardserve/server_test.go:456
++    summary: "No long-poll row sends an after that is already stale and requires an immediate answer"
++    fix: "In the `LongPoll` table add a row whose `after` is not the current revision, with no wake: it waits zero time in the synctest bubble and answers the board with `unchanged` false."
++    origin: lens:code-tests
++  - id: F15
++    severity: LOW
++    class: consistency
++    location: internal/runproc/end.go:98
++    summary: "The subjectPassSpared comment says it spares the roles that serve the whole hub, but the hub-level board server is deliberately not spared"
++    fix: "Reword the comment to name which hub-wide roles are spared and to state that the board server is left out, so a takeover ends it."
++    origin: lens:code-affected-set
++  - id: F16
++    severity: LOW
++    class: consistency
++    location: docs/overview.md:464
++    summary: "The board module bullet says nothing of board open, board serve, the viewer page or its two render outputs"
++    fix: "Add to the **board** bullet a short passage: every write also renders `board-data.js` and `board.html`; `lym board open` opens the viewer page served by the hub's loopback server `lym board serve`, which edits the board with a stale-write check; both verbs refuse a run agent."
++    origin: lens:code-affected-set
++  - id: F17
++    severity: NIT
++    class: consistency
++    location: internal/runproc/doc.go:10
++    summary: "The role list now names three hub roles, yet the next sentence still calls RoleAdopt a third"
++    fix: "Change `RoleAdopt` is a third to `RoleAdopt` is a fourth."
++    origin: lens:code-affected-set
++  - id: F18
++    severity: NIT
++    class: consistency
++    location: internal/boardserve/state.go:116
++    summary: "The comment says the token is at no time readable by others, which does not hold on Windows before hardenFile runs"
++    fix: "Limit the comment in `WriteLauncher` to file systems that honor permission bits, saying Windows restricts the file only once `hardenFile` returns. In `writeState` and `WriteLauncher` remove the written file when `hardenFile` fails."
++    origin: lens:code-correctness
++  - id: F19
++    severity: NIT
++    class: design
++    location: internal/boardserve/server.go:262
++    summary: "After a saved write, a failed View reads as a refusal, and an entry removed meanwhile answers ok with a null entry the page cannot handle"
++    fix: "In `serveWrite`, word the 500 message to say the write was saved and the board could not be read back. In board.html's submit handler and `runAction`, treat an ok answer with a null entry as a removal (`dropEntry`) before reading `answer.entry.revision`."
++    origin: lens:code-correctness
++  - id: F20
++    severity: NIT
++    class: design
++    location: internal/boardengine/board.html:517
++    summary: "The server-does-not-answer line is never hidden after the server answers again"
++    fix: "In `send`, remember that it showed the does-not-answer line, and on a later accepted answer hide the notice only when that line is the one showing."
++    origin: lens:code-correctness
++  - id: F21
++    severity: NIT
++    class: design
++    location: internal/boardserve/run_test.go:408
++    summary: "No test shows that a request outside /api leaves the idle clock alone"
++    fix: "Add to `ARequestPostponesTheIdleExit`, or a sibling row of TestRun, a `GET /` before the bound and assert the idle exit still happens at the bound measured from the start. Note `send` waits for a clock read that a non-API request does not make, so use a plain HTTP get."
++    origin: lens:code-tests
++  - id: F22
++    severity: NIT
++    class: design
++    location: internal/boardengine/expected_test.go:97
++    summary: "The nil Fresh of a refusal on a project slug has no test"
++    fix: "Add a TestExpectingRevision row that creates a project and then writes through `Expecting(thatSlug, \"\")`: a *StaleEntryError with the already-exists message and a nil Fresh."
++    origin: lens:code-tests
++  - id: F23
++    severity: NIT
++    class: design
++    location: internal/fabricengine/hubworkspace_integration_test.go:188
++    summary: "The path that builds a beam's file with no hook members when its anchor cannot be read has no test"
++    fix: "Add a TestRegenerateHubWorkspace row in which one beam's anchor cannot be read: the regeneration succeeds, that beam's file carries no extra member and the hub file does. How to make `lymcwd.NamedWorktree` fail on a hub fixture is unverified; I did not read `anchorRelOrRoot`."
++    origin: lens:code-tests
++---
++
++The diff builds the decisions of the record: the scope lens traced every change to one and found none missing.
++The verdict rests on one constraint violation (F1).
++The weightiest functional defects are in the viewer page's edit forms (F2 to F4) and in the lost error of a failing spawned server (F5).
++I ran no build or test; every finding comes from reading the code.
++
++### [BLOCKING] Repeated name and version literals in the VS Code task writers
++
++**Location:** `internal/vscode/workspace.go:83`, `internal/vscode/workspace.go:86`, `internal/vscode/config.go:72`, `internal/vscode/config.go:200`
++
++**Issue:** `PATTERN-code-conventions` asks for one named constant for a name that can go stale, never a repeated literal.
++The diff's `WorkspaceTasks` spells the bare binary name `lym` and the tasks schema version `2.0.0` a second time.
++
++### [MEDIUM] A typed dependency list is dropped without a word
++
++**Location:** `internal/boardengine/board.html:306`, `internal/boardengine/board.html:400`
++
++**Issue:** `fieldsToSend` sends `depends_on` only when the replace box is ticked.
++An operator who types a list and saves gets a successful write without it, and `fill` then clears the field.
++
++### [MEDIUM] A vanished project moves the entry to the root
++
++**Location:** `internal/boardengine/board.html:344`
++
++**Issue:** When another writer marks the selected project done, `offerProjects` rebuilds the options without it.
++The select then reads empty, which differs from the form's base, so Save sends `project: ""` at an unchanged entry revision.
++
++### [MEDIUM] A row action defeats the stale-write refusal
++
++**Location:** `internal/boardengine/board.html:475`
++
++**Issue:** A dirty form correctly keeps revision R0 when another writer makes R1.
++A `draft` or `release` from the row then succeeds from R1, and `runAction` gives the form the new revision while its inputs still show R0.
++The next Save overwrites the other writer's change to any field the operator also edited.
++
++### [MEDIUM] A failing spawned server leaves no cause
++
++**Location:** `internal/boardcli/open.go:184`
++
++**Issue:** `spawnServer` captures stderr only, while the board pre-run and the verb's refusals print to stdout.
++A server that fails before `Run` never truncates the log, so `open` names a log that is empty or opens with an earlier pid, and tells the operator to end that process.
++
++### [MEDIUM] Stale promote is untested
++
++**Location:** `internal/boardserve/server_test.go:398`
++
++**Issue:** The `Stale` rows are edit, release, release of a removed entry and create.
++Nothing fails if promote loses its revision check.
++
++### [MEDIUM] The server's process registration is untested
++
++**Location:** `internal/boardcli/serve_linux_integration_test.go:95`, `internal/boardcli/serve.go:51`
++
++**Issue:** `TestRun` fakes `Register`, the runproc test writes its record by hand, and the scenario never reads the registry.
++A takeover depends on this record to end the server.
++
++### [MEDIUM] Decision files and project design files are untested
++
++**Location:** `internal/boardengine/view_test.go:222`, `internal/boardserve/server_test.go:438`
++
++**Issue:** Only the empty `decision_file` case is asserted, and the file route is exercised with an entry's design file alone.
++
++### [LOW] The Sketch record warning is lost on page writes
++
++**Location:** `internal/boardserve/write.go:67`
++
++**Issue:** The CLI's upsert and promote print `RecordWarning`; `applyWrite` discards it.
++A page promote releases the raddle run in the same write, so the operator gets no chance to learn the record is behind.
++
++### [LOW] A hand-run server leaves its log empty
++
++**Location:** `internal/boardserve/run.go:100`
++
++**Issue:** `Run` truncates the file but writes the pid line to `opts.Log`, which is the terminal for a hand-run `serve`.
++
++### [LOW] Revision over the stored entry is pinned for the file render only
++
++**Location:** `internal/boardengine/expected_test.go:99`
++
++**Issue:** `View` and `checkExpected` have no case with a discussed entry whose decision file is missing.
++
++### [LOW] The opener cap's wiring is untested
++
++**Location:** `internal/boardcli/open_test.go:268`
++
++**Issue:** `TestRunOpen` injects `OpenerCap`, so inverting the strand-name condition in `productionOpenDeps` passes.
++
++### [LOW] Projection text fields are unasserted
++
++**Location:** `internal/boardengine/view_test.go:184`
++
++**Issue:** Brief and body of entries, and title, brief and labels of projects, have no literal assertion.
++
++### [LOW] An already stale long poll is untested
++
++**Location:** `internal/boardserve/server_test.go:456`
++
++**Issue:** Every long-poll case sends the current revision.
++
++### [LOW] The spared-roles comment is now false
++
++**Location:** `internal/runproc/end.go:98`
++
++**Issue:** The board server serves the whole hub and is not in `subjectPassSpared`.
++A reader following the comment could add it, against D11.
++
++### [LOW] The board module's overview omits the viewer
++
++**Location:** `docs/overview.md:464`
++
++**Issue:** The bullet that describes the module's verbs and rendered files was not updated.
++
++### [NIT] Stale ordinal in the runproc package doc
++
++**Location:** `internal/runproc/doc.go:10`
++
++**Issue:** Three roles precede the sentence that calls `RoleAdopt` a third.
++
++### [NIT] Overstated token-file comment
++
++**Location:** `internal/boardserve/state.go:116`
++
++**Issue:** Windows ignores the 0600 mode, so the file carries the inherited ACL until `hardenFile` runs, and stays so if it fails.
++
++### [NIT] Odd answers after a saved write
++
++**Location:** `internal/boardserve/server.go:262`
++
++**Issue:** A failed `View` answers `ok:false` for a saved write; a concurrently removed entry answers `ok:true` with `entry: null`.
++
++### [NIT] The unreachable-server line stays up
++
++**Location:** `internal/boardengine/board.html:517`
++
++**Issue:** Nothing hides the notice once requests succeed again.
++
++### [NIT] Idle clock and non-API requests
++
++**Location:** `internal/boardserve/run_test.go:408`
++
++**Issue:** Only an `/api` request is exercised against the idle bound.
++
++### [NIT] Refusal on a project slug
++
++**Location:** `internal/boardengine/expected_test.go:97`
++
++**Issue:** The documented nil `Fresh` for a project has no row.
++
++### [NIT] Unreadable beam anchor
++
++**Location:** `internal/fabricengine/hubworkspace_integration_test.go:188`
++
++**Issue:** The warn-and-continue branch has no row.
++
++## Rejected
++
++- code-correctness 8, a lost POST response is resent: the plan requires a failed request to be retried, and the resulting refusal carries the fresh entry, which shows that the write landed.
+diff --git a/docs/research/weaver-bench-revised-reviews/webster.md b/docs/research/weaver-bench-revised-reviews/webster.md
+new file mode 100644
+index 000000000..c23fec07d
+--- /dev/null
++++ b/docs/research/weaver-bench-revised-reviews/webster.md
+@@ -0,0 +1,243 @@
++---
++verdict: BLOCKING
++findings:
++  - id: F1
++    severity: BLOCKING
++    class: design
++    location: internal/boardserve/run.go#watchBoard
++    summary: "The board server's watch loop wakes on every fswatch event with no one-second floor, against PATTERN-daemon-wakeups"
++    fix: "In `watchBoard`, record `opts.Now()` as the start of each handled wake (initially `started`). When an event arrives less than `watchBase` after that start, wait the remainder through `opts.After` (leaving `events` unread meanwhile, still returning on `ctx.Done()`) before running `changed`, `Replaced` and the idle check. Add to the board server's bullet in `pattern/PATTERN-daemon-wakeups.md` that an event wakes it never within a second of the previous wake's start. In `run_test.go`, the `AnEventWakesAWaitingPoll` row must then advance the fake clock by a second (without firing the timer) before sending its event, and gains a case where an event sent inside the second is handled only after the floor timer fires."
++    origin: lens:code-correctness
++  - id: F2
++    severity: MEDIUM
++    class: design
++    location: internal/boardengine/board.html:576
++    summary: "An action answer advances a dirty edit form's revision without showing the fresh entry, so the next Save silently overwrites another writer's change"
++    fix: "In `actionsFor`, replace `if (form && answer.entry) form.revision = answer.entry.revision;` with an advance only when the action succeeded and the form was current at the action: `if (form && answer.ok && answer.entry && form.revision === entry.revision) form.revision = answer.entry.revision;`. Otherwise the form keeps its old revision, so its Save is refused as stale and the existing submit handler shows the fresh entry beside the unsent edit."
++    origin: lens:code-correctness
++  - id: F3
++    severity: MEDIUM
++    class: design
++    location: internal/boardcli/open.go#spawnServer
++    summary: "The spawned server's error envelopes go to stdout, which is discarded, so the server log that `open` points to never holds why the server failed"
++    fix: "In `spawnServer` set `cmd.Stdout = log` beside `cmd.Stderr = log`, so the envelopes of the pre-run (config load, cwd resolution) and of `serveCmd` (register, bind, state write) reach the server log, and update the function's doc comment. A failure before `Run` takes the lock leaves the previous server's pid line first in the log, so also reword `runOpen`'s timeout refusal to tell the operator to read the log for the server's error before ending the pid it opens with, keeping the substrings `open_test.go` asserts."
++    origin: lens:code-correctness
++  - id: F4
++    severity: MEDIUM
++    class: design
++    location: internal/boardserve/write.go:145
++    summary: "The page's edit and promote discard the board's decision-record warning, so the page says Saved for a body edit the run will never read"
++    fix: "Have `applyWrite` return the `RecordWarning` of `UpsertTaskReporting` (create and edit) and of `PromoteTo` beside its error, have `serveWrite` add it as `warning` to the 200 answer when non-empty, and have `board.html` show `answer.warning` as the entry's action message (in place of `Saved.` in the edit handler, and after a promote in `actionsFor`) through `textContent`. Add a `TestServer` assertion that editing the body of an entry with a stored decision record answers the warning."
++    origin: lens:code-correctness
++  - id: F5
++    severity: MEDIUM
++    class: design
++    location: .gitattributes
++    summary: "The new go:embed target board.html is not pinned to LF, so a CRLF checkout builds a different committed render output and fails the CSP test"
++    fix: "Add `internal/boardengine/board.html text eol=lf` to `.gitattributes`, beside the `internal/boardengine/template.yaml` line."
++    origin: lens:code-correctness
++  - id: F6
++    severity: MEDIUM
++    class: consistency
++    location: internal/boardserve/server_test.go#TestServer
++    summary: "No test sends the server's own Origin, so a wrong Origin comparison would refuse every browser write with all tests passing"
++    fix: "Add an assertion in `TestServer` that a write with the header `Origin: http://127.0.0.1:4242` answers 200 and is saved."
++    origin: lens:code-tests
++  - id: F7
++    severity: MEDIUM
++    class: consistency
++    location: internal/boardserve/server_test.go#TestServer
++    summary: "No row pins that a stale promote is refused, so promoting on the board without the expected revision would pass"
++    fix: "Add a `StalePromote` row to `WriteRefusalsChangeNothing`: `opPromote` on `idea` with the `older` revision, want 409, the changed-since-the-page-read-it message for `idea` and the current entry."
++    origin: lens:code-tests
++  - id: F8
++    severity: MEDIUM
++    class: consistency
++    location: internal/boardserve/run_test.go#fakeClock.After
++    summary: "The watch timer's 1s base, doubling, 8s ceiling and reset on change have no test, since the fake clock drops the duration"
++    fix: "Have `fakeClock.After` record each requested duration where the test can read it with the armed timer, and add a `TestRun` subtest that fires unchanged wakes and asserts 1s, 2s, 4s, 8s, 8s, then writes the board, fires, and asserts 1s again."
++    origin: lens:code-tests
++  - id: F9
++    severity: MEDIUM
++    class: consistency
++    location: internal/boardcli/cli.go#Command
++    summary: "The verbs' wiring is untested: the runproc registration, the strand-only opener cap, the server log after a real spawn, and an orch strand proceeding"
++    fix: "In `TestBoardServeScenario`, assert `runproc.List(fabricengine.RunProcDir(hub.Path), runproc.HubOwner)` holds a `RoleBoardServer` record with the server's pid, and that the first line of `paths.Log` is `lym board serve pid <pid>`. Add a row to `TestServeOpenRefusals` with the strand `ly:some-task:orch` expecting the `--board-path` refusal. Move the cap choice in `openCmd` into a helper (`openerCap(dirs, strand)`: zero for an empty strand, else `shuttleengines.KeepWarm(dirs, strand).Cap`) and test both cases at tier0."
++    origin: lens:code-tests
++  - id: F10
++    severity: LOW
++    class: design
++    location: internal/boardserve/write.go:166
++    summary: "The create op accepts kind project, a write the decision record excludes from the page"
++    fix: "In `applyWrite`, refuse a create whose `kind` field is present and is neither `boardengine.KindTask` nor `boardengine.KindNote`, with a message naming the two kinds and a way forward, and add the row to `WriteRefusalsChangeNothing`."
++    origin: handler
++  - id: F11
++    severity: LOW
++    class: design
++    location: internal/boardcli/cli.go#Command
++    summary: "serve passes a 30 second long-poll bound where the plan card states 50 seconds in production"
++    fix: "Change `PollBound: 30 * time.Second` to `PollBound: 50 * time.Second` in `serveCmd`."
++    origin: lens:code-scope
++  - id: F12
++    severity: LOW
++    class: design
++    location: internal/boardengine/board.html:372
++    summary: "A write whose answer is lost or is a 5xx is resent, so the page can report the operator's own saved write as a stale or existing entry"
++    fix: "Give `request` a flag that disables the retry and call it that way from `write`; on a failed write, show a message in the form saying the write may or may not have been saved and to compare the entry as the page next shows it, keeping the form's text. The read requests keep their retry and the `lym board open` line."
++    origin: lens:code-correctness
++  - id: F13
++    severity: LOW
++    class: design
++    location: internal/boardcli/open.go:83
++    summary: "open reads the lock once, so a server that exits before answering is never replaced and the refusal tells the operator to end a dead process"
++    fix: "In `runOpen`'s loop, when `live` was true and a fresh `boardserve.Live` reads false, run the prime resolution and `deps.Spawn` once, set `live` to false (so the result reports `started`), and go on waiting within the same bound. Add a `TestRunOpen` row where the held lock is released during the wait."
++    origin: lens:code-correctness
++  - id: F14
++    severity: LOW
++    class: consistency
++    location: internal/runproc/end.go:98
++    summary: "The comment on subjectPassSpared says it spares the roles that serve the whole hub, but the new hub-wide board server role is deliberately not in it"
++    fix: "Reword the comment to say it spares the dobby and the hub-wide roles that outlive a takeover, and that the board page server is ended with the subject's other processes."
++    origin: lens:code-affected-set
++  - id: F15
++    severity: LOW
++    class: consistency
++    location: internal/boardserve/run_test.go#TestRun
++    summary: "No test fails if Run tries the lock without waiting, or if Probe accepts a non-200 answer"
++    fix: "In `ServesOverALeftover`, assert that `Probe(State{Port: server.Port, Token: \"wrong\"})` returns an error. Add a subtest that holds the lock, starts `Run` with `LockWait` set to `deadline`, asserts `Run` has not returned within a short `select` timeout, releases the lock and asserts the server then arms its timer."
++    origin: lens:code-tests
++  - id: F16
++    severity: LOW
++    class: consistency
++    location: internal/boardserve/server_test.go#TestServer
++    summary: "Several handler branches have no row: project slug on release, field on a field-less op, decision and project design files, 405, unknown route 404 and CSP CRLF normalisation"
++    fix: "Add rows to the existing subtests: a project in the fixture whose release is refused with the takes-a-task message; a release carrying a field; `GET /file/` of a listed decision record and a project design file; a wrong method (405) and an unknown path (404); and `contentSecurityPolicy` of a CRLF page equalling that of the same page with LF."
++    origin: lens:code-tests
++  - id: F17
++    severity: LOW
++    class: consistency
++    location: internal/boardengine/view_test.go#TestRenderBoardData
++    summary: "No row covers an untyped note's Other section, a waits_on dependency the board does not hold, or a beam whose anchor cannot be read"
++    fix: "Add to `viewTasks` an untyped note and a task depending on an absent slug, asserting section `Other` (the `otherNotesHeading` text) and the slug in `waits_on`. Add a `TestRegenerateHubWorkspace` row where a beam's anchor cannot be read and its file is written with no extra member; how to make `lymcwd.NamedWorktree` fail for a listed beam in a `hubforge` hub is unverified, since `NamedWorktree` was not read."
++    origin: lens:code-tests
++---
++
++# Code review, round 1
++
++The diff builds every decision of the record and adds no unrequested change.
++It declares no PATTERN change and carries no commit trailer, and there is no `_lym/landing/summary.md` to check.
++One constraint violation blocks it.
++No build or test was run in this round.
++
++### [BLOCKING] The watch loop has no one-second floor
++
++**Location:** `internal/boardserve/run.go#watchBoard`
++
++**Issue:** Each `board.json` event goes straight to a read and hash of the file, `Replaced()` and the idle check, so a burst of writes or a replay wakes the loop many times a second.
++`PATTERN-daemon-wakeups` says an unbounded wait wakes at most once a second.
++
++### [MEDIUM] An action unlocks a stale overwrite from a dirty form
++
++**Location:** `internal/boardengine/board.html:576`
++
++**Issue:** With an unsent edit made at one revision and another writer's change since, pressing an action (successful or refused) moves the form to the new revision.
++Save then passes the server's check and overwrites the other change with no side-by-side view, against D8 and D10.
++
++### [MEDIUM] The server's failures never reach its log
++
++**Location:** `internal/boardcli/open.go#spawnServer`
++
++**Issue:** `serve` reports failures as JSON envelopes on stdout, and the spawn redirects stderr alone.
++`open` then refuses after its bound and points at a log that does not hold the cause.
++A failure before the lock also leaves an earlier server's pid at the top of that log.
++
++### [MEDIUM] The decision-record warning is dropped
++
++**Location:** `internal/boardserve/write.go:145`
++
++**Issue:** The CLI warns that a run reads the stored record and never the edited body.
++The page's write discards that warning and shows `Saved.`.
++
++### [MEDIUM] board.html is not pinned to LF
++
++**Location:** `.gitattributes`
++
++**Issue:** The file's own rule pins every `go:embed` target.
++A CRLF checkout embeds CRLF bytes, so binaries rewrite `board.html` against each other, and `TestServer/Page` hashes the raw page while the server hashes the normalised one.
++
++### [MEDIUM] The server's own Origin is never tested
++
++**Location:** `internal/boardserve/server_test.go#TestServer`
++
++**Issue:** A browser sends `Origin` on every page write, and only the foreign-origin refusal is covered.
++
++### [MEDIUM] A stale promote is never tested
++
++**Location:** `internal/boardserve/server_test.go#TestServer`
++
++**Issue:** Stale rows exist for edit and release, none for promote, whose only revision check is the write section's.
++
++### [MEDIUM] The watch back-off is untested
++
++**Location:** `internal/boardserve/run_test.go#fakeClock.After`
++
++**Issue:** A constant or sub-second computed interval passes every test, and the literal scan does not see computed ones.
++
++### [MEDIUM] The verb wiring is untested
++
++**Location:** `internal/boardcli/cli.go#Command`
++
++**Issue:** A wrong runproc owner or role, a cap applied to the operator's call, a log without the pid line or a refused orch session would all pass.
++
++### [LOW] Create accepts a project
++
++**Location:** `internal/boardserve/write.go:166`
++
++**Issue:** D10 creates a task or a note and the record's Scope Out excludes project creation, but the `kind` value is not checked.
++
++### [LOW] Long-poll bound differs from the plan
++
++**Location:** `internal/boardcli/cli.go#Command`
++
++**Issue:** The plan states 50 seconds in production, the code passes 30, and nothing explains the difference.
++
++### [LOW] Writes are retried like reads
++
++**Location:** `internal/boardengine/board.html:372`
++
++**Issue:** A resend after a saved write answers stale or already-exists for the operator's own write.
++
++### [LOW] open does not replace a server that exits mid-wait
++
++**Location:** `internal/boardcli/open.go:83`
++
++**Issue:** The first lock read is kept for the whole wait, so no spawn follows when that server goes away.
++
++### [LOW] Stale sparing comment
++
++**Location:** `internal/runproc/end.go:98`
++
++**Issue:** The comment now describes a hub-wide role as spared that is not.
++
++### [LOW] Lock wait and probe status are unpinned
++
++**Location:** `internal/boardserve/run_test.go#TestRun`
++
++**Issue:** A non-blocking lock try, or a probe ignoring the status, passes.
++
++### [LOW] Uncovered handler branches
++
++**Location:** `internal/boardserve/server_test.go#TestServer`
++
++**Issue:** The listed branches can break with the suite green.
++
++### [LOW] Uncovered projection and workspace cases
++
++**Location:** `internal/boardengine/view_test.go#TestRenderBoardData`
++
++**Issue:** The listed cases can break with the suite green.
++
++## Rejected
++
++- Tests F2, second half (the write-section re-check of release, draft and undraft is unpinned): the view pre-check answers first, and reaching the re-check needs a concurrent writer between the two, for which the code has no seam.
++- The record's carry-over item `page-busy-loops-on-absent-board-json`: an `after=` with an empty revision waits, since the server keys on `query.Has("after")`.
+diff --git a/docs/research/weaver-bench-revised.md b/docs/research/weaver-bench-revised.md
+new file mode 100644
+index 000000000..6ca6c5331
+--- /dev/null
++++ b/docs/research/weaver-bench-revised.md
+@@ -0,0 +1,326 @@
++# Weaver on one card per batch, led by Haiku, against Webster
++
++2026-11-29.
++The figures record one run of each configuration on one shared machine and are not claiming to stay true.
++The earlier bench of the same plan is [bench-2026-11-28](weaver/bench-2026-11-28/report.md); "11-28" in the tables is that bench.
++
++## Result
++
++One plan, `board-viewer-server`, one run per configuration.
++All four runs committed the nine cards, passed the plan-level verify on its first run and reached no stop.
++Every batch of every Weaver run passed on its first rung.
++
++| Run | Implementer | Wall time | of which waiting for a test slot | Dollars | Review findings (blocking) |
++|---|---|---|---|---|---|
++| 11-28 Webster | Webster, Sonnet | 97m20s | not comparable | $12.28 | 22 (2) |
++| 11-28 Weaver | Weaver, three batches, `sonnet[medium]` | 114m29s | not comparable | $11.39 | 26 (2) |
++| `b1` | Webster, template defaults | 68m18s | 25m20s | $10.72 | 17 (1) |
++| `b2` | Weaver, `haiku[medium]` | 150m14s | 52m40s | $5.91 | 25 (3) |
++| `b3` | Weaver, `haiku[high]` | 128m22s | 11m29s | $7.29 | 26 (3) |
++| `b4` | Weaver, `sonnet[medium]` | 73m12s | 8m24s | $13.28 | 23 (1) |
++
++**Does `haiku[medium]` deliver speed and price?** Price yes, speed no.
++
++- It cost 45% less than Webster and 55% less than `sonnet[medium]` on the same one-card batches.
++- It was the slowest run.
++  With every slot wait taken out it still took 97m34s, against 64m48s for `sonnet[medium]` and 42m58s for Webster.
++- Haiku writes tokens faster than Sonnet, but wrote 2.8 times as many, nearly all of them outside its visible text and edits.
++  Its model time was 46m43s against 26m32s.
++- None of its sessions stayed under 100k context, so the price advantage is far smaller than it could be.
++
++**Recommendation:** keep Webster as the default implementer.
++Weaver on `haiku[medium]` is the choice when dollars matter more than time and review findings.
++Drop `haiku[high]`: it cost 23% more than `haiku[medium]`, spent more model time and drew as many findings.
++
++## How the runs were made
++
++Each run had its own worktree pair, `weaver-bench-revised-b1` to `-b4`:
++the tree of `6d3a916f4` committed on top of `b4e6fbed0`, the archived plan and decision record of the landed run,
++the run moved straight to the implementer row, and a pause after that row.
++The three Weaver runs used the `identity` batch profile, one card per batch.
++
++| Run | Ladder | Result head, before review fixes |
++|---|---|---|
++| `b1` | Webster's default models | `95a14be9e` |
++| `b2` | `haiku[medium]`, `sonnet[medium]`, `opus[high]` | `9948bec58` |
++| `b3` | `haiku[high]`, `sonnet[medium]`, `opus[high]` | `205061a7e` |
++| `b4` | `sonnet[medium]`, `sonnet[medium]`, `opus[high]` | `a86785019` |
++
++### Machine load and test slots
++
++Wall times are load-dependent; attempts, tokens and context are the figures to compare.
++
++The runs went two at a time on a 12-core machine that other work shared.
++Test slots are shared by all that work: two until 11:20 CET, three after.
++Load is the one-minute load average as `sar` sampled it every ten minutes inside each run's window.
++
++| Run | Window, CET | Load, mean (range) | Test slots |
++|---|---|---|---|
++| `b1` | 07:24–08:33 | 22.8 (15–34) | 2 |
++| `b2` | 07:24–09:55 | 23.2 (9–38) | 2 |
++| `b3` | 09:56–12:04 | 24.4 (12–39) | 2, then 3 for its last 44 minutes |
++| `b4` | 09:56–11:09 | 19.2 (12–26) | 2 |
++
++`b4` ran under lighter load than the first pair.
++`b3` did not: its first hour was lighter and its last hour heavier.
++Reviews of earlier results ran beside `b3` and `b4` for part of their windows.
++
++### Limits
++
++- One plan, one run per configuration, one review per result.
++- `b1` and `b2` started on a binary built from `b4e6fbed0`; `b3` and `b4` started on a later build,
++  and the binary was rebuilt again while they ran.
++- Each pair's history holds the landed solution.
++- The archived decision record is the landed run's final one.
++- `b4` asked its parent twice how to pass the test-only-code guard, and was answered within 11 s each time.
++
++## Where the time went
++
++Each second of a row is counted once, in the first of these that applies: test run, slot wait, fixer session,
++implementer or master model call, anything else.
++Test runs and slot waits come from the run records, model calls from the session transcripts.
++A model call runs from the result it answers to its last output, so it includes the API's queueing.
++
++| Part of the row | `b1` Webster | `b2` `haiku[medium]` | `b3` `haiku[high]` | `b4` `sonnet[medium]` |
++|---|---|---|---|---|
++| Model calls | 18m58s | 46m43s | 55m39s | 26m32s |
++| Test runs | 15m51s | 36m35s | 45m14s | 25m19s |
++| Waiting for a test slot | 25m20s | 52m40s | 11m29s | 8m24s |
++| Fixer sessions, outside tests | 3m33s | 4m00s | 5m29s | 4m12s |
++| Commit and check commands, outside the above | 2m58s | 4m24s | 4m27s | 3m28s |
++| Session spawn and hand-over between sessions | 1m00s | 4m18s | 3m52s | 3m10s |
++| Skill loading | in the master | 28s | 40s | 20s |
++| Other tools and idle | 38s | 1m06s | 1m33s | 1m47s |
++| Row | 68m18s | 150m14s | 128m22s | 73m12s |
++
++`b2` took 77m02s longer than `b4`:
++
++| Cause | Share of the difference |
++|---|---|
++| Slot waits | 44m16s |
++| Model calls | 20m11s |
++| Test runs | 11m16s |
++| Everything else | 1m19s |
++
++- **Slot waits** are the machine, not the model.
++  `b2` ran its whole window with two slots under the first pair's load.
++- **Model calls** are the model.
++- **Test runs** differ mostly in volume.
++
++| Run | Test calls by batch sessions | Failed | Test runs | Tests discovered | Seconds of run per 1000 tests |
++|---|---|---|---|---|---|
++| `b1` | 21 | 2 | 38 | 147k | 6.5 |
++| `b2` | 54 | 9 | 117 | 430k | 5.1 |
++| `b3` | 61 | 10 | 128 | 411k | 6.6 |
++| `b4` | 56 | 6 | 117 | 271k | 5.6 |
++
++The calls and failures are those inside the cards' windows.
++Runs and tests also count the plan-level verify.
++One card per batch gives each card its own batch-level tests: `b4` made 2.7 times Webster's calls.
++The Haiku runs discovered about 1.5 times the tests of `b4` in a similar number of runs; the records do not say why.
++
++### Model time
++
++| | `b1` | `b2` | `b3` | `b4` |
++|---|---|---|---|---|
++| Implementer model calls | 77 | 209 | 206 | 190 |
++| Output tokens | 180k | 694k | 829k | 247k |
++| Output tokens per second, by session | 158–172 | 237–250 | 226–251 | 139–163 |
++| Longest single call | 129 s | 275 s | 347 s | 143 s |
++| Output not visible as text or tool input, estimated | — | about 86% | about 88% | about 67% |
++| Failed tool calls | 11 | 29 | 25 | 10 |
++
++The estimate takes four characters per token for the visible output.
++The rest is taken to be reasoning.
++
++### Per batch
++
++Seconds, except turns and tokens.
++A batch runs from its session's start to the next one's; the last row is the plan-level verify.
++"Other" is the rest of the window.
++
++`b2`, `haiku[medium]`:
++
++| Batch | Turns | Output | Peak context | Window | Model | Test runs | Slot wait | Fixer | Other |
++|---|---|---|---|---|---|---|---|---|---|
++| 1 | 31 | 119k | 341k | 1412 | 486 | 284 | 520 | 29 | 93 |
++| 2 | 17 | 44k | 194k | 602 | 184 | 103 | 223 | 21 | 71 |
++| 3 | 22 | 79k | 241k | 1218 | 322 | 286 | 506 | 28 | 76 |
++| 4 | 29 | 124k | 267k | 1058 | 492 | 65 | 375 | 57 | 69 |
++| 5 | 19 | 101k | 253k | 918 | 406 | 136 | 267 | 39 | 70 |
++| 6 | 27 | 80k | 251k | 954 | 322 | 261 | 283 | 17 | 71 |
++| 7 | 18 | 43k | 198k | 537 | 168 | 154 | 140 | 28 | 47 |
++| 8 | 26 | 57k | 176k | 849 | 232 | 453 | 98 | 20 | 46 |
++| 9 | 20 | 47k | 217k | 642 | 191 | 191 | 219 | 0 | 41 |
++| verify | | | | 824 | 0 | 263 | 528 | 0 | 33 |
++
++`b3`, `haiku[high]`:
++
++| Batch | Turns | Output | Peak context | Window | Model | Test runs | Slot wait | Fixer | Other |
++|---|---|---|---|---|---|---|---|---|---|
++| 1 | 23 | 132k | 350k | 1226 | 537 | 258 | 317 | 41 | 73 |
++| 2 | 25 | 45k | 227k | 821 | 194 | 236 | 299 | 25 | 67 |
++| 3 | 19 | 107k | 265k | 748 | 430 | 225 | 4 | 30 | 59 |
++| 4 | 25 | 149k | 309k | 878 | 589 | 96 | 52 | 72 | 69 |
++| 5 | 23 | 116k | 261k | 832 | 469 | 234 | 2 | 55 | 72 |
++| 6 | 25 | 107k | 306k | 824 | 427 | 270 | 0 | 31 | 96 |
++| 7 | 20 | 51k | 204k | 442 | 200 | 162 | 0 | 22 | 58 |
++| 8 | 28 | 71k | 216k | 1286 | 288 | 880 | 12 | 31 | 75 |
++| 9 | 18 | 51k | 191k | 452 | 206 | 185 | 2 | 21 | 38 |
++| verify | | | | 192 | 0 | 168 | 0 | 0 | 24 |
++
++`b4`, `sonnet[medium]`:
++
++| Batch | Turns | Output | Peak context | Window | Model | Test runs | Slot wait | Fixer | Other |
++|---|---|---|---|---|---|---|---|---|---|
++| 1 | 34 | 37k | 261k | 642 | 243 | 249 | 0 | 48 | 102 |
++| 2 | 23 | 14k | 159k | 643 | 98 | 158 | 265 | 51 | 71 |
++| 3 | 16 | 31k | 180k | 531 | 202 | 99 | 157 | 21 | 52 |
++| 4 | 22 | 37k | 205k | 349 | 240 | 34 | 0 | 24 | 51 |
++| 5 | 22 | 43k | 211k | 554 | 281 | 147 | 40 | 27 | 59 |
++| 6 | 25 | 36k | 246k | 387 | 228 | 89 | 0 | 22 | 48 |
++| 7 | 15 | 15k | 137k | 269 | 89 | 112 | 0 | 27 | 41 |
++| 8 | 17 | 17k | 142k | 444 | 103 | 237 | 42 | 16 | 46 |
++| 9 | 16 | 17k | 172k | 305 | 109 | 151 | 0 | 16 | 29 |
++| verify | | | | 269 | 0 | 243 | 0 | 0 | 26 |
++
++`b1`, Webster; "Model" includes the master:
++
++| Fork | Turns | Output | Peak context | Window | Model | Test runs | Slot wait | Fixer | Other |
++|---|---|---|---|---|---|---|---|---|---|
++| cards 1–4 | 30 | 86k | 361k | 1491 | 552 | 198 | 542 | 90 | 109 |
++| cards 5–6 | 29 | 59k | 310k | 1585 | 374 | 283 | 775 | 63 | 90 |
++| cards 7–9 | 18 | 35k | 276k | 757 | 203 | 319 | 121 | 60 | 54 |
++| verify | | | | 265 | 8 | 151 | 82 | 0 | 24 |
++
++## Per card
++
++Every card of every Weaver run took one attempt and no ladder climb.
++Each cell is turns / test calls, with failed test calls in brackets.
++A Weaver card's figures are its whole batch session's.
++A Webster card's run from the previous card's commit to its own, so they leave out the fork's opening and closing turns.
++
++| Card | `b1` | `b2` | `b3` | `b4` |
++|---|---|---|---|---|
++| 1 | 11 / 2 | 31 / 6 (2) | 23 / 7 (2) | 34 / 11 (4) |
++| 2 | 3 / 2 | 17 / 6 | 25 / 7 (1) | 23 / 8 (2) |
++| 3 | 4 / 2 | 22 / 7 (1) | 19 / 7 (1) | 16 / 5 |
++| 4 | 4 / 2 | 29 / 7 (3) | 25 / 10 (3) | 22 / 6 |
++| 5 | 16 / 3 (1) | 19 / 6 | 23 / 6 | 22 / 5 |
++| 6 | 3 / 2 | 27 / 6 (2) | 25 / 6 (2) | 25 / 5 |
++| 7 | 7 / 2 | 18 / 5 | 20 / 5 | 15 / 5 |
++| 8 | 4 / 3 | 26 / 5 | 28 / 6 (1) | 17 / 5 |
++| 9 | 3 / 3 (1) | 20 / 6 (1) | 18 / 7 | 16 / 6 |
++
++## Context
++
++"Skills" is the tokens a session's skill loads added.
++"Code read" is the tokens added by code reads and searches.
++"Read again" is the part of the file reads that hit a file an earlier batch had already read.
++
++| Batch | `b2` start / skills | peak | code read / again | `b3` start / skills | peak | code read / again | `b4` start / skills | peak | code read / again |
++|---|---|---|---|---|---|---|---|---|---|
++| 1 | 16k / 11k | 341k | 154k / 0 | 16k / 10k | 350k | 150k / 0 | 15k / 10k | 261k | 159k / 0 |
++| 2 | 16k / 11k | 194k | 87k / 59k | 16k / 10k | 227k | 120k / 86k | 15k / 11k | 159k | 98k / 2k |
++| 3 | 16k / 11k | 241k | 95k / 92k | 16k / 10k | 265k | 90k / 85k | 15k / 12k | 180k | 84k / 44k |
++| 4 | 16k / 10k | 267k | 75k / 20k | 16k / 11k | 309k | 91k / 52k | 15k / 11k | 205k | 100k / 0 |
++| 5 | 16k / 10k | 253k | 86k / 35k | 16k / 11k | 261k | 78k / 27k | 15k / 11k | 211k | 92k / 0 |
++| 6 | 16k / 10k | 251k | 102k / 22k | 16k / 11k | 306k | 128k / 33k | 15k / 11k | 246k | 166k / 1k |
++| 7 | 16k / 11k | 198k | 73k / 26k | 16k / 10k | 204k | 86k / 37k | 15k / 10k | 137k | 81k / 2k |
++| 8 | 16k / 10k | 176k | 51k / 5k | 16k / 12k | 216k | 74k / 12k | 15k / 11k | 142k | 79k / 11k |
++| 9 | 16k / 12k | 217k | 102k / 77k | 16k / 10k | 191k | 72k / 49k | 15k / 10k | 172k | 103k / 26k |
++| Total | skills 95k | | 825k / 336k | skills 94k | | 890k / 381k | skills 96k | | 962k / 85k |
++
++Webster's forks inherit the master's skills, which the master loaded once (12k).
++
++| `b1` fork | Start | Peak | Code read / again |
++|---|---|---|---|
++| cards 1–4 | 103k | 361k | 138k / 0 |
++| cards 5–6 | 105k | 310k | 115k / 27k |
++| cards 7–9 | 107k | 276k | 111k / 2k |
++
++- A cold Weaver session starts 87k to 92k below a Webster fork.
++- 11-28's Weaver batches of three cards peaked up to 401k; one-card batches on Sonnet peaked up to 261k.
++- The Haiku runs read already-read files again four times as much as `b4`.
++
++### Haiku and the 100k line
++
++All 18 Haiku batches passed 100k context, so there are no batches under it to compare against.
++Haiku's price per token is five times higher on a call whose prompt exceeds 100k, so the comparison is by call:
++
++| Run | Calls up to 100k | their cost | Calls over 100k | their cost | the same calls at the lower price |
++|---|---|---|---|---|---|
++| `b2` | 58 | $0.11 | 151 | $4.15 | $0.83 |
++| `b3` | 55 | $0.11 | 151 | $4.90 | $0.98 |
++
++A Haiku session's peak is the sum of what it starts with, loads, reads and writes.
++Averaged over `b2`'s nine batches:
++
++| Part | Tokens |
++|---|---|
++| Start | 16k |
++| Skills | 11k |
++| Plan, rules and run records | 37k |
++| Code | 92k |
++| Test output and edit results | 5k |
++| Its own output, kept in context | 77k |
++
++The first three alone are 64k.
++Staying under 100k leaves 36k for code and output together, against 169k used.
++
++## Cost
++
++Counted from the session transcripts, subagents included, one count per message,
++at the prices in `claudeengine/pricing.go`.
++
++| Run | Implementer sessions | Cache write | Cache read | Output | Implementer dollars | Fixer dollars | Total |
++|---|---|---|---|---|---|---|---|
++| `b1` | master and three forks | 833k | 20.4M | 185k | $9.12 | $1.59 | $10.72 |
++| `b2` | 9 | 2.07M | 33.0M | 694k | $4.25 | $1.66 | $5.91 |
++| `b3` | 9 | 2.61M | 35.1M | 829k | $5.01 | $2.28 | $7.29 |
++| `b4` | 9 | 1.63M | 23.8M | 247k | $11.29 | $1.99 | $13.28 |
++
++- One card per batch did not make Sonnet cheaper:
++  `b4` cost 24% more than `b1`, and 17% more than 11-28's three-batch Weaver run.
++- The saving in `b2` and `b3` is Haiku's price.
++
++## Quality
++
++One review per result: a `sonnet[medium]` reviewer with the code lens fan over the commits above the base,
++with the archived decision record and plan as the answer key, under the same rubric text.
++
++| Run | Blocking | Medium | Low | Nit | Total | Commits | Departure trailers |
++|---|---|---|---|---|---|---|---|
++| `b1` | 1 | 8 | 8 | 0 | 17 | 12 | 0 |
++| `b2` | 3 | 13 | 8 | 1 | 25 | 14 | 3 |
++| `b3` | 3 | 11 | 11 | 1 | 26 | 13 | 0 |
++| `b4` | 1 | 7 | 8 | 7 | 23 | 12 | 0 |
++
++The full reviews are in [weaver-bench-revised-reviews](weaver-bench-revised-reviews/).
++
++- Webster and both Haiku results wake the watch loop with no one-second floor, which is blocking in all three.
++- All four lose a failed server start's error and leave a stale promote untested.
++- The Haiku results alone share a busy loop in the page when the board file is absent.
++- `b4`'s one blocking finding is repeated literals.
++
++## What would make `haiku[medium]` fast
++
++A fair rerun on an idle machine is **not needed for the verdict**.
++It would remove the slot waits and shorten the test runs, but not the model calls,
++and on model calls alone `haiku[medium]` was 20 minutes behind `sonnet[medium]` and 28 behind Webster.
++With waits already taken out it was the slower by 33 and 55 minutes.
++This rests on one run, and on the API's speed that morning.
++
++What would change the result, in order of what the figures point at:
++
++1. **Less output per card.**
++   Most of Haiku's output is not code, and it costs both model time and context.
++   `haiku[high]` writes more still, so a higher effort is the wrong direction.
++2. **Smaller reads per batch.**
++   Code and plan records are most of what a session loads.
++   Narrower cards, or a card that names the spans it needs, would move calls under 100k.
++3. **Fewer tests per batch.**
++   Test runs are a quarter to a third of each Weaver row, whatever the model.
++4. **An idle machine or more test slots**, which helps every implementer alike.
++
++Rerun after a change of the first two kinds, `haiku[medium]` against `sonnet[medium]`, two runs at once.
