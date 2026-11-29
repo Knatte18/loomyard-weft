@@ -1,0 +1,548 @@
+diff --git a/internal/fabricengine/codetip_integration_test.go b/internal/fabricengine/codetip_integration_test.go
+index 6a6977721..5ae0cae30 100644
+--- a/internal/fabricengine/codetip_integration_test.go
++++ b/internal/fabricengine/codetip_integration_test.go
+@@ -1,4 +1,5 @@
+ // codetip_integration_test.go covers OriginCodeTip over pair fixtures whose records origin holds planted transitions.
++// It also covers the answers OriginCodeTip and HeadContains keep while their refs do not move, and replace once one does.
+ // Package fabricengine_test; shares the single TestMain in testmain_test.go.
+ 
+ package fabricengine_test
+@@ -54,6 +55,16 @@ func TestOriginCodeTip(t *testing.T) {
+ 			},
+ 			slug,
+ 		},
++		{
++			"ATipWithNoCodeBranchRefFromOriginIsMissing",
++			func(t *testing.T, p *pairFixture) fabriclayout.CodeTipReading {
++				held := bareBranchTip(t, p.hub.CodeBare, p.warpBranch)
++				plantRunTransition(t, p, slug, held, "oslo")
++				gitkit.Git(t, p.warpPath, "update-ref", "-d", "refs/remotes/origin/"+p.warpBranch)
++				return fabriclayout.CodeTipReading{Tip: held, Missing: true}
++			},
++			slug,
++		},
+ 		{
+ 			"ASlugWithNoRecordsBranchOnOriginReadsNotMissing",
+ 			func(t *testing.T, p *pairFixture) fabriclayout.CodeTipReading {
+@@ -87,3 +98,131 @@ func TestOriginCodeTip(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestOriginCodeTipAnswersUnmovedRefsWithoutReadingHistory reads one code tip twice.
++// The commit object at the records branch's tip is deleted between the two reads.
++// Only the reading kept from the first read can answer the second.
++func TestOriginCodeTipAnswersUnmovedRefsWithoutReadingHistory(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const slug = "tipkept"
++	p := newPairFixture(t, slug)
++	held := bareBranchTip(t, p.hub.CodeBare, p.warpBranch)
++	plantRunTransition(t, p, slug, held, "oslo")
++	first, err := fabricengine.OriginCodeTip(p.hub.Location, slug)
++	if err != nil || first.Tip != held || first.Missing {
++		t.Fatalf("OriginCodeTip(%q) = (%+v, %v); want tip %s held by origin", slug, first, err, held)
++	}
++
++	gitkit.RemoveLooseObject(t, p.weftPath, gitkit.RevParse(t, p.weftPath, "refs/remotes/origin/"+p.weftBranch))
++
++	second, err := fabricengine.OriginCodeTip(p.hub.Location, slug)
++	if err != nil || second != first {
++		t.Errorf("OriginCodeTip(%q) with the records tip's object gone = (%+v, %v); want (%+v, nil)", slug, second, err, first)
++	}
++}
++
++// TestOriginCodeTipReadsAgainOnceARefMoves reads a code tip, moves one of the two refs it was read at and reads again.
++func TestOriginCodeTipReadsAgainOnceARefMoves(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const slug = "tipmoved"
++	tests := []struct {
++		name string
++		// plant commits a transition on origin and returns the reading wanted.
++		plant func(t *testing.T, p *pairFixture) fabriclayout.CodeTipReading
++		// move moves one ref and returns the reading wanted after it.
++		move func(t *testing.T, p *pairFixture, first fabriclayout.CodeTipReading) fabriclayout.CodeTipReading
++	}{
++		{
++			"MovedRecordsTip",
++			func(t *testing.T, p *pairFixture) fabriclayout.CodeTipReading {
++				held := bareBranchTip(t, p.hub.CodeBare, p.warpBranch)
++				plantRunTransition(t, p, slug, held, "oslo")
++				return fabriclayout.CodeTipReading{Tip: held}
++			},
++			func(t *testing.T, p *pairFixture, _ fabriclayout.CodeTipReading) fabriclayout.CodeTipReading {
++				next := gitkit.CommitFile(t, p.warpPath, "warp-file.txt", "warp\n", "unpushed code")
++				plantRunTransition(t, p, slug, next, "bergen")
++				return fabriclayout.CodeTipReading{Tip: next, Missing: true}
++			},
++		},
++		{
++			"MovedOriginCodeTip",
++			func(t *testing.T, p *pairFixture) fabriclayout.CodeTipReading {
++				lacked := gitkit.CommitFile(t, p.warpPath, "warp-file.txt", "warp\n", "unpushed code")
++				plantRunTransition(t, p, slug, lacked, "oslo")
++				return fabriclayout.CodeTipReading{Tip: lacked, Missing: true}
++			},
++			func(t *testing.T, p *pairFixture, first fabriclayout.CodeTipReading) fabriclayout.CodeTipReading {
++				gitkit.Git(t, p.warpPath, "push", "origin", "HEAD:"+p.warpBranch)
++				gitkit.Git(t, p.warpPath, "fetch")
++				return fabriclayout.CodeTipReading{Tip: first.Tip}
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			p := newPairFixture(t, slug)
++			want := tt.plant(t, p)
++			first, err := fabricengine.OriginCodeTip(p.hub.Location, slug)
++			if err != nil || first.Tip != want.Tip || first.Missing != want.Missing {
++				t.Fatalf("OriginCodeTip(%q) = (%+v, %v); want tip %s, missing %v", slug, first, err, want.Tip, want.Missing)
++			}
++
++			want = tt.move(t, p, want)
++
++			second, err := fabricengine.OriginCodeTip(p.hub.Location, slug)
++			if err != nil || second.Tip != want.Tip || second.Missing != want.Missing {
++				t.Errorf("OriginCodeTip(%q) after the move = (%+v, %v); want tip %s, missing %v", slug, second, err, want.Tip, want.Missing)
++			}
++		})
++	}
++}
++
++// TestHeadContainsWalksAgainForAnotherShaOrAMovedHead asks about HEAD's commit and a side branch's commit in turn.
++// It then moves HEAD onto the side commit and asks about that commit again.
++func TestHeadContainsWalksAgainForAnotherShaOrAMovedHead(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	p := newPairFixture(t, "headmoved")
++	head := gitkit.RevParse(t, p.warpPath, "HEAD")
++	gitkit.Git(t, p.warpPath, "checkout", "-b", "side")
++	side := gitkit.CommitFile(t, p.warpPath, "warp-file.txt", "warp\n", "side code")
++	gitkit.Git(t, p.warpPath, "checkout", p.warpBranch)
++	ask := func(step, sha string, want bool) {
++		t.Helper()
++		if held, err := fabricengine.HeadContains(p.warpPath, sha); err != nil || held != want {
++			t.Errorf("HeadContains(%s) %s = (%v, %v); want (%v, nil)", sha, step, held, err, want)
++		}
++	}
++
++	ask("for HEAD's commit", head, true)
++	ask("for another sha at the same HEAD", side, false)
++	gitkit.Git(t, p.warpPath, "merge", "--ff-only", "side")
++	ask("for the same sha after HEAD moved", side, true)
++}
++
++// TestHeadContainsAnswersAnUnmovedHeadWithoutWalkingHistory asks twice whether HEAD holds its own commit.
++// That commit's object is deleted between the two asks.
++// Only the answer kept from the first ask can say yes.
++func TestHeadContainsAnswersAnUnmovedHeadWithoutWalkingHistory(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	p := newPairFixture(t, "headkept")
++	head := gitkit.CommitFile(t, p.warpPath, "warp-file.txt", "warp\n", "unpushed code")
++	if held, err := fabricengine.HeadContains(p.warpPath, head); err != nil || !held {
++		t.Fatalf("HeadContains(%s) = (%v, %v); want (true, nil)", head, held, err)
++	}
++
++	gitkit.RemoveLooseObject(t, p.warpPath, head)
++
++	if held, err := fabricengine.HeadContains(p.warpPath, head); err != nil || !held {
++		t.Errorf("HeadContains(%s) with HEAD's object gone = (%v, %v); want (true, nil)", head, held, err)
++	}
++}
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index 97733a238..866cb764b 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -152,6 +152,12 @@
+ // That state is the local refs, the failed-push records and the worktree's detach marker.
+ // From it they judge whether a prime or a pair still owes origin a push, with no network call.
+ //
++// `OriginCodeTip` keeps its newest reading per slug, and `HeadContains` its newest answer per worktree, for the process.
++// Each is given again, with no history read, while the refs it was read at stay where they were.
++// All of it but a reading's machine is a function of the commits those refs name.
++// The machine also depends on the fabric config, which a kept reading follows only once a ref moves.
++// A status pane or a dobby that asks on every tick then reads only refs for a run that has not moved.
++//
+ // **Push classification.** Every push per side goes through `pushClassified`.
+ // A branch origin no longer has is not pushed, so a parked push never recreates a branch landed or deleted elsewhere.
+ // A task branch origin rewound is not pushed either, because a plain push would restore the dropped commits.
+diff --git a/internal/fabricengine/handover.go b/internal/fabricengine/handover.go
+index 0772957cc..47e117bab 100644
+--- a/internal/fabricengine/handover.go
++++ b/internal/fabricengine/handover.go
+@@ -469,17 +469,17 @@ func lastTransitionCodeTip(weftPath, ref, slug string) (tip string, err error) {
+ 
+ // lastTransitionCommit returns the newest commit on ref's first-parent line whose Run-Transition trailer is slug.
+ // It reports found false when no commit on that line marks a transition of slug.
++// The walk ends at that commit, so it reads only the history since the newest transition.
+ func lastTransitionCommit(weftPath, ref, slug string) (commit gitrepo.LogCommit, found bool, err error) {
+-	commits, err := gitrepo.New(weftPath).Log(ref, gitrepo.LogQuery{FirstParent: true})
++	marksSlug := func(message string) bool { return trailerValue(message, fabriclayout.TransitionTrailerKey) == slug }
++	commits, err := gitrepo.New(weftPath).Log(ref, gitrepo.LogQuery{FirstParent: true, MessageFilter: marksSlug, Limit: 1})
+ 	if err != nil {
+ 		return gitrepo.LogCommit{}, false, fmt.Errorf("read the records history of %q at %s: %w", slug, ref, err)
+ 	}
+-	for _, candidate := range commits {
+-		if trailerValue(candidate.Message, fabriclayout.TransitionTrailerKey) == slug {
+-			return candidate, true, nil
+-		}
++	if len(commits) == 0 {
++		return gitrepo.LogCommit{}, false, nil
+ 	}
+-	return gitrepo.LogCommit{}, false, nil
++	return commits[0], true, nil
+ }
+ 
+ // trailerValue returns the value of the last "<key>: <value>" line of message, or "" when it has none.
+diff --git a/internal/fabricengine/originreads.go b/internal/fabricengine/originreads.go
+index 57b960484..d30af569f 100644
+--- a/internal/fabricengine/originreads.go
++++ b/internal/fabricengine/originreads.go
+@@ -8,6 +8,7 @@ import (
+ 	"fmt"
+ 	"path"
+ 	"path/filepath"
++	"sync"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -93,6 +94,8 @@ func originStatusBytesAtTip(prime *lymcwd.Location, recordsRoot, tip, slug strin
+ // It reads origin's fetched code branch for whether that branch holds the tip.
+ // A tip this repository lacks counts as missing from origin, and so does an absent code branch.
+ // A slug with no records branch on origin reads the zero CodeTipReading, not missing.
++// It keeps its newest reading per slug for the process.
++// It gives that reading again, with no history read, while origin's records branch and code branch tips stay put.
+ // It refuses a process with no run-records paths or no status codec installed.
+ func OriginCodeTip(prime *lymcwd.Location, slug string) (fabriclayout.CodeTipReading, error) {
+ 	if err := refuseUnsuppliedSeams(fabriccore.SeamRunRecordPaths, fabriccore.SeamStatusCodec); err != nil {
+@@ -119,9 +122,68 @@ func OriginCodeTip(prime *lymcwd.Location, slug string) (fabriclayout.CodeTipRea
+ 	return fabriclayout.CodeTipReading{}, nil
+ }
+ 
++// codeTipKey names the one code-tip reading kept per slug of one records repository and one code checkout.
++type codeTipKey struct {
++	recordsRoot string
++	codeDir     string
++	slug        string
++}
++
++// keptCodeTip is a code-tip reading with the two tips it was read at.
++type keptCodeTip struct {
++	recordsTip string
++	// originTip is origin's fetched code branch tip, empty when the branch has no remote-tracking ref.
++	originTip string
++	reading   fabriclayout.CodeTipReading
++}
++
++// keptCodeTips holds the newest code-tip reading per key for the life of the process.
++// A reading's tip, time and missing verdict are functions of the commits its two tips name,
++// so they stay true while neither ref moves.
++// Its machine comes from a status record.
++// Without a committed anchor marker, the config's wired names and the prime's anchor locate that record.
++// The key leaves both out, so a change to either shows only once a ref moves.
++var keptCodeTips = struct {
++	sync.Mutex
++	readings map[codeTipKey]keptCodeTip
++}{readings: map[codeTipKey]keptCodeTip{}}
++
+ // readCodeTipAt reads the code tip of slug's last transition on the records branch tip recordsTip.
+ // branch is the slug's code branch, whose fetched origin ref says whether origin holds the tip.
++// While recordsTip and that ref name the commits of the slug's previous read, it answers that read again,
++// so a caller that polls an unchanged run reads two refs and no history.
+ func readCodeTipAt(prime *lymcwd.Location, recordsRoot, recordsTip, branch, slug string) (fabriclayout.CodeTipReading, error) {
++	codeDir := prime.WorktreePath()
++	originTip, err := gitrepo.New(codeDir).RefSHA(originRefPrefix + branch)
++	if errors.Is(err, gitrepo.ErrRefNotFound) {
++		originTip, err = "", nil
++	}
++	if err != nil {
++		return fabriclayout.CodeTipReading{}, err
++	}
++
++	key := codeTipKey{recordsRoot: recordsRoot, codeDir: codeDir, slug: slug}
++	keptCodeTips.Lock()
++	kept, found := keptCodeTips.readings[key]
++	keptCodeTips.Unlock()
++	if found && kept.recordsTip == recordsTip && kept.originTip == originTip {
++		return kept.reading, nil
++	}
++
++	reading, err := readCodeTipFromHistory(prime, recordsRoot, recordsTip, codeDir, originTip, slug)
++	if err != nil {
++		return fabriclayout.CodeTipReading{}, err
++	}
++	keptCodeTips.Lock()
++	keptCodeTips.readings[key] = keptCodeTip{recordsTip: recordsTip, originTip: originTip, reading: reading}
++	keptCodeTips.Unlock()
++	return reading, nil
++}
++
++// readCodeTipFromHistory reads the code tip of slug's last transition from the records history at recordsTip.
++// originTip is origin's fetched code branch tip in the checkout at codeDir, empty when origin has no such branch.
++// The tip is missing when originTip is empty or neither is nor descends from it.
++func readCodeTipFromHistory(prime *lymcwd.Location, recordsRoot, recordsTip, codeDir, originTip, slug string) (fabriclayout.CodeTipReading, error) {
+ 	commit, found, err := lastTransitionCommit(recordsRoot, recordsTip, slug)
+ 	if err != nil || !found {
+ 		return fabriclayout.CodeTipReading{}, err
+@@ -143,20 +205,15 @@ func readCodeTipAt(prime *lymcwd.Location, recordsRoot, recordsTip, branch, slug
+ 		}
+ 	}
+ 
+-	codeDir := prime.WorktreePath()
+-	originTip, err := gitrepo.New(codeDir).RefSHA(originRefPrefix + branch)
+-	switch {
+-	case errors.Is(err, gitrepo.ErrRefNotFound):
++	if originTip == "" {
+ 		reading.Missing = true
+-	case err != nil:
++		return reading, nil
++	}
++	held, err := isAncestorOrEqual(codeDir, tip, originTip)
++	if err != nil {
+ 		return fabriclayout.CodeTipReading{}, err
+-	default:
+-		held, err := isAncestorOrEqual(codeDir, tip, originTip)
+-		if err != nil {
+-			return fabriclayout.CodeTipReading{}, err
+-		}
+-		reading.Missing = !held
+ 	}
++	reading.Missing = !held
+ 	return reading, nil
+ }
+ 
+diff --git a/internal/fabricengine/warpforward.go b/internal/fabricengine/warpforward.go
+index d5fbc74e3..7a9f87894 100644
+--- a/internal/fabricengine/warpforward.go
++++ b/internal/fabricengine/warpforward.go
+@@ -7,6 +7,7 @@
+ package fabricengine
+ 
+ import (
++	"errors"
+ 	"sync"
+ 
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
+@@ -54,10 +55,49 @@ func (f *Fabric) MergeBase(ref string) (string, error) {
+ 	return f.code.MergeBase(head, refSHA)
+ }
+ 
++// keptHeadContains is one worktree's newest HeadContains answer, with the HEAD commit and the sha it was asked for.
++type keptHeadContains struct {
++	head string
++	sha  string
++	held bool
++}
++
++// keptHeadAnswers holds the newest HeadContains answer per worktree path for the life of the process.
++// An answer is a function of the two commits, so it stays true while HEAD does not move.
++var keptHeadAnswers = struct {
++	sync.Mutex
++	answers map[string]keptHeadContains
++}{answers: map[string]keptHeadContains{}}
++
+ // HeadContains reports whether sha is the commit at HEAD of the worktree at worktreePath, or one of its ancestors.
+ // It takes a path rather than a *Fabric, so a caller in any worktree of a hub, paired or not, can ask.
++// Asked again for the same sha while HEAD names the same commit, it gives the previous answer and walks no history,
++// so a caller that polls an unchanged worktree reads one ref.
+ func HeadContains(worktreePath, sha string) (bool, error) {
+-	return gitrepo.New(worktreePath).HeadContains(sha)
++	repo := gitrepo.New(worktreePath)
++	head, err := repo.CurrentSHA()
++	if errors.Is(err, gitrepo.ErrNoCommits) {
++		return repo.HeadContains(sha)
++	}
++	if err != nil {
++		return false, err
++	}
++
++	keptHeadAnswers.Lock()
++	kept, found := keptHeadAnswers.answers[worktreePath]
++	keptHeadAnswers.Unlock()
++	if found && kept.head == head && kept.sha == sha {
++		return kept.held, nil
++	}
++
++	held, err := repo.CommitContains(head, sha)
++	if err != nil {
++		return false, err
++	}
++	keptHeadAnswers.Lock()
++	keptHeadAnswers.answers[worktreePath] = keptHeadContains{head: head, sha: sha, held: held}
++	keptHeadAnswers.Unlock()
++	return held, nil
+ }
+ 
+ // StencilSource builds the stencil seed pass's Source for worktreePath, given the running binary's identity.
+diff --git a/internal/gitkit/query.go b/internal/gitkit/query.go
+index bc5f6d486..c3f4131c7 100644
+--- a/internal/gitkit/query.go
++++ b/internal/gitkit/query.go
+@@ -142,6 +142,21 @@ func ExcludeLines(tb testing.TB, dir string) []string {
+ 	return nonBlankLines(string(data))
+ }
+ 
++// RemoveLooseObject deletes the loose object file of sha from the object store of the repository holding dir.
++// The store is located through git, so a linked worktree resolves to its common gitdir.
++// An object that is not loose fails the test, since a packed object cannot be removed alone.
++func RemoveLooseObject(tb testing.TB, dir, sha string) {
++	tb.Helper()
++
++	objects := Git(tb, dir, "rev-parse", "--git-path", "objects")
++	if !filepath.IsAbs(objects) {
++		objects = filepath.Join(dir, objects)
++	}
++	if err := os.Remove(filepath.Join(objects, sha[:2], sha[2:])); err != nil {
++		tb.Fatalf("remove the loose object %s in %s: %v", sha, dir, err)
++	}
++}
++
+ // CommitFile writes rel under dir with content, stages it alone, commits it with msg and returns the new HEAD SHA.
+ // Parent directories of rel are created.
+ func CommitFile(tb testing.TB, dir, rel, content, msg string) string {
+diff --git a/internal/gitrepo/blobread.go b/internal/gitrepo/blobread.go
+index a1ba1fdce..f770eff16 100644
+--- a/internal/gitrepo/blobread.go
++++ b/internal/gitrepo/blobread.go
+@@ -1,6 +1,7 @@
+ // blobread.go implements the read-only queries that resolve repository state through go-git, without running git.
+ // They read file contents and directory listings at a revision, write a revision's files out, and walk commit history.
+-// They also check whether HEAD's history holds a commit and resolve the current branch's upstream.
++// They also check whether the history of HEAD or of a named commit holds a commit.
++// They also resolve the current branch's upstream.
+ // They also read one commit's message and changed paths.
+ 
+ package gitrepo
+@@ -75,6 +76,30 @@ func (r *Repo) HeadContains(sha string) (bool, error) {
+ 		return false, ErrInvalidSHA
+ 	}
+ 
++	head, err := r.CurrentSHA()
++	if errors.Is(err, ErrNoCommits) {
++		return false, nil
++	}
++	if err != nil {
++		return false, err
++	}
++	return r.CommitContains(head, sha)
++}
++
++// CommitContains reports whether sha names the commit head or one of its ancestors.
++// A sha whose commit is absent from the local object store reports false with no error;
++// an invalid head or sha is ErrInvalidSHA, and a head the walk cannot read is an error.
++// It reads the object store through go-git and never runs git.
++// The walk visits commits newest committer time first.
++// It stops once a commit's committer time is more than 24 hours older than the target's,
++// so a target absent from head's history costs a bounded read.
++// Clock skew can leave a descendant of the target more than 24 hours older than the target's committer time.
++// The walk then stops before it reaches the target, so the answer is false for a commit that head holds.
++func (r *Repo) CommitContains(head, sha string) (bool, error) {
++	if !validSHA(head) || !validSHA(sha) {
++		return false, ErrInvalidSHA
++	}
++
+ 	target, err := readGoGit(r, func(repo *git.Repository) (*object.Commit, error) {
+ 		return commitByHash(repo, sha)
+ 	})
+@@ -86,16 +111,9 @@ func (r *Repo) HeadContains(sha string) (bool, error) {
+ 	}
+ 
+ 	return readGoGit(r, func(repo *git.Repository) (bool, error) {
+-		head, err := repo.Head()
+-		if err != nil {
+-			if errors.Is(err, plumbing.ErrReferenceNotFound) {
+-				return false, nil
+-			}
+-			return false, fmt.Errorf("gitrepo: read HEAD: %w", err)
+-		}
+-		commitIter, err := repo.Log(&git.LogOptions{From: head.Hash(), Order: git.LogOrderCommitterTime})
++		commitIter, err := repo.Log(&git.LogOptions{From: plumbing.NewHash(head), Order: git.LogOrderCommitterTime})
+ 		if err != nil {
+-			return false, fmt.Errorf("gitrepo: log from HEAD: %w", err)
++			return false, fmt.Errorf("gitrepo: log from %s: %w", head, err)
+ 		}
+ 		oldestWalked := target.Committer.When.Add(-headContainsCommitterSlack)
+ 		found := false
+@@ -110,7 +128,7 @@ func (r *Repo) HeadContains(sha string) (bool, error) {
+ 			return nil
+ 		})
+ 		if err != nil {
+-			return false, fmt.Errorf("gitrepo: walk HEAD's history: %w", err)
++			return false, fmt.Errorf("gitrepo: walk the history of %s: %w", head, err)
+ 		}
+ 		return found, nil
+ 	})
+diff --git a/internal/gitrepo/historyreads.go b/internal/gitrepo/historyreads.go
+index 3788ec93c..695ca8cde 100644
+--- a/internal/gitrepo/historyreads.go
++++ b/internal/gitrepo/historyreads.go
+@@ -130,6 +130,10 @@ type LogQuery struct {
+ 
+ 	// Limit, when positive, caps the number of commits returned.
+ 	Limit int
++
++	// MessageFilter, when non-nil, keeps only the commits whose message it accepts.
++	// With a Limit the walk ends at the last commit it keeps, so a search for the newest match reads no further back.
++	MessageFilter func(message string) bool
+ }
+ 
+ // LogCommit is one commit from a walk of a commit history.
+@@ -214,6 +218,9 @@ func (r *Repo) Log(tip string, q LogQuery) ([]LogCommit, error) {
+ 
+ // logEntry builds the LogCommit for commit and reports whether q keeps it.
+ func logEntry(commit *object.Commit, q LogQuery) (LogCommit, bool, error) {
++	if q.MessageFilter != nil && !q.MessageFilter(commit.Message) {
++		return LogCommit{}, false, nil
++	}
+ 	entry := LogCommit{
+ 		SHA:       commit.Hash.String(),
+ 		Tree:      commit.TreeHash.String(),
+diff --git a/internal/gitrepo/reportreads_integration_test.go b/internal/gitrepo/reportreads_integration_test.go
+index 03d20531d..f0a80c9a3 100644
+--- a/internal/gitrepo/reportreads_integration_test.go
++++ b/internal/gitrepo/reportreads_integration_test.go
+@@ -173,6 +173,8 @@ func TestReportReads(t *testing.T) {
+ 			}
+ 		}},
+ 		{"Log walks from a tip as the query shapes it", func(t *testing.T) {
++			// plainCommit accepts every commit but the merge, whose message opens "merge ".
++			plainCommit := func(message string) bool { return strings.HasPrefix(message, "commit ") }
+ 			tests := []struct {
+ 				name  string
+ 				query gitrepo.LogQuery
+@@ -184,6 +186,9 @@ func TestReportReads(t *testing.T) {
+ 				{"every parent since a date", gitrepo.LogQuery{Since: mustParseDate(t, dateS)}, []string{shaM, shaS}},
+ 				{"path prefix", gitrepo.LogQuery{PathPrefix: "runs"}, []string{shaB, shaA}},
+ 				{"limit", gitrepo.LogQuery{Limit: 1}, []string{shaM}},
++				{"first parent through a message filter", gitrepo.LogQuery{FirstParent: true, MessageFilter: plainCommit}, []string{shaB, shaA}},
++				{"first parent through a message filter with a limit", gitrepo.LogQuery{FirstParent: true, MessageFilter: plainCommit, Limit: 1}, []string{shaB}},
++				{"message filter with a limit", gitrepo.LogQuery{MessageFilter: plainCommit, Limit: 1}, []string{shaS}},
+ 			}
+ 			for _, tt := range tests {
+ 				got, err := repo.Log(shaM, tt.query)
+@@ -195,6 +200,17 @@ func TestReportReads(t *testing.T) {
+ 				}
+ 			}
+ 
++			// A limited search ends at the commit it keeps, so it succeeds in a copy of the repository that lacks the one before.
++			cut := t.TempDir()
++			if err := os.CopyFS(cut, os.DirFS(dir)); err != nil {
++				t.Fatalf("copy the repository: %v", err)
++			}
++			gitkit.RemoveLooseObject(t, cut, shaA)
++			newest, err := gitrepo.New(cut).Log(shaM, gitrepo.LogQuery{FirstParent: true, MessageFilter: plainCommit, Limit: 1})
++			if err != nil || !reflect.DeepEqual(logSHAs(newest), []string{shaB}) {
++				t.Errorf("Log(limited search with A's object gone) = (%v, %v); want [%s]", logSHAs(newest), err, shaB)
++			}
++
+ 			byPath, err := repo.Log(shaM, gitrepo.LogQuery{PathPrefix: "runs"})
+ 			if err != nil {
+ 				t.Fatalf("Log(path prefix) error = %v", err)
