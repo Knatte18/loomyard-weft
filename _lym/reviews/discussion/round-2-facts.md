@@ -1,0 +1,47 @@
+# Round 2 facts
+
+| Round | Findings | BLOCKING | MEDIUM | LOW | NIT | Highest | design | scope | decision | consistency | Gating |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 34 | 6 | 18 | 10 | 0 | BLOCKING | 27 | 1 | 0 | 6 | 22 |
+| 2 | 8 | 5 | 2 | 1 | 0 | BLOCKING | 7 | 0 | 0 | 1 | 7 |
+
+## Recurring keys (ledger rounds each key was open in)
+
+No ledger key recurs across rounds.
+
+## Keys open in an earlier round (ledger rounds each key was open in)
+
+- `apt-install-no-update-noninteractive`: rounds 1
+- `bootstrap-token-clear-unverified-root-binary`: rounds 1
+- `bound-cross-references-wrong`: rounds 1
+- `build-id-undefined`: rounds 1
+- `caller-runner-render-count-split-undecided`: rounds 1
+- `cross-pairing-isolation-unbounded`: rounds 1
+- `detached-front-per-host-figure`: rounds 1
+- `escaped-processes-outlive-runner`: rounds 1
+- `farm-prebuilt-lym-identity-differs`: rounds 1
+- `first-server-binary-no-probe-retry-link`: rounds 1
+- `gate-farm-pattern-text-narrower-than-decisions`: rounds 1
+- `global-excludes-not-sent`: rounds 1
+- `gotoolchain-not-set`: rounds 1
+- `handshake-and-frames-not-role-bound`: rounds 1
+- `listen-port-choice-unstated`: rounds 1
+- `local-hostname-resolution-unpinned`: rounds 1
+- `local-queue-inputs-missing-from-wait-records`: rounds 1
+- `local-rerun-holds-farm-lease-stale-baseline`: rounds 1
+- `missing-module-zip-false-red`: rounds 1
+- `namespace-mechanism-and-septim-premise`: rounds 1
+- `pair-before-opt-in-no-listener`: rounds 1
+- `pending-update-grants-and-two-callers`: rounds 1
+- `probe-undefined-swap-no-fallback`: rounds 1
+- `ramfs-size-unpinned-busy-without-trim`: rounds 1
+- `root-steps-untestable-at-named-tier`: rounds 1
+- `runner-env-overridden-by-shared-attempt-code`: rounds 1
+- `runner-spawn-line-logs-test-targets`: rounds 1
+- `runner-state-inside-git-tree`: rounds 1
+- `runner-tmpdir-not-lymtemp`: rounds 1
+- `second-server-instance-sweeps-live-runs`: rounds 1
+- `shared-build-step-host-undecided`: rounds 1
+- `support-log-token-claim-mismatch`: rounds 1
+- `tier-slots-above-farm-count`: rounds 1
+- `wsl2-leak-bounds-unprobed`: rounds 1
