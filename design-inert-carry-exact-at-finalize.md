@@ -1,6 +1,6 @@
 # Finalize and batch gates take no inert-history carry from another tree
 
-`inert-carry-exact-at-finalize` · Task · bug, gate · running · Describe
+`inert-carry-exact-at-finalize` · Task · bug, gate · landing · Finalize
 
 ## Seen
 
