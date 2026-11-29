@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-29T10:16:38Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/recovered-digest-keeps-renames/_lym/landing/summary.md",
+      "at": "2026-11-29T10:36:08Z",
+      "started_at": "2026-11-29T10:16:38Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-29T10:20:28.906602427Z",
+          "end": "2026-11-29T10:20:28.929732722Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-29T10:20:29.142037283Z",
+          "end": "2026-11-29T10:35:07.829681559Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-29T10:35:07.984284268Z",
+          "end": "2026-11-29T10:35:16.62591211Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-29T10:35:16.768931515Z",
+          "end": "2026-11-29T10:35:17.106206452Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-29T10:35:17.250204468Z",
+          "end": "2026-11-29T10:35:17.253405344Z"
+        }
+      ]
     }
   ],
   "product": {
