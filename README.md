@@ -70,7 +70,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A dependent task plans ahead from its dependency's record and plan, and waits only to build** | [`pipelined-chain-planning`](design-pipelined-chain-planning.md)<br>[Sketch](decision-pipelined-chain-planning.md) | raddle | T25 | 6 | 1d<br>58m | loom, batten, shed |
+| T2 | **A dependent task plans ahead from its dependency's record and plan, and waits only to build** | [`pipelined-chain-planning`](design-pipelined-chain-planning.md)<br>[Sketch](decision-pipelined-chain-planning.md) | raddle | T25 | 5 | 1d<br>58m | loom, batten, shed |
 
 ## [P6 Intake motifs: run watch, landed records, closed area](project-intake-motifs.md) (1)
 
@@ -101,26 +101,21 @@ Owner `neve`
 
 Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
-### Running (4)
+### Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Bench gate tier1 and tier2 on Septim with all cores and honest warm runs** | [`septim-gate-bench`](design-septim-gate-bench.md) | darn · docs | landing · Finalize | neve | 26m<br>26m | gate |
 | T9 | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) | motif | Discussion-Burler-Fix | neve | 18h<br>2h | testkit |
+| T12 | **Bring the repository README up to date** | [`readme-refresh-module-layers`](design-readme-refresh-module-layers.md) | darn · docs | starting · Worktree-Create | neve | 2h<br>2h | docs |
 | T13 | **Record the first ghrec GitHub scenario and move the PR-Review mail test onto it** | [`ghrec-first-recording`](design-ghrec-first-recording.md) | darn · light | starting · Worktree-Create | neve | 5h<br>1h | testkit, landing |
 | T18 | **Dobby posts a refused beam.autonomy on its own tick** | [`autonomy-refusal-own-tick`](design-autonomy-refusal-own-tick.md) | darn · light | Code-Burler-Review | neve | 21h<br>6h | dobby |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Bring the repository README up to date** | [`readme-refresh-module-layers`](design-readme-refresh-module-layers.md) | darn · docs |  | 5 | 2h<br>2h | docs |
 
 ### Research (2)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Read the Septim gate farm study and decide each mode** | [`septim-farm-followup`](design-septim-farm-followup.md) | 18h<br>5m | gate |
+| R1 |  | **Read the Septim gate farm study and decide each mode** | [`septim-farm-followup`](design-septim-farm-followup.md) | 18h<br>6m | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) | 11d<br>11d | shuttle |
 
 ### Bugs (4)
@@ -129,7 +124,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | 1h<br>1h | dobby, tender, batten |
 | B2 |  | **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | 1h<br>1h | loom, board, fabric |
-| B3 |  | **Test runs write hundreds of dash core dumps a day** | [`tests-dump-core-files`](design-tests-dump-core-files.md) | 28m<br>28m | gate, testkit |
+| B3 |  | **Test runs write hundreds of dash core dumps a day** | [`tests-dump-core-files`](design-tests-dump-core-files.md) | 29m<br>29m | gate, testkit |
 | B4 |  | **TestFailBatch fails outside a git checkout** | [`failbatch-test-needs-git`](design-failbatch-test-needs-git.md) | 6m<br>6m | webster, gate |
 
 ### Enhancements (14)
@@ -147,7 +142,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | E9 |  | **Weaver batches cards by shared files across the card DAG, not only in a row** | [`weaver-dag-batching`](design-weaver-dag-batching.md) |  | 47m<br>47m | weaver |
 | E10 |  | **A Weaver batch passes on what it found in the code, so the next one reads less again** | [`weaver-journal-carries-reads`](design-weaver-journal-carries-reads.md) |  | 47m<br>47m | weaver, stencil |
 | E11 |  | **A Weaver batch tests only the packages its cards change** | [`weaver-batch-tests-own-packages`](design-weaver-batch-tests-own-packages.md) |  | 47m<br>47m | weaver, gate |
-| E12 |  | **Gate test runs at low CPU priority so the desktop stays responsive** | [`gate-runs-at-low-priority`](design-gate-runs-at-low-priority.md) |  | 28m<br>28m | gate, process |
+| E12 |  | **Gate test runs at low CPU priority so the desktop stays responsive** | [`gate-runs-at-low-priority`](design-gate-runs-at-low-priority.md) |  | 29m<br>29m | gate, process |
 | E13 |  | **The Bolt README shows the settings an operator acts on, per beam** | [`bolt-readme-settings-section`](design-bolt-readme-settings-section.md) |  | 26m<br>26m | board, config |
 | E14 |  | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | T28 | 6m<br>6m | gate, fabric, loom |
 
