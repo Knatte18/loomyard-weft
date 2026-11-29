@@ -1,0 +1,826 @@
+diff --git a/cmd/lym/tierpurity_test.go b/cmd/lym/tierpurity_test.go
+index 8a04a3ff4..1264305a0 100644
+--- a/cmd/lym/tierpurity_test.go
++++ b/cmd/lym/tierpurity_test.go
+@@ -49,6 +49,7 @@ var allowedSpawners = []scankit.Entry{
+ // Each entry gives a reason the file starts no server.
+ var allowedTmuxkitOutsideTmuxTier = []scankit.Entry{
+ 	{Key: "internal/gatecli/test_integration_test.go", Why: "reads a process's state through the kit's spawn-free ProcState probe; starts no server"},
++	{Key: "internal/machinecli/start_integration_test.go", Why: "waits for the placement child to exit through the kit's spawn-free Pids and ProcCwd probes; starts no server"},
+ }
+ 
+ // bannedTokens are the raw substrings a tier0 *_test.go file may not contain.
+diff --git a/docs/overview.md b/docs/overview.md
+index ec5e7d70c..4b9bc514e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2128,6 +2128,7 @@ Seeded files carry production's hash stamp.
+ through `reedengine.NewOver`.
+ `internal/testkit/ghrec` replays recorded GitHub answers below `pullrequest.Client`,
+ through the go-github client its replay hands `pullrequest.NewWithClient`.
++`internal/testkit/kdekit` answers `kwinplace`'s placement checks from a recorded KDE Plasma session.
+ 
+ ## Sandbox Hub
+ 
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index 14db58ec8..d4c2eab60 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -8,7 +8,7 @@
+ // and the package reads them from the user journal of the plasma-kwin_wayland.service unit.
+ //
+ // A window is placed only when the environment of the process that opens it passes the pre-launch checks.
+-// OpenWindow is the opener a caller uses, and it runs the checks first.
++// A caller opens a window through Session.OpenWindow over ThisSession, which runs the checks first.
+ // A window that passes them opens in a process of its own; one that fails a check opens as it would without placement.
+ //
+ // Every script run holds a per-user script lock from before its load until its script has left KWin,
+diff --git a/internal/kwinplace/prelaunch.go b/internal/kwinplace/prelaunch.go
+index 7e7667143..157900f77 100644
+--- a/internal/kwinplace/prelaunch.go
++++ b/internal/kwinplace/prelaunch.go
+@@ -1,4 +1,4 @@
+-// prelaunch.go decides from the opening process's environment whether a window is placed, and opens it.
++// prelaunch.go decides from a desktop session's facts whether a window is placed, and opens it.
+ 
+ package kwinplace
+ 
+@@ -31,45 +31,48 @@ const (
+ 	kscreenProgram    = "kscreen-doctor"
+ )
+ 
+-// sessionProbe carries the facts of the session PreLaunch reads, so the checks are testable without it.
+-type sessionProbe struct {
+-	getenv   func(string) string
+-	lookPath func(string) (string, error)
++// Session is the facts of a process's desktop session that decide whether a window opened from it is placed.
++type Session struct {
++	// Getenv returns the value of an environment variable of the session, "" when it is unset.
++	Getenv func(string) string
++	// LookPath returns the path of a program on the session's PATH, or why it is not there.
++	LookPath func(string) (string, error)
+ }
+ 
+-// PreLaunch returns nil when the calling process's session can place a window.
+-// Otherwise it returns an error naming the first check that failed.
+-// konsole reports whether the window opens in Konsole.
+-func PreLaunch(konsole bool) error {
+-	return preLaunch(sessionProbe{getenv: os.Getenv, lookPath: exec.LookPath}, konsole)
++// ThisSession returns the session of the calling process: its environment and its PATH.
++func ThisSession() Session {
++	return Session{Getenv: os.Getenv, LookPath: exec.LookPath}
+ }
+ 
+-func preLaunch(p sessionProbe, konsole bool) error {
+-	if got := p.getenv(kdeVersionEnv); got != kdeVersion {
++// PreLaunch returns nil when the session can place a window.
++// Otherwise it returns an error naming the first check that failed.
++// konsole reports whether the window opens in Konsole.
++func (s Session) PreLaunch(konsole bool) error {
++	if got := s.Getenv(kdeVersionEnv); got != kdeVersion {
+ 		return fmt.Errorf("%s is %q, not %q", kdeVersionEnv, got, kdeVersion)
+ 	}
+-	if got := p.getenv(currentDesktopEnv); !slices.Contains(strings.Split(got, ":"), kdeDesktopName) {
++	if got := s.Getenv(currentDesktopEnv); !slices.Contains(strings.Split(got, ":"), kdeDesktopName) {
+ 		return fmt.Errorf("%s is %q and does not name %s", currentDesktopEnv, got, kdeDesktopName)
+ 	}
+-	if got := p.getenv(sessionTypeEnv); got != waylandSessionType {
++	if got := s.Getenv(sessionTypeEnv); got != waylandSessionType {
+ 		return fmt.Errorf("%s is %q, not %q", sessionTypeEnv, got, waylandSessionType)
+ 	}
+ 	if !konsole {
+ 		return errors.New("the terminal launcher is not Konsole")
+ 	}
+ 	for _, program := range []string{qdbusProgram, journalctlProgram, kscreenProgram} {
+-		if _, err := p.lookPath(program); err != nil {
++		if _, err := s.LookPath(program); err != nil {
+ 			return fmt.Errorf("%s is not on PATH: %w", program, err)
+ 		}
+ 	}
+ 	return nil
+ }
+ 
+-// OpenWindow opens a terminal window on dir through launcher.
+-// It returns the window's process id and whether the window is to be placed.
++// OpenWindow opens a terminal window on dir through launcher, from the session.
++// It returns the window's process id and whether the window is to be placed, which the session's checks decide.
+ // A window that is not placed opens as it would without placement, with pid 0, and the reason is logged once.
+-func OpenWindow(launcher termwindow.Launcher, dir, title, lymPath string) (int, bool, error) {
+-	skipped := PreLaunch(launcher.IsKonsole())
++func (s Session) OpenWindow(launcher termwindow.Launcher, dir, title, lymPath string) (int, bool, error) {
++	skipped := s.PreLaunch(launcher.IsKonsole())
+ 	if skipped != nil {
+ 		logger.Info("kwinplace: window placement skipped", "dir", dir, "reason", skipped)
+ 	}
+diff --git a/internal/kwinplace/prelaunch_test.go b/internal/kwinplace/prelaunch_test.go
+index f3cf0f8a4..a61cfed3b 100644
+--- a/internal/kwinplace/prelaunch_test.go
++++ b/internal/kwinplace/prelaunch_test.go
+@@ -41,24 +41,24 @@ func TestPreLaunch(t *testing.T) {
+ 
+ 			env := maps.Clone(passing)
+ 			maps.Copy(env, tt.env)
+-			err := preLaunch(sessionProbe{
+-				getenv: func(key string) string { return env[key] },
+-				lookPath: func(program string) (string, error) {
++			err := Session{
++				Getenv: func(key string) string { return env[key] },
++				LookPath: func(program string) (string, error) {
+ 					if program == tt.missing {
+ 						return "", errors.New("not found")
+ 					}
+ 					return "/bin/" + program, nil
+ 				},
+-			}, tt.konsole)
++			}.PreLaunch(tt.konsole)
+ 
+ 			if tt.want == "" {
+ 				if err != nil {
+-					t.Errorf("preLaunch() = %v; want nil", err)
++					t.Errorf("PreLaunch() = %v; want nil", err)
+ 				}
+ 				return
+ 			}
+ 			if err == nil || !strings.Contains(err.Error(), tt.want) {
+-				t.Errorf("preLaunch() = %v; want an error naming %s", err, tt.want)
++				t.Errorf("PreLaunch() = %v; want an error naming %s", err, tt.want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/machinecli/cli.go b/internal/machinecli/cli.go
+index e04c28929..58146ef10 100644
+--- a/internal/machinecli/cli.go
++++ b/internal/machinecli/cli.go
+@@ -122,7 +122,7 @@ func productionDeps() deps {
+ 				return nil, err
+ 			}
+ 			return func(dir, title, lymPath string) (int, bool, error) {
+-				return kwinplace.OpenWindow(launcher, dir, title, lymPath)
++				return kwinplace.ThisSession().OpenWindow(launcher, dir, title, lymPath)
+ 			}, nil
+ 		},
+ 		handPlacement: kwinplace.Spawn,
+diff --git a/internal/machinecli/start_integration_test.go b/internal/machinecli/start_integration_test.go
+new file mode 100644
+index 000000000..f276204d5
+--- /dev/null
++++ b/internal/machinecli/start_integration_test.go
+@@ -0,0 +1,211 @@
++//go:build !windows
++
++// start_integration_test.go covers how `lym machine start` hands the windows it places to the real placement child.
++// The hub is real, the windows open through kwinplace's opener over a recorded KDE session, and lym is built.
++// The child's PATH holds no program reaching a desktop, so its placement fails and settles each window's entry.
++// The fixture links POSIX tools into that PATH, so Windows is left out.
++
++package machinecli
++
++import (
++	"maps"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/kwinplace"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/termwindow"
++	"github.com/Knatte18/loomyard/internal/testkit/kdekit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++// handOff is one window a start handed to the placement child.
++type handOff struct {
++	hubPath  string
++	worktree string
++	title    string
++	pid      int
++	prime    bool
++}
++
++// awaitSettledEntry polls the hub's places file until the entry of worktree is settled, failing the test after a minute.
++func awaitSettledEntry(t *testing.T, hubPath, worktree string) kwinplace.Entry {
++	t.Helper()
++	path := kwinplace.PlacesPath(fabriclayout.BoltDir(hubPath))
++	deadline := time.After(time.Minute)
++	tick := time.NewTicker(20 * time.Millisecond)
++	defer tick.Stop()
++	for {
++		if entry, found := kwinplace.ReadPlaces(path)[worktree]; found && entry.Settled() {
++			return entry
++		}
++		select {
++		case <-deadline:
++			t.Fatalf("the places entry of %s is still not settled after a minute", worktree)
++		case <-tick.C:
++		}
++	}
++}
++
++// awaitNoProcessIn polls until no process works in dir or under it, failing the test after a minute.
++// A placement child goes on logging into its hub after it settles its entry, so the hub is removable only once it exits.
++func awaitNoProcessIn(t *testing.T, dir string) {
++	t.Helper()
++	// A process's working directory reads with its symlinks resolved.
++	resolved, err := filepath.EvalSymlinks(dir)
++	if err != nil {
++		t.Fatalf("resolve %s: %v", dir, err)
++	}
++	deadline := time.After(time.Minute)
++	tick := time.NewTicker(20 * time.Millisecond)
++	defer tick.Stop()
++	for {
++		var working []int
++		for _, pid := range tmuxkit.Pids() {
++			cwd, ok := tmuxkit.ProcCwd(pid)
++			if ok && (cwd == resolved || strings.HasPrefix(cwd, resolved+string(filepath.Separator))) {
++				working = append(working, pid)
++			}
++		}
++		if len(working) == 0 {
++			return
++		}
++		select {
++		case <-deadline:
++			t.Fatalf("processes %v still work in %s after a minute", working, dir)
++		case <-tick.C:
++		}
++	}
++}
++
++// recordedSessionOpener returns an opener of terminal windows from the recorded Plasma Wayland session.
++// It opens each window through kwinplace's opener with the Konsole launcher, whose program is konsole.
++func recordedSessionOpener(t *testing.T, konsole string) func(dir, title, lymPath string) (int, bool, error) {
++	t.Helper()
++	session := kdekit.Session(t, kdekit.PlasmaWayland)
++	launcher := termwindow.Konsole(konsole)
++	return func(dir, title, lymPath string) (int, bool, error) {
++		return session.OpenWindow(launcher, dir, title, lymPath)
++	}
++}
++
++// TestStart_HandsEachPlacedWindowToThePlacementChild checks that each placed window reaches the placement child.
++// The hand-off runs through a wrapper that records the call and passes it to kwinplace.Spawn.
++// It is not parallel: PATH and the run mark of the environment are process-global.
++func TestStart_HandsEachPlacedWindowToThePlacementChild(t *testing.T) {
++	tiergate.Require(t, 1)
++
++	lym := lymbin.Build(t)
++	// The window's program stands in for Konsole; lym reads only the process id of what it starts.
++	konsole, err := exec.LookPath("true")
++	if err != nil {
++		t.Skipf("no true on PATH: %v", err)
++	}
++	git, err := exec.LookPath("git")
++	if err != nil {
++		t.Skipf("no git on PATH: %v", err)
++	}
++	bin := t.TempDir()
++	if err := os.Symlink(git, filepath.Join(bin, "git")); err != nil {
++		t.Fatalf("link git: %v", err)
++	}
++	t.Setenv("PATH", bin)
++	t.Setenv(pauserecord.RunProcessEnv, "")
++
++	tests := []struct {
++		name string
++		// missingLym hands the child a lym path that does not exist, so no child starts.
++		missingLym bool
++	}{
++		{name: "EachPlacedWindowReachesTheChild"},
++		{name: "AFailedHandOffWarnsAndTheWorktreeStaysStarted", missingLym: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			hubforge.AddPair(t, h, "pay")
++			hubPath, primeName := h.Location.HubPath, h.Location.WorktreeName
++			d, _, _ := newStartDeps(t, t.TempDir(), hubFixture{
++				shortname:  hubforge.TestShortname,
++				path:       hubPath,
++				primeName:  primeName,
++				primeOwner: startHere,
++				beamOwners: map[string]string{"pay": startHere},
++			})
++			lymPath := lym
++			if tt.missingLym {
++				lymPath = filepath.Join(t.TempDir(), "lym")
++			}
++			d.lymBinary = func() (string, error) { return lymPath, nil }
++			opener := recordedSessionOpener(t, konsole)
++			// opened maps each window's title to the process id it opened with.
++			opened := map[string]int{}
++			d.terminal = func() (func(dir, title, lymPath string) (int, bool, error), error) {
++				return func(dir, title, lymPath string) (int, bool, error) {
++					pid, placed, err := opener(dir, title, lymPath)
++					opened[title] = pid
++					return pid, placed, err
++				}, nil
++			}
++			var handed []handOff
++			d.handPlacement = func(lymPath, hubPath, worktree, title string, pid int, prime bool) error {
++				handed = append(handed, handOff{hubPath: hubPath, worktree: worktree, title: title, pid: pid, prime: prime})
++				return kwinplace.Spawn(lymPath, hubPath, worktree, title, pid, prime)
++			}
++
++			code, result, _ := runStartVerb(t, d)
++
++			wantOutcomes := map[string]string{"prime": startStarted, "pay": startStarted}
++			if got := outcomes(worktreesOf(result, hubforge.TestShortname)); code != 0 || !maps.Equal(got, wantOutcomes) {
++				t.Errorf("start = exit %d, outcomes %v; want ok and %v", code, got, wantOutcomes)
++			}
++			want := []handOff{
++				{hubPath: hubPath, worktree: primeName, title: boardengine.ConsoleWindowTitle(hubPath, primeName, primeName), prime: true},
++				{hubPath: hubPath, worktree: "pay", title: boardengine.ConsoleWindowTitle(hubPath, primeName, "pay")},
++			}
++			withoutPIDs := make([]handOff, len(handed))
++			for i, call := range handed {
++				if want := opened[call.title]; call.pid != want || call.pid <= 0 {
++					t.Errorf("hand-off of %s carries pid %d; want %d, the pid its window opened with", call.worktree, call.pid, want)
++				}
++				withoutPIDs[i] = call
++				withoutPIDs[i].pid = 0
++			}
++			if !slices.Equal(withoutPIDs, want) {
++				t.Fatalf("hand-offs = %+v; want %+v, each with its window's pid", handed, want)
++			}
++
++			warnings := result.Hubs[0].Warnings
++			if tt.missingLym {
++				if len(warnings) != len(want) || slices.ContainsFunc(warnings, func(w string) bool { return !strings.Contains(w, "was not handed to be placed") }) {
++					t.Errorf("warnings = %q; want one failed hand-off per window", warnings)
++				}
++				if places := kwinplace.ReadPlaces(kwinplace.PlacesPath(fabriclayout.BoltDir(hubPath))); len(places) != 0 {
++					t.Errorf("places = %+v; want none, since no child started", places)
++				}
++				awaitNoProcessIn(t, hubPath)
++				return
++			}
++			if len(warnings) != 0 {
++				t.Errorf("warnings = %q; want none", warnings)
++			}
++			for _, call := range handed {
++				entry := awaitSettledEntry(t, hubPath, call.worktree)
++				if entry.Title != call.title || entry.PID != call.pid {
++					t.Errorf("places entry of %s = %+v; want title %q and pid %d, as handed", call.worktree, entry, call.title, call.pid)
++				}
++			}
++			awaitNoProcessIn(t, hubPath)
++		})
++	}
++}
+diff --git a/internal/machinecli/start_test.go b/internal/machinecli/start_test.go
+index 8b2d070c4..0b7f59df3 100644
+--- a/internal/machinecli/start_test.go
++++ b/internal/machinecli/start_test.go
+@@ -47,7 +47,11 @@ const startPrimeName = "main"
+ 
+ // hubFixture is one hub of a start fixture.
+ type hubFixture struct {
+-	shortname  string
++	shortname string
++	// path is the hub's directory, "" for <shortname>-LYMHUB under the fixture's root.
++	path string
++	// primeName is the prime worktree's name, "" for startPrimeName.
++	primeName  string
+ 	primeOwner string
+ 	// beamOwners maps each local beam's slug to the owner it effectively reads as.
+ 	beamOwners map[string]string
+@@ -71,10 +75,18 @@ func (f hubFixture) owners() boardengine.Owners {
+ 	return boardengine.Owners{Prime: f.primeOwner, Entries: entries, Registry: startRegistry, Holds: f.holds}
+ }
+ 
++// prime returns the name of the hub's prime worktree.
++func (f hubFixture) prime() string {
++	if f.primeName == "" {
++		return startPrimeName
++	}
++	return f.primeName
++}
++
+ // startDeps returns the hub's start deps, its owners judged through the registry.
+ func (f hubFixture) startDeps() dobbyengine.StartDeps {
+ 	return dobbyengine.StartDeps{
+-		PrimeName: startPrimeName,
++		PrimeName: f.prime(),
+ 		PrimeOwner: func() (string, bool, error) {
+ 			return f.primeOwner, boardengine.OwnedElsewhere(f.primeOwner, startRegistry, startHereIdentity), nil
+ 		},
+@@ -101,19 +113,10 @@ type startCalls struct {
+ 	beamStarts []string
+ 	workspaces []string
+ 	terminals  []terminalCall
+-	handOffs   []handOff
+-}
+-
+-// handOff is one window a start handed to the placement child.
+-type handOff struct {
+-	hubPath  string
+-	worktree string
+-	title    string
+-	pid      int
+-	prime    bool
+ }
+ 
+ // newStartDeps returns deps over fixtures under root, with a terminal launcher, and a freedesktop desktop in root.
++// Its terminal places no window, so it sets no hand-off to the placement child.
+ func newStartDeps(t *testing.T, root string, fixtures ...hubFixture) (deps, *startCalls, desktoplauncher.Desktop) {
+ 	t.Helper()
+ 	desktop := desktoplauncher.Desktop{Dir: filepath.Join(root, "desktop"), Form: desktoplauncher.FormFreedesktop}
+@@ -125,7 +128,10 @@ func newStartDeps(t *testing.T, root string, fixtures ...hubFixture) (deps, *sta
+ 	byBoard := map[string]hubFixture{}
+ 	live := []hubregistry.Entry{}
+ 	for _, f := range fixtures {
+-		hub := filepath.Join(root, f.shortname+"-LYMHUB")
++		hub := f.path
++		if hub == "" {
++			hub = filepath.Join(root, f.shortname+"-LYMHUB")
++		}
+ 		byHub[hub], byBoard[fabriclayout.BoardDir(hub)] = f, f
+ 		if !f.gone {
+ 			live = append(live, hubregistry.Entry{HubPath: hub, Shortname: f.shortname})
+@@ -145,7 +151,7 @@ func newStartDeps(t *testing.T, root string, fixtures ...hubFixture) (deps, *sta
+ 		readOwners: func(boardDir string) (boardengine.Owners, error) { return byBoard[boardDir].owners(), nil },
+ 		identity:   func() (machinename.Identity, error) { return startHereIdentity, nil },
+ 		hubStart: func(hub string) (*lymcwd.Location, dobbyengine.StartDeps, error) {
+-			prime, err := lymcwd.NamedWorktree(hub, startPrimeName)
++			prime, err := lymcwd.NamedWorktree(hub, byHub[hub].prime())
+ 			return prime, byHub[hub].startDeps(), err
+ 		},
+ 		lymBinary: func() (string, error) { return "/opt/lym", nil },
+@@ -182,10 +188,6 @@ func newStartDeps(t *testing.T, root string, fixtures ...hubFixture) (deps, *sta
+ 				return 0, false, nil
+ 			}, nil
+ 		},
+-		handPlacement: func(_, hubPath, worktree, title string, pid int, prime bool) error {
+-			calls.handOffs = append(calls.handOffs, handOff{hubPath: hubPath, worktree: worktree, title: title, pid: pid, prime: prime})
+-			return nil
+-		},
+ 		desktop: func() (desktoplauncher.Desktop, error) { return desktop, nil },
+ 	}
+ 	return d, calls, desktop
+@@ -596,64 +598,6 @@ func TestStart_PrintsAttachCommandsWhereNoTerminalLauncherResolves(t *testing.T)
+ 	}
+ }
+ 
+-func TestStart_HandsEachPlacedWindowToThePlacementChild(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	tests := []struct {
+-		name    string
+-		placing bool
+-		handErr error
+-	}{
+-		{name: "EachPlacedWindowIsHandedOff", placing: true},
+-		{name: "AFailedHandOffWarnsAndTheWorktreeStaysStarted", placing: true, handErr: errors.New("no child")},
+-		{name: "AnUnplacedWindowIsNotHandedOff"},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			root := t.TempDir()
+-			d, calls, _ := newStartDeps(t, root, hubFixture{shortname: "ly", primeOwner: startHere, beamOwners: map[string]string{"pay": startHere}})
+-			opened := 0
+-			d.terminal = func() (func(dir, title, lymPath string) (int, bool, error), error) {
+-				return func(string, string, string) (int, bool, error) {
+-					opened++
+-					return 100 + opened, tt.placing, nil
+-				}, nil
+-			}
+-			record := d.handPlacement
+-			d.handPlacement = func(lymPath, hubPath, worktree, title string, pid int, prime bool) error {
+-				return errors.Join(record(lymPath, hubPath, worktree, title, pid, prime), tt.handErr)
+-			}
+-
+-			code, result, _ := runStartVerb(t, d)
+-
+-			wantOutcomes := map[string]string{"prime": startStarted, "pay": startStarted}
+-			if got := outcomes(worktreesOf(result, "ly")); code != 0 || !maps.Equal(got, wantOutcomes) {
+-				t.Errorf("start = exit %d, outcomes %v; want ok and %v", code, got, wantOutcomes)
+-			}
+-			var want []handOff
+-			if tt.placing {
+-				hub := filepath.Join(root, "ly-LYMHUB")
+-				want = []handOff{
+-					{hubPath: hub, worktree: startPrimeName, title: wantTerminal(t, root, "ly", startPrimeName).title, pid: 101, prime: true},
+-					{hubPath: hub, worktree: "pay", title: wantTerminal(t, root, "ly", "pay").title, pid: 102},
+-				}
+-			}
+-			if !slices.Equal(calls.handOffs, want) {
+-				t.Errorf("hand-offs = %+v; want %+v", calls.handOffs, want)
+-			}
+-			wantWarnings := 0
+-			if tt.handErr != nil {
+-				wantWarnings = len(want)
+-			}
+-			if got := result.Hubs[0].Warnings; len(got) != wantWarnings {
+-				t.Errorf("warnings = %q; want %d, one per failed hand-off", got, wantWarnings)
+-			}
+-		})
+-	}
+-}
+-
+ func TestStart_KeepsTheDesktopLaunchers(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/reedcli/retile.go b/internal/reedcli/retile.go
+index d9fc34f5e..4c8255b46 100644
+--- a/internal/reedcli/retile.go
++++ b/internal/reedcli/retile.go
+@@ -42,7 +42,7 @@ func retileHubWindows(ctx context.Context, location *lymcwd.Location) (kwinplace
+ 		return kwinplace.RetileReport{}, errors.New("the working directory belongs to no hub; way forward: run it from a worktree of the hub whose windows are to be retiled")
+ 	}
+ 	// Every window a placement recorded is a Konsole window, so the session alone is checked.
+-	if err := kwinplace.PreLaunch(true); err != nil {
++	if err := kwinplace.ThisSession().PreLaunch(true); err != nil {
+ 		return kwinplace.RetileReport{}, fmt.Errorf("this session cannot move windows: %w; way forward: run it from a terminal of the KDE Plasma 6 Wayland session the windows are on", err)
+ 	}
+ 	// The load's refusals of a desktop key name the command that sets it.
+diff --git a/internal/reedcli/window.go b/internal/reedcli/window.go
+index 9f977ee92..c0361706e 100644
+--- a/internal/reedcli/window.go
++++ b/internal/reedcli/window.go
+@@ -35,7 +35,7 @@ func openTerminalWindow(dir, title, lymPath string) (int, bool, error) {
+ 	if err != nil {
+ 		return 0, false, err
+ 	}
+-	return kwinplace.OpenWindow(launcher, dir, title, lymPath)
++	return kwinplace.ThisSession().OpenWindow(launcher, dir, title, lymPath)
+ }
+ 
+ // errNoHub reports a window on a checkout that belongs to no hub, which no placement child is started for.
+diff --git a/internal/termwindow/termwindow.go b/internal/termwindow/termwindow.go
+index 2dd0911e3..9ab498320 100644
+--- a/internal/termwindow/termwindow.go
++++ b/internal/termwindow/termwindow.go
+@@ -90,7 +90,12 @@ func resolve(p probe) (Launcher, error) {
+ 	if err != nil {
+ 		return Launcher{}, fmt.Errorf("%w: konsole is not on PATH: %v", ErrNoLauncher, err)
+ 	}
+-	return Launcher{name: "konsole", program: program, arguments: konsoleArguments, separate: separateKonsoleArguments}, nil
++	return Konsole(program), nil
++}
++
++// Konsole returns the launcher that opens windows through the Konsole program at the path program.
++func Konsole(program string) Launcher {
++	return Launcher{name: "konsole", program: program, arguments: konsoleArguments, separate: separateKonsoleArguments}
+ }
+ 
+ // IsKonsole reports whether the launcher is Konsole, the one program that can run a window in a process of its own.
+diff --git a/internal/testkit/kdekit/contract_desktop_test.go b/internal/testkit/kdekit/contract_desktop_test.go
+new file mode 100644
+index 000000000..177133216
+--- /dev/null
++++ b/internal/testkit/kdekit/contract_desktop_test.go
+@@ -0,0 +1,33 @@
++// contract_desktop_test.go compares the recorded session with the live desktop session the test runs in.
++// It needs a Plasma 6 Wayland desktop and is run by hand.
++
++package kdekit_test
++
++import (
++	"os"
++	"os/exec"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/kdekit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestContract_RecordingMatchesTheLiveSession(t *testing.T) {
++	tiergate.Require(t, 3)
++	t.Parallel()
++
++	rec, err := kdekit.Embedded(kdekit.PlasmaWayland)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for key, want := range rec.Env {
++		if got := os.Getenv(key); got != want {
++			t.Errorf("os.Getenv(%s) = %q; want %q, as recorded", key, got, want)
++		}
++	}
++	for program := range rec.Programs {
++		if _, err := exec.LookPath(program); err != nil {
++			t.Errorf("exec.LookPath(%s) = %v; want it on PATH, as recorded", program, err)
++		}
++	}
++}
+diff --git a/internal/testkit/kdekit/kdekit.go b/internal/testkit/kdekit/kdekit.go
+new file mode 100644
+index 000000000..9a644b942
+--- /dev/null
++++ b/internal/testkit/kdekit/kdekit.go
+@@ -0,0 +1,99 @@
++// Package kdekit stands in for the KDE Plasma desktop session a terminal window opens from.
++//
++// A recording holds what a real Plasma session answered to the checks that decide whether a window is placed:
++// the values of the environment variables those checks read, and the paths of the programs they look up.
++// It names the command, date, machine and Plasma and KWin versions it was recorded with.
++// Session answers those checks from one recording, so kwinplace decides from recorded facts, not the test's own session.
++//
++// Recordings live in this package's testdata directory, one file per session.
++// The package's tier0 test runs kwinplace's checks over every recording.
++// Its tier3 test compares a recording with the live desktop session it runs in.
++package kdekit
++
++import (
++	"embed"
++	"encoding/json"
++	"fmt"
++	"path"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/kwinplace"
++)
++
++// PlasmaWayland names the recording of a Plasma 6 Wayland session, which places a window.
++const PlasmaWayland = "neve-plasma6-wayland"
++
++//go:embed testdata/*.json
++var recordings embed.FS
++
++// Source names where a recording came from.
++type Source struct {
++	Command string `json:"command"`
++	Date    string `json:"date"`
++	Machine string `json:"machine"`
++	Plasma  string `json:"plasma"`
++	KWin    string `json:"kwin"`
++}
++
++// Recording is what one desktop session answered to the placement checks.
++type Recording struct {
++	Source Source `json:"source"`
++	// Env maps each environment variable the checks read to its value in the session.
++	Env map[string]string `json:"env"`
++	// Programs maps each program the checks look up to its path on the session's PATH.
++	Programs map[string]string `json:"programs"`
++}
++
++// Names returns the name of every recording the package holds.
++func Names() ([]string, error) {
++	entries, err := recordings.ReadDir("testdata")
++	if err != nil {
++		return nil, fmt.Errorf("kdekit: list the recordings: %w", err)
++	}
++	names := make([]string, 0, len(entries))
++	for _, entry := range entries {
++		names = append(names, strings.TrimSuffix(entry.Name(), path.Ext(entry.Name())))
++	}
++	return names, nil
++}
++
++// Embedded returns the package's recording named name.
++func Embedded(name string) (Recording, error) {
++	data, err := recordings.ReadFile("testdata/" + name + ".json")
++	if err != nil {
++		return Recording{}, fmt.Errorf("kdekit: no recording named %s: %w", name, err)
++	}
++	var rec Recording
++	if err := json.Unmarshal(data, &rec); err != nil {
++		return Recording{}, fmt.Errorf("kdekit: decode recording %s: %w", name, err)
++	}
++	return rec, nil
++}
++
++// Session returns the session that answers from the package's recording named name.
++// A variable the recording does not hold reads as unset.
++// A program it does not hold is not on PATH, with an error naming the recording.
++func Session(tb testing.TB, name string) kwinplace.Session {
++	tb.Helper()
++	rec, err := Embedded(name)
++	if err != nil {
++		tb.Fatalf("%v", err)
++	}
++	return SessionOf(name, rec)
++}
++
++// SessionOf returns the session that answers from rec, so a test can answer from a cut copy of a recording.
++// A variable rec does not hold reads as unset.
++// A program it does not hold is not on PATH, with an error naming the recording as name.
++func SessionOf(name string, rec Recording) kwinplace.Session {
++	return kwinplace.Session{
++		Getenv: func(key string) string { return rec.Env[key] },
++		LookPath: func(program string) (string, error) {
++			if found, ok := rec.Programs[program]; ok {
++				return found, nil
++			}
++			return "", fmt.Errorf("kdekit: recording %s holds no path for %s", name, program)
++		},
++	}
++}
+diff --git a/internal/testkit/kdekit/recordings_test.go b/internal/testkit/kdekit/recordings_test.go
+new file mode 100644
+index 000000000..75bf3d04f
+--- /dev/null
++++ b/internal/testkit/kdekit/recordings_test.go
+@@ -0,0 +1,53 @@
++// recordings_test.go runs kwinplace's placement checks over every recorded session.
++
++package kdekit_test
++
++import (
++	"maps"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/kdekit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRecordings_PassThePlacementChecks(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	names, err := kdekit.Names()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(names) == 0 {
++		t.Fatal("kdekit.Names() = none; want the package's recordings")
++	}
++	for _, name := range names {
++		t.Run(name, func(t *testing.T) {
++			t.Parallel()
++			rec, err := kdekit.Embedded(name)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if rec.Source.Command == "" || rec.Source.Date == "" || rec.Source.Machine == "" || rec.Source.Plasma == "" || rec.Source.KWin == "" {
++				t.Errorf("source of %s = %+v; want its command, date, machine and Plasma and KWin versions named", name, rec.Source)
++			}
++			if err := kdekit.Session(t, name).PreLaunch(true); err != nil {
++				t.Errorf("Session(%s).PreLaunch(true) = %v; want nil", name, err)
++			}
++
++			noProgram := rec
++			noProgram.Programs = maps.Clone(rec.Programs)
++			delete(noProgram.Programs, "qdbus6")
++			if err := kdekit.SessionOf(name, noProgram).PreLaunch(true); err == nil || !strings.Contains(err.Error(), "qdbus6") {
++				t.Errorf("PreLaunch(true) of %s without qdbus6 = %v; want an error naming it", name, err)
++			}
++			noVariable := rec
++			noVariable.Env = maps.Clone(rec.Env)
++			delete(noVariable.Env, "KDE_SESSION_VERSION")
++			if err := kdekit.SessionOf(name, noVariable).PreLaunch(true); err == nil || !strings.Contains(err.Error(), "KDE_SESSION_VERSION") {
++				t.Errorf("PreLaunch(true) of %s without KDE_SESSION_VERSION = %v; want an error naming it", name, err)
++			}
++		})
++	}
++}
+diff --git a/internal/testkit/kdekit/testdata/neve-plasma6-wayland.json b/internal/testkit/kdekit/testdata/neve-plasma6-wayland.json
+new file mode 100644
+index 000000000..ee11a6760
+--- /dev/null
++++ b/internal/testkit/kdekit/testdata/neve-plasma6-wayland.json
+@@ -0,0 +1,19 @@
++{
++  "source": {
++    "command": "printenv KDE_SESSION_VERSION XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; command -v qdbus6 journalctl kscreen-doctor",
++    "date": "2026-11-29",
++    "machine": "Neve",
++    "plasma": "6.6.6",
++    "kwin": "6.6.6"
++  },
++  "env": {
++    "KDE_SESSION_VERSION": "6",
++    "XDG_CURRENT_DESKTOP": "KDE",
++    "XDG_SESSION_TYPE": "wayland"
++  },
++  "programs": {
++    "qdbus6": "/usr/bin/qdbus6",
++    "journalctl": "/usr/bin/journalctl",
++    "kscreen-doctor": "/usr/bin/kscreen-doctor"
++  }
++}
+diff --git a/internal/testkit/kdekit/testmain_test.go b/internal/testkit/kdekit/testmain_test.go
+new file mode 100644
+index 000000000..716f02928
+--- /dev/null
++++ b/internal/testkit/kdekit/testmain_test.go
+@@ -0,0 +1,14 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main, so their temp files live in the run directory.
++
++package kdekit_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
