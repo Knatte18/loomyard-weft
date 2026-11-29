@@ -482,9 +482,27 @@
       "bracketTranscripts": [
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a1a36427d8d78b449.jsonl"
       ]
+    },
+    "7": {
+      "slug": "integrate-rule",
+      "cards": [
+        "07-integrate-rule",
+        "08-task-patch-discard-rules"
+      ],
+      "cardHashes": {
+        "07-integrate-rule": "45280a0c68f9f3402abd9902ebfa7f5aceef58801e17d9a378675bbe9c73594c",
+        "08-task-patch-discard-rules": "79f781212c5d9ea0c1f7f2fd28458a6efca3699b82c716a6724ba9752ac9cacd"
+      },
+      "startSha": "b4ee9f4fc53ac70009d6132614a98d0b6b0c62f4",
+      "kind": "fork",
+      "spawnedAt": "2026-11-29T10:30:10Z",
+      "sessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 7,
   "masterStrand": "d307df88589ade3695d7325a637caa9d",
   "masterSessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
   "masterEngine": "claude",
