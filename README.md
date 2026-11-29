@@ -138,7 +138,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | T19 | **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | darn · light | landing · Finalize | neve | 3h<br>2h | dobby, tender, batten |
 | T31 | **darn writer asks its parent to run a reported failure test, which the orch never does** | [`darn-asks-parent-for-test-run`](design-darn-asks-parent-for-test-run.md) | darn · light | starting · Worktree-Create | neve | 1h<br>31m | darn, stencil |
 | T32 | **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | darn · light | Darn-Write | neve | 1h<br>31m | config, dobby |
-| T33 | **lym batten overview uses about 29% of a core while it runs** | [`overview-pane-cpu`](design-overview-pane-cpu.md) | darn · light | Darn-Write | neve | 20m<br>19m | batten |
+| T33 | **lym batten overview uses about 29% of a core while it runs** | [`overview-pane-cpu`](design-overview-pane-cpu.md) | darn · light | Darn-Write | neve | 20m<br>20m | batten |
 
 ### Layer A (3)
 
