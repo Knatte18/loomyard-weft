@@ -234,6 +234,33 @@
       "cardShas": [
         "3f764c9aed23c4a96eecb173391d9ead9a8c8b3e"
       ]
+    },
+    "7": {
+      "slug": "vscode-tasks-and-keys",
+      "cards": [
+        "07-vscode-tasks-and-keys"
+      ],
+      "cardHashes": {
+        "07-vscode-tasks-and-keys": "26bf4ab10eb7a217ba600e0f71cf2079605cdf74e17bd622daaa8b913a1375f7"
+      },
+      "startSha": "3f764c9aed23c4a96eecb173391d9ead9a8c8b3e",
+      "kind": "strand",
+      "spawnedAt": "2026-11-29T09:47:46Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-vscode-tasks-and-keys",
+        "status": "done",
+        "head_sha": "5aefb2571f01143adc71ef5278f024674b38be8d",
+        "deviations": [
+          "internal/vscode/config.go",
+          "internal/vscode/config_test.go",
+          "internal/vscode/keybindings.go"
+        ]
+      },
+      "cardShas": [
+        "5aefb2571f01143adc71ef5278f024674b38be8d"
+      ]
     }
   },
   "attempts": [
@@ -296,6 +323,16 @@
       "strandName": "ly:weaver-bench-revised-b4:weaver",
       "outcome": "done",
       "beganAt": "2026-11-29T09:41:20Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b4/_lym/weaver/reports/07-vscode-tasks-and-keys-a1.yaml",
+      "strandGuid": "c598a7497618936bdfaae366619a3cec",
+      "strandName": "ly:weaver-bench-revised-b4:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-29T09:47:46Z"
     }
   ],
   "batchEnds": {
@@ -304,7 +341,8 @@
     "3": "7e54e7f4e9b30ab9fa07cb2876038ff6e5ab1be9",
     "4": "7d049d094f564f36e1810a196b597148e5cb9663",
     "5": "d82ec4a520e2ded33d29e264db2b5bd026ca62b9",
-    "6": "3f764c9aed23c4a96eecb173391d9ead9a8c8b3e"
+    "6": "3f764c9aed23c4a96eecb173391d9ead9a8c8b3e",
+    "7": "5aefb2571f01143adc71ef5278f024674b38be8d"
   },
-  "lastEnd": "3f764c9aed23c4a96eecb173391d9ead9a8c8b3e"
+  "lastEnd": "5aefb2571f01143adc71ef5278f024674b38be8d"
 }

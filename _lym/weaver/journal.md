@@ -80,3 +80,13 @@ boardserve is now wired into lym, so the four temporary testOnlyCodeAllowed entr
 Beyond the card: serve also writes a Run error to stderr (the server log of a spawned server), since its JSON envelope
 goes to a discarded stdout there.
 Still open, in no card's targets: docs/overview.md's line for internal/boardserve describes the HTTP handler alone.
+
+## Batch 07-vscode-tasks-and-keys, attempt 1
+
+Card and batch gates pass (commit 5aefb2571); the TestSpawnScenario steps ran and passed in tier1. tier2 did not run.
+The card gate's comment lint failed once and its cold fixer rewrapped comments only.
+Beyond the card's targets: TestWriteConfigFallsBackToBareName and TestWriteConfigLeavesUndecodableSettingsAlone asserted
+one task, so they now assert both through a new test helper, assertWorktreeTaskShapes (internal/vscode/config_test.go).
+keybindings.go gains a runTaskCommand constant.
+For card 9: beamStartTaskLabel is in internal/vscode/config.go beside the other labels.
+Still open, in no card's targets: docs/overview.md's tree line for internal/boardserve describes the HTTP handler alone.
