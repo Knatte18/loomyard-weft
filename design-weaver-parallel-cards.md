@@ -2,8 +2,6 @@
 
 `weaver-parallel-cards` · Note · enhancement, weaver
 
-Depends on: [`weaver-bench-revised`](design-weaver-bench-revised.md)
-
 ## Seen
 
 With one card per batch, many cards of a plan touch disjoint files and could run at once (operator, 2026-11-28).
