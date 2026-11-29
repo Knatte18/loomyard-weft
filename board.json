@@ -915,29 +915,6 @@
       "profile": "light"
     },
     {
-      "id": 1840,
-      "handle": "T3",
-      "slug": "weaver-batch-profile",
-      "title": "Weaver and Webster each name their batch profile in their own config, and Weaver runs one card per batch on Haiku",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "weaver",
-        "webster",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The batch profile choice moves from batcher.yaml active to weaver.yaml and webster.yaml; Weaver takes identity on a Haiku-led ladder",
-      "body": "## Seen\n\nThe batchifier is its own swappable part, chosen today by the `active` key of `batcher.yaml`.\nWeaver and Webster read that one key: `internal/loomshed` resolves `batcher.Active` for either implementer, and the template's active profile is `wide`.\nThe `wide` estimator models a Webster fork: a start of the Merriam base plus `orientation` (31.4k) plus `batch_growth` (7k) per earlier batch, with a 300k budget and up to 6 cards.\nThe bench of 2026-11-28 (`docs/research/weaver/bench-2026-11-28/report.md`, plan 1) shows Weaver's batch sessions start at 15k and grow to 401k in batch 1, past the budget the estimator meant to hold.\nWebster's forks start at 102k to 112k, so few large batches pay off there; a Weaver session pays no inherited start, and each call re-reads the whole session, so its cost grows with batch length.\n\n## Decision (operator, 2026-11-28)\n\nWhich batch profile an implementer uses is that implementer's config, not the batchifier's:\n\n- `weaver.yaml` and `webster.yaml` each gain a key naming a profile under `batcher.yaml`'s `profiles`;\n- `batcher.yaml` keeps only the profiles, and its `active` key is retired, with the usual retired-key refusal and reconcile;\n- Webster's template names `wide`, Weaver's names `identity`, one card per batch, which needs no estimator to tune.\n\n## Idea\n\nWeaver runs its one-card batches on Haiku (operator, 2026-11-28): `weaver.ladder` led by Haiku, with Sonnet and Opus as the rungs a failed attempt climbs to.\nA detailed plan card keeps a one-card session small, where Haiku is cheap.\nThe bench that measures it is an entry of its own, which waits for this one.\n",
-      "status": "done",
-      "created": "2026-11-28T19:12:09Z",
-      "revised": "2026-11-28T20:49:46Z",
-      "profile": "light"
-    },
-    {
       "id": 1841,
       "handle": "T4",
       "slug": "weaver-bench-revised",
@@ -950,9 +927,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "weaver-batch-profile"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder",
       "body": "## Seen\n\nThe bench of 2026-11-28 (`docs/research/weaver/bench-2026-11-28/report.md`) ran one plan, board-viewer-server, and was ended there on the operator's word.\nWeaver took 114m29s and $11.39 against Webster's 97m20s and $12.28, with batches grown up to 401k on Sonnet.\nWebster forks start at 102k to 112k, which made one card per batch dear there; a Weaver batch session started at about 15k.\nEach Weaver batch is a fresh session that loads the implementer role's skills and the hub's language skills, which a Webster fork inherits.\n\n## Idea\n\nOnce Weaver runs one card per batch on a Haiku-led ladder, bench it again against Webster on the same plan the first bench ran (operator, 2026-11-28).\nHaiku's speed and cost depend much on its effort level; medium is the usual level, high the alternative, and no other level is worth testing (operator, 2026-11-28).\nIn the operator's experience Haiku needs more attempts and iterations than Sonnet, and with them more time and tokens (operator, 2026-11-28).\nA Haiku implementer is fair in cost as long as its sessions stay mostly under 100k context (operator, 2026-11-28).\n\nRun it as darn docs, capped at one plan, one Webster run and three Weaver runs, no repeats.\nThe three Weaver runs all use the `identity` batch profile, one card per batch, and differ only in the ladder's first rung:\n`haiku[medium]`, `haiku[high]` and `sonnet[medium]`.\nThe `sonnet[medium]` run separates the effect of one card per batch from the effect of the model.\n\n## Report\n\nBeside the first bench's numbers, report for each run:\n\n- wall time and dollars;\n- review findings;\n- per card: attempts, ladder climbs, turns and gate runs;\n- per batch: start context, the tokens its skill loads cost, peak context, and the tokens spent reading code, so code read again across batches shows;\n- how many Haiku batches passed 100k context, and what they cost against those under it.\n",

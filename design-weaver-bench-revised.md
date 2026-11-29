@@ -2,8 +2,6 @@
 
 `weaver-bench-revised` · Task · research, weaver, webster · starting · Worktree-Create
 
-Depends on: [`weaver-batch-profile`](design-weaver-batch-profile.md)
-
 ## Seen
 
 The bench of 2026-11-28 (`docs/research/weaver/bench-2026-11-28/report.md`) ran one plan, board-viewer-server, and was ended there on the operator's word.
