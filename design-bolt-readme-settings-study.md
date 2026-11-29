@@ -1,6 +1,6 @@
 # Study: which hub and beam settings the Bolt README should show
 
-`bolt-readme-settings-study` · Task · research, board, config · running · Friction-Reflect
+`bolt-readme-settings-study` · Task · research, board, config · done
 
 ## Seen (operator, 2026-11-29)
 
