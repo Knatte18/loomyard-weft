@@ -1,0 +1,731 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 282e02b51..4957908f8 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -686,6 +686,9 @@ User-facing modules each get one `lym <module>` namespace:
+   and once per edit loop, one file edited back to content it held earlier `shuttle.edit_loop_edits` times within `shuttle.edit_loop_window_s`,
+   and an interactive run is answered in its pane;
+   a line typed into a run's pane goes through `lym creel post`, `lym creel inject` or `lym creel interrupt`, never a shuttle verb.
++  A run whose spec sets a deadline notice, which has a lead time, also notifies its parent when the run deadline is that lead away,
++  and types one line into its session asking it to commit and write down its state;
++  a deadline that then moves out by more than the lead is warned about again.
+   Background work is read off the Stop payload's `background_tasks` first, with the transcript as the fallback when the payload carries no list;
+   a turn end with outstanding work is waiting, not held, unless its only outstanding work is non-awaited shells, which a gated run holds at once with an output file missing, a gated run with every output file present counts done once they pass the shell wait bound after telling the agent to read them,
+   and an ungated run holds once they pass the shell wait bound.
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 374230bf7..1ec8e5532 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -214,7 +214,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 	t.Parallel()
+ 	wantLocalKeys := map[string][]string{
+ 		"agents":   {"efforts"},
+-		"darn":     {"gate_fixer", "report_dir", "verify_attempts", "verify_budget_min", "writer", "writer_timeout_min"},
++		"darn":     {"gate_fixer", "report_dir", "verify_attempts", "verify_budget_min", "writer", "writer_timeout_min", "writer_timeout_notice_min"},
+ 		"drift":    {"enabled", "expect_model", "judge_ask_parent", "judge_interactive", "judge_model", "judge_parent_timeout_min", "scope"},
+ 		"hardener": {"concurrency", "fixer", "hard_max_bounces", "judge", "live_attempts", "llm_driving", "max_bounces", "packages", "reviewer", "seed", "verify_attempts"},
+ 		"ide":      {"open_files", "render_markdown"},
+diff --git a/internal/darnengine/config.go b/internal/darnengine/config.go
+index af94ed6b5..50e96e926 100644
+--- a/internal/darnengine/config.go
++++ b/internal/darnengine/config.go
+@@ -39,6 +39,10 @@ type Config struct {
+ 	Writer string `yaml:"writer"`
+ 	// WriterTimeoutMin is the writer session's wall-clock budget in minutes.
+ 	WriterTimeoutMin int `yaml:"writer_timeout_min"`
++	// WriterTimeoutNoticeMin is the lead of the timeout warning, in minutes before that budget runs out.
++	// The warning goes to the writer's session and the run's parent.
++	// 0 turns the warning off, and a lead at or past the budget warns as the session starts.
++	WriterTimeoutNoticeMin int `yaml:"writer_timeout_notice_min"`
+ 	// VerifyAttempts caps the re-prompts of a verify gate, the writer's or a Code-Review fix round's, before the run halts.
+ 	VerifyAttempts int `yaml:"verify_attempts"`
+ 	// VerifyBudgetMin is how many minutes a verify gate may run from its first check before the run's parent gets a notice.
+@@ -68,13 +72,14 @@ func ConfigOpenMaps() []string {
+ // They are closed to the local layer, so a local file that still sets one is refused with the shed way forward.
+ func ConfigSpec() configengine.Spec {
+ 	categories := map[string]configengine.Category{
+-		"writer":             configengine.CategoryNone,
+-		"writer_timeout_min": configengine.CategoryNone,
+-		"verify_attempts":    configengine.CategoryNone,
+-		"verify_budget_min":  configengine.CategoryNone,
+-		"gate_fixer":         configengine.CategoryNone,
+-		"report_dir":         configengine.CategoryNone,
+-		"tree_scope":         configengine.CategoryGuard,
++		"writer":                    configengine.CategoryNone,
++		"writer_timeout_min":        configengine.CategoryNone,
++		"writer_timeout_notice_min": configengine.CategoryNone,
++		"verify_attempts":           configengine.CategoryNone,
++		"verify_budget_min":         configengine.CategoryNone,
++		"gate_fixer":                configengine.CategoryNone,
++		"report_dir":                configengine.CategoryNone,
++		"tree_scope":                configengine.CategoryGuard,
+ 	}
+ 	retired := map[string]configengine.Category{
+ 		"verify":            configengine.CategoryExecutable,
+@@ -109,6 +114,7 @@ const shedOnlyKeyWayForward = "remove the key from the refused local file, profi
+ 
+ // LoadConfig loads and unmarshals the darn module's configuration strictly through the hub-wide layer stack under dirs.
+ // It validates the darn.writer key's model-spec grammar at load time and leaves darn.verify_attempts to its reader.
++// It refuses a negative darn.writer_timeout_notice_min.
+ // It refuses a darn.report_dir that leaves the worktree or has a records directory in its path.
+ // It returns a darn.report_dir it keeps in clean slash form.
+ // It returns darn.tree_scope keyed by trimmed tree path.
+@@ -133,6 +139,10 @@ func LoadConfig(dirs configengine.Dirs, module string) (Config, error) {
+ 		return Config{}, fmt.Errorf("config key %q: %w", keyName(writerKey), err)
+ 	}
+ 
++	if cfg.WriterTimeoutNoticeMin < 0 {
++		return Config{}, fmt.Errorf("config key %q: %d minutes is negative; set a lead in minutes with \"lym config darn\", or 0 to turn the warning off", keyName(writerTimeoutNoticeMinKey), cfg.WriterTimeoutNoticeMin)
++	}
++
+ 	// An empty darn.gate_fixer turns the fixer off and must load cleanly.
+ 	if cfg.GateFixer != "" {
+ 		if _, err := modelspec.Parse(cfg.GateFixer); err != nil {
+diff --git a/internal/darnengine/config_test.go b/internal/darnengine/config_test.go
+index a8b41224d..f7ce5ee7d 100644
+--- a/internal/darnengine/config_test.go
++++ b/internal/darnengine/config_test.go
+@@ -34,7 +34,7 @@ func seedDarnConfig(t *testing.T, baseDir, contents string) {
+ // templateConfig returns the Config the embedded template loads as, changed by mutate.
+ func templateConfig(mutate func(*Config)) Config {
+ 	cfg := Config{
+-		Writer: "opus[medium]", WriterTimeoutMin: 180, VerifyAttempts: 3, VerifyBudgetMin: 30, GateFixer: "sonnet[medium]",
++		Writer: "opus[medium]", WriterTimeoutMin: 180, WriterTimeoutNoticeMin: 15, VerifyAttempts: 3, VerifyBudgetMin: 30, GateFixer: "sonnet[medium]",
+ 		TreeScope: map[string]string{},
+ 	}
+ 	mutate(&cfg)
+@@ -98,6 +98,21 @@ func TestLoadConfig(t *testing.T) {
+ 			contents: strings.Replace(ConfigTemplate(), "writer: opus[medium]", "writer: \"opus[medium\"", 1),
+ 			wantErr:  []string{"writer"},
+ 		},
++		{
++			name: "a zero writer_timeout_notice_min loads the warning off", seed: true,
++			contents: strings.Replace(ConfigTemplate(), "writer_timeout_notice_min: 15", "writer_timeout_notice_min: 0", 1),
++			want:     templateConfig(func(c *Config) { c.WriterTimeoutNoticeMin = 0 }),
++		},
++		{
++			name: "a writer_timeout_notice_min past writer_timeout_min loads", seed: true,
++			contents: strings.Replace(ConfigTemplate(), "writer_timeout_notice_min: 15", "writer_timeout_notice_min: 200", 1),
++			want:     templateConfig(func(c *Config) { c.WriterTimeoutNoticeMin = 200 }),
++		},
++		{
++			name: "a negative writer_timeout_notice_min is refused", seed: true,
++			contents: strings.Replace(ConfigTemplate(), "writer_timeout_notice_min: 15", "writer_timeout_notice_min: -1", 1),
++			wantErr:  []string{`"darn.writer_timeout_notice_min"`, "-1 minutes", `"lym config darn"`},
++		},
+ 		{
+ 			name: "an empty gate_fixer loads the fixer off", seed: true,
+ 			contents: strings.Replace(ConfigTemplate(), "gate_fixer: sonnet[medium]", "gate_fixer: \"\"", 1),
+diff --git a/internal/darnengine/doc.go b/internal/darnengine/doc.go
+index 8cb9e5423..215fabf47 100644
+--- a/internal/darnengine/doc.go
++++ b/internal/darnengine/doc.go
+@@ -23,6 +23,10 @@
+ //
+ // DarnTable composes the darn writer session as a one-seat seat table from a DarnInputs, the Config and a model registry.
+ // The session is non-interactive and carries the change description as its one output file.
++// The warning comes `darn.writer_timeout_notice_min` minutes before `darn.writer_timeout_min` runs out.
++// The session is then told to hand its work over, and the run's parent gets one notice.
++// A pause or machine sleep that moves the deadline out by more than the lead has both warnings given again.
++// LoadConfig refuses a negative lead.
+ // DarnTable refuses an empty required field by name and a writer model-spec the registry cannot resolve.
+ //
+ // The package is told every path it reads and imports no resolver.
+diff --git a/internal/darnengine/keynames.go b/internal/darnengine/keynames.go
+index 73b09e18a..ec191a306 100644
+--- a/internal/darnengine/keynames.go
++++ b/internal/darnengine/keynames.go
+@@ -6,10 +6,12 @@ import "github.com/Knatte18/loomyard/internal/configengine"
+ 
+ // The darn.yaml key paths that messages cite.
+ const (
+-	writerKey    = "writer"
+-	gateFixerKey = "gate_fixer"
+-	reportDirKey = "report_dir"
+-	treeScopeKey = "tree_scope"
++	writerKey                 = "writer"
++	writerTimeoutMinKey       = "writer_timeout_min"
++	writerTimeoutNoticeMinKey = "writer_timeout_notice_min"
++	gateFixerKey              = "gate_fixer"
++	reportDirKey              = "report_dir"
++	treeScopeKey              = "tree_scope"
+ )
+ 
+ // keyName returns the full name of the darn.yaml key at path.
+diff --git a/internal/darnengine/spec.go b/internal/darnengine/spec.go
+index 73551e460..ea366a1ee 100644
+--- a/internal/darnengine/spec.go
++++ b/internal/darnengine/spec.go
+@@ -83,6 +83,8 @@ type DarnInputs struct {
+ // An empty required field of in is refused by name, and cfg.Writer is resolved against reg.
+ // The lead is non-interactive, carries the change description as its one output file,
+ // and the table runs for cfg.WriterTimeoutMin minutes.
++// The writer and the run's parent are warned cfg.WriterTimeoutNoticeMin minutes before that runs out.
++// The parent's notice names darn.writer_timeout_min.
+ // The table's values are the stencil's markers,
+ // and the seat engine renders the parent and edit directives from its geometry.
+ // The table carries no gate; the producer entry sets it.
+@@ -148,6 +150,10 @@ func DarnTable(in DarnInputs, cfg Config, reg modelspec.Registry) (seatengine.Ta
+ 		RolePrefix: darnRole,
+ 		Segment:    segmentcolor.Darn,
+ 		Timeout:    time.Duration(cfg.WriterTimeoutMin) * time.Minute,
++		DeadlineNotice: shuttleengine.DeadlineNotice{
++			Lead:     time.Duration(cfg.WriterTimeoutNoticeMin) * time.Minute,
++			LimitKey: keyName(writerTimeoutMinKey),
++		},
+ 		Values: map[string]string{
+ 			"slug":                       in.Slug,
+ 			"description_path":           in.DescriptionPath,
+diff --git a/internal/darnengine/spec_test.go b/internal/darnengine/spec_test.go
+index 6f72cbc1b..db6d28193 100644
+--- a/internal/darnengine/spec_test.go
++++ b/internal/darnengine/spec_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -105,7 +106,7 @@ func TestDarnSpec(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	cfg := Config{Writer: "opus[effort=high]", WriterTimeoutMin: 45}
++	cfg := Config{Writer: "opus[effort=high]", WriterTimeoutMin: 45, WriterTimeoutNoticeMin: 10}
+ 	tests := []struct {
+ 		name      string
+ 		configure func(in *DarnInputs)
+@@ -230,6 +231,9 @@ func TestDarnSpec(t *testing.T) {
+ 			if table.Timeout != 45*time.Minute {
+ 				t.Errorf("table timeout = %s; want 45m0s", table.Timeout)
+ 			}
++			if want := (shuttleengine.DeadlineNotice{Lead: 10 * time.Minute, LimitKey: "darn.writer_timeout_min"}); table.DeadlineNotice != want {
++				t.Errorf("table deadline notice = %+v; want %+v", table.DeadlineNotice, want)
++			}
+ 			if table.Interactive || lead.ForkSubagents {
+ 				t.Errorf("table interactive %v and lead fork %v; want both false", table.Interactive, lead.ForkSubagents)
+ 			}
+diff --git a/internal/darnengine/template.yaml b/internal/darnengine/template.yaml
+index 2ec6a2d98..0bff275af 100644
+--- a/internal/darnengine/template.yaml
++++ b/internal/darnengine/template.yaml
+@@ -1,5 +1,6 @@
+ writer: opus[medium]  # model-spec for the darn writer's session, which reads the board entry, edits, tests and commits (see contracts/specs/llm-model-spec.md)
+ writer_timeout_min: 180  # minutes the darn writer's shuttle run is allowed to run
++writer_timeout_notice_min: 15  # minutes before writer_timeout_min runs out that the darn writer's session is told to commit and write down its state, and the run's parent gets one notice, both again after a pause or machine sleep that moves the timeout out by more than this lead; a lead at or past writer_timeout_min warns as the session starts, and 0 turns both off
+ verify_attempts: 3  # how many times a verify gate, the writer's or a Code-Review fix round's, re-prompts its session with the failing findings before it halts the run for the parent
+ verify_budget_min: 30  # minutes a verify gate, the writer's or a Code-Review fix round's, may run from its first check before the run's parent gets one notice naming its failures so far; the attempts go on, and 0 turns the notice off
+ gate_fixer: sonnet[medium]  # model-spec for the cold fixer of Darn-Write's verify gate, which clears a failing gate's mechanical findings before the writer hears of them; empty turns the fixer off
+diff --git a/internal/seatengine/doc.go b/internal/seatengine/doc.go
+index 482b79c47..f840727e2 100644
+--- a/internal/seatengine/doc.go
++++ b/internal/seatengine/doc.go
+@@ -41,6 +41,8 @@
+ // A required advisor that fails to start ends the step.
+ // A seat whose strand took a different name than expected is stopped and reported as a start error.
+ // The chair is told in one line when each advisor is up or did not start.
++// A table's DeadlineNotice warns the chair's session and the run's parent before the chair's deadline;
++// no advisor gets one.
+ //
+ // # The notice sender
+ //
+diff --git a/internal/seatengine/prompt.go b/internal/seatengine/prompt.go
+index 09c877d62..b06913b74 100644
+--- a/internal/seatengine/prompt.go
++++ b/internal/seatengine/prompt.go
+@@ -232,6 +232,7 @@ func composeSeatPrompt(geom Geometry, table Table, seat Seat, values map[string]
+ // Only the chair is interactive.
+ // Every seat after the lead keeps its pane and holds its turn end quietly unless it is a required advisor.
+ // A seat's own Timeout, when non-zero, bounds its run in place of the table's.
++// Only the chair carries the table's DeadlineNotice.
+ // Every seat of a table declares the own-window anchor with the table's window group and seat count.
+ // The seat's gate rides the start call, not the spec.
+ func seatSpec(table Table, seat Seat, prompt, promptEngine string) shuttleengine.Spec {
+@@ -240,23 +241,28 @@ func seatSpec(table Table, seat Seat, prompt, promptEngine string) shuttleengine
+ 	if seat.Timeout != 0 {
+ 		timeout = seat.Timeout
+ 	}
++	var deadlineNotice shuttleengine.DeadlineNotice
++	if isChair {
++		deadlineNotice = table.DeadlineNotice
++	}
+ 	return shuttleengine.Spec{
+-		Prompt:        prompt,
+-		PromptEngine:  promptEngine,
+-		OutputFiles:   slices.Clone(seat.Outputs),
+-		ModelChoice:   seat.ModelChoice,
+-		ForkSubagents: seat.ForkSubagents,
+-		Requires:      slices.Clone(seat.Requires),
+-		Interactive:   isChair && table.Interactive,
+-		QuietHold:     !isChair && !seat.Required,
+-		KeepPane:      !isChair,
+-		Segment:       table.Segment,
+-		Role:          SeatRole(table.RolePrefix, seat.Name),
+-		Round:         table.Round,
+-		Timeout:       timeout,
+-		ConfigRole:    seat.ConfigRole,
+-		Skills:        slices.Clone(seat.Skills),
+-		Display:       render.Display{Anchor: render.AnchorOwnWindow, Window: tableWindow(table), WindowSize: len(table.Seats)},
++		Prompt:         prompt,
++		PromptEngine:   promptEngine,
++		OutputFiles:    slices.Clone(seat.Outputs),
++		ModelChoice:    seat.ModelChoice,
++		ForkSubagents:  seat.ForkSubagents,
++		Requires:       slices.Clone(seat.Requires),
++		Interactive:    isChair && table.Interactive,
++		QuietHold:      !isChair && !seat.Required,
++		KeepPane:       !isChair,
++		Segment:        table.Segment,
++		Role:           SeatRole(table.RolePrefix, seat.Name),
++		Round:          table.Round,
++		Timeout:        timeout,
++		DeadlineNotice: deadlineNotice,
++		ConfigRole:     seat.ConfigRole,
++		Skills:         slices.Clone(seat.Skills),
++		Display:        render.Display{Anchor: render.AnchorOwnWindow, Window: tableWindow(table), WindowSize: len(table.Seats)},
+ 	}
+ }
+ 
+diff --git a/internal/seatengine/prompt_test.go b/internal/seatengine/prompt_test.go
+index 800afa8f8..879be00d5 100644
+--- a/internal/seatengine/prompt_test.go
++++ b/internal/seatengine/prompt_test.go
+@@ -139,6 +139,7 @@ func TestSeatPrompts_ValuesPromptsAndSpecs(t *testing.T) {
+ 
+ 	table.Round = "r7"
+ 	table.Seats[1].ForkSubagents = true
++	table.DeadlineNotice = shuttleengine.DeadlineNotice{Lead: time.Minute, LimitKey: "step.timeout_min"}
+ 	chairSpec := seatSpec(table, table.Seats[0], chairPrompt, "claude")
+ 	if chairSpec.Prompt != chairPrompt || chairSpec.PromptEngine != "claude" || !slices.Equal(chairSpec.OutputFiles, []string{"/w/out.md"}) {
+ 		t.Errorf("chair spec prompt/prompt engine/outputs = %q / %q / %v, want the prompt, its engine and the chair's outputs", chairSpec.Prompt, chairSpec.PromptEngine, chairSpec.OutputFiles)
+@@ -154,6 +155,9 @@ func TestSeatPrompts_ValuesPromptsAndSpecs(t *testing.T) {
+ 	}
+ 
+ 	advisorSpec := seatSpec(table, table.Seats[1], advisorPrompt, "claude")
++	if chairSpec.DeadlineNotice != table.DeadlineNotice || advisorSpec.DeadlineNotice != (shuttleengine.DeadlineNotice{}) {
++		t.Errorf("spec DeadlineNotice = chair %+v, advisor %+v; want the table's on the chair alone", chairSpec.DeadlineNotice, advisorSpec.DeadlineNotice)
++	}
+ 	if chairSpec.ForkSubagents || !advisorSpec.ForkSubagents || chairSpec.Round != "r7" || advisorSpec.Round != "r7" {
+ 		t.Errorf("spec ForkSubagents/Round = chair %v/%q, advisor %v/%q, want the seat's flag and the table's round", chairSpec.ForkSubagents, chairSpec.Round, advisorSpec.ForkSubagents, advisorSpec.Round)
+ 	}
+diff --git a/internal/seatengine/table.go b/internal/seatengine/table.go
+index 74b0008c4..6ab8c7848 100644
+--- a/internal/seatengine/table.go
++++ b/internal/seatengine/table.go
+@@ -180,6 +180,9 @@ type Table struct {
+ 	Round string
+ 	// Timeout bounds every seat's run, except a seat that sets its own Timeout, which overrides it.
+ 	Timeout time.Duration
++	// DeadlineNotice warns the lead's session and the run's parent before the lead's deadline; its zero value is off.
++	// No later seat carries it.
++	DeadlineNotice shuttleengine.DeadlineNotice
+ 	// Interactive makes the chair's session interactive; advisors never are.
+ 	Interactive bool
+ 	// Values are stencil marker values every seat shares; a name may not be reserved and a value may not be blank.
+diff --git a/internal/shuttleengine/deadline.go b/internal/shuttleengine/deadline.go
+new file mode 100644
+index 000000000..b1d6fa60c
+--- /dev/null
++++ b/internal/shuttleengine/deadline.go
+@@ -0,0 +1,115 @@
++// deadline.go holds the deadline notice of a run's wait loop:
++// once the run deadline is near, the parent gets one notice,
++// and the session gets one typed line asking it to hand its work over.
++// A deadline that later moves far out is warned about again.
++
++package shuttleengine
++
++import (
++	"cmp"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// deadlineLineRetry is the least spacing between two attempts at the deadline line a session did not take.
++// Each attempt may wait out the send-ready window, so a tighter spacing would hold off the wait loop's other checks.
++const deadlineLineRetry = 30 * time.Second
++
++// DeadlineNotice asks a run to warn its session and its parent before its deadline stops it.
++// Its zero value is off.
++type DeadlineNotice struct {
++	// Lead is how long before the run deadline the warnings go out; zero turns them off.
++	Lead time.Duration
++	// LimitKey is the full name of the config key that sets the run's time limit, which the parent's notice names.
++	// Empty names no key.
++	LimitKey string
++}
++
++// deadlineWatch is the in-memory state of a run's deadline notice in one Wait.
++type deadlineWatch struct {
++	// noticed is true once the parent's notice was sent, or skipped for a runner with no notifier.
++	noticed bool
++	// typed is true once the session took the deadline line.
++	typed bool
++	// lastTry is the run clock's time the last attempt at the line ended; zero before the first.
++	lastTry time.Time
++	// warnedFor is the run deadline the warnings began for; zero before them.
++	warnedFor time.Time
++}
++
++// deadlineParentNotice builds the single-line notice for the parent about the agent named strandName.
++// The notice says that the agent is stopped in left, when its limit runs out.
++// A non-empty limitKey is named as the setting that gives the fresh session of a resumed step more time.
++func deadlineParentNotice(strandName string, left, limit time.Duration, limitKey string) string {
++	notice := fmt.Sprintf("Shuttle notice: Agent %s reaches its %s time limit in %s and is then stopped with any work still in flight; "+
++		"it is told to commit its work and write down its state now.", strandName, limit, left)
++	if limitKey == "" {
++		return notice
++	}
++	return notice + fmt.Sprintf(" The running session keeps its limit; raise %s before the stopped step is resumed to give the fresh session more time.", limitKey)
++}
++
++// deadlineSessionLine returns the one line that tells the session it is stopped at the time stopAt.
++// It names a clock time, so a line the session takes late still reads true.
++// The line asks the session to leave its work where a fresh session can take it over.
++func deadlineSessionLine(stopAt time.Time) string {
++	return fmt.Sprintf("[lym] This session is stopped at %s, when its time limit runs out, with whatever work is then still in flight. "+
++		"Before then, commit the work that is done and write down the state of what still runs, such as each background shell and what it waits on, "+
++		"where a fresh session that takes this work over will read it.", stopAt.Format("15:04:05 MST"))
++}
++
++// watchDeadline advances the deadline notice one tick.
++// It acts once the run deadline is Spec.DeadlineNotice.Lead away or nearer.
++// The parent gets one notice, and the session gets deadlineSessionLine typed through the gated send.
++// A line the session does not take is tried again on a later tick, until the deadline.
++// Each new attempt comes at least deadlineLineRetry after the last one ended.
++// It does nothing while a pause covers the run, since the pause moves the deadline out.
++// A deadline moved out by more than the lead since the warnings began starts both warnings over.
++// A runner with no notifier skips the parent's notice, and a notifier error is only logged.
++// It never stops the session and never changes the run's outcome.
++func (run *Run) watchDeadline() {
++	watch := &run.deadlineNotice
++	lead := run.spec.DeadlineNotice.Lead
++	if lead <= 0 || run.covered {
++		return
++	}
++	if watch.noticed && run.deadline.Sub(watch.warnedFor) > lead {
++		*watch = deadlineWatch{}
++	}
++	if watch.typed {
++		return
++	}
++	now := run.clock.Now()
++	left := run.deadline.Sub(now)
++	if left > lead || left <= 0 {
++		return
++	}
++	// The line's clock time is counted from now with the same difference that stops the run.
++	// After a machine sleep the wall reading of run.deadline can lie earlier than that stop.
++	stopAt := now.Add(left)
++	left = left.Round(time.Second)
++	if !watch.noticed {
++		watch.noticed = true
++		watch.warnedFor = run.deadline
++		if notify := run.runner.notifier; notify != nil {
++			strandName := cmp.Or(run.state.StrandName, run.state.StrandGUID)
++			if err := notify(deadlineParentNotice(strandName, left, run.spec.Timeout, run.spec.DeadlineNotice.LimitKey)); err != nil {
++				logger.Warn("shuttle: deadline notice failed", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "error", err)
++			}
++		}
++	}
++	if !watch.lastTry.IsZero() && now.Sub(watch.lastTry) < deadlineLineRetry {
++		return
++	}
++	err := run.sendWithin(deadlineSessionLine(stopAt))
++	// The send can wait out the whole send-ready window, so the spacing counts from its end.
++	watch.lastTry = run.clock.Now()
++	if err != nil {
++		logger.Info("shuttle: deadline line not sent, retrying on a later tick", "strandGUID", run.state.StrandGUID, "error", err)
++		return
++	}
++	watch.typed = true
++	logger.Info("shuttle: told the agent its deadline is near", "strandGUID", run.state.StrandGUID, "left", left)
++}
+diff --git a/internal/shuttleengine/deadline_test.go b/internal/shuttleengine/deadline_test.go
+new file mode 100644
+index 000000000..b62343215
+--- /dev/null
++++ b/internal/shuttleengine/deadline_test.go
+@@ -0,0 +1,216 @@
++// deadline_test.go covers the warnings Wait gives once a run's deadline is near:
++// the parent's notice and the line typed into the session.
++
++package shuttleengine
++
++import (
++	"errors"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// typedPaneReed is a fakeReed whose pane shows every line typed into it, so each send is confirmed.
++// It records the elapsed run time and the text of each deadline line typed.
++type typedPaneReed struct {
++	*fakeReed
++	elapsed func() time.Duration
++	pane    string
++	typedAt []time.Duration
++	typed   []string
++}
++
++func (r *typedPaneReed) SendText(guid, text string, submit bool) error {
++	r.pane += "\n" + text
++	if strings.HasPrefix(text, "[lym] This session is stopped ") {
++		r.typedAt = append(r.typedAt, r.elapsed())
++		r.typed = append(r.typed, text)
++	}
++	return r.fakeReed.SendText(guid, text, submit)
++}
++
++func (r *typedPaneReed) CapturePane(string) (string, error) { return r.pane, nil }
++
++// TestWait_DeadlineNotice pins when the deadline warnings go out and what they name.
++// The run starts at 12:00:00 UTC with its deadline five minutes out, and the run clock moves dialogTick per sleep.
++// stubInputSleep swaps a package variable, so neither the test nor its rows run in parallel.
++func TestWait_DeadlineNotice(t *testing.T) {
++	tiergate.Require(t, 0)
++	const strandName = "lym:slug:writer"
++	const limitKey = "step.timeout_min"
++	const timeout = 5 * time.Minute
++	tests := []struct {
++		name        string
++		lead        time.Duration
++		noNotifier  bool
++		notifierErr bool
++		noLimitKey  bool
++		// busyPolls is how many idle-wait readings find the operator active in the pane before it reads idle.
++		busyPolls int
++		// pausedUntil has a pause cover the run from its start until that elapsed time; zero is no pause.
++		pausedUntil time.Duration
++		// The machine sleeps for sleepFor at the elapsed time sleepAt.
++		sleepAt, sleepFor time.Duration
++		// wantNoticeAt is the elapsed time of each deadline notice, and wantLeft the time left each names.
++		wantNoticeAt []time.Duration
++		wantLeft     []time.Duration
++		wantRaise    bool
++		// wantTypedAt is the elapsed time of each typed deadline line, and wantStopAt the clock time each names.
++		wantTypedAt []time.Duration
++		wantStopAt  []string
++	}{
++		{
++			name: "both warnings go out once, at the first tick the deadline is the lead away", lead: time.Minute,
++			wantNoticeAt: []time.Duration{4 * time.Minute}, wantLeft: []time.Duration{time.Minute}, wantRaise: true,
++			wantTypedAt: []time.Duration{4 * time.Minute}, wantStopAt: []string{"12:05:00 UTC"},
++		},
++		{
++			name: "a lead longer than the time left warns at the first tick", lead: 10 * time.Minute,
++			wantNoticeAt: []time.Duration{0}, wantLeft: []time.Duration{timeout}, wantRaise: true,
++			wantTypedAt: []time.Duration{0}, wantStopAt: []string{"12:05:00 UTC"},
++		},
++		{
++			name: "a runner with no notifier still types the line", lead: time.Minute, noNotifier: true,
++			wantTypedAt: []time.Duration{4 * time.Minute}, wantStopAt: []string{"12:05:00 UTC"},
++		},
++		{
++			name: "a failing notifier still has the line typed", lead: time.Minute, notifierErr: true,
++			wantNoticeAt: []time.Duration{4 * time.Minute}, wantLeft: []time.Duration{time.Minute}, wantRaise: true,
++			wantTypedAt: []time.Duration{4 * time.Minute}, wantStopAt: []string{"12:05:00 UTC"},
++		},
++		{
++			name: "a notice with no limit key names no setting to raise", lead: time.Minute, noLimitKey: true,
++			wantNoticeAt: []time.Duration{4 * time.Minute}, wantLeft: []time.Duration{time.Minute},
++			wantTypedAt: []time.Duration{4 * time.Minute}, wantStopAt: []string{"12:05:00 UTC"},
++		},
++		{name: "a zero lead warns neither", lead: 0},
++		{
++			// The first attempt waits out the 60s send-ready window, in thirteen readings, and ends at 3m.
++			name: "a line a busy session does not take is tried again 30s after the attempt ended", lead: 3 * time.Minute, busyPolls: 13,
++			wantNoticeAt: []time.Duration{2 * time.Minute}, wantLeft: []time.Duration{3 * time.Minute}, wantRaise: true,
++			wantTypedAt: []time.Duration{3*time.Minute + 30*time.Second}, wantStopAt: []string{"12:05:00 UTC"},
++		},
++		{
++			name: "a pause defers both warnings, which name the moved deadline", lead: 10 * time.Minute, pausedUntil: time.Minute,
++			wantNoticeAt: []time.Duration{time.Minute}, wantLeft: []time.Duration{timeout}, wantRaise: true,
++			wantTypedAt: []time.Duration{time.Minute}, wantStopAt: []string{"12:06:00 UTC"},
++		},
++		{
++			name: "a deadline moved out by more than the lead after the line is warned about again", lead: time.Minute,
++			sleepAt: 4*time.Minute + 10*time.Second, sleepFor: 2 * time.Minute,
++			wantNoticeAt: []time.Duration{4 * time.Minute, 6*time.Minute + 10*time.Second},
++			wantLeft:     []time.Duration{time.Minute, 50 * time.Second}, wantRaise: true,
++			wantTypedAt: []time.Duration{4 * time.Minute, 6*time.Minute + 10*time.Second},
++			wantStopAt:  []string{"12:05:00 UTC", "12:07:00 UTC"},
++		},
++		{
++			name: "a deadline moved out before the session takes the line is warned about again", lead: 3 * time.Minute, busyPolls: 13,
++			sleepAt: 3*time.Minute + 5*time.Second, sleepFor: 4 * time.Minute,
++			wantNoticeAt: []time.Duration{2 * time.Minute, 7*time.Minute + 5*time.Second},
++			wantLeft:     []time.Duration{3 * time.Minute, time.Minute + 55*time.Second}, wantRaise: true,
++			wantTypedAt: []time.Duration{7*time.Minute + 5*time.Second}, wantStopAt: []string{"12:09:00 UTC"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			runDir := t.TempDir()
++			start := time.Date(2030, 1, 1, 12, 0, 0, 0, time.UTC)
++			fc := newFakeClock(start)
++			elapsed := func() time.Duration { return fc.Now().Sub(start) }
++			resume := func(time.Time) {}
++			step := func() {
++				if tt.pausedUntil > 0 && elapsed() == tt.pausedUntil {
++					resume(fc.Now())
++				}
++				if tt.sleepFor > 0 && elapsed() == tt.sleepAt {
++					fc.asleep(tt.sleepFor)
++				}
++			}
++			// One step per sleep, for longer than any row's last scripted time.
++			clk := &jumpStepClock{multiStepClock: &multiStepClock{fakeClock: fc, steps: slices.Repeat([]func(){step}, 100)}, jump: dialogTick}
++
++			active := append(slices.Repeat([]bool{true}, tt.busyPolls), false)
++			reed := &typedPaneReed{
++				fakeReed: &fakeReed{StatusQueue: liveStrandStatus(true), ActiveQueue: active},
++				elapsed:  elapsed,
++				pane:     "IDLE",
++			}
++			// An engine with an idle-session reading, so a send into a busy session waits out the send-ready window.
++			engine := &idleEngine{sessionFakeEngine{waitingEngine: waitingEngine{fakeEngine: fakeEngine{StartupScript: []StartupState{StartupReady}}}}}
++			fx := newFixture(t, reed, engine, withConfig(gateConfig), withClock(clk))
++			stubInputSleep(t)
++			if tt.pausedUntil > 0 {
++				geometry, resumeCoverage := coverHub(t, start)
++				fx.Runner.SetPause(geometry)
++				resume = resumeCoverage
++			}
++			spec := Spec{
++				OutputFiles:    []string{filepath.Join(runDir, "out.md")},
++				Timeout:        timeout,
++				DeadlineNotice: DeadlineNotice{Lead: tt.lead, LimitKey: limitKey},
++			}
++			if tt.noLimitKey {
++				spec.DeadlineNotice.LimitKey = ""
++			}
++			run := fx.newRun(spec,
++				withRunState(RunState{StrandGUID: "strand-1", StrandName: strandName, SessionID: "session-1", Started: true}),
++				withRunEvents(""),
++				withRunClock(clk, start.Add(timeout)))
++
++			var notices []string
++			var noticeAt []time.Duration
++			if !tt.noNotifier {
++				fx.Runner.SetNotifier(func(line string) error {
++					if strings.Contains(line, "time limit in") {
++						notices = append(notices, line)
++						noticeAt = append(noticeAt, elapsed())
++					}
++					if tt.notifierErr {
++						return errors.New("mail refused")
++					}
++					return nil
++				})
++			}
++			result, err := run.Wait()
++			if err != nil {
++				t.Fatalf("Wait() error: %v", err)
++			}
++			if result.Outcome != OutcomeTimeout {
++				t.Errorf("outcome = %q, want %q: a deadline warning stops no session and changes no outcome", result.Outcome, OutcomeTimeout)
++			}
++
++			if !slices.Equal(noticeAt, tt.wantNoticeAt) {
++				t.Fatalf("deadline notices at %v = %q, want them at %v", noticeAt, notices, tt.wantNoticeAt)
++			}
++			for i, line := range notices {
++				if !strings.HasPrefix(line, "Shuttle notice:") || strings.ContainsAny(line, "\n\r") {
++					t.Errorf("deadline notice = %q, want one line opening Shuttle notice:", line)
++				}
++				for _, part := range []string{strandName, "its 5m0s time limit in " + tt.wantLeft[i].String()} {
++					if !strings.Contains(line, part) {
++						t.Errorf("deadline notice = %q, want it to hold %q", line, part)
++					}
++				}
++				if got := strings.Contains(line, "raise "); got != tt.wantRaise {
++					t.Errorf("deadline notice = %q, holds %q = %t, want %t", line, "raise ", got, tt.wantRaise)
++				}
++				if tt.wantRaise && !strings.Contains(line, "raise "+limitKey) {
++					t.Errorf("deadline notice = %q, want it to name %q", line, limitKey)
++				}
++			}
++
++			if !slices.Equal(reed.typedAt, tt.wantTypedAt) {
++				t.Fatalf("deadline lines typed at %v = %q, want them at %v", reed.typedAt, reed.typed, tt.wantTypedAt)
++			}
++			for i, line := range reed.typed {
++				if want := "[lym] This session is stopped at " + tt.wantStopAt[i] + ","; !strings.HasPrefix(line, want) {
++					t.Errorf("typed deadline line = %q, want it to open %q", line, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 255abe2ea..bb00f63fd 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -76,6 +76,10 @@
+ // An interactive run, a runner with no notifier and Spec.QuietHold hold the turn end silently.
+ // Agent-written text in a notice is delimited, cut, and stripped of control characters.
+ // A notice is never typed into a pane.
++// Spec.DeadlineNotice warns a run before its deadline stops it:
++// once the deadline is its Lead away, the parent gets one notice naming the limit's setting,
++// and the session gets one typed line asking it to commit and write down its state.
++// A deadline that then moves out by more than the Lead is warned about again once it is the Lead away.
+ // A notice changes no outcome, and a notifier error is logged and never ends the run.
+ // RunState.NotifiedOffset and the other persisted offsets keep a reattach from repeating a notice.
+ // A turn end is not notified when the parent has nothing to answer:
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 8e16c612c..2e32960a7 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -450,6 +450,8 @@ type Run struct {
+ 	dialog dialogLatch
+ 	// editLoops is the edit-loop watch of one Wait, in memory.
+ 	editLoops editLoopWatch
++	// deadlineNotice is the deadline-notice watch of one Wait, in memory.
++	deadlineNotice deadlineWatch
+ 
+ 	// gate is the GateSpec this run was told; the zero value makes the run ungated.
+ 	gate GateSpec
+diff --git a/internal/shuttleengine/spec.go b/internal/shuttleengine/spec.go
+index 25dee4010..feb73d4e2 100644
+--- a/internal/shuttleengine/spec.go
++++ b/internal/shuttleengine/spec.go
+@@ -148,6 +148,8 @@ type Spec struct {
+ 	// The caller never meant to start a run with that deadline.
+ 	// Validation therefore refuses the value before any run starts.
+ 	Timeout time.Duration
++	// DeadlineNotice warns the session and the parent once the run deadline is near; its zero value is off.
++	DeadlineNotice DeadlineNotice
+ 	// KeepPane, when true, leaves the strand and its pane alive after a "done" outcome.
+ 	// Without it, the default removes the strand and cleans up the run directory.
+ 	KeepPane bool
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index 6fd3adf27..4a43cb976 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -311,6 +311,8 @@ func (run *Run) Wait() (Result, error) {
+ 	// The edit-loop watch reads the edit records file from the last edit-loop-notified offset,
+ 	// so a reattach never repeats a notice it already sent.
+ 	run.editLoops = editLoopWatch{cursor: run.state.EditLoopNotifiedOffset}
++	// Each Wait warns afresh, since each attach starts a fresh deadline.
++	run.deadlineNotice = deadlineWatch{}
+ 
+ 	run.turnSince = run.clock.Now()
+ 	for tick := 1; ; tick++ {
+@@ -429,6 +431,7 @@ func (run *Run) Wait() (Result, error) {
+ 		run.settleDeferredHold()
+ 		run.watchDialog()
+ 		run.watchEditLoops()
++		run.watchDeadline()
+ 		run.logSessionState("", tick%livenessEvery == 0)
+ 
+ 		if tick%livenessEvery == 0 {
