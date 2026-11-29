@@ -1,0 +1,9 @@
+status: OK
+head_sha: 34c326a31d9fdf3bc38be478f5dd357971358e12
+journal: |
+  Card 3 (viewer-page-asset) is committed as 8600aa8cd, with fix 34c326a31; the card gate and the batch gate pass.
+  board.html is embedded in internal/boardengine/viewer.go as BoardPageFile; Render writes it through ViewerPage(), which the test-only-code guard needs.
+  FabricReplay.Claims claims board.html only: card 1 already claims board-data.js.
+  The page sends depends_on only once the operator edits the field, since the projection carries waits_on as handles, not slugs; card 4 must decide what an edit without depends_on means.
+  The page reads the token from the fragment as #t=<token>; the launcher (card 5) must write that form, and card 4 must serve the route paths the page spells: /api/board, /api/write and /file/.
+  The page's in-browser behaviour is unrun; it is a review check.
