@@ -21,3 +21,14 @@ FabricReplay.Claims claims board.html only: card 1 already claims board-data.js.
 The page sends depends_on only once the operator edits the field, since the projection carries waits_on as handles, not slugs; card 4 must decide what an edit without depends_on means.
 The page reads the token from the fragment as #t=<token>; the launcher (card 5) must write that form, and card 4 must serve the route paths the page spells: /api/board, /api/write and /file/.
 The page's in-browser behaviour is unrun; it is a review check.
+
+## Batch 04-board-server-routes, attempt 1
+
+Card 4 landed as 2591a13c7, with the batch-gate fix 59350146c.
+The batch gate's fabric-vocabulary guard rejects the fabric-sense phrase "host" in every production file, so comments say "loopback address", never "Host header"; the card gate does not run that guard.
+testOnlyCodeAllowed keeps Board.View, BoardRevision and Board.Expecting: boardserve is not reached from main until card 6, and the guard passes with those entries in place. Card 2's note that card 4 removes them is wrong.
+Write requests refuse unknown keys with a manual key check in decodeWrite, because the tolerant-records scan bans DisallowUnknownFields.
+BoardChanged(revision) stores the revision and wakes long polls; applyWrite calls it after each successful write. Card 5's watch loop calls it on a change; beginDrain and lastAPIRequest are unexported and for card 5 to call.
+The status writes (release, draft, undraft) build their stale refusal from the view, repeating boardengine's stale wording in write.go (staleRemovedFormat, staleChangedFormat); exporting boardengine's wording would remove the repeat.
+Create has no view pre-check; the write section refuses an existing slug and answers its fresh entry.
+An edit that omits depends_on passes no depends_on key to UpsertTaskReporting; whether the store keeps the stored list in that case was not checked here.
