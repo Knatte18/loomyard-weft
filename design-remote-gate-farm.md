@@ -1,6 +1,6 @@
 # Gate runs on a LAN machine: Septim takes gate slots through a lym service in WSL2
 
-`remote-gate-farm` · Note · feature, gate, process, hibernate
+`remote-gate-farm` · Note · feature, gate, process, hibernate, slack
 
 ## Seen
 
@@ -37,6 +37,19 @@ The agents stay on the hub's machine (Neve for loomyard, OSL-1046 for work hubs)
   The design must ensure nothing of the code leaves WSL2: no crash dumps or logs written to the Windows side (such as `%Temp%\wsl-crashes`),
   no telemetry sent off it, no network reach from a tier run beyond the caller, and no Windows drive mounted or Windows program started from a run.
 - Windows itself is not a lym target: the service runs only inside WSL2.
+  A separate Windows host program, below, is not lym and carries no lym code.
+
+## Windows host program (operator, 2026-11-29)
+
+Septim lost SSH reach and test speed to WSL2 networking by hand:
+in `mirrored` mode a connect to a closed localhost port hangs to its timeout instead of being refused,
+so tier1 cold took 725 s with 108 tests failed on timeouts.
+`nat` mode refuses at once (2 ms), but WSL2 then gets a new address at each start, and the LAN reaches SSH only through a `netsh interface portproxy` rule to that address.
+
+- A Go program of its own, outside lym, runs on Windows as a server-like service started at Windows boot.
+- It starts WSL2 and keeps it running, keeps `networkingMode=nat`, and rewrites the portproxy and firewall rule for port 2222 to WSL2's current address after every start.
+- It listens for requests, and talks with Neve and OSL-1046 through the Slack relay lym already has.
+- No manual step by the operator after setup.
 
 ## Open
 
