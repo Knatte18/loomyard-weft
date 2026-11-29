@@ -1,0 +1,8 @@
+verdict: resume
+reason: |-
+  Cause budget at round 1, every input read and the live gate green.
+  The one open BLOCKING ledger entry, ghrec-transport-failure-row-duplicates-existing-coverage (F1), is not deferred: the fixer report marks F1 fixed in f031cdc97 and bd5882838, which a fresh review round still has to confirm.
+  The accept is closed and the continue is open, so by the budget rules the segment takes its one more round.
+verbs:
+  - |-
+    lym loom circling continue ghrec-first-recording

@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause budget at round 1, every input read and the live gate green.\nThe one open BLOCKING ledger entry, ghrec-transport-failure-row-duplicates-existing-coverage (F1), is not deferred: the fixer report marks F1 fixed in f031cdc97 and bd5882838, which a fresh review round still has to confirm.\nThe accept is closed and the continue is open, so by the budget rules the segment takes its one more round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue ghrec-first-recording"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/ghrec-first-recording/_lym/shed/ghrec-first-recording/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/ghrec-first-recording/_lym/shed/ghrec-first-recording/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step ghrec-first-recording --until-stop --arbiter-attempt 1"
+}
