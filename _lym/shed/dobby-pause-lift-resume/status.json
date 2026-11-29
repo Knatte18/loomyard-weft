@@ -1,11 +1,11 @@
 {
   "current_producer": "Worktree-Teardown",
-  "state": "running",
+  "state": "done",
   "error": "",
   "pause_requested": false,
   "activity": {
     "now": "Worktree-Teardown",
-    "last": "Land → done",
+    "last": "Worktree-Teardown → done",
     "wait": ""
   },
   "history": [
@@ -113,6 +113,14 @@
       "output": "",
       "at": "2026-11-29T11:19:45Z",
       "started_at": "2026-11-29T11:19:20Z",
+      "machine": "neve"
+    },
+    {
+      "producer": "Worktree-Teardown",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-11-29T11:19:51Z",
+      "started_at": "2026-11-29T11:19:49Z",
       "machine": "neve"
     }
   ]
