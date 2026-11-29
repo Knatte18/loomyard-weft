@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Burler-Review",
+  "current_producer": "Plan-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Burler-Review",
-    "last": "Plan-Bouncer → bounced to Plan-Burler-Review",
+    "now": "Plan-Burler-Fix",
+    "last": "Plan-Burler-Review → bounced to Plan-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -87,6 +87,31 @@
       "at": "2026-11-29T09:05:10Z",
       "started_at": "2026-11-29T09:04:19Z",
       "routed_to": "Plan-Burler-Review",
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Plan-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-merge-landing/_lym/reviews/plan/round-1-review.md",
+      "at": "2026-11-29T09:20:27Z",
+      "started_at": "2026-11-29T09:05:12Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-11-29T09:20:26.271592344Z",
+          "end": "2026-11-29T09:20:26.272741832Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-11-29T09:20:26.402703358Z",
+          "end": "2026-11-29T09:20:26.403963813Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Plan-Burler-Fix",
       "block": "Jacquard"
     }
   ],
