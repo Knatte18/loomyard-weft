@@ -6,7 +6,7 @@
      Every marker below is a top-level {{.X}} substitution, and stencil.Fill requires each to be non-empty.
      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=72610b796ac010f9cb1ec9eb814614cfd54ebdcf057f3118652ec743a6506f31 build=3fb0787e32473e6bd8d961da278a4bcecb4d2460 time=2026-11-27T21:24:06Z -->
+lym-stencil: sha256=9678b35d9226a73c8e45cbb84a62e2e6a173c7d08b81d579acac2a4db264afc4 build=e0e69cc36be8919e0ace81db6a934cfdcafdeba7 time=2026-11-29T09:33:38Z -->
 
 # Reflection — read the friction notes, file every distinct lym problem
 
@@ -50,8 +50,9 @@ A `build-skew` halt is dropped too: the run's lym was older than a board stencil
 which is a binary to update and not a lym defect;
 the driver hands such a run to a fresh driver when a newer build is on disk.
 A `transient-stop` halt is dropped too: an infrastructure failure that lym classed transient, which a re-step can clear.
-A step loop re-steps it once.
-The Go driver re-steps only a git-transport or GitHub API stop with waits, for as long as it stays network-class.
+A step loop re-steps it once, except a board-claim, agent-start, strand-lost or fixer-fork failure of a Go-driven run.
+The Go driver settles those within its bound.
+It re-steps a git-transport or GitHub API stop with waits, for as long as it stays network-class.
 It sends every other class to the tackler;
 the prompt-driven driver repairs what outlasts the loop's re-step under its repair cap.
 File one only when the notes show such halts at one row that the re-steps never cleared,
