@@ -49,10 +49,10 @@ in `mirrored` mode a connect to a closed localhost port hangs to its timeout ins
 so tier1 cold took 725 s with 108 tests failed on timeouts.
 `nat` mode refuses at once (2 ms), but WSL2 then gets a new address at each start, and the LAN reaches SSH only through a `netsh interface portproxy` rule to that address.
 
-- A Go program of its own, outside lym, runs on Windows as a server-like service started at Windows boot.
+- A Go program of its own, outside lym, runs on Windows as a server-like farm server that the operator starts by hand (operator, 2026-11-29).
+  The farm is up exactly while the server runs and answers; otherwise it is down and every gate run stays on the caller. No sleep, Windows update or desktop-use detection is built.
 - It starts WSL2 and keeps it running, keeps `networkingMode=nat`, and rewrites the portproxy and firewall rule for port 2222 to WSL2's current address after every start.
 - It listens for requests, and talks with Neve and OSL-1046 through the Slack relay lym already has.
-- No manual step by the operator after setup.
 
 ## Open
 
