@@ -1,10 +1,8 @@
 # The driver and the arbiter settle known stops and budget escalations themselves within the table's bound
 
-`driver-settles-stops` · Task · feature, shed, board, batten, shuttle, webster, arbiter, loom, stencil · starting · Worktree-Create
+`driver-settles-stops` · Task · feature, shed, board, batten, shuttle, webster, arbiter, loom, stencil · running · Darn-Write
 
 Decision record: [Sketch](decision-driver-settles-stops.md)
-
-Depends on: [`stop-halt-count-task`](design-stop-halt-count-task.md)
 
 ## The driver settles board claim refusals, failed launches, bounce budgets and gate attempts itself within the table's bound
 
