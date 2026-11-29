@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-29T09:04:03Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/remove-planglyph-newindex/_lym/landing/summary.md",
+      "at": "2026-11-29T09:18:06Z",
+      "started_at": "2026-11-29T09:04:03Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-29T09:07:03.245033265Z",
+          "end": "2026-11-29T09:07:03.260282651Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-29T09:07:03.317757034Z",
+          "end": "2026-11-29T09:17:16.406189556Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-29T09:17:16.656742452Z",
+          "end": "2026-11-29T09:17:16.664764055Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-29T09:17:16.762400533Z",
+          "end": "2026-11-29T09:17:17.378180209Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-29T09:17:17.614400036Z",
+          "end": "2026-11-29T09:17:17.614600742Z"
+        }
+      ]
     }
   ],
   "product": {
