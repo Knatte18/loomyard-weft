@@ -41,11 +41,6 @@ tiers:
         timeout_min: 60
         prebuilt_lym: true
         manual: true
-    tier4:
-        command: "bash /home/knatte/Code/loomyard-LYMHUB/septim-gate-measure/.scratch/septim-runs.sh"
-        timeout_min: 60
-        counter: go-json
-        manual: true
 gates:
     batch: {tiers: [0, 1], scope: card, reports: []}
     webster-fix: {tiers: [0, 1], scope: diff, reports: []}
