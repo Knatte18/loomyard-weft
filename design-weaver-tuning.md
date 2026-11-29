@@ -1,6 +1,6 @@
 # Weaver tuning: Sonnet-first ladder, DAG batching, slim batch prompts, journal reads, own-package tests
 
-`weaver-tuning` · Task · enhancement, weaver, stencil, gate · landing · Finalize
+`weaver-tuning` · Task · enhancement, weaver, stencil, gate · running · Friction-Reflect
 
 ## From note `weaver-ladder-sonnet-first`
 
