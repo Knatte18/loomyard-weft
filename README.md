@@ -115,9 +115,9 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | T6 | `draft` **Weaver tuning: Sonnet-first ladder, DAG batching, slim batch prompts, journal reads, own-package tests** | [`weaver-tuning`](design-weaver-tuning.md) | darn · solid |  |  | 1h<br>0m | weaver, stencil, gate |
 | T8 | `draft` **Board README: queue numbers only on startable tasks, and a settings section** | [`board-readme-views`](design-board-readme-views.md) | darn · light |  |  | 2h<br>0m | board, config |
 | T10 | `draft` **Flaky test: battencli landed-pair readopt subtest depends on another test registering the Bolt replayer** | [`readopt-test-needs-replayer`](design-readopt-test-needs-replayer.md) | darn · light |  |  | 7m<br>0m | batten, testkit |
-| T11 | `draft` **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | darn |  |  | 1h<br>1h | loom, board, fabric |
-| T19 | `draft` **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | darn |  |  | 1h<br>1h | dobby, tender, batten |
-| T20 | `draft` **darn: writer timeout stops a progressing session with no prior notice** | [`writer-timeout-notice`](design-writer-timeout-notice.md) | darn |  |  | 7m<br>7m | darn, shuttle |
+| T11 | `draft` **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | darn · solid |  |  | 1h<br>0m | loom, board, fabric |
+| T19 | `draft` **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | darn · light |  |  | 1h<br>0m | dobby, tender, batten |
+| T20 | `draft` **darn: writer timeout stops a progressing session with no prior notice** | [`writer-timeout-notice`](design-writer-timeout-notice.md) | darn · light |  |  | 7m<br>0m | darn, shuttle |
 
 ### Research (1)
 
