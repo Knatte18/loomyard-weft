@@ -1,61 +1,69 @@
-# testkit: add ghrec, a recorded GitHub stand-in below pullrequest.Client
+# testkit: add ghrec, a recorded GitHub stand-in for pullrequest.Client
 
-Tests that drive GitHub through the scripted `prkit.API` fake bypass `pullrequest.Client` entirely,
-so a change to how the client reads GitHub goes unseen.
-`internal/testkit/ghrec` is the stand-in the stand-in rules call for:
-it sits below the real client, at GitHub's HTTP API, and answers only what was recorded from GitHub.
-It follows `internal/testkit/tmuxrec`'s shape.
+The tree had no recorded GitHub stand-in to drive `pullrequest.Client` over,
+so the PR-Review mail test had to use the fake `prkit.API`, whose stand-in inventory verdict is "goes".
+This adds `internal/testkit/ghrec`, a stand-in below `pullrequest.Client` in the manner of `tmuxrec`.
 
-## What it holds
+**No recording is committed yet, and the PR-Review mail test stays on `prkit.API`.**
+Moving it is a later step that needs recordings.
 
-- `Recording`: the exchanges a scenario made (method, path, query, request body, status, kept headers, response),
-  what the client read at each step, and a `Source` naming the command, date and GitHub API version.
-- `Recorder`: an `http.RoundTripper` placed under `githubclient`'s authenticated transport.
-  It keeps no request header, so no token reaches a recording.
-  `Recording()` replaces each bound value with its placeholder.
-- `Replay`: an `http.RoundTripper` that answers from one recording.
-  Its `Client()` returns the go-github client a test hands `pullrequest.NewWithClient`.
-  It binds placeholders such as `{owner}`, `{repo}`, `{number}`, `{base}` and `{head}` to the test's own values.
-  A change (any non-GET request) takes the first match from the replay's place on; a read repeats the latest answer since the last change.
-  A request it holds no answer to fails, naming the request, and is listed by `Unanswered()`.
-  `Remaining()` lists recorded changes no request asked for.
+## What is added
 
-Design decisions:
+- `Recorder` sits below `githubclient`'s authenticated transport and keeps the exchanges, with no request header.
+  It drops a 401 answer that the same request follows at once, since the authenticating client retried it.
+- `Replay` is an `http.RoundTripper` that answers from one recording.
+  `Replay.Client()` returns the go-github client to hand to `pullrequest.NewWithClient`.
+- One scenario, `pull-request-edit`: it reads the base branch's rules and the pull request's status,
+  sets a scenario title and body, reads the status again, and restores the original text.
+- A tier0 test replays every embedded recording, and further tier0 tests pin recording and replay with opaque answers.
+- A tier3 test drives the scenario against a real pull request, and compares with the recording or writes it again.
 
-- A bound value shorter than six bytes, such as a pull request number, is replaced only where it is a whole path segment.
-  Replacing it everywhere would corrupt answers where the digits occur by chance.
-- Request bodies match as decoded JSON, so key order and whitespace do not matter.
-- Recordings are embedded from `testdata`.
-  `testdata/README.md` keeps the embed pattern valid while no recording exists yet.
-- The replay client is built with `github.NewClient` and carries no credentials, since it reaches no server.
-  Recording goes through `githubclient.NewWithBaseURL`, so the real auth path is what gets recorded.
+Outside the package, `docs/overview.md` lists it,
+and the `internal/pullrequest` package doc no longer says tests point `NewWithClient` at an `httptest` server.
 
-## Tests
+## Design decisions
 
-- `TestRecordings_Replay` (tier0) replays every embedded recording over its scenario through a real `pullrequest.Client`.
-  It compares the client's readings with the recorded ones, and fails on any unanswered request or unasked change.
-- `TestRecorderAndReplay_BindTheTestsOwnValues` (tier0) records opaque exchanges, then saves and loads the recording.
-  It replays with other bound values and pins placeholding, binding, read repetition, change order, body matching and refusals.
-- `TestRecordings_RealGitHub` (tier3, run by hand only) drives each scenario against a real pull request
-  named by `-ghrec.repo`, `-ghrec.pr` and `-ghrec.base`, and compares readings with the recording.
-  With `-ghrec.write <dir>` it writes the recordings again.
-  The one scenario, `pull-request-edit`, reads the base's rules and the pull request's status.
-  It then sets a scenario title and body, reads the status again and sets the original text back.
+- A recording holds the bound values as placeholders: owner, repo, number, base, head commit, title and body.
+  A value shorter than six bytes is replaced only in request paths, whole query values (not the number),
+  path references in error texts and kept headers, and `#<number>` in those.
+  Elsewhere it stays literal.
+- A change is answered only in recorded order.
+  A read may be answered again, or out of order, between two changes.
+  A request with no recorded answer fails.
+- The tier3 test compares each step's name, whether it failed and its value, never an error text.
+- With `-ghrec.write` it saves nothing when a step failed or the new recording does not replay.
 
-## Not in this change
+## Recording step, for the operator
 
-The kit ships with no recording, because making one edits a real pull request on GitHub,
-and that needs a repository the operator names.
-Until a recording exists, `internal/loomcli/prreview_mail_integration_test.go` stays on `prkit.API`.
-Moving it onto the replay is the follow-up.
+Pick a repository you allow the test to edit, and an open pull request in it.
+Its title and body must each be six bytes or longer and must not be the scenario's text.
+The test sets both and then restores them; a killed or timed-out run can leave the scenario's text behind.
+Then run:
 
-To record, the operator picks a repository and an open pull request whose title and body the test may set and restore, then runs:
-
-```
-lym gate test --tier 3 ./internal/testkit/ghrec -- -run TestRecordings_RealGitHub -ghrec.repo <owner>/<repo> -ghrec.pr <number> -ghrec.base <base> -ghrec.write testdata
+```sh
+lym gate test --tier 3 ./internal/testkit/ghrec -- -run TestRecordings_RealGitHub \
+  -ghrec.repo <owner>/<repo> -ghrec.pr <number> -ghrec.base <base> -ghrec.write testdata
 ```
 
-The test runs in the package directory, so `testdata` is `internal/testkit/ghrec/testdata`.
+A recording holds GitHub's answer bodies, so read it before committing it.
+
+## To check by hand
+
+The tier3 test has never run, so its drive, restore, compare and write paths are unexercised,
+and nothing has called GitHub.
+The scenario has never run over a `pullrequest.Client`: the tier0 replay has no recording to run it on.
+
+- **Tier0 replay runs no subtest** (`recordings_test.go`, `TestRecordings_Replay`):
+  `testdata` holds no recording, so the test passes without replaying anything.
+- **Recorded transport failure** (`ghrec.go`, `Replay.RoundTrip`):
+  check that it replays with the same error text the client saw over GitHub; only an opaque tier0 row pins this.
+- **Recorder and replay coverage** (`recordings_test.go`):
+  no row covers the dropped 401 answer, a failed read of an answer body, the kept redirect, rate-limit and OTP headers,
+  an owner equal to the repo, or a base branch with a slash.
+- **Short values and the `Link` header** (`record.go`, `Recorder.Recording`):
+  check a new recording for short owner, repo, base or number values left literal, including in `Link` headers.
+- **Write mode on a failed run** (`recordings_realgithub_test.go`):
+  check that a failed step, a failed restore included, leaves no file written.
 
 ## Merge danger
 
