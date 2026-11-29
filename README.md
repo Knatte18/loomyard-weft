@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-29 12:48 UTC; every age below is as of then.
+Rendered 2026-11-29 12:49 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 Hub-wide default: autonomy `on` · PR setting `off`.
@@ -100,7 +100,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Gate runs on a LAN machine: Septim takes gate slots through a farm server in WSL2** | [`remote-gate-farm`](design-remote-gate-farm.md) | motif | Discussion-Write | neve | 21h<br>19m | gate, process, hibernate, slack |
-| T3 | **Gate test runs at low CPU priority and write no core dumps** | [`gate-run-hygiene`](design-gate-run-hygiene.md) | darn · light | Darn-Write | neve | 53m<br>12m | gate, process, testkit |
+| T3 | **Gate test runs at low CPU priority and write no core dumps** | [`gate-run-hygiene`](design-gate-run-hygiene.md) | darn · light | Darn-Write | neve | 54m<br>12m | gate, process, testkit |
 | T5 | **TestFailBatch builds its own git repository, and the verify parser survives interleaved output** | [`webster-test-fixes`](design-webster-test-fixes.md) | darn · light | Darn-Write | neve | 31m<br>12m | webster, gate |
 | T13 | **Record the first ghrec GitHub scenario and move the PR-Review mail test onto it** | [`ghrec-first-recording`](design-ghrec-first-recording.md) | darn · light | Code-Burler-Fix | neve | 6h<br>2h | testkit, landing |
 
