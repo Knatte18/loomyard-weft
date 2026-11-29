@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-29 09:02 UTC; every age below is as of then.
+Rendered 2026-11-29 09:03 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 Hub-wide default: autonomy `on` · PR setting `off`.
@@ -132,6 +132,12 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T18 | **Dobby posts a refused beam.autonomy on its own tick** | [`autonomy-refusal-own-tick`](design-autonomy-refusal-own-tick.md) | darn · light | T11 | 7 | 17h<br>2h | dobby |
 
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **planglyph.NewIndex is reached only by tests: remove it or give it a caller**<br>• The upkeep dead-code check fails on planglyph.NewIndex | [`remove-planglyph-newindex`](design-remove-planglyph-newindex.md) | darn · light |  |  | 4m<br>0m | quarry, loom |
+
 ### Research (2)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
@@ -143,10 +149,10 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) |  | 24m<br>3m | webster |
-| B2 |  | **TestRemove_UnreachableOriginFailsClosed doc comment says the worktrees stay while the test asserts they are gone** | [`unreachable-origin-test-doc`](design-unreachable-origin-test-doc.md) | T28 | 2m<br>2m | fabric, testkit |
+| B1 |  | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) |  | 25m<br>4m | webster |
+| B2 |  | **TestRemove_UnreachableOriginFailsClosed doc comment says the worktrees stay while the test asserts they are gone** | [`unreachable-origin-test-doc`](design-unreachable-origin-test-doc.md) | T28 | 3m<br>3m | fabric, testkit |
 
-### Enhancements (8)
+### Enhancements (7)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -155,9 +161,8 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | E3 |  | **Weaver runs independent one-card batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) | T4 | 11h<br>11h | weaver |
 | E4 |  | **Record the first ghrec GitHub scenario and move the PR-Review mail test onto it** | [`ghrec-first-recording`](design-ghrec-first-recording.md) |  | 2h<br>2h | testkit, landing |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 21h<br>17h | weaver, shed |
-| E6 |  | **planglyph.NewIndex is reached only by tests: remove it or give it a caller**<br>• The upkeep dead-code check fails on planglyph.NewIndex | [`remove-planglyph-newindex`](design-remove-planglyph-newindex.md) |  | 3m<br>2m | quarry, loom |
 | E7 |  | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | T38 | 11h<br>11h | dobby, config, orch, heddle |
-| E8 |  | **No test pins that pushOwedTagsByRule keeps the transport error chain of a failed origin read** | [`owed-tags-error-chain-test`](design-owed-tags-error-chain-test.md) | T28 | 2m<br>2m | fabric, testkit |
+| E8 |  | **No test pins that pushOwedTagsByRule keeps the transport error chain of a failed origin read** | [`owed-tags-error-chain-test`](design-owed-tags-error-chain-test.md) | T28 | 3m<br>3m | fabric, testkit |
 
 ### Features (3)
 
