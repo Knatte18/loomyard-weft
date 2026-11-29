@@ -1,0 +1,13 @@
+status: OK
+head_sha: 33c2befea091b232704a88597958030e3c915588
+journal: |
+  Card and batch gates pass. Commit 33c2befea adds a TEMPORARY testOnlyCodeAllowed entry for
+  internal/boardengine.Board.Expecting, on the parent's decision (creel #3686).
+  Temporary entries now in cmd/lym/testonlycode_linux_test.go, all under one comment:
+  internal/boardengine.Board.View, internal/boardengine.BoardRevision, internal/boardengine.Board.Expecting.
+  The batch that wires the board server into lym MUST remove them and the comment (a stale entry fails the guard).
+  The same decision lets later batches add such an entry for API ahead of the wiring; list each in the report.
+  For later cards: StaleEntryError is returned as a pointer (use errors.As), with exported Slug and Fresh *ViewEntry.
+  Fresh is nil for a removed entry, and also for a create whose slug is a project (BoardView.Entries holds no projects),
+  so tell the cases apart by the message, not by Fresh alone.
+  The code is in internal/boardengine/expected.go.
