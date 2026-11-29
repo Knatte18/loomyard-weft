@@ -45,3 +45,14 @@ Server.BoardChanged reads board.json's revision and wakes the long polls; applyW
 The server takes a built *boardengine.Board and does not build one; card 5 or 6 builds it, with the strand name empty for the operator's writes.
 A task created with no status is created in draft, so a test that needs an empty status releases it first.
 Card gate: tier0 42 of 42. Batch gate: tier0 42 of 42, guard tier0 240 of 240, guard tier1 4 of 4; tier2 and tier3 did not run.
+
+## Batch 05-board-server-lifecycle, attempt 1
+
+Card 5 (board-server-lifecycle) is committed as 7374a05fd. The card gate is green (tier0: 509 passed, 0 failed); the batch gate is green (tier0: 30319 passed, 0 failed; tier1: 36 passed, 0 failed). Tier2 and tier3 did not run.
+Run takes Options.PollBound as ServerConfig.LongPollBound. withDefaults fills nil Now, After, Replaced and Watch; in production set Replaced to selfexec.New().Replaced and leave Watch nil for fswatch.Watch.
+The state file's reads and writes lock state.json.lock, beside it through lock.TrackedFileLockPath. server.lock is held only by a serving server, so a reader that took it would block until exit.
+Options.Log nil makes server.log the sink. The pid line goes to the sink, so a caller that passes Log gets no pid line in the file.
+Tests use LockWait of one second, the floor, rather than a sub-second value.
+The Windows files (owneronly_windows.go and its test) compile only for windows and were not built or run here.
+Card 6: boardserve is still not imported by any main package, so the four boardengine entries in testOnlyCodeAllowed stay until card 6 imports it.
+The card gate's lint-comments step rejected eleven comment findings in run.go, run_test.go, state.go and dirs.go; a cold fixer rewrapped them before the tier0 pass.

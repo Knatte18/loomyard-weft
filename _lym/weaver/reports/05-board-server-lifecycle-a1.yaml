@@ -1,0 +1,11 @@
+status: OK
+head_sha: 7374a05fd2cb21c03c6f41fdf41d628f6d90e46d
+journal: |
+  Card 5 (board-server-lifecycle) is committed as 7374a05fd. The card gate is green (tier0: 509 passed, 0 failed); the batch gate is green (tier0: 30319 passed, 0 failed; tier1: 36 passed, 0 failed). Tier2 and tier3 did not run.
+  Run takes Options.PollBound as ServerConfig.LongPollBound. withDefaults fills nil Now, After, Replaced and Watch; in production set Replaced to selfexec.New().Replaced and leave Watch nil for fswatch.Watch.
+  The state file's reads and writes lock state.json.lock, beside it through lock.TrackedFileLockPath. server.lock is held only by a serving server, so a reader that took it would block until exit.
+  Options.Log nil makes server.log the sink. The pid line goes to the sink, so a caller that passes Log gets no pid line in the file.
+  Tests use LockWait of one second, the floor, rather than a sub-second value.
+  The Windows files (owneronly_windows.go and its test) compile only for windows and were not built or run here.
+  Card 6: boardserve is still not imported by any main package, so the four boardengine entries in testOnlyCodeAllowed stay until card 6 imports it.
+  The card gate's lint-comments step rejected eleven comment findings in run.go, run_test.go, state.go and dirs.go; a cold fixer rewrapped them before the tier0 pass.
