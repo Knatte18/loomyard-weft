@@ -1,6 +1,6 @@
 # Record the first ghrec GitHub scenario and move the PR-Review mail test onto it
 
-`ghrec-first-recording` · Task · enhancement, testkit, landing · running · Friction-Reflect
+`ghrec-first-recording` · Task · enhancement, testkit, landing · done
 
 ## Seen
 
