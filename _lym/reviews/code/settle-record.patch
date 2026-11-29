@@ -1,0 +1,134 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 282e02b51..3e20111e6 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1,15 +1,23 @@
+ # Overview: Loomyard
+ 
+-Loomyard is a Go toolkit of one-shot CLI modules.
+-Each invocation starts a process, runs one command, writes JSON to stdout, and exits — there is no daemon and no shared memory.
+-State lives on disk per module and is coordinated with file locks, so concurrent `lym` processes on a machine cooperate through the filesystem.
+-Its modules include **board**, a task tracker;
++Loomyard is a multi-agent orchestration system for software development.
++It takes a task from a written request to a reviewed change merged into the project.
++Its core is **`lym`**, one Go binary that decides what happens next, keeps the state, runs git and checks each agent's output files.
++Agents do the work that needs judgment, such as writing a plan or reviewing a diff.
++The [README](../README.md) introduces the workflow and its main commands.
++
++`lym` is a tree of CLI modules.
++They include **board**, the task list;
++**loom**, which drives one task's run through the steps of its recipe;
+ **fabric**, the git-coordination module over the code and its records;
+-and **reed**, the clean tmux overlay.
+-
+-In the long term, Loomyard is intended to **replace mill/millhouse (Python)** entirely.
+-We get there by building these modules as self-contained toolkits first;
+-orchestration comes last.
++and **reed**, the tmux overlay that hosts the agent sessions.
++A command runs in its own process, writes its result to stdout and exits.
++Work that outlives a command runs in background processes,
++such as **dobby**, which starts and drives runs, and the **creel** daemon, which delivers messages between sessions.
++State lives on disk, and file locks coordinate the `lym` processes of a machine.
++
++Loomyard grew out of [Millhouse](https://github.com/Knatte18/millhouse),
++a set of Claude Code skills and Python tools for running parallel sessions.
+ See [Principles](#principles).
+ 
+ [loomyard-overview.svg](loomyard-overview.svg) is a conceptual figure of how a board task becomes a landed commit.
+@@ -38,15 +46,15 @@ The package-naming rule is in [PATTERN-cli-cobra](../pattern/PATTERN-cli-cobra.m
+ ## Principles
+ 
+ 1. **Toolkit-first.**
+-   Build small, composable primitives (board, fabric, reed) before any orchestrator that ties them together.
+-   mill's Agent Dispatch orchestrates for now.
++   Orchestrators are built on small, composable primitives (board, fabric, reed),
++   as the [Execution stack](#execution-stack-orchestration-layers) layers them.
+ 2. **Self-contained modules, deep internal tests.**
+    All of a module's domain logic and its test suite live in its own package.
+    What modules share is a thin layer of infrastructure plumbing — see [shared-libs/README.md](shared-libs/README.md).
+-3. **One-shot, daemonless, file-coordinated.**
+-   A command does its work, writes JSON, exits.
+-   Processes cooperate through files + locks, not a server.
+-   The future reed daemon is the one exception, for crash recovery tmux can't self-detect.
++3. **One-shot commands, state on disk.**
++   A command does its work, writes its result and exits.
++   A background process exists for work that outlives a command, such as watching, waiting or delivering.
++   What must survive any process is kept in files, under file locks.
+ 4. **cwd-authoritative; cwd ≠ git-repo-path.**
+    Config and state resolve from the current working directory, which need *not* equal the git-repo root.
+ 5. **Full control, incremental milestones.**
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 9781bffcc..5e8720c4b 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -99,6 +99,7 @@ A study's script finds the repository root with `git rev-parse --show-toplevel`,
+ ## docs — the repository's own documentation
+ 
+ - [readme-refresh-module-layers](readme-refresh-module-layers.md) — which statements in the top-level `README.md` had fallen behind the code, and what replaced them.
++- [overview-and-loom-help-stale](overview-and-loom-help-stale.md) — which statements in the opening of `docs/overview.md` and in `lym loom --help` had fallen behind the code, and what replaced them.
+ 
+ ## drift — the Drift stages
+ 
+diff --git a/docs/research/overview-and-loom-help-stale.md b/docs/research/overview-and-loom-help-stale.md
+new file mode 100644
+index 000000000..77cfd4308
+--- /dev/null
++++ b/docs/research/overview-and-loom-help-stale.md
+@@ -0,0 +1,30 @@
++# The overview's opening and `lym loom --help`
++
++What in the opening of [`docs/overview.md`](../overview.md) and in the `lym loom --help` text no longer matched the code, and what replaced it.
++Checked on 2026-11-29 against the README, the recipe files and the overview's module sections.
++
++## Stale statements
++
++| The text said | What holds |
++|---|---|
++| Overview opening: Loomyard is a toolkit of one-shot CLI modules. | It is a multi-agent orchestration system that takes a task to a merged change, driven by `lym`. |
++| Overview opening and principle 3: there is no daemon, and a future reed daemon is the one exception. | Background processes such as dobby and the creel daemon run beside the one-shot commands. |
++| Overview opening and principle 1: orchestration comes last, and mill orchestrates for now. | loom and dobby orchestrate Loomyard's own runs. |
++| Overview opening: Loomyard is intended to replace Millhouse in the long term. | Loomyard grew out of Millhouse. |
++| `lym loom --help`: a two-row preflight comes first, then Discussion. | In `tapestry`, Discussion and its review run before `Preflight`. |
++| `lym loom --help`: Discussion, Plan and Webster are each followed by their review. | The code review follows `Parent-Align`, which follows `Webster`. |
++| `lym loom --help`: a `Publish` row precedes `Finalize`. | No recipe holds `Publish`; `PR-Review` precedes `Finalize`. |
++| `lym loom --help`: a review loops until it approves or escalates. | A spent round budget lets the run go on or halts it, by the open findings. |
++| `lym loom --help`: the one list of rows. | The rows come from the recipe the run's seed records. |
++
++The help text names the main steps of `tapestry` and leaves out its drift and plan-split rows,
++which are skipped unless their settings turn them on.
++
++## Not changed
++
++These were seen outside the two texts and are left as they are:
++
++- The overview's execution-stack section says shuttle runs Claude and that another engine is no priority, while Codex is a registered engine.
++- `lym loom run --help` lists the rows that spawn an agent and leaves out `Webster`.
++- `lym --help` calls `lym` the CLI for a task tracker.
++- Comments in `internal/loomcli` and `internal/shedrecipe` still name a `Publish` row.
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index c52bc54da..579fc360d 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -534,10 +534,18 @@ func Command() *cobra.Command {
+ 		Use:   "loom",
+ 		Short: "bootstrap and drive one task's phase machine for this worktree",
+ 		Long: `loom drives one task's phase machine over a per-worktree status.json, on
+-the generic shed engine. The machine walks its producer rows: a two-row
+-preflight, then Discussion, Plan and Webster, each followed by its own LLM
+-review segment that loops until it approves or escalates, then Describe,
+-Publish and Finalize, and last Friction-Reflect, before the run records done.
++the generic shed engine. The machine walks the producer rows of the recipe the
++run's seed records. The tapestry recipe's main steps are, in order:
++
++  Discussion and its review (skipped for an already discussed entry)
++  Preflight and Record-Seed
++  Plan and its review
++  Webster, which implements the plan
++  Parent-Align, which merges in the parent branch, then the code review
++  Describe, PR-Review, Finalize and Friction-Reflect
++
++A review runs rounds of reviewer, fixer and judge. When its round budget is
++spent, the run either goes on or halts, by what is still open.
+ 
+ Reach for it to start a task in its worktree, watch and steer the run, and
+ answer the gates that wait on the operator or the run's parent.
