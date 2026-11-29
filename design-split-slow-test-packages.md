@@ -11,8 +11,20 @@ The Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tie
 In tier2, `internal/loomcli` took 57 of 58 s, and the run averaged 1.3 cores.
 More cores barely help: the gate waits on one package's serial tail, on Neve as on Septim.
 
+## Tried before
+
+`docs/research/speed/fabricengine-shards-2026-11-09/report.md` sharded fabricengine's tier1 tests into two and four processes on OSL-1046 under load.
+The wall did not fall: 242 s as one process, 249 s as two shards, 292 s as four.
+The package used 1.23 cores of 16, and 59.5 percent of its wall was serial top-level tests that are not marked parallel.
+Each git spawn got slower as concurrency rose (6.8 ms to 10.6 ms), so more shards did not finish the same spawns sooner.
+The report points at fewer git processes in the serial phase and fewer serial top-level tests, not at more shards.
+That run was on a loaded machine with Cortex XDR scanning every spawn; a quiet machine was not measured.
+The cuts measured in `docs/research/speed/test-speed-effect-2026-11-28/report.md` show parallel rows over a hub each did help elsewhere:
+`internal/battencli` fell from 44 s to 17 s and `internal/webstercli` from 24 s to 11 s.
+
 ## Idea
 
-Cut the wall time of those two packages: run their slow tests in parallel (`t.Parallel` where the tests share no state),
-or split each package's tests into packages that `go test` runs side by side, starting from the slowest tests the bench lists.
+Cut the wall time of those two packages by the levers the shard report names:
+fewer git processes in fabricengine's serial phase, and more of its top-level tests marked parallel where they share no process-wide state (working directory, environment, registered replayers).
+Splitting into packages comes only after those, and only if a measurement on a quiet machine shows it moves the wall.
 The fabric-core tasks already move fabricengine's code and tests into `internal/fabriccore`; this work follows them, so it builds on the moved tests.
