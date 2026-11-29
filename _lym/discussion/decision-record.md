@@ -42,6 +42,12 @@ Provenance: task slug `fabric-core-teardown`; note `webster-verify-triage.md`.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-29): No test seam: the defect is the test's own missing replayer registration
+
+Decision: The red-first check does not apply. The fix adds boardkit.InstallReplay to the subtest ALandedPairIsRestoredFromItsArchiveTagAndReadopted. It fails on base only when that subtest runs alone; red-first runs the whole top-level TestBattenIntegration_GoneTaskWorktree, where the sibling subtest ARemovedPairBeforeLand registers the process-wide replayer first. No production code changes.
+
+Rationale: The defect is an order dependence inside the test itself, so no other test can show it red on base without a contrived restructure; the writer showed it failing on base by running the subtest alone.
+
 ## Constraints
 
 ## Auto-mode assumptions
