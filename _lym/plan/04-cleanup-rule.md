@@ -1,15 +1,15 @@
 # Card 4 — cleanup-rule
 
 **Create:**
-- `plan:internal/fabriccore#FieldCleanup` -> `const FieldCleanup Field = "cleanup"`
-- `plan:internal/fabriccore#CleanupFacts` -> `type CleanupFacts struct`
-- `plan:internal/fabriccore#PrimaryWeftFacts` -> `type PrimaryWeftFacts struct`
-- `plan:internal/fabriccore#PrimaryWeftBranch` -> `func PrimaryWeftBranch(facts PrimaryWeftFacts) (string, *Refusal)`
-- `plan:internal/fabriccore#CleanupEntries` -> `func CleanupEntries(facts CleanupFacts) []fabriclayout.CleanupBranchEntry`
-- `plan:internal/fabriccore#CleanupOrphan` -> `func CleanupOrphan(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore_test#TestPrimaryWeftBranch` -> `func TestPrimaryWeftBranch(t *testing.T)`
-- `plan:internal/fabriccore_test#TestCleanupSweep` -> `func TestCleanupSweep(t *testing.T)`
-- `plan:internal/fabricengine#CleanupSnapshotForTest` -> `func CleanupSnapshotForTest(t *Topology, l *lymcwd.Location, apply, remote bool) (fabriccore.Snapshot, CleanupResult, error)`
+- `internal/fabriccore#FieldCleanup`
+- `internal/fabriccore#CleanupFacts`
+- `internal/fabriccore#PrimaryWeftFacts`
+- `internal/fabriccore#PrimaryWeftBranch`
+- `internal/fabriccore#CleanupEntries`
+- `internal/fabriccore#CleanupOrphan`
+- `internal/fabriccore_test#TestPrimaryWeftBranch`
+- `internal/fabriccore_test#TestCleanupSweep`
+- `internal/fabricengine#CleanupSnapshotForTest`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`

@@ -1,13 +1,13 @@
 # Card 5 — cleanup-remote-warp-rule
 
 **Create:**
-- `plan:internal/fabriccore#FieldRemoteWarp` -> `const FieldRemoteWarp Field = "remote_warp"`
-- `plan:internal/fabriccore#RemoteWarpFacts` -> `type RemoteWarpFacts struct`
-- `plan:internal/fabriccore#RemoteWarpEntries` -> `func RemoteWarpEntries(facts RemoteWarpFacts) []fabriclayout.RemoteWarpBranchEntry`
-- `plan:internal/fabriccore#RemoteWarpDelete` -> `func RemoteWarpDelete(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#SeamOwedTagPushes` -> `const SeamOwedTagPushes = "owed_tag_pushes"`
-- `plan:internal/fabriccore_test#TestRemoteWarpSweep` -> `func TestRemoteWarpSweep(t *testing.T)`
-- `plan:internal/fabricengine#RemoteWarpSnapshotForTest` -> `func RemoteWarpSnapshotForTest(t *Topology, l *lymcwd.Location, apply bool, openPRHeads map[string]bool) (fabriccore.Snapshot, fabriclayout.RemoteWarpCleanupResult, error)`
+- `internal/fabriccore#FieldRemoteWarp`
+- `internal/fabriccore#RemoteWarpFacts`
+- `internal/fabriccore#RemoteWarpEntries`
+- `internal/fabriccore#RemoteWarpDelete`
+- `internal/fabriccore#SeamOwedTagPushes`
+- `internal/fabriccore_test#TestRemoteWarpSweep`
+- `internal/fabricengine#RemoteWarpSnapshotForTest`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`
