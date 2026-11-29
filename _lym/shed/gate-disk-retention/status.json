@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -184,6 +184,52 @@
       "output": "",
       "at": "2026-11-29T15:01:28Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gate-disk-retention/_lym/landing/summary.md",
+      "at": "2026-11-29T15:03:31Z",
+      "started_at": "2026-11-29T15:01:28Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-29T15:02:18.03185207Z",
+          "end": "2026-11-29T15:02:18.031918724Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-29T15:03:28.49265185Z",
+          "end": "2026-11-29T15:03:28.49272133Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-29T15:02:18.186498828Z",
+          "end": "2026-11-29T15:02:18.186675529Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-11-29T15:02:18.249271146Z",
+          "end": "2026-11-29T15:03:09.515690685Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-11-29T15:03:10.067538953Z",
+          "end": "2026-11-29T15:03:25.420891562Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-29T15:03:28.95638001Z",
+          "end": "2026-11-29T15:03:28.956403003Z"
+        }
+      ]
     }
   ],
   "product": {
