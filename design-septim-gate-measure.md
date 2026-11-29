@@ -1,6 +1,6 @@
 # Measure gate tier1 and tier2 on Septim against Neve
 
-`septim-gate-measure` · Task · research, gate · running · Record-Write
+`septim-gate-measure` · Task · research, gate · running · Darn-Write
 
 ## Aim
 
