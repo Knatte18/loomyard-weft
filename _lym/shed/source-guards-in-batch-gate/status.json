@@ -177,7 +177,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/source-guards-in-batch-gate/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-11-29T08:27:09Z",
-      "started_at": "2026-11-29T08:26:44Z"
+      "started_at": "2026-11-29T08:26:44Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261129T082709.446639061Z-1"
     }
   ],
   "product": {

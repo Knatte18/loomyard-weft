@@ -1,0 +1,14 @@
+{
+  "verdict": "hand-on",
+  "reason": "The stop is a review escalation with cause `decision` at Code-Bouncer round 1. The round's one decision finding, F5, says the opt-in `tiers` lint step is turned on for no hub: this hub keeps landing-only detection until someone adds `tiers` to gate.gates.card.lints, and that hub config is not in this repository. Neither the board entry nor the decision record settles this. The record has no decisions, and the support log records no interview. The finding is also not something the diff can fix, so it cannot be ruled in scope. The remaining findings, F1 to F4, are all marked fixed in round-1-fixer-report.md and committed (79a72c93a through 9477c3e75). The judge's verdict is CONTINUE with no BLOCKING finding, so I meant to record a continue below the hard cap. Round 2 would then re-review those fixes, and F5 would go to the parent. The continue verb refused:\n{\"error\":\"loom: circling continue: a decision is already recorded for the escalated round at Code-Bouncer; way forward: the decision for this round is recorded and stays; run \\\"lym loom resume\\\" in the task worktree to resume the run\",\"ok\":false}\nI could not find that recorded decision. No file under _lym/ or .lym/ is newer than the escalation brief, and status.json holds no circling decision. I cannot tell whether a continue or an accept is recorded. A refusal from a repair verb makes me hand on. I made no commit and recorded nothing.",
+  "question": "`lym loom circling continue source-guards-in-batch-gate` refused at Code-Bouncer round 1 with \"a decision is already recorded for the escalated round at Code-Bouncer; ... run \\\"lym loom resume\\\" in the task worktree to resume the run\". I found no record of that decision. Please check which outcome (accept or continue) is actually recorded for round 1. If none is, record `continue`: F1 to F4 are fixed and committed, and round 2 should re-review them as round-2-focus.md lists. Separately, F5 is still open and needs your call, since the record does not settle it and the diff cannot make the change. The question is whether to enable the new opt-in `tiers` lint on this hub after landing, either by running `lym config gate` to add `tiers` to gate.gates.card.lints, or by filing a board note for that step. Then run `lym loom resume` in the task worktree.",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue source-guards-in-batch-gate"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/source-guards-in-batch-gate/_lym/shed/source-guards-in-batch-gate/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/source-guards-in-batch-gate/_lym/shed/source-guards-in-batch-gate/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}

@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-29T09:27:09.849813353+01:00",
+  "deadline": "2026-11-29T09:57:09.849813353+01:00",
+  "strand_guid": "25ecbe285dced4f110d4111f4d08f93b",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/source-guards-in-batch-gate/_lym/shed/source-guards-in-batch-gate/drive-reports/drive-envelope-20261129-092709-0d54.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/source-guards-in-batch-gate/_lym/shed/source-guards-in-batch-gate/drive-reports/drive-report-20261129-092709-ab67.md",
+  "snapshot": {
+    "head": "9477c3e75fcec117a697622196e04bc3e872ce35",
+    "branch": "source-guards-in-batch-gate",
+    "dirty": {}
+  }
+}
