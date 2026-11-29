@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-11-29 07:41 UTC; every age below is as of then.
+Rendered 2026-11-29 07:44 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T3 | **Code review fix on the change description can be invalid: review and fix stencils name neither its format nor validate-description** | [`review-fix-description-format`](design-review-fix-description-format.md) | darn · light | landing · Finalize | neve | 10h<br>1h | burler, stencil, loom |
 | T4 | **Bench the revised Weaver, one card per batch on Haiku, against Webster**<br>• A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder | [`weaver-bench-revised`](design-weaver-bench-revised.md) | darn · docs | Darn-Write | neve | 12h<br>10h | weaver, webster |
 | T9 | **lym loom validate-plan runs for minutes under load and prints nothing meanwhile** | [`validate-plan-slow-silent`](design-validate-plan-slow-silent.md) | darn · light | Darn-Write | neve | 10h<br>1h | loom |
-| T13 | **Test git runs allow only the file protocol, widened per command for ext and loopback tests** | [`git-protocol-file-only`](design-git-protocol-file-only.md) | darn · light | landing · Finalize | neve | 13h<br>1h | testkit, git |
+| T13 | **Test git runs allow only the file protocol, widened per command for ext and loopback tests** | [`git-protocol-file-only`](design-git-protocol-file-only.md) | darn · light | Friction-Reflect | neve | 13h<br>1h | testkit, git |
 
 ## Ready (2)
 
@@ -48,22 +48,22 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Read the Septim gate farm study and decide each mode** | [`septim-farm-followup`](design-septim-farm-followup.md) | 13h<br>13h | gate |
+| R1 |  | **Read the Septim gate farm study and decide each mode** | [`septim-farm-followup`](design-septim-farm-followup.md) | 14h<br>14h | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) | 11d<br>11d | shuttle |
 
 ## Bugs (3)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A step that refuses the arbiter attempt records no stop facts, and an escalation Awaiting entry goes uncounted** | [`halt-count-refused-attempt`](design-halt-count-refused-attempt.md) | T33 | 0m<br>0m | shed, loom |
-| B2 |  | **A fresh awaiting stop whose facts cannot be read hands back with no class and no stamp** | [`halt-unreadable-facts-unstamped`](design-halt-unreadable-facts-unstamped.md) | T33 | 0m<br>0m | shed, loom |
-| B3 |  | **An unreadable stop record opens a new stop identity on resume, so one halt can count twice** | [`halt-identity-double-count`](design-halt-identity-double-count.md) | T33 | 0m<br>0m | shed, loom |
+| B1 |  | **A step that refuses the arbiter attempt records no stop facts, and an escalation Awaiting entry goes uncounted** | [`halt-count-refused-attempt`](design-halt-count-refused-attempt.md) | T33 | 2m<br>2m | shed, loom |
+| B2 |  | **A fresh awaiting stop whose facts cannot be read hands back with no class and no stamp** | [`halt-unreadable-facts-unstamped`](design-halt-unreadable-facts-unstamped.md) | T33 | 2m<br>2m | shed, loom |
+| B3 |  | **An unreadable stop record opens a new stop identity on resume, so one halt can count twice** | [`halt-identity-double-count`](design-halt-identity-double-count.md) | T33 | 2m<br>2m | shed, loom |
 
 ## Enhancements (6)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) |  | 13h<br>13h | testkit, termwindow |
+| E1 |  | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) |  | 14h<br>14h | testkit, termwindow |
 | E2 |  | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) |  | 13h<br>13h | testkit |
 | E3 |  | **Weaver runs independent one-card batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) | T4 | 10h<br>10h | weaver |
 | E4 |  | **Record the first ghrec GitHub scenario and move the PR-Review mail test onto it** | [`ghrec-first-recording`](design-ghrec-first-recording.md) |  | 1h<br>1h | testkit, landing |
