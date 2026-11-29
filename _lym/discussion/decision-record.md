@@ -430,6 +430,16 @@ Rationale: Settles Discussion round-2 finding F5 (carries F4): a whole-file raw 
   so it takes the scenario's file name and both sides,
   and its gate is the shell command `deps.VerifyCommand` returns, so it can read the scenario's gate file.
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-2-review.md; fixer report: _lym/reviews/discussion/round-2-fixer-report.md.
+  - effects-have-no-snapshot-position (class design, severity MEDIUM, open in rounds 1, 2)
+  - fixer-fixed-cannot-serve-culprit-row (class design, severity MEDIUM, open in rounds 1, 2)
+  - live-config-dir-recording-unbounded (class design, severity MEDIUM, open in rounds 1, 2)
+  - root-comparison-sweeps-lym-and-git-writes (class design, severity MEDIUM, open in rounds 1, 2)
+  - seams-miss-spawned-hook-environment (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - D1, D2, D4: `tier1` tests in `internal/mergeresolve` and `internal/landingshed` replay each scenario
