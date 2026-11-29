@@ -213,7 +213,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/arbiter-budget-escalations-task/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-11-29T11:43:18Z",
-      "started_at": "2026-11-29T11:42:38Z"
+      "started_at": "2026-11-29T11:42:38Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261129T114318.348416271Z-1"
     }
   ],
   "product": {

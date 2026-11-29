@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-29T12:43:19.264415429+01:00",
+  "deadline": "2026-11-29T13:13:19.264415429+01:00",
+  "strand_guid": "1d890ecd7e65e02a7d9bc5aee47b1b24",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-budget-escalations-task/_lym/shed/arbiter-budget-escalations-task/drive-reports/drive-envelope-20261129-124318-9abf.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-budget-escalations-task/_lym/shed/arbiter-budget-escalations-task/drive-reports/drive-report-20261129-124318-a945.md",
+  "snapshot": {
+    "head": "0e9940948c8c162c00eaffce75b9af56e7d379ab",
+    "branch": "arbiter-budget-escalations-task",
+    "dirty": {}
+  }
+}
