@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-29 08:49 UTC; every age below is as of then.
+Rendered 2026-11-29 08:56 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 Hub-wide default: autonomy `on` · PR setting `off`.
@@ -70,7 +70,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P5 Tapestry chains plan the next task while the one before still builds](project-plan-ahead-chains.md) (1)
 
-[`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 20h · Owner `neve`
+[`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 21h · Owner `neve`
 
 ### Features (1)
 
@@ -113,13 +113,13 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Finalize and batch gates take no inert-history carry from another tree** | [`inert-carry-exact-at-finalize`](design-inert-carry-exact-at-finalize.md) | darn · light | Darn-Write | neve | 11h<br>2h | gate |
 | T4 | **Bench the revised Weaver, one card per batch on Haiku, against Webster**<br>• A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder | [`weaver-bench-revised`](design-weaver-bench-revised.md) | darn · docs | Darn-Write | neve | 13h<br>11h | weaver, webster |
-| T9 | **lym loom validate-plan runs for minutes under load and prints nothing meanwhile** | [`validate-plan-slow-silent`](design-validate-plan-slow-silent.md) | darn · light | landing · Finalize | neve | 11h<br>2h | loom |
+| T9 | **lym loom validate-plan runs for minutes under load and prints nothing meanwhile** | [`validate-plan-slow-silent`](design-validate-plan-slow-silent.md) | darn · light | Friction-Reflect | neve | 11h<br>2h | loom |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Halt counting closes its known gaps: refused attempts, unreadable facts and double-counted identities** | [`halt-count-known-gaps`](design-halt-count-known-gaps.md) | darn · solid | T33 | 9 | 1h<br>58m | shed, loom |
+| T1 | **Halt counting closes its known gaps: refused attempts, unreadable facts and double-counted identities** | [`halt-count-known-gaps`](design-halt-count-known-gaps.md) | darn · solid | T33 | 9 | 1h<br>1h | shed, loom |
 
 ### Layer B (1)
 
@@ -144,18 +144,18 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) | 11m<br>11m | webster |
+| B1 |  | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) | 18m<br>18m | webster |
 
 ### Enhancements (6)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) |  | 15h<br>15h | testkit, termwindow |
-| E2 |  | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) |  | 14h<br>14h | testkit |
+| E2 |  | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) |  | 15h<br>15h | testkit |
 | E3 |  | **Weaver runs independent one-card batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) | T4 | 11h<br>11h | weaver |
 | E4 |  | **Record the first ghrec GitHub scenario and move the PR-Review mail test onto it** | [`ghrec-first-recording`](design-ghrec-first-recording.md) |  | 2h<br>2h | testkit, landing |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 21h<br>17h | weaver, shed |
-| E7 |  | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | T38 | 10h<br>10h | dobby, config, orch, heddle |
+| E7 |  | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | T38 | 11h<br>11h | dobby, config, orch, heddle |
 
 ### Features (3)
 
