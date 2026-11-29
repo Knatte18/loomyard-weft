@@ -81,3 +81,13 @@ InstallWorkspaceContent has no production caller until card 9 installs the ide h
 regenerateHubWorkspace now builds every file before its first write; a hook refusal writes nothing.
 The card gate's summary printed failures with exit 0; judge by the --- FAIL and ^FAIL lines in the stdout file.
 The tier1 regeneration tests run only in the batch gate, not the card gate.
+
+## Batch 09-beam-start-workspace-task, attempt 1
+
+Card 9 (beam-start-workspace-task) is committed as 12095b1cb with its batch-gate fix in 9948bec58.
+vscode.WorkspaceTasks builds the "tasks" member, one process task labelled beam start; ideengine.WorkspaceContent is the hook,
+installed in cmd/lym newRoot beside the pair folder namer; cmd/lym's testOnlyCodeAllowed entry for InstallWorkspaceContent is gone.
+The ideengine package's TestMain sets LymBinary to a stand-in path, so the beam start checks expect that seam's value, not bare lym.
+The two ide hub checks install the hook with t.Cleanup, which runs when the whole scenario ends, so later steps of that scenario see it.
+Card gate: tier0 green. Batch gate: tier0 26102 passed 0 failed; tier1 204 passed 0 failed; guard tier0 4 of 4; tier2 and tier3 did not run.
+Commit 12095b1cb carries a stray Pattern-Departure: none trailer that the card does not need; it was left in place, not amended.
