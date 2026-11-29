@@ -48,7 +48,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T25 | **Fabric core: merge-in, mid-merge, handover, takeover, integrate, task patch and discard move to the core** | [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md)<br>[Sketch](decision-fabric-core-merge-landing.md) | tapestry · solid | Plan-Write | neve | 2d<br>2d | fabric, testkit, shed, batten, landing |
+| T25 | **Fabric core: merge-in, mid-merge, handover, takeover, integrate, task patch and discard move to the core** | [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md)<br>[Sketch](decision-fabric-core-merge-landing.md) | tapestry · solid | Plan-Bouncer | neve | 2d<br>2d | fabric, testkit, shed, batten, landing |
 
 ### Layer A (1)
 
@@ -112,7 +112,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Finalize and batch gates take no inert-history carry from another tree** | [`inert-carry-exact-at-finalize`](design-inert-carry-exact-at-finalize.md) | darn · light | Code-Burler-Review | neve | 11h<br>2h | gate |
-| T3 | **planglyph.NewIndex is reached only by tests: remove it or give it a caller**<br>• The upkeep dead-code check fails on planglyph.NewIndex | [`remove-planglyph-newindex`](design-remove-planglyph-newindex.md) | darn · light | Darn-Write | neve | 4m<br>0m | quarry, loom |
+| T3 | **planglyph.NewIndex is reached only by tests: remove it or give it a caller**<br>• The upkeep dead-code check fails on planglyph.NewIndex | [`remove-planglyph-newindex`](design-remove-planglyph-newindex.md) | darn · light | Darn-Write | neve | 5m<br>0m | quarry, loom |
 | T4 | **Bench the revised Weaver, one card per batch on Haiku, against Webster**<br>• A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder | [`weaver-bench-revised`](design-weaver-bench-revised.md) | darn · docs | Darn-Write | neve | 13h<br>11h | weaver, webster |
 
 ### Layer A (1)
@@ -144,7 +144,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) |  | 25m<br>4m | webster |
+| B1 |  | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) |  | 26m<br>5m | webster |
 | B2 |  | **TestRemove_UnreachableOriginFailsClosed doc comment says the worktrees stay while the test asserts they are gone** | [`unreachable-origin-test-doc`](design-unreachable-origin-test-doc.md) | T28 | 4m<br>4m | fabric, testkit |
 
 ### Enhancements (7)
