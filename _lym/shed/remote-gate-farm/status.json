@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Burler-Review",
+  "current_producer": "Discussion-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Burler-Review",
-    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
+    "now": "Discussion-Burler-Fix",
+    "last": "Discussion-Burler-Review → bounced to Discussion-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -238,6 +238,30 @@
       "budget_exempt": true,
       "routed_to": "Discussion-Burler-Review",
       "by": "shed"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/remote-gate-farm/_lym/reviews/discussion/round-4-review.md",
+      "at": "2026-11-29T14:20:32Z",
+      "started_at": "2026-11-29T14:13:10Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-11-29T14:20:30.743243914Z",
+          "end": "2026-11-29T14:20:30.744103983Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-11-29T14:20:31.325141885Z",
+          "end": "2026-11-29T14:20:31.325658702Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix"
     }
   ],
   "product": {
