@@ -556,7 +556,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn the run of `landing-queue-batch`, Plan-Burler-Fix round 3 finding F22:\nthe rows that need an agent session turn have no stand-in `PATTERN-test-stand-ins` admits.\n`docs/research/no-fake-other-modules.md` says a recorded LLM-session stand-in does not exist yet,\nso the run uses `shedfake.MergeShuttle` and a `FixerSeats` fake as a stated exception.\n\n## Idea\n\nBuild a recorded LLM-session stand-in below `shuttleengine`, with its contract test,\nand move the landing queue's session-turn rows onto it, driving the real resolver and `seatengine`.\n",
-      "status": "running · Raddle-Write",
+      "status": "done",
       "created": "2026-11-28T17:51:06Z",
       "revised": "2026-11-29T12:49:09Z",
       "released": "2026-11-29T12:49:09Z",
@@ -1134,6 +1134,143 @@
       "body": "### Seen (2026-11-29, gate-disk-retention)\n\nA sample of 300 Go build cache entries of 1–20 MB written in the last 24 hours found 35, about 9% of the sampled bytes, holding a worktree's absolute path.\nGate runs build with `-trimpath`, so these come from builds without it: agent sessions' own `go build` and `go vet` compile checks, one set per worktree, which no other worktree reuses.\nThe other 91% are trimmed builds of distinct source trees, the normal cost of many worktrees changing code.\n\n### Idea\n\nExport `GOFLAGS=-trimpath` to agent sessions, for example with `lym config env --set vars.GOFLAGS=-trimpath` on a Go hub, so their compile checks share cache entries with gate runs and with each other.\nCheck first that no agent workflow relies on absolute paths from `runtime.Caller` in a raw build.\n",
       "created": "2026-11-29T13:57:18Z",
       "revised": "2026-11-29T13:57:18Z"
+    },
+    {
+      "id": 1902,
+      "handle": "P1",
+      "slug": "llm-session-standin",
+      "title": "A recorded LLM-session stand-in, llmrec, and the landing queue's session rows on it",
+      "kind": "project",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "claude",
+        "shuttle",
+        "landing",
+        "loom",
+        "docs",
+        "pattern"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Groups the entries filed from the Sketch `recorded-llm-session-standin`: llmrec-kit-seams, llmrec-landing-scenarios, queue-rows-on-llmrec, llmrec-docs-patterns.\n",
+      "created": "2026-11-29T14:05:53Z",
+      "revised": "2026-11-29T14:05:53Z",
+      "discussed": true,
+      "record_body_sha256": "a0ebfb47c882cd6b77da65dac0463d3469df6d743740389e134445e86bb4a16a"
+    },
+    {
+      "id": 1903,
+      "handle": "T2",
+      "slug": "llmrec-kit-seams",
+      "title": "llmrec kit, its engine and runner seams, and the conflict-resolved scenario in mergeresolve",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "claude",
+        "shuttle",
+        "landing"
+      ],
+      "issues": [],
+      "recipe": "jacquard",
+      "depends_on": [
+        "writer-timeout-notice"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `recorded-llm-session-standin`.\n\nTakes: main after writer-timeout-notice lands, since that run changes internal/shuttleengine's run.go and wait.go and the deadline behaviour a replay ends on. The decision record whole, with its added entries winning over the decision bodies: D3's seams in full, including the parent's added entry that Claude.RecordEdit's stamp joins the stamp-time seam, so the later rule for the D3 runner criterion is: tier0 assertions pin that a runner with no run-id source names each run directory by a fresh id, that claudeengine.ScrubbedEnv names the stamp-time variable, and that RecordEdit takes the stamp-time variable when set, else its clock (the record's bullet predates that entry; the parent is asked to replace it). D3's and D4's bounds that keep edit records on the wall clock are superseded by the same entry. The plan checks that every hubforge pair worktree carries the .lym exclude.\nDelivers: D3 whole: the Claude engine's seams (session id source, lym path, provider home and config directory for every reader, process reads, stamp-time variable for the events hook and RecordEdit, capture step) and the stamp-time name in ScrubbedEnv; the internal/shuttleengines entry point taking caller seams and the worktree, and the exposed project-directory rule; the runner's run-id source and the send-settle and pane-probe sleeps on the SetClock clock, the inputSleep-swapping tests moved onto the clock. D1, D2, D4 and D5's kit steps: internal/testkit/llmrec with the recording format, the recorder (capture-directory watch, snapshots, git-view root comparison, refusals, raw and JSON-escaped secret scan), the replay world (real runner, engine set, reed over tmuxrec's replay, replay clock, effects, the bounded sh spawn with its environment, committer), the world with no recording, the D4/D5 tier0 reader test, and the testkit os/exec exemption for llmrec alone; tmuxrec's call matching, binding and placeholdering exported. D5's and D6's mergeresolve steps: the conflict-resolved fixture in the kit, its tier3 recording test over the real Resolver.Resolve on a hubforge hub, its recording under the kit's testdata, and its tier1 replay. Of the two-module criteria, this part observes the mergeresolve half; llmrec-landing-scenarios observes the landingshed half.\nExports: llmrec's recording, recorder, world, no-recording world and scenario-definition API; the internal/shuttleengines caller-seam entry point and project-directory rule; tmuxrec's exported matching and binding helpers\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 320 changed lines)\n- internal/shuttleengines (about 90 changed lines)\n- internal/shuttleengine (about 120 changed lines)\n- internal/testkit/tmuxrec (about 80 changed lines)\n- internal/testkit (about 10 changed lines)\n- internal/testkit/llmrec (about 1900 changed lines)\n- internal/mergeresolve (about 300 changed lines)\n",
+      "status": "draft",
+      "created": "2026-11-29T14:05:53Z",
+      "revised": "2026-11-29T14:05:53Z",
+      "profile": "solid",
+      "project": "llm-session-standin",
+      "discussed": true,
+      "record_body_sha256": "fcb60b6b81e493cd70e9ef7ca984548dfd12b0916fa403fcbbb2a56e003b9086"
+    },
+    {
+      "id": 1904,
+      "handle": "T3",
+      "slug": "llmrec-landing-scenarios",
+      "title": "The fixer-fixed, fixer-spent and fix-review-rejected scenarios, recorded and replayed in landingshed",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "landing"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "llmrec-kit-seams"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `recorded-llm-session-standin`.\n\nTakes: llmrec-kit-seams' kit, world and scenario-definition API, and its recorded conflict-resolved scenario as the model of a scenario\nDelivers: D6's three landingshed scenarios: their fixture data and config defined once in the kit (row loomshed.NameFinalize, fixer-fixed's gate file a path FixCap.Exceeded lets through and an edit within landing.finalize_fix_max_lines, fix-review-rejected's fixer change deleting a test's assertion, model choice and turn limit); tier3 recording tests driving the real fixer table and fix review table, chair alone, over the real seatengine.Engine; the three recordings under the kit's testdata; and D5's landingshed step, the tier1 replays to each recorded outcome. Of the two-module criteria, this part observes the landingshed half.\nExports: the three scenario definitions in llmrec, with fix-review-rejected's fixer change and fixer-fixed's gate file and broken content\n\nThe part changes these packages:\n\n- internal/testkit/llmrec (about 250 changed lines)\n- internal/landingshed (about 500 changed lines)\n",
+      "status": "draft",
+      "created": "2026-11-29T14:05:53Z",
+      "revised": "2026-11-29T14:05:53Z",
+      "profile": "light",
+      "project": "llm-session-standin",
+      "discussed": true,
+      "record_body_sha256": "9adcb6d4de48216abcbdcf3310adac3ade6fe9b4c906e8420ed6fc00392499d1"
+    },
+    {
+      "id": 1905,
+      "handle": "T5",
+      "slug": "queue-rows-on-llmrec",
+      "title": "The landing queue's session-turn rows drive the real resolver and seats over llmrec worlds",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "loom"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "llmrec-landing-scenarios",
+        "weaver-tuning",
+        "pause-lift-own-stops-only"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `recorded-llm-session-standin`.\n\nTakes: the four recorded scenarios and their kit definitions from llmrec-kit-seams and llmrec-landing-scenarios, and the no-recording world\nDelivers: D7 whole in internal/loomcli: the rows on resolvingShuttle, fixingSeats, spentFixerSeats, finalizingSeats, the default seats and the fix-review rows moved onto llmrec worlds in a file whose build constraint compiles it only on the recordings' OS; failingGate and culprit as package-level helpers; the bisect row kept on fail.txt; every moved row's model choice and turn limit from the kit; the no-recording world as the deps' default; no shedfake shuttle, fixer seat fake or exception comment left in finalize_queue_integration_test.go.\nExports: none\n\nThe part changes these packages:\n\n- internal/loomcli (about 900 changed lines)\n",
+      "status": "draft",
+      "created": "2026-11-29T14:05:53Z",
+      "revised": "2026-11-29T14:05:53Z",
+      "profile": "light",
+      "project": "llm-session-standin",
+      "discussed": true,
+      "record_body_sha256": "c3b3822fb7b1ea097ac7923f5d164000447536a435551756e6b18b9b64fb03fd"
+    },
+    {
+      "id": 1906,
+      "handle": "T10",
+      "slug": "llmrec-docs-patterns",
+      "title": "The inventory docs and three PATTERN backgrounds name llmrec; a board note lists the session fakes left",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "docs",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "llmrec-kit-seams"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `recorded-llm-session-standin`.\n\nTakes: llmrec-kit-seams' kit, its testkit os/exec exemption and its internal/shuttleengines caller-seam entry point, which the docs and backgrounds name\nDelivers: D8 whole: docs/research/no-fake-other-modules.md and its shuttle-reed.md name llmrec; PATTERN-test-stand-ins' overview line and background, its 'Something outside the repository' bullets admitting a boundary two modules reach; PATTERN-test-isolation's Testkit section with D5's exemption; PATTERN-shuttle-provider-seam's caller-seam sentence naming llmrec and the worktree. D9 whole: one board note listing landingshed's fixer seat fake, mergeresolve's shedfake tests, the other shedfake shuttle users and tmuxrec's shuttlefake session world, each to move onto llmrec.\nExports: none\n\nThe part changes these packages:\n\n- docs/research (about 40 changed lines)\n- pattern (about 40 changed lines)\n- PATTERN.md (about 2 changed lines)\n",
+      "status": "draft",
+      "created": "2026-11-29T14:05:53Z",
+      "revised": "2026-11-29T14:05:53Z",
+      "profile": "docs",
+      "project": "llm-session-standin",
+      "discussed": true,
+      "record_body_sha256": "c06191c7af78bad46f20021d2242b025e0efb4d7156e075f5032ed670a94912d"
     }
   ],
   "prime_owner": "neve",
