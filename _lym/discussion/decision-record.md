@@ -104,7 +104,7 @@ The estimate is a reading of documents, so it needs an agent.
 
 Bound: B then plans from the landed code, as it would have after a later start.
 The aligned tip makes later rows read the parent's changes from the merged tip, not from B's fork point (`internal/landingshed/fixer.go`).
-Drift-Baseline's capture passes after the merge, because the merge-in fast-forwards B's commit-free code branch to the merged tip, which the capture's branch point then reads (D5 step 4).
+Drift-Baseline's capture passes after the merge, because the merge-in fast-forwards B's HEAD, which step 3 admits only as an ancestor of the merged tip, to that tip, which the capture's branch point then reads (D5 step 4).
 
 Rationale: B has already started by the time Ahead-Check runs.
 Parking it holds no run place and no window, which matches waiting as today, and it keeps one park mechanism for both rows.
@@ -142,21 +142,44 @@ Each step below that writes a mark commits it with the step's own change, and a 
    So a crash after the settled mark and before the reroute still reaches the Plan-Review ring.
 2. While a dependency in B's current `depends_on` is pending under `boardengine.Dependencies.Pending`, B parks (D6).
    A dependency absent from the plan-ahead record has no snapshot and is met only by landing.
-3. Once none is pending, it clears the park mark and catches the parent up from origin through fabric, so a landing made on another machine is present.
-   It refuses to merge when B's code branch holds a commit its parent lacks.
-   The row is then Stuck naming those commits, with the way forward: move them off B's code branch, keeping them on another branch, then `lym loom resume`.
+3. Once none is pending, it clears the park mark and commits that clear on its own, before anything else the step does.
+   So a Stuck later in the step leaves a halted run with no park mark, which `lym loom resume` drives.
+   It then catches the parent up from origin through fabric, so a landing made on another machine is present.
+   It calls `parentMergeTip` with `takeOwedLocal` off, as Parent-Align does (`internal/landingshed/parentalign.go`), so the tip is the parent's upstream tip.
+   It refuses to merge when B's HEAD is not an ancestor of that tip.
+   The row is then Stuck naming the commits HEAD holds that the tip lacks, with one way forward per kind of commit:
+   - for commits on B's code branch that its local parent lacks: move them off B's code branch, keeping them on another branch, then `lym loom resume`;
+   - for an owed landing tip, a commit B forked from that the local parent holds and its upstream lacks, with a failed-push record:
+     the owed push's way forward as `fabricengine.FailedPushWayForward` words it from that push's own record, then `lym loom resume`;
+   - for any other commit the local parent holds and its upstream lacks, such as a hand commit or a diverged parent:
+     push those commits of the local parent to its upstream, or move them off it, then `lym loom resume`.
    Otherwise it runs Parent-Align's merge step alone from `internal/landingshed`, the catch-up and the merge-in, with neither the landing gate nor the parent-align fixer.
-   B's code branch holds no commit of its own, so the merge-in fast-forwards and meets no conflict (Constraints).
+   B's HEAD is an ancestor of the merged tip, so the merge-in fast-forwards and meets no conflict (Constraints).
    It writes the merge record that Parent-Align and Drift-Verify read, and the merged tip mark.
 4. When `drift.enabled` is on, it re-captures the drift baseline on the merged tree through driftengine's main capture.
+   A recorded drift scope of off or deferred skips the re-capture.
    `CheckMainCapture` (`internal/driftengine/checkmain.go`) admits a main capture at a running Dependency-Await row, beside Drift-Baseline and a blocked Drift-Await.
    The merge takes the parent's upstream tip and moves no local parent ref (`parentMergeTip` in `internal/landingshed/parentalign.go`).
    So the merge base with the local parent can lag HEAD.
-   Once the plan-ahead record holds a merged tip, the capture's branch point is that merged tip, not `pairMergeBase` (`internal/loomcli/driftwiring.go`).
+   Every reader of the capture's branch point takes it by one rule:
+   the merge record's merged tip when a merge record exists, otherwise the merge base with the local parent.
+   The readers are `pairMergeBase` in `internal/loomcli/driftwiring.go`, which serves the row's precheck and the in-process capture,
+   and `gitFacts` in `internal/driftcli/wiring.go`, which serves the detached `lym drift capture-child` and a hand `lym drift capture`.
+   The merge record is the source because step 3 writes it before this step,
+   and it survives Ahead-Check's removal of the plan-ahead record on a goto back.
+   `internal/driftcli` reads it through `landingshed.ReadMergeRecord`:
+   it has no seam test of its own, and `internal/landingshed`'s import allowlist holds no drift package, so the import makes no cycle.
    The fast-forward leaves HEAD at the merged tip, so the HEAD check passes.
+   The row starts the capture as Drift-Baseline does: a detached child that holds the capture lock and is left running, or in this process when a detached start is refused breakaway.
+   It waits for the capture to end as Drift-Await does, until the capture lock reads free, and only then reads the capture record.
    The capture moves the old baseline to a backup, and Drift-Await then finds the capture's head equal to HEAD.
-   A re-entry re-runs the capture only when no passed capture on the merged tip exists.
-   A refused or failed capture ends the row Stuck with the capture's own refusal and its way forward.
+   A re-entry that finds a capture holding the lock waits on it and starts no other.
+   Otherwise it starts the capture again only when no passed capture on the merged tip exists.
+   A refused or failed capture ends the row Stuck with the capture's own refusal and its way forward, under the capture halt prefix `CaptureHaltPrefix`, as Drift-Baseline's capture halt is.
+   The ways forward that refusal names work at that halt:
+   `CheckMainCapture` admits `lym drift capture` at a Dependency-Await blocked on a capture halt, as it does at Drift-Baseline's,
+   and `deferAdmitted` (`internal/driftengine/verbs.go`) admits `lym drift defer` there on the same prefix.
+   After either, `lym loom resume` re-enters the row, finds the passed capture on the merged tip or the deferred scope, and goes on to step 5.
 5. It runs the plan gate over the merged tree.
    The exemption is off for this run: on the first run because the row sets it aside, and on a resume after step 7 because the record is marked merged.
    The gate's findings are kept as fixer input.
@@ -200,36 +223,69 @@ The park mark:
   Its way forward is to wait for the owner machine's dobby to resume it once they land, to move it with `lym loom goto` in the task worktree, or to cancel it.
 - `runfsm.Aside` gains `Park`, which reads a parked run as not parked.
   `lym loom goto`, `lym batten cancel`, the discard and the dobby's resume pass set it aside.
-  `lym batten run` and `lym loom resume` do not, so a hand run of a parked run is refused with that way forward.
+- A parked run's shed state is running, and `shedengine.Goto` refuses a running run before any guard runs (`internal/shedengine/goto.go`).
+  So the goto request gains an admission, told by the recipe owner as its Guard is.
+  Under the run lock, it lets `shedengine.Goto` move a running run whose committed plan-ahead record holds a park mark and whose driver lock and batten run lock are both free,
+  so a resume pass and its driver are never moved under them;
+  every other running run is refused as today.
+  The move leaves the shed state paused, as every goto does.
+- The dobby's resume pass is the `lym batten run <slug>` child `spawnPass` starts (`internal/beamcli/dobbydeps.go`), with a new hidden flag `--resume-parked`.
+  It sits beside the hidden `--continue-pass` and `--no-reopen` (`internal/battencli/cli.go`).
+  The flag sets `Park` aside in batten's own act check, beside `runAside`'s `ShedPause` (`internal/battencli/arm.go`).
+  Batten passes it on to the inner `lym loom start` its `childStartArgs` builds (`internal/battencli/wire.go`), as a hidden flag of that verb.
+  There it sets `Park` aside in `refuseRestart`'s act check, beside `hubRunVerdict`'s `ShedPause` (`internal/loomcli/ownercheck.go`).
+- The flag sets aside `Parked` alone.
+  Batten and the inner `lym loom start` each admit it only when the parent's dobby state names the run as one it drives, read through `dobbyengine.ReadState` as `--continue-pass`'s check reads it.
+  Otherwise the verb refuses, naming that the flag is the dobby's own and the way forward D6's refusal gives.
+  A row that still finds a dependency pending yields and parks again.
+- `lym batten run` without the flag and `lym loom resume` do not set `Park` aside, so a hand run of a parked run is refused with that way forward.
 - Every reader takes the state from `runfsm.Judge` (PATTERN-run-fsm).
 
 The park mark is cleared on these paths and no other:
 
 - D3's merge and D5's step 3, once no dependency is pending;
-- a goto out of a `DependencyAwait` row, which clears it before it moves the run;
-  a goto from Dependency-Await to Plan-Write once the record holds a merged tip also marks the record merged and settled, since the new plan is written against the merged tree;
+- a goto of a run whose record holds a park mark, which clears it only once the move is written, in the `GotoAdmitted` hook of `shedverbs.Spec`, so a refused goto leaves the run parked;
+  the hook is told only the target, so it keys on the mark the record holds, never on the row the goto leaves;
+  a goto to Plan-Write while the record holds a merged tip and is not settled also marks the record merged and settled in that hook, since the new plan is written against the merged tree;
+  unlike the hook's existing retire step, which only logs a failure, a clear that fails fails the goto after the move, since a run left paused with its mark reads `Parked` once resumed;
+  its way forward is the same goto again, which finds the run paused, moves it and clears the mark;
 - a cancel and a discard, which clear `ahead_of` with it (D9);
 - Ahead-Check's entry, which removes the old plan-ahead record whole (D2).
 
 How the dobby treats a parked run:
 
-- A run judged `Parked` takes no slot under `beam.max_runs`.
+- A run judged `Parked` takes no slot under `beam.max_runs` while `boardengine.Dependencies.Pending`, over its current `depends_on`, lists a dependency.
   Its run view sets `NoSlot`, as an unheld pawl run's does today.
-- Only after it reads the committed park mark through `runfsm.Judge`, the dobby ends the run's processes through `internal/runproc`, its reed session through reed, and its Konsole window.
+- A run judged `Parked` with nothing pending is resuming from the resume pass's spawn to the committed clear of the park mark at D3's merge or D5 step 3.
+  Every tick in that interval reads the committed mark as `Parked`, since the dobby's run view judges with an empty aside (`internal/battencli/dobbyreads.go`).
+  While its resume pass is in flight in the dobby's own record of the passes it spawned, or its driver lock is held,
+  the run takes a slot under `beam.max_runs` and gets no second resume.
+- Only while Pending lists a dependency, and only after it reads the committed park mark through `runfsm.Judge`,
+  the dobby ends the run's processes through `internal/runproc`, its reed session through reed, and its Konsole window.
   A crash before the mark's commit leaves a running run that the dobby drives again.
-  A crash after it leaves a parked run whose session the dobby closes on its next pass.
-- The dobby's pass planning and its run notices skip it.
+  A crash after it leaves a parked run whose session the dobby closes on its next pass, or resumes once nothing is pending.
+- The dobby's pass planning, outside the resume, and its run notices, but for the resume cap's notice below, skip it.
   So it is never re-driven, and it is never reported as a dead driver.
 - The hub start, beam start and hibernate-wake reopen paths leave it closed.
 - Its pair stays on disk, local, and is never torn down or handed to origin.
 
 How it resumes:
 
-- On each pass the dobby resumes every parked run for which `boardengine.Dependencies.Pending`, over B's current `depends_on`, lists none.
+- On each pass the dobby resumes a parked run for which `boardengine.Dependencies.Pending`, over B's current `depends_on`, lists none,
+  and whose resume pass is not in flight and whose driver lock is not held.
   A dependency added to `depends_on` after Ahead-Check is waited on like any other, with no snapshot.
   It skips a run that a pause or hold covers, as `PauseCovers` does for starts.
 - It does so before it starts any new task, under the same `beam.max_runs` count.
-- It reopens the run's session and window as a start does and drives the run with `Parked` set aside.
+  Each resume it makes takes a slot before it weighs the next, so with more parked runs ready than free slots it resumes only as many as are free.
+- It reopens the run's session and window as a start does and spawns the run's pass with `--resume-parked`, which sets `Parked` aside.
+- Batten passes the flag to its Run-Shed row, which then spawns the inner `lym loom start` whatever its respawn count says, and resets that count.
+  Without the flag, Run-Shed spawns `lym loom start` for a driverless running child only while its respawn count is below `respawnCap`,
+  and the count resets only on a write of the child's status file (`internal/battenshed/innerrun.go`).
+  A yield or a park writes no status file, so a run resumed after several parks would otherwise get no `lym loom start`.
+- The dobby bounds the resumes in their place: it counts its resumes of each parked run in its state record,
+  and the count resets once it reads the park mark cleared or a dependency pending.
+  After `respawnCap` resumes with the mark still committed, it resumes the run no more and posts the dead-driver notice, naming the cap.
+  The notice's way forward is `lym loom goto` to the run's own row in the task worktree, which clears the park mark and leaves the run paused, then `lym loom resume`.
   The row then finds no dependency pending and goes on: at D3's merge for Ahead-Await, and at D5's step 3 for Dependency-Await.
   A crash before that step clears the mark leaves the run parked with nothing pending, so the next pass resumes it again.
 - A parked run that finds no free slot is first in line for the next one.
@@ -237,8 +293,12 @@ How it resumes:
 Bound: only the owner machine's dobby resumes a parked run.
 A dependency that leaves the board counts as met, as Pending counts it, and D7's cap catches the large re-align that follows.
 A dependency that never lands keeps B parked: nothing times out, and the parent can still move the run by goto or cancel, each of which clears the park mark.
-The dobby makes no plan-ahead start (D1) while its runs whose entry carries `ahead_of`, planning ahead or parked, number `beam.max_runs` or more.
-It holds such a B on its pending dependencies as today.
+The dobby makes no plan-ahead start (D1) while its counted runs number `beam.max_runs` or more.
+It counts each of its runs whose entry carries `ahead_of`, or whose entry's `boardengine.Dependencies.Pending` lists a dependency.
+The second case covers a plan-ahead start that has not reached Ahead-Check's verdict.
+It also counts a run whose `depends_on` gained an unlanded slug mid-run, which only holds starts back.
+Each plan-ahead start a pass admits counts before the pass weighs the next.
+The dobby holds such a B on its pending dependencies as today.
 A run planning ahead that parks keeps its `ahead_of`, so parked runs, each with its pair and baseline on disk, never outnumber the run places.
 
 Rationale: these are the operator's rules for a parked run.
@@ -329,6 +389,12 @@ Decision: The bare bullet 'Not for now (operator, 2026-11-28)' at the end of the
 
 Rationale: The board history shows the bullet was written when the entry was created on 2026-11-28 as a Note with an Idea section, where it stood beside a since-removed bound asking for an after-the-fact re-plan threshold. The operator then replaced that bound with the up-front choice in today's first Bounds bullet, rewrote the Idea as a Design marked operator, promoted the note to a task on 2026-11-29 and released it. The bullet is a leftover of the note's deferral, which the promotion and release lift, and the threshold it may have deferred is already replaced by the up-front choice, so either reading cuts nothing of the current design and nothing widens the scope.
 
+### Added after Discussion (arbiter, 2026-11-29): Discussion review accepted at round 3 with F1 to F3 answered in place
+
+Decision: The three open round-3 findings are answered by the record as it stands: F1 by D6's resuming interval, slot rule, Run-Shed bypass under --resume-parked and the dobby's own resume cap; F2 by D5 step 4's one branch-point rule for pairMergeBase and gitFacts, the skip on a scope of off or deferred, and the admission of lym drift capture and lym drift defer at a Dependency-Await capture halt; F3 by D6's goto admission for a parked running run and the park-mark clear in GotoAdmitted after the move. The implementing plan also meets two requirements the record already states but whose mechanism the review did not check. First, D2's bound that the snapshot wait ends at tapestry.plan_ahead.snapshot_wait_min holds: a run that yields on an unapproved snapshot is re-called until that wait passes, even after Run-Shed has respawned its driverless running child respawnCap times with no status write between (internal/battenshed/innerrun.go), and a test reaches the wait verdict past that count. Second, every way forward D5 step 8's Stuck on gate findings with no amending entry names is admitted at that Stuck: settledSegmentGuard (internal/loomcli/settledguard.go) refuses a goto to Plan-Burler-Review while Plan-Bouncer's settle record is live and no newer plan amendment record exists, so that Stuck names the goto to Plan-Burler-Review only after an amending entry is recorded, or not at all, beside the decision-add-then-resume and goto-to-Plan-Write ways forward. The second Open risks bullet stays deleted as the two earlier added entries order.
+
+Rationale: Round 3 is at the review's hard cap. Each finding's fix rests on code facts checked against the tree: shedengine.Goto refuses StateRunning before the guard and runs Admitted once the move is written under the run lock; Run-Shed's respawn count lives in its saved memory record and resets only on a status write or a state change; the dobby run view judges with an empty Aside; gitFacts takes fabric.MergeBase of the local parent; landingshed.ReadMergeRecord exists and landingshed imports no drift package; deferAdmitted and CheckMainCapture key on CaptureHaltPrefix. The two added requirements restate D2's own bound and PATTERN-refusal-way-forward, which the review found unmet on unchanged text below its incremental bar, so they widen no scope and choose no design the plan must not choose itself.
+
 ## Constraints
 
 - PATTERN-shed-recipe-registry:
@@ -348,7 +414,7 @@ Rationale: The board history shows the bullet was written when the entry was cre
   - the re-align report has one parser and refuses no unknown key.
 - PATTERN-stencil-ownership: the check session's prompt and the fixer mode's wording are stencils read through `stencilstore`.
 - PATTERN-refusal-way-forward: each new Stuck and refusal names its way forward, and a test reaches it.
-  They are the re-align cap, an unreadable snapshot, gate findings with no amending entry, a code-branch commit that blocks the merge, a refused or failed re-capture, a fixer report that fails Go's check, a goto to Ahead-Check after a code commit, and a hand run of a parked run.
+  They are the re-align cap, an unreadable snapshot, gate findings with no amending entry, a code-branch commit that blocks the merge, a fork point holding an owed landing tip or another commit the parent's upstream lacks that blocks the merge, a refused or failed re-capture, a fixer report that fails Go's check, a goto to Ahead-Check after a code commit, a goto whose park-mark clear fails after the move, a parked run's resumes reaching the cap, a hand run of a parked run, and a `--resume-parked` pass the dobby does not drive.
 - Fact (`internal/shedengine/doc.go`, `internal/sheddriver/doc.go`): a Yield persists nothing and leaves the run at its row, still running, and it ends the pass with `ExitYield`.
   So D6's park mark is the persisted fact.
 - Fact (`internal/shedengine/reroute.go`): a row reroutes at most `rerouteCap` times since that row's latest Done.
@@ -357,9 +423,18 @@ Rationale: The board history shows the bullet was written when the entry was cre
 - Fact (`internal/boardengine/dependency.go`): Pending counts a slug absent from the board as met.
 - Fact (`internal/driftengine/doc.go`): a main capture moves a non-empty baseline to a numbered backup and never overwrites it.
 - Fact (`internal/driftengine/checkmain.go`): `CheckMainCapture` admits a main capture only at Drift-Baseline or a blocked Drift-Await, and only with HEAD equal to the branch point.
-  D5 adds Dependency-Await to its rows and reads the branch point as the merged tip once one is recorded.
+  Its callers take the branch point from two readers, each the merge base with the local parent today:
+  `pairMergeBase` in `internal/loomcli/driftwiring.go`, which also feeds the Drift-Baseline producer's `BranchPoint` seam, and `gitFacts` in `internal/driftcli/wiring.go`.
+  D5 adds a running Dependency-Await and one blocked on a capture halt to its rows, and has both callers read the merge record's merged tip once a merge record exists.
+- Fact (`internal/driftengine/verbs.go`): `deferAdmitted` admits `lym drift defer` only at a blocked row:
+  Drift-Await, a Drift-Baseline capture halt, a defer halt of its listed rows, or a listed row whose recorded scope is on and whose baseline check reports a fault.
+  D5 adds a Dependency-Await capture halt.
+- Fact (`internal/shedengine/goto.go`): `shedengine.Goto` refuses a running run before the recipe's guard runs, and a written goto leaves the run paused.
+  Its `Admitted` hook runs once the move is written, still under the run lock.
+- Fact (`internal/battenshed/innerrun.go`): Run-Shed respawns a driverless running child at most `respawnCap` times with no write of its status file between.
 - Fact (`internal/fabricengine/merge.go`, `internal/gitrepo/merge.go`): Parent-Align's merge-in runs `git merge --ff --no-commit`.
-  So it fast-forwards a code branch that holds no commit of its own to the merged tip, the parent's upstream tip, and moves no local parent ref.
+  So it fast-forwards a HEAD that is an ancestor of the merged tip to that tip, and moves no local parent ref.
+  The rows "a fast-forward moves HEAD and stages nothing" and "merge.ff=false does not suppress a fast-forward" of `internal/gitrepo/merge_integration_test.go` pin that result.
 
 ## Auto-mode assumptions
 
@@ -386,7 +461,8 @@ Rationale: The board history shows the bullet was written when the entry was cre
   - the dependency carries a plan-ahead mark;
   - `beam.plan_ahead` is off;
   - the task's entry is undiscussed tapestry;
-  - the dobby's runs whose entries carry `ahead_of` number `beam.max_runs`.
+  - the dobby's runs whose entries carry `ahead_of` number `beam.max_runs`;
+  - the dobby's plan-ahead starts that carry no `ahead_of` yet, its earlier ones or those the same pass admitted, fill `beam.max_runs` with its `ahead_of` runs.
   In every case `boardengine.Dependencies.Pending` still lists the unlanded dependency.
 - D1: the dobby view shows a released B that the plan-ahead check admits as ready, not as held by its dependencies, and a refusal of its start is posted. Tier0.
 - D2: Ahead-Check writes no plan-ahead record when every dependency has landed. Tier1, over a hubforge hub, with the check session's verdict file given.
@@ -401,7 +477,7 @@ Rationale: The board history shows the bullet was written when the entry was cre
   It tells it to write `ahead` or `wait` to its verdict file with a reason per dependency, and to edit nothing else.
 - D3: on a `wait` verdict Ahead-Await parks. Tier1.
   - After the dependency lands it merges the parent, marks the record merged and settled, sets the merge record's aligned tip to the merged tip, clears `ahead_of` and is Done without spawning a fixer.
-  - Drift-Baseline's capture after that merge passes, with the local parent branch behind origin too.
+  - Drift-Baseline's capture after that merge passes through the detached child as well as in this process, with the local parent branch behind origin too.
   - On `ahead` or no record it is Done at once, and a later Dependency-Await on the settled record is Done without merging again.
 - D4: B's plan gate passes a card that edits a glyph a snapshot plan creates while the record is not marked merged. Tier1.
   It reports `path-missing` for the same card once the record is marked merged and the merged tree lacks the symbol, and passes it when the tree has it.
@@ -410,31 +486,46 @@ Rationale: The board history shows the bullet was written when the entry was cre
 - D5: Dependency-Await parks while a dependency is pending. Tier1.
   - Once none is pending, it merges the parent from origin's tip and writes the merge record with the merged tip as aligned tip.
   - It keeps its fixer attempts apart from Parent-Align's.
-  - When `drift.enabled` is on, its re-capture passes, with the local parent branch behind origin too, and Drift-Await then finds the capture's head equal to HEAD.
+  - When `drift.enabled` is on, its re-capture passes through the detached child as well as in this process, with the local parent branch behind origin too, and Drift-Await then finds the capture's head equal to HEAD.
+  - A recorded drift scope of off or deferred skips the re-capture.
+  - At the row blocked on a refused re-capture, `lym drift capture` and `lym drift defer` are each admitted, and the `lym loom resume` after either goes on to step 5.
+  - Re-entered while its capture holds the capture lock, it waits for that capture to end and starts no other.
   - It returns Stuck with `Reroute` set, which sends the run to Plan-Burler-Review, when the plan amendment record exists, and keeps `ahead_of` set until its Done on re-entry.
   - Re-entered with its settled mark set and the plan amendment record present, it routes to Plan-Burler-Review again.
   - It is Stuck, with a way forward, on gate findings with no amending entry.
   - Re-entered after D7 recorded its entries, it records none again, spawns no fixer and goes on to step 7.
 - D5: one table-driven Tier1 test reaches each new Stuck of the rows and checks its way forward.
-  The rows are the re-align cap, the unreadable snapshot, gate findings with no amending entry, a code-branch commit that blocks the merge, a refused re-capture and a fixer report that fails Go's check.
+  The rows are the re-align cap, the unreadable snapshot, gate findings with no amending entry, a code-branch commit that blocks the merge, a fork point holding an owed landing tip that blocks the merge, a fork point holding a hand commit of the parent that blocks the merge, a refused re-capture and a fixer report that fails Go's check.
+  The merge's three Stuck rows are driven at Ahead-Await too.
 - D6: `runfsm.Judge` reads a run whose plan-ahead record holds a park mark as `Parked`. Tier0.
   - It reads a parked run with a cancel or pause intent as Cancelling or Paused, and a parked run as Parked, never Running.
   - `runfsm.Act` answers a parked run with a wait under the reason `parked`, and its refusal names its way forward.
   - With `Aside.Park` set, the parked run reads as not parked.
 - D6: a `TestReadRun` row reads a parked run whose pair stands on another machine as `Parked`.
-- D6: a `Parked` run takes no slot under `beam.max_runs`, gets no pass and no dead-driver notice. Tier0.
+- D6: a `Parked` run with a dependency pending takes no slot under `beam.max_runs`, gets no pass and no dead-driver notice. Tier0.
   - The dobby resumes a parked run for which Pending over its current `depends_on` lists none, before it starts a released task.
   - It never resumes one with a dependency still pending, one whose dependency was added to `depends_on` after Ahead-Check and has not landed, or one a pause covers.
+  - A tick between a resume pass's spawn and the committed clear of the park mark, with nothing pending, ends no process, session or window, counts the run under `beam.max_runs` and resumes it no second time.
+  - With more parked runs ready to resume than free slots, it resumes only as many as are free.
+  - After `respawnCap` resumes with the park mark still committed, it resumes the run no more and posts the dead-driver notice naming the cap and its way forward.
+- D6: Run-Shed under `--resume-parked` spawns `lym loom start` for a driverless running child already respawned `respawnCap` times with no status write between, as a run resumed after several parks is. Tier0.
 - D6: Tier1.
   - A hand `lym batten run` on a parked run with a pending dependency is refused, naming its way forward.
-  - A goto from a parked Dependency-Await to Plan-Write leaves the run judged Running with no park mark.
+  - The dobby's `--resume-parked` pass of a parked run with nothing pending reaches D5 step 3, and D3's merge at Ahead-Await.
+    The same run without the flag is refused, naming its way forward.
+  - A `--resume-parked` pass of a run the parent's dobby state does not name is refused, naming its way forward, and so is a hand `lym loom start` with the flag.
+  - A goto from a parked Dependency-Await to Plan-Write moves the running run and leaves it judged Paused at Plan-Write with no park mark.
+  - A goto from a parked Dependency-Await that the recipe's guard refuses leaves the run judged Parked with its park mark.
+  - A goto of a parked run whose driver lock is held is refused as a goto of a running run.
+  - A goto of a parked run to its own row clears the park mark and leaves it paused there, and the `lym loom resume` after it re-enters the row.
+  - A D5 step 3 Stuck on a refused merge leaves the run judged Halted with no park mark, and `lym loom resume` re-enters the row.
   - A goto from a Stuck Dependency-Await to Plan-Write after the merge marks the record merged and settled, and the next Dependency-Await is Done.
   - The hub start, beam start and hibernate-wake reopen paths leave a parked run's session closed.
 - D6: Tier2.
   - The dobby ends a parked run's processes and reed session only after the park mark is committed, and a resume reopens the session.
   - A later pass's yield commits no second park mark.
   - A park mark written but not committed reads as running, and the next yield commits it.
-  - A crash before the mark's commit leaves a run the dobby drives again, and a crash after it leaves a parked run whose session the next pass closes.
+  - A crash before the mark's commit leaves a run the dobby drives again, and a crash after it leaves a parked run whose session the next pass closes while a dependency is pending.
 - D7: a re-align report whose entries name more cards than `tapestry.plan_ahead.realign_cap` ends the row Stuck with no entry recorded, naming the way forward. Tier1.
   - The row has written the realigned mark with no entries and marked the record merged.
   - After a hand-recorded amending entry, the resumed row routes to Plan-Burler-Review without spawning a fixer.
