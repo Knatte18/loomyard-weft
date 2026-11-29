@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Run watch sends one line per normal landing, not two** | [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md) | darn · light | T32 | 12 | 9h<br>1h | dobby |
+| T11 | **Run watch sends one line per normal landing, not two** | [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md) | darn · light | T32 | 12 | 10h<br>1h | dobby |
 
 ## Layer C (1)
 
@@ -54,9 +54,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A step that refuses the arbiter attempt records no stop facts, and an escalation Awaiting entry goes uncounted** | [`halt-count-refused-attempt`](design-halt-count-refused-attempt.md) | T33 | 2m<br>2m | shed, loom |
-| B2 |  | **A fresh awaiting stop whose facts cannot be read hands back with no class and no stamp** | [`halt-unreadable-facts-unstamped`](design-halt-unreadable-facts-unstamped.md) | T33 | 2m<br>2m | shed, loom |
-| B3 |  | **An unreadable stop record opens a new stop identity on resume, so one halt can count twice** | [`halt-identity-double-count`](design-halt-identity-double-count.md) | T33 | 2m<br>2m | shed, loom |
+| B1 |  | **A step that refuses the arbiter attempt records no stop facts, and an escalation Awaiting entry goes uncounted** | [`halt-count-refused-attempt`](design-halt-count-refused-attempt.md) | T33 | 3m<br>3m | shed, loom |
+| B2 |  | **A fresh awaiting stop whose facts cannot be read hands back with no class and no stamp** | [`halt-unreadable-facts-unstamped`](design-halt-unreadable-facts-unstamped.md) | T33 | 3m<br>3m | shed, loom |
+| B3 |  | **An unreadable stop record opens a new stop identity on resume, so one halt can count twice** | [`halt-identity-double-count`](design-halt-identity-double-count.md) | T33 | 3m<br>3m | shed, loom |
 
 ## Enhancements (6)
 
@@ -76,9 +76,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | F1 |  | **Autonomy takes in new GitHub issues and runs them, so findings do not wait for the operator** | [`autonomy-intake-runs`](design-autonomy-intake-runs.md) | T38 | 1d<br>21h | board, orch, dobby |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 19h<br>16h | shed, weaver |
 | F5 |  | **Gate runs on a LAN machine: Septim takes gate slots through a lym service in WSL2** | [`remote-gate-farm`](design-remote-gate-farm.md) |  | 16h<br>15h | gate, process, hibernate |
-
-## Done (1)
-
-| # | Entry | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- |
-| T13 | **Test git runs allow only the file protocol, widened per command for ext and loopback tests** | [`git-protocol-file-only`](design-git-protocol-file-only.md) | 13h<br>1h | testkit, git |
