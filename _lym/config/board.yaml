@@ -58,5 +58,4 @@ labels:
     tools: the developer programs under tools/, such as tokencount and forkaudit
     slack: Slack relay, login and presence (internal/slack*)
     weaver: the weaver, a planned role or program (see entry weaver)
-    testmap: 'test reach and redundancy: internal/testreach (the tests a diff adds or changes, for lym gate red-first) and internal/testcover (cmd/testtiming -redundancy)'
     desktop: the desktop launchers and desktop hooks (internal/desktoplauncher, internal/desktophook)
