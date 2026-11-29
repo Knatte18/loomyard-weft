@@ -1256,6 +1256,24 @@
       "project": "llm-session-standin",
       "discussed": true,
       "record_body_sha256": "c06191c7af78bad46f20021d2242b025e0efb4d7156e075f5032ed670a94912d"
+    },
+    {
+      "id": 1907,
+      "handle": "E1",
+      "slug": "stale-overview-help-leftovers",
+      "title": "Stale text left in the overview, lym help and Publish comments",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Seen while updating the opening of `docs/overview.md` and the `lym loom --help` text, and left as they are:\n\n- The execution-stack section of `docs/overview.md` says shuttle runs Claude and that another engine is no priority, while Codex is a registered engine.\n- `lym loom run --help` lists the rows that spawn an agent and leaves out `Webster`.\n- `lym --help` calls `lym` the CLI for a task tracker.\n- Comments in `internal/loomcli` and `internal/shedrecipe` still name a `Publish` row.\n",
+      "created": "2026-11-29T14:13:58Z",
+      "revised": "2026-11-29T14:13:58Z"
     }
   ],
   "prime_owner": "neve",
