@@ -285,6 +285,34 @@
       "cardShas": [
         "e38391f29e56def80a0e8a134529c734c0e13d15"
       ]
+    },
+    "9": {
+      "slug": "beam-start-workspace-task",
+      "cards": [
+        "09-beam-start-workspace-task"
+      ],
+      "cardHashes": {
+        "09-beam-start-workspace-task": "076aa1ed6e8d6d4ecb1ce3b3cbe92533c669bce7939b1a3f22ac70a721f850a2"
+      },
+      "startSha": "e38391f29e56def80a0e8a134529c734c0e13d15",
+      "kind": "strand",
+      "spawnedAt": "2026-11-29T10:53:34Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-beam-start-workspace-task",
+        "status": "done",
+        "head_sha": "205061a7e5bfc08c7585a86412670109d962efe4",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go",
+          "internal/ideengine/spawn_hub_integration_test.go",
+          "internal/ideengine/workspace_test.go",
+          "internal/vscode/workspace.go"
+        ]
+      },
+      "cardShas": [
+        "205061a7e5bfc08c7585a86412670109d962efe4"
+      ]
     }
   },
   "attempts": [
@@ -367,6 +395,16 @@
       "strandName": "ly:weaver-bench-revised-b3:weaver",
       "outcome": "done",
       "beganAt": "2026-11-29T10:32:08Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b3/_lym/weaver/reports/09-beam-start-workspace-task-a1.yaml",
+      "strandGuid": "ab568d8c434fabba3b5550934072f1db",
+      "strandName": "ly:weaver-bench-revised-b3:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-29T10:53:34Z"
     }
   ],
   "batchEnds": {
@@ -377,7 +415,8 @@
     "5": "818df2aad15993081efd7bdcdb6168d875df01af",
     "6": "e039569804b1b07d9c8f790c3df48e0c18481c14",
     "7": "271ab5277a7201e03528d011e9385febf5b78b1d",
-    "8": "e38391f29e56def80a0e8a134529c734c0e13d15"
+    "8": "e38391f29e56def80a0e8a134529c734c0e13d15",
+    "9": "205061a7e5bfc08c7585a86412670109d962efe4"
   },
-  "lastEnd": "e38391f29e56def80a0e8a134529c734c0e13d15"
+  "lastEnd": "205061a7e5bfc08c7585a86412670109d962efe4"
 }

@@ -76,3 +76,14 @@ The card gate does not run the test-only-code guard, so a new production functio
 A beam file refuses a member named `lym.generated`; the hub file does not, since it carries no mark.
 Regeneration builds every file before its first write. The hub write still comes first, then the beam writes, as before.
 Hook rows in `TestRegenerateHubWorkspace` install the hook process-wide and are sequential, as the namer rows are; the no-hook row is parallel because it only reads.
+
+## Batch 09-beam-start-workspace-task, attempt 1
+
+Card 9 is committed as 205061a7e; the card gate (tier0) and the batch gate (tier0, tier1, guard tier0) pass.
+The batch gate's test-only-code guard passed with the InstallWorkspaceContent allowlist entry removed; main now reaches it.
+vscode.WorkspaceTasks returns (name, value) and panics if encoding fails; the value holds only fixed keys, so that cannot happen.
+assertBeamStartTask and readWorkspaceTasks sit in internal/ideengine: the first in workspace_test.go, the second in spawn_hub_integration_test.go.
+The two ide hub checks install the hook with t.Cleanup, so in a scenario it stays installed until the scenario's test ends, not the check's.
+Later checks in that scenario therefore regenerate workspace files with a tasks key.
+The task's presentation mirrors reed attach; VS Code running the process task from a workspace file is unrun.
+The cold lint-comments fixer rewrapped comments in internal/ideengine/workspace.go and workspace_test.go during the card gate.
