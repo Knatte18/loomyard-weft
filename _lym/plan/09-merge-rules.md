@@ -137,7 +137,6 @@
 - `internal/fabricengine_test#TestMerge_DivergedTargetRefuses`
 - `internal/fabricengine_test#TestMerge_FetchedBehindTargetIsSyncedNotRefused`
 - `internal/fabricengine_test#TestMergeContinue_StagedContentWithNoLiveMergeAtConcludeTime_IsNeverCommitted`
-- `internal/fabricengine_test#TestMergeCrucible_AbortRefusesAnAttemptWhoseConcludeLanded`
 - `internal/fabricengine_test#TestMergeCrucible_DetachedHeadRefused`
 
 **Intent:** Move the merge's pure rules into `internal/fabriccore`'s new `merge.go`.

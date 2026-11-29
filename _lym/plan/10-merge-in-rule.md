@@ -40,6 +40,8 @@
 - `internal/fabricengine#Fabric.readForeignProbes`
 - `internal/fabricengine#MidMerge`
 - `internal/fabricengine_test#TestMergeInAt_MergesTheGivenTipNotTheLocalOne`
+- `internal/fabricengine_test#TestMergeIn_PairTurningDirtyWhileWaitingForLock_RefusesPreservingDirt`
+- `internal/fabricengine#syncedToUpstreamReason`
 
 **Delete:**
 - `internal/fabricengine#Fabric.recheckMergePreconditionsUnderLock`
@@ -70,7 +72,6 @@
 - `internal/fabricengine_test#TestMergeIn_RecordAppearingWhileWaitingForLock_RefusesInsteadOfOverwriting`
 - `internal/fabricengine_test#TestMergeIn_StartsAreReReadUnderLock`
 - `internal/fabricengine_test#TestMerge_ForeignStateAppearingWhileWaitingForLock_Refuses`
-- `internal/fabricengine_test#TestMergeIn_PairTurningDirtyWhileWaitingForLock_RefusesPreservingDirt`
 - `internal/fabricengine_test#TestMerge_PairTurningDirtyWhileWaitingForLock_RefusesPreservingDirt`
 - `internal/fabricengine_test#TestMerge_DirtyTargetHalts`
 - `internal/fabricengine_test#TestMerge_ConflictSelfAborts`
@@ -102,7 +103,6 @@ The rules ask for each field in today's order and only when today's code reads i
 The reader of `FieldMergeGuards` and `FieldMergeSync` runs card 9's stepped checks to read each ancestry only when they ask for it.
 Their fetches stay best-effort: the reader logs a failed fetch through `logger.Warn`, as `resolveMergeSources` and `syncSideBeforeMerge` do today, and returns no field error for it, so a fetch failure records no `ReadFailure` and never becomes the verb's error.
 The reader of `FieldMergeConflicts` reads the code side alone for `MergeIn`, as `mergeIn` does today, so no records-side read is added.
-The unmappable answer of `MergeIn`'s conflict stays the rule's arm, as today's `mergeIn` keeps it, though code-side paths alone never make a list unmappable.
 So no path starts more git processes than today.
 `MergeInRule` reads the geometry first, as `mergeIn` resolves it today, and `MergeRule` reads none.
 The pre-lock phase reads the record, the foreign probes, then the guards, the dirt and the up-to-date probe.
@@ -110,6 +110,7 @@ The pre-lock phase reads the record, the foreign probes, then the guards, the di
 `PhaseUnderLock` takes the weft write lock through `acquireWeftWriteLock`, so `AwaitWeftLockWaitForTest` still sees each wait.
 Under the lock the rules re-read the record, the foreign probes and the dirt, then the starts.
 `readForeignProbes` and `foreignMergeStatePresent` fill and ask `ForeignProbes`, and `MidMerge` reads the probes through it in place of the deleted `foreignProbeReadings`.
+`syncedToUpstreamReason`'s doc, which says `syncSideBeforeMerge` fetches and re-decides the same predicate, names `MergeRule`'s post-fetch sync read instead.
 
 **Action list (D3).**
 - `Merge`'s sync step:
@@ -124,7 +125,7 @@ Under the lock the rules re-read the record, the foreign probes and the dirt, th
   A reset that fails ends the list before the delete, so the record stays and the verb returns the reset runner's own error, as `selfAbortMergeAttempt` does today; `lym fabric merge --abort` then clears it.
 - Otherwise a second `ActionMergeRecordWrite` saves the outcome.
 - A conflict:
-  - in `MergeIn` reads the conflicted paths and unifies them, a mappable list ending the verb with them and an unmappable one listing the reset and the delete before `ErrUnmergeableState`;
+  - in `MergeIn` reads the code side's conflicted paths, unifies them and ends the verb with the unified list, since code-side paths alone never make a list unmappable;
   - in `Merge` lists the reset and the delete before `*ErrMergeInRequired`.
 - A clean attempt concludes.
   A code side that needs a commit reads card 9's adoption facts and either adopts or lists an `ActionMergeConclude`, whose runner returns `*ErrMergeIncomplete` on a failed commit or head read, as today.
@@ -135,9 +136,9 @@ Under the lock the rules re-read the record, the foreign probes and the dirt, th
 - `concludeMergeSides` stays for `MergeContinue` until card 11.
 
 **Verdict.** `MergeVerdict` gives the verb's stop and result fields from the snapshot.
-The stops are foreign state, a guard with its sorted reasons and dirty paths, merge-in required, unmergeable, or none.
+The stops are foreign state, a guard with its sorted reasons and dirty paths, merge-in required, or none.
 The result fields are the conflicts, and up to date and committed from the record's own checks.
-The engine maps each stop to today's error: `*ErrForeignMergeState`, `*MergeGuardError` through `newMergeGuardError` and `withDirt`, `*ErrMergeInRequired` with its source, and `*ErrUnmergeableState`.
+The engine maps each stop to today's error: `*ErrForeignMergeState`, `*MergeGuardError` through `newMergeGuardError` and `withDirt`, and `*ErrMergeInRequired` with its source.
 When a list ends on any other failed action, the verb returns that runner's own error, as part 3 does.
 `finalizeMergeResult` still stamps every return.
 
@@ -152,7 +153,7 @@ Tests:
   - the sync's three answers;
   - the start's no-fast-forward flag set only when no-fast-forward is asked and squash is not, with a row for each of the four combinations;
   - a failed start's reset, and a reset that fails, which ends the list with no record delete;
-  - the conflict answers of each verb;
+  - the conflict answers of each verb, `MergeIn`'s row asserting only its unified list and `Merge`'s the reset and the delete before merge-in required;
   - the conclude and the adoption, with the committed SHA on the record write;
   - the correspondence before the delete;
   - the verdict's up to date and committed from the record, both sides up to date included.
@@ -164,6 +165,7 @@ Tests:
 
 The kept engine tests guard what only git or the lock shows:
 - the five lock-wait tests, the interleavings D4 keeps in the engine;
+  the comment of `TestMergeIn_PairTurningDirtyWhileWaitingForLock_RefusesPreservingDirt` names the core rule's under-lock recheck of the dirt and the failed start's reset action in place of the two deleted functions;
 - `TestMerge_DirtyTargetHalts`, which shows records-side dirt never halts;
 - `TestMerge_ConflictSelfAborts`;
 - `TestMergeIn_NoWeftCounterpart_NothingMutated`, the one test of the reader's best-effort records resolution leaving an empty records source with no refusal;

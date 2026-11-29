@@ -8,8 +8,8 @@
 
 **Edit:**
 - `internal/fabricengine#ReadUpstreamTakeover` -> `func ReadUpstreamTakeover(l *lymcwd.Location, weftPath, slug string) (entry fabriclayout.TakeoverEntry, found bool, err error)`
-- `internal/fabricengine#OriginParentRunStatus` -> `func OriginParentRunStatus(prime *lymcwd.Location, slug, parent string) (status []byte, found bool, err error)`
-- `internal/fabricengine#OriginBattenStatus` -> `func OriginBattenStatus(prime *lymcwd.Location, slug string) (status []byte, found bool, err error)`
+- `internal/fabricengine#OriginParentRunStatus` -> `func OriginParentRunStatus(prime *lymcwd.Location, slug, parent string) (status []byte, at string, found bool, err error)`
+- `internal/fabricengine#OriginBattenStatus` -> `func OriginBattenStatus(prime *lymcwd.Location, slug string) (status []byte, at string, found bool, err error)`
 - `internal/fabricengine#TakeoverError`
 - `internal/fabricengine#HandOverRequest`
 - `internal/fabricengine#takeoverStatusPatch`
@@ -23,6 +23,7 @@
 - `internal/fabricengine#PushPairAnchored`
 - `internal/fabricengine#coalescePushSides`
 - `internal/fabricengine/doc.go`
+- `pattern/PATTERN-run-fsm.md`
 - `internal/adoptcli#hubDepsAs`
 - `internal/pairteardown#HandOver` -> `func HandOver(prime *lymcwd.Location, slug string, entry fabriclayout.TakeoverEntry, push RunPush) error`
 - `internal/pairteardown#HandOverOwnedElsewhere`
@@ -94,24 +95,30 @@ Move the takeover tests whose outcome rests on shed's codec to the shed module, 
 `takeoverStop` and `primeTakeovers` take the entry as it comes, with card 3's copy gone.
 `TakeoverError.Entry` and `HandOverRequest.Entry` become `fabriclayout.TakeoverEntry`; `TakeoverError.Error` and `HandOverTips` keep their texts, which read only the three fields.
 `OriginParentRunStatus` and `OriginBattenStatus` keep their fetch and upstream read and return `originStatusBytesAtTip`'s bytes and found, so `originStatusAtTip` and its parse go.
+Each also returns `at`, the record's place as today's parse error names it, `<path> at <tip> in <root>`: the record's tree path, the tip read and the records worktree.
+This follows the parent's added entry "Origin record readers return the tree path so the printed parse error stays".
+A bare tree path would leave the caller without the tip and the root that message prints, so `at` carries all three.
 `takeoverStatusPatch` holds a `*fabriclayout.TakeoverEntry` under the same `takeover` key, still written with `state.WriteJSON`, which keeps every other key of the file (D13).
 `takeoverBranch.statusFile` takes the status path from the installed run-records paths' `TreeStatusRel` and the lock from the installed run locks' `StatusLock`.
 `TakeOverRun` refuses, before it takes any lock or fetches, a process lacking the run-records paths or the run locks.
 
 A push reads the takeover only when its machine names are not zero (`retryWeftPush`), after its fetch.
 So `PushPairAnchored` and `coalescePushSides`, which today refuse up front a process lacking the run-records paths, also name the status codec in that up-front refusal when the push's machine names are not zero.
-A push that reads no takeover keeps today's refusal set.
+A push with zero machine names keeps today's refusal set, and one with machine names refuses a missing codec up front, whether or not origin would reject it.
+The bound stays the next sentences': only a process that leaves a seam unset meets it.
 So a process lacking the codec refuses before any fetch, and a prime push never meets the refusal inside its takeover read, where `primePushTakeovers` would wrap it as `ErrTakeoverPassOwed` and leave the push owed.
 These refusals reach only a process that leaves a seam unset (D5), and they skip nothing a supplied process does.
 
 `internal/fabricengine/doc.go`'s sentence on the reads that still use `internal/shedrun` or `internal/shedengine` drops the takeover read and the parent and batten status reads, leaving a replay's Finalize check.
 Its required-seams paragraph names the push's codec refusal.
+`pattern/PATTERN-run-fsm.md`'s held-by line names `TestRejectedRecordsPush_ReadsTheTakeover` in `internal/shedengine`, beside `TestHandOverTips` in `internal/fabricengine` and `TestPushRun_HandsOverOnATakeover` in `internal/pairteardown` (D7).
 
 **Callers.**
 Each decodes the same bytes with the same parser, so its verdicts stay (D13):
 - `hubDepsAs`'s `OriginRun` closure decodes with `shedengine.ParseStatusTolerant`, and `adoptDeps.OriginRun` keeps returning a `shedengine.Status`.
 - `HandOver` and `HandOverOwnedElsewhere` decode `OriginBattenStatus`'s bytes the same way.
-  A record that does not parse now fails with the caller's own wrap of the parse error, in place of fabric's message naming the path in the tree; no test asserts that text.
+- Each caller wraps a parse error as `parse <at>: <error>` and keeps its own outer wrap around it, as today: `HandOver` and `HandOverOwnedElsewhere` keep "read its batten record on origin".
+  So a record that does not parse prints today's text, `parse <path> at <tip> in <root>` inside the same outer message (D5).
 - `HandOver` takes the entry as `fabriclayout.TakeoverEntry`.
   `PushRun` passes `TakeoverError.Entry` to it unchanged.
   `HandOverOwnedElsewhere` builds `fabriclayout.TakeoverEntry{Machine: owner}`, and `runHandOver` builds the entry it makes when origin holds none as one.
@@ -119,7 +126,7 @@ Each decodes the same bytes with the same parser, so its verdicts stay (D13):
 - `TestReturnToPreviousTransition`'s row `AGivenUpTipStaysOffOriginWhenTheOwingMachineHandsOver` builds its hand-over request's entry as a `fabriclayout.TakeoverEntry`, which also drops its `shedengine` use (D12).
 - `internal/pairteardown`'s handover fixture keeps its `shedengine.Takeover`, which only plants shed's record and is compared by machine name.
 
-**Tests moved to the shed module, tier1, in the `shedengine_test` package card 1 creates.**
+**Tests moved to the shed module, tier1, in card 1's `internal/shedengine/takeoverrun_integration_test.go`.**
 Their outcome rests on shed's codec, so their seam test lives in the supplying module, which runs the real adapter `internal/hubforge` installs (D13).
 They build their hub through card 1's `newTakeoverHub` and write each status record with `writeShedStatus`, shed's own `Status` type through the `state.UpdateJSON` writer shed's persist uses.
 `plantShedTakeover` commits a status record holding the entry on origin's records branch of a worktree and fetches it, returning origin's new tip.
@@ -144,8 +151,10 @@ No row spells a bare side token, and none uses a fabric test helper.
   Its flow writes the entry and never decodes the record, so it tests fabric's git effects over bytes and paths (D13).
   `newTakeoverFixture` builds its hub first, then sets the run-records paths and the run locks through `SetRunRecordPaths` and `SetRunLocks` to a status path and lock in its own hub, putting back what was there before it returns (D13's sequential rule).
   It commits an opaque status record of fabric's choosing at that path, `{"kept":"as is"}`, in place of `statusJSON`'s shed-shaped bytes, so no shed data and no `shedrun` call is left in the file.
+  The conflict row `ARebaseThatConflictsIsAbortedLeavesTheBranchAsItWasAndNamesTheRun` commits two different opaque records of fabric's choosing at the fixture's own status path, `{"kept":"local"}` for the local commit and `{"kept":"old"}` for origin's later commit, in place of `statusJSON("Local")` and `statusJSON("Old")`, so the replay still conflicts on that path.
   `takeoverFixture.wantEntry` and `takeoverFixture.originTakeover` build and read a `fabriclayout.TakeoverEntry`; `originTakeover` decodes the `takeover` key of the file's JSON with `encoding/json`, fabric's own type over bytes, and calls no codec.
-  The rows stay as they are, `AParentRecordsCommitOriginLacksIsArchivedAndKeptAcrossTheRetry` deleted, held by the archive row and the replay row, and `TheLocalBranchesEndAtOriginsTips` folded into the first row.
+  The rows stay as they are, with `TheLocalBranchesEndAtOriginsTips` folded into the first row.
+  `AParentRecordsCommitOriginLacksIsArchivedAndKeptAcrossTheRetry` stays, the one test of the rule it alone guards: the parent's records commit origin lacks is archived under the root owner tag and replayed onto origin's new tip when the parent branch's push is retried.
   The first row also asserts the status file keeps its opaque key beside the entry.
 - `TestOriginRunStatus` keeps its two not-found rows, which plant no record and assert found false over bytes.
   It gains the no-upstream row of `ReadUpstreamTakeover` moved from the rejected-push test.
@@ -162,4 +171,4 @@ No row spells a bare side token, and none uses a fabric test helper.
 Card 1's test passes unchanged, which shows the status file's bytes stay (D5).
 This card adds no tier0 time.
 
-**ImpactSummary:** Three exported reads and two exported types change their shed types to fabric's own, and two push verbs refuse a missing codec up front. The callers are `adoptcli`, `pairteardown` and `loomcli`, each decoding through shed, and fabricengine's production code no longer imports shed's packages for these reads.
+**ImpactSummary:** Three exported reads and two exported types change their shed types to fabric's own, the parent and batten status reads also return the record's place, and two push verbs refuse a missing codec up front. The callers are `adoptcli`, `pairteardown` and `loomcli`, each decoding through shed, and fabricengine's production code no longer imports shed's packages for these reads.

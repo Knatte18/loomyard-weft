@@ -18,6 +18,7 @@
 **Edit:**
 - `plan:internal/fabriccore#MergeFacts`
 - `plan:internal/fabriccore#MergeVerdict`
+- `plan:internal/fabriccore#MergeRecord`
 - `internal/fabricengine#Fabric.MergeContinue`
 - `internal/fabricengine#Fabric.MergeAbort`
 - `internal/fabricengine#Fabric.MergeStageResolved`
@@ -31,6 +32,8 @@
 - `internal/fabricengine_test#TestMergeContinue_InvisibleLandedConclude_AdoptsInsteadOfSticking`
 - `internal/fabricengine_test#TestMergeContinue_DifferentMergeLiveAtConcludeTime_IsNeverCommitted`
 - `internal/fabricengine_test#mergeHeadPresentInCheckout`
+- `internal/fabricengine_test#TestMergeCrucible_AbortRefusesAnAttemptWhoseConcludeLanded`
+- `internal/fabricengine/doc.go`
 
 **Delete:**
 - `internal/fabricengine#concludeMergeSides`
@@ -45,7 +48,6 @@
 
 **Extends:**
 - `internal/fabriccore/doc.go`
-- `internal/fabricengine/doc.go`
 
 **Uses:**
 - `plan:internal/fabriccore#MergeInRule`
@@ -102,6 +104,7 @@ No path starts more git processes than today.
 
 `MergeVerdict` gains these stops.
 `concludeMergeSides`, the three reason wrappers and `mergeStateOrForeignErr` go, since no caller is left.
+`fabriccore.MergeRecord`'s field comments, which card 9 carries over and which name `mergeAttemptIncompleteReason` and `concludeMergeSides`, name `MergeContinueRule`'s attempt-incomplete reason and the conclude actions of the core's rule instead.
 
 **Plain-fact rules.**
 - `JudgeMidMerge` gives today's `MidMergeState` from the record, the probes and the unified paths, and false for an unmappable path, which `MidMerge` turns into today's error with both lists.
@@ -118,6 +121,7 @@ Tests:
   - conclude and adoption;
   - abort on each side's landed conclude;
   - the attempt-incomplete reason, which holds `MergeContinue`'s wiring of card 9's check;
+  - `MergeAbort` over a record whose records outcome is empty and whose code side is staged at its start, listing the `ActionMergeReset` to the code start and the `ActionMergeRecordDelete`;
   - staging: empty paths, a stray path's text, a path with no record and no foreign state ending with that text, both batches in side order, and a tracked staging.
 - `TestJudgeMidMerge`, tier0, in the same file, about 0.05 seconds:
   - a clean pair;
@@ -133,14 +137,16 @@ Tests:
 The kept engine tests guard reads and interleavings: the abort's lock wait, the foreign-state table over every side and shape, the tracked edit landing in the merge commit, `MidMerge`'s parked, foreign and unopenable rows, `TestMergeStateActive`'s probe readings and the sibling dispositions.
 `TestMidMerge_CleanPair_None` stays, the one test of `MergeBlocked` reading false on a clean pair.
 `TestMergeStageResolved_PathNotConflictedOnEitherSide` stays, the one engine test of the `fabricengine:`-prefixed error naming the path.
-The comments of `TestMergeContinue_ConcludeFailureThenRetryConcludes`, `TestMergeContinue_InvisibleLandedConclude_AdoptsInsteadOfSticking`, `TestMergeContinue_DifferentMergeLiveAtConcludeTime_IsNeverCommitted` and `mergeHeadPresentInCheckout` that name `concludeMergeSides` name the conclude actions of the core's rule instead.
+The comments of `TestMergeContinue_ConcludeFailureThenRetryConcludes`, `TestMergeContinue_InvisibleLandedConclude_AdoptsInsteadOfSticking`, `TestMergeContinue_DifferentMergeLiveAtConcludeTime_IsNeverCommitted`, `TestMergeCrucible_AbortRefusesAnAttemptWhoseConcludeLanded` and `mergeHeadPresentInCheckout` that name `concludeMergeSides` name the conclude actions of the core's rule instead.
 
 Deleted, with what holds each:
 - `TestMergeContinue_UnresolvedConflictsRefuse` by `TestMergeLifecycleFlows`' unresolved row.
 - `TestMergeStageResolved_EmptyPathsIsNoOp` by its staging rows.
 - `TestMergeStageTracked_NoMergeInProgressRefuses` by its no-record rows.
-- `TestMergeCrucible_ContinueRefusesAttemptThatNeverReachedBothSides` by its attempt-incomplete row and `TestMergeState_ResetMergeSides`, the abort's reset over git.
+- `TestMergeCrucible_ContinueRefusesAttemptThatNeverReachedBothSides` by its attempt-incomplete row, its row of `MergeAbort` over a record whose records outcome is empty, and `TestMergeState_ResetMergeSides`, the abort's reset over git.
 
-`internal/fabricengine/doc.go`'s merge surface gains that the lifecycle verbs' rules are the core's, and `internal/fabriccore/doc.go` gains their paragraph.
+`internal/fabricengine/doc.go`'s merge surface gains that the lifecycle verbs' rules are the core's, beside the merge-surface paragraph card 10 adds.
+Its sentence naming `recordedMergeGoneReason` names the core's `fabriccore.JudgeRecordedMergeGone` instead.
+`internal/fabriccore/doc.go` gains the lifecycle verbs' paragraph.
 
 **ImpactSummary:** The lifecycle verbs and probes keep their signatures, errors, results and mutations, and `mergeresolve`, `fabriccli`, `loomcli`, `landingshed`, `battencli` and `tendercli` are unaffected.
