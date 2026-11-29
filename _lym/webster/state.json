@@ -442,9 +442,27 @@
       "bracketTranscripts": [
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a28ef8add38d8364d.jsonl"
       ]
+    },
+    "5": {
+      "slug": "takeover-write-rule",
+      "cards": [
+        "05-takeover-write-rule",
+        "06-handover-rule"
+      ],
+      "cardHashes": {
+        "05-takeover-write-rule": "33a408944247b7f3385d1a0f14c1146a163181bdb88d35577050b258f02d5f31",
+        "06-handover-rule": "2a788052849d5a1dcd3e511ed61a93a6ae05c7c07460d6e42407f060117e0702"
+      },
+      "startSha": "33feeedd66759ff1ad3ee1d19b7f249f4e796285",
+      "kind": "fork",
+      "spawnedAt": "2026-11-29T10:13:10Z",
+      "sessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 5,
   "masterStrand": "d307df88589ade3695d7325a637caa9d",
   "masterSessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
   "masterEngine": "claude",
