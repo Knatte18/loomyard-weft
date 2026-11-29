@@ -1041,6 +1041,24 @@
       "body": "## Seen\n\nThe bench `docs/research/weaver-bench-revised.md` found every Haiku batch past 100k context,\nwith 37k of each batch's peak spent on plan, rules and run records before any code is read.\nThe batch stencil `weaver/weaver-template-batch.md` has each one-card batch read, under \"Orient yourself before you touch anything\",\nthe run journal in full, `_lym/plan/00-overview.md` in full (task framing, the whole Card Index, Shared Decisions, Rename mechanic),\nthe PATTERN background files it picks, and the whole decision record.\nA card is already a near-atomic addition (operator, 2026-11-29), so most of that is about other cards.\n\n## Idea\n\nThe batch prompt carries only what its card needs:\nthe card itself, the Shared Decisions and Rename mechanic, the Card Index lines of the cards its card `Uses:`,\nand the decision record's decisions the card cites, with a pointer to the whole record for a conflict.\nWeaver renders that slice into the prompt rather than telling the session to read whole files.\nMeasure the start-of-batch context before and after on one bench run.\n",
       "created": "2026-11-29T11:31:52Z",
       "revised": "2026-11-29T11:31:52Z"
+    },
+    {
+      "id": 1869,
+      "handle": "E8",
+      "slug": "weaver-ladder-sonnet-first",
+      "title": "Weaver default ladder starts at sonnet medium, no Haiku",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "weaver"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe bench `docs/research/weaver-bench-revised.md` found `haiku[medium]` slower than `sonnet[medium]` on model time alone, with three times the blocking findings;\nits only gain was price.\nThe shipped default in `internal/weaverengine/template.yaml` leads the ladder with `haiku[medium]`, and its comment says why.\n\n## Decision (operator, 2026-11-29)\n\nWeaver stays, run on `sonnet[medium]`.\nThe shipped ladder becomes `sonnet[medium]`, then `opus[high]`, and the template comment drops the Haiku reasoning.\nThe loomyard hub already sets this ladder in its own `weaver.yaml`.\n",
+      "created": "2026-11-29T11:32:33Z",
+      "revised": "2026-11-29T11:32:33Z"
     }
   ],
   "prime_owner": "neve",
