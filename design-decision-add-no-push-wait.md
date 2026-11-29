@@ -1,6 +1,6 @@
 # lym loom decision add returns before any push
 
-`decision-add-no-push-wait` · Task · bug, loom, board, fabric · starting · Seed-Child
+`decision-add-no-push-wait` · Task · bug, loom, board, fabric · starting · Open-Window
 
 ## Seen
 
