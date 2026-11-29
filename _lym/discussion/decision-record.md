@@ -35,6 +35,12 @@ Beside the first bench's numbers, report for each run:
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-29): The bench session builds and runs its four bench pairs itself, two at a time
+
+Decision: This session may do what weaver-bench-rerun did: lym fabric add four pairs wbr-c1 to wbr-c4 from this task's worktree, commit the tree of 6d3a916f4 in each, copy in the archived plan and decision record from archive/board-viewer-server/eff1cfcfd662, set the per-pair config, lym shed seed and lym loom step Preflight, edit status.json to put the run on Webster, pause after Webster, lym loom start, then one Burler review in each. Settings as proposed: c1 Webster at template defaults; c2 to c4 Weaver on the identity profile with first rung haiku[medium], haiku[high] and sonnet[medium], upper rungs kept at sonnet[medium] then opus[high]. Run two pairs at a time: c1 with c2 first, then c3 with c4. Leave the pairs standing for the orch to remove. Report wall times as load-dependent and lead with attempts, climbs, tokens and context figures.
+
+Rationale: The operator approved this bench with its run cap. Load is 29 on 12 cores and the hub's top priority is gate load and landing rate, so four extra runs at once would slow every other run; the bench's main figures are attempts, tokens and context, which load does not change, so pairing c1 with a Weaver run keeps one like-for-like wall-time comparison.
+
 ## Constraints
 
 ## Auto-mode assumptions
