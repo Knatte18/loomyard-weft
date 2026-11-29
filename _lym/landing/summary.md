@@ -1,62 +1,68 @@
-# Arbiter settles budget escalations; unattended never accepts BLOCKING
+# Arbiter settles budget escalations; no unattended accept over BLOCKING
 
 A review escalation of cause `budget` used to go straight to the run's parent.
-The arbiter now takes it and settles it by fixed rules, and the run's autonomy level bounds what may be accepted.
-Under the `unattended` level nothing accepts a round that holds an open BLOCKING finding or a red live gate.
+The arbiter now takes it and settles it by fixed rules, or hands it on.
+The run's `beam.autonomy` level bounds what may be accepted:
+under `unattended`, `lym loom circling accept` refuses a round with an open BLOCKING finding or a red live gate,
+and a Finalize halt whose fix reviews left findings open.
 
 ## What changes
 
 - **Eligibility.** `arbiterstop.Eligibility` admits a pending escalation of cause `budget`.
-  `arbiterstop.Stop` gains `Autonomy`, read through `hubgeom.Autonomy` (over `dobbyengine.LookupAutonomy`) where `CheckStop` builds the stop.
-  The arbiter's prompt names the level.
+  `arbiterstop.Stop` gains `Autonomy`, and the arbiter's prompt names the level.
 - **Escalation facts.** The Bouncer's escalation record gains two frontmatter keys.
-  `unreadable` marks an escalation raised over an input it could not read; a budget escalation with no detail is always one.
-  `live_red` records the round's live gate as the `LiveRed` seam answered.
-  The new `shedadapters.ReadEscalationFacts` reads, for the latest escalated round:
-  the recorded decision, the open BLOCKING ledger keys, the BLOCKING review findings that the round's fixer report marks `deferred`, and whether the segment's one continue is spent.
-  A missing fixer report, an engine-written one, or one older than the round's review defers nothing.
-  The continue counts as spent when an earlier round's circling decision is `continue`, has cause `budget` and is not automatic.
-- **Budget rules.** `arbiterstop.RuleBudget` says which of accept and continue stay open.
+  `unreadable` marks an escalation raised over an input it could not read, and `live_red` records a red live gate.
+  A record with neither key, such as one written by an older binary, reads as an unread input.
+  The new `shedadapters.ReadEscalationFacts` reads the latest escalated round:
+  its recorded decision, its open BLOCKING ledger keys, the BLOCKING findings the fixer report marks `deferred`,
+  and whether the segment's one continue is spent.
+  A missing, unparseable or stale fixer report defers nothing.
+- **Budget rules.** `arbiterstop.RuleBudget` says whether accept and continue are open.
   An unread input closes both.
-  The accept needs level `true`, a green gate, and either no open BLOCKING finding or a current fixer report that defers one.
-  The continue closes once spent, or when nothing is left to fix.
-  The arbiter's prompt lists these facts under a new `## Budget facts` section.
-  The stencil gives the order: hand on over an unread input; accept when every open BLOCKING entry is deferred and the accept is open, and hand on when it is closed; otherwise continue once, and hand on when the continue is closed or refused at the hard cap.
-- **Go check of the arbiter's decision.** A resume at a budget escalation whose recorded decision the rules close is handed on with cause `precondition`.
-- **Deferred-findings note.** An accepted budget round with open BLOCKING findings, at a row where the scope is closed (Code-Review and after), leaves an `ArbiterNote` on the outcome.
-  The driver files it through the new `ArbiterSeam.FileNote`, which the loom driver wiring backs with `boardengine.UpsertTask` as kind note.
-  The note's slug is derived from the task, row and round, so a second filing rewrites the first.
-  A failed filing hands the stop back.
-  The arbiter's own settings gain no board grant.
-- **Unattended Bouncer.** `BouncerConfig.Unattended`, fed from `shedrecipe.Env.Unattended`, makes every perch settle as with `blocking_escalates` set.
-- **Unattended accept verb.** Under `unattended`, `lym loom circling accept` refuses, whoever runs it:
-  - a Bouncer round with an open BLOCKING finding, a red live gate or an unread input;
-  - a Finalize halt whose fix reviews left findings open, via the new `landingshed.FixReviewOpenFindings`.
+  Accept needs level `true`, a green live gate, and either no open BLOCKING entry
+  or at least as many deferred BLOCKING findings as open entries.
+  Continue closes once spent, or when there is nothing left to fix.
+  The arbiter stencil gains these facts under `## Budget facts` and the order in which to apply the rules.
+- **Closed decisions.** An arbiter `resume` verdict over a recorded decision that the rules close
+  is handed on with cause `precondition`.
+  Every arbiter hand-on withdraws such a decision, so the parent can record its own.
+  The budget rules check only the arbiter call: a decision the parent records and applies with `lym loom resume`
+  is not checked against them.
+- **Deferred-findings note.** When the arbiter's `resume` goes on over an accepted budget round with open BLOCKING entries,
+  at a row where the task's scope is closed (Code-Review and after), it leaves a board note listing them.
+  The driver files it through the new `ArbiterSeam.FileNote` before the run goes on,
+  and `lym loom arbiter` files the same note.
+  A round the parent accepts itself files no note.
+  A failed filing hands the stop back with the note's title and body.
+  The arbiter itself gets no board grant.
+- **Unattended Bouncer.** Under `unattended`, every perch settles as with `blocking_escalates` set.
+- **Unattended accept.** The accept verb's refusal also covers a round with an unread input,
+  and each refusal names a way forward.
+  In the verb and the Bouncer, a level that does not read counts as `unattended`.
 
-  Each refusal names `beam.autonomy` and a way forward.
+The recipes, the shed recipe spec, the Bouncer, driver and arbiter stencils, the orch role and `docs/overview.md`
+follow the new route.
 
 ## Design decisions
 
 - The ledger's keys and the review's finding ids have no mechanical mapping.
-  So Go decides what the rules close, and the arbiter matches open entries to deferred findings within what stays open.
-  Go then refuses a resume over a closed decision.
-- The unattended accept refusal sits in the accept verb for every caller, so the arbiter at any cause and every other caller meet the same bound.
-  At a `decision` escalation, open BLOCKING entries of class decision do not count, since that accept rules on them.
-- The live gate is read once, when the Bouncer writes the escalation record.
-  Only hardener rounds wire a `LiveRed` seam; every other perch reads green.
-- A Finalize fix-review halt models no separate gate: a rejecting fix review's open findings stand for it.
-- When a resume is handed on over a closed decision, the decision file stays on disk, and the hand-on question says that a resume would apply it.
-- The orch's role text for `unattended` is not part of this change.
+  Go decides which options the rules close, and the arbiter matches open entries to deferred findings.
+  The count check in `RuleBudget` is therefore a floor, not proof that every open entry is deferred.
+- The unattended refusal sits in the accept verb for every caller, so it binds the arbiter at any escalation cause.
+- The refusal has no exception by finding class.
+  An unattended decision escalation whose open BLOCKING entries are all of class `decision` cannot be accepted either:
+  it takes another round below the hard cap, and waits for the operator at or past it.
+- A report's staleness is judged by file modification time,
+  so a checkout or restore that rewrites both files can make a stale fixer report read as current.
 
-## Tests
+## To check by hand
 
-- `arbiterstop`: budget eligibility, `CheckStop` carrying the level, and a `RuleBudget` table across levels and facts.
-- `shedadapters`: the record's marks round-trip, `ReadEscalationFacts` over report freshness, spent and automatic continues and unread inputs, the unattended Bouncer escalating instead of auto-accepting, and the marks a Bouncer escalation writes.
-- `shedarbiter`: the prompt's level and budget facts, resume preconditions over closed decisions, and the deferred note through the seam.
-- `loomcli`: unattended accept refusals and passes at Bouncer rows and Finalize.
-- `sheddriver`: a resume files its note once, and a failed filing hands back without resuming.
+- `unrecorded-decision-class-exemption-in-unattended-accept` (design, MEDIUM):
+  the unattended accept left open BLOCKING entries of class `decision` out of what holds a decision escalation.
+  Check that `unattendedAcceptHold` in `internal/loomcli/circling.go` now holds on every open BLOCKING entry,
+  and that no exemption by class remains in its help or doc comments.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** arbiter
+**Door:** one-way
+**Blast radius:** loom
