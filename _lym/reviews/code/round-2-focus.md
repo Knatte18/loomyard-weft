@@ -1,0 +1,8 @@
+---
+round: 2
+focus:
+  - "internal/loomcli/start.go spawnOrAwaitPark and the retry loop in resumeCmd's RunE (internal/loomcli/resume.go): the wait can last up to the keep-warm cap. Do the pause-cover, owner-machine (PATTERN-owner-machine) and act-rule gates hold for every later attempt that wakes or spawns a driver, with the right retry wording per verb, one release of the bootstrap lock on every exit, and a test that reaches the refusal?"
+  - "internal/loomcli/start.go runDriverSpawnAndWait: a halted run whose run lock is held, with each combination of live or parked driver strand and driver lock. Does start wait for the release before it wakes or spawns, refuse correctly past the cap or with --no-wait, and leave non-halted runs as they were? Do the help text, internal/loomcli/doc.go, docs/overview.md, pattern/PATTERN-daemon-wakeups.md, _lym/landing/summary.md and the range's commit messages say what the code does?"
+  - "Tests for the park wait: would a test fail if newLoomCLI (checked in internal/loomcli/cli_test.go) left parkWait unset, if the start command stopped binding --no-wait into its waiter, if batten's child start in internal/battencli/wire.go dropped --no-wait, if a cancelled context did not end the wait, or if an unreadable Go driver wait record were not read as none (internal/loomcli/parkwait.go)? Is any added test tautological or a duplicate of an existing row?"
+  - "internal/loomcli/start.go runDriverSpawnAndWait's answer when a Go driver is waiting out a network failure: is each statement in its message true after the steps start has already run (seed, reed up, status strand, follow state, watchdog), and does resume's wording stay true on its own path?"
+---

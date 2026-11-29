@@ -1,0 +1,1528 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index 71fcad082..ca0c605ee 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -63,6 +63,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/slackengine/bridgepoll.go",
+ 	"internal/slackengine/holder.go",
+ 	"internal/kwinplace/parentwait.go",
++	"internal/loomcli/parkwait.go",
+ }
+ 
+ // oneShotMarker opens the comment that lets a sub-second literal through on its own line, followed by the reason.
+diff --git a/docs/overview.md b/docs/overview.md
+index f38828aaa..e93794358 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1173,9 +1173,13 @@ User-facing modules each get one `lym <module>` namespace:
+   It returns once the line's delivery is verified.
+   It refuses after a bounded wait when the pane is not ready, since the driver may have resumed on its own.
+   A live driver over a run halted at a hand-back with no park marker yet is still writing its stop report,
++  a driver holding the run lock over such a run is finishing its post-run work,
+   and a Go driver holding its driver lock is still settling the stop,
+-  so `start` refuses with the retryable kind `driver_not_parked`;
+-  batten's Inner-Run retries it, at most once per `notice_probe_s`, without recording the approval as acted on.
++  so `start` and `resume` wait for the park or the lock's release, up to the caller's keep-warm cap, and then act;
++  past the cap, or at once with `--no-wait`, they refuse with the retryable kind `driver_not_parked`.
++  A Go driver waiting out a network failure is answered at once, naming the wait.
++  Batten starts its child with `--no-wait`, and its Inner-Run retries the refusal,
++  at most once per `notice_probe_s`, without recording the approval as acted on.
+   `start` refuses with the non-retryable kind `merge_in_progress` over a pair with an unfinished merge.
+   The refusal applies when `start` would spawn or resume a driver.
+   It lists the conflicted paths under `conflicts` and names the remedy.
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index c0b7cf3b6..e5263a6f3 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -504,6 +504,13 @@ const maxChildOutputInError = 2000
+ // battenProgram is the program name batten signs its notices to the orch with.
+ const battenProgram = "BATTEN"
+ 
++// childStartArgs returns the arguments of the child's bootstrap call.
++// It carries the no-wait flag, so a driver that has not parked is refused at once,
++// and the inner run retries that refusal on a later probe instead of blocking its tick on the wait.
++func childStartArgs() []string {
++	return []string{"loom", "start", "--" + shedrun.NoWaitFlag}
++}
++
+ // childSpawnError folds a failed child bootstrap's own output into runErr,
+ // so the returned error carries the child's diagnosis rather than only its exit status.
+ // It returns nil for a nil runErr and runErr unchanged when the child said nothing.
+@@ -1540,7 +1547,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				// the WriteSeed seam below admits no other child recipe, so the two stay consistent by construction.
+ 				// Dir is the task worktree's AnchorPath(), never its bare worktree root.
+ 				// The resolver gates a child's working directory to the anchor, and a bare root fails on any subpath-anchored hub.
+-				cmd := exec.Command(exe, "loom", "start")
++				cmd := exec.Command(exe, childStartArgs()...)
+ 				cmd.Dir = taskLocation.AnchorPath()
+ 				// Captured rather than discarded: the child's own envelope is the only
+ 				// diagnosis this seam can offer for a failed bootstrap.
+diff --git a/internal/battencli/wire_test.go b/internal/battencli/wire_test.go
+index 3fd6fc7ff..2ec958d88 100644
+--- a/internal/battencli/wire_test.go
++++ b/internal/battencli/wire_test.go
+@@ -542,6 +542,18 @@ func TestChildSeedFor_CarriesRecipeDriverAndParams(t *testing.T) {
+ 	}
+ }
+ 
++// TestChildStartArgs_DoNotWaitForThePark pins the child bootstrap's arguments:
++// without the no-wait flag a tick would block on the child's park wait.
++func TestChildStartArgs_DoNotWaitForThePark(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	want := []string{"loom", "start", "--no-wait"}
++	if got := childStartArgs(); !slices.Equal(got, want) {
++		t.Errorf("childStartArgs() = %q; want %q", got, want)
++	}
++}
++
+ // TestChildSpawnError asserts a child bootstrap's exit status is turned into a diagnosis.
+ // A non-zero exit carries the child's own output, and a silent child passes the run error through.
+ // A nil run error stays nil, and over-long output is truncated with an explicit marker.
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index c5c8a13d0..58cce08ae 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -159,6 +159,8 @@ type InnerRunDeps struct {
+ 	// a bootstrap killed after its driver came up but before it returned is spawned again.
+ 	//
+ 	// A bootstrap refused because the child's live driver has not parked yet returns an error wrapping ErrChildNotParked.
++	// Spawn asks for that refusal at once rather than waiting out the park.
++	// The check retries it on a later probe, and a check that waited would hold every other row of the tick.
+ 	// A bootstrap refused because the parked driver's pane is busy returns an error wrapping ErrChildDriverBusy.
+ 	Spawn func(ctx context.Context) error
+ 	// ResolveStatus resolves the absolute status-file path and its companion lock path for the task worktree.
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index ad09c8ebf..2b8819d3f 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -207,6 +207,9 @@ type loomCLI struct {
+ 	// pusherStart is the pusher start startPusher runs.
+ 	// Nil selects runpusher.Start.
+ 	pusherStart func(runpusher.Target) (bool, error)
++	// parkWait bounds how long start and resume wait for a driver over a halted run to park.
++	// Its zero value, which only a hand-populated receiver has, waits not at all.
++	parkWait parkWaitSeams
+ }
+ 
+ // newLoomCLI is the only place production code may build a *loomCLI.
+@@ -229,6 +232,7 @@ func newLoomCLI() *loomCLI {
+ 		_, err := orchcli.NotifyParent(c.location, loomProgram, line)
+ 		return err
+ 	}
++	c.parkWait = parkWaitSeams{cap: c.parkWaitCap, now: time.Now, sleep: sleepContext}
+ 	c.spawnGoDriverFrom = func(executable string) (int, error) { return spawnDetachedDrive(c.location, executable) }
+ 	c.spawnGoDriver = func() (int, error) {
+ 		executable, err := selfexec.LymBinary()
+diff --git a/internal/loomcli/cli_test.go b/internal/loomcli/cli_test.go
+index c1c641caf..5d681da88 100644
+--- a/internal/loomcli/cli_test.go
++++ b/internal/loomcli/cli_test.go
+@@ -104,7 +104,7 @@ func TestCommand_GroupGuard_NoGitRepoNeeded(t *testing.T) {
+ // TestNewLoomCLI_SetsInjectedSeams pins the fields newLoomCLI sets:
+ // Command does not expose the receiver it builds, and its other tests do not assert these fields.
+ //
+-//testtiming:keep pins newLoomCLI setting spawnWatchdog, midMerge, recordedParentBranch and suppressWatchdogSpawn, fields the constructor's callers do not expose; its covering tests build the CLI without asserting them
++//testtiming:keep pins newLoomCLI setting spawnWatchdog, midMerge, recordedParentBranch, parkWait and suppressWatchdogSpawn, fields the constructor's callers do not expose; its covering tests build the CLI without asserting them
+ func TestNewLoomCLI_SetsInjectedSeams(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	c := newLoomCLI()
+@@ -118,6 +118,11 @@ func TestNewLoomCLI_SetsInjectedSeams(t *testing.T) {
+ 	if c.recordedParentBranch == nil {
+ 		t.Error("newLoomCLI().recordedParentBranch = nil; want the origin-record reader")
+ 	}
++	// An unset seam turns every production park wait into an immediate refusal.
++	if c.parkWait.cap == nil || c.parkWait.now == nil || c.parkWait.sleep == nil {
++		t.Errorf("newLoomCLI().parkWait has an unset seam: cap %t, now %t, sleep %t; want all set",
++			c.parkWait.cap != nil, c.parkWait.now != nil, c.parkWait.sleep != nil)
++	}
+ 	if c.suppressWatchdogSpawn != testing.Testing() {
+ 		t.Errorf("newLoomCLI().suppressWatchdogSpawn = %v; want %v (testing.Testing())", c.suppressWatchdogSpawn, testing.Testing())
+ 	}
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index e7d4529ee..c4d2a4fdb 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -99,14 +99,22 @@
+ // A run at Parent-Align or Finalize is the exception, since it redoes its own parent merge-in.
+ // A live loom driver parked at a hand-back is resumed by typing one line into its pane.
+ // A pane holding a draft or an active operator is refused with the retryable kind `driver_busy`.
+-// A halted run whose driver has not yet written its park marker is refused with `driver_not_parked`;
+-// a live driver over a running run is left working.
++// A halted run whose driver has not yet written its park marker is waited for, and acted on once the driver parks;
++// the wait wakes at most once a second and backs off while the driver stays unparked.
++// A halted run whose run lock or Go driver lock is still held is waited for the same way, until the lock is released.
++// Each further attempt first repeats the pause, owner and act checks.
++// The wait ends at the caller's keep-warm cap.
++// Past the cap, or at once under `--no-wait`, the run is refused with `driver_not_parked`.
++// Each attempt gives up the bootstrap lock before it pauses, so a Go driver's own step is never held off.
++// A Go driver that holds its driver lock and waits out a network failure is answered at once, naming the wait.
++// A live driver over a running run is left working.
+ // A loom driver strand reed marked retiring is never adopted: start removes it and spawns a fresh driver.
+ //
+ // start returns once the driver's readiness signal confirms it is up.
+ // For the Go driver the signal is the driver lock being taken, which the driver holds for life.
+ // For a loom driver it is the provider TUI coming up within `shuttle.startup_timeout_s`.
+ // A readiness refusal removes the driver strand, so the next start spawns a fresh one.
++// The success envelope carries the run's driver, slug, run id and status file.
+ //
+ // # Resume
+ //
+@@ -117,7 +125,8 @@
+ //   - awaiting at a Bouncer row: handled as a halted run when a circling decision is recorded, otherwise refused.
+ //   - awaiting at any other row: refused, naming the verb the run's waiting note names.
+ //   - running: a no-op success when the driver is live or a lock is held, otherwise handled as halted.
+-//   - halted with a lock held or an unparked live driver: refused with `driver_not_parked`.
++//   - halted with a lock held or an unparked live driver: waited for as start waits, then refused with `driver_not_parked`.
++//   - halted with the Go driver waiting out a network failure: answered at once, naming the wait, with nothing changed.
+ //   - halted with a live parked driver: resumed, or refused with `merge_in_progress` or `driver_busy`.
+ //   - halted with no live driver and a Go-driver seed: a Go driver is spawned and the envelope names its pid.
+ //   - halted with no live driver otherwise: refused, naming `lym batten run <slug>` or `lym loom start`.
+@@ -126,9 +135,13 @@
+ // As start does, a resume brings reed up and keeps, replaces or adds the status strand.
+ // It does so before it spawns or wakes a driver, so a run resumed after a reboot gets its status pane back.
+ // A failed restore never fails the resume: the envelope's `status_pane` names it and `lym loom start`.
++// Resume spawns no LLM driver and adds no other strand.
++// It moves a viewer only when the restore replaces the status strand whose window they are viewing.
++// Waking a parked driver removes the park marker, and the envelope names the stop-report path.
+ // A start or resume that spawns or wakes a driver compares the run's stencil pins with the installed stencils.
+ // One notice to the run's parent orch names each changed or missing stencil,
+ // and the envelope lists them under `stencils_changed`.
++// `lym stencil diff` compares each with its shipped default and its board copy.
+ // A failed compare never fails the verb.
+ // `lym loom circling continue` refuses at or past the perch's hard cap, naming `circling accept` or raising the cap.
+ // Its `--in-scope <finding-id>` rules a decision-class finding of a decision escalation in scope,
+diff --git a/internal/loomcli/ownercheck.go b/internal/loomcli/ownercheck.go
+index a36084783..7ecbb1faa 100644
+--- a/internal/loomcli/ownercheck.go
++++ b/internal/loomcli/ownercheck.go
+@@ -1,6 +1,7 @@
+ // ownercheck.go judges who owns a run and whether the act rule lets it act.
+ // It runs before `lym loom start` or `lym loom resume` drives the run.
+ // It refuses a run that another machine owns, and a run the act rule waits on.
++// It also holds the one check both verbs make before they drive a run, which refuses a paused run too.
+ 
+ package loomcli
+ 
+@@ -99,6 +100,19 @@ func localOwnerVerdict(l *lymcwd.Location, slug string, identity func() (machine
+ 	return ownerVerdict{Owner: owner, AdoptSubject: subject, Elsewhere: boardengine.OwnedElsewhere(owner, owners.Registry, here)}, nil
+ }
+ 
++// refuseRestart writes the refusal envelope when verb may not put the run back to work:
++// a pause covers it, another machine owns it, or the act rule does not let it act.
++// verb is the command the refusal names for the retry.
++// It returns true when it wrote a refusal, and false when the run may go on.
++func (c *loomCLI) refuseRestart(ctx context.Context, out io.Writer, verb string) bool {
++	again := `run "` + verb + `" again`
++	if err := c.refuseCovered(again); err != nil {
++		clihelp.SetExit(ctx, output.Err(out, err.Error()))
++		return true
++	}
++	return c.refuseOwnedElsewhere(ctx, out, again) || c.refuseByAct(ctx, out, `"`+verb+`"`)
++}
++
+ // refuseOwnedElsewhere writes the refusal envelope when another machine owns the run or its owner cannot be judged.
+ // It returns true when it wrote a refusal, and false when the run may go on.
+ // It judges only a run whose status file exists.
+diff --git a/internal/loomcli/parkwait.go b/internal/loomcli/parkwait.go
+new file mode 100644
+index 000000000..2d34700cf
+--- /dev/null
++++ b/internal/loomcli/parkwait.go
+@@ -0,0 +1,112 @@
++// parkwait.go holds the wait `lym loom start` and `lym loom resume` make for a run's driver to park,
++// and the answer both give while a Go driver waits out a network failure.
++
++package loomcli
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
++)
++
++// parkWaitBase and parkWaitCeiling bound one pause of the park wait:
++// the first pause is the base, and each later one doubles up to the ceiling.
++const (
++	parkWaitBase    = time.Second
++	parkWaitCeiling = 8 * time.Second
++)
++
++// parkWaitSeams holds what the park wait reads: its cap, its clock and its pause.
++// The zero value waits not at all, so a verb refuses at once.
++type parkWaitSeams struct {
++	// cap resolves the longest the wait lasts, the keep-warm cap of the caller's role.
++	cap func() time.Duration
++	// now is the clock the cap is judged against.
++	now func() time.Time
++	// sleep pauses d, returning early with ctx's error when ctx ends.
++	sleep func(ctx context.Context, d time.Duration) error
++}
++
++// parkWaiter is one verb call's wait for the run's driver to park.
++// A verb's attempt asks it whether it may wait instead of refusing,
++// and the verb pauses through it, with the bootstrap lock released, before the next attempt.
++// A nil parkWaiter waits not at all.
++type parkWaiter struct {
++	seams parkWaitSeams
++	// noWait is set by --no-wait, by seams with no cap, and by a pause that ctx cut short.
++	noWait bool
++	// deadline is when the wait ends, zero until an attempt first asks to wait.
++	deadline time.Time
++	// pause is the length of the next pause.
++	pause time.Duration
++}
++
++// parkWaitCap is the keep-warm cap of the calling strand's role.
++// It bounds the park wait because the calling agent blocks on the verb.
++// A caller that is no strand, such as the operator's shell, gets the resolver's fallback cap, logged at Debug.
++func (c *loomCLI) parkWaitCap() time.Duration {
++	answer := shuttleengines.KeepWarm(fabricengine.ConfigDirs(c.location), os.Getenv(agentname.StrandNameEnv))
++	if answer.Fallback != nil {
++		logger.Debug("loom: the park wait takes the fallback keep-warm cap", "cap", answer.Cap, "cause", answer.Fallback)
++	}
++	return answer.Cap
++}
++
++// newParkWaiter returns the wait of one verb call over seams; noWait makes every attempt refuse at once.
++func newParkWaiter(seams parkWaitSeams, noWait bool) *parkWaiter {
++	return &parkWaiter{seams: seams, noWait: noWait || seams.cap == nil, pause: parkWaitBase}
++}
++
++// mayWait reports whether an attempt whose driver has not parked may wait for the park instead of refusing.
++// The first call resolves the cap and starts the wait,
++// so a call whose driver is parked or absent resolves no cap.
++func (w *parkWaiter) mayWait() bool {
++	if w == nil || w.noWait {
++		return false
++	}
++	if w.deadline.IsZero() {
++		w.deadline = w.seams.now().Add(w.seams.cap())
++	}
++	return w.seams.now().Before(w.deadline)
++}
++
++// pauseBeforeRetry pauses before the next attempt for the current pause, cut to what is left of the cap.
++// It doubles the pause after it, up to parkWaitCeiling.
++// A pause that ctx cuts short ends the wait, so the next attempt refuses as it would past the cap.
++func (w *parkWaiter) pauseBeforeRetry(ctx context.Context) {
++	d := min(w.pause, w.deadline.Sub(w.seams.now()))
++	w.pause = min(2*w.pause, parkWaitCeiling)
++	if err := w.seams.sleep(ctx, d); err != nil {
++		w.noWait = true
++	}
++}
++
++// drivingDriverWait returns the wait record of a Go driver that holds its driver lock and waits out a network failure.
++// It reports false when driverLockHeld is false or no record stands for a live driver.
++// A record that does not read is warned and read as none, so the verb goes on as it would without one.
++func (c *loomCLI) drivingDriverWait(driverLockHeld bool) (sheddriver.DriveWait, bool) {
++	if !driverLockHeld {
++		return sheddriver.DriveWait{}, false
++	}
++	wait, standing, driverGone, err := sheddriver.ReadDriveWait(shedrun.DriveWaitRecord(c.location, c.runID), shedrun.DriverLock(c.location, c.runID))
++	if err != nil {
++		logger.Warn("loom: the driver's wait record is unreadable; reading the driver as not waiting", "cause", err)
++		return sheddriver.DriveWait{}, false
++	}
++	return wait, standing && !driverGone
++}
++
++// drivingMessage answers a verb called while the run's Go driver waits out the network failure wait records.
++// The driver steps again once the wait ends; outcome says what the verb did about it.
++func drivingMessage(wait sheddriver.DriveWait, outcome string) string {
++	return fmt.Sprintf("the run's Go driver drives the run: it waits out a %s failure at %s since %s and steps again once the wait ends; %s",
++		wait.Class, wait.Producer, wait.Since.UTC().Format(time.RFC3339), outcome)
++}
+diff --git a/internal/loomcli/parkwait_test.go b/internal/loomcli/parkwait_test.go
+new file mode 100644
+index 000000000..20e679357
+--- /dev/null
++++ b/internal/loomcli/parkwait_test.go
+@@ -0,0 +1,448 @@
++// parkwait_test.go pins the wait `lym loom start` and `lym loom resume` make for a driver over a halted run to park.
++// It runs on a fake clock whose pauses change the run as a parking or settling driver would.
++
++package loomcli
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// parkWaitStart is the time the fake park-wait clock starts at.
++var parkWaitStart = time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
++
++// fakeParkClock runs the park wait on a fake clock.
++// Each pause advances the clock by its length, records it, and then runs atPause with the pause's index.
++type fakeParkClock struct {
++	now     time.Time
++	pauses  []time.Duration
++	atPause func(index int)
++	// sleepErr is what every pause returns, as a pause the context cut short returns its error.
++	sleepErr error
++}
++
++// seams returns the park wait's seams over the fake clock, capped at waitCap.
++func (f *fakeParkClock) seams(waitCap time.Duration) parkWaitSeams {
++	return parkWaitSeams{
++		cap: func() time.Duration { return waitCap },
++		now: func() time.Time { return f.now },
++		sleep: func(_ context.Context, d time.Duration) error {
++			f.pauses = append(f.pauses, d)
++			f.now = f.now.Add(d)
++			if f.atPause != nil {
++				f.atPause(len(f.pauses) - 1)
++			}
++			return f.sleepErr
++		},
++	}
++}
++
++// holdTestLock takes the write lock at path, creating its directory, and releases it at cleanup.
++func holdTestLock(t *testing.T, path string) *lock.FileLock {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	held, acquired, err := lock.TryAcquireWriteLock(path)
++	if err != nil || !acquired {
++		t.Fatalf("test could not take the lock %s: acquired %t, %v", path, acquired, err)
++	}
++	t.Cleanup(func() { _ = held.Release() })
++	return held
++}
++
++// writeTestDriveWait writes the wait record of the run's Go driver, waiting out a network failure at Finalize.
++func writeTestDriveWait(t *testing.T, c *loomCLI) sheddriver.DriveWait {
++	t.Helper()
++	wait := sheddriver.DriveWait{Producer: loomshed.NameFinalize, Class: "network", Since: parkWaitStart.Add(-time.Minute)}
++	record := shedrun.DriveWaitRecord(c.location, c.runID)
++	if err := os.MkdirAll(filepath.Dir(record), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := state.WriteJSON(record, record+".lock", wait); err != nil {
++		t.Fatalf("write wait record: %v", err)
++	}
++	return wait
++}
++
++// sameDriveWait reports whether got is the wait record want, its time compared as an instant.
++func sameDriveWait(got *sheddriver.DriveWait, want sheddriver.DriveWait) bool {
++	return got != nil && got.Producer == want.Producer && got.Class == want.Class && got.Since.Equal(want.Since)
++}
++
++// parkWaitTestCap is the cap of the park wait in these tests.
++const parkWaitTestCap = 10 * time.Second
++
++// pausesToTheCap are the pauses of a wait capped at parkWaitTestCap that never sees the park:
++// each doubles from one second, and the last is cut to what is left of the cap.
++var pausesToTheCap = []time.Duration{time.Second, 2 * time.Second, 4 * time.Second, 3 * time.Second}
++
++// TestResumeVerb_WaitsForThePark asserts that resume waits for a driver over a halted run to park and then acts.
++// It waits for a live driver to write its park marker, and for a run lock or a Go driver's lock to be released.
++// Past the cap, at once under --no-wait, or after a pause the context cuts short, it refuses with driver_not_parked.
++// A Go driver waiting out a network failure is answered at once, naming the wait, and nothing changes.
++// An unreadable wait record reads as none.
++// A pause that comes to cover the run during the wait refuses it.
++// Every pause runs with the bootstrap lock released.
++func TestResumeVerb_WaitsForThePark(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	liveDriver := fakeDriverDirectory{found: true, row: reedengine.DirectoryRow{Name: driverStrandDisplayName, GUID: "g-drv", Live: true}}
++	noDriver := fakeDriverDirectory{}
++
++	tests := []struct {
++		name      string
++		directory fakeDriverDirectory
++		// marker, runLock and driverLock lay out the park marker and hold the run and driver locks before the call.
++		marker, runLock, driverLock bool
++		// seedGo records a Go-driver seed, so a halted run with no driver gets a spawned one.
++		seedGo bool
++		// waitRecord writes a standing wait record of the Go driver.
++		waitRecord bool
++		// corruptRecord writes a wait record that does not decode.
++		corruptRecord bool
++		noWait        bool
++		// sleepErr is what each pause returns.
++		sleepErr error
++		// atFirstPause is what the first pause changes.
++		// "park" writes the marker.
++		// "run lock" and "driver lock" release that lock.
++		// "cover" writes the marker and records a pause covering the run.
++		// Empty changes nothing.
++		atFirstPause string
++		wantOK       bool
++		wantKind     string
++		wantIn       []string
++		wantPauses   []time.Duration
++		wantWoken    bool
++		wantSpawns   int
++	}{
++		{name: "a live driver that parks during the wait is woken", directory: liveDriver, atFirstPause: "park",
++			wantOK: true, wantIn: []string{"woken"}, wantPauses: []time.Duration{time.Second}, wantWoken: true},
++		{name: "a run lock released during the wait lets the parked driver be woken", directory: liveDriver, marker: true, runLock: true, atFirstPause: "run lock",
++			wantOK: true, wantIn: []string{"woken"}, wantPauses: []time.Duration{time.Second}, wantWoken: true},
++		{name: "a Go driver lock released during the wait gives way to a spawned Go driver", directory: noDriver, driverLock: true, seedGo: true, atFirstPause: "driver lock",
++			wantOK: true, wantIn: []string{"a Go driver was spawned"}, wantPauses: []time.Duration{time.Second}, wantSpawns: 1},
++		{name: "a driver that never parks is refused once the cap passes", directory: liveDriver,
++			wantKind: shedrun.StartNotParkedKind, wantIn: []string{"has not parked yet", "`lym loom resume`"}, wantPauses: pausesToTheCap},
++		{name: "a run lock held past the cap is refused naming the retry", directory: liveDriver, marker: true, runLock: true,
++			wantKind: shedrun.StartNotParkedKind, wantIn: []string{"post-run work", `"lym loom resume" again`}, wantPauses: pausesToTheCap},
++		{name: "no-wait refuses at once", directory: liveDriver, noWait: true,
++			wantKind: shedrun.StartNotParkedKind, wantIn: []string{"has not parked yet"}},
++		{name: "a Go driver waiting out a network failure is answered at once", directory: noDriver, driverLock: true, seedGo: true, waitRecord: true,
++			wantOK: true, wantIn: []string{"drives the run", "network", loomshed.NameFinalize, "nothing was changed"}},
++		{name: "an unreadable wait record is waited past as none", directory: noDriver, driverLock: true, seedGo: true, corruptRecord: true, atFirstPause: "driver lock",
++			wantOK: true, wantIn: []string{"a Go driver was spawned"}, wantPauses: []time.Duration{time.Second}, wantSpawns: 1},
++		{name: "a pause the context cuts short ends the wait", directory: liveDriver, sleepErr: context.Canceled,
++			wantKind: shedrun.StartNotParkedKind, wantIn: []string{"has not parked yet"}, wantPauses: []time.Duration{time.Second}},
++		{name: "a pause set during the wait refuses before the wake", directory: liveDriver, atFirstPause: "cover",
++			wantIn: []string{"lym tender resume"}, wantPauses: []time.Duration{time.Second}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			sender := &fakeDriverSender{}
++			c, _, _ := newResumeVerbReceiver(t, sender, tt.directory)
++			spawns := 0
++			c.spawnGoDriver = func() (int, error) {
++				spawns++
++				return 4242, nil
++			}
++			clock := &fakeParkClock{now: parkWaitStart, sleepErr: tt.sleepErr}
++			c.parkWait = clock.seams(parkWaitTestCap)
++			writeTestRunState(t, c, shedengine.StateBlocked)
++			if tt.seedGo {
++				if err := shedrun.WriteSeed(c.location, c.runID, shedrun.Seed{Recipe: shedrun.RecipeTapestry, Driver: shedrun.DriverGo}); err != nil {
++					t.Fatalf("write seed: %v", err)
++				}
++			}
++			if tt.marker {
++				putParkMarker(t, c)
++			}
++			var runLock, driverLock *lock.FileLock
++			if tt.runLock {
++				runLock = holdTestLock(t, c.shedPaths.LockPath)
++			}
++			if tt.driverLock {
++				driverLock = holdTestLock(t, shedrun.DriverLock(c.location, c.runID))
++			}
++			var wait sheddriver.DriveWait
++			if tt.waitRecord {
++				wait = writeTestDriveWait(t, c)
++			}
++			if tt.corruptRecord {
++				record := shedrun.DriveWaitRecord(c.location, c.runID)
++				if err := os.MkdirAll(filepath.Dir(record), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(record, []byte("not json"), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			bootstrapLockPath := loomengine.LoomBootstrapLock(c.location)
++			clock.atPause = func(index int) {
++				assertBootstrapLockReleased(t, bootstrapLockPath)
++				if index != 0 {
++					return
++				}
++				switch tt.atFirstPause {
++				case "park":
++					putParkMarker(t, c)
++				case "run lock":
++					_ = runLock.Release()
++				case "driver lock":
++					_ = driverLock.Release()
++				case "cover":
++					putParkMarker(t, c)
++					coverRun(t, c)
++				}
++			}
++			var flags []string
++			if tt.noWait {
++				flags = []string{"--" + shedrun.NoWaitFlag}
++			}
++
++			env, code := runResume(t, c, flags...)
++
++			if env.OK != tt.wantOK || (code == 0) != tt.wantOK {
++				t.Fatalf("envelope = %+v, exit code = %d; want ok = %v", env, code, tt.wantOK)
++			}
++			if env.Kind != tt.wantKind {
++				t.Errorf("kind = %q; want %q", env.Kind, tt.wantKind)
++			}
++			message := env.Message + env.Error
++			for _, want := range tt.wantIn {
++				if !strings.Contains(message, want) {
++					t.Errorf("message %q lacks %q", message, want)
++				}
++			}
++			if !slices.Equal(clock.pauses, tt.wantPauses) {
++				t.Errorf("pauses = %v; want %v", clock.pauses, tt.wantPauses)
++			}
++			if woken := len(sender.texts) > 0; woken != tt.wantWoken {
++				t.Errorf("driver woken = %v; want %v", woken, tt.wantWoken)
++			}
++			if spawns != tt.wantSpawns {
++				t.Errorf("Go driver spawns = %d; want %d", spawns, tt.wantSpawns)
++			}
++			if tt.waitRecord && !sameDriveWait(env.Waiting, wait) {
++				t.Errorf("waiting = %+v; want %+v", env.Waiting, wait)
++			}
++			assertBootstrapLockReleased(t, bootstrapLockPath)
++		})
++	}
++}
++
++// TestStartParkWaiter_FollowsTheNoWaitFlag asserts that start's wait may wait by default and never under --no-wait.
++func TestStartParkWaiter_FollowsTheNoWaitFlag(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name  string
++		flags []string
++		want  bool
++	}{
++		{"waits by default", nil, true},
++		{"no-wait never waits", []string{"--" + shedrun.NoWaitFlag}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			clock := &fakeParkClock{now: parkWaitStart}
++			c := &loomCLI{parkWait: clock.seams(parkWaitTestCap)}
++			cmd := c.startCmd()
++			if err := cmd.ParseFlags(tt.flags); err != nil {
++				t.Fatal(err)
++			}
++			if got := c.startParkWaiter(cmd).mayWait(); got != tt.want {
++				t.Errorf("startParkWaiter(%q).mayWait() = %v; want %v", tt.flags, got, tt.want)
++			}
++		})
++	}
++}
++
++// TestSpawnOrAwaitPark asserts that start waits for a driver over a halted run to park and then acts.
++// It waits for a live driver to write its park marker, then resumes it.
++// It waits for a run lock or a Go driver's lock to be released, then spawns the run's driver.
++// Past the cap, or at once under --no-wait, it refuses with driver_not_parked.
++// A run lock held over a running run is left alone.
++// A Go driver waiting out a network failure is answered at once with a success envelope naming the wait.
++// A pause that comes to cover the run during the wait refuses it.
++// The bootstrap lock is released during every pause and on every path out.
++func TestSpawnOrAwaitPark(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// liveStrand reports a live driver strand; otherwise reed reports none.
++		liveStrand bool
++		// running persists a running run; otherwise the run is blocked.
++		running bool
++		// marker leaves the park marker on disk before the call.
++		marker              bool
++		runLock, driverLock bool
++		waitRecord          bool
++		noWait              bool
++		// atFirstPause is what the first pause changes.
++		// "park" writes the marker.
++		// "run lock" and "driver lock" release that lock.
++		// "cover" writes the marker and records a pause covering the run.
++		atFirstPause  string
++		wantProceeded bool
++		wantPutToWork bool
++		// wantOK, wantKind and wantIn are the written envelope's fields when the start did not proceed.
++		wantOK      bool
++		wantKind    string
++		wantIn      []string
++		wantPauses  []time.Duration
++		wantResumed bool
++		wantSpawned bool
++	}{
++		{name: "a live driver that parks during the wait is resumed", liveStrand: true, atFirstPause: "park",
++			wantProceeded: true, wantPutToWork: true, wantPauses: []time.Duration{time.Second}, wantResumed: true},
++		{name: "a Go driver lock released during the wait gives way to a spawn", driverLock: true, atFirstPause: "driver lock",
++			wantProceeded: true, wantPutToWork: true, wantPauses: []time.Duration{time.Second}, wantSpawned: true},
++		{name: "a driver that never parks is refused once the cap passes", liveStrand: true,
++			wantKind: shedrun.StartNotParkedKind, wantIn: []string{"not parked yet", "lym loom start"}, wantPauses: pausesToTheCap},
++		{name: "no-wait refuses at once", liveStrand: true, noWait: true,
++			wantKind: shedrun.StartNotParkedKind, wantIn: []string{"not parked yet"}},
++		{name: "a Go driver waiting out a network failure is answered at once", driverLock: true, waitRecord: true,
++			wantOK: true, wantIn: []string{"drives the run", "network", loomshed.NameFinalize, "put no driver to work"}},
++		{name: "a run lock released during the wait gives way to a spawn", runLock: true, atFirstPause: "run lock",
++			wantProceeded: true, wantPutToWork: true, wantPauses: []time.Duration{time.Second}, wantSpawned: true},
++		{name: "a run lock released during the wait lets the parked driver be resumed", liveStrand: true, marker: true, runLock: true, atFirstPause: "run lock",
++			wantProceeded: true, wantPutToWork: true, wantPauses: []time.Duration{time.Second}, wantResumed: true},
++		{name: "a run lock held past the cap is refused naming the retry", runLock: true,
++			wantKind: shedrun.StartNotParkedKind, wantIn: []string{"post-run work", "`lym loom start`"}, wantPauses: pausesToTheCap},
++		{name: "a run lock held over a running run is left alone", running: true, runLock: true,
++			wantProceeded: true},
++		{name: "a pause set during the wait refuses before the resume", liveStrand: true, atFirstPause: "cover",
++			wantIn: []string{"lym tender resume"}, wantPauses: []time.Duration{time.Second}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			starter := &fakeDriverStarter{handle: stubDriverHandle{guid: "g-new", runDir: "/run/dir"}}
++			sender := &fakeDriverSender{}
++			probe := &fakeDriverPaneProbeFull{strandsFn: noStrands}
++			if tt.liveStrand {
++				probe.strandsFn = parkedStrands(true)
++			}
++			c, bootstrapLockPath, marker := newResumeBranchReceiver(t, starter, probe, sender)
++			if !tt.marker {
++				if err := os.Remove(marker); err != nil {
++					t.Fatalf("remove marker: %v", err)
++				}
++			}
++			runState := shedengine.StateBlocked
++			if tt.running {
++				runState = shedengine.StateRunning
++			}
++			writeTestRunState(t, c, runState)
++			var runLock, driverLock *lock.FileLock
++			if tt.runLock {
++				runLock = holdTestLock(t, c.shedPaths.LockPath)
++			}
++			if tt.driverLock {
++				driverLock = holdTestLock(t, shedrun.DriverLock(c.location, c.runID))
++			}
++			var wait sheddriver.DriveWait
++			if tt.waitRecord {
++				wait = writeTestDriveWait(t, c)
++			}
++			clock := &fakeParkClock{now: parkWaitStart}
++			clock.atPause = func(index int) {
++				assertBootstrapLockReleased(t, bootstrapLockPath)
++				if index != 0 {
++					return
++				}
++				switch tt.atFirstPause {
++				case "park":
++					if err := os.WriteFile(marker, nil, 0o644); err != nil {
++						t.Errorf("write marker: %v", err)
++					}
++				case "run lock":
++					_ = runLock.Release()
++				case "driver lock":
++					_ = driverLock.Release()
++				case "cover":
++					if err := os.WriteFile(marker, nil, 0o644); err != nil {
++						t.Errorf("write marker: %v", err)
++					}
++					coverRun(t, c)
++				}
++			}
++
++			var out bytes.Buffer
++			bootstrapLock := acquireTestBootstrapLock(t, bootstrapLockPath)
++			proceeded, putToWork := c.spawnOrAwaitPark(context.Background(), &out, shedrun.DriverLLM, bootstrapLockPath, bootstrapLock, newParkWaiter(clock.seams(parkWaitTestCap), tt.noWait))
++
++			if proceeded != tt.wantProceeded || putToWork != tt.wantPutToWork {
++				t.Fatalf("spawnOrAwaitPark() = %v, %v, output %q; want %v, %v", proceeded, putToWork, out.String(), tt.wantProceeded, tt.wantPutToWork)
++			}
++			if !slices.Equal(clock.pauses, tt.wantPauses) {
++				t.Errorf("pauses = %v; want %v", clock.pauses, tt.wantPauses)
++			}
++			if resumed := len(sender.texts) > 0; resumed != tt.wantResumed {
++				t.Errorf("resume line typed = %v; want %v", resumed, tt.wantResumed)
++			}
++			if starter.called != tt.wantSpawned {
++				t.Errorf("driver started = %v; want %v", starter.called, tt.wantSpawned)
++			}
++			assertBootstrapLockReleased(t, bootstrapLockPath)
++			if tt.wantProceeded {
++				if out.Len() != 0 {
++					t.Errorf("output %q; want none from a start that proceeded", out.String())
++				}
++				return
++			}
++			var envelope struct {
++				OK      bool                  `json:"ok"`
++				Kind    string                `json:"kind"`
++				Error   string                `json:"error"`
++				Message string                `json:"message"`
++				Slug    string                `json:"slug"`
++				Waiting *sheddriver.DriveWait `json:"waiting"`
++			}
++			if err := json.Unmarshal(out.Bytes(), &envelope); err != nil {
++				t.Fatalf("envelope %q: %v", out.String(), err)
++			}
++			if envelope.OK != tt.wantOK || envelope.Kind != tt.wantKind {
++				t.Errorf("envelope = %+v; want ok=%v kind=%q", envelope, tt.wantOK, tt.wantKind)
++			}
++			for _, want := range tt.wantIn {
++				if !strings.Contains(envelope.Message+envelope.Error, want) {
++					t.Errorf("envelope %+v lacks %q", envelope, want)
++				}
++			}
++			if tt.waitRecord {
++				if !sameDriveWait(envelope.Waiting, wait) {
++					t.Errorf("waiting = %+v; want %+v", envelope.Waiting, wait)
++				}
++				if envelope.Slug != seedSlug(c.location.WorktreeName) {
++					t.Errorf("slug = %q; want the start envelope's slug %q", envelope.Slug, seedSlug(c.location.WorktreeName))
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/resume.go b/internal/loomcli/resume.go
+index 3690bc856..c3a2d2cff 100644
+--- a/internal/loomcli/resume.go
++++ b/internal/loomcli/resume.go
+@@ -41,9 +41,17 @@ type resumeRefusal struct {
+ // resumeFromRunState answers `lym loom resume` for the run's persisted state.
+ // It must be called holding bootstrapLock, and releases it exactly once on every path out.
+ // Once it has read a found status that is not done, it starts the run's pusher, before any driver wake.
+-func (c *loomCLI) resumeFromRunState(ctx context.Context, out io.Writer, bootstrapLock *lock.FileLock) {
++// A run whose driver has not parked, or whose lock a driver's post-run work holds, is refused with `driver_not_parked`.
++// When waiter lets it wait, it instead writes nothing and reports parkPending, and the caller tries again.
++// A halted run whose Go driver holds its driver lock and waits out a network failure is answered at once.
++// That answer names the wait and changes nothing.
++func (c *loomCLI) resumeFromRunState(ctx context.Context, out io.Writer, bootstrapLock *lock.FileLock, waiter *parkWaiter) (parkPending bool) {
+ 	refuse := func(r resumeRefusal) {
+ 		_ = bootstrapLock.Release()
++		if r.kind == shedrun.StartNotParkedKind && waiter.mayWait() {
++			parkPending = true
++			return
++		}
+ 		if r.kind == "" {
+ 			clihelp.SetExit(ctx, output.Err(out, r.message))
+ 			return
+@@ -120,6 +128,9 @@ func (c *loomCLI) resumeFromRunState(ctx context.Context, out io.Writer, bootstr
+ 			succeed(map[string]any{"run_id": runID, "state": string(status.State), "message": "the run is already running"})
+ 			return
+ 		}
++	} else if wait, driving := c.drivingDriverWait(driverLockHeld); driving {
++		succeed(map[string]any{"run_id": runID, "state": string(status.State), "message": drivingMessage(wait, "nothing was changed"), "waiting": wait})
++		return
+ 	} else if runLockHeld {
+ 		refuse(resumeRefusal{
+ 			message: `loom resume: a driver still holds the run lock and is finishing its post-run work; run "` + retryResume + `" again in a few seconds`,
+@@ -183,6 +194,7 @@ func (c *loomCLI) resumeFromRunState(ctx context.Context, out io.Writer, bootstr
+ 		return
+ 	}
+ 	succeedAfterWake(map[string]any{"run_id": runID, "state": string(status.State), "message": "the parked driver was woken", "stop_report": reportPath})
++	return
+ }
+ 
+ // restoreStatusPaneBeforeWake brings reed up and restores the status strand for a driver about to be put to work.
+@@ -272,41 +284,43 @@ func noLiveDriverMessage(driver reedengine.DirectoryRow, driverFound bool) strin
+ 
+ // resumeCmd builds the `resume` subcommand.
+ func (c *loomCLI) resumeCmd() *cobra.Command {
+-	return &cobra.Command{
++	var noWait bool
++	cmd := &cobra.Command{
+ 		Use:         "resume",
+ 		Short:       "wake this task's halted loom driver and restore its status pane",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `resume wakes a halted run's live, parked driver by typing the resume line into
+-its pane and removing the park marker. For a halted go-seeded run with no
+-driver at all it spawns a Go driver, which re-steps the run. Before either it
+-brings the worktree's tmux session up and restores the run's status pane, so a
+-run resumed after a reboot shows its checklist again; a restore that fails
+-never fails the resume, and the envelope's "status_pane" names the failure and
+-"lym loom start", which brings the pane back. It never spawns an LLM driver or
+-adds any other strand, and it moves your tmux view only when it replaces the
+-status strand whose window you are viewing.
++its pane. For a halted go-seeded run with no driver at all it spawns a Go
++driver, which re-steps the run. It never spawns an LLM driver. Before either it
++brings the worktree's tmux session up and restores the run's status pane; a
++restore that fails never fails the resume, and the envelope's "status_pane"
++names the failure.
+ 
+ Reach for it in the task worktree after "lym loom circling accept" or
+ "lym loom circling continue", or whenever a run halted at a hand-back should
+ carry on with the driver it already has. A done run, and a running run whose
+-driver is live, are a no-op success; a resumed run's envelope names the
+-stop-report path. A run that spawns or wakes a driver lists under
+-"stencils_changed" each stencil whose installed copy changed since the run
+-started, and the parent orch is told to inspect each with "lym stencil diff",
+-which compares it with its shipped default and its board copy.
++driver is live, are a no-op success.
++
++While the driver finishes its post-run work, a Go driver still settles the
++stop, or a live driver over a halted run has not parked yet, resume waits for
++it and then acts. The wait lasts at most the keep-warm cap of the caller's
++role; past it, or at once with --no-wait, resume refuses with the kind
++"driver_not_parked", whose way forward is a retry. A Go driver waiting out a
++network failure drives the run: resume answers at once, naming the wait, and
++changes nothing.
+ 
+ Each refusal names its way forward: "lym loom start" when no run or no usable
+ driver strand exists, the circling verbs at a review segment awaiting a
+ decision, the verb the run's waiting note names at any other awaiting row,
+-and a retry shortly for the kind "driver_not_parked", while the driver
+-finishes its post-run work or a Go driver is still settling the stop. An
+-unfinished merge in the worktree is refused with the kind "merge_in_progress",
+-and a run another machine owns with the kind "owned_elsewhere".
++and a retry for the kind "driver_not_parked". An unfinished merge in the
++worktree is refused with the kind "merge_in_progress", and a run another
++machine owns with the kind "owned_elsewhere".
+ While a pause covers this task it refuses and names "lym tender resume".
+ A run the act rule waits on, such as a cancelling or cancelled one, is refused with its way forward.
+ 
+ Example:
+-  lym loom resume`,
++  lym loom resume
++  lym loom resume --no-wait`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+@@ -315,29 +329,31 @@ Example:
+ 			ctx := cmd.Context()
+ 			out := cmd.OutOrStdout()
+ 
+-			if err := c.refuseCovered(`run "lym loom resume" again`); err != nil {
+-				clihelp.SetExit(ctx, output.Err(out, err.Error()))
+-				return nil
+-			}
+-			if c.refuseOwnedElsewhere(ctx, out, `run "lym loom resume" again`) {
+-				return nil
+-			}
+-			if c.refuseByAct(ctx, out, `"lym loom resume"`) {
+-				return nil
+-			}
+-
+ 			bootstrapLockPath := loomengine.LoomBootstrapLock(c.location)
+ 			if err := os.MkdirAll(filepath.Dir(bootstrapLockPath), 0o755); err != nil {
+ 				clihelp.SetExit(ctx, output.Err(out, err.Error()))
+ 				return nil
+ 			}
+-			bootstrapLock, err := lock.AcquireWriteLock(bootstrapLockPath)
+-			if err != nil {
+-				clihelp.SetExit(ctx, output.Err(out, err.Error()))
+-				return nil
++			// Each attempt takes the bootstrap lock afresh and gives it up before a pause,
++			// so a Go driver's own step, which takes that lock, is never held off by the wait.
++			waiter := newParkWaiter(c.parkWait, noWait)
++			for {
++				// Checked before every attempt: a pause, a change of owner or a cancel can land during the wait.
++				if c.refuseRestart(ctx, out, retryResume) {
++					return nil
++				}
++				bootstrapLock, err := lock.AcquireWriteLock(bootstrapLockPath)
++				if err != nil {
++					clihelp.SetExit(ctx, output.Err(out, err.Error()))
++					return nil
++				}
++				if !c.resumeFromRunState(ctx, out, bootstrapLock, waiter) {
++					return nil
++				}
++				waiter.pauseBeforeRetry(ctx)
+ 			}
+-			c.resumeFromRunState(ctx, out, bootstrapLock)
+-			return nil
+ 		},
+ 	}
++	cmd.Flags().BoolVar(&noWait, shedrun.NoWaitFlag, false, `refuse at once with the kind "driver_not_parked" instead of waiting for the driver to park`)
++	return cmd
+ }
+diff --git a/internal/loomcli/resume_test.go b/internal/loomcli/resume_test.go
+index 9d574af1b..9e5ee209b 100644
+--- a/internal/loomcli/resume_test.go
++++ b/internal/loomcli/resume_test.go
+@@ -24,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -53,6 +54,8 @@ type resumeEnvelope struct {
+ 	StencilsChanged []string `json:"stencils_changed"`
+ 	// StatusPane is the warning of a status-pane restore that failed.
+ 	StatusPane string `json:"status_pane"`
++	// Waiting is the wait record of a Go driver that waits out a network failure.
++	Waiting *sheddriver.DriveWait `json:"waiting"`
+ }
+ 
+ // newResumeVerbReceiver builds a receiver for the resume verb over the shared temp-directory fixture.
+@@ -102,12 +105,15 @@ func layoutResumeBouncerRun(t *testing.T, c *loomCLI, decision string) {
+ 	}
+ }
+ 
+-// invokeResume runs the verb and returns its decoded envelope and exit code.
++// invokeResume runs the verb with flags and returns its decoded envelope and exit code.
+ // It reports a failure as an error, so a goroutine can call it.
+-func invokeResume(c *loomCLI) (resumeEnvelope, int, error) {
++func invokeResume(c *loomCLI, flags ...string) (resumeEnvelope, int, error) {
+ 	ctx, exit := clihelp.NewExitContext(context.Background())
+ 	var out bytes.Buffer
+ 	cmd := c.resumeCmd()
++	if err := cmd.ParseFlags(flags); err != nil {
++		return resumeEnvelope{}, 0, err
++	}
+ 	cmd.SetContext(ctx)
+ 	cmd.SetOut(&out)
+ 	if err := cmd.RunE(cmd, nil); err != nil {
+@@ -120,10 +126,10 @@ func invokeResume(c *loomCLI) (resumeEnvelope, int, error) {
+ 	return env, exit.Code(), nil
+ }
+ 
+-// runResume runs the verb and returns its decoded envelope and exit code.
+-func runResume(t *testing.T, c *loomCLI) (resumeEnvelope, int) {
++// runResume runs the verb with flags and returns its decoded envelope and exit code.
++func runResume(t *testing.T, c *loomCLI, flags ...string) (resumeEnvelope, int) {
+ 	t.Helper()
+-	env, code, err := invokeResume(c)
++	env, code, err := invokeResume(c, flags...)
+ 	if err != nil {
+ 		t.Fatalf("resume: %v", err)
+ 	}
+diff --git a/internal/loomcli/start.go b/internal/loomcli/start.go
+index 075e182bc..17b166211 100644
+--- a/internal/loomcli/start.go
++++ b/internal/loomcli/start.go
+@@ -289,9 +289,14 @@ func (c *loomCLI) vouchForSpawnedResume() {
+ // Before any spawn it removes a stale park marker (shedrun.ParkMarker).
+ // When no spawn is needed and the driver strand is live with the marker present, the driver is parked,
+ // so it spawns nothing and resumes that driver through resumeParkedDriver instead.
+-// A live strand with no marker, or a held driver lock with no live strand, is refused over a run halted at a hand-back;
+-// the refusal uses the shedrun.StartNotParkedKind kind.
+-// That driver has not parked yet, or its Go driver is still settling.
++// Over a run halted at a hand-back, some cases are refused with the shedrun.StartNotParkedKind kind.
++// One is a live strand with no marker.
++// Another is a parked driver whose run lock is held.
++// The others are a held run lock or driver lock with no live strand.
++// That driver has not parked yet, is finishing its post-run work, or its Go driver is still settling.
++// When waiter lets the call wait, it writes no refusal and its third result reports the park pending instead.
++// A Go driver holding its driver lock with a standing wait record waits out a network failure:
++// that is answered at once with a success envelope naming the wait, and the driver is left waiting.
+ // Over a running run it is a no-op, since the driver is working.
+ //
+ // On the spawn path only, it writes the handoff voucher right before either arm spawns.
+@@ -315,18 +320,19 @@ func (c *loomCLI) vouchForSpawnedResume() {
+ // lockHeld is the go arm's handshake seam, built by the caller over the real driver lock in production.
+ // A test substitutes a counting fake to prove the handshake is never consulted on an llm-seeded bootstrap.
+ //
+-// Every failure return releases bootstrapLock before it reports on out's envelope, and returns false, false;
+-// the caller then returns at once, without a second release.
++// Every return whose first result is false has released bootstrapLock;
++// unless its third result reports the park pending, it has also written out's envelope,
++// and the caller then returns at once, without a second release.
+ // On success it returns true and leaves bootstrapLock held for the caller to release.
+ // Its second result reports whether this invocation put a driver to work, by a spawn or by waking a parked driver.
+ // It is false for a working driver left alone.
+-func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driver string, bootstrapLock *lock.FileLock, lockHeld func() (bool, error)) (bool, bool) {
++func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driver string, bootstrapLock *lock.FileLock, lockHeld func() (bool, error), waiter *parkWaiter) (bool, bool, bool) {
+ 	runLockPath := c.shedPaths.LockPath
+ 	probe, runLockFree, err := lock.TryAcquireWriteLock(runLockPath)
+ 	if err != nil {
+ 		_ = bootstrapLock.Release()
+ 		clihelp.SetExit(ctx, output.Err(out, rerunMessage(err, retryStart)))
+-		return false, false
++		return false, false, false
+ 	}
+ 	if runLockFree {
+ 		_ = probe.Release()
+@@ -336,7 +342,7 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 	if err != nil {
+ 		_ = bootstrapLock.Release()
+ 		clihelp.SetExit(ctx, output.Err(out, rerunMessage(err, retryStart)))
+-		return false, false
++		return false, false, false
+ 	}
+ 
+ 	// The strand table is read once here, through the driverPaneProbe.Strands() seam.
+@@ -345,7 +351,7 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 	if err != nil {
+ 		_ = bootstrapLock.Release()
+ 		clihelp.SetExit(ctx, output.Err(out, rerunMessage(err, retryStart)))
+-		return false, false
++		return false, false, false
+ 	}
+ 	driverAction, driverGUID := resolveDriverStrandAction(strands)
+ 	if driverAction == driverStrandRetiring {
+@@ -353,7 +359,7 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 		if err := c.driverPaneProbe.RemoveDriverStrand(driverGUID); err != nil {
+ 			_ = bootstrapLock.Release()
+ 			clihelp.SetExit(ctx, output.Err(out, rerunMessage(err, retryStart)))
+-			return false, false
++			return false, false, false
+ 		}
+ 		driverAction, driverGUID = driverStrandNone, ""
+ 	}
+@@ -367,6 +373,26 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 	_, markerStatErr := os.Stat(markerPath)
+ 	parkedLive := !mustSpawn && driverAction == driverStrandLive && markerStatErr == nil
+ 
++	// A held run lock over a halted run is its driver's post-run work.
++	// A parked driver is not woken under it, and with no driver alive a success would put none to work.
++	// A live strand with no marker, and a held driver lock, are judged further down.
++	if runLockHeld && (parkedLive || (driverAction != driverStrandLive && !driverLockHeld)) {
++		handBack, err := c.runHaltedAtHandBack()
++		if err != nil {
++			_ = bootstrapLock.Release()
++			clihelp.SetExit(ctx, output.Err(out, statusReadFailedMessage(err)))
++			return false, false, false
++		}
++		if handBack != "" {
++			_ = bootstrapLock.Release()
++			if waiter.mayWait() {
++				return false, false, true
++			}
++			clihelp.SetExit(ctx, output.ErrFields(out, "loom: a driver still holds the run lock and is finishing its post-run work; retry `"+retryStart+"` in a few seconds", map[string]any{"kind": shedrun.StartNotParkedKind}))
++			return false, false, false
++		}
++	}
++
+ 	// A spawn or a resume puts a driver to work, so both refuse over an unfinished merge;
+ 	// a live strand without a marker is working (or still parking) and is left alone.
+ 	if mustSpawn || parkedLive {
+@@ -374,10 +400,10 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 		if err != nil {
+ 			_ = bootstrapLock.Release()
+ 			clihelp.SetExit(ctx, output.Err(out, statusReadFailedMessage(err)))
+-			return false, false
++			return false, false, false
+ 		}
+ 		if !c.refuseOverUnfinishedMerge(ctx, out, bootstrapLock, retryStart, producer) {
+-			return false, false
++			return false, false, false
+ 		}
+ 	}
+ 	if mustSpawn {
+@@ -385,7 +411,7 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 			if err := os.Remove(stale); err != nil && !errors.Is(err, os.ErrNotExist) {
+ 				_ = bootstrapLock.Release()
+ 				clihelp.SetExit(ctx, output.Err(out, rerunMessage(err, retryStart)))
+-				return false, false
++				return false, false, false
+ 			}
+ 		}
+ 		c.vouchForSpawnedResume()
+@@ -395,10 +421,10 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 				_ = bootstrapLock.Release()
+ 				if errors.Is(err, shuttleengine.ErrSessionBusy) {
+ 					clihelp.SetExit(ctx, output.ErrFields(out, driverBusyMessage(err, retryStart), map[string]any{"kind": shedrun.StartDriverBusyKind}))
+-					return false, false
++					return false, false, false
+ 				}
+ 				clihelp.SetExit(ctx, output.Err(out, err.Error()))
+-				return false, false
++				return false, false, false
+ 			}
+ 		} else {
+ 			// No marker: a running run's driver is working, so there is nothing to do.
+@@ -408,12 +434,22 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 			if err != nil {
+ 				_ = bootstrapLock.Release()
+ 				clihelp.SetExit(ctx, output.Err(out, statusReadFailedMessage(err)))
+-				return false, false
++				return false, false, false
+ 			}
+ 			if handBack != "" {
+ 				_ = bootstrapLock.Release()
++				if wait, driving := c.drivingDriverWait(driverLockHeld); driving {
++					fields := c.startSuccessFields(driver, seedSlug(c.location.WorktreeName), false)
++					fields["message"] = drivingMessage(wait, "start put no driver to work and left it waiting")
++					fields["waiting"] = wait
++					output.Ok(out, fields)
++					return false, false, false
++				}
++				if waiter.mayWait() {
++					return false, false, true
++				}
+ 				clihelp.SetExit(ctx, output.ErrFields(out, driverNotParkedMessage(handBack, retryStart), map[string]any{"kind": shedrun.StartNotParkedKind}))
+-				return false, false
++				return false, false, false
+ 			}
+ 		}
+ 	}
+@@ -424,7 +460,7 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 		if err != nil {
+ 			_ = bootstrapLock.Release()
+ 			clihelp.SetExit(ctx, output.Err(out, err.Error()))
+-			return false, false
++			return false, false, false
+ 		}
+ 	} else if mustSpawn {
+ 		// The seam reaps the child in the background.
+@@ -434,7 +470,7 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 		if err != nil {
+ 			_ = bootstrapLock.Release()
+ 			clihelp.SetExit(ctx, output.Err(out, err.Error()))
+-			return false, false
++			return false, false, false
+ 		}
+ 		childPID = pid
+ 	}
+@@ -463,13 +499,13 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 		if err != nil {
+ 			_ = bootstrapLock.Release()
+ 			clihelp.SetExit(ctx, output.Err(out, err.Error()))
+-			return false, false
++			return false, false, false
+ 		}
+ 		driverLogPath := loomengine.LoomDriverLog(c.location)
+ 		if dispositionForHandshake(result) == handshakeRefuse {
+ 			_ = bootstrapLock.Release()
+ 			clihelp.SetExit(ctx, output.Err(out, "loom: driver did not take its driver lock; see "+driverLogPath+" for why the driver exited; way forward: lym loom start"))
+-			return false, false
++			return false, false, false
+ 		}
+ 		if result == awaitRunLockChildDied {
+ 			// Not a failure: the driver ran to completion and exited before the handshake's first poll.
+@@ -486,7 +522,36 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 		}
+ 	}
+ 
+-	return true, mustSpawn || parkedLive
++	return true, mustSpawn || parkedLive, false
++}
++
++// spawnOrAwaitPark runs the bootstrap's probe-and-spawn attempt over a held bootstrapLock.
++// It tries again while waiter lets it wait for a driver over a halted run to park.
++// Before each pause the attempt has released the lock, which is taken again at bootstrapLockPath for the next attempt,
++// so a Go driver's own step, which takes that lock, is never held off by the wait.
++// A pause, a change of owner or a cancel can land while the call waits.
++// The checks that refuse a restart therefore run again before each further attempt.
++// It releases the lock on every path out and reports whether the start proceeded and whether it put a driver to work.
++// A start that did not proceed has written its envelope.
++func (c *loomCLI) spawnOrAwaitPark(ctx context.Context, out io.Writer, driver, bootstrapLockPath string, bootstrapLock *lock.FileLock, waiter *parkWaiter) (bool, bool) {
++	for {
++		proceeded, putDriverToWork, parkPending := c.runDriverSpawnAndWait(ctx, out, driver, bootstrapLock, c.driverLockHeld, waiter)
++		if !parkPending {
++			if proceeded {
++				_ = bootstrapLock.Release()
++			}
++			return proceeded, putDriverToWork
++		}
++		waiter.pauseBeforeRetry(ctx)
++		if c.refuseRestart(ctx, out, retryStart) {
++			return false, false
++		}
++		var err error
++		if bootstrapLock, err = lock.AcquireWriteLock(bootstrapLockPath); err != nil {
++			clihelp.SetExit(ctx, output.Err(out, rerunMessage(err, retryStart)))
++			return false, false
++		}
++	}
+ }
+ 
+ // startSuccessFields returns the fields of `start`'s success envelope.
+@@ -501,6 +566,15 @@ func (c *loomCLI) startSuccessFields(driver, slug string, putDriverToWork bool)
+ 	return withChangedStencils(fields, c.warnChangedStencils())
+ }
+ 
++// startParkWaiter returns the park wait of one `start` call, as cmd's no-wait flag sets it.
++func (c *loomCLI) startParkWaiter(cmd *cobra.Command) *parkWaiter {
++	noWait, err := cmd.Flags().GetBool(shedrun.NoWaitFlag)
++	if err != nil {
++		panic(err)
++	}
++	return newParkWaiter(c.parkWait, noWait)
++}
++
+ // startCmd builds the `start` subcommand: the session bootstrap.
+ func (c *loomCLI) startCmd() *cobra.Command {
+ 	var parentFlag string
+@@ -514,25 +588,25 @@ the status file and commits it into the fabric when absent, brings up the
+ worktree's tmux session, and spawns the driver the run's seed records, the
+ detached Go runner or a Claude strand running the loom driver. With a driver
+ already alive it ensures the substrate instead of spawning a second one, and
+-a live loom driver parked at a hand-back is resumed in its own pane. A live
+-driver strand reed marked retiring is never adopted: start removes it and
+-spawns a fresh driver in its place.
++a live loom driver parked at a hand-back is resumed in its own pane.
+ 
+ Reach for it in a task worktree to begin the task, and again after any
+ hand-back that waits on start to carry the run on.
+ 
+ It returns once the driver is up and never attaches to the session; watch it
+-with "lym reed attach". The envelope carries the run's driver, slug, run id
+-and status file. A run's first start pins the installed stencils; a later
+-start that spawns or wakes a driver lists under "stencils_changed" each one
+-that changed since, and the parent orch is told to inspect each with
+-"lym stencil diff", which compares it with its shipped default and its board
+-copy.
++with "lym reed attach". A run's first start pins the installed stencils; a
++later start that spawns or wakes a driver lists under "stencils_changed" each
++one that changed since.
+ 
+ It refuses with the kind "merge_in_progress" while the worktree holds an
+-unfinished merge, naming the conflicted paths and the remedy, and with the
+-kind "driver_not_parked" while a live loom driver over a halted run is still
+-writing its stop report; retry that one a few seconds later.
++unfinished merge, naming the conflicted paths and the remedy.
++While the driver of a halted run finishes its post-run work, a Go driver still
++settles the stop, or a live loom driver has not parked yet, start waits for it
++and then acts. The wait lasts at most the keep-warm cap of the caller's role;
++past it, or at once with --no-wait, start refuses with the kind
++"driver_not_parked"; retry that one a few seconds later. A Go driver waiting
++out a network failure drives the run: start answers at once, naming the wait,
++and leaves it waiting.
+ It refuses with the kind "owned_elsewhere" over a run another machine owns,
+ naming the owner and "lym adopt".
+ While a pause covers this task it refuses and names "lym tender resume".
+@@ -542,7 +616,8 @@ and names how to run the task as tapestry.
+ 
+ Example:
+   lym loom start
+-  lym loom start --parent main`,
++  lym loom start --parent main
++  lym loom start --no-wait`,
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+@@ -550,14 +625,7 @@ Example:
+ 			ctx := cmd.Context()
+ 			out := cmd.OutOrStdout()
+ 
+-			if err := c.refuseCovered(`run "lym loom start" again`); err != nil {
+-				clihelp.SetExit(ctx, output.Err(out, err.Error()))
+-				return nil
+-			}
+-			if c.refuseOwnedElsewhere(ctx, out, `run "lym loom start" again`) {
+-				return nil
+-			}
+-			if c.refuseByAct(ctx, out, `"lym loom start"`) {
++			if c.refuseRestart(ctx, out, retryStart) {
+ 				return nil
+ 			}
+ 
+@@ -635,22 +703,22 @@ Example:
+ 			// The go arm's handshake seam is the real driver lock, which `lym loom drive` takes first and holds for life.
+ 			// The lock-held check is a parameter so a test can substitute a counting fake.
+ 			// The fake proves the handshake is never consulted on an llm-seeded bootstrap.
+-			proceeded, putDriverToWork := c.runDriverSpawnAndWait(ctx, out, driver, bootstrapLock, c.driverLockHeld)
++			// A driver over a halted run that has not parked yet is waited for, unless --no-wait is set.
++			proceeded, putDriverToWork := c.spawnOrAwaitPark(ctx, out, driver, bootstrapLockPath, bootstrapLock, c.startParkWaiter(cmd))
+ 			if !proceeded {
+ 				return nil
+ 			}
+ 
+-			// Step 7: release the bootstrap lock and report the success envelope.
++			// Step 7: report the success envelope; the bootstrap lock is released by now.
+ 			// The verb never attaches or switches a tmux client;
+ 			// attaching is `lym reed attach`.
+-			_ = bootstrapLock.Release()
+-
+ 			output.Ok(out, c.startSuccessFields(driver, slug, putDriverToWork))
+ 			return nil
+ 		},
+ 	}
+ 
+ 	cmd.Flags().StringVar(&parentFlag, "parent", "", "write the pair's provenance record once for a worktree created before that record existed; refused when it disagrees with an already-recorded value")
++	cmd.Flags().Bool(shedrun.NoWaitFlag, false, `refuse at once with the kind "driver_not_parked" instead of waiting for the driver to park`)
+ 
+ 	return cmd
+ }
+diff --git a/internal/loomcli/start_driver_test.go b/internal/loomcli/start_driver_test.go
+index 8b9046e78..bd5523d73 100644
+--- a/internal/loomcli/start_driver_test.go
++++ b/internal/loomcli/start_driver_test.go
+@@ -485,7 +485,7 @@ func TestRunDriverSpawnAndWait_LLMArm_ReleasesLockOnFailure(t *testing.T) {
+ 
+ 			bootstrapLock := acquireTestBootstrapLock(t, bootstrapLockPath)
+ 			var out bytes.Buffer
+-			ok, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld)
++			ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld, nil)
+ 
+ 			if ok {
+ 				t.Error("runDriverSpawnAndWait() = true; want false")
+@@ -517,7 +517,7 @@ func TestRunDriverSpawnAndWait_LiveRetiringDriverIsRemovedThenReplaced(t *testin
+ 	c, bootstrapLockPath := newTestSpawnAndWaitReceiver(t, orderingStarter{starter: starter, order: &order}, probe)
+ 
+ 	bootstrapLock := acquireTestBootstrapLock(t, bootstrapLockPath)
+-	ok, _ := c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bootstrapLock, noopLockHeld)
++	ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bootstrapLock, noopLockHeld, nil)
+ 	defer func() { _ = bootstrapLock.Release() }()
+ 
+ 	if !ok {
+@@ -550,7 +550,7 @@ func TestRunDriverSpawnAndWait_LLMArm_NeverConsultsTheRunLockHandshake(t *testin
+ 	}
+ 
+ 	bootstrapLock := acquireTestBootstrapLock(t, bootstrapLockPath)
+-	ok, _ := c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bootstrapLock, countingLockHeld)
++	ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bootstrapLock, countingLockHeld, nil)
+ 
+ 	if !ok {
+ 		t.Fatal("runDriverSpawnAndWait() = false; want true (this scenario is a clean success)")
+@@ -626,7 +626,7 @@ func TestRunDriverSpawnAndWait_SpawnVouchesForTheResume(t *testing.T) {
+ 			}
+ 
+ 			bootstrapLock := acquireTestBootstrapLock(t, lockPath)
+-			ok, putToWork := c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bootstrapLock, noopLockHeld)
++			ok, putToWork, _ := c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bootstrapLock, noopLockHeld, nil)
+ 			_ = bootstrapLock.Release()
+ 
+ 			if !ok || !putToWork || !starter.called {
+@@ -654,7 +654,7 @@ func TestRunDriverSpawnAndWait_LiveParkedDriverIsResumedNotSpawned(t *testing.T)
+ 
+ 	var out bytes.Buffer
+ 	bootstrapLock := acquireTestBootstrapLock(t, lockPath)
+-	ok, putToWork := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld)
++	ok, putToWork, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld, nil)
+ 
+ 	if !ok {
+ 		t.Fatalf("runDriverSpawnAndWait() = false; want true (output %q)", out.String())
+@@ -758,7 +758,7 @@ func TestRunDriverSpawnAndWait_LiveDriverWithoutParkMarker(t *testing.T) {
+ 
+ 				var out bytes.Buffer
+ 				bootstrapLock := acquireTestBootstrapLock(t, lockPath)
+-				ok, putToWork := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld)
++				ok, putToWork, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld, nil)
+ 
+ 				if len(sender.texts) != 0 || starter.called || probe.removeCalled {
+ 					t.Errorf("sent %d line(s), starter called = %v, strand removed = %v; want none", len(sender.texts), starter.called, probe.removeCalled)
+@@ -835,7 +835,7 @@ func TestRunDriverSpawnAndWait_GoArm(t *testing.T) {
+ 
+ 			var out bytes.Buffer
+ 			bootstrapLock := acquireTestBootstrapLock(t, lockPath)
+-			ok, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverGo, bootstrapLock, c.driverLockHeld)
++			ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverGo, bootstrapLock, c.driverLockHeld, nil)
+ 
+ 			if spawns != 1 {
+ 				t.Errorf("spawnGoDriver called %d times; want 1", spawns)
+@@ -867,7 +867,7 @@ func TestRunDriverSpawnAndWait_DeadDriverWithStaleMarkerRemovesItAndSpawns(t *te
+ 	}
+ 
+ 	bootstrapLock := acquireTestBootstrapLock(t, lockPath)
+-	ok, _ := c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bootstrapLock, noopLockHeld)
++	ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bootstrapLock, noopLockHeld, nil)
+ 
+ 	if !ok {
+ 		t.Fatal("runDriverSpawnAndWait() = false; want true")
+@@ -892,7 +892,7 @@ func TestRunDriverSpawnAndWait_ResumeNeverReadyRefusesAndKeepsMarker(t *testing.
+ 
+ 	var out bytes.Buffer
+ 	bootstrapLock := acquireTestBootstrapLock(t, lockPath)
+-	ok, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld)
++	ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld, nil)
+ 
+ 	if ok {
+ 		t.Error("runDriverSpawnAndWait() = true; want a refusal")
+@@ -917,7 +917,7 @@ func TestRunDriverSpawnAndWait_ResumeOnABusyPaneRefusesAsDriverBusyAndKeepsMarke
+ 
+ 	var out bytes.Buffer
+ 	bootstrapLock := acquireTestBootstrapLock(t, lockPath)
+-	ok, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld)
++	ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld, nil)
+ 
+ 	if ok {
+ 		t.Error("runDriverSpawnAndWait() = true; want a refusal")
+diff --git a/internal/loomcli/start_midmerge_test.go b/internal/loomcli/start_midmerge_test.go
+index 97dab8d6f..2ba1ae8b5 100644
+--- a/internal/loomcli/start_midmerge_test.go
++++ b/internal/loomcli/start_midmerge_test.go
+@@ -190,7 +190,7 @@ func TestRunDriverSpawnAndWait_MidMerge_SpawnRefusals(t *testing.T) {
+ 
+ 			var out bytes.Buffer
+ 			bl := acquireTestBootstrapLock(t, lockPath)
+-			ok, _ := c.runDriverSpawnAndWait(context.Background(), &out, tc.driver, bl, noopLockHeld)
++			ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &out, tc.driver, bl, noopLockHeld, nil)
+ 
+ 			if ok {
+ 				t.Fatalf("runDriverSpawnAndWait() = true; want a refusal")
+@@ -232,7 +232,7 @@ func TestRunDriverSpawnAndWait_MidMerge_LiveWorkingDriverNotProbed(t *testing.T)
+ 		c.midMerge = fake.probe
+ 
+ 		bl := acquireTestBootstrapLock(t, lockPath)
+-		ok, _ := c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bl, noopLockHeld)
++		ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bl, noopLockHeld, nil)
+ 
+ 		if !ok {
+ 			t.Fatal("runDriverSpawnAndWait() = false; want true")
+@@ -251,7 +251,7 @@ func TestRunDriverSpawnAndWait_MidMerge_LiveWorkingDriverNotProbed(t *testing.T)
+ 
+ 		var out bytes.Buffer
+ 		bl := acquireTestBootstrapLock(t, lockPath)
+-		ok, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bl, noopLockHeld)
++		ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bl, noopLockHeld, nil)
+ 
+ 		if ok {
+ 			t.Fatal("runDriverSpawnAndWait() = true; want a refusal")
+@@ -305,7 +305,7 @@ func TestRunDriverSpawnAndWait_MidMerge_ProbeErrorRefuses(t *testing.T) {
+ 
+ 			var out bytes.Buffer
+ 			bl := acquireTestBootstrapLock(t, lockPath)
+-			ok, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bl, noopLockHeld)
++			ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bl, noopLockHeld, nil)
+ 
+ 			if ok {
+ 				t.Fatal("runDriverSpawnAndWait() = true; want a refusal")
+@@ -358,7 +358,7 @@ func TestRunDriverSpawnAndWait_MidMerge_CleanPairProceeds(t *testing.T) {
+ 			}
+ 
+ 			bl := acquireTestBootstrapLock(t, lockPath)
+-			c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bl, noopLockHeld)
++			c.runDriverSpawnAndWait(context.Background(), &bytes.Buffer{}, shedrun.DriverLLM, bl, noopLockHeld, nil)
+ 
+ 			if fake.calls != 1 {
+ 				t.Errorf("probe calls = %d; want 1", fake.calls)
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index 95bb99e42..3c1b853b7 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -109,13 +109,19 @@ func ParseBattenWatched(data []byte) (pid int, scratchDir, producer string, err
+ 	return pid, scratchDir, producer, nil
+ }
+ 
+-// StartNotParkedKind is the envelope "kind" of the `lym loom start` refusal.
++// StartNotParkedKind is the envelope "kind" of the `lym loom start` and `lym loom resume` refusal.
+ // It fires for a live driver whose run has halted at a hand-back but whose park marker is not written yet.
+ // That refusal is retryable.
+ // The driver is still writing its stop report and committing its records, and parks within seconds.
++// Both verbs wait for the park before they refuse, unless they are called with NoWaitFlag.
+ // It is exported so battencli recognises the refusal by this one declared value rather than by its message text.
+ const StartNotParkedKind = "driver_not_parked"
+ 
++// NoWaitFlag is the flag of `lym loom start` and `lym loom resume` that skips the wait for the driver to park.
++// With it, both verbs refuse with StartNotParkedKind at once.
++// A caller that retries the refusal itself, on a probe of its own, passes it so its tick never blocks on the wait.
++const NoWaitFlag = "no-wait"
++
+ // StartDriverBusyKind is the envelope "kind" of the `lym loom start` and `lym loom resume` refusal.
+ // It is for a parked driver whose pane would not take the resume line:
+ // shuttle held the send on a draft, an active operator or another busy reading.
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index c44a56823..7535aac43 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -108,7 +108,10 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   and the inbox and forwarding-file watch in `internal/slackengine/relay.go`, never within a second of the previous wake's start, with its on-disk fallback from one second to sixty,
+ - the window placement's wait for the parent window's place in `internal/kwinplace/parentwait.go`:
+   it re-reads the places file from one second, doubling to eight seconds while the file is unchanged,
+-  and returns to one second when it changes.
++  and returns to one second when it changes,
++- the park wait of `lym loom start` and `lym loom resume` in `internal/loomcli/parkwait.go`:
++  it waits from one second, doubling to eight seconds, until the keep-warm cap of the caller's role,
++  and gives up the bootstrap lock while it waits.
+ 
+ A bounded wait that ends within a minute is outside the rule.
+ 
