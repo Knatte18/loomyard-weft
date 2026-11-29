@@ -315,6 +315,18 @@ Decision: Every part shrinks the fabric test code it touches, with no fixed targ
 
 Rationale: The operator has asked several times to cut fabric's test suite, and agents have always answered that every test is needed. Fabric's tests are 1.6 times its production code, and their size is what makes the gates slow.
 
+### Added after Discussion (parent, 2026-11-29): TakeOverRun, HandOverTips and DiscardTaskBranch carry D3 as core rules
+
+Decision: Option (a) of plan finding F1: cards 5, 6 and 8 run TakeOverRun, HandOverTips and DiscardTaskBranch as core rules through runRule, as card 10 does for the merge verbs. Each rule answers phases and action lists in the order the finding names. Each card adds a tier0 flow table pinning refusals, verdicts, phase requests and action order, and turns its kept tier1 test into the flow's seam test asserting the snapshot its phases read.
+
+Rationale: D3 and the acceptance criteria require core tables and seam tests for every flow; moving the step order into the core is the point of the fabric-core chain, and an engine-held order for three verbs would leave them as the next task's debt.
+
+### Added after Discussion (parent, 2026-11-29): Origin record readers return the tree path so the printed parse error stays
+
+Decision: Option (b) of plan finding F14: OriginBattenStatus and OriginParentRunStatus return the record's tree path beside the bytes and found, and card 4's callers wrap a parse error as `parse <path> at <tip> in <root>` as today. This widens the signature D13 states; the widening is accepted.
+
+Rationale: D5 keeps printed text unchanged, and the path in the message is what an operator needs to find the bad record; one extra return value is cheaper than a departure from D5.
+
 ## Constraints
 
 - `PATTERN-fabric-boundary`: only `internal/fabricengine` runs git on warp or weft; destructive primitives only in `internal/fabricengine/destroy.go`; store gc only in `housekeeping.go`; the bare-side vocabulary owner set gains the new packages.
