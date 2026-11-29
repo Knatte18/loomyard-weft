@@ -18,7 +18,7 @@
 **Edit:**
 - `plan:internal/fabriccore#MergeFacts`
 - `plan:internal/fabriccore#MergeVerdict`
-- `plan:internal/fabriccore#MergeRecord`
+- `internal/fabriccore#MergeRecord`
 - `internal/fabricengine#Fabric.MergeContinue`
 - `internal/fabricengine#Fabric.MergeAbort`
 - `internal/fabricengine#Fabric.MergeStageResolved`
@@ -51,9 +51,9 @@
 
 **Uses:**
 - `plan:internal/fabriccore#MergeInRule`
-- `plan:internal/fabriccore#JudgeRecordedMergeGone`
-- `plan:internal/fabriccore#ConcludeMayHaveLanded`
-- `plan:internal/fabriccore#JudgeConcludeAdoption`
+- `internal/fabriccore#JudgeRecordedMergeGone`
+- `internal/fabriccore#ConcludeMayHaveLanded`
+- `internal/fabriccore#JudgeConcludeAdoption`
 - `internal/fabricengine#runRule`
 - `internal/fabricengine#acquireWeftWriteLock`
 - `internal/fabricengine#finalizeMergeResult`

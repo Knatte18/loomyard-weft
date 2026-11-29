@@ -1,42 +1,42 @@
 # Card 9 — merge-rules
 
 **Create:**
-- `plan:internal/fabriccore#MergeReasonAlreadyInProgress` -> `const MergeReasonAlreadyInProgress = "merge already in progress"`
-- `plan:internal/fabriccore#MergeReasonUnresolvedConflicts` -> `const MergeReasonUnresolvedConflicts = "unresolved conflicts remain"`
-- `plan:internal/fabriccore#MergeReasonWorktreeDirty` -> `const MergeReasonWorktreeDirty = "worktree dirty"`
-- `plan:internal/fabriccore#MergeReasonNotSynced` -> `const MergeReasonNotSynced = "branch not synced to upstream"`
-- `plan:internal/fabriccore#MergeReasonSourceNotFound` -> `const MergeReasonSourceNotFound = "source branch not found"`
-- `plan:internal/fabriccore#MergeReasonNotFabricManaged` -> `const MergeReasonNotFabricManaged = "source branch is not fabric-managed"`
-- `plan:internal/fabriccore#MergeReasonDetachedHead` -> `const MergeReasonDetachedHead = "checkout is not on a branch"`
-- `plan:internal/fabriccore#MergeReasonAttemptIncomplete` -> `const MergeReasonAttemptIncomplete = "merge attempt did not reach both sides"`
-- `plan:internal/fabriccore#MergeReasonConcludeLanded` -> `const MergeReasonConcludeLanded = "merge conclude already landed"`
-- `plan:internal/fabriccore#MergeReasonRecordedMergeGone` -> `const MergeReasonRecordedMergeGone = "checkout no longer carries the recorded merge"`
-- `plan:internal/fabriccore#MergeGuardReasons` -> `func MergeGuardReasons(reasons []string) []string`
-- `plan:internal/fabriccore#MergeRecord` -> `type MergeRecord struct`
-- `plan:internal/fabriccore#MergeRecord.LandedConcludeCommit` -> `func (r MergeRecord) LandedConcludeCommit() bool`
-- `plan:internal/fabriccore#MergeRecord.BothSidesAlreadyUpToDate` -> `func (r MergeRecord) BothSidesAlreadyUpToDate() bool`
-- `plan:internal/fabriccore#MergeAttemptIncomplete` -> `func MergeAttemptIncomplete(record MergeRecord) bool`
-- `plan:internal/fabriccore#MergeOutcomeStaged` -> `const MergeOutcomeStaged = "staged"`
-- `plan:internal/fabriccore#MergeOutcomeConflicted` -> `const MergeOutcomeConflicted = "conflicted"`
-- `plan:internal/fabriccore#MergeOutcomeFastForwarded` -> `const MergeOutcomeFastForwarded = "fast_forwarded"`
-- `plan:internal/fabriccore#MergeOutcomeAlreadyUpToDate` -> `const MergeOutcomeAlreadyUpToDate = "up_to_date"`
-- `plan:internal/fabriccore#MergeAsk` -> `type MergeAsk string`
-- `plan:internal/fabriccore#MergeSourceFacts` -> `type MergeSourceFacts struct`
-- `plan:internal/fabriccore#PickMergeSource` -> `func PickMergeSource(facts MergeSourceFacts) (sha string, found bool, ask MergeAsk)`
-- `plan:internal/fabriccore#SyncFacts` -> `type SyncFacts struct`
-- `plan:internal/fabriccore#SyncClass` -> `type SyncClass string`
-- `plan:internal/fabriccore#JudgeSync` -> `func JudgeSync(facts SyncFacts) (class SyncClass, ask MergeAsk)`
-- `plan:internal/fabriccore#ConcludeSideFacts` -> `type ConcludeSideFacts struct`
-- `plan:internal/fabriccore#ConcludeMayHaveLanded` -> `func ConcludeMayHaveLanded(facts ConcludeSideFacts) (landed bool, ask MergeAsk)`
-- `plan:internal/fabriccore#JudgeRecordedMergeGone` -> `func JudgeRecordedMergeGone(facts ConcludeSideFacts) (gone bool, ask MergeAsk)`
-- `plan:internal/fabriccore#JudgeConcludeAdoption` -> `func JudgeConcludeAdoption(facts ConcludeSideFacts) (sha string, adopt bool, ask MergeAsk)`
-- `plan:internal/fabriccore#UnifyConflictPaths` -> `func UnifyConflictPaths(code, records []string, anchorRel string, names []string, separator rune) (unified []string, unmappable bool)`
-- `plan:internal/fabriccore#ConflictPathVisible` -> `func ConflictPathVisible(path, anchorRel string, names []string, separator rune) bool`
-- `plan:internal/fabriccore_test#TestMergeReasons` -> `func TestMergeReasons(t *testing.T)`
-- `plan:internal/fabriccore_test#TestMergeRecord` -> `func TestMergeRecord(t *testing.T)`
-- `plan:internal/fabriccore_test#TestMergeSourceAndSync` -> `func TestMergeSourceAndSync(t *testing.T)`
-- `plan:internal/fabriccore_test#TestConcludeRules` -> `func TestConcludeRules(t *testing.T)`
-- `plan:internal/fabriccore_test#TestUnifyConflictPaths` -> `func TestUnifyConflictPaths(t *testing.T)`
+- `internal/fabriccore#MergeReasonAlreadyInProgress`
+- `internal/fabriccore#MergeReasonUnresolvedConflicts`
+- `internal/fabriccore#MergeReasonWorktreeDirty`
+- `internal/fabriccore#MergeReasonNotSynced`
+- `internal/fabriccore#MergeReasonSourceNotFound`
+- `internal/fabriccore#MergeReasonNotFabricManaged`
+- `internal/fabriccore#MergeReasonDetachedHead`
+- `internal/fabriccore#MergeReasonAttemptIncomplete`
+- `internal/fabriccore#MergeReasonConcludeLanded`
+- `internal/fabriccore#MergeReasonRecordedMergeGone`
+- `internal/fabriccore#MergeGuardReasons`
+- `internal/fabriccore#MergeRecord`
+- `internal/fabriccore#MergeRecord.LandedConcludeCommit`
+- `internal/fabriccore#MergeRecord.BothSidesAlreadyUpToDate`
+- `internal/fabriccore#MergeAttemptIncomplete`
+- `internal/fabriccore#MergeOutcomeStaged`
+- `internal/fabriccore#MergeOutcomeConflicted`
+- `internal/fabriccore#MergeOutcomeFastForwarded`
+- `internal/fabriccore#MergeOutcomeAlreadyUpToDate`
+- `internal/fabriccore#MergeAsk`
+- `internal/fabriccore#MergeSourceFacts`
+- `internal/fabriccore#PickMergeSource`
+- `internal/fabriccore#SyncFacts`
+- `internal/fabriccore#SyncClass`
+- `internal/fabriccore#JudgeSync`
+- `internal/fabriccore#ConcludeSideFacts`
+- `internal/fabriccore#ConcludeMayHaveLanded`
+- `internal/fabriccore#JudgeRecordedMergeGone`
+- `internal/fabriccore#JudgeConcludeAdoption`
+- `internal/fabriccore#UnifyConflictPaths`
+- `internal/fabriccore#ConflictPathVisible`
+- `internal/fabriccore_test#TestMergeReasons`
+- `internal/fabriccore_test#TestMergeRecord`
+- `internal/fabriccore_test#TestMergeSourceAndSync`
+- `internal/fabriccore_test#TestConcludeRules`
+- `internal/fabriccore_test#TestUnifyConflictPaths`
 
 **Delete:**
 - `internal/fabricengine#mergeReasonAlreadyInProgress`

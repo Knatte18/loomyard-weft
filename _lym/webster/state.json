@@ -1,6 +1,6 @@
 {
   "runGuid": "dce8eec0cf748a6ce61c35b183e1767d",
-  "planFingerprint": "0f12b8c881a47969e19cc6a8ebb449301484dfc0921fde4aac395e243b89aeb0",
+  "planFingerprint": "b839f7fc30c6f56b4676ca376ecee75c909195c0ef2662d8935ca4f22c7201a3",
   "planFileHashes": {
     "00-overview.md": "6c7890d8e6615387ee9753d25afce5485a80f9e8a7ac332597f8bfa62de06606",
     "01-takeover-status-bytes-test.md": "f423c48be03a28406ff8c76876ea64d9c438b104eb93e3acdc656476449dddf0",
@@ -11,9 +11,9 @@
     "06-handover-rule.md": "103cc7ccfe4ff6450e0fbd6a1cd73c5434b70acd59e745223808c208888ee57f",
     "07-integrate-rule.md": "7418aee2124c641898be1c717c6d91865f5376e0a343e5647cc4daff4bf3faac",
     "08-task-patch-discard-rules.md": "707aaef217d976f5476383549dd381ddaab19bfa2e9895672e72adec1487002d",
-    "09-merge-rules.md": "d122bbcb76a073a55e3fce1e1fcaabde0577aa14f271fbb401ddf6c0e84e7114",
+    "09-merge-rules.md": "f6fe44590199fc76eaf6040fe7d12c92929ed3a9f258d41ed826d6239bd1b5cf",
     "10-merge-in-rule.md": "e135a710d1a6527bdd563a0610a23e5103c41e00d7f404d7107d19d0e218131d",
-    "11-merge-lifecycle-rule.md": "d186cc610285e6eb01c47cee3591420cf5fc9f234bfe147b794ee87ffdcd877f"
+    "11-merge-lifecycle-rule.md": "abc3d5f9b0746000b27cac09561d6b7ae5f2b9e5de47c28cdee31fe2771ccce6"
   },
   "planOverviewFrameHash": "c325aaeb26563a6d1fea079a05ed794769000a0d2ea00b9df124da6f5dddff11",
   "partition": [
@@ -527,18 +527,38 @@
         "09-merge-rules"
       ],
       "cardHashes": {
-        "09-merge-rules": "d122bbcb76a073a55e3fce1e1fcaabde0577aa14f271fbb401ddf6c0e84e7114"
+        "09-merge-rules": "f6fe44590199fc76eaf6040fe7d12c92929ed3a9f258d41ed826d6239bd1b5cf"
       },
       "startSha": "bbdff207f13166fafcc02dd4a7cf8f44c242b39b",
       "kind": "fork",
       "spawnedAt": "2026-11-29T10:43:03Z",
       "sessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-merge-rules",
+        "status": "done",
+        "head_sha": "1005dd418fbc23e41547370e011ba6767f6ed1ec",
+        "deviations": [
+          "internal/fabriccore/merge.go",
+          "internal/fabricengine/mergecrucible_integration_test.go",
+          "internal/fabricengine/mergeguards.go",
+          "internal/fabricengine/mergein_recovery_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "1005dd418fbc23e41547370e011ba6767f6ed1ec"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a926a4b7cb0d44576.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a926a4b7cb0d44576.jsonl"
+      ]
     }
   },
-  "currentBatch": 9,
+  "currentBatch": 0,
   "masterStrand": "d307df88589ade3695d7325a637caa9d",
   "masterSessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
   "masterEngine": "claude",
@@ -550,6 +570,7 @@
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-ac6cf11a20d844c7f.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a28ef8add38d8364d.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a1a36427d8d78b449.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-aef7188c8492f519a.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-aef7188c8492f519a.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a926a4b7cb0d44576.jsonl"
   ]
 }
