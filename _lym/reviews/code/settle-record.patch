@@ -1,0 +1,50 @@
+diff --git a/contracts/stencils/burler/burler-step-fix.md b/contracts/stencils/burler/burler-step-fix.md
+index 8c1823285..d48e859f5 100644
+--- a/contracts/stencils/burler/burler-step-fix.md
++++ b/contracts/stencils/burler/burler-step-fix.md
+@@ -1,5 +1,6 @@
+ <!-- This is the fixer's instruction:
+-     fix every finding, act on a parent ruling that reaches the fixer mid-round, the write surface and git discipline for the fix, the fixer-report,
++     fix every finding, validate an edited change description, act on a parent ruling that reaches the fixer mid-round,
++     the write surface and git discipline for the fix, the fixer-report,
+      and the never-push and never-touch-`_lym` rule.
+      It is an embedded default in contracts/stencils/stencils.go,
+      seeded to the Bolt checkout's `_lym/stencils/burler/`,
+@@ -51,6 +52,14 @@ even then you must say so explicitly, with the specific reason, in the fixer-rep
+ Never leave a finding unfixed just because it looked small — small findings are usually the cheapest to fix, not a reason to skip them.
+ A fix adds a test only when the finding is a coverage gap; for any other finding it corrects the existing test that asserted the wrong thing.
+ 
++## Change description rule
++
++When you edit the change description at `_lym/landing/summary.md`, run `lym loom validate-description` after your last edit of it and fix every finding it reports before you end your turn.
++A `fix` key that proposes text the validator refuses is never fixed as proposed.
++Prose on the `**Door:**` or `**Blast radius:**` line is one such text.
++Give the finding its disposition in the order above;
++when you fix it, mark it fixed differently and write a form the validator accepts.
++
+ ## Parent ruling rule — a ruling on a `decision`-class finding that reaches you this round
+ 
+ A ruling is a message from your parent, or a decision notice, that settles a `decision`-class finding of this review;
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index eea46d2bd..95cbe1302 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -104,6 +104,8 @@ Do not flag any of the following as a finding:
+   Raise nothing when every declared entry lands, or when your directive declares none.
+ - **The change description.**
+   A claim in `_lym/landing/summary.md` that the diff does not bear out is a finding.
++  A `fix` key that edits the change description proposes text in the format `{{.specs_dir}}/loom/loom-final-summary-spec.md` defines, which `lym loom validate-description` checks:
++  in its `## Merge danger` section, the `**Door:**` line holds `one-way` or `two-way` alone and the `**Blast radius:**` line one word alone, never prose or a list.
+ - **Names of the tooling.**
+   A repository document the diff adds or changes, or the change description, that names the tooling which wrote the change is a finding: LoomYard or lym, the board or a board entry, the Sketch or the decision record, another task, a gate or a tier of that tooling, or what the parent recorded.
+   A name the repository itself holds, as its own subject, is not flagged.
+@@ -112,7 +114,8 @@ Do not flag any of the following as a finding:
+   a `two-way` call earns the most suspicion.
+   A `two-way` call is a finding when the diff changes a record or board format another binary reads,
+   changes what a config setting means, deletes data, or pushes anything outward; the finding names that change.
+-  A blast radius that names less than the diff can break is a finding too.
++  A blast radius that names less than the diff can break is a finding too;
++  its `fix` key proposes the one word that covers what the diff can break, since the line holds one word only.
+ - **An unrecorded parent correction, with a decision record alone.**
+   A deviation from the amended board entry that the change description names as an unrecorded parent correction is never fixed by revert.
+   File it as class `decision` at severity MEDIUM.
