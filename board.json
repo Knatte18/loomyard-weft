@@ -776,9 +776,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn the run of `autonomy-unattended-level`, Code-Review round 1 finding F7:\nthe halt notices loom and batten post through `NotifyParentHalt` and `NotifyRunFromHalt` stamp a run's autonomy through `hubgeom.Autonomy`, which drops the refusal.\nThe orch hears of a refused `beam.autonomy` value only when the dobby builds one of its own stamped mails about the run.\nUnder `beam.run_watch` off, a run whose halts come only from loom or batten is stamped `false`, and its refusal is never posted.\n\n## Idea\n\nThe dobby checks each listed run's `beam.autonomy` value on its own tick, whether or not it posts a mail,\nand posts a refusal through the same `runAutonomyStamps` episode, so a mistyped level never passes unseen.\n",
-      "status": "draft",
       "created": "2026-11-28T15:07:24Z",
-      "revised": "2026-11-29T06:16:04Z"
+      "revised": "2026-11-29T06:16:04Z",
+      "profile": "light"
     },
     {
       "id": 1828,
@@ -854,9 +854,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn the run of `test-git-hermetic-network`, Code-Review round 1 findings F1 and F2:\nthe hermetic test environment sets `GIT_ALLOW_PROTOCOL` to `file:ext:http`, not `file` alone,\nbecause `ext::` origins and the refused loopback origins at `http://127.0.0.1:1` need it.\nSo a test git command still connects to a plain `http://` origin on any host.\n\n## Idea\n\nAllow `file` only, and give the `ext::` and loopback-http tests a way to widen the list for their own git commands.\n`gitexec.childEnv` copies `os.Environ()`, and several of those tests run in parallel, so `t.Setenv` cannot do it; a per-command seam is needed.\n",
-      "status": "draft",
       "created": "2026-11-28T17:49:20Z",
-      "revised": "2026-11-29T06:16:03Z"
+      "revised": "2026-11-29T06:16:03Z",
+      "profile": "light"
     },
     {
       "id": 1835,
