@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "internal/gitkit/hermetic.go: the transport limit moved from an environment override to global-config protocol keys. Settle whether anything a test process inherits or sets can still outrank or bypass them (command-scope config such as GIT_CONFIG_COUNT or GIT_CONFIG_PARAMETERS, GIT_CONFIG_* file overrides, a child that replaces HOME or the global config, repository-local protocol keys), so that test git reaches a network origin the amended board entry says it must not."
+  - "Git-spawning test packages and every build tier, including files the verify gate may not have run: settle whether each test that depends on an http or ext:: origin widens the transport in the repository (or on the command) that the git doing the connecting reads, including origins set indirectly (constants, push URLs, hook scripts, lym child processes, separate clones that share no config)."
+  - "Loopback-http tests whose assertions accept any failure or a broad failure class: settle whether any can now pass on a refused transport instead of the refused connection its name and comment describe, for example an opt-in applied to a different repository than the one the code under test pushes or fetches from."
+  - "internal/gitkit/gitkit.go AllowHTTPTransport and its call sites: the key persists in the repository's shared config. Settle whether the doc comment's claims about scope hold and whether widening a shared or prime repository lets other subtests or rows that expect the refusal, or the file transport alone, behave differently."
+  - "internal/gitkit/gitkit_test.go TestHermeticGitEnv_AllowsOnlyTheFileTransportAndNoPrompts: settle whether it still checks everything the replaced test checked (Loosened checks), whether it can tell the new behaviour from the old, and whether its matched git/curl phrases hold independently of the host's git version and proxy environment."
+  - "pattern/PATTERN-test-isolation.md, internal/gitkit/doc.go, hermetic.go comments and _lym/landing/summary.md: settle whether each statement about which transports are allowed, how a test widens them (including the ext:: opt-in), and which child processes are covered matches the code, and whether any other repository document still describes the old allow-list."
+---
+
+Seed for round 1, drawn from the diff stat, the commit messages, the change description and a search of the test files for network origins.
