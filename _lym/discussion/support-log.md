@@ -100,13 +100,36 @@ Six forks reviewed the record; every one returned a report. Findings merged acro
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+The review raised twenty findings; F18 (the peer run `fabric-core-merge-landing`) and F19 (the operator's approval
+of the `tier3` recordings) are decisions held by the parent.
+The rest were fixed in the record:
+
+- F1, F11: replayed hooks reach a `lym` first on the spawn's `PATH`; the spawn's environment is stated;
+  the stamp-time variable joins the Claude engine's scrub.
+- F2, F10: the runner takes a run-id source and routes its input sleeps through its clock (D3).
+- F3, F15: `fixer-fixed` commits its edit; the culprit rows take the scenario's gate, model and turn limit (D6, D7).
+- F4: the recorder takes only the session's own provider files and refuses a secret at save (D3, Constraints).
+- F5: recording-backed tests sit in files compiled only on the recordings' OS (D4, D7).
+- F6, F7, F8: the Stop command replays whole; the root comparison leaves out the run directory and git's;
+  effects take their snapshot's position (D2).
+- F9: derived forms are bound by the engine's own rules (D4).
+- F12, F17: the `tier0` test runs the payload readers; replays move into the issuing modules;
+  `mergeresolve`'s recording runs over a real fabric; the queue hub's fit was checked.
+- F13, F14: a fourth scenario, `fix-review-rejected`, answers the fix review; the spent rows keep a counting wrapper.
+- F16, F20: D8 covers the background's general rule; D3 bounds the capture step's settings change.
+
+The fixer's self-check then corrected its own fixes: the index-change definition admits a merge's index,
+the provider-file bound leaves other files out in place of failing the save, the secret check is named,
+the fix review's scenario rejects so the rows keep their halt, and D7 places the no-attempt and default-seat rows.
 
 ## Question ledger
 
 - Q1 — Where does the stand-in sit? Auto-pick: a new kit `llmrec` below the engine and reed, on `tmuxrec` (D1).
-- Q2 — How do hook events reach `events.jsonl` in replay? Auto-pick: run the run's own session-reading hook commands
-  with recorded payloads, never creel's (D2), which makes replay `tier1` with a bounded `os/exec` exemption (D5).
+- Q2 — How do hook events reach `events.jsonl` in replay? Auto-pick: run the run's own hook commands
+  with recorded payloads, save creel's mail hook and idle waiter (D2),
+  which makes replay `tier1` with a bounded `os/exec` exemption (D5).
 - Q3 — How do the agent's tool effects replay? Auto-pick: worktree writes and single-parent commits as recorded effects,
   commits through a test-supplied committer; shell commands never replayed (D2).
 - Q4 — What engine seams does replay need? Auto-pick: session id, `lym` path, provider home and config dir,
@@ -114,8 +137,8 @@ _No rounds yet._
   that takes the worktree (D3).
 - Q5 — How strict is matching, and what clock? Auto-pick: `tmuxrec`'s strict matching over placeholders for every
   value lym chose, no prompt-content match, one clock that follows recorded offsets and advances on sleep (D4).
-- Q6 — Which scenarios, recorded where? Auto-pick: `conflict-resolved` in `mergeresolve`, `fixer-fixed` and
-  `fixer-spent` in `landingshed`, fixture data and config in the kit (D6).
+- Q6 — Which scenarios, recorded where? Auto-pick: `conflict-resolved` in `mergeresolve`, `fixer-fixed`,
+  `fixer-spent` and `fix-review-rejected` in `landingshed`, fixture data and config in the kit (D6).
 - Q7 — Which rows move? Auto-pick: every session-turn row of the finalize queue test file; other packages' fakes go to
   one board note (D7, D9).
 - Q8 — Engines covered? Auto-pick: Claude only.
