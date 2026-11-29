@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-29 12:26 UTC; every age below is as of then.
+Rendered 2026-11-29 12:27 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 Hub-wide default: autonomy `on` · PR setting `off`.
@@ -48,19 +48,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **Fabric core: pull, replay, bolt, reconcile, parent tips and warp forward move to the core; stencil reads leave fabric** | [`fabric-core-pull-replay`](design-fabric-core-pull-replay.md)<br>[Sketch](decision-fabric-core-pull-replay.md) | jacquard · solid | T25 | 2 | 2d<br>1h | fabric, testkit, shed, stencil, board, heddle |
+| T26 | **Fabric core: pull, replay, bolt, reconcile, parent tips and warp forward move to the core; stencil reads leave fabric** | [`fabric-core-pull-replay`](design-fabric-core-pull-replay.md)<br>[Sketch](decision-fabric-core-pull-replay.md) | jacquard · solid | T25 | 2 | 2d<br>2h | fabric, testkit, shed, stencil, board, heddle |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Fabric core: add, clone, adopt, junctions, weft wiring and the hub workspace move to the core; the vscode import is cut** | [`fabric-core-add-clone`](design-fabric-core-add-clone.md)<br>[Sketch](decision-fabric-core-add-clone.md) | jacquard · solid | T26 | 3 | 2d<br>1h | fabric, testkit, ide, batten, heddle, reconcile, shed |
+| T27 | **Fabric core: add, clone, adopt, junctions, weft wiring and the hub workspace move to the core; the vscode import is cut** | [`fabric-core-add-clone`](design-fabric-core-add-clone.md)<br>[Sketch](decision-fabric-core-add-clone.md) | jacquard · solid | T26 | 3 | 2d<br>2h | fabric, testkit, ide, batten, heddle, reconcile, shed |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Fabric core: anchors, records store, commit, trailers and index move to the core; import guards, PATTERN close-out and remeasure** | [`fabric-core-records-guards`](design-fabric-core-records-guards.md)<br>[Sketch](decision-fabric-core-records-guards.md) | jacquard · solid | T27 | 4 | 2d<br>1h | fabric, testkit, pattern, docs |
+| T28 | **Fabric core: anchors, records store, commit, trailers and index move to the core; import guards, PATTERN close-out and remeasure** | [`fabric-core-records-guards`](design-fabric-core-records-guards.md)<br>[Sketch](decision-fabric-core-records-guards.md) | jacquard · solid | T27 | 4 | 2d<br>2h | fabric, testkit, pattern, docs |
 
 ## [P5 Tapestry chains plan the next task while the one before still builds](project-plan-ahead-chains.md) (1)
 
@@ -80,7 +80,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Keep each landed run's findings, asks and fixer reports in its archive tag, with an index row and lym report landed** | [`keep-landed-run-records`](design-keep-landed-run-records.md)<br>[Sketch](decision-keep-landed-run-records.md) | jacquard · solid | T28 | 1 | 3d<br>1h | landing, fabric, report, loom, burler, shed, cwd, git, testkit, pattern |
+| T17 | **Keep each landed run's findings, asks and fixer reports in its archive tag, with an index row and lym report landed** | [`keep-landed-run-records`](design-keep-landed-run-records.md)<br>[Sketch](decision-keep-landed-run-records.md) | jacquard · solid | T28 | 1 | 3d<br>2h | landing, fabric, report, loom, burler, shed, cwd, git, testkit, pattern |
 
 ## [P7 A closed area per hub: Landlock and a seccomp connect supervisor](project-closed-area.md) (4)
 
@@ -105,8 +105,8 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Bench gate tier1 and tier2 on Septim with all cores and honest warm runs** | [`septim-gate-bench`](design-septim-gate-bench.md) | darn · docs | landing · Finalize | neve | 28m<br>28m | gate |
-| T9 | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) | motif | Discussion-Burler-Fix | neve | 18h<br>2h | testkit |
+| T1 | **Bench gate tier1 and tier2 on Septim with all cores and honest warm runs** | [`septim-gate-bench`](design-septim-gate-bench.md) | darn · docs | landing · Finalize | neve | 29m<br>29m | gate |
+| T9 | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) | motif | Discussion-Bouncer | neve | 18h<br>2h | testkit |
 | T12 | **Bring the repository README up to date** | [`readme-refresh-module-layers`](design-readme-refresh-module-layers.md) | darn · docs | Darn-Write | neve | 2h<br>2h | docs |
 | T13 | **Record the first ghrec GitHub scenario and move the PR-Review mail test onto it** | [`ghrec-first-recording`](design-ghrec-first-recording.md) | darn · light | Darn-Write | neve | 5h<br>1h | testkit, landing |
 | T18 | **Dobby posts a refused beam.autonomy on its own tick** | [`autonomy-refusal-own-tick`](design-autonomy-refusal-own-tick.md) | darn · light | Code-Burler-Fix | neve | 21h<br>6h | dobby |
@@ -115,7 +115,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Read the Septim gate farm study and decide each mode** | [`septim-farm-followup`](design-septim-farm-followup.md) | 18h<br>8m | gate |
+| R1 |  | **Read the Septim gate farm study and decide each mode** | [`septim-farm-followup`](design-septim-farm-followup.md) | 18h<br>9m | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) | 11d<br>11d | shuttle |
 
 ### Bugs (4)
@@ -124,8 +124,8 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | 1h<br>1h | dobby, tender, batten |
 | B2 |  | **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | 1h<br>1h | loom, board, fabric |
-| B3 |  | **Test runs write hundreds of dash core dumps a day** | [`tests-dump-core-files`](design-tests-dump-core-files.md) | 31m<br>31m | gate, testkit |
-| B4 |  | **TestFailBatch fails outside a git checkout** | [`failbatch-test-needs-git`](design-failbatch-test-needs-git.md) | 8m<br>8m | webster, gate |
+| B3 |  | **Test runs write hundreds of dash core dumps a day** | [`tests-dump-core-files`](design-tests-dump-core-files.md) | 32m<br>32m | gate, testkit |
+| B4 |  | **TestFailBatch fails outside a git checkout** | [`failbatch-test-needs-git`](design-failbatch-test-needs-git.md) | 9m<br>9m | webster, gate |
 
 ### Enhancements (14)
 
@@ -136,15 +136,15 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | E3 |  | **Weaver runs independent one-card batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 15h<br>37m | weaver |
 | E4 |  | **The Go build cache grows by about 130 GB a day under the gates** | [`go-build-cache-bound`](design-go-build-cache-bound.md) |  | 1h<br>1h | gate, cleanup |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 1d<br>21h | weaver, shed |
-| E6 |  | **A Weaver batch reads only its own slice of the plan and record** | [`weaver-batch-reads-own-slice`](design-weaver-batch-reads-own-slice.md) |  | 54m<br>54m | weaver, stencil |
+| E6 |  | **A Weaver batch reads only its own slice of the plan and record** | [`weaver-batch-reads-own-slice`](design-weaver-batch-reads-own-slice.md) |  | 55m<br>55m | weaver, stencil |
 | E7 |  | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | T38 | 14h<br>14h | dobby, config, orch, heddle |
-| E8 |  | **Weaver default ladder starts at sonnet medium, no Haiku** | [`weaver-ladder-sonnet-first`](design-weaver-ladder-sonnet-first.md) |  | 53m<br>52m | weaver |
-| E9 |  | **Weaver batches cards by shared files across the card DAG, not only in a row** | [`weaver-dag-batching`](design-weaver-dag-batching.md) |  | 49m<br>49m | weaver |
-| E10 |  | **A Weaver batch passes on what it found in the code, so the next one reads less again** | [`weaver-journal-carries-reads`](design-weaver-journal-carries-reads.md) |  | 49m<br>49m | weaver, stencil |
-| E11 |  | **A Weaver batch tests only the packages its cards change** | [`weaver-batch-tests-own-packages`](design-weaver-batch-tests-own-packages.md) |  | 49m<br>49m | weaver, gate |
-| E12 |  | **Gate test runs at low CPU priority so the desktop stays responsive** | [`gate-runs-at-low-priority`](design-gate-runs-at-low-priority.md) |  | 31m<br>31m | gate, process |
-| E13 |  | **The Bolt README shows the settings an operator acts on, per beam** | [`bolt-readme-settings-section`](design-bolt-readme-settings-section.md) |  | 28m<br>28m | board, config |
-| E14 |  | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | T28 | 8m<br>8m | gate, fabric, loom |
+| E8 |  | **Weaver default ladder starts at sonnet medium, no Haiku** | [`weaver-ladder-sonnet-first`](design-weaver-ladder-sonnet-first.md) |  | 54m<br>53m | weaver |
+| E9 |  | **Weaver batches cards by shared files across the card DAG, not only in a row** | [`weaver-dag-batching`](design-weaver-dag-batching.md) |  | 50m<br>50m | weaver |
+| E10 |  | **A Weaver batch passes on what it found in the code, so the next one reads less again** | [`weaver-journal-carries-reads`](design-weaver-journal-carries-reads.md) |  | 50m<br>50m | weaver, stencil |
+| E11 |  | **A Weaver batch tests only the packages its cards change** | [`weaver-batch-tests-own-packages`](design-weaver-batch-tests-own-packages.md) |  | 50m<br>50m | weaver, gate |
+| E12 |  | **Gate test runs at low CPU priority so the desktop stays responsive** | [`gate-runs-at-low-priority`](design-gate-runs-at-low-priority.md) |  | 32m<br>32m | gate, process |
+| E13 |  | **The Bolt README shows the settings an operator acts on, per beam** | [`bolt-readme-settings-section`](design-bolt-readme-settings-section.md) |  | 29m<br>29m | board, config |
+| E14 |  | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | T28 | 9m<br>9m | gate, fabric, loom |
 
 ### Features (3)
 

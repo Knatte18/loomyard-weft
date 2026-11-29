@@ -1,6 +1,6 @@
 # A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats
 
-`recorded-llm-session-standin` · Task · enhancement, testkit · running · Discussion-Burler-Fix
+`recorded-llm-session-standin` · Task · enhancement, testkit · running · Discussion-Bouncer
 
 ## Seen
 
