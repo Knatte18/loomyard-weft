@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -390,6 +390,73 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix",
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-merge-landing/_lym/reviews/code/round-2-review.md",
+      "at": "2026-11-29T12:47:38Z",
+      "started_at": "2026-11-29T12:19:52Z",
+      "gate_attempts": 2,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-29T12:33:49.625195038Z",
+          "end": "2026-11-29T12:33:49.647284261Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-29T12:36:28.826397011Z",
+          "end": "2026-11-29T12:36:28.846536567Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-29T12:43:36.992853604Z",
+          "end": "2026-11-29T12:43:37.011824153Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-29T12:33:49.722140577Z",
+          "end": "2026-11-29T12:33:49.852229189Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-11-29T12:33:50.290435266Z",
+          "end": "2026-11-29T12:36:28.417415455Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-29T12:36:28.970880161Z",
+          "end": "2026-11-29T12:40:36.756858635Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-11-29T12:40:37.272079297Z",
+          "end": "2026-11-29T12:43:36.591400251Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-29T12:43:37.213334826Z",
+          "end": "2026-11-29T12:47:36.366404315Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-11-29T12:47:36.946249271Z",
+          "end": "2026-11-29T12:47:36.960445118Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer",
       "block": "Jacquard"
     }
   ],
