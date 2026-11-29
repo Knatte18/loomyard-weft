@@ -1,0 +1,16 @@
+verdict: hand-on
+reason: |-
+  Cause `decision` at Code-Bouncer round 1. The round must continue, not accept: F1 (BLOCKING, design-wrong, dag batchifier edges) is still an open ledger entry. The round-1 fixer reports it fixed differently in commit d59216e19 (refsOverlap through planparser.RefCovers, and Delete/Rename cards waiting for every earlier card), and round 2's focus re-checks it. An accept is refused under unattended autonomy while a BLOCKING entry is open.
+  I tried to record that continue, and the verb refused:
+  "loom: circling continue: a decision is already recorded for the escalated round at Code-Bouncer; way forward: the decision for this round is recorded and stays; run \"lym loom resume\" in the task worktree to resume the run".
+  _lym/reviews/code/round-1-circling-decision.md, written at 15:07:58 (after this attempt spawned at 15:07:08), records `decision: continue`, `cause: decision`, `automatic: false`, with no --in-scope finding. I did not write it. A second decision for the round is refused, so F4 can no longer be ruled in scope for this round.
+  The open decision finding F4 (the three before-and-after bench measurements) is a scope call that neither the board entry nor the decision record settles. The entry asks for each measurement "on one bench run", and nothing in the record or support log approves deferring them. Ruling F4 in scope would not work either: the next round's fixer cannot make a bench run. The bench in docs/research/weaver-bench-revised.md needed its own worktree pair per run and a full Weaver run of about 70 minutes and $13. Deferring narrows the task's scope, and that is the parent's call.
+  No fix was committed. No decision was recorded; the task's scope is closed, so `lym loom decision add` refuses anyway.
+verbs:
+  - |-
+    lym loom circling continue weaver-tuning   (refused: a decision is already recorded for the escalated round)
+question: |-
+  Round 1 of task weaver-tuning's Code-Review already has a plain `continue` recorded, by someone other than the arbiter, in _lym/reviews/code/round-1-circling-decision.md. Round 2 will re-review the F1 fix. The run is awaiting `lym loom resume` in /home/knatte/Code/loomyard-LYMHUB/weaver-tuning.
+  One call is left for you, decision finding F4. The board entry asks for three before-and-after measurements on one bench run: start-of-batch context, re-read tokens, and test time per batch. The change makes none of them, and _lym/landing/summary.md leaves them for a follow-up. The follow-up note `weaver-tuning-bench` (R1) is already on the board and asks for exactly that bench run against the `sonnet[medium]` Weaver row.
+  Do you accept that deferral to note weaver-tuning-bench? Or must the measurements land with this task, through a bench run you organise outside the review, since no round's fixer can make one?
+  If you accept it, record it where round 2's reviewers and a later arbiter can see it as an operator decision, for example in the note's body. Otherwise F4 is likely raised again and escalates once more. Then resume the run.
