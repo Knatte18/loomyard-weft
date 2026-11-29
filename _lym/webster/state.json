@@ -325,11 +325,29 @@
       "spawnedAt": "2026-11-29T07:15:53Z",
       "sessionId": "a16a0121-55bb-4cd2-993d-952d67f6ec0c",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-vscode-tasks-and-keys",
+        "status": "done",
+        "head_sha": "95a14be9eaf2534fb893f4e7d50c6efdada25a36",
+        "deviations": [
+          "internal/fabricengine/hubworkspace.go",
+          "internal/vscode/config_test.go"
+        ]
+      },
+      "cardShas": [
+        "95a14be9eaf2534fb893f4e7d50c6efdada25a36"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-a277d5c1d224e9638.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-a277d5c1d224e9638.jsonl"
+      ]
     }
   },
-  "currentBatch": 7,
+  "currentBatch": 0,
   "masterStrand": "b03fab28268302911e3a1d635f3e5829",
   "masterSessionId": "a16a0121-55bb-4cd2-993d-952d67f6ec0c",
   "masterEngine": "claude",
@@ -339,6 +357,7 @@
   "masterRecordsBase": "8911cdacb430c02282f013767afa95e1160f91c7",
   "seenForkTranscripts": [
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-a1922a3881f670a97.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-af83632b43f5b890d.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-af83632b43f5b890d.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-a277d5c1d224e9638.jsonl"
   ]
 }
