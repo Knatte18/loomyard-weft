@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,54 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/stop-halt-count-task/_lym/reviews/code/round-1-review.md",
+      "at": "2026-11-29T07:17:00Z",
+      "started_at": "2026-11-29T06:43:30Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-29T06:59:46.479985143Z",
+          "end": "2026-11-29T06:59:46.494396223Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-29T07:00:34.301560776Z",
+          "end": "2026-11-29T07:00:34.324177851Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-29T06:59:46.563858441Z",
+          "end": "2026-11-29T06:59:46.864299243Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-11-29T06:59:47.31338561Z",
+          "end": "2026-11-29T07:00:33.596829598Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-29T07:00:34.447482498Z",
+          "end": "2026-11-29T07:16:58.728902093Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-11-29T07:16:59.22383348Z",
+          "end": "2026-11-29T07:16:59.254679152Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
