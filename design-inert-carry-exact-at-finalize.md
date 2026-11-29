@@ -2,8 +2,6 @@
 
 `inert-carry-exact-at-finalize` · Task · bug, gate · running · Darn-Write
 
-Depends on: [`source-guards-in-batch-gate`](design-source-guards-in-batch-gate.md)
-
 ## Seen
 
 In gate-reuse-green-tree, Code-Review round 1, finding F8, accepted as a gap.
