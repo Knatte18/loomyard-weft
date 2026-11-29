@@ -1,6 +1,6 @@
 # Code review fix on the change description can be invalid: review and fix stencils name neither its format nor validate-description
 
-`review-fix-description-format` · Task · bug, burler, stencil, loom · running · Code-Burler-Fix
+`review-fix-description-format` · Task · bug, burler, stencil, loom · running · Code-Bouncer
 
 Imported from [issue #300](https://github.com/Knatte18/loomyard/issues/300).
 
