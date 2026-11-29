@@ -1,0 +1,15 @@
+{
+  "verdict": "hand-on",
+  "reason": "The stop is a round-1 decision escalation of Discussion-Bouncer whose one decision finding, F21, asks what the board entry's bare Bounds bullet \"Not for now (operator, 2026-11-28)\" cuts. The board history settles it: the bullet was written when the entry was created as a Note with an Idea section, beside a since-replaced after-the-fact re-plan threshold bound; the operator then wrote the Design, replaced that bound with the up-front choice, promoted the note to a task and released it on 2026-11-29. So the bullet cuts nothing, and I recorded that as an arbiter decision telling the writer to drop the second Open risks bullet. The five BLOCKING findings F1 to F5 are open design findings that the round-1 fixer reports fixed in the record, and round 1 is below the hard cap, so the call was `continue`, for a round-2 review over the amended record. The continue verb was refused because a decision was already recorded for the round: while I worked, the parent's fork recorded its own F21 entry (\"The bare 'Not for now' bullet cuts nothing\", by parent, which agrees with mine) and `continue` (_lym/reviews/discussion/round-1-circling-decision.md: decision continue, cause decision). The prompt says a refusal from a repair verb is handed on, so I hand on rather than resume, which also avoids a second resume racing the parent's.",
+  "question": "`lym loom circling continue pipelined-chain-planning` was refused with: \"loom: circling continue: a decision is already recorded for the escalated round at Discussion-Bouncer; way forward: the decision for this round is recorded and stays; run \"lym loom resume\" in the task worktree to resume the run\". Your fork had already recorded `continue` for round 1 and a parent entry answering F21. My arbiter entry, \"The entry's 'Not for now' bullet cuts nothing\", answers F21 the same way (it cuts nothing, and the writer drops the second Open risks bullet and changes no Decision), so the record now holds two agreeing entries and nothing conflicts. No code was committed. The only thing left is to resume the run with `lym loom resume` in the task worktree, unless your fork has already done so. Will you resume it?",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add pipelined-chain-planning --by arbiter --title \"The entry's 'Not for now' bullet cuts nothing\" --decision \"…\" --rationale \"…\"",
+    "lym loom circling continue pipelined-chain-planning"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/pipelined-chain-planning/_lym/shed/pipelined-chain-planning/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/pipelined-chain-planning/_lym/shed/pipelined-chain-planning/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}

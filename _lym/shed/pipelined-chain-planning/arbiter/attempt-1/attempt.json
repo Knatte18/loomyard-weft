@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Discussion-Bouncer",
+    "history_length": 5,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-29T11:46:22.593895111+01:00",
+  "deadline": "2026-11-29T12:16:22.593895111+01:00",
+  "strand_guid": "0861ec995894fb7b00cfdad5ca5ec4f8",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/pipelined-chain-planning/_lym/shed/pipelined-chain-planning/drive-reports/drive-envelope-20261129-114621-6ac5.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/pipelined-chain-planning/_lym/shed/pipelined-chain-planning/drive-reports/drive-report-20261129-114621-e356.md",
+  "snapshot": {
+    "head": "da40dd217bebfefa0c938e2249e815375556cf15",
+    "branch": "pipelined-chain-planning",
+    "dirty": {}
+  }
+}

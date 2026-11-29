@@ -99,7 +99,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/pipelined-chain-planning/_lym/reviews/discussion/round-1-bouncer-ledger.md",
       "at": "2026-11-29T10:46:21Z",
-      "started_at": "2026-11-29T10:45:39Z"
+      "started_at": "2026-11-29T10:45:39Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Discussion-Bouncer/20261129T104621.628861774Z-1"
     }
   ],
   "product": {
