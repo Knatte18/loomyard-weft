@@ -1,0 +1,11 @@
+docs/overview.md
+internal/boardengine/beammodes.go
+internal/boardengine/doc.go
+internal/boardengine/render.go
+internal/configcli/boardrefresh_integration_test.go
+internal/configcli/configcli.go
+internal/configcli/doc.go
+internal/configcli/hubwide.go
+internal/hubgeom/beammodes.go
+internal/hubgeom/beammodes_integration_test.go
+internal/hubgeom/doc.go
