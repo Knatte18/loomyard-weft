@@ -152,6 +152,36 @@
       "cardShas": [
         "1136410ac3dabd2dc8f1f8780f4b70143a379ffe"
       ]
+    },
+    "4": {
+      "slug": "board-server-routes",
+      "cards": [
+        "04-board-server-routes"
+      ],
+      "cardHashes": {
+        "04-board-server-routes": "6fd1cf3643508e9ad5719a79706e2677db4ad2e6a400ad0711d6c4c66aa07493"
+      },
+      "startSha": "1136410ac3dabd2dc8f1f8780f4b70143a379ffe",
+      "kind": "strand",
+      "spawnedAt": "2026-11-29T07:18:35Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-board-server-routes",
+        "status": "done",
+        "head_sha": "33a4724dd4ccb49706a07973df35837a7f05cc1b",
+        "deviations": [
+          "internal/boardserve/csp.go",
+          "internal/boardserve/server.go",
+          "internal/boardserve/write.go"
+        ],
+        "departures": [
+          "4: boardserve: serve the board page, its data and its writes (fix): PATTERN-tolerant-records: the card's refusal of an unknown top-level key in POST /api/write's body is dropped, since the pattern bars refusing an unknown key; an unknown field inside fields is still refused by the operation's field list."
+        ]
+      },
+      "cardShas": [
+        "33a4724dd4ccb49706a07973df35837a7f05cc1b"
+      ]
     }
   },
   "attempts": [
@@ -184,12 +214,23 @@
       "strandName": "ly:weaver-bench-revised-b2:weaver",
       "outcome": "done",
       "beganAt": "2026-11-29T06:58:17Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b2/_lym/weaver/reports/04-board-server-routes-a1.yaml",
+      "strandGuid": "b6ff48bd9ea1359b71d54c89d51071e1",
+      "strandName": "ly:weaver-bench-revised-b2:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-29T07:18:35Z"
     }
   ],
   "batchEnds": {
     "1": "ea3bd94a91e386c9b3578dd7531ef2f64b10fec8",
     "2": "686f100b5617935b90c8967c8be3d6975dababdd",
-    "3": "1136410ac3dabd2dc8f1f8780f4b70143a379ffe"
+    "3": "1136410ac3dabd2dc8f1f8780f4b70143a379ffe",
+    "4": "33a4724dd4ccb49706a07973df35837a7f05cc1b"
   },
-  "lastEnd": "1136410ac3dabd2dc8f1f8780f4b70143a379ffe"
+  "lastEnd": "33a4724dd4ccb49706a07973df35837a7f05cc1b"
 }
