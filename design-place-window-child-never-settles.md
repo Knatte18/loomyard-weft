@@ -1,6 +1,6 @@
 # A placement child under next never settles its window, which stays where KWin opened it
 
-`place-window-child-never-settles` · Task · bug, termwindow, desktop · landing · Finalize
+`place-window-child-never-settles` · Task · bug, termwindow, desktop · running · Friction-Reflect
 
 ## Seen (2026-11-29, Neve, Plasma 6.6.6 Wayland)
 
