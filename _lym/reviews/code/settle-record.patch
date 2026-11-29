@@ -1,0 +1,360 @@
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 9a7e71427..da9c69f36 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -430,6 +430,87 @@ func NamedFailedTests(log string) []FailedTest {
+ 	return failed
+ }
+ 
++// ReportedFailure is one failed Go test, or one package failed outside any test, that a failure report names.
++type ReportedFailure struct {
++	// Package is the import path of the failed package, or of the package holding the failed test.
++	Package string
++	// Test is the failed test's path, subtests included, and is empty for a package failed outside any test.
++	Test string
++	// Lines are the failure's own output lines as the report prints them, without their indent.
++	Lines []string
++}
++
++// ReportedFailures returns, in report order, the Go failures of the first failure report in log.
++// It reads only the failures named under a tier or guard run.
++// complete is false when the report was cut at its line cap, or one of its tier or guard runs names no such failure.
++// It says nothing of a package that has a failed test and also crashed, which a report does not name again.
++// A log with no report yields none and false.
++func ReportedFailures(log string) (failures []ReportedFailure, complete bool) {
++	lines := strings.Split(strings.ReplaceAll(log, "\r\n", "\n"), "\n")
++	start := slices.Index(lines, FailureReportHeader)
++	if start < 0 {
++		return nil, false
++	}
++	complete = true
++	underTier, named, inFailure := false, false, false
++	for _, line := range lines[start+1:] {
++		if line == "" || strings.HasPrefix(line, failureReportEnd) {
++			break
++		}
++		if strings.HasPrefix(line, ReportCutPrefix) {
++			complete = false
++			break
++		}
++		switch {
++		case strings.HasPrefix(line, "    "):
++			if inFailure {
++				last := &failures[len(failures)-1]
++				last.Lines = append(last.Lines, strings.TrimPrefix(line, "    "))
++			}
++		case strings.HasPrefix(line, "  "):
++			var failure ReportedFailure
++			failure, inFailure = reportedFailure(line)
++			inFailure = inFailure && underTier
++			if inFailure {
++				failures = append(failures, failure)
++				named = true
++			}
++		default:
++			if underTier && !named {
++				complete = false
++			}
++			_, underTier = reportRunTier(line)
++			named, inFailure = false, false
++		}
++	}
++	if underTier && !named {
++		complete = false
++	}
++	return failures, complete
++}
++
++// reportedFailure returns the Go failure a failure report's `  <failure>:` line names.
++// A test with no package, a test of another language and a cause line name none.
++func reportedFailure(line string) (ReportedFailure, bool) {
++	text, ok := reportFailureLine(line)
++	if !ok {
++		return ReportedFailure{}, false
++	}
++	if pkg, outside := strings.CutSuffix(text, ReportOutsideAnyTestSuffix); outside {
++		return ReportedFailure{Package: pkg}, true
++	}
++	fields := strings.Fields(text)
++	if len(fields) != 2 {
++		return ReportedFailure{}, false
++	}
++	for _, prefix := range []string{"Test", "Fuzz", "Example"} {
++		if strings.HasPrefix(fields[1], prefix) {
++			return ReportedFailure{Package: fields[0], Test: fields[1]}, true
++		}
++	}
++	return ReportedFailure{}, false
++}
++
+ // reportRunTier returns the tier of a failure report's run header, such as `tier1 (exit 1), log <path>:`.
+ // A guard run's header names its tier too; any other run, such as a build, vet or lint step, names none.
+ func reportRunTier(line string) (int, bool) {
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index ac1b16f2a..fe81fddda 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -327,8 +327,8 @@ func logTail(log []byte) string {
+ 
+ // failuresSection returns the failing tests and packages named in log, each as its identity and its own output.
+ // The result is capped at verifyFailuresBytes and is "" when log names no failure.
+-// A test's output is the output nested under its header when the parser finds any;
+-// otherwise it is the output above the header, where `lym gate test` renders a test's output.
++// A test's output is what the parser attaches to it when it attaches any;
++// otherwise it is the output above the test's header in its package's block.
+ func failuresSection(log []byte) string {
+ 	lines := strings.Split(strings.ReplaceAll(string(log), "\r\n", "\n"), "\n")
+ 	var b strings.Builder
+diff --git a/internal/loomshed/verifygate_test.go b/internal/loomshed/verifygate_test.go
+index e38dbeda6..6f2705702 100644
+--- a/internal/loomshed/verifygate_test.go
++++ b/internal/loomshed/verifygate_test.go
+@@ -87,6 +87,13 @@ func TestVerifyFailureFindings(t *testing.T) {
+ 			want:     []string{"Failures:", "example.com/mod/a.TestA:", "a_test.go:9: boom", "example.com/mod/c.TestC:\nc_test.go:3: nested", gateslot.FailedRunsPrefix + "tier0 (exit 1)"},
+ 			wantNot:  []string{"Log tail:", "last passing line", "TestB"},
+ 		},
++		{
++			name:     "a subtest whose package's lines interleave with another's is quoted with the output the failure report holds",
++			result:   verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1},
++			log:      "    a_test.go:5: boom\n    --- FAIL: TestA/sub (0.00s)\nok  \texample.com/mod/b\t0.1s\n--- FAIL: TestA (0.00s)\nFAIL\nFAIL\texample.com/mod/a\t0.1s\n" + gateslot.FailureReportHeader + "\ntier0 (exit 1), log /runs/a.log:\n  example.com/mod/a TestA/sub:\n    a_test.go:5: boom\n" + gateslot.FailedRunsPrefix + "tier0 (exit 1)\n",
++			failures: true,
++			want:     []string{"example.com/mod/a.TestA/sub:\na_test.go:5: boom"},
++		},
+ 		{
+ 			name:     "two packages failing a test of the same name each get their own output, never the other's or a closing line",
+ 			result:   verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1},
+diff --git a/internal/runplan/verifyparse.go b/internal/runplan/verifyparse.go
+index 328b03924..3faeacd4d 100644
+--- a/internal/runplan/verifyparse.go
++++ b/internal/runplan/verifyparse.go
+@@ -3,7 +3,10 @@
+ package runplan
+ 
+ import (
++	"slices"
+ 	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ )
+ 
+ // The three legal VerifyFailure.Kind values.
+@@ -23,6 +26,7 @@ type VerifyFailure struct {
+ 	// It is empty for an opaque identity.
+ 	Package string `yaml:"package,omitempty"`
+ 	// Tail is the last lines of the identity's output.
++	// For an identity a failure report names, it is instead the lines the report holds, which are the first ones.
+ 	Tail string `yaml:"tail"`
+ }
+ 
+@@ -54,12 +58,18 @@ func ParseVerifyFailures(output string) []VerifyFailure {
+ 
+ // ParseVerifyRun returns the failure identities in output, in first-seen order and deduplicated by id.
+ // It returns nil when passed is true.
++// Output holding a gate failure report takes its identities and their tails from that report.
++// The report stays correct when concurrent test binaries interleave their output.
++// Output with no report is read as go test prints it, one package after another.
++// Output whose report may leave a failure out is read that way too.
++// Beside a report, that read adds no test above a reported subtest and no package identity for a reported package.
+ // A test identity is "<package>.<test path>", naming the deepest failing test or subtest as go test prints it.
+ // So a failing TestX/a and a failing TestX/b are distinct identities.
+ // A package identity is "<package>" and marks a failure no named test explains.
+ // That covers a build or setup failure and a failing package with no failing test.
+ // It also covers a test binary that crashed (a panic, a fatal error, a timeout) or exited before reporting its result.
+ // Such a binary hides every test it never ran.
++// A report names no package beside its failed tests, so a crash there can leave the test identities alone.
+ // Each test and package identity carries its import path in Package.
+ // The opaque identity has none.
+ // When neither is found, one opaque identity (OpaqueFailureID) carries the output tail.
+@@ -81,6 +91,37 @@ func ParseVerifyRun(output string, passed bool) []VerifyFailure {
+ 		failures = append(failures, f)
+ 	}
+ 
++	reported, complete := gateslot.ReportedFailures(output)
++	for _, r := range reported {
++		f := VerifyFailure{ID: r.Package, Kind: FailureKindPackage, Package: r.Package, Tail: capTail(r.Lines)}
++		if r.Test != "" {
++			f.ID, f.Kind = r.Package+"."+r.Test, FailureKindTest
++		}
++		add(f)
++	}
++	if complete && len(failures) > 0 {
++		return failures
++	}
++	named := slices.Clone(failures)
++	for _, f := range parseGoTestOutput(lines) {
++		covered := slices.ContainsFunc(named, func(n VerifyFailure) bool {
++			return n.Package == f.Package && (f.Kind == FailureKindPackage || strings.HasPrefix(n.ID, f.ID+"/"))
++		})
++		if !covered {
++			add(f)
++		}
++	}
++
++	if len(failures) == 0 {
++		return []VerifyFailure{{ID: OpaqueFailureID, Kind: FailureKindOpaque, Tail: outputTail(lines)}}
++	}
++	return failures
++}
++
++// parseGoTestOutput returns the test and package identities of go test output that prints one package after another.
++// An identity may come more than once.
++func parseGoTestOutput(lines []string) []VerifyFailure {
++	var failures []VerifyFailure
+ 	var block packageBlock
+ 	blockStart := 0
+ 	for i, line := range lines {
+@@ -101,10 +142,10 @@ func ParseVerifyRun(output string, passed bool) []VerifyFailure {
+ 			}
+ 			pkg := fields[0]
+ 			for _, t := range block.leaves() {
+-				add(VerifyFailure{ID: pkg + "." + t.name, Kind: FailureKindTest, Package: pkg, Tail: capTail(t.tail)})
++				failures = append(failures, VerifyFailure{ID: pkg + "." + t.name, Kind: FailureKindTest, Package: pkg, Tail: capTail(t.tail)})
+ 			}
+ 			if len(block.tests) == 0 || block.crashed || !block.summarized {
+-				add(VerifyFailure{ID: pkg, Kind: FailureKindPackage, Package: pkg, Tail: outputTail(lines[blockStart : i+1])})
++				failures = append(failures, VerifyFailure{ID: pkg, Kind: FailureKindPackage, Package: pkg, Tail: outputTail(lines[blockStart : i+1])})
+ 			}
+ 			block = packageBlock{}
+ 			blockStart = i + 1
+@@ -113,10 +154,6 @@ func ParseVerifyRun(output string, passed bool) []VerifyFailure {
+ 			blockStart = i + 1
+ 		}
+ 	}
+-
+-	if len(failures) == 0 {
+-		return []VerifyFailure{{ID: OpaqueFailureID, Kind: FailureKindOpaque, Tail: outputTail(lines)}}
+-	}
+ 	return failures
+ }
+ 
+diff --git a/internal/websterengine/batchfail_helper_test.go b/internal/websterengine/batchfail_helper_test.go
+index f342f5d01..375ad0e0f 100644
+--- a/internal/websterengine/batchfail_helper_test.go
++++ b/internal/websterengine/batchfail_helper_test.go
+@@ -13,6 +13,14 @@ import (
+ // testFixPromptPath is the verify-fix prompt path the gate tests hand the gate.
+ const testFixPromptPath = "/prompts/verify-fix.md"
+ 
++// unreachableGit is a Git whose every method panics, so a test holding it fails as soon as it asks git anything.
++type unreachableGit struct{ Git }
++
++// failBatchFixture returns a failed-batch input over a temporary reports directory, and the live report path in it.
++// withReport writes the live report.
++// The pane cwd lies outside the worktree root, both temporary directories,
++// so a relative suspect path records no blob and failBatch asks git nothing;
++// a test that records blobs sets both to a scratch repository and Git to nil, the real git.
+ func failBatchFixture(t *testing.T, withReport bool) (failBatchInput, string) {
+ 	t.Helper()
+ 	dir := t.TempDir()
+@@ -24,13 +32,16 @@ func failBatchFixture(t *testing.T, withReport bool) (failBatchInput, string) {
+ 	}
+ 	st := &State{CurrentBatch: 3}
+ 	return failBatchInput{
+-		State:      st,
+-		Batch:      &BatchState{},
+-		Number:     3,
+-		Slug:       "alpha",
+-		ReportsDir: dir,
+-		HeadSHA:    "abc",
+-		Reasons:    []string{"correctness finding"},
+-		Now:        func() time.Time { return time.Date(2026, 9, 30, 12, 0, 0, 0, time.UTC) },
++		State:        st,
++		Batch:        &BatchState{},
++		Number:       3,
++		Slug:         "alpha",
++		ReportsDir:   dir,
++		PaneCwd:      dir,
++		WorktreeRoot: t.TempDir(),
++		Git:          unreachableGit{},
++		HeadSHA:      "abc",
++		Reasons:      []string{"correctness finding"},
++		Now:          func() time.Time { return time.Date(2026, 9, 30, 12, 0, 0, 0, time.UTC) },
+ 	}, live
+ }
+diff --git a/internal/websterengine/batchfail_integration_test.go b/internal/websterengine/batchfail_integration_test.go
+index aa2395b7d..2d9f88074 100644
+--- a/internal/websterengine/batchfail_integration_test.go
++++ b/internal/websterengine/batchfail_integration_test.go
+@@ -52,6 +52,7 @@ func TestFailBatch_RecordsSuspectBlobs(t *testing.T) {
+ 	in, _ := failBatchFixture(t, true)
+ 	in.WorktreeRoot = repo
+ 	in.PaneCwd = repo
++	in.Git = nil
+ 	in.SuspectPaths = []string{"internal/x.go", "internal/gone.go"}
+ 	if _, err := failBatch(in); err != nil {
+ 		t.Fatal(err)
+@@ -72,6 +73,7 @@ func TestFailBatch_RecordsSuspectBlobs(t *testing.T) {
+ 	split, _ := failBatchFixture(t, true)
+ 	split.WorktreeRoot = repo
+ 	split.PaneCwd = filepath.Join(repo, "internal")
++	split.Git = nil
+ 	split.SuspectPaths = []string{"x.go"}
+ 	if _, err := failBatch(split); err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/websterengine/verifyparse_test.go b/internal/websterengine/verifyparse_test.go
+index 43ba62488..5e4f87e1c 100644
+--- a/internal/websterengine/verifyparse_test.go
++++ b/internal/websterengine/verifyparse_test.go
+@@ -6,6 +6,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -81,6 +82,54 @@ func TestParseVerifyFailures(t *testing.T) {
+ 				{ID: "pkg/a", Kind: FailureKindPackage, Tail: "--- FAIL: TestA (0.00s)\npanic: boom [recovered]\n\tpanic: boom\n\ngoroutine 7 [running]:\nFAIL\tpkg/a\t0.01s"},
+ 			},
+ 		},
++		{
++			name: "a failure report names the subtest and its output when packages interleave",
++			output: "    a_test.go:5: boom\n    --- FAIL: TestA/sub (0.00s)\n" +
++				"ok  \tpkg/b\t0.1s\n" +
++				"--- FAIL: TestA (0.00s)\n" +
++				"ok  \tpkg/c\t0.1s\n" +
++				"FAIL\nFAIL\tpkg/a\t0.2s\n" +
++				gateslot.FailureReportHeader + "\ntier0 (exit 1), log /runs/a.log:\n  pkg/a TestA/sub:\n    a_test.go:5: boom\n" +
++				gateslot.FailedRunsPrefix + "tier0 (exit 1)\n",
++			want: []VerifyFailure{
++				{ID: "pkg/a.TestA/sub", Kind: FailureKindTest, Tail: "a_test.go:5: boom"},
++			},
++		},
++		{
++			name: "a cut report is completed from the output, without the parent of a subtest it names",
++			output: "--- FAIL: TestA (0.00s)\n--- FAIL: TestD (0.00s)\nFAIL\nFAIL\tpkg/a\t0.1s\n--- FAIL: TestB (0.00s)\nFAIL\nFAIL\tpkg/b\t0.1s\n" +
++				gateslot.FailureReportHeader + "\ntier0 (exit 1), log /runs/a.log:\n  pkg/a TestA/sub:\n  pkg/c" + gateslot.ReportOutsideAnyTestSuffix + ":\n    c.go:3: undefined: x\n" +
++				gateslot.ReportCutPrefix + "3 more lines cut\n",
++			want: []VerifyFailure{
++				{ID: "pkg/a.TestA/sub", Kind: FailureKindTest},
++				{ID: "pkg/c", Kind: FailureKindPackage, Tail: "c.go:3: undefined: x"},
++				{ID: "pkg/a.TestD", Kind: FailureKindTest},
++				{ID: "pkg/b.TestB", Kind: FailureKindTest},
++			},
++		},
++		{
++			name:   "one package's panic before an ok line is not another's",
++			output: "panic: x\nok  \tpkg/c\t0.1s\n--- FAIL: TestA (0.00s)\nFAIL\nFAIL\tpkg/a\t0.1s\nFAIL\tpkg/b\t0.1s\n",
++			want: []VerifyFailure{
++				{ID: "pkg/a.TestA", Kind: FailureKindTest},
++				{ID: "pkg/b", Kind: FailureKindPackage, Tail: "FAIL\tpkg/b\t0.1s"},
++			},
++		},
++		{
++			name:   "one package's bare FAIL before an ok line does not summarize another",
++			output: "FAIL\nok  \tpkg/c\t0.1s\n--- FAIL: TestA (0.00s)\nexit status 1\nFAIL\tpkg/a\t0.1s\n",
++			want: []VerifyFailure{
++				{ID: "pkg/a.TestA", Kind: FailureKindTest},
++				{ID: "pkg/a", Kind: FailureKindPackage, Tail: "--- FAIL: TestA (0.00s)\nexit status 1\nFAIL\tpkg/a\t0.1s"},
++			},
++		},
++		{
++			name:   "a crash split from its FAIL line by an ok line is a package identity",
++			output: "--- FAIL: TestA (0.00s)\npanic: boom\nok  \tpkg/b\t0.1s\nFAIL\tpkg/a\t0.1s\n",
++			want: []VerifyFailure{
++				{ID: "pkg/a", Kind: FailureKindPackage, Tail: "FAIL\tpkg/a\t0.1s"},
++			},
++		},
+ 		{
+ 			name:   "timeout is a package identity",
+ 			output: "ok  \tpkg/b\t0.1s\npanic: test timed out after 10m0s\n\trunning tests:\n\t\tTestSlow (10m0s)\nFAIL\tpkg/a\t600.0s\n",
