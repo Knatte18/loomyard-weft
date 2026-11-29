@@ -818,7 +818,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn gate-reuse-green-tree, Code-Review round 1, finding F8, accepted as a gap.\nIts entry says Finalize's post-merge gate and the batch gate reuse a pass only on the exact tree.\nThe inert-history carry still reuses an ancestor's pass on another tree for every gate key when `gate.inert_paths` is set.\nThis hub sets no `gate.inert_paths`, so it does not reach this hub.\n\nThe batch gate here is the landing queue's, which verifies a batch's chain commit under the leader's Finalize gate key\n(`finalize`, unless the row names a `gate_key`).\nIt is not `gateslot.BatchGateKey`, which is Webster's batch gate.\nSince the landing queue landed (`cf0119f0a`), Finalize runs no verify at its lock-free merge;\nits verify runs under the parent lock.\n\n## Idea\n\n`carriesOverInert` returns false when the green run's call is the Finalize gate, which covers the landing queue's batch gate.\n`openGreen` already takes the call's gate key (`542a93917`); keep it on its green run and compare it there.\nCheck first which key names Finalize's gate in every run kind.\n\n`gate.gates.\u003ckey\u003e.reuse: false`, landed in the same commit, is no substitute: it stops every carry for the key, the exact-tree one too.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-11-28T21:34:05Z",
       "revised": "2026-11-29T06:22:08Z",
       "profile": "light"
