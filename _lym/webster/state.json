@@ -246,16 +246,41 @@
       "spawnedAt": "2026-11-29T06:25:15Z",
       "sessionId": "a16a0121-55bb-4cd2-993d-952d67f6ec0c",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-board-view-projection",
+        "status": "done",
+        "head_sha": "d9aa7300bc6da43d5231c8872e75f97126455b89",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go",
+          "internal/boardengine/expect.go",
+          "internal/boardengine/expect_test.go",
+          "internal/boardengine/view_test.go",
+          "internal/boardserve/server.go",
+          "internal/boardserve/write.go"
+        ]
+      },
+      "cardShas": [
+        "d9aa7300bc6da43d5231c8872e75f97126455b89"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-a1922a3881f670a97.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-a1922a3881f670a97.jsonl"
+      ]
     }
   },
-  "currentBatch": 1,
+  "currentBatch": 0,
   "masterStrand": "b03fab28268302911e3a1d635f3e5829",
   "masterSessionId": "a16a0121-55bb-4cd2-993d-952d67f6ec0c",
   "masterEngine": "claude",
   "masterNotePaths": [
     "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b1/_lym/loom/friction/webster-master.md"
   ],
-  "masterRecordsBase": "8911cdacb430c02282f013767afa95e1160f91c7"
+  "masterRecordsBase": "8911cdacb430c02282f013767afa95e1160f91c7",
+  "seenForkTranscripts": [
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-a1922a3881f670a97.jsonl"
+  ]
 }
