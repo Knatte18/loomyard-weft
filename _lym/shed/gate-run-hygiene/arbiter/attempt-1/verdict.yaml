@@ -1,0 +1,15 @@
+verdict: resume
+reason: |-
+  Cause budget at round 1, every input read, live gate green, autonomy true (not unattended).
+  The one open BLOCKING ledger entry, nice-does-not-cross-cgroups, tracks review finding F1,
+  which the round's fixer report lists as deferred, and the accept is open, so the budget rule accepts.
+  F1's premise holds (a nice value orders processes only inside one cgroup), but the board entry itself
+  names nice 10 or more as one of its two options, and the fixer corrected every claim that an
+  interactive program wins the CPU, so the code and summary now state the cgroup bound.
+  Moving gate shells into their own low-CPUWeight scope or weighting every pane scope stays a
+  tradeoff the entry leaves open; the accept records F1 as unconverged for the parent to see.
+  F2, F3 and F4 were fixed; F5 (LOW, decision, Windows priority-class test) is non-blocking and
+  passes with the accept. The scope is closed, so no decision was recorded.
+verbs:
+  - |-
+    lym loom circling accept gate-run-hygiene

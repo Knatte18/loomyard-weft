@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause budget at round 1, every input read, live gate green, autonomy true (not unattended).\nThe one open BLOCKING ledger entry, nice-does-not-cross-cgroups, tracks review finding F1,\nwhich the round's fixer report lists as deferred, and the accept is open, so the budget rule accepts.\nF1's premise holds (a nice value orders processes only inside one cgroup), but the board entry itself\nnames nice 10 or more as one of its two options, and the fixer corrected every claim that an\ninteractive program wins the CPU, so the code and summary now state the cgroup bound.\nMoving gate shells into their own low-CPUWeight scope or weighting every pane scope stays a\ntradeoff the entry leaves open; the accept records F1 as unconverged for the parent to see.\nF2, F3 and F4 were fixed; F5 (LOW, decision, Windows priority-class test) is non-blocking and\npasses with the accept. The scope is closed, so no decision was recorded.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept gate-run-hygiene"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/gate-run-hygiene/_lym/shed/gate-run-hygiene/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/gate-run-hygiene/_lym/shed/gate-run-hygiene/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step gate-run-hygiene --until-stop --arbiter-attempt 1"
+}
