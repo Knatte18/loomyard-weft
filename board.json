@@ -899,7 +899,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-29, Neve, Plasma 6.6.6 Wayland)\n\nThe orch set `beam.window_placement=next` on the prime at about 11:13; each task worktree's `lym config beam --print` shows `next`.\nThe next run window, task `recovered-digest-keeps-renames`, opened at 11:16:32 on the orch's own desktop, not on the desktops after it.\nIts trace (`.lym/logs/trace-20261129T101632Z-edde73ed63ec940c-3969447.log` in the prime) logs only `kwinplace: spawned the placement child`.\nThe child, `lym reed place-window --worktree recovered-digest-keeps-renames --pid 3969466`, was still running minutes later,\nand its entry in `_bolt/.lym/window-places/places.json` holds `settledBy: 0`, an empty `home` and an empty `lastDesktop`.\nWindows opened under `off` earlier the same day did settle, each with a home and a desktop.\n\n## Idea\n\nFind why the child does not settle under `next`: whether its query never sees the window (a Konsole launcher whose pid is not the window's),\nor it waits on something only `next` asks for. Give the child a bound and a logged reason when it gives up,\nso a window left unplaced says why in the trace.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-11-29T10:18:29Z",
       "revised": "2026-11-29T10:20:12Z",
       "released": "2026-11-26T11:58:20Z",
