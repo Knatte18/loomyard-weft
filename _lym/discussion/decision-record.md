@@ -79,8 +79,8 @@ An observer of the LAN learns the server binary, built from the hub's own tree, 
 The token sits in the root-only start script inside WSL2, never in the shortcut; it passes once through the pasted command on Windows, whose PowerShell history may keep it.
 It is no code, and it lets its holder run commands on Septim (D5).
 
-Evidence: on Neve, `apt-cache show coreutils | grep ^Priority` printed `Priority: required`, and `dpkg -S /usr/bin/sha256sum` printed `coreutils-from-uutils: /usr/bin/sha256sum`, the coreutils implementation of Neve's newer release.
-That `sha256sum` sits in a required package on Septim's Ubuntu 24.04, which Ubuntu installs in every image, is inferred from Neve and was not checked on Septim; the D21 trial's fresh-distro pairing shows it.
+Evidence: on Neve, `apt-cache show coreutils | grep ^Priority` printed `Priority: required`, and `dpkg -S /usr/bin/sha256sum` printed `coreutils-from-uutils: /usr/bin/sha256sum`, the coreutils implementation of Neve's Ubuntu 26.04.
+That `sha256sum` sits in a required package on Septim's Ubuntu 26.04, the same release, which Ubuntu installs in every image, is inferred from Neve and was not checked on Septim; the D21 trial's fresh-distro pairing shows it.
 
 Rationale: the operator decided that exactly one command is run on Septim, with no address typed by hand and nothing installed beyond the base distro (parent decision, 2026-11-29);
 the parent then ruled, since no shortcut target holds the pairing, that the operator runs exactly one pasted command on Septim, once, and after that the shortcut starts the farm with no further input (parent decision, 2026-11-29); bash, `/dev/tcp` and `sha256sum` are in the base distro, so the first binary needs no other tool; a digest in the pairing lets the start script check the binary without sending the token, and a binary kept by digest keeps that check valid after the caller's `lymfarm` changes; the lock keeps a second start from sweeping a running server's live runs (D10).
@@ -177,12 +177,12 @@ Neither toolchain nor package travels from the farm, and no tier run starts an i
 
 Bound: the server installs only packages the caller names that match `[a-z0-9][a-z0-9+.-]*`, from the distro's configured sources, never a file the caller sends; a Go distribution the caller sends is kept only under the Go directory and named by its version.
 
-Evidence: Septim's WSL2 reached the internet in the measurement, where `go mod download` grew its module cache (`docs/research/gate/septim-gate-measure.md`); the measurement's 52 failures came from a missing `jq`, and Septim's git 2.43 and tmux 3.4 met the floors.
+Evidence: Septim's WSL2 reached the internet in the measurement, where `go mod download` grew its module cache (`docs/research/gate/septim-gate-measure.md`); the measurement's 52 failures came from a missing `jq`, and Septim's git 2.43 and tmux 3.4 met the floors under Ubuntu 24.04, before its upgrade to 26.04.
 On Neve, `go env GOROOT` printed `/usr/lib/go-1.26`, which `dpkg -S /usr/lib/go-1.26/bin/go` names as Ubuntu's `golang-1.26-go`;
 `ls -la /usr/lib/go-1.26` shows `api`, `lib`, `misc`, `src` and `test` as relative links into `../../share/go-1.26/`.
 `du -sh` prints 77M for it and `du -shL` 264M, and `file -L` prints `statically linked` for `bin/go` and the `compile`, `link`, `cgo` and `vet` tools.
 
-Rationale: the operator decided the caller provisions what a tier run needs, so nothing is installed by hand beyond the base distro (parent decision, 2026-11-29); Neve runs a newer Ubuntu than Septim's WSL2, so its binaries of gcc, git or tmux cannot be shipped, while a Go distribution's binaries are statically linked and run on the farm once its links are resolved; a fresh distro's package lists may be empty, and nobody answers a prompt on the farm.
+Rationale: the operator decided the caller provisions what a tier run needs, so nothing is installed by hand beyond the base distro (parent decision, 2026-11-29); the caller's binaries of gcc, git or tmux are built against the caller's release, which the farm's need not match, so they are never shipped, while a Go distribution's binaries are statically linked and run on the farm once its links are resolved; a fresh distro's package lists may be empty, and nobody answers a prompt on the farm.
 
 ### D9 — Probes decide up or down
 
@@ -236,7 +236,8 @@ the root filesystem's writable directories, the run user's home and `/var/crash`
 It then reads its namespace's `/proc/mounts` and remounts read-only, the same way and keeping each mount's other flags, every other mount whose filesystem type is not one of a named list of memory and kernel types (`tmpfs`, `ramfs`, `proc`, `sysfs`, `devtmpfs`, `devpts`, `mqueue`, `cgroup`, `cgroup2`, `securityfs`, `debugfs`, `tracefs`, `bpf`, `configfs`, `fusectl`, `hugetlbfs`, `binfmt_misc`, `autofs` and `nsfs`), and every path the probes' injected set names whatever its type;
 it leaves the RAM root and its own masks writable.
 It skips every entry the namespace no longer reaches, whose remount fails:
-an entry at or below `/proc`, whose old subtree the fresh `/proc` hides, an entry at or below a masked path, which the mask hides, and any other entry that a later entry of `/proc/mounts` covers at its own mount point or a parent directory of it, since `/proc/mounts` lists mounts in the order they were made.
+an entry at or below `/proc`, whose old subtree the fresh `/proc` hides, an entry at or below a masked path, which the mask hides, and any other entry that a later entry of `/proc/mounts` covers at its own mount point or a parent directory of it.
+The runner's own mounts are listed after every copied one; that a copied mount which covers another is listed after it is unverified.
 A disk mount such as `/boot/efi`, a `drvfs` or `9p` mount and a type the list does not name are thus read-only to the run.
 Before the first command it sets `no_new_privs` and installs a seccomp filter, which every process of the run inherits:
 it refuses `socket()` with `AF_VSOCK`, the transport to the Windows host, refuses `io_uring_setup`, which can create sockets past such a filter, and refuses every syscall of a non-native ABI.
@@ -250,8 +251,9 @@ it replaces the run marker `LYM_GATE_TEST_PID` with its own pid as its namespace
 `internal/gaterun` (new) takes a final override set, applied after the tier env and the test-cache-off `GOFLAGS` rewrite;
 the runner's settings above and `-mod=readonly` appended to `GOFLAGS` (D13) go there, so a sent entry or a tier env entry for any of them is overridden.
 `RLIMIT_CORE` is set to 1, soft and hard, for the server, the runner and its tree.
-The seccomp filter keeps it at 1: a `setrlimit` call, and a `prlimit64` call with a non-null new limit, whose resource argument is `RLIMIT_CORE` return 0 without running (`SECCOMP_RET_ERRNO` with data 0);
-a command that sets the limit to 0, such as `ulimit -c 0`, thus succeeds and leaves it at 1.
+The seccomp filter keeps it at 1: a `setrlimit` call, and a `prlimit64` call with a non-null new limit and a null old limit, whose resource argument is `RLIMIT_CORE` return 0 without running (`SECCOMP_RET_ERRNO` with data 0);
+a `prlimit64` call that sets that limit and also asks for the old one fails with `EPERM`, so its caller never reads an old limit the skipped call left unwritten.
+A command that sets the limit to 0, such as `ulimit -c 0`, thus succeeds and leaves it at 1.
 The server and runner log connection, slot, update and install events, never commands' output.
 In runner mode every spawn line of `internal/gaterun` (new) names the tier alone, without a directory, path or command, the prebuild's `go build` spawn line included;
 other lines of shared code, such as git calls and guard lines, may name tree paths and test names.
@@ -429,11 +431,13 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
 - New keys are classified in the gate module's `ConfigSpec` (`PATTERN-config-layers`).
 - The server and listener are repository modules, so tests drive both for real on one machine (`PATTERN-test-stand-ins`).
   The server has a non-root mode, selected by a test-only option, that skips the run-user creation and the uid drop.
-  A test starts it in an unprivileged user and mount namespace mapped to the test's uid, through the `CLONE_NEWUSER` and `CLONE_NEWNS` clone flags, where it mounts the RAM root's tmpfs for real at a directory the test names.
+  A test starts every non-root server, directly or through the start script, in an unprivileged user and mount namespace mapped to the test's uid, through the `CLONE_NEWUSER` and `CLONE_NEWNS` clone flags, where the server mounts the RAM root's tmpfs for real at a directory the test names.
+  A test that kills a server and starts another starts both as children of one helper process it starts in that namespace, so the killed server's tmpfs stays mounted for the next start.
   In that mode the server starts the runner in a further unprivileged user namespace nested in its own and mapped to the same uid, with D11's network, PID and mount namespaces, and keeps its install directory and probe paths in directories the test names.
-  That the runner's nested user namespace starts inside the server's is unverified; an implementation run that finds it refused stops and asks its parent.
+  That the nested user namespace starts inside the server's is unverified.
+  When it is refused, the runner makes D11's network, PID and mount namespaces in the server's user namespace instead, as it does as root in production, a run's commands keep that namespace's capabilities, and the implementation run reports the fallback to its parent.
   Before the runner's mount steps it bind-mounts a test directory at a path the probes' injected set names for the read-only remount, standing in for a second disk mount.
-  The start script reads its install directory from the pairing, so a test runs it as the current user, without the `wsl` prefix, against a directory the test names.
+  The start script reads its install directory from the pairing, so a test runs it without the `wsl` prefix, in that namespace, against a directory the test names.
   On Neve (Linux 7.0, `kernel.apparmor_restrict_unprivileged_userns = 0`), `unshare -Urnpf --mount-proc sh -c 'ip link set lo up && ...'` runs unprivileged: the shell sees itself as pid 1, loopback is `UP`, and the fresh `/proc` lists only the namespace's processes.
   Inside `unshare -Urm` on Neve, a tmpfs mounted with `size=10m`, and a remount below its use was refused (reproduced in review).
   Left untested in that mode, each behind one seam: the run-user creation and the uid drop (the privilege seam), and `apt-get` (the installer seam, which a test replaces with a recorded stand-in).
@@ -443,13 +447,13 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
     A `tier1` contract test runs the real `apt-get update` unprivileged inside a user and mount namespace, with `Dir::State`, `Dir::State::status`, `Dir::Cache` and the source list redirected into a test directory, a `file:` source the test writes and `APT::Sandbox::User=root`.
     It compares the exit code and whether the output names a held lock with the update answer's recording; on Neve such a run exited 0 inside `unshare -Urm` (reproduced in review).
     The same test runs the real `apt-get -s install` of a package the sources lack and compares its exit code and the package it names with that answer's recording.
-    The install and held-lock answers need root, which no gate test has: the operator records them on Septim before the implementation run (Open risks), and the D21 trial compares them again.
+    The operator records every answer as root on Septim before the implementation run (Open risks); the install and held-lock answers need root, which no gate test has, so the D21 trial compares them again.
   - The swap, mount-table and `wsl.conf` contents behind D9's injected probe paths: recorded lines only, never hand-written ones.
     Neve's `/proc/swaps` and `/proc/mounts` are recorded on Neve, and Septim's `9p` line and `wsl.conf` are the operator's recordings in the added Septim entry.
     A `wsl.conf` lacking `[interop] enabled=false` is a missing file, as on Neve, and a swap list with no swap is Neve's `/proc/swaps` cut to its header line.
     A `tier0` test runs the production reader over every recording.
     A `tier1` contract test runs the production reader over this host's real `/proc/swaps` and `/proc/mounts` and checks that the fields it reads, a swap entry's file name and a mount's source, mount point and type, are found where the recordings have them;
-    it requires no equal swap presence, type or source.
+    it requires no equal swap presence, type or source, and on a host with no swap, such as a Septim set up as D19 says, it checks the header line alone.
   - Septim holds no Windows-drive mount line while D19 keeps automount off, so none is recorded, and D9's drive-mount refusal is left untested.
   The private remount of the runner's mount namespace is also left untested there: a mount namespace made inside a user namespace turns the copied shared mounts slave, so a missing remount propagates nothing in that mode.
   Apart from those, only the Windows side is untested.
@@ -458,24 +462,35 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
 ## Auto-mode assumptions
 
 - The farm's machine name comes from `internal/machinename` inside WSL2.
-- The operator records the root `apt-get` install and held-lock answers on Septim before the implementation run (Open risks).
+- The operator records the root `apt-get` update, install and held-lock answers on Septim before the implementation run (Open risks).
   An implementation run that finds them missing asks its parent for them before it writes the D8 tests that read them.
 
 ## Open risks
 
-- A test may fail on the farm alone through timing, `/proc`, git 2.43's skipped reftable cases or WSL differences; each reaches an agent as a real failure.
+- A test may fail on the farm alone through timing, `/proc`, cases the farm's git version skips or WSL differences; each reaches an agent as a real failure.
   `gate status` and the record's host let an agent see where it ran.
 - A WSL2 shutdown empties the RAM root, so the next runs are cold.
 - The 10 % margin, the 20-record median and the 8 MiB per-run buffer are first values, unmeasured on a two-machine queue.
 - The RAM root's 16 GB and WSL2's 24 GB are first values: with no swap, a RAM root filled to its floor leaves about 12 GB for two runs whose peak memory is unmeasured, and an oversized tmpfs can deadlock the machine (`docs/research/gate/septim-farm-study.md`); the D21 trial measures it.
 - Card `**Verify:**` lines stay local, so implementer rows gain only through their tier calls.
 - WSL2 resolves the caller's host name only through its DNS forwarding to Windows, unverified on Septim; a caller whose address changed while the farm was down, with a host name that does not resolve, stays unreachable until a new pairing.
-- The installer stand-in's install and held-lock answers need root on Septim's Ubuntu 24.04, and the parent must ask the operator for them before the implementation run.
-  As root in WSL2 on Septim, the operator first records the held-lock answers:
-  while a second root shell holds the locks through `apt-get install jq` left at its confirmation prompt, they run `apt-get update` and `DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=0 install -y --no-install-recommends jq`.
-  Whether that prompt holds the lock `apt-get update` takes, and whether `jq` brings dependencies that make it prompt, are unverified; the recording shows both.
-  They then record the install answer with the same install command and `DPkg::Lock::Timeout=300`, on a distro that lacks `jq`.
-  Each command runs as `<command> >stdout 2>stderr; echo $? >exit`, with the outputs of `apt-get --version | head -1`, `grep VERSION= /etc/os-release` and `date -u` beside it, in a directory per answer under `internal/farmserve/testdata/apt-get/` (new), which the parent commits to the task branch.
+- The installer stand-in's update, install and held-lock answers are recorded as root on Septim's Ubuntu 26.04, and the parent must ask the operator for them before the implementation run.
+  As root in WSL2 on Septim, on a distro that lacks `jq`, the operator records in this order, each as `<command> >stdout 2>stderr; echo $? >exit` in a directory of its own:
+  the update answer, `apt-get update`;
+  the held-lock answers, `apt-get update` and `DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=0 install -y --no-install-recommends jq`, while a second root shell holds the locks through `apt-get -o 'APT::Update::Pre-Invoke::=sleep 120' update` and then `apt-get -o 'DPkg::Pre-Invoke::=sleep 120' install --reinstall -y base-files`;
+  and the install answer, the same install command with `DPkg::Lock::Timeout=300`.
+  That those hooks run while apt holds its locks is unverified: an answer whose output names no held lock is no held-lock answer, and without one D8's held-lock retry is left to the D21 trial.
+  Beside the answers go the outputs of `apt-get --version | head -1`, `grep VERSION= /etc/os-release`, `uname -r`, `date -u` and `cat /etc/wsl.conf`, the last so the `wsl.conf` recording holds the file's own lines.
+  The operator pastes each file to the parent, as for the added Septim entry, and the parent commits them verbatim under `internal/farmserve/testdata/apt-get/` (new) on the task branch.
+
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 4: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-4-review.md; fixer report: _lym/reviews/discussion/round-4-fixer-report.md.
+  - core-dump-limit-lowerable-by-run (class design, severity BLOCKING, open in rounds 4)
+  - gate-farm-pattern-text-narrower-than-decisions (class consistency, severity BLOCKING, open in rounds 1, 4)
+  - remount-pass-fails-on-hidden-mounts (class design, severity BLOCKING, open in rounds 4)
+  - stand-ins-lack-recording-and-contract-test (class design, severity BLOCKING, open in rounds 3, 4)
+<!-- /lym:carry-over Discussion-Review -->
 
 ## Acceptance criteria
 
@@ -497,9 +512,9 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
   a `tier1` contract test runs the production readers over this host's real `/proc/swaps` and `/proc/mounts` and finds the fields they read where the recordings have them;
   a `tier1` contract test runs the real `apt-get update`, unprivileged in a user and mount namespace against a `file:` source, and the real `apt-get -s install` of a package the sources lack, and compares each one's exit code and the output the installer reads with its recording.
 - D10, D12: a `tier1` test runs a tier over a fixture module with an uncommitted edit and an untracked file on the farm; the tests see both, a file the test writes into the tree is reported as a stray file by the farm and not by a local check, the runner's own files are not, and the run directory is gone after the result.
-- D10: a `tier1` test shows the server sweeps a leftover run directory at start, that a start finding the RAM root already mounted keeps one mount and sweeps the leftover run directory in it, on a real tmpfs the server mounted in its user namespace, and that the server answers busy when free space is still under its floor after a trim.
+- D10: a `tier1` test shows the server sweeps a leftover run directory at start, that a start finding the RAM root already mounted keeps one mount and sweeps the leftover run directory in it, on a real tmpfs a killed server mounted in the helper's namespace, and that the server answers busy when free space is still under its floor after a trim.
 - D11: a `tier1` test shows a command in a farm run cannot connect to a listener on a non-loopback address of the host, can connect on loopback, cannot connect to a unix socket the test creates at an injected masked path and sees each masked path empty, cannot write to a directory of the root filesystem that the test's user can write outside the run, cannot write to a second disk-backed or injected writable mount, such as the test directory the non-root mode bind-mounts at an injected read-only path, can write to its run directory and each mask, cannot create an `AF_VSOCK` socket, sees `HOME`, `TMPDIR` and `GOCACHE` under the run's RAM directory even when the tier env sets `HOME` and `GOCACHE`, has a `TMPDIR` that is an `internal/lymtemp` run directory, has `RLIMIT_CORE` 1, which still reads 1 after a command sets it to 0 and exits 0, has the test-cache-off flag and `-mod=readonly` in `GOFLAGS`, carries a run marker other than the caller's, and does not see a variable set only in the caller's session environment;
-  the runner starts while the old `/proc` holds a submount, such as Neve's `binfmt_misc` mount at `/proc/sys/fs/binfmt_misc`.
+  the runner starts while the old `/proc` holds a submount, such as Neve's `binfmt_misc` mount at `/proc/sys/fs/binfmt_misc`, and the test fails, naming the missing precondition, when the host's `/proc/mounts` lists no mount below `/proc`.
 - D12: a `tier1` test shows a farm run's output and failure report match those of the same tier run locally over the same fixture, that the prebuilt binary's build identity carries the caller's revision and modified flag, that a runner whose input closes ends its process tree, that a tier `dir` inside the worktree is rewritten under the run's tree, and that a farm run of a package whose command lacks its tier tag fails as it does locally.
 - D13: a `tier0` test pins the trim's choice of files by last use, its target, and that it skips a binary in use; a `tier1` test shows a grant over the bound waits for active runs and trims before granting, that a module the farm lacks is sent and the build succeeds with `GOPROXY` on the file proxy, that a module missing from the caller's cache is downloaded and sent, and that a module the caller cannot get runs the tier locally.
 - D14: a `tier0` test pins the farm queue's order by priority then arrival, `slots: all` and a slot count above the farm's both taking every farm slot, and the release of a grant that reaches a cancelled request; a `tier1` test kills a gate client mid-run and shows the farm ends its runner, and that a process which left the runner's process group is gone, before granting the slot again.
