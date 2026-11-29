@@ -1,0 +1,20 @@
+{
+  "verdict": "hand-on",
+  "reason": "The escalation's one decision finding, F1, is settled by the board entry's scope.\nThe entry asks for a resumed Master to get the recorded digests.\nIt does not ask to change what a recovery persists.\nSo option (b), merging every attempt's renames into the persisted digest, would widen the scope, and option (a), qualifying the stencil, is the in-scope answer.\nThe code confirms F1: PersistRecoveryTerminal (internal/websterengine/recoverbatch.go:826) replaces bs.Digest with the recovery digest.\nI made option (a) as my one fix and committed it as a6bda505c.\nThe tier0 gate on ./contracts/stencils passed: 126 tests, 0 failed.\nI then ran `lym loom circling continue`, so that round 2 would review and gate the commit.\nIt refused, because an accept for round 1 was already recorded in _lym/reviews/code/round-1-circling-decision.md (decision: accept, cause: decision, settled: false, automatic: false).\nI did not run that accept.\nA repair verb refused, so I hand on.",
+  "question": "`lym loom circling continue resumed-master-reads-digests` refused with this message:\n\"loom: circling continue: a decision is already recorded for the escalated round at Code-Bouncer; way forward: the decision for this round is recorded and stays; run \"lym loom resume\" in the task worktree to resume the run\".\nAn accept for round 1 is already in _lym/reviews/code/round-1-circling-decision.md, and the arbiter did not record it.\nThe arbiter's commit a6bda505c answers the decision finding F1 with option (a).\nIt changes one sentence of contracts/stencils/webster/webster-template-master.md:71.\nThat sentence now says the indented digest lines carry the lists of the batch's last recorded attempt, not simply \"that batch's digest lists\".\nThis is accurate because a stuck-then-recovered batch persists only its recovery's digest.\nOption (b) would merge earlier attempts' renames into the persisted digest; it is wider than the board entry asks, and fits a board note for a new task if wanted.\nThe tier0 gate on ./contracts/stencils passed on the commit.\nWith accept recorded, no further review round checks it.\nDo you keep commit a6bda505c under the recorded accept and run `lym loom resume`, or revert it? The arbiter committed on the task branch before the stop was handed on: a6bda50 webster: fix F1 — the stencil's progress digest lines carry a batch's last recorded attempt; keep or revert those commits.",
+  "goto": "",
+  "verbs": [
+    "git -C /home/knatte/Code/loomyard-LYMHUB/resumed-master-reads-digests add contracts/stencils/webster/webster-template-master.md",
+    "git -C /home/knatte/Code/loomyard-LYMHUB/resumed-master-reads-digests commit -m \"webster: fix F1 — the stencil's progress digest lines carry a batch's last recorded attempt\" (trailer Arbiter-Attempt: resumed-master-reads-digests)",
+    "lym gate test ./contracts/stencils",
+    "lym loom circling continue resumed-master-reads-digests"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/resumed-master-reads-digests/_lym/shed/resumed-master-reads-digests/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/resumed-master-reads-digests/_lym/shed/resumed-master-reads-digests/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "",
+  "commits": [
+    "a6bda50 webster: fix F1 — the stencil's progress digest lines carry a batch's last recorded attempt"
+  ]
+}
