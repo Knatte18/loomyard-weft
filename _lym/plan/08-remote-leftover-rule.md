@@ -1,15 +1,15 @@
 # Card 8 — remote-leftover-rule
 
 **Create:**
-- `plan:internal/fabriccore#WeftLeftoverFacts` -> `type WeftLeftoverFacts struct`
-- `plan:internal/fabriccore#WeftLeftoverVerdict` -> `type WeftLeftoverVerdict struct`
-- `plan:internal/fabriccore#WeftLeftoverFact` -> `type WeftLeftoverFact string`
-- `plan:internal/fabriccore#WeftFactOriginBehindLocal` -> `const WeftFactOriginBehindLocal WeftLeftoverFact = "origin_behind_local"`
-- `plan:internal/fabriccore#WeftFactLocalBehindOrigin` -> `const WeftFactLocalBehindOrigin WeftLeftoverFact = "local_behind_origin"`
-- `plan:internal/fabriccore#WeftFactTagCovers` -> `const WeftFactTagCovers WeftLeftoverFact = "tag_covers"`
-- `plan:internal/fabriccore#JudgeWeftLeftover` -> `func JudgeWeftLeftover(facts WeftLeftoverFacts) WeftLeftoverVerdict`
-- `plan:internal/fabriccore#JudgeWarpLeftover` -> `func JudgeWarpLeftover(tip string, live, ancestorOfHead bool) (adoptTip string, onOrigin, refused bool)`
-- `plan:internal/fabriccore_test#TestRemoteLeftover` -> `func TestRemoteLeftover(t *testing.T)`
+- `internal/fabriccore#WeftLeftoverFacts`
+- `internal/fabriccore#WeftLeftoverVerdict`
+- `internal/fabriccore#WeftLeftoverFact`
+- `internal/fabriccore#WeftFactOriginBehindLocal`
+- `internal/fabriccore#WeftFactLocalBehindOrigin`
+- `internal/fabriccore#WeftFactTagCovers`
+- `internal/fabriccore#JudgeWeftLeftover`
+- `internal/fabriccore#JudgeWarpLeftover`
+- `internal/fabriccore_test#TestRemoteLeftover`
 
 **Edit:**
 - `internal/fabricengine#probeWeftLeftover`

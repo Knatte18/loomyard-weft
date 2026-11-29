@@ -1,6 +1,6 @@
 {
   "runGuid": "ad5f4f52c522b08d1a2c8da8c81d901c",
-  "planFingerprint": "7b0253b866192556c5649f139e2d2d007664673044cff7f2304a62729ba602cd",
+  "planFingerprint": "395a598731eb285cf450b26a109373b1e1a299f52cc0d3104db1417ee2f5feaf",
   "planFileHashes": {
     "00-overview.md": "c71beba1420a16e653094216ff53402c4dfabfa12a3fb23db54a8b82b7131db5",
     "01-teardown-job-core.md": "66ed0c0075f1d835009c21860cbf7e3a7f570604a9f0825f9601d098de7a0b0e",
@@ -10,8 +10,8 @@
     "05-cleanup-remote-warp-rule.md": "1158e86f22843f38f710b42b9c43e4cac4331888cd86c7b2bdb1547ee841e417",
     "06-prune-rule.md": "9f7574cff9ed3698a2767760e5f206129dff745f21727e85985020f897970ec5",
     "07-owner-archive-rule.md": "f38aa039d1ee8dc2e6119bc56d91c518208127fb0b0cf267de2e52a918ca1bb2",
-    "08-remote-leftover-rule.md": "5f101bda1f545947691191ac7d317e8e4d4e83eb5c525935fafe933d2b81aaea",
-    "09-teardown-lock-rule.md": "191fc30e4eacee6fde46fdff47636d175ccdcfd4784be85ce1cae0f192517238"
+    "08-remote-leftover-rule.md": "2d577fb6afe9a7209163115f19ce2c59d835886f0a021b0c290edd09f8ae6462",
+    "09-teardown-lock-rule.md": "67d44b40090ee432203aa0af962bc58b8540334585240bff1b9aaff58a4e255c"
   },
   "planOverviewFrameHash": "916f16483336584ccfe3d8d14aeb113b5e8807043cb9ef2c4ef0768069424f0c",
   "partition": [
@@ -501,19 +501,37 @@
         "09-teardown-lock-rule"
       ],
       "cardHashes": {
-        "08-remote-leftover-rule": "5f101bda1f545947691191ac7d317e8e4d4e83eb5c525935fafe933d2b81aaea",
-        "09-teardown-lock-rule": "191fc30e4eacee6fde46fdff47636d175ccdcfd4784be85ce1cae0f192517238"
+        "08-remote-leftover-rule": "2d577fb6afe9a7209163115f19ce2c59d835886f0a021b0c290edd09f8ae6462",
+        "09-teardown-lock-rule": "67d44b40090ee432203aa0af962bc58b8540334585240bff1b9aaff58a4e255c"
       },
       "startSha": "85961ceab3688e11b430eb34c31947677f3fc1a6",
       "kind": "fork",
       "spawnedAt": "2026-11-29T06:47:24Z",
       "sessionId": "4505397e-9563-43c7-a995-c742f24c8e91",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-remote-leftover-rule",
+        "status": "done",
+        "head_sha": "c15d504a1a92785094e996af7797083bc2a790f9",
+        "deviations": [
+          "internal/fabriccore/remoteleftover.go",
+          "internal/fabricengine/remoteleftover.go"
+        ]
+      },
+      "cardShas": [
+        "c15d504a1a92785094e996af7797083bc2a790f9"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-teardown/4505397e-9563-43c7-a995-c742f24c8e91/subagents/agent-a58181fb7d27569c5.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-teardown/4505397e-9563-43c7-a995-c742f24c8e91/subagents/agent-a58181fb7d27569c5.jsonl"
+      ]
     }
   },
-  "currentBatch": 8,
+  "currentBatch": 0,
   "masterStrand": "47593ebb1003a3ec14026d80512eaabe",
   "masterSessionId": "4505397e-9563-43c7-a995-c742f24c8e91",
   "masterEngine": "claude",
@@ -526,6 +544,7 @@
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-teardown/4505397e-9563-43c7-a995-c742f24c8e91/subagents/agent-a54aa3cc46b089e08.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-teardown/4505397e-9563-43c7-a995-c742f24c8e91/subagents/agent-a1e17a65c07ec07db.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-teardown/4505397e-9563-43c7-a995-c742f24c8e91/subagents/agent-a818be651471b549b.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-teardown/4505397e-9563-43c7-a995-c742f24c8e91/subagents/agent-a92358ac0ca08bd3a.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-teardown/4505397e-9563-43c7-a995-c742f24c8e91/subagents/agent-a92358ac0ca08bd3a.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-teardown/4505397e-9563-43c7-a995-c742f24c8e91/subagents/agent-a58181fb7d27569c5.jsonl"
   ]
 }

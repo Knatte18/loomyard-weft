@@ -1,10 +1,10 @@
 # Card 9 — teardown-lock-rule
 
 **Create:**
-- `plan:internal/fabriccore#DetachedPushFacts` -> `type DetachedPushFacts struct`
-- `plan:internal/fabriccore#DetachedPushSkip` -> `func DetachedPushSkip(facts DetachedPushFacts) string`
-- `plan:internal/fabriccore#TeardownLockRefusal` -> `func TeardownLockRefusal(slug string, try bool, rerun string) string`
-- `plan:internal/fabriccore_test#TestTeardownLockRules` -> `func TestTeardownLockRules(t *testing.T)`
+- `internal/fabriccore#DetachedPushFacts`
+- `internal/fabriccore#DetachedPushSkip`
+- `internal/fabriccore#TeardownLockRefusal`
+- `internal/fabriccore_test#TestTeardownLockRules`
 
 **Edit:**
 - `internal/fabricengine#DetachedPush`
