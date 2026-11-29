@@ -921,7 +921,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-29)\n\n`gate-run-hygiene` runs gate tier and build shells at nice 10, and its code review found (F1, accepted as unconverged by the arbiter) that this does not reach the operator's desktop:\na nice value orders processes only inside one cgroup, and the gate tree, Chrome, kwin and `xremap` sit in sibling scopes under a cpu-controlled `app.slice`, where only `cpu.weight` divides the CPU.\nSo the typing lag on Neve under gate load stays.\nThe fixer deferred the fix because a CPU-only scope would move an uncapped tier out of its pane scope's memory cap (`reed.pane_memory_max_mib`).\n\n## Idea\n\nStart each tier and build shell in its own `systemd-run --user --scope` with a low `CPUWeight` (such as 1, or `idle`) and the same `MemoryMax` as the pane scope it leaves, so the memory cap still holds;\nkeep the nice value as the fallback where no scope starter is found.\nAgent sessions and lym daemons keep normal weight.\nCheck by hand under gate load that typing in Chrome no longer lags.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-11-29T13:09:54Z",
       "revised": "2026-11-29T14:10:51Z",
       "released": "2026-11-29T14:11:06Z",
