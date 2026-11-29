@@ -1,6 +1,6 @@
 # lym loom validate-plan runs for minutes under load and prints nothing meanwhile
 
-`validate-plan-slow-silent` · Task · bug, loom · starting · Open-Window
+`validate-plan-slow-silent` · Task · bug, loom · starting · Open-IDE
 
 Imported from [issue #305](https://github.com/Knatte18/loomyard/issues/305).
 

@@ -916,7 +916,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #305](https://github.com/Knatte18/loomyard/issues/305).\n\n## What happened\n\nDuring a plan fix round, the first `lym loom validate-plan` run passed in seconds.\nA second run, after small edits to the plan, ran past 600 seconds.\nThree further runs capped at 120 to 300 seconds failed to finish.\nThe machine's load average stood near 30, and one uncapped foreground run then passed.\nThe agent meanwhile bisected its own edits through `lym loom validate-plan --overlay`, though none of them was the cause.\n\n## Why it is abnormal\n\nA check that takes seconds took over ten minutes under load.\nThe verb prints nothing while it runs, so a slow run cannot be told from a hung one without reading `/proc`.\nThe agent spent its time looking for a fault in its own input.\n\n## What to do\n\n- Print progress on stderr, at least the name of the check running once a run passes a few seconds.\n- Find which check scales so badly under load (a subprocess or a build or load of packages is a candidate, not verified) and bound or cache it.\n- Say in the output when a check is waiting on a lock or a subprocess.\n\nProvenance: task `fabric-core-push-origin`; notes `burler-plan-r3.md`.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Open-IDE",
       "created": "2026-11-28T21:36:29Z",
       "revised": "2026-11-29T06:11:54Z",
       "profile": "light"
