@@ -1,15 +1,22 @@
 {
-  "current_producer": "Motif",
+  "current_producer": "Discussion-Write",
   "state": "running",
   "error": "",
-  "entered_row": "Motif",
   "pause_requested": false,
   "activity": {
-    "now": "Motif",
-    "last": "",
+    "now": "Discussion-Write",
+    "last": "Motif → done",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Motif",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-11-29T08:55:41Z",
+      "started_at": "2026-11-29T08:55:41Z"
+    }
+  ],
   "product": {
     "slug": "weaver-bench-revised-b3",
     "parent": "weaver-bench-revised",
