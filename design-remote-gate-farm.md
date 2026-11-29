@@ -1,6 +1,6 @@
 # Gate runs on a LAN machine: Septim takes gate slots through a farm server in WSL2
 
-`remote-gate-farm` · Task · sketch, gate, process, hibernate, slack · running · Raddle-File
+`remote-gate-farm` · Task · sketch, gate, process, hibernate, slack · done
 
 Decision record: [Sketch](decision-remote-gate-farm.md)
 
