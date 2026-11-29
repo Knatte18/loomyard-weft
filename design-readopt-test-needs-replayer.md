@@ -1,6 +1,6 @@
 # Flaky test: battencli landed-pair readopt subtest depends on another test registering the Bolt replayer
 
-`readopt-test-needs-replayer` · Task · bug, batten, testkit
+`readopt-test-needs-replayer` · Task · bug, batten, testkit · starting · Worktree-Create
 
 Imported from [issue #310](https://github.com/Knatte18/loomyard/issues/310).
 
