@@ -1,6 +1,6 @@
 # lym loom validate-plan runs for minutes under load and prints nothing meanwhile
 
-`validate-plan-slow-silent` · Task · bug, loom · running · Friction-Reflect
+`validate-plan-slow-silent` · Task · bug, loom · done
 
 Imported from [issue #305](https://github.com/Knatte18/loomyard/issues/305).
 
