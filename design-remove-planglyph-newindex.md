@@ -1,6 +1,6 @@
 # planglyph.NewIndex is reached only by tests: remove it or give it a caller
 
-`remove-planglyph-newindex` · Task · enhancement, quarry, loom · running · Code-Bouncer
+`remove-planglyph-newindex` · Task · enhancement, quarry, loom · running · Code-Burler-Review
 
 ## Seen
 
