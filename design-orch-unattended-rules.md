@@ -1,6 +1,6 @@
 # The orch role texts gain the unattended level's rules and the glossary names the level
 
-`orch-unattended-rules` · Task · feature, orch, heddle · running · Friction-Reflect
+`orch-unattended-rules` · Task · feature, orch, heddle · done
 
 Decision record: [Sketch](decision-orch-unattended-rules.md)
 
