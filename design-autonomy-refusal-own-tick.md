@@ -1,6 +1,6 @@
 # Dobby posts a refused beam.autonomy on its own tick
 
-`autonomy-refusal-own-tick` · Task · bug, dobby · running · Friction-Reflect
+`autonomy-refusal-own-tick` · Task · bug, dobby · done
 
 ## Seen
 
