@@ -14,7 +14,7 @@ The agents stay on the hub's machine (Neve for loomyard, OSL-1046 for work hubs)
 
 - Septim runs a `lym` gate service inside WSL2 (Linux), started at Windows boot and reachable over SSH on the LAN.
 - The gate slot pool gains Septim's slots beside the caller's local ones; a gate call takes a free remote slot first.
-  Send `tier1` and `tier2`; keep `tier0` local, since its short runs gain least.
+  Every tier runs there, `tier0` included (operator, 2026-11-29): the tree is sent anyway, and its transfer took 1.7 s in the first Septim measurement.
 - A gate call sends the worktree, uncommitted edits included, from the hub's machine into a RAM disk (tmpfs) inside Septim's WSL2,
   runs the tier there, streams the `go-json` results back so the caller sees the same report as a local run, and deletes the tree when the run ends.
   No git checkout is made on Septim.
