@@ -1,6 +1,6 @@
 # A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats
 
-`recorded-llm-session-standin` · Task · sketch, testkit · starting · Seed-Child
+`recorded-llm-session-standin` · Task · sketch, testkit · starting · Seed-IDE
 
 Decision record: [Sketch](decision-recorded-llm-session-standin.md)
 
