@@ -1,11 +1,11 @@
 {
-  "current_producer": "Drift-Verify",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Drift-Verify",
-    "last": "Parent-Align → done",
+    "now": "Code-Bouncer",
+    "last": "Drift-Verify → skipped",
     "wait": ""
   },
   "history": [
@@ -251,6 +251,14 @@
       "output": "",
       "at": "2026-11-29T11:40:49Z",
       "started_at": "2026-11-29T11:35:43Z",
+      "block": "Jacquard"
+    },
+    {
+      "producer": "Drift-Verify",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-11-29T11:40:50Z",
+      "reason": "drift.enabled = false",
       "block": "Jacquard"
     }
   ],
