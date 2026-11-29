@@ -22,3 +22,20 @@ For later cards: StaleEntryError is returned as a pointer (use errors.As), with 
 Fresh is nil for a removed entry, and also for a create whose slug is a project (BoardView.Entries holds no projects),
 so tell the cases apart by the message, not by Fresh alone.
 The code is in internal/boardengine/expected.go.
+
+## Batch 03-viewer-page-asset, attempt 1
+
+Card and batch gates pass (commit 7e54e7f4e). The page's browser behaviour has not been run; it is a review check.
+Added a TEMPORARY testOnlyCodeAllowed entry for internal/boardengine.ViewerPage, beside View, BoardRevision and
+Board.Expecting; the batch that wires the server into lym removes all four and the comment.
+Beyond the card: .gitattributes pins internal/boardengine/board.html to eol=lf, so a CRLF checkout cannot change the
+embedded bytes (and with them the CSP hashes).
+What board.html assumes and cards 4 and 5 must match:
+- the launcher's address carries the bare token as the whole fragment (…/#<token>), not key=value;
+- write body: slug is top-level, create's kind is inside fields; release, promote, draft and undraft send no fields;
+- fields: title, brief, body, project are strings, labels and depends_on are arrays; an edit sends only changed
+  fields (possibly {}), and depends_on only when the operator chose to replace the list;
+- project is a project slug, and "" means the root (never "root");
+- a stale refusal is told apart from other refusals by the "entry" key being present, null included;
+- every /api answer, refusals included, must be JSON with a boolean "ok", whatever the HTTP status, or the page retries it;
+- an after= value may be empty (no board.json); the page waits 1s between polls that bring nothing new.
