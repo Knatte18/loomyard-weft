@@ -92,6 +92,14 @@ Rationale: appendHistory in internal/shedengine/run.go skips an empty outcome an
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F1 (class decision, severity MEDIUM, open in rounds 2)
+  - F2 (class decision, severity LOW, open in rounds 2)
+  - every-covered-stop-counts-as-hand-back (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D4: a test pins that the dobby resumes a run handed back for a pause once that pause lifts, matched by the pause entry's scope,
