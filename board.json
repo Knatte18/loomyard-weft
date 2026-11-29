@@ -1274,6 +1274,24 @@
       "body": "Seen while updating the opening of `docs/overview.md` and the `lym loom --help` text, and left as they are:\n\n- The execution-stack section of `docs/overview.md` says shuttle runs Claude and that another engine is no priority, while Codex is a registered engine.\n- `lym loom run --help` lists the rows that spawn an agent and leaves out `Webster`.\n- `lym --help` calls `lym` the CLI for a task tracker.\n- Comments in `internal/loomcli` and `internal/shedrecipe` still name a `Publish` row.\n",
       "created": "2026-11-29T14:13:58Z",
       "revised": "2026-11-29T14:13:58Z"
+    },
+    {
+      "id": 1908,
+      "handle": "B1",
+      "slug": "overview-pane-cpu",
+      "title": "lym batten overview uses about 29% of a core while it runs",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "batten"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-11-29, Neve)\n\nThe prime window's `lym batten overview` (pid 3189, up 5 days 19 hours) shows 28.9% CPU in `ps`, an average over its whole life, while eight runs are in flight.\n`internal/statuspane/pane.go` polls the frame every 1 to 8 seconds (`initialWait`, `maxWait`).\nEach frame in `internal/battencli/overview.go` builds everything again:\nevery run's shed status, the dobby view, the orch states and the beam parents.\nNothing in the frame source caches work between polls when nothing has changed.\n\n## Idea\n\nProfile one overview process under load, with `pprof` or a CPU profile written on a signal, to find the hot reads.\nThen cache each input by the mtime of its file, or watch the files with `internal/fswatch`, so a poll where nothing changed costs almost nothing.\n",
+      "created": "2026-11-29T14:21:42Z",
+      "revised": "2026-11-29T14:21:42Z"
     }
   ],
   "prime_owner": "neve",
