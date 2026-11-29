@@ -1,29 +1,26 @@
-# Dobby posts a refused beam.autonomy when it lists the run
+# Dobby posts a refused beam.autonomy when it lists its runs
 
-A dobby told its orch of a run's refused `beam.autonomy` value only while it built one of its own stamped mails about that run: a gate-hold notice, a run notice or a watch line.
-The halt notices loom and batten post themselves stamp through `hubgeom.Autonomy`, which drops the refusal.
-So under `beam.run_watch` off, a run whose halts come only from loom or batten was stamped `false` and its mistyped level was never reported.
+A refused (mistyped) `beam.autonomy` value reached the orch only when the dobby built one of its own stamped mails about the run.
+The halt notices from `NotifyParentHalt` and `NotifyRunFromHalt` stamp `false` and drop the refusal.
+So with `beam.run_watch` off, a run whose halts came only through those notices was stamped `false` and nobody was told why.
 
-## What changes
-
-- `hubDobbyDepsStarting`'s `Runs` seam reads each listed run's level through `runAutonomyStamps` after `battencli.DobbyRuns` returns.
-  The dobby's scheduling step calls that seam on every tick, so each listed run's value is checked whether or not a mail about it goes out.
-- `runAutonomyStamps` gains `level`, the read-and-tell half of `stamp`, which `stamp` now calls.
-  The refusal still posts once per episode, and a successful read still ends the episode, so a tick-by-tick read adds no repeat mails.
-- The `beamcli` package doc states the listing read.
+The dobby now reads the level of every run it lists, whether or not it sends a mail about that run, and posts a refusal to its orch.
+The listing reads and the stamped mails share one `runAutonomyStamps`, so a refusal is still posted once per episode.
 
 ## Design decisions
 
-- The check sits in the beamcli wiring of the `Runs` seam rather than a new `dobbyengine` seam.
-  The episode state and the post already live in `runAutonomyStamps` there, and every tick already lists the runs, so the engine needs no new step.
-- Every listed run is read, a done one included, as each listed run is the scope asked for.
-  A done run is cleared soon after, and its episode then posts nothing more.
+- The read sits in the `Runs` seam of `hubDobbyDepsStarting`, so every caller of that seam checks the values, scheduling ticks and heartbeats included.
+  Only runs that `battencli.DobbyRuns` returns are checked.
+- A refusal post that fails is still retried on the run's next refused read, so it reaches an orch that starts later.
+  Because that read now happens on each listing, a post that keeps failing logs one warning and then logs at debug level,
+  until a post or a successful read of the run ends the failure episode (`failedPosts`).
+- The post is synchronous inside the listing.
 
-## Tests
+## To check by hand
 
-- `TestHubDobbyDeps_RunListingPostsARefusedAutonomy` lists one run whose `beam.yaml` holds `autonomy: maybe` over a real hub and in-process creel daemon, and asserts the prime's dobby posts the refusal with no other mail.
-  It fails before the fix, since the listing posted nothing.
-- The existing stamp test now shares its hub setup, value writer and creel log read with the new test through file-level helpers, and asserts the same mails.
+- That a refusal post which keeps failing warns only once per failure episode and not on every scheduling tick,
+  in `runAutonomyStamps.tellRefusal` (`internal/beamcli/dobbydeps.go`), reached from the `Runs` seam.
+  No test in the diff asserts this.
 
 ## Merge danger
 
