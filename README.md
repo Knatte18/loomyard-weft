@@ -101,7 +101,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T15 | `draft` **The closed area's AppArmor fallback barrier, built only when the OSL-1046 probe fails** | [`area-apparmor-barrier`](design-area-apparmor-barrier.md)<br>[Sketch](decision-area-apparmor-barrier.md) | darn · solid | T14 |  | 2d<br>2d | process |
 | T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T15 |  | 2d<br>14h | termwindow, hibernate, batten, ide, deploy, reed |
 
-## [P0 Root: entries under no project](project-root.md) (18)
+## [P0 Root: entries under no project](project-root.md) (20)
 
 Owner `neve`
 
@@ -139,13 +139,14 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | R1 |  | **Read the Septim gate farm study and decide each mode** | [`septim-farm-followup`](design-septim-farm-followup.md) | 15h<br>15h | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) | 11d<br>11d | shuttle |
 
-### Bugs (1)
+### Bugs (2)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) | 21m<br>0m | webster |
+| B2 |  | **TestRemove_UnreachableOriginFailsClosed doc comment says the worktrees stay while the test asserts they are gone** | [`unreachable-origin-test-doc`](design-unreachable-origin-test-doc.md) | 0m<br>0m | fabric, testkit |
 
-### Enhancements (7)
+### Enhancements (8)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -156,6 +157,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 21h<br>17h | weaver, shed |
 | E6 |  | **planglyph.NewIndex is reached only by tests: remove it or give it a caller**<br>• The upkeep dead-code check fails on planglyph.NewIndex | [`remove-planglyph-newindex`](design-remove-planglyph-newindex.md) |  | 0m<br>0m | quarry, loom |
 | E7 |  | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | T38 | 11h<br>11h | dobby, config, orch, heddle |
+| E8 |  | **No test pins that pushOwedTagsByRule keeps the transport error chain of a failed origin read** | [`owed-tags-error-chain-test`](design-owed-tags-error-chain-test.md) |  | 0m<br>0m | fabric, testkit |
 
 ### Features (3)
 
