@@ -41,7 +41,7 @@ Six forks reviewed the record; their reports are in the `support-log.lens-*.md` 
 - ENOSPC mid-run gives a false red — walkthrough: fixed in D12 and D17, a low-free-space flag makes it no verdict.
 - Trim never runs under steady load; binaries and logs untrimmed — interactions F2 and F3, walkthrough, bound-breaker 9: fixed in D13, one bound, grants held back until a trim.
 - No-verdict records skew the median; narrow runs bias the farm's median — interactions F4, bound-breaker 4: fixed in D15, records of the same gate key that reached a verdict.
-- Local "waiters ahead" undefined; farm holders' medians unknown to a second caller — interactions F8 and F9, walkthrough, bound-breaker 10, leanness aside: fixed in D15, Wait records locally and caller-sent run times on the farm.
+- Local "waiters ahead" undefined; farm holders' medians unknown to a second caller — interactions F8 and F9, walkthrough, bound-breaker 10, leanness aside: fixed in D15, the pool's priority tickets locally and caller-sent run times on the farm.
 - Move between queues races a grant — bound-breaker 10: fixed in D14, a late grant is released.
 - Priority ticket and Wait record for a farm-queued call — existing-paths 6: fixed in D14.
 - `chooseCap` misreads mixed-host records — existing-paths 4: fixed in D15, the longer host figure.
@@ -51,12 +51,12 @@ Six forks reviewed the record; their reports are in the `support-log.lens-*.md` 
 - Head-of-line blocking and heartbeat behind large frames — bound-breaker 7, walkthrough D2: fixed in D3, 64 KiB frames and an 8 MiB per-run buffer.
 - Token bound too narrow without frame integrity — bound-breaker 8: fixed in D5, a per-frame MAC; confidentiality bound named as the closed network.
 - Shipped runner may not start on Septim's glibc — bound-breaker 1: fixed in D7, the probe before a self-update swap.
-- Ambient capability step unstated — walkthrough, bound-breaker: fixed in D11.
+- Ambient capability step unstated — walkthrough, bound-breaker: fixed in D11, which now needs no capability: the root server creates the namespaces and the runner drops to the run user.
 - tmux socket path length — interactions F7: fixed in D10, short root and run names.
-- One token for several dial addresses — walkthrough D4: fixed in D2 and D3, a token per pairing.
+- One token for several dial addresses — walkthrough D4: fixed in D2 and D3, one token per hub, one pairing per hub on the farm, and the candidate addresses carried in the pairing.
 - Batch guard step's host unstated — walkthrough: fixed in Scope, it stays local.
 - `info/exclude` patterns not sent — bound-breaker 14: fixed in D10.
-- Two hubs on one port — bound-breaker 15: fixed in D4, the bind failure is shown in status.
+- Two hubs on one port — bound-breaker 15: fixed in D4, the bind failure is shown in status, and in D6, pair picks a free port.
 - `RLIMIT_CORE` only on the runner — bound-breaker 13: fixed in D11, the server too.
 - `wsl-crashes` cited as fact — bound-breaker 12: fixed in D11, cited as the study's unverified claim.
 - `git init` against "no checkout" — board-scope 1: fixed in D10, the repository holds no history or object of the caller's.
@@ -90,6 +90,9 @@ The lenses reviewed the first draft, before the parent decision of turn 4 and th
 - **Queue on both machines and drop the loser (the study).** Takes whichever slot frees first, not the machine expected to finish first, which the operator asked for.
 - **A per-run empty build cache or a dependency-only cache.** The operator allowed a kept RAM cache inside WSL2.
 - **rsync deltas into a kept per-worktree directory.** Keeps code between runs and saves little against a 1.5 s full send.
+- **A shortcut target that carries the pairing.** The shortcut dialog's Target field was taken to hold 260 characters (Windows' `MAX_PATH`), unverified, since Neve has no Windows to check it on.
+  A loader target that carried the token, a start script's digest and three candidates and fetched the script over `/dev/tcp` measured 376 characters, and about 280 with one candidate, a truncated digest and a base64 token, so the pairing cannot travel in the target.
+- **Refusing a start while the `WSLInterop` binfmt entry exists.** WSL2 may register it for the whole VM whatever the distro sets, so a Septim set up as D19 says could never start the farm; D9 reads `wsl.conf` instead.
 
 ## Review rounds
 
@@ -105,7 +108,7 @@ _No rounds yet._
 - How does the farm find the caller with no address typed? Auto-pick on the parent decision: candidates in the pairing command, refreshed on each connect (D2, D3).
 - How does the first server binary reach a base distro? Auto-pick: the pairing snippet fetches it from the listener over bash's `/dev/tcp` (D2).
 - How are OS packages provisioned? Auto-pick on the parent decision: the farm installs them with apt as root at the caller's request (D8); told to the parent in #3833.
-- How is "no network reach beyond the caller" ensured? Auto-pick: a loopback-only user and network namespace per run; a farm that cannot create one serves nothing (D11).
+- How is "no network reach beyond the caller" ensured? Auto-pick: a loopback-only network namespace per run, with its own PID and mount namespaces; a farm that cannot create them serves nothing (D11).
 - How are crash dumps kept off Windows? Auto-pick: `RLIMIT_CORE` 1, which the kernel honours for a piped dump (D11).
 - How does a tree without a checkout pass the stray-file check and git-using tests? Auto-pick: `git init` with no commit in the run directory (D10).
 - How are modules supplied for a run? Auto-pick: the caller sends missing `cache/download` entries; the farm uses them as a file proxy (D13).
@@ -115,3 +118,4 @@ _No rounds yet._
 - Is the toolchain provisioned? Resolved by the parent decision: yes, from the caller (D8).
 - Is the Septim trial in this run? Auto-pick: no, filed as a board note, since only the operator starts the farm (D21).
 - Does the task add a glossary term? Auto-pick: yes, farm (D20).
+- How does the pairing reach Septim when no shortcut target holds it? Parent decision (#3875): one command pasted once writes a root-only start script and creates the shortcut with a short fixed target (D2); PowerShell runs it, since interop is off inside WSL2.
