@@ -54,3 +54,18 @@ Beyond card 4's text, for review:
 - release/draft/undraft of an entry the view no longer lists go through the write section, which refuses a
   removed entry in its own words without writing; Board.GetTask tells a project apart there.
 Unknown request keys are refused by an explicit key list, since DisallowUnknownFields is barred by a guard.
+
+## Batch 05-board-server-lifecycle, attempt 1
+
+Card and batch gates pass (commit d82ec4a52). The Windows files pass a GOOS=windows vet; their test has not run.
+The card gate's comment lint failed once and its cold fixer rewrapped comments only.
+Beyond card 5's targets: boardengine.BoardFileName (view.go) is new, so the watch names board.json without a second literal.
+For card 6:
+- Options.Watch has fswatch.Watch's own signature, so pass fswatch.Watch; Now is time.Now and After is time.After;
+- LockWait, IdleBound and PollBound have no defaults: the plan gives 5s and 30m, and PollBound must be under a minute
+  (no value is set anywhere yet);
+- Options.Log must append to Paths.Log (Run truncates that file, then writes the pid line through Log);
+- ReadState returns (State, bool, error), Probe(port, token) error has its own 5s timeout,
+  WriteLauncher(paths, port, token) returns the launcher path.
+The temporary testOnlyCodeAllowed entries are unchanged; boardserve is still imported by no main, and none was added.
+docs/overview.md's line for internal/boardserve still describes the HTTP handler alone.
