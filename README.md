@@ -107,7 +107,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **A placement child under next never settles its window, which stays where KWin opened it** | [`place-window-child-never-settles`](design-place-window-child-never-settles.md) | darn · light | Darn-Write | neve | 1h<br>1h | termwindow, desktop |
 | T4 | **Bench the revised Weaver, one card per batch on Haiku, against Webster**<br>• A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder | [`weaver-bench-revised`](design-weaver-bench-revised.md) | darn · docs | Darn-Write | neve | 15h<br>13h | weaver, webster |
-| T6 | **Remote teardown tests: a true doc comment and a pinned transport error chain** | [`remote-teardown-test-gaps`](design-remote-teardown-test-gaps.md) | darn · light | Code-Bouncer | neve | 2h<br>1h | fabric, testkit |
+| T6 | **Remote teardown tests: a true doc comment and a pinned transport error chain** | [`remote-teardown-test-gaps`](design-remote-teardown-test-gaps.md) | darn · light | Code-Burler-Review | neve | 2h<br>1h | fabric, testkit |
 | T19 | **Measure gate tier1 and tier2 on Septim against Neve** | [`septim-gate-measure`](design-septim-gate-measure.md) | darn · docs | Darn-Write | neve | 17m<br>17m | gate |
 
 ### Ready (6)
