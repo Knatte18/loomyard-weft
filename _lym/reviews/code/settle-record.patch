@@ -1,0 +1,2638 @@
+diff --git a/contracts/specs/implementer-spec.md b/contracts/specs/implementer-spec.md
+index e486935d5..f64366307 100644
+--- a/contracts/specs/implementer-spec.md
++++ b/contracts/specs/implementer-spec.md
+@@ -30,8 +30,9 @@ A run whose two implementers both hold begun batches is refused, and the refusal
+ 
+ How the cards are grouped into units of work is the implementer's own call, configured by the implementer's own config:
+ each names a `batcher.yaml` profile under its `batch_profile` key, `webster.batch_profile` and `weaver.batch_profile`.
+-Webster's template names the `wide` cost profile, and weaver's names `identity`, one card per batch,
+-which weaver forms from the cards that remain.
++Webster's template names the `wide` cost profile, and weaver's names `dag`,
++which groups cards that touch the same code, out of plan order where no card dependency forbids it,
++and which weaver forms from the cards that remain outside a begun batch.
+ The plan writer writes a flat plan and never groups its cards.
+ 
+ ## Out
+diff --git a/contracts/stencils/weaver/weaver-template-batch.md b/contracts/stencils/weaver/weaver-template-batch.md
+index 09ff1d772..26239e336 100644
+--- a/contracts/stencils/weaver/weaver-template-batch.md
++++ b/contracts/stencils/weaver/weaver-template-batch.md
+@@ -1,9 +1,11 @@
+ <!-- This is the whole prompt of one Weaver batch attempt, a cold strand with no master session behind it.
+      RenderBatchPrompt (internal/weaverengine/render.go) reads it through stencilstore and fills it from the batch.
+      The strand inherits nothing: no plan framing, no constraints, no code, and no earlier attempt's context.
+-     Its required markers are {{.cards}}, {{.batch_gate}}, {{.decision_record}}, {{.journal}}, {{.report_path}},
+-     {{.failure_digest}}, {{.uncommitted_paths}}, {{.gate_tiers}}, {{.rename_tools}} and edit_directive.
+-     failure_digest and uncommitted_paths render as `none` on a first attempt and a clean tree.
++     Go renders into it the slice of the plan and the run's records the batch's cards need, so the strand reads no whole file of them.
++     Its required markers are {{.cards}}, {{.batch_gate}}, {{.journal}}, {{.shared_decisions}}, {{.rename_mechanic}},
++     {{.used_cards}}, {{.decisions}}, {{.decision_record}}, {{.report_path}}, {{.failure_digest}}, {{.uncommitted_paths}},
++     {{.gate_tiers}}, {{.rename_tools}} and edit_directive.
++     Every required marker but the paths renders as `none` when it has nothing to say.
+      parent_directive, pattern_directive and friction_directive are optional and render as nothing when inactive.
+      There are no {{if}} or {{range}} conditionals in this file. -->
+ 
+@@ -18,14 +20,41 @@ Your job is to implement the cards below, commit your work on the task branch an
+ {{.edit_directive}}
+ {{.pattern_directive}}
+ {{.friction_directive}}
+-## Orient yourself before you touch anything
++## What this prompt already carries
+ 
+-1. Read the run journal at `{{.journal}}` in full, when it exists.
+-   It holds what earlier batches and earlier attempts of this batch struggled with and what later batches must keep in mind.
+-2. Read `_lym/plan/00-overview.md` in full: the task framing, the Card Index, `## Shared Decisions` and `## Rename mechanic`.
+-3. Read the `pattern/` background files the constraints section above points at, when that section is present, choosing those that touch what your cards change.
+-4. Read the decision record at `{{.decision_record}}`, when it exists.
+-   Where it differs from a card, the decision wins inside your cards' targets.
++Weaver rendered into this prompt what your cards need from the plan and the run's records:
++the run journal, the plan's Shared Decisions and Rename mechanic, the Card Index entries of the cards yours use,
++the decisions your cards cite, and each card's own text further down.
++Never read `_lym/plan/00-overview.md`, a card file or the run journal yourself: what you need of them is here.
++Read the decision record at `{{.decision_record}}` only when a card and a decision below seem to conflict;
++where it differs from a card, the decision wins inside your cards' targets.
++Read a `pattern/` background file the constraints section above points at only when your cards change what it governs.
++
++### The run journal
++
++{{.journal}}
++
++It holds what earlier batches and earlier attempts of this batch struggled with and what later batches must keep in mind.
++Its `Reads:` lists name the files and spans earlier batches found their cards needed and what each holds:
++read a listed span directly instead of searching for it.
++
++### Shared Decisions
++
++{{.shared_decisions}}
++
++### Rename mechanic
++
++{{.rename_mechanic}}
++
++### The cards your cards use
++
++{{.used_cards}}
++
++These are earlier or later cards whose targets your cards list under `**Uses:**`, as the Card Index names them.
++
++### Decisions your cards cite
++
++{{.decisions}}
+ 
+ The code your cards need you read per card, as the steps below say, not as an up-front step.
+ 
+@@ -50,10 +79,11 @@ Leave no uncommitted path behind when you finish.
+ 
+ For each card above, in the order listed:
+ 
+-1. Read the card file.
++1. Read the card's text, fenced under its pointer.
+    It is your whole instruction for that card.
+-   When its `**Intent:**` field is empty, fall back to that card's one-line intent in the Card Index of `_lym/plan/00-overview.md`.
+-2. Read every file the card's target list and its `**Uses:**` list name, before you edit anything.
++   When its `**Intent:**` field is empty, fall back to the one-line intent of its Card Index entry.
++2. Read every file the card's target list and its `**Uses:**` list name, before you edit anything,
++   starting from a span the journal's `Reads:` lists names.
+    A card names its targets under type labels and what it reads under `**Uses:**`.
+ 3. Make exactly the changes the card describes, in exactly the targets its type labels name.
+    The plan's glyph names are the contract: keep every name a card gives a symbol and rename nothing the plan does not declare.
+@@ -63,6 +93,9 @@ For each card above, in the order listed:
+ {{.rename_tools}}
+ 
+ 4. Run each step of the card's gate above as its own foreground Bash call, in order, and fix every failure before you go on.
++   When the card carries a `**Verify:**` line, run `lym gate card-verify <card id>` once, as its own foreground Bash call,
++   with the card id its card gate's `--card` names, and fix what it reports;
++   the call runs the line itself, so never run the line as a Bash call of your own.
+ 5. Commit the card with normal git from your working directory, one commit per card, with the subject `N: <name>`, the card's own number and heading name.
+    Never commit a path under `_lym`.
+ 6. A fix you make after a card's commit lands as a new commit on top, with the card's subject followed by ` (fix)`.
+@@ -89,9 +122,10 @@ The hub's tiers and gate lists follow:
+ {{.batch_gate}}
+ 
+ Run it once after the last card's commit, as a foreground Bash call, and fix what it reports.
+-It runs the packages that depend on the cards' packages and the repository's `//lym:guard` tests, which the card gates leave out, so a failure there may name a file no card lists.
+-A call that ends with `--main-packages` also runs the module's main packages, which the plan-level verify runs next.
++It runs every card's own packages together, so a later card's change that breaks an earlier card's tests shows there.
+ A failure in them is yours to fix even when an earlier batch caused it.
++The packages that depend on your cards' packages, the repository's guard tests and the main packages are not yours to run:
++the plan-level verify runs them once, after the last batch.
+ A gate call that exits with code `75` and answers `done: false` is not a failure: run the same command again.
+ 
+ ## External tools and processes
+@@ -120,11 +154,18 @@ renames:
+     reason: <one line: the symbol the planned name collides with, or the language or lint rule it breaks>
+ journal: |
+   <what this batch struggled with, and what later batches must keep in mind>
++reads:
++  - path: <a worktree-relative file your cards needed>
++    lines: <the span, such as 120-180; omitted for the whole file>
++    holds: <one line on what the span holds>
+ ```
+ 
+ - `status` is `OK` when every card is committed and every gate call, the batch gate included, passed.
+   It is `FAILED` when a gate still fails after your own fixes, and `NEEDS_PARENT` when you stopped on a step only your parent can take.
+ - `renames` lists every rename the plan does not declare, and is omitted when you made none.
+ - `journal` is read by the batches after yours, so keep it short and concrete, and omit it when there is nothing to carry forward.
++- `reads` lists the files and spans your cards needed, each with what it holds, so a later batch reads the span directly
++  instead of searching and reading whole files again.
++  Name the span you used, not every file you opened, and omit `reads` when your cards needed no existing code.
+ 
+ Writing the report ends your work: end your turn right after it.
+diff --git a/docs/overview.md b/docs/overview.md
+index 282e02b51..4763438a8 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -771,7 +771,7 @@ User-facing modules each get one `lym <module>` namespace:
+   bracket verbs (`begin-batch`/`record-batch`) drive each in-session fork (Master ends its turn while a backgrounded fork works and records the batch on the fork's completion notification, shuttle reading that turn end as waiting rather than done),
+   and a model escalation (recovery after a stuck/report-less fork) spawns a cold strand.
+   Consumes the flat card-list plan (pinned in the plan-format blocks `contracts/stencils/loom/loom-block-plan-*.md`, which `contracts/stencils/loom/loom-template-plan.md`, the Plan producer's own stencil, includes) via its own sole parser, `internal/planparser`.
+-  It groups cards into execution batches via `internal/batcher`, a separate registry module webster consumes (the `batcher.profiles` entry `webster.batch_profile` names, the `wide` cost profile by default), then runs those batches in card order, refusing a backward dependency derived from the cards' own `Targets`/`Uses` refs.
++  It groups cards into execution batches via `internal/batcher`, a separate registry module webster consumes (the `batcher.profiles` entry `webster.batch_profile` names, the `wide` cost profile by default), then runs those batches in the order the batchifier returns them, refusing a backward dependency derived from the cards' own `Targets`/`Uses` refs.
+   It records the partition in `state.json` at first init.
+   The run-plan part of `state.json` and the batch machinery around it (report contract, plan fingerprint and conflict refusal, post-batch checks, suspect-path checks, digest, card gates, report await and verify-failure record) live in `internal/runplan`, which webster's `State` embeds and which names webster's way forward in each refusal only through what webster passes it.
+   It also carries the plan's `## verify:` command as a must-pass gate on Merriam's strand:
+@@ -1034,8 +1034,9 @@ User-facing modules each get one `lym <module>` namespace:
+   ✅ Implemented.
+ - **batcher** — the batchifier registry that groups a plan's flat card list into an implementer's execution batches.
+   The named `batcher.profiles` define the groupings, and each implementer picks one in its own config:
+-  `webster.batch_profile` defaults to `wide`, the cost batchifier, and `weaver.batch_profile` to `identity`, one card per batch;
+-  an empty value resolves to identity.
++  `webster.batch_profile` defaults to `wide`, the cost batchifier, and `weaver.batch_profile` to `dag`,
++  the dependency-graph batchifier, which groups cards that share code within a budget per cold session;
++  an empty value resolves to identity, one card per batch.
+   It is its own standalone configreg module, separate from webster's (`internal/batcher`).
+   ✅ Implemented.
+ - **stencil** — the operator surface over the hub's producer-prompt stencils:
+diff --git a/internal/batcher/batcher.go b/internal/batcher/batcher.go
+index b0e45295c..ce5cd4ae8 100644
+--- a/internal/batcher/batcher.go
++++ b/internal/batcher/batcher.go
+@@ -22,7 +22,9 @@ type Batch struct {
+ 
+ // Batcher groups a plan's flat card list into Batches.
+ type Batcher interface {
+-	// Batch groups cards, a contiguous run of plan.Cards, into an ordered list of Batches in card order.
++	// Batch groups cards, given in plan card order, into an ordered list of Batches.
++	// No card runs in an earlier batch than a card it depends on, and each batch keeps card order.
++	// A batchifier that groups only adjacent cards also returns its batches in card order.
+ 	// plan carries the glyph language the estimator maps refs to files with.
+ 	// sizes reads the worktree facts it weighs.
+ 	// before is the number of batches the run executes ahead of cards[0],
+diff --git a/internal/batcher/boundary.go b/internal/batcher/boundary.go
+index c3cab8c72..82e10fdec 100644
+--- a/internal/batcher/boundary.go
++++ b/internal/batcher/boundary.go
+@@ -30,13 +30,7 @@ func renameBoundaries(plan *planparser.Plan, cards []planparser.Card) []int {
+ 		targets := cardTargets(card)
+ 		resigned := csharpResignTargets(plan, card)
+ 		for j := i + 1; j < len(cards) && boundaries[i] == len(cards); j++ {
+-			for _, cover := range planparser.CardCovers(cards[j]) {
+-				if coversAny(plan, cover, targets) {
+-					boundaries[i] = j
+-					break
+-				}
+-			}
+-			if boundaries[i] == len(cards) && namesAny(cards[j], resigned) {
++			if conflictsWithEarlier(plan, cards[j], targets, resigned) {
+ 				boundaries[i] = j
+ 			}
+ 		}
+@@ -44,6 +38,17 @@ func renameBoundaries(plan *planparser.Plan, cards []planparser.Card) []int {
+ 	return boundaries
+ }
+ 
++// conflictsWithEarlier reports whether later covers one of an earlier card's targets or names a C# member it re-signs.
++// targets and resigned are the earlier card's cardTargets and csharpResignTargets.
++func conflictsWithEarlier(plan *planparser.Plan, later planparser.Card, targets, resigned []string) bool {
++	for _, cover := range planparser.CardCovers(later) {
++		if coversAny(plan, cover, targets) {
++			return true
++		}
++	}
++	return namesAny(later, resigned)
++}
++
+ // csharpResignTargets returns the re-sign targets in card's Edit groups that plan's alphabet parses as C# glyphs.
+ // Each target is kept as the card spells it.
+ func csharpResignTargets(plan *planparser.Plan, card planparser.Card) []string {
+diff --git a/internal/batcher/config_test.go b/internal/batcher/config_test.go
+index b9bc68c29..847772459 100644
+--- a/internal/batcher/config_test.go
++++ b/internal/batcher/config_test.go
+@@ -138,6 +138,19 @@ func TestNamed(t *testing.T) {
+ 			profile:  "cautious",
+ 			wantName: "cautious",
+ 		},
++		{
++			name:     "templateDagProfileResolvesByName",
++			profile:  "dag",
++			wantName: "dag",
++		},
++		{
++			name: "dagProfileMissingBudgetErrors",
++			seed: func(t *testing.T, baseDir string) {
++				seedConfig(t, baseDir, "batcher", "profiles:\n  mine:\n    batchifier: dag\n    max_cards: 6\n")
++			},
++			profile:     "mine",
++			wantErrWith: []string{"batcher.yaml", "mine", "budget", "is missing"},
++		},
+ 		{
+ 			name: "noSuchProfileNamesTheChooser",
+ 			seed: func(t *testing.T, baseDir string) {
+@@ -375,12 +388,12 @@ func TestLoadProfiles(t *testing.T) {
+ 	}{
+ 		{
+ 			name:      "templateBuildsItsProfiles",
+-			wantBuilt: map[string]string{"cautious": "cautious", "identity": "identity", "wide": "wide"},
++			wantBuilt: map[string]string{"cautious": "cautious", "dag": "dag", "identity": "identity", "wide": "wide"},
+ 		},
+ 		{
+ 			name:      "operatorProfileJoinsTheTemplates",
+ 			config:    "profiles:\n  mine:\n    batchifier: identity\n",
+-			wantBuilt: map[string]string{"cautious": "cautious", "identity": "identity", "mine": "identity", "wide": "wide"},
++			wantBuilt: map[string]string{"cautious": "cautious", "dag": "dag", "identity": "identity", "mine": "identity", "wide": "wide"},
+ 		},
+ 		{
+ 			name:        "profileNoImplementerNamesStillRefuses",
+diff --git a/internal/batcher/dag.go b/internal/batcher/dag.go
+new file mode 100644
+index 000000000..3dbb56bc5
+--- /dev/null
++++ b/internal/batcher/dag.go
+@@ -0,0 +1,348 @@
++// dag.go implements dagBatcher, the dependency-graph batcher.
++// It groups cards that are not adjacent in the plan when no dependency edge is broken,
++// and it prefers cards that touch the same files or packages so a batch reads that code once.
++
++package batcher
++
++import (
++	"fmt"
++	"slices"
++	"sort"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/quarry/glyph"
++)
++
++// dagBatcher batches cards by dependency order and shared code rather than by plan adjacency.
++type dagBatcher struct {
++	name   string
++	params CostParams
++}
++
++// NewDAG returns a dependency-graph batcher that reports name as its profile name.
++// It is for an implementer whose every batch is a cold session,
++// so a batch's start context does not depend on its neighbours.
++// A card whose own estimated peak context exceeds the budget runs alone, so no input leaves the grouping infeasible.
++func NewDAG(name string, p CostParams) Batcher {
++	return dagBatcher{name: name, params: p}
++}
++
++// Name reports the profile name this batchifier was built under.
++func (b dagBatcher) Name() string {
++	return b.name
++}
++
++// unplaced marks a card no batch holds yet.
++const unplaced = -1
++
++// Batch groups cards, given in plan order, into batches that respect the card dependency graph.
++// A later card depends on an earlier one when any of these holds:
++// it uses a ref the earlier card targets;
++// the earlier card uses a ref it targets;
++// both target one ref;
++// it holds a Delete or Rename group;
++// it covers one of the earlier card's targets;
++// or it names a C# member the earlier card re-signs.
++// Two equal refs are shared.
++// So are two members when one's chain holds the other's.
++// So is a member with a file or package ref that covers it.
++// Whether a shared ref makes a dependency follows planparser.DependencyEdge.
++// Every edge runs from the earlier card to the later one, so the graph is acyclic and plan order is one valid order.
++//
++// The result holds every input card exactly once.
++// No card lands in an earlier batch than a card it depends on,
++// and a card never shares a batch with one it covers or whose C# re-sign it names.
++// Cards inside a batch keep plan order, so each dependency precedes its dependant.
++// Batches come in the order they were formed.
++// The k-th batch is the fork at position before + k, priced with base.
++//
++// Each batch opens with the first unplaced card whose dependencies are all placed.
++// It then takes the card sharing the most files and directories with the batch, lowest plan index on a tie.
++// A card's files are those its targets and Uses name, and its directories are those of its targets.
++// A card with nothing in common still joins when it fits.
++// A batch of two or more cards holds at most MaxCards cards and keeps its estimated peak within Budget,
++// so a card whose own peak exceeds Budget runs alone, and nothing halts or warns.
++// Each returned Batch carries the profile name, its estimated peak at its own position, and the Breakdown behind it.
++func (b dagBatcher) Batch(plan *planparser.Plan, cards []planparser.Card, sizes SizeSource, before int, base StartBase) ([]Batch, error) {
++	w := b.params.Weights
++	loads := make([]cardLoad, len(cards))
++	for i, card := range cards {
++		load, err := loadCard(plan, card, sizes, w)
++		if err != nil {
++			return nil, fmt.Errorf("dag batcher %q: estimate card %d: %w", b.name, card.Number, err)
++		}
++		loads[i] = load
++	}
++	graph := buildCardGraph(plan, cards)
++	footprints := make([]map[string]bool, len(cards))
++	for i, card := range cards {
++		footprints[i] = cardFootprint(plan, card)
++	}
++
++	batchOf := make([]int, len(cards))
++	for i := range batchOf {
++		batchOf[i] = unplaced
++	}
++	var batches []Batch
++	for placed := 0; placed < len(cards); {
++		position := before + len(batches) + 1
++		members := []int{b.openingCard(graph, batchOf)}
++		batchOf[members[0]] = len(batches)
++		footprint := map[string]bool{}
++		for key := range footprints[members[0]] {
++			footprint[key] = true
++		}
++		tooLarge := make([]bool, len(cards))
++
++		for len(members) < b.params.MaxCards {
++			next := bestCandidate(graph, batchOf, tooLarge, members, footprints, footprint)
++			if next == unplaced {
++				break
++			}
++			if b.peakOf(loads, append(members[:len(members):len(members)], next), base, position) > b.params.Budget {
++				tooLarge[next] = true
++				continue
++			}
++			members = append(members, next)
++			batchOf[next] = len(batches)
++			for key := range footprints[next] {
++				footprint[key] = true
++			}
++		}
++
++		sort.Ints(members)
++		batchCards := make([]planparser.Card, len(members))
++		batchLoads := make([]cardLoad, len(members))
++		for i, member := range members {
++			batchCards[i] = cards[member]
++			batchLoads[i] = loads[member]
++		}
++		breakdown := breakdownOf(batchCards, batchLoads, w, base, position)
++		batches = append(batches, Batch{
++			Cards:     batchCards,
++			Profile:   b.name,
++			Estimate:  b.peakOf(loads, members, base, position),
++			Breakdown: &breakdown,
++		})
++		placed += len(members)
++	}
++	return batches, nil
++}
++
++// peakOf returns the estimated peak context of the cards at the given indexes, as one fork at position.
++func (b dagBatcher) peakOf(loads []cardLoad, members []int, base StartBase, position int) float64 {
++	var peak peakAccumulator
++	peak.start(b.params.Weights, base, position)
++	for _, member := range members {
++		peak.add(loads[member], b.params.Weights)
++	}
++	return peak.value
++}
++
++// openingCard returns the lowest-index card no batch holds whose dependencies all sit in earlier batches.
++// One always exists while a card is unplaced, since every edge runs from a lower index to a higher one.
++func (b dagBatcher) openingCard(graph cardGraph, batchOf []int) int {
++	for card := range batchOf {
++		if batchOf[card] == unplaced && graph.dependenciesPlaced(card, batchOf) {
++			return card
++		}
++	}
++	panic("dag batcher: no unplaced card has all its dependencies placed")
++}
++
++// bestCandidate returns the unplaced card with the highest affinity to footprint that may join the batch of members.
++// It takes the lowest index on a tie, and returns unplaced when no card may join.
++// A card may join when all its dependencies are placed and it is not kept apart from any member.
++// A card marked tooLarge is skipped.
++func bestCandidate(graph cardGraph, batchOf []int, tooLarge []bool, members []int, footprints []map[string]bool, footprint map[string]bool) int {
++	best, bestAffinity := unplaced, -1
++	for card := range batchOf {
++		if batchOf[card] != unplaced || tooLarge[card] || !graph.dependenciesPlaced(card, batchOf) || graph.keptApart(card, members) {
++			continue
++		}
++		affinity := 0
++		for key := range footprints[card] {
++			if footprint[key] {
++				affinity++
++			}
++		}
++		if affinity > bestAffinity {
++			best, bestAffinity = card, affinity
++		}
++	}
++	return best
++}
++
++// cardFootprint returns the files card's targets and Uses name and the directories of its targets, one key each.
++func cardFootprint(plan *planparser.Plan, card planparser.Card) map[string]bool {
++	footprint := map[string]bool{}
++	for _, ref := range slices.Concat(cardTargets(card), card.Targets, card.Uses) {
++		if file, ok := planparser.RefFile(plan, ref); ok {
++			footprint["file:"+file] = true
++		}
++	}
++	for _, targetDir := range planparser.CardTargetDirs(plan, card) {
++		footprint["dir:"+targetDir.Dir] = true
++	}
++	return footprint
++}
++
++// cardGraph is the dependency graph over a plan-ordered card list, indexed by position in that list.
++type cardGraph struct {
++	// dependencies[j] lists the lower indexes j depends on.
++	dependencies [][]int
++
++	// apart[i][j] is set, symmetrically, when cards i and j must not share a batch.
++	apart [][]bool
++}
++
++// buildCardGraph derives the dependency edges and the pairs that cannot share a batch.
++func buildCardGraph(plan *planparser.Plan, cards []planparser.Card) cardGraph {
++	graph := cardGraph{dependencies: make([][]int, len(cards)), apart: make([][]bool, len(cards))}
++	for i := range cards {
++		graph.apart[i] = make([]bool, len(cards))
++	}
++	for i, earlier := range cards {
++		targets := cardTargets(earlier)
++		resigned := csharpResignTargets(plan, earlier)
++		for j := i + 1; j < len(cards); j++ {
++			conflict := conflictsWithEarlier(plan, cards[j], targets, resigned)
++			// The plan's delete-order check lets an earlier card still reference what a later one removes.
++			// It relies on plan order running that earlier card first.
++			if conflict || removesOrRenames(cards[j]) || sharesDependencyRef(plan, earlier, cards[j]) {
++				graph.dependencies[j] = append(graph.dependencies[j], i)
++			}
++			if conflict {
++				graph.apart[i][j], graph.apart[j][i] = true, true
++			}
++		}
++	}
++	return graph
++}
++
++// dependenciesPlaced reports whether every card card depends on is in some batch.
++func (g cardGraph) dependenciesPlaced(card int, batchOf []int) bool {
++	for _, dependency := range g.dependencies[card] {
++		if batchOf[dependency] == unplaced {
++			return false
++		}
++	}
++	return true
++}
++
++// keptApart reports whether card must not share a batch with any of members.
++func (g cardGraph) keptApart(card int, members []int) bool {
++	for _, member := range members {
++		if g.apart[card][member] {
++			return true
++		}
++	}
++	return false
++}
++
++// removesOrRenames reports whether card holds a Delete or Rename group.
++func removesOrRenames(card planparser.Card) bool {
++	return slices.ContainsFunc(card.TargetGroups, func(group planparser.TargetGroup) bool {
++		return group.Type == planparser.CardTypeDelete || group.Type == planparser.CardTypeRename
++	})
++}
++
++// sharesDependencyRef reports whether the refs the two cards share make later depend on earlier.
++// It holds when later uses a target of earlier, when earlier uses a target of later, or when both target one ref.
++// In each case planparser.DependencyEdge must also accept the pair.
++// Refs are shared when refsOverlap says so, and an empty ref is ignored.
++func sharesDependencyRef(plan *planparser.Plan, earlier, later planparser.Card) bool {
++	earlierTargets, laterTargets := trimmedRefs(earlier.Targets), trimmedRefs(later.Targets)
++	for _, use := range trimmedRefs(later.Uses) {
++		for _, target := range earlierTargets {
++			if refsOverlap(plan, target, use) && planparser.DependencyEdge(earlier, planparser.CardRefKind(earlier, target), later, planparser.RefUse) {
++				return true
++			}
++		}
++	}
++	for _, use := range trimmedRefs(earlier.Uses) {
++		for _, target := range laterTargets {
++			if refsOverlap(plan, target, use) && planparser.DependencyEdge(later, planparser.CardRefKind(later, target), earlier, planparser.RefUse) {
++				return true
++			}
++		}
++	}
++	for _, first := range earlierTargets {
++		for _, second := range laterTargets {
++			if refsOverlap(plan, first, second) &&
++				planparser.DependencyEdge(earlier, planparser.CardRefKind(earlier, first), later, planparser.CardRefKind(later, second)) {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++// refsOverlap reports whether two trimmed refs name overlapping code.
++// They do when they are equal;
++// when both are members of one unit and one's chain is a prefix of the other's, as in `pkg#T` and `pkg#T.M`;
++// or when one is a path or self glyph and the other a member it may hold.
++// A file may hold a member of its own package, since a member glyph names no file.
++func refsOverlap(plan *planparser.Plan, a, b string) bool {
++	if a == b {
++		return true
++	}
++	memberA, aIsMember := parseMemberRef(plan, a)
++	memberB, bIsMember := parseMemberRef(plan, b)
++	switch {
++	case aIsMember && bIsMember:
++		chainA := append(slices.Clone(memberA.Owner), memberA.Name)
++		chainB := append(slices.Clone(memberB.Owner), memberB.Name)
++		shared := min(len(chainA), len(chainB))
++		return memberA.Unit == memberB.Unit && slices.Equal(chainA[:shared], chainB[:shared])
++	case aIsMember:
++		return planparser.RefCovers(plan, b, a)
++	case bIsMember:
++		return planparser.RefCovers(plan, a, b)
++	}
++	return false
++}
++
++// UnmetDependency returns the first card of batch that depends on a card of pending, and that card.
++// found is false when batch may run before every card of pending.
++// A caller holding a batch fixed asks it whether the plan, as it now reads, still allows that batch to run first.
++func UnmetDependency(plan *planparser.Plan, batch, pending []planparser.Card) (dependant, dependency planparser.Card, found bool) {
++	cards := slices.Concat(batch, pending)
++	sort.Slice(cards, func(i, j int) bool { return cards[i].Number < cards[j].Number })
++	inBatch := func(number int) bool {
++		return slices.ContainsFunc(batch, func(c planparser.Card) bool { return c.Number == number })
++	}
++	graph := buildCardGraph(plan, cards)
++	for i, card := range cards {
++		if !inBatch(card.Number) {
++			continue
++		}
++		for _, d := range graph.dependencies[i] {
++			if !inBatch(cards[d].Number) {
++				return card, cards[d], true
++			}
++		}
++	}
++	return planparser.Card{}, planparser.Card{}, false
++}
++
++// parseMemberRef parses ref, or the body of a `plan:` handle, and reports whether it is a member glyph.
++func parseMemberRef(plan *planparser.Plan, ref string) (glyph.Glyph, bool) {
++	if body, isHandle := planparser.HandleBody(ref); isHandle {
++		ref = body
++	}
++	parsed, err := planparser.ParseRef(plan, ref)
++	return parsed, err == nil && !parsed.IsSelf()
++}
++
++// trimmedRefs returns refs with surrounding whitespace removed and empty entries dropped.
++func trimmedRefs(refs []string) []string {
++	var trimmed []string
++	for _, ref := range refs {
++		if ref = strings.TrimSpace(ref); ref != "" {
++			trimmed = append(trimmed, ref)
++		}
++	}
++	return trimmed
++}
+diff --git a/internal/batcher/dag_test.go b/internal/batcher/dag_test.go
+new file mode 100644
+index 000000000..4ee4d126d
+--- /dev/null
++++ b/internal/batcher/dag_test.go
+@@ -0,0 +1,381 @@
++// dag_test.go verifies the dependency-graph batchifier's grouping, dependency order, cover separation and limits.
++// Every expected batch is a hand-worked example over a fake size source.
++// The tests are pure logic, with no git and no spawn.
++
++package batcher_test
++
++import (
++	"cmp"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/batcher"
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// dagSizes gives every file the cards below name a line count; internal/c/c2.go is absent on purpose.
++var dagSizes = fakeSizes{lines: map[string]int{
++	"internal/a/a.go":   20,
++	"internal/a/x.go":   20,
++	"internal/b/b.go":   20,
++	"internal/c/c.go":   40,
++	"internal/d/d.go":   10,
++	"internal/big/b.go": 100,
++}}
++
++// dagCard returns the card numbered number that edits targets, lists them under Targets, and uses uses.
++func dagCard(number int, targets []string, uses ...string) planparser.Card {
++	card := editCard(number, targets, uses...)
++	card.Targets = targets
++	return card
++}
++
++// dagCase is one batching scenario: its cards, its limits, and the card numbers each batch must hold.
++type dagCase struct {
++	name string
++	// language is the plan's language, go when empty.
++	language string
++	params   batcher.CostParams
++	cards    []planparser.Card
++	// before is the number of batches the run executes ahead of cards.
++	before int
++	// wantBatches lists the card numbers of each batch, in batch order and card order.
++	wantBatches [][]int
++	// wantEstimate lists each batch's Estimate; nil skips the check.
++	wantEstimate []float64
++}
++
++// runDAGCases batches each case's cards with the dag batchifier and compares the card numbers per batch.
++func runDAGCases(t *testing.T, tests []dagCase) {
++	t.Helper()
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			plan := &planparser.Plan{Language: cmp.Or(tt.language, "go")}
++			under := batcher.NewDAG("dag", tt.params)
++			if under.Name() != "dag" {
++				t.Errorf("Name = %q; want %q", under.Name(), "dag")
++			}
++			batches, err := under.Batch(plan, tt.cards, dagSizes, tt.before, batcher.StartBase{})
++			if err != nil {
++				t.Fatalf("Batch: %v", err)
++			}
++			if got := batchNumbers(batches); !reflect.DeepEqual(got, tt.wantBatches) {
++				t.Errorf("batches = %v; want %v", got, tt.wantBatches)
++			}
++			if tt.wantEstimate == nil {
++				return
++			}
++			for i, want := range tt.wantEstimate {
++				if batches[i].Estimate != want {
++					t.Errorf("batch %d Estimate = %v; want %v", i, batches[i].Estimate, want)
++				}
++			}
++		})
++	}
++}
++
++// batchNumbers returns the card numbers of each batch, in order.
++func batchNumbers(batches []batcher.Batch) [][]int {
++	numbers := make([][]int, len(batches))
++	for i, batch := range batches {
++		for _, card := range batch.Cards {
++			numbers[i] = append(numbers[i], card.Number)
++		}
++	}
++	return numbers
++}
++
++// TestDAGBatchifier_GroupsCardsThatShareCode asserts a batch pulls in a card sharing a file or package.
++// Such a card joins ahead of a nearer card with nothing in common, and an unrelated card still joins when it fits.
++// An edit of a 20-line file peaks at 32 alone, and two such files at 53.
++func TestDAGBatchifier_GroupsCardsThatShareCode(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []dagCase{
++		{
++			// Cards 1 and 3 edit files in internal/a; 1 with 3 peaks at 53, and adding card 2 (40 lines) reaches 94.
++			name:        "a card in the same package joins ahead of an unrelated card between them",
++			params:      batcher.CostParams{Budget: 60, MaxCards: 6, Weights: costWeights},
++			cards:       []planparser.Card{dagCard(1, []string{"internal/a/a.go"}), dagCard(2, []string{"internal/c/c.go"}), dagCard(3, []string{"internal/a/x.go"})},
++			wantBatches: [][]int{{1, 3}, {2}},
++		},
++		{
++			// Cards 1 and 3 both edit a.go: 1 with 3 peaks at 33, and adding card 2 reaches 74.
++			name:        "a card sharing a file joins ahead of an unrelated card between them",
++			params:      batcher.CostParams{Budget: 60, MaxCards: 6, Weights: costWeights},
++			cards:       []planparser.Card{dagCard(1, []string{"internal/a/a.go"}), dagCard(2, []string{"internal/c/c.go"}), dagCard(3, []string{"internal/a/a.go"})},
++			wantBatches: [][]int{{1, 3}, {2}},
++		},
++		{
++			name:        "cards with nothing in common share one batch when it fits",
++			params:      batcher.CostParams{Budget: 1e9, MaxCards: 6, Weights: costWeights},
++			cards:       []planparser.Card{dagCard(1, []string{"internal/a/a.go"}), dagCard(2, []string{"internal/c/c.go"}), dagCard(3, []string{"internal/a/x.go"})},
++			wantBatches: [][]int{{1, 2, 3}},
++		},
++		{
++			// Cards 1 and 3 only use d.go; with room for two cards, 3 joins 1 ahead of card 2.
++			name:        "a card using a file an earlier card uses joins ahead of an unrelated card between them",
++			params:      batcher.CostParams{Budget: 1e9, MaxCards: 2, Weights: costWeights},
++			cards:       []planparser.Card{dagCard(1, []string{"internal/a/a.go"}, "internal/d/d.go"), dagCard(2, []string{"internal/c/c.go"}), dagCard(3, []string{"internal/b/b.go"}, "internal/d/d.go")},
++			wantBatches: [][]int{{1, 3}, {2}},
++		},
++		{
++			// Selection order is 1, 3, 2 (card 3 shares a package with card 1); the batch is listed 1, 2, 3.
++			name:        "cards inside a batch keep plan order whatever order they were picked in",
++			params:      batcher.CostParams{Budget: 80, MaxCards: 3, Weights: costWeights},
++			cards:       []planparser.Card{dagCard(1, []string{"internal/a/a.go"}), dagCard(2, []string{"internal/b/b.go"}), dagCard(3, []string{"internal/a/x.go"}), dagCard(4, []string{"internal/c/c.go"})},
++			wantBatches: [][]int{{1, 2, 3}, {4}},
++		},
++	}
++	runDAGCases(t, tests)
++}
++
++// TestDAGBatchifier_KeepsDependenciesInOrder asserts a card never joins a batch ahead of a card it depends on.
++// This holds whichever rule makes the dependency, and a dependency inside a batch precedes its dependant.
++// In each blocked row the dependant would fit the first batch within 80 were it not for the dependency,
++// and the card it waits for is over 80 alone.
++func TestDAGBatchifier_KeepsDependenciesInOrder(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	params := batcher.CostParams{Budget: 80, MaxCards: 6, Weights: costWeights}
++	creating := dagCard(2, []string{"internal/a/new.go#"}, "internal/big/b.go")
++	creating.TargetGroups[0].Type = planparser.CardTypeCreate
++	deleting := dagCard(3, []string{"internal/c/c2.go#Old"})
++	deleting.TargetGroups[0].Type = planparser.CardTypeDelete
++	tests := []dagCase{
++		{
++			name:        "a card editing a member of the package an earlier card creates a file in waits for it",
++			params:      params,
++			cards:       []planparser.Card{dagCard(1, []string{"internal/c/c.go"}), creating, dagCard(3, []string{"internal/a#Foo", "internal/c/c2.go"})},
++			wantBatches: [][]int{{1}, {2}, {3}},
++		},
++		{
++			name:   "a card editing a method of a type an earlier card targets waits for it",
++			params: params,
++			cards: []planparser.Card{
++				dagCard(1, []string{"internal/c/c.go"}),
++				dagCard(2, []string{"internal/a/a.go#T"}, "internal/big/b.go"),
++				dagCard(3, []string{"internal/a/a.go#T.M", "internal/c/c2.go"}),
++			},
++			wantBatches: [][]int{{1}, {2}, {3}},
++		},
++		{
++			name:        "a delete waits for every earlier card, one it shares no ref with included",
++			params:      params,
++			cards:       []planparser.Card{dagCard(1, []string{"internal/c/c.go"}), dagCard(2, []string{"internal/a/a.go"}, "internal/big/b.go"), deleting},
++			wantBatches: [][]int{{1}, {2}, {3}},
++		},
++		{
++			name:   "a card that uses an earlier card's target waits for it",
++			params: params,
++			cards: []planparser.Card{
++				dagCard(1, []string{"internal/c/c.go"}),
++				dagCard(2, []string{"internal/a/a.go"}, "internal/big/b.go"),
++				dagCard(3, []string{"internal/c/c2.go"}, "internal/a/a.go"),
++			},
++			wantBatches: [][]int{{1}, {2}, {3}},
++		},
++		{
++			name:   "a card that targets what an earlier card uses waits for it",
++			params: params,
++			cards: []planparser.Card{
++				dagCard(1, []string{"internal/c/c.go"}),
++				dagCard(2, []string{"internal/big/b.go"}, "internal/a/a.go#Foo"),
++				dagCard(3, []string{"internal/a/a.go#Foo", "internal/c/c2.go"}),
++			},
++			wantBatches: [][]int{{1}, {2}, {3}},
++		},
++		{
++			name:   "a card sharing a target with an earlier card waits for it",
++			params: params,
++			cards: []planparser.Card{
++				dagCard(1, []string{"internal/c/c.go"}),
++				dagCard(2, []string{"internal/a/a.go"}, "internal/big/b.go"),
++				dagCard(3, []string{"internal/a/a.go", "internal/c/c2.go"}),
++			},
++			wantBatches: [][]int{{1}, {2}, {3}},
++		},
++		{
++			// Card 3 depends on card 2, which joins card 1 first; then card 3, at 74 within 100, joins them.
++			name:   "a dependant joins the batch of the card it depends on and follows it",
++			params: batcher.CostParams{Budget: 100, MaxCards: 6, Weights: costWeights},
++			cards: []planparser.Card{
++				dagCard(1, []string{"internal/a/x.go"}),
++				dagCard(2, []string{"internal/b/b.go"}),
++				dagCard(3, []string{"internal/a/a.go"}, "internal/b/b.go"),
++			},
++			wantBatches: [][]int{{1, 2, 3}},
++		},
++	}
++	runDAGCases(t, tests)
++}
++
++// TestDAGBatchifier_SeparatesCoveringCards asserts two kinds of card never share an earlier card's batch:
++// one covering the earlier card's target, and one naming a C# member the earlier card re-signs.
++// An unrelated card between them moves up into the first batch.
++func TestDAGBatchifier_SeparatesCoveringCards(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	params := batcher.CostParams{Budget: 1e9, MaxCards: 6, Weights: costWeights}
++	const drawGlyph = "Glyphchain.Sharp#Renderer.Draw(int)"
++	resignCard := groupCard(1, planparser.TargetGroup{
++		Type:    planparser.CardTypeEdit,
++		Refs:    []string{drawGlyph},
++		Resigns: []planparser.CardResign{{Target: drawGlyph, Decl: "public void Draw(long count)"}},
++	})
++	namingCard := editCard(2, nil)
++	namingCard.Uses = []string{drawGlyph}
++	tests := []dagCase{
++		{
++			name:   "a delete of a file an earlier card edits starts a new batch",
++			params: params,
++			cards: []planparser.Card{
++				dagCard(1, []string{"internal/a/a.go#Run"}),
++				groupCard(2, planparser.TargetGroup{Type: planparser.CardTypeDelete, Refs: []string{"internal/a/a.go#"}}),
++				dagCard(3, []string{"internal/b/b.go"}),
++			},
++			wantBatches: [][]int{{1, 3}, {2}},
++		},
++		{
++			name:   "a rename of a file an earlier card edits starts a new batch",
++			params: params,
++			cards: []planparser.Card{
++				dagCard(1, []string{"internal/a/a.go#Run"}),
++				groupCard(2, renameGroup("internal/a/a.go#", "internal/n/a.go#")),
++				dagCard(3, []string{"internal/b/b.go"}),
++			},
++			wantBatches: [][]int{{1, 3}, {2}},
++		},
++		{
++			name:        "a card using a C# member an earlier card re-signs starts a new batch",
++			language:    "csharp",
++			params:      params,
++			cards:       []planparser.Card{resignCard, namingCard, dagCard(3, []string{"internal/b/b.go"})},
++			wantBatches: [][]int{{1, 3}, {2}},
++		},
++	}
++	runDAGCases(t, tests)
++}
++
++// TestDAGBatchifier_BoundsBatches asserts MaxCards and Budget bound a batch of two or more cards.
++// It also asserts a card over Budget runs alone, and a batch's Estimate is priced at its own position.
++func TestDAGBatchifier_BoundsBatches(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	sameFile := func(n int) []planparser.Card {
++		cards := make([]planparser.Card, n)
++		for i := range cards {
++			cards[i] = dagCard(i+1, []string{"internal/a/a.go"})
++		}
++		return cards
++	}
++	abc := []planparser.Card{
++		dagCard(1, []string{"internal/a/a.go"}),
++		dagCard(2, []string{"internal/b/b.go"}),
++		dagCard(3, []string{"internal/c/c.go"}),
++	}
++	tests := []dagCase{
++		{
++			name:        "no batch holds more than MaxCards",
++			params:      batcher.CostParams{Budget: 1e9, MaxCards: 2, Weights: costWeights},
++			cards:       sameFile(5),
++			wantBatches: [][]int{{1, 2}, {3, 4}, {5}},
++		},
++		{
++			// a with b peaks at 53 and all three at 94; c alone peaks at 52.
++			name:         "a card that would push the batch over Budget goes to the next batch",
++			params:       batcher.CostParams{Budget: 60, MaxCards: 6, Weights: costWeights},
++			cards:        abc,
++			wantBatches:  [][]int{{1, 2}, {3}},
++			wantEstimate: []float64{53, 52},
++		},
++		{
++			// Card 1 with card 2 is over 60; card 1 with card 3 peaks at 53.
++			name:   "a later card that fits joins after a candidate over Budget is skipped",
++			params: batcher.CostParams{Budget: 60, MaxCards: 6, Weights: costWeights},
++			cards: []planparser.Card{
++				dagCard(1, []string{"internal/a/a.go"}),
++				dagCard(2, []string{"internal/c/c.go"}),
++				dagCard(3, []string{"internal/b/b.go"}),
++			},
++			wantBatches: [][]int{{1, 3}, {2}},
++		},
++		{
++			// Each card alone peaks at 32, and any pair at 53 or more.
++			name:         "cards over Budget each run alone with their own estimate",
++			params:       batcher.CostParams{Budget: 30, MaxCards: 6, Weights: costWeights},
++			cards:        abc[:2],
++			wantBatches:  [][]int{{1}, {2}},
++			wantEstimate: []float64{32, 32},
++		},
++		{
++			// Card 3 alone at position 2 peaks at 52 + 10, over Budget, and still runs.
++			name:         "a card whose peak at its position exceeds Budget runs alone with that estimate",
++			params:       batcher.CostParams{Budget: 60, MaxCards: 6, Weights: costGrowthWeights},
++			cards:        abc,
++			wantBatches:  [][]int{{1, 2}, {3}},
++			wantEstimate: []float64{53, 62},
++		},
++		{
++			// a with b peaks at 63 at position 2, over Budget; card 1 alone at position 2 peaks at 42, card 2 at position 3 at 52.
++			name:         "batches are priced after the batches the run executes ahead of them",
++			params:       batcher.CostParams{Budget: 60, MaxCards: 6, Weights: costGrowthWeights},
++			cards:        abc[:2],
++			before:       1,
++			wantBatches:  [][]int{{1}, {2}},
++			wantEstimate: []float64{42, 52},
++		},
++	}
++	runDAGCases(t, tests)
++}
++
++// TestDAGBatchifier_ReturnsEveryCardOnceWithItsEstimate asserts every input card lands in exactly one batch,
++// and each batch carries the profile name, its estimate and a breakdown at its own position.
++// Batch 1 holds cards 1, 3 and 2: 11 start + 3 messages + 80 lines = 94; batch 2 holds 4 and 5: 11 + 2 + 30 = 43.
++func TestDAGBatchifier_ReturnsEveryCardOnceWithItsEstimate(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	plan := &planparser.Plan{Language: "go"}
++	cards := []planparser.Card{
++		dagCard(1, []string{"internal/a/a.go"}),
++		dagCard(2, []string{"internal/c/c.go"}),
++		dagCard(3, []string{"internal/a/x.go"}),
++		dagCard(4, []string{"internal/b/b.go"}),
++		dagCard(5, []string{"internal/d/d.go"}),
++	}
++	params := batcher.CostParams{Budget: 100, MaxCards: 3, Weights: costWeights}
++
++	batches, err := batcher.NewDAG("tuned", params).Batch(plan, cards, dagSizes, 0, batcher.StartBase{})
++	if err != nil {
++		t.Fatalf("Batch: %v", err)
++	}
++	wantBatches := [][]int{{1, 2, 3}, {4, 5}}
++	if got := batchNumbers(batches); !reflect.DeepEqual(got, wantBatches) {
++		t.Fatalf("batches = %v; want %v", got, wantBatches)
++	}
++	wantEstimates := []float64{94, 43}
++	for i, batch := range batches {
++		if batch.Profile != "tuned" {
++			t.Errorf("batch %d Profile = %q; want %q", i, batch.Profile, "tuned")
++		}
++		if batch.Estimate != wantEstimates[i] {
++			t.Errorf("batch %d Estimate = %v; want %v", i, batch.Estimate, wantEstimates[i])
++		}
++		if breakdown := batch.Breakdown; breakdown == nil || breakdown.Position != i+1 || len(breakdown.Cards) != len(batch.Cards) {
++			t.Errorf("batch %d Breakdown = %+v; want position %d over its %d cards", i, breakdown, i+1, len(batch.Cards))
++		} else {
++			for j, card := range batch.Cards {
++				if breakdown.Cards[j].Card != card.Number {
++					t.Errorf("batch %d Breakdown card %d = %d; want %d", i, j, breakdown.Cards[j].Card, card.Number)
++				}
++			}
++		}
++	}
++}
+diff --git a/internal/batcher/doc.go b/internal/batcher/doc.go
+index 416ba9e01..d41850b66 100644
+--- a/internal/batcher/doc.go
++++ b/internal/batcher/doc.go
+@@ -6,7 +6,7 @@
+ // No LLM decides it either: grouping is pure orchestrator-side logic over the parsed Card list.
+ //
+ // batcher.yaml holds named profiles under profiles:.
+-// Each profile is a batchifier kind (identity or cost) with that kind's parameters.
++// Each profile is a batchifier kind (identity, cost or dag) with that kind's parameters.
+ // Which profile batches a run is the implementer's own config, not this module's:
+ // each implementer names one under the ChoiceKey key of its own file, webster.batch_profile and weaver.batch_profile.
+ // profiles: is a per-name map, keyed by names the operator chooses.
+@@ -16,7 +16,7 @@
+ // Named resolves the profile an implementer names at config-load time and builds it through the registry;
+ // LoadProfiles builds every profile, so a config check refuses a profile no implementer names yet.
+ // A load error names batcher.yaml and the offending profile or key.
+-// A cost profile's budget must be present and positive;
++// A cost or dag profile's budget must be present and positive;
+ // max_cards must be at least 2;
+ // and every weights coefficient must be present, non-negative and known.
+ // The retired keys are the top-level active, a profile's alone_above, and master_base and startup_context in weights:.
+@@ -34,7 +34,8 @@
+ // A hub's base file loses its active key through RetireActive, which the hub-wide reconcile applies once.
+ // An empty profile name and identity both resolve to the identity batchifier, one card per batch.
+ // The template's wide profile is the cost batchifier at the budget a webster fork holds;
+-// its cautious profile is the same cost batchifier at a tighter budget, kept for a repo that chooses it.
++// its cautious profile is the same cost batchifier at a tighter budget, kept for a repo that chooses it;
++// its dag profile is the dag batchifier, for an implementer whose every batch is a cold session.
+ //
+ // The identity batcher (identity.go), one card per batch, is a production library entry.
+ //
+@@ -82,6 +83,24 @@
+ // Each batch carries the profile name and its PeakContext at its own position as its estimate.
+ // The estimate's Breakdown records that position.
+ //
++// The dag batchifier (dag.go) is built by NewDAG from the same CostParams.
++// It lets a batch hold cards that are not adjacent in the plan when no edge of the card dependency graph is broken.
++// It groups cards that touch the same files or packages, a file a card only uses included.
++// An edge runs from an earlier card to a later one in any of these cases:
++// the later card uses a ref the earlier one targets;
++// the earlier card uses a ref the later one targets;
++// both target one ref;
++// or the later card deletes or renames anything.
++// Two equal refs are shared.
++// So are two members when one's chain holds the other's.
++// So is a member with a file or package ref that covers it.
++// planparser.DependencyEdge decides each shared ref.
++// The cover and re-sign rules below also make an edge, and they keep the two cards in separate batches.
++// No card lands in an earlier batch than a card it depends on, and plan order holds inside a batch.
++// A batch of two or more cards keeps to MaxCards and Budget, priced at its own position,
++// and a card over Budget runs alone.
++// Its profile's start coefficients are not measured, since each batch is a cold session that inherits no context.
++//
+ // A card that renames or deletes what an earlier, distinct card targets starts a new batch (boundary.go),
+ // so a batch's done-check and card gates read a tree that still holds each card's targets.
+ // A card's targets are its Create, Edit and Delete refs and the new side of each Rename pair;
+diff --git a/internal/batcher/registry.go b/internal/batcher/registry.go
+index d62dbce8e..d65737db8 100644
+--- a/internal/batcher/registry.go
++++ b/internal/batcher/registry.go
+@@ -17,30 +17,50 @@ var constructors = map[string]func(name string, p profile) (Batcher, error){
+ 		return Identity(), nil
+ 	},
+ 	"cost": newCostFromProfile,
++	"dag":  newDAGFromProfile,
+ }
+ 
+ // newCostFromProfile builds the cost batchifier that a `batchifier: cost` profile describes.
+ // It returns an error naming batcher.yaml and the profile when a parameter is missing or out of range.
+ // It also refuses a profile that still sets the retired alone_above key.
+ func newCostFromProfile(name string, p profile) (Batcher, error) {
++	params, err := costParamsFromProfile(name, p)
++	if err != nil {
++		return nil, err
++	}
++	return NewCost(name, params), nil
++}
++
++// newDAGFromProfile builds the dag batchifier that a `batchifier: dag` profile describes.
++// It validates the profile exactly as a cost profile is validated.
++func newDAGFromProfile(name string, p profile) (Batcher, error) {
++	params, err := costParamsFromProfile(name, p)
++	if err != nil {
++		return nil, err
++	}
++	return NewDAG(name, params), nil
++}
++
++// costParamsFromProfile reads and validates the budget, max_cards and weights of a profile that sets hard limits.
++func costParamsFromProfile(name string, p profile) (CostParams, error) {
+ 	if p.AloneAbove != nil {
+-		return nil, retiredProfileKeyError(p.file, p.layer, name, "alone_above")
++		return CostParams{}, retiredProfileKeyError(p.file, p.layer, name, "alone_above")
+ 	}
+ 	if p.Budget == nil {
+-		return nil, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s is missing", profileKeyName(name, budgetLeaf)))
++		return CostParams{}, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s is missing", profileKeyName(name, budgetLeaf)))
+ 	}
+ 	if p.MaxCards == nil {
+-		return nil, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s is missing", profileKeyName(name, maxCardsLeaf)))
++		return CostParams{}, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s is missing", profileKeyName(name, maxCardsLeaf)))
+ 	}
+ 	if *p.Budget <= 0 {
+-		return nil, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s must be positive: %v", profileKeyName(name, budgetLeaf), *p.Budget))
++		return CostParams{}, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s must be positive: %v", profileKeyName(name, budgetLeaf), *p.Budget))
+ 	}
+ 	if *p.MaxCards < 2 {
+-		return nil, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s must be at least 2: %d", profileKeyName(name, maxCardsLeaf), *p.MaxCards))
++		return CostParams{}, configengine.MarkInvalid(fmt.Errorf("batcher.yaml: %s must be at least 2: %d", profileKeyName(name, maxCardsLeaf), *p.MaxCards))
+ 	}
+ 	weights, err := profileWeights(name, p)
+ 	if err != nil {
+-		return nil, err
++		return CostParams{}, err
+ 	}
+-	return NewCost(name, CostParams{Budget: *p.Budget, MaxCards: *p.MaxCards, Weights: weights}), nil
++	return CostParams{Budget: *p.Budget, MaxCards: *p.MaxCards, Weights: weights}, nil
+ }
+diff --git a/internal/batcher/template.yaml b/internal/batcher/template.yaml
+index 00a042e5f..cd510da81 100644
+--- a/internal/batcher/template.yaml
++++ b/internal/batcher/template.yaml
+@@ -31,3 +31,18 @@ profiles:   # named batchifier settings; each implementer names the one it batch
+       context_per_line: 12
+       package_context: 2000
+       write_per_card_line: 12
++  dag:   # the dag batchifier: cards grouped by dependency order and shared code, for an implementer whose every batch is a cold session
++    batchifier: dag
++    max_cards: 6
++    budget: 200000
++    weights:   # the wide profile's in-session coefficients; the start coefficients are not measured
++      orientation: 25000   # start context of a cold session; not measured
++      batch_growth: 0   # a cold session inherits nothing, so its start does not grow with position; not measured
++      fork_messages: 4
++      message_context: 300
++      target_messages: 6
++      test_file_messages: 0.5
++      uses_messages: 2
++      context_per_line: 12
++      package_context: 2000
++      write_per_card_line: 12
+diff --git a/internal/discussionparser/decisionids.go b/internal/discussionparser/decisionids.go
+index 52d3db934..a159a389e 100644
+--- a/internal/discussionparser/decisionids.go
++++ b/internal/discussionparser/decisionids.go
+@@ -1,9 +1,12 @@
+-// decisionids.go implements CheckDecisionIDs, the decision record's decision-id and acceptance-coverage check.
++// decisionids.go implements CheckDecisionIDs, the decision record's decision-id and acceptance-coverage check,
++// and the readers of the decisions' ids and texts.
+ 
+ package discussionparser
+ 
+ import (
++	"errors"
+ 	"fmt"
++	"os"
+ 	"regexp"
+ 	"strconv"
+ 	"strings"
+@@ -109,6 +112,64 @@ func DecisionIDs(record []byte) []string {
+ 	return ids
+ }
+ 
++// DecisionTexts returns the decisions of the `## Decisions` section of the record at recordPath, keyed by id `D<n>`.
++// Callers render the texts a card cites into an agent's prompt.
++// Each text is the decision's `### D<n> — <title>` heading and its body verbatim.
++// The body runs to its last non-blank line before the next H3 heading or the section's end.
++// An added-decision entry and a malformed heading are no decision, and each ends the decision before it.
++// A heading inside a fenced block starts and ends nothing, and a repeated id keeps its first text.
++// An empty recordPath, a missing record and a record without a `## Decisions` section return nil and no error;
++// a read error is returned.
++func DecisionTexts(recordPath string) (map[string]string, error) {
++	if recordPath == "" {
++		return nil, nil
++	}
++	data, err := os.ReadFile(recordPath)
++	if err != nil {
++		if errors.Is(err, os.ErrNotExist) {
++			return nil, nil
++		}
++		return nil, err
++	}
++	lines := strings.Split(string(data), "\n")
++	fenced := fencedLines(lines)
++	first, end := sectionBounds(lines, fenced, decisionsHeading)
++	if first < 0 {
++		return nil, nil
++	}
++
++	texts := map[string]string{}
++	open, openID := -1, ""
++	closeBefore := func(stop int) {
++		if open < 0 {
++			return
++		}
++		last := stop - 1
++		for last > open && strings.TrimSpace(lines[last]) == "" {
++			last--
++		}
++		if _, seen := texts[openID]; !seen {
++			texts[openID] = strings.Join(lines[open:last+1], "\n")
++		}
++		open = -1
++	}
++	for i := first; i < end; i++ {
++		heading := strings.TrimRight(lines[i], " \t\r")
++		if fenced[i] || !strings.HasPrefix(heading, "### ") {
++			continue
++		}
++		closeBefore(i)
++		if isAddedDecisionHeading(heading) {
++			continue
++		}
++		if id, ok := parseDecisionHeading(heading); ok {
++			open, openID = i, id
++		}
++	}
++	closeBefore(end)
++	return texts, nil
++}
++
+ // walkDecisionHeadings calls visit for each unfenced H3 in [first, end) that is not an added-decision entry heading.
+ // visit gets the line index, the trimmed heading, the id read from it, and ok, which is false for a malformed heading.
+ func walkDecisionHeadings(lines []string, fenced []bool, first, end int, visit func(i int, heading, id string, ok bool)) {
+diff --git a/internal/discussionparser/validate_test.go b/internal/discussionparser/validate_test.go
+index e1feb318f..3bb528c17 100644
+--- a/internal/discussionparser/validate_test.go
++++ b/internal/discussionparser/validate_test.go
+@@ -5,6 +5,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -668,6 +669,67 @@ func TestCheckDecisionIDs(t *testing.T) {
+ 	}
+ }
+ 
++func TestDecisionTexts(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name   string
++		record string
++		want   map[string]string
++	}{
++		{
++			"EachDecisionRunsToTheNextH3",
++			"## Decisions\n\n### D1 — a\n\nx.\n\n#### Detail\n\ny.\n\n### D2 — b\n\nz.\n\n## Constraints\n\nc.\n",
++			map[string]string{"D1": "### D1 — a\n\nx.\n\n#### Detail\n\ny.", "D2": "### D2 — b\n\nz."},
++		},
++		{
++			"AddedEntryAndMalformedHeadingEndTheDecisionBeforeThem",
++			"## Decisions\n\n### D1 — a\n\nx.\n\n### Added after Discussion (orch, 2026-10-28): t\n\nadded.\n\n### D2 — b\n\ny.\n\n### Some decision\n\nloose.\n",
++			map[string]string{"D1": "### D1 — a\n\nx.", "D2": "### D2 — b\n\ny."},
++		},
++		{
++			"FencedHeadingStaysInTheDecision",
++			"## Decisions\n\n### D1 — a\n\n```\n### D9 — x\n```\n",
++			map[string]string{"D1": "### D1 — a\n\n```\n### D9 — x\n```"},
++		},
++		{"RepeatedIDKeepsItsFirstText", "## Decisions\n\n### D1 — a\n\nfirst.\n\n### D1 — b\n\nsecond.\n", map[string]string{"D1": "### D1 — a\n\nfirst."}},
++		{"NoDecisionsSection", "# Record\n\n## Goal\n\nbody.\n", nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := filepath.Join(t.TempDir(), "decision-record.md")
++			if err := os.WriteFile(path, []byte(tt.record), 0o644); err != nil {
++				t.Fatalf("write record: %v", err)
++			}
++			got, err := DecisionTexts(path)
++			if err != nil {
++				t.Fatalf("DecisionTexts() error = %v; want nil", err)
++			}
++			if !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("DecisionTexts() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++
++	t.Run("MissingRecord", func(t *testing.T) {
++		t.Parallel()
++		got, err := DecisionTexts(filepath.Join(t.TempDir(), "absent.md"))
++		if got != nil || err != nil {
++			t.Errorf("DecisionTexts(absent) = %v, %v; want nil, nil", got, err)
++		}
++	})
++
++	t.Run("EmptyRecordPath", func(t *testing.T) {
++		t.Parallel()
++		got, err := DecisionTexts("")
++		if got != nil || err != nil {
++			t.Errorf("DecisionTexts(\"\") = %v, %v; want nil, nil", got, err)
++		}
++	})
++}
++
+ func TestDecisionIDs(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index c8bd7d4b0..e4c60acae 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -161,7 +161,7 @@ func TestWire_BatchProfileFaults(t *testing.T) {
+ 		},
+ 		{
+ 			name:             "UnknownWeaverProfileFailsPreflight",
+-			configs:          map[string]string{"weaver": strings.Replace(weaverengine.ConfigTemplate(), "batch_profile: identity", "batch_profile: nope", 1)},
++			configs:          map[string]string{"weaver": strings.Replace(weaverengine.ConfigTemplate(), "batch_profile: dag", "batch_profile: nope", 1)},
+ 			wantPreflightErr: `weaver.batch_profile "nope"`,
+ 		},
+ 		{
+diff --git a/internal/runplan/pending.go b/internal/runplan/pending.go
+index 314f86237..36dc2741d 100644
+--- a/internal/runplan/pending.go
++++ b/internal/runplan/pending.go
+@@ -4,6 +4,7 @@ package runplan
+ 
+ import (
+ 	"fmt"
++	"slices"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+@@ -18,30 +19,76 @@ import (
+ // b is told that the done batches run ahead of the remaining cards.
+ // A plan with no remaining card returns no fresh batch.
+ func PendingPartition(plan *planparser.Plan, st *State, b batcher.Batcher, sizes batcher.SizeSource) ([]PartitionBatch, []batcher.Batch, error) {
+-	doneSlugs := doneCardSlugs(st)
++	done, remaining := splitDoneCards(plan, st)
++	if len(remaining) == 0 {
++		return done, nil, nil
++	}
+ 
+-	var done []PartitionBatch
+-	for _, pb := range st.Partition {
+-		if len(pb.Cards) > 0 && allSlugsDone(pb.Cards, doneSlugs) {
+-			done = append(done, pb)
+-		}
++	fresh, err := b.Batch(plan, remaining, sizes, len(done), batcher.StartBase{})
++	if err != nil {
++		return nil, nil, fmt.Errorf("runplan: batch the remaining cards of plan %s: %w", plan.Dir, err)
+ 	}
++	return done, fresh, nil
++}
+ 
+-	var remaining []planparser.Card
+-	for _, c := range plan.Cards {
+-		if !doneSlugs[c.Slug] {
+-			remaining = append(remaining, c)
++// PendingPartitionKeepingBegun partitions the cards not yet done while a begun batch stays as it was begun.
++// The batch of the card ids begun is the first fresh batch, with the profile and estimate st.Partition records for it.
++// b groups only the cards outside it, and is told that the done batches and the begun one run ahead of them.
++// It refuses an id in begun that is not a card of plan.
++// It also refuses a begun card that now depends on a card outside the batch and not done.
++// Either refusal is an ErrPartitionMismatch whose text ends in wayForward.
++func PendingPartitionKeepingBegun(plan *planparser.Plan, st *State, begun []string, b batcher.Batcher, sizes batcher.SizeSource, wayForward string) ([]PartitionBatch, []batcher.Batch, error) {
++	done, remaining := splitDoneCards(plan, st)
++
++	var kept batcher.Batch
++	var missing []string
++	for _, id := range begun {
++		index := slices.IndexFunc(remaining, func(c planparser.Card) bool { return CardID(c) == id })
++		if index < 0 {
++			missing = append(missing, id)
++			continue
++		}
++		kept.Cards = append(kept.Cards, remaining[index])
++		remaining = slices.Delete(remaining, index, index+1)
++	}
++	if len(missing) > 0 {
++		return nil, nil, fmt.Errorf("%w: a batch was begun over cards %s, of which %s are not cards of the plan; way forward: %s",
++			ErrPartitionMismatch, strings.Join(begun, ", "), strings.Join(missing, ", "), wayForward)
++	}
++	if dependant, dependency, found := batcher.UnmetDependency(plan, kept.Cards, remaining); found {
++		return nil, nil, fmt.Errorf("%w: a batch was begun over cards %s, but card %s now depends on card %s, which is not built; way forward: %s",
++			ErrPartitionMismatch, strings.Join(begun, ", "), CardID(dependant), CardID(dependency), wayForward)
++	}
++	for _, pb := range st.Partition {
++		if slices.Equal(pb.Cards, begun) {
++			kept.Profile, kept.Estimate, kept.Breakdown = pb.Profile, pb.Estimate, pb.Breakdown
+ 		}
+ 	}
+ 	if len(remaining) == 0 {
+-		return done, nil, nil
++		return done, []batcher.Batch{kept}, nil
+ 	}
+ 
+-	fresh, err := b.Batch(plan, remaining, sizes, len(done), batcher.StartBase{})
++	fresh, err := b.Batch(plan, remaining, sizes, len(done)+1, batcher.StartBase{})
+ 	if err != nil {
+ 		return nil, nil, fmt.Errorf("runplan: batch the remaining cards of plan %s: %w", plan.Dir, err)
+ 	}
+-	return done, fresh, nil
++	return done, append([]batcher.Batch{kept}, fresh...), nil
++}
++
++// splitDoneCards returns the batches of st.Partition whose cards are all done, and the cards of plan that are not done.
++func splitDoneCards(plan *planparser.Plan, st *State) (done []PartitionBatch, remaining []planparser.Card) {
++	doneSlugs := doneCardSlugs(st)
++	for _, pb := range st.Partition {
++		if len(pb.Cards) > 0 && allSlugsDone(pb.Cards, doneSlugs) {
++			done = append(done, pb)
++		}
++	}
++	for _, c := range plan.Cards {
++		if !doneSlugs[c.Slug] {
++			remaining = append(remaining, c)
++		}
++	}
++	return done, remaining
+ }
+ 
+ // RecordBeginPartition replaces st.Partition with the done batches as given, followed by the fresh batches.
+diff --git a/internal/runplan/pending_test.go b/internal/runplan/pending_test.go
+index 9a258c674..74149c41d 100644
+--- a/internal/runplan/pending_test.go
++++ b/internal/runplan/pending_test.go
+@@ -4,7 +4,9 @@
+ package runplan
+ 
+ import (
++	"errors"
+ 	"slices"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+@@ -86,6 +88,30 @@ func TestPendingPartition(t *testing.T) {
+ 		})
+ 	}
+ 
++	dependent := &planparser.Plan{Dir: "plan", Cards: []planparser.Card{
++		{Number: 1, Slug: "one"},
++		{Number: 2, Slug: "two", Targets: []string{"internal/a/a.go#Foo"}},
++		{Number: 3, Slug: "three", Uses: []string{"internal/a/a.go#Foo"}},
++	}}
++	refused := []struct {
++		name  string
++		begun []string
++		want  string
++	}{
++		{"a begun batch naming a card the plan lacks is refused", []string{"01-one", "02-gone"}, "of which 02-gone are not cards of the plan"},
++		{"a begun card depending on an unbuilt card outside the batch is refused", []string{"01-one", "03-three"}, "card 03-three now depends on card 02-two"},
++	}
++	for _, tt := range refused {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			_, _, err := PendingPartitionKeepingBegun(dependent, &State{}, tt.begun, onePerCardBatcher{new(int)}, nil, "put it back")
++			if !errors.Is(err, ErrPartitionMismatch) || !strings.Contains(err.Error(), tt.want) {
++				t.Errorf("PendingPartitionKeepingBegun() error = %v; want ErrPartitionMismatch naming %q", err, tt.want)
++			}
++		})
++	}
++
+ 	t.Run("RecordBeginPartition keeps the done batches first", func(t *testing.T) {
+ 		t.Parallel()
+ 
+diff --git a/internal/runplan/report.go b/internal/runplan/report.go
+index a8ee3da4d..65d638c1f 100644
+--- a/internal/runplan/report.go
++++ b/internal/runplan/report.go
+@@ -1,8 +1,10 @@
+ // report.go defines the batch report contract: the minimal YAML a batch's attempt writes as its final action.
+ // It also holds the strict parser that reads a report back.
+-// A report holds the attempt's status, its head SHA, its glyph renames, any step it needs its parent to take,
+-// and an optional journal of what the batch did.
+-// ParseReport fails only on shape violations of Status, HeadSHA, Need and Renames.
++// A report holds the attempt's status, its head SHA and its glyph renames.
++// It also holds any step it needs its parent to take.
++// It may hold a journal of what the batch did and a list of the files and spans its cards needed.
++// ParseReport fails only on shape violations of Status, HeadSHA, Need and Renames,
++// and it drops an incomplete Reads entry.
+ 
+ package runplan
+ 
+@@ -10,6 +12,7 @@ import (
+ 	"bytes"
+ 	"fmt"
+ 	"os"
++	"slices"
+ 	"strings"
+ 
+ 	"gopkg.in/yaml.v3"
+@@ -38,6 +41,19 @@ type Report struct {
+ 	// Journal is the attempt's own account of what the batch did, for the run's journal.
+ 	// It is optional: an implementer that keeps no journal leaves it empty.
+ 	Journal string `yaml:"journal,omitempty"`
++	// Reads lists the files and spans the attempt found its cards needed, so a later batch reads them directly.
++	// It is optional, as Journal is.
++	Reads []ReportRead `yaml:"reads,omitempty"`
++}
++
++// ReportRead is one file, or one span of it, that a batch found its cards needed.
++type ReportRead struct {
++	// Path is the file, worktree-relative.
++	Path string `yaml:"path" json:"path"`
++	// Lines is the span, such as `120-180`; empty means the whole file.
++	Lines string `yaml:"lines,omitempty" json:"lines,omitempty"`
++	// Holds is one line on what the span holds.
++	Holds string `yaml:"holds" json:"holds"`
+ }
+ 
+ // ReportRename is one glyph rename a batch reports.
+@@ -58,6 +74,8 @@ func ReportFileName(number int, slug string) string {
+ // need must be non-empty exactly when status is ReportStatusNeedsParent.
+ // Each renames entry must name two different, non-empty glyphs.
+ // Each violation is returned as its own distinct wrapped error.
++// A reads entry without a non-empty path and holds is dropped from the result.
++// The list is only advice, so such an entry does not fail the report.
+ func ParseReport(path string) (*Report, error) {
+ 	data, err := os.ReadFile(path)
+ 	if err != nil {
+@@ -74,6 +92,9 @@ func ParseReport(path string) (*Report, error) {
+ 	if err := validateReportFields(path, r); err != nil {
+ 		return nil, err
+ 	}
++	r.Reads = slices.DeleteFunc(r.Reads, func(read ReportRead) bool {
++		return strings.TrimSpace(read.Path) == "" || strings.TrimSpace(read.Holds) == ""
++	})
+ 
+ 	return &r, nil
+ }
+diff --git a/internal/runplan/report_test.go b/internal/runplan/report_test.go
+index 8012ccae4..3c2cf047d 100644
+--- a/internal/runplan/report_test.go
++++ b/internal/runplan/report_test.go
+@@ -1,32 +1,43 @@
+-// report_test.go covers the batch report's optional journal: absent, or carried through a round-trip.
++// report_test.go covers the batch report's optional journal and reads: absent, carried through a round-trip,
++// and a reads entry that lacks a field dropped.
+ // Tier 0: no git, only t.TempDir().
+ 
+ package runplan_test
+ 
+ import (
++	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestReport_JournalIsOptional(t *testing.T) {
++func TestReport_JournalAndReadsAreOptional(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+ 		name    string
+ 		journal string
++		reads   []runplan.ReportRead
+ 	}{
+-		{"Absent", ""},
+-		{"Present", "built the parser; renamed one helper"},
++		{"Absent", "", nil},
++		{
++			"Present",
++			"built the parser; renamed one helper",
++			[]runplan.ReportRead{
++				{Path: "internal/a/a.go", Lines: "10-40", Holds: "the parser's entry point"},
++				{Path: "internal/a/doc.go", Holds: "the package doc"},
++			},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			path := filepath.Join(t.TempDir(), runplan.ReportFileName(1, "journal"))
+-			want := &runplan.Report{Status: runplan.ReportStatusOK, HeadSHA: "abc123", Journal: tt.journal}
++			want := &runplan.Report{Status: runplan.ReportStatusOK, HeadSHA: "abc123", Journal: tt.journal, Reads: tt.reads}
+ 			if err := runplan.WriteReport(path, want); err != nil {
+ 				t.Fatalf("WriteReport() error = %v; want nil", err)
+ 			}
+@@ -34,8 +45,39 @@ func TestReport_JournalIsOptional(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("ParseReport() error = %v; want nil", err)
+ 			}
+-			if got.Journal != tt.journal {
+-				t.Errorf("ParseReport().Journal = %q; want %q", got.Journal, tt.journal)
++			if !reflect.DeepEqual(got, want) {
++				t.Errorf("ParseReport() = %+v; want %+v", got, want)
++			}
++		})
++	}
++}
++
++func TestParseReport_DropsAReadsEntryLackingAField(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name  string
++		entry string
++	}{
++		{"NoPath", "  - holds: the parser\n"},
++		{"NoHolds", "  - path: internal/a/a.go\n    lines: 1-9\n"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := filepath.Join(t.TempDir(), runplan.ReportFileName(1, "reads"))
++			body := "status: OK\nhead_sha: abc123\nreads:\n" + tt.entry + "  - path: internal/a/doc.go\n    holds: the package doc\n"
++			if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
++				t.Fatalf("write report: %v", err)
++			}
++			got, err := runplan.ParseReport(path)
++			if err != nil {
++				t.Fatalf("ParseReport() error = %v; want nil", err)
++			}
++			want := []runplan.ReportRead{{Path: "internal/a/doc.go", Holds: "the package doc"}}
++			if !reflect.DeepEqual(got.Reads, want) {
++				t.Errorf("ParseReport() reads = %+v; want the complete entry alone %+v", got.Reads, want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/shuttleparity/producers_test.go b/internal/shuttleparity/producers_test.go
+index 64933199b..d7261d5fb 100644
+--- a/internal/shuttleparity/producers_test.go
++++ b/internal/shuttleparity/producers_test.go
+@@ -413,10 +413,10 @@ func buildWeaverAttempt(fx parityFixture, engine string) (shuttleengine.Spec, er
+ 		PromptsDir:         promptsDir,
+ 		Label:              "01-stand-in",
+ 		Attempt:            1,
++		Plan:               &planparser.Plan{Cards: []planparser.Card{standInCard}},
+ 		Cards:              []planparser.Card{standInCard},
+ 		PlanDirDisplay:     standInPlanDisplayDir,
+ 		Gate:               standInGateConfig(),
+-		LastBatch:          true,
+ 		RepoRoot:           env.Location.WorktreePath(),
+ 		DecisionRecordPath: standInPath(env, "decision-record.md"),
+ 		JournalPath:        standInPath(env, "journal.md"),
+diff --git a/internal/weaverengine/config_test.go b/internal/weaverengine/config_test.go
+index 2d0aab3b7..afc9a453c 100644
+--- a/internal/weaverengine/config_test.go
++++ b/internal/weaverengine/config_test.go
+@@ -36,11 +36,11 @@ func TestLoadConfig(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	templateDefaults := weaverengine.Config{
+-		Ladder:            []string{"haiku[medium]", "sonnet[medium]", "opus[high]"},
++		Ladder:            []string{"sonnet[medium]", "opus[medium]"},
+ 		AttemptTimeoutMin: 90,
+ 		FixerTimeoutMin:   60,
+ 		VerifyGate:        "webster",
+-		BatchProfile:      "identity",
++		BatchProfile:      "dag",
+ 	}
+ 	tests := []struct {
+ 		name       string
+@@ -52,7 +52,7 @@ func TestLoadConfig(t *testing.T) {
+ 		{
+ 			name: "an absent key loads the template default",
+ 			body: "fixer_timeout_min: 30\n",
+-			want: weaverengine.Config{Ladder: templateDefaults.Ladder, AttemptTimeoutMin: 90, FixerTimeoutMin: 30, VerifyGate: "webster", BatchProfile: "identity"},
++			want: weaverengine.Config{Ladder: templateDefaults.Ladder, AttemptTimeoutMin: 90, FixerTimeoutMin: 30, VerifyGate: "webster", BatchProfile: "dag"},
+ 		},
+ 		{name: "an unparseable ladder spec names the key", body: "ladder:\n  - \"opus \"\n", wantErrKey: "ladder"},
+ 		{name: "a zero attempt_timeout_min names the key", body: "attempt_timeout_min: 0\n", wantErrKey: "attempt_timeout_min"},
+@@ -115,9 +115,8 @@ func TestResolveLadder(t *testing.T) {
+ 			t.Fatalf("ResolveLadder() error = %v; want nil", err)
+ 		}
+ 		want := []shuttleengine.ModelChoice{
+-			{Engine: "claude", Model: "haiku", Effort: "medium"},
+ 			{Engine: "claude", Model: "sonnet", Effort: "medium"},
+-			{Engine: "claude", Model: "opus", Effort: "high"},
++			{Engine: "claude", Model: "opus", Effort: "medium"},
+ 		}
+ 		if !reflect.DeepEqual(got, want) {
+ 			t.Errorf("ResolveLadder() = %+v; want %+v", got, want)
+diff --git a/internal/weaverengine/doc.go b/internal/weaverengine/doc.go
+index a34bdeab9..d7c3d0fb1 100644
+--- a/internal/weaverengine/doc.go
++++ b/internal/weaverengine/doc.go
+@@ -9,7 +9,12 @@
+ // `weaver.verify_gate` is the gate key of the plan-level verify its Done rests on.
+ // The local override layer cannot change `weaver.verify_gate`, since a narrower key would hollow that guard.
+ // `weaver.batch_profile` names the batcher.yaml profile that groups the cards into batches;
+-// the template names identity, one card per batch, and its ladder starts on Haiku, which a one-card session suits.
++// the template names dag, which groups cards that touch the same code within a context budget per batch,
++// and its ladder climbs from Sonnet to Opus.
++// A batch may hold cards that are not adjacent in the plan;
++// batch numbers, each its first card's, still ascend, but they skip the cards an earlier batch holds.
++// A begun batch keeps the cards it was begun over until it is recorded, and only the cards outside it are grouped again.
++// A plan edit that makes one of its cards depend on an unbuilt card outside it is refused.
+ //
+ // Weaver's durable run directory is `_lym/weaver/`.
+ // It holds the state file, the per-attempt reports, `journal.md`, `summary.md` and `outcome.yaml`.
+@@ -18,9 +23,20 @@
+ // An attempt's report path is fixed before its strand spawns, so a crash leaves the strand's identity on disk.
+ // Every attempt and every verify fixer has its own output file, so a probe finds a strand's run by that file alone.
+ // The journal appends one entry per attempt, and a heading already in it makes a second append a no-op.
++// An entry carries the report's journal and the files and spans the report lists under reads,
++// so a later batch reads those spans directly.
+ //
+-// One batch attempt is one cold strand started through StrandRunner, with a gate entry per card and one for the batch.
+-// Each entry runs its `lym gate test` call through `verifytree.Verify`, so the agent fixes its own gate failures.
++// An attempt's prompt carries the slice of the plan and the run's records its cards need, rendered by Go.
++// For each card it holds the card's text and Card Index entry.
++// It holds the run journal and the plan's Shared Decisions and Rename mechanic.
++// It holds the Card Index entries of the cards whose targets its cards use.
++// It also holds the decisions its cards cite by id, and every added-after-Discussion entry.
++// It names the whole decision record only for a conflict, so the strand reads no whole plan or record file.
++//
++// One batch attempt is one cold strand started through StrandRunner, with one gate entry of its own:
++// a `card` gate call over every card of the batch, which runs the cards' own packages alone.
++// The packages that depend on them, the guard tests and the main packages run once, in the plan-level verify.
++// The entry runs its `lym gate test` call through `verifytree.Verify`, so the agent fixes its own gate failures.
+ // A waited attempt is judged into one verdict.
+ // An OK report with every gate passed is recordable.
+ // A FAILED report, a gate that still fails, a timeout and a missing or unparseable report are failures.
+diff --git a/internal/weaverengine/export_test.go b/internal/weaverengine/export_test.go
+index 8a0adfb71..c5df7d601 100644
+--- a/internal/weaverengine/export_test.go
++++ b/internal/weaverengine/export_test.go
+@@ -3,15 +3,8 @@
+ package weaverengine
+ 
+ import (
+-	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+ // RunPlanOf returns the shared machinery's view of g.
+ func RunPlanOf(g Geometry) runplan.Geometry { return g.runPlan() }
+-
+-// BatchGateSpec returns the must-pass gates of one batch attempt's strand.
+-func BatchGateSpec(geom Geometry, cards []planparser.Card, last bool, rowGates shuttleengine.GateSpec) (shuttleengine.GateSpec, error) {
+-	return batchGateSpec(geom, cards, last, rowGates)
+-}
+diff --git a/internal/weaverengine/journal.go b/internal/weaverengine/journal.go
+index 6238cbc4f..a1f28dfff 100644
+--- a/internal/weaverengine/journal.go
++++ b/internal/weaverengine/journal.go
+@@ -26,6 +26,38 @@ func FixerReplyPath(reportsDir string, fixer int) string {
+ 	return filepath.Join(reportsDir, fmt.Sprintf("fix-%d.md", fixer))
+ }
+ 
++// journalReadsLabel opens the list of files and spans a journal entry carries.
++const journalReadsLabel = "Reads:"
++
++// JournalEntry returns the journal text of one attempt's report, which opens with the report's journal.
++// When the report lists reads, a `Reads:` list follows, with one bullet per file or span and what it holds.
++// A later batch reads a listed span directly instead of searching for it and reading whole files again.
++func JournalEntry(report runplan.Report) string {
++	text := strings.TrimRight(report.Journal, "\n")
++	if len(report.Reads) == 0 {
++		return text
++	}
++	var lines []string
++	if text != "" {
++		lines = append(lines, text, "")
++	}
++	lines = append(lines, journalReadsLabel)
++	for _, read := range report.Reads {
++		span := "`" + oneLine(read.Path) + "`"
++		if read.Lines != "" {
++			span += " lines " + oneLine(read.Lines)
++		}
++		lines = append(lines, fmt.Sprintf("- %s: %s", span, oneLine(read.Holds)))
++	}
++	return strings.Join(lines, "\n")
++}
++
++// oneLine joins the words of value with single spaces,
++// so a multi-line value cannot write a line of its own into the journal, such as a batch heading.
++func oneLine(value string) string {
++	return strings.Join(strings.Fields(value), " ")
++}
++
+ // JournalHeading returns the journal heading of one attempt of batch, `## Batch <NN-slug>, attempt <n>`.
+ func JournalHeading(batch string, attempt int) string {
+ 	return fmt.Sprintf("## Batch %s, attempt %d", batch, attempt)
+diff --git a/internal/weaverengine/journal_test.go b/internal/weaverengine/journal_test.go
+index 1161a89ca..7778e9ac1 100644
+--- a/internal/weaverengine/journal_test.go
++++ b/internal/weaverengine/journal_test.go
+@@ -7,10 +7,45 @@ import (
+ 	"path/filepath"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/weaverengine"
+ )
+ 
++func TestJournalEntry(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	reads := []runplan.ReportRead{
++		{Path: "internal/a/a.go", Lines: "10-40", Holds: "the parser's entry point"},
++		{Path: "internal/a/doc.go", Holds: "the package doc"},
++	}
++	readsList := "Reads:\n- `internal/a/a.go` lines 10-40: the parser's entry point\n- `internal/a/doc.go`: the package doc"
++	tests := []struct {
++		name   string
++		report runplan.Report
++		want   string
++	}{
++		{"JournalAlone", runplan.Report{Journal: "kept the old helper\n"}, "kept the old helper"},
++		{"JournalThenReads", runplan.Report{Journal: "kept the old helper\n", Reads: reads}, "kept the old helper\n\n" + readsList},
++		{"ReadsAlone", runplan.Report{Reads: reads}, readsList},
++		{"Neither", runplan.Report{}, ""},
++		{
++			"MultiLineReadRendersOnOneLine",
++			runplan.Report{Reads: []runplan.ReportRead{{Path: "internal/a/a.go", Holds: "the entry point\n## Batch 05-five, attempt 1\n"}}},
++			"Reads:\n- `internal/a/a.go`: the entry point ## Batch 05-five, attempt 1",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := weaverengine.JournalEntry(tt.report); got != tt.want {
++				t.Errorf("JournalEntry() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestAppendJournal(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/weaverengine/record.go b/internal/weaverengine/record.go
+index 2718bd11e..eaafaaf0a 100644
+--- a/internal/weaverengine/record.go
++++ b/internal/weaverengine/record.go
+@@ -118,7 +118,7 @@ func endAttempt(in recordInputs) (recordOutcome, error) {
+ 	in.State.LastEnd = head
+ 
+ 	if report := in.Verdict.Report; report != nil {
+-		if err := AppendJournal(JournalPath(in.Geom.RunDir), JournalHeading(in.Label, in.Attempt.Number), report.Journal); err != nil {
++		if err := AppendJournal(JournalPath(in.Geom.RunDir), JournalHeading(in.Label, in.Attempt.Number), JournalEntry(*report)); err != nil {
+ 			return out, errors.Join(checkErr, err)
+ 		}
+ 	}
+diff --git a/internal/weaverengine/reentry_test.go b/internal/weaverengine/reentry_test.go
+index e692203d9..ae7c763bc 100644
+--- a/internal/weaverengine/reentry_test.go
++++ b/internal/weaverengine/reentry_test.go
+@@ -70,8 +70,8 @@ func TestRun_Reentry(t *testing.T) {
+ 		if st.BatchEnds[1] == "" || st.BatchEnds[1] == head {
+ 			t.Errorf("batch 1 end = %q, head = %q; want the end commit of the repaired batch", st.BatchEnds[1], head)
+ 		}
+-		if got := len(fx.verify.calls); got != 3 {
+-			t.Errorf("verify calls = %d; want the batch's card and batch gate and the plan-level verify", got)
++		if got := len(fx.verify.calls); got != 2 {
++			t.Errorf("verify calls = %d; want the batch's gate and the plan-level verify", got)
+ 		}
+ 	})
+ 
+@@ -197,6 +197,33 @@ func TestRun_Reentry(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("StoppedBatchKeepsItsCardsWhenAPlanEditWouldRegroupThem", func(t *testing.T) {
++		t.Parallel()
++		fx := newRunFixture(t, 2, "one", "two", "three")
++		stopFirstBatch(t, fx)
++		card, err := os.OpenFile(filepath.Join(fx.deps.Geom.PlanDir, "03-three.md"), os.O_APPEND|os.O_WRONLY, 0o644)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err := card.WriteString("\n**Uses:**\n- `internal/x/one.go`\n"); err != nil {
++			t.Fatal(err)
++		}
++		_ = card.Close()
++		// The fixture's batcher reads no card text, so its new size stands for the regrouping the edit causes.
++		fx.deps.Batcher = chunkBatcher{size: 1}
++		fx.git.dirty = []string{"x.go"}
++		fx.runner.scripts = append(fx.runner.scripts, attemptScript{commit: true}, attemptScript{commit: true})
++
++		requireDone(t, mustRun(t, fx), 2)
++
++		if got, want := fx.loadState().Batches[1].Cards, []string{"01-one", "02-two"}; !slices.Equal(got, want) {
++			t.Errorf("re-entered batch cards = %v; want the recorded %v", got, want)
++		}
++		if got := len(fx.runner.specs); got != 5 {
++			t.Errorf("strands started = %d; want the stopped batch's four and card three's one", got)
++		}
++	})
++
+ 	t.Run("LostLastRungAttemptsThenReentryRetriesOnceOnTheLastRung", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, secondLost := range []bool{false, true} {
+diff --git a/internal/weaverengine/render.go b/internal/weaverengine/render.go
+index 6b16c6e09..6dc5a01e5 100644
+--- a/internal/weaverengine/render.go
++++ b/internal/weaverengine/render.go
+@@ -1,12 +1,17 @@
+ // render.go renders the prompt of one Weaver batch attempt.
+ // The template is read at call time through stencilstore and filled from the batch the attempt builds.
++// The prompt carries the slice of the plan and the run's records the batch's cards need,
++// so the attempt reads no whole file of them.
+ 
+ package weaverengine
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"regexp"
++	"slices"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+@@ -32,6 +37,13 @@ const verifyFixBodyStencil = "weaver-body-verify-fix"
+ // noText is what a required marker takes when it has nothing to say.
+ const noText = "none"
+ 
++// textFence fences a card's text and the journal in the prompt.
++// It is four backticks long, so a three-backtick block inside the fenced text stays whole.
++const textFence = "````"
++
++// citedDecisionID matches a decision id `D<n>` standing as a whole word in a card's text.
++var citedDecisionID = regexp.MustCompile(`\bD[1-9][0-9]*\b`)
++
+ // BatchPromptInputs is everything RenderBatchPrompt fills the batch template from.
+ type BatchPromptInputs struct {
+ 	// StencilsDir is the told directory the template and the directive stencils are read from.
+@@ -43,20 +55,22 @@ type BatchPromptInputs struct {
+ 	// Label names the batch as NN-<slug>, and Attempt is the attempt number; together they name the prompt file.
+ 	Label   string
+ 	Attempt int
++	// Plan is the parsed plan, whose Shared Decisions, Rename mechanic and Card Index the prompt carries a slice of.
++	Plan *planparser.Plan
+ 	// Cards are the batch's cards in card order.
+ 	Cards []planparser.Card
+ 	// PlanDirDisplay is the spelling of the plan directory the card pointers carry.
+ 	PlanDirDisplay string
+ 	// Gate is the hub's gate config the card gates and the batch gate render from.
+ 	Gate gateslot.Config
+-	// LastBatch reports that the batch is the partition's last, whose batch gate also runs the main packages.
+-	LastBatch bool
+ 	// RepoRoot is the worktree root holding PATTERN.md, which the PATTERN directive reads.
+ 	RepoRoot string
+-	// DecisionRecordPath, JournalPath and ReportPath are the paths the prompt names.
++	// DecisionRecordPath is the decision record, whose cited decisions the prompt carries and whose path it names.
+ 	DecisionRecordPath string
+-	JournalPath        string
+-	ReportPath         string
++	// JournalPath is the run journal, whose text the prompt carries.
++	JournalPath string
++	// ReportPath is the path the attempt writes its report to.
++	ReportPath string
+ 	// FailureDigest and UncommittedPaths describe a retry; blank renders `none`.
+ 	FailureDigest    string
+ 	UncommittedPaths string
+@@ -72,18 +86,36 @@ type BatchPromptInputs struct {
+ 
+ // RenderBatchPrompt fills the batch template for one attempt, writes it under in.PromptsDir and returns its bytes.
+ // The template and the edit directive it carries are worded for in.Engine, the engine the attempt launches on.
+-// The card pointers carry their card gates, and the batch gate carries the main packages for the last batch.
+-// A gate config that lacks the `card` or `batch` list refuses with the config's way forward.
++// Each card renders as its pointer, its card gate, its Card Index entry and its text,
++// and the batch gate is one `card` gate call over every card of the batch.
++// The prompt also carries the run journal and the plan's Shared Decisions and Rename mechanic.
++// It carries the Card Index entries of the other cards whose targets the batch's cards use.
++// It carries the decision record's decisions the cards cite by id, followed by every added-after-Discussion entry.
++// A missing journal or decision record renders `none` in its place.
++// A gate config that lacks the `card` list refuses with the config's way forward.
+ // A friction directive that cannot be rendered is logged and left out.
+ func RenderBatchPrompt(in BatchPromptInputs) ([]byte, error) {
+-	cards, err := runplan.RenderCardGates(in.Cards, in.PlanDirDisplay, in.Gate)
++	cards, err := renderBatchCards(in.Cards, in.PlanDirDisplay, in.Gate)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	batchGate, err := runplan.RenderBatchGate(in.Cards, in.Gate, in.LastBatch)
++	ids := make([]string, 0, len(in.Cards))
++	for _, card := range in.Cards {
++		ids = append(ids, card.ID())
++	}
++	batchGateCall, err := in.Gate.AgentGateCall(gateslot.CardGateKey, ids...)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	batchGate := fmt.Sprintf("- `%s`", batchGateCall)
++	journal, err := journalText(in.JournalPath)
++	if err != nil {
++		return nil, fmt.Errorf("weaver: read the run journal for batch %s: %w", in.Label, err)
++	}
++	decisions, err := citedDecisions(in.DecisionRecordPath, in.Cards)
++	if err != nil {
++		return nil, fmt.Errorf("weaver: read the cited decisions for batch %s: %w", in.Label, err)
++	}
+ 	patternChanges, err := discussionparser.DeclaredPatternChanges(in.DecisionRecordPath)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("weaver: read the declared PATTERN changes for batch %s: %w", in.Label, err)
+@@ -114,8 +146,12 @@ func RenderBatchPrompt(in BatchPromptInputs) ([]byte, error) {
+ 	values := map[string]string{
+ 		"cards":                    cards,
+ 		"batch_gate":               batchGate,
++		"journal":                  journal,
++		"shared_decisions":         textOrNone(in.Plan.SharedDecisions),
++		"rename_mechanic":          textOrNone(in.Plan.RenameMechanic),
++		"used_cards":               textOrNone(usedCardEntries(in.Plan, in.Cards)),
++		"decisions":                textOrNone(decisions),
+ 		"decision_record":          in.DecisionRecordPath,
+-		"journal":                  in.JournalPath,
+ 		"report_path":              in.ReportPath,
+ 		"failure_digest":           textOrNone(in.FailureDigest),
+ 		"uncommitted_paths":        textOrNone(in.UncommittedPaths),
+@@ -141,6 +177,92 @@ func RenderBatchPrompt(in BatchPromptInputs) ([]byte, error) {
+ 	return prompt, nil
+ }
+ 
++// renderBatchCards renders each card in declared order.
++// A card's block is its pointer bullet with its card gate, then its Card Index entry and its text, fenced.
++func renderBatchCards(cards []planparser.Card, planDirDisplay string, gate gateslot.Config) (string, error) {
++	blocks := make([]string, 0, len(cards))
++	for _, card := range cards {
++		pointer, err := runplan.RenderCardGates([]planparser.Card{card}, planDirDisplay, gate)
++		if err != nil {
++			return "", err
++		}
++		text := strings.TrimRight(card.Text, "\n")
++		blocks = append(blocks, fmt.Sprintf("%s\n\nCard Index entry: `%s`\n\n%smarkdown\n%s\n%s", pointer, cardIndexEntry(card), textFence, text, textFence))
++	}
++	return strings.Join(blocks, "\n\n"), nil
++}
++
++// cardIndexEntry returns card's Card Index entry, `N — <card-slug> — <one-line intent>`.
++func cardIndexEntry(card planparser.Card) string {
++	return fmt.Sprintf("%d — %s — %s", card.Number, card.Slug, card.Summary)
++}
++
++// usedCardEntries returns one bullet per Card Index entry of a used card, in plan order; empty when there is none.
++// A used card is a plan card outside cards that targets a ref one of cards lists under Uses.
++func usedCardEntries(plan *planparser.Plan, cards []planparser.Card) string {
++	inBatch := map[int]bool{}
++	uses := map[string]bool{}
++	for _, card := range cards {
++		inBatch[card.Number] = true
++		for _, ref := range card.Uses {
++			if ref = strings.TrimSpace(ref); ref != "" {
++				uses[ref] = true
++			}
++		}
++	}
++	var lines []string
++	for _, card := range plan.Cards {
++		if inBatch[card.Number] {
++			continue
++		}
++		if slices.ContainsFunc(card.Targets, func(ref string) bool { return uses[strings.TrimSpace(ref)] }) {
++			lines = append(lines, fmt.Sprintf("- `%s`", cardIndexEntry(card)))
++		}
++	}
++	return strings.Join(lines, "\n")
++}
++
++// citedDecisions returns the decisions of the record at recordPath that cards cite by id, in the order first cited.
++// Every added-after-Discussion entry follows them, and a blank line separates each.
++// An id the record holds no decision for is skipped, and a missing record gives an empty text.
++func citedDecisions(recordPath string, cards []planparser.Card) (string, error) {
++	texts, err := discussionparser.DecisionTexts(recordPath)
++	if err != nil {
++		return "", err
++	}
++	added, err := discussionparser.AddedDecisionTexts(recordPath)
++	if err != nil {
++		return "", err
++	}
++	var parts []string
++	cited := map[string]bool{}
++	for _, card := range cards {
++		for _, id := range citedDecisionID.FindAllString(card.Text, -1) {
++			if text, ok := texts[id]; ok && !cited[id] {
++				cited[id] = true
++				parts = append(parts, text)
++			}
++		}
++	}
++	return strings.Join(append(parts, added...), "\n\n"), nil
++}
++
++// journalText returns the run journal at path fenced, or `none` when it is missing or blank.
++func journalText(path string) (string, error) {
++	data, err := os.ReadFile(path)
++	if errors.Is(err, os.ErrNotExist) {
++		return noText, nil
++	}
++	if err != nil {
++		return "", err
++	}
++	text := strings.TrimRight(string(data), "\n")
++	if strings.TrimSpace(text) == "" {
++		return noText, nil
++	}
++	return fmt.Sprintf("%smarkdown\n%s\n%s", textFence, text, textFence), nil
++}
++
+ // textOrNone returns text, or `none` when it is blank.
+ func textOrNone(text string) string {
+ 	if strings.TrimSpace(text) == "" {
+diff --git a/internal/weaverengine/render_test.go b/internal/weaverengine/render_test.go
+index 3980394f4..068f136bb 100644
+--- a/internal/weaverengine/render_test.go
++++ b/internal/weaverengine/render_test.go
+@@ -17,22 +17,35 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/weaverengine"
+ )
+ 
+-// batchTestGate returns a gate config holding the `card` and `batch` lists a batch prompt renders.
++// batchTestGate returns a gate config holding the `card` list a batch prompt renders.
+ func batchTestGate() gateslot.Config {
+ 	return gateslot.Config{
+ 		Tiers: map[string]gateslot.Tier{"tier0": {About: "unit"}, "tier1": {About: "integration"}},
+ 		Gates: map[string]gateslot.GateKey{
+-			"card":  {Tiers: []int{0}, Scope: "card"},
+-			"batch": {Tiers: []int{0, 1}, Scope: "card"},
++			"card": {Tiers: []int{0}, Scope: "card"},
+ 		},
+ 	}
+ }
+ 
+ // batchTestCards returns the two cards of the batch the prompt tests render.
++// Card 2 cites decision D2 and uses the target of card 4, which is in no batch the tests render.
+ func batchTestCards() []planparser.Card {
+ 	return []planparser.Card{
+-		{Number: 1, Slug: "one", SourcePath: "_lym/plan/01-one.md"},
+-		{Number: 2, Slug: "two", SourcePath: "_lym/plan/02-two.md"},
++		{Number: 1, Slug: "one", Summary: "add the parser", SourcePath: "_lym/plan/01-one.md", Text: "# Card 1 — one\n\n**Create:**\n- `internal/x/parse.go`\n", Targets: []string{"internal/x/parse.go"}},
++		{Number: 2, Slug: "two", Summary: "wire the parser", SourcePath: "_lym/plan/02-two.md", Text: "# Card 2 — two\n\nPer D2.\n", Uses: []string{"internal/y/y.go", "internal/x/parse.go"}},
++	}
++}
++
++// batchTestPlan returns the plan the batch's cards belong to.
++func batchTestPlan() *planparser.Plan {
++	cards := batchTestCards()
++	return &planparser.Plan{
++		SharedDecisions: "### Decision: envelope\n\n- **Decision:** reuse the envelope.",
++		RenameMechanic:  "gopls rename, then grep.",
++		Cards: append(cards,
++			planparser.Card{Number: 3, Slug: "three", Summary: "unrelated", Targets: []string{"internal/z/z.go"}},
++			planparser.Card{Number: 4, Slug: "four", Summary: "add y", Targets: []string{"internal/y/y.go"}},
++		),
+ 	}
+ }
+ 
+@@ -41,6 +54,18 @@ func TestRenderBatchPrompt(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	stencilsDir := stencilkit.Seed(t)
++	recordsDir := t.TempDir()
++	recordPath := filepath.Join(recordsDir, "decision-record.md")
++	record := "## Decisions\n\n### D1 — uncited\n\nnot for this batch.\n\n### D2 — cited\n\nthe parser returns rows.\n\n" +
++		"### Added after Discussion (orch, 2026-11-29): narrower scope\n\ndrop the flag.\n\n## Constraints\n\nnone.\n"
++	journalPath := filepath.Join(recordsDir, "journal.md")
++	journal := "## Batch 03-three, attempt 1\n\nkept the helper\n\nReads:\n- `internal/z/z.go` lines 1-9: the entry point\n"
++	blankJournalPath := filepath.Join(recordsDir, "blank-journal.md")
++	for path, content := range map[string]string{recordPath: record, journalPath: journal, blankJournalPath: "\n"} {
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
+ 
+ 	tests := []struct {
+ 		name string
+@@ -49,19 +74,55 @@ func TestRenderBatchPrompt(t *testing.T) {
+ 		deny []string
+ 	}{
+ 		{
+-			name: "FirstAttemptNamesTheBatchAndReadsNone",
++			name: "FirstAttemptNamesTheBatchAndCarriesItsCards",
+ 			edit: func(in *weaverengine.BatchPromptInputs) {},
+ 			want: []string{
+-				"- `_lym/plan/01-one.md`:\n  - `lym gate test --gate card --card 1-one`",
++				"- `_lym/plan/01-one.md`:\n  - `lym gate test --gate card --card 1-one`\n\nCard Index entry: `1 — one — add the parser`\n\n" +
++					"````markdown\n# Card 1 — one\n\n**Create:**\n- `internal/x/parse.go`\n````",
+ 				"- `_lym/plan/02-two.md`:\n  - `lym gate test --gate card --card 2-two`",
+-				"- `lym gate test --gate batch --card 1-one --card 2-two`",
+-				"`/run/journal.md`",
++				"## The batch gate — once, after the last card\n\n- `lym gate test --gate card --card 1-one --card 2-two`\n",
++				"### The run journal\n\nnone\n",
++				"### Decisions your cards cite\n\nnone\n",
+ 				"`/run/decision.md`",
+ 				"`/run/reports/01-one-a1.yaml`",
+ 				"## Why this attempt exists\n\nnone\n",
+ 				"## What the worktree holds\n\nnone\n",
+ 			},
+-			deny: []string{"--card 2-two --main-packages", "lym webster", "lym weaver"},
++			deny: []string{"--main-packages", "--gate batch", "lym webster", "lym weaver"},
++		},
++		{
++			name: "CarriesTheSliceOfThePlanAndRecordsItsCardsNeed",
++			edit: func(in *weaverengine.BatchPromptInputs) {
++				in.DecisionRecordPath = recordPath
++				in.JournalPath = journalPath
++			},
++			want: []string{
++				"### The run journal\n\n````markdown\n" + strings.TrimRight(journal, "\n") + "\n````\n",
++				"### Shared Decisions\n\n### Decision: envelope\n\n- **Decision:** reuse the envelope.\n",
++				"### Rename mechanic\n\ngopls rename, then grep.\n",
++				"### The cards your cards use\n\n- `4 — four — add y`\n",
++				"### Decisions your cards cite\n\n### D2 — cited\n\nthe parser returns rows.\n\n" +
++					"### Added after Discussion (orch, 2026-11-29): narrower scope\n\ndrop the flag.\n",
++			},
++			deny: []string{"### D1 — uncited", "3 — three — unrelated", "- `1 — one — add the parser`"},
++		},
++		{
++			name: "CitedDecisionsRenderOnceInFirstCitedOrderAndSkipUnknownIDs",
++			edit: func(in *weaverengine.BatchPromptInputs) {
++				in.DecisionRecordPath = recordPath
++				in.Cards[0].Text = "# Card 1 — one\n\nPer D2 and D7.\n"
++				in.Cards[1].Text = "# Card 2 — two\n\nPer D2, then D1.\n"
++			},
++			want: []string{
++				"### Decisions your cards cite\n\n### D2 — cited\n\nthe parser returns rows.\n\n" +
++					"### D1 — uncited\n\nnot for this batch.\n\n" +
++					"### Added after Discussion (orch, 2026-11-29): narrower scope\n\ndrop the flag.\n",
++			},
++		},
++		{
++			name: "BlankJournalRendersNone",
++			edit: func(in *weaverengine.BatchPromptInputs) { in.JournalPath = blankJournalPath },
++			want: []string{"### The run journal\n\nnone\n"},
+ 		},
+ 		{
+ 			name: "RetryCarriesTheDigestAndTheUncommittedPaths",
+@@ -77,12 +138,7 @@ func TestRenderBatchPrompt(t *testing.T) {
+ 		{
+ 			name: "CodexLaunchCarriesTheCodexEditDirective",
+ 			edit: func(in *weaverengine.BatchPromptInputs) { in.Engine = "codex" },
+-			want: []string{"`/run/journal.md`"},
+-		},
+-		{
+-			name: "LastBatchRendersTheMainPackages",
+-			edit: func(in *weaverengine.BatchPromptInputs) { in.LastBatch = true },
+-			want: []string{"- `lym gate test --gate batch --card 1-one --card 2-two --main-packages`"},
++			want: []string{"`/run/decision.md`"},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -96,6 +152,7 @@ func TestRenderBatchPrompt(t *testing.T) {
+ 				PromptsDir:         promptsDir,
+ 				Label:              "01-one",
+ 				Attempt:            1,
++				Plan:               batchTestPlan(),
+ 				Cards:              batchTestCards(),
+ 				PlanDirDisplay:     "_lym/plan",
+ 				Gate:               batchTestGate(),
+@@ -137,17 +194,17 @@ func TestRenderBatchPrompt(t *testing.T) {
+ 		})
+ 	}
+ 
+-	t.Run("GateConfigWithoutBatchListRefuses", func(t *testing.T) {
++	t.Run("GateConfigWithoutCardListRefuses", func(t *testing.T) {
+ 		t.Parallel()
+ 
+ 		gate := batchTestGate()
+-		delete(gate.Gates, "batch")
++		delete(gate.Gates, "card")
+ 		_, err := weaverengine.RenderBatchPrompt(weaverengine.BatchPromptInputs{
+ 			StencilsDir: stencilsDir, Engine: "claude", PromptsDir: t.TempDir(), Label: "01-one", Attempt: 1,
+-			Cards: batchTestCards(), PlanDirDisplay: "_lym/plan", Gate: gate, RepoRoot: t.TempDir(),
++			Plan: batchTestPlan(), Cards: batchTestCards(), PlanDirDisplay: "_lym/plan", Gate: gate, RepoRoot: t.TempDir(),
+ 		})
+-		if err == nil || !strings.Contains(err.Error(), `gates holds no key "batch"`) {
+-			t.Errorf("RenderBatchPrompt() error = %v; want one naming the missing batch key", err)
++		if err == nil || !strings.Contains(err.Error(), `gates holds no key "card"`) {
++			t.Errorf("RenderBatchPrompt() error = %v; want one naming the missing card key", err)
+ 		}
+ 	})
+ }
+diff --git a/internal/weaverengine/resume.go b/internal/weaverengine/resume.go
+index 875df1b75..f9c9775fa 100644
+--- a/internal/weaverengine/resume.go
++++ b/internal/weaverengine/resume.go
+@@ -23,6 +23,9 @@ import (
+ // reentryWayForward is the way forward of a plan whose card set no longer matches the partition a stopped run recorded.
+ const reentryWayForward = "put the plan's card set back as the recorded partition holds it, or run lym weaver reset to start the run over from the plan it started with"
+ 
++// begunBatchWayForward is the way forward of a plan that no longer allows a begun batch to run as it was begun.
++const begunBatchWayForward = "put the plan's card set and the begun cards' refs back as the batch was begun with them, or run lym weaver reset to start the run over from the plan it started with"
++
+ // resumeLabel names a resume in a stop reason.
+ const resumeLabel = "the resume of the run's strands"
+ 
+@@ -156,7 +159,7 @@ func resumeAttempt(deps RunDeps, st *State, plan *planparser.Plan, attempt *Atte
+ 	_, slug := runplan.BatchIdentity(batch)
+ 	label := fmt.Sprintf("%02d-%s", attempt.Batch, slug)
+ 
+-	gateSpec, err := batchGateSpec(geom, batch.Cards, runplan.IsLastBatch(batches, batch), deps.Gate)
++	gateSpec, err := batchGateSpec(geom, batch.Cards, deps.Gate)
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -396,7 +399,7 @@ func reenter(deps RunDeps, st *State, plan *planparser.Plan) (reentry, error) {
+ 		return reentry{}, err
+ 	}
+ 	if len(reasons) == 0 && len(deps.Gate) == 0 {
+-		passed, err := stoppedBatchGatesPass(deps, batch, runplan.IsLastBatch(batches, batch))
++		passed, err := stoppedBatchGatePasses(deps, batch)
+ 		if err != nil {
+ 			return reentry{}, err
+ 		}
+@@ -467,24 +470,18 @@ func checkStoppedBatch(deps RunDeps, st *State, plan *planparser.Plan, batch *ru
+ 	return deviations, nil, nil
+ }
+ 
+-// stoppedBatchGatesPass runs at HEAD the calls batchGateCalls returns for batch, each through the verify seam.
+-// It reports whether every one passed, and stops at the first that does not.
+-func stoppedBatchGatesPass(deps RunDeps, batch batcher.Batch, last bool) (bool, error) {
+-	calls, err := batchGateCalls(deps.Geom, batch.Cards, last)
++// stoppedBatchGatePasses runs at HEAD the call batchGateCall returns for batch, through the verify seam.
++// It reports whether the call passed.
++func stoppedBatchGatePasses(deps RunDeps, batch batcher.Batch) (bool, error) {
++	call, err := batchGateCall(deps.Geom, batch.Cards)
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	verify := deps.verify()
+-	for _, call := range calls {
+-		res, err := verify(verifytree.Site{Label: reentrySite, Attempt: 1, Hold: deps.Geom.VerifyHold}, call)
+-		if err != nil {
+-			return false, fmt.Errorf("weaver: re-entry gate %q: %w", call, err)
+-		}
+-		if res.Status != verifytree.StatusPassed && res.Status != verifytree.StatusSkipped {
+-			return false, nil
+-		}
++	res, err := deps.verify()(verifytree.Site{Label: reentrySite, Attempt: 1, Hold: deps.Geom.VerifyHold}, call)
++	if err != nil {
++		return false, fmt.Errorf("weaver: re-entry gate %q: %w", call, err)
+ 	}
+-	return true, nil
++	return res.Status == verifytree.StatusPassed || res.Status == verifytree.StatusSkipped, nil
+ }
+ 
+ // recordDoneWithoutSpawn takes a stopped batch's record terminal done without an attempt.
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index 56b73f225..fd60cff42 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -10,7 +10,6 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+-	"slices"
+ 	"strings"
+ 	"time"
+ 	"unicode/utf8"
+@@ -262,6 +261,8 @@ func newRunGUID() (string, error) {
+ 
+ // beginBatch begins the next batch under the state-mutation lease.
+ // It re-reads the plan and partitions the cards no batch has recorded done.
++// A begun batch with no terminal record stays the first batch with the cards it was begun over.
++// It is refused when it names a card the plan no longer holds, or a card of it now depends on an unbuilt one outside it.
+ // It records the partition and re-resolves the plan for the first fresh batch.
+ // It records the batch's card set, card hashes and start commit once, and the records head on the run's first begin.
+ // It leaves the stop record alone, which a re-entry's Reentered marking reads, then saves.
+@@ -290,7 +291,15 @@ func beginBatch(deps RunDeps, st *State) (plan *planparser.Plan, batch batcher.B
+ 		return nil, batcher.Batch{}, false, err
+ 	}
+ 
+-	done, fresh, err := runplan.PendingPartition(plan, &st.State, deps.Batcher, batcher.DiskSizes(geom.WorktreeRoot))
++	// A begun batch is never regrouped: the plan's text and the files' sizes may have changed since it began.
++	var done []runplan.PartitionBatch
++	var fresh []batcher.Batch
++	sizes := batcher.DiskSizes(geom.WorktreeRoot)
++	if _, open := openBatch(st); open != nil {
++		done, fresh, err = runplan.PendingPartitionKeepingBegun(plan, &st.State, open.Cards, deps.Batcher, sizes, begunBatchWayForward)
++	} else {
++		done, fresh, err = runplan.PendingPartition(plan, &st.State, deps.Batcher, sizes)
++	}
+ 	if err != nil {
+ 		return nil, batcher.Batch{}, false, err
+ 	}
+@@ -298,10 +307,6 @@ func beginBatch(deps RunDeps, st *State) (plan *planparser.Plan, batch batcher.B
+ 		return plan, batcher.Batch{}, true, nil
+ 	}
+ 	number, _ := runplan.BatchIdentity(fresh[0])
+-	if existing := st.Batches[number]; existing != nil && !existing.Terminal && !slices.Equal(existing.Cards, runplan.BatchCardIDs(fresh[0])) {
+-		return nil, batcher.Batch{}, false, fmt.Errorf("weaver: batch %02d was begun over cards %s, but the plan's remaining cards now begin it with %s; way forward: %s",
+-			number, strings.Join(existing.Cards, ", "), strings.Join(runplan.BatchCardIDs(fresh[0]), ", "), reentryWayForward)
+-	}
+ 	runplan.RecordBeginPartition(&st.State, done, fresh)
+ 
+ 	batches, err := runplan.MapPartition(plan, st.Partition, partitionWayForward(deps.ReentryStep))
+@@ -395,11 +400,6 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 	if record == nil {
+ 		return batchEnd{}, fmt.Errorf("weaver: batch %s has no record", label)
+ 	}
+-	batches, err := runplan.MapPartition(plan, st.Partition, partitionWayForward(deps.ReentryStep))
+-	if err != nil {
+-		return batchEnd{}, err
+-	}
+-	last := runplan.IsLastBatch(batches, batch)
+ 	gate, err := geom.GateConfig()
+ 	if err != nil {
+ 		return batchEnd{}, fmt.Errorf("weaver: read the gate config: %w", err)
+@@ -456,10 +456,10 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 			PromptsDir:         geom.PromptsDir,
+ 			Label:              label,
+ 			Attempt:            attemptNumber,
++			Plan:               plan,
+ 			Cards:              batch.Cards,
+ 			PlanDirDisplay:     planDirDisplay(geom),
+ 			Gate:               gate,
+-			LastBatch:          last,
+ 			RepoRoot:           geom.WorktreeRoot,
+ 			DecisionRecordPath: geom.DecisionRecordPath,
+ 			JournalPath:        JournalPath(geom.RunDir),
+@@ -474,7 +474,7 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 		if err != nil {
+ 			return batchEnd{}, err
+ 		}
+-		gateSpec, err := batchGateSpec(geom, batch.Cards, last, deps.Gate)
++		gateSpec, err := batchGateSpec(geom, batch.Cards, deps.Gate)
+ 		if err != nil {
+ 			return batchEnd{}, err
+ 		}
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index 2a6026532..6911ada29 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -108,17 +108,18 @@ func TestRun(t *testing.T) {
+ 		if got, want := spanKinds(result), []shuttleengine.GateSpanKind{shuttleengine.GateSpanGate}; !slices.Equal(got, want) {
+ 			t.Errorf("verify spans = %v; want %v, one for the verify's one run", got, want)
+ 		}
+-		if got, want := fx.runner.gateNames(0), []string{"card 1-one", "card 2-two", "batch", "drift"}; !slices.Equal(got, want) {
+-			t.Errorf("first batch's gates = %v; want %v", got, want)
+-		}
+-		if got, want := fx.runner.gateNames(1), []string{"card 3-three", "batch", "drift"}; !slices.Equal(got, want) {
+-			t.Errorf("second batch's gates = %v; want %v", got, want)
++		for i := range 2 {
++			if got, want := fx.runner.gateNames(i), []string{"batch", "drift"}; !slices.Equal(got, want) {
++				t.Errorf("batch %d's gates = %v; want %v", i+1, got, want)
++			}
+ 		}
+-		if strings.Contains(fx.runner.specs[0].Prompt, "--card 2-two --main-packages") {
+-			t.Errorf("the first batch's prompt names the main packages; only the last batch's gate runs them")
++		if !strings.Contains(fx.runner.specs[0].Prompt, "`lym gate test --gate card --card 1-one --card 2-two`") {
++			t.Errorf("the first batch's prompt lacks its gate call over its cards' own packages")
+ 		}
+-		if !strings.Contains(fx.runner.specs[1].Prompt, "--card 3-three --main-packages") {
+-			t.Errorf("the last batch's prompt lacks its gate call with the main packages")
++		for i, spec := range fx.runner.specs {
++			if strings.Contains(spec.Prompt, "--main-packages") {
++				t.Errorf("batch %d's prompt names the main packages; only the plan-level verify runs them", i+1)
++			}
+ 		}
+ 
+ 		wantCommits := []string{"weaver: batch 01-one", "weaver: batch 03-three", "weaver: run record"}
+@@ -262,7 +263,7 @@ func TestRun(t *testing.T) {
+ 
+ 	t.Run("GateConfigWithoutAKeyRefusesNamingTheWayForward", func(t *testing.T) {
+ 		t.Parallel()
+-		for _, key := range []string{"card", "batch"} {
++		for _, key := range []string{"card"} {
+ 			fx := newRunFixture(t, 1, "one")
+ 			fx.deps.Geom.GateConfig = func() (gateslot.Config, error) {
+ 				cfg := testGateConfig()
+@@ -286,8 +287,20 @@ func TestRun(t *testing.T) {
+ 		cause string
+ 		// journaled reports whether the first attempt's report parsed, so its journal entry is appended.
+ 		journaled bool
++		// journalReads is the reads list the journal holds, empty when the report lists none.
++		journalReads string
+ 	}{
+-		{name: "FailedReport", first: attemptScript{report: runplan.Report{Status: runplan.ReportStatusFailed, Journal: "tried"}}, cause: "reported status FAILED", journaled: true},
++		{
++			name: "FailedReport",
++			first: attemptScript{report: runplan.Report{
++				Status:  runplan.ReportStatusFailed,
++				Journal: "tried",
++				Reads:   []runplan.ReportRead{{Path: "internal/a/a.go", Lines: "1-9", Holds: "the entry point"}},
++			}},
++			cause:        "reported status FAILED",
++			journaled:    true,
++			journalReads: "Reads:\n- `internal/a/a.go` lines 1-9: the entry point",
++		},
+ 		{name: "FailingGate", first: attemptScript{failGate: "batch", report: runplan.Report{Journal: "tried"}}, cause: "batch gate still failed", journaled: true},
+ 		{name: "UncleanTree", first: attemptScript{dirty: []string{"x.go"}, report: runplan.Report{Journal: "tried"}}, cause: "uncommitted paths", journaled: true},
+ 		{name: "TimeoutWithNoReport", first: attemptScript{noReport: true}, cause: "timed out"},
+@@ -370,6 +383,9 @@ func TestRun(t *testing.T) {
+ 			if got := strings.Contains(string(journal), "## Batch 01-one, attempt 1"); got != tt.journaled {
+ 				t.Errorf("journal holds attempt 1's entry = %v; want %v", got, tt.journaled)
+ 			}
++			if !strings.Contains(string(journal), tt.journalReads) {
++				t.Errorf("journal = %q; want it to hold the reads list %q", journal, tt.journalReads)
++			}
+ 			wantCommits := []string{"weaver: batch 01-one", "weaver: batch 01-one", "weaver: run record"}
+ 			if got := fx.commitMessages(); !slices.Equal(got, wantCommits) {
+ 				t.Errorf("commits = %v; want each attempt's end committed: %v", got, wantCommits)
+@@ -634,7 +650,7 @@ func TestRun(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("OnlyTheRunsLastBatchIsBuiltAsLastAndTheFirstBatchRefusesARemovedLaterTarget", func(t *testing.T) {
++	t.Run("TheFirstBatchRefusesARemovedLaterTarget", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newRunFixture(t, 1, "one", "two")
+ 		fx.index.removedOnlyWithLaterCards = true
+@@ -648,15 +664,7 @@ func TestRun(t *testing.T) {
+ 			t.Errorf("first attempt = batch %d %q %q; want batch 1 refused for the removed later target", first.Batch, first.Outcome, first.Cause)
+ 		}
+ 		if got := len(fx.runner.specs); got != 3 {
+-			t.Fatalf("strands started = %d; want the first batch's two attempts and the last batch's one", got)
+-		}
+-		for i := range 2 {
+-			if strings.Contains(fx.runner.specs[i].Prompt, "--card 1-one --main-packages") {
+-				t.Errorf("attempt %d of the first batch is built as the last batch", i+1)
+-			}
+-		}
+-		if !strings.Contains(fx.runner.specs[2].Prompt, "--card 2-two --main-packages") {
+-			t.Errorf("the last batch's prompt lacks its gate call with the main packages")
++			t.Errorf("strands started = %d; want the first batch's two attempts and the last batch's one", got)
+ 		}
+ 	})
+ 
+diff --git a/internal/weaverengine/strand.go b/internal/weaverengine/strand.go
+index aab93383c..aec7945d4 100644
+--- a/internal/weaverengine/strand.go
++++ b/internal/weaverengine/strand.go
+@@ -92,54 +92,37 @@ func attemptSpec(in attemptLaunch) shuttleengine.Spec {
+ 	}
+ }
+ 
+-// batchGateCalls returns the gate calls of one batch attempt, in the order the attempt must pass them.
+-// There is one `card` call per card in card order, then one `batch` call over every card of the batch.
+-// The last batch's `batch` call also runs the module's main packages.
+-// A gate config without the `card` or `batch` key refuses with the config's way forward.
+-func batchGateCalls(geom Geometry, cards []planparser.Card, last bool) ([]string, error) {
++// batchGateName names the one must-pass gate entry a batch attempt carries of its own.
++const batchGateName = "batch"
++
++// batchGateCall returns the gate call of one batch attempt: one `card` call over every card of the batch.
++// It runs the cards' own packages alone.
++// The plan-level verify after the last batch runs the dependent packages, the guard tests and the main packages once.
++// A gate config without the `card` key refuses with the config's way forward.
++func batchGateCall(geom Geometry, cards []planparser.Card) (string, error) {
+ 	if geom.GateConfig == nil {
+-		return nil, errors.New("weaver: the geometry carries no gate config reader; way forward: the CLI layer must set Geometry.GateConfig")
++		return "", errors.New("weaver: the geometry carries no gate config reader; way forward: the CLI layer must set Geometry.GateConfig")
+ 	}
+ 	cfg, err := geom.GateConfig()
+ 	if err != nil {
+-		return nil, fmt.Errorf("weaver: read the gate config for the batch gates: %w", err)
++		return "", fmt.Errorf("weaver: read the gate config for the batch gate: %w", err)
+ 	}
+-	calls := make([]string, 0, len(cards)+1)
+ 	ids := make([]string, 0, len(cards))
+ 	for _, card := range cards {
+-		call, err := cfg.GateCall(gateslot.CardGateKey, card.ID())
+-		if err != nil {
+-			return nil, err
+-		}
+-		calls = append(calls, call)
+ 		ids = append(ids, card.ID())
+ 	}
+-	batchCall, err := cfg.GateCall(gateslot.BatchGateKey, ids...)
+-	if err != nil {
+-		return nil, err
+-	}
+-	if last {
+-		batchCall += " --" + gateslot.MainPackagesFlag
+-	}
+-	return append(calls, batchCall), nil
++	return cfg.GateCall(gateslot.CardGateKey, ids...)
+ }
+ 
+ // batchGateSpec returns the must-pass gates of one batch attempt's strand, so the agent fixes its own gate failures.
+-// There is one entry per call batchGateCalls returns, in its order, then rowGates unchanged.
+-// Each entry runs its call through verifytree.Verify under the geometry's pause hold, with a budget of re-prompts.
+-func batchGateSpec(geom Geometry, cards []planparser.Card, last bool, rowGates shuttleengine.GateSpec) (shuttleengine.GateSpec, error) {
+-	calls, err := batchGateCalls(geom, cards, last)
++// The batch's gate call comes first, then rowGates unchanged.
++// The batch's entry runs its call through verifytree.Verify under the geometry's pause hold, with a budget of re-prompts.
++func batchGateSpec(geom Geometry, cards []planparser.Card, rowGates shuttleengine.GateSpec) (shuttleengine.GateSpec, error) {
++	call, err := batchGateCall(geom, cards)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	spec := make(shuttleengine.GateSpec, 0, len(calls)+len(rowGates))
+-	for i, call := range calls {
+-		name := gateslot.BatchGateKey
+-		if i < len(cards) {
+-			name = gateslot.CardGateKey + " " + cards[i].ID()
+-		}
+-		spec = append(spec, shuttleengine.GateEntry{Name: name, Gate: batchGateClosure(geom, name, call), Attempts: batchGateAttempts})
+-	}
++	spec := shuttleengine.GateSpec{{Name: batchGateName, Gate: batchGateClosure(geom, batchGateName, call), Attempts: batchGateAttempts}}
+ 	return append(spec, rowGates...), nil
+ }
+ 
+diff --git a/internal/weaverengine/template.yaml b/internal/weaverengine/template.yaml
+index 825943da8..6e41ecddd 100644
+--- a/internal/weaverengine/template.yaml
++++ b/internal/weaverengine/template.yaml
+@@ -1,8 +1,7 @@
+-ladder:  # model-specs a batch attempt climbs in order, one rung per failed attempt; Claude-only by default, led by Haiku since a one-card batch keeps its session small
+-  - haiku[medium]
++ladder:  # model-specs a batch attempt climbs in order, one rung per failed attempt; Claude-only by default
+   - sonnet[medium]
+-  - opus[high]
++  - opus[medium]
+ attempt_timeout_min: 90  # minutes from spawn, or from an attach after a crash, at which a batch attempt times out, gate waits and fixers included
+ fixer_timeout_min: 60  # minutes after spawn at which the plan-level verify fixer strand classifies dead
+ verify_gate: webster  # gate key of the plan-level verify Weaver's Done rests on
+-batch_profile: identity  # profile under batcher.profiles that groups Weaver's cards into batches; identity, one card per batch, needs no estimator, since a Weaver session pays no inherited start and its cost grows with batch length
++batch_profile: dag  # profile under batcher.profiles that groups Weaver's cards into batches; dag groups cards that touch the same code, out of plan order where no dependency forbids it, within a context budget per cold session
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index 3dd032b43..92f69ad40 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -24,7 +24,8 @@
+ //
+ // # Batch order and the recorded partition
+ //
+-// A batchifier returns its batches in plan card order, and webster runs them in that order and never reorders them.
++// A batchifier returns its batches so no card runs before a card it depends on.
++// Webster runs them in that order and never reorders them.
+ // CheckBatchOrder only asserts it, refusing with ErrBatchOrder when a dependency edge runs to an earlier batch.
+ // The first init of a run records the partition in State.Partition;
+ // every other verb reads it through ExecutionBatches, so a changed estimate never regroups cards mid-run.
+diff --git a/internal/websterengine/sequence.go b/internal/websterengine/sequence.go
+index ac2ddba3b..3267b0ddc 100644
+--- a/internal/websterengine/sequence.go
++++ b/internal/websterengine/sequence.go
+@@ -1,6 +1,6 @@
+ // sequence.go checks that a batch list runs in dependency order.
+ // Dependencies come from card-level Targets and Uses ref matching.
+-// internal/batcher owns grouping and order, and batches come back in plan card order.
++// internal/batcher owns grouping and order, and no batch it returns runs before a batch it depends on.
+ // This file asserts the order rather than deriving it: no batch may depend on one that runs after it.
+ 
+ package websterengine
