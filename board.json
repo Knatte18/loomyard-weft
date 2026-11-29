@@ -711,7 +711,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (operator, 2026-11-28)\n\nWhen a run place frees, dobby walks the board's tasks in their stored order and starts the first released one nothing holds (`startReady` in `internal/dobbyengine/starts.go`).\nWhen a task was released plays no part, and the board shows no order: nobody can see which task starts next.\nThe only way ahead of the others is a front task.\n\n## Idea (operator, 2026-11-28)\n\n- Released tasks form a queue ordered by release time; dobby starts the oldest ready one first.\n- The board shows each released task's place in the queue.\n- The operator, or the orch on the operator's word, can move a task in the queue.\n- A held task keeps its place: when its dependencies are done it is the next to start once a run place frees, never sent to the back.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-11-28T12:38:51Z",
       "revised": "2026-11-28T21:29:48Z",
       "profile": "light",
