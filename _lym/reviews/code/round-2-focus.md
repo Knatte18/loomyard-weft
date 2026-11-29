@@ -1,0 +1,9 @@
+---
+round: 2
+focus:
+  - "internal/fabricengine/merge.go (mergeRun.lock, readSync, readField) and internal/fabriccore/mergeflow.go (FieldMergeSync and any field asked before it): does any path still run a fetch while holding board.lock or the weft write lock, and is the merge's decision still sound if the upstream moves between the fetch and the locked reads? Does the package doc in internal/fabricengine/doc.go match what each lock covers?"
+  - "internal/fabricengine/bolt.go (pullLocked, PushRecorded), internal/fabricengine/pull.go (lockWeftForReplay) and internal/fabricengine/pushclassified.go (retryBoltPush, retryWeftPush): can any pair of holders, including a running process built from 25108256e7a6c794f53d6038e1dc5326f682bc52 beside one built from HEAD, wait on each other forever, and does _lym/landing/summary.md's Merge danger section name what can happen? Does any new wait loop back off and wake at most once a second?"
+  - "internal/loomcli/decision.go (copyRecordToBoard, notifyLiveRuns): with another process holding the board and weft push locks, how long does lym loom decision add take to return, and does the range or _lym/landing/summary.md show it, with before and after figures per step?"
+  - "internal/fabricengine tests (pull_integration_test.go, boltpullfirst_integration_test.go, pushclasses_integration_test.go): for the weft replay's push-lock-then-write-lock order, the board retry's fetch-before-lock order, and each retry's release of its write lock before the second push, is there a test that would fail on the old behaviour, and can each such test pass or hang for a reason unrelated to what it claims to check?"
+  - "internal/fabricengine/pushclassified.go (retryBoltPush) and internal/fabricengine/bolt.go (PushRecorded): do the doc comments match what happens when the fetch fails while the board write lock is held?"
+---
