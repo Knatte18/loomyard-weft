@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Round 3 of Discussion-Bouncer escalated at cause hard-cap with three open design-wrong findings, F1 to F3. The round-3 fixer's text, now in the decision record, answers each one, and I checked the code facts each fix rests on against the tree.
+  F1: D6 defines the resuming interval, gives the run a slot and no second resume while its pass is in flight, ends processes only while a dependency is pending, bypasses Run-Shed's respawnCap under --resume-parked and caps the dobby's own resumes. The respawn count is real and lives in Run-Shed's saved memory record (internal/battenshed/innerrun.go). The dobby view does judge with an empty Aside (internal/battencli/dobbyreads.go:256).
+  F2: D5 step 4 gives pairMergeBase and gitFacts one branch-point rule (the merge record's merged tip), skips the re-capture on a scope of off or deferred, and admits lym drift capture and lym drift defer at a Dependency-Await capture halt. gitFacts does use fabric.MergeBase of the local parent (internal/driftcli/wiring.go:130). landingshed.ReadMergeRecord exists, and landingshed imports no drift package. deferAdmitted and CheckMainCapture key on CaptureHaltPrefix.
+  F3: D6 adds a goto admission for a parked running run and clears the park mark in GotoAdmitted after the move. shedengine.Goto does refuse StateRunning before the guard, and it runs Admitted once the move is written, under the run lock (internal/shedengine/goto.go).
+  So the fixes in place answer every open finding, and the hard-cap rule lets me accept.
+  I recorded one arbiter decision so the ruling is in the record. It also carries two requirements from below the review's bar into the record, because accepting otherwise drops them:
+  - D2's own bound that the snapshot wait reaches snapshot_wait_min, even past respawnCap.
+  - PATTERN-refusal-way-forward for D5 step 8's goto to Plan-Burler-Review, which settledSegmentGuard refuses (internal/loomcli/settledguard.go).
+  Both restate what the record already requires, so neither widens the scope.
+  I then ran circling accept, which succeeded. I committed no code. The decision verb made its own commit of the record.
+verbs:
+  - |-
+    lym loom decision add pipelined-chain-planning --by arbiter --title "Discussion review accepted at round 3 with F1 to F3 answered in place" --decision "…" --rationale "…"
+  - |-
+    lym loom circling accept pipelined-chain-planning
