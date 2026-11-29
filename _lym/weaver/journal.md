@@ -39,3 +39,18 @@ What board.html assumes and cards 4 and 5 must match:
 - a stale refusal is told apart from other refusals by the "entry" key being present, null included;
 - every /api answer, refusals included, must be JSON with a boolean "ok", whatever the HTTP status, or the page retries it;
 - an after= value may be empty (no board.json); the page waits 1s between polls that bring nothing new.
+
+## Batch 04-board-server-routes, attempt 1
+
+Card and batch gates pass (commit 7d049d094). internal/boardserve is not imported by any main yet, so the
+four temporary testOnlyCodeAllowed entries are still there and no new one was added.
+For card 5: NewServer(ServerConfig{Board, BoardPath, Token, Port, LongPollBound, Now}) returns (*Server, error);
+Server is the http.Handler; BoardChanged(revision), beginDrain() (safe to call twice) and lastAPIRequest()
+(starts at NewServer's Now) drive the lifecycle. Route constants routePage, routeBoard, routeWrite, routeFile
+and loopbackHost ("127.0.0.1") are in server.go. The ServerConfig.Board must carry an empty StrandName (D12).
+Beyond card 4's text, for review:
+- a create of kind project is refused (422), following the record's "create a task or a note" and Scope Out;
+- create has no separate view pre-check: Expecting(slug, "") in the write section gives the same stale refusal;
+- release/draft/undraft of an entry the view no longer lists go through the write section, which refuses a
+  removed entry in its own words without writing; Board.GetTask tells a project apart there.
+Unknown request keys are refused by an explicit key list, since DisallowUnknownFields is barred by a guard.
