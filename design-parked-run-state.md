@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-parked-run-state.md)
 
-Depends on: [`ahead-await-merge`](design-ahead-await-merge.md), [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md)
+Depends on: [`ahead-await-merge`](design-ahead-await-merge.md)
 
 Filed from the Sketch `pipelined-chain-planning`.
 

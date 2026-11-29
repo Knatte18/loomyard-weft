@@ -576,7 +576,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "pause-lift-own-stops-only",
         "config-beam-refuses-unattended"
       ],
       "isolated": false,
@@ -585,30 +584,6 @@
       "created": "2026-11-28T21:51:07Z",
       "revised": "2026-11-29T14:11:04Z",
       "released": "2026-11-29T12:39:36Z",
-      "profile": "light"
-    },
-    {
-      "id": 1865,
-      "handle": "T19",
-      "slug": "pause-lift-own-stops-only",
-      "title": "Pause lift resumes only stops the pause caused",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "tender",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Seen in the Code-Review of dobby-pause-lift-resume (finding F4, round 1):\nthe dobby counts any stop a run made while a `lym tender pause` covered it as that pause's hand-back.\nThat includes an awaiting hand-off, or a block or failure the pause did not cause.\nWhen the pause lifts, the dobby resumes such a run silently through batten's run-status check.\n\nIdea: narrow the hand-back.\nIn `nextPauseEpisode`, skip stops whose state is awaiting (`shedengine.StateAwaiting`),\nand count a failed or blocked stop only when batten raised it as a pause refusal.\nBatten marks that refusal with a named kind on the run status, never by matching message text;\nthe status carries no such kind today.\n",
-      "status": "done",
-      "created": "2026-11-29T10:59:33Z",
-      "revised": "2026-11-29T12:37:16Z",
-      "released": "2026-11-29T12:37:34Z",
       "profile": "light"
     },
     {
@@ -875,8 +850,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "ahead-await-merge",
-        "pause-lift-own-stops-only"
+        "ahead-await-merge"
       ],
       "isolated": false,
       "brief": "",
@@ -1143,8 +1117,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "llmrec-landing-scenarios",
-        "pause-lift-own-stops-only"
+        "llmrec-landing-scenarios"
       ],
       "isolated": false,
       "brief": "",
