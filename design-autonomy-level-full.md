@@ -2,8 +2,6 @@
 
 `autonomy-level-full` · Note · enhancement, dobby, config, orch, heddle
 
-Depends on: [`orch-unattended-rules`](design-orch-unattended-rules.md)
-
 ## Seen
 
 `beam.autonomy` takes `false`, `true` or `unattended` (`internal/dobbyengine/tasksetting.go`, `internal/hubgeom/beammodes.go`).

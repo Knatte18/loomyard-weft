@@ -440,9 +440,7 @@
         "dobby"
       ],
       "issues": [],
-      "depends_on": [
-        "orch-unattended-rules"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nRuns file their findings as GitHub issues on the hub repository, and runs and other agents file notes on the board, such as bugs.\nNobody takes either in unless the operator acts, so under autonomy they lie until morning.\nThe orch runs intake only when the operator asks (operator, 2026-11-28).\n\n## Operator decision (2026-11-28): autonomy comes in levels of scope\n\nWhat autonomy may start is a level of its own, beside how far it settles stops (project `self-healing-autonomy`):\n\n1. First level: autonomy acts only on tasks that are already tasks and already released.\n   It settles their stops and lands them, and starts no new work.\n2. Next level, a fuller autonomy: the orch also picks up the notes that runs and other agents file on the board, and incoming issues,\n   decides what to do with each, and may turn them into tasks and start them.\n\nTurning a note or issue into a task is the risky step, since autonomy could start large work the operator would not approve.\nRaddle splits are the example: their first draft is regularly reshaped by the operator, as project `self-healing-autonomy` went from eleven parts to five.\n\n## Idea\n\nAn autonomy module that owns the second level:\nwatch the board for new notes and the hub repository for new issues, import the issues, bundle the work by package,\nchain it against running and waiting tasks, start it as darn light, and report what it started.\nIt shares its home with the stop settling that project `self-healing-autonomy` builds.\n\n## Open\n\n- Whether this is lym code (dobby or a new module) or an orch procedure.\n- What the second level never starts on its own; likely raddle splits, projects, features, and darn solid or wide.\n- How the scope levels combine with `beam.autonomy`'s levels from `self-healing-autonomy`.\n",
@@ -483,31 +481,6 @@
       "revised": "2026-11-28T09:40:38Z",
       "discussed": true,
       "record_body_sha256": "c07654bfe0d45dc11a33b03fc9c820c5c9715e20b597a645a0a4b8d4b649e017"
-    },
-    {
-      "id": 1789,
-      "handle": "T38",
-      "slug": "orch-unattended-rules",
-      "title": "The orch role texts gain the unattended level's rules and the glossary names the level",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "orch",
-        "heddle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `self-healing-runs`.\n\nTakes: D9 and D13 whole and the role-text steps of D6 and D7, written in `contracts/orchrole/role-autonomy.md`, `contracts/orchrole/orch-role.md` and `internal/heddleengine/glossary.md`; the hold reason from dobby-pause-lift-resume, the arbiter's hand-on from arbiter-budget-escalations, the `settle: operator` post from severe-halt-slack-post and the stall posts from dobby-stall-chase, each landed. D9's autonomy line in `internal/orchengine/prompt.go` is built by autonomy-unattended-level.\nDelivers: The unattended rules D9 lists; D6's hold of a round with an open BLOCKING finding or a red gate and of a Finalize halt while one remains; D7's relay rule, keyed posts, the in-pane relay while the slack button is off, the hold after a severe relay and the `lym selfreport create` filing, with \"lym classifies no halt\" dropped; and D13's three glossary lines.\nExports: Nothing in Go.\n\nThe part changes these packages:\n\n- contracts/orchrole (about 200 changed lines)\n- internal/heddleengine (about 10 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-28T09:40:38Z",
-      "revised": "2026-11-29T09:08:38Z",
-      "profile": "docs",
-      "project": "self-healing-autonomy",
-      "discussed": true,
-      "record_body_sha256": "af87c4dd2e4aa69249a3fc380e6d9586d3df95e86cdae4398d3f2842f6f68ff8"
     },
     {
       "id": 1794,
@@ -624,10 +597,10 @@
     },
     {
       "id": 1828,
-      "handle": "F5",
+      "handle": "T1",
       "slug": "remote-gate-farm",
-      "title": "Gate runs on a LAN machine: Septim takes gate slots through a lym service in WSL2",
-      "kind": "note",
+      "title": "Gate runs on a LAN machine: Septim takes gate slots through a farm server in WSL2",
+      "kind": "task",
       "labels": [
         "feature",
         "gate",
@@ -636,30 +609,14 @@
         "slack"
       ],
       "issues": [],
+      "recipe": "motif",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen\n\nGate queues on Neve hold landings back: two slots, load near 30 to 40 on 12 cores, tier1 verifies past their 30-minute budget.\nThe operator's desktop Septim (Ryzen 7 9800X3D, water-cooled, Windows 11 with WSL2 installed, on cable) sits idle on the home LAN (Wi-Fi 6).\nThe study `docs/research/gate/septim-farm-study.md` sizes the work and recommends a hand measurement first.\nThat measurement, `docs/research/gate/septim-gate-measure.md` (`37f70891c`), finds it worth building, with WSL2 on NAT networking.\n\n## Idea\n\nThe agents stay on the hub's machine (Neve for loomyard, OSL-1046 for work hubs); only Septim's processing power is used, for gate tier runs.\n\n- Septim runs a `lym` gate service inside WSL2 (Linux), started at Windows boot and reachable over SSH on the LAN.\n- One gate slot pool spans both machines, and each machine has its own slot count (operator, 2026-11-29):\n  Septim more (perhaps 3 to 4, set from the bench), the caller's machine fewer (perhaps 1 to 2), since its agents and the operator's desktop need CPU there.\n- A gate call goes where it is expected to finish first, from each machine's gate history for that tier plus the wait in its queue (operator, 2026-11-29):\n  waiting for a Septim slot can beat a slower local run.\n  Every tier may go to Septim, `tier0` included: the tree is sent anyway, and its transfer took 1.7 s in the first Septim measurement.\n- A gate call sends the worktree, uncommitted edits included, from the hub's machine into a RAM disk (tmpfs) inside Septim's WSL2,\n  runs the tier there, streams the `go-json` results back so the caller sees the same report as a local run, and deletes the tree when the run ends.\n  No git checkout is made on Septim.\n- The build cache is kept in RAM inside WSL2 between runs, so warm runs stay fast.\n  A build cache on WSL2's own disk is allowed only if the measurement shows a RAM cache is not enough (operator, 2026-11-28); it stays inside WSL2 like everything else.\n- When Septim is down or asleep the gate falls back to local slots.\n\n## One mode for every hub (operator, 2026-11-28)\n\n- Only the mode above is built, for loomyard and work hubs alike; a mode with the code checked out on Septim's disk is not built.\n  If it works for loomyard on Neve, it serves OSL-1046 the same way.\n- A hub opts in; a hub that does not never sends a gate run to Septim.\n- Built first for loomyard from Neve alone (operator, 2026-11-29).\n  Work hubs from OSL-1046 come later: only while OSL-1046 is on the home LAN, and only once the employer has approved work code on Septim.\n\n## Bounds (operator, 2026-11-28)\n\n- Only over a closed network; the operator confirmed the network is closed.\n- Each hub's tree is sent from its own machine: work code from OSL-1046, which alone reaches the work repository.\n- The guarantee that matters is that the material never leaks out: everything stays inside Septim's WSL2.\n  What stays inside WSL2 is safe, the RAM build cache included, and Windows paging or hibernating WSL's memory is acceptable.\n  The design must ensure nothing of the code leaves WSL2: no crash dumps or logs written to the Windows side (such as `%Temp%\\wsl-crashes`),\n  no telemetry sent off it, no network reach from a tier run beyond the caller, and no Windows drive mounted or Windows program started from a run.\n- Windows itself is not a lym target: the service runs only inside WSL2.\n  A separate Windows host program, below, is not lym and carries no lym code.\n\n## Windows host program (operator, 2026-11-29)\n\nSeptim lost SSH reach and test speed to WSL2 networking by hand:\nin `mirrored` mode a connect to a closed localhost port hangs to its timeout instead of being refused,\nso tier1 cold took 725 s with 108 tests failed on timeouts.\n`nat` mode refuses at once (2 ms), but WSL2 then gets a new address at each start, and the LAN reaches SSH only through a `netsh interface portproxy` rule to that address.\n\n- A Go program of its own, outside lym, runs on Windows as a server-like service started at Windows boot.\n- It starts WSL2 and keeps it running, keeps `networkingMode=nat`, and rewrites the portproxy and firewall rule for port 2222 to WSL2's current address after every start.\n- It listens for requests, and talks with Neve and OSL-1046 through the Slack relay lym already has.\n- No manual step by the operator after setup.\n\n## Open\n\n- Not yet measured: a changed tree on a warm cache, concurrent runs and Septim's slot count, a night left idle, and a restart or sleep.\n- Whether OSL-1046 reaches Septim on the LAN, and what its Cortex XDR does to the transfer.\n- OSL-1046 is Ubuntu, so the work hubs' C# projects already build and test on Linux and should do so in WSL2. Septim never reaches the work network (operator, 2026-11-29): the caller sends everything a run needs, restored NuGet packages included. Open: whether the employer allows work code on Septim at all.\n",
+      "body": "## Seen\n\nGate queues on Neve hold landings back: two slots, load near 30 to 40 on 12 cores, tier1 verifies past their 30-minute budget.\nThe operator's desktop Septim (Ryzen 7 9800X3D, water-cooled, Windows 11 with WSL2 installed, on cable) sits idle on the home LAN (Wi-Fi 6).\nThe study `docs/research/gate/septim-farm-study.md` sizes the work.\nThe measurement `docs/research/gate/septim-gate-measure.md` finds it worth building, with WSL2 on NAT networking:\nin `mirrored` mode a connect to a closed localhost port hangs to its timeout instead of being refused, so tier1 cold took 725 s with 108 tests failed on timeouts; `nat` refuses at once.\nThe bench `docs/research/gate/septim-gate-bench.md` ran tier1 warm in 69 s on all cores and 82 s on four, tier2 warm in 58 s;\none package sets each tier's wall time (`internal/fabricengine`, `internal/loomcli`), so two four-core slots fit on Septim.\nThe tree transfer took 1.5 s.\n\n## Idea\n\nThe agents stay on the hub's machine (Neve for loomyard, OSL-1046 for work hubs); only Septim's processing power is used, for gate tier runs.\n\n- One gate slot pool spans both machines, and each machine has its own slot count (operator, 2026-11-29):\n  Septim more (two four-core slots from the bench), the caller's machine fewer (perhaps 1 to 2), since its agents and the operator's desktop need CPU there.\n- A gate call goes where it is expected to finish first, from each machine's gate history for that tier plus the wait in its queue (operator, 2026-11-29):\n  waiting for a Septim slot can beat a slower local run.\n  Every tier may go to Septim, `tier0` included: the tree is sent anyway.\n- A gate call sends the worktree, uncommitted edits included, from the hub's machine into a RAM disk (tmpfs) inside Septim's WSL2,\n  runs the tier there, streams the `go-json` results back so the caller sees the same report as a local run, and deletes the tree when the run ends.\n  No git checkout is made on Septim.\n- The build cache is kept in RAM inside WSL2 between runs, so warm runs stay fast.\n  A build cache on WSL2's own disk is allowed only if a measurement shows a RAM cache is not enough (operator, 2026-11-28); it stays inside WSL2 like everything else.\n- When the farm is down the gate runs on the caller's own slots.\n\n## Farm server in WSL2 (operator, 2026-11-29)\n\n- The operator starts a farm server inside Septim's WSL2 by hand, from a Windows desktop shortcut that runs `wsl -d Ubuntu -- \u003cfarm server\u003e`.\n  The farm is up exactly while the server runs and is connected; otherwise it is down.\n  No sleep, Windows update or desktop-use detection is built.\n- The server dials out to the caller and holds that connection, so the caller never connects into Septim:\n  WSL2 on NAT reaches out without a portproxy, a firewall rule or an address that changes at each start.\n  Gate runs travel over that held connection.\n- Everything is Linux and Go, so tests start the server and the caller on one machine and connect them there; only the Windows shortcut is untested.\n- Windows holds only `.wslconfig` (`networkingMode=nat`, `vmIdleTimeout=-1`) and the shortcut. No program runs on Windows.\n- Slack's Socket Mode is an outbound websocket, so the Slack relay can run inside WSL2 too, if the farm needs it.\n\n## One mode for every hub (operator, 2026-11-28)\n\n- Only the mode above is built, for loomyard and work hubs alike; a mode with the code checked out on Septim's disk is not built.\n- A hub opts in; a hub that does not never sends a gate run to Septim.\n- Built first for loomyard from Neve alone (operator, 2026-11-29).\n  Work hubs from OSL-1046 come later: only while OSL-1046 is on the home LAN, and only once the employer has approved work code on Septim.\n\n## Bounds (operator, 2026-11-28 and 2026-11-29)\n\n- Only over a closed network; the operator confirmed the network is closed.\n- Each hub's tree is sent from its own machine: work code from OSL-1046, which alone reaches the work repository.\n- Septim never reaches the work network: the caller sends everything a run needs.\n  The work hubs use NuGet packages only OSL-1046 can fetch, so OSL-1046 sends them;\n  they may be kept inside WSL2 between runs, on its own disk too, as long as they never leave WSL2 or reach the network.\n- The guarantee that matters is that the material never leaks out: everything stays inside Septim's WSL2.\n  What stays inside WSL2 is safe, the RAM build cache included, and Windows paging or hibernating WSL's memory is acceptable.\n  The design must ensure nothing of the code leaves WSL2: no crash dumps or logs written to the Windows side (such as `%Temp%\\wsl-crashes`),\n  no swap file on the Windows side (`swap=0`), no telemetry sent off it, no network reach from a tier run beyond the caller,\n  and no Windows drive mounted or Windows program started from a run (`[automount] enabled=false`, `[interop] enabled=false`).\n  The study's table \"What can stay on Septim\" lists each place code can linger.\n\n## What lym must change\n\nThe study's section \"The LoomYard side\" holds the detail; in short:\n\n- Septim runs only the tier's rendered commands; the caller keeps scope, the counter, records, the failure report and the fixer.\n- The stray-file check, child cleanup and the CPU, memory and process guards run on Septim.\n- Output comes back in frames ending in a result message; a stream with no result message is no verdict, and the tier reruns locally once.\n- A farm with another Go version, tool floor or protocol version counts as down.\n- Run records and `gate status` name the host the tier ran on.\n\n## Open\n\n- Not yet measured: concurrent runs on Septim, a night left idle.\n- The toolchain (Go, .NET SDK) is installed by hand today; whether the caller provisions it is not decided.\n- Whether the employer allows work code on Septim at all.\n",
       "created": "2026-11-28T15:36:11Z",
-      "revised": "2026-11-29T12:21:18Z"
-    },
-    {
-      "id": 1832,
-      "handle": "R1",
-      "slug": "septim-farm-followup",
-      "title": "Read the Septim gate farm study and decide each mode",
-      "kind": "note",
-      "labels": [
-        "research",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe Septim gate farm study has landed (`14bd8324e`): `docs/research/gate/septim-farm-study.md`.\nIt finds both modes realistic, recommends building the stored mode after a hand measurement, and waiting with the ephemeral mode.\nThe measurement has landed too (`37f70891c`): `docs/research/gate/septim-gate-measure.md`.\nIt finds running `tier1` and `tier2` on Septim worth building, with WSL2 on NAT networking.\nIt does not show how much faster Septim is core for core, and did not measure a changed tree on a warm cache.\n\n## Idea\n\nThe operator reads the study and settles, for each mode, whether it is built.\nThe decision so far, in `remote-gate-farm`, is the ephemeral mode alone; this note keeps the study's open points in view:\nwhether the guarantee is enough given Windows paging and hibernation, whether a kept RAM cache counts as stored,\nand whether a dependency-only cache copied into RAM per run is fast enough.\n",
-      "created": "2026-11-28T17:41:41Z",
-      "revised": "2026-11-29T12:18:04Z"
+      "revised": "2026-11-29T12:29:51Z",
+      "released": "2026-11-29T12:29:56Z"
     },
     {
       "id": 1835,
@@ -714,9 +671,7 @@
         "heddle"
       ],
       "issues": [],
-      "depends_on": [
-        "orch-unattended-rules"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`beam.autonomy` takes `false`, `true` or `unattended` (`internal/dobbyengine/tasksetting.go`, `internal/hubgeom/beammodes.go`).\nThe operator calls the setting \"auto\" and its highest level \"full\", and finds \"full\" the clearer name (operator, 2026-11-28).\nThe shipped glossary (`internal/heddleengine/glossary.md`) lists \"full auto\" among the words never to use for autonomy, and has no line for the `unattended` level.\nThe hub's `nicknames` heddle entry now reads \"auto\" as `beam.autonomy` and \"auto full\" or \"full auto\" as its `unattended` level.\n\n## Decision (operator, 2026-11-28)\n\n- The level `unattended` is renamed `full` everywhere: the config value, the code's names, the stencils, the orch role texts, the docs and the glossary.\n- The glossary's autonomy line drops \"full auto\" from its never-list, and the glossary gains a line for the `full` level.\n- The rename is mechanical and runs alone, after the tasks that write the `unattended` level's rules.\n\nOnce it lands, the hub's `nicknames` entry reads \"auto full\" as the `full` level.\n",
@@ -996,28 +951,6 @@
       "revised": "2026-11-29T11:55:06Z"
     },
     {
-      "id": 1875,
-      "handle": "T1",
-      "slug": "septim-gate-bench",
-      "title": "Bench gate tier1 and tier2 on Septim with all cores and honest warm runs",
-      "kind": "task",
-      "labels": [
-        "research",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Why\n\nThe first Septim measurement, `docs/research/gate/septim-gate-measure.md`, left two gaps (operator, 2026-11-29):\n\n- Its warm runs re-ran the same tree with the same cache, so `go test` answered from its test-result cache instead of running the tests.\n- It ran at `-p=4` and `GOMAXPROCS=4`, Neve's gate limits, so it used about 6 of Septim's 16 hardware threads.\n  Its tier1 cold of 136 s also mixes `go vet`, test compilation and test execution, so it does not say where the time goes.\n\n## Bounds (operator, 2026-11-29)\n\n- Nothing runs on Neve: every run executes on Septim (`ssh -p 2222 henri@192.168.1.74`, WSL2 in NAT mode).\n  Neve figures come only from its gate history.\n- No manual step by the operator: lym runs the script as the temporary manual gate tier `tier4`,\n  whose command the orch sets in the hub gate.yaml to `bash /home/knatte/Code/loomyard-LYMHUB/septim-gate-bench/.scratch/septim-runs.sh`.\n  Write the script at exactly that path, and run it with `lym gate test --tier 4 --all`.\n  Tell the orch when the tier is done so it removes the tier.\n- Base the script on `septim-runs.sh` of the earlier measurement (in git history of that task's report and description): the same package lists, skip list, tree transfer by `git archive` into `/dev/shm`, `GOCACHE` in `/dev/shm`, per-run `/usr/bin/time` and logs, and deletion of the Septim tree at the end.\n  `jq` is now installed on Septim.\n- Report in `docs/research/gate/septim-gate-bench.md`: wall, user and sys time, average cores used, failures with cause, and the count of packages answered `(cached)` per run.\n\n## Runs (exactly seven, each on a fresh tree)\n\n\"All cores\" means `-p=16` with `GOMAXPROCS` unset.\n\n1. tier1 cold, all cores.\n2. tier1 with a warm build cache from run 1 and `-count=1`, all cores.\n3. As run 2, at `-p=4` and `GOMAXPROCS=4`.\n4. tier1 cold, all cores, split into three timed steps: `go vet ./...` alone, test compilation alone (`go test -count=1 -run '^$'` over the same packages), then the full test run.\n5. tier1 with a warm build cache and `-count=1` after a one-line change to a comment-free line in a package many others import, such as adding a blank exported constant, so the rebuild matches a real gate run; all cores.\n6. tier2 cold, all cores.\n7. tier2 with a warm build cache and `-count=1`, all cores.\n",
-      "status": "done",
-      "created": "2026-11-29T11:57:39Z",
-      "revised": "2026-11-29T11:57:39Z",
-      "released": "2026-11-26T11:58:20Z",
-      "profile": "docs"
-    },
-    {
       "id": 1876,
       "handle": "E13",
       "slug": "bolt-readme-settings-section",
@@ -1097,6 +1030,69 @@
       "body": "## Seen\n\nIn the Septim bench (2026-11-29) the tree was sent by `git archive` with no `.git`, and `TestFailBatch` in `internal/websterengine`, a tier0 test, failed there.\nThe farm design in `remote-gate-farm` sends trees with no git checkout, so every tier would fail this test there.\n\n## Idea\n\nMake the test build the git repository it needs in its own temp directory, instead of reading the checkout it runs in.\n",
       "created": "2026-11-29T12:17:55Z",
       "revised": "2026-11-29T12:17:55Z"
+    },
+    {
+      "id": 1880,
+      "handle": "E15",
+      "slug": "writer-timeout-notice",
+      "title": "darn: writer timeout stops a progressing session with no prior notice",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "darn",
+        "shuttle"
+      ],
+      "issues": [
+        311
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #311](https://github.com/Knatte18/loomyard/issues/311).\n\n## What happened\n\nA run halted `blocked` at `Darn-Write` when the writer reached `darn.writer_timeout_min` while it was still making progress.\nThe writer was supervising long-running work through background shells:\nits session alternated between short turns and background waits until the deadline, with a turn less than 30 seconds before the stop.\n\nThe halt reason, as lym wrote it:\n\n```\nDarn-Write (seats): the chair's session timed out and was stopped; elapsed 3h0m1s, limit 3h0m0s, last session state busy (cause background); way forward: run lym loom resume, which starts the row over in a fresh session\n```\n\nFrom the trace, with paths and shell commands removed:\n\n```\n10:08:09 shuttle: turn end waiting on background work\n10:08:09 shuttle: session state state=busy cause=background loop=held\n10:08:30 shuttle: run ended with background shells outstanding; the strand is left to its caller (two payload shells, outstanding 11m2s)\n10:08:30 shuttle: run finished outcome=timeout cleanedUp=false\n10:08:30 shuttle: stopping a strand live=true\n10:08:31 shedadapters: chair died or timed out producer=Darn-Write outcome=timeout\n```\n\nThe row was started again in a fresh session, which finished `done` after a further 2h19m.\n\n## Why it is abnormal\n\nThe limit is a flat wall-clock budget, so time spent waiting on healthy background work counts like time spent working.\nThe trace shows no notice to the session or to its parent as the deadline approached, while a verify gate has such a notice through `darn.verify_budget_min`.\nThe session was therefore stopped with work in flight and no turn in which to record its state,\nand the way forward starts the row over, which leaves the fresh session to find and take over what the first one started.\n\n## What to do\n\n- Give the parent, and the writer, a notice before `darn.writer_timeout_min` expires, so the limit can be raised or the state written down.\n- Consider a way to extend the deadline of a running row.\n- Consider treating a run that is waiting on live background shells differently at the deadline, or giving it one final turn to hand over.\n\n## Provenance\n\nTask slug `weaver-bench-revised`; notes: `loom-halt.md`.\n",
+      "created": "2026-11-29T12:29:21Z",
+      "revised": "2026-11-29T12:29:21Z"
+    },
+    {
+      "id": 1881,
+      "handle": "B5",
+      "slug": "readopt-test-needs-replayer",
+      "title": "Flaky test: battencli landed-pair readopt subtest depends on another test registering the Bolt replayer",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "batten",
+        "testkit"
+      ],
+      "issues": [
+        310
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #310](https://github.com/Knatte18/loomyard/issues/310).\n\n## What happened\n\nThe first tier1 run of a webster verify gate failed on\n`TestBattenIntegration_GoneTaskWorktree/ALandedPairIsRestoredFromItsArchiveTagAndReadopted`\nin `internal/battencli/readopt_integration_test.go`. The rerun passed.\n\nExcerpt of the failure report:\n\n```text\ninternal/battencli TestBattenIntegration_GoneTaskWorktree/ALandedPairIsRestoredFromItsArchiveTagAndReadopted:\n  readopt_integration_test.go:248: notices = 0 and failed-stop commits = 0; want 1 and 1\n  readopt_integration_test.go:256: ownerPreflight() = \"battencli: origin reconcile of \\\"landed-pair\\\" failed:\n    fabricengine: no Bolt replayer registered: the lym root pre-run registers the replayers through\n    RegisterBoltReplayer, and a test binary registers what it needs, boardkit.InstallReplay registering the board's; ...\"\n```\n\n## Why it is abnormal\n\nThe subtest reaches a Bolt replay but does not call `boardkit.InstallReplay` itself.\nThe registration is process-wide, so the subtest passes only when another test in the same binary registered it first.\nIts siblings run in parallel, which makes the result depend on scheduling order.\nThe cause is read from the failure message and the test file; it was not reproduced in isolation.\n\nThe failure is unrelated to the task that hit it, costs a full verify rerun when it strikes,\nand was recorded only as a flaky package.\n\n## What to do\n\nCall `boardkit.InstallReplay` in that subtest.\nCheck the other subtests of `internal/battencli` that reach a Bolt replay for the same omission,\nfor example by running each alone.\n\nProvenance: task slug `fabric-core-teardown`; note `webster-verify-triage.md`.\n",
+      "created": "2026-11-29T12:29:24Z",
+      "revised": "2026-11-29T12:29:24Z"
+    },
+    {
+      "id": 1882,
+      "handle": "B6",
+      "slug": "verify-parse-interleaved",
+      "title": "Verify failure parser loses the failing test name when gate test output interleaves packages",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "webster",
+        "gate"
+      ],
+      "issues": [
+        309
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #309](https://github.com/Knatte18/loomyard/issues/309).\n\n## What happened\n\nThe webster verify gate ran its verify command, `lym gate test`, and the first run failed on one subtest of `internal/battencli`.\nThe rerun passed.\nThe `webster-verify-triage` friction note and the integration triage section of the webster summary named only the package\n`github.com/Knatte18/loomyard/internal/battencli`, not the failing test.\nThe output tail kept under that identity was the last lines before the package's `FAIL` line:\n`--- PASS` lines, many from other packages' tests, and no failure message.\n\nThe log did name the test. In order, with line numbers from that run's verify log:\n\n```text\n1955: --- FAIL: TestBattenIntegration_GoneTaskWorktree/ALandedPairIsRestoredFromItsArchiveTagAndReadopted (0.98s)\n1985: ok  \tgithub.com/Knatte18/loomyard/internal/boardcli\t8.232s\n2136: ok  \tgithub.com/Knatte18/loomyard/internal/burlercli\t1.210s\n2279: --- FAIL: TestBattenIntegration_GoneTaskWorktree (0.00s)\n2351: ok  \tgithub.com/Knatte18/loomyard/internal/boardengine/boardtest\t8.395s\n2420: ok  \tgithub.com/Knatte18/loomyard/internal/cleanupcli\t4.235s\n2514: FAIL\n2515: FAIL\tgithub.com/Knatte18/loomyard/internal/battencli\t19.341s\n```\n\nThe failure report that `lym gate test` printed at the end of the same log named the package and subtest correctly.\n\n## Why it is abnormal\n\n`ParseVerifyRun` in `internal/runplan/verifyparse.go` assumes that one package's output is contiguous.\nIt starts a new package block at every `ok` line, so another package's `ok` line discards the `--- FAIL:` headers\ncollected so far.\nThe `lym gate test` log interleaves the output of concurrent test binaries, so that assumption does not hold.\n\nEffects:\n\n- A named test failure degrades to a package identity.\n- The kept tail shows unrelated passing tests, so a reader of the triage note cannot find the cause and may read\n  a real defect as environment flakiness.\n- By the same rule, headers that survive can be credited to whichever package prints the next `FAIL` line.\n  This was not observed here; it follows from the parser's logic.\n- The same parser feeds the verify-failure findings that go to a fixer.\n\n## What to do\n\nTake the failing identities from something that survives interleaving: the failure report `lym gate test` already prints,\nor its structured per-run results.\nAlternatively, have the gate write each test binary's output as one contiguous block.\nAdd a parser case with another package's `ok` line between a `--- FAIL:` header and its package's `FAIL` line.\n\nProvenance: task slug `fabric-core-teardown`; note `webster-verify-triage.md`.\n",
+      "created": "2026-11-29T12:29:27Z",
+      "revised": "2026-11-29T12:29:27Z"
     }
   ],
   "prime_owner": "neve",

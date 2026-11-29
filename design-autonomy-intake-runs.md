@@ -2,8 +2,6 @@
 
 `autonomy-intake-runs` · Note · feature, board, orch, dobby
 
-Depends on: [`orch-unattended-rules`](design-orch-unattended-rules.md)
-
 ## Seen
 
 Runs file their findings as GitHub issues on the hub repository, and runs and other agents file notes on the board, such as bugs.
