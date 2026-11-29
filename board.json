@@ -726,10 +726,10 @@
     },
     {
       "id": 1865,
-      "handle": "B1",
+      "handle": "T19",
       "slug": "pause-lift-own-stops-only",
       "title": "Pause lift resumes only stops the pause caused",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "dobby",
@@ -741,6 +741,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the Code-Review of dobby-pause-lift-resume (finding F4, round 1):\nthe dobby counts any stop a run made while a `lym tender pause` covered it as that pause's hand-back.\nThat includes an awaiting hand-off, or a block or failure the pause did not cause.\nWhen the pause lifts, the dobby resumes such a run silently through batten's run-status check.\n\nIdea: narrow the hand-back.\nIn `nextPauseEpisode`, skip stops whose state is awaiting (`shedengine.StateAwaiting`),\nand count a failed or blocked stop only when batten raised it as a pause refusal.\nBatten marks that refusal with a named kind on the run status, never by matching message text;\nthe status carries no such kind today.\n",
+      "status": "draft",
       "created": "2026-11-29T10:59:33Z",
       "revised": "2026-11-29T10:59:38Z"
     },
@@ -810,10 +811,10 @@
     },
     {
       "id": 1880,
-      "handle": "E15",
+      "handle": "T20",
       "slug": "writer-timeout-notice",
       "title": "darn: writer timeout stops a progressing session with no prior notice",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "darn",
@@ -826,6 +827,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #311](https://github.com/Knatte18/loomyard/issues/311).\n\n## What happened\n\nA run halted `blocked` at `Darn-Write` when the writer reached `darn.writer_timeout_min` while it was still making progress.\nThe writer was supervising long-running work through background shells:\nits session alternated between short turns and background waits until the deadline, with a turn less than 30 seconds before the stop.\n\nThe halt reason, as lym wrote it:\n\n```\nDarn-Write (seats): the chair's session timed out and was stopped; elapsed 3h0m1s, limit 3h0m0s, last session state busy (cause background); way forward: run lym loom resume, which starts the row over in a fresh session\n```\n\nFrom the trace, with paths and shell commands removed:\n\n```\n10:08:09 shuttle: turn end waiting on background work\n10:08:09 shuttle: session state state=busy cause=background loop=held\n10:08:30 shuttle: run ended with background shells outstanding; the strand is left to its caller (two payload shells, outstanding 11m2s)\n10:08:30 shuttle: run finished outcome=timeout cleanedUp=false\n10:08:30 shuttle: stopping a strand live=true\n10:08:31 shedadapters: chair died or timed out producer=Darn-Write outcome=timeout\n```\n\nThe row was started again in a fresh session, which finished `done` after a further 2h19m.\n\n## Why it is abnormal\n\nThe limit is a flat wall-clock budget, so time spent waiting on healthy background work counts like time spent working.\nThe trace shows no notice to the session or to its parent as the deadline approached, while a verify gate has such a notice through `darn.verify_budget_min`.\nThe session was therefore stopped with work in flight and no turn in which to record its state,\nand the way forward starts the row over, which leaves the fresh session to find and take over what the first one started.\n\n## What to do\n\n- Give the parent, and the writer, a notice before `darn.writer_timeout_min` expires, so the limit can be raised or the state written down.\n- Consider a way to extend the deadline of a running row.\n- Consider treating a run that is waiting on live background shells differently at the deadline, or giving it one final turn to hand over.\n\n## Provenance\n\nTask slug `weaver-bench-revised`; notes: `loom-halt.md`.\n",
+      "status": "draft",
       "created": "2026-11-29T12:29:21Z",
       "revised": "2026-11-29T12:29:21Z"
     },
@@ -843,13 +845,15 @@
       "issues": [
         310
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #310](https://github.com/Knatte18/loomyard/issues/310).\n\n## What happened\n\nThe first tier1 run of a webster verify gate failed on\n`TestBattenIntegration_GoneTaskWorktree/ALandedPairIsRestoredFromItsArchiveTagAndReadopted`\nin `internal/battencli/readopt_integration_test.go`. The rerun passed.\n\nExcerpt of the failure report:\n\n```text\ninternal/battencli TestBattenIntegration_GoneTaskWorktree/ALandedPairIsRestoredFromItsArchiveTagAndReadopted:\n  readopt_integration_test.go:248: notices = 0 and failed-stop commits = 0; want 1 and 1\n  readopt_integration_test.go:256: ownerPreflight() = \"battencli: origin reconcile of \\\"landed-pair\\\" failed:\n    fabricengine: no Bolt replayer registered: the lym root pre-run registers the replayers through\n    RegisterBoltReplayer, and a test binary registers what it needs, boardkit.InstallReplay registering the board's; ...\"\n```\n\n## Why it is abnormal\n\nThe subtest reaches a Bolt replay but does not call `boardkit.InstallReplay` itself.\nThe registration is process-wide, so the subtest passes only when another test in the same binary registered it first.\nIts siblings run in parallel, which makes the result depend on scheduling order.\nThe cause is read from the failure message and the test file; it was not reproduced in isolation.\n\nThe failure is unrelated to the task that hit it, costs a full verify rerun when it strikes,\nand was recorded only as a flaky package.\n\n## What to do\n\nCall `boardkit.InstallReplay` in that subtest.\nCheck the other subtests of `internal/battencli` that reach a Bolt replay for the same omission,\nfor example by running each alone.\n\nProvenance: task slug `fabric-core-teardown`; note `webster-verify-triage.md`.\n",
       "status": "draft",
       "created": "2026-11-29T12:29:24Z",
-      "revised": "2026-11-29T12:29:24Z"
+      "revised": "2026-11-29T12:37:07Z",
+      "profile": "light"
     },
     {
       "id": 1883,
