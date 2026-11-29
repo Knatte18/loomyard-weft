@@ -1,6 +1,6 @@
 # Resumed webster Master cannot read earlier batches' digests, so summary.md omits deviations
 
-`resumed-master-reads-digests` · Task · bug, webster · starting · Worktree-Create
+`resumed-master-reads-digests` · Task · bug, webster · starting · Seed-Child
 
 Imported from [issue #303](https://github.com/Knatte18/loomyard/issues/303).
 
