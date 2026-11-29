@@ -694,40 +694,45 @@
     },
     {
       "id": 1833,
-      "handle": "E1",
+      "handle": "T8",
       "slug": "machinecli-real-kwinplace-test",
       "title": "machinecli start tests drive the real kwinplace.Spawn through a recording wrapper",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "testkit",
         "termwindow"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 1 finding F26:\nthe `internal/machinecli` start tests hand-write a stand-in for `kwinplace.Spawn` and for OpenWindow's answer, which `PATTERN-test-stand-ins` forbids.\nThe plan's card 14 asked for that stand-in, and no opener exists that can answer placing true without a real Konsole.\n\n## Idea\n\nDrive the real `kwinplace.Spawn` from the machinecli tests through a recording wrapper that passes each call on,\nin a tier1 test with a lymbin-built `lym` and a hub fixture, possibly rebuilt on `hubforge`.\nAdd a test opener that answers placing true without a real Konsole, then drop the hand-written stand-in.\n",
+      "status": "draft",
       "created": "2026-11-28T17:43:28Z",
-      "revised": "2026-11-28T17:43:29Z"
+      "revised": "2026-11-29T10:08:51Z",
+      "profile": "light"
     },
     {
       "id": 1835,
-      "handle": "E2",
+      "handle": "T9",
       "slug": "recorded-llm-session-standin",
       "title": "A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "testkit"
       ],
       "issues": [],
+      "recipe": "motif",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn the run of `landing-queue-batch`, Plan-Burler-Fix round 3 finding F22:\nthe rows that need an agent session turn have no stand-in `PATTERN-test-stand-ins` admits.\n`docs/research/no-fake-other-modules.md` says a recorded LLM-session stand-in does not exist yet,\nso the run uses `shedfake.MergeShuttle` and a `FixerSeats` fake as a stated exception.\n\n## Idea\n\nBuild a recorded LLM-session stand-in below `shuttleengine`, with its contract test,\nand move the landing queue's session-turn rows onto it, driving the real resolver and `seatengine`.\n",
+      "status": "draft",
       "created": "2026-11-28T17:51:06Z",
-      "revised": "2026-11-28T17:51:12Z"
+      "revised": "2026-11-29T10:08:52Z"
     },
     {
       "id": 1841,
