@@ -1,6 +1,6 @@
 # Gate test runs at low CPU priority and write no core dumps
 
-`gate-run-hygiene` · Task · enhancement, bug, gate, process, testkit · running · Describe
+`gate-run-hygiene` · Task · enhancement, bug, gate, process, testkit · landing · Finalize
 
 ## From note `gate-runs-at-low-priority`
 
