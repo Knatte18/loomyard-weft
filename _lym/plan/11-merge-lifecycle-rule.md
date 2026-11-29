@@ -16,8 +16,8 @@
 - `plan:internal/fabricengine_test#TestMergeLifecycle_Snapshot` -> `func TestMergeLifecycle_Snapshot(t *testing.T)`
 
 **Edit:**
-- `plan:internal/fabriccore#MergeFacts`
-- `plan:internal/fabriccore#MergeVerdict`
+- `internal/fabriccore#MergeFacts`
+- `internal/fabriccore#MergeVerdict`
 - `internal/fabriccore#MergeRecord`
 - `internal/fabricengine#Fabric.MergeContinue`
 - `internal/fabricengine#Fabric.MergeAbort`
@@ -50,7 +50,7 @@
 - `internal/fabriccore/doc.go`
 
 **Uses:**
-- `plan:internal/fabriccore#MergeInRule`
+- `internal/fabriccore#MergeInRule`
 - `internal/fabriccore#JudgeRecordedMergeGone`
 - `internal/fabriccore#ConcludeMayHaveLanded`
 - `internal/fabriccore#JudgeConcludeAdoption`
@@ -61,7 +61,7 @@
 - `internal/fabricengine#unifyConflictPaths`
 - `internal/fabricengine#Fabric.MergeInProgress`
 - `internal/fabricengine#Fabric.MergeUntrackedFiles`
-- `plan:internal/fabricengine#MergeSnapshotForTest`
+- `internal/fabricengine#MergeSnapshotForTest`
 - `internal/fabricengine_test#TestMergeAbort_ConcludeLandingWhileWaitingForLock_RefusesInsteadOfResetting`
 - `internal/fabricengine_test#TestMergeVerbs_ForeignMergeState_EverySideAndShapeRefuses`
 - `internal/fabricengine_test#TestMergeStageTracked_EditLandsInMergeCommitAndUntrackedIsListed`

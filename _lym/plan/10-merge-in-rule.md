@@ -1,34 +1,34 @@
 # Card 10 — merge-in-rule
 
 **Create:**
-- `plan:internal/fabriccore#FieldMergeRecord` -> `const FieldMergeRecord Field = "merge_record"`
-- `plan:internal/fabriccore#FieldMergeForeign` -> `const FieldMergeForeign Field = "merge_foreign"`
-- `plan:internal/fabriccore#FieldMergeDirty` -> `const FieldMergeDirty Field = "merge_dirty"`
-- `plan:internal/fabriccore#FieldMergeGuards` -> `const FieldMergeGuards Field = "merge_guards"`
-- `plan:internal/fabriccore#FieldMergeSync` -> `const FieldMergeSync Field = "merge_sync"`
-- `plan:internal/fabriccore#FieldMergeStarts` -> `const FieldMergeStarts Field = "merge_starts"`
-- `plan:internal/fabriccore#FieldMergeAttempt` -> `const FieldMergeAttempt Field = "merge_attempt"`
-- `plan:internal/fabriccore#FieldMergeConflicts` -> `const FieldMergeConflicts Field = "merge_conflicts"`
-- `plan:internal/fabriccore#FieldMergeConclude` -> `const FieldMergeConclude Field = "merge_conclude"`
-- `plan:internal/fabriccore#FieldMergeHeads` -> `const FieldMergeHeads Field = "merge_heads"`
-- `plan:internal/fabriccore#ActionMergeRecordWrite` -> `const ActionMergeRecordWrite ActionKind = "merge_record_write"`
-- `plan:internal/fabriccore#ActionMergeRecordDelete` -> `const ActionMergeRecordDelete ActionKind = "merge_record_delete"`
-- `plan:internal/fabriccore#ActionMergeStart` -> `const ActionMergeStart ActionKind = "merge_start"`
-- `plan:internal/fabriccore#ActionMergeConclude` -> `const ActionMergeConclude ActionKind = "merge_conclude"`
-- `plan:internal/fabriccore#ActionMergeReset` -> `const ActionMergeReset ActionKind = "merge_reset"`
-- `plan:internal/fabriccore#ActionFastForward` -> `const ActionFastForward ActionKind = "fast_forward"`
-- `plan:internal/fabriccore#ActionCorrespondenceWrite` -> `const ActionCorrespondenceWrite ActionKind = "correspondence_write"`
-- `plan:internal/fabriccore#ForeignProbes` -> `type ForeignProbes struct`
-- `plan:internal/fabriccore#ForeignProbes.Present` -> `func (p ForeignProbes) Present() bool`
-- `plan:internal/fabriccore#MergeFacts` -> `type MergeFacts struct`
-- `plan:internal/fabriccore#MergeStop` -> `type MergeStop string`
-- `plan:internal/fabriccore#MergeOutcome` -> `type MergeOutcome struct`
-- `plan:internal/fabriccore#MergeInRule` -> `func MergeInRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#MergeRule` -> `func MergeRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#MergeVerdict` -> `func MergeVerdict(snapshot Snapshot) MergeOutcome`
-- `plan:internal/fabriccore_test#TestMergeFlows` -> `func TestMergeFlows(t *testing.T)`
-- `plan:internal/fabricengine#MergeSnapshotForTest` -> `func MergeSnapshotForTest(f *Fabric, verb, source string, opts fabriclayout.MergeOptions) (fabriccore.Snapshot, fabriclayout.MergeResult, error)`
-- `plan:internal/fabricengine_test#TestMerge_Snapshot` -> `func TestMerge_Snapshot(t *testing.T)`
+- `internal/fabriccore#FieldMergeRecord`
+- `internal/fabriccore#FieldMergeForeign`
+- `internal/fabriccore#FieldMergeDirty`
+- `internal/fabriccore#FieldMergeGuards`
+- `internal/fabriccore#FieldMergeSync`
+- `internal/fabriccore#FieldMergeStarts`
+- `internal/fabriccore#FieldMergeAttempt`
+- `internal/fabriccore#FieldMergeConflicts`
+- `internal/fabriccore#FieldMergeConclude`
+- `internal/fabriccore#FieldMergeHeads`
+- `internal/fabriccore#ActionMergeRecordWrite`
+- `internal/fabriccore#ActionMergeRecordDelete`
+- `internal/fabriccore#ActionMergeStart`
+- `internal/fabriccore#ActionMergeConclude`
+- `internal/fabriccore#ActionMergeReset`
+- `internal/fabriccore#ActionFastForward`
+- `internal/fabriccore#ActionCorrespondenceWrite`
+- `internal/fabriccore#ForeignProbes`
+- `internal/fabriccore#ForeignProbes.Present`
+- `internal/fabriccore#MergeFacts`
+- `internal/fabriccore#MergeStop`
+- `internal/fabriccore#MergeOutcome`
+- `internal/fabriccore#MergeInRule`
+- `internal/fabriccore#MergeRule`
+- `internal/fabriccore#MergeVerdict`
+- `internal/fabriccore_test#TestMergeFlows`
+- `internal/fabricengine#MergeSnapshotForTest`
+- `internal/fabricengine_test#TestMerge_Snapshot`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`

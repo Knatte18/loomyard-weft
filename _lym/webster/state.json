@@ -1,6 +1,6 @@
 {
   "runGuid": "dce8eec0cf748a6ce61c35b183e1767d",
-  "planFingerprint": "b839f7fc30c6f56b4676ca376ecee75c909195c0ef2662d8935ca4f22c7201a3",
+  "planFingerprint": "4d5d670cbec308caffd7224ccd8d76940a5c8f9c61c578064d6f22de4f3ea25f",
   "planFileHashes": {
     "00-overview.md": "6c7890d8e6615387ee9753d25afce5485a80f9e8a7ac332597f8bfa62de06606",
     "01-takeover-status-bytes-test.md": "f423c48be03a28406ff8c76876ea64d9c438b104eb93e3acdc656476449dddf0",
@@ -12,8 +12,8 @@
     "07-integrate-rule.md": "7418aee2124c641898be1c717c6d91865f5376e0a343e5647cc4daff4bf3faac",
     "08-task-patch-discard-rules.md": "707aaef217d976f5476383549dd381ddaab19bfa2e9895672e72adec1487002d",
     "09-merge-rules.md": "f6fe44590199fc76eaf6040fe7d12c92929ed3a9f258d41ed826d6239bd1b5cf",
-    "10-merge-in-rule.md": "e135a710d1a6527bdd563a0610a23e5103c41e00d7f404d7107d19d0e218131d",
-    "11-merge-lifecycle-rule.md": "abc3d5f9b0746000b27cac09561d6b7ae5f2b9e5de47c28cdee31fe2771ccce6"
+    "10-merge-in-rule.md": "876e3f859e0a82faab42c2138643a024388827c932b902e90239614c339a9dfe",
+    "11-merge-lifecycle-rule.md": "53071203147776df0fc18b3176d86b7ffb81741dbea3b31b93747015d0a8ac36"
   },
   "planOverviewFrameHash": "c325aaeb26563a6d1fea079a05ed794769000a0d2ea00b9df124da6f5dddff11",
   "partition": [
@@ -412,15 +412,36 @@
         "10-merge-in-rule"
       ],
       "cardHashes": {
-        "10-merge-in-rule": "e135a710d1a6527bdd563a0610a23e5103c41e00d7f404d7107d19d0e218131d"
+        "10-merge-in-rule": "876e3f859e0a82faab42c2138643a024388827c932b902e90239614c339a9dfe"
       },
       "startSha": "1005dd418fbc23e41547370e011ba6767f6ed1ec",
       "kind": "fork",
       "spawnedAt": "2026-11-29T10:58:21Z",
       "sessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-merge-in-rule",
+        "status": "done",
+        "head_sha": "0760a33a5fe104bae1707a1bb592568b8f8bc1f5",
+        "deviations": [
+          "internal/fabriccore/mergeflow.go",
+          "internal/fabricengine/merge.go",
+          "internal/fabricengine/mergeguards.go",
+          "internal/fabricengine/mergelifecycle.go",
+          "internal/fabricengine/mergepaths.go"
+        ]
+      },
+      "cardShas": [
+        "0760a33a5fe104bae1707a1bb592568b8f8bc1f5"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-ad5bbc222fa6d1768.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-ad5bbc222fa6d1768.jsonl"
+      ]
     },
     "4": {
       "slug": "takeover-shed-cut",
@@ -574,7 +595,7 @@
       ]
     }
   },
-  "currentBatch": 10,
+  "currentBatch": 0,
   "masterStrand": "d307df88589ade3695d7325a637caa9d",
   "masterSessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
   "masterEngine": "claude",
@@ -587,6 +608,7 @@
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a28ef8add38d8364d.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a1a36427d8d78b449.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-aef7188c8492f519a.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a926a4b7cb0d44576.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-a926a4b7cb0d44576.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-ad5bbc222fa6d1768.jsonl"
   ]
 }
