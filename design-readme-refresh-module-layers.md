@@ -1,6 +1,6 @@
 # Bring the repository README up to date
 
-`readme-refresh-module-layers` · Task · enhancement, docs · landing · Finalize
+`readme-refresh-module-layers` · Task · enhancement, docs · running · Friction-Reflect
 
 ## Seen (operator, 2026-11-29)
 
