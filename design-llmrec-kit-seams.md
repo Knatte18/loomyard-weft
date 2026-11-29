@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-llmrec-kit-seams.md)
 
-Depends on: [`writer-timeout-notice`](design-writer-timeout-notice.md)
-
 Filed from the Sketch `recorded-llm-session-standin`.
 
 Takes: main after writer-timeout-notice lands, since that run changes internal/shuttleengine's run.go and wait.go and the deadline behaviour a replay ends on. The decision record whole, with its added entries winning over the decision bodies: D3's seams in full, including the parent's added entry that Claude.RecordEdit's stamp joins the stamp-time seam, so the later rule for the D3 runner criterion is: tier0 assertions pin that a runner with no run-id source names each run directory by a fresh id, that claudeengine.ScrubbedEnv names the stamp-time variable, and that RecordEdit takes the stamp-time variable when set, else its clock (the record's bullet predates that entry; the parent is asked to replace it). D3's and D4's bounds that keep edit records on the wall clock are superseded by the same entry. The plan checks that every hubforge pair worktree carries the .lym exclude.

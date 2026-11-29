@@ -2,8 +2,6 @@
 
 `darn-asks-parent-for-test-run` · Task · bug, darn, stencil
 
-Depends on: [`writer-timeout-notice`](design-writer-timeout-notice.md)
-
 ## Seen (2026-11-29, Neve)
 
 Two darn writers in one hour, `webster-test-fixes` and `readopt-test-needs-replayer`, asked the orch by creel to run the one test their task's reported failure names.

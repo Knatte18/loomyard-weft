@@ -677,31 +677,6 @@
       "revised": "2026-11-29T13:42:52Z"
     },
     {
-      "id": 1880,
-      "handle": "T20",
-      "slug": "writer-timeout-notice",
-      "title": "darn: writer timeout stops a progressing session with no prior notice",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "darn",
-        "shuttle"
-      ],
-      "issues": [
-        311
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #311](https://github.com/Knatte18/loomyard/issues/311).\n\n## What happened\n\nA run halted `blocked` at `Darn-Write` when the writer reached `darn.writer_timeout_min` while it was still making progress.\nThe writer was supervising long-running work through background shells:\nits session alternated between short turns and background waits until the deadline, with a turn less than 30 seconds before the stop.\n\nThe halt reason, as lym wrote it:\n\n```\nDarn-Write (seats): the chair's session timed out and was stopped; elapsed 3h0m1s, limit 3h0m0s, last session state busy (cause background); way forward: run lym loom resume, which starts the row over in a fresh session\n```\n\nFrom the trace, with paths and shell commands removed:\n\n```\n10:08:09 shuttle: turn end waiting on background work\n10:08:09 shuttle: session state state=busy cause=background loop=held\n10:08:30 shuttle: run ended with background shells outstanding; the strand is left to its caller (two payload shells, outstanding 11m2s)\n10:08:30 shuttle: run finished outcome=timeout cleanedUp=false\n10:08:30 shuttle: stopping a strand live=true\n10:08:31 shedadapters: chair died or timed out producer=Darn-Write outcome=timeout\n```\n\nThe row was started again in a fresh session, which finished `done` after a further 2h19m.\n\n## Why it is abnormal\n\nThe limit is a flat wall-clock budget, so time spent waiting on healthy background work counts like time spent working.\nThe trace shows no notice to the session or to its parent as the deadline approached, while a verify gate has such a notice through `darn.verify_budget_min`.\nThe session was therefore stopped with work in flight and no turn in which to record its state,\nand the way forward starts the row over, which leaves the fresh session to find and take over what the first one started.\n\n## What to do\n\n- Give the parent, and the writer, a notice before `darn.writer_timeout_min` expires, so the limit can be raised or the state written down.\n- Consider a way to extend the deadline of a running row.\n- Consider treating a run that is waiting on live background shells differently at the deadline, or giving it one final turn to hand over.\n\n## Provenance\n\nTask slug `weaver-bench-revised`; notes: `loom-halt.md`.\n",
-      "status": "done",
-      "created": "2026-11-29T12:29:21Z",
-      "revised": "2026-11-29T12:37:11Z",
-      "released": "2026-11-29T12:37:35Z",
-      "profile": "light"
-    },
-    {
       "id": 1884,
       "handle": "T4",
       "slug": "gate-disk-retention",
@@ -748,29 +723,6 @@
       "profile": "light"
     },
     {
-      "id": 1888,
-      "handle": "T9",
-      "slug": "overview-and-loom-help-stale",
-      "title": "docs/overview.md opening and lym loom --help text are stale",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "docs",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe landing of `readme-refresh-module-layers` (`abeb7b235`) says the opening of `docs/overview.md` and the `lym loom --help` text are stale, and left both as they were.\n\n## Idea\n\nBring the opening of `docs/overview.md` and the `lym loom --help` text up to date with the refreshed README.\n",
-      "status": "done",
-      "created": "2026-11-29T12:49:33Z",
-      "revised": "2026-11-29T14:10:50Z",
-      "released": "2026-11-29T14:11:05Z",
-      "profile": "docs"
-    },
-    {
       "id": 1889,
       "handle": "R1",
       "slug": "weaver-tuning-bench",
@@ -802,9 +754,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "writer-timeout-notice"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-29, Neve)\n\nTwo darn writers in one hour, `webster-test-fixes` and `readopt-test-needs-replayer`, asked the orch by creel to run the one test their task's reported failure names.\n`internal/darnengine/spec.go` says so by design: with `GateFixed`, \"the writer asks its parent for the single run of the test a task's reported failure names\".\nThe orch role forbids the orch any test run (`lym gate test` included), so each ask costs a round trip, and the writer then runs the call itself.\n\n## Idea\n\nLet the writer run that single reported-failure run itself, as it runs its single measuring run, and drop the ask to the parent from the darn stencil and `DarnTable`.\n",
@@ -1138,9 +1088,7 @@
       ],
       "issues": [],
       "recipe": "jacquard",
-      "depends_on": [
-        "writer-timeout-notice"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `recorded-llm-session-standin`.\n\nTakes: main after writer-timeout-notice lands, since that run changes internal/shuttleengine's run.go and wait.go and the deadline behaviour a replay ends on. The decision record whole, with its added entries winning over the decision bodies: D3's seams in full, including the parent's added entry that Claude.RecordEdit's stamp joins the stamp-time seam, so the later rule for the D3 runner criterion is: tier0 assertions pin that a runner with no run-id source names each run directory by a fresh id, that claudeengine.ScrubbedEnv names the stamp-time variable, and that RecordEdit takes the stamp-time variable when set, else its clock (the record's bullet predates that entry; the parent is asked to replace it). D3's and D4's bounds that keep edit records on the wall clock are superseded by the same entry. The plan checks that every hubforge pair worktree carries the .lym exclude.\nDelivers: D3 whole: the Claude engine's seams (session id source, lym path, provider home and config directory for every reader, process reads, stamp-time variable for the events hook and RecordEdit, capture step) and the stamp-time name in ScrubbedEnv; the internal/shuttleengines entry point taking caller seams and the worktree, and the exposed project-directory rule; the runner's run-id source and the send-settle and pane-probe sleeps on the SetClock clock, the inputSleep-swapping tests moved onto the clock. D1, D2, D4 and D5's kit steps: internal/testkit/llmrec with the recording format, the recorder (capture-directory watch, snapshots, git-view root comparison, refusals, raw and JSON-escaped secret scan), the replay world (real runner, engine set, reed over tmuxrec's replay, replay clock, effects, the bounded sh spawn with its environment, committer), the world with no recording, the D4/D5 tier0 reader test, and the testkit os/exec exemption for llmrec alone; tmuxrec's call matching, binding and placeholdering exported. D5's and D6's mergeresolve steps: the conflict-resolved fixture in the kit, its tier3 recording test over the real Resolver.Resolve on a hubforge hub, its recording under the kit's testdata, and its tier1 replay. Of the two-module criteria, this part observes the mergeresolve half; llmrec-landing-scenarios observes the landingshed half.\nExports: llmrec's recording, recorder, world, no-recording world and scenario-definition API; the internal/shuttleengines caller-seam entry point and project-directory rule; tmuxrec's exported matching and binding helpers\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 320 changed lines)\n- internal/shuttleengines (about 90 changed lines)\n- internal/shuttleengine (about 120 changed lines)\n- internal/testkit/tmuxrec (about 80 changed lines)\n- internal/testkit (about 10 changed lines)\n- internal/testkit/llmrec (about 1900 changed lines)\n- internal/mergeresolve (about 300 changed lines)\n",
