@@ -775,7 +775,7 @@
       "isolated": false,
       "brief": "A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder",
       "body": "## Seen\n\nThe bench of 2026-11-28 (`docs/research/weaver/bench-2026-11-28/report.md`) ran one plan, board-viewer-server, and was ended there on the operator's word.\nWeaver took 114m29s and $11.39 against Webster's 97m20s and $12.28, with batches grown up to 401k on Sonnet.\nWebster forks start at 102k to 112k, which made one card per batch dear there; a Weaver batch session started at about 15k.\nEach Weaver batch is a fresh session that loads the implementer role's skills and the hub's language skills, which a Webster fork inherits.\n\n## Idea\n\nOnce Weaver runs one card per batch on a Haiku-led ladder, bench it again against Webster on the same plan the first bench ran (operator, 2026-11-28).\nHaiku's speed and cost depend much on its effort level; medium is the usual level, high the alternative, and no other level is worth testing (operator, 2026-11-28).\nIn the operator's experience Haiku needs more attempts and iterations than Sonnet, and with them more time and tokens (operator, 2026-11-28).\nA Haiku implementer is fair in cost as long as its sessions stay mostly under 100k context (operator, 2026-11-28).\n\nRun it as darn docs, capped at one plan, one Webster run and three Weaver runs, no repeats.\nThe three Weaver runs all use the `identity` batch profile, one card per batch, and differ only in the ladder's first rung:\n`haiku[medium]`, `haiku[high]` and `sonnet[medium]`.\nThe `sonnet[medium]` run separates the effect of one card per batch from the effect of the model.\n\n## Report\n\nBeside the first bench's numbers, report for each run:\n\n- wall time and dollars;\n- review findings;\n- per card: attempts, ladder climbs, turns and gate runs;\n- per batch: start context, the tokens its skill loads cost, peak context, and the tokens spent reading code, so code read again across batches shows;\n- how many Haiku batches passed 100k context, and what they cost against those under it.\n",
-      "status": "running · Darn-Write",
+      "status": "halted · Darn-Write",
       "created": "2026-11-28T19:20:50Z",
       "revised": "2026-11-28T21:26:31Z",
       "profile": "docs"
@@ -991,6 +991,30 @@
       "body": "## Seen\n\nThe change description of `fabric-core-teardown` (2f6e79a6b) says no test asserts that the error `pushOwedTagsByRule`\n(`internal/fabricengine/remoteteardown.go`) returns for a failed origin read keeps its transport error chain.\n\n## Idea\n\nAdd a test row whose origin read fails with a transport error and assert with `errors.Is` that the returned error still wraps it.\n",
       "created": "2026-11-29T08:59:59Z",
       "revised": "2026-11-29T09:00:00Z"
+    },
+    {
+      "id": 1857,
+      "handle": "F3",
+      "slug": "arbiter-budget-escalations",
+      "title": "The arbiter takes budget escalations, and nothing lands a round with an open blocking finding unattended",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "arbiter",
+        "shed",
+        "loom",
+        "burler"
+      ],
+      "issues": [],
+      "depends_on": [
+        "driver-settles-stops"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThis part was the second section of the `driver-settles-stops` entry, filed from the Sketch `self-healing-runs` (D6).\nThat run's decision record names only the driver part, its Describe row reported the arbiter part as not implemented,\nand its landing would mark the whole entry done; the part is kept here so it is not lost.\nThe Sketch's record is at `git -C \u003chub\u003e/loomyard-weft show archive/self-healing-runs/6ab80122505b:_lym/discussion/decision-record.md` (D6).\n\n## Part\n\nTakes: D6's Go and arbiter-stencil steps: `Eligibility` and `Stop` in `internal/arbiterstop/arbiterstop.go`, built in `arbiterstop.Check` from `NewReaders`;\nthe arbiter call in `internal/shedarbiter`; the stencil `contracts/stencils/loom/loom-template-arbiter.md`;\nthe Bouncer's escalation and accept paths in `internal/shedadapters/bouncer.go` and `readCirclingFile` and `recordAutoContinue` in `internal/shedadapters/circling.go`;\n`circlingVerb` and `finalizeCirclingVerb` in `internal/loomcli/circling.go`; the fixer report's `deferred` disposition parsed by `internal/burlerengine/fixerreport.go`;\n`dobbyengine.LookupAutonomy` from autonomy-unattended-level.\n\nDelivers: Cause `budget` admitted; `arbiterstop.Stop` carrying the run's level, named in the arbiter's prompt;\nthe arbiter's `budget` rules in D6's order, with the one continue per segment read from the circling decision files and refused at the hard cap;\none board note for a deferred-findings accept at Code-Review and after, filed by the driver through a seam the loomcli driver wiring backs with `internal/boardengine`, with no board grant for the arbiter;\nunder `unattended` the Bouncer runs every perch as with `blocking_escalates`,\nand neither the arbiter at any cause nor a Finalize fix-review accept lands a round with an open BLOCKING finding or a red gate.\nThe orch's side of D6, the hold and the role text, is built by orch-unattended-rules.\n\nExports: The `Autonomy` field on `arbiterstop.Stop`.\n\nPackages: internal/arbiterstop (about 160 changed lines), internal/shedarbiter (about 90), internal/shedadapters (about 230), internal/sheddriver (about 160), internal/loomcli (about 150), contracts/stencils/loom (about 60).\n",
+      "created": "2026-11-29T09:08:31Z",
+      "revised": "2026-11-29T09:08:32Z",
+      "project": "self-healing-autonomy"
     }
   ],
   "prime_owner": "neve",

@@ -1,6 +1,6 @@
 # Bench the revised Weaver, one card per batch on Haiku, against Webster
 
-`weaver-bench-revised` · Task · research, weaver, webster · running · Darn-Write
+`weaver-bench-revised` · Task · research, weaver, webster · halted · Darn-Write
 
 ## Seen
 
