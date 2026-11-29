@@ -1,6 +1,6 @@
 # TestFailBatch builds its own git repository, and the verify parser survives interleaved output
 
-`webster-test-fixes` · Task · bug, webster, gate · running · Friction-Reflect
+`webster-test-fixes` · Task · bug, webster, gate · done
 
 ## From note `failbatch-test-needs-git`
 
