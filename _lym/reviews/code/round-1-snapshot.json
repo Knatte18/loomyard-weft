@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "035b4125a502fcef6454dbafecb2cc722ae78736",
+  "post_fix_target_id": "035b4125a502fcef6454dbafecb2cc722ae78736",
   "added_decisions": [
     {
       "title": "No test seam: the defect is the test's own missing replayer registration",
