@@ -49,7 +49,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B1 |  | **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | 37m<br>37m | dobby, tender, batten |
 | B2 |  | **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | 26m<br>19m | loom, board, fabric |
 
-## Enhancements (10)
+## Enhancements (11)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -63,6 +63,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E8 |  | **Weaver default ladder starts at sonnet medium, no Haiku** | [`weaver-ladder-sonnet-first`](design-weaver-ladder-sonnet-first.md) |  | 4m<br>2m | weaver |
 | E9 |  | **Weaver batches cards by shared files across the card DAG, not only in a row** | [`weaver-dag-batching`](design-weaver-dag-batching.md) |  | 0m<br>0m | weaver |
 | E10 |  | **A Weaver batch passes on what it found in the code, so the next one reads less again** | [`weaver-journal-carries-reads`](design-weaver-journal-carries-reads.md) |  | 0m<br>0m | weaver, stencil |
+| E11 |  | **A Weaver batch tests only the packages its cards change** | [`weaver-batch-tests-own-packages`](design-weaver-batch-tests-own-packages.md) |  | 0m<br>0m | weaver, gate |
 
 ## Features (3)
 
