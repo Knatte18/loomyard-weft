@@ -1,0 +1,13 @@
+status: OK
+head_sha: e039569804b1b07d9c8f790c3df48e0c18481c14
+journal: |
+  Card 6 added lym board open and lym board serve, the opener seam and the board server's runproc role.
+  Commit e03956980; the card gate and the batch gate pass (tier0 and tier1, guard steps included).
+  Windows: GOOS=windows go vet ./internal/boardcli passes. The Windows opener is compiled, never run.
+  The batch gate's spawn-observability guard checks each file that calls exec.Command, not the package: a platform file that spawns must import internal/logger.
+  The lint-comments cold fixer rewrapped comments in internal/boardcli open.go, open_test.go, opener_windows.go, serveopen_test.go and doc.go during the card gate. Read those files again before editing them.
+  testOnlyCodeAllowed lost its BoardRevision, Board.View and Board.Expecting entries, since boardserve is now reached from main.
+  runproc gained RoleBoardServer ("board-server"), outside subjectPassSpared, so EndSubject ends it; the HubOwner case of TestEndSubject_EndsTheRunsThenTheSubjectAndItsDobbyLast pins it.
+  hubforge.CopyHub refuses a shape with pairs outside Shapes(); a tier1 test with a pair uses hubforge.NewHub and AddPair.
+  The in-browser behaviour of the page and the real xdg-open path are unrun; the tier1 test uses a stub xdg-open on PATH.
+  Card 7's vscode tasks call `lym board open`, which needs a worktree of the hub; under --board-path it refuses.

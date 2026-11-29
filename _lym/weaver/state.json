@@ -206,6 +206,33 @@
       "cardShas": [
         "818df2aad15993081efd7bdcdb6168d875df01af"
       ]
+    },
+    "6": {
+      "slug": "board-serve-open-verbs",
+      "cards": [
+        "06-board-serve-open-verbs"
+      ],
+      "cardHashes": {
+        "06-board-serve-open-verbs": "ad56df7eb1f8c65548bd29fe422dd7ee295e4c80a21968e0eec6a04d54ecff29"
+      },
+      "startSha": "818df2aad15993081efd7bdcdb6168d875df01af",
+      "kind": "strand",
+      "spawnedAt": "2026-11-29T10:11:01Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-board-serve-open-verbs",
+        "status": "done",
+        "head_sha": "e039569804b1b07d9c8f790c3df48e0c18481c14",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go",
+          "internal/boardcli/open.go",
+          "internal/boardcli/serve.go"
+        ]
+      },
+      "cardShas": [
+        "e039569804b1b07d9c8f790c3df48e0c18481c14"
+      ]
     }
   },
   "attempts": [
@@ -258,6 +285,16 @@
       "strandName": "ly:weaver-bench-revised-b3:weaver",
       "outcome": "done",
       "beganAt": "2026-11-29T09:57:10Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b3/_lym/weaver/reports/06-board-serve-open-verbs-a1.yaml",
+      "strandGuid": "4a672446e5be50accf94a167bd46ff1c",
+      "strandName": "ly:weaver-bench-revised-b3:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-29T10:11:01Z"
     }
   ],
   "batchEnds": {
@@ -265,7 +302,8 @@
     "2": "f6888bd2fcef1659c73965913907b9b588ac719a",
     "3": "34c326a31d9fdf3bc38be478f5dd357971358e12",
     "4": "59350146c041f98635a3397fc23b845cb0718615",
-    "5": "818df2aad15993081efd7bdcdb6168d875df01af"
+    "5": "818df2aad15993081efd7bdcdb6168d875df01af",
+    "6": "e039569804b1b07d9c8f790c3df48e0c18481c14"
   },
-  "lastEnd": "818df2aad15993081efd7bdcdb6168d875df01af"
+  "lastEnd": "e039569804b1b07d9c8f790c3df48e0c18481c14"
 }
