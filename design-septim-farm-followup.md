@@ -6,7 +6,9 @@
 
 The Septim gate farm study has landed (`14bd8324e`): `docs/research/gate/septim-farm-study.md`.
 It finds both modes realistic, recommends building the stored mode after a hand measurement, and waiting with the ephemeral mode.
-Septim's speed against Neve is unmeasured, and it decides whether either mode is worth building.
+The measurement has landed too (`37f70891c`): `docs/research/gate/septim-gate-measure.md`.
+It finds running `tier1` and `tier2` on Septim worth building, with WSL2 on NAT networking.
+It does not show how much faster Septim is core for core, and did not measure a changed tree on a warm cache.
 
 ## Idea
 

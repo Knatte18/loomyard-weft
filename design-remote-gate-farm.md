@@ -7,6 +7,7 @@
 Gate queues on Neve hold landings back: two slots, load near 30 to 40 on 12 cores, tier1 verifies past their 30-minute budget.
 The operator's desktop Septim (Ryzen 7 9800X3D, water-cooled, Windows 11 with WSL2 installed, on cable) sits idle on the home LAN (Wi-Fi 6).
 The study `docs/research/gate/septim-farm-study.md` sizes the work and recommends a hand measurement first.
+That measurement, `docs/research/gate/septim-gate-measure.md` (`37f70891c`), finds it worth building, with WSL2 on NAT networking.
 
 ## Idea
 
@@ -49,13 +50,13 @@ in `mirrored` mode a connect to a closed localhost port hangs to its timeout ins
 so tier1 cold took 725 s with 108 tests failed on timeouts.
 `nat` mode refuses at once (2 ms), but WSL2 then gets a new address at each start, and the LAN reaches SSH only through a `netsh interface portproxy` rule to that address.
 
-- A Go program of its own, outside lym, runs on Windows as a server-like farm server that the operator starts by hand (operator, 2026-11-29).
-  The farm is up exactly while the server runs and answers; otherwise it is down and every gate run stays on the caller. No sleep, Windows update or desktop-use detection is built.
+- A Go program of its own, outside lym, runs on Windows as a server-like service started at Windows boot.
 - It starts WSL2 and keeps it running, keeps `networkingMode=nat`, and rewrites the portproxy and firewall rule for port 2222 to WSL2's current address after every start.
 - It listens for requests, and talks with Neve and OSL-1046 through the Slack relay lym already has.
+- No manual step by the operator after setup.
 
 ## Open
 
-- Measure first: the same tier1 and tier2 runs on Septim's WSL2 and on Neve, cold and warm, with a night left idle.
+- Not yet measured: a changed tree on a warm cache, concurrent runs and Septim's slot count, a night left idle, and a restart or sleep.
 - Whether OSL-1046 reaches Septim on the LAN, and what its Cortex XDR does to the transfer.
-- OSL-1046 is Ubuntu, so the work hubs' C# projects already build and test on Linux and should do so in WSL2. Septim never reaches the work network (operator, 2026-11-29): the caller sends everything a run needs, restored NuGet packages included. The work hubs use NuGet packages only OSL-1046 can fetch, so OSL-1046 sends them; they may be kept inside WSL2 between runs, on its own disk too, as long as they never leave WSL2 or reach the network (operator, 2026-11-29). The toolchain (Go, .NET SDK) is installed by hand today; the caller should provision it too, so Septim needs no manual install. Open: whether the employer allows work code on Septim at all.
+- OSL-1046 is Ubuntu, so the work hubs' C# projects already build and test on Linux and should do so in WSL2. Septim never reaches the work network (operator, 2026-11-29): the caller sends everything a run needs, restored NuGet packages included. Open: whether the employer allows work code on Septim at all.
