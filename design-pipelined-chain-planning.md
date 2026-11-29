@@ -1,6 +1,6 @@
 # A dependent task plans ahead from its dependency's record and plan, and waits only to build
 
-`pipelined-chain-planning` · Task · sketch, loom, batten, shed · starting · Open-IDE
+`pipelined-chain-planning` · Task · sketch, loom, batten, shed · running · Raddle-Write
 
 Decision record: [Sketch](decision-pipelined-chain-planning.md)
 
