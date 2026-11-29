@@ -1029,6 +1029,63 @@
       "body": "## Seen\n\n`pr-review-github-recorded` (9cf62a05e) landed `internal/testkit/ghrec`, a recorded GitHub stand-in below `pullrequest.Client`, with no recording committed.\nSo the tier0 replay test runs no subtest, the tier3 test has never run, and the PR-Review mail test still drives the fake `prkit.API`.\n\n## Idea\n\n1. The operator records the `pull-request-edit` scenario by hand (no run edits a real pull request):\n   pick a repository the test may edit and an open pull request in it, whose title and body are each six bytes or longer and are not the scenario's text, then run\n\n   ```sh\n   lym gate test --tier 3 ./internal/testkit/ghrec -- -run TestRecordings_RealGitHub \\\n     -ghrec.repo \u003cowner\u003e/\u003crepo\u003e -ghrec.pr \u003cnumber\u003e -ghrec.base \u003cbase\u003e -ghrec.write testdata\n   ```\n\n   The test sets the title and body and restores them; a killed run can leave the scenario's text behind.\n   Read the recording before committing it, since it holds GitHub's answer bodies.\n2. A task then moves the PR-Review mail test from `prkit.API` onto `ghrec.Replay`,\n   and covers the gaps the landing listed for checking by hand: the replayed transport failure text,\n   the dropped 401 answer, a failed body read, and the kept redirect, rate-limit and OTP headers.\n",
       "created": "2026-11-29T06:30:22Z",
       "revised": "2026-11-29T06:30:22Z"
+    },
+    {
+      "id": 1852,
+      "handle": "B1",
+      "slug": "halt-count-refused-attempt",
+      "title": "A step that refuses the arbiter attempt records no stop facts, and an escalation Awaiting entry goes uncounted",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shed",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists under \"Known gaps\":\na step that refuses the arbiter's attempt hands back with no facts recorded and no `settle:` line in its notice,\nand an escalation's `Awaiting` entry is not counted through its settle record.\nSo the halt count the driver's bound check reads can miss these halts.\n\n## Idea\n\nRecord the stop's facts and a `settle:` line on the refused-attempt hand-back, and count an `Awaiting` escalation through its settle record like every other halt.\n",
+      "created": "2026-11-29T07:41:21Z",
+      "revised": "2026-11-29T07:41:21Z"
+    },
+    {
+      "id": 1853,
+      "handle": "B2",
+      "slug": "halt-unreadable-facts-unstamped",
+      "title": "A fresh awaiting stop whose facts cannot be read hands back with no class and no stamp",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shed",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists under \"Known gaps\":\na fresh awaiting stop whose facts cannot be read is handed back with no class and no stamp,\nso the parent cannot tell what kind of stop it is or whether it was counted.\n\n## Idea\n\nHand such a stop back with an explicit unreadable-facts class and the usual stamp, and count it as a halt at its row.\n",
+      "created": "2026-11-29T07:41:21Z",
+      "revised": "2026-11-29T07:41:21Z"
+    },
+    {
+      "id": 1854,
+      "handle": "B3",
+      "slug": "halt-identity-double-count",
+      "title": "An unreadable stop record opens a new stop identity on resume, so one halt can count twice",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shed",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists under \"Known gaps\":\nwith an unreadable stop record, a resumed open attempt or a refused blocked start opens a new identity,\nso a halt with no history entry can count twice against the row's bound.\n\n## Idea\n\nDerive the identity from what the run state still holds when the stop record cannot be read, or refuse to open a new one and hand back naming the unreadable record.\n",
+      "created": "2026-11-29T07:41:22Z",
+      "revised": "2026-11-29T07:41:22Z"
     }
   ],
   "prime_owner": "neve",
