@@ -1,11 +1,11 @@
 # Card 7 — integrate-rule
 
 **Create:**
-- `plan:internal/fabriccore#IntegrateChangeVerdict` -> `type IntegrateChangeVerdict string`
-- `plan:internal/fabriccore#JudgeIntegrateChange` -> `func JudgeIntegrateChange(current, oldBlob, newBlob string) IntegrateChangeVerdict`
-- `plan:internal/fabriccore#IntegrateSkipsCommit` -> `func IntegrateSkipsCommit(paths []string, marker string) bool`
-- `plan:internal/fabriccore#IntegrateConflictText` -> `func IntegrateConflictText(weftPath, sha, head, target string, conflicts []string) string`
-- `plan:internal/fabriccore_test#TestIntegrateRules` -> `func TestIntegrateRules(t *testing.T)`
+- `internal/fabriccore#IntegrateChangeVerdict`
+- `internal/fabriccore#JudgeIntegrateChange`
+- `internal/fabriccore#IntegrateSkipsCommit`
+- `internal/fabriccore#IntegrateConflictText`
+- `internal/fabriccore_test#TestIntegrateRules`
 
 **Edit:**
 - `internal/fabricengine#integrateBuild.replay`

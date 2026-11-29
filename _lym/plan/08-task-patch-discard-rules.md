@@ -1,24 +1,24 @@
 # Card 8 — task-patch-discard-rules
 
 **Create:**
-- `plan:internal/fabriccore#SkippedPath` -> `func SkippedPath(path string, skip []string) bool`
-- `plan:internal/fabriccore#FirstParentCommit` -> `type FirstParentCommit struct`
-- `plan:internal/fabriccore#MergeInOnlyFacts` -> `type MergeInOnlyFacts struct`
-- `plan:internal/fabriccore#JudgeMergeInOnly` -> `func JudgeMergeInOnly(facts MergeInOnlyFacts) (decided, mergeInOnly bool, ask string)`
-- `plan:internal/fabriccore#FieldDiscardBranch` -> `const FieldDiscardBranch Field = "discard_branch"`
-- `plan:internal/fabriccore#FieldDiscardOriginBranch` -> `const FieldDiscardOriginBranch Field = "discard_origin_branch"`
-- `plan:internal/fabriccore#FieldDiscardOrigin` -> `const FieldDiscardOrigin Field = "discard_origin"`
-- `plan:internal/fabriccore#FieldDiscardAncestry` -> `const FieldDiscardAncestry Field = "discard_ancestry"`
-- `plan:internal/fabriccore#DiscardFacts` -> `type DiscardFacts struct`
-- `plan:internal/fabriccore#DiscardRule` -> `func DiscardRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#DiscardOriginRule` -> `func DiscardOriginRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#DiscardJob` -> `func DiscardJob(snapshot Snapshot) TeardownJob`
-- `plan:internal/fabriccore#DiscardOutcome` -> `type DiscardOutcome struct`
-- `plan:internal/fabriccore#DiscardVerdict` -> `func DiscardVerdict(snapshot Snapshot) DiscardOutcome`
-- `plan:internal/fabriccore_test#TestSkippedPath` -> `func TestSkippedPath(t *testing.T)`
-- `plan:internal/fabriccore_test#TestJudgeMergeInOnly` -> `func TestJudgeMergeInOnly(t *testing.T)`
-- `plan:internal/fabriccore_test#TestDiscardFlows` -> `func TestDiscardFlows(t *testing.T)`
-- `plan:internal/fabricengine#DiscardSnapshotForTest` -> `func DiscardSnapshotForTest(t *Topology, l *lymcwd.Location, slug, rerun string) (local, origin fabriccore.Snapshot, res fabriclayout.DiscardResult, err error)`
+- `internal/fabriccore#SkippedPath`
+- `internal/fabriccore#FirstParentCommit`
+- `internal/fabriccore#MergeInOnlyFacts`
+- `internal/fabriccore#JudgeMergeInOnly`
+- `internal/fabriccore#FieldDiscardBranch`
+- `internal/fabriccore#FieldDiscardOriginBranch`
+- `internal/fabriccore#FieldDiscardOrigin`
+- `internal/fabriccore#FieldDiscardAncestry`
+- `internal/fabriccore#DiscardFacts`
+- `internal/fabriccore#DiscardRule`
+- `internal/fabriccore#DiscardOriginRule`
+- `internal/fabriccore#DiscardJob`
+- `internal/fabriccore#DiscardOutcome`
+- `internal/fabriccore#DiscardVerdict`
+- `internal/fabriccore_test#TestSkippedPath`
+- `internal/fabriccore_test#TestJudgeMergeInOnly`
+- `internal/fabriccore_test#TestDiscardFlows`
+- `internal/fabricengine#DiscardSnapshotForTest`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`
