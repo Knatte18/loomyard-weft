@@ -563,13 +563,14 @@
       "recipe": "darn",
       "depends_on": [
         "driver-settles-stops",
-        "dobby-pause-lift-resume"
+        "dobby-pause-lift-resume",
+        "arbiter-budget-escalations"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `self-healing-runs`.\n\nTakes: D9 and D13 whole and the role-text steps of D6 and D7, written in `contracts/orchrole/role-autonomy.md`, `contracts/orchrole/orch-role.md` and `internal/heddleengine/glossary.md`; the hold reason from dobby-pause-lift-resume, the arbiter's hand-on from arbiter-budget-escalations, the `settle: operator` post from severe-halt-slack-post and the stall posts from dobby-stall-chase, each landed. D9's autonomy line in `internal/orchengine/prompt.go` is built by autonomy-unattended-level.\nDelivers: The unattended rules D9 lists; D6's hold of a round with an open BLOCKING finding or a red gate and of a Finalize halt while one remains; D7's relay rule, keyed posts, the in-pane relay while the slack button is off, the hold after a severe relay and the `lym selfreport create` filing, with \"lym classifies no halt\" dropped; and D13's three glossary lines.\nExports: Nothing in Go.\n\nThe part changes these packages:\n\n- contracts/orchrole (about 200 changed lines)\n- internal/heddleengine (about 10 changed lines)\n",
       "created": "2026-11-28T09:40:38Z",
-      "revised": "2026-11-28T09:47:43Z",
+      "revised": "2026-11-29T09:08:38Z",
       "profile": "docs",
       "project": "self-healing-autonomy",
       "discussed": true,

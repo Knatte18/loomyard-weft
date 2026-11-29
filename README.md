@@ -38,7 +38,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T38 | **The orch role texts gain the unattended level's rules and the glossary names the level** | [`orch-unattended-rules`](design-orch-unattended-rules.md)<br>[Sketch](decision-orch-unattended-rules.md) | darn · docs | T33<br>T32 | 6 | 23h<br>23h | orch, heddle |
+| T38 | **The orch role texts gain the unattended level's rules and the glossary names the level** | [`orch-unattended-rules`](design-orch-unattended-rules.md)<br>[Sketch](decision-orch-unattended-rules.md) | darn · docs | T33<br>T32<br>F3 | 6 | 23h<br>0m | orch, heddle |
 
 ### Features (1)
 
@@ -118,7 +118,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Finalize and batch gates take no inert-history carry from another tree** | [`inert-carry-exact-at-finalize`](design-inert-carry-exact-at-finalize.md) | darn · light | Code-Burler-Fix | neve | 11h<br>2h | gate |
-| T3 | **planglyph.NewIndex is reached only by tests: remove it or give it a caller**<br>• The upkeep dead-code check fails on planglyph.NewIndex | [`remove-planglyph-newindex`](design-remove-planglyph-newindex.md) | darn · light | Darn-Write | neve | 9m<br>4m | quarry, loom |
+| T3 | **planglyph.NewIndex is reached only by tests: remove it or give it a caller**<br>• The upkeep dead-code check fails on planglyph.NewIndex | [`remove-planglyph-newindex`](design-remove-planglyph-newindex.md) | darn · light | Darn-Write | neve | 9m<br>5m | quarry, loom |
 | T4 | **Bench the revised Weaver, one card per batch on Haiku, against Webster**<br>• A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder | [`weaver-bench-revised`](design-weaver-bench-revised.md) | darn · docs | Darn-Write | neve | 13h<br>11h | weaver, webster |
 
 ### Layer A (1)

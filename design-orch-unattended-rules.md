@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-orch-unattended-rules.md)
 
-Depends on: [`driver-settles-stops`](design-driver-settles-stops.md), [`dobby-pause-lift-resume`](design-dobby-pause-lift-resume.md)
+Depends on: [`driver-settles-stops`](design-driver-settles-stops.md), [`dobby-pause-lift-resume`](design-dobby-pause-lift-resume.md), [`arbiter-budget-escalations`](design-arbiter-budget-escalations.md)
 
 Filed from the Sketch `self-healing-runs`.
 
