@@ -1,22 +1,23 @@
-# The landed-pair readopt subtest registers the Bolt replayer itself
+# Register the Bolt replayer in the landed-pair readopt subtest
 
-`TestBattenIntegration_GoneTaskWorktree/ALandedPairIsRestoredFromItsArchiveTagAndReadopted` in `internal/battencli/readopt_integration_test.go` reconciles a run against origin.
-That reconcile replays the Bolt records, which needs a replayer registered in the process.
-The subtest registered none, so it passed only when a sibling test in the same binary had called `boardkit.InstallReplay` first.
-Its siblings run in parallel, so the result depended on scheduling order.
+`TestBattenIntegration_GoneTaskWorktree/ALandedPairIsRestoredFromItsArchiveTagAndReadopted`
+in `internal/battencli` reconciles against origin, which replays the Bolt records,
+but it did not register a replayer itself.
+It passed only when another test in the same binary had made the process-wide registration first,
+so the result depended on scheduling order, and run alone it failed every time with `no Bolt replayer registered`.
 
-The subtest now calls `boardkit.InstallReplay` itself, as its sibling `ARemovedPairBeforeLandFailsTheRunNamingTheCancel` already does.
+The subtest now calls `boardkit.InstallReplay(t)`.
+No production code changes.
 
-## Evidence
+Closes #310
 
-- Before the fix, the subtest run alone failed every time with `fabricengine: no Bolt replayer registered`.
-- Every other tier-1 test in `internal/battencli` was run with no replayer registered:
-  the whole package with the registering tests skipped, and the rest of `TestBattenIntegration_GoneTaskWorktree` with its two replay subtests skipped.
-  All of them passed, so no other test in the package has the same omission.
+The other tier-1 tests in `internal/battencli` were checked for the same omission:
+each passes with no replayer registered by another test.
 
-## Design decisions
-
-- The fix registers the replayer in the subtest rather than in a package `TestMain`, matching how the package's other tests that reach a replay register it.
+No regression test is added.
+The defect is an order dependence inside this subtest, and running the whole of `TestBattenIntegration_GoneTaskWorktree`
+can hide it, because a sibling may register the replayer first.
+Running the subtest alone is what shows it.
 
 ## Merge danger
 
