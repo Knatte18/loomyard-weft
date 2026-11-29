@@ -746,10 +746,10 @@
     },
     {
       "id": 1867,
-      "handle": "B2",
+      "handle": "T11",
       "slug": "decision-add-no-push-wait",
       "title": "lym loom decision add returns before any push",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "loom",
@@ -761,6 +761,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-11-29 one `lym loom decision add` of a single entry took 43 to 44 s from the orch on Neve, at load 16 to 25 on 12 cores;\na second one hung past a minute and the operator stopped it.\nA code read (no timings) found that the verb itself never pushes or fetches, but it waits with no time limit on two file locks:\n\n- `board.lock`, in `copyRecordToBoard` through `StoreDecisionRecord` (`internal/boardengine/decision.go`, `board.go`).\n  Other verbs hold `board.lock` across a wait on the Bolt push lock and then a fetch:\n  `PullThenCommitWritten` and `Bolt.Pull` through `pullFirst` (`internal/fabricengine/bolt.go`),\n  called from `SetStatusPushed`, the dobby's `pullBolt`, hubreconcile, ownerset and batten catchup.\n  The background pusher holds the push lock for its whole push, retries included, so with many runs these waits queue up.\n- The weft write lock, in the record commit (`commitweftpaths.go`), which `lockWeftForReplay` holds across the push-lock wait in the same way (`pull.go`).\n\nSmaller costs: `checkDarnRecord` runs one `git show` per past version of the record, and `notifyLiveRuns` backs off from 1 s when the creel daemon must start.\n\n## Idea (operator, 2026-11-29)\n\nPushing is asynchronous and batched in the background, so no verb waits on a push, directly or through a lock held by a pusher or puller.\n\n- Never hold `board.lock` or the weft write lock across a push-lock wait or a fetch:\n  fetch without the write lock, then take it only for the local replay and commit.\n- `decision add` returns once the record is committed locally and the live agents are told, in about a second.\n- Measure each step of the verb under load before and after.\n",
+      "status": "draft",
       "created": "2026-11-29T11:09:54Z",
       "revised": "2026-11-29T11:16:44Z"
     },
@@ -830,10 +831,10 @@
     },
     {
       "id": 1881,
-      "handle": "B5",
+      "handle": "T10",
       "slug": "readopt-test-needs-replayer",
       "title": "Flaky test: battencli landed-pair readopt subtest depends on another test registering the Bolt replayer",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "batten",
@@ -846,6 +847,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #310](https://github.com/Knatte18/loomyard/issues/310).\n\n## What happened\n\nThe first tier1 run of a webster verify gate failed on\n`TestBattenIntegration_GoneTaskWorktree/ALandedPairIsRestoredFromItsArchiveTagAndReadopted`\nin `internal/battencli/readopt_integration_test.go`. The rerun passed.\n\nExcerpt of the failure report:\n\n```text\ninternal/battencli TestBattenIntegration_GoneTaskWorktree/ALandedPairIsRestoredFromItsArchiveTagAndReadopted:\n  readopt_integration_test.go:248: notices = 0 and failed-stop commits = 0; want 1 and 1\n  readopt_integration_test.go:256: ownerPreflight() = \"battencli: origin reconcile of \\\"landed-pair\\\" failed:\n    fabricengine: no Bolt replayer registered: the lym root pre-run registers the replayers through\n    RegisterBoltReplayer, and a test binary registers what it needs, boardkit.InstallReplay registering the board's; ...\"\n```\n\n## Why it is abnormal\n\nThe subtest reaches a Bolt replay but does not call `boardkit.InstallReplay` itself.\nThe registration is process-wide, so the subtest passes only when another test in the same binary registered it first.\nIts siblings run in parallel, which makes the result depend on scheduling order.\nThe cause is read from the failure message and the test file; it was not reproduced in isolation.\n\nThe failure is unrelated to the task that hit it, costs a full verify rerun when it strikes,\nand was recorded only as a flaky package.\n\n## What to do\n\nCall `boardkit.InstallReplay` in that subtest.\nCheck the other subtests of `internal/battencli` that reach a Bolt replay for the same omission,\nfor example by running each alone.\n\nProvenance: task slug `fabric-core-teardown`; note `webster-verify-triage.md`.\n",
+      "status": "draft",
       "created": "2026-11-29T12:29:24Z",
       "revised": "2026-11-29T12:29:24Z"
     },
