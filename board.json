@@ -995,6 +995,44 @@
       "body": "## Seen (operator, 2026-11-29)\n\nThe board README showed `q1` on `keep-landed-run-records`, a task in layer D that waits on three unlanded dependencies.\nIts place is right: a released task keeps its release order while it waits, and starts ahead of later releases once nothing holds it.\nBut a front number on a task that cannot start reads as if it starts next.\n\n## Idea\n\nShow the queue number only on a task nothing holds, and number those in start order;\nmark a waiting task with what holds it, such as `after \u003cslug\u003e`, and keep its release place out of sight.\n",
       "created": "2026-11-29T10:22:14Z",
       "revised": "2026-11-29T10:22:14Z"
+    },
+    {
+      "id": 1863,
+      "handle": "E2",
+      "slug": "gate-runs-retention",
+      "title": "Gate run logs under Bolt are kept forever",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "cleanup"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-11-29, Neve)\n\n`_bolt/.lym/gate/runs` held 13 GB of per-tier run logs and envelopes, the oldest from 2026-11-15.\n`lym cleanup` lists no segment for them, so nothing ever removes them.\n\n## Idea\n\nGive gate run files a retention bound like the trace logs' and add them to `lym cleanup`'s `logs` segment,\nkeeping what `lym gate report` needs for its window.\n",
+      "created": "2026-11-29T10:50:51Z",
+      "revised": "2026-11-29T10:50:51Z"
+    },
+    {
+      "id": 1864,
+      "handle": "E4",
+      "slug": "go-build-cache-bound",
+      "title": "The Go build cache grows by about 130 GB a day under the gates",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "cleanup"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-11-29, Neve)\n\n`~/.cache/go-build` held 298 GB; 134 GB of it was written or used in the last 24 hours.\nGo trims only entries unused for five days, so with many worktrees building at once the cache can reach several hundred GB.\nThe orch removed entries unused for a day by hand (`find ~/.cache/go-build -type f -mmin +1440 -delete`), which freed 170 GB.\n\n## Idea\n\nFind why the gates write so much new cache per day, such as per-worktree paths, flags or env that defeat sharing between worktrees,\nand add a bounded trim of the cache to `lym cleanup` or to the dobby, for entries unused past a set age.\n",
+      "created": "2026-11-29T10:50:52Z",
+      "revised": "2026-11-29T10:50:52Z"
     }
   ],
   "prime_owner": "neve",
