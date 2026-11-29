@@ -29,9 +29,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T5 | `draft` **TestFailBatch builds its own git repository, and the verify parser survives interleaved output** | [`webster-test-fixes`](design-webster-test-fixes.md) | darn · light |  |  | 19m<br>0m | webster, gate |
 | T6 | `draft` **Weaver tuning: Sonnet-first ladder, DAG batching, slim batch prompts, journal reads, own-package tests** | [`weaver-tuning`](design-weaver-tuning.md) | darn · solid |  |  | 1h<br>0m | weaver, stencil, gate |
 | T8 | `draft` **Board README: queue numbers only on startable tasks, and a settings section** | [`board-readme-views`](design-board-readme-views.md) | darn · light |  |  | 2h<br>0m | board, config |
-| T10 | `draft` **Flaky test: battencli landed-pair readopt subtest depends on another test registering the Bolt replayer** | [`readopt-test-needs-replayer`](design-readopt-test-needs-replayer.md) | darn · light |  |  | 7m<br>0m | batten, testkit |
-| T11 | `draft` **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | darn · solid |  |  | 1h<br>0m | loom, board, fabric |
-| T19 | `draft` **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | darn · light |  |  | 1h<br>0m | dobby, tender, batten |
+| T10 | `draft` **Flaky test: battencli landed-pair readopt subtest depends on another test registering the Bolt replayer** | [`readopt-test-needs-replayer`](design-readopt-test-needs-replayer.md) | darn · light | T25 |  | 7m<br>0m | batten, testkit |
+| T11 | `draft` **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | darn · solid | T25 |  | 1h<br>0m | loom, board, fabric |
+| T19 | `draft` **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | darn · light | T18 |  | 1h<br>0m | dobby, tender, batten |
 | T20 | `draft` **darn: writer timeout stops a progressing session with no prior notice** | [`writer-timeout-notice`](design-writer-timeout-notice.md) | darn · light |  |  | 7m<br>0m | darn, shuttle |
 
 ## Research (1)

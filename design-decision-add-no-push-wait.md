@@ -2,6 +2,8 @@
 
 `decision-add-no-push-wait` · Task · bug, loom, board, fabric · draft
 
+Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md)
+
 ## Seen
 
 On 2026-11-29 one `lym loom decision add` of a single entry took 43 to 44 s from the orch on Neve, at load 16 to 25 on 12 cores;
