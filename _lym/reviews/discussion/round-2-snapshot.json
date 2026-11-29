@@ -1,0 +1,18 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "d3b0afee211bc36289d36ac313dd19ba51ed5f8a5b3182283f4f58e35ebaf684",
+  "added_decisions": [
+    {
+      "title": "The bare 'Not for now' bullet cuts nothing",
+      "digest": "4d008f2e1ca1ad39f991537097eafd377b5b6872223a3522e5d3e65332ceadb1"
+    },
+    {
+      "title": "The entry's 'Not for now' bullet cuts nothing",
+      "digest": "dcea83f619522879bc91170f9c9f5554935e9099e66c414f5989fde3683ed77d"
+    }
+  ]
+}
