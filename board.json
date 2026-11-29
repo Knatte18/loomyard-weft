@@ -792,7 +792,7 @@
       "isolated": false,
       "brief": "",
       "body": "## From note `gate-runs-at-low-priority`\n\n### Seen\n\nOn Neve (2026-11-29) the operator's typing lags everywhere, Chrome included: keys hang, then appear all at once.\nCPU pressure stood at `some avg10=68` with 22 to 48 runnable tasks on 12 cores, and every gate test process (`gatecli.test` and others) ran at nice 0,\nthe same priority as kwin, Chrome and the user-space key remapper `xremap`, which relays every keyboard and mouse event through uinput.\nWhen test processes saturate the CPU, the remapper's event loop waits its turn, so input arrives in bursts.\n\n### Idea\n\nStart every gate tier run, and the test binaries it spawns, at a low priority: `nice` 10 or more, or a systemd scope with a low `CPUWeight`.\nInteractive programs then win the CPU at once, while gate throughput on an otherwise idle machine is unchanged.\nAgent sessions and lym daemons keep normal priority.\n\n## From note `tests-dump-core-files`\n\n### Seen\n\n`coredumpctl list --since -24h` on Neve (2026-11-29) shows 480 core dumps of `/usr/bin/dash` in 24 hours, 27 in the last hour, about 23 KB each.\nThe stack is `__kill` from dash, so a test's shell script kills itself or is killed with a core-dumping signal (SIGQUIT or SIGABRT).\nEach dump runs `systemd-coredump` and KDE's crash handler: 16 `drkonqi-coredump-launcher` processes hang since boot,\nand the journal logs `drkonqi-coredump-launcher.socket: Too many incoming connections (16), dropping connection`.\n\n### Idea\n\nFind the tests whose shell children die by a core-dumping signal and make them use SIGTERM or SIGKILL,\nor set `RLIMIT_CORE` to 0 for test children (`ulimit -c 0` in the gate's run environment).\n\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-29T11:55:05Z",
       "revised": "2026-11-29T12:36:50Z",
       "released": "2026-11-29T12:37:28Z",
@@ -949,6 +949,23 @@
       "body": "## Seen (2026-11-29, Neve)\n\nTwo darn writers in one hour, `webster-test-fixes` and `readopt-test-needs-replayer`, asked the orch by creel to run the one test their task's reported failure names.\n`internal/darnengine/spec.go` says so by design: with `GateFixed`, \"the writer asks its parent for the single run of the test a task's reported failure names\".\nThe orch role forbids the orch any test run (`lym gate test` included), so each ask costs a round trip, and the writer then runs the call itself.\n\n## Idea\n\nLet the writer run that single reported-failure run itself, as it runs its single measuring run, and drop the ask to the parent from the darn stencil and `DarnTable`.\n",
       "created": "2026-11-29T13:09:22Z",
       "revised": "2026-11-29T13:09:22Z"
+    },
+    {
+      "id": 1891,
+      "handle": "B2",
+      "slug": "gate-run-hygiene-deferred-126201",
+      "title": "gate-run-hygiene: BLOCKING findings deferred at Code-Bouncer round 1",
+      "kind": "note",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Run gate-run-hygiene accepted round 1 at Code-Bouncer past its spent review budget with BLOCKING findings open.\nThe round's fixer deferred them, and the task's scope was closed, so they are filed here for a new task.\n\nOpen BLOCKING ledger entries: nice-does-not-cross-cgroups.\n\nDeferred findings:\n\n- F1: A per-process nice of 10 does not let interactive programs win the CPU over a gate run, because the gate tree, Chrome and xremap sit in sibling cgroups under a cpu-controlled app.slice, where only cpu.weight divides the CPU between them. Deferred because: The premise holds: a nice value orders processes only within one cgroup. The proposed CPU-only scope would move an uncapped tier out of the pane scope and so out of its memory cap (memory.max 8589934592 on this host, set by reed.pane_memory_max_mib), and no tier of this hub sets memory_mb. Choosing between that, a low CPUWeight on every strand pane scope, or accepting the bound is a tradeoff for the parent. Only the false claims were corrected.\n",
+      "created": "2026-11-29T13:09:54Z",
+      "revised": "2026-11-29T13:09:54Z"
     }
   ],
   "prime_owner": "neve",
