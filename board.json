@@ -849,7 +849,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists three known gaps in its halt counting, which the driver's bound check reads:\n\n1. A step that refuses the arbiter's attempt hands back with no facts recorded and no `settle:` line in its notice,\n   and an escalation's `Awaiting` entry is not counted through its settle record.\n2. A fresh awaiting stop whose facts cannot be read is handed back with no class and no stamp.\n3. With an unreadable stop record, a resumed open attempt or a refused blocked start opens a new identity,\n   so a halt with no history entry can count twice.\n\n## Idea\n\n1. Record the stop's facts and a `settle:` line on the refused-attempt hand-back, and count an `Awaiting` escalation through its settle record like every other halt.\n2. Hand an unreadable-facts stop back with an explicit class and the usual stamp, and count it as a halt at its row.\n3. When the stop record cannot be read, derive the identity from what the run state still holds, or refuse to open a new one and hand back naming the unreadable record.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-29T07:41:21Z",
       "revised": "2026-11-29T07:51:29Z",
       "released": "2026-11-29T07:51:30Z",

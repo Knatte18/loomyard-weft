@@ -1,6 +1,6 @@
 # Halt counting closes its known gaps: refused attempts, unreadable facts and double-counted identities
 
-`halt-count-known-gaps` · Task · bug, shed, loom · running · Code-Burler-Fix
+`halt-count-known-gaps` · Task · bug, shed, loom · running · Code-Bouncer
 
 ## Seen
 
