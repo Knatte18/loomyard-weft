@@ -20,4 +20,14 @@ fix:
     model: sonnet
     effort: medium
     tokens_known: false
+judge:
+    - engine: claude
+      model: sonnet
+      effort: medium
+      start: 2026-11-29T10:08:07Z
+      end: 2026-11-29T11:08:29.33175718+01:00
+      wall_seconds: 22.33175718
+      tokens_known: true
+      fresh_tokens: 30254
+      cache_read_tokens: 129199
 attempt: "2"
