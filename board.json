@@ -837,9 +837,9 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #311](https://github.com/Knatte18/loomyard/issues/311).\n\n## What happened\n\nA run halted `blocked` at `Darn-Write` when the writer reached `darn.writer_timeout_min` while it was still making progress.\nThe writer was supervising long-running work through background shells:\nits session alternated between short turns and background waits until the deadline, with a turn less than 30 seconds before the stop.\n\nThe halt reason, as lym wrote it:\n\n```\nDarn-Write (seats): the chair's session timed out and was stopped; elapsed 3h0m1s, limit 3h0m0s, last session state busy (cause background); way forward: run lym loom resume, which starts the row over in a fresh session\n```\n\nFrom the trace, with paths and shell commands removed:\n\n```\n10:08:09 shuttle: turn end waiting on background work\n10:08:09 shuttle: session state state=busy cause=background loop=held\n10:08:30 shuttle: run ended with background shells outstanding; the strand is left to its caller (two payload shells, outstanding 11m2s)\n10:08:30 shuttle: run finished outcome=timeout cleanedUp=false\n10:08:30 shuttle: stopping a strand live=true\n10:08:31 shedadapters: chair died or timed out producer=Darn-Write outcome=timeout\n```\n\nThe row was started again in a fresh session, which finished `done` after a further 2h19m.\n\n## Why it is abnormal\n\nThe limit is a flat wall-clock budget, so time spent waiting on healthy background work counts like time spent working.\nThe trace shows no notice to the session or to its parent as the deadline approached, while a verify gate has such a notice through `darn.verify_budget_min`.\nThe session was therefore stopped with work in flight and no turn in which to record its state,\nand the way forward starts the row over, which leaves the fresh session to find and take over what the first one started.\n\n## What to do\n\n- Give the parent, and the writer, a notice before `darn.writer_timeout_min` expires, so the limit can be raised or the state written down.\n- Consider a way to extend the deadline of a running row.\n- Consider treating a run that is waiting on live background shells differently at the deadline, or giving it one final turn to hand over.\n\n## Provenance\n\nTask slug `weaver-bench-revised`; notes: `loom-halt.md`.\n",
-      "status": "draft",
       "created": "2026-11-29T12:29:21Z",
       "revised": "2026-11-29T12:37:11Z",
+      "released": "2026-11-29T12:37:35Z",
       "profile": "light"
     },
     {
@@ -980,9 +980,9 @@
       "isolated": false,
       "brief": "",
       "body": "## From note `readme-queue-number-ready-only`\n\n### Seen (operator, 2026-11-29)\n\nThe board README showed `q1` on `keep-landed-run-records`, a task in layer D that waits on three unlanded dependencies.\nIts place is right: a released task keeps its release order while it waits, and starts ahead of later releases once nothing holds it.\nBut a front number on a task that cannot start reads as if it starts next.\n\n### Idea\n\nShow the queue number only on a task nothing holds, and number those in start order;\nmark a waiting task with what holds it, such as `after \u003cslug\u003e`, and keep its release place out of sight.\n\n## From note `bolt-readme-settings-section`\n\n### Build\n\nShow the settings an operator acts on in the Bolt README.\nThe study and its sample are in `docs/research/bolt-readme-settings-study.md`.\n\n- Add a `## Settings` table to the README header, replacing the `Hub-wide default` line:\n  one row for the root and each open beam with `beam.autonomy`, `beam.pull_request`,\n  the window mode in force (`beam.window_placement`, else `desktop.window_placement`) and `beam.max_runs`.\n- Under it, once: `gate.slots`, `board.default_recipe` and the default run profiles.\n- Name the machine the values were read on.\n- A failed read costs its own cell, not the whole section.\n- README section mode lines keep only parent branch and beam PR; project files add window mode and `max_runs`.\n- Re-render the board after a `lym config` write that touches a shown key, in any layer; a failed render only warns.\n\n",
-      "status": "draft",
       "created": "2026-11-29T10:22:14Z",
       "revised": "2026-11-29T12:36:55Z",
+      "released": "2026-11-29T12:37:36Z",
       "profile": "light"
     }
   ],
