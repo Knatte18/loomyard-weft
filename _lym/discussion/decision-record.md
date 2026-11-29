@@ -319,6 +319,12 @@ Decision: Proceed now. Name fabric-core-merge-landing in Open risks as the peer 
 
 Rationale: That run is past its code review and lands well before this run reaches its cards, so waiting would gain nothing; the second to land resolves the overlap.
 
+### Added after Discussion (parent, 2026-11-29): Fallback when the tier3 recordings are not made
+
+Decision: The run asks the operator to run the three tier3 recording tests when it reaches them. If the operator declines or a recording fails, the task lands the kit, the seams and the contract tests, and files D7's row move as a board note.
+
+Rationale: The recordings are billed and only the operator may run them; a settled fallback keeps the run from stalling at its D7 cards.
+
 ## Constraints
 
 - `PATTERN-test-stand-ins`: what a replay answers is recorded from a real session, never written by hand;
