@@ -1,0 +1,1 @@
+Review segment of task `ghrec-first-recording` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/ghrec-first-recording/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept ghrec-first-recording" or "lym loom circling continue ghrec-first-recording".
