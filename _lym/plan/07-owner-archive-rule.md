@@ -1,12 +1,12 @@
 # Card 7 — owner-archive-rule
 
 **Create:**
-- `plan:internal/fabriccore#OwnerTipFacts` -> `type OwnerTipFacts struct`
-- `plan:internal/fabriccore#OwnerTipToArchive` -> `func OwnerTipToArchive(facts OwnerTipFacts) bool`
-- `plan:internal/fabriccore#OwnerArchiveSlug` -> `func OwnerArchiveSlug(tag string) (string, bool)`
-- `plan:internal/fabriccore#OwnerArchiveListed` -> `func OwnerArchiveListed(contained bool, branchOnOrigin bool) bool`
-- `plan:internal/fabriccore#SortOwnerArchives` -> `func SortOwnerArchives(archives []fabriclayout.OwnerArchive)`
-- `plan:internal/fabriccore_test#TestOwnerArchiveRules` -> `func TestOwnerArchiveRules(t *testing.T)`
+- `internal/fabriccore#OwnerTipFacts`
+- `internal/fabriccore#OwnerTipToArchive`
+- `internal/fabriccore#OwnerArchiveSlug`
+- `internal/fabriccore#OwnerArchiveListed`
+- `internal/fabriccore#SortOwnerArchives`
+- `internal/fabriccore_test#TestOwnerArchiveRules`
 
 **Edit:**
 - `internal/fabricengine#archiveOwnerTip`

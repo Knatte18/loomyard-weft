@@ -1,13 +1,13 @@
 # Card 6 — prune-rule
 
 **Create:**
-- `plan:internal/fabriccore#FieldPrune` -> `const FieldPrune Field = "prune"`
-- `plan:internal/fabriccore#PruneFacts` -> `type PruneFacts struct`
-- `plan:internal/fabriccore#PruneCandidate` -> `type PruneCandidate struct`
-- `plan:internal/fabriccore#PruneEntries` -> `func PruneEntries(facts PruneFacts) []fabriclayout.PruneEntry`
-- `plan:internal/fabriccore#Prune` -> `func Prune(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore_test#TestPruneEntries` -> `func TestPruneEntries(t *testing.T)`
-- `plan:internal/fabricengine#PruneSnapshotForTest` -> `func PruneSnapshotForTest(t *Topology, l *lymcwd.Location, apply, force bool) (fabriccore.Snapshot, PruneResult, error)`
+- `internal/fabriccore#FieldPrune`
+- `internal/fabriccore#PruneFacts`
+- `internal/fabriccore#PruneCandidate`
+- `internal/fabriccore#PruneEntries`
+- `internal/fabriccore#Prune`
+- `internal/fabriccore_test#TestPruneEntries`
+- `internal/fabricengine#PruneSnapshotForTest`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`
