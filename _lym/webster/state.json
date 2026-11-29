@@ -493,9 +493,27 @@
       "bracketTranscripts": [
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-teardown/4505397e-9563-43c7-a995-c742f24c8e91/subagents/agent-a92358ac0ca08bd3a.jsonl"
       ]
+    },
+    "8": {
+      "slug": "remote-leftover-rule",
+      "cards": [
+        "08-remote-leftover-rule",
+        "09-teardown-lock-rule"
+      ],
+      "cardHashes": {
+        "08-remote-leftover-rule": "5f101bda1f545947691191ac7d317e8e4d4e83eb5c525935fafe933d2b81aaea",
+        "09-teardown-lock-rule": "191fc30e4eacee6fde46fdff47636d175ccdcfd4784be85ce1cae0f192517238"
+      },
+      "startSha": "85961ceab3688e11b430eb34c31947677f3fc1a6",
+      "kind": "fork",
+      "spawnedAt": "2026-11-29T06:47:24Z",
+      "sessionId": "4505397e-9563-43c7-a995-c742f24c8e91",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 8,
   "masterStrand": "47593ebb1003a3ec14026d80512eaabe",
   "masterSessionId": "4505397e-9563-43c7-a995-c742f24c8e91",
   "masterEngine": "claude",
