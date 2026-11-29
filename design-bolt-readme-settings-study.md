@@ -1,6 +1,6 @@
 # Study: which hub and beam settings the Bolt README should show
 
-`bolt-readme-settings-study` · Task · research, board, config · running · Darn-Write
+`bolt-readme-settings-study` · Task · research, board, config · landing · Finalize
 
 ## Seen (operator, 2026-11-29)
 
