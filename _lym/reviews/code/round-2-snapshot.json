@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "a984b117ed11d47807c34924cd06bd8b9b9a8ef2",
+  "added_decisions": [
+    {
+      "title": "A stop that leaves no history entry counts once and is recorded (F37)",
+      "digest": "59cc239acfd3746c01db97b4aaf7080ff95f57d482a4c5f8170b8f816a1f2cb3"
+    },
+    {
+      "title": "A stop with no history entry is counted and recorded through its stop identity",
+      "digest": "bd9eb053d389de99a8c4accc413ee2f872d11aa56c223ea716aafec8a667ffc7"
+    },
+    {
+      "title": "The failed fixer fork stop is raised as a named websterengine kind at the cold fixer spawns",
+      "digest": "3ef7631679586c59410caef35b0a04cd4ef01512beb670e111a09b474c93604b"
+    }
+  ]
+}
