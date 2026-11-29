@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-29 15:02 UTC; every age below is as of then.
+Rendered 2026-11-29 15:03 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 Hub-wide default: autonomy `on` · PR setting `off`.
@@ -157,13 +157,13 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 | T11 | **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | darn · solid | Code-Burler-Review | neve | 3h<br>2h | loom, board, fabric |
 | T31 | **darn writer asks its parent to run a reported failure test, which the orch never does** | [`darn-asks-parent-for-test-run`](design-darn-asks-parent-for-test-run.md) | darn · light | Darn-Write | neve | 1h<br>52m | darn, stencil |
 | T32 | **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | darn · light | Darn-Write | neve | 1h<br>52m | config, dobby |
-| T33 | **lym batten overview uses about 29% of a core while it runs** | [`overview-pane-cpu`](design-overview-pane-cpu.md) | darn · light | Code-Burler-Review | neve | 41m<br>40m | batten |
+| T33 | **lym batten overview uses about 29% of a core while it runs** | [`overview-pane-cpu`](design-overview-pane-cpu.md) | darn · light | Code-Burler-Fix | neve | 41m<br>41m | batten |
 
 ### Layer A (3)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | darn · light | T32 | 5 | 17h<br>51m | dobby, config, orch, heddle |
+| T21 | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | darn · light | T32 | 5 | 17h<br>52m | dobby, config, orch, heddle |
 | T29 | **Agent sessions build Go without -trimpath, so their compile checks share no cache** | [`agent-builds-trimpath`](design-agent-builds-trimpath.md) | darn · light | T4 | 13 | 1h<br>52m | shuttle, gate |
 | T30 | **Gate tier runs get a low CPUWeight so the desktop wins the CPU across cgroups** | [`gate-runs-low-cpuweight-scope`](design-gate-runs-low-cpuweight-scope.md) | darn · solid | T4 | 14 | 1h<br>52m | gate, process, reed |
 
@@ -178,9 +178,9 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Stale text left in the overview, lym help and Publish comments** | [`stale-overview-help-leftovers`](design-stale-overview-help-leftovers.md) |  | 48m<br>48m | docs |
-| E2 |  | **Board README drops the queue number of a task an adopt hold holds** | [`readme-queue-adopt-hold`](design-readme-queue-adopt-hold.md) | T8 | 33m<br>33m | board |
-| E3 |  | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 17h<br>22m | weaver |
+| E1 |  | **Stale text left in the overview, lym help and Publish comments** | [`stale-overview-help-leftovers`](design-stale-overview-help-leftovers.md) |  | 49m<br>49m | docs |
+| E2 |  | **Board README drops the queue number of a task an adopt hold holds** | [`readme-queue-adopt-hold`](design-readme-queue-adopt-hold.md) | T8 | 34m<br>34m | board |
+| E3 |  | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 17h<br>23m | weaver |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 1d<br>23h | weaver, shed |
 | E14 |  | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | T28 | 2h<br>1h | gate, fabric, loom |
 

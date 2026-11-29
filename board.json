@@ -1191,7 +1191,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-29, Neve)\n\nThe prime window's `lym batten overview` (pid 3189, up 5 days 19 hours) shows 28.9% CPU in `ps`, an average over its whole life, while eight runs are in flight.\n`internal/statuspane/pane.go` polls the frame every 1 to 8 seconds (`initialWait`, `maxWait`).\nEach frame in `internal/battencli/overview.go` builds everything again:\nevery run's shed status, the dobby view, the orch states and the beam parents.\nNothing in the frame source caches work between polls when nothing has changed.\n\n## Idea\n\nProfile one overview process under load, with `pprof` or a CPU profile written on a signal, to find the hot reads.\nThen cache each input by the mtime of its file, or watch the files with `internal/fswatch`, so a poll where nothing changed costs almost nothing.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-11-29T14:21:42Z",
       "revised": "2026-11-29T14:22:24Z",
       "released": "2026-11-29T14:22:26Z",
