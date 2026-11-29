@@ -2,8 +2,6 @@
 
 `run-watch-quiet-landings` · Task · enhancement, dobby
 
-Depends on: [`dobby-pause-lift-resume`](design-dobby-pause-lift-resume.md)
-
 ## Seen
 
 At `beam.run_watch: stops`, the default, the dobby's run watch (`internal/dobbyengine/runwatch.go`) counts a child's shed done and the derived state `landed` as stops.
