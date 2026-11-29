@@ -405,9 +405,25 @@
       "bracketTranscripts": [
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-merge-landing/0feb2785-c46a-490c-a3ec-bd463af4abb0/subagents/agent-ac6cf11a20d844c7f.jsonl"
       ]
+    },
+    "4": {
+      "slug": "takeover-shed-cut",
+      "cards": [
+        "04-takeover-shed-cut"
+      ],
+      "cardHashes": {
+        "04-takeover-shed-cut": "78c0cbb36403319fd9f3e02896bd7c6db50fff7382aa7a27a1d0bc2f0b4ef2ef"
+      },
+      "startSha": "d66351514915d09177bd6cb75422866bfeae4a8f",
+      "kind": "fork",
+      "spawnedAt": "2026-11-29T09:59:55Z",
+      "sessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 4,
   "masterStrand": "d307df88589ade3695d7325a637caa9d",
   "masterSessionId": "0feb2785-c46a-490c-a3ec-bd463af4abb0",
   "masterEngine": "claude",
