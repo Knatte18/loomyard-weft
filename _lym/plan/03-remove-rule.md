@@ -1,26 +1,26 @@
 # Card 3 — remove-rule
 
 **Create:**
-- `plan:internal/fabriccore#FieldPair` -> `const FieldPair Field = "pair"`
-- `plan:internal/fabriccore#FieldRemoveDirtiness` -> `const FieldRemoveDirtiness Field = "remove_dirtiness"`
-- `plan:internal/fabriccore#FieldPairOrigin` -> `const FieldPairOrigin Field = "pair_origin"`
-- `plan:internal/fabriccore#FieldTaskBranchDelete` -> `const FieldTaskBranchDelete Field = "task_branch_delete"`
-- `plan:internal/fabriccore#FieldRemovedPair` -> `const FieldRemovedPair Field = "removed_pair"`
-- `plan:internal/fabriccore#SeamTeardownChild` -> `const SeamTeardownChild = "teardown_child"`
-- `plan:internal/fabriccore#RemoveFacts` -> `type RemoveFacts struct`
-- `plan:internal/fabriccore#PairFacts` -> `type PairFacts struct`
-- `plan:internal/fabriccore#PairFacts.Remains` -> `func (p PairFacts) Remains() bool`
-- `plan:internal/fabriccore#RemoveRefusalKind` -> `type RemoveRefusalKind string`
-- `plan:internal/fabriccore#RemoveRefusal` -> `type RemoveRefusal struct`
-- `plan:internal/fabriccore#RefuseRemoval` -> `func RefuseRemoval(snapshot Snapshot) (Answer, *RemoveRefusal)`
-- `plan:internal/fabriccore#Removal` -> `func Removal(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#RemovalJob` -> `func RemovalJob(snapshot Snapshot) TeardownJob`
-- `plan:internal/fabriccore#RemovalResult` -> `func RemovalResult(snapshot Snapshot) fabriclayout.RemoveResult`
-- `plan:internal/fabriccore_test#TestRefuseRemoval` -> `func TestRefuseRemoval(t *testing.T)`
-- `plan:internal/fabriccore_test#TestRemoval` -> `func TestRemoval(t *testing.T)`
-- `plan:internal/fabricengine#RemoveSnapshotForTest` -> `func RemoveSnapshotForTest(t *Topology, l *lymcwd.Location, slug string, force, remote bool) (fabriccore.Snapshot, fabriclayout.RemoveResult, error)`
-- `plan:internal/fabricengine_test#TestRemove_Snapshot` -> `func TestRemove_Snapshot(t *testing.T)`
-- `plan:internal/fabricengine_test#TestRemove_RefusesATargetThatTurnedDirtyAfterTheSnapshot` -> `func TestRemove_RefusesATargetThatTurnedDirtyAfterTheSnapshot(t *testing.T)`
+- `internal/fabriccore#FieldPair`
+- `internal/fabriccore#FieldRemoveDirtiness`
+- `internal/fabriccore#FieldPairOrigin`
+- `internal/fabriccore#FieldTaskBranchDelete`
+- `internal/fabriccore#FieldRemovedPair`
+- `internal/fabriccore#SeamTeardownChild`
+- `internal/fabriccore#RemoveFacts`
+- `internal/fabriccore#PairFacts`
+- `internal/fabriccore#PairFacts.Remains`
+- `internal/fabriccore#RemoveRefusalKind`
+- `internal/fabriccore#RemoveRefusal`
+- `internal/fabriccore#RefuseRemoval`
+- `internal/fabriccore#Removal`
+- `internal/fabriccore#RemovalJob`
+- `internal/fabriccore#RemovalResult`
+- `internal/fabriccore_test#TestRefuseRemoval`
+- `internal/fabriccore_test#TestRemoval`
+- `internal/fabricengine#RemoveSnapshotForTest`
+- `internal/fabricengine_test#TestRemove_Snapshot`
+- `internal/fabricengine_test#TestRemove_RefusesATargetThatTurnedDirtyAfterTheSnapshot`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`
