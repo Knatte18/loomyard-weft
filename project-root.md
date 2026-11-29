@@ -10,7 +10,7 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (7)
+## Running (8)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,13 +21,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T11 | **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | darn · solid | Code-Burler-Fix | neve | 3h<br>1h | loom, board, fabric |
 | T19 | **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | darn · light | Code-Burler-Fix | neve | 3h<br>1h | dobby, tender, batten |
 | T20 | **darn: writer timeout stops a progressing session with no prior notice** | [`writer-timeout-notice`](design-writer-timeout-notice.md) | darn · light | landing · Finalize | neve | 1h<br>1h | darn, shuttle |
+| T32 | **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | darn · light | starting · Worktree-Create | neve | 1h<br>17m | config, dobby |
 
-## Ready (2)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | darn · light |  | 16 | 1h<br>17m | config, dobby |
-| T33 | **lym batten overview uses about 29% of a core while it runs** | [`overview-pane-cpu`](design-overview-pane-cpu.md) | darn · light |  | 17 | 6m<br>6m | batten |
+| T33 | **lym batten overview uses about 29% of a core while it runs** | [`overview-pane-cpu`](design-overview-pane-cpu.md) | darn · light |  | 16 | 7m<br>6m | batten |
 
 ## Layer A (4)
 
