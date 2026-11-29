@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-29T09:35:03Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/halt-count-known-gaps/_lym/landing/summary.md",
+      "at": "2026-11-29T09:46:26Z",
+      "started_at": "2026-11-29T09:35:03Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-29T09:41:30.341581348Z",
+          "end": "2026-11-29T09:41:30.356730553Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-29T09:41:30.4142836Z",
+          "end": "2026-11-29T09:45:35.769240332Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-29T09:45:35.816886498Z",
+          "end": "2026-11-29T09:45:37.021151515Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-29T09:45:37.11330711Z",
+          "end": "2026-11-29T09:45:37.453013048Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-29T09:45:37.497445282Z",
+          "end": "2026-11-29T09:45:37.49755646Z"
+        }
+      ]
     }
   ],
   "product": {
