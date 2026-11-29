@@ -846,7 +846,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in jacquard-start-refusal, Code-Review round 1, finding F3, accepted as a gap.\nIts Delivers clause and D4 ask that a tapestry run, and a jacquard run re-seeded as tapestry, each run Discussion on resume.\nThe landed tests stop at Discussion-Write before `lym loom resume`, and none reaches the Stuck reason's batten-pair case.\n\nIdea: a tier-2 test using the loomcli tmux smoke fixtures and the providerless shuttle config.\nFor each case it follows `lym loom goto --to Discussion-Write`, `lym loom start` where needed and `lym loom resume`,\nthen asserts the status file shows Discussion-Write running.\nFirst check that the providerless config lets Discussion-Write start without an LLM.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-28T19:45:39Z",
       "revised": "2026-11-29T06:15:31Z",
       "profile": "light"
