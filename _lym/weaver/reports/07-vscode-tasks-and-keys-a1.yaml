@@ -1,0 +1,7 @@
+status: OK
+head_sha: 271ab5277a7201e03528d011e9385febf5b78b1d
+journal: |
+  Card 7 changes two tests the card's Edit list does not name: TestWriteConfigFallsBackToBareName and TestWriteConfigLeavesUndecodableSettingsAlone asserted one task and now expect two.
+  Any later card that adds a task to tasks.json must check the task-count asserts in internal/vscode/config_test.go.
+  assertWorktreeTasks in internal/ideengine replaces assertAttachTaskOnly; card 9 should call it, not the old helper.
+  The card gate's cold fixer reworded three comments for lint-comments; the batch gate then passed.

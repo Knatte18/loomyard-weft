@@ -58,3 +58,10 @@ runproc gained RoleBoardServer ("board-server"), outside subjectPassSpared, so E
 hubforge.CopyHub refuses a shape with pairs outside Shapes(); a tier1 test with a pair uses hubforge.NewHub and AddPair.
 The in-browser behaviour of the page and the real xdg-open path are unrun; the tier1 test uses a stub xdg-open on PATH.
 Card 7's vscode tasks call `lym board open`, which needs a worktree of the hub; under --board-path it refuses.
+
+## Batch 07-vscode-tasks-and-keys, attempt 1
+
+Card 7 changes two tests the card's Edit list does not name: TestWriteConfigFallsBackToBareName and TestWriteConfigLeavesUndecodableSettingsAlone asserted one task and now expect two.
+Any later card that adds a task to tasks.json must check the task-count asserts in internal/vscode/config_test.go.
+assertWorktreeTasks in internal/ideengine replaces assertAttachTaskOnly; card 9 should call it, not the old helper.
+The card gate's cold fixer reworded three comments for lint-comments; the batch gate then passed.
