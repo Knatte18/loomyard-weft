@@ -681,7 +681,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn the run of `kde-window-placement-build`, Code-Review round 1 finding F26:\nthe `internal/machinecli` start tests hand-write a stand-in for `kwinplace.Spawn` and for OpenWindow's answer, which `PATTERN-test-stand-ins` forbids.\nThe plan's card 14 asked for that stand-in, and no opener exists that can answer placing true without a real Konsole.\n\n## Idea\n\nDrive the real `kwinplace.Spawn` from the machinecli tests through a recording wrapper that passes each call on,\nin a tier1 test with a lymbin-built `lym` and a hub fixture, possibly rebuilt on `hubforge`.\nAdd a test opener that answers placing true without a real Konsole, then drop the hand-written stand-in.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Open-IDE",
       "created": "2026-11-28T17:43:28Z",
       "revised": "2026-11-29T10:08:51Z",
       "released": "2026-11-29T10:08:54Z",
