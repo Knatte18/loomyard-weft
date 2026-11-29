@@ -58,4 +58,4 @@ so tier1 cold took 725 s with 108 tests failed on timeouts.
 
 - Measure first: the same tier1 and tier2 runs on Septim's WSL2 and on Neve, cold and warm, with a night left idle.
 - Whether OSL-1046 reaches Septim on the LAN, and what its Cortex XDR does to the transfer.
-- OSL-1046 is Ubuntu, so the work hubs' C# projects already build and test on Linux and should do so in WSL2. Open: NuGet packages (the caller sends the packages it restored, so Septim never reaches the work feeds), and whether the employer allows work code on Septim at all.
+- OSL-1046 is Ubuntu, so the work hubs' C# projects already build and test on Linux and should do so in WSL2. Septim never reaches the work network (operator, 2026-11-29): the caller sends everything a run needs, restored NuGet packages included. Open: whether the employer allows work code on Septim at all.
