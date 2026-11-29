@@ -56,3 +56,11 @@ Tests use LockWait of one second, the floor, rather than a sub-second value.
 The Windows files (owneronly_windows.go and its test) compile only for windows and were not built or run here.
 Card 6: boardserve is still not imported by any main package, so the four boardengine entries in testOnlyCodeAllowed stay until card 6 imports it.
 The card gate's lint-comments step rejected eleven comment findings in run.go, run_test.go, state.go and dirs.go; a cold fixer rewrapped them before the tier0 pass.
+
+## Batch 06-board-serve-open-verbs, attempt 1
+
+Card 6 added lym board open and lym board serve (one commit, edc8d6d5). Card gate tier0 green; batch gate tier0 and tier1 green; tier2 and tier3 did not run.
+The four boardengine entries in testOnlyCodeAllowed are gone: main reaches them through boardcli and boardserve.
+startOpener lives in open.go, not the per-platform files: the spawn-observability guard needs internal/logger in any file calling exec.Command. The platform files keep openerName and openerArgs; recorded as a Pattern-Departure trailer.
+The integration test uses hubforge.TemplatePairSlug; hubforge refuses any other pair name.
+The Windows opener and owner-only paths were compiled by the test build for linux only; the windows files are unbuilt here.

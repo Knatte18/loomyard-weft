@@ -208,6 +208,37 @@
       "cardShas": [
         "7374a05fd2cb21c03c6f41fdf41d628f6d90e46d"
       ]
+    },
+    "6": {
+      "slug": "board-serve-open-verbs",
+      "cards": [
+        "06-board-serve-open-verbs"
+      ],
+      "cardHashes": {
+        "06-board-serve-open-verbs": "ad56df7eb1f8c65548bd29fe422dd7ee295e4c80a21968e0eec6a04d54ecff29"
+      },
+      "startSha": "7374a05fd2cb21c03c6f41fdf41d628f6d90e46d",
+      "kind": "strand",
+      "spawnedAt": "2026-11-29T07:51:30Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-board-serve-open-verbs",
+        "status": "done",
+        "head_sha": "edc8d6d506e06b4df269f2857e71f7be04bd7c32",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go",
+          "internal/boardcli/open.go",
+          "internal/boardcli/opener_linux.go",
+          "internal/boardcli/serve.go"
+        ],
+        "departures": [
+          "6: board: lym board open and lym board serve: PATTERN-child-processes — the spawn-observability guard admits an exec.Command only in a file that imports internal/logger; startOpener moved to open.go, and the platform opener files keep openerName and openerArgs."
+        ]
+      },
+      "cardShas": [
+        "edc8d6d506e06b4df269f2857e71f7be04bd7c32"
+      ]
     }
   },
   "attempts": [
@@ -260,6 +291,16 @@
       "strandName": "ly:weaver-bench-revised-b2:weaver",
       "outcome": "done",
       "beganAt": "2026-11-29T07:36:13Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b2/_lym/weaver/reports/06-board-serve-open-verbs-a1.yaml",
+      "strandGuid": "33dd675c4118c64e6cb4efa9ee08e3c0",
+      "strandName": "ly:weaver-bench-revised-b2:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-29T07:51:30Z"
     }
   ],
   "batchEnds": {
@@ -267,7 +308,8 @@
     "2": "686f100b5617935b90c8967c8be3d6975dababdd",
     "3": "1136410ac3dabd2dc8f1f8780f4b70143a379ffe",
     "4": "33a4724dd4ccb49706a07973df35837a7f05cc1b",
-    "5": "7374a05fd2cb21c03c6f41fdf41d628f6d90e46d"
+    "5": "7374a05fd2cb21c03c6f41fdf41d628f6d90e46d",
+    "6": "edc8d6d506e06b4df269f2857e71f7be04bd7c32"
   },
-  "lastEnd": "7374a05fd2cb21c03c6f41fdf41d628f6d90e46d"
+  "lastEnd": "edc8d6d506e06b4df269f2857e71f7be04bd7c32"
 }

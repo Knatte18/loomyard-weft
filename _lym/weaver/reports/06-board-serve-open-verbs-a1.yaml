@@ -1,0 +1,8 @@
+status: OK
+head_sha: edc8d6d506e06b4df269f2857e71f7be04bd7c32
+journal: |
+  Card 6 added lym board open and lym board serve (one commit, edc8d6d5). Card gate tier0 green; batch gate tier0 and tier1 green; tier2 and tier3 did not run.
+  The four boardengine entries in testOnlyCodeAllowed are gone: main reaches them through boardcli and boardserve.
+  startOpener lives in open.go, not the per-platform files: the spawn-observability guard needs internal/logger in any file calling exec.Command. The platform files keep openerName and openerArgs; recorded as a Pattern-Departure trailer.
+  The integration test uses hubforge.TemplatePairSlug; hubforge refuses any other pair name.
+  The Windows opener and owner-only paths were compiled by the test build for linux only; the windows files are unbuilt here.
