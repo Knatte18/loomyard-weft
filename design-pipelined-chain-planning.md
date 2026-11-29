@@ -1,8 +1,10 @@
 # A dependent task plans ahead from its dependency's record and plan, and waits only to build
 
-`pipelined-chain-planning` · Note · sketch, loom, batten, shed
+`pipelined-chain-planning` · Task · sketch, loom, batten, shed
 
 Decision record: [Sketch](decision-pipelined-chain-planning.md)
+
+Depends on: [`arbiter-budget-escalations-task`](design-arbiter-budget-escalations-task.md), [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md), [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md)
 
 ## Seen (operator, 2026-11-28)
 
