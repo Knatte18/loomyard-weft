@@ -953,6 +953,27 @@
       "revised": "2026-11-29T10:15:31Z",
       "released": "2026-11-29T10:15:32Z",
       "profile": "docs"
+    },
+    {
+      "id": 1860,
+      "handle": "T12",
+      "slug": "readme-refresh-module-layers",
+      "title": "Bring the repository README up to date and add a module layering figure",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (operator, 2026-11-29)\n\nThe repository's `README.md` has fallen behind what lym does today.\nLoomYard has many modules now, and no figure shows how they layer.\n\n## Change\n\n- Rewrite the stale parts of `README.md` against the code and `docs/overview.md` as they stand on main:\n  what lym is, its recipes, its main verbs and how a run goes from the board to a landing.\n  Keep it an entry point that links to `docs/` for depth, not a second overview.\n- Add a large rendered figure of the module architecture in layers: the `internal/` packages grouped into layers,\n  from the CLI and engines at the top to the shared plumbing at the bottom, with the dependency direction between layers.\n  Derive the layers from the real import graph (`go list -deps` or the import lines), not from memory,\n  and name any import that goes against the layering in the run's report.\n- Render the figure so GitHub shows it in the README: a checked-in SVG, or Mermaid when it stays readable at this size.\n  Keep the source the figure is made from beside it, so it can be redrawn when modules change.\n\n## Bounds\n\nDocs only: no change to Go code.\n",
+      "created": "2026-11-29T10:15:56Z",
+      "revised": "2026-11-29T10:15:56Z",
+      "released": "2026-11-29T10:15:57Z",
+      "profile": "docs"
     }
   ],
   "prime_owner": "neve",
