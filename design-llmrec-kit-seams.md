@@ -1,6 +1,6 @@
 # llmrec kit, its engine and runner seams, and the conflict-resolved scenario in mergeresolve
 
-`llmrec-kit-seams` · Task · enhancement, testkit, claude, shuttle, landing · starting · Worktree-Create
+`llmrec-kit-seams` · Task · enhancement, testkit, claude, shuttle, landing · running · Plan-Write
 
 Decision record: [Sketch](decision-llmrec-kit-seams.md)
 
