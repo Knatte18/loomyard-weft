@@ -743,7 +743,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nAt `beam.run_watch: stops`, the default, the dobby's run watch (`internal/dobbyengine/runwatch.go`) counts a child's shed done and the derived state `landed` as stops.\nEach normal landing then mails the orch two lines, `landing` and `landed`, neither asking for any action, and each wakes the orch for a turn.\nBefore run watch, a landing that succeeded sent nothing unless `beam.land_notice` was on.\n\n## Idea\n\n- At `stops`, a normal landing sends one line, at `landed`, and no line while it is landing.\n- A Land or Worktree-Teardown failure, a halt or a pause still sends its line as today.\n- At the `unattended` autonomy level the orch still hears of each landing through that one line, so it can follow the runs now and then (operator, 2026-11-28).\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-28T21:44:29Z",
       "revised": "2026-11-29T06:15:31Z",
       "profile": "light"
