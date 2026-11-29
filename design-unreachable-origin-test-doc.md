@@ -2,6 +2,8 @@
 
 `unreachable-origin-test-doc` · Note · bug, fabric, testkit
 
+Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md)
+
 ## Seen
 
 After `fabric-core-teardown` (2f6e79a6b), the doc comment of `TestRemove_UnreachableOriginFailsClosed`

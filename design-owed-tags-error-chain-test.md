@@ -2,6 +2,8 @@
 
 `owed-tags-error-chain-test` · Note · enhancement, fabric, testkit
 
+Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md)
+
 ## Seen
 
 The change description of `fabric-core-teardown` (2f6e79a6b) says no test asserts that the error `pushOwedTagsByRule`
