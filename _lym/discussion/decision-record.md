@@ -38,6 +38,12 @@ The first Septim measurement, `docs/research/gate/septim-gate-measure.md`, left 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-29): Tier0 added, cap nine runs
+
+Decision: Run 8: tier0 cold, all cores. Run 9: tier0 with a warm build cache and -count=1, all cores. The cap rises from seven runs to nine, and the report gives the tree transfer time beside them.
+
+Rationale: Operator, 2026-11-29: tier0 is measured too, since the tree is sent to Septim anyway and every tier may run there.
+
 ## Constraints
 
 ## Auto-mode assumptions
