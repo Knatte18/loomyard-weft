@@ -1,6 +1,6 @@
 # Pause lift resumes only stops the pause caused
 
-`pause-lift-own-stops-only` · Task · bug, dobby, tender, batten · running · Code-Burler-Review
+`pause-lift-own-stops-only` · Task · bug, dobby, tender, batten · running · Code-Burler-Fix
 
 Seen in the Code-Review of dobby-pause-lift-resume (finding F4, round 1):
 the dobby counts any stop a run made while a `lym tender pause` covered it as that pause's hand-back.
