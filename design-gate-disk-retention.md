@@ -1,6 +1,6 @@
 # Gate run logs and the Go build cache get a retention bound
 
-`gate-disk-retention` · Task · enhancement, gate, cleanup · running · Code-Bouncer
+`gate-disk-retention` · Task · enhancement, gate, cleanup · running · Describe
 
 ## From note `gate-runs-retention`
 
