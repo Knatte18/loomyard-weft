@@ -1,6 +1,6 @@
 # The driver and the arbiter settle known stops and budget escalations themselves within the table's bound
 
-`driver-settles-stops` · Task · feature, shed, board, batten, shuttle, webster, arbiter, loom, stencil · running · Code-Bouncer
+`driver-settles-stops` · Task · feature, shed, board, batten, shuttle, webster, arbiter, loom, stencil · running · Code-Burler-Review
 
 Decision record: [Sketch](decision-driver-settles-stops.md)
 
