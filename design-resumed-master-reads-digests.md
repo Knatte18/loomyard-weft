@@ -1,6 +1,6 @@
 # Resumed webster Master cannot read earlier batches' digests, so summary.md omits deviations
 
-`resumed-master-reads-digests` · Task · bug, webster · landing · Finalize
+`resumed-master-reads-digests` · Task · bug, webster · running · Friction-Reflect
 
 Imported from [issue #303](https://github.com/Knatte18/loomyard/issues/303).
 
