@@ -26,17 +26,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | darn · light | T19 | 5 | 16h<br>1h | dobby, config, orch, heddle |
+| T21 | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | darn · light | T19<br>T32 | 5 | 16h<br>0m | dobby, config, orch, heddle |
 
 ## Draft (5)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | `draft` **docs/overview.md opening and lym loom --help text are stale** | [`overview-and-loom-help-stale`](design-overview-and-loom-help-stale.md) | darn · docs |  |  | 1h<br>0m | docs, loom |
-| T29 | `draft` **Agent sessions build Go without -trimpath, so their compile checks share no cache** | [`agent-builds-trimpath`](design-agent-builds-trimpath.md) | darn | T4 |  | 13m<br>0m | shuttle, gate |
+| T29 | `draft` **Agent sessions build Go without -trimpath, so their compile checks share no cache** | [`agent-builds-trimpath`](design-agent-builds-trimpath.md) | darn · light | T4 |  | 13m<br>0m | shuttle, gate |
 | T30 | `draft` **Gate tier runs get a low CPUWeight so the desktop wins the CPU across cgroups** | [`gate-runs-low-cpuweight-scope`](design-gate-runs-low-cpuweight-scope.md) | darn · solid | T4 |  | 1h<br>0m | gate, process, reed |
-| T31 | `draft` **darn writer asks its parent to run a reported failure test, which the orch never does** | [`darn-asks-parent-for-test-run`](design-darn-asks-parent-for-test-run.md) | darn | T20 |  | 1h<br>0m | darn, stencil |
-| T32 | `draft` **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | darn |  |  | 47m<br>0m | config, dobby |
+| T31 | `draft` **darn writer asks its parent to run a reported failure test, which the orch never does** | [`darn-asks-parent-for-test-run`](design-darn-asks-parent-for-test-run.md) | darn · light | T20 |  | 1h<br>0m | darn, stencil |
+| T32 | `draft` **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | darn · light |  |  | 47m<br>0m | config, dobby |
 
 ## Research (2)
 

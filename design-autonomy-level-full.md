@@ -2,7 +2,7 @@
 
 `autonomy-level-full` · Task · enhancement, dobby, config, orch, heddle
 
-Depends on: [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md)
+Depends on: [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md), [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md)
 
 ## Seen
 

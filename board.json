@@ -574,13 +574,14 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "pause-lift-own-stops-only"
+        "pause-lift-own-stops-only",
+        "config-beam-refuses-unattended"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`beam.autonomy` takes `false`, `true` or `unattended` (`internal/dobbyengine/tasksetting.go`, `internal/hubgeom/beammodes.go`).\nThe operator calls the setting \"auto\" and its highest level \"full\", and finds \"full\" the clearer name (operator, 2026-11-28).\nThe shipped glossary (`internal/heddleengine/glossary.md`) lists \"full auto\" among the words never to use for autonomy, and has no line for the `unattended` level.\nThe hub's `nicknames` heddle entry now reads \"auto\" as `beam.autonomy` and \"auto full\" or \"full auto\" as its `unattended` level.\n\n## Decision (operator, 2026-11-28)\n\n- The level `unattended` is renamed `full` everywhere: the config value, the code's names, the stencils, the orch role texts, the docs and the glossary.\n- The glossary's autonomy line drops \"full auto\" from its never-list, and the glossary gains a line for the `full` level.\n- The rename is mechanical and runs alone, after the tasks that write the `unattended` level's rules.\n\nOnce it lands, the hub's `nicknames` entry reads \"auto full\" as the `full` level.\n",
       "created": "2026-11-28T21:51:07Z",
-      "revised": "2026-11-29T12:39:35Z",
+      "revised": "2026-11-29T14:11:04Z",
       "released": "2026-11-29T12:39:36Z",
       "profile": "light"
     },
@@ -832,7 +833,8 @@
       "body": "## Seen (2026-11-29, Neve)\n\nTwo darn writers in one hour, `webster-test-fixes` and `readopt-test-needs-replayer`, asked the orch by creel to run the one test their task's reported failure names.\n`internal/darnengine/spec.go` says so by design: with `GateFixed`, \"the writer asks its parent for the single run of the test a task's reported failure names\".\nThe orch role forbids the orch any test run (`lym gate test` included), so each ask costs a round trip, and the writer then runs the call itself.\n\n## Idea\n\nLet the writer run that single reported-failure run itself, as it runs its single measuring run, and drop the ask to the parent from the darn stencil and `DarnTable`.\n",
       "status": "draft",
       "created": "2026-11-29T13:09:22Z",
-      "revised": "2026-11-29T14:10:52Z"
+      "revised": "2026-11-29T14:10:52Z",
+      "profile": "light"
     },
     {
       "id": 1892,
@@ -1090,7 +1092,8 @@
       "body": "## Seen (2026-11-29, Neve, lym deployed from main 25108256e)\n\n`lym config beam --set autonomy=unattended` is refused: \"config would not load after this write: unmarshal beam config: yaml: cannot decode !!str `unattended` as a !!bool\".\n`internal/beamsetting` and `internal/dobbyengine/config.go` take `unattended`, so some loader of the beam config the write check runs still types `autonomy` as a bool.\nSo the unattended level cannot be set in any hub.\n\n## Idea\n\nFind the beam config struct that decodes `autonomy` as bool and give it the level type `dobbyengine` uses; add a test that `lym config beam --set autonomy=unattended` lands and reads back.\n",
       "status": "draft",
       "created": "2026-11-29T13:23:12Z",
-      "revised": "2026-11-29T14:10:52Z"
+      "revised": "2026-11-29T14:10:52Z",
+      "profile": "light"
     },
     {
       "id": 1901,
@@ -1113,7 +1116,8 @@
       "body": "### Seen (2026-11-29, gate-disk-retention)\n\nA sample of 300 Go build cache entries of 1–20 MB written in the last 24 hours found 35, about 9% of the sampled bytes, holding a worktree's absolute path.\nGate runs build with `-trimpath`, so these come from builds without it: agent sessions' own `go build` and `go vet` compile checks, one set per worktree, which no other worktree reuses.\nThe other 91% are trimmed builds of distinct source trees, the normal cost of many worktrees changing code.\n\n### Idea\n\nExport `GOFLAGS=-trimpath` to agent sessions, for example with `lym config env --set vars.GOFLAGS=-trimpath` on a Go hub, so their compile checks share cache entries with gate runs and with each other.\nCheck first that no agent workflow relies on absolute paths from `runtime.Caller` in a raw build.\n",
       "status": "draft",
       "created": "2026-11-29T13:57:18Z",
-      "revised": "2026-11-29T14:10:51Z"
+      "revised": "2026-11-29T14:10:51Z",
+      "profile": "light"
     },
     {
       "id": 1902,
