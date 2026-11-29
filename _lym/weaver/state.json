@@ -288,6 +288,35 @@
       "cardShas": [
         "90ae537c1e6de04e663b4c00c66617efa8b008a6"
       ]
+    },
+    "9": {
+      "slug": "beam-start-workspace-task",
+      "cards": [
+        "09-beam-start-workspace-task"
+      ],
+      "cardHashes": {
+        "09-beam-start-workspace-task": "076aa1ed6e8d6d4ecb1ce3b3cbe92533c669bce7939b1a3f22ac70a721f850a2"
+      },
+      "startSha": "90ae537c1e6de04e663b4c00c66617efa8b008a6",
+      "kind": "strand",
+      "spawnedAt": "2026-11-29T09:59:38Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-beam-start-workspace-task",
+        "status": "done",
+        "head_sha": "a867850198d7b2fc13d88b594008e4f1ee1087f9",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go",
+          "internal/ideengine/spawn.go",
+          "internal/ideengine/spawn_hub_integration_test.go",
+          "internal/ideengine/workspacecontent_test.go",
+          "internal/vscode/config.go"
+        ]
+      },
+      "cardShas": [
+        "a867850198d7b2fc13d88b594008e4f1ee1087f9"
+      ]
     }
   },
   "attempts": [
@@ -370,6 +399,16 @@
       "strandName": "ly:weaver-bench-revised-b4:weaver",
       "outcome": "done",
       "beganAt": "2026-11-29T09:52:15Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b4/_lym/weaver/reports/09-beam-start-workspace-task-a1.yaml",
+      "strandGuid": "9830a1b5a0fd030db8481fe594c6b702",
+      "strandName": "ly:weaver-bench-revised-b4:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-29T09:59:38Z"
     }
   ],
   "batchEnds": {
@@ -380,7 +419,8 @@
     "5": "d82ec4a520e2ded33d29e264db2b5bd026ca62b9",
     "6": "3f764c9aed23c4a96eecb173391d9ead9a8c8b3e",
     "7": "5aefb2571f01143adc71ef5278f024674b38be8d",
-    "8": "90ae537c1e6de04e663b4c00c66617efa8b008a6"
+    "8": "90ae537c1e6de04e663b4c00c66617efa8b008a6",
+    "9": "a867850198d7b2fc13d88b594008e4f1ee1087f9"
   },
-  "lastEnd": "90ae537c1e6de04e663b4c00c66617efa8b008a6"
+  "lastEnd": "a867850198d7b2fc13d88b594008e4f1ee1087f9"
 }

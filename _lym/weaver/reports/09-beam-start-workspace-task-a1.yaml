@@ -1,0 +1,8 @@
+status: OK
+head_sha: a867850198d7b2fc13d88b594008e4f1ee1087f9
+journal: |
+  Card and batch gates pass (commit a86785019); TestSpawnScenario and TestSpawnAnchoredScenario ran and passed in tier1. tier2 did not run.
+  The card gate's comment lint failed once and its cold fixer rewrapped the WorkspaceContent doc comment only.
+  The temporary testOnlyCodeAllowed entry for internal/fabricengine.InstallWorkspaceContent is removed; no temporary entry remains.
+  The hook is in internal/ideengine/workspacecontent.go; the reed attach and beam start tasks share vscode's focusedTerminalPresentation.
+  Still open, in no card's targets: docs/overview.md's tree line for internal/boardserve describes the HTTP handler alone.

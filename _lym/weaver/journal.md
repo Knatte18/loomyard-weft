@@ -102,3 +102,11 @@ For card 9: fabricengine.WorkspaceContent is func(hubPath, beam, anchorPath stri
 error return; beam is "" for the hub file, whose anchorPath is the prime's. It runs under the hub workspace lock,
 so it must take no lock. cmd/lym/prerunseams_test.go lists the installs of the root pre-run.
 Still open, in no card's targets: docs/overview.md's tree line for internal/boardserve describes the HTTP handler alone.
+
+## Batch 09-beam-start-workspace-task, attempt 1
+
+Card and batch gates pass (commit a86785019); TestSpawnScenario and TestSpawnAnchoredScenario ran and passed in tier1. tier2 did not run.
+The card gate's comment lint failed once and its cold fixer rewrapped the WorkspaceContent doc comment only.
+The temporary testOnlyCodeAllowed entry for internal/fabricengine.InstallWorkspaceContent is removed; no temporary entry remains.
+The hook is in internal/ideengine/workspacecontent.go; the reed attach and beam start tasks share vscode's focusedTerminalPresentation.
+Still open, in no card's targets: docs/overview.md's tree line for internal/boardserve describes the HTTP handler alone.
