@@ -1,6 +1,6 @@
 # Released tasks start in a queue order the board shows and the operator can change
 
-`release-order-queue` · Task · feature, board, dobby · running · Describe
+`release-order-queue` · Task · feature, board, dobby · running · PR-Review
 
 ## Seen (operator, 2026-11-28)
 
