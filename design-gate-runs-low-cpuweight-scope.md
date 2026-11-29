@@ -1,6 +1,8 @@
 # Gate tier runs get a low CPUWeight so the desktop wins the CPU across cgroups
 
-`gate-runs-low-cpuweight-scope` · Note · enhancement, gate, process, reed
+`gate-runs-low-cpuweight-scope` · Task · enhancement, gate, process, reed · draft
+
+Depends on: [`gate-disk-retention`](design-gate-disk-retention.md)
 
 ## Seen (2026-11-29)
 

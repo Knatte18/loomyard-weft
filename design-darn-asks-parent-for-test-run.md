@@ -1,6 +1,8 @@
 # darn writer asks its parent to run a reported failure test, which the orch never does
 
-`darn-asks-parent-for-test-run` · Note · bug, darn, stencil
+`darn-asks-parent-for-test-run` · Task · bug, darn, stencil · draft
+
+Depends on: [`writer-timeout-notice`](design-writer-timeout-notice.md)
 
 ## Seen (2026-11-29, Neve)
 

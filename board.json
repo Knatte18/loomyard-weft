@@ -772,22 +772,24 @@
     },
     {
       "id": 1888,
-      "handle": "E1",
+      "handle": "T9",
       "slug": "overview-and-loom-help-stale",
       "title": "docs/overview.md opening and lym loom --help text are stale",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "docs",
         "loom"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe landing of `readme-refresh-module-layers` (`abeb7b235`) says the opening of `docs/overview.md` and the `lym loom --help` text are stale, and left both as they were.\n\n## Idea\n\nBring the opening of `docs/overview.md` and the `lym loom --help` text up to date with the refreshed README.\n",
+      "status": "draft",
       "created": "2026-11-29T12:49:33Z",
-      "revised": "2026-11-29T12:49:33Z"
+      "revised": "2026-11-29T14:10:50Z"
     },
     {
       "id": 1889,
@@ -810,22 +812,26 @@
     },
     {
       "id": 1890,
-      "handle": "B1",
+      "handle": "T31",
       "slug": "darn-asks-parent-for-test-run",
       "title": "darn writer asks its parent to run a reported failure test, which the orch never does",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "darn",
         "stencil"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "writer-timeout-notice"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-29, Neve)\n\nTwo darn writers in one hour, `webster-test-fixes` and `readopt-test-needs-replayer`, asked the orch by creel to run the one test their task's reported failure names.\n`internal/darnengine/spec.go` says so by design: with `GateFixed`, \"the writer asks its parent for the single run of the test a task's reported failure names\".\nThe orch role forbids the orch any test run (`lym gate test` included), so each ask costs a round trip, and the writer then runs the call itself.\n\n## Idea\n\nLet the writer run that single reported-failure run itself, as it runs its single measuring run, and drop the ask to the parent from the darn stencil and `DarnTable`.\n",
+      "status": "draft",
       "created": "2026-11-29T13:09:22Z",
-      "revised": "2026-11-29T13:09:22Z"
+      "revised": "2026-11-29T14:10:52Z"
     },
     {
       "id": 1892,
@@ -1041,10 +1047,10 @@
     },
     {
       "id": 1899,
-      "handle": "E2",
+      "handle": "T30",
       "slug": "gate-runs-low-cpuweight-scope",
       "title": "Gate tier runs get a low CPUWeight so the desktop wins the CPU across cgroups",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "gate",
@@ -1052,50 +1058,60 @@
         "reed"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "gate-disk-retention"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-29)\n\n`gate-run-hygiene` runs gate tier and build shells at nice 10, and its code review found (F1, accepted as unconverged by the arbiter) that this does not reach the operator's desktop:\na nice value orders processes only inside one cgroup, and the gate tree, Chrome, kwin and `xremap` sit in sibling scopes under a cpu-controlled `app.slice`, where only `cpu.weight` divides the CPU.\nSo the typing lag on Neve under gate load stays.\nThe fixer deferred the fix because a CPU-only scope would move an uncapped tier out of its pane scope's memory cap (`reed.pane_memory_max_mib`).\n\n## Idea\n\nStart each tier and build shell in its own `systemd-run --user --scope` with a low `CPUWeight` (such as 1, or `idle`) and the same `MemoryMax` as the pane scope it leaves, so the memory cap still holds;\nkeep the nice value as the fallback where no scope starter is found.\nAgent sessions and lym daemons keep normal weight.\nCheck by hand under gate load that typing in Chrome no longer lags.\n",
+      "status": "draft",
       "created": "2026-11-29T13:09:54Z",
-      "revised": "2026-11-29T13:17:38Z"
+      "revised": "2026-11-29T14:10:51Z"
     },
     {
       "id": 1900,
-      "handle": "B3",
+      "handle": "T32",
       "slug": "config-beam-refuses-unattended",
       "title": "lym config beam refuses autonomy=unattended: a loader decodes it as bool",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "config",
         "dobby"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-29, Neve, lym deployed from main 25108256e)\n\n`lym config beam --set autonomy=unattended` is refused: \"config would not load after this write: unmarshal beam config: yaml: cannot decode !!str `unattended` as a !!bool\".\n`internal/beamsetting` and `internal/dobbyengine/config.go` take `unattended`, so some loader of the beam config the write check runs still types `autonomy` as a bool.\nSo the unattended level cannot be set in any hub.\n\n## Idea\n\nFind the beam config struct that decodes `autonomy` as bool and give it the level type `dobbyengine` uses; add a test that `lym config beam --set autonomy=unattended` lands and reads back.\n",
+      "status": "draft",
       "created": "2026-11-29T13:23:12Z",
-      "revised": "2026-11-29T13:23:12Z"
+      "revised": "2026-11-29T14:10:52Z"
     },
     {
       "id": 1901,
-      "handle": "E4",
+      "handle": "T29",
       "slug": "agent-builds-trimpath",
       "title": "Agent sessions build Go without -trimpath, so their compile checks share no cache",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "shuttle",
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "gate-disk-retention"
+      ],
       "isolated": false,
       "brief": "",
       "body": "### Seen (2026-11-29, gate-disk-retention)\n\nA sample of 300 Go build cache entries of 1–20 MB written in the last 24 hours found 35, about 9% of the sampled bytes, holding a worktree's absolute path.\nGate runs build with `-trimpath`, so these come from builds without it: agent sessions' own `go build` and `go vet` compile checks, one set per worktree, which no other worktree reuses.\nThe other 91% are trimmed builds of distinct source trees, the normal cost of many worktrees changing code.\n\n### Idea\n\nExport `GOFLAGS=-trimpath` to agent sessions, for example with `lym config env --set vars.GOFLAGS=-trimpath` on a Go hub, so their compile checks share cache entries with gate runs and with each other.\nCheck first that no agent workflow relies on absolute paths from `runtime.Caller` in a raw build.\n",
+      "status": "draft",
       "created": "2026-11-29T13:57:18Z",
-      "revised": "2026-11-29T14:10:49Z"
+      "revised": "2026-11-29T14:10:51Z"
     },
     {
       "id": 1902,

@@ -1,6 +1,6 @@
 # docs/overview.md opening and lym loom --help text are stale
 
-`overview-and-loom-help-stale` · Note · enhancement, docs, loom
+`overview-and-loom-help-stale` · Task · enhancement, docs, loom · draft
 
 ## Seen
 
