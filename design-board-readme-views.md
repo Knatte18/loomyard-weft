@@ -1,6 +1,6 @@
 # Board README: queue numbers only on startable tasks, and a settings section
 
-`board-readme-views` · Task · enhancement, board, config
+`board-readme-views` · Task · enhancement, board, config · starting · Worktree-Create
 
 ## From note `readme-queue-number-ready-only`
 
