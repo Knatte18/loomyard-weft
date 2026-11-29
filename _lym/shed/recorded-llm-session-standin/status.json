@@ -1,12 +1,11 @@
 {
   "current_producer": "Discussion-Bouncer",
-  "state": "running",
+  "state": "done",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
-    "last": "Discussion-Bouncer → awaiting",
+    "last": "Discussion-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -160,6 +159,14 @@
       "settle": "orch",
       "halts_at_row": 2,
       "halt": "Discussion-Bouncer/20261129T124705.858371657Z-2"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/recorded-llm-session-standin/_lym/reviews/discussion/round-2-bouncer-ledger.md",
+      "at": "2026-11-29T12:48:33Z",
+      "started_at": "2026-11-29T12:48:33Z",
+      "by": "shed"
     }
   ],
   "product": {
