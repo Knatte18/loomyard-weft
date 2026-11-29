@@ -1011,66 +1011,27 @@
     },
     {
       "id": 1852,
-      "handle": "B1",
-      "slug": "halt-count-refused-attempt",
-      "title": "A step that refuses the arbiter attempt records no stop facts, and an escalation Awaiting entry goes uncounted",
-      "kind": "note",
+      "handle": "T1",
+      "slug": "halt-count-known-gaps",
+      "title": "Halt counting closes its known gaps: refused attempts, unreadable facts and double-counted identities",
+      "kind": "task",
       "labels": [
         "bug",
         "shed",
         "loom"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "driver-settles-stops"
       ],
       "isolated": false,
       "brief": "",
-      "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists under \"Known gaps\":\na step that refuses the arbiter's attempt hands back with no facts recorded and no `settle:` line in its notice,\nand an escalation's `Awaiting` entry is not counted through its settle record.\nSo the halt count the driver's bound check reads can miss these halts.\n\n## Idea\n\nRecord the stop's facts and a `settle:` line on the refused-attempt hand-back, and count an `Awaiting` escalation through its settle record like every other halt.\n",
+      "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists three known gaps in its halt counting, which the driver's bound check reads:\n\n1. A step that refuses the arbiter's attempt hands back with no facts recorded and no `settle:` line in its notice,\n   and an escalation's `Awaiting` entry is not counted through its settle record.\n2. A fresh awaiting stop whose facts cannot be read is handed back with no class and no stamp.\n3. With an unreadable stop record, a resumed open attempt or a refused blocked start opens a new identity,\n   so a halt with no history entry can count twice.\n\n## Idea\n\n1. Record the stop's facts and a `settle:` line on the refused-attempt hand-back, and count an `Awaiting` escalation through its settle record like every other halt.\n2. Hand an unreadable-facts stop back with an explicit class and the usual stamp, and count it as a halt at its row.\n3. When the stop record cannot be read, derive the identity from what the run state still holds, or refuse to open a new one and hand back naming the unreadable record.\n",
       "created": "2026-11-29T07:41:21Z",
-      "revised": "2026-11-29T07:41:23Z"
-    },
-    {
-      "id": 1853,
-      "handle": "B2",
-      "slug": "halt-unreadable-facts-unstamped",
-      "title": "A fresh awaiting stop whose facts cannot be read hands back with no class and no stamp",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "shed",
-        "loom"
-      ],
-      "issues": [],
-      "depends_on": [
-        "driver-settles-stops"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists under \"Known gaps\":\na fresh awaiting stop whose facts cannot be read is handed back with no class and no stamp,\nso the parent cannot tell what kind of stop it is or whether it was counted.\n\n## Idea\n\nHand such a stop back with an explicit unreadable-facts class and the usual stamp, and count it as a halt at its row.\n",
-      "created": "2026-11-29T07:41:21Z",
-      "revised": "2026-11-29T07:41:23Z"
-    },
-    {
-      "id": 1854,
-      "handle": "B3",
-      "slug": "halt-identity-double-count",
-      "title": "An unreadable stop record opens a new stop identity on resume, so one halt can count twice",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "shed",
-        "loom"
-      ],
-      "issues": [],
-      "depends_on": [
-        "driver-settles-stops"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists under \"Known gaps\":\nwith an unreadable stop record, a resumed open attempt or a refused blocked start opens a new identity,\nso a halt with no history entry can count twice against the row's bound.\n\n## Idea\n\nDerive the identity from what the run state still holds when the stop record cannot be read, or refuse to open a new one and hand back naming the unreadable record.\n",
-      "created": "2026-11-29T07:41:22Z",
-      "revised": "2026-11-29T07:41:24Z"
+      "revised": "2026-11-29T07:51:29Z",
+      "released": "2026-11-29T07:51:30Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
