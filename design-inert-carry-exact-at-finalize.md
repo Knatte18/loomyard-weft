@@ -1,6 +1,6 @@
 # Finalize and batch gates take no inert-history carry from another tree
 
-`inert-carry-exact-at-finalize` · Task · bug, gate · draft
+`inert-carry-exact-at-finalize` · Task · bug, gate
 
 Depends on: [`source-guards-in-batch-gate`](design-source-guards-in-batch-gate.md)
 
