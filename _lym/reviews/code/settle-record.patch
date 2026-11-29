@@ -1,0 +1,981 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 282e02b51..0ac896166 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1187,6 +1187,8 @@ User-facing modules each get one `lym <module>` namespace:
+   A parked fabric `merge-in` of the run's own parent branch does not stop a run at Parent-Align or Finalize.
+   That row aborts and redoes the merge.
+   `lym loom resume` makes the same exception.
++  `start` and `resume` refuse a run a live pause covers with the retryable kind `paused`,
++  which batten records as a stop the pause caused.
+   `lym loom resume` wakes a halted run's live, parked driver through the same branch.
+   A run awaiting at a review segment's Bouncer row with a pending circling decision takes that branch too:
+   its driver's step re-calls the Bouncer, which acts on the decision.
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index b57337b01..5d87e2934 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -245,6 +245,7 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ 			PauseHold:    coverage.HoldReason != "",
+ 			HoldLiftedAt: coverage.HoldLiftedAt,
+ 			StoppedAt:    newestEntryAt(run.status.History),
++			PauseRefusal: shedengine.RefusalKind(run.status.Refusal) == shedengine.RefusalPause,
+ 			Held:         coverage.Held,
+ 			NoSlot:       runTakesNoSlot(entry),
+ 			EntryEnded:   entryEnded(entry, onBoard),
+diff --git a/internal/battencli/dobbyruns_integration_test.go b/internal/battencli/dobbyruns_integration_test.go
+index e564f2cfc..2fad3f04c 100644
+--- a/internal/battencli/dobbyruns_integration_test.go
++++ b/internal/battencli/dobbyruns_integration_test.go
+@@ -52,6 +52,7 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ 		pauseHold      bool
+ 		holdLiftedAt   string
+ 		stoppedAt      string
++		pauseRefusal   bool
+ 	}
+ 	// timed is a running status whose newest history entry carries the given time keys.
+ 	timed := func(times string) string {
+@@ -107,6 +108,10 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ 		{name: "BattenWaitRecordWithNoDriverReadsDied", status: running, waitAt: "Land",
+ 			want: told(reading{waitDied: true, waitProducer: "Land"})},
+ 		{name: "RunningRunWithNoneOfThemReadsNone", status: running, want: told(reading{})},
++		{name: "FailedOnAPauseRefusalReadsOne", status: `{"state":"failed","current_producer":"Run-Shed",` + history + `,"refusal":"pause"}`,
++			want: told(reading{pauseRefusal: true})},
++		{name: "FailedWithNoRefusalReadsNone", status: `{"state":"failed","current_producer":"Run-Shed",` + history + `}`,
++			want: told(reading{})},
+ 		{name: "CancelledWithKeepAndFinishReadsKeptSinceTheFinish", status: keptCancel,
+ 			want: told(reading{pairKept: true, keptSince: "2026-11-15T09:30:00Z"})},
+ 		{name: "HandedOverRunOwnedByAnotherRegisteredMachineReadsMarkedAndElsewhere", status: running, members: ownedByRegisteredMachine, markMade: true,
+@@ -183,7 +188,7 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ 				historyLen: views[0].HistoryLen, lastRepeats: views[0].LastRepeats, reason: views[0].Error,
+ 				waiting: views[0].Waiting, waitDied: views[0].WaitDied, waitProducer: views[0].WaitProducer,
+ 				pausedSince: stamp(views[0].PausedSince), pauseHold: views[0].PauseHold,
+-				holdLiftedAt: stamp(views[0].HoldLiftedAt), stoppedAt: stamp(views[0].StoppedAt)}
++				holdLiftedAt: stamp(views[0].HoldLiftedAt), stoppedAt: stamp(views[0].StoppedAt), pauseRefusal: views[0].PauseRefusal}
+ 			if !views[0].KeptSince.IsZero() {
+ 				got.keptSince = views[0].KeptSince.UTC().Format(time.RFC3339)
+ 			}
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index e5263a6f3..b98838ca3 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -521,6 +521,8 @@ func childStartArgs() []string {
+ // An output carrying a held-run-lock refusal (kind shedengine.ShedBusyKind) also wraps battenshed.ErrChildRunBusy.
+ // The owned-elsewhere refusal (kind shedrun.StartOwnedElsewhereKind) also wraps a *battenshed.ChildOwnedElsewhereError.
+ // The error names the owner the refusal carries, so the caller pauses rather than failing the spawn.
++// The pause refusal (kind shedrun.StartPausedKind) is marked shedengine.RefusalPause,
++// so the failed status it leaves reads as a stop the covering pause caused.
+ //
+ // The cut at maxChildOutputInError lands on a rune boundary only by chance.
+ // strings.ToValidUTF8 drops the partial rune the cut leaves dangling, so the error text never holds invalid UTF-8.
+@@ -545,6 +547,8 @@ func childSpawnError(runErr error, childOutput string) error {
+ 		return fmt.Errorf("%w: %w: %s", battenshed.ErrChildRunBusy, runErr, trimmed)
+ 	case shedrun.StartOwnedElsewhereKind:
+ 		return fmt.Errorf("%w: %w: %s", &battenshed.ChildOwnedElsewhereError{Owner: childRefusalOwner(childOutput)}, runErr, trimmed)
++	case shedrun.StartPausedKind:
++		return shedengine.MarkRefusal(shedengine.RefusalPause, fmt.Errorf("%w: %s", runErr, trimmed))
+ 	}
+ 	return fmt.Errorf("%w: %s", runErr, trimmed)
+ }
+diff --git a/internal/battencli/wire_test.go b/internal/battencli/wire_test.go
+index 2ec958d88..5ef7b5a86 100644
+--- a/internal/battencli/wire_test.go
++++ b/internal/battencli/wire_test.go
+@@ -562,6 +562,7 @@ func TestChildStartArgs_DoNotWaitForThePark(t *testing.T) {
+ // Only the start refusal of kind shedrun.StartNotParkedKind reaches InnerRun as battenshed.ErrChildNotParked.
+ // Only one of kind shedrun.StartDriverBusyKind reaches it as battenshed.ErrChildDriverBusy;
+ // wherever it sits in the output.
++// Only one of kind shedrun.StartPausedKind carries the refusal mark shedengine.RefusalPause.
+ func TestChildSpawnError(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -581,8 +582,16 @@ func TestChildSpawnError(t *testing.T) {
+ 		wantBusy      bool
+ 		wantRunBusy   bool
+ 		wantOwner     string
++		wantRefusal   shedengine.RefusalKind
+ 		wantSubstr    []string
+ 	}{
++		{
++			name:        "paused_refusal_is_marked_as_a_pause_refusal",
++			runErr:      runErr,
++			childOutput: `{"error":"pause: a hub-wide pause has held this run","kind":"` + shedrun.StartPausedKind + `","ok":false}`,
++			wantRefusal: shedengine.RefusalPause,
++			wantSubstr:  []string{"exit status 1", "hub-wide pause"},
++		},
+ 		{
+ 			name:        "owned_elsewhere_refusal_wraps_the_owner_error_naming_the_owner",
+ 			runErr:      runErr,
+@@ -704,6 +713,9 @@ func TestChildSpawnError(t *testing.T) {
+ 			if gotOwned := errors.As(got, &owned); gotOwned != (tt.wantOwner != "") || (gotOwned && owned.Owner != tt.wantOwner) {
+ 				t.Errorf("childSpawnError(...) = %v; errors.As(ChildOwnedElsewhereError) = %v with owner %v, want owner %q", got, gotOwned, owned, tt.wantOwner)
+ 			}
++			if refusal := shedengine.RefusalOf(got); refusal != tt.wantRefusal {
++				t.Errorf("childSpawnError(...) = %v; RefusalOf = %q, want %q", got, refusal, tt.wantRefusal)
++			}
+ 			for _, want := range tt.wantSubstr {
+ 				if !strings.Contains(got.Error(), want) {
+ 					t.Errorf("childSpawnError(...) = %q; want it to contain %q", got.Error(), want)
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index eb5d16d16..898507dcc 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -57,6 +57,9 @@
+ //   - While a pause covers a run, the stop the run makes is its hand-back for that pause:
+ //     a stop other than the one it stood at when the dobby first saw the pause,
+ //     or that one when batten's newest history entry is no older than the pause, to the second.
++//     Only a stop the pause caused is a hand-back: a paused stop,
++//     or a failed or blocked one batten marked as a pause refusal (shedengine.RefusalPause).
++//     An awaiting hand-off, and a failure or block the pause did not cause, stay stopped after the lift.
+ //     Once no pause covers the run, the dobby gives it a full pass while it still stands at that hand-back,
+ //     at the lift, at a start and on each probe tick, until it moves on.
+ //     The pass resumes it, and its child start passes `--no-wait`, so a driver that has not parked is retried later.
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 9da9d54df..4ed5b19aa 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -21,6 +21,11 @@ const (
+ 	runStatePaused = "paused"
+ 	// runStateDone is the batten status state of a run that finished, which dobby drives no further.
+ 	runStateDone = "done"
++	// runStateAwaiting is the batten status state of a run that handed off and waits on an answer.
++	runStateAwaiting = "awaiting"
++	// runStateFailed and runStateBlocked are the batten status states of a run a failure or a block halted.
++	runStateFailed  = "failed"
++	runStateBlocked = "blocked"
+ 	// producerRunShed is the batten producer that waits on the child run, the only row a continue pass may re-enter.
+ 	producerRunShed = "Run-Shed"
+ 	// failingPassNoticeAfter is the count of consecutive failures with one text that posts the notice.
+@@ -71,6 +76,8 @@ type RunView struct {
+ 	HoldLiftedAt time.Time
+ 	// StoppedAt is when batten recorded its newest history entry, zero for an empty history.
+ 	StoppedAt time.Time
++	// PauseRefusal reports whether batten marked its status as a pause refusal: a stop a covering pause caused.
++	PauseRefusal bool
+ 	// Held reports whether a live pause entry of the run's own scope is a bolt-hold entry.
+ 	// It carries pauserecord.BoltHoldCaller, and the dobby lifts it itself when it has no hold reason.
+ 	// One carrying a hold reason becomes a hold that only `lym tender resume <slug>` lifts.
+diff --git a/internal/dobbyengine/pauselift.go b/internal/dobbyengine/pauselift.go
+index 1bae5544d..531752507 100644
+--- a/internal/dobbyengine/pauselift.go
++++ b/internal/dobbyengine/pauselift.go
+@@ -63,14 +63,30 @@ func holdLiftedSince(run RunView, since time.Time) bool {
+ 	return !run.HoldLiftedAt.IsZero() && !run.HoldLiftedAt.Before(since)
+ }
+ 
++// handedBackByPause reports whether run stands at a stop a pause hands back:
++// a paused stop, or a failed or blocked one batten marked as a pause refusal.
++// An awaiting hand-off, and a failure or block the pause did not cause, are left to whoever settles them.
++func handedBackByPause(run RunView) bool {
++	switch run.State {
++	case runStatePaused:
++		return true
++	case runStateFailed, runStateBlocked:
++		return run.PauseRefusal
++	}
++	return false
++}
++
+ // nextPauseEpisode returns run's pause episode after this tick's listing, given the one the state record holds.
+-// While a pause covers the run, a stop other than the one it stood at when the stretch began is its hand-back.
+-// So is the stop it stood at then, when its newest history entry is no older than the covering pause.
++// While a pause covers the run, a stop the pause hands back becomes the stretch's hand-back.
++// That holds for a stop other than the one the run stood at when the stretch began.
++// It also holds for the stop it stood at then, when its newest history entry is no older than the covering pause.
++// A stop the pause does not hand back leaves the stretch with no hand-back.
+ // A stretch that starts while an earlier lift's hand-back still stands keeps that hand-back.
+ // A run running again has no hand-back.
+ // Any entry carrying a hold reason marks the stretch held, a live one or one lifted since the stretch began.
+ // Once nothing covers the run the episode is lifted.
+ // A lifted episode is dropped once it is held, has no hand-back or the run moved off it, and so is a done run's.
++// It is also dropped when the pause does not hand back the stop the run stands at.
+ func nextPauseEpisode(previous *PauseEpisode, run RunView) *PauseEpisode {
+ 	if run.State == runStateDone {
+ 		return nil
+@@ -83,7 +99,7 @@ func nextPauseEpisode(previous *PauseEpisode, run RunView) *PauseEpisode {
+ 		episode := *previous
+ 		episode.Lifted = true
+ 		episode.Held = episode.Held || holdLiftedSince(run, episode.Since)
+-		if episode.Held || episode.HandBack == nil || !sameStop(stop, episode.HandBack) {
++		if episode.Held || episode.HandBack == nil || !sameStop(stop, episode.HandBack) || !handedBackByPause(run) {
+ 			return nil
+ 		}
+ 		return &episode
+@@ -96,7 +112,7 @@ func nextPauseEpisode(previous *PauseEpisode, run RunView) *PauseEpisode {
+ 		episode = PauseEpisode{Before: stop, HandBack: previous.HandBack, Since: previous.Since}
+ 	default:
+ 		episode = PauseEpisode{Before: stop, Since: run.PausedSince}
+-		if stop != nil && stoppedWhileCovered(run) {
++		if stop != nil && stoppedWhileCovered(run) && handedBackByPause(run) {
+ 			episode.HandBack = stop
+ 		}
+ 	}
+@@ -104,7 +120,10 @@ func nextPauseEpisode(previous *PauseEpisode, run RunView) *PauseEpisode {
+ 	case stop == nil:
+ 		episode.HandBack = nil
+ 	case !sameStop(stop, episode.Before):
+-		episode.HandBack = stop
++		episode.HandBack = nil
++		if handedBackByPause(run) {
++			episode.HandBack = stop
++		}
+ 	}
+ 	episode.Held = episode.Held || run.PauseHold || holdLiftedSince(run, episode.Since)
+ 	return &episode
+diff --git a/internal/dobbyengine/pauselift_test.go b/internal/dobbyengine/pauselift_test.go
+index 23cfaaa1e..f4cd57ee7 100644
+--- a/internal/dobbyengine/pauselift_test.go
++++ b/internal/dobbyengine/pauselift_test.go
+@@ -22,11 +22,18 @@ func liftRun(h *passHarness) {
+ 	h.fake.runs[0].Covered, h.fake.runs[0].PausedSince, h.fake.runs[0].PauseHold = false, time.Time{}, false
+ }
+ 
+-// failRun leaves the harness's one run failed at Land, with a history entry recorded now.
++// failRun leaves the harness's one run failed at Land on a pause refusal, with a history entry recorded now.
+ func failRun(h *passHarness) {
++	haltRun(h, runStateFailed)
++	h.fake.runs[0].PauseRefusal = true
++}
++
++// haltRun leaves the harness's one run stopped in state at Land with no pause refusal, a history entry recorded now.
++// Its verdict acts, so only the hand-back rule can leave it stopped.
++func haltRun(h *passHarness, state string) {
+ 	run := &h.fake.runs[0]
+-	run.State, run.Run, run.Producer, run.HistoryLen, run.StoppedAt = "failed", runfsm.Halted, "Land", 4, h.clock.now()
+-	run.Verdict = actVerdict
++	run.State, run.Run, run.Producer, run.HistoryLen, run.StoppedAt = state, runfsm.Halted, "Land", 4, h.clock.now()
++	run.Verdict, run.PauseRefusal = actVerdict, false
+ }
+ 
+ // shedPauseRun leaves the harness's one run paused by its shed at Land, with a history entry recorded now.
+@@ -59,6 +66,14 @@ func TestDrivePasses_PauseLiftResumesTheHandBack(t *testing.T) {
+ 			failRun(h)
+ 			h.tick(false)
+ 		}},
++		{"BlockedOnAPauseRefusalWhileCovered", func(h *passHarness) {
++			h.tick(true)
++			coverRun(h)
++			h.tick(false)
++			haltRun(h, runStateBlocked)
++			h.fake.runs[0].PauseRefusal = true
++			h.tick(false)
++		}},
+ 		{"ShedPausedWhileCovered", func(h *passHarness) {
+ 			h.tick(true)
+ 			coverRun(h)
+@@ -164,6 +179,47 @@ func TestDrivePasses_PauseLiftLeavesAlone(t *testing.T) {
+ 			coverRun,
+ 			liftRun,
+ 		}},
++		{"AFailureThePauseDidNotCause", []func(h *passHarness){
++			coverRun,
++			func(h *passHarness) { haltRun(h, runStateFailed) },
++			liftRun,
++		}},
++		{"ABlockThePauseDidNotCause", []func(h *passHarness){
++			coverRun,
++			func(h *passHarness) { haltRun(h, runStateBlocked) },
++			liftRun,
++		}},
++		{"AFailureThePauseDidNotCauseBeforeTheDobbySawThePause", []func(h *passHarness){
++			func(h *passHarness) { coverRun(h); haltRun(h, runStateFailed) },
++			liftRun,
++		}},
++		{"AnAwaitingHandOffWhileCovered", []func(h *passHarness){
++			coverRun,
++			func(h *passHarness) { haltRun(h, runStateAwaiting) },
++			liftRun,
++		}},
++		{"ACancelledRunWhileCovered", []func(h *passHarness){
++			coverRun,
++			func(h *passHarness) { haltRun(h, "cancelled") },
++			liftRun,
++		}},
++		// A state record can hold a hand-back the rule refuses, written before the rule held.
++		{"AStoredHandBackThePauseDoesNotHandBack", []func(h *passHarness){
++			coverRun,
++			func(h *passHarness) { haltRun(h, runStateAwaiting) },
++			func(h *passHarness) {
++				err := UpdateState(h.d.geom.StatePath, func(s *State) error {
++					rs := s.Runs["task"]
++					rs.Pause.HandBack = stopOf(h.fake.runs[0])
++					s.Runs["task"] = rs
++					return nil
++				})
++				if err != nil {
++					h.t.Fatalf("UpdateState() = %v; want nil", err)
++				}
++				liftRun(h)
++			},
++		}},
+ 		{"ARunAnotherPauseStillCovers", []func(h *passHarness){
+ 			coverRun,
+ 			failRun,
+@@ -276,7 +332,7 @@ func TestNextPauseEpisode_KeepsAnUnresumedHandBackAcrossANewPause(t *testing.T)
+ 	handBack := &RunStop{State: "failed", Producer: "Land", HistoryLen: 4}
+ 	lifted := &PauseEpisode{HandBack: handBack, Lifted: true}
+ 	run := RunView{
+-		Slug: "task", State: "failed", Producer: "Land", HistoryLen: 4, Covered: true,
++		Slug: "task", State: "failed", Producer: "Land", HistoryLen: 4, PauseRefusal: true, Covered: true,
+ 		PausedSince: pausedAt.Add(time.Hour), StoppedAt: pausedAt,
+ 	}
+ 
+@@ -285,7 +341,7 @@ func TestNextPauseEpisode_KeepsAnUnresumedHandBackAcrossANewPause(t *testing.T)
+ 	if got == nil || got.Lifted || !sameStop(got.HandBack, handBack) || !sameStop(got.Before, handBack) {
+ 		t.Errorf("nextPauseEpisode() = %+v; want a covered episode keeping the hand-back %+v", got, handBack)
+ 	}
+-	if after := nextPauseEpisode(got, RunView{Slug: "task", State: "failed", Producer: "Land", HistoryLen: 4}); after == nil || !after.Lifted {
++	if after := nextPauseEpisode(got, RunView{Slug: "task", State: "failed", Producer: "Land", HistoryLen: 4, PauseRefusal: true}); after == nil || !after.Lifted {
+ 		t.Errorf("nextPauseEpisode() after the second lift = %+v; want a lifted episode owing the resume", after)
+ 	}
+ }
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index d7e876816..9ea785ec0 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -96,6 +96,8 @@
+ //
+ // Start and resume refuse, before anything else, a run whose status file another machine owns:
+ // the kind is `owned_elsewhere` and the message names `lym adopt <subject>`.
++// A run a live pause covers is refused with the retryable kind `paused`, and the message names `lym tender resume`.
++// So is a resume line that a pause keeps out of a parked driver's pane.
+ // Before spawning or resuming a driver they refuse an unfinished merge with `merge_in_progress`.
+ // A run at Parent-Align or Finalize is the exception, since it redoes its own parent merge-in.
+ // A live loom driver parked at a hand-back is resumed by typing one line into its pane.
+@@ -128,7 +130,7 @@
+ //   - running: a no-op success when the driver is live or a lock is held, otherwise handled as halted.
+ //   - halted with a lock held or an unparked live driver: waited for as start waits, then refused with `driver_not_parked`.
+ //   - halted with the Go driver waiting out a network failure: answered at once, naming the wait, with nothing changed.
+-//   - halted with a live parked driver: resumed, or refused with `merge_in_progress` or `driver_busy`.
++//   - halted with a live parked driver: resumed, or refused with `merge_in_progress`, `driver_busy` or `paused`.
+ //   - halted with no live driver and a Go-driver seed: a Go driver is spawned and the envelope names its pid.
+ //   - halted with no live driver otherwise: refused, naming `lym batten run <slug>` or `lym loom start`.
+ //
+diff --git a/internal/loomcli/driverresume.go b/internal/loomcli/driverresume.go
+index f5b567f03..3e2c7d36f 100644
+--- a/internal/loomcli/driverresume.go
++++ b/internal/loomcli/driverresume.go
+@@ -64,6 +64,24 @@ func driverBusyMessage(err error, retry string) string {
+ 	return err.Error() + `; clear or send the draft in the driver's pane, then run "` + retry + `" again, or run "lym batten run <slug>" from the prime`
+ }
+ 
++// pausedPaneError is the refusal of a resume line that a pause kept out of the driver's pane.
++// Its text carries the way forward for the verb's own retry.
++// The send's error stays in the chain for a caller that tells refusals apart.
++type pausedPaneError struct {
++	refusal error
++	sendErr error
++}
++
++// Error implements error.
++func (e *pausedPaneError) Error() string {
++	return "loom: the driver's pane is held by a pause: " + e.refusal.Error()
++}
++
++// Unwrap returns both wrapped errors for errors.Is and errors.As.
++func (e *pausedPaneError) Unwrap() []error {
++	return []error{e.refusal, e.sendErr}
++}
++
+ // resumeParkedDriver resumes the live, parked driver strand guid by typing driverResumeLine into its pane.
+ // It then removes the park marker and the resume-report file.
+ //
+@@ -79,6 +97,7 @@ func driverBusyMessage(err error, retry string) string {
+ // Re-sending could therefore type the line into the driver twice.
+ // A send a pause covers (shuttleengine.ErrPaused) makes no further attempt.
+ // It is refused with the pause's way forward, which names the resume that lifts it and then retry.
++// That refusal still wraps shuttleengine.ErrPaused, so the caller can give it its envelope kind.
+ // A failure leaves the marker in place, and its message names retry, the calling verb, as the way to try again.
+ // It returns the path of the stop report the driver is asked to write.
+ func (c *loomCLI) resumeParkedDriver(guid, retry string) (string, error) {
+@@ -106,7 +125,10 @@ func (c *loomCLI) resumeParkedDriver(guid, retry string) (string, error) {
+ 		logger.Warn("loom: could not resume the parked driver", "guid", guid, "attempts", attempts, "err", sendErr)
+ 		var paused *shuttleengine.PausedError
+ 		if errors.As(sendErr, &paused) {
+-			return "", fmt.Errorf("loom: the driver's pane is held by a pause: %w", pauserecord.CoveredError(paused.Entry, paused.Slug, fmt.Sprintf("run %q again", retry)))
++			return "", &pausedPaneError{
++				refusal: pauserecord.CoveredError(paused.Entry, paused.Slug, fmt.Sprintf("run %q again", retry)),
++				sendErr: sendErr,
++			}
+ 		}
+ 		if errors.Is(sendErr, shuttleengine.ErrSessionBusy) {
+ 			return "", fmt.Errorf("loom: the driver's pane did not take the resume line: %w", sendErr)
+diff --git a/internal/loomcli/ownercheck.go b/internal/loomcli/ownercheck.go
+index 7ecbb1faa..96a8789d5 100644
+--- a/internal/loomcli/ownercheck.go
++++ b/internal/loomcli/ownercheck.go
+@@ -103,11 +103,12 @@ func localOwnerVerdict(l *lymcwd.Location, slug string, identity func() (machine
+ // refuseRestart writes the refusal envelope when verb may not put the run back to work:
+ // a pause covers it, another machine owns it, or the act rule does not let it act.
+ // verb is the command the refusal names for the retry.
++// A pause's refusal carries the kind shedrun.StartPausedKind.
+ // It returns true when it wrote a refusal, and false when the run may go on.
+ func (c *loomCLI) refuseRestart(ctx context.Context, out io.Writer, verb string) bool {
+ 	again := `run "` + verb + `" again`
+ 	if err := c.refuseCovered(again); err != nil {
+-		clihelp.SetExit(ctx, output.Err(out, err.Error()))
++		clihelp.SetExit(ctx, output.ErrFields(out, err.Error(), map[string]any{"kind": shedrun.StartPausedKind}))
+ 		return true
+ 	}
+ 	return c.refuseOwnedElsewhere(ctx, out, again) || c.refuseByAct(ctx, out, `"`+verb+`"`)
+diff --git a/internal/loomcli/parkwait_test.go b/internal/loomcli/parkwait_test.go
+index 20e679357..7a914d3d2 100644
+--- a/internal/loomcli/parkwait_test.go
++++ b/internal/loomcli/parkwait_test.go
+@@ -154,7 +154,7 @@ func TestResumeVerb_WaitsForThePark(t *testing.T) {
+ 		{name: "a pause the context cuts short ends the wait", directory: liveDriver, sleepErr: context.Canceled,
+ 			wantKind: shedrun.StartNotParkedKind, wantIn: []string{"has not parked yet"}, wantPauses: []time.Duration{time.Second}},
+ 		{name: "a pause set during the wait refuses before the wake", directory: liveDriver, atFirstPause: "cover",
+-			wantIn: []string{"lym tender resume"}, wantPauses: []time.Duration{time.Second}},
++			wantKind: shedrun.StartPausedKind, wantIn: []string{"lym tender resume"}, wantPauses: []time.Duration{time.Second}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -337,7 +337,7 @@ func TestSpawnOrAwaitPark(t *testing.T) {
+ 		{name: "a run lock held over a running run is left alone", running: true, runLock: true,
+ 			wantProceeded: true},
+ 		{name: "a pause set during the wait refuses before the resume", liveStrand: true, atFirstPause: "cover",
+-			wantIn: []string{"lym tender resume"}, wantPauses: []time.Duration{time.Second}},
++			wantKind: shedrun.StartPausedKind, wantIn: []string{"lym tender resume"}, wantPauses: []time.Duration{time.Second}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/loomcli/pausehold_test.go b/internal/loomcli/pausehold_test.go
+index 8ed6896dc..accce1c9f 100644
+--- a/internal/loomcli/pausehold_test.go
++++ b/internal/loomcli/pausehold_test.go
+@@ -54,7 +54,7 @@ func coverRunBy(t *testing.T, c *loomCLI, scope, caller string) string {
+ }
+ 
+ // TestStartCmd_RefusesWhileAPauseCoversTheRun drives startCmd over a receiver whose hub holds a live pause entry:
+-// the refusal names `lym tender resume` and nothing is seeded.
++// the refusal names `lym tender resume`, carries the paused kind, and nothing is seeded.
+ // Once the entry is lifted, the same call does not refuse on the pause.
+ func TestStartCmd_RefusesWhileAPauseCoversTheRun(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -63,6 +63,7 @@ func TestStartCmd_RefusesWhileAPauseCoversTheRun(t *testing.T) {
+ 	c, _ := newTestSpawnAndWaitReceiver(t, &fakeDriverStarter{}, &fakeDriverPaneProbeFull{strandsFn: noStrands})
+ 	recordPath := coverRun(t, c)
+ 
++	var kind string
+ 	start := func() string {
+ 		ctx, _ := clihelp.NewExitContext(context.Background())
+ 		var out bytes.Buffer
+@@ -74,6 +75,7 @@ func TestStartCmd_RefusesWhileAPauseCoversTheRun(t *testing.T) {
+ 		if err := json.Unmarshal(out.Bytes(), &env); err != nil {
+ 			t.Fatalf("decode envelope %q: %v", out.String(), err)
+ 		}
++		kind = env.Kind
+ 		return env.Error + env.Message
+ 	}
+ 
+@@ -81,6 +83,9 @@ func TestStartCmd_RefusesWhileAPauseCoversTheRun(t *testing.T) {
+ 	if !strings.Contains(refusal, "lym tender resume") {
+ 		t.Errorf("start under a pause answered %q; want it to name %q", refusal, "lym tender resume")
+ 	}
++	if kind != shedrun.StartPausedKind {
++		t.Errorf("start under a pause refused with kind %q; want %q", kind, shedrun.StartPausedKind)
++	}
+ 	if _, found, err := shedrun.ReadSeed(c.location, seedSlug(c.location.WorktreeName)); err != nil || found {
+ 		t.Errorf("ReadSeed after the refusal = (found=%v, err=%v); want (false, nil), nothing seeded", found, err)
+ 	}
+diff --git a/internal/loomcli/resume.go b/internal/loomcli/resume.go
+index c3a2d2cff..4bdba322e 100644
+--- a/internal/loomcli/resume.go
++++ b/internal/loomcli/resume.go
+@@ -190,6 +190,10 @@ func (c *loomCLI) resumeFromRunState(ctx context.Context, out io.Writer, bootstr
+ 			refuse(resumeRefusal{message: driverBusyMessage(err, retryResume), kind: shedrun.StartDriverBusyKind})
+ 			return
+ 		}
++		if errors.Is(err, shuttleengine.ErrPaused) {
++			refuse(resumeRefusal{message: err.Error(), kind: shedrun.StartPausedKind})
++			return
++		}
+ 		refuse(resumeRefusal{message: err.Error()})
+ 		return
+ 	}
+@@ -315,7 +319,8 @@ decision, the verb the run's waiting note names at any other awaiting row,
+ and a retry for the kind "driver_not_parked". An unfinished merge in the
+ worktree is refused with the kind "merge_in_progress", and a run another
+ machine owns with the kind "owned_elsewhere".
+-While a pause covers this task it refuses and names "lym tender resume".
++While a pause covers this task it refuses with the kind "paused" and names
++"lym tender resume".
+ A run the act rule waits on, such as a cancelling or cancelled one, is refused with its way forward.
+ 
+ Example:
+diff --git a/internal/loomcli/resume_test.go b/internal/loomcli/resume_test.go
+index 9e5ee209b..2a94ebc4d 100644
+--- a/internal/loomcli/resume_test.go
++++ b/internal/loomcli/resume_test.go
+@@ -262,11 +262,12 @@ func TestResumeVerb(t *testing.T) {
+ 		{name: "parked driver whose pane holds a draft is refused as busy", runState: shedengine.StateBlocked, directory: liveDriver, marker: true, sendErr: fmt.Errorf("the input box holds a draft: %w", shuttleengine.ErrSessionBusy), wantKind: shedrun.StartDriverBusyKind, wantIn: []string{"draft", `"lym loom resume" again`, "lym batten run <slug>"}},
+ 		{name: "paused parked driver is woken", runState: shedengine.StatePaused, directory: liveDriver, marker: true, wantOK: true, wantSent: true, wantIn: []string{"woken"},
+ 			ordered: true, wantEvents: []string{"pusher", "pane", "wake"}},
++		{name: "parked driver whose pane a pause holds is refused as paused", runState: shedengine.StateBlocked, directory: liveDriver, marker: true, sendErr: &shuttleengine.PausedError{Slug: "pair", Err: shuttleengine.ErrPaused}, wantKind: shedrun.StartPausedKind, wantIn: []string{"lym tender resume", `"lym loom resume" again`}},
+ 		{name: "failed parked driver is woken", runState: shedengine.StateFailed, directory: liveDriver, marker: true, wantOK: true, wantSent: true, wantIn: []string{"woken"}},
+ 		{name: "parked driver over an unfinished merge is refused", runState: shedengine.StateBlocked, directory: liveDriver, marker: true, merge: mergeParked, wantKind: shedrun.StartMergeInProgressKind, wantIn: []string{`"lym loom resume"`, "lym fabric merge"}},
+ 		{name: "no live driver over an unfinished merge is refused", runState: shedengine.StateBlocked, directory: deadDriver, merge: mergeParked, wantKind: shedrun.StartMergeInProgressKind, wantIn: []string{`"lym loom resume"`}},
+ 		{name: "parked driver at Parent-Align over the own leftover is woken", runState: shedengine.StateBlocked, producer: loomshed.NameParentAlign, directory: liveDriver, marker: true, merge: ownLeftoverState, wantOK: true, wantSent: true, wantIn: []string{"woken"}},
+-		{name: "a parked driver under a pause is refused and not woken", runState: shedengine.StateBlocked, directory: liveDriver, marker: true, covered: true, wantIn: []string{"lym tender resume", `"lym loom resume" again`}, ordered: true},
++		{name: "a parked driver under a pause is refused and not woken", runState: shedengine.StateBlocked, directory: liveDriver, marker: true, covered: true, wantKind: shedrun.StartPausedKind, wantIn: []string{"lym tender resume", `"lym loom resume" again`}, ordered: true},
+ 		{name: "no live driver at Parent-Align over the own leftover reports the dead driver", runState: shedengine.StateBlocked, producer: loomshed.NameParentAlign, directory: deadDriver, merge: ownLeftoverState, wantIn: []string{"dead", "lym batten run <slug>"}},
+ 		{name: "own leftover at another row keeps the merge refusal", runState: shedengine.StateBlocked, producer: loomshed.NameCodeBouncer, directory: liveDriver, marker: true, merge: ownLeftoverState, wantKind: shedrun.StartMergeInProgressKind, wantIn: []string{"lym fabric merge"}},
+ 		{name: "parked merge of another source at Finalize keeps the merge refusal", runState: shedengine.StateBlocked, producer: loomshed.NameFinalize, directory: liveDriver, marker: true, merge: fabriclayout.MidMergeState{Kind: fabriclayout.MidMergeParked, Verb: "merge-in", Source: "other", Conflicts: []string{"a.go"}}, wantKind: shedrun.StartMergeInProgressKind, wantIn: []string{"lym fabric merge"}},
+diff --git a/internal/loomcli/start.go b/internal/loomcli/start.go
+index 17b166211..e65667f3f 100644
+--- a/internal/loomcli/start.go
++++ b/internal/loomcli/start.go
+@@ -423,6 +423,10 @@ func (c *loomCLI) runDriverSpawnAndWait(ctx context.Context, out io.Writer, driv
+ 					clihelp.SetExit(ctx, output.ErrFields(out, driverBusyMessage(err, retryStart), map[string]any{"kind": shedrun.StartDriverBusyKind}))
+ 					return false, false, false
+ 				}
++				if errors.Is(err, shuttleengine.ErrPaused) {
++					clihelp.SetExit(ctx, output.ErrFields(out, err.Error(), map[string]any{"kind": shedrun.StartPausedKind}))
++					return false, false, false
++				}
+ 				clihelp.SetExit(ctx, output.Err(out, err.Error()))
+ 				return false, false, false
+ 			}
+@@ -609,7 +613,8 @@ out a network failure drives the run: start answers at once, naming the wait,
+ and leaves it waiting.
+ It refuses with the kind "owned_elsewhere" over a run another machine owns,
+ naming the owner and "lym adopt".
+-While a pause covers this task it refuses and names "lym tender resume".
++While a pause covers this task it refuses with the kind "paused" and names
++"lym tender resume".
+ A run the act rule waits on, such as a cancelling or cancelled one, is refused with its way forward.
+ A first start of a recipe that builds only from a stored decision record refuses an entry that holds none,
+ and names how to run the task as tapestry.
+diff --git a/internal/loomcli/start_driver_test.go b/internal/loomcli/start_driver_test.go
+index bd5523d73..9f5714e00 100644
+--- a/internal/loomcli/start_driver_test.go
++++ b/internal/loomcli/start_driver_test.go
+@@ -909,36 +909,49 @@ func TestRunDriverSpawnAndWait_ResumeNeverReadyRefusesAndKeepsMarker(t *testing.
+ 	assertBootstrapLockReleased(t, lockPath)
+ }
+ 
+-func TestRunDriverSpawnAndWait_ResumeOnABusyPaneRefusesAsDriverBusyAndKeepsMarker(t *testing.T) {
++func TestRunDriverSpawnAndWait_ARefusedResumeLineCarriesItsKindAndKeepsMarker(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	starter := &fakeDriverStarter{}
+-	sender := &fakeDriverSender{repeatErr: fmt.Errorf("the input box holds a draft: %w", shuttleengine.ErrSessionBusy)}
+-	c, lockPath, marker := newResumeBranchReceiver(t, starter, &fakeDriverPaneProbeFull{strandsFn: parkedStrands(true)}, sender)
++	tests := []struct {
++		name     string
++		sendErr  error
++		wantKind string
++		wantIn   []string
++	}{
++		{"BusyPane", fmt.Errorf("the input box holds a draft: %w", shuttleengine.ErrSessionBusy), shedrun.StartDriverBusyKind, []string{"draft", `"lym loom start" again`}},
++		{"PaneAPauseHolds", &shuttleengine.PausedError{Slug: "pair", Err: shuttleengine.ErrPaused}, shedrun.StartPausedKind, []string{"lym tender resume", `"lym loom start" again`}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			starter := &fakeDriverStarter{}
++			sender := &fakeDriverSender{repeatErr: tt.sendErr}
++			c, lockPath, marker := newResumeBranchReceiver(t, starter, &fakeDriverPaneProbeFull{strandsFn: parkedStrands(true)}, sender)
+ 
+-	var out bytes.Buffer
+-	bootstrapLock := acquireTestBootstrapLock(t, lockPath)
+-	ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld, nil)
++			var out bytes.Buffer
++			bootstrapLock := acquireTestBootstrapLock(t, lockPath)
++			ok, _, _ := c.runDriverSpawnAndWait(context.Background(), &out, shedrun.DriverLLM, bootstrapLock, noopLockHeld, nil)
+ 
+-	if ok {
+-		t.Error("runDriverSpawnAndWait() = true; want a refusal")
+-	}
+-	var env struct {
+-		Kind  string `json:"kind"`
+-		Error string `json:"error"`
+-	}
+-	if err := json.Unmarshal(out.Bytes(), &env); err != nil {
+-		t.Fatalf("envelope %q: %v", out.String(), err)
+-	}
+-	if env.Kind != shedrun.StartDriverBusyKind {
+-		t.Errorf("kind = %q; want %q", env.Kind, shedrun.StartDriverBusyKind)
+-	}
+-	for _, want := range []string{"draft", `"lym loom start" again`} {
+-		if !strings.Contains(env.Error, want) {
+-			t.Errorf("error %q lacks %q", env.Error, want)
+-		}
+-	}
+-	if !markerExists(marker) {
+-		t.Error("park marker was removed despite the busy refusal")
++			if ok {
++				t.Error("runDriverSpawnAndWait() = true; want a refusal")
++			}
++			var env struct {
++				Kind  string `json:"kind"`
++				Error string `json:"error"`
++			}
++			if err := json.Unmarshal(out.Bytes(), &env); err != nil {
++				t.Fatalf("envelope %q: %v", out.String(), err)
++			}
++			if env.Kind != tt.wantKind {
++				t.Errorf("kind = %q; want %q", env.Kind, tt.wantKind)
++			}
++			for _, want := range tt.wantIn {
++				if !strings.Contains(env.Error, want) {
++					t.Errorf("error %q lacks %q", env.Error, want)
++				}
++			}
++			if !markerExists(marker) {
++				t.Error("park marker was removed despite the refusal")
++			}
++			assertBootstrapLockReleased(t, lockPath)
++		})
+ 	}
+-	assertBootstrapLockReleased(t, lockPath)
+ }
+diff --git a/internal/shedengine/doc.go b/internal/shedengine/doc.go
+index 200d721c1..94638b23f 100644
+--- a/internal/shedengine/doc.go
++++ b/internal/shedengine/doc.go
+@@ -115,6 +115,13 @@
+ // A gate verdict (blocked, awaiting, paused) never carries it.
+ // A mark added at a new site changes what an automated driver re-steps without a human deciding.
+ //
++// # The refusal mark
++//
++// The refusal mark is declared only in refusal.go, and its kind set is closed there.
++// A producer boundary sets it on an error it raises as a refusal under an outside condition, such as a covering pause.
++// The failed write records its kind in the status's refusal field, and every other write clears it,
++// so a reader of the status tells the cause by that declared kind, never by the error text.
++//
+ // # The Stuck cause
+ //
+ // A Stuck verdict may name why it stopped through OutputPointer.StuckCause, whose set is closed in producer.go.
+diff --git a/internal/shedengine/failedstop.go b/internal/shedengine/failedstop.go
+index 6294c55d7..ebcd18c30 100644
+--- a/internal/shedengine/failedstop.go
++++ b/internal/shedengine/failedstop.go
+@@ -87,6 +87,7 @@ func WriteFailedStop(req FailedStopRequest) (FailedStopResult, error) {
+ 		cur.State = StateFailed
+ 		cur.Error = errorText
+ 		cur.Transient = string(req.Transient)
++		cur.Refusal = ""
+ 		cur.ParentNotice = ""
+ 		prevLast := cur.Activity.Last
+ 		cur.Activity = composeActivity(cur.CurrentProducer, cur.History, StateFailed, errorText, "")
+diff --git a/internal/shedengine/goto.go b/internal/shedengine/goto.go
+index c7734ad88..4d9564f42 100644
+--- a/internal/shedengine/goto.go
++++ b/internal/shedengine/goto.go
+@@ -135,6 +135,7 @@ func Goto(req GotoRequest) (Status, error) {
+ 		cur.State = StatePaused
+ 		cur.Error = ""
+ 		cur.Transient = ""
++		cur.Refusal = ""
+ 		cur.PauseRequested = false
+ 		cur.PauseRequestedBy = ""
+ 		cur.PauseBefore = ""
+@@ -276,6 +277,7 @@ func Relaunch(req RelaunchRequest) (Status, error) {
+ 			cur.State = StatePaused
+ 			cur.Error = ""
+ 			cur.Transient = ""
++			cur.Refusal = ""
+ 			cur.PauseReason = "re-launched onto " + req.Target
+ 			cur.PendingBy = ""
+ 			cur.History = append(cur.History, HistoryEntry{Producer: req.Target, Outcome: OutcomeGoto, At: nowRFC3339(), Block: target.Block})
+diff --git a/internal/shedengine/refusal.go b/internal/shedengine/refusal.go
+new file mode 100644
+index 000000000..32e2282e0
+--- /dev/null
++++ b/internal/shedengine/refusal.go
+@@ -0,0 +1,46 @@
++// refusal.go declares the refusal mark: the kind a producer boundary attaches to an error it raises as a refusal,
++// so a reader of the status can tell which outside condition stopped the run without matching its message text.
++// The mark imports only the standard library (Shed Producer-Seam Invariant).
++
++package shedengine
++
++import "errors"
++
++// RefusalKind names the outside condition a producer refused to go on under.
++// The set is closed at the constants below, and the empty kind means the failure is no marked refusal.
++type RefusalKind string
++
++const (
++	// RefusalPause is a step refused because a live pause covered the run: a stop the pause caused.
++	RefusalPause RefusalKind = "pause"
++)
++
++// refusalError carries a refusal kind beside the error it wraps.
++// Error and Unwrap pass the wrapped error through untouched,
++// so the status file's error text and every errors.Is match come from the wrapped error alone.
++type refusalError struct {
++	kind RefusalKind
++	err  error
++}
++
++func (e *refusalError) Error() string { return e.err.Error() }
++
++func (e *refusalError) Unwrap() error { return e.err }
++
++// MarkRefusal returns err marked with kind.
++// An empty kind or a nil err returns err unchanged.
++func MarkRefusal(kind RefusalKind, err error) error {
++	if kind == "" || err == nil {
++		return err
++	}
++	return &refusalError{kind: kind, err: err}
++}
++
++// RefusalOf returns the kind of the mark found anywhere in err's chain, or the empty kind when there is none.
++func RefusalOf(err error) RefusalKind {
++	var re *refusalError
++	if errors.As(err, &re) {
++		return re.kind
++	}
++	return ""
++}
+diff --git a/internal/shedengine/refusal_test.go b/internal/shedengine/refusal_test.go
+new file mode 100644
+index 000000000..0973e6022
+--- /dev/null
++++ b/internal/shedengine/refusal_test.go
+@@ -0,0 +1,138 @@
++// refusal_test.go pins the refusal mark, the refusal kind a failed step persists and the writes that clear it.
++
++package shedengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestMarkRefusal_KeepsTheTextAndIsFoundThroughWraps(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	inner := errors.New("a hub-wide pause holds this run")
++	marked := MarkRefusal(RefusalPause, inner)
++	wrapped := fmt.Errorf("spawn: %w", MarkTransient(TransientGitTransport, marked))
++
++	if got := RefusalOf(wrapped); got != RefusalPause {
++		t.Errorf("RefusalOf(wrapped) = %q; want %q", got, RefusalPause)
++	}
++	if marked.Error() != inner.Error() {
++		t.Errorf("marked.Error() = %q; want %q", marked.Error(), inner.Error())
++	}
++	if !errors.Is(wrapped, inner) {
++		t.Errorf("errors.Is(wrapped, inner) = false; want true")
++	}
++	if got := MarkRefusal("", inner); got != inner {
++		t.Errorf("MarkRefusal(empty kind) = %v; want the error unchanged", got)
++	}
++	if got := MarkRefusal(RefusalPause, nil); got != nil {
++		t.Errorf("MarkRefusal(nil err) = %v; want nil", got)
++	}
++	if got := RefusalOf(inner); got != "" {
++		t.Errorf("RefusalOf(unmarked) = %q; want empty", got)
++	}
++}
++
++func TestStatusWritesOutsideAStep_ClearTheRefusalKind(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name  string
++		seed  State
++		write func(shed *Shed) error
++	}{
++		{"Goto", StateFailed, func(shed *Shed) error {
++			_, err := Goto(gotoRequest(shed, "A"))
++			return err
++		}},
++		{"Relaunch", StateFailed, func(shed *Shed) error {
++			_, err := Relaunch(RelaunchRequest{
++				StatusPath:     shed.StatusPath,
++				LockPath:       shed.LockPath,
++				StatusLockPath: shed.StatusLockPath,
++				Producers:      shed.Producers,
++				Target:         "A",
++				Admit:          func(Status) (bool, error) { return false, nil },
++			})
++			return err
++		}},
++		{"WriteFailedStop", StateRunning, func(shed *Shed) error {
++			_, err := WriteFailedStop(FailedStopRequest{
++				StatusPath:     shed.StatusPath,
++				LockPath:       shed.LockPath,
++				StatusLockPath: shed.StatusLockPath,
++				Error:          "the driver died",
++			})
++			return err
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			shed, _, _ := gotoShed(t)
++			seed := commonSeed("B")
++			seed.State = tt.seed
++			seed.Refusal = string(RefusalPause)
++			seedStatus(t, shed.StatusPath, shed.StatusLockPath, seed)
++
++			if err := tt.write(shed); err != nil {
++				t.Fatalf("%s = %v; want nil", tt.name, err)
++			}
++
++			if got := readStatus(t, shed.StatusPath, shed.StatusLockPath); got.Refusal != "" {
++				t.Errorf("persisted Refusal = %q; want empty", got.Refusal)
++			}
++		})
++	}
++}
++
++func TestStep_PersistsTheRefusalKindUntilTheNextWrite(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		err  error
++		want string
++	}{
++		{"AMarkedRefusalPersistsItsKind", MarkRefusal(RefusalPause, errors.New("a hub-wide pause holds this run")), "pause"},
++		{"AnUnmarkedFailurePersistsNone", errors.New("push failed"), ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			shed, statusPath, _, statusLockPath := newTestShed(t)
++			fail := true
++			shed.Producers = []ProducerDef{{Name: "A", Producer: &funcProducer{fn: func(ctx context.Context) (Outcome, OutputPointer, error) {
++				if fail {
++					return "", OutputPointer{}, tt.err
++				}
++				return Done, OutputPointer{}, nil
++			}}}}
++			seedStatus(t, statusPath, statusLockPath, commonSeed("A"))
++
++			if _, err := shed.Step(context.Background()); err == nil {
++				t.Fatalf("first Step(...) = nil error; want the producer error")
++			}
++			got := readStatus(t, statusPath, statusLockPath)
++			if got.State != StateFailed || got.Refusal != tt.want {
++				t.Errorf("persisted (State, Refusal) = (%q, %q); want (%q, %q)", got.State, got.Refusal, StateFailed, tt.want)
++			}
++
++			fail = false
++			if _, err := shed.Step(context.Background()); err != nil {
++				t.Fatalf("second Step(...) = _, %v; want nil error", err)
++			}
++			if got := readStatus(t, statusPath, statusLockPath); got.Refusal != "" {
++				t.Errorf("persisted Refusal after the resumed step = %q; want empty", got.Refusal)
++			}
++		})
++	}
++}
+diff --git a/internal/shedengine/run.go b/internal/shedengine/run.go
+index ee4d93bdd..5eca693ae 100644
+--- a/internal/shedengine/run.go
++++ b/internal/shedengine/run.go
+@@ -317,7 +317,7 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 	// It is conditional: on the ordinary running-to-running path it never fires,
+ 	// so the loop's one-persist-per-iteration shape holds for every step after the first.
+ 	if st.State != StateRunning || !started {
+-		if err := s.persistMarked(true, st.CurrentProducer, StateRunning, "", st.History, false, false, "", "", "", "", false); err != nil {
++		if err := s.persistMarked(true, st.CurrentProducer, StateRunning, "", st.History, false, false, "", "", "", "", "", false); err != nil {
+ 			return StepResult{}, err
+ 		}
+ 	}
+@@ -400,11 +400,12 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 		// The producer error is why the step halted, and the persist error is a second, independent fault.
+ 		// Replacing one with the other would hide the failure that stopped the step, the only one an operator can act on.
+ 		// A classified failure is wrapped with the transient mark, persisted with its class, and returned marked.
++		// A refusal the producer marked is persisted with its kind.
+ 		if s.Transient != nil {
+ 			callErr = MarkTransient(s.Transient(callErr), callErr)
+ 		}
+ 		nextHistory := appendHistory("")
+-		if persistErr := s.persistTransient(st.CurrentProducer, StateFailed, callErr.Error(), nextHistory, false, false, "", TransientOf(callErr), "", ""); persistErr != nil {
++		if persistErr := s.persistFailed(st.CurrentProducer, callErr.Error(), nextHistory, TransientOf(callErr), RefusalOf(callErr)); persistErr != nil {
+ 			return StepResult{}, errors.Join(callErr, persistErr)
+ 		}
+ 		return StepResult{}, callErr
+@@ -915,7 +916,13 @@ func recordedVerdict(cur, next []HistoryEntry) bool {
+ // pauseReason is recorded as pause_reason when nextState is StatePaused.
+ // It keeps the entered row, so a resume or a halt re-calls the row without evaluating its entry gate.
+ func (s *Shed) persistTransient(nextCurrentProducer string, nextState State, nextError string, nextHistory []HistoryEntry, consumePause, clearConditions bool, routedTo string, transient TransientClass, parentNotice, pauseReason string) error {
+-	return s.persistMarked(false, nextCurrentProducer, nextState, nextError, nextHistory, consumePause, clearConditions, routedTo, transient, parentNotice, pauseReason, false)
++	return s.persistMarked(false, nextCurrentProducer, nextState, nextError, nextHistory, consumePause, clearConditions, routedTo, transient, "", parentNotice, pauseReason, false)
++}
++
++// persistFailed writes the failed status of a producer error, recording its transient class and refusal kind.
++// It keeps the entered row, so a resume re-calls the row without evaluating its entry gate.
++func (s *Shed) persistFailed(currentProducer, errorText string, nextHistory []HistoryEntry, transient TransientClass, refusal RefusalKind) error {
++	return s.persistMarked(false, currentProducer, StateFailed, errorText, nextHistory, false, false, "", transient, refusal, "", "", false)
+ }
+ 
+ // persistRouted writes a routed running outcome or a skip, with an empty error, transient class and parent notice.
+@@ -923,7 +930,7 @@ func (s *Shed) persistTransient(nextCurrentProducer string, nextState State, nex
+ // a route back into it evaluates its gate again.
+ // It records ResumedBy as the pending caller label, since a skip can be the first write of a resumed run.
+ func (s *Shed) persistRouted(nextCurrentProducer string, nextState State, nextHistory []HistoryEntry, clearConditions bool, routedTo, pauseReason string) error {
+-	return s.persistMarked(true, nextCurrentProducer, nextState, "", nextHistory, false, clearConditions, routedTo, "", "", pauseReason, true)
++	return s.persistMarked(true, nextCurrentProducer, nextState, "", nextHistory, false, clearConditions, routedTo, "", "", "", pauseReason, true)
+ }
+ 
+ // persistMarked writes the status file for one transition of the run.
+@@ -931,11 +938,12 @@ func (s *Shed) persistRouted(nextCurrentProducer string, nextState State, nextHi
+ // It does so only over a blocked, failed or awaiting status with no label pending.
+ // The first label of a resumed run therefore stands, and a resume from paused records nothing.
+ // A write recording StatePaused sets pause_reason to pauseReason, and every other write clears it.
++// Every write sets the refusal kind to refusal, so a later write never carries a stale one.
+ // Consuming pause_requested also clears pause_requested_by.
+ // Clearing the conditions clears both condition labels.
+ // A write that appends a skipped entry keeps a pending label for the next verdict's entry instead of the skipped one.
+ // clearEntered clears the entered row in the same write.
+-func (s *Shed) persistMarked(markResume bool, nextCurrentProducer string, nextState State, nextError string, nextHistory []HistoryEntry, consumePause, clearConditions bool, routedTo string, transient TransientClass, parentNotice, pauseReason string, clearEntered bool) error {
++func (s *Shed) persistMarked(markResume bool, nextCurrentProducer string, nextState State, nextError string, nextHistory []HistoryEntry, consumePause, clearConditions bool, routedTo string, transient TransientClass, refusal RefusalKind, parentNotice, pauseReason string, clearEntered bool) error {
+ 	err := state.UpdateJSON(s.StatusPath, s.StatusLockPath, func(cur Status, found bool) (Status, error) {
+ 		if !found {
+ 			return Status{}, fmt.Errorf("shedengine: status file %q vanished mid-run; Shed refuses to create one", s.StatusPath)
+@@ -954,6 +962,7 @@ func (s *Shed) persistMarked(markResume bool, nextCurrentProducer string, nextSt
+ 		cur.State = nextState
+ 		cur.Error = nextError
+ 		cur.Transient = string(transient)
++		cur.Refusal = string(refusal)
+ 		cur.ParentNotice = parentNotice
+ 		cur.PauseReason = ""
+ 		if nextState == StatePaused {
+diff --git a/internal/shedengine/status.go b/internal/shedengine/status.go
+index 889eef09d..2f9d5cd44 100644
+--- a/internal/shedengine/status.go
++++ b/internal/shedengine/status.go
+@@ -217,6 +217,9 @@ type Status struct {
+ 	// Transient is the TransientClass of the failure that put the run in StateFailed, empty on every other write.
+ 	// A status file written before the field existed decodes as empty.
+ 	Transient string `json:"transient,omitempty"`
++	// Refusal is the RefusalKind of the refusal that put the run in StateFailed, empty on every other write.
++	// A status file written before the field existed decodes as empty.
++	Refusal string `json:"refusal,omitempty"`
+ 	// ParentNotice is the one-line notice an awaiting producer handed for the run's parent, empty on every other write.
+ 	// A status file written before the field existed decodes as empty.
+ 	ParentNotice string `json:"parent_notice,omitempty"`
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index 26a495b95..02cfc5979 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -142,6 +142,12 @@ const StartDriverBusyKind = "driver_busy"
+ // Batten's InnerRun row never counts it as a failed spawn.
+ const StartOwnedElsewhereKind = "owned_elsewhere"
+ 
++// StartPausedKind is the envelope "kind" of the `lym loom start` and `lym loom resume` refusal.
++// It is for a run a live pause covers.
++// That refusal is retryable once the pause lifts.
++// It is exported so batten's InnerRun row marks the refusal by this one declared value, not by its message text.
++const StartPausedKind = "paused"
++
+ // ResumeReportFileName is the filename of the resume-report file, whose path ResumeReport returns.
+ // The file holds the park marker's content on its first line.
+ // On its second line it holds the stop-report path the resume branch picked for that park.
