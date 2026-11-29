@@ -787,7 +787,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nIn the run of `test-git-hermetic-network`, Code-Review round 1 findings F1 and F2:\nthe hermetic test environment sets `GIT_ALLOW_PROTOCOL` to `file:ext:http`, not `file` alone,\nbecause `ext::` origins and the refused loopback origins at `http://127.0.0.1:1` need it.\nSo a test git command still connects to a plain `http://` origin on any host.\n\n## Idea\n\nAllow `file` only, and give the `ext::` and loopback-http tests a way to widen the list for their own git commands.\n`gitexec.childEnv` copies `os.Environ()`, and several of those tests run in parallel, so `t.Setenv` cannot do it; a per-command seam is needed.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-28T17:49:20Z",
       "revised": "2026-11-29T06:16:03Z",
       "profile": "light"
