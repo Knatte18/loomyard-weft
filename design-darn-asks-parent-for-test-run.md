@@ -1,6 +1,6 @@
 # darn writer asks its parent to run a reported failure test, which the orch never does
 
-`darn-asks-parent-for-test-run` · Task · bug, darn, stencil · running · Record-Write
+`darn-asks-parent-for-test-run` · Task · bug, darn, stencil · running · Darn-Write
 
 ## Seen (2026-11-29, Neve)
 
