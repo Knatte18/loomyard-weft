@@ -974,6 +974,24 @@
       "revised": "2026-11-29T10:20:12Z",
       "released": "2026-11-26T11:58:20Z",
       "profile": "light"
+    },
+    {
+      "id": 1862,
+      "handle": "E1",
+      "slug": "readme-queue-number-ready-only",
+      "title": "The board README shows a queue number only on a task that can start",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (operator, 2026-11-29)\n\nThe board README showed `q1` on `keep-landed-run-records`, a task in layer D that waits on three unlanded dependencies.\nIts place is right: a released task keeps its release order while it waits, and starts ahead of later releases once nothing holds it.\nBut a front number on a task that cannot start reads as if it starts next.\n\n## Idea\n\nShow the queue number only on a task nothing holds, and number those in start order;\nmark a waiting task with what holds it, such as `after \u003cslug\u003e`, and keep its release place out of sight.\n",
+      "created": "2026-11-29T10:22:14Z",
+      "revised": "2026-11-29T10:22:14Z"
     }
   ],
   "prime_owner": "neve",
