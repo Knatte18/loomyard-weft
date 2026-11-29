@@ -1,6 +1,6 @@
 # Bench the revised Weaver, one card per batch on Haiku, against Webster
 
-`weaver-bench-revised` · Task · research, weaver, webster
+`weaver-bench-revised` · Task · research, weaver, webster · starting · Worktree-Create
 
 Depends on: [`weaver-batch-profile`](design-weaver-batch-profile.md)
 
