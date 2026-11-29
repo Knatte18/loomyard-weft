@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-pipelined-chain-planning.md)
 
-Depends on: [`arbiter-budget-escalations-task`](design-arbiter-budget-escalations-task.md), [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md), [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md)
+Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md), [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md)
 
 ## Seen (operator, 2026-11-28)
 
