@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=d52ca25d02a064a3216edfd30e5be1ef82f3f49f2645be16916eea7576e5c2cf build=4e1ec297bfbcae28756a75237d61fcf6d02ca719 time=2026-11-28T17:19:08Z -->
+<!-- lym-stencil: sha256=b751024523bafc9ee3e8ec96947de253aa59491b9d1c146c64413c7e045588b9 build=b3a47c87926b2ad4f38d01566418405cdfe65697 time=2026-11-29T08:38:32Z -->
 
 # Webster implementer job — read your cards, implement, commit, report
 
@@ -108,7 +108,7 @@ A scratch hub is a Go test fixture over local bare repositories (`hubforge`).
 `lym fabric` refuses its mutating verbs from your strand; the refusal is the rule's owner.
 When the work itself needs a refused verb, stop and report `status: NEEDS_PARENT` naming the verb, so your parent runs it (see "A step only your parent can take" below).
 
-The card gate steps, the batch gate steps, `lym gate card-verify`, `lym loom lint-comments`, `lym loom lint-pattern` and `lym quarry resolve` are always allowed from any strand, and none of them is a fabric reference.
+The card gate steps, the batch gate steps, `lym gate card-verify`, `lym loom lint-comments`, `lym loom lint-pattern`, `lym loom lint-tiers` and `lym quarry resolve` are always allowed from any strand, and none of them is a fabric reference.
 The sandbox ban covers mutating `lym fabric` verbs only.
 
 ## The batch gate — once, after the last card

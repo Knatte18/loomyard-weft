@@ -3,7 +3,7 @@
      Its markers are required top-level {{.X}} substitutions ({{.worktree_root}}, {{.card_ids}}, {{.gate_call}}),
      and stencil.FillOptional requires each to be non-empty.
      There are no {{if}}/{{range}} conditionals in this file.
-lym-stencil: sha256=51de9394a7488f6ce20a83234f6b668f8fd1266ceeaae7f303b499ac78083da8 build=4e1ec297bfbcae28756a75237d61fcf6d02ca719 time=2026-11-28T17:19:08Z -->
+lym-stencil: sha256=11d830042b20ab03d94f1ff695d03e87f304a17a8ec6502c4ffde2bd39c365c6 build=b3a47c87926b2ad4f38d01566418405cdfe65697 time=2026-11-29T08:38:32Z -->
 
 ## The failure
 
@@ -40,7 +40,8 @@ You never run a Bash call in the background.
   - A failure of a `vet tier<N>` run: `go vet -tags tier<N> <the packages its errors name>`.
   - A `build` failure: `lym gate test --tier <N> <the package or test project its errors name>`, which runs the build first.
     The report's `build before tier<N>` line gives the `<N>`.
-  - A `lint comments` failure: `lym loom lint-comments`; a `lint pattern` failure: `lym loom lint-pattern`.
+  - A `lint comments` failure: `lym loom lint-comments`; a `lint pattern` failure: `lym loom lint-pattern`;
+    a `lint tiers` failure: `lym loom lint-tiers`.
   - A package of a nested module, one whose `go.mod` lies below the worktree root, is given relative to that module.
     Its call takes `-C <the module's worktree-relative directory>` right after `lym gate test` or `go vet`.
 - Never run the whole card gate call `{{.gate_call}}`: it runs again over your tree after you end, and that run judges the fix.
