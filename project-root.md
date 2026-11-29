@@ -17,19 +17,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T2 | **Finalize and batch gates take no inert-history carry from another tree** | [`inert-carry-exact-at-finalize`](design-inert-carry-exact-at-finalize.md) | darn · light | landing · Finalize | neve | 11h<br>3h | gate |
 | T4 | **Bench the revised Weaver, one card per batch on Haiku, against Webster**<br>• A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder | [`weaver-bench-revised`](design-weaver-bench-revised.md) | darn · docs | Darn-Write | neve | 14h<br>12h | weaver, webster |
 
-## Layer A (1)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Halt counting closes its known gaps: refused attempts, unreadable facts and double-counted identities** | [`halt-count-known-gaps`](design-halt-count-known-gaps.md) | darn · solid | T33 | 9 | 1h<br>1h | shed, loom |
+| T1 | **Halt counting closes its known gaps: refused attempts, unreadable facts and double-counted identities** | [`halt-count-known-gaps`](design-halt-count-known-gaps.md) | darn · solid |  | 9 | 1h<br>1h | shed, loom |
 
-## Layer B (1)
+## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Run watch sends one line per normal landing, not two** | [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md) | darn · light | T32 | 8 | 11h<br>3h | dobby |
 
-## Layer C (1)
+## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
