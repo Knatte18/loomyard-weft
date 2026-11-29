@@ -1,0 +1,18 @@
+verdict: hand-on
+reason: |-
+  The escalation's cause is decision, and its one decision finding, F2, is a choice the board entry and the decision record leave open.
+  F2 says the change flips the board and weft lock order from write-then-push to push-then-write, and both waits are unbounded.
+  So a long-lived process built at the review base (25108256e), running beside one built from this tree, can deadlock with it: one holds the write lock and waits on the push lock, the other holds the push lock and waits on the write lock.
+  The review proposes two fixes: (a) a code change, where the new side try-acquires the write lock after the push lock and, when that fails, releases the push lock, backs off and starts again, which PATTERN-daemon-wakeups also governs; or (b) a statement in the change description's Merge danger section that every lym process on a hub must be restarted together, with the blast radius set to hub.
+  The board entry asks only that no write lock be held across a push-lock wait or a fetch. It says nothing about running old and new builds side by side, and the decision record's Decisions section is empty with no interview, so neither picks between (a) and (b).
+  The scope closed at this first Code-Review round, so lym loom decision add refuses, and --in-scope only covers a finding the record already asks for. F2 is not one of those.
+  F2 is not wrong either. The deadlock is real for a process blocked in an unbounded lock wait, and the dobby's re-exec onto a new binary runs only between ticks, so it cannot rescue a dobby stuck in that wait.
+  Accepting is not open: the autonomy is unattended, and the ledger still lists F1 as an open BLOCKING entry, along with gating design entries F5 and F6.
+  I recorded no circling decision, so the parent can still choose whether to continue with --in-scope F2. I made no commit.
+verbs: []
+question: |-
+  Review round 1 of decision-add-no-push-wait escalated with cause decision on F2 (MEDIUM): the new push-then-write lock order can deadlock against a still-running process built at the review base, which uses write-then-push with unbounded waits. Which fix do you want?
+  (a) Make the new side unable to deadlock: in pullLocked (internal/fabricengine/bolt.go) and lockWeftForReplay (internal/fabricengine/pull.go), take the write lock with lock.TryAcquireWriteLock after the push lock. When it is held, release the push lock, back off, waking at most once a second, and start again. This is a code change for the next round's fixer, so it needs `lym loom circling continue decision-add-no-push-wait --in-scope F2`, or a board note for a new task if you judge it outside this task's scope.
+  (b) Accept the window: the next round states in _lym/landing/summary.md's Merge danger section that every lym process on a hub must be restarted together, and sets the blast radius to hub.
+  My recommendation is (a). It is the reading closest to the operator's idea that no verb waits on a lock held by a pusher or puller, and nothing in the hub makes every process restart together, since the dobby re-execs only between ticks.
+  Whichever you choose, the segment can only continue for now. The round-1 fixer already committed fixes for F1 and F5 (61f17e776), F6 to F8 (b8bfe2993) and its self-check findings (a6c16947e), and added a Timings section to the summary for F3 and F4. But the ledger still lists F1 as open BLOCKING, so under unattended the accept verb refuses until round 2 re-judges it.
