@@ -31,4 +31,6 @@ It shares its home with the stop settling that project `self-healing-autonomy` b
 
 - Whether this is lym code (dobby or a new module) or an orch procedure.
 - What the second level never starts on its own; likely raddle splits, projects, features, and darn solid or wide.
-- How the scope levels combine with `beam.autonomy`'s levels from `self-healing-autonomy`.
+- How the scope levels combine with `beam.autonomy`'s levels `true` and `unattended`.
+  The orch role (`contracts/orchrole/role-autonomy.md`) has both file a bug or a scope change without starting it as a task;
+  its one promotion of new work is a Sketch to its raddle run, whose split still waits for the operator.
