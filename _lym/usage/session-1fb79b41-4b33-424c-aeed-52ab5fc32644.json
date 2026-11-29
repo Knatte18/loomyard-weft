@@ -1,0 +1,14 @@
+{
+  "session_id": "1fb79b41-4b33-424c-aeed-52ab5fc32644",
+  "row": "Webster",
+  "role": "weaver",
+  "model": "claude-haiku-5-5",
+  "engine": "claude",
+  "input_tokens": 52,
+  "cache_write_tokens": 165839,
+  "cache_read_tokens": 3104162,
+  "output_tokens": 56955,
+  "cost_usd": 0.355011315,
+  "started": "2026-11-29T08:16:24Z",
+  "ended": "2026-11-29T08:30:24Z"
+}
