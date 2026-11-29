@@ -1,10 +1,10 @@
 # Card 4 — takeover-shed-cut
 
 **Create:**
-- `plan:internal/shedengine_test#TestRejectedRecordsPush_ReadsTheTakeover` -> `func TestRejectedRecordsPush_ReadsTheTakeover(t *testing.T)`
-- `plan:internal/shedengine_test#TestOriginParentRunStatus_ReadsTheTakeover` -> `func TestOriginParentRunStatus_ReadsTheTakeover(t *testing.T)`
-- `plan:internal/shedengine_test#plantShedTakeover` -> `func plantShedTakeover(t *testing.T, h *takeoverHub, worktree, slug string, entry shedengine.Takeover) string`
-- `plan:internal/shedengine_test#pushRun` -> `func pushRun(t *testing.T, h *takeoverHub, worktree, runSlug string, here fabriclayout.MachineNames) error`
+- `internal/shedengine_test#TestRejectedRecordsPush_ReadsTheTakeover`
+- `internal/shedengine_test#TestOriginParentRunStatus_ReadsTheTakeover`
+- `internal/shedengine_test#plantShedTakeover`
+- `internal/shedengine_test#pushRun`
 
 **Edit:**
 - `internal/fabricengine#ReadUpstreamTakeover` -> `func ReadUpstreamTakeover(l *lymcwd.Location, weftPath, slug string) (entry fabriclayout.TakeoverEntry, found bool, err error)`
