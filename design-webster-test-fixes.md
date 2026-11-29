@@ -1,10 +1,23 @@
-# Verify failure parser loses the failing test name when gate test output interleaves packages
+# TestFailBatch builds its own git repository, and the verify parser survives interleaved output
 
-`verify-parse-interleaved` · Note · bug, webster, gate
+`webster-test-fixes` · Task · bug, webster, gate · draft
+
+## From note `failbatch-test-needs-git`
+
+### Seen
+
+In the Septim bench (2026-11-29) the tree was sent by `git archive` with no `.git`, and `TestFailBatch` in `internal/websterengine`, a tier0 test, failed there.
+The farm design in `remote-gate-farm` sends trees with no git checkout, so every tier would fail this test there.
+
+### Idea
+
+Make the test build the git repository it needs in its own temp directory, instead of reading the checkout it runs in.
+
+## From note `verify-parse-interleaved`
 
 Imported from [issue #309](https://github.com/Knatte18/loomyard/issues/309).
 
-## What happened
+### What happened
 
 The webster verify gate ran its verify command, `lym gate test`, and the first run failed on one subtest of `internal/battencli`.
 The rerun passed.
@@ -28,7 +41,7 @@ The log did name the test. In order, with line numbers from that run's verify lo
 
 The failure report that `lym gate test` printed at the end of the same log named the package and subtest correctly.
 
-## Why it is abnormal
+### Why it is abnormal
 
 `ParseVerifyRun` in `internal/runplan/verifyparse.go` assumes that one package's output is contiguous.
 It starts a new package block at every `ok` line, so another package's `ok` line discards the `--- FAIL:` headers
@@ -44,7 +57,7 @@ Effects:
   This was not observed here; it follows from the parser's logic.
 - The same parser feeds the verify-failure findings that go to a fixer.
 
-## What to do
+### What to do
 
 Take the failing identities from something that survives interleaving: the failure report `lym gate test` already prints,
 or its structured per-run results.
@@ -52,3 +65,4 @@ Alternatively, have the gate write each test binary's output as one contiguous b
 Add a parser case with another package's `ok` line between a `--- FAIL:` header and its package's `FAIL` line.
 
 Provenance: task slug `fabric-core-teardown`; note `webster-verify-triage.md`.
+
