@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "Teardown child ordering and leases (internal/fabriccore/teardownchild.go, internal/fabricengine/remoteteardown.go): is every owed and own archive tag pushed before any delete on origin, leftover tags and failed or unread steps included, is each delete leased on the right tip, and does a records store with no origin or no records tip still allow the task-branch delete?"
+  - "Remove's hand-off order (internal/fabriccore/removal.go, internal/fabricengine/remove.go): compare each exit with the base code for what runs under the teardown lock before the child hand-off (hooks, refill check, task-branch delete, failed-push clears, records-ref drop, housekeeping), local mode, a failed sibling removal, stray-path errors, returned sentinels and Mutations entries."
+  - "Behaviour kept across runRule (D2-D5): for remove, cleanup, the remote-warp sweep, prune, the owner archive, the remote leftover probes, the gone-pair settle and the detached push skip order, compare base and new code for refusal order, error and notice text, extra git reads or processes, lost re-reads under a lock, swallowed or newly fatal errors, and workspace regeneration exits."
+  - "Guards and rule placement: does every destructive action still pass destroy.go's checks against live state under the same locks, and does any rule the answer key moves for this concern (remote teardown and pending teardown included) still live in internal/fabricengine, or any core literal or decision duplicate an engine one?"
+  - "Test shrinkage (added entry 'The restructure cuts fabric's test code'): git diff --numstat over the range shows more test lines added than deleted. Measure per file and settle whether the part meets that entry, looking for rules tested at both tier0 and tier1, near-duplicate core rows and kept tests that guard no rule of their own."
+  - "Deleted and loosened tests: for each test or row removed, including any no commit message or card names (check the large deletions in internal/fabricengine *_test.go files), does the named successor hold the same assertion no looser, and does each Loosened-Check trailer name a measured cause?"
+  - "Acceptance coverage: check that the tests the criteria and cards 2-9 ask for exist and assert what their names say (tag-before-delete core row, dirty-after-snapshot refusal, exact Mutations per moved verb, one seam test per flow shape asserting the phases read, the hubforge remove outside fabric), and that expected values are independent of the code under test."
+  - "Docs and comments: do doc.go files, file comments and any PATTERN background or scan that names a moved or deleted symbol match the new code, and does PATTERN-fabric-boundary's recorder clause need the restatement D4 and D9 place with the first part whose executor records an entry?"
+---
+
+Seed focus for round 1, drawn from the decision record, the plan, the range's commit messages and its diff statistics.
