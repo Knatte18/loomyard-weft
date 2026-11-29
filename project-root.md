@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-11-29 10:22 UTC; every age below is as of then.
+Rendered 2026-11-29 10:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,19 +14,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) | darn · light | Darn-Write | neve | 1h<br>15m | webster |
+| T2 | **A recovered stuck batch keeps the first attempt renames in its persisted digest** | [`recovered-digest-keeps-renames`](design-recovered-digest-keeps-renames.md) | darn · light | Darn-Write | neve | 1h<br>16m | webster |
 | T4 | **Bench the revised Weaver, one card per batch on Haiku, against Webster**<br>• A new bench once Weaver names its own batch profile and runs one card per batch on a Haiku-led ladder | [`weaver-bench-revised`](design-weaver-bench-revised.md) | darn · docs | Darn-Write | neve | 15h<br>12h | weaver, webster |
 
 ## Ready (6)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A placement child under next never settles its window, which stays where KWin opened it** | [`place-window-child-never-settles`](design-place-window-child-never-settles.md) | darn · light |  | 1 | 3m<br>2m | termwindow, desktop |
-| T6 | **Remote teardown tests: a true doc comment and a pinned transport error chain** | [`remote-teardown-test-gaps`](design-remote-teardown-test-gaps.md) | darn · light |  | 9 | 1h<br>13m | fabric, testkit |
-| T8 | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) | darn · light |  | 10 | 16h<br>13m | testkit, termwindow |
-| T9 | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) | motif |  | 11 | 16h<br>13m | testkit |
-| T10 | **Study: which hub and beam settings the Bolt README should show** | [`bolt-readme-settings-study`](design-bolt-readme-settings-study.md) | darn · docs |  | 12 | 6m<br>6m | board, config |
-| T12 | **Bring the repository README up to date and add a module layering figure** | [`readme-refresh-module-layers`](design-readme-refresh-module-layers.md) | darn · docs |  | 13 | 6m<br>6m | docs |
+| T1 | **A placement child under next never settles its window, which stays where KWin opened it** | [`place-window-child-never-settles`](design-place-window-child-never-settles.md) | darn · light |  | 1 | 4m<br>3m | termwindow, desktop |
+| T6 | **Remote teardown tests: a true doc comment and a pinned transport error chain** | [`remote-teardown-test-gaps`](design-remote-teardown-test-gaps.md) | darn · light |  | 9 | 1h<br>14m | fabric, testkit |
+| T8 | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) | darn · light |  | 10 | 16h<br>14m | testkit, termwindow |
+| T9 | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md) | motif |  | 11 | 16h<br>14m | testkit |
+| T10 | **Study: which hub and beam settings the Bolt README should show** | [`bolt-readme-settings-study`](design-bolt-readme-settings-study.md) | darn · docs |  | 12 | 7m<br>7m | board, config |
+| T12 | **Bring the repository README up to date and add a module layering figure** | [`readme-refresh-module-layers`](design-readme-refresh-module-layers.md) | darn · docs |  | 13 | 7m<br>7m | docs |
 
 ## Layer A (1)
 
@@ -51,7 +51,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **The board README shows a queue number only on a task that can start** | [`readme-queue-number-ready-only`](design-readme-queue-number-ready-only.md) |  | 0m<br>0m | board |
+| E1 |  | **The board README shows a queue number only on a task that can start** | [`readme-queue-number-ready-only`](design-readme-queue-number-ready-only.md) |  | 1m<br>1m | board |
 | E3 |  | **Weaver runs independent one-card batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) | T4 | 12h<br>12h | weaver |
 | E4 |  | **Record the first ghrec GitHub scenario and move the PR-Review mail test onto it** | [`ghrec-first-recording`](design-ghrec-first-recording.md) |  | 3h<br>3h | testkit, landing |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 22h<br>19h | weaver, shed |
