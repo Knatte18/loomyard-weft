@@ -1,0 +1,554 @@
+diff --git a/internal/battencli/catchup_integration_test.go b/internal/battencli/catchup_integration_test.go
+index e6650bb82..a3de6314c 100644
+--- a/internal/battencli/catchup_integration_test.go
++++ b/internal/battencli/catchup_integration_test.go
+@@ -95,6 +95,7 @@ func TestHubCatchUp(t *testing.T) {
+ 		branch := fabriclayout.RecordsBranchName(alpha.Branch)
+ 		gitkit.CommitFile(t, h.PairRecordsSibling("alpha"), "alpha.txt", "alpha\n", "alpha transition")
+ 		tipBefore := recordsTip(t, h, branch)
++		gitkit.AllowHTTPTransport(t, h.PairRecordsSibling("alpha"))
+ 		gitkit.Git(t, h.PairRecordsSibling("alpha"), "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 
+ 		report, err := catchUpOver(h, "alpha")
+diff --git a/internal/battencli/catchuppush_integration_test.go b/internal/battencli/catchuppush_integration_test.go
+index 673c35ef3..f17fd89b4 100644
+--- a/internal/battencli/catchuppush_integration_test.go
++++ b/internal/battencli/catchuppush_integration_test.go
+@@ -111,6 +111,7 @@ func TestPushOwedForCatchUp(t *testing.T) {
+ 		gitkit.CommitFile(t, records, "prime.txt", "prime\n", "prime transition")
+ 		head := gitkit.CommitFile(t, f.h.PairRecordsSibling("alpha"), "alpha.txt", "alpha\n", "alpha transition")
+ 		url := gitkit.Git(t, records, "remote", "get-url", "origin")
++		gitkit.AllowHTTPTransport(t, records)
+ 		gitkit.Git(t, records, "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 		// The pair's records worktree shares the prime's remote config, so origin returns once the prime is handed over.
+ 		f.onStart = func(target runpusher.Target) {
+diff --git a/internal/battencli/landpull_integration_test.go b/internal/battencli/landpull_integration_test.go
+index 2f78b2dd1..f3f5d939b 100644
+--- a/internal/battencli/landpull_integration_test.go
++++ b/internal/battencli/landpull_integration_test.go
+@@ -71,6 +71,7 @@ func TestLandDeps_PullWithAnOwedLandingPush(t *testing.T) {
+ 				gitkit.Git(t, clone, "push", "-q")
+ 			}
+ 			if tt.unreachable {
++				gitkit.AllowHTTPTransport(t, prime)
+ 				gitkit.Git(t, prime, "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 			}
+ 
+diff --git a/internal/battencli/readopt_integration_test.go b/internal/battencli/readopt_integration_test.go
+index e2651fa62..cd1d9d92c 100644
+--- a/internal/battencli/readopt_integration_test.go
++++ b/internal/battencli/readopt_integration_test.go
+@@ -287,6 +287,7 @@ func TestBattenIntegration_GoneTaskWorktree(t *testing.T) {
+ 		originURLs := make([]string, len(repos))
+ 		for i, repo := range repos {
+ 			originURLs[i] = gitkit.Git(t, repo, "remote", "get-url", "origin")
++			gitkit.AllowHTTPTransport(t, repo)
+ 			gitkit.Git(t, repo, "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 		}
+ 		var sleeps int
+diff --git a/internal/boardengine/holdwrite_integration_test.go b/internal/boardengine/holdwrite_integration_test.go
+index c2fdf432e..6495e461a 100644
+--- a/internal/boardengine/holdwrite_integration_test.go
++++ b/internal/boardengine/holdwrite_integration_test.go
+@@ -288,6 +288,7 @@ func TestWriteAdopt(t *testing.T) {
+ 	t.Run("UnreachableOriginIsErrOwnerOriginUnreachable", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newOwnerFixture(t, "neve")
++		gitkit.AllowHTTPTransport(t, f.boardDir)
+ 		gitkit.Git(t, f.boardDir, "remote", "set-url", "origin", unreachableOrigin)
+ 
+ 		if _, err := WriteAdopt(f.boardDir, adopt(here, "beamer")); !errors.Is(err, ErrOwnerOriginUnreachable) {
+diff --git a/internal/boardengine/ownerset_integration_test.go b/internal/boardengine/ownerset_integration_test.go
+index bc9c9911a..f3a1cec15 100644
+--- a/internal/boardengine/ownerset_integration_test.go
++++ b/internal/boardengine/ownerset_integration_test.go
+@@ -337,6 +337,7 @@ func TestSetOwners(t *testing.T) {
+ 		{
+ 			name: "UnreachableOriginAtPull",
+ 			setup: func(t *testing.T, f *ownerFixture) func() {
++				gitkit.AllowHTTPTransport(t, f.boardDir)
+ 				gitkit.Git(t, f.boardDir, "remote", "set-url", "origin", unreachableOrigin)
+ 				return nil
+ 			},
+@@ -346,6 +347,7 @@ func TestSetOwners(t *testing.T) {
+ 		{
+ 			name: "TransportFailureAtPush",
+ 			setup: func(t *testing.T, f *ownerFixture) func() {
++				gitkit.AllowHTTPTransport(t, f.boardDir)
+ 				return func() { gitkit.Git(t, f.boardDir, "remote", "set-url", "origin", unreachableOrigin) }
+ 			},
+ 			machine:     "neve",
+diff --git a/internal/boardengine/pushreplay_integration_test.go b/internal/boardengine/pushreplay_integration_test.go
+index 180938062..63d3496e8 100644
+--- a/internal/boardengine/pushreplay_integration_test.go
++++ b/internal/boardengine/pushreplay_integration_test.go
+@@ -306,6 +306,7 @@ func TestPush_BoardReplay(t *testing.T) {
+ 			h, p := newPair(t, "restorepair")
+ 			realURL := gitkit.Git(t, p.records, "remote", "get-url", "origin")
+ 			gitkit.CommitFile(t, p.records, "local.txt", "local\n", "local")
++			gitkit.AllowHTTPTransport(t, p.records)
+ 			gitkit.Git(t, p.records, "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 			sleeps := 0
+ 			backoff := func(time.Duration) {
+diff --git a/internal/boardengine/statuspushed_integration_test.go b/internal/boardengine/statuspushed_integration_test.go
+index 2d623df6d..616914a40 100644
+--- a/internal/boardengine/statuspushed_integration_test.go
++++ b/internal/boardengine/statuspushed_integration_test.go
+@@ -87,6 +87,7 @@ func TestBoard_SetStatusPushed(t *testing.T) {
+ 		{
+ 			name: "UnreachablePushKeepsTheCommitLocal",
+ 			setup: func(t *testing.T, f *ownerFixture) {
++				gitkit.AllowHTTPTransport(t, f.boardDir)
+ 				gitkit.Git(t, f.boardDir, "remote", "set-url", "--push", "origin", unreachableOrigin)
+ 			},
+ 			wantErr:     ErrOwnerOriginUnreachable,
+diff --git a/internal/cleanupcli/cleanup_integration_test.go b/internal/cleanupcli/cleanup_integration_test.go
+index 9c07d7f77..d136cd934 100644
+--- a/internal/cleanupcli/cleanup_integration_test.go
++++ b/internal/cleanupcli/cleanup_integration_test.go
+@@ -285,6 +285,7 @@ func TestCleanupVerb_RefusesOutsideThePrimeThenListsAndThenRemovesEverySeededLef
+ 	restoreOrigin()
+ 
+ 	// A refused origin is unreachable: both modes warn and run the segments, and --apply removes every leftover.
++	gitkit.AllowHTTPTransport(t, recordsRepo)
+ 	restoreOrigin = setOrigin(t, recordsRepo, "http://127.0.0.1:1/x")
+ 	unreachableDry, code := run(h.PrimeWorktree())
+ 	if warning, _ := unreachableDry.Raw["warning"].(string); !unreachableDry.OK || code != 0 || !strings.Contains(warning, "unreachable") || len(requireList(t, unreachableDry, "segments")) == 0 {
+diff --git a/internal/fabricengine/add_remoteleftover_integration_test.go b/internal/fabricengine/add_remoteleftover_integration_test.go
+index f77a5a93a..c78a7dc48 100644
+--- a/internal/fabricengine/add_remoteleftover_integration_test.go
++++ b/internal/fabricengine/add_remoteleftover_integration_test.go
+@@ -118,6 +118,7 @@ func TestAdd_RetriesOriginProbesThatFailInTransit(t *testing.T) {
+ 			urls := map[string]string{}
+ 			for _, store := range stores {
+ 				urls[store] = strings.TrimSpace(gitkit.Git(t, store, "config", "--get", "remote.origin.url"))
++				gitkit.AllowHTTPTransport(t, store)
+ 				gitkit.Git(t, store, "remote", "set-url", "origin", brokenURL)
+ 			}
+ 
+diff --git a/internal/fabricengine/executor_test.go b/internal/fabricengine/executor_test.go
+index 4bffd4673..5ece5d104 100644
+--- a/internal/fabricengine/executor_test.go
++++ b/internal/fabricengine/executor_test.go
+@@ -24,7 +24,7 @@ import (
+ // provokedTransportError returns git's error for a listing of an origin that refuses the connection.
+ func provokedTransportError(t *testing.T) error {
+ 	t.Helper()
+-	_, err := gitexec.Run([]string{"ls-remote", "http://127.0.0.1:1/unreachable.git"}, t.TempDir())
++	_, err := gitexec.Run([]string{"-c", "protocol.http.allow=always", "ls-remote", "http://127.0.0.1:1/unreachable.git"}, t.TempDir())
+ 	if err == nil {
+ 		t.Fatal("ls-remote of an unreachable origin succeeded; want an error")
+ 	}
+diff --git a/internal/fabricengine/landing_integration_test.go b/internal/fabricengine/landing_integration_test.go
+index fe1990630..9e38dd5cb 100644
+--- a/internal/fabricengine/landing_integration_test.go
++++ b/internal/fabricengine/landing_integration_test.go
+@@ -56,6 +56,7 @@ func TestPushPrimeCodeTip(t *testing.T) {
+ 	next := landOn(t, h.PrimeWorktree(), "run-b")
+ 	originURL := gitkit.Git(t, h.PrimeWorktree(), "config", "--get", "remote.origin.url")
+ 	// git refuses this URL with `connection refused`, which reads as a transport failure.
++	gitkit.AllowHTTPTransport(t, h.PrimeWorktree())
+ 	gitkit.Git(t, h.PrimeWorktree(), "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 	if err := fabricengine.PushPrimeCodeTip(h.Location, next, opts); !fabricengine.IsPushOwed(err) {
+ 		t.Fatalf("PushPrimeCodeTip() over an unreachable origin = %v; want an owed push", err)
+diff --git a/internal/fabricengine/originreconcile_integration_test.go b/internal/fabricengine/originreconcile_integration_test.go
+index ed4731c52..e5810d71f 100644
+--- a/internal/fabricengine/originreconcile_integration_test.go
++++ b/internal/fabricengine/originreconcile_integration_test.go
+@@ -327,6 +327,7 @@ func TestReconcileOrigin_Judge(t *testing.T) {
+ 		} {
+ 			hub := newOriginHub(t)
+ 			if row.breakURL != "" {
++				gitkit.AllowHTTPTransport(t, hub.PrimeRecords())
+ 				gitkit.Git(t, hub.PrimeRecords(), "remote", "set-url", "origin", row.breakURL)
+ 			}
+ 			lockPaths := remoteRefsLockPaths(t, hub)
+@@ -381,6 +382,7 @@ func TestReconcileOrigin_Judge(t *testing.T) {
+ 	t.Run("A records origin that refuses the connection reports unreachable, and a retry restores it", func(t *testing.T) {
+ 		hub := newOriginHub(t)
+ 		realURL := gitkit.Git(t, hub.PrimeRecords(), "remote", "get-url", "origin")
++		gitkit.AllowHTTPTransport(t, hub.PrimeRecords())
+ 		refuse := func() { gitkit.Git(t, hub.PrimeRecords(), "remote", "set-url", "origin", "http://127.0.0.1:1/x") }
+ 		restore := func() { gitkit.Git(t, hub.PrimeRecords(), "remote", "set-url", "origin", realURL) }
+ 
+diff --git a/internal/fabricengine/pushanchored_integration_test.go b/internal/fabricengine/pushanchored_integration_test.go
+index d2e266d00..df7331c7f 100644
+--- a/internal/fabricengine/pushanchored_integration_test.go
++++ b/internal/fabricengine/pushanchored_integration_test.go
+@@ -661,6 +661,7 @@ func TestPushPairAnchored_PushesBothSidesRetriesAndReportsEachSide(t *testing.T)
+ 	for _, tt := range owedRows {
+ 		t.Run("PrimeRecordsPushOwed_"+tt.name, func(t *testing.T) {
+ 			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			gitkit.AllowHTTPTransport(t, h.PrimeRecords())
+ 			installRecordsCommitHook(t, h, !tt.everyPush, tt.afterCommit)
+ 			gitkit.CommitFile(t, h.PrimeRecords(), "records-file.txt", "records change", "records change")
+ 			sleeps := 0
+diff --git a/internal/fabricengine/pushclasses_integration_test.go b/internal/fabricengine/pushclasses_integration_test.go
+index 9fc9e9680..11bc9ca82 100644
+--- a/internal/fabricengine/pushclasses_integration_test.go
++++ b/internal/fabricengine/pushclasses_integration_test.go
+@@ -487,6 +487,7 @@ func TestPushFailureClasses(t *testing.T) {
+ 	t.Run("APushToAnUnreachableOriginWritesATransportRecordAfterTheBackoff", func(t *testing.T) {
+ 		p := newPairFixture(t, "stuckpair")
+ 		gitkit.CommitFile(t, p.weftPath, "local.txt", "local\n", "local")
++		gitkit.AllowHTTPTransport(t, p.weftPath)
+ 		gitkit.Git(t, p.weftPath, "remote", "set-url", "origin", refusedOriginURL)
+ 		sleeps := 0
+ 
+diff --git a/internal/fabricengine/remove_localmode_integration_test.go b/internal/fabricengine/remove_localmode_integration_test.go
+index 43ed18c5f..45ab96c33 100644
+--- a/internal/fabricengine/remove_localmode_integration_test.go
++++ b/internal/fabricengine/remove_localmode_integration_test.go
+@@ -262,6 +262,7 @@ func TestRemoveLocal(t *testing.T) {
+ 		h := newLocalModePair(t, slug)
+ 		gitkit.MustRun(t, h.PrimeRecords(), "git", "worktree", "remove", "--force", h.PairRecordsSibling(slug))
+ 		gitkit.MustRun(t, h.PrimeRecords(), "git", "branch", "-D", fabriclayout.RecordsBranchName(slug))
++		gitkit.AllowHTTPTransport(t, h.PrimeRecords())
+ 		gitkit.MustRun(t, h.PrimeRecords(), "git", "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 
+ 		res, err := h.Topology.RemoveLocal(h.Location, slug, false)
+diff --git a/internal/fabricengine/spawn_status_integration_test.go b/internal/fabricengine/spawn_status_integration_test.go
+index 021ad6823..c955d1163 100644
+--- a/internal/fabricengine/spawn_status_integration_test.go
++++ b/internal/fabricengine/spawn_status_integration_test.go
+@@ -117,6 +117,7 @@ func TestSpawnStatusPush(t *testing.T) {
+ 		bin := lymbin.Build(t)
+ 		records := h.PairRecordsSibling(pairSlug)
+ 		for _, worktree := range []string{records, h.PairCodeWorktree(pairSlug)} {
++			gitkit.AllowHTTPTransport(t, worktree)
+ 			gitkit.Git(t, worktree, "remote", "set-url", "origin", refusedOriginURL)
+ 		}
+ 
+diff --git a/internal/gitexec/transport_integration_test.go b/internal/gitexec/transport_integration_test.go
+index c6b62a87f..f43d7efac 100644
+--- a/internal/gitexec/transport_integration_test.go
++++ b/internal/gitexec/transport_integration_test.go
+@@ -24,6 +24,7 @@ func TestIsTransportFailure_RealGit(t *testing.T) {
+ 		{"config", "user.email", "t@example.com"},
+ 		{"config", "user.name", "t"},
+ 		{"commit", "--allow-empty", "-m", "c"},
++		{"config", "protocol.http.allow", "always"},
+ 		{"remote", "add", "origin", "http://127.0.0.1:1/unreachable.git"},
+ 	} {
+ 		if _, err := gitexec.Run(args, dir); err != nil {
+diff --git a/internal/gitkit/doc.go b/internal/gitkit/doc.go
+index c14639ea4..a860e57fe 100644
+--- a/internal/gitkit/doc.go
++++ b/internal/gitkit/doc.go
+@@ -36,8 +36,9 @@
+ // so fixtures built by initRepo/initBareRemote and their Copy* copies are quiet by construction.
+ // Layer B (HermeticGitEnv, hermetic.go) is a process-wide override a package's TestMain calls before m.Run().
+ // It covers git spawned by raw `git init`/`git clone` inside tests, and any child process the test binary launches.
+-// It also refuses the https and ssh transports and every credential prompt git or an askpass helper makes,
+-// so a test that wires a real push to an https or ssh origin fails at once instead of opening a credential dialog.
++// It also lets git use only the file transport and refuses every credential prompt git or an askpass helper makes,
++// so a test that wires a real push to a network origin fails at once, with no connection and no credential dialog.
++// AllowHTTPTransport widens the transports for one repository.
+ // The variables reach every `lym` child a test runs through lymbin.Run.
+ // See PATTERN-test-isolation for the machine-enforced half of this contract.
+ package gitkit
+diff --git a/internal/gitkit/gitkit.go b/internal/gitkit/gitkit.go
+index eab03bf63..52f5e38ef 100644
+--- a/internal/gitkit/gitkit.go
++++ b/internal/gitkit/gitkit.go
+@@ -69,6 +69,16 @@ func Git(tb testing.TB, dir string, args ...string) string {
+ 	return strings.TrimSpace(out)
+ }
+ 
++// AllowHTTPTransport lets every git command in the repository holding dir use the http transport.
++// The hermetic git environment otherwise refuses that transport.
++// A test calls it before it points an origin of that repository at a refused loopback http port.
++// git then reports the refused connection rather than the refused transport.
++// The key lands in the repository's shared config, so it reaches every worktree of that repository.
++func AllowHTTPTransport(tb testing.TB, dir string) {
++	tb.Helper()
++	Git(tb, dir, "config", "protocol.http.allow", "always")
++}
++
+ // gitExit runs `git <args>` in dir and returns its stdout and exit code.
+ // A non-zero exit is reported through the code, not err; err is set only when git could not be run.
+ func gitExit(dir string, args ...string) (stdout string, code int, err error) {
+diff --git a/internal/gitkit/gitkit_test.go b/internal/gitkit/gitkit_test.go
+index 57be913e2..7186b9a40 100644
+--- a/internal/gitkit/gitkit_test.go
++++ b/internal/gitkit/gitkit_test.go
+@@ -60,15 +60,20 @@ func TestHermeticGitEnv_QuietAndPinned(t *testing.T) {
+ 	}
+ }
+ 
+-// TestHermeticGitEnv_RefusesHostedOriginsAndPrompts verifies two properties of the test binary's git environment.
+-// The transport and prompt variables hold their hermetic values, and git refuses an https origin before it connects.
++// inheritedOverridesEnv marks the re-executed test binary that inherits transport overrides from its parent.
++const inheritedOverridesEnv = "GITKIT_INHERITED_OVERRIDES_HELPER"
++
++// TestHermeticGitEnv_AllowsOnlyTheFileTransportAndNoPrompts verifies the test binary's git transports and prompts.
++// The prompt variables hold their hermetic values, and no inherited GIT_ALLOW_PROTOCOL overrides the transport keys.
++// git refuses an https and a plain http origin before it connects.
++// In a repository AllowHTTPTransport widened, git reaches a refused loopback http port.
++// A test binary that inherits transport overrides clears them and keeps the other entries of a GIT_CONFIG_COUNT list.
+ // The environment is checked first, so an environment that still allows a prompt fails before git reaches GitHub.
+-func TestHermeticGitEnv_RefusesHostedOriginsAndPrompts(t *testing.T) {
++func TestHermeticGitEnv_AllowsOnlyTheFileTransportAndNoPrompts(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+ 	for name, want := range map[string]string{
+-		"GIT_ALLOW_PROTOCOL":  "file:ext:http",
+ 		"GIT_TERMINAL_PROMPT": "0",
+ 		"GIT_ASKPASS":         "",
+ 		"SSH_ASKPASS":         "",
+@@ -77,13 +82,67 @@ func TestHermeticGitEnv_RefusesHostedOriginsAndPrompts(t *testing.T) {
+ 			t.Fatalf("os.LookupEnv(%q) = %q, %v; want %q, true", name, got, set, want)
+ 		}
+ 	}
++	if got, set := os.LookupEnv("GIT_ALLOW_PROTOCOL"); set {
++		t.Fatalf("os.LookupEnv(%q) = %q, true; want it unset", "GIT_ALLOW_PROTOCOL", got)
++	}
++	if os.Getenv(inheritedOverridesEnv) != "" {
++		output, err := exec.Command("git", "config", "--get", "gitkit.kept").CombinedOutput()
++		if err != nil || strings.TrimSpace(string(output)) != "yes" {
++			t.Errorf("git config --get gitkit.kept = %v, %q; want %q", err, output, "yes")
++		}
++	}
+ 
+-	cmd := exec.Command("git", "ls-remote", "https://github.com/example/unreachable.git")
+-	cmd.Dir = t.TempDir()
+-	output, err := cmd.CombinedOutput()
+-	if err == nil || !strings.Contains(string(output), "transport 'https' not allowed") {
+-		t.Errorf("git ls-remote over https = %v, %q; want the transport refused", err, output)
++	tests := []struct {
++		name    string
++		url     string
++		widened bool
++		// want is a phrase of git's lower-cased output.
++		want string
++	}{
++		{"HTTPSIsRefused", "https://github.com/example/unreachable.git", false, "transport 'https' not allowed"},
++		{"HTTPIsRefused", "http://127.0.0.1:1/x", false, "transport 'http' not allowed"},
++		{"WidenedHTTPReachesTheRefusedPort", "http://127.0.0.1:1/x", true, "failed to connect to 127.0.0.1 port 1"},
+ 	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			if tt.widened {
++				MustRun(t, dir, "git", "init")
++				AllowHTTPTransport(t, dir)
++			}
++
++			cmd := exec.Command("git", "ls-remote", tt.url)
++			cmd.Dir = dir
++			output, err := cmd.CombinedOutput()
++			if err == nil || !strings.Contains(strings.ToLower(string(output)), tt.want) {
++				t.Errorf("git ls-remote %s = %v, %q; want a failure naming %q", tt.url, err, output, tt.want)
++			}
++		})
++	}
++
++	// The helper's -test.run filter selects HTTPIsRefused alone, so it never re-executes again.
++	parentName := t.Name()
++	t.Run("InheritedOverridesAreCleared", func(t *testing.T) {
++		t.Parallel()
++
++		cmd := exec.Command(os.Args[0], "-test.run=^"+parentName+"$/^HTTPIsRefused$", "-test.v")
++		cmd.Env = append(os.Environ(),
++			inheritedOverridesEnv+"=1",
++			"GIT_ALLOW_PROTOCOL=file:http",
++			"GIT_CONFIG_PARAMETERS='protocol.allow'='always'",
++			"GIT_CONFIG_COUNT=2",
++			"GIT_CONFIG_KEY_0=protocol.http.allow",
++			"GIT_CONFIG_VALUE_0=always",
++			"GIT_CONFIG_KEY_1=gitkit.kept",
++			"GIT_CONFIG_VALUE_1=yes",
++		)
++		output, err := cmd.CombinedOutput()
++		// A filter that matched no row would exit 0 too, so the row's own pass line is required.
++		if err != nil || !strings.Contains(string(output), "--- PASS: "+parentName+"/HTTPIsRefused") {
++			t.Errorf("helper = %v; want HTTPIsRefused to pass; output:\n%s", err, output)
++		}
++	})
+ }
+ 
+ // TestCopiedRepoScenario drives one CopyRepo fixture through the fixture and query helpers.
+diff --git a/internal/gitkit/hermetic.go b/internal/gitkit/hermetic.go
+index fd27ae64e..5dcb14d3c 100644
+--- a/internal/gitkit/hermetic.go
++++ b/internal/gitkit/hermetic.go
+@@ -1,11 +1,15 @@
+ // hermetic.go implements Layer B of the two-layer hermetic git mechanism: a process-wide override.
+ // Every git spawned by a test process ignores the operator's global and system git config.
+-// It also refuses the https, ssh and git transports and stops git prompting for credentials.
++// It also lets git use only the file transport and stops git prompting for credentials.
+ 
+ package gitkit
+ 
+ import (
++	"errors"
++	"fmt"
+ 	"os"
++	"strconv"
++	"strings"
+ 	"sync"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+@@ -17,8 +21,8 @@ var hermeticGitEnvOnce sync.Once
+ 
+ // HermeticGitEnv makes every git process spawned by this test binary ignore the operator's global and system git config.
+ // It replaces that config with a neutral one.
+-// It also refuses the https and ssh transports and every credential prompt git or an askpass helper makes,
+-// so a git that reaches for an https or ssh origin fails at once instead of hanging on a dialog.
++// It also lets git use only the file transport and refuses every credential prompt git or an askpass helper makes,
++// so a git that reaches for a network origin fails at once instead of connecting or hanging on a dialog.
+ // Call it as the first line of TestMain, before m.Run().
+ // The neutral config file lives in the process run directory of internal/lymtemp.
+ // tmuxkit.Main removes that directory after the run.
+@@ -41,7 +45,11 @@ func HermeticGitEnv() {
+ 			"\tauto = false\n" +
+ 			"[gc]\n" +
+ 			"\tauto = 0\n" +
+-			"\tautoDetach = false\n"
++			"\tautoDetach = false\n" +
++			"[protocol]\n" +
++			"\tallow = never\n" +
++			"[protocol \"file\"]\n" +
++			"\tallow = always\n"
+ 
+ 		// Errors here are unrecoverable setup failures: panic rather than thread an error return through every TestMain.
+ 		f, err := lymtemp.CreateTemp("gitkit-gitconfig-*")
+@@ -65,17 +73,23 @@ func HermeticGitEnv() {
+ 			panic(err)
+ 		}
+ 
+-		// A test runs unattended, so git must neither use a hosted origin's https or ssh nor ask anyone for credentials.
+-		// GIT_ALLOW_PROTOCOL refuses https and ssh, the transports of a hosted origin, before git connects,
+-		// and it overrides every protocol.<name>.allow setting.
+-		// It keeps the file transport.
+-		// It also keeps ext, for tests that script an origin's answer.
+-		// It keeps http, for tests that point origin at a refused loopback port.
++		// A test runs unattended, so git must reach no network origin and ask nobody for credentials.
++		// The neutral config's protocol keys let git use the file transport alone, refusing every other before it connects.
++		// A test widens them for its own git only.
++		// It sets protocol.<name>.allow in one repository's config, or passes it through `git -c` on one command.
++		// GIT_ALLOW_PROTOCOL is unset, since a value inherited from the operator overrides every protocol.<name>.allow key.
++		// An inherited GIT_CONFIG_PARAMETERS or GIT_CONFIG_COUNT list is command-scope config and outranks those keys.
++		// So the former is unset, and the latter loses its protocol entries and keeps the rest.
+ 		// GIT_TERMINAL_PROMPT=0 stops git prompting on the terminal.
+ 		// An empty GIT_ASKPASS stops git running any askpass helper, the one SSH_ASKPASS names included;
+ 		// an empty SSH_ASKPASS stops an ssh that an ext transport starts from opening a desktop dialog.
++		if err := errors.Join(os.Unsetenv("GIT_ALLOW_PROTOCOL"), os.Unsetenv("GIT_CONFIG_PARAMETERS")); err != nil {
++			panic(err)
++		}
++		if err := dropProtocolKeysFromConfigEnvList(); err != nil {
++			panic(err)
++		}
+ 		promptlessTransportEnv := [][2]string{
+-			{"GIT_ALLOW_PROTOCOL", "file:ext:http"},
+ 			{"GIT_TERMINAL_PROMPT", "0"},
+ 			{"GIT_ASKPASS", ""},
+ 			{"SSH_ASKPASS", ""},
+@@ -87,3 +101,35 @@ func HermeticGitEnv() {
+ 		}
+ 	})
+ }
++
++// dropProtocolKeysFromConfigEnvList removes every protocol.* entry from the process's GIT_CONFIG_COUNT list.
++// It renumbers the entries it keeps, since git reads the list as an unbroken run of indexes.
++// An absent or non-numeric count is left as it is.
++func dropProtocolKeysFromConfigEnvList() error {
++	count, err := strconv.Atoi(os.Getenv("GIT_CONFIG_COUNT"))
++	if err != nil {
++		return nil
++	}
++
++	var kept [][2]string
++	for i := range count {
++		keyName, valueName := fmt.Sprintf("GIT_CONFIG_KEY_%d", i), fmt.Sprintf("GIT_CONFIG_VALUE_%d", i)
++		key, value := os.Getenv(keyName), os.Getenv(valueName)
++		if !strings.HasPrefix(strings.ToLower(key), "protocol.") {
++			kept = append(kept, [2]string{key, value})
++		}
++		if err := errors.Join(os.Unsetenv(keyName), os.Unsetenv(valueName)); err != nil {
++			return err
++		}
++	}
++
++	for i, entry := range kept {
++		if err := errors.Join(
++			os.Setenv(fmt.Sprintf("GIT_CONFIG_KEY_%d", i), entry[0]),
++			os.Setenv(fmt.Sprintf("GIT_CONFIG_VALUE_%d", i), entry[1]),
++		); err != nil {
++			return err
++		}
++	}
++	return os.Setenv("GIT_CONFIG_COUNT", strconv.Itoa(len(kept)))
++}
+diff --git a/internal/loomcli/landlocally_integration_test.go b/internal/loomcli/landlocally_integration_test.go
+index 2798ecddf..0b53d8467 100644
+--- a/internal/loomcli/landlocally_integration_test.go
++++ b/internal/loomcli/landlocally_integration_test.go
+@@ -156,6 +156,7 @@ func TestLandingDeps_LocalLanding(t *testing.T) {
+ 		for i, repo := range repos {
+ 			urls[i] = strings.TrimSpace(gitkit.Git(t, repo, "config", "--get", "remote.origin.url"))
+ 			// A refused connection reads as unreachable, where a missing directory reads as a broken remote.
++			gitkit.AllowHTTPTransport(t, repo)
+ 			gitkit.Git(t, repo, "remote", "set-url", "origin", "http://127.0.0.1:1/x.git")
+ 		}
+ 
+diff --git a/internal/loomcli/ownercheck_integration_test.go b/internal/loomcli/ownercheck_integration_test.go
+index b49a992a5..24531a4d2 100644
+--- a/internal/loomcli/ownercheck_integration_test.go
++++ b/internal/loomcli/ownercheck_integration_test.go
+@@ -81,6 +81,7 @@ func TestRunOwnerVerdict(t *testing.T) {
+ 			}
+ 			if tt.unreachable {
+ 				for _, repo := range []string{h.PrimeWorktree(), h.PrimeRecords()} {
++					gitkit.AllowHTTPTransport(t, repo)
+ 					gitkit.Git(t, repo, "remote", "set-url", "origin", "http://127.0.0.1:1/x.git")
+ 				}
+ 			}
+diff --git a/internal/loomcli/pusher_integration_test.go b/internal/loomcli/pusher_integration_test.go
+index d287ddf43..34016937e 100644
+--- a/internal/loomcli/pusher_integration_test.go
++++ b/internal/loomcli/pusher_integration_test.go
+@@ -132,6 +132,7 @@ func TestPusherDeps_BoardPushCommitsTheBoardWrite(t *testing.T) {
+ 	}
+ 
+ 	// git refuses this URL with `connection refused`, which reads as a transport failure.
++	gitkit.AllowHTTPTransport(t, boardDir)
+ 	gitkit.Git(t, boardDir, "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 	write("second.txt")
+ 	if err := deps.Push(); !fabricengine.IsPushOwed(err) {
+diff --git a/internal/webstercli/reset_test.go b/internal/webstercli/reset_test.go
+index 0afea034d..3708a35fe 100644
+--- a/internal/webstercli/reset_test.go
++++ b/internal/webstercli/reset_test.go
+@@ -206,6 +206,7 @@ func TestResetCmd_RecordsTheRunTransitionAtTheNewTip(t *testing.T) {
+ 			gitkit.Git(t, records, "commit", "-q", "-m", "seed the run record")
+ 			fx.cli.pushRecords = pushPairRecords(loc, loc.WorktreeName, func(time.Duration) {})
+ 			if tt.unreachable {
++				gitkit.AllowHTTPTransport(t, records)
+ 				gitkit.Git(t, records, "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 			}
+ 			if tt.syncFailsAfterCommit {
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index a04dedc63..05e63fb06 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -7,9 +7,15 @@ A test package never reaches the operator's global gitconfig or default tmux soc
+ - `TestMain` calls `gitkit.HermeticGitEnv()` before `m.Run()`, or the package is allowlisted (`internal/proc`).
+ - A package is git-spawning when a test file references a gitkit spawn, by the same definition `PATTERN-test-speed` uses.
+ - Enforced by `cmd/lym/hermeticenv_test.go`.
+-- `HermeticGitEnv` also refuses the https and ssh transports and every credential prompt git or an askpass helper makes.
++- `HermeticGitEnv` also lets git use only the file transport,
++  and it refuses every credential prompt git or an askpass helper makes.
+   It does so in every test binary whose `TestMain` calls it, which the first bullet requires of git-spawning packages:
+-  a test that wires a real push to an https or ssh origin fails at once and sets none of those variables itself.
++  a test that wires a real push to a network origin fails at once and sets none of those variables itself.
++- A test widens the transports for its own git alone, never process-wide.
++  A repository whose origin is a refused loopback http port takes `protocol.http.allow`,
++  which `gitkit.AllowHTTPTransport` sets;
++  an `ext::` origin takes `protocol.ext.allow`.
++  Either key goes in that repository's config or on one command's `git -c`.
+ 
+ ## tmux isolation
+ 
