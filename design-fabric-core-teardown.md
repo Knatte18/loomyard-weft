@@ -1,6 +1,6 @@
 # Fabric core: remove, destroy, cleanup, prune, remote teardown and pending teardown move to the core
 
-`fabric-core-teardown` · Task · enhancement, fabric, testkit, shed, landing · running · Describe
+`fabric-core-teardown` · Task · enhancement, fabric, testkit, shed, landing · landing · Finalize
 
 Decision record: [Sketch](decision-fabric-core-teardown.md)
 
