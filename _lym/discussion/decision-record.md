@@ -360,6 +360,15 @@ Rationale: D5 keeps printed text unchanged, and the path in the message is what 
 
 ## Open risks
 
+<!-- lym:carry-over Plan-Review -->
+- Plan-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/plan/round-2-review.md; fixer report: _lym/reviews/plan/round-2-fixer-report.md.
+  - handover-seam-test-never-reaches-parent (class consistency, severity BLOCKING, open in rounds 2)
+  - own-merge-rule-holds-with-nothing-to-reset (class consistency, severity BLOCKING, open in rounds 2)
+  - shed-hub-test-without-hermetic-git (class scope, severity BLOCKING, open in rounds 2)
+  - takeover-replay-drops-status-file-reread (class scope, severity BLOCKING, open in rounds 2)
+<!-- /lym:carry-over Plan-Review -->
+
 ## Acceptance criteria
 
 - Review: no file outside fabric imports `internal/fabricengine` while using only names `internal/fabriclayout` (new) holds, `internal/fabricengine` keeps no alias of a moved name, and every scan, owner map and PATTERN background naming a moved symbol names its new home (D1, D7).
