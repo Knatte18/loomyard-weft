@@ -146,6 +146,12 @@ Decision: The Discussion review's round-3 finding F37, that a producer error lea
 
 Rationale: appendHistory in internal/shedengine/run.go skips an empty outcome and StopKey in internal/shedrun/settle.go is the producer, history length and state, so the premise holds; the round-3 fix adds each part the finding's fix asked for: the identity, the narrowed nothing-count bullet, the stop record as the home of the four facts, the identity in the halt key, and the three-failure launch, second failed halt and restart criteria.
 
+### Added after Discussion (parent, 2026-11-29): Rules true today only
+
+Decision: Write D9, D13, D6 and the D7 parts true on main today: the orch relays every severe halt itself, settle: operator ones included, keyed by halt:, holds it under unattended, still files the selfreport bug for a third halt, and relays a halt with no settling action open under both levels. Drop the never-relay rule, the in-pane relay while the Slack button is off, and every mention of lym or stall posts; replace 'lym classifies no halt' with a statement that the notice settle: stamp marks the table's severe halts.
+
+Rationale: The settle: operator Slack post, the stall chase, beam.halt_chase_min and the D12 button-off warning were merged into dobby-pause-lift-resume, whose landing built only the pause lift and holds; rules that rely on them would lose severe halts. The unbuilt parts are filed as a note to restore those rules once built.
+
 ## Constraints
 
 - PATTERN-config-layers: `beam.autonomy` stays read only through `dobbyengine`'s one lookup; its booleans keep their meaning, so no reinterpretation ships (D1).
