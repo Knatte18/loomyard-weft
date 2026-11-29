@@ -1,0 +1,14 @@
+verdict: hand-on
+reason: |-
+  Cause `decision` at Code-Bouncer round 2. Round 2's review is APPROVED, the judge's verdict is CONVERGED, no BLOCKING finding is open, the live gate is not red and every input reads.
+  Its one finding is F1 (decision, MEDIUM, ledger key bench-measurements-not-made): the three before-and-after bench measurements the board entry asks for are deferred. The board note `weaver-tuning-bench` (R1, revised 14:09:30Z, before this escalation) records a "Parent decision (2026-11-29)": the measurements move out of `weaver-tuning` into that note, the task lands without them, and its reviewers do not raise them again. Deferring narrows the scope rather than widening it, so the right outcome is accept, and an accept is open under unattended autonomy with no open BLOCKING entry.
+  I ran the accept and the verb refused:
+  "loom: circling accept: a decision is already recorded for the escalated round at Code-Bouncer; way forward: the decision for this round is recorded and stays; run \"lym loom resume\" in the task worktree to resume the run".
+  _lym/reviews/code/round-2-circling-decision.md, written at 15:15:08 (after this attempt spawned at 15:14:42), already records `decision: accept`, `cause: decision`, `automatic: false`. I did not write it. It matches the outcome I would have recorded.
+  No fix was committed and no decision was recorded. The task's scope is closed, so `lym loom decision add` would refuse anyway, and the deferral is already filed as note weaver-tuning-bench.
+verbs:
+  - |-
+    lym loom circling accept weaver-tuning   (refused: a decision is already recorded for the escalated round)
+question: |-
+  Round 2 of the weaver-tuning Code-Review already has an `accept` recorded in _lym/reviews/code/round-2-circling-decision.md, written at 15:15:08 by someone other than the arbiter. It is the outcome I reached too. The only finding, F1 (the deferred bench measurements), is answered by your parent decision in note weaver-tuning-bench, and no BLOCKING finding is open.
+  Nothing is left to decide. The run is awaiting `lym loom resume` in /home/knatte/Code/loomyard-LYMHUB/weaver-tuning. Will you resume it?

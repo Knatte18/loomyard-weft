@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-29T15:14:42.19455455+01:00",
+  "deadline": "2026-11-29T15:44:42.19455455+01:00",
+  "strand_guid": "8294322bd2ae1d74272d556481cdb847",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/weaver-tuning/_lym/shed/weaver-tuning/drive-reports/drive-envelope-20261129-151441-4fd1.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/weaver-tuning/_lym/shed/weaver-tuning/drive-reports/drive-report-20261129-151441-d29f.md",
+  "snapshot": {
+    "head": "ae4ca1aaceaf14f7946f28e449deef65884843bc",
+    "branch": "weaver-tuning",
+    "dirty": {}
+  }
+}
