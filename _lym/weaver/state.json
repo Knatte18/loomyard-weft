@@ -1,0 +1,121 @@
+{
+  "runGuid": "0d8d388cba1ffde6b7508848ce533c72",
+  "planRecordsCommit": "c1e4ba846147229d9722531839f54c2266a2cf94",
+  "planFingerprint": "2624fcbf49a5df8e790611e6de89f3ccde1600b685192fdd917c54fb4018d3e8",
+  "planFileHashes": {
+    "00-overview.md": "6b6689ee50c2c21276a6cdc1ff939cc33391480803dbe37278e205d61809c3ea",
+    "01-board-view-projection.md": "a302a734e788b14109be86a05e3d6cbccd935d894e8d3e55184471d8ea5c9102",
+    "02-entry-revision-check.md": "ab9203493f39da8300de10ed0874e0872c4a1da6a4cdae5f78fe09f5a39535e6",
+    "03-viewer-page-asset.md": "41ef7fe846f20c1ad3b53f52d89af07561e9556beb3600d21b78fd323fdfff65",
+    "04-board-server-routes.md": "6fd1cf3643508e9ad5719a79706e2677db4ad2e6a400ad0711d6c4c66aa07493",
+    "05-board-server-lifecycle.md": "fcd79135eea48fddeae7d518df2cb54d281e36804fd61f0fa87878efdcadc430",
+    "06-board-serve-open-verbs.md": "ad56df7eb1f8c65548bd29fe422dd7ee295e4c80a21968e0eec6a04d54ecff29",
+    "07-vscode-tasks-and-keys.md": "26bf4ab10eb7a217ba600e0f71cf2079605cdf74e17bd622daaa8b913a1375f7",
+    "08-workspace-content-seam.md": "549c51698866b1778cfa47003e12c6aa9cffc9ad424ea272354e72bcf89b3de8",
+    "09-beam-start-workspace-task.md": "076aa1ed6e8d6d4ecb1ce3b3cbe92533c669bce7939b1a3f22ac70a721f850a2"
+  },
+  "planOverviewFrameHash": "3d06d23f0d0b8fcd5451db95184bd24e1e6d7c4559d54a8dac98daf781f2226e",
+  "partition": [
+    {
+      "cards": [
+        "01-board-view-projection"
+      ],
+      "profile": "identity"
+    },
+    {
+      "cards": [
+        "02-entry-revision-check"
+      ],
+      "profile": "identity"
+    },
+    {
+      "cards": [
+        "03-viewer-page-asset"
+      ],
+      "profile": "identity"
+    },
+    {
+      "cards": [
+        "04-board-server-routes"
+      ],
+      "profile": "identity"
+    },
+    {
+      "cards": [
+        "05-board-server-lifecycle"
+      ],
+      "profile": "identity"
+    },
+    {
+      "cards": [
+        "06-board-serve-open-verbs"
+      ],
+      "profile": "identity"
+    },
+    {
+      "cards": [
+        "07-vscode-tasks-and-keys"
+      ],
+      "profile": "identity"
+    },
+    {
+      "cards": [
+        "08-workspace-content-seam"
+      ],
+      "profile": "identity"
+    },
+    {
+      "cards": [
+        "09-beam-start-workspace-task"
+      ],
+      "profile": "identity"
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "board-view-projection",
+      "cards": [
+        "01-board-view-projection"
+      ],
+      "cardHashes": {
+        "01-board-view-projection": "a302a734e788b14109be86a05e3d6cbccd935d894e8d3e55184471d8ea5c9102"
+      },
+      "startSha": "fc6686735e42d5d3ff197831799a881824bf91f2",
+      "kind": "strand",
+      "spawnedAt": "2026-11-29T08:56:08Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-board-view-projection",
+        "status": "done",
+        "head_sha": "fe78b8d44a248c841b14613928c5337fc41841c5",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go",
+          "internal/boardengine/replay.go",
+          "internal/boardengine/replay_test.go",
+          "internal/boardengine/view.go",
+          "internal/boardengine/view_test.go"
+        ]
+      },
+      "cardShas": [
+        "fe78b8d44a248c841b14613928c5337fc41841c5"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b4/_lym/weaver/reports/01-board-view-projection-a1.yaml",
+      "strandGuid": "2c0211d225a5b02e33e150cf98863ac1",
+      "strandName": "ly:weaver-bench-revised-b4:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-29T08:56:08Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "fe78b8d44a248c841b14613928c5337fc41841c5"
+  },
+  "lastEnd": "fe78b8d44a248c841b14613928c5337fc41841c5"
+}
