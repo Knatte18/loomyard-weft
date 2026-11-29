@@ -1,0 +1,12 @@
+status: OK
+head_sha: 90ae537c1e6de04e663b4c00c66617efa8b008a6
+journal: |
+  Card and batch gates pass (commit 90ae537c1); the new TestRegenerateHubWorkspace rows ran and passed in tier1. tier2 did not run.
+  The card gate's comment lint failed once and its cold fixer rewrapped the BuildWorkspace doc comment only.
+  Added a TEMPORARY testOnlyCodeAllowed entry, with its comment line, for internal/fabricengine.InstallWorkspaceContent
+  (cmd/lym/testonlycode_linux_test.go), under the parent's earlier decision (creel #3686) for API ahead of the wiring.
+  Card 9 MUST remove both lines when cmd/lym/main.go installs the hook: the guard fails on a stale entry.
+  For card 9: fabricengine.WorkspaceContent is func(hubPath, beam, anchorPath string) map[string]json.RawMessage, with no
+  error return; beam is "" for the hub file, whose anchorPath is the prime's. It runs under the hub workspace lock,
+  so it must take no lock. cmd/lym/prerunseams_test.go lists the installs of the root pre-run.
+  Still open, in no card's targets: docs/overview.md's tree line for internal/boardserve describes the HTTP handler alone.
