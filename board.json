@@ -1100,6 +1100,25 @@
       "body": "## Seen\n\n`beam.autonomy` takes `false`, `true` or `unattended` (`internal/dobbyengine/tasksetting.go`, `internal/hubgeom/beammodes.go`).\nThe operator calls the setting \"auto\" and its highest level \"full\", and finds \"full\" the clearer name (operator, 2026-11-28).\nThe shipped glossary (`internal/heddleengine/glossary.md`) lists \"full auto\" among the words never to use for autonomy, and has no line for the `unattended` level.\nThe hub's `nicknames` heddle entry now reads \"auto\" as `beam.autonomy` and \"auto full\" or \"full auto\" as its `unattended` level.\n\n## Decision (operator, 2026-11-28)\n\n- The level `unattended` is renamed `full` everywhere: the config value, the code's names, the stencils, the orch role texts, the docs and the glossary.\n- The glossary's autonomy line drops \"full auto\" from its never-list, and the glossary gains a line for the `full` level.\n- The rename is mechanical and runs alone, after the tasks that write the `unattended` level's rules.\n\nOnce it lands, the hub's `nicknames` entry reads \"auto full\" as the `full` level.\n",
       "created": "2026-11-28T21:51:07Z",
       "revised": "2026-11-28T21:51:08Z"
+    },
+    {
+      "id": 1851,
+      "handle": "E4",
+      "slug": "ghrec-first-recording",
+      "title": "Record the first ghrec GitHub scenario and move the PR-Review mail test onto it",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "landing"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`pr-review-github-recorded` (9cf62a05e) landed `internal/testkit/ghrec`, a recorded GitHub stand-in below `pullrequest.Client`, with no recording committed.\nSo the tier0 replay test runs no subtest, the tier3 test has never run, and the PR-Review mail test still drives the fake `prkit.API`.\n\n## Idea\n\n1. The operator records the `pull-request-edit` scenario by hand (no run edits a real pull request):\n   pick a repository the test may edit and an open pull request in it, whose title and body are each six bytes or longer and are not the scenario's text, then run\n\n   ```sh\n   lym gate test --tier 3 ./internal/testkit/ghrec -- -run TestRecordings_RealGitHub \\\n     -ghrec.repo \u003cowner\u003e/\u003crepo\u003e -ghrec.pr \u003cnumber\u003e -ghrec.base \u003cbase\u003e -ghrec.write testdata\n   ```\n\n   The test sets the title and body and restores them; a killed run can leave the scenario's text behind.\n   Read the recording before committing it, since it holds GitHub's answer bodies.\n2. A task then moves the PR-Review mail test from `prkit.API` onto `ghrec.Replay`,\n   and covers the gaps the landing listed for checking by hand: the replayed transport failure text,\n   the dropped 401 answer, a failed body read, and the kept redirect, rate-limit and OTP headers.\n",
+      "created": "2026-11-29T06:30:22Z",
+      "revised": "2026-11-29T06:30:22Z"
     }
   ],
   "prime_owner": "neve",
