@@ -23,20 +23,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Halt counting closes its known gaps: refused attempts, unreadable facts and double-counted identities** | [`halt-count-known-gaps`](design-halt-count-known-gaps.md) | darn · solid | T33 | 11 | 49m<br>39m | shed, loom |
-| T2 | **Finalize and batch gates take no inert-history carry from another tree** | [`inert-carry-exact-at-finalize`](design-inert-carry-exact-at-finalize.md) | darn · light | T8 | 9 | 10h<br>2h | gate |
+| T1 | **Halt counting closes its known gaps: refused attempts, unreadable facts and double-counted identities** | [`halt-count-known-gaps`](design-halt-count-known-gaps.md) | darn · solid | T33 | 10 | 50m<br>40m | shed, loom |
+| T2 | **Finalize and batch gates take no inert-history carry from another tree** | [`inert-carry-exact-at-finalize`](design-inert-carry-exact-at-finalize.md) | darn · light | T8 | 8 | 10h<br>2h | gate |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Run watch sends one line per normal landing, not two** | [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md) | darn · light | T32 | 10 | 10h<br>2h | dobby |
+| T11 | **Run watch sends one line per normal landing, not two** | [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md) | darn · light | T32 | 9 | 10h<br>2h | dobby |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Dobby posts a refused beam.autonomy on its own tick** | [`autonomy-refusal-own-tick`](design-autonomy-refusal-own-tick.md) | darn · light | T11 | 8 | 17h<br>2h | dobby |
+| T18 | **Dobby posts a refused beam.autonomy on its own tick** | [`autonomy-refusal-own-tick`](design-autonomy-refusal-own-tick.md) | darn · light | T11 | 7 | 17h<br>2h | dobby |
 
 ## Research (2)
 
