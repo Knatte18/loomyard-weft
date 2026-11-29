@@ -1,6 +1,6 @@
 # A recovered stuck batch keeps the first attempt renames in its persisted digest
 
-`recovered-digest-keeps-renames` · Task · bug, webster · draft
+`recovered-digest-keeps-renames` · Task · bug, webster
 
 ## Seen
 

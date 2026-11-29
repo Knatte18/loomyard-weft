@@ -1,6 +1,6 @@
 # The arbiter takes budget escalations, and nothing lands a round with an open blocking finding unattended
 
-`arbiter-budget-escalations-task` · Task · feature, arbiter, shed, loom, burler · draft
+`arbiter-budget-escalations-task` · Task · feature, arbiter, shed, loom, burler
 
 ## Seen
 
