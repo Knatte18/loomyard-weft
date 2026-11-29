@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **A placement child under next never settles its window, which stays where KWin opened it** | [`place-window-child-never-settles`](design-place-window-child-never-settles.md) | darn · light | landing · Finalize | neve | 1h<br>1h | termwindow, desktop |
-| T8 | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) | darn · light | starting · Worktree-Create | neve | 17h<br>1h | testkit, termwindow |
+| T8 | **machinecli start tests drive the real kwinplace.Spawn through a recording wrapper** | [`machinecli-real-kwinplace-test`](design-machinecli-real-kwinplace-test.md) | darn · light | starting · Worktree-Create | neve | 18h<br>1h | testkit, termwindow |
 | T11 | **Run watch sends one line per normal landing, not two** | [`run-watch-quiet-landings`](design-run-watch-quiet-landings.md) | darn · light | Darn-Write | neve | 13h<br>5h | dobby |
 | T19 | **Measure gate tier1 and tier2 on Septim against Neve** | [`septim-gate-measure`](design-septim-gate-measure.md) | darn · docs | Darn-Write | neve | 40m<br>40m | gate |
 
