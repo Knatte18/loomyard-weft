@@ -1,74 +1,60 @@
-# The shed driver settles known stops itself within the table's bound
+# sheddriver: settle known stops within the settlement table's bound
 
-The Go shed driver now settles four mechanical stop classes by rule.
-Before, these stops went to the tackler agent or were handed back.
-Each class gets the settles `stopclass.Settle` grants it at its row and no more.
-A stop past that bound is handed back with the table's verdict.
+The Go driver now settles several mechanical stops itself, where it used to hand them back or call the stop tackler.
+New rows in `decideDrive` give each a bounded retry:
 
-## What the driver does now
+| Stop | What the driver does | Table class |
+|---|---|---|
+| Board claim push refused (held board lock or moved ref) | board sync, then re-step | `board-claim` |
+| Agent never ready, strand lost, fixer spawn failed, session timed out | re-step, which starts the row's producer afresh | `agent-failure` |
+| Stuck on a failed gate in the multi-LLM producer or burler-fix | re-step in a fresh producer session | `gate-attempts` |
+| Bounce budget exhausted | re-step, which grants one more budget | `bounce-budget` |
 
-New rows in `decideDrive` (`internal/sheddriver/driverules.go`):
+The bound comes from `stopclass.Settle`, given the class, the run's autonomy level and `CountAtRow`'s counts at the row.
+The table currently grants at most one settle per class per row, so the four agent failures share one.
+At autonomy `true` or `unattended`, the third or later halt at a row gets no retry, even with its class's settle unspent;
+that halt count covers every counted stop at the row, whatever its class.
+A settle within the bound sends no notice and leaves a settle record carrying the class.
+A stop past it is handed back with the table's verdict.
+A stop that none of the driver's rules names still goes where it did before.
 
-- **A refused board claim** at Worktree-Create gets a board sync, then a re-step.
-- **A failed agent** gets a fresh start of the row's producer.
-  That covers a launch that never became ready, a lost strand, a failed cold fixer spawn and a session that timed out.
-- **An exhausted bounce budget** gets a resume.
-  A re-step of a budget-capped halt grants one more budget, as the parent's resume does.
-- **A Stuck after the row's gate attempts ran out** gets a re-step.
-  The gated session has ended, so the producer starts a fresh one.
+## Design points
 
-A settle within the bound sends the run's parent no notice.
-It leaves a go-rule `restep` settle record that carries the stop's identity and class, and `CountAtRow` reads that record as one of lym's settles at the row.
-Counts run over the row's whole history, so a hand-back, a resume, a driver restart or a completed wake past `wakeRestartGap` never restores the bound.
-At `beam.autonomy` `true` or `unattended` the third stop at a row reaches `settle: operator`, whoever settled the first two.
-The tackler still takes every stop no row names.
+- **No matching on message text.**
+  A failed stop is classed by its transient class and a blocked one by a Stuck cause,
+  except the bounce budget, which matches the `shedengine.ReasonBounceBudgetExhausted` prefix.
+- **New transient classes** `board-claim`, `strand-lost` and `fixer-fork`.
+  `shedtransient` reads them from `boardengine.ErrClaimPushRefused`, `shuttleengine.ErrStrandGone` (now exported)
+  and `websterengine.ErrFixerFork`.
+- **A fixer spawn failure overrides an earlier mark.**
+  The seam the fixer starts through already marks it as a never-ready start,
+  so `shedtransient.Class` matches `ErrFixerFork` first and `Mark` re-marks an error whose class differs.
+- **New `stuck_cause` field** on history entries, `gate-attempts` or `session-timeout`,
+  set through `OutputPointer.StuckCause`.
+  The multi-LLM producer sets both and burler-fix sets `gate-attempts`.
+  `gate-attempts` marks any failed gate there, including one that ended before its attempts ran out.
+  A webster row stuck on its verify gate carries no cause, so the gate rule does not re-step it.
+  The engine never routes on it, and two halts fold only when their causes match.
+- **One counter for fresh starts.**
+  In a Go-driven run, batten's included, the step loop no longer makes its own immediate re-step
+  of `agent-start`, `board-claim`, `strand-lost` or `fixer-fork` (`LoopSpec.LeavesToDriver`),
+  so the bound counts every one.
+  Prompt-driven runs keep the loop's re-step, as does a run whose seed cannot be read.
+- **The board-claim rows need `Deps.BoardSync`**, which only batten wires, for `Worktree-Create`'s claim.
+  A failed sync hands the stop back without re-stepping.
+  Only a claim write wraps `ErrClaimPushRefused`; other owner writes fail as before.
 
-## How each class is raised
+## Limit of the fixer-fork class
 
-Each class but the bounce budget's is raised as a named kind where the stop starts, so no row matches on message text:
-
-- `boardengine.ErrClaimPushRefused` wraps a claim write's push that origin refused or a held board lock kept deferred.
-  An unreachable origin keeps its own `ErrOwnerOriginUnreachable`.
-- `shuttleengine.ErrStrandGone` is the strand-gone sentinel, now exported.
-- `websterengine.ErrFixerFork` wraps a failed spawn of the cold verify-gate fixer or the plan fixer.
-- `shedtransient.Class` maps those three to the new transient classes `board-claim`, `strand-lost` and `fixer-fork`.
-  A never-ready launch keeps `agent-start`.
-- `shedengine.OutputPointer.StuckCause` lets a Stuck verdict name its cause, and the engine copies it onto the entry's new `stuck_cause` key.
-  The seat producer marks a timed-out chair or writer `session-timeout`.
-  The seat and burler-fix producers mark a gate that ran out of attempts `gate-attempts`.
-  Two halts fold into one entry only when their causes match.
-- The bounce-budget row matches the `shedengine.ReasonBounceBudgetExhausted` prefix, as before.
-
-`Deps.BoardSync` is a new optional seam.
-Batten wires it to `boardengine.Sync` over the hub's board.
-Left unwired, it removes the board-claim rows, and such a stop meets the later rows unchanged.
-
-## Design decisions
-
-- The three error classes ride the existing transient mark.
-  It already carries a failure's class from the producer boundary through the status file and the step envelope to the driver.
-  As with `agent-start` today, the loop makes its one immediate re-step of such a failure before the driver sees it.
-  The other readers of `shedtransient.Class` now treat these failures as transient too.
-- `ErrFixerFork` covers the cold verify-gate fixer and the plan fixer spawns only.
-  The in-session fixer fork is spawned by Master's agent, and no Go error carries its failure.
-  The `fix-verify` and `fix-plan` verbs return a spawn failure to Master today.
-  So the kind reaches the driver only when such a failure ends the webster row, and that is the bound of this class.
-- A gate-attempts Stuck and a session timeout are verdicts, not errors, so they carry a Stuck cause rather than a transient mark.
-  The transient mark never goes on a verdict.
-- A claim whose pull could not bring the board up to date is not classified; only a refused push is.
-
-## Tests
-
-- `TestGoDriver_BoundedRowsSettleOnceThenHandBack` pins each row over two stops of its class at one row.
-  The first is settled with no notice and leaves a go-rule re-step record of the class; the second is handed back with `settle: orch` at two halts.
-  It also pins that the board is synced once.
-- `TestGoDriver_ThirdAgentFailureAtARowIsSevere` pins the three-failure case: a fresh start, a hand-back, a resume and a third failure reach `settle: operator`.
-- `TestGoDriver_WakeRestoresNoLymBound` pins that a wake past `wakeRestartGap` restarts the repair count but not lym's bound.
-- `TestDecideDrive` gains rows for each class within and past the bound.
-  It also gains look-alike stops whose text names a class but whose kind or cause does not, which still go to the tackler.
-- `TestClassAndMark` classifies the three new named errors, `TestStep_StuckCauseOnItsEntry` pins the cause on the history entry and its fold, and the seat producer's tests pin the causes it names.
+Only the cold verify-gate fixer and the plan fixer raise `ErrFixerFork`.
+Today `webster fix-verify` and `webster fix-plan` return that failure to the webster master session,
+so the class reaches a row only when a spawn failure ends the webster row.
+The fixer fork the master session spawns itself is not covered, since no Go error carries its failure.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** sheddriver
+**Door:** one-way
+**Blast radius:** shed
+
+The door is one-way because `stuck_cause` is a new field in the persisted status record, and a revert leaves it there.
+It is additive: a reader that does not declare it ignores it.
