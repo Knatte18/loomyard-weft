@@ -1,0 +1,1487 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 0a541c95b..c86a25e24 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -39,6 +39,7 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
+ 
+ 1. Once the operator approves a task, release it with `lym board set-status '{"slug":"<slug>","status":null}'`;
+    a new task is `draft` until then.
++   Released tasks start in queue order; move one with `lym board queue` only on the operator's word.
+    The dobby of the task's parent worktree starts the run, drives its batten passes, lands it and cleans up,
+    so you never start, stop or clean up a batten run on your own.
+    The run opens the operator's terminal window on its worktree, so never open one yourself.
+diff --git a/internal/battencli/dobbyreading_test.go b/internal/battencli/dobbyreading_test.go
+index 5ce453628..70c361848 100644
+--- a/internal/battencli/dobbyreading_test.go
++++ b/internal/battencli/dobbyreading_test.go
+@@ -132,6 +132,38 @@ func TestDobbyTasks_ReadsDependenciesAndParent(t *testing.T) {
+ 	}
+ }
+ 
++func TestDobbyTasks_ComeInReleaseQueueOrder(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	boardDir := t.TempDir()
++	entries := strings.Join([]string{
++		`{"id":0,"slug":"newer","title":"N","kind":"task","labels":["bug"],"released":"2026-11-02T10:00:00Z"}`,
++		`{"id":1,"slug":"drafted","title":"D","kind":"task","labels":["bug"],"status":"draft"}`,
++		`{"id":2,"slug":"held","title":"H","kind":"task","labels":["bug"],"depends_on":["drafted"],"released":"2026-11-02T08:00:00Z"}`,
++		`{"id":3,"slug":"older","title":"O","kind":"task","labels":["bug"],"released":"2026-11-02T09:00:00Z"}`,
++	}, ",")
++	if err := os.WriteFile(filepath.Join(boardDir, "board.json"), []byte(`{"version":1,"entries":[`+entries+`]}`), 0o644); err != nil {
++		t.Fatalf("write board.json: %v", err)
++	}
++	prime := &lymcwd.Location{WorktreeName: "main"}
++	parents := NewDobbyParents(prime)
++	for _, slug := range []string{"newer", "held", "older"} {
++		parents.known[slug] = ""
++	}
++
++	views, err := DobbyTasks(prime, boardDir, parents)
++	if err != nil {
++		t.Fatalf("DobbyTasks() error = %v; want nil", err)
++	}
++	var order []string
++	for _, view := range views {
++		order = append(order, view.Slug)
++	}
++	if want := []string{"held", "older", "newer", "drafted"}; !slices.Equal(order, want) {
++		t.Errorf("DobbyTasks() order = %v; want %v, the held task keeping its place ahead of later releases", order, want)
++	}
++}
++
+ func TestDobbyTasks_AnUnreadableParentFailsOnlyAReleasedTask(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 436a99c24..589ad0c8c 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -452,6 +452,8 @@ func readTaskPlacement(prime *lymcwd.Location, parents *DobbyParents, owners boa
+ // A dependency is pending until its entry is done, whatever its kind.
+ // A plain project is also pending until every landing member of it is done.
+ // A dependency no longer on the board was pruned as done.
++// The views come in the board's release-queue order, which the dobby starts tasks in:
++// the released tasks first, oldest release first, then every other entry.
+ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents) ([]dobbyengine.TaskView, error) {
+ 	tasks, err := boardengine.ReadTasks(boardDir)
+ 	if err != nil {
+@@ -467,7 +469,7 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 	}
+ 	dependencies := boardengine.NewDependencies(tasks)
+ 	views := make([]dobbyengine.TaskView, 0, len(tasks))
+-	for _, task := range tasks {
++	for _, task := range boardengine.QueueOrder(tasks) {
+ 		view := dobbyengine.TaskView{Slug: task.Slug, Kind: task.Kind, Status: task.Status, Front: task.Front, Project: task.Project}
+ 		view.PendingDependencies = dependencies.Pending(task)
+ 		released := task.Kind == boardengine.KindTask && boardengine.IsEmptyStatus(task.Status)
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 9ab43012f..42ac813ce 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -2,7 +2,7 @@
+ //
+ // Command() returns the root "board" command over one store, board.json, whose entries carry a kind and labels.
+ // The verbs upsert, upsert-batch, set-status, remove, get, list, list-full, merge and set-deps come from storeVerbs.
+-// Command itself builds the remaining verbs, such as promote, rename, raddle and sync.
++// Command itself builds the remaining verbs, such as promote, queue, rename, raddle and sync.
+ // The intake group (list, import, close) comes from intakeCommand in intake.go, over the hub repository the hubRepo closure opens from the resolved location.
+ // list and find take --text to print the compact listing from text.go instead of JSON.
+ // Configuration resolution happens once in a PersistentPreRunE.
+@@ -465,11 +465,59 @@ Example:
+ 		}),
+ 	}
+ 
++	queueCmd := &cobra.Command{
++		Use:         "queue {slug|id|handle, before|after|to}",
++		Short:       "move a released task to another place in the queue its worktree starts tasks in",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `Move a released task, a task with no status, to another place in its parent's release queue.
++A parent's dobby starts its released tasks in queue order: its front task first, then the oldest release first.
++"lym board list" shows each released task's place as "queue", counted within its parent_beam.
++A task a dependency, an owner or a hold keeps waiting keeps its place, and starts ahead of later releases once nothing holds it.
++"before" or "after" names the task to stand next to, by slug, handle or id, from the same queue; "to" is "first" or "last".
++The move rewrites release stamps alone, so no entry's scope or dates change, and a move that changes nothing writes nothing.
++Refused for an entry that is not released, a front task, an anchor outside the task's queue,
++and every agent session but the orch's: only the operator, or the orch on the operator's word, orders the queue.
++
++Fields:
++  "slug"   string        — task slug (one of slug, id or handle)
++  "id"     integer       — numeric task ID (one of slug, id or handle)
++  "handle" string        — task handle, such as T4 (one of slug, id or handle)
++  "before" string|number — the task to stand before, by slug, handle or id (one of before, after or to)
++  "after"  string|number — the task to stand after, by slug, handle or id (one of before, after or to)
++  "to"     string        — "first" or "last" (one of before, after or to)
++
++Output:
++  {"ok":true,"queue":[{"position":1,"handle":"T4","slug":"my-task"}]}
++
++Examples:
++  lym board queue '{"slug":"my-task","to":"first"}'
++  lym board queue '{"handle":"T7","before":"T4"}'` + slugLimitNote(),
++		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
++			if len(args) == 0 {
++				return outputError(out, "json payload required")
++			}
++			selector, m, err := resolveLookup([]byte(args[0]), queuePayload)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			place, err := queuePlace(m)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			queue, err := b.MoveInQueue(selector, place)
++			if err != nil {
++				return outputError(out, err.Error())
++			}
++			return output.Ok(out, map[string]any{"queue": queue})
++		}),
++	}
++
+ 	cmd.AddCommand(storeVerbs(board, profiles, recordsBranchLive)...)
+ 	cmd.AddCommand(
+ 		labelsCmd,
+ 		profilesCmd,
+ 		promoteCmd,
++		queueCmd,
+ 		raddleCmd,
+ 		renameCmd,
+ 		pruneCmd,
+@@ -517,6 +565,71 @@ var setDepsPayload = payloadKeys{required: []string{"depends_on"}, exclusive: []
+ // promotePayload is the payload of promote.
+ var promotePayload = payloadKeys{optional: []string{"depends_on"}, exclusive: [][]string{entrySelector}}
+ 
++// queuePlaceKeys lists the keys, exactly one of which says where a queue payload puts its task.
++var queuePlaceKeys = []string{"before", "after", "to"}
++
++// queuePayload is the payload of queue.
++var queuePayload = payloadKeys{exclusive: [][]string{entrySelector, queuePlaceKeys}}
++
++// The ends of a release queue that a queue payload's "to" names.
++const (
++	queueFirst = "first"
++	queueLast  = "last"
++)
++
++// queuePlace reads where the queue payload m puts its task.
++// "before" and "after" name the anchor by slug, handle or numeric id, and "to" names an end, first or last.
++// It refuses a payload with none or more than one of them.
++func queuePlace(m map[string]any) (boardengine.QueuePlace, error) {
++	given := 0
++	for _, key := range queuePlaceKeys {
++		if _, ok := m[key]; ok {
++			given++
++		}
++	}
++	if given != 1 {
++		return boardengine.QueuePlace{}, fmt.Errorf("exactly one of before, after or to is required")
++	}
++	if to, ok := m["to"]; ok {
++		switch to {
++		case queueFirst:
++			return boardengine.QueuePlace{}, nil
++		case queueLast:
++			return boardengine.QueuePlace{After: true}, nil
++		}
++		return boardengine.QueuePlace{}, fmt.Errorf("to must be %q or %q", queueFirst, queueLast)
++	}
++	key, after := "before", false
++	if _, ok := m["after"]; ok {
++		key, after = "after", true
++	}
++	anchor, err := anchorSelector(key, m[key])
++	if err != nil {
++		return boardengine.QueuePlace{}, err
++	}
++	return boardengine.QueuePlace{Anchor: anchor, After: after}, nil
++}
++
++// anchorSelector reads the value of the payload key key as an entry selector:
++// a handle such as T4, any other string as a slug, or an integral number as an id.
++func anchorSelector(key string, value any) (any, error) {
++	switch v := value.(type) {
++	case string:
++		if v == "" {
++			break
++		}
++		if _, _, ok := boardengine.ParseHandle(v); ok {
++			return boardengine.Handle(v), nil
++		}
++		return v, nil
++	case float64:
++		if v == math.Trunc(v) {
++			return v, nil
++		}
++	}
++	return nil, fmt.Errorf("%s must be a slug, a handle such as T4, or an integer id", key)
++}
++
+ // dependsOnList reads a payload's depends_on value as a list of slugs; a null value reads as an empty list.
+ func dependsOnList(value any) ([]string, error) {
+ 	if value == nil {
+@@ -905,7 +1018,10 @@ beside "prime_owner", the machine that owns the hub's prime ("" when none is rec
+ A task's "owner_machine" is its effective owner, its beam's or root's; only a beam project records one.
+ With --text, print a "prime owner: <machine>" line ("none" when none is recorded),
+ then the compact one-line-per-task listing (handle, kind, priority, age, time since last revision, slug, title, labels,
+-"after <slugs>" naming the dependencies not yet met, [status]) instead of JSON; errors stay JSON.
++"after <slugs>" naming the dependencies not yet met, "q<n>" for a released task's place in its release queue, [status])
++instead of JSON; errors stay JSON.
++A released task's "queue" is its 1-based place in its parent's release queue, the order its parent starts tasks in;
++"lym board queue" moves it.
+ An entry's "pending" lists its dependencies not yet met, a note's included.
+ Without --label, the --text listing shows the root project, the prime, as a P0 row with slug root
+ before the first project, note or done entry, and last under --sort; the JSON "tasks" array holds no root row.
+diff --git a/internal/boardcli/cli_test.go b/internal/boardcli/cli_test.go
+index 35a451138..2776bbef5 100644
+--- a/internal/boardcli/cli_test.go
++++ b/internal/boardcli/cli_test.go
+@@ -122,6 +122,7 @@ func TestCLI(t *testing.T) {
+ 		{"BoardPathResolution", stepBoardPathResolution},
+ 		{"Promote", stepPromote},
+ 		{"Promote_Refusals", stepPromote_Refusals},
++		{"Queue", stepQueue},
+ 		{"Raddle", stepRaddle},
+ 		{"TaskSessionFilesNotesOnly", stepTaskSessionFilesNotesOnly},
+ 		{"Rename", stepRename},
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 374f1d523..b1ae1d889 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -23,6 +23,7 @@
+ // `upsert` takes `front`, `on_land` and `discussed` only as the entry's stored values, since only lym writes them.
+ // `get` and `list` carry an entry's `parent_beam`, `root` when the prime is the parent.
+ // `list` names the machine that owns the hub's prime as `prime_owner`.
++// `list` carries each released task's place in its parent's release queue as `queue`, and `queue` moves a task in it.
+ //
+ // `upsert --body-file <path>` reads `body` from a file, or from stdin when the path is `-`;
+ // it is refused beside a payload `body`, and refused when the file holds a CLI error envelope line.
+diff --git a/internal/boardcli/payload_test.go b/internal/boardcli/payload_test.go
+index c862b200f..d545b90cd 100644
+--- a/internal/boardcli/payload_test.go
++++ b/internal/boardcli/payload_test.go
+@@ -34,6 +34,7 @@ func TestPayloadUse_MatchesDeclaredKeys(t *testing.T) {
+ 		{name: "rename", path: []string{"rename"}, declared: renamePayload, wantMatch: true},
+ 		{name: "set-status", path: []string{"set-status"}, declared: setStatusPayload, wantMatch: true},
+ 		{name: "set-deps", path: []string{"set-deps"}, declared: setDepsPayload, wantMatch: true},
++		{name: "queue", path: []string{"queue"}, declared: queuePayload, wantMatch: true},
+ 		{name: "upsert", path: []string{"upsert"}, declared: upsertPayload, wantMatch: true},
+ 		{name: "upsert-batch", path: []string{"upsert-batch"}, declared: upsertBatchPayload, wantMatch: true},
+ 		{name: "merge", path: []string{"merge"}, declared: mergePayload, wantMatch: true},
+diff --git a/internal/boardcli/text.go b/internal/boardcli/text.go
+index 746691759..7487c9cbd 100644
+--- a/internal/boardcli/text.go
++++ b/internal/boardcli/text.go
+@@ -5,6 +5,7 @@ package boardcli
+ 
+ import (
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"time"
+ 	"unicode/utf8"
+@@ -23,6 +24,7 @@ const sketchesHeading = "sketches:"
+ // the labels follow, joined by commas.
+ // An entry that waits on a dependency not yet met then shows "after" and those dependencies' slugs, joined by commas;
+ // the column is left out when no entry waits.
++// A released task then shows "q" and its place in its release queue, a column left out when no entry is queued.
+ // Each column is padded to its widest value, and a line ends with "[<status>]" when the entry's status is set.
+ // The Sketches follow every other entry, in the order given, under a sketches: line.
+ // The handle column is left out when no entry has a handle.
+@@ -31,7 +33,7 @@ const sketchesHeading = "sketches:"
+ // The ages are as of now, blank for an unknown date, and each age column is left out when no entry has that date.
+ // Empty input renders as the empty string.
+ func RenderCompact(tasks []boardengine.BriefTask, now time.Time) string {
+-	var handleWidth, kindWidth, priorityWidth, ageWidth, revisedWidth, slugWidth, titleWidth, labelsWidth, afterWidth int
++	var handleWidth, kindWidth, priorityWidth, ageWidth, revisedWidth, slugWidth, titleWidth, labelsWidth, afterWidth, queueWidth int
+ 	for _, t := range tasks {
+ 		handleWidth = max(handleWidth, utf8.RuneCountInString(t.Handle))
+ 		kindWidth = max(kindWidth, utf8.RuneCountInString(t.Kind))
+@@ -42,6 +44,7 @@ func RenderCompact(tasks []boardengine.BriefTask, now time.Time) string {
+ 		titleWidth = max(titleWidth, utf8.RuneCountInString(t.Title))
+ 		labelsWidth = max(labelsWidth, utf8.RuneCountInString(strings.Join(t.Labels, ",")))
+ 		afterWidth = max(afterWidth, utf8.RuneCountInString(afterText(t)))
++		queueWidth = max(queueWidth, len(queueText(t)))
+ 	}
+ 
+ 	var sb, sketches strings.Builder
+@@ -66,6 +69,9 @@ func RenderCompact(tasks []boardengine.BriefTask, now time.Time) string {
+ 		if afterWidth > 0 {
+ 			line += columnGap + pad(afterText(t), afterWidth)
+ 		}
++		if queueWidth > 0 {
++			line += columnGap + pad(queueText(t), queueWidth)
++		}
+ 		if t.Status != nil && *t.Status != "" {
+ 			line += columnGap + "[" + *t.Status + "]"
+ 		}
+@@ -92,6 +98,14 @@ func afterText(t boardengine.BriefTask) string {
+ 	return "after " + strings.Join(t.Pending, ",")
+ }
+ 
++// queueText returns the listing's queue cell of t: "q" and its place in its release queue, or "" when it is not queued.
++func queueText(t boardengine.BriefTask) string {
++	if t.Queue == 0 {
++		return ""
++	}
++	return "q" + strconv.Itoa(t.Queue)
++}
++
+ // primeOwnerLine returns the line that opens the `list --text` listing, naming the machine that owns the hub's prime.
+ // The line says none when the board records no owner.
+ func primeOwnerLine(primeOwner string) string {
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index fc8e9d3d4..8cb43f7e9 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -168,6 +168,61 @@ func stepTaskSessionFilesNotesOnly(t *testing.T, f *cliFixture) {
+ 	runJSON(t, 0, "upsert", `{"slug":"follow-up","title":"F","kind":"note","labels":["bug"]}`)
+ }
+ 
++// stepQueue pins the queue verb's payload, its queue envelope and list's queue places.
++func stepQueue(t *testing.T, f *cliFixture) {
++	for _, slug := range []string{"first", "second", "third"} {
++		mustUpsert(t, `{"slug":"`+slug+`","title":"`+slug+`","kind":"task","labels":["bug"]}`)
++		runJSON(t, 0, "set-status", `{"slug":"`+slug+`","status":null}`)
++	}
++	queueSlugs := func(result map[string]any) []string {
++		var slugs []string
++		for _, slot := range result["queue"].([]any) {
++			slugs = append(slugs, slot.(map[string]any)["slug"].(string))
++		}
++		return slugs
++	}
++	// Releases that share a whole second keep store order, so the queue starts as first, second, third either way.
++	tests := []struct {
++		name    string
++		payload string
++		want    []string
++	}{
++		{"BeforeByHandle", `{"slug":"third","before":"T2"}`, []string{"first", "third", "second"}},
++		{"AfterBySlug", `{"handle":"T1","after":"second"}`, []string{"third", "second", "first"}},
++		{"ToFirst", `{"slug":"first","to":"first"}`, []string{"first", "third", "second"}},
++		{"ToLast", `{"slug":"first","to":"last"}`, []string{"third", "second", "first"}},
++		// The third upsert of this board has the numeric id 2.
++		{"BeforeByID", `{"slug":"first","before":2}`, []string{"first", "third", "second"}},
++	}
++	for _, tt := range tests {
++		if got := queueSlugs(runJSON(t, 0, "queue", tt.payload)); !slices.Equal(got, tt.want) {
++			t.Errorf("queue %s: queue = %v; want %v", tt.payload, got, tt.want)
++		}
++	}
++	places := map[string]float64{}
++	for _, task := range runJSON(t, 0, "list")["tasks"].([]any) {
++		entry := task.(map[string]any)
++		places[entry["slug"].(string)], _ = entry["queue"].(float64)
++	}
++	if want := map[string]float64{"first": 1, "third": 2, "second": 3}; !reflect.DeepEqual(places, want) {
++		t.Errorf("list queue places = %v; want %v", places, want)
++	}
++
++	for name, payload := range map[string]string{
++		"no place":        `{"slug":"first"}`,
++		"two places":      `{"slug":"first","to":"last","before":"second"}`,
++		"unknown end":     `{"slug":"first","to":"middle"}`,
++		"fractional id":   `{"slug":"first","after":1.5}`,
++		"unknown key":     `{"slug":"first","to":"last","title":"X"}`,
++		"absent entry":    `{"slug":"missing","to":"last"}`,
++		"bare slug alone": `first`,
++	} {
++		if result := runJSON(t, 1, "queue", payload); result["ok"] != false {
++			t.Errorf("queue %s (%s): result = %v; want a refusal", payload, name, result)
++		}
++	}
++}
++
+ // stepRename pins the rename envelope, the rewritten depends_on and the payload refusals.
+ func stepRename(t *testing.T, f *cliFixture) {
+ 	mustUpsert(t, `{"slug":"before","title":"Before","kind":"task","labels":["bug"]}`)
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index d795cdfaf..ec1f31060 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -82,7 +82,8 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It takes the write lock and loads the store.
+ // A board made by Expecting then checks its entry's revision and refuses a stale one before anything is written.
+ // It then calls fn to mutate the store, and it gives a new task the draft status except a promoted raddle task.
+-// It stamps the entry dates and assigns the handles the mutation left missing or of another letter;
++// It stamps the release of each task the write releases and the entry dates.
++// It assigns the handles the mutation left missing or of another letter;
+ // it refuses a net change to a run-held entry's scope and a run agent's new task.
+ // It saves board.json and runs afterSave when non-nil.
+ // It then moves or removes the decision record files of the entries the write renamed or removed;
+@@ -160,6 +161,7 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 		renamedFrom, renamedTo = r.From, r.Task.Slug
+ 	}
+ 	applyDraftRule(loaded, store.tasks, released)
++	stampReleases(loaded, store.tasks, now)
+ 	stampDates(loaded, store.tasks, now, promotedSlug)
+ 	assignHandles(store.tasks, store.vocab)
+ 	// A returned entry was copied before the stamp, so it is read again to carry its dates and handle.
+diff --git a/internal/boardengine/board.html b/internal/boardengine/board.html
+index 04c4f0cf2..ddb28c95d 100644
+--- a/internal/boardengine/board.html
++++ b/internal/boardengine/board.html
+@@ -516,6 +516,9 @@ textarea { min-height: 6rem; font-family: ui-monospace, SFMono-Regular, Menlo, m
+     if (entry.waits_on.length > 0) {
+       parts.push('waits on ' + entry.waits_on.join(', '));
+     }
++    if (entry.queue) {
++      parts.push('queue place ' + entry.queue);
++    }
+     return parts.join(' · ');
+   }
+ 
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index f1203fdd2..597e7479c 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -230,6 +230,26 @@
+ // A write may release the tasks it makes: the draft rule skips the slugs it is told.
+ // The owner write and the replay of a local commit run no draft rule.
+ //
++// # Release queue
++//
++// The released tasks of one parent, a beam or the prime, form its release queue, and its dobby starts them in that order.
++// A queued task is a task with an empty status (Queued).
++// A task a dependency, an owner or a hold keeps waiting therefore keeps its place.
++// It starts ahead of every later release once nothing holds it.
++// QueueOrder runs an open front task first, then the oldest release first, ties in store order.
++// A task's release stamp, `released` in board.json, is the time the queue reads, and its created date when it has none.
++// A task with neither runs after every dated one.
++// A merge that upserts a removed slug again keeps that entry's stamp, and so its place.
++// The write critical section stamps a task the write releases.
++// Such a task is one the write leaves with an empty status from draft, done or no task.
++// A task back at an empty status from a run status keeps its stamp.
++// MoveInQueue, behind `lym board queue`, rewrites stamps to move a task within its queue.
++// The task goes before or after another of that queue, or to an end;
++// it refuses every agent session but the orch's.
++// Only the operator, or the orch on the operator's word, orders the queue.
++// A stamp is no scope, so a move revises no entry, and a payload naming `released` is refused as an unknown field.
++// QueuePositions gives each queued task's place, which `lym board list`, the board files and the view show.
++//
+ // # Run agents file notes, never tasks
+ //
+ // Only the operator decides what becomes a task, so a run's agent may file a follow-up as a note and never as a task.
+diff --git a/internal/boardengine/queue.go b/internal/boardengine/queue.go
+new file mode 100644
+index 000000000..fcbbf714b
+--- /dev/null
++++ b/internal/boardengine/queue.go
+@@ -0,0 +1,288 @@
++// queue.go — the release queue, which is the order a worktree's released tasks start in.
++// It holds the stamp a release writes and MoveInQueue, the write that moves a task in its queue.
++
++package boardengine
++
++import (
++	"fmt"
++	"slices"
++	"time"
++)
++
++// Queued reports whether t stands in its parent's release queue: a task entry with an empty status.
++// A task a dependency, an owner or a hold keeps from starting is queued too, so it keeps its place while it waits.
++func Queued(t Task) bool {
++	return t.Kind == KindTask && IsEmptyStatus(t.Status)
++}
++
++// queueTime is the time t's place in its queue is judged by: its release stamp, else its creation date.
++// An entry released before the board stamped releases has the creation date alone.
++func queueTime(t Task) time.Time {
++	if !t.Released.IsZero() {
++		return t.Released
++	}
++	return t.Created
++}
++
++// compareQueued orders two queued tasks: a front task first, then the older queue time, a task with no queue time last.
++func compareQueued(a, b Task) int {
++	if a.Front != b.Front {
++		if a.Front {
++			return -1
++		}
++		return 1
++	}
++	timeA, timeB := queueTime(a), queueTime(b)
++	if timeA.IsZero() != timeB.IsZero() {
++		if timeA.IsZero() {
++			return 1
++		}
++		return -1
++	}
++	return timeA.Compare(timeB)
++}
++
++// QueueOrder returns the queued tasks of tasks in release-queue order, then every other entry in store order.
++// The queue runs a front task first, then the oldest release first, then the tasks with neither stamp nor creation date.
++// Tasks that tie keep store order.
++// The order spans every parent, so the queued tasks of one parent, taken in it, are that parent's queue.
++func QueueOrder(tasks []Task) []Task {
++	var queued, rest []Task
++	for _, t := range tasks {
++		if Queued(t) {
++			queued = append(queued, t)
++		} else {
++			rest = append(rest, t)
++		}
++	}
++	slices.SortStableFunc(queued, compareQueued)
++	return append(queued, rest...)
++}
++
++// QueuePositions returns the 1-based place of each queued task in its parent's release queue, by slug.
++// A task's parent is the beam ParentBeam names over tasks, the prime for none.
++func QueuePositions(tasks []Task) map[string]int {
++	positions := map[string]int{}
++	counted := map[string]int{}
++	for _, t := range QueueOrder(tasks) {
++		if !Queued(t) {
++			break
++		}
++		parent := ParentBeam(tasks, t.Slug)
++		counted[parent]++
++		positions[t.Slug] = counted[parent]
++	}
++	return positions
++}
++
++// stampReleases sets now as the release stamp of each task in after that the write releases.
++// A write releases a task it leaves with an empty status that loaded held as a draft, as done, as no task or not at all.
++// A task back at an empty status from any other status, such as a cancelled run's, keeps its stamp and so its place.
++func stampReleases(loaded, after []Task, now time.Time) {
++	now = entryTime(now)
++	loadedBySlug := make(map[string]Task, len(loaded))
++	for _, task := range loaded {
++		loadedBySlug[task.Slug] = task
++	}
++	for i := range after {
++		if !Queued(after[i]) {
++			continue
++		}
++		before, existed := loadedBySlug[after[i].Slug]
++		if !existed || before.Kind != KindTask || isDraft(before) || isDone(before) {
++			after[i].Released = now
++		}
++	}
++}
++
++// QueuePlace says where MoveInQueue puts a task in its parent's release queue.
++type QueuePlace struct {
++	// Anchor selects the queued task the moved one goes next to: a slug, a numeric id or a Handle.
++	// A nil Anchor moves the task to an end of its queue.
++	Anchor any
++	// After puts the task after Anchor, or last when Anchor is nil; false puts it before Anchor, or first.
++	After bool
++}
++
++// QueueSlot is one task's place in a release queue.
++type QueueSlot struct {
++	Position int    `json:"position"`
++	Handle   string `json:"handle,omitempty"`
++	Slug     string `json:"slug"`
++}
++
++// MoveInQueue moves the queued task selector names to place in its parent's release queue, under the write lock.
++// It returns that queue as the move leaves it, its front task included.
++// It writes release stamps alone, so no entry's scope or dates change:
++// the moved task's, that of each later task the move would otherwise leave tied with or ahead of the one before it,
++// and that of each task ahead of the moved one that has neither stamp nor creation date.
++// It refuses every agent session but the orch's, an entry that is not queued and a front task.
++// It also refuses an anchor that is the task itself, a front task or a task outside the same queue.
++// A move that leaves the order as it was writes nothing.
++func (b *Board) MoveInQueue(selector any, place QueuePlace) ([]QueueSlot, error) {
++	result, err := b.boardCriticalSection(func(store *Store) (any, error) {
++		if !isOperatorOrOrchSession(b.strandName) {
++			return nil, fmt.Errorf("the agent session %s cannot move a task in the release queue: only the operator, or the orch on the operator's word, orders the queue; "+
++				"way forward: name the move to the orch", b.strandName)
++		}
++		moved, found := store.GetTask(selector)
++		if !found {
++			return nil, fmt.Errorf("no entry %v: check the slug, id or handle with lym board list", selector)
++		}
++		if err := checkMovable(moved); err != nil {
++			return nil, err
++		}
++		parent := ParentBeam(store.tasks, moved.Slug)
++		queue := parentQueue(store.tasks, parent)
++		from := slices.IndexFunc(queue, func(t Task) bool { return t.Slug == moved.Slug })
++		rest := slices.Delete(slices.Clone(queue), from, from+1)
++
++		at, err := moveTarget(store, rest, moved, place)
++		if err != nil {
++			return nil, err
++		}
++		if at == from {
++			return noWrite{result: queueSlots(store.tasks, parent)}, nil
++		}
++		for slug, stamp := range queueStamps(slices.Insert(rest, at, moved), at, entryTime(b.now())) {
++			i, _ := store.index(slug)
++			store.tasks[i].Released = stamp
++		}
++		return queueSlots(store.tasks, parent), nil
++	}, nil)
++	if err != nil {
++		return nil, err
++	}
++	return result.([]QueueSlot), nil
++}
++
++// checkMovable refuses a task MoveInQueue cannot move: one that is not queued, or a front task.
++func checkMovable(t Task) error {
++	if !Queued(t) {
++		var held, wayForward string
++		switch {
++		case t.Kind == KindProject:
++			held, wayForward = "no task", "move one of its member tasks instead"
++		case t.Kind != KindTask:
++			held, wayForward = "no task", fmt.Sprintf("make it a task with `lym board promote '{\"slug\":\"%s\"}'`, then release it if the promote leaves it a draft", t.Slug)
++		case isDraft(t):
++			held, wayForward = fmt.Sprintf("status %q", statusText(t.Status)),
++				fmt.Sprintf("release the draft task with `lym board set-status '{\"slug\":\"%s\",\"status\":null}'` first", t.Slug)
++		default:
++			held, wayForward = fmt.Sprintf("status %q", statusText(t.Status)),
++				"it takes a queue place again once a release leaves it with no status"
++		}
++		return fmt.Errorf("entry %q is not in a release queue, since it has %s, and only a released task, a task with no status, stands in one; "+
++			"way forward: %s", t.Slug, held, wayForward)
++	}
++	if t.Front {
++		return fmt.Errorf("entry %q is a front task, which starts ahead of every other task of its worktree and takes no place among them; "+
++			"way forward: move the tasks behind it instead", t.Slug)
++	}
++	return nil
++}
++
++// parentQueue returns the queued tasks of parent's release queue in order, its front task left out.
++func parentQueue(tasks []Task, parent string) []Task {
++	var queue []Task
++	for _, t := range QueueOrder(tasks) {
++		if !Queued(t) {
++			break
++		}
++		if !t.Front && ParentBeam(tasks, t.Slug) == parent {
++			queue = append(queue, t)
++		}
++	}
++	return queue
++}
++
++// moveTarget returns the index in rest, the moved task's queue without it, where place puts the moved task.
++// It refuses an anchor the store does not hold, the moved task itself, and one that does not stand in rest.
++func moveTarget(store *Store, rest []Task, moved Task, place QueuePlace) (int, error) {
++	if place.Anchor == nil {
++		if place.After {
++			return len(rest), nil
++		}
++		return 0, nil
++	}
++	anchor, found := store.GetTask(place.Anchor)
++	if !found {
++		return 0, fmt.Errorf("no anchor entry %v: check the slug, id or handle with lym board list", place.Anchor)
++	}
++	if anchor.Slug == moved.Slug {
++		return 0, fmt.Errorf("entry %q cannot be moved next to itself: name another task of its queue, or \"to\" first or last", moved.Slug)
++	}
++	index := slices.IndexFunc(rest, func(t Task) bool { return t.Slug == anchor.Slug })
++	if index < 0 {
++		return 0, fmt.Errorf("anchor %q does not stand in the release queue of %q, which holds its parent's released tasks that are not front tasks; "+
++			"way forward: name a task of that queue, as `lym board list` shows them with a queue place and the same parent_beam", anchor.Slug, moved.Slug)
++	}
++	if place.After {
++		index++
++	}
++	return index, nil
++}
++
++// queueStamps returns the release stamps, by slug, that keep order sorted with the task at index at moved there.
++// order is the queue after the move, in whole seconds as stored.
++// The moved task takes the second halfway between its neighbours' times.
++// When no whole second lies between them, it takes one second past the one before it.
++// First, it takes one second before the next; last, one second past the one before it, or now when that is later.
++// A move to last may therefore stamp past now, when the task before it is stamped at now or later.
++// Each later task whose time is no longer past the one before it then takes one second past that one.
++// A task with no queue time is placed as if it had now.
++// One ahead of the moved task is stamped so, since unstamped it would sort behind the moved task.
++func queueStamps(order []Task, at int, now time.Time) map[string]time.Time {
++	times := make([]time.Time, len(order))
++	stamps := map[string]time.Time{}
++	for i, t := range order {
++		times[i] = queueTime(t)
++		if !times[i].IsZero() {
++			continue
++		}
++		times[i] = now
++		if i < at {
++			if i > 0 {
++				times[i] = later(times[i-1].Add(time.Second), now)
++			}
++			stamps[t.Slug] = times[i]
++		}
++	}
++	switch {
++	case at == 0:
++		times[0] = times[1].Add(-time.Second)
++	case at == len(order)-1:
++		times[at] = later(times[at-1].Add(time.Second), now)
++	default:
++		gap := times[at+1].Sub(times[at-1])
++		times[at] = times[at-1].Add(max((gap / 2).Truncate(time.Second), time.Second))
++	}
++	stamps[order[at].Slug] = times[at]
++	for j := at + 1; j < len(order) && !times[j].After(times[j-1]); j++ {
++		times[j] = times[j-1].Add(time.Second)
++		stamps[order[j].Slug] = times[j]
++	}
++	return stamps
++}
++
++// later returns the later of a and b.
++func later(a, b time.Time) time.Time {
++	if b.After(a) {
++		return b
++	}
++	return a
++}
++
++// queueSlots returns parent's release queue in tasks as slots, its front task first.
++func queueSlots(tasks []Task, parent string) []QueueSlot {
++	slots := []QueueSlot{}
++	for _, t := range QueueOrder(tasks) {
++		if !Queued(t) {
++			break
++		}
++		if ParentBeam(tasks, t.Slug) == parent {
++			slots = append(slots, QueueSlot{Position: len(slots) + 1, Handle: t.Handle, Slug: t.Slug})
++		}
++	}
++	return slots
++}
+diff --git a/internal/boardengine/queue_test.go b/internal/boardengine/queue_test.go
+new file mode 100644
+index 000000000..754adeede
+--- /dev/null
++++ b/internal/boardengine/queue_test.go
+@@ -0,0 +1,365 @@
++// queue_test.go — the release queue: the stamp a release writes, the queue's order and places, and MoveInQueue.
++
++package boardengine_test
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// queueStart is the clock time the queue tests start from.
++var queueStart = time.Date(2026, 11, 2, 8, 0, 0, 0, time.UTC)
++
++// newQueueBoard returns a board over a fresh directory whose writes stamp *now and run as the session strandName.
++func newQueueBoard(t *testing.T, now *time.Time, strandName string) (*boardengine.Board, string) {
++	t.Helper()
++	path := t.TempDir()
++	return boardengine.New(boardengine.Config{Path: path, Readme: "Home.md", DesignPrefix: "proposal-", Types: testTypes, Labels: testLabels, SkipGit: true,
++		Clock: func() time.Time { return *now }, StrandName: strandName}), path
++}
++
++// releasedAt reads the release stamp of slug on b.
++func releasedAt(t *testing.T, b *boardengine.Board, slug string) time.Time {
++	t.Helper()
++	task, found, err := b.GetTask(slug)
++	if err != nil || !found {
++		t.Fatalf("GetTask(%q) = %+v, %v, %v; want the entry", slug, task, found, err)
++	}
++	return task.Released
++}
++
++func TestReleaseStamp(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	now := queueStart
++	b, _ := newQueueBoard(t, &now, "")
++	empty, running := "", "running · Darn-Write"
++
++	steps := []struct {
++		name  string
++		write func() error
++		want  time.Time
++	}{
++		{"a new task is a draft with no stamp", func() error {
++			_, err := b.UpsertTask(map[string]any{"slug": "a", "title": "A", "kind": "task", "labels": bugLabels})
++			return err
++		}, time.Time{}},
++		{"the release stamps it", func() error { return b.SetStatus("a", nil) }, queueStart.Add(time.Hour)},
++		{"an edit keeps the stamp", func() error {
++			_, err := b.UpsertTask(map[string]any{"slug": "a", "brief": "changed"})
++			return err
++		}, queueStart.Add(time.Hour)},
++		{"a run claim keeps the stamp", func() error { return b.SetStatus("a", &running) }, queueStart.Add(time.Hour)},
++		{"an empty status after a run keeps the stamp and the place", func() error { return b.SetStatus("a", nil) }, queueStart.Add(time.Hour)},
++		{"a draft again keeps the old stamp", func() error { return b.SetStatus("a", &empty) }, queueStart.Add(time.Hour)},
++		{"a release of the draft stamps it again", func() error { return b.SetStatus("a", nil) }, queueStart.Add(6 * time.Hour)},
++		{"done keeps the stamp", func() error { return b.SetStatus("a", strPtr(boardengine.StatusDone)) }, queueStart.Add(6 * time.Hour)},
++		{"a reopened done task is stamped as released again", func() error { return b.SetStatus("a", nil) }, queueStart.Add(8 * time.Hour)},
++	}
++	for i, step := range steps {
++		now = queueStart.Add(time.Duration(i) * time.Hour)
++		if err := step.write(); err != nil {
++			t.Fatalf("%s: write = %v; want nil", step.name, err)
++		}
++		if got := releasedAt(t, b, "a"); !got.Equal(step.want) {
++			t.Errorf("%s: released = %v; want %v", step.name, got, step.want)
++		}
++	}
++
++	if _, err := b.UpsertTask(map[string]any{"slug": "a", "released": queueStart.Format(time.RFC3339)}); err == nil || !strings.Contains(err.Error(), `"released"`) {
++		t.Errorf("upsert naming released = %v; want the unknown-field refusal naming it", err)
++	}
++
++	// The stamp of the reopened step, which the merge and the rename below leave alone.
++	reopened := queueStart.Add(8 * time.Hour)
++	now = queueStart.Add(20 * time.Hour)
++	if _, _, err := b.MergeTasks([]string{"a"}, map[string]any{"slug": "a", "title": "A", "kind": "task", "labels": bugLabels}, nil); err != nil {
++		t.Fatalf("MergeTasks(a into itself) = %v; want nil", err)
++	}
++	if got := releasedAt(t, b, "a"); !got.Equal(reopened) {
++		t.Errorf("released after a merge into the same slug = %v; want %v", got, reopened)
++	}
++	if _, err := b.Rename("a", "renamed"); err != nil {
++		t.Fatalf("Rename(a, renamed) = %v; want nil", err)
++	}
++	if got := releasedAt(t, b, "renamed"); !got.Equal(reopened) {
++		t.Errorf("released after a rename = %v; want %v", got, reopened)
++	}
++
++	// A Sketch's promote releases the task in the write that makes it one.
++	sketches := boardengine.New(boardengine.Config{Path: t.TempDir(), Readme: "Home.md", DesignPrefix: "proposal-",
++		Types: append(slices.Clone(testTypes), boardengine.Label{Name: boardengine.SketchType}), Labels: testLabels, SkipGit: true,
++		Clock: func() time.Time { return now }})
++	if _, err := sketches.UpsertTask(map[string]any{"slug": "plan", "title": "Plan", "kind": "note", "labels": []string{boardengine.SketchType, "undecided"}}); err != nil {
++		t.Fatalf("UpsertTask(plan) = %v; want nil", err)
++	}
++	if err := sketches.StoreDecisionRecord("plan", []byte("sketch record\n")); err != nil {
++		t.Fatalf("StoreDecisionRecord(plan) = %v; want nil", err)
++	}
++	now = queueStart.Add(30 * time.Hour)
++	if _, err := sketches.PromoteTo("plan", shedrun.RecipeRaddle, nil); err != nil {
++		t.Fatalf("PromoteTo(plan) = %v; want nil", err)
++	}
++	if got := releasedAt(t, sketches, "plan"); !got.Equal(now) {
++		t.Errorf("released of the promoted Sketch = %v; want %v", got, now)
++	}
++}
++
++func TestQueueOrderAndPositions(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	day := func(month time.Month, d int) time.Time { return time.Date(2026, month, d, 0, 0, 0, 0, time.UTC) }
++	draft := boardengine.StatusDraft
++	task := func(slug string, released time.Time) boardengine.Task {
++		return boardengine.Task{Slug: slug, Kind: boardengine.KindTask, Released: released}
++	}
++	legacy := task("legacy", time.Time{})
++	legacy.Created = day(1, 1)
++	front := task("front", day(4, 1))
++	front.Front = true
++	member := task("member", day(1, 15))
++	member.Project = "beam"
++	drafted := task("drafted", day(1, 2))
++	drafted.Status = &draft
++	tasks := []boardengine.Task{
++		task("newer", day(3, 1)),
++		drafted,
++		task("tie-a", day(5, 1)),
++		{Slug: "beam", Kind: boardengine.KindProject, Beam: true},
++		member,
++		task("older", day(2, 1)),
++		front,
++		task("undated", time.Time{}),
++		legacy,
++		task("tie-b", day(5, 1)),
++	}
++
++	var order []string
++	for _, t := range boardengine.QueueOrder(tasks) {
++		order = append(order, t.Slug)
++	}
++	if want := []string{"front", "legacy", "member", "older", "newer", "tie-a", "tie-b", "undated", "drafted", "beam"}; !slices.Equal(order, want) {
++		t.Errorf("QueueOrder() = %v; want %v", order, want)
++	}
++
++	got := boardengine.QueuePositions(tasks)
++	want := map[string]int{"front": 1, "legacy": 2, "older": 3, "newer": 4, "tie-a": 5, "tie-b": 6, "undated": 7, "member": 1}
++	if len(got) != len(want) {
++		t.Errorf("QueuePositions() = %v; want %v", got, want)
++	}
++	for slug, position := range want {
++		if got[slug] != position {
++			t.Errorf("QueuePositions()[%q] = %d; want %d", slug, got[slug], position)
++		}
++	}
++}
++
++func TestMoveInQueue(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	at := func(seconds int) time.Time { return queueStart.Add(time.Duration(seconds) * time.Second) }
++	// seed files a, b, c and d released at the seconds given, then the draft e, the note n and a released front task.
++	releases := []struct {
++		slug    string
++		seconds int
++	}{{"a", 0}, {"b", 10}, {"c", 11}, {"d", 20}}
++	seed := func(t *testing.T, b *boardengine.Board, now *time.Time) {
++		t.Helper()
++		for _, release := range releases {
++			if _, err := b.UpsertTask(map[string]any{"slug": release.slug, "title": release.slug, "kind": "task", "labels": bugLabels}); err != nil {
++				t.Fatalf("seed UpsertTask(%q) = %v; want nil", release.slug, err)
++			}
++		}
++		if _, err := b.UpsertTask(map[string]any{"slug": "e", "title": "e", "kind": "task", "labels": bugLabels}); err != nil {
++			t.Fatalf("seed UpsertTask(e) = %v; want nil", err)
++		}
++		if _, err := b.UpsertTask(map[string]any{"slug": "n", "title": "n", "kind": "note", "labels": bugLabels}); err != nil {
++			t.Fatalf("seed UpsertTask(n) = %v; want nil", err)
++		}
++		if _, err := b.FileFrontTask(map[string]any{"slug": "front", "title": "front", "kind": "task", "labels": bugLabels}, "adopt-check"); err != nil {
++			t.Fatalf("seed FileFrontTask() = %v; want nil", err)
++		}
++		for _, release := range releases {
++			*now = at(release.seconds)
++			if err := b.SetStatus(release.slug, nil); err != nil {
++				t.Fatalf("seed release of %q = %v; want nil", release.slug, err)
++			}
++		}
++		*now = at(30)
++		if err := b.SetStatus("front", nil); err != nil {
++			t.Fatalf("seed release of the front task = %v; want nil", err)
++		}
++		*now = at(3600)
++	}
++
++	tests := []struct {
++		name       string
++		strandName string
++		selector   any
++		place      boardengine.QueuePlace
++		// moveAt is the second the move runs at, an hour after the start when zero.
++		moveAt    int
++		wantQueue []string
++		// wantStamps holds the release stamp each rewritten task must carry, by slug.
++		wantStamps map[string]time.Time
++		// wantErr is a part of the refusal; a refused or unchanged move writes nothing.
++		wantErr string
++	}{
++		{name: "FirstTakesASecondBeforeTheHead", selector: "d", place: boardengine.QueuePlace{},
++			wantQueue: []string{"front", "d", "a", "b", "c"}, wantStamps: map[string]time.Time{"d": at(-1)}},
++		{name: "LastTakesTheMoveTimeWhenLater", selector: "a", place: boardengine.QueuePlace{After: true},
++			wantQueue: []string{"front", "b", "c", "d", "a"}, wantStamps: map[string]time.Time{"a": at(3600)}},
++		{name: "BeforeTakesTheMiddleSecondOfAGap", selector: "d", place: boardengine.QueuePlace{Anchor: "b"},
++			wantQueue: []string{"front", "a", "d", "b", "c"}, wantStamps: map[string]time.Time{"d": at(5), "b": at(10)}},
++		{name: "AfterWithNoSecondToSpareShiftsTheLaterTasks", selector: "a", place: boardengine.QueuePlace{Anchor: "b", After: true},
++			wantQueue: []string{"front", "b", "a", "c", "d"}, wantStamps: map[string]time.Time{"a": at(11), "c": at(12), "d": at(20)}},
++		{name: "AnAnchorByHandle", selector: boardengine.Handle("T3"), place: boardengine.QueuePlace{Anchor: boardengine.Handle("T1")},
++			wantQueue: []string{"front", "c", "a", "b", "d"}, wantStamps: map[string]time.Time{"c": at(-1)}},
++		{name: "AMoveToTheSamePlaceWritesNothing", selector: "b", place: boardengine.QueuePlace{Anchor: "a", After: true},
++			wantQueue: []string{"front", "a", "b", "c", "d"}},
++		{name: "ADraftIsRefused", selector: "e", place: boardengine.QueuePlace{}, wantErr: `"status":null`},
++		{name: "AFrontTaskIsRefused", selector: "front", place: boardengine.QueuePlace{After: true}, wantErr: "front task"},
++		{name: "AFrontAnchorIsRefused", selector: "a", place: boardengine.QueuePlace{Anchor: "front"}, wantErr: "does not stand in the release queue"},
++		{name: "ADraftAnchorIsRefused", selector: "a", place: boardengine.QueuePlace{Anchor: "e"}, wantErr: "does not stand in the release queue"},
++		{name: "TheTaskAsItsOwnAnchorIsRefused", selector: "a", place: boardengine.QueuePlace{Anchor: "a"}, wantErr: "next to itself"},
++		{name: "AnAbsentEntryIsRefused", selector: "gone", place: boardengine.QueuePlace{}, wantErr: "no entry gone"},
++		{name: "ARunAgentSessionIsRefused", strandName: "ly:task-a:loom", selector: "d", place: boardengine.QueuePlace{}, wantErr: "ly:task-a:loom"},
++		{name: "APrimeAgentSessionIsRefused", strandName: "ly:board-tidy", selector: "d", place: boardengine.QueuePlace{}, wantErr: "ly:board-tidy"},
++		{name: "AnOrchSessionMoves", strandName: "ly:orch", selector: "d", place: boardengine.QueuePlace{},
++			wantQueue: []string{"front", "d", "a", "b", "c"}, wantStamps: map[string]time.Time{"d": at(-1)}},
++		{name: "LastAfterAStampPastTheMoveTimeTakesASecondMore", selector: "a", place: boardengine.QueuePlace{After: true}, moveAt: 5,
++			wantQueue: []string{"front", "b", "c", "d", "a"}, wantStamps: map[string]time.Time{"a": at(21)}},
++		{name: "AnAbsentAnchorIsRefused", selector: "a", place: boardengine.QueuePlace{Anchor: "gone"}, wantErr: "no anchor entry"},
++		{name: "ANoteIsRefused", selector: "n", place: boardengine.QueuePlace{}, wantErr: "lym board promote"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			now := queueStart
++			seeder, path := newQueueBoard(t, &now, "")
++			seed(t, seeder, &now)
++			if tt.moveAt != 0 {
++				now = at(tt.moveAt)
++			}
++			b := boardengine.New(boardengine.Config{Path: path, Readme: "Home.md", DesignPrefix: "proposal-", Types: testTypes, Labels: testLabels, SkipGit: true,
++				Clock: func() time.Time { return now }, StrandName: tt.strandName})
++			revisedBefore, _, _ := b.GetTask("a")
++			stored, err := os.ReadFile(filepath.Join(path, "board.json"))
++			if err != nil {
++				t.Fatalf("read board.json: %v", err)
++			}
++
++			slots, err := b.MoveInQueue(tt.selector, tt.place)
++
++			unchanged := func() {
++				t.Helper()
++				after, err := os.ReadFile(filepath.Join(path, "board.json"))
++				if err != nil || string(after) != string(stored) {
++					t.Errorf("board.json changed, or read %v; want it untouched", err)
++				}
++			}
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Fatalf("MoveInQueue(%v, %+v) = %v; want a refusal containing %q", tt.selector, tt.place, err, tt.wantErr)
++				}
++				unchanged()
++				return
++			}
++			if err != nil {
++				t.Fatalf("MoveInQueue(%v, %+v) = %v; want nil", tt.selector, tt.place, err)
++			}
++			var queue []string
++			for i, slot := range slots {
++				queue = append(queue, slot.Slug)
++				if slot.Position != i+1 {
++					t.Errorf("slot %d = %+v; want position %d", i, slot, i+1)
++				}
++			}
++			if !slices.Equal(queue, tt.wantQueue) {
++				t.Errorf("MoveInQueue() queue = %v; want %v", queue, tt.wantQueue)
++			}
++			if len(tt.wantStamps) == 0 {
++				unchanged()
++			}
++			for slug, want := range tt.wantStamps {
++				if got := releasedAt(t, b, slug); !got.Equal(want) {
++					t.Errorf("released of %q = %v; want %v", slug, got, want)
++				}
++			}
++			if revisedAfter, _, _ := b.GetTask("a"); !revisedAfter.Revised.Equal(revisedBefore.Revised) {
++				t.Errorf("revised of a = %v; want %v, since a move is no revision", revisedAfter.Revised, revisedBefore.Revised)
++			}
++			listed, err := b.ListTasksBrief(nil)
++			if err != nil {
++				t.Fatalf("ListTasksBrief() = %v; want nil", err)
++			}
++			for _, brief := range listed {
++				if want := slices.Index(tt.wantQueue, brief.Slug) + 1; brief.Queue != want {
++					t.Errorf("ListTasksBrief() queue of %q = %d; want %d", brief.Slug, brief.Queue, want)
++				}
++			}
++		})
++	}
++
++	// stored returns a board over a board.json holding entries, whose writes run an hour after the start.
++	stored := func(t *testing.T, entries ...string) *boardengine.Board {
++		t.Helper()
++		now := at(3600)
++		b, path := newQueueBoard(t, &now, "")
++		content := `{"version":1,"draft_status":true,"entries":[` + strings.Join(entries, ",") + `]}`
++		if err := os.WriteFile(filepath.Join(path, "board.json"), []byte(content), 0o644); err != nil {
++			t.Fatalf("seed board.json: %v", err)
++		}
++		return b
++	}
++	slugsOf := func(slots []boardengine.QueueSlot) []string {
++		var slugs []string
++		for _, slot := range slots {
++			slugs = append(slugs, slot.Slug)
++		}
++		return slugs
++	}
++
++	t.Run("ABeamsQueueHoldsItsOwnTasksAlone", func(t *testing.T) {
++		t.Parallel()
++		b := stored(t,
++			`{"id":0,"slug":"beam","title":"Beam","kind":"project","labels":["bug"],"beam":true}`,
++			`{"id":1,"slug":"prime","title":"P","kind":"task","labels":["bug"],"released":"2026-11-02T08:00:00Z"}`,
++			`{"id":2,"slug":"m1","title":"M1","kind":"task","labels":["bug"],"project":"beam","released":"2026-11-02T08:00:01Z"}`,
++			`{"id":3,"slug":"m2","title":"M2","kind":"task","labels":["bug"],"project":"beam","released":"2026-11-02T08:00:02Z"}`,
++		)
++		slots, err := b.MoveInQueue("m2", boardengine.QueuePlace{})
++		if want := []string{"m2", "m1"}; err != nil || !slices.Equal(slugsOf(slots), want) {
++			t.Errorf("MoveInQueue(m2, first) = %v, %v; want %v", slugsOf(slots), err, want)
++		}
++		if _, err := b.MoveInQueue("prime", boardengine.QueuePlace{Anchor: "m1"}); err == nil || !strings.Contains(err.Error(), "does not stand in the release queue") {
++			t.Errorf("MoveInQueue(prime, before m1) = %v; want the refusal of an anchor outside the queue", err)
++		}
++	})
++
++	t.Run("AMoveAfterAnUndatedTaskStampsTheUndatedAheadOfIt", func(t *testing.T) {
++		t.Parallel()
++		b := stored(t,
++			`{"id":0,"slug":"dated","title":"D","kind":"task","labels":["bug"],"released":"2026-11-02T08:00:00Z"}`,
++			`{"id":1,"slug":"u1","title":"U1","kind":"task","labels":["bug"]}`,
++			`{"id":2,"slug":"u2","title":"U2","kind":"task","labels":["bug"]}`,
++		)
++		slots, err := b.MoveInQueue("dated", boardengine.QueuePlace{Anchor: "u1", After: true})
++		if want := []string{"u1", "dated", "u2"}; err != nil || !slices.Equal(slugsOf(slots), want) {
++			t.Fatalf("MoveInQueue(dated, after u1) = %v, %v; want %v", slugsOf(slots), err, want)
++		}
++		for slug, want := range map[string]time.Time{"u1": at(3600), "dated": at(3601), "u2": at(3602)} {
++			if got := releasedAt(t, b, slug); !got.Equal(want) {
++				t.Errorf("released of %q = %v; want %v", slug, got, want)
++			}
++		}
++	})
++}
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index b87394214..a241e2130 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -11,6 +11,7 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"sort"
++	"strconv"
+ 	"strings"
+ 	"time"
+ 
+@@ -217,6 +218,7 @@ const (
+ 	columnAt         = "At"
+ 	columnOwner      = "Owner"
+ 	columnAfter      = "After"
++	columnQueue      = "Queue"
+ 	columnAgeRevised = "Age" + cellBreak + "Revised"
+ 	columnLabels     = "Labels"
+ )
+@@ -360,10 +362,12 @@ type boardView struct {
+ 	ordered      []TaskWithLayer
+ 	bySlug       map[string]TaskWithLayer
+ 	dependencies Dependencies
+-	primeOwner   string
+-	ownerOf      func(slug string) string
+-	out          Outputs
+-	now          time.Time
++	// queue is each released task's place in its parent's release queue, by slug.
++	queue      map[string]int
++	primeOwner string
++	ownerOf    func(slug string) string
++	out        Outputs
++	now        time.Time
+ 	// modes are the beam modes the board files show, nil for none.
+ 	modes *BeamModes
+ }
+@@ -380,6 +384,7 @@ func newBoardView(ordered []TaskWithLayer, primeOwner string, out Outputs, now t
+ 		ordered:      ordered,
+ 		bySlug:       bySlug,
+ 		dependencies: NewDependencies(entries),
++		queue:        QueuePositions(entries),
+ 		primeOwner:   primeOwner,
+ 		ownerOf:      readmeOwners(ordered, primeOwner),
+ 		out:          out,
+@@ -663,8 +668,8 @@ func (b boardView) entrySections(project Task, level int) []string {
+ 		}
+ 		return entries
+ 	}
+-	waitTable := readmeTable{columns: []string{columnTask, columnRecipe, columnAfter}, cells: func(t Task) []string {
+-		return []string{entryCell(t), recipeCell(t, b.out), b.afterCell(t)}
++	waitTable := readmeTable{columns: []string{columnTask, columnRecipe, columnAfter, columnQueue}, cells: func(t Task) []string {
++		return []string{entryCell(t), recipeCell(t, b.out), b.afterCell(t), b.queueCell(t)}
+ 	}}
+ 	section(runningHeading, byLayer(runningLayer), readmeTable{columns: []string{columnTask, columnRecipe, columnAt, columnOwner}, cells: func(t Task) []string {
+ 		return []string{entryCell(t), recipeCell(t, b.out), atCell(*t.Status), cellText(b.ownerOf(t.Slug))}
+@@ -781,6 +786,14 @@ func (b boardView) afterCell(t Task) string {
+ 	return strings.Join(after, cellBreak)
+ }
+ 
++// queueCell returns the Queue cell of t: its place in its parent's release queue, empty for a task that is not released.
++func (b boardView) queueCell(t Task) string {
++	if position, queued := b.queue[t.Slug]; queued {
++		return strconv.Itoa(position)
++	}
++	return ""
++}
++
+ // primeOwnerText is a board file's statement of the prime owner: the machine in a code span, or none recorded.
+ func primeOwnerText(primeOwner string) string {
+ 	if primeOwner == "" {
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index c2c3971f6..d36df5add 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -216,6 +216,7 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: "discussed", Get: func(t Task) any { return t.Discussed }, Set: func(dst *Task, src Task) { dst.Discussed = src.Discussed }},
+ 		{Name: "record_body_sha256", Get: func(t Task) any { return t.RecordBodySHA256 }, Set: func(dst *Task, src Task) { dst.RecordBodySHA256 = src.RecordBodySHA256 }},
+ 		{Name: "beam_color", Get: func(t Task) any { return t.BeamColor }, Set: func(dst *Task, src Task) { dst.BeamColor = src.BeamColor }},
++		{Name: "released", Get: func(t Task) any { return t.Released }, Set: func(dst *Task, src Task) { dst.Released = src.Released }},
+ 	},
+ }
+ 
+diff --git a/internal/boardengine/replay_test.go b/internal/boardengine/replay_test.go
+index 0750b59be..b5616840c 100644
+--- a/internal/boardengine/replay_test.go
++++ b/internal/boardengine/replay_test.go
+@@ -113,6 +113,10 @@ func withBeamColor(color string) func(*Task) {
+ 	return func(task *Task) { task.BeamColor = color }
+ }
+ 
++func withReleased(released time.Time) func(*Task) {
++	return func(task *Task) { task.Released = released }
++}
++
+ // boardJSON encodes tasks as a board.json, numbering the entries by position.
+ func boardJSON(t *testing.T, tasks []Task) []byte {
+ 	t.Helper()
+@@ -585,6 +589,35 @@ func TestFabricReplay(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name:        "AReleaseStampOnlyTheCommitChangedLandsOnOrigin",
++			base:        oneEntry,
++			origin:      oneEntry,
++			parent:      oneEntry,
++			commit:      []Task{replayEntry("a", withReleased(holdAt))},
++			wantEntries: map[string]string{"a": "a"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if !got["a"].Released.Equal(holdAt) {
++					t.Errorf("released = %v; want the commit's %v", got["a"].Released, holdAt)
++				}
++			},
++		},
++		{
++			name:      "AReleaseStampChangedOnBothSidesKeepsOriginsAndReportsTheLocalOneLost",
++			base:      []Task{replayEntry("a", withReleased(holdAt))},
++			origin:    []Task{replayEntry("a", withReleased(holdAt.Add(time.Hour)))},
++			parent:    []Task{replayEntry("a", withReleased(holdAt))},
++			commit:    []Task{replayEntry("a", withReleased(holdAt.Add(2*time.Hour)))},
++			wantEmpty: true,
++			wantLost: []fabriclayout.ReplayFinding{{Entry: "a", Field: "released", Reason: "origin changed the field too",
++				Local: `"2026-11-16T12:00:00Z"`}},
++			wantEntries: map[string]string{"a": "a"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if want := holdAt.Add(time.Hour); !got["a"].Released.Equal(want) {
++					t.Errorf("released = %v; want origin's %v", got["a"].Released, want)
++				}
++			},
++		},
+ 		{
+ 			name:        "BeamFlagClearedByTheCommitDropsTheColourOriginRecorded",
+ 			base:        []Task{replayEntry("a", asProject, asBeam)},
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index 8c0732722..e32da6d0b 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -202,7 +202,8 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ 	return removedDone
+ }
+ 
+-// scopeChanged reports whether any field but Status, Created and Revised differs between before and now.
++// scopeChanged reports whether any field but Status, Created, Revised and Released differs between before and now.
++// A release stamp places a task in its queue and is no scope, so a queue move revises nothing.
+ // Slices compare element-wise with nil equal to empty;
+ // before's DependsOn and Order are first stripped of the slugs in removedDone.
+ // Project, Order and Beam are compared, so a held entry takes no membership or beam change.
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 19984272f..0d4a8f8ba 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -54,6 +54,9 @@ type BriefTask struct {
+ 	Revised     time.Time `json:"revised,omitzero"`
+ 	Layer       string    `json:"layer"`
+ 	HasProposal bool      `json:"has_proposal"`
++	// Queue is a released task's 1-based place in its parent's release queue, the order its parent starts tasks in;
++	// zero, stored as no key, for every other entry.
++	Queue int `json:"queue,omitempty"`
+ 	// OwnerMachine is the effective owner, recorded or read through the parent; empty for a note or when unresolved.
+ 	OwnerMachine string `json:"owner_machine,omitempty"`
+ 	// ParentBeam is the slug of the beam the entry belongs to, RootSubject for the prime;
+@@ -619,6 +622,7 @@ type MergeStatusUpdate struct {
+ // "beam_color" is output only: a beam carries it in what is read back, the owner setter records it,
+ // and an upsert naming it is refused as an unknown field.
+ // "record_body_sha256" is output only in the same way: a write that stores the entry's decision record stamps it.
++// "released" is output only too: a write that releases a task stamps it, and `lym board queue` moves it.
+ func UpsertPayloadKeys() (required, optional []string) {
+ 	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "owner_machine", "project", "order", "beam", "front", onLandKey, "discussed"}
+ }
+@@ -885,6 +889,7 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 	owners := ownersOf(s.primeOwner, s.tasks)
+ 	parentOf := parentOfOrPrime(s.parentOf)
+ 	dependencies := NewDependencies(s.tasks)
++	queue := QueuePositions(s.tasks)
+ 	result := make([]BriefTask, 0, len(s.tasks))
+ 	for _, t := range ordered {
+ 		if !hasAllLabels(t, labels) {
+@@ -925,6 +930,7 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 			Revised:      t.Revised,
+ 			Layer:        layerMap[t.Slug],
+ 			HasProposal:  t.Body != "",
++			Queue:        queue[t.Slug],
+ 			OwnerMachine: owner,
+ 			ParentBeam:   parentBeam,
+ 		}
+@@ -1358,6 +1364,18 @@ func (s *Store) MergeTasks(removeSlugs []string, upsert map[string]any, setStatu
+ 		upserted.Discussed = true
+ 		upserted.RecordBodySHA256 = removedEntry.RecordBodySHA256
+ 	}
++	// It keeps its place in the release queue too.
++	// A queued entry with no release stamp is placed by its creation date, which the merge may move.
++	// That date therefore becomes its stamp.
++	if upsertedAgain && slices.Contains(removeSlugs, slugStr) {
++		released := removedEntry.Released
++		if Queued(removedEntry) {
++			released = queueTime(removedEntry)
++		}
++		i, _ := s.index(upserted.Slug)
++		s.tasks[i].Released = released
++		upserted.Released = released
++	}
+ 	s.mergeOrders(removeSlugs, upserted.Slug)
+ 
+ 	if setStatus != nil {
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 5129ac2b5..4e75d09bb 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -38,6 +38,10 @@ type Task struct {
+ 	// zero, stored as no key, means unknown.
+ 	Created time.Time `json:"created,omitzero"`
+ 	Revised time.Time `json:"revised,omitzero"`
++	// Released is when a write last released the task, in whole UTC seconds, and orders its parent's release queue;
++	// zero, stored as no key, means the release predates the stamp, and the queue then reads Created.
++	// Only the write critical section and MoveInQueue set it.
++	Released time.Time `json:"released,omitzero"`
+ 
+ 	// RunSettings maps a module name to a mapping of that module's config keys, nested as in its YAML file;
+ 	// an empty value is stored as no field.
+diff --git a/internal/boardengine/taskguard.go b/internal/boardengine/taskguard.go
+index c455bd48f..20ee84525 100644
+--- a/internal/boardengine/taskguard.go
++++ b/internal/boardengine/taskguard.go
+@@ -1,4 +1,5 @@
+-// taskguard.go — the refusal of a board write that creates or promotes a task from a run's agent session.
++// taskguard.go — which sessions a board write is judged to come from.
++// It holds the refusal of a write that creates or promotes a task from a run's agent session.
+ 
+ package boardengine
+ 
+@@ -16,6 +17,15 @@ func IsRunAgentSession(strandName string) bool {
+ 	return err == nil && name.Slug != "" && !agentname.MatchesRole(name.Role, agentname.RoleOrch)
+ }
+ 
++// isOperatorOrOrchSession reports whether strandName is the operator, who has no strand name, or an orch thread.
++func isOperatorOrOrchSession(strandName string) bool {
++	if strandName == "" {
++		return true
++	}
++	name, err := agentname.Parse(strandName)
++	return err == nil && agentname.MatchesRole(name.Role, agentname.RoleOrch)
++}
++
+ // checkTaskCreation refuses a net change that creates a task, for a run agent's strandName.
+ // A task is created when after holds one whose slug loaded holds no task for.
+ // A promote, a note upserted to kind task and a merge upserting a new task count;
+diff --git a/internal/boardengine/view.go b/internal/boardengine/view.go
+index 7b8d5922d..a4a8c4c00 100644
+--- a/internal/boardengine/view.go
++++ b/internal/boardengine/view.go
+@@ -77,8 +77,10 @@ type ViewEntry struct {
+ 	Section string `json:"section"`
+ 	// WaitsOn lists the handles of the entry's unmet dependencies, the slug for one the board holds no handle for.
+ 	WaitsOn []string `json:"waits_on"`
+-	Brief   string   `json:"brief"`
+-	Body    string   `json:"body"`
++	// Queue is a released task's 1-based place in its parent's release queue, 0 for every other entry.
++	Queue int    `json:"queue"`
++	Brief string `json:"brief"`
++	Body  string `json:"body"`
+ 	// Owner is the effective owner the README shows.
+ 	Owner string `json:"owner"`
+ 	// Recipe is a task's recipe with the default applied, empty for a note.
+@@ -211,6 +213,7 @@ func (b boardView) viewEntry(twl TaskWithLayer, storedEntry Task) ViewEntry {
+ 		Project:    b.projectHandle(twl.Task),
+ 		Section:    b.sectionOf(twl),
+ 		WaitsOn:    []string{},
++		Queue:      b.queue[twl.Slug],
+ 		Brief:      twl.Brief,
+ 		Body:       twl.Body,
+ 		Owner:      b.ownerOf(twl.Slug),
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index d1b32b22e..9a486f96e 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -66,6 +66,8 @@
+ //     A task starts only when its dependencies are done, its parent is this dobby's worktree,
+ //     no other machine owns it, no refusal awaits every start of its slug and no pause covers the hub or the slug.
+ //     Starts stop while `beam.max_runs` runs the dobby drives are in flight; `beam.max_runs: 0` starts nothing.
++//   - Ready tasks start in the order Deps.Tasks gives, the board's release queue: oldest release first.
++//     A held task keeps its place, so once nothing holds it, it starts ahead of every task released after it.
+ //   - While fewer than `beam.task_headroom` cgroup tasks are free, the tick starts no task.
+ //     The hold only delays starts, never a pass of a run already started.
+ //     `beam.task_headroom: 0`, a nil seam and a limit that does not read hold nothing.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 95f7a6241..8eba93d57 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -130,6 +130,7 @@ type Deps struct {
+ 	// AdoptSubject returns the beam or `root` that `lym adopt` moves slug to; nil or an error names the slug.
+ 	AdoptSubject func(slug string) (string, error)
+ 	// Tasks reads the local board as TaskViews, each with its parent worktree (`hubgeom.ParentOf`) and effective owner.
++	// The views come in the board's release-queue order, oldest release first, which the dobby starts tasks in.
+ 	Tasks func() ([]TaskView, error)
+ 	// LoadConfig loads beam.yaml over the dobby's worktree layer stack.
+ 	LoadConfig func() (Config, error)
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index bda28aec9..acb725c37 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -77,6 +77,8 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ }
+ 
+ // startReady starts each ready task of the local board while fewer than beam.max_runs runs it drives are in flight.
++// It starts them in the order Deps.Tasks gives, the board's release queue,
++// so a held task keeps its place and starts ahead of later releases once nothing holds it.
+ // Starting runs the task's first pass, a full pass that claims it as batten does.
+ // A slug with a pass in flight is never started twice.
+ // The count covers the runs listed for this tick, halted and done ones included.
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index 3ce266049..98130ab6b 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -27,6 +27,7 @@ Every entry carries a `kind`:
+   `lym board list` and `lym board get` carry an entry's `parent_beam`:
+   the slug of the nearest beam above it, `root` when the prime is its parent.
+   `lym board list --text` shows the prime as the root project's `P0` row.
++  A released task also carries `queue`, its place in its parent's release queue.
+ 
+ A new entry without `kind` lands as a note, so claimable work must pass `kind: "task"`.
+ A note stays as written until the operator decides to build it;
+@@ -170,6 +171,7 @@ lym board find --label bug retry
+ `prime_owner` in its JSON, and the first line of its `--text` output.
+ List every entry and fetch one in full.
+ `--text` prints one line per entry, opening with its handle and showing its age and time since its last revision.
++A released task's line also shows `q<n>`, its place in its release queue.
+ `--sort age` or `--sort revised` puts the longest-lying entries first:
+ 
+ ```
+@@ -189,6 +191,16 @@ lym board get '{"slug":"my-task"}' --record
+ `--record` refuses an absent entry, an entry that is not discussed, and a discussed entry whose record file is missing.
+ It also refuses `--body` beside it.
+ 
++A parent's dobby starts its released tasks in queue order: its front task first, then the oldest release first.
++Move a released task before or after another of the same queue, or to `first` or `last`:
++
++```
++lym board queue '{"slug":"my-task","to":"first"}'
++lym board queue '{"handle":"T7","before":"T4"}'
++```
++
++Only the operator, or the orch on the operator's word, moves a task.
++
+ Remove every done entry:
+ 
+ ```
+@@ -250,7 +262,8 @@ A `body` renders as ordinary markdown with semantic line breaks.
+ A single newline is a soft break, so structure a body with headings and lists rather than relying on line breaks for layout.
+ Never name another task as a dependency in an entry's brief or body: put it in `depends_on` with `lym board set-deps`, on a note as on a task.
+ The README computes each task's After column and its Ready or layer subsection from `depends_on`,
+-and a note's After column from its own; `lym board list --text` ends a waiting entry's row with `after` and the slugs.
++and a note's After column from its own; `lym board list --text` shows `after` and the slugs on a waiting entry's row,
++followed by `q<n>` for a released task.
+ It drops a finished entry from After, and `prune` strips it;
+ a dependency written as prose goes stale once that entry lands.
+ Whenever you set `depends_on`, check the other tasks waiting on the same entry for overlap, not only the running ones.
