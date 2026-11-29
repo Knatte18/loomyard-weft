@@ -1,6 +1,6 @@
 # Gate test runs at low CPU priority and write no core dumps
 
-`gate-run-hygiene` · Task · enhancement, bug, gate, process, testkit · starting · Open-IDE
+`gate-run-hygiene` · Task · enhancement, bug, gate, process, testkit · running · Preflight
 
 ## From note `gate-runs-at-low-priority`
 
