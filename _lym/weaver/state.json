@@ -258,6 +258,33 @@
       "cardShas": [
         "271ab5277a7201e03528d011e9385febf5b78b1d"
       ]
+    },
+    "8": {
+      "slug": "workspace-content-seam",
+      "cards": [
+        "08-workspace-content-seam"
+      ],
+      "cardHashes": {
+        "08-workspace-content-seam": "549c51698866b1778cfa47003e12c6aa9cffc9ad424ea272354e72bcf89b3de8"
+      },
+      "startSha": "271ab5277a7201e03528d011e9385febf5b78b1d",
+      "kind": "strand",
+      "spawnedAt": "2026-11-29T10:32:08Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-workspace-content-seam",
+        "status": "done",
+        "head_sha": "e38391f29e56def80a0e8a134529c734c0e13d15",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go",
+          "internal/fabricengine/hubworkspace.go",
+          "internal/fabricengine/hubworkspace_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "e38391f29e56def80a0e8a134529c734c0e13d15"
+      ]
     }
   },
   "attempts": [
@@ -330,6 +357,16 @@
       "strandName": "ly:weaver-bench-revised-b3:weaver",
       "outcome": "done",
       "beganAt": "2026-11-29T10:24:46Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-revised-b3/_lym/weaver/reports/08-workspace-content-seam-a1.yaml",
+      "strandGuid": "39e4064baac4e54f9c143c5be6706291",
+      "strandName": "ly:weaver-bench-revised-b3:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-29T10:32:08Z"
     }
   ],
   "batchEnds": {
@@ -339,7 +376,8 @@
     "4": "59350146c041f98635a3397fc23b845cb0718615",
     "5": "818df2aad15993081efd7bdcdb6168d875df01af",
     "6": "e039569804b1b07d9c8f790c3df48e0c18481c14",
-    "7": "271ab5277a7201e03528d011e9385febf5b78b1d"
+    "7": "271ab5277a7201e03528d011e9385febf5b78b1d",
+    "8": "e38391f29e56def80a0e8a134529c734c0e13d15"
   },
-  "lastEnd": "271ab5277a7201e03528d011e9385febf5b78b1d"
+  "lastEnd": "e38391f29e56def80a0e8a134529c734c0e13d15"
 }

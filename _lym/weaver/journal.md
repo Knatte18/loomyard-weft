@@ -65,3 +65,14 @@ Card 7 changes two tests the card's Edit list does not name: TestWriteConfigFall
 Any later card that adds a task to tasks.json must check the task-count asserts in internal/vscode/config_test.go.
 assertWorktreeTasks in internal/ideengine replaces assertAttachTaskOnly; card 9 should call it, not the old helper.
 The card gate's cold fixer reworded three comments for lint-comments; the batch gate then passed.
+
+## Batch 08-workspace-content-seam, attempt 1
+
+Card 8 (workspace-content seam) is committed as 925ed4fec, with fix e38391f29; the card gate and the batch gate pass (tier0 and tier1, guard steps included).
+`fabricengine.InstallWorkspaceContent` has no production caller until card 9 installs the ide hook from `main`;
+it is allowlisted in `testOnlyCodeAllowed` (cmd/lym/testonlycode_linux_test.go), and card 9 must remove that entry when it wires `main`, or the guard fails.
+The card gate does not run the test-only-code guard, so a new production function reached only from tests fails at the batch gate.
+`vscode.BuildWorkspace` takes a members map; a nil map gives today's bytes, and it refuses members named `folders` or `settings`.
+A beam file refuses a member named `lym.generated`; the hub file does not, since it carries no mark.
+Regeneration builds every file before its first write. The hub write still comes first, then the beam writes, as before.
+Hook rows in `TestRegenerateHubWorkspace` install the hook process-wide and are sequential, as the namer rows are; the no-hook row is parallel because it only reads.
