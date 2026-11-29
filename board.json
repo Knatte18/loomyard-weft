@@ -828,23 +828,6 @@
       "revised": "2026-11-29T13:09:22Z"
     },
     {
-      "id": 1891,
-      "handle": "B2",
-      "slug": "gate-run-hygiene-deferred-126201",
-      "title": "gate-run-hygiene: BLOCKING findings deferred at Code-Bouncer round 1",
-      "kind": "note",
-      "labels": [
-        "bug"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Run gate-run-hygiene accepted round 1 at Code-Bouncer past its spent review budget with BLOCKING findings open.\nThe round's fixer deferred them, and the task's scope was closed, so they are filed here for a new task.\n\nOpen BLOCKING ledger entries: nice-does-not-cross-cgroups.\n\nDeferred findings:\n\n- F1: A per-process nice of 10 does not let interactive programs win the CPU over a gate run, because the gate tree, Chrome and xremap sit in sibling cgroups under a cpu-controlled app.slice, where only cpu.weight divides the CPU between them. Deferred because: The premise holds: a nice value orders processes only within one cgroup. The proposed CPU-only scope would move an uncapped tier out of the pane scope and so out of its memory cap (memory.max 8589934592 on this host, set by reed.pane_memory_max_mib), and no tier of this hub sets memory_mb. Choosing between that, a low CPUWeight on every strand pane scope, or accepting the bound is a tradeoff for the parent. Only the false claims were corrected.\n",
-      "created": "2026-11-29T13:09:54Z",
-      "revised": "2026-11-29T13:09:54Z"
-    },
-    {
       "id": 1892,
       "handle": "T12",
       "slug": "plan-ahead-check",
@@ -1073,7 +1056,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-29)\n\n`gate-run-hygiene` runs gate tier and build shells at nice 10, and its code review found (F1, accepted as unconverged by the arbiter) that this does not reach the operator's desktop:\na nice value orders processes only inside one cgroup, and the gate tree, Chrome, kwin and `xremap` sit in sibling scopes under a cpu-controlled `app.slice`, where only `cpu.weight` divides the CPU.\nSo the typing lag on Neve under gate load stays.\nThe fixer deferred the fix because a CPU-only scope would move an uncapped tier out of its pane scope's memory cap (`reed.pane_memory_max_mib`).\n\n## Idea\n\nStart each tier and build shell in its own `systemd-run --user --scope` with a low `CPUWeight` (such as 1, or `idle`) and the same `MemoryMax` as the pane scope it leaves, so the memory cap still holds;\nkeep the nice value as the fallback where no scope starter is found.\nAgent sessions and lym daemons keep normal weight.\nCheck by hand under gate load that typing in Chrome no longer lags.\n",
-      "created": "2026-11-29T13:17:38Z",
+      "created": "2026-11-29T13:09:54Z",
       "revised": "2026-11-29T13:17:38Z"
     },
     {
@@ -1102,7 +1085,9 @@
       "title": "Agent sessions build Go without -trimpath, so their compile checks share no cache",
       "kind": "note",
       "labels": [
-        "enhancement"
+        "enhancement",
+        "shuttle",
+        "gate"
       ],
       "issues": [],
       "depends_on": [],
@@ -1110,7 +1095,7 @@
       "brief": "",
       "body": "### Seen (2026-11-29, gate-disk-retention)\n\nA sample of 300 Go build cache entries of 1–20 MB written in the last 24 hours found 35, about 9% of the sampled bytes, holding a worktree's absolute path.\nGate runs build with `-trimpath`, so these come from builds without it: agent sessions' own `go build` and `go vet` compile checks, one set per worktree, which no other worktree reuses.\nThe other 91% are trimmed builds of distinct source trees, the normal cost of many worktrees changing code.\n\n### Idea\n\nExport `GOFLAGS=-trimpath` to agent sessions, for example with `lym config env --set vars.GOFLAGS=-trimpath` on a Go hub, so their compile checks share cache entries with gate runs and with each other.\nCheck first that no agent workflow relies on absolute paths from `runtime.Caller` in a raw build.\n",
       "created": "2026-11-29T13:57:18Z",
-      "revised": "2026-11-29T13:57:18Z"
+      "revised": "2026-11-29T14:10:49Z"
     },
     {
       "id": 1902,

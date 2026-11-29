@@ -1,6 +1,6 @@
 # Agent sessions build Go without -trimpath, so their compile checks share no cache
 
-`agent-builds-trimpath` · Note · enhancement
+`agent-builds-trimpath` · Note · enhancement, shuttle, gate
 
 ### Seen (2026-11-29, gate-disk-retention)
 
