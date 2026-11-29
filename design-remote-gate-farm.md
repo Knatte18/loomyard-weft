@@ -1,6 +1,8 @@
 # Gate runs on a LAN machine: Septim takes gate slots through a farm server in WSL2
 
-`remote-gate-farm` · Task · feature, gate, process, hibernate, slack · halted · Discussion-Bouncer
+`remote-gate-farm` · Note · sketch, gate, process, hibernate, slack
+
+Decision record: [Sketch](decision-remote-gate-farm.md)
 
 ## Seen
 
