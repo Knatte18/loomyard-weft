@@ -1,0 +1,915 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index ca0c605ee..3362410f2 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -64,6 +64,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/slackengine/holder.go",
+ 	"internal/kwinplace/parentwait.go",
+ 	"internal/loomcli/parkwait.go",
++	"internal/loomcli/validateprogress.go",
+ }
+ 
+ // oneShotMarker opens the comment that lets a sub-second literal through on its own line, followed by the reason.
+diff --git a/cmd/lym/tiersleep_test.go b/cmd/lym/tiersleep_test.go
+index 4741c6a80..1f5622980 100644
+--- a/cmd/lym/tiersleep_test.go
++++ b/cmd/lym/tiersleep_test.go
+@@ -17,7 +17,9 @@ import (
+ 
+ // allowedLongSleepers lists the files permitted to hold a literal time.Sleep(...) of at least one second.
+ // Each entry is a module-relative, slash-separated file path with a one-line reason.
+-var allowedLongSleepers = []scankit.Entry{}
++var allowedLongSleepers = []scankit.Entry{
++	{Key: "internal/loomcli/validateprogress_test.go", Why: "its sleeps run on a testing/synctest fake clock and block no real time"},
++}
+ 
+ // findLongLiteralSleep parses data as Go and finds time.Sleep(...) calls with duration >= 1 second.
+ func findLongLiteralSleep(fset *token.FileSet, filename string, data []byte) (evidence string, found bool) {
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 2b8819d3f..cae7f60e7 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -129,6 +129,9 @@ type loomCLI struct {
+ 	// parentCodeDirt is the seam through which the Finalize goto guard reads the parent pair's code checkout.
+ 	// It reports the tracked dirty paths and whether fabric holds a merge record; untagged tests substitute canned answers.
+ 	parentCodeDirt func() (checkout string, paths []string, mergeRecord bool, err error)
++	// progress names validate-plan's running stage on stderr once a run outlasts its quiet period.
++	// wireLightweight sets it; nil, as on a hand-populated receiver, keeps the verb silent.
++	progress *stageReporter
+ 	// spec is the shedverbs.Spec that the pre-run fills in place (arm.go).
+ 	// The shedverbs verbs read it at run time.
+ 	// It is non-nil after newLoomCLI, so Command() can hand the same pointer to shedverbs.Verbs before the pre-run has run.
+diff --git a/internal/loomcli/validate.go b/internal/loomcli/validate.go
+index 9a0cbec0f..f35abce9a 100644
+--- a/internal/loomcli/validate.go
++++ b/internal/loomcli/validate.go
+@@ -201,6 +201,10 @@ a Parts-Plan-Write row.
+ 
+ The five flags are mutually exclusive.
+ 
++A run that lasts past a few seconds names, on stderr, the check it is in,
++waiting for a gate slot or running go list included, and names it again while it
++lasts; stdout carries only the envelope.
++
+ Example:
+   lym loom validate-plan
+   lym loom validate-plan --part <name>
+@@ -216,6 +220,7 @@ Example:
+ 				return nil
+ 			}
+ 			out := cmd.OutOrStdout()
++			defer c.progress.start(cmd.ErrOrStderr(), out)()
+ 
+ 			if requireApproved && rework {
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, "loom: validate-plan: --require-approved and --rework are mutually exclusive"))
+@@ -259,6 +264,7 @@ Example:
+ 			planDir := planparser.PlanDir(c.env.AnchorPath)
+ 			var plan *planparser.Plan
+ 			var err error
++			c.progress.report(parsePlanStage)
+ 			if overlay {
+ 				var refusal string
+ 				plan, refusal, err = overlaidPlan(cmd.InOrStdin(), planDir)
+@@ -328,6 +334,7 @@ Example:
+ // An absent gate.yaml refuses no raw command, so the verbs stay usable in a repo without one.
+ // Every error names validate-plan and the config to fix.
+ func (c *loomCLI) planContext() (loomshed.PlanContext, error) {
++	c.progress.report(planConfigStage)
+ 	language, err := languageconfig.Load(fabricengine.ConfigDirs(c.location))
+ 	if err != nil {
+ 		return loomshed.PlanContext{}, fmt.Errorf("loom: validate-plan: %w", err)
+@@ -349,6 +356,7 @@ func (c *loomCLI) planContext() (loomshed.PlanContext, error) {
+ 		SeamTests:          loomshed.SeamTestReader(c.env.WorktreeRoot),
+ 		DecisionRecordPath: c.env.PatternRecordPath,
+ 		PatternBase:        loomshed.PatternBaseReader(c.env.WorktreeRoot, c.env.VerifyMergeBase),
++		Progress:           c.progress.report,
+ 	}, nil
+ }
+ 
+diff --git a/internal/loomcli/validateprogress.go b/internal/loomcli/validateprogress.go
+new file mode 100644
+index 000000000..a953f9e8c
+--- /dev/null
++++ b/internal/loomcli/validateprogress.go
+@@ -0,0 +1,122 @@
++// validateprogress.go names, on stderr, the stage a long validate-plan run is in,
++// so a run slowed by load, a gate-slot wait or a go list subprocess reads as slow rather than hung.
++
++package loomcli
++
++import (
++	"fmt"
++	"io"
++	"sync"
++	"time"
++)
++
++// Stages validate-plan itself names before the plan checks name theirs.
++const (
++	parsePlanStage  = "parse the plan"
++	planConfigStage = "load the language and gate config"
++)
++
++// progressQuiet is how long a validate-plan run stays silent before it names the stage it is in.
++const progressQuiet = 3 * time.Second
++
++// progressRepeat is the interval at which a run past its quiet period names a stage that is still running again.
++const progressRepeat = 15 * time.Second
++
++// stageReporter names on a writer the stage a run is in, once the run has outlasted its quiet period.
++// Past that period, each stage is named as it starts and again every repeat interval while it lasts.
++// A nil *stageReporter names nothing.
++// It is safe for concurrent use.
++type stageReporter struct {
++	quiet  time.Duration
++	repeat time.Duration
++	now    func() time.Time
++
++	mu      sync.Mutex
++	out     io.Writer
++	started time.Time
++	stage   string
++	named   bool
++}
++
++// newStageReporter returns a stageReporter on the wall clock with the production quiet period and repeat interval.
++func newStageReporter() *stageReporter {
++	return &stageReporter{quiet: progressQuiet, repeat: progressRepeat, now: time.Now}
++}
++
++// start begins a run that names its stages on stderr and returns the function that ends it.
++// A stderr that is the same writer as stdout gets no stage line, so stdout carries the run's result alone.
++// The returned function waits for the reporter's timer goroutine to exit.
++// Nothing is written to stderr after it returns.
++func (r *stageReporter) start(stderr, stdout io.Writer) (end func()) {
++	if r == nil || stderr == stdout {
++		return func() {}
++	}
++	r.mu.Lock()
++	r.out = stderr
++	r.started = r.now()
++	r.stage = ""
++	r.named = false
++	r.mu.Unlock()
++
++	done := make(chan struct{})
++	finished := make(chan struct{})
++	go func() {
++		defer close(finished)
++		quiet := time.NewTimer(r.quiet)
++		defer quiet.Stop()
++		select {
++		case <-done:
++			return
++		case <-quiet.C:
++		}
++		r.name(false)
++		repeat := time.NewTicker(r.repeat)
++		defer repeat.Stop()
++		for {
++			select {
++			case <-done:
++				return
++			case <-repeat.C:
++				r.name(true)
++			}
++		}
++	}()
++
++	return func() {
++		close(done)
++		<-finished
++		r.mu.Lock()
++		r.out = nil
++		r.mu.Unlock()
++	}
++}
++
++// report records stage as the one the run is in, and names it at once when the run is past its quiet period.
++func (r *stageReporter) report(stage string) {
++	if r == nil {
++		return
++	}
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	r.stage = stage
++	r.named = false
++	if r.out != nil && r.now().Sub(r.started) >= r.quiet {
++		r.writeLocked()
++	}
++}
++
++// name writes the current stage, unless no stage has started or, with again false, the stage is already named.
++func (r *stageReporter) name(again bool) {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	if r.out == nil || r.stage == "" || (r.named && !again) {
++		return
++	}
++	r.writeLocked()
++}
++
++// writeLocked writes one line naming the run's elapsed time and its current stage; the caller holds mu.
++func (r *stageReporter) writeLocked() {
++	fmt.Fprintf(r.out, "validate-plan: %s: %s\n", r.now().Sub(r.started).Round(time.Second), r.stage)
++	r.named = true
++}
+diff --git a/internal/loomcli/validateprogress_test.go b/internal/loomcli/validateprogress_test.go
+new file mode 100644
+index 000000000..093937573
+--- /dev/null
++++ b/internal/loomcli/validateprogress_test.go
+@@ -0,0 +1,127 @@
++// validateprogress_test.go pins validate-plan's stage lines on stderr:
++// silent inside the quiet period, each stage named as it starts once the run is past it,
++// and a stage that is still running named again on a timer until the run ends.
++
++package loomcli
++
++import (
++	"bytes"
++	"io"
++	"slices"
++	"strings"
++	"testing"
++	"testing/synctest"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/planglyph"
++	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestValidatePlanCmd_NamesItsStagesOnStderrPastTheQuietPeriod runs validate-plan over a valid plan on a frozen clock.
++// Stdout carries the ok envelope alone in every row.
++func TestValidatePlanCmd_NamesItsStagesOnStderrPastTheQuietPeriod(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	frozen := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
++	tests := []struct {
++		name  string
++		quiet time.Duration
++		// merged gives the command one writer for stdout and stderr.
++		merged bool
++		want   []string
++	}{
++		{name: "a run inside its quiet period writes nothing on stderr", quiet: time.Hour},
++		{name: "a run whose stderr is its stdout writes the envelope alone", quiet: 0, merged: true},
++		{
++			name:  "a run past its quiet period names each stage as it starts",
++			quiet: 0,
++			want: []string{
++				"validate-plan: 0s: parse the plan",
++				"validate-plan: 0s: load the language and gate config",
++				"validate-plan: 0s: read the implementer's run record",
++				"validate-plan: 0s: plan format and quarry resolve checks",
++				"validate-plan: 0s: card-fabric-reference and fabric-vocabulary-name checks",
++				"validate-plan: 0s: edit-test-file check through quarry's file listing",
++				"validate-plan: 0s: done-card and overview-frame checks",
++				"validate-plan: 0s: PATTERN checks against the decision record and the base PATTERN.md, read through git",
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			c := planFixture(t, t.TempDir(), t.TempDir(), true)
++			c.progress = &stageReporter{quiet: tt.quiet, repeat: time.Hour, now: func() time.Time { return frozen }}
++			c.env.PlanIndex = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), nil, "", c.progress.report)
++
++			cmd := c.validatePlanCmd()
++			var out, stderr bytes.Buffer
++			var errWriter io.Writer = &stderr
++			if tt.merged {
++				errWriter = &out
++			}
++			cmd.SetOut(&out)
++			cmd.SetErr(errWriter)
++			cmd.SetArgs(nil)
++			if exitCode := clihelp.RunRoot(cmd, &out); exitCode != 0 {
++				t.Fatalf("exit code = %d; want 0 (stdout: %q, stderr: %q)", exitCode, out.String(), stderr.String())
++			}
++			envelope.RequireOK(t, out.String())
++			if tt.merged && strings.Contains(out.String(), "validate-plan: ") {
++				t.Errorf("merged output = %q; want no stage line", out.String())
++			}
++
++			var got []string
++			if stderr.Len() > 0 {
++				got = strings.Split(strings.TrimSuffix(stderr.String(), "\n"), "\n")
++			}
++			if !slices.Equal(got, tt.want) {
++				t.Errorf("stderr lines = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
++
++// TestStageReporter_NamesARunningStageOnItsTimersUntilTheRunEnds drives the production reporter on a fake clock.
++// A stage started inside the quiet period is named when that period runs out and again every repeat interval.
++// Nothing is written once the run has ended.
++func TestStageReporter_NamesARunningStageOnItsTimersUntilTheRunEnds(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	synctest.Test(t, func(t *testing.T) {
++		r := newStageReporter()
++		var stdout, stderr bytes.Buffer
++		end := r.start(&stderr, &stdout)
++		r.report("slow check")
++
++		steps := []struct {
++			after time.Duration
++			want  string
++		}{
++			{after: 2 * time.Second},
++			{after: time.Second, want: "validate-plan: 3s: slow check\n"},
++			{after: 15 * time.Second, want: "validate-plan: 3s: slow check\nvalidate-plan: 18s: slow check\n"},
++		}
++		for _, step := range steps {
++			time.Sleep(step.after)
++			synctest.Wait()
++			if got := stderr.String(); got != step.want {
++				t.Errorf("stderr after a further %s = %q; want %q", step.after, got, step.want)
++			}
++		}
++
++		end()
++		written := stderr.String()
++		r.report("later check")
++		time.Sleep(time.Minute)
++		synctest.Wait()
++		if got := stderr.String(); got != written {
++			t.Errorf("stderr after the run ended = %q; want %q", got, written)
++		}
++	})
++}
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index a2b912f0c..f94f38241 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -440,7 +440,8 @@ func (c *loomCLI) wireLightweight(location *lymcwd.Location, cwd string) error {
+ 		return err
+ 	}
+ 	c.env.RecordEngine = recordEngine
+-	c.env.PlanIndex = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), hubgeom.GateSlots(location), gateslot.WaitDir(location.AnchorPath()))
++	c.progress = newStageReporter()
++	c.env.PlanIndex = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), hubgeom.GateSlots(location), gateslot.WaitDir(location.AnchorPath()), c.progress.report)
+ 	return nil
+ }
+ 
+@@ -732,7 +733,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	runner.SetSessionEnd(shedadapters.UsageRecorder(location, shuttleengines.RecordReaders(fabricengine.ConfigDirs(location))))
+ 
+ 	websterGeom := hubgeom.WebsterGeometry(location)
+-	websterGeom.Index = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), websterGeom.GateSlots, websterGeom.GateWaitDir)
++	websterGeom.Index = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), websterGeom.GateSlots, websterGeom.GateWaitDir, nil)
+ 	websterGeom.VerifyHold = verifytree.NewPauseHold(pauseGeom, nil)
+ 
+ 	// frictionDir is the single resolved value every told-friction consumer below reads.
+@@ -877,7 +878,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	// A key the run's autonomy forces answers its forced value while autonomy reads true.
+ 	settingLookup := autonomySettingLookup(configreg.SettingLookup(fabricengine.ConfigDirs(location)), func() bool { return runAutonomy(location) })
+ 
+-	weaverGeom.Index = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), weaverGeom.GateSlots, weaverGeom.GateWaitDir)
++	weaverGeom.Index = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), weaverGeom.GateSlots, weaverGeom.GateWaitDir, nil)
+ 	weaverGeom.VerifyHold = verifytree.NewPauseHold(pauseGeom, nil)
+ 	weaverDeps := weaverengine.RunDeps{
+ 		Geom:   weaverGeom,
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index cbb7cdb4d..e4d27ae27 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -879,6 +879,10 @@ func TestWireLightweight_FillsThePathsWithoutLoadingAnyConfig(t *testing.T) {
+ 	if c.shedPaths.CommitStatus == nil {
+ 		t.Error("c.shedPaths.CommitStatus = nil; want a non-nil seam")
+ 	}
++	// validate-plan names its stages through this reporter, on the production quiet period and repeat interval.
++	if c.progress == nil || c.progress.quiet != progressQuiet || c.progress.repeat != progressRepeat {
++		t.Errorf("progress = %+v; want a reporter with quiet %s and repeat %s", c.progress, progressQuiet, progressRepeat)
++	}
+ 	// validate-plan --rework reads the plan committed at HEAD through this seam.
+ 	if c.env.Rework.ReadCommitted == nil {
+ 		t.Error("env.Rework.ReadCommitted = nil; want the committed-file seam validate-plan --rework reads")
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index c702094b8..4b846fd5f 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -35,6 +35,7 @@
+ // and the PATTERN checks that read `PATTERN.md` and the base overview from PlanContext.PatternBase.
+ // contracts/specs/loom-plan-checks-spec.md defines each finding.
+ // The zero PlanContext skips the checks whose context field it leaves unset.
++// PlanContext.Progress, when set, is told the name of each stage of the checks as it starts.
+ // A worktree with no `PATTERN.md`, or a nil PatternBase, runs no PATTERN check and reads no base.
+ //
+ // A plan gate that passes on informational findings alone writes them to a file under the run's told scratch directory.
+diff --git a/internal/loomshed/gates.go b/internal/loomshed/gates.go
+index 4101510af..1ff25449a 100644
+--- a/internal/loomshed/gates.go
++++ b/internal/loomshed/gates.go
+@@ -264,6 +264,7 @@ func NewPlanGate(anchorPath, worktreeRoot, scratchDir string, index planindex.In
+ // The findings of the plan context checks over pc follow.
+ // They cover only the cards not recorded done, since a done card's rename already ran.
+ func ValidatePlan(plan *planparser.Plan, anchorPath, worktreeRoot string, index planindex.Index, pc PlanContext) ([]planindex.Finding, error) {
++	pc.Progress.Report(runRecordStage)
+ 	impl, st, err := weaverengine.Active(weaverengine.ActiveDeps{AnchorRoot: anchorPath})
+ 	if err != nil {
+ 		return nil, err
+@@ -272,6 +273,7 @@ func ValidatePlan(plan *planparser.Plan, anchorPath, worktreeRoot string, index
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	pc.Progress.Report(doneCardStage)
+ 	edited, err := runplan.EditedDoneCards(plan, st)
+ 	if err != nil {
+ 		return nil, err
+@@ -441,6 +443,7 @@ func LensReviewOnly(findings string) bool {
+ // A plan that cannot be read as committed at HEAD is a returned error.
+ // The findings of the plan context checks over pc, run over every card of the fresh generation, follow.
+ func ValidateReworkPlan(plan *planparser.Plan, worktreeRoot string, index planindex.Index, readCommitted func(anchorRel string) ([]byte, bool, error), pc PlanContext) ([]planindex.Finding, error) {
++	pc.Progress.Report(reworkHeadStage)
+ 	told, err := NextReworkCardNumber(plan.Dir, readCommitted)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("read the plan committed at HEAD: %w", err)
+diff --git a/internal/loomshed/plancontext.go b/internal/loomshed/plancontext.go
+index b1b6c5f5f..8807086d4 100644
+--- a/internal/loomshed/plancontext.go
++++ b/internal/loomshed/plancontext.go
+@@ -57,8 +57,20 @@ type PlanContext struct {
+ 	// its merge base with the parent, or at HEAD when no parent is recorded; nil bytes mean the file is absent there.
+ 	// Nil skips the PATTERN checks.
+ 	PatternBase func() ([]byte, error)
++	// Progress receives the name of each stage of the plan checks as it starts; nil drops them.
++	Progress planindex.Progress
+ }
+ 
++// Stages the plan checks name to PlanContext.Progress.
++const (
++	runRecordStage  = "read the implementer's run record"
++	doneCardStage   = "done-card and overview-frame checks"
++	reworkHeadStage = "read the plan committed at HEAD"
++	patternStage    = "PATTERN checks against the decision record and the base PATTERN.md, read through git"
++	seamTestStage   = "seam-test check over the worktree's seam-marked tests"
++	docGoStage      = "doc.go check"
++)
++
+ // planContextFindings returns the findings of the context checks over cards and plan, in the order they are appended.
+ // The PATTERN findings of patternPlanFindings follow the mismatch findings; they read worktreeRoot's PATTERN.md.
+ // The record comparison and the retired-section check are over plan, not cards.
+@@ -81,6 +93,7 @@ func planContextFindings(plan *planparser.Plan, cards []planparser.Card, worktre
+ 		}
+ 	}
+ 
++	pc.Progress.Report(patternStage)
+ 	mismatches, err := patternChangeMismatches(plan, pc.DecisionRecordPath)
+ 	if err != nil {
+ 		return nil, err
+@@ -94,6 +107,7 @@ func planContextFindings(plan *planparser.Plan, cards []planparser.Card, worktre
+ 	findings = append(findings, verifyLineFindings(cards, pc.RefuseRaw)...)
+ 	findings = append(findings, testTierFindings(plan, cards, pc.TierTags)...)
+ 	if plan.GoToolchain() && pc.SeamTests != nil {
++		pc.Progress.Report(seamTestStage)
+ 		seams, err := pc.SeamTests()
+ 		if err != nil {
+ 			return nil, err
+@@ -105,6 +119,7 @@ func planContextFindings(plan *planparser.Plan, cards []planparser.Card, worktre
+ 		findings = append(findings, seamFindings...)
+ 	}
+ 	if plan.GoToolchain() {
++		pc.Progress.Report(docGoStage)
+ 		docGoFound, err := docGoFindings(plan, cards, worktreeRoot, index)
+ 		if err != nil {
+ 			return nil, err
+diff --git a/internal/planglyph/doc.go b/internal/planglyph/doc.go
+index fcdb972f5..41c5285d4 100644
+--- a/internal/planglyph/doc.go
++++ b/internal/planglyph/doc.go
+@@ -52,6 +52,7 @@
+ //     a deleted or re-signed member that Go code still references with no admissible card's target covering that code.
+ //     It reports none when plan.Part is set, because the verdict rests on cards outside the part.
+ //     A failed or timed-out types load degrades the plan gate to the scan, never to an error.
++//     So does a gate slot not held within its bound.
+ //   - delete-target-gone (informational): a Delete target of a pending card that is already absent.
+ //   - handle-name-failed, handle-canonical-collision (both blocking): CanonicalizeHandles,
+ //     a declaration that fails to parse, or two draft handles that canonicalize to the same glyph.
+diff --git a/internal/planglyph/glyphchain_integration_test.go b/internal/planglyph/glyphchain_integration_test.go
+index 917a9eecf..3a8ae5adb 100644
+--- a/internal/planglyph/glyphchain_integration_test.go
++++ b/internal/planglyph/glyphchain_integration_test.go
+@@ -563,7 +563,7 @@ func TestGlyphChain_CallerCoverageTyped(t *testing.T) {
+ 				return index{matcher: fabricengine.NewReferenceRule(), loader: goListLoader{timeout: time.Minute}}.ValidateFormat(plan, root, nil)
+ 			},
+ 			slotted: func(plan *planparser.Plan, root string, pool *gateslot.Pool, waitDir string) ([]Finding, error) {
+-				return NewSlottedIndex(fabricengine.NewReferenceRule(), pool, waitDir).ValidateFormat(plan, root, nil)
++				return NewSlottedIndex(fabricengine.NewReferenceRule(), pool, waitDir, nil).ValidateFormat(plan, root, nil)
+ 			},
+ 		},
+ 		{
+@@ -572,7 +572,7 @@ func TestGlyphChain_CallerCoverageTyped(t *testing.T) {
+ 				return validate(plan, root, goListLoader{timeout: time.Minute})
+ 			},
+ 			slotted: func(plan *planparser.Plan, root string, pool *gateslot.Pool, waitDir string) ([]Finding, error) {
+-				return NewSlottedIndex(nil, pool, waitDir).Validate(plan, root)
++				return NewSlottedIndex(nil, pool, waitDir, nil).Validate(plan, root)
+ 			},
+ 		},
+ 	}
+diff --git a/internal/planglyph/glyphchain_test.go b/internal/planglyph/glyphchain_test.go
+index e04459701..b2e281387 100644
+--- a/internal/planglyph/glyphchain_test.go
++++ b/internal/planglyph/glyphchain_test.go
+@@ -6,12 +6,14 @@ package planglyph
+ 
+ import (
+ 	"cmp"
++	"context"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -791,7 +793,9 @@ const skippedCaller = "package caller\n\nimport \"example.com/glyphchain/callees
+ // The untagged tier's type loader always fails,
+ // so the rows pin that the gate then answers with the scan's findings and no error.
+ // One row fails the load at a slotted index's acquire instead, over an unusable gate.yaml.
+-// It pins the same answer, with no wait record left.
++// Another fails it at a slot wait past its bound, while another holder keeps the only slot.
++// Both pin the same answer, with no wait record left.
++// The slot-wait row also pins that the wait and the fallback to the scan are named as stages.
+ func TestGlyphChain_CallerCoverage(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -814,6 +818,8 @@ func TestGlyphChain_CallerCoverage(t *testing.T) {
+ 		subject string
+ 		// unusableGate validates through a slotted index whose hub gate.yaml holds slots: 0, so the slot acquire fails.
+ 		unusableGate bool
++		// heldGate validates through a slotted index whose only slot another holder keeps past the index's slot-wait bound.
++		heldGate bool
+ 		// partScope validates the plan as one part of a split plan, which reports no caller-uncovered finding.
+ 		partScope bool
+ 		// want lists "<severity> <file>" for every caller-uncovered finding, sorted.
+@@ -833,6 +839,12 @@ func TestGlyphChain_CallerCoverage(t *testing.T) {
+ 			unusableGate: true,
+ 			want:         []string{"blocking callees/callees_external_test.go", "blocking callees/local.go", "blocking callers/callers.go"},
+ 		},
++		{
++			name:     "a gate slot held past the slot-wait bound leaves the slotted load to the scan",
++			cards:    []string{deleteCard("callees#Target")},
++			heldGate: true,
++			want:     []string{"blocking callees/callees_external_test.go", "blocking callees/local.go", "blocking callers/callers.go"},
++		},
+ 		{
+ 			name:  "delete of a member listed twice",
+ 			cards: []string{deleteCard("callees#Target", "callees#Target")},
+@@ -1062,11 +1074,33 @@ func TestGlyphChain_CallerCoverage(t *testing.T) {
+ 			findings, err := ValidateFormat(plan, root)
+ 			if tc.unusableGate {
+ 				waitDir := t.TempDir()
+-				findings, err = NewSlottedIndex(fabricengine.NewReferenceRule(), unusableGatePool(t), waitDir).ValidateFormat(plan, root, nil)
++				findings, err = NewSlottedIndex(fabricengine.NewReferenceRule(), unusableGatePool(t), waitDir, nil).ValidateFormat(plan, root, nil)
+ 				if waits, readErr := gateslot.ReadWaits(waitDir); readErr != nil || len(waits) != 0 {
+ 					t.Errorf("ReadWaits after the failed acquire = (%+v, %v); want no records", waits, readErr)
+ 				}
+ 			}
++			if tc.heldGate {
++				waitDir := t.TempDir()
++				var stages []string
++				loader := goListLoader{
++					timeout:  time.Minute,
++					slots:    heldGatePool(t, root),
++					waitDir:  waitDir,
++					slotWait: 20 * time.Millisecond,
++					progress: func(stage string) { stages = append(stages, stage) },
++				}
++				findings, err = index{matcher: fabricengine.NewReferenceRule(), loader: loader}.ValidateFormat(plan, root, nil)
++				if want := "caller-uncovered type load: waiting up to 20ms for a gate slot"; !slices.Contains(stages, want) {
++					t.Errorf("stages = %q; want one naming the slot wait, %q", stages, want)
++				}
++				fallback := "caller-uncovered and delete-before-reference checks by import-path scan, the type load having failed: no gate slot held within 20ms"
++				if !slices.ContainsFunc(stages, func(stage string) bool { return strings.HasPrefix(stage, fallback) }) {
++					t.Errorf("stages = %q; want one opening with %q", stages, fallback)
++				}
++				if waits, readErr := gateslot.ReadWaits(waitDir); readErr != nil || len(waits) != 0 {
++					t.Errorf("ReadWaits after the bounded wait = (%+v, %v); want no records", waits, readErr)
++				}
++			}
+ 			if err != nil {
+ 				t.Fatalf("ValidateFormat(...) returned error: %v", err)
+ 			}
+@@ -1126,3 +1160,23 @@ func unusableGatePool(t *testing.T) *gateslot.Pool {
+ 		},
+ 	}
+ }
++
++// heldGatePool returns a one-slot gate pool whose slot a test holder keeps for root until the test ends.
++func heldGatePool(t *testing.T, root string) *gateslot.Pool {
++	t.Helper()
++	pool := &gateslot.Pool{
++		Dir:    t.TempDir(),
++		Limits: func() (gateslot.Limits, error) { return gateslot.Limits{Slots: 1, Tier0Parallel: 1}, nil },
++		Poll:   5 * time.Millisecond,
++	}
++	held, err := pool.Acquire(context.Background(), gateslot.Holder{Worktree: root, Site: "test holder"})
++	if err != nil {
++		t.Fatalf("Acquire(...) returned error: %v", err)
++	}
++	t.Cleanup(func() {
++		if err := held.Release(); err != nil {
++			t.Errorf("Release() returned error: %v", err)
++		}
++	})
++	return pool
++}
+diff --git a/internal/planglyph/index.go b/internal/planglyph/index.go
+index 10751fee6..5cb3dbe2c 100644
+--- a/internal/planglyph/index.go
++++ b/internal/planglyph/index.go
+@@ -25,22 +25,42 @@ func NewIndex(matcher planparser.FabricReferenceMatcher) planindex.Index {
+ }
+ 
+ // NewSlottedIndex is NewIndex whose caller-uncovered type load waits for a slot of slots first, noting the wait in waitDir.
+-// A nil slots makes it NewIndex.
+-func NewSlottedIndex(matcher planparser.FabricReferenceMatcher, slots *gateslot.Pool, waitDir string) planindex.Index {
+-	if slots == nil {
+-		return NewIndex(matcher)
++// The wait is bounded.
++// A slot not held within the bound leaves caller-uncovered to the import-path scan, as a failed load does.
++// A nil slots loads without a slot.
++// progress receives the name of each stage of the plan gates as it starts; nil drops them.
++func NewSlottedIndex(matcher planparser.FabricReferenceMatcher, slots *gateslot.Pool, waitDir string, progress planindex.Progress) planindex.Index {
++	loader := goListLoader{timeout: typesLoadTimeout, progress: progress}
++	if slots != nil {
++		loader.slots = slots
++		loader.waitDir = waitDir
++		loader.slotWait = typesSlotWait
+ 	}
+-	return index{matcher: matcher, loader: goListLoader{timeout: typesLoadTimeout, slots: slots, waitDir: waitDir}}
++	return index{matcher: matcher, loader: loader, progress: progress}
+ }
+ 
+-// index forwards every planindex.Index method to this package's function, and holds the matcher the plan-gate check needs and the loader its type load runs through.
++// Stages the index names to its progress callback.
++const (
++	// formatChecksStage covers the pure checks, the quarry resolve pass and the plan-gate pass.
++	formatChecksStage = "plan format and quarry resolve checks"
++	// fabricChecksStage covers card-fabric-reference and fabric-vocabulary-name.
++	fabricChecksStage = "card-fabric-reference and fabric-vocabulary-name checks"
++	// editTestFileStage covers edit-test-file, which lists each Edit test file through quarry.
++	editTestFileStage = "edit-test-file check through quarry's file listing"
++)
++
++// index forwards every planindex.Index method to this package's function.
++// It holds the matcher the plan-gate check needs and the loader its type load runs through.
++// It also holds the callback it names its stages to.
+ type index struct {
+-	matcher planparser.FabricReferenceMatcher
+-	loader  typesLoader
++	matcher  planparser.FabricReferenceMatcher
++	loader   typesLoader
++	progress planindex.Progress
+ }
+ 
+ // Validate runs the plan gate with the plan-unapproved approval check, its type load run through the index's loader.
+ func (i index) Validate(plan *planparser.Plan, worktreeRoot string) ([]Finding, error) {
++	i.progress.Report(formatChecksStage)
+ 	return validate(plan, worktreeRoot, i.loader)
+ }
+ 
+@@ -49,18 +69,24 @@ func (i index) Validate(plan *planparser.Plan, worktreeRoot string) ([]Finding,
+ // Those sit outside planparser's entry points.
+ // edit-test-file skips the done cards, and admits a test file quarry lists with no symbol.
+ func (i index) ValidateFormat(plan *planparser.Plan, worktreeRoot string, done []planparser.Card) ([]Finding, error) {
++	i.progress.Report(formatChecksStage)
+ 	findings, err := validateFormatAfter(plan, worktreeRoot, done, i.loader)
++	i.progress.Report(fabricChecksStage)
+ 	findings = append(findings, convertAll(planparser.CheckCardFabricReference(plan, i.matcher))...)
+ 	findings = append(findings, convertAll(planparser.CheckFabricVocabularyName(plan))...)
++	i.progress.Report(editTestFileStage)
+ 	return append(findings, convertAll(planparser.CheckEditTestFile(plan, done, glyphlessFile(worktreeRoot)))...), err
+ }
+ 
+ // ValidateRework is the rework gate plus the card-fabric-reference, fabric-vocabulary-name and edit-test-file findings.
+ // A rework generation is a fresh plan whose prior cards are archived, so edit-test-file skips no card; it admits a test file quarry lists with no symbol.
+ func (i index) ValidateRework(plan *planparser.Plan, worktreeRoot string, told int) ([]Finding, error) {
++	i.progress.Report(formatChecksStage)
+ 	findings, err := validateRework(plan, worktreeRoot, told, i.loader)
++	i.progress.Report(fabricChecksStage)
+ 	findings = append(findings, convertAll(planparser.CheckCardFabricReference(plan, i.matcher))...)
+ 	findings = append(findings, convertAll(planparser.CheckFabricVocabularyName(plan))...)
++	i.progress.Report(editTestFileStage)
+ 	return append(findings, convertAll(planparser.CheckEditTestFile(plan, nil, glyphlessFile(worktreeRoot)))...), err
+ }
+ 
+diff --git a/internal/planglyph/typesload.go b/internal/planglyph/typesload.go
+index 0c68c4b61..fd866990d 100644
+--- a/internal/planglyph/typesload.go
++++ b/internal/planglyph/typesload.go
+@@ -1,10 +1,13 @@
+ // typesload.go gives the reference computation caller-uncovered and delete-before-reference share its type information: the loader seam, its real go list implementation, and the walk that turns loaded packages into resolved reference lines.
+ // A load that fails or times out is logged and answered by the import-path scan, never by an error.
++// A load whose gate slot is not held within its bound is answered the same way.
+ 
+ package planglyph
+ 
+ import (
+ 	"context"
++	"errors"
++	"fmt"
+ 	"go/ast"
+ 	"go/types"
+ 	"os"
+@@ -17,6 +20,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/planindex"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"golang.org/x/tools/go/packages"
+ )
+@@ -29,15 +33,33 @@ type typesLoader interface {
+ // typesLoadTimeout bounds one go list load, counted from the moment its slot is held.
+ const typesLoadTimeout = 3 * time.Minute
+ 
++// typesSlotWait bounds the wait for a gate slot before a slotted load.
++// Gate test runs can hold every slot for many minutes on a busy machine,
++// and the import-path scan answers caller-uncovered in the meantime.
++const typesSlotWait = time.Minute
++
+ // typesLoadSite names the load in its slot holder record and its wait record.
+ const typesLoadSite = "plan gate caller-uncovered"
+ 
+ // goListLoader is the typesLoader that runs go list through go/packages, offline and bounded by timeout.
+-// With a slot pool it waits for a slot before the load, noting the wait in waitDir, and runs the load under the flags of gateslot.HolderEnv; without one it loads at once.
++// With a slot pool it waits up to slotWait for a slot before the load and notes the wait in waitDir.
++// It then runs the load under the flags of gateslot.HolderEnv.
++// Without a pool it loads at once.
++// It names each stage, the slot wait and the go list subprocess included, to progress.
+ type goListLoader struct {
+-	timeout time.Duration
+-	slots   *gateslot.Pool
+-	waitDir string
++	timeout  time.Duration
++	slots    *gateslot.Pool
++	waitDir  string
++	slotWait time.Duration
++	progress planindex.Progress
++}
++
++// referenceChecksStage names the reference walk over the packages a load returned.
++const referenceChecksStage = "caller-uncovered and delete-before-reference checks over the loaded packages"
++
++// scanStage names the import-path scan that answers caller-uncovered after the type load failed with err.
++func scanStage(err error) string {
++	return "caller-uncovered and delete-before-reference checks by import-path scan, the type load having failed: " + err.Error()
+ }
+ 
+ // defaultTypesLoader is the loader the exported plan gate entry points use.
+@@ -54,10 +76,12 @@ func (l goListLoader) load(root string, dirs []string) ([]*packages.Package, err
+ 
+ 	var lease *gateslot.Lease
+ 	if l.slots != nil {
++		l.progress.Report(fmt.Sprintf("caller-uncovered type load: waiting up to %s for a gate slot", l.slotWait))
+ 		var err error
+ 		lease, err = l.acquireSlot(root)
+ 		if err != nil {
+ 			logger.Warn("planglyph: gate slot for caller-uncovered not acquired", "worktree_root", root, "error", err)
++			l.progress.Report(scanStage(err))
+ 			return nil, err
+ 		}
+ 		defer func() {
+@@ -69,6 +93,7 @@ func (l goListLoader) load(root string, dirs []string) ([]*packages.Package, err
+ 	env, err := l.loadEnv(lease)
+ 	if err != nil {
+ 		logger.Warn("planglyph: gate limits for caller-uncovered not read", "worktree_root", root, "error", err)
++		l.progress.Report(scanStage(err))
+ 		return nil, err
+ 	}
+ 
+@@ -85,6 +110,7 @@ func (l goListLoader) load(root string, dirs []string) ([]*packages.Package, err
+ 	}
+ 
+ 	logger.Info("planglyph: spawning go list for caller-uncovered", "worktree_root", root, "dirs", len(dirs), "timeout", l.timeout)
++	l.progress.Report(fmt.Sprintf("caller-uncovered type load: go list subprocess over %d package directories, bounded at %s", len(dirs), l.timeout))
+ 	started := time.Now()
+ 	loaded, err := packages.Load(config, patterns...)
+ 	if err == nil {
+@@ -92,9 +118,11 @@ func (l goListLoader) load(root string, dirs []string) ([]*packages.Package, err
+ 	}
+ 	if err != nil {
+ 		logger.Warn("planglyph: go list for caller-uncovered failed", "worktree_root", root, "elapsed", time.Since(started), "error", err)
++		l.progress.Report(scanStage(err))
+ 		return nil, err
+ 	}
+ 	logger.Info("planglyph: go list for caller-uncovered finished", "worktree_root", root, "packages", len(loaded), "elapsed", time.Since(started))
++	l.progress.Report(referenceChecksStage)
+ 	return loaded, nil
+ }
+ 
+@@ -114,7 +142,9 @@ func (l goListLoader) loadEnv(lease *gateslot.Lease) ([]string, error) {
+ 	return gateslot.HolderEnv(env, lease, limits.Tier0Parallel), nil
+ }
+ 
+-// acquireSlot waits for a slot for a load over root and keeps a wait record in the loader's waitDir until the acquire returns, held or failed.
++// acquireSlot waits up to the loader's slotWait for a slot for a load over root.
++// It keeps a wait record in the loader's waitDir until the acquire returns, held or failed.
++// A wait past the bound is an error naming it.
+ // A wait record that cannot be written is logged and skipped, since it only feeds the status display.
+ func (l goListLoader) acquireSlot(root string) (*gateslot.Lease, error) {
+ 	if l.waitDir != "" {
+@@ -125,7 +155,16 @@ func (l goListLoader) acquireSlot(root string) (*gateslot.Lease, error) {
+ 			defer os.Remove(waitPath)
+ 		}
+ 	}
+-	return l.slots.Acquire(context.Background(), gateslot.Holder{Worktree: root, Site: typesLoadSite})
++	ctx, cancel := context.WithTimeout(context.Background(), l.slotWait)
++	defer cancel()
++	lease, err := l.slots.Acquire(ctx, gateslot.Holder{Worktree: root, Site: typesLoadSite})
++	if errors.Is(err, context.DeadlineExceeded) {
++		return nil, fmt.Errorf("no gate slot held within %s: %w", l.slotWait, err)
++	}
++	if err != nil {
++		return nil, fmt.Errorf("acquire a gate slot: %w", err)
++	}
++	return lease, nil
+ }
+ 
+ // loadTypedReferences loads the packages that can hold a subject's references and returns, from them, the checked files and the typed and unresolved references per subject.
+diff --git a/internal/planindex/doc.go b/internal/planindex/doc.go
+index d499808cb..3e73bd242 100644
+--- a/internal/planindex/doc.go
++++ b/internal/planindex/doc.go
+@@ -1,6 +1,7 @@
+ // Package planindex names the code index a plan gate calls, without linking it.
+ //
+-// It declares the finding types the plan gates report, ErrQuarryUnavailable, and the Index and Delta interfaces.
++// It declares the finding types the plan gates report, ErrQuarryUnavailable and the Index and Delta interfaces.
++// It also declares Progress, the callback a plan check names its stages through as they start.
+ // A package receives the interfaces instead of importing the package that implements them.
+ // The real implementation lives in internal/planglyph, which links tree-sitter through quarry.
+ // This package imports only the standard library and internal/planparser,
+diff --git a/internal/planindex/planindex.go b/internal/planindex/planindex.go
+index 3adec557b..703afc1c5 100644
+--- a/internal/planindex/planindex.go
++++ b/internal/planindex/planindex.go
+@@ -77,6 +77,17 @@ type Rename struct {
+ 	New string
+ }
+ 
++// Progress receives the name of each stage of a plan check as the stage starts,
++// so a caller can tell a slow check, or one waiting on a lock or a subprocess, from a hung one.
++type Progress func(stage string)
++
++// Report passes stage to p; a nil Progress drops it.
++func (p Progress) Report(stage string) {
++	if p != nil {
++		p(stage)
++	}
++}
++
+ // Index is the code index a plan gate calls.
+ // An infrastructure failure of the index is an error wrapping ErrQuarryUnavailable, distinct from any finding.
+ type Index interface {
+diff --git a/internal/webstercli/wiring.go b/internal/webstercli/wiring.go
+index 2769175e6..cfdf16930 100644
+--- a/internal/webstercli/wiring.go
++++ b/internal/webstercli/wiring.go
+@@ -158,7 +158,7 @@ func (c *websterCLI) wireHub(loc *lymcwd.Location, stencilsDir, planDir, targetD
+ 	}
+ 
+ 	geom := hubgeom.WebsterGeometry(loc)
+-	geom.Index = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), geom.GateSlots, geom.GateWaitDir)
++	geom.Index = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), geom.GateSlots, geom.GateWaitDir, nil)
+ 	gateTiers, err := gateTiersValue(geom.GateConfig)
+ 	if err != nil {
+ 		return err
+@@ -288,7 +288,7 @@ func (c *websterCLI) wireStandalone(cwd, stencilsDir, planDir, targetDirFlag str
+ 	}
+ 
+ 	geom := standalonegeom.WebsterGeometry(res.Target, res.StateDir)
+-	geom.Index = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), geom.GateSlots, geom.GateWaitDir)
++	geom.Index = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), geom.GateSlots, geom.GateWaitDir, nil)
+ 	reedGeom := standalonegeom.ReedGeometry(res.Target, res.StateDir, res.Hash8)
+ 	geom.StencilsDir = res.StencilsDir
+ 	geom.PlanDir = res.PlanDir
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 7535aac43..385fa52c9 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -69,6 +69,9 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   it wakes at most once a second and backs off to a minute while the child shows no change,
+ - the status panes' loop in `internal/statuspane/pane.go`:
+   it polls from one second and backs off to eight seconds while the text shows no change,
++- validate-plan's stage reporter in `internal/loomcli/validateprogress.go`:
++  after a three-second quiet period it names the running stage,
++  and it wakes every fifteen seconds while the run lasts and spawns nothing,
+ - creel's delivery workers in `internal/creelengine/deliver.go`:
+   they probe from one second and double to eight seconds after every wake that delivers nothing,
+   and they return to one second on a new post, reply, forward, inject or release and on a wake that delivers,
