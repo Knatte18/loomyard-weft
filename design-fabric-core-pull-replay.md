@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-fabric-core-pull-replay.md)
 
-Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md)
+Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md), [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md)
 
 Filed from the Sketch `fabric-git-free-core`.
 

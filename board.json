@@ -356,13 +356,14 @@
       "issues": [],
       "recipe": "jacquard",
       "depends_on": [
-        "fabric-core-merge-landing"
+        "fabric-core-merge-landing",
+        "decision-add-no-push-wait"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the merge and landing part's tree, with the takeover entry type and the shed adapter\nDelivers: the rules of pull, hubpull, replay, bolt, boltreplay, reconcile, parenttips, codetipsettle, upstreamrun, stencilcommit and warpforward's fabric side in internal/fabriccore; the code-tip settle handing the seam the previous transition's status bytes with the status and lock paths, shed's adapter writing them through state.WriteJSON, and the shed-module test before the cut that pins its status bytes; upstreamrun's done verdict asked of the seam's decoder; replay's and pull's shedrun uses through the run-path seam; StencilSource and StencilBaseByStamp moved to internal/stencilsource (new) over fabricengine.HeadContains and the path-taking reads fabric adds (commit exists, ancestor of, a path's revisions, a file at a revision), with internal/stencilcli and cmd/lym's stencilseed retargeted and their two integration tests moved with them; the D12 moves of the bolt, pull and replay tests that drive boardengine, boardkit or heddleengine. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: internal/stencilsource's StencilSource and StencilBaseByStamp; fabricengine's commit-exists, ancestor, path-revisions and file-at-revision reads\n\nThe part changes these packages:\n\n- internal/fabricengine (about 3200 changed lines)\n- internal/fabriccore (about 2200 changed lines)\n- internal/fabriclayout (about 150 changed lines)\n- internal/testkit/fabrickit (about 100 changed lines)\n- internal/stencilsource (about 700 changed lines)\n- internal/stencilcli (about 40 changed lines)\n- cmd/lym (about 30 changed lines)\n- internal/shedengine (about 400 changed lines)\n- internal/boardengine (about 900 changed lines)\n- internal/heddleengine (about 200 changed lines)\n",
       "created": "2026-11-26T21:44:40Z",
-      "revised": "2026-11-29T10:26:51Z",
+      "revised": "2026-11-29T12:37:27Z",
       "profile": "solid",
       "project": "fabric-core",
       "discussed": true,
@@ -886,9 +887,9 @@
       "isolated": false,
       "brief": "",
       "body": "## From note `gate-runs-at-low-priority`\n\n### Seen\n\nOn Neve (2026-11-29) the operator's typing lags everywhere, Chrome included: keys hang, then appear all at once.\nCPU pressure stood at `some avg10=68` with 22 to 48 runnable tasks on 12 cores, and every gate test process (`gatecli.test` and others) ran at nice 0,\nthe same priority as kwin, Chrome and the user-space key remapper `xremap`, which relays every keyboard and mouse event through uinput.\nWhen test processes saturate the CPU, the remapper's event loop waits its turn, so input arrives in bursts.\n\n### Idea\n\nStart every gate tier run, and the test binaries it spawns, at a low priority: `nice` 10 or more, or a systemd scope with a low `CPUWeight`.\nInteractive programs then win the CPU at once, while gate throughput on an otherwise idle machine is unchanged.\nAgent sessions and lym daemons keep normal priority.\n\n## From note `tests-dump-core-files`\n\n### Seen\n\n`coredumpctl list --since -24h` on Neve (2026-11-29) shows 480 core dumps of `/usr/bin/dash` in 24 hours, 27 in the last hour, about 23 KB each.\nThe stack is `__kill` from dash, so a test's shell script kills itself or is killed with a core-dumping signal (SIGQUIT or SIGABRT).\nEach dump runs `systemd-coredump` and KDE's crash handler: 16 `drkonqi-coredump-launcher` processes hang since boot,\nand the journal logs `drkonqi-coredump-launcher.socket: Too many incoming connections (16), dropping connection`.\n\n### Idea\n\nFind the tests whose shell children die by a core-dumping signal and make them use SIGTERM or SIGKILL,\nor set `RLIMIT_CORE` to 0 for test children (`ulimit -c 0` in the gate's run environment).\n\n",
-      "status": "draft",
       "created": "2026-11-29T11:55:05Z",
       "revised": "2026-11-29T12:36:50Z",
+      "released": "2026-11-29T12:37:28Z",
       "profile": "light"
     },
     {
