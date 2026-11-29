@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-recorded-llm-session-standin.md)
 
-Depends on: [`ghrec-first-recording`](design-ghrec-first-recording.md)
-
 ## Seen
 
 In the run of `landing-queue-batch`, Plan-Burler-Fix round 3 finding F22:
