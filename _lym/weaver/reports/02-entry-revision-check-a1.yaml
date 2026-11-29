@@ -1,0 +1,7 @@
+status: OK
+head_sha: f6888bd2fcef1659c73965913907b9b588ac719a
+journal: |
+  Card 2 added Board.Expecting, the write section's revision check (expected.go) and StaleEntryError; boardCriticalSection calls it after the load migrations.
+  Board.Expecting is reached only from tests until card 4's board server calls it: remove its entry from testOnlyCodeAllowed (cmd/lym/testonlycode_linux_test.go) when card 4 lands, or the guard fails.
+  buildView left that allowlist, since the write section now reaches it; BoardRevision and Board.View stay allowlisted until card 4 too.
+  The card gate does not run the test-only code guard; the batch gate does, so check a new test-reached function against that allowlist before the batch gate.
