@@ -1,0 +1,1289 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index f38828aaa..a882932c5 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2118,6 +2118,8 @@ Seeded files carry production's hash stamp.
+ `internal/testkit/shedcheckkit` checks an assembled OnDone/OnStuck producer graph for structural defects.
+ `internal/testkit/tmuxrec` replays recorded tmux, process-table and user-manager answers below `reedengine`,
+ through `reedengine.NewOver`.
++`internal/testkit/ghrec` replays recorded GitHub answers below `pullrequest.Client`,
++through the go-github client its replay hands `pullrequest.NewWithClient`.
+ 
+ ## Sandbox Hub
+ 
+diff --git a/internal/pullrequest/doc.go b/internal/pullrequest/doc.go
+index 9f27cbd93..bd33b6a28 100644
+--- a/internal/pullrequest/doc.go
++++ b/internal/pullrequest/doc.go
+@@ -11,7 +11,7 @@
+ //
+ // A Client is bound to one repository.
+ // Open authenticates only through githubclient and calls go-github directly, never the gh command;
+-// NewWithClient binds a told client, which tests point at an httptest server.
++// NewWithClient binds a told client, which tests point at a stand-in for GitHub's API.
+ // The API interface lists the calls a caller makes, so a test of the caller fakes GitHub behind it.
+ // Each call takes the caller's context, and githubclient's own per-request time bound applies as well.
+ // The branch rules reads take GitHub's 403 for a repository whose plan has no rules as no rules,
+diff --git a/internal/testkit/ghrec/export_test.go b/internal/testkit/ghrec/export_test.go
+new file mode 100644
+index 000000000..65326e12e
+--- /dev/null
++++ b/internal/testkit/ghrec/export_test.go
+@@ -0,0 +1,6 @@
++// export_test.go exposes to the external tests the limits the package keeps to itself.
++
++package ghrec
++
++// MinSubstringBinding is the shortest bound value a recording replaces wherever it occurs.
++const MinSubstringBinding = minSubstringBinding
+diff --git a/internal/testkit/ghrec/ghrec.go b/internal/testkit/ghrec/ghrec.go
+new file mode 100644
+index 000000000..63a398dd8
+--- /dev/null
++++ b/internal/testkit/ghrec/ghrec.go
+@@ -0,0 +1,554 @@
++// Package ghrec stands in for GitHub's REST and GraphQL API, the outside thing below a pullrequest client.
++//
++// A Recording is made while a pullrequest client drives one scenario against a real pull request.
++// It holds what GitHub answered, request by request, and what the client read at each step.
++// It names the command, date and GitHub API version it was recorded with.
++// A Replay is an http.RoundTripper that answers each request from one recording.
++// Its Client is the go-github client a test binds a pullrequest client to, so every module above GitHub runs for real.
++// The replay's client sets no credentials, since it reaches no server.
++// A Recorder sits below githubclient's authenticated transport, so a recording is made through the real auth path,
++// and it keeps no request header.
++//
++// A recording holds the values a test binds as placeholders.
++// Such values are a repository's owner and name, and a pull request's number, base branch, head commit, title or body.
++// A replay binds each placeholder to the test's own value.
++// A bound value shorter than six bytes could occur by chance in an answer, so a recording replaces it in few places.
++// It replaces one that is a whole segment, or a run of whole segments, of a request path.
++// It also replaces one, other than the number, that is a whole value of a request's query.
++// An error text or a kept header that names such a path holds it replaced alike.
++// One that names the pull request as #<number> holds the number's placeholder.
++// Anywhere else, such as in a request or answer body or a reading's value, a short value stays as it is.
++// A request matches a recorded exchange by its method, path, query and JSON body.
++// A request that changes something takes the first match from the replay's place on, passing only reads.
++// It then moves the place past that match.
++// A read takes the first match before the next change.
++// With none there, it takes the latest match since the last change passed, as GitHub changed nothing between them.
++// Replay answers only what was recorded; a request with no recorded answer fails, naming the request.
++//
++// Recordings live in this package's testdata directory, one file per scenario.
++// The package's tier0 test replays every recording over its scenario.
++// Its tier3 test drives each scenario against a real pull request its flags name.
++// That test compares each step the client read, whether it failed and its value, with the recording.
++// It compares no error text.
++// Run with -ghrec.write, the tier3 test writes each recording again instead, and only one that replays.
++package ghrec
++
++import (
++	"bytes"
++	"embed"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"net/http"
++	"net/url"
++	"os"
++	"path"
++	"path/filepath"
++	"reflect"
++	"regexp"
++	"slices"
++	"sort"
++	"strings"
++	"sync"
++
++	"github.com/google/go-github/v75/github"
++)
++
++// minSubstringBinding is the shortest bound value a recording replaces wherever it occurs.
++const minSubstringBinding = 6
++
++// apiPlaceholder is what a recording holds in place of the API root its requests went to,
++// so an error text that names a request's URL reads alike over GitHub and over a replay.
++const apiPlaceholder = "{api}"
++
++// githubAPIRoot is the root of GitHub's API, which every recorded request went to.
++const githubAPIRoot = "https://api.github.com/"
++
++// replayAPIRoot is the root a replay's client sends to.
++// The replay answers every request itself, so the name resolves nowhere and no request leaves the process.
++const replayAPIRoot = "http://ghrec.invalid/"
++
++// keptHeaders are the response headers a recording keeps:
++// the ones go-github reads to decode, page, follow and classify an answer.
++var keptHeaders = []string{
++	"Content-Type", "Link", "Location", "Retry-After", "X-Github-Otp",
++	"X-Ratelimit-Limit", "X-Ratelimit-Remaining", "X-Ratelimit-Used", "X-Ratelimit-Reset", "X-Ratelimit-Resource",
++}
++
++//go:embed testdata
++var recordings embed.FS
++
++// Source names where a recording came from.
++type Source struct {
++	// Command is the command that recorded it.
++	Command string `json:"command"`
++	// Date is the day it was recorded, as YYYY-MM-DD.
++	Date string `json:"date"`
++	// APIVersion is the GitHub REST API version the client asked for, from its X-GitHub-Api-Version header.
++	APIVersion string `json:"api_version"`
++}
++
++// Exchange is one request the client sent GitHub and the answer GitHub gave it.
++type Exchange struct {
++	Method string `json:"method"`
++	Path   string `json:"path"`
++	// Query is the request's query, encoded with its keys sorted.
++	Query string `json:"query,omitempty"`
++	// Body is the request's body, JSON as the client sent it.
++	Body string `json:"body,omitempty"`
++	// Status is the HTTP status GitHub answered with.
++	Status int `json:"status,omitempty"`
++	// Header holds the answer's headers a recording keeps.
++	Header map[string]string `json:"header,omitempty"`
++	// Response is the answer's body.
++	Response string `json:"response,omitempty"`
++	// Err is the text of the failure the request met instead of a whole answer:
++	// a transport failure, or a failed read of the answer's body.
++	Err string `json:"err,omitempty"`
++}
++
++// read reports whether the request changes nothing on GitHub, so a replay may answer it again.
++func (e Exchange) read() bool {
++	return e.Method == http.MethodGet || e.Method == http.MethodHead
++}
++
++// matches reports whether e answers the request want, whose placeholders are already bound alike.
++func (e Exchange) matches(want Exchange) bool {
++	return e.Method == want.Method && e.Path == want.Path && e.Query == want.Query && sameBody(e.Body, want.Body)
++}
++
++// sameBody reports whether two request bodies are the same text or decode to the same JSON value.
++func sameBody(recorded, sent string) bool {
++	if recorded == sent {
++		return true
++	}
++	var a, b any
++	if json.Unmarshal([]byte(recorded), &a) != nil || json.Unmarshal([]byte(sent), &b) != nil {
++		return false
++	}
++	return reflect.DeepEqual(a, b)
++}
++
++// describe names a request in a failure.
++func (e Exchange) describe() string {
++	target := e.Path
++	if e.Query != "" {
++		target += "?" + e.Query
++	}
++	if e.Body != "" {
++		return fmt.Sprintf("%s %s with body %s", e.Method, target, strings.TrimSpace(e.Body))
++	}
++	return e.Method + " " + target
++}
++
++// Reading is what the client returned at one step of a scenario.
++type Reading struct {
++	Step string `json:"step"`
++	// Value is the step's result as JSON decodes it, nil for a step that returns only an error.
++	Value any `json:"value,omitempty"`
++	// Err is the text of the error the step failed with.
++	Err string `json:"err,omitempty"`
++}
++
++// NewReading returns the reading of step, at which the client returned value and err.
++// A nil value records no value.
++// It panics on a value JSON cannot encode, which no client result is.
++func NewReading(step string, value any, err error) Reading {
++	reading := Reading{Step: step}
++	if err != nil {
++		reading.Err = err.Error()
++	}
++	if value != nil {
++		reading.Value = decodeJSON(encodeJSON(value))
++	}
++	return reading
++}
++
++// encodeJSON returns value as JSON text with no HTML escaping, as GitHub and go-github write it.
++// It panics on a value JSON cannot encode.
++func encodeJSON(value any) string {
++	var buf bytes.Buffer
++	enc := json.NewEncoder(&buf)
++	enc.SetEscapeHTML(false)
++	if err := enc.Encode(value); err != nil {
++		panic(fmt.Sprintf("ghrec: encode %T: %v", value, err))
++	}
++	return strings.TrimSuffix(buf.String(), "\n")
++}
++
++// decodeJSON returns the value JSON text decodes to.
++// It panics on text encodeJSON did not write.
++func decodeJSON(text string) any {
++	var value any
++	if err := json.Unmarshal([]byte(text), &value); err != nil {
++		panic(fmt.Sprintf("ghrec: decode %q: %v", text, err))
++	}
++	return value
++}
++
++// Recording is one scenario's exchanges, in the order the client made them, and what the client read at each step.
++type Recording struct {
++	Source    Source     `json:"source"`
++	Exchanges []Exchange `json:"exchanges"`
++	Readings  []Reading  `json:"readings"`
++}
++
++// Path returns the file of the recording named name in dir.
++func Path(dir, name string) string {
++	return filepath.Join(dir, name+".json")
++}
++
++// Load reads the recording at path.
++func Load(path string) (Recording, error) {
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return Recording{}, fmt.Errorf("ghrec: read recording: %w", err)
++	}
++	return decodeRecording(path, data)
++}
++
++// Save writes rec to path.
++func Save(path string, rec Recording) error {
++	var buf bytes.Buffer
++	enc := json.NewEncoder(&buf)
++	enc.SetEscapeHTML(false)
++	enc.SetIndent("", "  ")
++	if err := enc.Encode(rec); err != nil {
++		return fmt.Errorf("ghrec: encode recording: %w", err)
++	}
++	if err := os.WriteFile(path, buf.Bytes(), 0o644); err != nil {
++		return fmt.Errorf("ghrec: write recording: %w", err)
++	}
++	return nil
++}
++
++// Embedded returns the recording named name from the package's testdata directory.
++func Embedded(name string) (Recording, error) {
++	data, err := recordings.ReadFile("testdata/" + name + ".json")
++	if err != nil {
++		return Recording{}, fmt.Errorf("ghrec: no recording named %s: %w", name, err)
++	}
++	return decodeRecording(name, data)
++}
++
++// Names returns the name of every recording in the package's testdata directory, sorted.
++func Names() []string {
++	files, err := fs.Glob(recordings, "testdata/*.json")
++	if err != nil {
++		panic(fmt.Sprintf("ghrec: list the embedded recordings: %v", err))
++	}
++	names := make([]string, len(files))
++	for i, file := range files {
++		names[i] = strings.TrimSuffix(path.Base(file), ".json")
++	}
++	return names
++}
++
++func decodeRecording(name string, data []byte) (Recording, error) {
++	var rec Recording
++	if err := json.Unmarshal(data, &rec); err != nil {
++		return Recording{}, fmt.Errorf("ghrec: decode recording %s: %w", name, err)
++	}
++	return rec, nil
++}
++
++// Bindings maps each placeholder a recording holds, such as "{owner}", to the value it stands for.
++type Bindings map[string]string
++
++// withAPI returns a copy of b that also binds the API placeholder to root.
++func (b Bindings) withAPI(root string) Bindings {
++	bound := Bindings{apiPlaceholder: root}
++	for name, value := range b {
++		bound[name] = value
++	}
++	return bound
++}
++
++// longestFirst returns the placeholders of b, the one with the longest value first,
++// so a value inside another bound value keeps its own placeholder.
++func (b Bindings) longestFirst() []string {
++	names := make([]string, 0, len(b))
++	for name := range b {
++		names = append(names, name)
++	}
++	sort.Slice(names, func(i, j int) bool {
++		if len(b[names[i]]) != len(b[names[j]]) {
++			return len(b[names[i]]) > len(b[names[j]])
++		}
++		return names[i] < names[j]
++	})
++	return names
++}
++
++// placehold replaces in s every bound value of at least minSubstringBinding bytes with its placeholder.
++// It looks for each value as escape writes it.
++func (b Bindings) placehold(s string, escape func(string) string) string {
++	for _, name := range b.longestFirst() {
++		if value := b[name]; len(value) >= minSubstringBinding {
++			s = strings.ReplaceAll(s, escape(value), name)
++		}
++	}
++	return s
++}
++
++// bind replaces every placeholder in s with its bound value, written as escape writes it.
++func (b Bindings) bind(s string, escape func(string) string) string {
++	for _, name := range b.longestFirst() {
++		s = strings.ReplaceAll(s, name, escape(b[name]))
++	}
++	return s
++}
++
++// placeholdPath replaces each run of whole segments of p that equals a bound value with its placeholder.
++// In a path under /repos/, the two segments after it are the owner and the repository, whatever other value equals them.
++// It then replaces every longer bound value inside a segment.
++func (b Bindings) placeholdPath(p string) string {
++	segments := strings.Split(p, "/")
++	if len(segments) > 3 && segments[1] == "repos" {
++		for i, name := range []string{"{owner}", "{repo}"} {
++			if segments[2+i] == b[name] {
++				segments[2+i] = name
++			}
++		}
++	}
++	for start := 0; start < len(segments); start++ {
++		for _, name := range b.longestFirst() {
++			value := b[name]
++			end := start + strings.Count(value, "/") + 1
++			if value != "" && end <= len(segments) && strings.Join(segments[start:end], "/") == value {
++				segments = slices.Replace(segments, start, end, name)
++				break
++			}
++		}
++	}
++	return b.placehold(strings.Join(segments, "/"), asText)
++}
++
++// placeholdQueryValue returns the placeholder of a value that is wholly a bound value.
++// Any other value comes back with every longer bound value inside it replaced.
++// The number is left to that second rule, since a short one also reads as a page number.
++func (b Bindings) placeholdQueryValue(value string) string {
++	for _, name := range b.longestFirst() {
++		if name != "{number}" && value != "" && value == b[name] {
++			return name
++		}
++	}
++	return b.placehold(value, asText)
++}
++
++// placeholdReferences replaces the request paths and the pull request's number where s names them.
++// s is an error text or a header value.
++// Each path takes its placeholder form, and the number in #<number> takes its placeholder.
++// paths come longest first, so a path that opens another is not replaced inside it.
++func (b Bindings) placeholdReferences(s string, paths []string) string {
++	for _, p := range paths {
++		s = replaceWhole(s, p, b.placeholdPath(p))
++	}
++	if number := b["{number}"]; number != "" {
++		s = replaceWhole(s, "#"+number, "#{number}")
++	}
++	return s
++}
++
++// replaceWhole replaces each occurrence of old in s that no letter, digit, underscore or hyphen follows.
++func replaceWhole(s, old, replacement string) string {
++	whole := regexp.MustCompile(regexp.QuoteMeta(old) + `($|[^\w-])`)
++	return whole.ReplaceAllStringFunc(s, func(match string) string { return replacement + match[len(old):] })
++}
++
++// mapQuery returns the encoded query raw with each of its values passed through f.
++func mapQuery(raw string, f func(string) string) string {
++	if raw == "" {
++		return ""
++	}
++	values, _ := url.ParseQuery(raw)
++	for _, list := range values {
++		for i, value := range list {
++			list[i] = f(value)
++		}
++	}
++	return values.Encode()
++}
++
++// mapHeader returns a copy of header with each of its values passed through f, nil for a nil header.
++func mapHeader(header map[string]string, f func(string) string) map[string]string {
++	if header == nil {
++		return nil
++	}
++	mapped := make(map[string]string, len(header))
++	for name, value := range header {
++		mapped[name] = f(value)
++	}
++	return mapped
++}
++
++// mapReading returns reading with its error text passed through text and its value's JSON through jsonText.
++func mapReading(reading Reading, text, jsonText func(string) string) Reading {
++	mapped := Reading{Step: reading.Step, Err: text(reading.Err)}
++	if reading.Value != nil {
++		mapped.Value = decodeJSON(jsonText(encodeJSON(reading.Value)))
++	}
++	return mapped
++}
++
++// asText writes a value as it stands, for a path, a query value or an error text.
++func asText(value string) string { return value }
++
++// asJSONString writes a value as it stands inside a JSON string literal.
++func asJSONString(value string) string {
++	quoted := encodeJSON(value)
++	return quoted[1 : len(quoted)-1]
++}
++
++// Replay answers a pullrequest client's requests from one recording.
++// It is safe for concurrent use.
++type Replay struct {
++	name     string
++	readings []Reading
++
++	mu        sync.Mutex
++	exchanges []Exchange
++	// next is the index of the first exchange no answer has passed yet.
++	next int
++	// unanswered records each request the recording held no answer for, in order.
++	unanswered []string
++}
++
++var _ http.RoundTripper = (*Replay)(nil)
++
++// NewReplay returns a replay of rec, named name in its failures, with its placeholders bound by bindings.
++func NewReplay(name string, rec Recording, bindings Bindings) *Replay {
++	bound := bindings.withAPI(replayAPIRoot)
++	bindText := func(s string) string { return bound.bind(s, asText) }
++	bindJSON := func(s string) string { return bound.bind(s, asJSONString) }
++	exchanges := make([]Exchange, len(rec.Exchanges))
++	for i, exchange := range rec.Exchanges {
++		exchange.Path = bindText(exchange.Path)
++		exchange.Query = mapQuery(exchange.Query, bindText)
++		exchange.Body = bindJSON(exchange.Body)
++		exchange.Response = bindJSON(exchange.Response)
++		exchange.Err = bindText(exchange.Err)
++		exchange.Header = mapHeader(exchange.Header, bindText)
++		exchanges[i] = exchange
++	}
++	readings := make([]Reading, len(rec.Readings))
++	for i, reading := range rec.Readings {
++		readings[i] = mapReading(reading, bindText, bindJSON)
++	}
++	return &Replay{name: name, readings: readings, exchanges: exchanges}
++}
++
++// Client returns a go-github client whose every request the replay answers.
++func (r *Replay) Client() *github.Client {
++	client := github.NewClient(&http.Client{Transport: r})
++	root, err := url.Parse(replayAPIRoot)
++	if err != nil {
++		panic(fmt.Sprintf("ghrec: parse the replay's API root: %v", err))
++	}
++	client.BaseURL = root
++	return client
++}
++
++// Readings returns what the recorded client read at each step, with its placeholders bound.
++func (r *Replay) Readings() []Reading {
++	return append([]Reading(nil), r.readings...)
++}
++
++// Unanswered returns each request the recording held no answer for, in order.
++func (r *Replay) Unanswered() []string {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	return append([]string(nil), r.unanswered...)
++}
++
++// Remaining returns each recorded change at or after the replay's place, in order: the changes no request has asked for.
++func (r *Replay) Remaining() []string {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	var remaining []string
++	for _, exchange := range r.exchanges[r.next:] {
++		if !exchange.read() {
++			remaining = append(remaining, exchange.describe())
++		}
++	}
++	return remaining
++}
++
++// RoundTrip implements http.RoundTripper by answering req from the recording.
++func (r *Replay) RoundTrip(req *http.Request) (*http.Response, error) {
++	body, err := readBody(req)
++	if err != nil {
++		return nil, err
++	}
++	answer, err := r.answer(Exchange{Method: req.Method, Path: req.URL.Path, Query: req.URL.Query().Encode(), Body: body})
++	if err != nil {
++		return nil, err
++	}
++	if answer.Err != "" {
++		// The text stays bare, so an http.Client wraps it as it wrapped the recorded failure.
++		return nil, errors.New(answer.Err)
++	}
++	header := http.Header{}
++	for name, value := range answer.Header {
++		header.Set(name, value)
++	}
++	return &http.Response{
++		Status:        fmt.Sprintf("%d %s", answer.Status, http.StatusText(answer.Status)),
++		StatusCode:    answer.Status,
++		Proto:         "HTTP/1.1",
++		ProtoMajor:    1,
++		ProtoMinor:    1,
++		Header:        header,
++		Body:          io.NopCloser(strings.NewReader(answer.Response)),
++		ContentLength: int64(len(answer.Response)),
++		Request:       req,
++	}, nil
++}
++
++// answer returns the recorded answer to want.
++// A request that changes something takes the first recorded match from the replay's place on, passing only reads.
++// It then moves the place past that match.
++// A read takes the first match before the next change.
++// With none there, it takes the latest match since the last change the replay passed.
++func (r *Replay) answer(want Exchange) (Exchange, error) {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	for i := r.next; i < len(r.exchanges); i++ {
++		exchange := r.exchanges[i]
++		if exchange.matches(want) {
++			r.next = i + 1
++			return exchange, nil
++		}
++		if !exchange.read() {
++			break
++		}
++	}
++	if want.read() {
++		for i := r.next - 1; i >= 0 && r.exchanges[i].read(); i-- {
++			if r.exchanges[i].matches(want) {
++				return r.exchanges[i], nil
++			}
++		}
++	}
++	described := want.describe()
++	r.unanswered = append(r.unanswered, described)
++	return Exchange{}, fmt.Errorf("ghrec: recording %s holds no answer to %s after exchange %d", r.name, described, r.next)
++}
++
++// readBody returns req's body as text and leaves req able to send it again.
++func readBody(req *http.Request) (string, error) {
++	if req.Body == nil {
++		return "", nil
++	}
++	data, err := io.ReadAll(req.Body)
++	if err != nil {
++		return "", fmt.Errorf("ghrec: read the request body: %w", err)
++	}
++	if err := req.Body.Close(); err != nil {
++		return "", fmt.Errorf("ghrec: close the request body: %w", err)
++	}
++	req.Body = io.NopCloser(bytes.NewReader(data))
++	return string(data), nil
++}
+diff --git a/internal/testkit/ghrec/record.go b/internal/testkit/ghrec/record.go
+new file mode 100644
+index 000000000..293ef04e1
+--- /dev/null
++++ b/internal/testkit/ghrec/record.go
+@@ -0,0 +1,124 @@
++// record.go holds the Recorder, which passes a client's requests to real GitHub and keeps their answers for a Recording.
++
++package ghrec
++
++import (
++	"bytes"
++	"io"
++	"net/http"
++	"slices"
++	"sync"
++	"time"
++)
++
++// apiVersionHeader is the request header that names the GitHub REST API version the client asks for.
++const apiVersionHeader = "X-GitHub-Api-Version"
++
++// Recorder is an http.RoundTripper that passes each request to a real transport and keeps the answer.
++// A 401 answer that the same request follows at once is dropped, since an authenticating client above retried it.
++// It is safe for concurrent use.
++type Recorder struct {
++	transport http.RoundTripper
++
++	mu         sync.Mutex
++	exchanges  []Exchange
++	apiVersion string
++}
++
++var _ http.RoundTripper = (*Recorder)(nil)
++
++// NewRecorder returns a recorder that sends every request through transport.
++func NewRecorder(transport http.RoundTripper) *Recorder {
++	return &Recorder{transport: transport}
++}
++
++// RoundTrip implements http.RoundTripper by sending req through the real transport and keeping what came back.
++func (r *Recorder) RoundTrip(req *http.Request) (*http.Response, error) {
++	body, err := readBody(req)
++	if err != nil {
++		return nil, err
++	}
++	exchange := Exchange{Method: req.Method, Path: req.URL.Path, Query: req.URL.Query().Encode(), Body: body}
++	resp, err := r.transport.RoundTrip(req)
++	if err != nil {
++		exchange.Err = err.Error()
++		r.keep(exchange, req.Header.Get(apiVersionHeader))
++		return nil, err
++	}
++	data, err := io.ReadAll(resp.Body)
++	resp.Body.Close()
++	if err != nil {
++		// Returned bare, so the client reads the same text a replay of this exchange gives it.
++		exchange.Err = err.Error()
++		r.keep(exchange, req.Header.Get(apiVersionHeader))
++		return nil, err
++	}
++	resp.Body = io.NopCloser(bytes.NewReader(data))
++	exchange.Status = resp.StatusCode
++	exchange.Response = string(data)
++	for _, name := range keptHeaders {
++		if value := resp.Header.Get(name); value != "" {
++			if exchange.Header == nil {
++				exchange.Header = map[string]string{}
++			}
++			exchange.Header[name] = value
++		}
++	}
++	r.keep(exchange, req.Header.Get(apiVersionHeader))
++	return resp, nil
++}
++
++func (r *Recorder) keep(exchange Exchange, apiVersion string) {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	if n := len(r.exchanges); n > 0 && r.exchanges[n-1].Status == http.StatusUnauthorized && r.exchanges[n-1].matches(exchange) {
++		r.exchanges = r.exchanges[:n-1]
++	}
++	r.exchanges = append(r.exchanges, exchange)
++	if apiVersion != "" {
++		r.apiVersion = apiVersion
++	}
++}
++
++// requestPaths returns the path of every kept exchange, longest first.
++// The caller holds r.mu.
++func (r *Recorder) requestPaths() []string {
++	paths := make([]string, len(r.exchanges))
++	for i, exchange := range r.exchanges {
++		paths[i] = exchange.Path
++	}
++	slices.SortFunc(paths, func(a, b string) int { return len(b) - len(a) })
++	return paths
++}
++
++// Recording returns what the recorder kept, with the bound values replaced by their placeholders.
++// command names what recorded it, recordedOn the day it ran, and readings what the client read at the scenario's steps.
++func (r *Recorder) Recording(command string, recordedOn time.Time, bindings Bindings, readings []Reading) Recording {
++	bound := bindings.withAPI(githubAPIRoot)
++	placeholdText := func(s string) string { return bound.placehold(s, asText) }
++	placeholdJSON := func(s string) string { return bound.placehold(s, asJSONString) }
++
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	paths := r.requestPaths()
++	// The references go first: they find each path as the client sent it, before any value inside it is replaced.
++	placeholdReference := func(s string) string { return placeholdText(bound.placeholdReferences(s, paths)) }
++	rec := Recording{
++		Source:    Source{Command: command, Date: recordedOn.Format(time.DateOnly), APIVersion: r.apiVersion},
++		Exchanges: make([]Exchange, len(r.exchanges)),
++		Readings:  make([]Reading, len(readings)),
++	}
++	for i, exchange := range r.exchanges {
++		exchange.Path = bound.placeholdPath(exchange.Path)
++		exchange.Query = mapQuery(exchange.Query, bound.placeholdQueryValue)
++		exchange.Body = placeholdJSON(exchange.Body)
++		exchange.Response = placeholdJSON(exchange.Response)
++		exchange.Err = placeholdReference(exchange.Err)
++		exchange.Header = mapHeader(exchange.Header, placeholdReference)
++		rec.Exchanges[i] = exchange
++	}
++	for i, reading := range readings {
++		rec.Readings[i] = mapReading(reading, placeholdReference, placeholdJSON)
++	}
++	return rec
++}
+diff --git a/internal/testkit/ghrec/recordings_realgithub_test.go b/internal/testkit/ghrec/recordings_realgithub_test.go
+new file mode 100644
+index 000000000..29009703a
+--- /dev/null
++++ b/internal/testkit/ghrec/recordings_realgithub_test.go
+@@ -0,0 +1,118 @@
++// recordings_realgithub_test.go compares or rewrites each recording against a real pull request on GitHub.
++
++package ghrec_test
++
++import (
++	"flag"
++	"maps"
++	"net/http"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/githubclient"
++	"github.com/Knatte18/loomyard/internal/pullrequest"
++	"github.com/Knatte18/loomyard/internal/testkit/ghrec"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// The flags that name the pull request the real-GitHub test drives, and where it writes recordings.
++var (
++	repoFlag = flag.String("ghrec.repo", "", "the owner/repo of the pull request the real-GitHub test drives")
++	prFlag   = flag.Int("ghrec.pr", 0, "the number of the open pull request the real-GitHub test drives; its title and body, each six bytes or longer, are set and then restored")
++	baseFlag = flag.String("ghrec.base", "", "the base branch of the pull request the real-GitHub test drives")
++	writeDir = flag.String("ghrec.write", "", "write the recordings again from GitHub into this directory")
++)
++
++// recordCommand is the command a recording names as its source.
++const recordCommand = "lym gate test --tier 3 ./internal/testkit/ghrec -- -run TestRecordings_RealGitHub " +
++	"-ghrec.repo <owner>/<repo> -ghrec.pr <number> -ghrec.base <base> -ghrec.write <dir>"
++
++// comparedReading is what the real-GitHub test compares of a reading, which leaves out GitHub's error text.
++type comparedReading struct {
++	Step   string
++	Failed bool
++	Value  any
++}
++
++func comparedReadings(readings []ghrec.Reading) []comparedReading {
++	compared := make([]comparedReading, len(readings))
++	for i, reading := range readings {
++		compared[i] = comparedReading{Step: reading.Step, Failed: reading.Err != "", Value: reading.Value}
++	}
++	return compared
++}
++
++// TestRecordings_RealGitHub drives every scenario against the pull request its flags name.
++// It compares each step, whether it failed and its value, with the scenario's recording.
++// With -ghrec.write it writes each recording again instead.
++// It writes none for a run with a failed step or for a recording that does not replay.
++// Its scenarios run one after another, since each sets and restores the same pull request's text.
++func TestRecordings_RealGitHub(t *testing.T) {
++	tiergate.Require(t, 3)
++	t.Parallel()
++	if *repoFlag == "" || *prFlag == 0 || *baseFlag == "" {
++		t.Skip("ghrec: no pull request named; -ghrec.repo, -ghrec.pr and -ghrec.base name an open pull request whose title and body, each six bytes or longer, the test may set and restore")
++	}
++	owner, repo, ok := strings.Cut(*repoFlag, "/")
++	if !ok {
++		t.Fatalf("-ghrec.repo %q names no owner/repo", *repoFlag)
++	}
++	for name, scenario := range scenarios {
++		t.Run(name, func(t *testing.T) {
++			recorder := ghrec.NewRecorder(http.DefaultTransport)
++			gh, err := githubclient.NewWithBaseURL("", &http.Client{Transport: recorder})
++			if err != nil {
++				t.Fatalf("githubclient.NewWithBaseURL() error = %v", err)
++			}
++
++			got, read := scenario.run(t.Context(), pullrequest.NewWithClient(gh, owner, repo), *prFlag, *baseFlag)
++
++			title, body := read["{pr-title}"], read["{pr-body}"]
++			for _, reading := range got {
++				if reading.Step == "restore" && reading.Err != "" {
++					t.Errorf("pull request %d of %s still holds the scenario's text: %s\nits title was %q\nits body was %q",
++						*prFlag, *repoFlag, reading.Err, title, body)
++				}
++			}
++			if *writeDir != "" {
++				for _, reading := range got {
++					if reading.Err != "" {
++						t.Fatalf("step %s failed, so no recording is written: %s", reading.Step, reading.Err)
++					}
++				}
++			}
++			// A shorter text stays literal in a recording, which then agrees with no other pull request.
++			if _, ok := read["{pr-title}"]; ok && (len(title) < ghrec.MinSubstringBinding || len(body) < ghrec.MinSubstringBinding) {
++				t.Fatalf("pull request %d needs a title and a body of at least %d bytes each", *prFlag, ghrec.MinSubstringBinding)
++			}
++			if title == scenarioTitle || body == scenarioBody {
++				t.Fatalf("pull request %d already held the scenario's text; set its own title and body first", *prFlag)
++			}
++
++			bindings := scenarioBindings(owner, repo, *prFlag, *baseFlag)
++			maps.Copy(bindings, read)
++			rec := recorder.Recording(recordCommand, time.Now(), bindings, got)
++			if *writeDir != "" {
++				// A title or body that GitHub's own keys or values contain is replaced inside them too.
++				replayScenario(t, name, scenario, rec)
++				if t.Failed() {
++					t.Fatalf("the recording does not replay, so none is written; the pull request's title or body may occur in GitHub's answers")
++				}
++				if err := ghrec.Save(ghrec.Path(*writeDir, name), rec); err != nil {
++					t.Fatalf("Save() error = %v", err)
++				}
++				return
++			}
++			want, err := ghrec.Embedded(name)
++			if err != nil {
++				t.Fatalf("Embedded(%q) error = %v", name, err)
++			}
++			if diff := cmp.Diff(comparedReadings(want.Readings), comparedReadings(rec.Readings)); diff != "" {
++				t.Errorf("readings over GitHub mismatch (-recorded +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/internal/testkit/ghrec/recordings_test.go b/internal/testkit/ghrec/recordings_test.go
+new file mode 100644
+index 000000000..109a6ee68
+--- /dev/null
++++ b/internal/testkit/ghrec/recordings_test.go
+@@ -0,0 +1,324 @@
++// recordings_test.go replays each scenario over its recording through a real pullrequest client.
++// It also pins how a recording is made and what a replay answers and refuses.
++
++package ghrec_test
++
++import (
++	"errors"
++	"io"
++	"net/http"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/pullrequest"
++	"github.com/Knatte18/loomyard/internal/testkit/ghrec"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRecordings_Replay(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, name := range ghrec.Names() {
++		t.Run(name, func(t *testing.T) {
++			t.Parallel()
++			scenario, ok := scenarios[name]
++			if !ok {
++				t.Fatalf("recording %s names no scenario of the package", name)
++			}
++			rec, err := ghrec.Embedded(name)
++			if err != nil {
++				t.Fatalf("Embedded(%q) error = %v", name, err)
++			}
++			replayScenario(t, name, scenario, rec)
++		})
++	}
++}
++
++// replayScenario drives the scenario over a replay of rec bound to values of its own.
++// It reports on t each way the replay differs from the recording.
++func replayScenario(t *testing.T, name string, scenario scenario, rec ghrec.Recording) {
++	t.Helper()
++	const owner, repo, number, base = "replay-owner", "replay-repo", 7, "replay-base"
++	bindings := scenarioBindings(owner, repo, number, base)
++	bindings["{head}"] = "replay-head-commit"
++	bindings["{pr-title}"] = "replay pull request title"
++	bindings["{pr-body}"] = "replay pull request body"
++	replay := ghrec.NewReplay(name, rec, bindings)
++
++	got, _ := scenario.run(t.Context(), pullrequest.NewWithClient(replay.Client(), owner, repo), number, base)
++
++	if diff := cmp.Diff(replay.Readings(), got); diff != "" {
++		t.Errorf("readings over the replay mismatch (-recorded +got):\n%s", diff)
++	}
++	if unanswered := replay.Unanswered(); len(unanswered) > 0 {
++		t.Errorf("recording %s holds no answer to %q", name, unanswered)
++	}
++	if remaining := replay.Remaining(); len(remaining) > 0 {
++		t.Errorf("recorded changes the scenario never made: %q", remaining)
++	}
++}
++
++func TestNamesAndEmbedded_HoldTheTestdataRecordings(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	files, err := filepath.Glob("testdata/*.json")
++	if err != nil {
++		t.Fatalf("Glob() error = %v", err)
++	}
++	var want []string
++	for _, file := range files {
++		want = append(want, strings.TrimSuffix(filepath.Base(file), ".json"))
++	}
++	if got := ghrec.Names(); !slices.Equal(got, want) {
++		t.Errorf("Names() = %q; want %q", got, want)
++	}
++	if _, err := ghrec.Embedded("no-such"); err == nil {
++		t.Errorf("Embedded(%q) error = nil; want a refusal", "no-such")
++	}
++}
++
++// roundTripFunc is an http.RoundTripper that answers through a function.
++type roundTripFunc func(*http.Request) (*http.Response, error)
++
++func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
++
++// send sends one request, which names an API version, through client and returns the answer's status, headers and body.
++func send(t *testing.T, client *http.Client, method, target, body string) (int, http.Header, string, error) {
++	t.Helper()
++	req, err := http.NewRequestWithContext(t.Context(), method, target, strings.NewReader(body))
++	if err != nil {
++		t.Fatalf("NewRequest(%s %s) error = %v", method, target, err)
++	}
++	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
++	resp, err := client.Do(req)
++	if err != nil {
++		return 0, nil, "", err
++	}
++	defer resp.Body.Close()
++	data, err := io.ReadAll(resp.Body)
++	if err != nil {
++		t.Fatalf("read the answer to %s %s: %v", method, target, err)
++	}
++	return resp.StatusCode, resp.Header, string(data), nil
++}
++
++func TestReplayClient_SendsToTheReplayAndDecodes(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	recorder := ghrec.NewRecorder(roundTripFunc(func(req *http.Request) (*http.Response, error) {
++		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{},
++			Body: io.NopCloser(strings.NewReader(`{"opaque":"answer"}`)), Request: req}, nil
++	}))
++	if _, _, _, err := send(t, &http.Client{Transport: recorder}, http.MethodGet, "https://api.github.com/x/thing", ""); err != nil {
++		t.Fatalf("send through the recorder: %v", err)
++	}
++	path := ghrec.Path(t.TempDir(), "opaque")
++	if err := ghrec.Save(path, recorder.Recording("record command", time.Date(2026, 11, 28, 15, 0, 0, 0, time.UTC), nil, nil)); err != nil {
++		t.Fatalf("Save() error = %v", err)
++	}
++	loaded, err := ghrec.Load(path)
++	if err != nil {
++		t.Fatalf("Load() error = %v", err)
++	}
++	replay := ghrec.NewReplay("opaque", loaded, nil)
++
++	client := replay.Client()
++	req, err := client.NewRequest(http.MethodGet, "x/thing", nil)
++	if err != nil {
++		t.Fatalf("NewRequest() error = %v", err)
++	}
++	var got map[string]string
++	resp, err := client.Do(t.Context(), req, &got)
++	if err != nil {
++		t.Fatalf("Do() error = %v", err)
++	}
++	if target := resp.Request.URL.String(); target != "http://ghrec.invalid/x/thing" {
++		t.Errorf("request URL = %s; want it under the replay's root", target)
++	}
++	if diff := cmp.Diff(map[string]string{"opaque": "answer"}, got); diff != "" {
++		t.Errorf("decoded answer mismatch (-want +got):\n%s", diff)
++	}
++}
++
++// TestRecorderAndReplay_BindTheTestsOwnValues records a run of requests, then saves and loads the recording.
++// It replays the loaded recording with other bound values.
++// The answers it records are opaque text the kit never interprets, standing for no GitHub answer.
++func TestRecorderAndReplay_BindTheTestsOwnValues(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const (
++		mainRead    = "https://api.github.com/x/recorded-org/7?base=main&head=recorded-org%3Atask"
++		mainChange  = "https://api.github.com/x/recorded-org/7"
++		otherRead   = "https://api.github.com/y/recorded-org-tools"
++		failedRead  = "https://api.github.com/x/recorded-org/7/fail"
++		firstChange = `{"title":"recorded-org's \"title\"","text":"one line\n\"quoted\""}`
++		nextChange  = `{"title":"second"}`
++	)
++	answers := 0
++	recorder := ghrec.NewRecorder(roundTripFunc(func(req *http.Request) (*http.Response, error) {
++		if strings.HasSuffix(req.URL.Path, "/fail") {
++			return nil, errors.New("connection reset by recorded peer")
++		}
++		answers++
++		header := http.Header{"Content-Type": {"application/json"}, "X-Dropped": {"1"}}
++		body := `{"n":` + strings.Repeat("1", answers) + `}`
++		if answers == 1 {
++			header.Set("Link", `<https://api.github.com/x/recorded-org/7?page=2>; rel="next"`)
++			body = `{"n":1,"who":"recorded-org","url":"https://api.github.com/x/recorded-org",` +
++				`"repo":"recorded-org-tools","text":"one line\n\"quoted\""}`
++		}
++		return &http.Response{StatusCode: http.StatusOK, Header: header, Body: io.NopCloser(strings.NewReader(body)), Request: req}, nil
++	}))
++	recording := &http.Client{Transport: recorder}
++	for _, call := range [][3]string{
++		{http.MethodGet, mainRead, ""},
++		{http.MethodPatch, mainChange, firstChange},
++		{http.MethodGet, mainRead, ""},
++		{http.MethodGet, otherRead, ""},
++		{http.MethodPatch, mainChange, nextChange},
++		{http.MethodPatch, mainChange, firstChange},
++	} {
++		if _, _, _, err := send(t, recording, call[0], call[1], call[2]); err != nil {
++			t.Fatalf("send %s %s through the recorder: %v", call[0], call[1], err)
++		}
++	}
++	const wantFailure = `Get "https://api.github.com/x/recorded-org/7/fail": connection reset by recorded peer`
++	if _, _, _, err := send(t, recording, http.MethodGet, failedRead, ""); err == nil || err.Error() != wantFailure {
++		t.Errorf("failed request through the recorder error = %v; want %s", err, wantFailure)
++	}
++	const editFailure = "PATCH https://api.github.com/x/recorded-org/7: 422 on pull request #7, not #77"
++	readings := []ghrec.Reading{
++		ghrec.NewReading("read", map[string]string{"who": "recorded-org"}, nil),
++		ghrec.NewReading("edit", nil, errors.New(editFailure)),
++	}
++	if diff := cmp.Diff(ghrec.Reading{Step: "edit", Err: editFailure}, readings[1]); diff != "" {
++		t.Errorf("NewReading() of a failed step mismatch (-want +got):\n%s", diff)
++	}
++	rec := recorder.Recording("record command", time.Date(2026, 11, 28, 15, 0, 0, 0, time.UTC), ghrec.Bindings{
++		"{owner}": "recorded-org", "{repo}": "recorded-org-tools", "{number}": "7", "{body}": "one line\n\"quoted\"",
++		"{base}": "main",
++	}, readings)
++
++	jsonType := map[string]string{"Content-Type": "application/json"}
++	const query = "base=%7Bbase%7D&head=%7Bowner%7D%3Atask"
++	const recordedPath = "/x/{owner}/{number}"
++	const placedChange = `{"title":"{owner}'s \"title\"","text":"{body}"}`
++	wantRec := ghrec.Recording{
++		Source: ghrec.Source{Command: "record command", Date: "2026-11-28", APIVersion: "2022-11-28"},
++		Exchanges: []ghrec.Exchange{
++			{Method: http.MethodGet, Path: recordedPath, Query: query, Status: http.StatusOK,
++				Header:   map[string]string{"Content-Type": "application/json", "Link": `<{api}x/{owner}/{number}?page=2>; rel="next"`},
++				Response: `{"n":1,"who":"{owner}","url":"{api}x/{owner}","repo":"{repo}","text":"{body}"}`},
++			{Method: http.MethodPatch, Path: recordedPath, Body: placedChange, Status: http.StatusOK, Header: jsonType, Response: `{"n":11}`},
++			{Method: http.MethodGet, Path: recordedPath, Query: query, Status: http.StatusOK, Header: jsonType, Response: `{"n":111}`},
++			{Method: http.MethodGet, Path: "/y/{repo}", Status: http.StatusOK, Header: jsonType, Response: `{"n":1111}`},
++			{Method: http.MethodPatch, Path: recordedPath, Body: nextChange, Status: http.StatusOK, Header: jsonType, Response: `{"n":11111}`},
++			{Method: http.MethodPatch, Path: recordedPath, Body: placedChange, Status: http.StatusOK, Header: jsonType, Response: `{"n":111111}`},
++			{Method: http.MethodGet, Path: recordedPath + "/fail", Err: "connection reset by recorded peer"},
++		},
++		Readings: []ghrec.Reading{
++			{Step: "read", Value: map[string]any{"who": "{owner}"}},
++			{Step: "edit", Err: "PATCH {api}x/{owner}/{number}: 422 on pull request #{number}, not #77"},
++		},
++	}
++	path := ghrec.Path(t.TempDir(), "opaque")
++	if err := ghrec.Save(path, rec); err != nil {
++		t.Fatalf("Save() error = %v", err)
++	}
++	loaded, err := ghrec.Load(path)
++	if err != nil {
++		t.Fatalf("Load() error = %v", err)
++	}
++	if diff := cmp.Diff(wantRec, loaded); diff != "" {
++		t.Errorf("saved recording mismatch (-want +got):\n%s", diff)
++	}
++
++	replay := ghrec.NewReplay("opaque", loaded, ghrec.Bindings{
++		"{owner}": "test-org", "{repo}": "test-tools", "{number}": "12", "{body}": "other\n\"words\"",
++		"{base}": "trunk",
++	})
++	replaying := &http.Client{Transport: replay}
++	answer := func(method, target, body string) (http.Header, string) {
++		t.Helper()
++		status, header, got, err := send(t, replaying, method, "http://ghrec.invalid"+target, body)
++		if err != nil {
++			t.Fatalf("replay %s %s: %v", method, target, err)
++		}
++		if status != http.StatusOK {
++			t.Errorf("replay %s %s status = %d; want %d", method, target, status, http.StatusOK)
++		}
++		return header, got
++	}
++	expect := func(step, method, target, body, want string) {
++		t.Helper()
++		if _, got := answer(method, target, body); got != want {
++			t.Errorf("%s = %s; want %s", step, got, want)
++		}
++	}
++	refuse := func(step, body string) {
++		t.Helper()
++		if _, _, _, err := send(t, replaying, http.MethodPatch, "http://ghrec.invalid/x/test-org/12", body); err == nil {
++			t.Errorf("%s was answered; want a refusal", step)
++		}
++	}
++	const target = "/x/test-org/12?base=trunk&head=test-org%3Atask"
++	const change = `{"title":"test-org's \"title\"","text":"other\n\"words\""}`
++	const firstRead = `{"n":1,"who":"test-org","url":"http://ghrec.invalid/x/test-org","repo":"test-tools","text":"other\n\"words\""}`
++	header, got := answer(http.MethodGet, target, "")
++	if got != firstRead {
++		t.Errorf("first read = %s; want %s", got, firstRead)
++	}
++	const wantLink = `<http://ghrec.invalid/x/test-org/12?page=2>; rel="next"`
++	if link := header.Get("Link"); link != wantLink {
++		t.Errorf("replayed Link header = %s; want %s", link, wantLink)
++	}
++	expect("repeated read before the change", http.MethodGet, target, "", firstRead)
++	described := "PATCH /x/test-org/12 with body " + change
++	wantRemaining := []string{described, `PATCH /x/test-org/12 with body {"title":"second"}`, described}
++	if diff := cmp.Diff(wantRemaining, replay.Remaining()); diff != "" {
++		t.Errorf("Remaining() before the changes mismatch (-want +got):\n%s", diff)
++	}
++	refuse("a PATCH whose body the recording does not hold", `{"title":"another title"}`)
++	refuse("the second recorded PATCH sent first", nextChange)
++	expect("first change", http.MethodPatch, "/x/test-org/12",
++		`{ "text": "other\n\"words\"", "title": "test-org's \"title\"" }`, `{"n":11}`)
++	expect("a later read of the window", http.MethodGet, "/y/test-tools", "", `{"n":1111}`)
++	expect("an earlier read of the window, asked after it", http.MethodGet, target, "", `{"n":111}`)
++	expect("that read repeated", http.MethodGet, target, "", `{"n":111}`)
++	expect("second change", http.MethodPatch, "/x/test-org/12", nextChange, `{"n":11111}`)
++	expect("the first change's body again", http.MethodPatch, "/x/test-org/12", change, `{"n":111111}`)
++	if remaining := replay.Remaining(); len(remaining) > 0 {
++		t.Errorf("Remaining() after every change = %q; want none", remaining)
++	}
++	const replayedFailure = `Get "http://ghrec.invalid/x/test-org/12/fail": connection reset by recorded peer`
++	if _, _, _, err := send(t, replaying, http.MethodGet, "http://ghrec.invalid/x/test-org/12/fail", ""); err == nil || err.Error() != replayedFailure {
++		t.Errorf("replayed failure error = %v; want %s", err, replayedFailure)
++	}
++	refuse("a change past the last recorded one", change)
++	_, _, _, err = send(t, replaying, http.MethodGet, "http://ghrec.invalid/x/test-org/13", "")
++	const wantRefusal = "ghrec: recording opaque holds no answer to GET /x/test-org/13 after exchange 7"
++	if err == nil || !strings.Contains(err.Error(), wantRefusal) {
++		t.Errorf("unrecorded GET error = %v; want one naming %q", err, wantRefusal)
++	}
++	wantUnanswered := []string{
++		`PATCH /x/test-org/12 with body {"title":"another title"}`,
++		`PATCH /x/test-org/12 with body {"title":"second"}`,
++		described,
++		"GET /x/test-org/13",
++	}
++	if diff := cmp.Diff(wantUnanswered, replay.Unanswered()); diff != "" {
++		t.Errorf("Unanswered() mismatch (-want +got):\n%s", diff)
++	}
++	wantReadings := []ghrec.Reading{
++		{Step: "read", Value: map[string]any{"who": "test-org"}},
++		{Step: "edit", Err: "PATCH http://ghrec.invalid/x/test-org/12: 422 on pull request #12, not #77"},
++	}
++	if diff := cmp.Diff(wantReadings, replay.Readings()); diff != "" {
++		t.Errorf("Readings() mismatch (-want +got):\n%s", diff)
++	}
++}
+diff --git a/internal/testkit/ghrec/scenarios_test.go b/internal/testkit/ghrec/scenarios_test.go
+new file mode 100644
+index 000000000..8754c977f
+--- /dev/null
++++ b/internal/testkit/ghrec/scenarios_test.go
+@@ -0,0 +1,69 @@
++// scenarios_test.go holds the scenarios the package's recordings are made from, and what drives them.
++
++package ghrec_test
++
++import (
++	"context"
++	"strconv"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/pullrequest"
++	"github.com/Knatte18/loomyard/internal/testkit/ghrec"
++)
++
++// The text a scenario sets on the pull request before it sets the pull request's own text back.
++const (
++	scenarioTitle = "ghrec scenario title"
++	scenarioBody  = "ghrec scenario body\n\nSet by a recording run, which sets the pull request's own text back at its end."
++)
++
++// restoreTimeout bounds setting the pull request's own text back, which outlives a cancelled scenario.
++const restoreTimeout = time.Minute
++
++// scenario drives a pullrequest client through the steps of one recording.
++type scenario struct {
++	// run drives client on pull request number, whose base branch is base, and returns what it read at each step.
++	// It also returns the values it read that its recording holds as placeholders.
++	run func(ctx context.Context, client *pullrequest.Client, number int, base string) ([]ghrec.Reading, ghrec.Bindings)
++}
++
++// scenarios are the package's scenarios by recording name.
++var scenarios = map[string]scenario{
++	"pull-request-edit": {run: editPullRequest},
++}
++
++// scenarioBindings returns the placeholders every recording holds for the pull request it was made on:
++// number of owner/repo into base, and the text the scenario sets on it.
++func scenarioBindings(owner, repo string, number int, base string) ghrec.Bindings {
++	return ghrec.Bindings{
++		"{owner}":  owner,
++		"{repo}":   repo,
++		"{number}": strconv.Itoa(number),
++		"{base}":   base,
++		"{title}":  scenarioTitle,
++		"{body}":   scenarioBody,
++	}
++}
++
++// editPullRequest reads whether base's rules require a pull request, then the pull request's status.
++// It sets the scenario's text on the pull request, reads its status again, and sets the pull request's own text back.
++// It edits nothing when the first status read fails, since it then has no text to set back.
++// Its recording holds the pull request's head commit, own title and own body as placeholders.
++func editPullRequest(ctx context.Context, client *pullrequest.Client, number int, base string) (readings []ghrec.Reading, read ghrec.Bindings) {
++	required, err := client.RequiresPullRequest(ctx, base)
++	readings = append(readings, ghrec.NewReading("requires-pull-request", required, err))
++	before, err := client.Status(ctx, number)
++	readings = append(readings, ghrec.NewReading("status", before, err))
++	if err != nil {
++		return readings, nil
++	}
++	defer func() {
++		restoreCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), restoreTimeout)
++		defer cancel()
++		readings = append(readings, ghrec.NewReading("restore", nil, client.Edit(restoreCtx, number, before.Title, before.Body)))
++	}()
++	readings = append(readings, ghrec.NewReading("edit", nil, client.Edit(ctx, number, scenarioTitle, scenarioBody)))
++	after, err := client.Status(ctx, number)
++	readings = append(readings, ghrec.NewReading("status-after-edit", after, err))
++	return readings, ghrec.Bindings{"{head}": before.HeadSHA, "{pr-title}": before.Title, "{pr-body}": before.Body}
++}
+diff --git a/internal/testkit/ghrec/testdata/README.md b/internal/testkit/ghrec/testdata/README.md
+new file mode 100644
+index 000000000..929239475
+--- /dev/null
++++ b/internal/testkit/ghrec/testdata/README.md
+@@ -0,0 +1,5 @@
++# ghrec recordings
++
++Each JSON file here is one scenario's recording of GitHub's answers, written by the package's tier3 test with `-ghrec.write`.
++Its `source` names the command, date and API version it was recorded with.
++No file here is written or edited by hand.
+diff --git a/internal/testkit/ghrec/testmain_test.go b/internal/testkit/ghrec/testmain_test.go
+new file mode 100644
+index 000000000..e948a0158
+--- /dev/null
++++ b/internal/testkit/ghrec/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main,
++// so their temp files live in the process run directory and go with it.
++
++package ghrec_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
