@@ -1,6 +1,6 @@
 # darn: writer timeout stops a progressing session with no prior notice
 
-`writer-timeout-notice` · Task · enhancement, darn, shuttle · running · Code-Burler-Fix
+`writer-timeout-notice` · Task · enhancement, darn, shuttle · running · Code-Bouncer
 
 Imported from [issue #311](https://github.com/Knatte18/loomyard/issues/311).
 
