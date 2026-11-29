@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-queue-rows-on-llmrec.md)
 
-Depends on: [`llmrec-landing-scenarios`](design-llmrec-landing-scenarios.md), [`weaver-tuning`](design-weaver-tuning.md), [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md)
+Depends on: [`llmrec-landing-scenarios`](design-llmrec-landing-scenarios.md), [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md)
 
 Filed from the Sketch `recorded-llm-session-standin`.
 
