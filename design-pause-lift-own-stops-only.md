@@ -2,6 +2,8 @@
 
 `pause-lift-own-stops-only` · Note · bug, dobby, tender, batten
 
+Depends on: [`dobby-pause-lift-resume`](design-dobby-pause-lift-resume.md)
+
 Seen in the Code-Review of dobby-pause-lift-resume (finding F4, round 1):
 the dobby counts any stop a run made while a `lym tender pause` covered it as that pause's hand-back.
 That includes an awaiting hand-off, or a block or failure the pause did not cause.

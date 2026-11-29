@@ -142,9 +142,9 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
 ### Bugs (1)
 
-| # | Prio | Note | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| B1 |  | **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | 0m<br>0m | dobby, tender, batten |
+| # | Prio | Note | Slug | After | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | T32 | 0m<br>0m | dobby, tender, batten |
 
 ### Enhancements (6)
 
