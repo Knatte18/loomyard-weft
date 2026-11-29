@@ -351,7 +351,11 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-merge-landing/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-11-29T12:11:57Z",
       "started_at": "2026-11-29T12:10:38Z",
-      "block": "Jacquard"
+      "block": "Jacquard",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261129T121157.463492601Z-1"
     }
   ],
   "product": {
