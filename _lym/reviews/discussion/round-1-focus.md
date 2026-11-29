@@ -1,0 +1,16 @@
+---
+round: 1
+focus:
+  - "D3, D2, D5 against the current code: do the listed seams cover every read and write of the real provider home, process table, wall clock, random id and PATH that a replay reaches, including those made by the spawned hook commands and the lym processes they call, and by shuttleengine, seatengine, mergeresolve and reed outside the Claude engine? Settle how each seam value reaches a spawned process."
+  - "D2 and D4 effect model: can the recorder, as described, observe each effect's content and place it in order against the tmux calls and other effects (writes found by comparing roots, repeated writes to one path, appended transcripts, concurrent hooks, commits)? Is the replay's outcome independent of timing, given an effect fires on a passed call or a reached offset and each sleep returns at once?"
+  - "D4 matching: can every value in what lym sends and in the recorded files be bound as a placeholder, including values derived from bound ones (encoded or hashed paths, lengths, pids, timestamps, digests, tool and lym versions)? Check against how the engine, reed and tmuxrec build them today."
+  - "Facts the design rests on: which statements about Claude Code, tmux, git, the hook commands and tmuxrec's exports carry an observed result and a pin, and which leave a fact for Plan or an implementer to find out? Include the Open risks lines on scenario behavior and fixture fit across the issuing module and the queue hub."
+  - "D6 and D7 feasibility: read the finalize queue integration test row by row. Can three recordings answer every session each row starts (count and order of sessions, repeated turns, gates, parent-lock timing, advisors, report content), under the chair-alone and no-stage no-commit limits, and does any row lose a behavior it pins today, including through the OS skip?"
+  - "Attack surface: for each new seam, the capture step, the stamp-time variable, the shuttleengines entry point, the hook-command selection, the os/exec exemption, the write flag and the recording against the operator's logged-in config directory, does its Decision state what it can skip or let through and what bounds it? Check what a recording can pick up from that directory and how it is kept out of testdata."
+  - "Record against the PATTERN entries and their backgrounds (test-stand-ins, test-isolation, test-speed, shuttle-provider-seam): does any Decision contradict a rule as it stands, and do D8 and the PATTERN changes section agree with each other and with the current overview lines, including what each changed line adds or drops?"
+  - "Acceptance criteria: is each test, doc statement and figure the change owes named with its intent and tier? Walk D1 to D7 clause by clause (the world with no recording, each refusal kind, skip and Remaining behavior, each D3 seam, save only what replays)."
+  - "Does the design depend on something only the run's parent can settle: the operator-approved recording that D7 rests on, or a conflict with another board entry, run or landed commit on the same files?"
+---
+
+Seed focus for round 1, drawn from the decision record, the support log, the writer's stencil and the discussion spec.
+No code was read, and no entry states a verdict.
