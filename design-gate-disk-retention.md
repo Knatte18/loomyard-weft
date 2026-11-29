@@ -2,6 +2,8 @@
 
 `gate-disk-retention` · Task · enhancement, gate, cleanup · draft
 
+Depends on: [`gate-run-hygiene`](design-gate-run-hygiene.md)
+
 ## From note `gate-runs-retention`
 
 ### Seen (2026-11-29, Neve)
