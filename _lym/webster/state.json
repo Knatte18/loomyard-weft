@@ -286,11 +286,30 @@
       "spawnedAt": "2026-11-29T06:49:28Z",
       "sessionId": "a16a0121-55bb-4cd2-993d-952d67f6ec0c",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-board-server-lifecycle",
+        "status": "done",
+        "head_sha": "2f522c5c00d2c9b8deb44be3f6a074fddf879996",
+        "deviations": [
+          "cmd/lym/testonlycode_linux_test.go",
+          "internal/boardserve/run.go",
+          "internal/boardserve/state.go"
+        ]
+      },
+      "cardShas": [
+        "2f522c5c00d2c9b8deb44be3f6a074fddf879996"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-af83632b43f5b890d.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-af83632b43f5b890d.jsonl"
+      ]
     }
   },
-  "currentBatch": 5,
+  "currentBatch": 0,
   "masterStrand": "b03fab28268302911e3a1d635f3e5829",
   "masterSessionId": "a16a0121-55bb-4cd2-993d-952d67f6ec0c",
   "masterEngine": "claude",
@@ -299,6 +318,7 @@
   ],
   "masterRecordsBase": "8911cdacb430c02282f013767afa95e1160f91c7",
   "seenForkTranscripts": [
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-a1922a3881f670a97.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-a1922a3881f670a97.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-weaver-bench-revised-b1/a16a0121-55bb-4cd2-993d-952d67f6ec0c/subagents/agent-af83632b43f5b890d.jsonl"
   ]
 }
