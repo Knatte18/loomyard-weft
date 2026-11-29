@@ -1,6 +1,6 @@
 # A dependent task plans ahead from its dependency's record and plan, and waits only to build
 
-`pipelined-chain-planning` · Task · sketch, loom, batten, shed · starting · Worktree-Create
+`pipelined-chain-planning` · Task · sketch, loom, batten, shed · starting · Seed-Child
 
 Decision record: [Sketch](decision-pipelined-chain-planning.md)
 
