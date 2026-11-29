@@ -1,6 +1,11 @@
 {
   "number": 1,
   "judge_subject": {
-    "kind": ""
-  }
+    "kind": "code",
+    "merge_base": "d6bf845b02830b97292d6da29ce834e9203289ef",
+    "head": "d6bf845b02830b97292d6da29ce834e9203289ef",
+    "full_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "judge_base": "d6bf845b02830b97292d6da29ce834e9203289ef",
+  "judge_at": "2026-11-29T15:26:04Z"
 }
