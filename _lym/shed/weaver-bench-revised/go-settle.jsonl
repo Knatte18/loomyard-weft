@@ -1,1 +1,2 @@
 {"stop_key":{"current_producer":"Darn-Write","history_length":6,"state":"blocked"},"settler":"go-rule","action":"hand-over","outcome":"handed over to a fresh driver","at":"2026-11-29T10:08:32.120259284+01:00","build":"27d89c844d8e"}
+{"stop_key":{"current_producer":"Darn-Write","history_length":6,"state":"blocked"},"settler":"go-rule","action":"opened","outcome":"a stop an earlier driver left unrecorded","at":"2026-11-29T10:08:32.495545775+01:00","stop_id":"20261129T090832.495386006Z-1","class":"unnamed","history_index":5}
