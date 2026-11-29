@@ -311,33 +311,6 @@
       "record_body_sha256": "31929e70a083c50b760a79cee1318f1d06725f66f366008e604df2aa77814ca1"
     },
     {
-      "id": 1711,
-      "handle": "T24",
-      "slug": "fabric-core-teardown",
-      "title": "Fabric core: remove, destroy, cleanup, prune, remote teardown and pending teardown move to the core",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "testkit",
-        "shed",
-        "landing"
-      ],
-      "issues": [],
-      "recipe": "tapestry",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the push and origin part's core rules, installer and setters\nDelivers: the rules of remove, cleanup, cleanupremotewarp, prune, archive, ownerarchive, remoteleftover, remoteteardown, pendingteardown and teardownlock in internal/fabriccore; the teardown child as a verb of its own that reads its own snapshot under the teardown lock, takes the handed facts and parent verdicts D2 lists, and pushes every archive tag before any origin delete as a core rule, with PushWithRetryReasons' loop kept inside one action; holdTeardown's in-process path reading the child's snapshot at the child's point; the child's entry point in internal/fabriccli taking the installed seams; destroy.go keeping its guards at execution with no rule moved into it; the pending-teardown record unchanged for fabric status, fabric prune and batten cancel; the D12 move of archiveparent's shed test; a test outside fabric that removes a hubforge pair unrefused with no seam of its own. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests, the heaviest of fabric's, shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: no new API: the teardown verbs keep their public signatures\n\nThe part changes these packages:\n\n- internal/fabricengine (about 3900 changed lines)\n- internal/fabriccore (about 3000 changed lines)\n- internal/fabriclayout (about 150 changed lines)\n- internal/testkit/fabrickit (about 150 changed lines)\n- internal/fabriccli (about 200 changed lines)\n- internal/shedengine (about 100 changed lines)\n- internal/pairteardown (about 150 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-26T21:44:40Z",
-      "revised": "2026-11-26T21:44:40Z",
-      "profile": "solid",
-      "project": "fabric-core",
-      "discussed": true,
-      "record_body_sha256": "034799f3e392b623753a1628b026c0052596cecb48f694dc3fec452f0244af73"
-    },
-    {
       "id": 1712,
       "handle": "T25",
       "slug": "fabric-core-merge-landing",
@@ -353,9 +326,7 @@
       ],
       "issues": [],
       "recipe": "tapestry",
-      "depends_on": [
-        "fabric-core-teardown"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the teardown part's tree, with the installer and the shed adapter\nDelivers: the rules of merge, mergeguards, mergelifecycle, mergestate, mergestateactive, mergestage, mergepaths, mergeerrors, midmerge, handover, takeover, takeoverwrite, integrateweft, taskpatch and taskbranchdiscard in internal/fabriccore; the shedengine.Status and shedengine.Takeover uses cut: OriginParentRunStatus and OriginBattenStatus return bytes and found, their callers decode through shed, ReadUpstreamTakeover and the result types that carried shedengine.Takeover carry fabric's own takeover entry of machine, subject and time filled by the seam's decoder, and the takeover write stays a state.WriteJSON patch of the one takeover key; the shed-module test written against today's code before the cut that pins the takeover write's status bytes, an undeclared key included, and the JSON-key parity of fabric's and shed's takeover types; the D12 moves of handover, takeoverrun and rejectedtakeover's shed tests to the shed module. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: fabric's takeover entry type in internal/fabriclayout and the takeover decoder seam\n\nThe part changes these packages:\n\n- internal/fabricengine (about 3000 changed lines)\n- internal/fabriccore (about 2200 changed lines)\n- internal/fabriclayout (about 200 changed lines)\n- internal/testkit/fabrickit (about 100 changed lines)\n- internal/shedengine (about 900 changed lines)\n- internal/battencli (about 100 changed lines)\n- internal/landingshed (about 100 changed lines)\n",

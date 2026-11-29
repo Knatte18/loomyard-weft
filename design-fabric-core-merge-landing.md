@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-fabric-core-merge-landing.md)
 
-Depends on: [`fabric-core-teardown`](design-fabric-core-teardown.md)
-
 Filed from the Sketch `fabric-git-free-core`.
 
 Takes: the teardown part's tree, with the installer and the shed adapter
