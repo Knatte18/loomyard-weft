@@ -11,5 +11,5 @@ The shipped default in `internal/weaverengine/template.yaml` leads the ladder wi
 ## Decision (operator, 2026-11-29)
 
 Weaver stays, run on `sonnet[medium]`.
-The shipped ladder becomes `sonnet[medium]`, then `opus[high]`, and the template comment drops the Haiku reasoning.
+The shipped ladder becomes `sonnet[medium]`, then `opus[medium]`, and the template comment drops the Haiku reasoning.
 The loomyard hub already sets this ladder in its own `weaver.yaml`.
