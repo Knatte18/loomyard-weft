@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-11-29 14:04 UTC; every age below is as of then.
+Rendered 2026-11-29 14:05 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T8 | **Board README: queue numbers only on startable tasks, and a settings section** | [`board-readme-views`](design-board-readme-views.md) | darn · light | Code-Burler-Review | neve | 3h<br>1h | board, config |
 | T9 | **A recorded LLM-session stand-in below shuttleengine, so tests drive real resolvers and seats** | [`recorded-llm-session-standin`](design-recorded-llm-session-standin.md)<br>[Sketch](decision-recorded-llm-session-standin.md) | raddle | Raddle-Write | neve | 20h<br>1h | testkit |
 | T11 | **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | darn · solid | Code-Burler-Review | neve | 2h<br>1h | loom, board, fabric |
-| T19 | **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | darn · light | Code-Bouncer | neve | 3h<br>1h | dobby, tender, batten |
+| T19 | **Pause lift resumes only stops the pause caused** | [`pause-lift-own-stops-only`](design-pause-lift-own-stops-only.md) | darn · light | Code-Burler-Review | neve | 3h<br>1h | dobby, tender, batten |
 | T20 | **darn: writer timeout stops a progressing session with no prior notice** | [`writer-timeout-notice`](design-writer-timeout-notice.md) | darn · light | Code-Burler-Review | neve | 1h<br>1h | darn, shuttle |
 
 ## Layer A (1)
@@ -41,8 +41,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | B1 |  | **darn writer asks its parent to run a reported failure test, which the orch never does** | [`darn-asks-parent-for-test-run`](design-darn-asks-parent-for-test-run.md) | 55m<br>55m | darn, stencil |
-| B2 |  | **gate-run-hygiene: BLOCKING findings deferred at Code-Bouncer round 1** | [`gate-run-hygiene-deferred-126201`](design-gate-run-hygiene-deferred-126201.md) | 54m<br>54m |  |
-| B3 |  | **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | 41m<br>41m | config, dobby |
+| B2 |  | **gate-run-hygiene: BLOCKING findings deferred at Code-Bouncer round 1** | [`gate-run-hygiene-deferred-126201`](design-gate-run-hygiene-deferred-126201.md) | 55m<br>55m |  |
+| B3 |  | **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | 42m<br>42m | config, dobby |
 
 ## Enhancements (6)
 
@@ -60,4 +60,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Autonomy takes in new GitHub issues and runs them, so findings do not wait for the operator** | [`autonomy-intake-runs`](design-autonomy-intake-runs.md) | 1d<br>1h | board, orch, dobby |
-| F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 1d<br>21m | shed, weaver |
+| F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 1d<br>22m | shed, weaver |

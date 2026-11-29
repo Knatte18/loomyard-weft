@@ -625,7 +625,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the Code-Review of dobby-pause-lift-resume (finding F4, round 1):\nthe dobby counts any stop a run made while a `lym tender pause` covered it as that pause's hand-back.\nThat includes an awaiting hand-off, or a block or failure the pause did not cause.\nWhen the pause lifts, the dobby resumes such a run silently through batten's run-status check.\n\nIdea: narrow the hand-back.\nIn `nextPauseEpisode`, skip stops whose state is awaiting (`shedengine.StateAwaiting`),\nand count a failed or blocked stop only when batten raised it as a pause refusal.\nBatten marks that refusal with a named kind on the run status, never by matching message text;\nthe status carries no such kind today.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-11-29T10:59:33Z",
       "revised": "2026-11-29T12:37:16Z",
       "released": "2026-11-29T12:37:34Z",
