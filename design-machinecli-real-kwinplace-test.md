@@ -1,6 +1,6 @@
 # machinecli start tests drive the real kwinplace.Spawn through a recording wrapper
 
-`machinecli-real-kwinplace-test` · Task · enhancement, testkit, termwindow · running · Describe
+`machinecli-real-kwinplace-test` · Task · enhancement, testkit, termwindow · landing · Finalize
 
 ## Seen
 
