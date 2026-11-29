@@ -993,7 +993,7 @@
       "isolated": false,
       "brief": "",
       "body": "### Seen (2026-11-29, gate-disk-retention)\n\nA sample of 300 Go build cache entries of 1–20 MB written in the last 24 hours found 35, about 9% of the sampled bytes, holding a worktree's absolute path.\nGate runs build with `-trimpath`, so these come from builds without it: agent sessions' own `go build` and `go vet` compile checks, one set per worktree, which no other worktree reuses.\nThe other 91% are trimmed builds of distinct source trees, the normal cost of many worktrees changing code.\n\n### Idea\n\nExport `GOFLAGS=-trimpath` to agent sessions, for example with `lym config env --set vars.GOFLAGS=-trimpath` on a Go hub, so their compile checks share cache entries with gate runs and with each other.\nCheck first that no agent workflow relies on absolute paths from `runtime.Caller` in a raw build.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Seed-IDE",
       "created": "2026-11-29T13:57:18Z",
       "revised": "2026-11-29T14:10:51Z",
       "released": "2026-11-29T14:11:05Z",
