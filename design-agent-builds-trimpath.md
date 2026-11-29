@@ -1,8 +1,6 @@
 # Agent sessions build Go without -trimpath, so their compile checks share no cache
 
-`agent-builds-trimpath` · Task · enhancement, shuttle, gate · starting · Open-IDE
-
-Depends on: [`gate-disk-retention`](design-gate-disk-retention.md)
+`agent-builds-trimpath` · Task · enhancement, shuttle, gate · running · Darn-Write
 
 ### Seen (2026-11-29, gate-disk-retention)
 

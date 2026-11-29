@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-farm-core-connect.md)
 
-Depends on: [`gate-disk-retention`](design-gate-disk-retention.md), [`gate-runs-low-cpuweight-scope`](design-gate-runs-low-cpuweight-scope.md), [`board-readme-views`](design-board-readme-views.md)
+Depends on: [`gate-runs-low-cpuweight-scope`](design-gate-runs-low-cpuweight-scope.md), [`board-readme-views`](design-board-readme-views.md)
 
 Filed from the Sketch `remote-gate-farm`.
 
