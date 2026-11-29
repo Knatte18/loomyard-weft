@@ -1042,12 +1042,14 @@
         "loom"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "driver-settles-stops"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists under \"Known gaps\":\na step that refuses the arbiter's attempt hands back with no facts recorded and no `settle:` line in its notice,\nand an escalation's `Awaiting` entry is not counted through its settle record.\nSo the halt count the driver's bound check reads can miss these halts.\n\n## Idea\n\nRecord the stop's facts and a `settle:` line on the refused-attempt hand-back, and count an `Awaiting` escalation through its settle record like every other halt.\n",
       "created": "2026-11-29T07:41:21Z",
-      "revised": "2026-11-29T07:41:21Z"
+      "revised": "2026-11-29T07:41:23Z"
     },
     {
       "id": 1853,
@@ -1061,12 +1063,14 @@
         "loom"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "driver-settles-stops"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists under \"Known gaps\":\na fresh awaiting stop whose facts cannot be read is handed back with no class and no stamp,\nso the parent cannot tell what kind of stop it is or whether it was counted.\n\n## Idea\n\nHand such a stop back with an explicit unreadable-facts class and the usual stamp, and count it as a halt at its row.\n",
       "created": "2026-11-29T07:41:21Z",
-      "revised": "2026-11-29T07:41:21Z"
+      "revised": "2026-11-29T07:41:23Z"
     },
     {
       "id": 1854,
@@ -1080,12 +1084,14 @@
         "loom"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "driver-settles-stops"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`stop-halt-count-task` (738b26127) lists under \"Known gaps\":\nwith an unreadable stop record, a resumed open attempt or a refused blocked start opens a new identity,\nso a halt with no history entry can count twice against the row's bound.\n\n## Idea\n\nDerive the identity from what the run state still holds when the stop record cannot be read, or refuse to open a new one and hand back naming the unreadable record.\n",
       "created": "2026-11-29T07:41:22Z",
-      "revised": "2026-11-29T07:41:22Z"
+      "revised": "2026-11-29T07:41:24Z"
     }
   ],
   "prime_owner": "neve",

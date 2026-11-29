@@ -2,6 +2,8 @@
 
 `halt-unreadable-facts-unstamped` · Note · bug, shed, loom
 
+Depends on: [`driver-settles-stops`](design-driver-settles-stops.md)
+
 ## Seen
 
 `stop-halt-count-task` (738b26127) lists under "Known gaps":

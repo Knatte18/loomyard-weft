@@ -53,11 +53,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## Bugs (3)
 
-| # | Prio | Note | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| B1 |  | **A step that refuses the arbiter attempt records no stop facts, and an escalation Awaiting entry goes uncounted** | [`halt-count-refused-attempt`](design-halt-count-refused-attempt.md) | 0m<br>0m | shed, loom |
-| B2 |  | **A fresh awaiting stop whose facts cannot be read hands back with no class and no stamp** | [`halt-unreadable-facts-unstamped`](design-halt-unreadable-facts-unstamped.md) | 0m<br>0m | shed, loom |
-| B3 |  | **An unreadable stop record opens a new stop identity on resume, so one halt can count twice** | [`halt-identity-double-count`](design-halt-identity-double-count.md) | 0m<br>0m | shed, loom |
+| # | Prio | Note | Slug | After | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **A step that refuses the arbiter attempt records no stop facts, and an escalation Awaiting entry goes uncounted** | [`halt-count-refused-attempt`](design-halt-count-refused-attempt.md) | T33 | 0m<br>0m | shed, loom |
+| B2 |  | **A fresh awaiting stop whose facts cannot be read hands back with no class and no stamp** | [`halt-unreadable-facts-unstamped`](design-halt-unreadable-facts-unstamped.md) | T33 | 0m<br>0m | shed, loom |
+| B3 |  | **An unreadable stop record opens a new stop identity on resume, so one halt can count twice** | [`halt-identity-double-count`](design-halt-identity-double-count.md) | T33 | 0m<br>0m | shed, loom |
 
 ## Enhancements (6)
 
