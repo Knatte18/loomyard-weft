@@ -1,14 +1,22 @@
 {
-  "current_producer": "Record-Write",
+  "current_producer": "Raddle-Write",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Record-Write",
-    "last": "",
+    "now": "Raddle-Write",
+    "last": "Record-Write → done",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Record-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/pipelined-chain-planning/_lym/discussion/decision-record.md",
+      "at": "2026-11-29T13:01:01Z",
+      "started_at": "2026-11-29T13:01:01Z"
+    }
+  ],
   "product": {
     "slug": "pipelined-chain-planning",
     "parent": "main",
