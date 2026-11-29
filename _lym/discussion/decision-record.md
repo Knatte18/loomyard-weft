@@ -25,4 +25,12 @@ Then cache each input by the mtime of its file, or watch the files with `interna
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - codetip-cache-invalidation-untested (class design, severity MEDIUM, open in rounds 1)
+  - headcontains-cache-invalidation-untested (class design, severity MEDIUM, open in rounds 1)
+  - overview-profile-and-after-figures-missing (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
