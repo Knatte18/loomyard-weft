@@ -923,9 +923,28 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen\n\nIn `resumed-master-reads-digests`, Code-Review round 1, finding F1 (LOW), accepted by the orch and filed here:\nfor a batch that went stuck and then recovered, the persisted digest keeps only the recovery report's renames.\nA resumed Master's progress lines then omit renames the first attempt made, which record-batch already applied to later cards,\nwhile `contracts/stencils/webster/webster-template-master.md` calls those lines the batch's lists.\n\n## Idea\n\nIn `PersistRecoveryTerminal`, before `bs.Digest = digest` (`internal/websterengine/recoverbatch.go`),\nprepend to `digest.Renames` each entry of the prior `bs.Digest.Renames` whose `Old` is not already listed.\nAdd a recoverbatch test row: a stuck digest with one rename recovered done with another, whose persisted digest holds both.\nCheck first whether the recovery strand is told to re-list earlier renames; `webster-prefix-recovery.md` shows no such rule.\n",
+      "body": "## Seen\n\nIn `resumed-master-reads-digests`, Code-Review round 1, finding F1 (LOW), accepted by the orch and filed here:\nfor a batch that went stuck and then recovered, the persisted digest keeps only the recovery report's renames.\nA resumed Master's progress lines then omit renames the first attempt made, which record-batch already applied to later cards.\nThe task landed (`8a6717463`) with `contracts/stencils/webster/webster-template-master.md` saying those lines hold the batch's last recorded attempt;\nthe persisted digest is unchanged.\n\n## Idea\n\nIn `PersistRecoveryTerminal`, before `bs.Digest = digest` (`internal/websterengine/recoverbatch.go`),\nprepend to `digest.Renames` each entry of the prior `bs.Digest.Renames` whose `Old` is not already listed.\nAdd a recoverbatch test row: a stuck digest with one rename recovered done with another, whose persisted digest holds both.\nCheck first whether the recovery strand is told to re-list earlier renames; `webster-prefix-recovery.md` shows no such rule.\n",
       "created": "2026-11-29T08:38:13Z",
-      "revised": "2026-11-29T08:38:13Z"
+      "revised": "2026-11-29T08:59:13Z"
+    },
+    {
+      "id": 1854,
+      "handle": "E6",
+      "slug": "remove-planglyph-newindex",
+      "title": "planglyph.NewIndex is reached only by tests: remove it or give it a caller",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "quarry",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The upkeep dead-code check fails on planglyph.NewIndex",
+      "body": "## Seen\n\nThe upkeep check `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`)\nfailed on main at `27d89c844`:\n`internal/planglyph.NewIndex` (`internal/planglyph/index.go`) is reached by no main package of the module.\nThe production callers use `planglyph.NewSlottedIndex`;\n`NewIndex` is called by tests in `internal/planglyph` and `internal/loomshed`.\n`internal/planglyph/doc.go` still names it as the real `planindex.Index`.\n\n## Idea\n\nRemove `NewIndex`, or give it a first production caller.\nOn removal, its test callers move to `NewSlottedIndex` with a nil slot pool and nil progress, or to a helper in a `_test.go` file,\nand the package doc and `NewSlottedIndex`'s doc comment stop naming it (`PATTERN-test-only-code`).\n",
+      "created": "2026-11-29T08:59:14Z",
+      "revised": "2026-11-29T08:59:14Z"
     }
   ],
   "prime_owner": "neve",

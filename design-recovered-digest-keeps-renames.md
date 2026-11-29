@@ -6,8 +6,9 @@
 
 In `resumed-master-reads-digests`, Code-Review round 1, finding F1 (LOW), accepted by the orch and filed here:
 for a batch that went stuck and then recovered, the persisted digest keeps only the recovery report's renames.
-A resumed Master's progress lines then omit renames the first attempt made, which record-batch already applied to later cards,
-while `contracts/stencils/webster/webster-template-master.md` calls those lines the batch's lists.
+A resumed Master's progress lines then omit renames the first attempt made, which record-batch already applied to later cards.
+The task landed (`8a6717463`) with `contracts/stencils/webster/webster-template-master.md` saying those lines hold the batch's last recorded attempt;
+the persisted digest is unchanged.
 
 ## Idea
 
