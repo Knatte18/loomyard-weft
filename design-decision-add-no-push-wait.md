@@ -1,6 +1,6 @@
 # lym loom decision add returns before any push
 
-`decision-add-no-push-wait` · Task · bug, loom, board, fabric · draft
+`decision-add-no-push-wait` · Task · bug, loom, board, fabric
 
 Depends on: [`fabric-core-merge-landing`](design-fabric-core-merge-landing.md)
 

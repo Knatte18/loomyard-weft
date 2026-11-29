@@ -1,6 +1,6 @@
 # Pause lift resumes only stops the pause caused
 
-`pause-lift-own-stops-only` · Task · bug, dobby, tender, batten · draft
+`pause-lift-own-stops-only` · Task · bug, dobby, tender, batten
 
 Depends on: [`autonomy-refusal-own-tick`](design-autonomy-refusal-own-tick.md)
 
