@@ -1,9 +1,9 @@
 # P5 Tapestry chains plan the next task while the one before still builds
 
-Rendered 2026-11-28 21:51 UTC; every age below is as of then.
+Rendered 2026-11-29 06:06 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 9h · Owner `neve`
+[`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 18h · Owner `neve`
 
 ## Aim (operator, 2026-11-28)
 
@@ -24,10 +24,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Released tasks start in a queue order the board shows and the operator can change** | [`release-order-queue`](design-release-order-queue.md) | darn · light | Darn-Write | neve | 9h<br>21m | board, dobby |
+| T1 | **Released tasks start in a queue order the board shows and the operator can change** | [`release-order-queue`](design-release-order-queue.md) | darn · light | Code-Bouncer | neve | 17h<br>8h | board, dobby |
 
 ## Features (1)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A dependent task plans ahead from its dependency's record and plan, and waits only to build** | [`pipelined-chain-planning`](design-pipelined-chain-planning.md) | T1 | 10h<br>8h | loom, batten, shed |
+| F2 |  | **A dependent task plans ahead from its dependency's record and plan, and waits only to build** | [`pipelined-chain-planning`](design-pipelined-chain-planning.md) | T1 | 18h<br>16h | loom, batten, shed |
