@@ -1,0 +1,15 @@
+contracts/orchrole/role-landing-halts.md
+contracts/recipes/darn-recipe.yaml
+contracts/recipes/hardener-recipe.yaml
+contracts/recipes/jacquard-recipe.yaml
+contracts/recipes/sampler-recipe.yaml
+internal/landingshed/config.go
+internal/landingshed/doc.go
+internal/landingshed/finalize.go
+internal/landingshed/finalize_gate_test.go
+internal/landingshed/finalize_gather.go
+internal/landingshed/finalize_gather_test.go
+internal/landingshed/template.yaml
+internal/loomcli/landinggather_integration_test.go
+pattern/PATTERN-daemon-wakeups.md
+pattern/PATTERN-landing.md
