@@ -1619,6 +1619,26 @@
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-11-30T19:14:29Z",
       "project": "gate-time-down"
+    },
+    {
+      "id": 1996,
+      "handle": "E15",
+      "slug": "run-startup-idle-gaps",
+      "title": "Run startup spends half its minute idle between rows",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "batten",
+        "dobby",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`run-watch-no-landed-line` (2026-11-30, darn speed) took 1m38s from start to Run-Shed.\nIts batten rows, from `lym batten status`:\n\n| Row | Started | Done |\n| --- | --- | --- |\n| Worktree-Create | 19:17:00 | 19:17:36 |\n| Seed-Child | 19:17:59 | 19:17:59 |\n| Open-Window | 19:18:09 | 19:18:10 |\n| Seed-IDE | 19:18:33 | 19:18:33 |\n| Open-IDE | 19:18:38 | 19:18:38 |\n\nThe rows themselves take about 40 s, Worktree-Create almost all of it.\nThe rest, about 55 s, is idle gaps of 10 to 23 s between rows, where nothing runs.\nThe timing report's `setup` phase, 5 to 54 s per run, does not show these gaps.\n\n## Idea\n\n- Find what each gap waits on: a dobby pass interval, a new batten pass per row, or a poll.\n- Run the setup rows back to back in one pass, so startup costs only the rows' own time.\n- Look at what Worktree-Create spends its 36 s on, such as fabric add, fetch or the records worktree.\n- Count the gaps into the timing report's `setup` phase.\n",
+      "created": "2026-11-30T19:20:14Z",
+      "revised": "2026-11-30T19:20:14Z"
     }
   ],
   "prime_owner": "neve",
