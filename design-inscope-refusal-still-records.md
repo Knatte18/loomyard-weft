@@ -1,4 +1,4 @@
-# circling continue --in-scope records a continue with another finding in scope after refusing
+# Orch and arbiter both decide the same review escalation
 
 `inscope-refusal-still-records` · Note · bug, loom
 
@@ -11,6 +11,8 @@ A plain `continue` right after was refused with "a decision is already recorded 
 The orch had ruled F4 out of scope and filed it as a note, yet the round-2 reviewer and fixer took F4 as "ruled in scope by the parent".
 The orch then had to message the fixer to drop F4.
 What recorded F4 is not established: the refused verb itself, or the arbiter, which at the same kind of stop on `p0-is-the-hub-beam-value` the same day tried its own `circling continue` while the orch settled the round.
+
+A third case the same day: `full-autonomy-dobby-check` at a Discussion-Bouncer `budget` escalation, round 2. The run watch line told the orch to decide; by the time the orch ran `circling continue`, a `continue` was already recorded and the run resumed (13:57:11), with no arbiter line to the orch first.
 
 ## Idea
 
