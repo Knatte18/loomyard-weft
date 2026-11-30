@@ -2,8 +2,6 @@
 
 `finalize-tier0-merged-scope` · Note · enhancement, gate, landing
 
-Depends on: [`darn-gate-time-cut`](design-darn-gate-time-cut.md)
-
 ## Seen
 
 `docs/research/gate-cpu-study.md` (2026-11-30): `Finalize`'s tier0 runs all 217 packages, 104 s at the median, and `Finalize` held 31 of the 112 tier slot-hours of 11-26 to 11-30.
