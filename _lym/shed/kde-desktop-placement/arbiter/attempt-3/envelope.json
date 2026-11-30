@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Code-Review round 3 escalated with cause decision on one decision finding, F1 (MEDIUM), at or past the hard cap, so accept is the only outcome. The round's review is APPROVED and the judge's verdict is CONVERGED. No BLOCKING finding is open, the live gate is not red, every input read, and the brief names no refusal. The task's scope is closed, so no decision can be recorded.\n\nF1 (other-hub-windows-lose-zones): only this hub's places entries count and are tiled. apply.js's buildGrid unmanages every window on the target desktop, so another hub's windows on a shared desktop lose their zones. The board entry settles this. Its \"Runs on B4\" cause line lists \"browsers, VS Code and other hubs\" among the windows the old count wrongly took toward a desktop's capacity, so the per-hub reading, option (b), is what this task builds. Operator decision (1) in the record, \"Only lym's own windows count toward a desktop's capacity\", is carried out that way. apply.js is unchanged from main, and main's planner tiled every window on the desktop. The lost zones follow directly from that decision, and browsers and VS Code lose theirs the same way.\n\nOption (a) would read every hub's places file through the machine's hub registry, and kwinplace has no reader for that. It widens the task's scope, so I neither rule it in nor settle it. Arbiter attempts 1 and 2 ruled F1 the same way. Round 2's design finding on the window command is resolved in round 3, and the review names the code site and tests that pin it.\n\nThe accept verb took the round: it returned ok with decision accept at round 3.\n\nFollow-up for the parent: per the escalation's way forward, the parent may file option (a) as a board note for a new task. That task would count and tile every hub's windows on a shared desktop, so one hub's placement or regrid keeps another hub's zones. Filing a note is not a verb this arbiter has.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept kde-desktop-placement"
+  ],
+  "cause": "",
+  "attempt": 3,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/kde-desktop-placement/_lym/shed/kde-desktop-placement/arbiter/attempt-3",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/kde-desktop-placement/_lym/shed/kde-desktop-placement/arbiter/attempt-3/verdict.yaml",
+  "relaunch": "lym shed step kde-desktop-placement --until-stop --arbiter-attempt 3"
+}
