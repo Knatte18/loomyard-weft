@@ -1,0 +1,14 @@
+{
+  "session_id": "620ea483-009a-4271-aa10-8ffcbe374ae5",
+  "row": "Webster",
+  "role": "gate-fixer",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 4,
+  "cache_write_tokens": 16517,
+  "cache_read_tokens": 25204,
+  "output_tokens": 307,
+  "cost_usd": 0.049411300000000005,
+  "started": "2026-11-30T12:58:41Z",
+  "ended": "2026-11-30T15:26:00Z"
+}
