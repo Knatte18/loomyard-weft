@@ -1,6 +1,6 @@
 # Trace why a running run shows waiting on nothing while nothing happens
 
-`waiting-on-nothing-cause` · Task · bug, loom, cli · running · PR-Review
+`waiting-on-nothing-cause` · Task · bug, loom, cli · landing · Finalize
 
 ## Seen
 
