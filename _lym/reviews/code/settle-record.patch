@@ -1,0 +1,26 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 2277d29f0..603762cf8 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -819,7 +819,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and only a conflict whose fix would change what a card does ends the run stuck.
+   `recover-batch`, `fix-verify` and `fix-plan` boot the same private reed session `run` does, because each spawns a cold strand of its own;
+   the read-only verbs still boot nothing.
+-  Loom's `Webster` row runs webster when the `tapestry.implementer` key, settable per task through `run_settings`, names `webster`, its only value;
++  Loom's `Webster` row runs webster when the `tapestry.implementer` key, settable per task through `run_settings`, names `webster`, its default, and runs weaver when it names `weaver`;
+   the row's `Implementer` engine reads the key,
+   and webster partitions the plan itself at the row's start.
+   See [webster-spec.md](../contracts/specs/webster-spec.md) and [implementer-spec.md](../contracts/specs/implementer-spec.md), the contract every implementer of that row keeps.
+diff --git a/internal/loomengine/tapestry.yaml b/internal/loomengine/tapestry.yaml
+index 7e3dfae2f..87392fbe0 100644
+--- a/internal/loomengine/tapestry.yaml
++++ b/internal/loomengine/tapestry.yaml
+@@ -18,7 +18,7 @@ plan:
+ plan_ahead:
+   check_model: ""  # model-spec for the Ahead-Check session, which reads the task's decision record and each unlanded dependency's snapshot and judges whether the task plans ahead of them or waits; empty, the default, takes tapestry.plan.reviewer_model, its first entry when that is a list
+   snapshot_wait_min: 60  # minutes Ahead-Check waits from its first look at a dependency snapshot whose plan is not yet approved, while that dependency counts as planned, before it gives the verdict wait; at least 1
+-implementer: webster  # engine of the Webster row, the implementer that builds the approved plan on the task branch and batches it its own way; webster, the only value, runs the Merriam session with one fork per batch
++implementer: webster  # engine of the Webster row, the implementer that builds the approved plan on the task branch and batches it its own way; webster, the default, runs the Merriam session with one fork per batch; weaver runs each batch as a cold strand per attempt, climbing the weaver.ladder model ladder when an attempt fails; a task chooses its own implementer through its run_settings, and once either implementer has begun a batch the run keeps it, whatever this key says
+ parts:
+   depth: light  # reading depth of the Parts-Write agent: light reads the decision record, relevant.md and lym quarry glyphs over the packages the record names; medium adds lym quarry toc of each package the task touches and lym quarry expand of the types the record names
+   max: 6  # the most parts a parts file may hold; the parts check refuses more
