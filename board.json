@@ -1329,7 +1329,7 @@
       "isolated": false,
       "brief": "Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30): `internal/loomcli` is tier2's wall, 81 s at the median from 11-26.\nIn six recent tier2 runs `TestSmokeStatusStrandAcrossDriverSeeds` took 35 s and `TestSmokeTeardown` 31 s on average.\nThe records hold no CPU time per test, so how much of that is waiting is not measured.\n\n## Idea\n\nFind the sleeps and polling waits in those two tests and replace them with waits on the event they stand for, or split them into parallel rows.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-11-30T17:37:16Z",
       "revised": "2026-11-30T17:55:08Z",
       "released": "2026-11-26T21:44:42Z",
