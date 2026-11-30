@@ -2,8 +2,6 @@
 
 `beam-move-board-drop-order` · Note · bug, config, board
 
-Depends on: [`p0-is-the-hub-beam-value`](design-p0-is-the-hub-beam-value.md)
-
 ## Seen
 
 Code-Review round 1 of `p0-is-the-hub-beam-value` raised F3 (MEDIUM).

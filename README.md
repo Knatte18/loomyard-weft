@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-30 15:27 UTC; every age below is as of then.
+Rendered 2026-11-30 15:28 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -184,9 +184,3 @@ Owner `neve`
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 2d<br>2h | shed, weaver |
-
-### Done (1)
-
-| # | Entry | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- |
-| T1 | **P0 holds the hub value of beam settings, no separate hub default** | [`p0-is-the-hub-beam-value`](design-p0-is-the-hub-beam-value.md) | 5h<br>4h | config, reconcile, board |
