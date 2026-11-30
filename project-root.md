@@ -1,11 +1,11 @@
 # P0 Root: entries under no project
 
-Rendered 2026-11-30 06:46 UTC; every age below is as of then.
+Rendered 2026-11-30 06:47 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
 
-Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide) · Window **next** · Max runs **8**
+Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide)
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -23,7 +23,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | darn · light | T32 | after T32 | 1d<br>16h | dobby, config, orch, heddle |
+| T21 | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | darn · light | T32 | 5 | 1d<br>16h | dobby, config, orch, heddle |
 
 ## Research (2)
 
@@ -32,11 +32,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | R1 |  | **Bench the Weaver tuning: start context, re-read tokens and test time per batch** | [`weaver-tuning-bench`](design-weaver-tuning-bench.md) | 17h<br>16h | weaver |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) | 12d<br>12d | shuttle |
 
-## Bugs (1)
+## Bugs (2)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| B1 |  | **README Queue cell repeats After for a waiting task; it should hold only a start number** | [`readme-queue-number-only`](design-readme-queue-number-only.md) | 0m<br>0m | board |
+| B1 |  | **README Queue cell repeats After for a waiting task; it should hold only a start number** | [`readme-queue-number-only`](design-readme-queue-number-only.md) | 1m<br>1m | board |
+| B2 |  | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | 0m<br>0m |  |
 
 ## Enhancements (5)
 
