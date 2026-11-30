@@ -1,0 +1,377 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 23da17200..c243c1437 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -105,8 +105,7 @@ Only these reach you:
+ - A line from the same senders opening `[operator] severe halt`, sent while your slack button is off:
+   `role-autonomy.md`'s section Severe halts says how to handle it.
+ - `[run watch]` lines, from `<shortname>:DOBBY` or `<shortname>:<slug>:DOBBY`:
+-  a line whose state is `landed` reports a landing and is no stop;
+-  any other stop line is a stop, and a later `[batten notice]` or driver line for the same stop adds its detail and opens no second fork;
++  a stop line is a stop, and a later `[batten notice]` or driver line for the same stop adds its detail and opens no second fork;
+   a `rows` progress line asks for nothing.
+ - A line opening `raddle: the proposal for the Sketch <slug> passes its checks and waits for the operator's approval`.
+   It is no stop: put it to the operator with the run's attach command.
+@@ -373,8 +372,9 @@ The copy includes the timeout value, since only a fork inherits that prompt.
+ ## After landing
+ 
+ A task run lands with no action from you.
+-A landing that succeeds is reported by a `[run watch]` line at `landed` under `beam.run_watch: stops` or `rows`,
+-or, with `beam.land_notice` on, by the landing notice in its place.
++A landing that succeeds is reported only by the landing notice, sent when the task's `beam.land_notice` reads on;
++no `[run watch]` line reports a landing.
++The setting is on for every task through the prime's `beam.yaml`, never set per task, though a task may turn it off.
+ That report asks for nothing.
+ A records-stop line comes besides when the prime's records side did not pull.
+ Batten's Land row pulls the prime, runs the hub's `landing.deploy` command and prunes the board.
+diff --git a/docs/overview.md b/docs/overview.md
+index 395d2a5c4..8fd8e255b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -883,7 +883,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Stop takes a beam's orch and dobby down.
+   Status prints, once, the dobby section a beam's window draws, for the prime and for each local beam:
+   alive or not, the runs it drives with their state, stage, time in stage and last pass, and each released task it has not started with what the task waits on, and the beam's orch: strand live, watcher live and the recorded session, then one adopt check item per subject, shown only when the hub holds a record of it: the subject, its state, the tier in flight, the tiers done and the paths of its log and output.
+-  Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
++  Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, a landing excepted, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
+   It logs to its `dobby.log` the changes it sees, such as a task start, a run changing state and a failing pass episode, plus a heartbeat line every ten minutes.
+   A front task, filed through `internal/fronttask`, is the one open task of its worktree that dobby starts first, past `beam.max_runs`, while no other task of that worktree starts.
+   Its `on_land` action runs once it lands or its entry is removed by hand with `lym board remove`, from a closed action table and on the subject's owner machine only.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 949abb177..c641ee475 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -272,9 +272,9 @@
+ //     A run whose level never read keeps no reading, so its first read tells the standing stop.
+ //   - The level kept is the one read ahead of the Land row:
+ //     the task worktree that sets it is torn down before batten reads done, so a later read would answer a parent's.
+-//   - A stop is a derived state of paused, halted, cancelling, cancelled or landed,
++//   - A stop is a derived state of paused, halted, cancelling or cancelled,
+ //     a batten state other than running, or a child state other than running or done.
+-//     A finished child is no stop, so a normal landing tells only its landed line,
++//     A finished child is no stop, so a normal landing tells no stop,
+ //     while a failed Land or Worktree-Teardown row stops batten and tells its own.
+ //     A stop is new when the derived state, batten's state, the child's state, whether the child is read
+ //     or the episode changed.
+@@ -282,7 +282,7 @@
+ //   - A run listed Waiting, whose live driver waits out a network failure, keeps its last reading and owes no line.
+ //   - A run listed WaitDied, whose driver died while it waited, reads as one stop,
+ //     and its line names the producer and failure class the wait record holds.
+-//   - A landed run whose `beam.land_notice` read on owes no line, since the landing notice reports it.
++//   - A landed run owes no line at any level, since `beam.land_notice` is the one setting for landing mail.
+ //   - The memory is State.Watches, keyed by slug, which outlives the run's entry in the pass records.
+ //     It is dropped once the run is no longer listed, owes nothing and has no batten status.
+ //   - An owed line stays in the memory until Deps.RunWatch.Post posts it, oldest first.
+diff --git a/internal/dobbyengine/donerun_test.go b/internal/dobbyengine/donerun_test.go
+index 65e97b762..068e29d91 100644
+--- a/internal/dobbyengine/donerun_test.go
++++ b/internal/dobbyengine/donerun_test.go
+@@ -305,11 +305,11 @@ func TestClearDoneRuns(t *testing.T) {
+ 		d.runWatch(context.Background(), cleared)
+ 		d.clearDoneRuns(cleared)
+ 
+-		if want := []string{"[run watch] " + slug + ": landed; batten done at Done; child none; since 2026-11-15T12:00:00Z"}; !slices.Equal(posted, want) {
+-			t.Errorf("lines posted = %q; want %q", posted, want)
++		if len(posted) != 0 {
++			t.Errorf("lines posted = %q; want none for a landed run", posted)
+ 		}
+ 		if !slices.Equal(calls, []string{slug}) {
+-			t.Errorf("ClearDoneRun calls = %v; want the one call once the landed line posted", calls)
++			t.Errorf("ClearDoneRun calls = %v; want the one call once the level reads", calls)
+ 		}
+ 	})
+ }
+diff --git a/internal/dobbyengine/runwatch.go b/internal/dobbyengine/runwatch.go
+index 65a3195a2..488ed8d3c 100644
+--- a/internal/dobbyengine/runwatch.go
++++ b/internal/dobbyengine/runwatch.go
+@@ -86,10 +86,6 @@ type RunWatchState struct {
+ 	Level string `json:"level,omitempty"`
+ 	// Last is the last reading the watch handled, nil while there is none.
+ 	Last *WatchReading `json:"last,omitempty"`
+-	// LandNotice is the run's beam.land_notice reading copied ahead of its Land row, nil while none was copied.
+-	LandNotice *bool `json:"land_notice,omitempty"`
+-	// AheadOfLand reports that the run was ahead of its Land row at the last tick that listed it.
+-	AheadOfLand bool `json:"ahead_of_land,omitempty"`
+ 	// Owed is the lines still to post, oldest first.
+ 	Owed []OwedWatchLine `json:"owed,omitempty"`
+ 	// GateHolds is the gate holds of the run already noticed.
+@@ -120,18 +116,12 @@ func (d *daemon) runWatch(ctx context.Context, now time.Time) {
+ 	listed := make(map[string]bool, len(d.listedRuns))
+ 	for _, run := range d.listedRuns {
+ 		listed[run.Slug] = true
+-		watches[run.Slug] = d.watchRun(now, run, watches[run.Slug], record.LandNotices[run.Slug])
++		watches[run.Slug] = d.watchRun(now, run, watches[run.Slug])
+ 	}
+ 	for slug, watch := range watches {
+ 		if listed[slug] {
+ 			continue
+ 		}
+-		// The landing memory of a run first listed again past Land is gone for good,
+-		// so the copy would skip a line nothing else sends.
+-		if _, remembered := record.LandNotices[slug]; watch.AheadOfLand && !remembered {
+-			watch.LandNotice = nil
+-			watches[slug] = watch
+-		}
+ 		if len(watch.Owed) > 0 || d.deps.StatusExists == nil {
+ 			continue
+ 		}
+@@ -167,13 +157,7 @@ func (d *daemon) recordWatches(watches map[string]RunWatchState) bool {
+ }
+ 
+ // watchRun returns run's memory after this tick's reading, with the line it owes, if any.
+-func (d *daemon) watchRun(now time.Time, run RunView, watch RunWatchState, landNote LandNoticeState) RunWatchState {
+-	// Copied ahead of Land and before the level is read, since the landing notice drops its memory once it posted.
+-	if !run.PastLand && landNote.read() {
+-		requested := landNote.Requested
+-		watch.LandNotice = &requested
+-	}
+-	watch.AheadOfLand = !run.PastLand
++func (d *daemon) watchRun(now time.Time, run RunView, watch RunWatchState) RunWatchState {
+ 	// Past Land the task's worktree, where its own setting lives, is torn down, so a read would answer a parent's.
+ 	if !run.PastLand || watch.Level == "" {
+ 		level, err := d.deps.RunWatch.Level(run.Slug)
+@@ -198,7 +182,8 @@ func (d *daemon) watchRun(now time.Time, run RunView, watch RunWatchState, landN
+ 	if last != nil && reading.compared() == last.compared() {
+ 		return watch
+ 	}
+-	if watch.Level == RunWatchOff {
++	// beam.land_notice is the one setting for landing mail, so the watch tells no landing at any level.
++	if watch.Level == RunWatchOff || reading.Run == string(runfsm.Landed) {
+ 		return watch
+ 	}
+ 	if watch.Level == RunWatchStops {
+@@ -210,10 +195,6 @@ func (d *daemon) watchRun(now time.Time, run RunView, watch RunWatchState, landN
+ 			return watch
+ 		}
+ 	}
+-	// The landing notice reports this landing.
+-	if reading.Run == string(runfsm.Landed) && watch.LandNotice != nil && *watch.LandNotice {
+-		return watch
+-	}
+ 	told := reading
+ 	if reading.WaitDied {
+ 		// Only the line carries this reason: the remembered reading keeps the child's own.
+@@ -278,16 +259,16 @@ func (d *daemon) readWatchedRun(now time.Time, run RunView, watch *RunWatchState
+ }
+ 
+ // watchStop reports whether reading shows a run that stopped.
+-// A run has stopped when its derived state is paused, halted, cancelling, cancelled or landed.
++// A run has stopped when its derived state is paused, halted, cancelling or cancelled.
+ // It has also stopped when batten's state is not running, or when its child's state is neither running nor done.
+ // A driver that died while it waited is a stop too.
+-// A finished child is no stop, since its run goes on to land and the landed state tells the landing once.
++// A finished child is no stop, since its run goes on to land.
+ func watchStop(reading WatchReading) bool {
+ 	if reading.WaitDied {
+ 		return true
+ 	}
+ 	switch runfsm.State(reading.Run) {
+-	case runfsm.Paused, runfsm.Halted, runfsm.Cancelling, runfsm.Cancelled, runfsm.Landed:
++	case runfsm.Paused, runfsm.Halted, runfsm.Cancelling, runfsm.Cancelled:
+ 		return true
+ 	}
+ 	childStopped := reading.ChildRead && reading.ChildState != childStateRunning && reading.ChildState != childStateDone
+diff --git a/internal/dobbyengine/runwatch_test.go b/internal/dobbyengine/runwatch_test.go
+index ef75ec529..2544c13e8 100644
+--- a/internal/dobbyengine/runwatch_test.go
++++ b/internal/dobbyengine/runwatch_test.go
+@@ -99,11 +99,6 @@ func (w *watchFake) tickUnlisted() {
+ 	w.h.tick(false)
+ }
+ 
+-// landNotice makes the landing notice read on for the run.
+-func (w *watchFake) landNotice() {
+-	w.h.d.deps.LandNotice = func(string) (bool, error) { return true, nil }
+-}
+-
+ func (w *watchFake) memory() (RunWatchState, bool) {
+ 	w.t.Helper()
+ 	watch, found := w.h.stateRecord().Watches["task"]
+@@ -118,14 +113,20 @@ func landingView(run *RunView) {
+ 	run.Run, run.Producer, run.PastLand = runfsm.Landing, "Land", true
+ }
+ 
++// teardownBlocked makes batten blocked at a refused Worktree-Teardown.
++func teardownBlocked(run *RunView) {
++	run.State, run.Producer, run.Error = "blocked", "Worktree-Teardown", "the teardown refused"
++}
++
+ func TestRunWatch(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	const (
+ 		head    = "[run watch] task: running; batten running at Run-Shed; child "
+-		landed  = "[run watch] task: landed; batten done at Done; child running at Plan-Write"
+ 		blocked = head + "blocked at Plan-Write"
++		// teardownRefused is the stop of a failed Worktree-Teardown past the Land row.
++		teardownRefused = "[run watch] task: landing; batten blocked at Worktree-Teardown; child running at Plan-Write; the teardown refused"
+ 	)
+ 
+ 	tests := []struct {
+@@ -294,7 +295,7 @@ func TestRunWatch(t *testing.T) {
+ 			want: []string{"[run watch] task: cancelling; batten running at Run-Shed; child done at Land"},
+ 		},
+ 		{
+-			name: "ANormalLandingPostsOnlyItsLandedLine",
++			name: "ANormalLandingPostsNoLine",
+ 			act: func(_ *testing.T, w *watchFake) {
+ 				w.tick()
+ 				w.writeChild("done", "Finalize")
+@@ -302,7 +303,19 @@ func TestRunWatch(t *testing.T) {
+ 				w.tick(landingView, func(r *RunView) { r.Producer = "Worktree-Teardown" })
+ 				w.tick(landedView)
+ 			},
+-			want: []string{"[run watch] task: landed; batten done at Done; child done at Finalize"},
++		},
++		{
++			name: "ALandingUnderRowsPostsItsRowsButNoLandedLine",
++			act: func(_ *testing.T, w *watchFake) {
++				w.level = RunWatchRows
++				w.tick()
++				w.tick(landingView)
++				w.tick(landedView)
++			},
++			want: []string{
++				"[run watch] task: running; batten running at Run-Shed; child running at Plan-Write",
++				"[run watch] task: landing; batten running at Land; child running at Plan-Write",
++			},
+ 		},
+ 		{
+ 			name: "APausedLandingPostsItsLine",
+@@ -495,74 +508,13 @@ func TestRunWatch(t *testing.T) {
+ 			want: []string{head + "failed at Finalize; the driver died waiting at Finalize on a git-transport failure"},
+ 		},
+ 		{
+-			name: "ALandedRunWithLandNoticeOffPostsOnceAndAVanishedChildStatusPostsNothing",
+-			act: func(_ *testing.T, w *watchFake) {
+-				w.tick()
+-				w.tick(landedView)
+-				w.childMissing, w.childWritten = true, time.Time{}
+-				w.tick(landedView)
+-				w.tick(landedView)
+-			},
+-			want: []string{landed},
+-		},
+-		{
+-			name: "ALandedRunWhoseLandNoticeNeverReadPostsItsLine",
+-			act: func(_ *testing.T, w *watchFake) {
+-				w.h.d.deps.LandNotice = func(string) (bool, error) { return false, errors.New("unreadable") }
+-				w.tick()
+-				w.tick(landedView)
+-			},
+-			want: []string{landed},
+-		},
+-		{
+-			name: "ALandedRunWithLandNoticeOnPostsNoWatchLine",
+-			act: func(_ *testing.T, w *watchFake) {
+-				w.landNotice()
+-				w.tick()
+-				w.tick(landedView)
+-			},
+-		},
+-		{
+-			name: "ACancelledRunWithLandNoticeOnPostsItsLine",
++			name: "ACancelledRunPostsItsLine",
+ 			act: func(_ *testing.T, w *watchFake) {
+-				w.landNotice()
+ 				w.tick()
+ 				w.tick(func(r *RunView) { r.State, r.Run, r.PastLand = "cancelled", runfsm.Cancelled, true })
+ 			},
+ 			want: []string{"[run watch] task: cancelled; batten cancelled at Run-Shed; child running at Plan-Write"},
+ 		},
+-		{
+-			name: "ARunUnlistedAheadOfLandAndNextListedLandedPostsItsLine",
+-			act: func(_ *testing.T, w *watchFake) {
+-				w.landNotice()
+-				w.h.fake.statuses["task"] = true
+-				w.tick()
+-				w.tickUnlisted()
+-				w.tick(landedView)
+-			},
+-			want: []string{landed},
+-		},
+-		{
+-			name: "ARunUnlistedPastLandKeepsItsLandNoticeReading",
+-			act: func(_ *testing.T, w *watchFake) {
+-				w.landNotice()
+-				w.h.fake.statuses["task"] = true
+-				w.tick()
+-				w.tick(landingView)
+-				w.tickUnlisted()
+-				w.tick(landedView)
+-			},
+-		},
+-		{
+-			name: "ALevelThatFirstReadsPastLandKeepsTheLandNoticeReadingCopiedAheadOfIt",
+-			act: func(_ *testing.T, w *watchFake) {
+-				w.landNotice()
+-				w.levelErr = errors.New("unreadable")
+-				w.tick()
+-				w.levelErr = nil
+-				w.tick(landedView)
+-			},
+-		},
+ 		{
+ 			name: "ALevelOffAheadOfLandIsKeptPastIt",
+ 			act: func(_ *testing.T, w *watchFake) {
+@@ -571,7 +523,7 @@ func TestRunWatch(t *testing.T) {
+ 				w.level = RunWatchStops
+ 				w.tick(landingView)
+ 				w.h.restartDobby()
+-				w.tick(landedView)
++				w.tick(landingView, teardownBlocked)
+ 			},
+ 		},
+ 		{
+@@ -580,10 +532,10 @@ func TestRunWatch(t *testing.T) {
+ 				w.tick()
+ 				w.level = RunWatchOff
+ 				w.tick(landingView)
+-				w.tick(landedView)
+-				w.tick(landedView)
++				w.tick(landingView, teardownBlocked)
++				w.tick(landingView, teardownBlocked)
+ 			},
+-			want: []string{landed},
++			want: []string{teardownRefused},
+ 		},
+ 		{
+ 			name: "OwedLinesWaitForAnOrchAndPostOldestFirst",
+diff --git a/internal/dobbyengine/tasksetting_test.go b/internal/dobbyengine/tasksetting_test.go
+index 688a71ed4..f40a28274 100644
+--- a/internal/dobbyengine/tasksetting_test.go
++++ b/internal/dobbyengine/tasksetting_test.go
+@@ -103,6 +103,7 @@ func TestLookupTaskSettings(t *testing.T) {
+ 		{name: "a lower value overrides a parent's on", task: "off", parent: "on", want: "off", wantSource: 0},
+ 		{name: "a lower value overrides a parent's off", task: "on", parent: "off", want: "on", wantSource: 0},
+ 		{name: "the prime's own file applies when nothing nearer sets the key", prime: "off", want: "off", wantSource: 2},
++		{name: "the prime's on reaches a task when nothing nearer sets the key", prime: "on", want: "on", wantSource: 2},
+ 	}
+ 	for _, key := range []string{PullRequestKey, LandNoticeKey, AutonomyKey} {
+ 		for _, tt := range tests {
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index dd69ee565..b8ff20290 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -4,7 +4,7 @@ board_tidy_every: 5  # dobby starts the board-tidy agent after this many landing
+ board_tidy_timeout_min: 30  # the minutes the board-tidy agent may run before dobby gives up on it
+ task_headroom: 500  # the fewest free tasks under the cgroup task limit (pids.max) for dobby to start a run; 0 never holds a start
+ pull_request: "review"  # per task: whether a task's landing goes through a GitHub pull request: review (one that waits, whatever beam.autonomy says, with a PR-Review agent session in the task's window, until the operator approves or merges it on GitHub or lym loom pr-continue ends the review on the operator's word), off (none, unless GitHub's rules for the parent branch require one), trail (always, squash-merged on GitHub at once with no agent and no review, so the parent keeps a trail of pull requests to backtrack through) or merge-in (none, a true merge keeping the merged commit); the task's run_settings, else the nearest worktree up to the prime that sets it, else this template decides, so the prime's value is the hub's
+-land_notice: "off"  # per task: whether dobby posts a line to the orch once a task's run lands or ends without landing: on or off; a landed motif run's line, saying its entry is now a Sketch, goes whatever this reads; decided like beam.pull_request
++land_notice: "off"  # per task: whether dobby posts a line to the orch once a task's run lands or ends without landing: on or off; a landed motif run's line, saying its entry is now a Sketch, goes whatever this reads; it is the one setting for landing mail, since no `[run watch]` line tells a landing; decided like beam.pull_request, so on in the prime's beam.yaml gives every task the notice, and a task turns its own off
+ autonomy: false  # per task: how far the orch settles the halts of the task's runs without the operator: false (it relays every halt it does not settle to the operator), true (it settles every halt and reaches the operator only for a severe halt, a merge-ready beam or a raddle split's approval) or full (it settles every halt and never asks the operator; only a severe halt reaches them); set full only once every machine of the hub runs a build that knows it, since an older build refuses the beam config while a layer holds it; decided like beam.pull_request
+ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for this worktree's subject between two hand adopts; 0 files none
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index 98130ab6b..62f1be7e8 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -273,4 +273,5 @@ A task waiting on a note waits until the note becomes a task and lands, or is re
+ A body holds an entry's design while it is unbuilt.
+ The task that builds it documents the result in the repository and never rewrites its own entry's body or scope:
+ the landing marks the entry done, and `lym board prune` removes it.
+-A landing notice is asked for through `run_settings` `{"beam": {"land_notice": "on"}}`, and prune removes every done entry.
++The landing notice is on for every task through the prime's `beam.yaml`;
++a task turns its own off through `run_settings` `{"beam": {"land_notice": "off"}}`, and prune removes every done entry.
