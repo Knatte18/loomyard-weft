@@ -26,6 +26,12 @@ Check the orch role files and other shipped skills for the same stale wording.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-30): No test seam: the fix is skill prose
+
+Decision: The bug is fixed in plugins/ly/skills/board-policy/SKILL.md alone, prose only an agent reads; no red-first test is written.
+
+Rationale: No Go code reads the skill's wording, so a test pinning it would check nothing.
+
 ## Constraints
 
 ## Auto-mode assumptions
