@@ -1,0 +1,1 @@
+Review segment of task `fabric-core-add-clone` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/fabric-core-add-clone/_lym/reviews/plan/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept fabric-core-add-clone" or "lym loom circling continue fabric-core-add-clone".
