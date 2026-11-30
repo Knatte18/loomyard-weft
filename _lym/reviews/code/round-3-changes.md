@@ -1,0 +1,9 @@
+docs/overview.md
+internal/desktophook/template.yaml
+internal/desktophook/window.go
+internal/kwinplace/doc.go
+internal/kwinplace/flow.go
+internal/kwinplace/flow_test.go
+internal/machinecli/doc.go
+internal/reedcli/placewindowchild.go
+internal/reedcli/window.go
