@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Study what uses the CPU in gate runs and how to cut test time** | [`gate-cpu-study`](design-gate-cpu-study.md) | darn · docs | Code-Bouncer | neve | 41m<br>41m | gate, testkit |
+| T1 | **Study what uses the CPU in gate runs and how to cut test time** | [`gate-cpu-study`](design-gate-cpu-study.md) | darn · docs | landing · Finalize | neve | 41m<br>41m | gate, testkit |
 | T6 | **Cut darn gate time: gate slot count and the Finalize full gate** | [`darn-gate-time-cut`](design-darn-gate-time-cut.md) | darn · solid | Code-Burler-Review | neve | 4h<br>4h | gate, darn |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 10h<br>9h |  |
 
