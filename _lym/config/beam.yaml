@@ -1,4 +1,4 @@
-max_runs: 4
+max_runs: 5
 window_placement: next
 autonomy: full
 pull_request: off
