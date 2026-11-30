@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "d628d2678430293062acac19bf4b92ddc8ef1597",
+  "added_decisions": [
+    {
+      "title": "When a desktop is full, and how the grid is sized",
+      "digest": "4999772882575c0e866ce2d4d22f9ea45f71f81d9fbb5c4d8aa84f5f5e57758f"
+    }
+  ]
+}
