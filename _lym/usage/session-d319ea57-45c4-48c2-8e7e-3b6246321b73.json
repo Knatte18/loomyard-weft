@@ -1,0 +1,14 @@
+{
+  "session_id": "d319ea57-45c4-48c2-8e7e-3b6246321b73",
+  "row": "Discussion-Bouncer",
+  "role": "discussion-bouncer-verify",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 36,
+  "cache_write_tokens": 131293,
+  "cache_read_tokens": 1193024,
+  "output_tokens": 12640,
+  "cost_usd": 0.6933093,
+  "started": "2026-11-30T15:44:26Z",
+  "ended": "2026-11-30T15:46:06Z"
+}

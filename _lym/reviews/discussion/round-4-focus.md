@@ -1,0 +1,10 @@
+---
+round: 4
+focus:
+  - "D15 board guard for the intake role's strand: enumerate every board write path, including `lym board remove`, `set-status`, `set-deps`, `rename`, `prune`, both upsert forms, merge, promote, release, creation, `intake import` with and without `into` (a task, a project, a note), and writes that go through `writePushed` (internal/boardengine/board.go:274) rather than the check at board.go:191. Settle for each whether code refuses it or a stated bound covers it, and what the guard trusts to identify the strand."
+  - "Outsider text through D13, D14 and D15: trace issue and comment text into a note or entry through the intake agent's upsert body, the title and brief of `intake import` (internal/boardcli/intake.go:26-30), a comment deleted after import, a merge of notes and a promote. Settle whether any path ends in a started task with no operator step, and what happens when an author read fails."
+  - "D9 cover lifetime: walk each pairing of a covering and a covered stall, severe and slow, through the covering stall ending, a pause and its lift, a level that reads off, and a row that never moves. Settle whether any standing stall can go unchased, or unposted under `full`."
+  - "Halt coverage across run states: for a run halted at a batten row (Worktree-Create, Land, Worktree-Teardown) and for a halted task pair, stamped and unstamped, settle which chase or post reaches the orch or operator, against internal/dobbyengine/severe.go:193-197, internal/battencli/dobbynotice.go:168-188 and internal/battencli/drive.go:276-403."
+  - "D2 and D3 on a newer-copy render refusal: for each agent the driver spawns (arbiter, tackler), settle what records exist when the render fails (internal/sheddriver/tackler.go, settleFresh writes the attempt before rendering) and what the successor driver does with them, including the spawn budget."
+---
+Each entry covers an area where the record states a rule case by case, so the question is whether the rule holds over the whole set of cases.
