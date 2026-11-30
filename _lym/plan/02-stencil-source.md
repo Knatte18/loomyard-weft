@@ -1,16 +1,16 @@
 # Card 2 — stencil-source
 
 **Create:**
-- `plan:internal/fabricengine#CommitExistsAt` -> `func CommitExistsAt(worktreePath, sha string) bool`
-- `plan:internal/fabricengine#IsAncestorAt` -> `func IsAncestorAt(worktreePath, ancestor, descendant string) (bool, error)`
-- `plan:internal/fabricengine#PathRevisions` -> `func PathRevisions(repoDir, relPath string) ([]string, error)`
-- `plan:internal/fabricengine#FileAtRevision` -> `func FileAtRevision(repoDir, rev, relPath string) (data []byte, found bool, err error)`
+- `internal/fabricengine#CommitExistsAt`
+- `internal/fabricengine#IsAncestorAt`
+- `internal/fabricengine#PathRevisions`
+- `internal/fabricengine#FileAtRevision`
 - `internal/stencilsource/doc.go`
-- `plan:internal/stencilsource#StencilSource` -> `func StencilSource(worktreePath, sourceDir string, running buildvcs.Identity) stencilstore.Source`
-- `plan:internal/stencilsource#StencilBaseByStamp` -> `func StencilBaseByStamp(hub, name, stampHash string) (base []byte, rev string, found bool, err error)`
-- `plan:internal/stencilsource_test#TestMain` -> `func TestMain(m *testing.M)`
-- `plan:internal/stencilsource_test#TestStencilSource_BuildAncestryFollowsTheRevision` -> `func TestStencilSource_BuildAncestryFollowsTheRevision(t *testing.T)`
-- `plan:internal/stencilsource_test#TestStencilBaseByStamp` -> `func TestStencilBaseByStamp(t *testing.T)`
+- `internal/stencilsource#StencilSource`
+- `internal/stencilsource#StencilBaseByStamp`
+- `internal/stencilsource_test#TestMain`
+- `internal/stencilsource_test#TestStencilSource_BuildAncestryFollowsTheRevision`
+- `internal/stencilsource_test#TestStencilBaseByStamp`
 
 **Extends:**
 - `internal/fabricengine/doc.go`

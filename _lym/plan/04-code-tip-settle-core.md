@@ -19,7 +19,7 @@
 **Edit:**
 - `internal/fabricengine#ReturnToPreviousTransition`
 - `internal/fabricengine#UpstreamRunUnfinished`
-- `plan:internal/shedengine_test#TestReturnToPreviousTransition`
+- `internal/shedengine_test#TestReturnToPreviousTransition`
 - `internal/fabricengine_test#TestAnchorChange`
 
 **Delete:**
@@ -39,7 +39,7 @@
 - `internal/fabricengine_test#newPairFixture`
 - `internal/shedengine_test#newTakeoverHub`
 - `internal/shedengine_test#writeShedStatus`
-- `plan:internal/shedengine_test#plantTransitions`
+- `internal/shedengine_test#plantTransitions`
 
 **Intent:** Move the code-tip settle's rules into `internal/fabriccore` and cut `codetipsettle.go` and `upstreamrun.go` off `internal/shedengine` and `internal/shedrun` (D2, D3, D13, Delivers).
 

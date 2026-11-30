@@ -1,12 +1,12 @@
 {
   "runGuid": "8ce9c92816e1b6f31616e0738031fd3e",
-  "planFingerprint": "22ac3cb913589d9a873218c1455be67a54f77188aae4929cb52bdf16678eca34",
+  "planFingerprint": "453bb800e304bb44ca20118f45e4a0716710ee2d4842f4aa034173bfc03f57b9",
   "planFileHashes": {
     "00-overview.md": "cd0e9af98cd4e3a11d2874c6d881f0280fa4f8d822b84875aa77061295b49c44",
-    "01-shed-status-bytes-test.md": "de6f4f2c10d8c7e1433dd6a07267028f27a488bf80f37674a8b0f0e7255c4855",
-    "02-stencil-source.md": "6e948f2f85c63b33acf7b75ada8069fd12f8d6f854a55be2905796387f766e6d",
+    "01-shed-status-bytes-test.md": "bb6da91ebd4ddea0149e2f28ccced2e642ec69019ee3bcadf2b1d21288338d16",
+    "02-stencil-source.md": "19a6db87dbce6f656ed675f8023a2c8854079c03020d58872638a033b4431825",
     "03-run-record-seams.md": "c2a669c54c857bd52e5af819bbb490148250e324364a83c8a60c4147fef8c364",
-    "04-code-tip-settle-core.md": "8785bb45a80ceb0de9394d51e7534eaa0f43602bca58ccf4b8077fc7518ca7d1",
+    "04-code-tip-settle-core.md": "823638c414ee1dd9ea73ca3edf7d540f8bf3705a62f8b610ff5ad27d47480261",
     "05-ended-and-finalize-rules.md": "40e0d98dd1f3f404d972242595c8d14455878627f184c39f676f0373450b34ee",
     "06-replay-classification.md": "57c7e71ef7e20f16ee93073e29042c67880d80c5671c7a532cdfbbc2bd161a48",
     "07-pull-verdicts.md": "b2b563004f426437ba18384bf9e07a3d818a945d3165255feff28247d7d85924",
@@ -409,24 +409,49 @@
         "02-stencil-source"
       ],
       "cardHashes": {
-        "01-shed-status-bytes-test": "de6f4f2c10d8c7e1433dd6a07267028f27a488bf80f37674a8b0f0e7255c4855",
-        "02-stencil-source": "6e948f2f85c63b33acf7b75ada8069fd12f8d6f854a55be2905796387f766e6d"
+        "01-shed-status-bytes-test": "bb6da91ebd4ddea0149e2f28ccced2e642ec69019ee3bcadf2b1d21288338d16",
+        "02-stencil-source": "19a6db87dbce6f656ed675f8023a2c8854079c03020d58872638a033b4431825"
       },
       "startSha": "aca70e66d7af457cb1818aa8b38d7ad78cf7f8f2",
       "kind": "fork",
       "spawnedAt": "2026-11-30T08:21:00Z",
       "sessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-shed-status-bytes-test",
+        "status": "done",
+        "head_sha": "37faeaf336d3f51b7bf71aada5d25250990a2afb",
+        "deviations": [
+          "internal/hubforge/trailers.go",
+          "internal/shedengine/takeoverrun_integration_test.go",
+          "internal/stencilsource/basebystamp_integration_test.go"
+        ],
+        "departures": [
+          "1: shedengine: pin the status bytes a code-tip settle leaves (fix): PATTERN-fabric-boundary — plantTransitions spells the code-tip trailer key as hubforge.CodeTipTrailerKey, not as the fabriclayout constant the card names, which a non-owner file may not carry"
+        ]
+      },
+      "cardShas": [
+        "37faeaf336d3f51b7bf71aada5d25250990a2afb"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-a254eebef302d2c7c.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-a254eebef302d2c7c.jsonl"
+      ]
     }
   },
-  "currentBatch": 1,
+  "currentBatch": 0,
   "masterStrand": "ab1201ec9ff6d7ba1b5e2ad932e97cd8",
   "masterSessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
   "masterEngine": "claude",
   "masterNotePaths": [
     "/home/knatte/Code/loomyard-LYMHUB/fabric-core-pull-replay/_lym/loom/friction/webster-master.md"
   ],
-  "masterRecordsBase": "4a07f34fb968114d022c28b296c1321a0c35a68e"
+  "masterRecordsBase": "4a07f34fb968114d022c28b296c1321a0c35a68e",
+  "seenForkTranscripts": [
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-a254eebef302d2c7c.jsonl"
+  ]
 }

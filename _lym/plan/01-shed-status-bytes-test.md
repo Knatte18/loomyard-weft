@@ -1,8 +1,8 @@
 # Card 1 — shed-status-bytes-test
 
 **Create:**
-- `plan:internal/shedengine_test#TestReturnToPreviousTransition` -> `func TestReturnToPreviousTransition(t *testing.T)`
-- `plan:internal/shedengine_test#plantTransitions` -> `func plantTransitions(t *testing.T, recordsDir, slug string, codeTips []string) []string`
+- `internal/shedengine_test#TestReturnToPreviousTransition`
+- `internal/shedengine_test#plantTransitions`
 
 **Uses:**
 - `internal/shedengine_test#newTakeoverHub`
