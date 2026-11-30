@@ -1,0 +1,457 @@
+{
+  "runGuid": "347f95b3ae27da6bd8899153621114d9",
+  "planFingerprint": "fdc29debf9d58cbafa8f66d5101437509ab6bcc0b6ec1a8e9e16617cc1646bfb",
+  "planFileHashes": {
+    "00-overview.md": "60a66a76f29cc52a6ca0dff7c24c46e871ace867a6c3e4e8466f6d1a20cd3fa1",
+    "01-lymdirs-farm-paths.md": "852ca065470adb1d48391657b9653bec2c15b32027af1eb71ffa659eba809159",
+    "02-runproc-listener-role.md": "9b47b5e3b2e1fa13a424822959c78f280d8338ee4fec2f601b8e48cfdb5e97bf",
+    "03-gate-farm-keys.md": "ab0e5c45b674dce3a8ce3f29607c0572b5b218b0b87abcb6374b5393bf4ccd38",
+    "04-gaterun-child.md": "8eb9d5aa099d0ba2cd3e878d7d058bfc8ab678eebc5f591d9280a1a00a23e1ca",
+    "05-gaterun-guards.md": "a414d1095956c3002d01ed9c63afda20a7d6bc7caef78d63454aab29930f232c",
+    "06-gaterun-prebuild-stray.md": "6648059324568e93ed6f9f89c7b9d473c42963d15c2db8db8134ba355bbb6858",
+    "07-gatecli-executor-seam.md": "54d69984fb3c05b9c828cb2f8cb10e028e836ee83e5260977d06a4bb3a2c3e9a",
+    "08-farmwire-messages.md": "8e6a5d608b468d2c4990f34515ec0459f5f8a7e2ceb465e3ff0c1cf5dbda7fcc",
+    "09-farmwire-conn.md": "cb40759687033ab0c2b38fa7d8e3e648ac81579ec4fbb175842a889200f4a44c",
+    "10-selfexec-farm-binary.md": "fe025e06996a285617adcd57b67c7e372eca36936b50efbcbe7042b21e7c674c",
+    "11-farmserve-serve.md": "0f40a3581927334b26ec18774a356d5af92aef511506dc52973677a3a4cbe51d",
+    "12-lymfarm-main.md": "6f0dea6f574ab65aaabbd4e4d4282ae527e928a73996d8a52e9aa8eab169ae15",
+    "13-farmlisten-listener.md": "eca6f84be7a73139bc7bbfc087ea66d44da08562907ec6a277d4a29978ac9bec",
+    "14-deploy-installs-lymfarm.md": "73c0fc3ff059a97d3e4bf00ff560c097139c52796c66771cc43dbbaac758130a",
+    "15-gate-farm-listen.md": "38cc47c051d7d8e6944ed797e565ed7746ee4ed7cd086e75a358a439d1c01c53",
+    "16-gate-farm-pair.md": "11c9a1bc66fd44f1f981aa6b50c3be83b70a47085c5294b381fadee32b33ddda",
+    "17-pattern-cli-cobra.md": "649e42f19560bf5a558e018175ddaf5cabbbb736e1a1552184b73f3b42c81140",
+    "18-septim-trial-note.md": "ae309d75165614ca5b93a5c12f87659d59ae725230103e3df752d2a7e74261de"
+  },
+  "planOverviewFrameHash": "859da2e0ac12b9f9e2a8597b2aad640ef1641edf7f893d9261dc1ebac9ba9889",
+  "partition": [
+    {
+      "cards": [
+        "01-lymdirs-farm-paths",
+        "02-runproc-listener-role",
+        "03-gate-farm-keys",
+        "04-gaterun-child"
+      ],
+      "profile": "wide",
+      "estimate": 224600,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 55444,
+        "read_union": 71572,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 408,
+            "reads": {
+              "file:internal/lymdirs/doc.go": 204,
+              "package:internal/lymdirs": 2000,
+              "tests:internal/lymdirs": 2000
+            },
+            "messages": 96,
+            "written": 29208
+          },
+          {
+            "card": 2,
+            "card_text": 264,
+            "reads": {
+              "file:internal/runproc/doc.go": 744,
+              "package:internal/runproc": 2000,
+              "tests:internal/runproc": 2000
+            },
+            "messages": 32.5,
+            "written": 10014
+          },
+          {
+            "card": 3,
+            "card_text": 456,
+            "reads": {
+              "file:docs/overview.md": 26256,
+              "file:internal/gateslot/doc.go": 1704,
+              "file:internal/gateslot/template.yaml": 720,
+              "package:docs": 2000,
+              "package:internal/configreg": 2000,
+              "package:internal/gateslot": 2000,
+              "tests:docs": 2000,
+              "tests:internal/configreg": 2000,
+              "tests:internal/gateslot": 2000
+            },
+            "messages": 81,
+            "written": 24756
+          },
+          {
+            "card": 4,
+            "card_text": 456,
+            "reads": {
+              "file:internal/gatecli/child.go": 1824,
+              "file:internal/gatecli/child_unix.go": 576,
+              "file:internal/gatecli/child_windows.go": 432,
+              "file:internal/gatecli/doc.go": 9528,
+              "package:internal/gatecli": 2000,
+              "package:internal/gaterun": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/gaterun": 2000
+            },
+            "messages": 110.5,
+            "written": 33606
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-gaterun-guards"
+      ],
+      "profile": "wide",
+      "estimate": 240604,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 62444,
+        "read_union": 49556,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 1404,
+            "reads": {
+              "file:internal/gatecli/doc.go": 9528,
+              "file:internal/gatecli/memoryguard.go": 3936,
+              "file:internal/gatecli/memoryguard_test.go": 3756,
+              "file:internal/gatecli/processcap.go": 1224,
+              "file:internal/gatecli/processcap_test.go": 1452,
+              "file:internal/gatecli/watchdog.go": 2028,
+              "file:internal/gatecli/watchdog_test.go": 2640,
+              "file:internal/gateslot/doc.go": 1704,
+              "file:pattern/PATTERN-daemon-wakeups.md": 1884,
+              "package:cmd/lym": 2000,
+              "package:internal/gatecli": 2000,
+              "package:internal/gaterun": 2000,
+              "package:internal/gateslot": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/gaterun": 2000,
+              "tests:internal/gateslot": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 424,
+            "written": 128604
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-gaterun-prebuild-stray",
+        "07-gatecli-executor-seam",
+        "08-farmwire-messages",
+        "09-farmwire-conn"
+      ],
+      "profile": "wide",
+      "estimate": 267320,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 69444,
+        "read_union": 40952,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 564,
+            "reads": {
+              "file:internal/gatecli/doc.go": 9528,
+              "file:internal/gatecli/prebuild.go": 3240,
+              "file:internal/gatecli/prebuild_test.go": 2784,
+              "file:internal/gatecli/strayfiles.go": 1092,
+              "package:internal/gatecli": 2000,
+              "package:internal/gaterun": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/gaterun": 2000
+            },
+            "messages": 116.5,
+            "written": 35514
+          },
+          {
+            "card": 7,
+            "card_text": 348,
+            "reads": {
+              "file:internal/gatecli/doc.go": 9528,
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 62.5,
+            "written": 19098
+          },
+          {
+            "card": 8,
+            "card_text": 684,
+            "reads": {
+              "package:internal/farmwire": 2000,
+              "tests:internal/farmwire": 2000
+            },
+            "messages": 174,
+            "written": 52884
+          },
+          {
+            "card": 9,
+            "card_text": 828,
+            "reads": {
+              "file:pattern/PATTERN-daemon-wakeups.md": 1884,
+              "package:cmd/lym": 2000,
+              "package:internal/farmwire": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/farmwire": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 162,
+            "written": 49428
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-selfexec-farm-binary",
+        "11-farmserve-serve",
+        "12-lymfarm-main",
+        "13-farmlisten-listener",
+        "14-deploy-installs-lymfarm"
+      ],
+      "profile": "wide",
+      "estimate": 245404,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 76444,
+        "read_union": 52308,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 312,
+            "reads": {
+              "file:internal/selfexec/doc.go": 408,
+              "package:internal/selfexec": 2000,
+              "tests:internal/selfexec": 2000
+            },
+            "messages": 34,
+            "written": 10512
+          },
+          {
+            "card": 11,
+            "card_text": 852,
+            "reads": {
+              "file:pattern/PATTERN-daemon-wakeups.md": 1884,
+              "package:cmd/lym": 2000,
+              "package:internal/farmserve": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/farmserve": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 116,
+            "written": 35652
+          },
+          {
+            "card": 12,
+            "card_text": 612,
+            "reads": {
+              "file:PATTERN.md": 732,
+              "file:internal/testkit/lymbin/lymbin.go": 2712,
+              "file:pattern/PATTERN-test-isolation.md": 2856,
+              "package:.": 2000,
+              "package:cmd/lymfarm": 2000,
+              "package:internal/testkit/lymbin": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:cmd/lymfarm": 2000,
+              "tests:internal/testkit/lymbin": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 52,
+            "written": 16212
+          },
+          {
+            "card": 13,
+            "card_text": 756,
+            "reads": {
+              "file:pattern/PATTERN-daemon-wakeups.md": 1884,
+              "package:cmd/lym": 2000,
+              "package:internal/farmlisten": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/farmlisten": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 126,
+            "written": 38556
+          },
+          {
+            "card": 14,
+            "card_text": 420,
+            "reads": {
+              "file:tools/deploy/main.go": 4764,
+              "package:tools/deploy": 2000,
+              "tests:tools/deploy": 2000
+            },
+            "messages": 51,
+            "written": 15720
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "15-gate-farm-listen",
+        "16-gate-farm-pair",
+        "17-pattern-cli-cobra",
+        "18-septim-trial-note"
+      ],
+      "profile": "wide",
+      "estimate": 238948,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 83444,
+        "read_union": 59828,
+        "cards": [
+          {
+            "card": 15,
+            "card_text": 840,
+            "reads": {
+              "file:docs/overview.md": 26256,
+              "file:internal/gatecli/doc.go": 9528,
+              "package:docs": 2000,
+              "package:internal/gatecli": 2000,
+              "tests:docs": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 130.5,
+            "written": 39990
+          },
+          {
+            "card": 16,
+            "card_text": 1104,
+            "reads": {
+              "file:internal/gatecli/doc.go": 9528,
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 162.5,
+            "written": 49854
+          },
+          {
+            "card": 17,
+            "card_text": 216,
+            "reads": {
+              "file:PATTERN.md": 732,
+              "file:pattern/PATTERN-cli-cobra.md": 936,
+              "package:.": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 12,
+            "written": 3816
+          },
+          {
+            "card": 18,
+            "card_text": 216,
+            "reads": {
+              "package:.scratch": 2000,
+              "tests:.scratch": 2000
+            },
+            "messages": 6,
+            "written": 2016
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "lymdirs-farm-paths",
+      "cards": [
+        "01-lymdirs-farm-paths",
+        "02-runproc-listener-role",
+        "03-gate-farm-keys",
+        "04-gaterun-child"
+      ],
+      "cardHashes": {
+        "01-lymdirs-farm-paths": "852ca065470adb1d48391657b9653bec2c15b32027af1eb71ffa659eba809159",
+        "02-runproc-listener-role": "9b47b5e3b2e1fa13a424822959c78f280d8338ee4fec2f601b8e48cfdb5e97bf",
+        "03-gate-farm-keys": "ab0e5c45b674dce3a8ce3f29607c0572b5b218b0b87abcb6374b5393bf4ccd38",
+        "04-gaterun-child": "8eb9d5aa099d0ba2cd3e878d7d058bfc8ab678eebc5f591d9280a1a00a23e1ca"
+      },
+      "startSha": "60b6d29965d8297e42479ece781b210ccdabb678",
+      "kind": "fork",
+      "spawnedAt": "2026-11-30T09:08:54Z",
+      "sessionId": "36d8db4c-4429-4f08-b4b7-dac9efa6ff34",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
+    }
+  },
+  "currentBatch": 1,
+  "masterStrand": "f035dc5ea590bd00b44af3ea39575468",
+  "masterSessionId": "36d8db4c-4429-4f08-b4b7-dac9efa6ff34",
+  "masterEngine": "claude",
+  "masterNotePaths": [
+    "/home/knatte/Code/loomyard-LYMHUB/farm-core-connect/_lym/loom/friction/webster-master.md"
+  ],
+  "masterRecordsBase": "cd5a8abd5579859254af45de4ace17eca9710931"
+}
