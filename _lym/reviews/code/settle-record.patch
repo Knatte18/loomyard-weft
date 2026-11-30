@@ -1,0 +1,2596 @@
+diff --git a/internal/battencli/arm.go b/internal/battencli/arm.go
+index a4ec11595..4b5493df0 100644
+--- a/internal/battencli/arm.go
++++ b/internal/battencli/arm.go
+@@ -339,7 +339,7 @@ func (c *battenCLI) armAt(location *lymcwd.Location, runID string, explicit bool
+ 		c.guard = hubStartGuard(location, runID)
+ 	}
+ 	if c.runVerdict == nil {
+-		c.runVerdict = hubRunVerdict(location, runID)
++		c.runVerdict = hubRunVerdict(location, runID, c.actAside())
+ 	}
+ 	if verb == "run" && c.readopt.Add == nil {
+ 		c.readopt = hubReadoptSeams(location, c.reconcileOptions)
+@@ -602,36 +602,75 @@ func (c *battenCLI) refuseContinuePass() error {
+ 		}
+ 	}
+ 
+-	parent, err := parentWorktree(c.location, c.slug)
++	run, reason := dobbyRunOf(c.location, c.slug)
++	if reason != "" {
++		return refuse(reason)
++	}
++	if run.FullPassOwed {
++		return refuse("its parent's dobby owes it a full pass")
++	}
++	return nil
++}
++
++// dobbyRunOf returns slug's entry in the dobby state record of its parent worktree.
++// The record is read through that worktree's geometry.
++// reason says why the parent's dobby does not drive the run, and is empty when the record names it.
++// A record that is absent, or does not name the run, reads as a run that dobby does not drive.
++func dobbyRunOf(prime *lymcwd.Location, slug string) (run dobbyengine.RunState, reason string) {
++	parent, err := parentWorktree(prime, slug)
+ 	if err != nil {
+-		return refuse(fmt.Sprintf("its parent worktree does not resolve: %v", err))
++		return dobbyengine.RunState{}, fmt.Sprintf("its parent worktree does not resolve: %v", err)
+ 	}
+-	geometry, err := hubgeom.DobbyGeometry(c.location, parent)
++	geometry, err := hubgeom.DobbyGeometry(prime, parent)
+ 	if err != nil {
+-		return refuse(fmt.Sprintf("its parent's dobby geometry does not resolve: %v", err))
++		return dobbyengine.RunState{}, fmt.Sprintf("its parent's dobby geometry does not resolve: %v", err)
+ 	}
+ 	dobbyState, _, err := dobbyengine.ReadState(geometry.StatePath)
+ 	if err != nil {
+-		return refuse(fmt.Sprintf("its parent's dobby state does not read: %v", err))
++		return dobbyengine.RunState{}, fmt.Sprintf("its parent's dobby state does not read: %v", err)
+ 	}
+-	run, driven := dobbyState.Runs[c.slug]
++	run, driven := dobbyState.Runs[slug]
+ 	if !driven {
+-		return refuse("its parent's dobby does not name it as a run it drives")
++		return dobbyengine.RunState{}, "its parent's dobby does not name it as a run it drives"
+ 	}
+-	if run.FullPassOwed {
+-		return refuse("its parent's dobby owes it a full pass")
++	return run, ""
++}
++
++// UndrivenReason says why the dobby of slug's parent worktree does not drive slug's run, over the hub of prime.
++// It returns "" when that dobby's state record names the run as one it drives.
++func UndrivenReason(prime *lymcwd.Location, slug string) string {
++	_, reason := dobbyRunOf(prime, slug)
++	return reason
++}
++
++// ResumeParkedRefusal is the refusal of a --resume-parked pass of slug's run.
++// reason says why the parent's dobby does not drive that run.
++// The flag is the dobby's own; the way forward is the parked run's own.
++// prefix leads the text, naming the refusing module.
++func ResumeParkedRefusal(prefix, slug, reason string) error {
++	return fmt.Errorf("%s: --%s is the dobby's own flag for a parked run it resumes, and %q is not such a run: %s; way forward: %s",
++		prefix, shedrun.ResumeParkedFlag, slug, reason, runfsm.ParkedWayForward(slug))
++}
++
++// refuseResumeParked refuses a --resume-parked pass unless the parent's dobby drives the run.
++func (c *battenCLI) refuseResumeParked() error {
++	if reason := UndrivenReason(c.location, c.slug); reason != "" {
++		return ResumeParkedRefusal("battencli", c.slug, reason)
+ 	}
+ 	return nil
+ }
+ 
+-// runAside is what batten's own verbs set aside before the act rule decides.
++// actAside is what batten's own verbs set aside before the act rule decides.
+ // They resume a shed pause themselves, so a shed state of paused never makes them wait.
+-var runAside = runfsm.Aside{ShedPause: true}
++// A --resume-parked pass, the dobby's resume of a parked run, sets the park aside too.
++func (c *battenCLI) actAside() runfsm.Aside {
++	return runfsm.Aside{ShedPause: true, Park: c.resumeParked}
++}
+ 
+ // hubRunVerdict returns a reader of the act rule's verdict for slug's run over the hub of the prime location.
+-// The verdict is judged over the run's tracked records and this machine's inputs, with runAside set aside.
++// The verdict is judged over the run's tracked records and this machine's inputs, with aside set aside.
+ // A code-tip wait fetches the run's records and code refs from origin and is judged again.
+-func hubRunVerdict(location *lymcwd.Location, slug string) func() (runfsm.Verdict, error) {
++func hubRunVerdict(location *lymcwd.Location, slug string, aside runfsm.Aside) func() (runfsm.Verdict, error) {
+ 	read := func() (runfsm.Records, runfsm.Inputs, error) { return pairteardown.ReadRun(location, slug) }
+ 	fetch := func() error {
+ 		if err := fetchRunForCatchUp(location, slug); err != nil {
+@@ -642,21 +681,21 @@ func hubRunVerdict(location *lymcwd.Location, slug string) func() (runfsm.Verdic
+ 		}
+ 		return nil
+ 	}
+-	return func() (runfsm.Verdict, error) { return judgeAfterCodeTipFetch(read, fetch) }
++	return func() (runfsm.Verdict, error) { return judgeAfterCodeTipFetch(read, fetch, aside) }
+ }
+ 
+-// judgeAfterCodeTipFetch judges the run read returns, with runAside set aside.
++// judgeAfterCodeTipFetch judges the run read returns, with aside set aside.
+ // A code-tip wait is read from the refs the last fetch left, which can keep a records branch origin has deleted,
+ // so it calls fetch and judges a fresh read; the fetch prunes such a branch's ref.
+ // A failed fetch keeps the first verdict, whose refusal names the way forward.
+ // It returns the error of a failed read.
+-func judgeAfterCodeTipFetch(read func() (runfsm.Records, runfsm.Inputs, error), fetch func() error) (runfsm.Verdict, error) {
++func judgeAfterCodeTipFetch(read func() (runfsm.Records, runfsm.Inputs, error), fetch func() error, aside runfsm.Aside) (runfsm.Verdict, error) {
+ 	judge := func() (runfsm.Verdict, error) {
+ 		records, inputs, err := read()
+ 		if err != nil {
+ 			return runfsm.Verdict{}, err
+ 		}
+-		_, verdict := runfsm.Judge(records, inputs, runAside)
++		_, verdict := runfsm.Judge(records, inputs, aside)
+ 		return verdict, nil
+ 	}
+ 	verdict, err := judge()
+@@ -747,6 +786,7 @@ func (c *battenCLI) pausedExtras() map[string]any {
+ // and a run it lets through skips the catch-up, the act rule, the owner pre-flight and the reopening:
+ // the run is one dobby already drives, and the pass is not a resume.
+ // Any other pass runs the catch-up of its own run before the act rule answers.
++// Under --resume-parked, refuseResumeParked runs before the catch-up, and the act rule sets the park aside.
+ //
+ // This seed-when-absent behaviour is batten's alone and must stay out of the generic body:
+ // loom refuses in exactly the situation batten seeds here, because only "lym loom start" may seed loom's status file.
+@@ -756,6 +796,11 @@ func (c *battenCLI) battenPreRun(ctx context.Context) error {
+ 			return err
+ 		}
+ 	} else {
++		if c.resumeParked {
++			if err := c.refuseResumeParked(); err != nil {
++				return err
++			}
++		}
+ 		if err := c.catchUpRun(); err != nil {
+ 			return err
+ 		}
+diff --git a/internal/battencli/arm_runverdict_test.go b/internal/battencli/arm_runverdict_test.go
+index dab44e571..cf9797cb7 100644
+--- a/internal/battencli/arm_runverdict_test.go
++++ b/internal/battencli/arm_runverdict_test.go
+@@ -76,7 +76,7 @@ func TestJudgeAfterCodeTipFetch(t *testing.T) {
+ 			}
+ 			fetch := func() error { fetches++; return tt.fetchErr }
+ 
+-			verdict, err := judgeAfterCodeTipFetch(read, fetch)
++			verdict, err := judgeAfterCodeTipFetch(read, fetch, runfsm.Aside{ShedPause: true})
+ 
+ 			if !errors.Is(err, tt.wantErr) {
+ 				t.Fatalf("judgeAfterCodeTipFetch() error = %v; want %v", err, tt.wantErr)
+diff --git a/internal/battencli/cancel.go b/internal/battencli/cancel.go
+index b04890f4a..8d4d8ed4d 100644
+--- a/internal/battencli/cancel.go
++++ b/internal/battencli/cancel.go
+@@ -113,6 +113,9 @@ type cancelDeps struct {
+ 	// ClearClaim clears a run-form status of the slug's board entry.
+ 	// It reports whether it cleared one, and whether an entry was found.
+ 	ClearClaim func() (cleared, found bool, err error)
++	// ClearParkMark clears the park mark of the task worktree's plan-ahead record and commits the clear.
++	// A task worktree that is gone has none to clear; a nil ClearParkMark clears nothing.
++	ClearParkMark func() error
+ 	// LiftPauses lifts the slug's own live slug-scope pause entries and returns their scopes.
+ 	LiftPauses func() ([]string, error)
+ 	// PushRecords pushes the records side and waits for the result.
+@@ -576,6 +579,13 @@ func heldBeamCancelRefusal(slug, rerun string, remove bool, blockers BeamLandBlo
+ // The cancel's lock and the pause gate stay with the caller.
+ // Its errors name rerun as the step to run again.
+ func clearRunPhase(slug string, remove bool, rerun string, report *cancelReport, deps cancelDeps) error {
++	// A cancelled run reads cancelled whatever its park mark says, so a failed clear only warns.
++	if deps.ClearParkMark != nil {
++		if err := deps.ClearParkMark(); err != nil {
++			logger.Warn("battencli: could not clear the run's park mark", "slug", slug, "cause", err)
++			report.Warnings = append(report.Warnings, fmt.Sprintf("the park mark could not be cleared: %v", err))
++		}
++	}
+ 	pushRecords := false
+ 	removeRecords := func() error {
+ 		committed, err := deps.RemoveRecords()
+diff --git a/internal/battencli/cancel_test.go b/internal/battencli/cancel_test.go
+index f29e3a5a7..9ab3db94d 100644
+--- a/internal/battencli/cancel_test.go
++++ b/internal/battencli/cancel_test.go
+@@ -74,6 +74,10 @@ type cancelFake struct {
+ 	pushOwed        bool
+ 	pushErr         error
+ 
++	// clearParkMarkErr fails the park mark clear; parkMarkClears counts its calls.
++	clearParkMarkErr error
++	parkMarkClears   int
++
+ 	// verdict answers the act rule; commitResult is whether the record commit made a commit.
+ 	// intentErr, commitErr and finishErr fail the intent write, the record commit and the finish.
+ 	// intentRemove and finishRemove record the remove flag each was written with.
+@@ -240,6 +244,11 @@ func (f *cancelFake) deps() cancelDeps {
+ 		ClearClaim:    func() (bool, bool, error) { f.call("ClearClaim"); return f.claimCleared, f.boardFound, f.claimErr },
+ 		LiftPauses:    func() ([]string, error) { f.call("LiftPauses"); return f.lifted, nil },
+ 		PushRecords:   func() (bool, error) { f.call("PushRecords"); return f.pushOwed, f.pushErr },
++		ClearParkMark: func() error {
++			f.call("ClearParkMark")
++			f.parkMarkClears++
++			return f.clearParkMarkErr
++		},
+ 		Notify: func(line string) error {
+ 			f.call("Notify")
+ 			f.notices = append(f.notices, line)
+@@ -1091,6 +1100,39 @@ func TestCancelRun(t *testing.T) {
+ 			noCalls:   append([]string{"TakeMarker", "StopBeam"}, destructiveCancelCalls...),
+ 			marker:    "none",
+ 		},
++		{
++			name:      "KeepCancelClearsTheParkMarkOnceBeforeFinishing",
++			wantCalls: []string{"ClearParkMark", "FinishCancel"},
++			marker:    "removed",
++			check: func(t *testing.T, _ cancelReport, f *cancelFake) {
++				if f.parkMarkClears != 1 {
++					t.Errorf("park mark clears = %d; want 1", f.parkMarkClears)
++				}
++			},
++		},
++		{
++			name:      "RemoveCancelClearsTheParkMarkOnceBeforeRemoving",
++			remove:    true,
++			wantCalls: []string{"ClearParkMark", "RemoveRecords"},
++			noCalls:   []string{"FinishCancel"},
++			marker:    "removed",
++			check: func(t *testing.T, _ cancelReport, f *cancelFake) {
++				if f.parkMarkClears != 1 {
++					t.Errorf("park mark clears = %d; want 1", f.parkMarkClears)
++				}
++			},
++		},
++		{
++			name:      "FailingParkMarkClearWarnsAndTheCancelSucceeds",
++			setup:     func(f *cancelFake) { f.clearParkMarkErr = errors.New("commit refused") },
++			wantCalls: []string{"ClearParkMark", "FinishCancel", "ClearClaim"},
++			marker:    "removed",
++			check: func(t *testing.T, r cancelReport, _ *cancelFake) {
++				if !slices.Equal(r.Warnings, []string{"the park mark could not be cleared: commit refused"}) || !r.RecordKept || !r.ClaimCleared {
++					t.Errorf("report = %+v; want the cancel done with one warning naming the clear failure", r)
++				}
++			},
++		},
+ 		{
+ 			name: "FailingStopBeamWarnsAndTheCancelSucceeds",
+ 			setup: func(f *cancelFake) {
+@@ -1218,7 +1260,8 @@ func TestCancelRun(t *testing.T) {
+ }
+ 
+ // TestCancelVerdict pins which runs the act rule refuses a cancel: only a landed run and one another machine owns.
+-// A cancel resolves a shed pause, a pause intent, a covering pause, a cancel under way, a hold and an owed push itself.
++// A cancel resolves a shed pause, a pause intent, a covering pause and a cancel under way itself.
++// It resolves a hold, an owed push and a park too.
+ func TestCancelVerdict(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -1248,6 +1291,14 @@ func TestCancelVerdict(t *testing.T) {
+ 			wantAnswer: runfsm.AnswerAct,
+ 		},
+ 		{name: "HeldRunWithAnOwedPushActs", records: started(running), inputs: runfsm.Inputs{Held: true, PushOwed: true}, wantAnswer: runfsm.AnswerAct},
++		{
++			name: "ParkedRunActs",
++			records: runfsm.Records{
++				BattenFound: true, BattenStarted: true, ChildFound: true,
++				Child: shedengine.Status{State: shedengine.StateRunning}, ParkedAt: "Ahead-Await",
++			},
++			wantAnswer: runfsm.AnswerAct,
++		},
+ 		{name: "LandedSlugWaitsAsTerminal", records: runfsm.Records{BoardDone: true}, wantAnswer: runfsm.AnswerWait, wantReason: runfsm.ReasonTerminal},
+ 		{name: "OwnedElsewhereIsHandedOver", records: started(running), inputs: runfsm.Inputs{OwnedElsewhere: true}, wantAnswer: runfsm.AnswerHandOver, wantReason: runfsm.ReasonOwnedElsewhere},
+ 		{name: "MissingCodeTipWaits", records: started(running), inputs: runfsm.Inputs{CodeTipMissing: true}, wantAnswer: runfsm.AnswerWait, wantReason: runfsm.ReasonCodeTip},
+diff --git a/internal/battencli/cancelcmd.go b/internal/battencli/cancelcmd.go
+index 228cddcee..76cca553e 100644
+--- a/internal/battencli/cancelcmd.go
++++ b/internal/battencli/cancelcmd.go
+@@ -205,6 +205,17 @@ func hubCancelDeps(location *lymcwd.Location, slug string) (cancelDeps, error) {
+ 		},
+ 		ExemptGate:          func() (func(), error) { return pauserecord.SetGateExemptAll(), nil },
+ 		TaskWorktreePresent: func() (bool, error) { return taskWorktreePresent(location, slug) },
++		ClearParkMark: func() error {
++			present, err := taskWorktreePresent(location, slug)
++			if err != nil || !present {
++				return err
++			}
++			task, err := lymcwd.NamedWorktree(location.HubPath, slug)
++			if err != nil {
++				return err
++			}
++			return pairteardown.ClearParkMark(task, false, "batten: a cancel cleared the park mark of "+slug)
++		},
+ 		Reconcile: func() (fabriclayout.OriginReport, error) {
+ 			return reconcileRun(location, slug, true, fabricengine.ReconcileOptions{})
+ 		},
+@@ -494,9 +505,9 @@ func childParentHolds(location *lymcwd.Location, slug string) func() (bool, erro
+ }
+ 
+ // cancelAside is what a cancel sets aside before the act rule decides.
+-// A cancel resolves a cancel under way, a pause, a hold, a shed pause and an owed push itself.
+-// So a paused, held or offline run is still cancelled.
+-var cancelAside = runfsm.Aside{Cancel: true, Pause: true, Hold: true, ShedPause: true, PushOwed: true}
++// A cancel resolves a cancel under way, a pause, a hold, a shed pause, an owed push and a park itself.
++// So a paused, held, offline or parked run is still cancelled.
++var cancelAside = runfsm.Aside{Cancel: true, Pause: true, Hold: true, ShedPause: true, PushOwed: true, Park: true}
+ 
+ // cancelVerdict returns the act rule's verdict for a cancel over the run's records and inputs.
+ // Only a landed run, and a run another machine owns, are refused.
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 52b63b8cb..76df2fd1c 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -283,6 +283,9 @@ type battenCLI struct {
+ 	continuePass bool
+ 	// noReopen carries "run"'s hidden --no-reopen value, which skips only the Open-Window re-run.
+ 	noReopen bool
++	// resumeParked carries "run"'s hidden --resume-parked value: the dobby's resume pass of a parked run.
++	// It sets the park aside in the act check, and the pass hands it to Run-Shed and the child's start.
++	resumeParked bool
+ 	// owner carries the seams of the owner checks.
+ 	// The arm fills it with the hub's owner seams when it is zero.
+ 	// A receiver that skips the arm keeps it zero, which reads as no owner check.
+@@ -530,6 +533,8 @@ Example:
+ 	runVerb.Flags().BoolVar(&c.noReopen, "no-reopen", false, "skip the Open-Window re-run of a resumed run")
+ 	_ = runVerb.Flags().MarkHidden("continue-pass")
+ 	_ = runVerb.Flags().MarkHidden("no-reopen")
++	runVerb.Flags().BoolVar(&c.resumeParked, shedrun.ResumeParkedFlag, false, "run the dobby's resume pass of a parked run: set the park aside, pass the flag to the child's start, and refuse a run the parent's dobby does not drive")
++	_ = runVerb.Flags().MarkHidden(shedrun.ResumeParkedFlag)
+ 	runVerb.RunE = func(cmd *cobra.Command, args []string) error { return c.driveRun(cmd) }
+ 	stepVerb.Flags().StringVar(&c.driverFlag, "driver", shedrun.DriverGo, "the run's own driver (batten has no bootstrap verb, so \"llm\" is refused)")
+ 	stepVerb.Flags().StringVar(&c.childDriverFlag, "child-driver", "", "the driver the task worktree's own inner run uses; unset, "+childDriverFallback())
+diff --git a/internal/battencli/continue_pass_test.go b/internal/battencli/continue_pass_test.go
+index 84390ca6c..8703d5935 100644
+--- a/internal/battencli/continue_pass_test.go
++++ b/internal/battencli/continue_pass_test.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -163,6 +164,110 @@ func TestBattenPreRun_ContinuePass(t *testing.T) {
+ 	}
+ }
+ 
++// TestBattenPreRun_ResumeParked runs the pre-run under --resume-parked.
++// It runs over a hand-populated receiver and a temp dobby state.
++// A run the parent's dobby state names reads an empty UndrivenReason and passes.
++// A run it does not name, or has no state record for, reads the undriven reason,
++// and the pre-run refuses with the parked refusal before any catch-up.
++func TestBattenPreRun_ResumeParked(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const slug = "some-slug"
++	const wantRefusal = `battencli: --resume-parked is the dobby's own flag for a parked run it resumes, and "some-slug" is not such a run: ` +
++		`its parent's dobby does not name it as a run it drives; ` +
++		"way forward: wait for the owner machine's dobby to resume it once its dependencies land, " +
++		"or run `lym loom goto --to <row>` in the task worktree to move it, then `lym loom resume`, " +
++		"or run `lym batten cancel some-slug` to cancel it"
++	tests := []struct {
++		name       string
++		dobbyRuns  map[string]dobbyengine.RunState
++		wantReason string
++	}{
++		{name: "a run the state names passes", dobbyRuns: map[string]dobbyengine.RunState{slug: {}}},
++		{name: "a run the state does not name refuses", dobbyRuns: map[string]dobbyengine.RunState{"other-slug": {}}, wantReason: "its parent's dobby does not name it as a run it drives"},
++		{name: "a run with no state record refuses", wantReason: "its parent's dobby does not name it as a run it drives"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			c := newFakeReceiver(t, nil)
++			if err := os.MkdirAll(filepath.Join(c.location.WorktreePath(), ".git"), 0o755); err != nil {
++				t.Fatal(err)
++			}
++			c.resumeParked = true
++			c.clientAttached = func() (bool, error) { return true, nil }
++			catchUps := 0
++			c.catchUp = func() (dobbyengine.CatchUpReport, error) {
++				catchUps++
++				return dobbyengine.CatchUpReport{}, nil
++			}
++			if tt.dobbyRuns != nil {
++				geometry, err := hubgeom.DobbyGeometry(c.location, c.location.WorktreeName)
++				if err != nil {
++					t.Fatalf("hubgeom.DobbyGeometry: %v", err)
++				}
++				if err := dobbyengine.UpdateState(geometry.StatePath, func(state *dobbyengine.State) error {
++					state.Runs = tt.dobbyRuns
++					return nil
++				}); err != nil {
++					t.Fatalf("dobbyengine.UpdateState: %v", err)
++				}
++			}
++			writeStatus(t, c, shedengine.Status{
++				CurrentProducer: battenrecipe.NameRunShed,
++				State:           shedengine.StateRunning,
++				History:         []shedengine.HistoryEntry{{Producer: battenrecipe.NameOpenWindow, Outcome: shedengine.Done}},
++			})
++
++			if got := UndrivenReason(c.location, slug); got != tt.wantReason {
++				t.Errorf("UndrivenReason(%q) = %q; want %q", slug, got, tt.wantReason)
++			}
++			err := c.battenPreRun(context.Background())
++
++			if tt.wantReason == "" {
++				if err != nil {
++					t.Fatalf("battenPreRun() = %v; want nil", err)
++				}
++				return
++			}
++			if err == nil || err.Error() != wantRefusal {
++				t.Errorf("battenPreRun() = %v; want %q", err, wantRefusal)
++			}
++			if catchUps != 0 {
++				t.Errorf("a refused --resume-parked pass ran the catch-up %d times; want none", catchUps)
++			}
++		})
++	}
++}
++
++// TestBattenCLI_ActAsideSetsThePauseAsideAndParkOnlyUnderResumeParked pins what batten's own verbs set aside.
++func TestBattenCLI_ActAsideSetsThePauseAsideAndParkOnlyUnderResumeParked(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name         string
++		resumeParked bool
++		want         runfsm.Aside
++	}{
++		{name: "without the flag the park stands", want: runfsm.Aside{ShedPause: true, Park: false}},
++		{name: "with the flag the park is set aside", resumeParked: true, want: runfsm.Aside{ShedPause: true, Park: true}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			c := &battenCLI{resumeParked: tt.resumeParked}
++
++			if got := c.actAside(); got != tt.want {
++				t.Errorf("actAside() with resumeParked = %v is %+v; want %+v", tt.resumeParked, got, tt.want)
++			}
++		})
++	}
++}
++
+ // TestBattenPreRun_ResumeStartsThePusher runs the pre-run over a found status with no --continue-pass.
+ // It asserts a resume starts the pusher once, before the terminal window reopens,
+ // and that a --no-reopen resume starts it once too.
+diff --git a/internal/battencli/pausehold_test.go b/internal/battencli/pausehold_test.go
+index ce631794a..8ab388fb7 100644
+--- a/internal/battencli/pausehold_test.go
++++ b/internal/battencli/pausehold_test.go
+@@ -40,6 +40,11 @@ func TestBattenRun_RefusesWhileAPauseCoversTheSlug(t *testing.T) {
+ 		verdict := runfsm.Act(in)
+ 		return &verdict
+ 	}
++	_, parkedVerdict := runfsm.Judge(
++		runfsm.Records{BattenFound: true, BattenStarted: true, ParkedAt: "Ahead-Await"},
++		runfsm.Inputs{},
++		runfsm.Aside{ShedPause: true},
++	)
+ 	tests := []struct {
+ 		name string
+ 		// scope is the scope of the pause entry the prime's record holds; empty writes none.
+@@ -78,6 +83,16 @@ func TestBattenRun_RefusesWhileAPauseCoversTheSlug(t *testing.T) {
+ 			wantOutput:     []string{"has already completed", "lym batten cleanup --apply"},
+ 			wantStatusFile: true,
+ 		},
++		{
++			name:     "a parked verdict refuses with the parked way forward",
++			verdict:  &parkedVerdict,
++			wantExit: 1,
++			wantOutput: []string{
++				"the run is parked at Ahead-Await until its dependencies land",
++				"wait for the owner machine's dobby to resume it once its dependencies land",
++				"then `lym loom resume`, or run `lym batten cancel some-slug` to cancel it",
++			},
++		},
+ 		{
+ 			name:       "a failed read refuses naming the re-run",
+ 			verdictErr: errors.New("board is gone"),
+diff --git a/internal/battencli/startguard_integration_test.go b/internal/battencli/startguard_integration_test.go
+index 4071f8cd2..4e0159549 100644
+--- a/internal/battencli/startguard_integration_test.go
++++ b/internal/battencli/startguard_integration_test.go
+@@ -1,6 +1,7 @@
+ // startguard_integration_test.go drives armAt and "lym batten run" over a hubforge hub.
+ // It pins that the pre-run guard refuses before any write.
+ // A refused start leaves no seed, no status file, no board pull or claim, and no window.
++// It also pins that the armed act rule sets a park aside only under --resume-parked.
+ 
+ package battencli
+ 
+@@ -18,9 +19,14 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -189,6 +195,52 @@ func TestArmAt_JacquardEntryWithNoStoredRecordRefusesBeforeAnyWrite(t *testing.T
+ 	}
+ }
+ 
++// TestArmAt_ActRuleSetsAParkAsideOnlyUnderResumeParked arms a receiver over a run parked on a hub.
++// The armed verdict waits on the park, and under --resume-parked it does not.
++func TestArmAt_ActRuleSetsAParkAsideOnlyUnderResumeParked(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const slug = "parked-task"
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	hubforge.AddPair(t, h, slug)
++	task, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(slug))
++	if err != nil {
++		t.Fatalf("lymcwd.ResolveWorktree() error = %v", err)
++	}
++	status := shedengine.Status{CurrentProducer: loomshed.NameAheadAwait, State: shedengine.StateRunning}
++	if err := state.WriteJSON(shedrun.StatusFile(task, shedrun.SelfRunID), shedrun.StatusLock(task, shedrun.SelfRunID), status); err != nil {
++		t.Fatalf("write the child's status file: %v", err)
++	}
++	err = loomshed.UpdatePlanAhead(loomengine.PlanAheadRecordPath(task), loomengine.PlanAheadRecordLockPath(task), func(loomshed.PlanAheadRecord, bool) (loomshed.PlanAheadRecord, error) {
++		return loomshed.PlanAheadRecord{Parked: loomshed.NameAheadAwait}, nil
++	})
++	if err != nil {
++		t.Fatalf("write the parked plan-ahead record: %v", err)
++	}
++	if _, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), task, []string{loomengine.PlanAheadRecordRel()}, "test: park the run", fabricengine.EnvSyncOptions()); err != nil {
++		t.Fatalf("commit the parked plan-ahead record: %v", err)
++	}
++
++	for _, resumeParked := range []bool{false, true} {
++		c := &battenCLI{resumeParked: resumeParked}
++		// Only the verdict reader armAt builds is under test, and armAt builds it before any refusal of the verb.
++		_, _ = c.armAt(h.Location, slug, true, "status")
++		if c.runVerdict == nil {
++			t.Fatal("armAt() left no verdict reader")
++		}
++
++		verdict, err := c.runVerdict()
++
++		if err != nil {
++			t.Fatalf("runVerdict() with resumeParked = %v: error = %v", resumeParked, err)
++		}
++		if waitsParked := verdict.Reason == runfsm.ReasonParked; waitsParked == resumeParked {
++			t.Errorf("runVerdict() with resumeParked = %v is %q, %q; want a wait on the park only without the flag", resumeParked, verdict.Answer, verdict.Reason)
++		}
++	}
++}
++
+ // assertNoRunWritten fails the test when slug has a seed or a status file under location.
+ func assertNoRunWritten(t *testing.T, location *lymcwd.Location, slug string) {
+ 	t.Helper()
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 464c692d4..878a21b41 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -507,8 +507,13 @@ const battenProgram = "BATTEN"
+ // childStartArgs returns the arguments of the child's bootstrap call.
+ // It carries the no-wait flag, so a driver that has not parked is refused at once,
+ // and the inner run retries that refusal on a later probe instead of blocking its tick on the wait.
+-func childStartArgs() []string {
+-	return []string{"loom", "start", "--" + shedrun.NoWaitFlag}
++// The dobby's resume pass of a parked run passes the resume-parked flag on, so the child's start sets the park aside too.
++func childStartArgs(resumeParked bool) []string {
++	args := []string{"loom", "start", "--" + shedrun.NoWaitFlag}
++	if resumeParked {
++		args = append(args, "--"+shedrun.ResumeParkedFlag)
++	}
++	return args
+ }
+ 
+ // childSpawnError folds a failed child bootstrap's own output into runErr,
+@@ -1285,6 +1290,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 		},
+ 		Land: landDeps(location, slug, locateTask),
+ 		InnerRun: battenshed.InnerRunDeps{
++			ResumeParked: c.resumeParked,
+ 			// Notify posts the notice as creel mail to the nearest live orch above the run, and reports whether it was posted.
+ 			Notify: func(ctx context.Context, line string) (bool, error) {
+ 				return notifyRunParent(location, slug, line)
+@@ -1565,7 +1571,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				// the WriteSeed seam below admits no other child recipe, so the two stay consistent by construction.
+ 				// Dir is the task worktree's AnchorPath(), never its bare worktree root.
+ 				// The resolver gates a child's working directory to the anchor, and a bare root fails on any subpath-anchored hub.
+-				cmd := exec.Command(exe, childStartArgs()...)
++				cmd := exec.Command(exe, childStartArgs(c.resumeParked)...)
+ 				cmd.Dir = taskLocation.AnchorPath()
+ 				// Captured rather than discarded: the child's own envelope is the only
+ 				// diagnosis this seam can offer for a failed bootstrap.
+diff --git a/internal/battencli/wire_test.go b/internal/battencli/wire_test.go
+index 5ef7b5a86..4712d3913 100644
+--- a/internal/battencli/wire_test.go
++++ b/internal/battencli/wire_test.go
+@@ -41,11 +41,12 @@ import (
+ // The teardown's push and level seams are checked here because the exhaustive seam test skips them as nil-legal.
+ // Each seam is checked separately: eager evaluation is the failure laziness exists to avoid,
+ // and a check on one seam alone would let the others regress silently.
++// It also asserts wire passes the receiver's --resume-parked state on to the Run-Shed row.
+ func TestWire_BuildsLazilyForANonexistentTaskWorktree(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	c := &battenCLI{}
++	c := &battenCLI{resumeParked: true}
+ 	location := &lymcwd.Location{
+ 		RepoName:     "example",
+ 		HubPath:      t.TempDir(),
+@@ -57,6 +58,10 @@ func TestWire_BuildsLazilyForANonexistentTaskWorktree(t *testing.T) {
+ 		t.Fatalf("wire() error = %v; want nil", err)
+ 	}
+ 
++	if !c.env.InnerRun.ResumeParked {
++		t.Error("InnerRun.ResumeParked = false after wire(); want the receiver's --resume-parked passed on")
++	}
++
+ 	tests := []struct {
+ 		name    string
+ 		present bool
+@@ -542,15 +547,27 @@ func TestChildSeedFor_CarriesRecipeDriverAndParams(t *testing.T) {
+ 	}
+ }
+ 
+-// TestChildStartArgs_DoNotWaitForThePark pins the child bootstrap's arguments:
+-// without the no-wait flag a tick would block on the child's park wait.
+-func TestChildStartArgs_DoNotWaitForThePark(t *testing.T) {
++// TestChildStartArgs pins the child bootstrap's arguments:
++// without the no-wait flag a tick would block on the child's park wait,
++// and the dobby's resume pass of a parked run passes its flag on to the child's start.
++func TestChildStartArgs(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-
+-	want := []string{"loom", "start", "--no-wait"}
+-	if got := childStartArgs(); !slices.Equal(got, want) {
+-		t.Errorf("childStartArgs() = %q; want %q", got, want)
++	tests := []struct {
++		name         string
++		resumeParked bool
++		want         []string
++	}{
++		{"DoNotWaitForThePark", false, []string{"loom", "start", "--no-wait"}},
++		{"ResumeParkedPassesItsFlagOn", true, []string{"loom", "start", "--no-wait", "--resume-parked"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := childStartArgs(tt.resumeParked); !slices.Equal(got, tt.want) {
++				t.Errorf("childStartArgs(%v) = %q; want %q", tt.resumeParked, got, tt.want)
++			}
++		})
+ 	}
+ }
+ 
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index be081b5db..00db24b14 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -146,6 +146,11 @@ type ChildArbiterStop struct {
+ // They spawn the inner shed run, read its persisted status, and provide the sleep seam.
+ // A test replaces the sleep seam to keep the spawn hold's poll interval out of real time.
+ type InnerRunDeps struct {
++	// ResumeParked marks the dobby's resume pass of a parked run.
++	// The row's first Call in the process then resets the respawn count.
++	// A driverless running child is therefore spawned whatever the count says:
++	// a park writes no status file, so a run resumed after several parks would otherwise get no spawn.
++	ResumeParked bool
+ 	// Spawn starts the inner shed run and blocks until the bootstrap process it launched exits.
+ 	// That exit is not the run's own completion: the bootstrap returns once the child's driver is up,
+ 	// and the caller checks the campaign itself once per pass.
+diff --git a/internal/battenshed/innerrun.go b/internal/battenshed/innerrun.go
+index e919b11b9..39da53706 100644
+--- a/internal/battenshed/innerrun.go
++++ b/internal/battenshed/innerrun.go
+@@ -178,6 +178,8 @@ type innerRunProducer struct {
+ 	// the status file's after the spawn returned, and the progress record's before the spawn started.
+ 	respawns          int
+ 	respawnStatusTime time.Time
++	// parkResumeSpent is whether a ResumeParked pass has reset the respawn count in this process already.
++	parkResumeSpent bool
+ }
+ 
+ // respawnCap is how many times a running child with no driver at work is respawned before the producer leaves it to the operator.
+@@ -352,6 +354,8 @@ func NewInnerRun(name, slug string, deps InnerRunDeps, pollInterval time.Duratio
+ // That holds for a write made while the spawn runs too.
+ // The count lives in the memory record.
+ // After that nothing is spawned until either is written or the child's state changes.
++// The dobby's resume pass of a parked run, deps.ResumeParked, resets the count once in the process.
++// That pass therefore spawns whatever the count said.
+ // The dobby's driver-dead notice names the cap.
+ // A halted or done child is never re-spawned, marker or not.
+ // The outer run watches the child's own run and never restarts it.
+@@ -435,6 +439,9 @@ func (p *innerRunProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 		return "", shedengine.OutputPointer{}, err
+ 	}
+ 	defer p.saveMemory()
++	if p.deps.ResumeParked && !p.parkResumeSpent {
++		p.respawns, p.parkResumeSpent = 0, true
++	}
+ 
+ 	statusPath, statusLockPath, err := p.deps.ResolveStatus()
+ 	if err != nil {
+diff --git a/internal/battenshed/innerrun_respawncap_test.go b/internal/battenshed/innerrun_respawncap_test.go
+index 34541e35b..3bb0322b1 100644
+--- a/internal/battenshed/innerrun_respawncap_test.go
++++ b/internal/battenshed/innerrun_respawncap_test.go
+@@ -19,7 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// respawnHarness drives passes of a running child with no driver at work, one producer per pass.
++// respawnHarness drives passes of a running child with no driver at work.
+ type respawnHarness struct {
+ 	t          *testing.T
+ 	clock      *fakeClock
+@@ -55,14 +55,25 @@ func newRespawnHarness(t *testing.T) *respawnHarness {
+ 	return h
+ }
+ 
+-// pass runs one pass as a new process; the spawn marker names a foreign pid, so the child reads as not spawned here.
++// pass runs one pass as a new process.
+ func (h *respawnHarness) pass() {
++	h.t.Helper()
++	h.passOf(h.producer())
++}
++
++// producer builds the row over the harness's deps as they stand, as a new process does.
++func (h *respawnHarness) producer() shedengine.ShedProducer {
++	return NewInnerRun("innerrun", "myslug", h.deps, time.Second, h.scratchDir, testGrace)
++}
++
++// passOf runs one pass of producer; the spawn marker names a foreign pid, so the child reads as not spawned here.
++func (h *respawnHarness) passOf(producer shedengine.ShedProducer) {
+ 	h.t.Helper()
+ 	if err := os.WriteFile(SpawnConfirmedFile(h.scratchDir, "innerrun"), []byte(strconv.Itoa(os.Getpid()+1)+"\n"), 0o644); err != nil {
+ 		h.t.Fatal(err)
+ 	}
+ 	h.clock.advance(2 * time.Second)
+-	outcome, _, err := NewInnerRun("innerrun", "myslug", h.deps, time.Second, h.scratchDir, testGrace).Call(context.Background())
++	outcome, _, err := producer.Call(context.Background())
+ 	if err != nil || outcome != shedengine.Yield {
+ 		h.t.Fatalf("pass = %q, %v; want a Yield", outcome, err)
+ 	}
+@@ -103,9 +114,40 @@ func writeProgress(t *testing.T, path string, at time.Time) {
+ // It asserts a rewrite of the status file starts the count again.
+ // It asserts a rewrite of the progress record between passes starts the count again, with the status file never written.
+ // It asserts a rewrite of the progress record while the spawn runs does the same.
++// It asserts a resumed parked run's first pass spawns a child already at the cap.
++// The later passes of that process stop at the cap again.
++// A pass without the flag spawns nothing there.
+ func TestInnerRun_RespawnCapStopsWithoutProgress(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	t.Run("AResumeParkedPassSpawnsAChildAlreadyAtTheCap", func(t *testing.T) {
++		t.Parallel()
++		h := newRespawnHarness(t)
++		for pass := 0; pass < respawnCap; pass++ {
++			h.pass()
++		}
++		h.pass()
++		if *h.spawns != respawnCap {
++			t.Fatalf("spawns = %d; want the cap of %d with no spawn after it", *h.spawns, respawnCap)
++		}
++
++		h.deps.ResumeParked = true
++		resumed := h.producer()
++		h.passOf(resumed)
++
++		if *h.spawns != respawnCap+1 {
++			t.Errorf("spawns = %d; want %d: one spawn on the resume pass", *h.spawns, respawnCap+1)
++		}
++
++		for pass := 0; pass < respawnCap; pass++ {
++			h.passOf(resumed)
++		}
++
++		if *h.spawns != 2*respawnCap {
++			t.Errorf("spawns = %d; want %d: the count restarts once in the process and stops at the cap again", *h.spawns, 2*respawnCap)
++		}
++	})
++
+ 	t.Run("TheCapStopsTheRespawnAndIsReadFromTheMemoryRecord", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newRespawnHarness(t)
+diff --git a/internal/fabricengine/originreads.go b/internal/fabricengine/originreads.go
+index d30af569f..bdfb62a93 100644
+--- a/internal/fabricengine/originreads.go
++++ b/internal/fabricengine/originreads.go
+@@ -1,5 +1,5 @@
+ // originreads.go reads a run's state from origin's branches as the last fetch left them, with no network call.
+-// It covers the parent branch, a run's child status record and a task branch.
++// It covers the parent branch, a run's child status record, a file of a run's records and a task branch.
+ 
+ package fabricengine
+ 
+@@ -58,6 +58,47 @@ func OriginRunStatus(prime *lymcwd.Location, slug string) (status []byte, found
+ 	return nil, false, nil
+ }
+ 
++// OriginRunRecordsFile reads the anchor-relative file rel from the tree of slug's records branch's remote-tracking ref.
++// It serves a machine that holds no pair for the run.
++// data is the file's bytes, which the caller decodes.
++// found is false when the ref or the file is absent.
++// The file is read under the anchor the branch records.
++func OriginRunRecordsFile(prime *lymcwd.Location, slug, rel string) (data []byte, found bool, err error) {
++	cfg, err := LoadConfig(ConfigDirs(prime))
++	if err != nil {
++		return nil, false, err
++	}
++	recordsRoot, err := RecordsRepoRoot(prime)
++	if err != nil {
++		return nil, false, fmt.Errorf("resolve the records repository: %w", err)
++	}
++	repo := gitrepo.New(recordsRoot)
++	for _, name := range pairBranchNames(cfg, slug) {
++		tip, err := repo.RefSHA(originRefPrefix + fabriclayout.RecordsBranchName(name))
++		if errors.Is(err, gitrepo.ErrRefNotFound) {
++			continue
++		}
++		if err != nil {
++			return nil, false, err
++		}
++		names, err := RepoWiredNames(prime)
++		if err != nil {
++			return nil, false, fmt.Errorf("load the fabric config: %w", err)
++		}
++		anchor, err := treeAnchor(recordsRoot, tip, names, prime.AnchorRel)
++		if err != nil {
++			return nil, false, err
++		}
++		filePath := path.Join(filepath.ToSlash(anchor), filepath.ToSlash(rel))
++		data, err = showFile(recordsRoot, tip, filePath)
++		if err != nil {
++			return nil, false, fmt.Errorf("read %s at %s in %s: %w", filePath, tip, recordsRoot, err)
++		}
++		return data, data != nil, nil
++	}
++	return nil, false, nil
++}
++
+ // originStatusBytesAtTip reads the bytes of slug's child run record in the records repository at recordsRoot.
+ // It reads them from the tree of the commit tip, and returns the record's path in that tree with them.
+ // found is false when the tip holds no record.
+diff --git a/internal/fabricengine/originreads_integration_test.go b/internal/fabricengine/originreads_integration_test.go
+index f07b45437..454e2f48c 100644
+--- a/internal/fabricengine/originreads_integration_test.go
++++ b/internal/fabricengine/originreads_integration_test.go
+@@ -71,6 +71,31 @@ func TestOriginRunReads(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("RunRecordsFileIsReadFromTheRecordsBranchWithNoPairOnThisMachine", func(t *testing.T) {
++		t.Parallel()
++		const slug = "or-file"
++		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		hubforge.AddPair(t, h, slug)
++		weft := h.PairRecordsSibling(slug)
++		const rel = "_lym/shed/" + slug + "/parked"
++		gitkit.CommitFile(t, weft, rel, "Ahead-Await\n", "park mark")
++		gitkit.MustRun(t, weft, "git", "push", "origin", gitkit.CurrentBranch(t, weft))
++		if _, err := h.Topology.Remove(h.Location, slug, false, false, ""); err != nil {
++			t.Fatalf("Remove(%q): %v", slug, err)
++		}
++
++		data, found, err := fabricengine.OriginRunRecordsFile(h.Location, slug, rel)
++		if err != nil || !found || string(data) != "Ahead-Await\n" {
++			t.Errorf("OriginRunRecordsFile(%q, %q) = %q, found %v, %v; want %q, true, nil", slug, rel, data, found, err, "Ahead-Await\n")
++		}
++		if _, found, err := fabricengine.OriginRunRecordsFile(h.Location, slug, "_lym/shed/"+slug+"/absent"); err != nil || found {
++			t.Errorf("OriginRunRecordsFile(absent path) = found %v, %v; want false, nil", found, err)
++		}
++		if _, found, err := fabricengine.OriginRunRecordsFile(h.Location, "or-never-pushed", rel); err != nil || found {
++			t.Errorf("OriginRunRecordsFile(never pushed) = found %v, %v; want false, nil", found, err)
++		}
++	})
++
+ 	t.Run("FetchedTaskBranchReadsTheTrackingRefWithNoNetworkCall", func(t *testing.T) {
+ 		t.Parallel()
+ 		const slug = "or-branch"
+diff --git a/internal/loomcli/aheadawait_integration_test.go b/internal/loomcli/aheadawait_integration_test.go
+index 0eddd5b55..6331a3869 100644
+--- a/internal/loomcli/aheadawait_integration_test.go
++++ b/internal/loomcli/aheadawait_integration_test.go
+@@ -3,13 +3,16 @@
+ // It covers the park mark in the records checkout and the board's pending dependencies and plan-ahead mark.
+ // It covers the parent merge with its merge record, and the branch point a drift capture is admitted on.
+ // It also drives the goto guard that refuses Ahead-Check once the code branch holds a commit of its own.
++// It drives the goto of a parked run and the start of a --resume-parked pass, driven by the dobby or not.
+ // This package's own testmain_test.go arms the hermetic git test environment for the whole binary,
+ // so this file adds no TestMain.
+ 
+ package loomcli
+ 
+ import (
++	"bytes"
+ 	"context"
++	"encoding/json"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -18,7 +21,9 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/driftengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -26,15 +31,18 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
++	"github.com/Knatte18/loomyard/internal/shedbuild"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrecipe"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shedverbs"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -477,3 +485,411 @@ func TestAheadCheckGotoGuard_RefusesOnceTheCodeBranchHoldsItsOwnCommit(t *testin
+ 		t.Errorf("guard(Plan-Write) = %q, %v; want admitted", refusal, err)
+ 	}
+ }
++
++// parkAtAheadAwait parks the run at Ahead-Await on a wait verdict, so its park mark is committed.
++func (a *awaitHub) parkAtAheadAwait() {
++	a.t.Helper()
++	a.seedRecord(loomshed.AheadVerdictWait)
++	if outcome, _ := a.call(a.row(loomshed.NameAheadAwait, loomshed.DependencyAwaitBeforePlan)); outcome != shedengine.Yield {
++		a.t.Fatalf("Call() = %v; want Yield", outcome)
++	}
++}
++
++// commitParkedRecord writes the plan-ahead record parked at row, holding mergedTip, and commits it.
++func (a *awaitHub) commitParkedRecord(row, mergedTip string) {
++	a.t.Helper()
++	err := loomshed.UpdatePlanAhead(loomengine.PlanAheadRecordPath(a.location), loomengine.PlanAheadRecordLockPath(a.location), func(loomshed.PlanAheadRecord, bool) (loomshed.PlanAheadRecord, error) {
++		return loomshed.PlanAheadRecord{Verdict: loomshed.AheadVerdictWait, Parked: row, MergedTip: mergedTip}, nil
++	})
++	if err != nil {
++		a.t.Fatalf("write the parked plan-ahead record: %v", err)
++	}
++	rel := loomengine.PlanAheadRecordRel()
++	if _, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), a.location, []string{rel}, "test: park the run", fabricengine.EnvSyncOptions()); err != nil {
++		a.t.Fatalf("commit the parked plan-ahead record: %v", err)
++	}
++}
++
++// holdLock takes the lock at lockPath until the test ends.
++func (a *awaitHub) holdLock(lockPath string) {
++	a.t.Helper()
++	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
++		a.t.Fatalf("make the lock's directory: %v", err)
++	}
++	held, free, err := lock.TryAcquireWriteLock(lockPath)
++	if err != nil || !free {
++		a.t.Fatalf("TryAcquireWriteLock() = %v, %v; want the lock taken", free, err)
++	}
++	a.t.Cleanup(func() { _ = held.Release() })
++}
++
++// prime resolves the hub's prime worktree.
++func (a *awaitHub) prime() *lymcwd.Location {
++	a.t.Helper()
++	prime, err := primeOfHub(a.location)
++	if err != nil {
++		a.t.Fatalf("primeOfHub() error = %v", err)
++	}
++	return prime
++}
++
++// driverLockPath is the run's driver lock.
++func (a *awaitHub) driverLockPath() string {
++	return shedrun.DriverLock(a.location, shedrun.SelfRunID)
++}
++
++// battenRunLockPath is batten's run lock of the run, in the prime.
++func (a *awaitHub) battenRunLockPath() string {
++	return shedrun.RunLock(a.prime(), seedSlug(a.location.WorktreeName))
++}
++
++// heldLocks reports whether the run's driver lock and batten's run lock are held.
++func (a *awaitHub) heldLocks() (driver, batten bool) {
++	a.t.Helper()
++	driver, err := lockHeldAt(a.driverLockPath())
++	if err != nil {
++		a.t.Fatalf("probe the driver lock: %v", err)
++	}
++	batten, err = lockHeldAt(a.battenRunLockPath())
++	if err != nil {
++		a.t.Fatalf("probe batten's run lock: %v", err)
++	}
++	return driver, batten
++}
++
++// committedRecord reads the plan-ahead record at the committed HEAD of the records checkout, zero when it holds none.
++func (a *awaitHub) committedRecord() loomshed.PlanAheadRecord {
++	a.t.Helper()
++	data, found, err := fabricengine.CommittedAnchoredFile(a.location, loomengine.PlanAheadRecordRel())
++	if err != nil {
++		a.t.Fatalf("CommittedAnchoredFile() error = %v", err)
++	}
++	if !found {
++		return loomshed.PlanAheadRecord{}
++	}
++	record, err := loomshed.ParsePlanAhead(data)
++	if err != nil {
++		a.t.Fatalf("ParsePlanAhead() error = %v", err)
++	}
++	return record
++}
++
++// TestParkedGoto_OverRealHub drives `lym loom goto` over the spec the loom receiver arms, against a run parked on a hub.
++// A running run whose committed plan-ahead record holds a park mark, with its driver lock free, is moved and left paused.
++// The move clears the park mark and commits the clear.
++// It does so for a clear left uncommitted and for a run whose working record is gone.
++// The driver lock and batten's run lock are both held until the move is done, and free after it.
++// A goto to Plan-Write also settles a record holding a merged tip, with or without a mark.
++// It commits a settle left uncommitted.
++// A running run with no park mark, and a parked one whose driver lock or batten run lock is held, are refused as running.
++// A clear that fails fails the goto with the move already written, naming the same goto as the way forward.
++func TestParkedGoto_OverRealHub(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// row is the row the run's status stands at.
++		row string
++		// from is the state the run's status holds, running when empty.
++		from   shedengine.State
++		target string
++		// arrange leaves the run in the state under test.
++		arrange func(a *awaitHub)
++		// wantErr lists substrings of the goto's error, empty for a goto that succeeds.
++		wantErr     []string
++		wantState   shedengine.State
++		wantParked  string
++		wantMerged  bool
++		wantSettled bool
++		// wantKept is text the committed record's bytes must still hold, unchecked when empty.
++		wantKept string
++		// wantDriverHeld and wantBattenHeld are the locks the case itself still holds after the goto.
++		wantDriverHeld bool
++		wantBattenHeld bool
++	}{
++		{
++			name:      "a parked run moves to its own row and is unparked",
++			row:       loomshed.NameAheadAwait,
++			target:    loomshed.NameAheadAwait,
++			arrange:   func(a *awaitHub) { a.parkAtAheadAwait() },
++			wantState: shedengine.StatePaused,
++		},
++		{
++			name:        "a goto to Plan-Write settles a merged record that is not settled",
++			row:         loomshed.NameDependencyAwait,
++			target:      loomshed.NamePlanWrite,
++			arrange:     func(a *awaitHub) { a.commitParkedRecord(loomshed.NameDependencyAwait, "merged-tip") },
++			wantState:   shedengine.StatePaused,
++			wantMerged:  true,
++			wantSettled: true,
++		},
++		{
++			name:        "a goto to Plan-Write of a halted run settles a merged record with no park mark",
++			row:         loomshed.NameDependencyAwait,
++			from:        shedengine.StatePaused,
++			target:      loomshed.NamePlanWrite,
++			arrange:     func(a *awaitHub) { a.commitParkedRecord("", "merged-tip") },
++			wantState:   shedengine.StatePaused,
++			wantMerged:  true,
++			wantSettled: true,
++		},
++		{
++			name:   "a settle left uncommitted is committed",
++			row:    loomshed.NameDependencyAwait,
++			from:   shedengine.StatePaused,
++			target: loomshed.NamePlanWrite,
++			arrange: func(a *awaitHub) {
++				a.commitParkedRecord("", "merged-tip")
++				err := loomshed.UpdatePlanAhead(loomengine.PlanAheadRecordPath(a.location), loomengine.PlanAheadRecordLockPath(a.location),
++					func(record loomshed.PlanAheadRecord, _ bool) (loomshed.PlanAheadRecord, error) {
++						record.Merged, record.Settled = true, true
++						return record, nil
++					})
++				if err != nil {
++					a.t.Fatalf("settle the working record: %v", err)
++				}
++			},
++			wantState:   shedengine.StatePaused,
++			wantMerged:  true,
++			wantSettled: true,
++		},
++		{
++			name:   "a clear left uncommitted is committed",
++			row:    loomshed.NameAheadAwait,
++			target: loomshed.NameAheadAwait,
++			arrange: func(a *awaitHub) {
++				a.parkAtAheadAwait()
++				err := loomshed.UpdatePlanAhead(loomengine.PlanAheadRecordPath(a.location), loomengine.PlanAheadRecordLockPath(a.location),
++					func(record loomshed.PlanAheadRecord, _ bool) (loomshed.PlanAheadRecord, error) {
++						record.Parked = ""
++						return record, nil
++					})
++				if err != nil {
++					a.t.Fatalf("clear the working park mark: %v", err)
++				}
++			},
++			wantState: shedengine.StatePaused,
++		},
++		{
++			name:   "a parked run whose working record is gone is unparked",
++			row:    loomshed.NameAheadAwait,
++			target: loomshed.NameAheadAwait,
++			arrange: func(a *awaitHub) {
++				path := loomengine.PlanAheadRecordPath(a.location)
++				content := `{"verdict": "wait", "parked": "` + loomshed.NameAheadAwait + `", "undeclared_key": true}`
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					a.t.Fatalf("make the record's directory: %v", err)
++				}
++				if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++					a.t.Fatalf("write the parked plan-ahead record: %v", err)
++				}
++				if _, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), a.location, []string{loomengine.PlanAheadRecordRel()}, "test: park the run", fabricengine.EnvSyncOptions()); err != nil {
++					a.t.Fatalf("commit the parked plan-ahead record: %v", err)
++				}
++				if err := os.Remove(path); err != nil {
++					a.t.Fatalf("remove the working plan-ahead record: %v", err)
++				}
++			},
++			wantState: shedengine.StatePaused,
++			wantKept:  "undeclared_key",
++		},
++		{
++			name:      "a running run with no park mark is refused as running",
++			row:       loomshed.NameAheadAwait,
++			target:    loomshed.NameAheadAwait,
++			arrange:   func(a *awaitHub) {},
++			wantErr:   []string{"this run is running"},
++			wantState: shedengine.StateRunning,
++		},
++		{
++			name:   "a parked run whose driver lock is held is refused as running",
++			row:    loomshed.NameAheadAwait,
++			target: loomshed.NameAheadAwait,
++			arrange: func(a *awaitHub) {
++				a.parkAtAheadAwait()
++				a.holdLock(a.driverLockPath())
++			},
++			wantErr:        []string{"this run is running"},
++			wantState:      shedengine.StateRunning,
++			wantParked:     loomshed.NameAheadAwait,
++			wantDriverHeld: true,
++		},
++		{
++			name:   "a parked run whose batten run lock is held is refused as running",
++			row:    loomshed.NameAheadAwait,
++			target: loomshed.NameAheadAwait,
++			arrange: func(a *awaitHub) {
++				a.parkAtAheadAwait()
++				a.holdLock(a.battenRunLockPath())
++			},
++			wantErr:        []string{"this run is running"},
++			wantState:      shedengine.StateRunning,
++			wantParked:     loomshed.NameAheadAwait,
++			wantBattenHeld: true,
++		},
++		{
++			name:   "a clear that fails fails the goto with the move written",
++			row:    loomshed.NameAheadAwait,
++			target: loomshed.NameAheadAwait,
++			arrange: func(a *awaitHub) {
++				a.parkAtAheadAwait()
++				if err := os.WriteFile(loomengine.PlanAheadRecordPath(a.location), []byte("{"), 0o644); err != nil {
++					a.t.Fatalf("corrupt the working plan-ahead record: %v", err)
++				}
++			},
++			wantErr:    []string{"its park mark could not be cleared", `way forward: run "lym loom goto --to ` + loomshed.NameAheadAwait + `" again`},
++			wantState:  shedengine.StatePaused,
++			wantParked: loomshed.NameAheadAwait,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			a := newAwaitHub(t)
++			c := &loomCLI{
++				location: a.location,
++				runID:    shedrun.SelfRunID,
++				recipe:   shedrun.RecipeJacquard,
++				shedPaths: shedbuild.ShedPaths{
++					StatusPath:     shedrun.StatusFile(a.location, shedrun.SelfRunID),
++					StatusLockPath: shedrun.StatusLock(a.location, shedrun.SelfRunID),
++					LockPath:       shedrun.RunLock(a.location, shedrun.SelfRunID),
++				},
++				parentCodeDirt: func() (string, []string, bool, error) { return "", nil, false, nil },
++				endFixers:      func() error { return nil },
++				retireRuns:     func() (int, error) { return 0, nil },
++			}
++			if err := c.loadRouting(); err != nil {
++				t.Fatalf("loadRouting() error = %v", err)
++			}
++			from := tt.from
++			if from == "" {
++				from = shedengine.StateRunning
++			}
++			status := shedengine.Status{CurrentProducer: tt.row, State: from}
++			if err := state.WriteJSON(c.shedPaths.StatusPath, c.shedPaths.StatusLockPath, status); err != nil {
++				t.Fatalf("write the run's status file: %v", err)
++			}
++			tt.arrange(a)
++			spec := c.specFor("goto")
++			admitted := spec.GotoAdmitted
++			spec.GotoAdmitted = func(target string) error {
++				// Only the admission of a running run takes the two locks.
++				wantHeld := from == shedengine.StateRunning
++				if driver, batten := a.heldLocks(); driver != wantHeld || batten != wantHeld {
++					t.Errorf("locks held after the move = driver %v, batten %v; want both %v", driver, batten, wantHeld)
++				}
++				return admitted(target)
++			}
++
++			_, err := shedverbs.RunGoto(context.Background(), &spec, tt.target, "")
++
++			if len(tt.wantErr) == 0 && err != nil {
++				t.Fatalf("RunGoto() error = %v; want none", err)
++			}
++			if driver, batten := a.heldLocks(); driver != tt.wantDriverHeld || batten != tt.wantBattenHeld {
++				t.Errorf("locks held after the goto = driver %v, batten %v; want %v, %v", driver, batten, tt.wantDriverHeld, tt.wantBattenHeld)
++			}
++			for _, want := range tt.wantErr {
++				if err == nil || !strings.Contains(err.Error(), want) {
++					t.Errorf("RunGoto() error = %v; want it to carry %q", err, want)
++				}
++			}
++			moved, _, readErr := state.ReadJSON[shedengine.Status](c.shedPaths.StatusPath, c.shedPaths.StatusLockPath)
++			if readErr != nil || moved.State != tt.wantState || moved.CurrentProducer != tt.target {
++				t.Errorf("status = %q at %q, %v; want %q at %q", moved.State, moved.CurrentProducer, readErr, tt.wantState, tt.target)
++			}
++			committed := a.committedRecord()
++			if committed.Parked != tt.wantParked || committed.Merged != tt.wantMerged || committed.Settled != tt.wantSettled {
++				t.Errorf("committed record = %+v; want parked %q, merged %v and settled %v", committed, tt.wantParked, tt.wantMerged, tt.wantSettled)
++			}
++			if tt.wantKept != "" {
++				data, _, err := fabricengine.CommittedAnchoredFile(a.location, loomengine.PlanAheadRecordRel())
++				if err != nil || !strings.Contains(string(data), tt.wantKept) {
++					t.Errorf("committed record = %s, %v; want it to keep %q", data, err, tt.wantKept)
++				}
++			}
++		})
++	}
++}
++
++// TestStart_ResumeParkedSetsTheParkAsideOnlyForADrivenRun drives `lym loom start --resume-parked`.
++// The flag is the dobby's own.
++// A run the dobby does not drive is refused naming the flag and the parked run's way forward,
++// and the receiver does not set the park aside.
++// A run the dobby drives sets the park aside; another machine owns it here, so the start ends at the next refusal.
++func TestStart_ResumeParkedSetsTheParkAsideOnlyForADrivenRun(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	tests := []struct {
++		name             string
++		driven           bool
++		wantErr          []string
++		wantResumeParked bool
++	}{
++		{
++			name:    "a run the dobby does not drive is refused",
++			wantErr: []string{"--resume-parked is the dobby's own flag", "way forward: wait for the owner machine's dobby to resume it"},
++		},
++		{
++			name:             "a run the dobby drives sets the park aside",
++			driven:           true,
++			wantErr:          []string{`owned by machine "elsewhere"`},
++			wantResumeParked: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			a := newAwaitHub(t)
++			if tt.driven {
++				prime := a.prime()
++				geometry, err := hubgeom.DobbyGeometry(prime, prime.WorktreeName)
++				if err != nil {
++					t.Fatalf("hubgeom.DobbyGeometry() error = %v", err)
++				}
++				if err := dobbyengine.UpdateState(geometry.StatePath, func(dobby *dobbyengine.State) error {
++					dobby.Runs = map[string]dobbyengine.RunState{seedSlug(a.location.WorktreeName): {}}
++					return nil
++				}); err != nil {
++					t.Fatalf("dobbyengine.UpdateState() error = %v", err)
++				}
++			}
++			c := &loomCLI{
++				location:  a.location,
++				runID:     shedrun.SelfRunID,
++				shedPaths: shedbuild.ShedPaths{StatusPath: shedrun.StatusFile(a.location, shedrun.SelfRunID)},
++				ownerOf: func(*lymcwd.Location, string) (ownerVerdict, error) {
++					return ownerVerdict{Owner: "elsewhere", Elsewhere: true}, nil
++				},
++			}
++			ctx, _ := clihelp.NewExitContext(context.Background())
++			var out bytes.Buffer
++			cmd := c.startCmd()
++			cmd.SetContext(ctx)
++			cmd.SetOut(&out)
++			if err := cmd.Flags().Set(shedrun.ResumeParkedFlag, "true"); err != nil {
++				t.Fatalf("set --%s: %v", shedrun.ResumeParkedFlag, err)
++			}
++
++			_ = cmd.RunE(cmd, nil)
++
++			var envelope struct {
++				Error string `json:"error"`
++			}
++			if err := json.Unmarshal(out.Bytes(), &envelope); err != nil {
++				t.Fatalf("decode envelope %q: %v", out.String(), err)
++			}
++			for _, want := range tt.wantErr {
++				if !strings.Contains(envelope.Error, want) {
++					t.Errorf("refusal error = %q; want it to carry %q", envelope.Error, want)
++				}
++			}
++			if c.resumeParked != tt.wantResumeParked {
++				t.Errorf("resumeParked = %v; want %v", c.resumeParked, tt.wantResumeParked)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/aheadwiring.go b/internal/loomcli/aheadwiring.go
+index 88b1105ad..91ea665f5 100644
+--- a/internal/loomcli/aheadwiring.go
++++ b/internal/loomcli/aheadwiring.go
+@@ -1,7 +1,8 @@
+ // aheadwiring.go builds the deps of the plan-ahead rows for a worktree: Ahead-Check, Ahead-Await and Dependency-Await.
+ // The deps read the run's dependencies from the board and a dependency's snapshot through fabric.
+ // They also write the board's plan-ahead mark and commit the plan-ahead record.
+-// It also holds the goto guard that refuses Ahead-Check once the task's code branch holds a commit of its own.
++// It also holds the goto guard that refuses Ahead-Check once the task's code branch holds a commit of its own,
++// and the goto admission of a parked run.
+ 
+ package loomcli
+ 
+@@ -18,8 +19,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
+ // aheadCheckDeps returns the Ahead-Check row's deps for the worktree at l.
+@@ -124,6 +127,41 @@ func aheadCheckGotoGuard(holdsOwnCommit func() (bool, error)) shedengine.GotoGua
+ 	}
+ }
+ 
++// parkedGotoAdmission returns the goto admission of a running run, which admits a parked one.
++// A run is parked when the plan-ahead record at its records checkout's committed HEAD holds a park mark.
++// It is admitted only when its driver lock and batten's run lock in the prime are both free,
++// and the admission holds both until the returned release runs,
++// so no resume pass or driver starts while the goto moves the run.
++// A receiver with no location returns nil, which admits no running run.
++func (c *loomCLI) parkedGotoAdmission() func() (bool, func(), error) {
++	if c.location == nil {
++		return nil
++	}
++	return func() (bool, func(), error) {
++		mark, err := pairteardown.CommittedParkMark(c.location)
++		if err != nil || mark == "" {
++			return false, nil, err
++		}
++		prime, err := primeOfHub(c.location)
++		if err != nil {
++			return false, nil, err
++		}
++		releaseDriver, err := tryHoldLockAt(shedrun.DriverLock(c.location, c.runID))
++		if err != nil || releaseDriver == nil {
++			return false, nil, err
++		}
++		releaseBatten, err := tryHoldLockAt(shedrun.RunLock(prime, seedSlug(c.location.WorktreeName)))
++		if err != nil || releaseBatten == nil {
++			releaseDriver()
++			return false, nil, err
++		}
++		return true, func() {
++			releaseBatten()
++			releaseDriver()
++		}, nil
++	}
++}
++
+ // codeBranchHoldsOwnCommit returns a reader for the code HEAD of the worktree at l.
+ // The reader reports whether that HEAD holds a commit its branch point lacks.
+ // Each call reads the branch point anew by the branch point rule.
+diff --git a/internal/loomcli/arm.go b/internal/loomcli/arm.go
+index 45d19df64..39abd5698 100644
+--- a/internal/loomcli/arm.go
++++ b/internal/loomcli/arm.go
+@@ -503,6 +503,7 @@ func (c *loomCLI) specFor(verb string) shedverbs.Spec {
+ 		spec.Hooks.AfterInterrupt = c.loomAfterInterrupt
+ 		spec.Hooks.ConsumeAttempt = c.loomConsumeAttempt
+ 		spec.GotoGuard = c.gotoGuardEndingFixers(c.settledGuard())
++		spec.GotoAdmitRunning = c.parkedGotoAdmission()
+ 		spec.GotoAdmitted = c.gotoAdmitted()
+ 	}
+ 	if recipeIsLoom(c.recipe) {
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index b5a20d27a..0f01ad50a 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -194,9 +194,12 @@ type loomCLI struct {
+ 	spawnGoDriverFrom func(executable string) (int, error)
+ 	// ownerOf judges who owns the run of slug, and a nil ownerOf reads the run as owned here without calling anything.
+ 	ownerOf func(l *lymcwd.Location, slug string) (ownerVerdict, error)
+-	// runVerdict judges whether the act rule lets the run of slug act, with a shed pause set aside.
++	// runVerdict judges whether the act rule lets the run of slug act, with what aside names set aside.
+ 	// A nil runVerdict checks nothing.
+-	runVerdict func(l *lymcwd.Location, slug string) (runfsm.Verdict, error)
++	runVerdict func(l *lymcwd.Location, slug string, aside runfsm.Aside) (runfsm.Verdict, error)
++	// resumeParked is set by start's hidden --resume-parked flag.
++	// It marks the dobby's resume pass of a parked run, which sets the park aside.
++	resumeParked bool
+ 	// notifyParent posts one line to the run's parent orch, signed as lym's loom program.
+ 	// A test substitutes a recorder.
+ 	notifyParent func(line string) error
+@@ -514,7 +517,9 @@ It records a "goto" history entry and itself as the run's pause reason.
+ It is refused onto a review or fix row of a review segment whose verdict has settled.
+ A bounce-budget-exhausted halt is lifted only by "lym loom resume", never by goto.
+ It refuses while a driver holds the run lock and on a done run, and
+-never re-opens a finished run. goto moves a halted run only back, to a row at or before its current row (strictly before when the run is awaiting), and refuses a running run.
++never re-opens a finished run. goto moves a run only back, to a row at or before its current row (strictly before when the run is awaiting).
++It refuses a running run, except one parked on a pending dependency while no driver and no batten pass is at work on it:
++that run is moved, left paused and unparked.
+ 
+ An optional run-id positional addresses a run other than this worktree's
+ own default ("self"); goto refuses when no seed already exists at that
+diff --git a/internal/loomcli/gotoresume.go b/internal/loomcli/gotoresume.go
+index 2458258ef..d515f96cd 100644
+--- a/internal/loomcli/gotoresume.go
++++ b/internal/loomcli/gotoresume.go
+@@ -1,21 +1,30 @@
+-// gotoresume.go sets aside the interrupted shuttle runs a goto restarts, so the rows it moves onto start fresh sessions.
++// gotoresume.go holds what a written goto does after the move:
++// it sets aside the interrupted shuttle runs the goto restarts, so the rows it moves onto start fresh sessions,
++// and it clears the park mark of a parked run the goto moved.
+ 
+ package loomcli
+ 
+-import "github.com/Knatte18/loomyard/internal/logger"
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
++)
+ 
+ // gotoAdmitted returns the hook a written goto calls with its target.
+ // It sets aside every interrupted shuttle run of the worktree:
+ // a goto restarts the work on purpose,
+ // and a start that resumed such a run's session would carry on the work the goto discards.
++// It then clears the park mark, as clearParkMarkAfterGoto does, and returns that step's error.
+ // A receiver with no location returns nil.
+ func (c *loomCLI) gotoAdmitted() func(target string) error {
+ 	if c.location == nil {
+ 		return nil
+ 	}
+-	return func(string) error {
++	return func(target string) error {
+ 		c.retireInterruptedRuns()
+-		return nil
++		return c.clearParkMarkAfterGoto(target)
+ 	}
+ }
+ 
+@@ -41,3 +50,20 @@ func (c *loomCLI) retireInterruptedRuns() {
+ 		logger.Info("loom: a goto set aside the interrupted shuttle runs, so the rows it restarts start fresh sessions", "runs", retired)
+ 	}
+ }
++
++// clearParkMarkAfterGoto clears the plan-ahead record's park mark and commits the clear.
++// It runs once a goto to target is written.
++// It keys on the mark the record holds, never on the row the goto left.
++// On a goto to Plan-Write, a record holding a merged tip that is not settled is also marked merged and settled.
++// The new plan is written against the merged tree.
++// A clear that fails fails the goto with the move already written.
++// The run is left paused with its mark, so it would read parked once resumed.
++// Its way forward is the same goto, which finds the run paused, moves it and clears the mark.
++func (c *loomCLI) clearParkMarkAfterGoto(target string) error {
++	message := "loom: a goto to " + target + " cleared the park mark"
++	if err := pairteardown.ClearParkMark(c.location, target == loomshed.NamePlanWrite, message); err != nil {
++		return fmt.Errorf("loom: the goto moved the run to %s, but its park mark could not be cleared: %w; "+
++			"way forward: run \"lym loom goto --to %s\" again, which moves the paused run and clears the mark", target, err, target)
++	}
++	return nil
++}
+diff --git a/internal/loomcli/ownercheck.go b/internal/loomcli/ownercheck.go
+index 96a8789d5..688527ae3 100644
+--- a/internal/loomcli/ownercheck.go
++++ b/internal/loomcli/ownercheck.go
+@@ -13,6 +13,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 
++	"github.com/Knatte18/loomyard/internal/battencli"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -151,11 +152,10 @@ func writeOwnedElsewhere(ctx context.Context, out io.Writer, slug, owner, subjec
+ 	clihelp.SetExit(ctx, output.ErrFields(out, message, map[string]any{"kind": shedrun.StartOwnedElsewhereKind, "owner": owner}))
+ }
+ 
+-// hubRunVerdict judges whether the run of slug may act, over the hub of l.
++// hubRunVerdict judges whether the run of slug may act, over the hub of l, with what aside names set aside.
+ // The verdict is judged over the run's tracked records and this machine's inputs.
+-// A shed pause is set aside, since the verbs asking resume the child's own shed pause.
+ // The hub's Bolt is pulled first, so a hold another machine wrote is read.
+-func hubRunVerdict(l *lymcwd.Location, slug string) (runfsm.Verdict, error) {
++func hubRunVerdict(l *lymcwd.Location, slug string, aside runfsm.Aside) (runfsm.Verdict, error) {
+ 	prime, err := primeOfHub(l)
+ 	if err != nil {
+ 		return runfsm.Verdict{}, err
+@@ -164,10 +164,36 @@ func hubRunVerdict(l *lymcwd.Location, slug string) (runfsm.Verdict, error) {
+ 	if err != nil {
+ 		return runfsm.Verdict{}, err
+ 	}
+-	_, verdict := runfsm.Judge(records, inputs, runfsm.Aside{ShedPause: true})
++	_, verdict := runfsm.Judge(records, inputs, aside)
+ 	return verdict, nil
+ }
+ 
++// restartAside is what start and resume set aside before the act rule decides.
++// Both resume the child's own shed pause.
++// The dobby's resume pass of a parked run, a start under --resume-parked, sets the park aside too.
++func (c *loomCLI) restartAside() runfsm.Aside {
++	return runfsm.Aside{ShedPause: true, Park: c.resumeParked}
++}
++
++// refuseUndrivenResume refuses a start under --resume-parked when the parent's dobby does not drive the run.
++// It writes the refusal envelope.
++// The flag is the dobby's own.
++// It returns true when it wrote a refusal, and false when the run may go on.
++func (c *loomCLI) refuseUndrivenResume(ctx context.Context, out io.Writer) bool {
++	slug := seedSlug(c.location.WorktreeName)
++	var reason string
++	if prime, err := primeOfHub(c.location); err != nil {
++		reason = fmt.Sprintf("the hub's prime does not resolve: %v", err)
++	} else {
++		reason = battencli.UndrivenReason(prime, slug)
++	}
++	if reason == "" {
++		return false
++	}
++	clihelp.SetExit(ctx, output.Err(out, battencli.ResumeParkedRefusal("loom", slug, reason).Error()))
++	return true
++}
++
+ // refuseByAct writes the refusal envelope when the act rule does not let this run act or its state cannot be read.
+ // It returns true when it wrote a refusal, and false when the run may go on.
+ // It asks only for a run whose status file exists.
+@@ -184,7 +210,7 @@ func (c *loomCLI) refuseByAct(ctx context.Context, out io.Writer, retry string)
+ 		return false
+ 	}
+ 	slug := seedSlug(c.location.WorktreeName)
+-	verdict, err := c.runVerdict(c.location, slug)
++	verdict, err := c.runVerdict(c.location, slug, c.restartAside())
+ 	if errors.Is(err, state.ErrDecode) {
+ 		// A record that does not decode is diagnosed by the spawned driver's own read of the status file.
+ 		// The seed step defers it the same way.
+diff --git a/internal/loomcli/ownercheck_test.go b/internal/loomcli/ownercheck_test.go
+index 71889f46f..ace5cc197 100644
+--- a/internal/loomcli/ownercheck_test.go
++++ b/internal/loomcli/ownercheck_test.go
+@@ -33,13 +33,18 @@ func TestStartAndResume_RefuseARunOwnedElsewhere(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	_, parkedVerdict := runfsm.Judge(runfsm.Records{BattenFound: true, BattenStarted: true, ParkedAt: "Ahead-Await"}, runfsm.Inputs{}, runfsm.Aside{})
+ 	tests := []struct {
+ 		name         string
+ 		statusExists bool
+ 		verdict      ownerVerdict
+ 		verdictErr   error
+ 		// act is the act rule's answer a fake runVerdict gives, and nil leaves the seam unset.
+-		act       *runfsm.Verdict
++		act *runfsm.Verdict
++		// resumeParked is the receiver's --resume-parked state.
++		resumeParked bool
++		// wantAside is the aside the fake runVerdict must be given, and nil checks none.
++		wantAside *runfsm.Aside
+ 		wantCalls int
+ 		// wantKind is the refusal's kind, empty when the verb must go on past the owner check.
+ 		wantKind string
+@@ -89,6 +94,33 @@ func TestStartAndResume_RefuseARunOwnedElsewhere(t *testing.T) {
+ 			wantCalls:    1,
+ 			wantMessage:  []string{"a cancel started on machine there has not finished", "lym batten cancel pair"},
+ 		},
++		{
++			name:         "PlainReceiverSetsOnlyTheShedPauseAside",
++			statusExists: true,
++			act:          &runfsm.Verdict{Answer: runfsm.AnswerAct},
++			wantAside:    &runfsm.Aside{ShedPause: true, Park: false},
++			wantCalls:    1,
++		},
++		{
++			name:         "ResumeParkedReceiverSetsTheParkAsideToo",
++			statusExists: true,
++			act:          &runfsm.Verdict{Answer: runfsm.AnswerAct},
++			resumeParked: true,
++			wantAside:    &runfsm.Aside{ShedPause: true, Park: true},
++			wantCalls:    1,
++		},
++		{
++			name:         "ParkedRunRefusesWithTheParkedWayForward",
++			statusExists: true,
++			act:          &parkedVerdict,
++			wantCalls:    1,
++			wantMessage: []string{
++				`run "pair" cannot act: the run is parked at Ahead-Await until its dependencies land`,
++				"way forward: wait for the owner machine's dobby to resume it once its dependencies land",
++				"`lym loom goto --to <row>`",
++				"`lym batten cancel pair`",
++			},
++		},
+ 		{
+ 			name: "AbsentStatusFileNeverCallsTheSeam",
+ 		},
+@@ -108,8 +140,13 @@ func TestStartAndResume_RefuseARunOwnedElsewhere(t *testing.T) {
+ 					calls++
+ 					return tt.verdict, tt.verdictErr
+ 				}
++				c.resumeParked = tt.resumeParked
++				var gotAside runfsm.Aside
+ 				if tt.act != nil {
+-					c.runVerdict = func(*lymcwd.Location, string) (runfsm.Verdict, error) { return *tt.act, nil }
++					c.runVerdict = func(_ *lymcwd.Location, _ string, aside runfsm.Aside) (runfsm.Verdict, error) {
++						gotAside = aside
++						return *tt.act, nil
++					}
+ 				}
+ 				if tt.statusExists {
+ 					if err := state.WriteJSON(c.shedPaths.StatusPath, c.shedPaths.StatusLockPath, shedengine.Status{State: shedengine.StateDone}); err != nil {
+@@ -127,6 +164,9 @@ func TestStartAndResume_RefuseARunOwnedElsewhere(t *testing.T) {
+ 				if calls != tt.wantCalls {
+ 					t.Errorf("%s called ownerOf %d times; want %d", verb, calls, tt.wantCalls)
+ 				}
++				if tt.wantAside != nil && gotAside != *tt.wantAside {
++					t.Errorf("%s gave runVerdict the aside %+v; want %+v", verb, gotAside, *tt.wantAside)
++				}
+ 				var envelope struct {
+ 					Error string `json:"error"`
+ 					Kind  string `json:"kind"`
+diff --git a/internal/loomcli/resume.go b/internal/loomcli/resume.go
+index 4bdba322e..70eeaac2f 100644
+--- a/internal/loomcli/resume.go
++++ b/internal/loomcli/resume.go
+@@ -239,36 +239,37 @@ func (c *loomCLI) awaitingResumability(row string) (resumeRefusal, bool) {
+ }
+ 
+ // runLockHeld reports whether a driver holds the run's lock, probing it without keeping it.
+-// The lock's directory is created first, since the lock opens with O_CREATE but never creates a parent.
+ func (c *loomCLI) runLockHeld() (bool, error) {
+-	if err := os.MkdirAll(filepath.Dir(c.shedPaths.LockPath), 0o755); err != nil {
+-		return false, err
+-	}
+-	probe, free, err := lock.TryAcquireWriteLock(c.shedPaths.LockPath)
+-	if err != nil {
+-		return false, err
+-	}
+-	if free {
+-		_ = probe.Release()
+-	}
+-	return !free, nil
++	return lockHeldAt(c.shedPaths.LockPath)
+ }
+ 
+ // driverLockHeld reports whether a Go driver holds the run's driver lock, probing it without keeping it.
+-// The lock's directory is created first, since the lock opens with O_CREATE but never creates a parent.
+ func (c *loomCLI) driverLockHeld() (bool, error) {
+-	lockPath := shedrun.DriverLock(c.location, c.runID)
+-	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+-		return false, err
++	return lockHeldAt(shedrun.DriverLock(c.location, c.runID))
++}
++
++// lockHeldAt reports whether another holder has the lock at lockPath, probing it without keeping it.
++func lockHeldAt(lockPath string) (bool, error) {
++	release, err := tryHoldLockAt(lockPath)
++	if err != nil || release == nil {
++		return err == nil, err
+ 	}
+-	probe, free, err := lock.TryAcquireWriteLock(lockPath)
+-	if err != nil {
+-		return false, err
++	release()
++	return false, nil
++}
++
++// tryHoldLockAt takes the lock at lockPath when no other holder has it, and returns the release of the taken lock.
++// release is nil when another holder has the lock, and on an error.
++// The lock's directory is created first, since the lock opens with O_CREATE but never creates a parent.
++func tryHoldLockAt(lockPath string) (release func(), err error) {
++	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
++		return nil, err
+ 	}
+-	if free {
+-		_ = probe.Release()
++	held, free, err := lock.TryAcquireWriteLock(lockPath)
++	if err != nil || !free {
++		return nil, err
+ 	}
+-	return !free, nil
++	return func() { _ = held.Release() }, nil
+ }
+ 
+ // noLiveDriverMessage is the refusal for a run with no driver to wake.
+diff --git a/internal/loomcli/resume_test.go b/internal/loomcli/resume_test.go
+index 2a94ebc4d..3e135dfdc 100644
+--- a/internal/loomcli/resume_test.go
++++ b/internal/loomcli/resume_test.go
+@@ -363,7 +363,7 @@ func TestResumeVerb(t *testing.T) {
+ 				coverRun(t, c)
+ 			}
+ 			if tt.verdict != nil || tt.verdictErr != nil {
+-				c.runVerdict = func(*lymcwd.Location, string) (runfsm.Verdict, error) {
++				c.runVerdict = func(*lymcwd.Location, string, runfsm.Aside) (runfsm.Verdict, error) {
+ 					if tt.verdict == nil {
+ 						return runfsm.Verdict{}, tt.verdictErr
+ 					}
+diff --git a/internal/loomcli/start.go b/internal/loomcli/start.go
+index e65667f3f..0109a7079 100644
+--- a/internal/loomcli/start.go
++++ b/internal/loomcli/start.go
+@@ -582,6 +582,7 @@ func (c *loomCLI) startParkWaiter(cmd *cobra.Command) *parkWaiter {
+ // startCmd builds the `start` subcommand: the session bootstrap.
+ func (c *loomCLI) startCmd() *cobra.Command {
+ 	var parentFlag string
++	var resumeParked bool
+ 
+ 	cmd := &cobra.Command{
+ 		Use:         "start",
+@@ -630,6 +631,12 @@ Example:
+ 			ctx := cmd.Context()
+ 			out := cmd.OutOrStdout()
+ 
++			if resumeParked {
++				if c.refuseUndrivenResume(ctx, out) {
++					return nil
++				}
++				c.resumeParked = true
++			}
+ 			if c.refuseRestart(ctx, out, retryStart) {
+ 				return nil
+ 			}
+@@ -724,6 +731,8 @@ Example:
+ 
+ 	cmd.Flags().StringVar(&parentFlag, "parent", "", "write the pair's provenance record once for a worktree created before that record existed; refused when it disagrees with an already-recorded value")
+ 	cmd.Flags().Bool(shedrun.NoWaitFlag, false, `refuse at once with the kind "driver_not_parked" instead of waiting for the driver to park`)
++	cmd.Flags().BoolVar(&resumeParked, shedrun.ResumeParkedFlag, false, "start the dobby's resume pass of a parked run, setting the park aside; refused for a run the parent's dobby does not drive")
++	_ = cmd.Flags().MarkHidden(shedrun.ResumeParkedFlag)
+ 
+ 	return cmd
+ }
+diff --git a/internal/loomshed/dependencyawait.go b/internal/loomshed/dependencyawait.go
+index a43f3cf29..0f081aaf2 100644
+--- a/internal/loomshed/dependencyawait.go
++++ b/internal/loomshed/dependencyawait.go
+@@ -11,6 +11,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+ // The phases a DependencyAwait row runs in, which decide what it acts on.
+@@ -23,10 +24,11 @@ const (
+ 
+ // ParsePlanAhead parses the bytes of a plan-ahead record, as a commit stores it.
+ // A key the type does not declare is accepted.
++// Bytes that do not decode return an error wrapping state.ErrDecode.
+ func ParsePlanAhead(data []byte) (PlanAheadRecord, error) {
+ 	var record PlanAheadRecord
+ 	if err := json.Unmarshal(data, &record); err != nil {
+-		return PlanAheadRecord{}, fmt.Errorf("loomshed: decode the plan-ahead record: %w", err)
++		return PlanAheadRecord{}, fmt.Errorf("loomshed: decode the plan-ahead record: %w: %w", state.ErrDecode, err)
+ 	}
+ 	return record, nil
+ }
+diff --git a/internal/pairteardown/doc.go b/internal/pairteardown/doc.go
+index 590d58b0d..c6f6e5d29 100644
+--- a/internal/pairteardown/doc.go
++++ b/internal/pairteardown/doc.go
+@@ -4,6 +4,7 @@
+ // `lym fabric remove` calls Teardown.Run.
+ // Batten's Worktree-Teardown row calls its phases, Teardown.EndSession and Teardown.RemovePair.
+ // Every route shares one sequence and cannot drift.
++// The package also reads the inputs a run's state is derived from, and reads and clears a run's park mark.
+ //
+ // The sequence lives in its own package because reedengine imports fabricengine:
+ // fabric cannot end a session itself without an import cycle.
+@@ -119,6 +120,11 @@
+ // It reads the pair's child record from the task worktree when the pair stands here;
+ // otherwise it reads origin's fetched records.
+ // It never reads a cache a fresh machine lacks.
++// It reads a running child's park mark from its plan-ahead record:
++// at the committed HEAD of the pair's records checkout when the pair stands here.
++// Otherwise it reads the record at origin's records branch tip.
++// A record that does not decode reads as holding no mark, with a warning, so a cancel can still end the run.
++// Every other reader then sees that run unparked too.
+ // ReadRunPulled is ReadRun behind a pull of the hub's Bolt, so a hold another machine wrote is read.
+ // An unreachable origin reads the local Bolt; any other failed pull is an error and reads nothing.
+ //
+diff --git a/internal/pairteardown/parkmark.go b/internal/pairteardown/parkmark.go
+new file mode 100644
+index 000000000..6b17e57ca
+--- /dev/null
++++ b/internal/pairteardown/parkmark.go
+@@ -0,0 +1,108 @@
++// parkmark.go reads and clears a run's park mark, which its plan-ahead record holds.
++// The mark is the row a run waiting on a pending dependency parked at.
++
++package pairteardown
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fsx"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// CommittedParkMark reads the park mark of the committed plan-ahead record.
++// It reads at HEAD of the task worktree's records checkout.
++// It returns the row the run parked at, empty when the run is not parked or HEAD holds no record.
++// The working file is never read: a mark written and not yet committed has not parked the run.
++func CommittedParkMark(task *lymcwd.Location) (string, error) {
++	_, record, err := committedPlanAhead(task)
++	return record.Parked, err
++}
++
++// committedPlanAhead reads the plan-ahead record at HEAD of the task worktree's records checkout.
++// It returns the record's bytes beside the parsed record, and no bytes and the zero record when HEAD holds none.
++func committedPlanAhead(task *lymcwd.Location) ([]byte, loomshed.PlanAheadRecord, error) {
++	data, found, err := fabricengine.CommittedAnchoredFile(task, loomengine.PlanAheadRecordRel())
++	if err != nil || !found {
++		return nil, loomshed.PlanAheadRecord{}, err
++	}
++	record, err := loomshed.ParsePlanAhead(data)
++	return data, record, err
++}
++
++// originParkMark reads the park mark of slug's plan-ahead record at the tip of its records branch's remote-tracking ref.
++// It returns an empty mark when the ref or the record is absent.
++func originParkMark(prime *lymcwd.Location, slug string) (string, error) {
++	data, found, err := fabricengine.OriginRunRecordsFile(prime, slug, loomengine.PlanAheadRecordRel())
++	if err != nil || !found {
++		return "", err
++	}
++	return parkMarkOf(data)
++}
++
++// parkMarkOf returns the park mark of the plan-ahead record encoded in data.
++func parkMarkOf(data []byte) (string, error) {
++	record, err := loomshed.ParsePlanAhead(data)
++	if err != nil {
++		return "", err
++	}
++	return record.Parked, nil
++}
++
++// ClearParkMark clears the park mark of the plan-ahead record in the task worktree and commits the clear with message.
++// With settle, it also marks a record holding a merged tip that is not settled as merged and settled.
++// A parked run holds no merged tip, so the settle never waits for a mark.
++// It writes and commits only while the working record or the committed one holds the mark or owes the settle,
++// so a write that a crash or a failed commit left uncommitted is committed.
++// A working record that is gone while the committed one holds the mark is written back from it, without the mark.
++// A worktree with no records checkout has nothing to clear.
++func ClearParkMark(task *lymcwd.Location, settle bool, message string) error {
++	if _, err := os.Stat(fabricengine.RecordsWorktree(task)); os.IsNotExist(err) {
++		return nil
++	}
++	recordPath, lockPath := loomengine.PlanAheadRecordPath(task), loomengine.PlanAheadRecordLockPath(task)
++	record, found, err := loomshed.ReadPlanAhead(recordPath, lockPath)
++	if err != nil {
++		return err
++	}
++	settles := func(r loomshed.PlanAheadRecord) bool { return settle && r.MergedTip != "" && !r.Settled }
++	if record.Parked == "" && !settles(record) {
++		data, committed, err := committedPlanAhead(task)
++		// A record that is gone was removed on purpose unless the committed one is still parked.
++		if err != nil || (committed.Parked == "" && !(found && settles(committed))) {
++			return err
++		}
++		if !found {
++			// The bytes are written back as committed, so the rewrite below keeps the keys the type does not declare.
++			if err := os.MkdirAll(filepath.Dir(recordPath), 0o755); err != nil {
++				return err
++			}
++			if err := fsx.AtomicWriteBytes(recordPath, data); err != nil {
++				return fmt.Errorf("write back the plan-ahead record: %w", err)
++			}
++		}
++	}
++	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
++		return err
++	}
++	err = loomshed.UpdatePlanAhead(recordPath, lockPath, func(current loomshed.PlanAheadRecord, _ bool) (loomshed.PlanAheadRecord, error) {
++		if settles(current) {
++			current.Merged, current.Settled = true, true
++		}
++		current.Parked = ""
++		return current, nil
++	})
++	if err != nil {
++		return fmt.Errorf("write the plan-ahead record: %w", err)
++	}
++	rel := loomengine.PlanAheadRecordRel()
++	if _, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), task, []string{rel}, message, fabricengine.EnvSyncOptions()); err != nil {
++		return fmt.Errorf("commit the plan-ahead record: %w", err)
++	}
++	return nil
++}
+diff --git a/internal/pairteardown/runread.go b/internal/pairteardown/runread.go
+index 1eb93e236..713a8fc4e 100644
+--- a/internal/pairteardown/runread.go
++++ b/internal/pairteardown/runread.go
+@@ -14,6 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+@@ -22,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+ // runReader holds one function per substrate a run's FSM inputs are read from, so a test drives every branch with fakes.
+@@ -38,6 +40,10 @@ type runReader struct {
+ 	childHere func(slug string) (shedengine.Status, bool, error)
+ 	// childOnOrigin reads the child run record from origin's records branch.
+ 	childOnOrigin func(slug string) (shedengine.Status, bool, error)
++	// parkedHere reads the park mark at the committed HEAD of the task worktree's records checkout, empty when none.
++	parkedHere func(slug string) (string, error)
++	// parkedOnOrigin reads the park mark from origin's records branch, empty when none.
++	parkedOnOrigin func(slug string) (string, error)
+ 	// owners reads the owners and the machine registry the local Bolt records.
+ 	owners func() (boardengine.Owners, error)
+ 	// identity reads this machine's identity, which the registry compares a recorded owner against.
+@@ -66,7 +72,9 @@ type runReader struct {
+ // ReadRun reads the tracked records of the run of slug, over the hub of prime.
+ // It reads the machine-local inputs of the act rule too.
+ // The inputs carry no State, which runfsm.Judge fills from the records.
+-// Every read error is returned naming the read and the slug.
++// A park mark whose record does not decode is read as none, with a warning,
++// so the run reads unparked to every caller.
++// Every other read error is returned naming the read and the slug.
+ func ReadRun(prime *lymcwd.Location, slug string) (runfsm.Records, runfsm.Inputs, error) {
+ 	return hubRunReader(prime).read(slug)
+ }
+@@ -140,7 +148,15 @@ func hubRunReader(prime *lymcwd.Location) runReader {
+ 			}
+ 			return status, true, nil
+ 		},
+-		owners: func() (boardengine.Owners, error) { return boardengine.ReadOwners(boardDir) },
++		parkedHere: func(slug string) (string, error) {
++			task, err := taskLocation(slug)
++			if err != nil {
++				return "", err
++			}
++			return CommittedParkMark(task)
++		},
++		parkedOnOrigin: func(slug string) (string, error) { return originParkMark(prime, slug) },
++		owners:         func() (boardengine.Owners, error) { return boardengine.ReadOwners(boardDir) },
+ 		identity: func() (machinename.Identity, error) {
+ 			identity, err := machinename.ReadIdentity()
+ 			if err != nil {
+@@ -241,6 +257,23 @@ func (r runReader) read(slug string) (runfsm.Records, runfsm.Inputs, error) {
+ 	records.ChildLanding = battenAtLanding ||
+ 		(records.ChildFound && (records.Child.CurrentProducer == loomshed.NameFinalize || records.Child.State == shedengine.StateDone))
+ 
++	// A park leaves the child running, so only a running child's park mark is read.
++	if records.ChildFound && records.Child.State == shedengine.StateRunning {
++		parked := r.parkedOnOrigin
++		if pairHere {
++			parked = r.parkedHere
++		}
++		records.ParkedAt, err = parked(slug)
++		// A cancel is what ends a run whose record is broken, and it reads the run first.
++		if errors.Is(err, state.ErrDecode) {
++			logger.Warn("pairteardown: the plan-ahead record does not decode, so the run is read with no park mark", "slug", slug, "error", err)
++			err = nil
++		}
++		if err != nil {
++			return fail("the park mark", err)
++		}
++	}
++
+ 	if err := r.readOwner(slug, &inputs); err != nil {
+ 		return fail("the owner", err)
+ 	}
+diff --git a/internal/pairteardown/runread_test.go b/internal/pairteardown/runread_test.go
+index 788fd554c..2779df453 100644
+--- a/internal/pairteardown/runread_test.go
++++ b/internal/pairteardown/runread_test.go
+@@ -36,6 +36,10 @@ type runFakes struct {
+ 	childHere, childOrigin           shedengine.Status
+ 	childHereFound, childOriginFound bool
+ 
++	// parkedHere and parkedOnOrigin are the park marks each seam reads, parkedHereErr the failure of the pair-here read.
++	parkedHere, parkedOnOrigin string
++	parkedHereErr              error
++
+ 	owners      boardengine.Owners
+ 	identity    machinename.Identity
+ 	parents     map[string]string
+@@ -79,12 +83,14 @@ func (f *runFakes) reader() runReader {
+ 			f.calls = append(f.calls, "child-origin")
+ 			return f.childOrigin, f.childOriginFound, nil
+ 		},
+-		owners:      func() (boardengine.Owners, error) { return f.owners, nil },
+-		identity:    func() (machinename.Identity, error) { return f.identity, nil },
+-		parentOf:    func(slug string) (string, error) { return f.parents[slug], nil },
+-		pauseCovers: func(string) (bool, error) { return f.pauseCovers, nil },
+-		owedPush:    func(string) ([]fabriclayout.FailedPush, error) { return f.owedPush, f.owedPushErr },
+-		codeTip:     func(string) (fabriclayout.CodeTipReading, error) { return f.codeTip, f.codeTipErr },
++		parkedHere:     func(string) (string, error) { return f.parkedHere, f.parkedHereErr },
++		parkedOnOrigin: func(string) (string, error) { return f.parkedOnOrigin, nil },
++		owners:         func() (boardengine.Owners, error) { return f.owners, nil },
++		identity:       func() (machinename.Identity, error) { return f.identity, nil },
++		parentOf:       func(slug string) (string, error) { return f.parents[slug], nil },
++		pauseCovers:    func(string) (bool, error) { return f.pauseCovers, nil },
++		owedPush:       func(string) ([]fabriclayout.FailedPush, error) { return f.owedPush, f.owedPushErr },
++		codeTip:        func(string) (fabriclayout.CodeTipReading, error) { return f.codeTip, f.codeTipErr },
+ 		localHoldsTip: func(string, string) (bool, error) {
+ 			f.calls = append(f.calls, "local-tip")
+ 			return f.localHoldsTip, f.localHoldsTipErr
+@@ -114,6 +120,7 @@ func TestReadRun(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	empty, done := "", boardengine.StatusDone
++	_, undecodable := loomshed.ParsePlanAhead([]byte("{"))
+ 	// beamOwnedBy holds the run's entry as a beam recorded under owner, over a registry that knows the machine oslo.
+ 	beamOwnedBy := func(owner string) boardengine.Owners {
+ 		return boardengine.Owners{
+@@ -128,6 +135,8 @@ func TestReadRun(t *testing.T) {
+ 		want      runfsm.Records
+ 		wantIn    runfsm.Inputs
+ 		wantCalls []string
++		// wantParked is true when the records must derive as runfsm.Parked.
++		wantParked bool
+ 	}{
+ 		{
+ 			name:      "ReleasedEntryWithNoRecordsReadsTheChildFromOrigin",
+@@ -161,6 +170,55 @@ func TestReadRun(t *testing.T) {
+ 			},
+ 			wantCalls: []string{"child-here"},
+ 		},
++		{
++			name: "RunningChildWithThePairHereReadsTheParkMarkFromThePair",
++			fakes: runFakes{
++				batten: statusAt(shedengine.StateRunning, runShedRow), battenFound: true,
++				pairHere: true, childHere: statusAt(shedengine.StateRunning, "Code-Burler"), childHereFound: true,
++				parkedHere: "Ahead-Await",
++			},
++			want: runfsm.Records{
++				Batten: statusAt(shedengine.StateRunning, runShedRow), BattenFound: true, BattenStarted: true,
++				Child: statusAt(shedengine.StateRunning, "Code-Burler"), ChildFound: true, ParkedAt: "Ahead-Await",
++			},
++			wantCalls: []string{"child-here"},
++		},
++		{
++			name: "RunningChildWithThePairOnAnotherMachineReadsTheParkMarkFromOriginAndDerivesParked",
++			fakes: runFakes{
++				batten: statusAt(shedengine.StateRunning, runShedRow), battenFound: true,
++				childOrigin: statusAt(shedengine.StateRunning, "Code-Burler"), childOriginFound: true,
++				parkedOnOrigin: "Ahead-Await",
++			},
++			want: runfsm.Records{
++				Batten: statusAt(shedengine.StateRunning, runShedRow), BattenFound: true, BattenStarted: true,
++				Child: statusAt(shedengine.StateRunning, "Code-Burler"), ChildFound: true, ParkedAt: "Ahead-Await",
++			},
++			wantCalls:  []string{"child-origin"},
++			wantParked: true,
++		},
++		{
++			name: "AParkMarkRecordThatDoesNotDecodeReadsNoParkMark",
++			fakes: runFakes{
++				pairHere: true, childHere: statusAt(shedengine.StateRunning, "Code-Burler"), childHereFound: true,
++				parkedHereErr: undecodable,
++			},
++			want:      runfsm.Records{Child: statusAt(shedengine.StateRunning, "Code-Burler"), ChildFound: true},
++			wantCalls: []string{"child-here"},
++		},
++		{
++			name: "ABlockedChildReadsNoParkMark",
++			fakes: runFakes{
++				batten: statusAt(shedengine.StateRunning, runShedRow), battenFound: true,
++				pairHere: true, childHere: statusAt(shedengine.StateBlocked, "Code-Burler"), childHereFound: true,
++				parkedHere: "Ahead-Await", parkedOnOrigin: "Ahead-Await",
++			},
++			want: runfsm.Records{
++				Batten: statusAt(shedengine.StateRunning, runShedRow), BattenFound: true, BattenStarted: true,
++				Child: statusAt(shedengine.StateBlocked, "Code-Burler"), ChildFound: true,
++			},
++			wantCalls: []string{"child-here"},
++		},
+ 		{
+ 			name: "CancelledRecordReadsTheTaskBranch",
+ 			fakes: runFakes{
+@@ -385,6 +443,14 @@ func TestReadRun(t *testing.T) {
+ 			fakes:   runFakes{boardErr: errors.New("boom")},
+ 			wantErr: "read the board entry of slug: boom",
+ 		},
++		{
++			name: "AParkMarkReadErrorNamesTheReadAndTheSlug",
++			fakes: runFakes{
++				pairHere: true, childHere: statusAt(shedengine.StateRunning, "Code-Burler"), childHereFound: true,
++				parkedHereErr: errors.New("boom"),
++			},
++			wantErr: "read the park mark of slug: boom",
++		},
+ 		{
+ 			name:    "AnOwedPushReadErrorNamesTheReadAndTheSlug",
+ 			fakes:   runFakes{owedPushErr: errors.New("boom")},
+@@ -426,6 +492,11 @@ func TestReadRun(t *testing.T) {
+ 			if !slices.Equal(fakes.calls, tt.wantCalls) {
+ 				t.Errorf("read(slug) called %v; want %v", fakes.calls, tt.wantCalls)
+ 			}
++			if tt.wantParked {
++				if state := runfsm.Derive(got).State; state != runfsm.Parked {
++					t.Errorf("Derive(records).State = %v; want %v", state, runfsm.Parked)
++				}
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/runfsm/act.go b/internal/runfsm/act.go
+index cb3647582..38cc2c9e3 100644
+--- a/internal/runfsm/act.go
++++ b/internal/runfsm/act.go
+@@ -74,6 +74,7 @@ const (
+ 	ReasonHeld           Reason = "held"
+ 	ReasonPauseCovers    Reason = "pause_covers"
+ 	ReasonPaused         Reason = "paused"
++	ReasonParked         Reason = "parked"
+ 	ReasonCancelling     Reason = "cancelling"
+ 	ReasonTerminal       Reason = "terminal"
+ )
+@@ -99,6 +100,8 @@ type Verdict struct {
+ 	CancelRemove  bool
+ 	// PausedByIntent is true when a pause intent holds the paused run; Judge fills it.
+ 	PausedByIntent bool
++	// ParkedAt is the row a parked run waits at, for the parked refusal; Judge fills it.
++	ParkedAt string
+ 	// HoldMachine is copied from the inputs for the held refusal.
+ 	HoldMachine string
+ }
+@@ -108,7 +111,7 @@ type Verdict struct {
+ // Another machine's run is handed over.
+ // A missing code tip waits.
+ // A landing run past its parent-side merge acts unless a pause covers it.
+-// Then a hold, a covering pause, and the paused, cancelling and terminal states wait, and everything else acts.
++// Then a hold, a covering pause, and the paused, parked, cancelling and terminal states wait, and everything else acts.
+ func Act(in Inputs) Verdict {
+ 	verdict := Verdict{
+ 		Answer: AnswerWait, State: in.State, Owner: in.Owner, AdoptSubject: in.AdoptSubject,
+@@ -130,6 +133,8 @@ func Act(in Inputs) Verdict {
+ 		verdict.Reason = ReasonPauseCovers
+ 	case in.State == Paused:
+ 		verdict.Reason = ReasonPaused
++	case in.State == Parked:
++		verdict.Reason = ReasonParked
+ 	case in.State == Cancelling:
+ 		verdict.Reason = ReasonCancelling
+ 	case in.State == Landed || in.State == Cancelled:
+@@ -180,6 +185,9 @@ func (v Verdict) Refusal(slug, retry string) error {
+ 		} else {
+ 			wayForward = fmt.Sprintf("run `lym batten run %s` from the prime to resume the run, or `lym loom resume` in the task worktree to resume the inner run", slug)
+ 		}
++	case ReasonParked:
++		reason = fmt.Sprintf("the run is parked at %s until its dependencies land", v.ParkedAt)
++		wayForward = ParkedWayForward(slug)
+ 	case ReasonCancelling:
+ 		finish := fmt.Sprintf("`lym batten cancel %s`", slug)
+ 		if v.CancelRemove {
+@@ -195,6 +203,15 @@ func (v Verdict) Refusal(slug, retry string) error {
+ 	return fmt.Errorf("run %q cannot act: %s; way forward: %s", slug, reason, wayForward)
+ }
+ 
++// ParkedWayForward words the way forward of a parked run of slug.
++// The owner machine's dobby resumes the run once its dependencies land;
++// a goto moves it at once and clears its park mark, and a cancel ends it.
++func ParkedWayForward(slug string) string {
++	return fmt.Sprintf("wait for the owner machine's dobby to resume it once its dependencies land, "+
++		"or run `lym loom goto --to <row>` in the task worktree to move it, then `lym loom resume`, "+
++		"or run `lym batten cancel %s` to cancel it", slug)
++}
++
+ // codeTipRefusal words the reason and the way forward of a code-tip wait.
+ // With no pair of the run on this machine, the transition may come from a records branch origin has deleted.
+ // This machine kept that branch's fetched ref, so the way forward fetches origin's records before any push.
+@@ -250,6 +267,8 @@ type Aside struct {
+ 	ShedPause bool
+ 	// PushOwed drops the owed push: Inputs.PushOwed, its error, its worktree and its way forward.
+ 	PushOwed bool
++	// Park reads a parked run as not parked.
++	Park bool
+ }
+ 
+ // Judge derives the run's state from r and decides over it, with what aside names cleared first.
+@@ -276,6 +295,9 @@ func Judge(r Records, in Inputs, aside Aside) (Reading, Verdict) {
+ 		in.PushOwedWorktree = ""
+ 		in.PushOwedWayForward = ""
+ 	}
++	if aside.Park {
++		r.ParkedAt = ""
++	}
+ 	reading := Derive(r)
+ 	in.State = reading.State
+ 	verdict := Act(in)
+@@ -284,5 +306,6 @@ func Judge(r Records, in Inputs, aside Aside) (Reading, Verdict) {
+ 		verdict.CancelRemove = r.Batten.Cancel.Remove
+ 	}
+ 	verdict.PausedByIntent = reading.State == Paused && r.BattenFound && r.Batten.PauseIntent != nil
++	verdict.ParkedAt = r.ParkedAt
+ 	return reading, verdict
+ }
+diff --git a/internal/runfsm/act_test.go b/internal/runfsm/act_test.go
+index b0d5e6737..a333778fa 100644
+--- a/internal/runfsm/act_test.go
++++ b/internal/runfsm/act_test.go
+@@ -53,6 +53,10 @@ func TestAct(t *testing.T) {
+ 		cancelKeep   = "run \"slug\" cannot act: a cancel started on machine neve has not finished; way forward: run `lym batten cancel slug` on machine neve to finish it"
+ 		cancelRemove = "run \"slug\" cannot act: a cancel started on machine neve has not finished; way forward: run `lym batten cancel slug --remove` on machine neve to finish it"
+ 		cancelled    = "run \"slug\" cannot act: the run was cancelled; way forward: run `lym batten cancel slug --remove`, which removes its record and pair, before a fresh run"
++		parked       = "run \"slug\" cannot act: the run is parked at Ahead-Await until its dependencies land; " +
++			"way forward: wait for the owner machine's dobby to resume it once its dependencies land, " +
++			"or run `lym loom goto --to <row>` in the task worktree to move it, then `lym loom resume`, " +
++			"or run `lym batten cancel slug` to cancel it"
+ 	)
+ 
+ 	t.Run("Act", func(t *testing.T) {
+@@ -83,6 +87,7 @@ func TestAct(t *testing.T) {
+ 			{"UnheldLandingBeforeTheMergeActs", runfsm.Inputs{State: runfsm.Landing}, runfsm.AnswerAct, "", ""},
+ 			{"CoveringPauseWaits", runfsm.Inputs{State: runfsm.Running, PauseCovers: true}, runfsm.AnswerWait, runfsm.ReasonPauseCovers, pauseCover},
+ 			{"PausedWaits", runfsm.Inputs{State: runfsm.Paused}, runfsm.AnswerWait, runfsm.ReasonPaused, pausedShed},
++			{"CoveringPauseWaitsBeforeThePark", runfsm.Inputs{State: runfsm.Parked, PauseCovers: true}, runfsm.AnswerWait, runfsm.ReasonPauseCovers, pauseCover},
+ 			{"CancellingWaits", runfsm.Inputs{State: runfsm.Cancelling}, runfsm.AnswerWait, runfsm.ReasonCancelling, "run \"slug\" cannot act: a cancel started on machine  has not finished; way forward: run `lym batten cancel slug` on machine  to finish it"},
+ 			{"CancelledWaits", runfsm.Inputs{State: runfsm.Cancelled}, runfsm.AnswerWait, runfsm.ReasonTerminal, cancelled},
+ 			{"RunningActs", runfsm.Inputs{State: runfsm.Running}, runfsm.AnswerAct, "", ""},
+@@ -132,6 +137,8 @@ func TestAct(t *testing.T) {
+ 		finishedCancel := withBatten(shedengine.Status{State: shedengine.StateRunning, Cancel: &shedengine.CancelIntent{Machine: "neve", Finish: &shedengine.CancelFinish{EndedAt: "2026-11-15T09:05:00Z"}}})
+ 		pausedByIntent := withBatten(shedengine.Status{State: shedengine.StateRunning, PauseIntent: &shedengine.PauseIntent{By: "orch"}})
+ 		pausedByShed := withBatten(shedengine.Status{State: shedengine.StatePaused})
++		parkedRun := runfsm.Records{BattenFound: true, BattenStarted: true, Batten: shedengine.Status{State: shedengine.StateRunning},
++			ChildFound: true, Child: shedengine.Status{State: shedengine.StateRunning}, ParkedAt: "Ahead-Await"}
+ 		tests := []struct {
+ 			name       string
+ 			records    runfsm.Records
+@@ -155,6 +162,9 @@ func TestAct(t *testing.T) {
+ 			{"UnfinishedCancelAsideKeepsAFinishedCancel", finishedCancel, runfsm.Inputs{}, runfsm.Aside{UnfinishedCancel: true}, runfsm.Cancelled, runfsm.AnswerWait, cancelled},
+ 			{"HoldAsideDropsTheHold", running, runfsm.Inputs{Held: true}, runfsm.Aside{Hold: true}, runfsm.Running, runfsm.AnswerAct, ""},
+ 			{"PushOwedAsideDropsTheOwedPush", running, runfsm.Inputs{PushOwed: true, PushOwedError: "refused", PushOwedWorktree: "/wt/slug"}, runfsm.Aside{PushOwed: true}, runfsm.Running, runfsm.AnswerAct, ""},
++			{"ParkedWaitsNamingItsRowAndWayForward", parkedRun, runfsm.Inputs{}, runfsm.Aside{}, runfsm.Parked, runfsm.AnswerWait, parked},
++			{"ShedPauseAsideKeepsThePark", parkedRun, runfsm.Inputs{}, runfsm.Aside{ShedPause: true}, runfsm.Parked, runfsm.AnswerWait, parked},
++			{"ParkAsideReadsItAsNotParked", parkedRun, runfsm.Inputs{}, runfsm.Aside{Park: true}, runfsm.Running, runfsm.AnswerAct, ""},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/runfsm/doc.go b/internal/runfsm/doc.go
+index 46f9d2d62..193d8ff08 100644
+--- a/internal/runfsm/doc.go
++++ b/internal/runfsm/doc.go
+@@ -7,6 +7,8 @@
+ // Verdict.Refusal words the wait or hand-over with its way forward.
+ // Judge runs both over one set of inputs, with the states a verb sets aside cleared first.
+ // The owed push and the code-tip wait are inputs the reader fills from tracked records and failed-push records.
++// A run whose committed plan-ahead record holds a park mark reads Parked while its shed state stays running.
++// Only a verb that resolves the park itself sets it aside.
+ //
+ // The board's "<state> · <row>" text is a display of the state: TransitionState maps one status transition to it.
+ package runfsm
+diff --git a/internal/runfsm/state.go b/internal/runfsm/state.go
+index 3389a5465..a68bd6650 100644
+--- a/internal/runfsm/state.go
++++ b/internal/runfsm/state.go
+@@ -17,6 +17,9 @@ const (
+ 	Cancelling State = "cancelling"
+ 	// Paused is a run held by a pause intent or a shed pause.
+ 	Paused State = "paused"
++	// Parked is a run whose committed plan-ahead record holds a park mark: it waits at its row for its dependencies to land.
++	// Its shed state stays running, so it never reads as running.
++	Parked State = "parked"
+ 	// Halted is a run whose inner run is blocked, failed or awaiting its parent.
+ 	Halted State = "halted"
+ 	// Landing is a run at or past its landing row.
+@@ -52,6 +55,8 @@ type Records struct {
+ 	ChildFound bool
+ 	// ChildLanding is true when the child is at Finalize or past it, or batten is at Land or later.
+ 	ChildLanding bool
++	// ParkedAt is the park mark of the run's committed plan-ahead record: the row it parked at, empty when it is not parked.
++	ParkedAt string
+ }
+ 
+ // Reading is the result of deriving a run's state.
+@@ -84,6 +89,7 @@ var order = []struct {
+ 		batten := r.BattenFound && (r.Batten.PauseIntent != nil || r.Batten.State == shedengine.StatePaused)
+ 		return batten || (r.ChildFound && r.Child.State == shedengine.StatePaused)
+ 	}},
++	{Parked, func(r Records) bool { return r.ParkedAt != "" }},
+ 	{Halted, func(r Records) bool {
+ 		if !r.ChildFound {
+ 			return false
+diff --git a/internal/runfsm/state_test.go b/internal/runfsm/state_test.go
+index 20591ccee..741a8d6d6 100644
+--- a/internal/runfsm/state_test.go
++++ b/internal/runfsm/state_test.go
+@@ -56,6 +56,11 @@ func TestDerive(t *testing.T) {
+ 		{"LandingOverRunning", runfsm.Records{BattenFound: true, BattenStarted: true, ChildLanding: true}, runfsm.Landing, false},
+ 		{"RunningOverStarting", runfsm.Records{BattenFound: true, BattenStarted: true}, runfsm.Running, false},
+ 		{"QueuedOverNoRun", runfsm.Records{Released: true}, runfsm.Queued, false},
++		{"ParkedOverRunning", runfsm.Records{BattenFound: true, BattenStarted: true, ChildFound: true, Child: child(shedengine.StateRunning), ParkedAt: "Ahead-Await"}, runfsm.Parked, false},
++		{"ParkedOverLanding", runfsm.Records{BattenFound: true, BattenStarted: true, ChildLanding: true, ParkedAt: "Ahead-Await"}, runfsm.Parked, false},
++		{"ParkedOverHalted", runfsm.Records{BattenFound: true, ChildFound: true, Child: child(shedengine.StateBlocked), ParkedAt: "Ahead-Await"}, runfsm.Parked, false},
++		{"PausedOverParked", runfsm.Records{BattenFound: true, BattenStarted: true, Batten: battenWith(shedengine.StateRunning, nil, pauseIntent), ParkedAt: "Ahead-Await"}, runfsm.Paused, false},
++		{"CancellingOverParked", runfsm.Records{BattenFound: true, BattenStarted: true, Batten: battenWith(shedengine.StateRunning, unfinished, nil), ParkedAt: "Ahead-Await"}, runfsm.Cancelling, false},
+ 
+ 		{"CancelledRecordWithTaskBranchGoneReadsQueued", runfsm.Records{Released: true, BattenFound: true, Batten: battenWith(shedengine.StateCancelled, finishedRemove, nil)}, runfsm.Queued, false},
+ 		{"CancelledRecordWithTaskBranchOnOriginReadsCancelled", runfsm.Records{Released: true, BattenFound: true, TaskBranchOnOrigin: true, Batten: battenWith(shedengine.StateCancelled, finishedKeep, nil)}, runfsm.Cancelled, true},
+diff --git a/internal/shedengine/doc.go b/internal/shedengine/doc.go
+index 94638b23f..40adb0ac7 100644
+--- a/internal/shedengine/doc.go
++++ b/internal/shedengine/doc.go
+@@ -34,8 +34,8 @@
+ // No producer returns that outcome.
+ // The entry leaves the run paused, so the next Run reads as an ordinary resume,
+ // and it sets no episode boundary.
+-// Goto refuses a running run.
+-// It does so because the run lock is free between a step-driven driver's steps;
++// Goto refuses a running run unless the recipe's GotoRequest.AdmitRunning admits it, asked under the run lock.
++// It refuses because the run lock is free between a step-driven driver's steps;
+ // and nothing else tells a live driver from a crashed one.
+ // A target is admitted when it sits at or before the reference row in the producer list;
+ // an awaiting run admits only rows strictly before it, since moving onto or past a hand-off would bypass it.
+@@ -44,6 +44,8 @@
+ // a nil guard admits every target.
+ // GotoRequest.Admitted and RelaunchRequest.Admitted are the recipe's optional hook.
+ // It is called with the target once a move is written, still under the run lock.
++// GotoRequest.AdmitRunning is the recipe's optional admission of a running run.
++// What it holds to keep that run movable is released once Goto is done.
+ //
+ // Relaunch is the status write a driver's re-launch performs.
+ // Under the run lock it refuses a missing file, a done run and a running run.
+diff --git a/internal/shedengine/goto.go b/internal/shedengine/goto.go
+index 4d9564f42..c342cd129 100644
+--- a/internal/shedengine/goto.go
++++ b/internal/shedengine/goto.go
+@@ -58,13 +58,20 @@ type GotoRequest struct {
+ 	// Guard is the recipe's check of a target, run after the engine's own checks and before anything is written.
+ 	// A nil Guard admits every target.
+ 	Guard GotoGuard
++	// AdmitRunning is the recipe's admission of a running run, asked under the run lock before the running refusal.
++	// It reports whether the run, though running, is one a goto may move; a run it does not admit is refused as running.
++	// A non-nil release lets go of what the admission holds so the run stays movable.
++	// It is called once Goto is done, after a written move and Admitted, or after a refusal.
++	// A non-nil error means it could not decide, which refuses too.
++	// A nil AdmitRunning admits no running run.
++	AdmitRunning func() (admit bool, release func(), err error)
+ 	// Admitted is called with Target once the move is written, still under the run lock.
+ 	// An error it returns comes back as the call's error with the move already written.
+ 	// A nil Admitted calls nothing.
+ 	Admitted func(target string) error
+ }
+ 
+-// Goto moves a halted run onto the Target row and leaves it paused.
++// Goto moves a halted run, or a running run the recipe's AdmitRunning admits, onto the Target row and leaves it paused.
+ // It writes paused and never running, since a running run with the lock free would read as a crashed driver.
+ // The next step resumes through the ordinary resume write.
+ // The appended history entry carries the OutcomeGoto outcome, which leaves every row's spent bounce budget as it was.
+@@ -115,7 +122,20 @@ func Goto(req GotoRequest) (Status, error) {
+ 	}
+ 
+ 	if st.State == StateRunning {
+-		return Status{}, fmt.Errorf("shedengine: goto moves only a halted run, and this run is running; way forward: %q then %s leaves the run paused at its next producer boundary, then re-run goto", pauseCommandFor(req.PauseWayForward, req.RunID, st.CurrentProducer), runVerb("step", req.RunID))
++		admitted := false
++		if req.AdmitRunning != nil {
++			var release func()
++			admitted, release, err = req.AdmitRunning()
++			if release != nil {
++				defer release()
++			}
++			if err != nil {
++				return Status{}, fmt.Errorf("shedengine: whether goto may move this running run could not be checked: %w; way forward: re-run goto as %s", err, gotoCommand(req.RunID, req.Target))
++			}
++		}
++		if !admitted {
++			return Status{}, fmt.Errorf("shedengine: goto moves only a halted run, and this run is running; way forward: %q then %s leaves the run paused at its next producer boundary, then re-run goto", pauseCommandFor(req.PauseWayForward, req.RunID, st.CurrentProducer), runVerb("step", req.RunID))
++		}
+ 	}
+ 	if err := CheckGotoTarget(req.Producers, st, req.Target, req.RunID); err != nil {
+ 		return Status{}, err
+diff --git a/internal/shedengine/goto_test.go b/internal/shedengine/goto_test.go
+index ae590c661..dd0aee823 100644
+--- a/internal/shedengine/goto_test.go
++++ b/internal/shedengine/goto_test.go
+@@ -555,6 +555,67 @@ func TestGoto_RunningRunRefusedUntilPaused(t *testing.T) {
+ 	if _, err := Goto(gotoRequest(shed, "Webster")); err != nil {
+ 		t.Errorf("Goto --to Webster once paused = %v; want nil", err)
+ 	}
++
++	admitTests := []struct {
++		name         string
++		admit        bool
++		admitErr     error
++		wantErr      []string
++		wantAdmitted int
++	}{
++		{name: "an admitted running run is moved and left paused", admit: true, wantAdmitted: 1},
++		{name: "a running run the admission declines keeps the running refusal", wantErr: []string{"goto moves only a halted run, and this run is running", "lym shed pause --after Describe"}},
++		{name: "an admission that cannot decide refuses", admitErr: errors.New("lock probe failed"), wantErr: []string{"whether goto may move this running run could not be checked", "lock probe failed", "way forward: re-run goto as"}},
++	}
++	for _, tt := range admitTests {
++		t.Run("AdmitRunning_"+tt.name, func(t *testing.T) {
++			shed := tailShed(t, "Describe", StateRunning, nil)
++			before := readStatus(t, shed.StatusPath, shed.StatusLockPath)
++			admitted, released := 0, 0
++			req := gotoRequest(shed, "Webster")
++			req.AdmitRunning = func() (bool, func(), error) {
++				return tt.admit, func() { released++ }, tt.admitErr
++			}
++			req.Admitted = func(target string) error {
++				admitted++
++				if released != 0 {
++					t.Error("release ran before Admitted; want what the admission holds kept until the move is done")
++				}
++				if target != "Webster" {
++					t.Errorf("Admitted target = %q; want Webster", target)
++				}
++				return nil
++			}
++			got, err := Goto(req)
++			if admitted != tt.wantAdmitted {
++				t.Errorf("Admitted called %d times; want %d", admitted, tt.wantAdmitted)
++			}
++			if released != 1 {
++				t.Errorf("release ran %d times; want 1, whether the goto moved the run or refused", released)
++			}
++			after := readStatus(t, shed.StatusPath, shed.StatusLockPath)
++			if tt.wantErr != nil {
++				if err == nil {
++					t.Fatal("Goto(...) = nil error; want a refusal")
++				}
++				for _, want := range tt.wantErr {
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("error %q does not contain %q", err, want)
++					}
++				}
++				if !reflect.DeepEqual(before, after) {
++					t.Errorf("status file changed on a refusal: %+v -> %+v", before, after)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("Goto(...) = _, %v; want nil error", err)
++			}
++			if got.CurrentProducer != "Webster" || after.CurrentProducer != "Webster" || after.State != StatePaused {
++				t.Errorf("CurrentProducer, persisted State = %q, %q; want Webster, paused", got.CurrentProducer, after.State)
++			}
++		})
++	}
+ }
+ 
+ // TestGoto_BlockedRunAdmitsOnlyEarlierRows pins which rows a blocked run's goto refuses and admits, relative to the row it is blocked at: forward rows are refused, the row itself, an earlier row and an offshoot's partner are admitted.
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index 02cfc5979..aac63a544 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -128,6 +128,11 @@ const StartNotParkedKind = "driver_not_parked"
+ // A caller that retries the refusal itself, on a probe of its own, passes it so its tick never blocks on the wait.
+ const NoWaitFlag = "no-wait"
+ 
++// ResumeParkedFlag is the hidden flag that marks the dobby's resume pass of a parked run.
++// `lym batten run` and `lym loom start` take it.
++// It sets the park aside in the act check, and each verb refuses it for a run the parent's dobby does not drive.
++const ResumeParkedFlag = "resume-parked"
++
+ // StartDriverBusyKind is the envelope "kind" of the `lym loom start` and `lym loom resume` refusal.
+ // It is for a parked driver whose pane would not take the resume line:
+ // shuttle held the send on a draft, an active operator or another busy reading.
+diff --git a/internal/shedverbs/doc.go b/internal/shedverbs/doc.go
+index 1f8ca2238..4f55af0c1 100644
+--- a/internal/shedverbs/doc.go
++++ b/internal/shedverbs/doc.go
+@@ -16,6 +16,7 @@
+ // status's idle_gaps name every stretch of the history of at least idleGapFloor in which no step ran.
+ // Spec.GotoGuard checks a goto target, and nil admits every target.
+ // Spec.GotoAdmitted is called with the target once a goto is written, and nil calls nothing.
++// Spec.GotoAdmitRunning admits a running run a goto may move, and nil admits none.
+ // Spec.HandBack marks a blocked stop that goes to the orch, which keeps the package recipe-generic;
+ // the loop's stop envelope and lym shed status report its answer as hand_back.
+ //
+diff --git a/internal/shedverbs/goto.go b/internal/shedverbs/goto.go
+index e62cee576..57295d43f 100644
+--- a/internal/shedverbs/goto.go
++++ b/internal/shedverbs/goto.go
+@@ -17,7 +17,7 @@ import (
+ // RunGoto is the body of `goto` once the target is known, the entry an in-process driver calls and the cobra verb runs.
+ // It runs the PreGoto hook and makes the status-lock directory when the spec asks.
+ // It then moves the run onto target through shedengine.Goto over the spec's paths.
+-// It passes the spec's told GotoGuard and GotoAdmitted.
++// It passes the spec's told GotoGuard, GotoAdmitRunning and GotoAdmitted.
+ // by is the caller label recorded on the goto entry; the empty string records none.
+ // It returns the moved status, or the first error, which wraps shedengine.ErrShedBusy when another holder has the run.
+ func RunGoto(ctx context.Context, spec *Spec, target, by string) (shedengine.Status, error) {
+@@ -45,6 +45,7 @@ func RunGoto(ctx context.Context, spec *Spec, target, by string) (shedengine.Sta
+ 		MissingStatusWayForward: spec.MissingStatusWayForward,
+ 		PauseWayForward:         spec.PauseWayForward,
+ 		Guard:                   spec.GotoGuard,
++		AdmitRunning:            spec.GotoAdmitRunning,
+ 		Admitted:                spec.GotoAdmitted,
+ 	})
+ }
+diff --git a/internal/shedverbs/spec.go b/internal/shedverbs/spec.go
+index e03b24538..498b2cf36 100644
+--- a/internal/shedverbs/spec.go
++++ b/internal/shedverbs/spec.go
+@@ -229,6 +229,10 @@ type Spec struct {
+ 	// GotoGuard is the recipe's told check of a goto target, passed to every goto the verbs run.
+ 	// Nil admits every target, as a recipe that tells none always did.
+ 	GotoGuard shedengine.GotoGuard
++	// GotoAdmitRunning is the recipe's told admission of a running run a goto may move, passed to every goto the verbs run.
++	// A non-nil release it returns is called once the goto is done.
++	// Nil admits no running run, as a recipe that tells none always did.
++	GotoAdmitRunning func() (admit bool, release func(), err error)
+ 	// GotoAdmitted is the recipe's told hook called with the target once a goto is written.
+ 	// It is passed to every goto the verbs run.
+ 	// Nil calls nothing.
+diff --git a/pattern/PATTERN-run-fsm.md b/pattern/PATTERN-run-fsm.md
+index 5ebcdd4af..3a9d26e51 100644
+--- a/pattern/PATTERN-run-fsm.md
++++ b/pattern/PATTERN-run-fsm.md
+@@ -14,6 +14,9 @@ it reads the tracked records and the machine-local facts the act rule decides ov
+ A verb that acts on a run, or a view that draws its state, takes the verdict from `runfsm.Judge`.
+ Whether a run's work is past the merge is read from the local parent branch while origin's parent lacks the work,
+ since the landing's push may still be owed.
++A run parked on a pending dependency keeps its shed state running, so it reads `Parked` from its park mark,
++which `ReadRun` reads at the committed HEAD of the pair's records checkout, or at origin's records branch tip when no pair stands here.
++Only a verb that resolves the park itself sets it aside: a goto, a cancel and the dobby's resume pass.
+ 
+ Held by `TestAct` and `TestDerive` in `internal/runfsm` and by `TestReadRun` in `internal/pairteardown`.
+ 
