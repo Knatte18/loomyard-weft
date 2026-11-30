@@ -1,37 +1,41 @@
-# Checklist wait line names the running row, not "waiting on nothing"
+# Run checklist no longer says "waiting on nothing" for an unsettled run
 
-The checklist pane's last line said "waiting on nothing" while the run was busy or halted, so a working run looked stuck.
-`checklistWaitLine` returned that line for a running run whose `Waiting` hook gave no note,
-`checklistPoll` threw the hook's error away,
-and a paused, blocked or failed run with no activity wait fell through to the same line.
+The last line of `lym loom checklist` often read `waiting on nothing` while the run was busy, so the run looked stuck.
+`checklistWaitLine` drew that text for a running run with no wait note, including when reading the wait failed,
+and for a paused run or a blocked or failed run with no wait text.
 
-## What changes
+The line now reads:
 
-The wait line in `internal/loomcli/checklist.go` now reads:
+| Run state | Wait line |
+| --- | --- |
+| running, wait recorded | `waiting <note>` (unchanged) |
+| running, no wait recorded | `running <row>, no wait recorded` |
+| running, wait read failed | `running <row>, wait unreadable: <error>` |
+| paused | `paused, waiting on a resume`, followed by `: <pause reason>` when there is one |
+| blocked or failed, with wait text | `wait <text>` (unchanged) |
+| blocked or failed, no wait text | `<state> at <row>, waiting on a resume` |
+| awaiting | unchanged |
+| done, cancelled or unreadable status | `waiting on nothing` |
 
-- a running run with a wait note: `waiting <note>`, the text `lym loom status` reports under `waiting`, as before;
-- a running run with no note: `running <row>, waiting on no gate, lock, verify or agent`;
-- a running run whose hook call failed: `running <row>, wait unreadable: <error>`, so a hook that fails in the pane but not in `lym loom status` is visible rather than silent;
-- a paused run: `paused, waiting on a resume`, followed by `: <pause reason>` when the status records one;
-- a blocked or failed run with no activity wait: `<state> at <row>, waiting on a resume`; one with a wait keeps `wait <reason>`;
-- an awaiting run: unchanged.
-
-Only a done or cancelled run, or a status that cannot be read, still says `waiting on nothing`.
-`checklistInput` gains `waitErr` to carry the hook's error into the frame.
-The `checklist` verb's help text says what the wait line shows for a running run.
+The `checklist` help text describes the new forms.
 
 ## Design decisions
 
-- The fallback names the current row and says which waits it checked, rather than guessing at more detail:
-  the status file records only the row name as the run's activity, and the hook already covers every wait `lym loom status` knows of.
-- A paused, blocked or failed run waits on a resume, so it no longer reads as idle either.
+- `no wait recorded` claims neither that the run is idle nor that no agent is working.
+  An agent working its turn, or running tests of its own, records no wait, so the line cannot say what the row is doing beyond its name.
+- A failed wait read was dropped silently and is now drawn on the line.
+  The error's whitespace is collapsed, because a decode error can span lines and the wait line is one line of the frame.
 
-## Tests
+## To check
 
-`TestRenderChecklist` expects the new line in every running, paused, blocked and failed row,
-and adds rows for a failed hook read and a paused run with a reason.
-`TestChecklistPoll_WaitLineKeepsTheNoteText` adds a row in which the hook fails.
-These rows fail on the old code, which printed `waiting on nothing` for each of them.
+- The cause of the observed case is not traced.
+  A Finalize run's checklist (`checklistPoll` in `internal/loomcli/checklist.go`) showed `waiting on nothing`
+  while `lym loom status` reported `Finalize: verify running 30s`.
+  Both read the wait through `reviewWaitingFor`, and no difference in their inputs was found.
+  The pane did not log the hook's result, so it is unknown whether it got an error or an empty note.
+  This change does not show that the case is fixed: an empty note would now read `running Finalize, no wait recorded`,
+  and an error would read `running Finalize, wait unreadable: <error>`.
+- The new lines have not been watched in a live pane during a run.
 
 ## Merge danger
 
