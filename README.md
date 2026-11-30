@@ -199,7 +199,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Dobby sits idle up to 30 s between every two passes of a run** | [`dobby-idle-between-passes`](design-dobby-idle-between-passes.md) | darn · light | PR-Review | neve | 1h<br>58m | dobby |
+| T2 | **Dobby sits idle up to 30 s between every two passes of a run** | [`dobby-idle-between-passes`](design-dobby-idle-between-passes.md) | darn · light | landing · Finalize | neve | 1h<br>58m | dobby |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 13h<br>11h |  |
 
 ### Research (2)
