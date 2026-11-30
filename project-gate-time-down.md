@@ -1,6 +1,6 @@
 # P1 Cut gate, test and verify time
 
-Rendered 2026-11-30 18:44 UTC; every age below is as of then.
+Rendered 2026-11-30 18:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-time-down`](design-gate-time-down.md) · Age 1h · Owner `neve`
@@ -21,24 +21,24 @@ Each finding is its own note in this project; the operator promotes and releases
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Give tier0 its test result cache back**<br>• Each tier gets its own go test arguments and tier0 drops -count=1, so unchanged packages stop relinking and rerunning | [`tier-result-cache-back`](design-tier-result-cache-back.md) | darn · solid | Darn-Write | neve | 1h<br>49m | gate, testkit |
+| T6 | **Give tier0 its test result cache back**<br>• Each tier gets its own go test arguments and tier0 drops -count=1, so unchanged packages stop relinking and rerunning | [`tier-result-cache-back`](design-tier-result-cache-back.md) | darn · solid | Darn-Write | neve | 1h<br>50m | gate, testkit |
+| T11 | **Profile the CPU the hub services use**<br>• The hub services took 12 % of busy CPU; lym loom step ran at a full CPU for 50 s | [`hub-services-cpu-profile`](design-hub-services-cpu-profile.md) | darn · docs | starting · Worktree-Create | neve | 1h<br>50m | loom, dobby, creel |
 
-## Ready (2)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Profile the CPU the hub services use**<br>• The hub services took 12 % of busy CPU; lym loom step ran at a full CPU for 50 s | [`hub-services-cpu-profile`](design-hub-services-cpu-profile.md) | darn · docs |  | 1 | 1h<br>49m | loom, dobby, creel |
-| T12 | **Replace waits in the slow tier2 smoke tests**<br>• Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2 | [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md) | darn · light |  | 2 | 1h<br>49m | testkit, reed |
+| T12 | **Replace waits in the slow tier2 smoke tests**<br>• Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2 | [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md) | darn · light |  | 1 | 1h<br>50m | testkit, reed |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Link each test binary once per gate call**<br>• 24 % of package launches repeat a package another tier of the same call already linked | [`one-link-per-gate-call`](design-one-link-per-gate-call.md) | darn · solid | T6 |  | 1h<br>49m | gate |
+| T13 | **Link each test binary once per gate call**<br>• 24 % of package launches repeat a package another tier of the same call already linked | [`one-link-per-gate-call`](design-one-link-per-gate-call.md) | darn · solid | T6 |  | 1h<br>50m | gate |
 
 ## Layer B (1)
 
@@ -50,7 +50,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T28<br>T8<br>T12 |  | 1d<br>49m | gate, fabric, loom |
+| T10 | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T28<br>T8<br>T12 |  | 1d<br>50m | gate, fabric, loom |
 
 ## Enhancements (1)
 
