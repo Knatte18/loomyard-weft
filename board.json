@@ -1443,7 +1443,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe run checklist's last line often reads \"waiting on nothing\" while the run is busy, so the run looks stuck (operator, 2026-11-30).\nExample: `decision-add-no-push-wait` in Finalize showed \"waiting on nothing\" while `lym loom status` gave\n`waiting: \"Finalize: verify running 30s (lym gate test --wait --gate finalize)\"`.\n\n`checklistWaitLine` in `internal/loomcli/checklist.go` returns `checklistWaitNothing` for a running run whose `waitNote` is empty,\nand for every state but running, awaiting, blocked and failed.\nThe `waitNote` it reads for a running run is not the `waiting` text `lym loom status` prints, though its doc comment says it is.\n\n## Operator decision (2026-11-30)\n\nThe line must never say \"waiting on nothing\" while the run waits on something; it is misleading.\n\n## Idea\n\n- For a running run, show what `lym loom status` shows under `waiting`: the gate and how long it has run, the agent the row waits on, and so on.\n- Say \"waiting on nothing\" only when the run is truly idle; else name the current row and what it does.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-11-30T06:47:56Z",
       "revised": "2026-11-30T06:49:33Z",
       "released": "2026-11-30T06:49:33Z",
@@ -1465,7 +1465,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe README's task tables, from `board-readme-views` (`62f846495`), have both an After column and a Queue column.\nFor a task waiting on open dependencies, Queue reads `after T18, T22`, the same entries After already lists (operator, 2026-11-30).\nThe queue number counts only dependencies: a released task an adopt hold holds keeps its number,\nthough the dobby treats it as held (`heldByEntry`, `internal/dobbyengine/starts.go`).\n\n## Operator decision (2026-11-30)\n\nA queue position is a number. The Queue cell holds the task's start number and nothing else.\n\n## Change\n\n- A released task the dobby would start gets its number in start order.\n- A task waiting on dependencies, or held, gets an empty Queue cell; After already says what it waits for.\n- A released task with an adopt hold counts as held in the start-order count (`startOrder`, `internal/boardengine/render.go`),\n  read through boardengine's `Owners.HoldOf` over the owners the render already loads, so it gets no number.\n  A pause entry and another machine's ownership stay outside the render.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-11-29T14:29:09Z",
       "released": "2026-11-30T06:49:34Z",
       "profile": "light"
