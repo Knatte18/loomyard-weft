@@ -1155,7 +1155,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nWeaver is already selectable: `internal/shedrecipe/entries_implementer.go` accepts `webster` and `weaver` for `tapestry.implementer`,\nso `lym config tapestry --set implementer=weaver` switches a hub's tapestry runs to Weaver.\nThe template comment in `internal/loomengine/tapestry.yaml` still reads \"webster, the only value\", which hid this.\n\n## Idea\n\nCorrect the comment to name both values and what each does, and state whether a task can choose its implementer through `run_settings`.\n",
-      "status": "running · Record-Write",
+      "status": "running · Darn-Write",
       "created": "2026-11-30T10:08:50Z",
       "revised": "2026-11-30T10:20:18Z",
       "released": "2026-11-30T10:20:19Z",
