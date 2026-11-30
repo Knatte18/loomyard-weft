@@ -49,3 +49,16 @@ Reads:
 - `internal/shuttleengine/claudeengine/claudeengine.go` lines 125-315: Claude Prepare, up to the manifest write and the returned launch
 - `internal/shuttleengine/codexengine/fixture_test.go`: newRepoFixture, addWorktree, writeCodexConfig, newEngine
 - `internal/shuttleengine/claudeengine/prepare_test.go` lines 69-105: engineWithAnchor and engineWith
+
+## Batch 05-engines-with-seams, attempt 1
+
+shuttleengines.LaunchSeams{RunHook, SandboxProbe} and NewWithSeams(cfg, dirs, seams) exist; a nil RunHook is claudeengine.RunPluginHook.
+Card 8 deletes the testOnlyCodeAllowed entry internal/shuttleengines.NewWithSeams: New calls build itself, so NewWithSeams has no caller.
+A plugin context reaches a Codex launch in a fixture only with the plugin listed in installed_plugins.json and claude's session_scope disabled.
+Only the card package's tier0 tests ran; the cmd/lym guards, dependent packages, tier1 and tier2 did not.
+
+Reads:
+- `internal/shuttleengines/shuttleengines.go` lines 17-165: LaunchSeams, the registry's constructors, New, NewWithSeams, build
+- `internal/shuttleengines/codexlaunch_test.go` lines 16-116: writeFixtureFiles, newCodexLaunchFixture and the seamed Codex launch test
+- `internal/shuttleengine/codexengine/codexengine.go` lines 53-86: codexengine.Seams and NewFromConfig
+- `cmd/lym/testonlycode_linux_test.go` lines 41-64: testOnlyCodeAllowed

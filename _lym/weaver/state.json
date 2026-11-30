@@ -392,6 +392,31 @@
       "cardShas": [
         "10a8a2daf52f82c8c62af008de1d3f58e54024c9"
       ]
+    },
+    "5": {
+      "slug": "engines-with-seams",
+      "cards": [
+        "05-engines-with-seams"
+      ],
+      "cardHashes": {
+        "05-engines-with-seams": "b1e3b8b9baa2add27485f7276804b19b8c81c3917a01ecdbd75b4242c35baa65"
+      },
+      "startSha": "10a8a2daf52f82c8c62af008de1d3f58e54024c9",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T15:38:14Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-engines-with-seams",
+        "status": "done",
+        "head_sha": "df0e5b1fac22dab5fc611dc9c92b66ee51885c28",
+        "deviations": [
+          "internal/shuttleengines/shuttleengines.go"
+        ]
+      },
+      "cardShas": [
+        "df0e5b1fac22dab5fc611dc9c92b66ee51885c28"
+      ]
     }
   },
   "attempts": [
@@ -424,12 +449,23 @@
       "strandName": "ly:weaver-bench-quality-b1:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T15:31:42Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-quality-b1/_lym/weaver/reports/05-engines-with-seams-a1.yaml",
+      "strandGuid": "e3c8029f70eae336b59425c874f4a985",
+      "strandName": "ly:weaver-bench-quality-b1:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T15:38:14Z"
     }
   ],
   "batchEnds": {
     "1": "22d58418bce59ab0bee97eabe90218b0c70bc68a",
     "2": "1d5a2ae5be06b9793089c03c84516f697e08494f",
-    "3": "10a8a2daf52f82c8c62af008de1d3f58e54024c9"
+    "3": "10a8a2daf52f82c8c62af008de1d3f58e54024c9",
+    "5": "df0e5b1fac22dab5fc611dc9c92b66ee51885c28"
   },
-  "lastEnd": "10a8a2daf52f82c8c62af008de1d3f58e54024c9"
+  "lastEnd": "df0e5b1fac22dab5fc611dc9c92b66ee51885c28"
 }
