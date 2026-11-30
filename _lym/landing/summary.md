@@ -1,46 +1,57 @@
 # Board README: the Queue cell holds only a start number
 
 The task tables in the board README and the project files show a Queue column beside the After column.
-A task waiting on open dependencies read `after T18, T22` in its Queue cell, repeating the entries its After cell already lists.
-A released task that an adopt hold holds still got a start number, although the dobby does not start a held task.
+A task waiting on open dependencies read `after T18, T22` in its Queue cell, repeating the entries its After cell lists.
+An adopt hold holds every released task of the board, apart from an adopt-fix hold's own fix task.
+Those held tasks still got start numbers, although the dobby does not start a held task.
+The cause of the second: `startOrder` counted only pending dependencies and the open front task,
+and the render was never handed the board's adopt holds.
 
 ## What changes
 
 **Queue cell** (`internal/boardengine/render.go`).
 The cell holds a released task's start number within its parent and nothing else.
-A task with no start number gets an empty cell:
-one a pending dependency holds, one an adopt hold holds, and one its parent's open front task holds.
+A task with no start number gets an empty cell,
+including one held by a pending dependency, an adopt hold or its parent's open front task.
 The After column still names the dependencies a task waits for.
 
 **Adopt holds in the start order.**
-`startOrder` now skips a released task that one of the board's adopt holds holds, judged through `Owners.HoldOf`.
-It numbers the remaining tasks as before, so a held task takes no number and the tasks behind it move up.
-An adopt-fix hold still lets its own fix task through, as `HoldOf` defines.
+`startOrder` now skips each released task that the board's adopt holds hold, judged through `Owners.HoldOf`.
+Under an adopt hold no released task gets a number.
+Under an adopt-fix hold only its fix task can get one.
 
 **Render signatures.**
-`Render` and `RenderToDisk` take the board's holds after the prime owner,
-and every board write passes the store's holds: the write critical section, the replay, and the owner, hold and registry writes.
-`renderOwnerWrite` takes the store, since all its callers held one.
-The start order is now computed only in `renderFiles`, since the view projection never read it.
+`Render` and `RenderToDisk` take the board's holds after the prime owner, and every board write passes the store's holds.
+`renderOwnerWrite` takes the store instead of the store's tasks and prime owner.
+The start order is now computed only for the board files, since the view projection does not read it.
 The `startHolds` map and the `after` prefix are gone.
 
-The package doc's release-queue section states the new cell contents.
+The package doc and `docs/overview.md` state the new cell contents.
 
 ## Design decisions
 
-- A pause entry and another machine's ownership still take no number away, because the render reads neither.
-- `Owners.HoldOf` is called over an `Owners` that carries only the holds.
-  The render's own `Owners`, built from the entries for the Owner column, records no holds,
-  so passing the holds separately keeps the owner lookup unchanged.
+- A pause entry and another machine's ownership take no number away, because the render reads neither.
+- `Owners.HoldOf` is called on an `Owners` that carries only the holds.
+  The render's own owner lookup, built from the entries for the Owner column, is unchanged.
 
 ## Tests
 
-The package's tests and benchmark only gain a `nil` holds argument.
-The Queue column is read only by people, so no test pins its contents.
+`TestStartPlaces` pins the start places under no hold, an adopt hold, an adopt-fix hold and a pending dependency,
+through a test-only seam, `StartPlaces`.
+It also checks that the README `RenderToDisk` writes differs under an adopt hold.
+No test pins the Queue column's layout, which only people read.
+The other tests and the benchmark gain a `nil` holds argument.
 
 ## To check by hand
 
-- Render a board with a task an adopt hold holds and read the Queue column: that task's cell is empty and the next task takes its number.
+- The `Root-Cause:` trailer for the bug fix was added, on a commit separate from the main change:
+  confirm that it names the cause given above.
+- The Queue cell description in `docs/overview.md` was updated:
+  confirm that its board paragraph says the cell holds a start number only, and is empty for a held task.
+- A test for adopt holds in the start order was added, `TestStartPlaces` in `internal/boardengine/render_test.go`:
+  confirm that it covers what `startOrder` in `internal/boardengine/render.go` does with them.
+- Render a board with an adopt-fix hold and read the Queue column:
+  only the fix task can be numbered, and the other released tasks have empty cells.
 - A task waiting on a dependency shows an empty Queue cell and its dependency in After.
 
 ## Merge danger
