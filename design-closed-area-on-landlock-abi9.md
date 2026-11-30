@@ -5,7 +5,8 @@
 ## Operator decision (2026-11-30)
 
 The closed area is built on Landlock ABI 9, whose `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` restricts connects to pathname UNIX sockets by path, instead of the seccomp user-notification connect filter the records of `area-seccomp-core` and `area-creel-identity` build on ABI 8.
-Every machine that runs an area needs a kernel with ABI 9; the operator takes that requirement to IT for OSL-1046.
+Every machine that runs an area needs a kernel with ABI 9.
+No seccomp fallback for ABI 8 kernels is designed or built: the operator does not expect OSL-1046 to get an ABI 9 kernel in a time that matters, so the area targets machines that have one.
 Cross-hub creel to trusted hubs only, as today, and the Slack relay across machines stay required.
 
 ## Study
@@ -18,7 +19,6 @@ It is judged from the records and the kernel source, not measured: the probe's A
 - The supervisor's connect decision, creel's move to `SCM_CREDENTIALS` and the AppArmor fallback fall away, so `area-apparmor-barrier` has nothing left to build.
 - Grants are fixed when the area starts, which other hubs' creel sockets do not fit: each needs a directory holding only that socket, and a hub added or newly trusted later is reachable only after the area restarts.
 - The inside test loses its seccomp half. The design must decide whether to keep a static `clone3` filter or change the test.
-- Open for the operator and IT: an OEM kernel against the later HWE kernel on OSL-1046, and Cortex XDR's support for either.
 
 ## Idea
 
