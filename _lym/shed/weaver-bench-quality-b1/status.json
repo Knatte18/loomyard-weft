@@ -1,15 +1,22 @@
 {
-  "current_producer": "Motif",
+  "current_producer": "Discussion-Write",
   "state": "running",
   "error": "",
-  "entered_row": "Motif",
   "pause_requested": false,
   "activity": {
-    "now": "Motif",
-    "last": "",
+    "now": "Discussion-Write",
+    "last": "Motif → done",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Motif",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-11-30T12:55:53Z",
+      "started_at": "2026-11-30T12:55:53Z"
+    }
+  ],
   "product": {
     "slug": "weaver-bench-quality-b1",
     "parent": "weaver-bench-quality-review",
