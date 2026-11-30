@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "Restart path: trace `openWindows` in `internal/machinecli/start.go` through the placement child and `internal/kwinplace/flow.go`. Does `lym machine start` after a reboot create the missing desktops and put every prime, beam and run window on its remembered desktop, including when many placements run concurrently and when KWin hands out new desktop ids?"
+  - "Home resolution across new ids (`places.go`, `snapshot.go`, `planner.go`, `desktops.js`): settle whether lookup by name then position, the write-back of ids, names and positions, and desktop creation stay correct with default or duplicate names, fewer desktops than before, gaps between needed positions, and two entries resolving to one desktop."
+  - "Run window destination and retries: does a run window reach its beam's run desktop on every path that previously left it on the active desktop or on another one? Compare the causes the board entry lists with the ones retried, and check the shared parent-wait bound, `StandInAnchor`, and lock handling across attempts."
+  - "Capacity and grid (`Capacity`, `GridFor`, `planner.go`, `retile.go`): check against the amended entry which windows count as lym's own (including other hubs' windows), what happens to uncounted windows' zones, whether any grid can need a zone below the smallest tile, and whether placement and retile agree on when a desktop is full and where the next window goes."
+  - "Close watch (`watch.go`, `child.go`, `watchwindowchild.go`, `placewindowchild.go`, `runproc`): does a desktop retile whenever a lym window opens or closes on it? Examine process exit as the stand-in for window close, a pid shared or reused, windows never put in a grid or opened before a restart, several watches on one window or desktop, lock failure at regrid time, cancel and teardown behaviour, and the daemon-wakeups pattern."
+  - "Change description and commit messages: check each claim in `_lym/landing/summary.md` and the `Root-Cause:` trailer against the diff, and the `## Merge danger` door and blast radius against the places file format change, the new detached process and the packages touched. Also check that the docs the repository's constraints require for a new reed verb and process role are in the diff."
+  - "Tests: for retile and flow cases that already existed at the base, check for removed or widened assertions and for fixtures changed so a test no longer checks what its name states; check that the new behaviours, desktop creation and the watch spawn included, are covered."
+---
+
+The answer key is a decision record alone: the board entry under `## Goal` plus one added entry on when a desktop is full and how the grid is sized.
