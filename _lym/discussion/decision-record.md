@@ -31,4 +31,12 @@ A queue position is a number. The Queue cell holds the task's start number and n
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - bug-fix-root-cause-trailer-missing (class design, severity MEDIUM, open in rounds 1)
+  - overview-queue-cell-stale (class consistency, severity MEDIUM, open in rounds 1)
+  - start-order-adopt-hold-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
