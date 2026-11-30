@@ -1,6 +1,6 @@
 # Trace why a running run shows waiting on nothing while nothing happens
 
-`waiting-on-nothing-cause` · Task · bug, loom, cli · starting · Worktree-Create
+`waiting-on-nothing-cause` · Task · bug, loom, cli · starting · Seed-Child
 
 ## Seen
 
