@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=e36e28214cf67fc1d9d6e40771bd4dc39ec36a250427a4bf60e092d7005eb759 build=2326ef4da0640800959a1d7b2bc9c3444f708748 time=2026-11-27T13:07:11Z -->
+<!-- lym-stencil: sha256=52d609240aa98c182d11f29d8b1b2dc127a993a7dd40f1feabbfeca0310474ce build=fa25d8ab7c1a3ed116e19ea41ed5be9d38fcf565 time=2026-11-30T12:43:50Z -->
 
 # Loom plan-checks spec — the plan gate's validation checks
 
@@ -89,6 +89,8 @@ Under `language: none` the glyph checks are skipped:
 - `prosa-symbol-target` — a `Prosa` group target that is no self glyph; under `none`, a symbol-shaped one.
 - `path-missing` — a path or self glyph absent from disk and not created by a card:
   a card creates one through a `Create` target or a `Rename` `New` side.
+  While the run's plan-ahead record exists and is not marked merged,
+  a path a dependency's snapshot plan creates is present too.
   It reads every `Uses:` entry and a `Rename` pair's `Old` side.
   It reads the targets of `Edit`, `Extends`, `Delete`, `Move` and `Prosa` groups.
   `Custom` targets and member glyphs are exempt.
@@ -99,6 +101,8 @@ Under `language: none` the glyph checks are skipped:
 - `glyph-not-found`, `glyph-ambiguous`, `glyph-rejected` *(planglyph)* — a glyph target that fails to resolve:
   it matches nothing, matches several declarations, or is rejected by quarry's grammar.
   A `Create` target and a `Rename` `New` side are not resolved.
+  Under that unmerged plan-ahead record, neither is a glyph a dependency's snapshot plan creates,
+  nor a self glyph of a path it creates.
   A target spelling the member a `Create` handle names passes on the creating card and every card after it;
   on an earlier card its finding names the creating card.
   A missing member of a unit that exists says no card creates it and lists the members declared beside it.
