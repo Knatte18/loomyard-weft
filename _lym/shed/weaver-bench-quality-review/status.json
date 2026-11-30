@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-30T12:53:08Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-quality-review/_lym/landing/summary.md",
+      "at": "2026-11-30T16:25:11Z",
+      "started_at": "2026-11-30T12:53:08Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T16:24:30.160367564Z",
+          "end": "2026-11-30T16:24:30.182250778Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T16:24:30.248154946Z",
+          "end": "2026-11-30T16:24:30.502573578Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-30T16:24:30.551353983Z",
+          "end": "2026-11-30T16:24:30.557518752Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-30T16:24:30.610967948Z",
+          "end": "2026-11-30T16:24:31.011414799Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T16:24:31.238640367Z",
+          "end": "2026-11-30T16:24:31.242733732Z"
+        }
+      ]
     }
   ],
   "product": {
