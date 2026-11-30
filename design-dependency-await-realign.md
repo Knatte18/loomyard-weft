@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-dependency-await-realign.md)
 
-Depends on: [`parked-run-state`](design-parked-run-state.md)
-
 Filed from the Sketch `pipelined-chain-planning`.
 
 Takes: ahead-await-merge's DependencyAwait engine, rows, merge record and branch-point rule; plan-ahead-plan-inputs' exemption switch; parked-run-state's runfsm states and goto clear. Of D5 it builds: step 4 apart from the branch-point rule ahead-await-merge built, that is the re-capture through driftengine's main capture when drift.enabled is on, skipped for a recorded scope of off or deferred, CheckMainCapture admitting a running Dependency-Await and one blocked on a capture halt, deferAdmitted admitting lym drift defer at that halt on CaptureHaltPrefix, the detached child or in-process start as Drift-Baseline's, the wait on the capture lock as Drift-Await's, no second capture while one holds the lock or a passed one exists on the merged tip, and the Stuck under CaptureHaltPrefix with the capture's own refusal and way forward; steps 5 to 8 whole, replacing ahead-await-merge's interim Done after step 3; and the second requirement of the round-3 Added after Discussion entry, that step 8's Stuck on gate findings with no amending entry names the goto to Plan-Burler-Review only once an amending entry is recorded, or not at all, beside the decision-add-then-resume and goto-to-Plan-Write ways forward, since settledSegmentGuard (internal/loomcli/settledguard.go) refuses that goto otherwise. It builds every bullet of D7.

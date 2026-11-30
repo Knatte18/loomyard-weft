@@ -2,8 +2,6 @@
 
 `fabric-pull-replay-test-growth` · Note · enhancement, fabric, testkit
 
-Depends on: [`fabric-core-pull-replay`](design-fabric-core-pull-replay.md)
-
 ## Seen (2026-11-30)
 
 The decision record of the fabric restructure has every part shrink the fabric test code it touches (added entry "The restructure cuts fabric's test code, it does not only move it").

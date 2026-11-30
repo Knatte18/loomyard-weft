@@ -1,10 +1,8 @@
 # Fabric core: add, clone, adopt, junctions, weft wiring and the hub workspace move to the core; the vscode import is cut
 
-`fabric-core-add-clone` · Task · enhancement, fabric, testkit, ide, batten, heddle, reconcile, shed · starting · Worktree-Create
+`fabric-core-add-clone` · Task · enhancement, fabric, testkit, ide, batten, heddle, reconcile, shed · running · Plan-Write
 
 Decision record: [Sketch](decision-fabric-core-add-clone.md)
-
-Depends on: [`fabric-core-pull-replay`](design-fabric-core-pull-replay.md)
 
 Filed from the Sketch `fabric-git-free-core`.
 

@@ -311,35 +311,6 @@
       "record_body_sha256": "31929e70a083c50b760a79cee1318f1d06725f66f366008e604df2aa77814ca1"
     },
     {
-      "id": 1713,
-      "handle": "T26",
-      "slug": "fabric-core-pull-replay",
-      "title": "Fabric core: pull, replay, bolt, reconcile, parent tips and warp forward move to the core; stencil reads leave fabric",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "testkit",
-        "shed",
-        "stencil",
-        "board",
-        "heddle"
-      ],
-      "issues": [],
-      "recipe": "jacquard",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the merge and landing part's tree, with the takeover entry type and the shed adapter\nDelivers: the rules of pull, hubpull, replay, bolt, boltreplay, reconcile, parenttips, codetipsettle, upstreamrun, stencilcommit and warpforward's fabric side in internal/fabriccore; the code-tip settle handing the seam the previous transition's status bytes with the status and lock paths, shed's adapter writing them through state.WriteJSON, and the shed-module test before the cut that pins its status bytes; upstreamrun's done verdict asked of the seam's decoder; replay's and pull's shedrun uses through the run-path seam; StencilSource and StencilBaseByStamp moved to internal/stencilsource (new) over fabricengine.HeadContains and the path-taking reads fabric adds (commit exists, ancestor of, a path's revisions, a file at a revision), with internal/stencilcli and cmd/lym's stencilseed retargeted and their two integration tests moved with them; the D12 moves of the bolt, pull and replay tests that drive boardengine, boardkit or heddleengine. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: internal/stencilsource's StencilSource and StencilBaseByStamp; fabricengine's commit-exists, ancestor, path-revisions and file-at-revision reads\n\nThe part changes these packages:\n\n- internal/fabricengine (about 3200 changed lines)\n- internal/fabriccore (about 2200 changed lines)\n- internal/fabriclayout (about 150 changed lines)\n- internal/testkit/fabrickit (about 100 changed lines)\n- internal/stencilsource (about 700 changed lines)\n- internal/stencilcli (about 40 changed lines)\n- cmd/lym (about 30 changed lines)\n- internal/shedengine (about 400 changed lines)\n- internal/boardengine (about 900 changed lines)\n- internal/heddleengine (about 200 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-26T21:44:40Z",
-      "revised": "2026-11-29T12:37:27Z",
-      "profile": "solid",
-      "project": "fabric-core",
-      "discussed": true,
-      "record_body_sha256": "8018aec5b8d84d2c35102921abae0a18bf464fc27e3440255e03817438f266de"
-    },
-    {
       "id": 1714,
       "handle": "T27",
       "slug": "fabric-core-add-clone",
@@ -357,13 +328,11 @@
       ],
       "issues": [],
       "recipe": "jacquard",
-      "depends_on": [
-        "fabric-core-pull-replay"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the pull and replay part's tree, with every earlier seam and the installer\nDelivers: the rules of add, addadopt, addadoptonly, addanchor, addparent, clone, checkout, checkoutstate, forkrecords, gitexclude, warpexclude, junction, junctionnames, pairbranch, pairparts, resetsubpathcheck, scratchlink, shortnamebinding, shortnamecommit, unwire, weftwiring and hubworkspace in internal/fabriccore; Add's rollback as the core's inverse action list over executed actions and pre-creation facts, the engine keeping createdToken and createdBranchToken for destroy.go, with a tier1 rollback on a real hub; add's, addanchor's and forkrecords' shedrun uses through the run-path seam; hubworkspace's vscode import cut by the workspace builder seam, installed by cmd/lym/main.go beside InstallPairFolderNamer and replacing InstallWorkspaceContent, called on every exit that regenerates the workspace today, a rollback included, with nil writing no file; the IDE module's builder and its test in internal/ideengine; builder installs in the tests outside fabric that read the hub workspace file, internal/ideengine/spawn_hub_integration_test.go and cmd/lym/prerunseams_test.go among them; internal/beamcli/dobbyleftover_integration_test.go dropping t.Parallel; the cmd/lym test that runs the binary on a hub with every seam installed; the D12 moves of the clone, worktreeseam and add_runrecords tests that drive fabriccli, heddleengine, hubreconcile, boardkit or shedrun. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests, the largest of fabric's, shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: fabricengine's workspace builder seam and its setter\n\nThe part changes these packages:\n\n- internal/fabricengine (about 4100 changed lines)\n- internal/fabriccore (about 2800 changed lines)\n- internal/fabriclayout (about 200 changed lines)\n- internal/testkit/fabrickit (about 150 changed lines)\n- internal/fabriccli (about 300 changed lines)\n- internal/ideengine (about 400 changed lines)\n- cmd/lym (about 150 changed lines)\n- internal/beamcli (about 10 changed lines)\n- internal/heddleengine (about 300 changed lines)\n- internal/hubreconcile (about 150 changed lines)\n- internal/shedrun (about 170 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Plan-Write",
       "created": "2026-11-26T21:44:40Z",
       "revised": "2026-11-29T10:26:52Z",
       "profile": "solid",
@@ -537,35 +506,6 @@
       "revised": "2026-11-29T13:42:52Z"
     },
     {
-      "id": 1895,
-      "handle": "T22",
-      "slug": "parked-run-state",
-      "title": "A parked run: runfsm's Parked state, its reads, the goto admission and the --resume-parked pass",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "shed",
-        "landing",
-        "fabric",
-        "loom",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `pipelined-chain-planning`.\n\nTakes: ahead-await-merge's park mark, committed in the plan-ahead record, and its merged tip and settled marks. Of D6 it builds: pairteardown.ReadRun reading the park mark from the committed HEAD of the pair's records checkout when the pair stands here, otherwise through a new fabric read of the plan-ahead record at the run's records-branch remote-tracking tip beside OriginRunStatus in internal/fabricengine/originreads.go; runfsm's Parked state in order below Landed, Cancelled, Cancelling and Paused and above Halted, Landing and Running; runfsm.Act's wait under the reason parked with its refusal and way forward; runfsm.Aside's Park; the goto admission told by the recipe owner that lets shedengine.Goto move a running run whose committed record holds a park mark while its driver lock and batten run lock are free; the park-mark clear in shedverbs.Spec's GotoAdmitted hook once the move is written, keyed on the mark, marking a record with a merged tip and not settled merged and settled on a goto to Plan-Write, and failing the goto after the move when the clear fails, with the same goto as its way forward; the park-mark clear on cancel and discard; the hidden --resume-parked flag on lym batten run, setting Park aside in batten's act check and passed through childStartArgs to a hidden flag of the inner lym loom start that sets it aside in refuseRestart, each admitted only when the parent's dobby state names the run, read through dobbyengine.ReadState as --continue-pass's check reads it, and refused otherwise with D6's way forward; Run-Shed under the flag spawning lym loom start whatever its respawn count says and resetting the count; lym batten run without the flag and lym loom resume refusing a parked run with that way forward. Every reader takes the state from runfsm.Judge.\nDelivers: Parked as a runfsm state with its order, act answer and aside; ReadRun's park reads; the goto admission and clear; the --resume-parked flag through batten, Run-Shed and loom start; the tier0 tests the criteria name and tier1 tests of the refusals and gotos it builds.\nExports: runfsm.Parked, runfsm.ReasonParked and runfsm.Aside.Park; the hidden --resume-parked flag of lym batten run, which dobby-parked-runs passes from spawnPass.\n\nThe part changes these packages:\n\n- internal/runfsm (about 150 changed lines)\n- internal/pairteardown (about 150 changed lines)\n- internal/fabricengine (about 100 changed lines)\n- internal/shedengine (about 100 changed lines)\n- internal/shedverbs (about 30 changed lines)\n- internal/loomcli (about 300 changed lines)\n- internal/battencli (about 250 changed lines)\n- internal/battenshed (about 80 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-29T13:14:11Z",
-      "revised": "2026-11-29T13:14:11Z",
-      "released": "2026-11-29T13:16:00Z",
-      "profile": "solid",
-      "project": "plan-ahead-chains",
-      "discussed": true,
-      "record_body_sha256": "f2b447d45cabbed23df078b975823cbc885210f6c4d2cc102b161140cf7b1e8b"
-    },
-    {
       "id": 1896,
       "handle": "T23",
       "slug": "dependency-await-realign",
@@ -580,9 +520,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "parked-run-state"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `pipelined-chain-planning`.\n\nTakes: ahead-await-merge's DependencyAwait engine, rows, merge record and branch-point rule; plan-ahead-plan-inputs' exemption switch; parked-run-state's runfsm states and goto clear. Of D5 it builds: step 4 apart from the branch-point rule ahead-await-merge built, that is the re-capture through driftengine's main capture when drift.enabled is on, skipped for a recorded scope of off or deferred, CheckMainCapture admitting a running Dependency-Await and one blocked on a capture halt, deferAdmitted admitting lym drift defer at that halt on CaptureHaltPrefix, the detached child or in-process start as Drift-Baseline's, the wait on the capture lock as Drift-Await's, no second capture while one holds the lock or a passed one exists on the merged tip, and the Stuck under CaptureHaltPrefix with the capture's own refusal and way forward; steps 5 to 8 whole, replacing ahead-await-merge's interim Done after step 3; and the second requirement of the round-3 Added after Discussion entry, that step 8's Stuck on gate findings with no amending entry names the goto to Plan-Burler-Review only once an amending entry is recorded, or not at all, beside the decision-add-then-resume and goto-to-Plan-Write ways forward, since settledSegmentGuard (internal/loomcli/settledguard.go) refuses that goto otherwise. It builds every bullet of D7.\nDelivers: The ahead-align landingshed fixer mode beside FixerModeParentAlign, one cold session whose attempts record is keyed on Dependency-Await, reading the merge record, the merged range with each recorded dependency's landing commits, every snapshot, B's record and plan and step 5's findings, and writing a re-align report with one parser that refuses no unknown key; Go's check of the report; the card count against tapestry.plan_ahead.realign_cap, default 8, refusing a value below 1 by key name; recording at or under the cap through lym loom decision add's writer with amends-plan on every entry under the label ahead-align, a constant beside decisionByArbiter in internal/loomcli/decision.go admitted only to the in-process call, its heading reading (ahead-align, \u003cdate\u003e); the over-cap Stuck naming the report's path; the realigned, merged and settled marks; the reroute through on_reroute; the ahead-align fixer stencil; the tier1 tests the criteria name, the table of every new Stuck of the rows included.\nExports: The finished Dependency-Await row and the ahead-align fixer mode.\n\nThe part changes these packages:\n\n- internal/loomshed (about 650 changed lines)\n- internal/landingshed (about 350 changed lines)\n- internal/driftengine (about 60 changed lines)\n- internal/loomcli (about 200 changed lines)\n- internal/loomengine (about 40 changed lines)\n- contracts/stencils (about 60 changed lines)\n",
@@ -609,9 +547,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "parked-run-state"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `pipelined-chain-planning`.\n\nTakes: parked-run-state's runfsm.Parked, Aside.Park and --resume-parked flag. Of D6 it builds How the dobby treats a parked run and How it resumes, whole: no slot under beam.max_runs while Pending over the current depends_on lists a dependency, the run view setting NoSlot; a slot and no second resume while its resume pass is in flight in the dobby's own record or its driver lock is held; ending its processes through internal/runproc, its reed session and its Konsole window only while Pending lists a dependency and only after reading the committed park mark through runfsm.Judge; pass planning and run notices skipping it but for the resume cap's notice; the hub start, beam start and hibernate-wake reopen paths leaving it closed; its pair staying local; resuming a parked run with nothing pending, no resume pass in flight and no driver lock held, skipping one a pause or hold covers as PauseCovers does, before any new start and under the same beam.max_runs count, each resume taking a slot before the next is weighed; reopening its session and window as a start does and spawning its pass with --resume-parked through spawnPass (internal/beamcli/dobbydeps.go); counting resumes per run in the dobby state record, reset once the mark reads cleared or a dependency pending, and after respawnCap resumes with the mark still committed resuming no more and posting the dead-driver notice naming the cap, with the goto-to-own-row then resume way forward. It builds D10 whole.\nDelivers: The dobby's parked-run handling and resume pass with the tier0 and tier2 tests the criteria name; the glossary line D10 gives in internal/heddleengine/glossary.md.\nExports: Nothing new beyond the dobby's behaviour; plan-ahead-start counts against the same slots.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 800 changed lines)\n- internal/beamcli (about 200 changed lines)\n- internal/battencli (about 60 changed lines)\n- internal/machinecli (about 30 changed lines)\n- internal/hibernateengine (about 30 changed lines)\n- internal/heddleengine (about 2 changed lines)\n\n## Hub cap (orch, 2026-11-30, after `hub-wide-max-runs` landed `1e68c514c`)\n\nA parked run also holds no slot under `beam.hub_max_runs`: the hub-wide count (`battencli.HubSlots`) leaves out a run the dobby treats as parked, the same way the `beam.max_runs` count does, and a resume takes a slot under both caps.\n",
@@ -1201,9 +1137,7 @@
         "testkit"
       ],
       "issues": [],
-      "depends_on": [
-        "fabric-core-pull-replay"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-30)\n\nThe decision record of the fabric restructure has every part shrink the fabric test code it touches (added entry \"The restructure cuts fabric's test code, it does not only move it\").\nPart `fabric-core-pull-replay` grew it instead: over its review range the test files of the three fabric packages add 1928 lines and delete 1604, a net of +324, mostly `internal/fabriccore/pull_test.go`.\nIts round-1 cut of duplicate Bolt pull cases did not change the sign.\nThe orch accepted round 2 at the perch's hard cap with this BLOCKING finding (`fabric-test-code-net-growth`) open, since an accept was the only outcome left.\n\n## Idea\n\nCut the pull, hubpull, replay, bolt, reconcile and related tests in `internal/fabricengine` and `internal/fabriccore` until that part's net is negative,\nby the record's rule: keep a test only where it alone guards a rule at the lowest tier that can check it, and delete duplicates and the same rule tested at several tiers.\n",
