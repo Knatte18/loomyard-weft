@@ -1,6 +1,8 @@
 # Cut the fabric test code that fabric-core-pull-replay grew
 
-`fabric-pull-replay-test-growth` · Task · enhancement, fabric, testkit · draft
+`fabric-pull-replay-test-growth` · Task · enhancement, fabric, testkit
+
+Depends on: [`fabric-core-add-clone`](design-fabric-core-add-clone.md), [`fabric-core-records-guards`](design-fabric-core-records-guards.md)
 
 ## Seen (2026-11-30)
 
