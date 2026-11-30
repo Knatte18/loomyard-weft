@@ -1,0 +1,37 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "1e9dbb736bf8b8d098362c34b6f73dae5a963712fa555f616a7f01053dd4ab08",
+  "added_decisions": [
+    {
+      "title": "Order against fabric-core-merge-landing",
+      "digest": "f9a13094cf28bdd6e2b4fccc1ce79fcebc7f7a85024c89a4650464a533ea67d3"
+    },
+    {
+      "title": "Fallback when the tier3 recordings are not made",
+      "digest": "bdff1aa16ec4cc8f60645e857d39a4f6714e360805bc9a31017444011b352846"
+    },
+    {
+      "title": "Root comparison uses git's view of the worktree",
+      "digest": "2b579b077658be63737000dd102289bd84ed17e004700309f43416004ec82e33"
+    },
+    {
+      "title": "Hook snapshots and their order against file effects",
+      "digest": "98741002af8ef68d2e5abd1cf4497ddd04f30d62ceb802aee6ee93ec4ee7719e"
+    },
+    {
+      "title": "Edit-record stamps join the stamp-time seam",
+      "digest": "c785d28d8c9c457d2247e25d99533dbd7c627a95b34c133d2718d2ea7cd1eeb6"
+    },
+    {
+      "title": "Landingshed scenario fixture fixes the row and the fix cap",
+      "digest": "a4e34943b4d70ebcac065e56084916ef590fe197fc2f0a08cf7b62d2e2865236"
+    },
+    {
+      "title": "Secret refusal matches each value raw and JSON-escaped",
+      "digest": "1406450f9c2618a5361bf9e0cfb54b81f71f56fc820f5a59bdba66bc3c09b8c4"
+    }
+  ]
+}
