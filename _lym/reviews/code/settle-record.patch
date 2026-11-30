@@ -1,0 +1,1346 @@
+diff --git a/contracts/orchrole/role-landing-halts.md b/contracts/orchrole/role-landing-halts.md
+index a07fd2f5f..c66370334 100644
+--- a/contracts/orchrole/role-landing-halts.md
++++ b/contracts/orchrole/role-landing-halts.md
+@@ -3,7 +3,10 @@
+ 
+ Parent-Align and Finalize fix their own merge and test failures with the merge fixer;
+ no pull request waits for an approval.
+-A task run's Finalize merges main into the task branch with no lock held and no gate, then waits in the parent lock's queue.
++A task run's Finalize merges main into the task branch with no lock held and no gate.
++It then waits up to `landing.batch_wait_min` for other runs on main,
++those at Finalize or estimated to reach it within that time,
++then waits in the parent lock's queue.
+ The lock's holder gates up to `landing.batch_max` queued runs together and lands them on main,
+ after which main is pushed and then the board task is marked done.
+ A failed batch is bisected, and the run it fails on gates and fixes alone.
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index d1a7b2a4c..9b5fba81e 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -302,7 +302,10 @@ producers:
+     engine: PRReview
+     on_done: Finalize
+ 
+-  # Finalize merges the parent into the task branch with no parent lock held, then waits in the parent lock's queue,
++  # Finalize merges the parent into the task branch with no parent lock held.
++  # It then waits up to landing.batch_wait_min for other runs on its parent,
++  # those at Finalize or estimated to reach it within that time,
++  # then waits in the parent lock's queue,
+   # and the lock's holder gates and lands up to landing.batch_max queued runs together.
+   # The lock is released on every way out.
+   # An over-cap fixer change goes to Finalize's own fix review, whose findings the fixer fixes in place
+diff --git a/contracts/recipes/hardener-recipe.yaml b/contracts/recipes/hardener-recipe.yaml
+index 8e8d1dddb..03325c1be 100644
+--- a/contracts/recipes/hardener-recipe.yaml
++++ b/contracts/recipes/hardener-recipe.yaml
+@@ -173,7 +173,10 @@ producers:
+     engine: PRReview
+     on_done: Finalize
+ 
+-  # Finalize merges the parent into the task branch with no parent lock held, then waits in the parent lock's queue,
++  # Finalize merges the parent into the task branch with no parent lock held.
++  # It then waits up to landing.batch_wait_min for other runs on its parent,
++  # those at Finalize or estimated to reach it within that time,
++  # then waits in the parent lock's queue,
+   # and the lock's holder gates and lands up to landing.batch_max queued runs together.
+   # The lock is released on every way out.
+   - name: Finalize
+diff --git a/contracts/recipes/jacquard-recipe.yaml b/contracts/recipes/jacquard-recipe.yaml
+index ffab97bf5..c1c0f4564 100644
+--- a/contracts/recipes/jacquard-recipe.yaml
++++ b/contracts/recipes/jacquard-recipe.yaml
+@@ -530,7 +530,10 @@ producers:
+     engine: PRReview
+     on_done: Finalize
+ 
+-  # Finalize merges the parent into the task branch with no parent lock held, then waits in the parent lock's queue,
++  # Finalize merges the parent into the task branch with no parent lock held.
++  # It then waits up to landing.batch_wait_min for other runs on its parent,
++  # those at Finalize or estimated to reach it within that time,
++  # then waits in the parent lock's queue,
+   # and the lock's holder gates and lands up to landing.batch_max queued runs together.
+   # The lock is released on every way out.
+   # An over-cap fixer change goes to Finalize's own fix review, whose findings the fixer fixes in place
+diff --git a/contracts/recipes/sampler-recipe.yaml b/contracts/recipes/sampler-recipe.yaml
+index 275d770b0..f2c47d506 100644
+--- a/contracts/recipes/sampler-recipe.yaml
++++ b/contracts/recipes/sampler-recipe.yaml
+@@ -258,7 +258,10 @@ producers:
+     engine: PRReview
+     on_done: Finalize
+ 
+-  # Finalize merges the parent into the task branch with no parent lock held, then waits in the parent lock's queue,
++  # Finalize merges the parent into the task branch with no parent lock held.
++  # It then waits up to landing.batch_wait_min for other runs on its parent,
++  # those at Finalize or estimated to reach it within that time,
++  # then waits in the parent lock's queue,
+   # and the lock's holder gates and lands up to landing.batch_max queued runs together.
+   # The lock is released on every way out.
+   # An over-cap fixer change goes to Finalize's own fix review, whose findings the fixer fixes in place
+diff --git a/docs/overview.md b/docs/overview.md
+index c650bd46b..2553c3a9e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1428,6 +1428,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `Finalize` merges the parent's tip into the task in place with no parent lock held.
+   It runs its owner checks before that merge, and again under the lock.
+   It resolves a conflict with the conflict session.
++  It then waits up to `landing.batch_wait_min`, with no lock held, for other runs on its parent.
++  Those are the runs at `Finalize` or estimated to reach it within that time.
+   It then waits in the parent lock's queue, and the lock's holder gates and lands up to `landing.batch_max` queued runs together.
+   Under the lock it merges the parent again, then runs the `finalize` gate key and the merge fixer in finalize mode.
+   It lands on the parent with the credit block and releases the lock on every exit.
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index a93147a46..50ab9b9b5 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -126,6 +126,9 @@ var intentionallyNil = map[string]string{
+ 	"Landing.Backstop.WriteLanding":       "loom-only seam, batten lands no branch",
+ 	"Landing.DetachState":                 "loom-only seam, batten lands no branch",
+ 	"Landing.MemberDeps":                  "loom-only seam, batten lands no branch",
++	"Landing.Gather.Runs":                 "loom-only seam, batten lands no branch",
++	"Landing.Gather.Now":                  "loom-only seam, batten lands no branch",
++	"Landing.Gather.Sleep":                "loom-only seam, batten lands no branch",
+ 	"Landing.WriteLedgerLanding":          "loom-only seam, batten lands no branch",
+ 	"Landing.RecordsToHold":               "loom-only seam, batten lands no branch",
+ 	"Landing.BuildChain":                  "loom-only seam, batten lands no branch",
+@@ -259,6 +262,7 @@ var intentionallyNil = map[string]string{
+ //lym:seam internal/landingqueue#BackstopSeams
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
++//lym:seam internal/landingshed#GatherDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#DarnDeps
+diff --git a/internal/landingshed/config.go b/internal/landingshed/config.go
+index dcd20e4c3..75730cae0 100644
+--- a/internal/landingshed/config.go
++++ b/internal/landingshed/config.go
+@@ -79,6 +79,11 @@ type Config struct {
+ 	// BatchMax is the most entries one landing batch on a parent takes.
+ 	// A value below 1 reads as 1.
+ 	BatchMax int `yaml:"batch_max"`
++	// BatchWaitMin is the minutes a run at Finalize waits before it takes the parent lock.
++	// It waits for the other runs on its parent at Finalize or estimated to reach it within those minutes.
++	// A run overdue in its current row by more than those minutes is not waited for.
++	// 0 waits for none, and a value below 0 reads as 0.
++	BatchWaitMin int `yaml:"batch_wait_min"`
+ }
+ 
+ // BatchSize returns the most entries one landing batch takes.
+@@ -93,6 +98,17 @@ func (c Config) BatchSize() int {
+ 	return c.BatchMax
+ }
+ 
++// BatchWait returns how long a run at Finalize waits for other runs to join its landing batch.
++// A landing.batch_wait_min below 0 returns 0, with one Warn naming the key.
++func (c Config) BatchWait() time.Duration {
++	if c.BatchWaitMin < 0 {
++		name := keyName(batchWaitMinKey)
++		logger.Warn("landingshed: "+name+" is below 0, using 0", "key", name, "value", c.BatchWaitMin)
++		return 0
++	}
++	return time.Duration(c.BatchWaitMin) * time.Minute
++}
++
+ // defaultIdleReleaseMin is the idle bound in minutes.
+ // A missing or non-positive landing.parent_lock_idle_release_min reads as it.
+ const defaultIdleReleaseMin = 10
+@@ -194,6 +210,8 @@ func ConfigSpec() configengine.Spec {
+ 			"finalize_fix_review_rounds": configengine.CategoryCrossPair,
+ 			// The batch size bounds how long one batch's leader holds the parent lock others wait on.
+ 			batchMaxKey: configengine.CategoryCrossPair,
++			// The batch wait delays every landing on a parent and the tasks that depend on it.
++			batchWaitMinKey: configengine.CategoryCrossPair,
+ 		},
+ 		// The local and machine layers judge a retired key by the category it held, so both refuse every one here.
+ 		// publish_verify belongs to the hub's publish gate.
+diff --git a/internal/landingshed/config_test.go b/internal/landingshed/config_test.go
+index 59115a201..f1b5710e6 100644
+--- a/internal/landingshed/config_test.go
++++ b/internal/landingshed/config_test.go
+@@ -118,6 +118,9 @@ func TestLoadConfig_TemplateDefaults(t *testing.T) {
+ 	if cfg.BatchMax != 4 {
+ 		t.Errorf("cfg.BatchMax = %d; want 4", cfg.BatchMax)
+ 	}
++	if cfg.BatchWaitMin != 10 {
++		t.Errorf("cfg.BatchWaitMin = %d; want 10", cfg.BatchWaitMin)
++	}
+ 	retiredKeys := []string{"publish_verify", "co_authored_by", "trailer_text", "engine_trailers", "finalize_lost_races"}
+ 	for _, key := range retiredKeys {
+ 		if strings.Contains(ConfigTemplate(), key) {
+@@ -171,6 +174,26 @@ func TestConfig_BatchSize(t *testing.T) {
+ 	}
+ }
+ 
++// TestConfig_BatchWait verifies the batch wait is the configured minutes, and none for a value below 0.
++func TestConfig_BatchWait(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		batchWaitMin int
++		want         time.Duration
++	}{
++		{10, 10 * time.Minute},
++		{0, 0},
++		{-2, 0},
++	}
++	for _, tt := range tests {
++		if got := (Config{BatchWaitMin: tt.batchWaitMin}).BatchWait(); got != tt.want {
++			t.Errorf("Config{BatchWaitMin: %d}.BatchWait() = %v; want %v", tt.batchWaitMin, got, tt.want)
++		}
++	}
++}
++
+ // TestConfig_IdleRelease verifies the idle bound is the configured minutes.
+ // A value below 1 reads as the default.
+ func TestConfig_IdleRelease(t *testing.T) {
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index e8d0ceb58..25ea1f8aa 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+@@ -458,6 +459,37 @@ type Deps struct {
+ 
+ 	// PullRequest is the PR-Review row's told seams.
+ 	PullRequest PullRequestDeps
++
++	// Gather is the told seams of the wait before the parent lock, in which the run gathers a landing batch.
++	Gather GatherDeps
++}
++
++// GatherDeps carries the told seams of Finalize's wait for other runs to join its landing batch.
++type GatherDeps struct {
++	// Runs reads the hub's in-flight runs on this machine, the caller's own among them.
++	// A run whose records cannot be read is left out.
++	// Nil waits for none, so the run goes to the parent lock at once.
++	Runs func() ([]GatherRun, error)
++	// Now reads the clock the wait's deadline and the estimates run on.
++	Now func() time.Time
++	// Sleep waits d or returns the context's error once ctx ends first.
++	Sleep func(ctx context.Context, d time.Duration) error
++}
++
++// GatherRun is one in-flight run as the batch wait reads it.
++type GatherRun struct {
++	// Slug is the run's slug, as its landing queue entry names it.
++	Slug string
++	// ParentBranch is the branch the run lands on.
++	ParentBranch string
++	// Rows are the row names of the run's recipe, in order.
++	Rows []string
++	// Current names the row the run is at; empty means its first row.
++	Current string
++	// Running reports whether the run is running, rather than paused, halted, failed or done.
++	Running bool
++	// History is the run's status history, oldest entry first.
++	History []shedengine.HistoryEntry
+ }
+ 
+ // DetachDeps carries the told seams of a detached checkout of the task worktree.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index a5df4f21f..d761bec91 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -43,6 +43,16 @@
+ // A parent that already holds the task's work gets no lock-free merge.
+ // It then writes the run's entry in the parent branch's landing queue and takes the parent lock through the shared guard.
+ // A landing that needs GitHub writes no entry.
++// Between the entry and the lock, a first pass waits up to `landing.batch_wait_min` for other runs on its parent.
++// The wait lets them land in one batch under one gate run.
++// It waits for a running run with no entry while that run's estimated arrival at Finalize falls within the wait.
++// A run already at Finalize counts as arriving now.
++// The estimate sums the median time the hub's in-flight runs spent in each row the run has left before Finalize.
++// A run that entered its current row longer ago than that row's median plus the wait's length is not waited for.
++// Halts and pauses since it entered the row count in that time.
++// The wait ends once no run is due, the queue holds a full batch or the minutes pass.
++// It ends too once a pause covers the run, or the run's own entry is gone or has an outcome.
++// It never holds the lock.
+ // Under the lock it first runs the backstop, which writes the ledger landings that a move still owes.
+ // Such a move is one whose mover ended before it recorded them.
+ // A holder whose entry has no outcome, and whose work the parent does not hold, leads a batch of the queued runs.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index f19b81831..22d661468 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -211,6 +211,10 @@ func (fz *Finalize) flakySection() string {
+ //
+ // With a landing queue, Finalize writes the run's entry between the lock-free merge and the lock.
+ // A landing that needs GitHub writes no entry.
++// A first pass whose entry has no outcome then waits up to landing.batch_wait_min, with no lock held.
++// It waits for the other runs on its parent at Finalize or estimated to reach it within that time.
++// The wait lets them land in one batch.
++// A run overdue in its current row by more than that time is not waited for.
+ // Under the lock it finishes the records an earlier move left, prunes dead entries and acts on its own entry.
+ // A run whose work the parent holds merges nothing and records its own landing commit.
+ // A run whose outcome is a conflict merges with the lock freed first.
+@@ -356,6 +360,12 @@ func (fz *Finalize) Call(ctx context.Context) (shedengine.Outcome, shedengine.Ou
+ 		if end := fz.joinQueue(ctx, *summary, credit); end != nil {
+ 			return end.result()
+ 		}
++		// A pass back from a fixer lands at the front of the queue, so only a first pass waits for a batch.
++		if !front {
++			if end := fz.gatherBatch(ctx); end != nil {
++				return end.result()
++			}
++		}
+ 		if end := fz.landUnderLock(ctx, front, *summary, credit); end != nil {
+ 			return end.result()
+ 		}
+diff --git a/internal/landingshed/finalize_gate_test.go b/internal/landingshed/finalize_gate_test.go
+index 694cfdfb4..bd50768ff 100644
+--- a/internal/landingshed/finalize_gate_test.go
++++ b/internal/landingshed/finalize_gate_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/landingqueue"
+ 	"github.com/Knatte18/loomyard/internal/mergeresolve"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/parentlock"
+@@ -227,6 +228,59 @@ func (r *countingResolver) Resolve(context.Context, string, string) (mergeresolv
+ 	return resolved(r.onMerge != nil && r.onMerge(r.calls)), nil
+ }
+ 
++// TestFinalize_WaitsForItsBatchOnAFirstPassOnly pins when Finalize runs the batch wait.
++// A first pass waits once the run has its queue entry and before it lands.
++// A run coming back from its fixer does not wait.
++func TestFinalize_WaitsForItsBatchOnAFirstPassOnly(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	for _, tt := range []struct {
++		name          string
++		fromFixer     bool
++		wantSleptSome bool
++	}{
++		{name: "a first pass waits", wantSleptSome: true},
++		{name: "a pass back from a fixer does not", fromFixer: true},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fx := newFinalizeGateFixture(t)
++			queue := &landingqueue.Store{Dir: t.TempDir(), Branch: "main", Alive: func(int, string) bool { return true }}
++			fx.fz.deps.Queue = queue
++			fx.fz.deps.MemberDeps = func(string) (Deps, error) { return Deps{}, nil }
++			fx.fz.deps.RecordsHead = func() (string, error) { return "records-head", nil }
++			fx.fz.deps.Config.BatchMax, fx.fz.deps.Config.BatchWaitMin = 3, 10
++			sleeps := 0
++			now := gatherEpoch
++			fx.fz.deps.Gather = GatherDeps{
++				Runs: func() ([]GatherRun, error) {
++					return []GatherRun{{Slug: "sib", ParentBranch: "main", Rows: gatherRows, Current: "Describe", Running: true}}, nil
++				},
++				Now: func() time.Time { return now },
++				Sleep: func(_ context.Context, d time.Duration) error {
++					sleeps++
++					now = now.Add(d)
++					if _, found, err := queue.Read("me"); err != nil || !found || len(fx.merger.calls) != 0 {
++						t.Errorf("at a sleep: entry found %t, %v, parent-side merges %d; want an entry and no merge yet", found, err, len(fx.merger.calls))
++					}
++					return nil
++				},
++			}
++			if tt.fromFixer {
++				fx.seed(t, FixerAttempts{Entry: fx.entry, Baseline: "t0", Judged: fx.head})
++			}
++
++			outcome, ptr := fx.call(t)
++
++			fx.requireLanded(t, outcome, ptr)
++			if (sleeps > 0) != tt.wantSleptSome {
++				t.Errorf("sleeps = %d; want some: %t", sleeps, tt.wantSleptSome)
++			}
++		})
++	}
++}
++
+ // TestFinalize_FlakyGateFailureLands pins that a gate failure which does not repeat on a rerun lands with no fixer.
+ // It also pins that the landing commit lists the failure as flaky.
+ func TestFinalize_FlakyGateFailureLands(t *testing.T) {
+diff --git a/internal/landingshed/finalize_gather.go b/internal/landingshed/finalize_gather.go
+new file mode 100644
+index 000000000..9c710ae28
+--- /dev/null
++++ b/internal/landingshed/finalize_gather.go
+@@ -0,0 +1,278 @@
++// finalize_gather.go implements Finalize's batch wait.
++// Before it takes the parent lock, a run waits a bounded time for the other runs on its parent.
++// It waits for those estimated to reach Finalize soon, so they land in one batch under one gate run.
++
++package landingshed
++
++import (
++	"context"
++	"fmt"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// The batch wait's poll spacing starts at gatherPollBase.
++// It doubles to gatherPollCeiling while the set of runs waited for is unchanged.
++const (
++	gatherPollBase    = 5 * time.Second
++	gatherPollCeiling = 30 * time.Second
++)
++
++// gatherBatch waits, with no lock held, for the other runs a landing batch of the caller's could take.
++// It waits for a run on the same parent branch that runs, has not passed Finalize and has no queue entry.
++// It does so only while that run's estimated arrival at Finalize falls before the deadline.
++// A run already at Finalize counts as arriving now.
++// The deadline lies landing.batch_wait_min after the wait begins.
++// A run that entered its current row longer ago than that row's median plus the window is overdue and not waited for.
++// The wait ends once no run is waited for or the queue holds a full batch.
++// It also ends when a pause covers the caller or the deadline passes.
++// It ends too once the caller's entry is gone or has an outcome, as when another run's batch takes the caller.
++// It waits for none when the window is 0 or the batch size is 1.
++// A failed read ends the wait with a Warn, so the run lands without it.
++// It returns nil when the call goes on to the parent lock, and the ending of a cancelled wait otherwise.
++func (fz *Finalize) gatherBatch(ctx context.Context) *ending {
++	window := fz.deps.Config.BatchWait()
++	gather := fz.deps.Gather
++	if window <= 0 || gather.Runs == nil || fz.deps.Queue == nil || fz.deps.MemberDeps == nil || fz.deps.Config.BatchSize() < 2 {
++		return nil
++	}
++	stop := func(reason string, err error) *ending {
++		logger.Warn("landingshed: the batch wait ends on a failed read, so the run goes to the parent lock", "producer", finalizeName, "read", reason, "cause", err)
++		return nil
++	}
++	start := gather.Now()
++	deadline := start.Add(window)
++	pause := gatherPollBase
++	var waitedFor []string
++	for {
++		now := gather.Now()
++		if !now.Before(deadline) {
++			logger.Info("landingshed: the batch wait reached its end", "producer", finalizeName, "waited", now.Sub(start), "waitedFor", waitedFor)
++			return nil
++		}
++		own, found, err := fz.deps.Queue.Read(fz.deps.Slug)
++		if err != nil {
++			return stop("the queue entry", err)
++		}
++		if !found || own.Outcome != "" {
++			return nil
++		}
++		full, err := fz.queueHoldsFullBatch()
++		if err != nil {
++			return stop("the landing queue", err)
++		}
++		if full {
++			return nil
++		}
++		due, err := fz.runsDue(now, deadline, window)
++		if err != nil {
++			return stop("the in-flight runs", err)
++		}
++		if len(due) == 0 {
++			if waitedFor != nil {
++				logger.Info("landingshed: the batch wait ends with no run due", "producer", finalizeName, "waited", now.Sub(start))
++			}
++			return nil
++		}
++		if covered := fz.deps.PullRequest.PauseCovered; covered != nil {
++			paused, err := covered()
++			if err != nil {
++				return stop("the pause record", err)
++			}
++			if paused {
++				return nil
++			}
++		}
++		if slices.Equal(due, waitedFor) {
++			pause = min(2*pause, gatherPollCeiling)
++		} else {
++			logger.Info("landingshed: the run waits for others to join its landing batch", "producer", finalizeName, "due", due, "until", deadline)
++			pause = gatherPollBase
++		}
++		waitedFor = due
++		if err := gather.Sleep(ctx, min(pause, deadline.Sub(now))); err != nil {
++			if cerr := cancelErr(ctx, finalizeName); cerr != nil {
++				return &ending{err: cerr}
++			}
++			return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: wait for the landing batch: %w", finalizeName, err))
++		}
++	}
++}
++
++// queueHoldsFullBatch reports whether the caller's entry and the live queued entries with no outcome fill a batch.
++func (fz *Finalize) queueHoldsFullBatch() (bool, error) {
++	entries, err := fz.deps.Queue.Entries()
++	if err != nil {
++		return false, err
++	}
++	queued := 1
++	for _, entry := range entries {
++		if entry.Slug != fz.deps.Slug && entry.Outcome == "" && fz.deps.Queue.Live(entry) {
++			queued++
++		}
++	}
++	return queued >= fz.deps.Config.BatchSize(), nil
++}
++
++// runsDue returns, sorted, the slugs of the runs the batch wait waits for at now.
++// Each of them runs on the caller's parent branch and has no queue entry.
++// Each is also estimated to reach Finalize no later than deadline, and is not overdue by more than window.
++func (fz *Finalize) runsDue(now, deadline time.Time, window time.Duration) ([]string, error) {
++	runs, err := fz.deps.Gather.Runs()
++	if err != nil {
++		return nil, err
++	}
++	entries, err := fz.deps.Queue.Entries()
++	if err != nil {
++		return nil, err
++	}
++	medians := rowMedians(runs)
++	var due []string
++	for _, run := range runs {
++		if run.Slug == fz.deps.Slug || run.ParentBranch != fz.deps.ParentBranch || !run.Running {
++			continue
++		}
++		if slices.ContainsFunc(entries, func(entry landingqueue.Entry) bool { return entry.Slug == run.Slug }) {
++			continue
++		}
++		left, known := timeToFinalize(run, medians, window, now)
++		if known && !now.Add(left).After(deadline) {
++			due = append(due, run.Slug)
++		}
++	}
++	slices.Sort(due)
++	return due, nil
++}
++
++// timeToFinalize estimates how long run needs before it reaches Finalize, from the median time of each row at now.
++// The estimate sums the medians of the rows from the run's current one up to Finalize.
++// The time the run has already spent in its current row comes off that row's median, down to nothing.
++// A row no visit has timed counts as taking no time.
++// It reports 0 for a run at Finalize that is not overdue.
++// It reports false for a run whose recipe has no Finalize row, and for one past Finalize.
++// It also reports false for an overdue run, whose time in its current row exceeds that row's median plus window.
++// That time counts from when the run entered the row, so it includes any halt or pause since.
++// The history stamps no start for a call under way.
++// A resumed run can therefore read as overdue.
++func timeToFinalize(run GatherRun, medians map[string]time.Duration, window time.Duration, now time.Time) (time.Duration, bool) {
++	current := currentRow(run)
++	at, finalize := slices.Index(run.Rows, current), slices.Index(run.Rows, finalizeName)
++	if at < 0 || finalize < 0 || at > finalize {
++		return 0, false
++	}
++	var left time.Duration
++	for _, row := range run.Rows[at:finalize] {
++		left += medians[row]
++	}
++	var spent time.Duration
++	if since := rowEnteredAt(run, current); !since.IsZero() && now.After(since) {
++		spent = now.Sub(since)
++	}
++	if spent > medians[current]+window {
++		return 0, false
++	}
++	// No row is left to sum, so taking the spent time off would turn the estimate negative.
++	if at == finalize {
++		return 0, true
++	}
++	return left - min(spent, medians[current]), true
++}
++
++// currentRow returns the row run is at: its current row, or its recipe's first row when it names none.
++// It is empty for a run that names none and has no rows.
++func currentRow(run GatherRun) string {
++	if run.Current == "" && len(run.Rows) > 0 {
++		return run.Rows[0]
++	}
++	return run.Current
++}
++
++// rowEnteredAt returns when run entered its current row, zero when its history does not tell.
++// A history whose last visit is of that row is still in it, so the visit's start is the time.
++// Otherwise the run entered the row when its last visit ended.
++func rowEnteredAt(run GatherRun, current string) time.Time {
++	visits := rowVisits(run.History)
++	if len(visits) == 0 {
++		return time.Time{}
++	}
++	last := visits[len(visits)-1]
++	if last.row == current {
++		return last.start
++	}
++	return last.end
++}
++
++// rowMedians returns the median length of a visit to each row, over the visits of every run in runs.
++// A visit still under way, the last one of a running run at that row, is not counted.
++// A visit with no call stamped with a start and a later end is not counted either.
++func rowMedians(runs []GatherRun) map[string]time.Duration {
++	lengths := map[string][]time.Duration{}
++	for _, run := range runs {
++		visits := rowVisits(run.History)
++		if n := len(visits); n > 0 && run.Running && visits[n-1].row == currentRow(run) {
++			visits = visits[:n-1]
++		}
++		for _, visit := range visits {
++			if visit.length == 0 {
++				continue
++			}
++			lengths[visit.row] = append(lengths[visit.row], visit.length)
++		}
++	}
++	medians := make(map[string]time.Duration, len(lengths))
++	for row, values := range lengths {
++		slices.Sort(values)
++		middle := len(values) / 2
++		if len(values)%2 == 1 {
++			medians[row] = values[middle]
++		} else {
++			medians[row] = (values[middle-1] + values[middle]) / 2
++		}
++	}
++	return medians
++}
++
++// rowVisit is one stay of a run at a row: a run of consecutive history entries of one producer.
++// Its start is the first entry's call start and its end the last entry's latest verdict, each zero when not stamped.
++// Its length sums the span of each entry's first call, so no time between two calls is part of it.
++type rowVisit struct {
++	row        string
++	start, end time.Time
++	length     time.Duration
++}
++
++// rowVisits groups history into the run's visits to its rows, oldest first.
++func rowVisits(history []shedengine.HistoryEntry) []rowVisit {
++	var visits []rowVisit
++	for _, entry := range history {
++		start, end := parseStamp(entry.StartedAt), parseStamp(entry.At)
++		var span time.Duration
++		if !start.IsZero() && end.After(start) {
++			span = end.Sub(start)
++		}
++		// A folded entry stands for calls with idle time between them, so only its first call is timed above.
++		if entry.LastAt != "" {
++			end = parseStamp(entry.LastAt)
++		}
++		if n := len(visits); n > 0 && visits[n-1].row == entry.Producer {
++			visits[n-1].end = end
++			visits[n-1].length += span
++			continue
++		}
++		visits = append(visits, rowVisit{row: entry.Producer, start: start, end: end, length: span})
++	}
++	return visits
++}
++
++// parseStamp returns the RFC 3339 time text holds, zero when it holds none.
++func parseStamp(text string) time.Time {
++	stamp, err := time.Parse(time.RFC3339, text)
++	if err != nil {
++		return time.Time{}
++	}
++	return stamp
++}
+diff --git a/internal/landingshed/finalize_gather_test.go b/internal/landingshed/finalize_gather_test.go
+new file mode 100644
+index 000000000..68200708d
+--- /dev/null
++++ b/internal/landingshed/finalize_gather_test.go
+@@ -0,0 +1,298 @@
++// finalize_gather_test.go covers Finalize's batch wait before the parent lock:
++// the arrival estimate of a run and how long the wait lasts against a fake clock and a real landing queue.
++// It lives in the package itself, because the wait and its estimate are unexported.
++
++package landingshed
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// gatherEpoch is the fake clock's start in the batch wait tests.
++var gatherEpoch = time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
++
++// gatherRows are the rows of the recipe the batch wait tests' runs follow.
++var gatherRows = []string{"Code", "Review", "Describe", "Finalize", "Land"}
++
++// visit returns the history entry of one call of row, started at from and ended at to.
++// Both times are offsets from gatherEpoch.
++func visit(row string, from, to time.Duration) shedengine.HistoryEntry {
++	return shedengine.HistoryEntry{
++		Producer:  row,
++		Outcome:   shedengine.Done,
++		StartedAt: gatherEpoch.Add(from).Format(time.RFC3339),
++		At:        gatherEpoch.Add(to).Format(time.RFC3339),
++	}
++}
++
++// TestTimeToFinalize verifies a run's estimate sums the medians of the rows it has left.
++// The time it already spent in its current row comes off that sum.
++// A run that has spent more than the window beyond that row's median has no estimate.
++func TestTimeToFinalize(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	medians := map[string]time.Duration{"Code": 20 * time.Minute, "Review": 10 * time.Minute, "Describe": 5 * time.Minute, "Finalize": 3 * time.Minute}
++	now := gatherEpoch.Add(time.Hour)
++	foldedCode := visit("Code", 0, 20*time.Minute)
++	foldedCode.LastAt = gatherEpoch.Add(56 * time.Minute).Format(time.RFC3339)
++	tests := []struct {
++		name      string
++		run       GatherRun
++		want      time.Duration
++		wantKnown bool
++	}{
++		{"FirstRowWithNoHistory", GatherRun{Rows: gatherRows}, 35 * time.Minute, true},
++		{"PartWayThroughCurrentRow", GatherRun{Rows: gatherRows, Current: "Review", History: []shedengine.HistoryEntry{visit("Code", 0, 56*time.Minute)}}, 11 * time.Minute, true},
++		{"CurrentRowPastItsMedianByLessThanWindow", GatherRun{Rows: gatherRows, Current: "Review", History: []shedengine.HistoryEntry{visit("Code", 0, 45*time.Minute)}}, 5 * time.Minute, true},
++		{"CurrentRowPastItsMedianByMoreThanWindow", GatherRun{Rows: gatherRows, Current: "Review", History: []shedengine.HistoryEntry{visit("Code", 0, 20*time.Minute)}}, 0, false},
++		{"CurrentRowEnteredAtFoldedEntrysLastCall", GatherRun{Rows: gatherRows, Current: "Review", History: []shedengine.HistoryEntry{foldedCode}}, 11 * time.Minute, true},
++		{"CurrentRowCalledAgain", GatherRun{Rows: gatherRows, Current: "Review", History: []shedengine.HistoryEntry{visit("Code", 0, 50*time.Minute), visit("Review", 52*time.Minute, 54*time.Minute)}}, 7 * time.Minute, true},
++		{"RowWithNoMedianTakesNoTime", GatherRun{Rows: []string{"Code", "Plan", "Finalize"}, Current: "Plan"}, 0, true},
++		{"AtFinalize", GatherRun{Rows: gatherRows, Current: "Finalize", History: []shedengine.HistoryEntry{visit("Describe", 0, 58*time.Minute)}}, 0, true},
++		{"AtFinalizeOverdue", GatherRun{Rows: gatherRows, Current: "Finalize", History: []shedengine.HistoryEntry{visit("Describe", 0, 30*time.Minute)}}, 0, false},
++		{"PastFinalize", GatherRun{Rows: gatherRows, Current: "Land"}, 0, false},
++		{"RecipeWithoutFinalize", GatherRun{Rows: []string{"Code", "Review"}, Current: "Code"}, 0, false},
++		{"NoRows", GatherRun{}, 0, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, known := timeToFinalize(tt.run, medians, 10*time.Minute, now)
++			if got != tt.want || known != tt.wantKnown {
++				t.Errorf("timeToFinalize(%+v) = %v, %t; want %v, %t", tt.run, got, known, tt.want, tt.wantKnown)
++			}
++		})
++	}
++}
++
++// TestRowMedians verifies each row's median is taken over the finished visits of every run.
++// Consecutive calls of one row are one visit, timed by the calls' own spans and not the time between them.
++// A folded entry is timed by its first call.
++// A visit still under way, with no start stamp or with no length is not counted.
++func TestRowMedians(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	unstamped := visit("Describe", 0, 10*time.Minute)
++	unstamped.StartedAt = ""
++	folded := visit("Plan", 0, 2*time.Minute)
++	folded.LastAt = gatherEpoch.Add(8 * time.Minute).Format(time.RFC3339)
++	runs := []GatherRun{
++		{Slug: "a", Rows: gatherRows, Current: "Finalize", Running: true, History: []shedengine.HistoryEntry{
++			visit("Code", 0, 4*time.Minute), visit("Code", 5*time.Minute, 10*time.Minute), visit("Review", 10*time.Minute, 16*time.Minute),
++		}},
++		{Slug: "b", Rows: gatherRows, Current: "Review", Running: true, History: []shedengine.HistoryEntry{
++			visit("Code", 0, 20*time.Minute), visit("Review", 20*time.Minute, 50*time.Minute),
++		}},
++		{Slug: "c", Rows: gatherRows, Current: "Review", Running: false, History: []shedengine.HistoryEntry{
++			visit("Code", 0, 30*time.Minute), visit("Review", 30*time.Minute, 38*time.Minute), unstamped,
++		}},
++		{Slug: "d", Rows: gatherRows, History: []shedengine.HistoryEntry{
++			visit("Land", 0, 4*time.Minute), visit("Land", 64*time.Minute, 70*time.Minute), folded, visit("Finalize", 9*time.Minute, 9*time.Minute),
++		}},
++	}
++	got := rowMedians(runs)
++	want := map[string]time.Duration{"Code": 20 * time.Minute, "Review": 7 * time.Minute, "Land": 10 * time.Minute, "Plan": 2 * time.Minute}
++	if len(got) != len(want) {
++		t.Errorf("rowMedians() = %v; want %v", got, want)
++	}
++	for row, median := range want {
++		if got[row] != median {
++			t.Errorf("rowMedians()[%s] = %v; want %v", row, got[row], median)
++		}
++	}
++}
++
++// damageQueue writes content to the file name in the directory of the queue's records.
++// An empty name stands for the record of the one run queued.
++func damageQueue(t *testing.T, queue *landingqueue.Store, name, content string) {
++	t.Helper()
++	records, err := filepath.Glob(filepath.Join(queue.Dir, "*", "*.json"))
++	if err != nil || len(records) != 1 {
++		t.Fatalf("queue records = %q, %v; want one", records, err)
++	}
++	path := records[0]
++	if name != "" {
++		path = filepath.Join(filepath.Dir(path), name)
++	}
++	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++		t.Fatalf("WriteFile(%s) = %v; want nil", path, err)
++	}
++}
++
++// TestGatherBatch verifies how long Finalize waits before the parent lock, against a fake clock.
++// It waits for a running run on its parent with no queue entry that is due within landing.batch_wait_min.
++// The wait lasts only until that run joins the queue or the caller's entry gets an outcome.
++func TestGatherBatch(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	// timing times the rows: Code 20 minutes, Review 10 and Describe 5.
++	timing := GatherRun{Slug: "done", ParentBranch: "main", Rows: gatherRows, History: []shedengine.HistoryEntry{
++		visit("Code", 0, 20*time.Minute), visit("Review", 20*time.Minute, 30*time.Minute), visit("Describe", 30*time.Minute, 35*time.Minute),
++	}}
++	// atDescribe is due five minutes after the wait begins, since it entered Describe as the wait began.
++	atDescribe := func(slug, parent string, running bool) GatherRun {
++		return GatherRun{Slug: slug, ParentBranch: parent, Rows: gatherRows, Current: "Describe", Running: running,
++			History: []shedengine.HistoryEntry{visit("Review", -time.Minute, 0)}}
++	}
++	atCode := GatherRun{Slug: "far", ParentBranch: "main", Rows: gatherRows, Current: "Code", Running: true,
++		History: []shedengine.HistoryEntry{visit("Code", -time.Minute, 0)}}
++
++	due := []GatherRun{timing, atDescribe("sib", "main", true)}
++	// overdue entered Describe 20 minutes before the wait, 15 past that row's median.
++	overdue := atDescribe("sib", "main", true)
++	overdue.History = []shedengine.HistoryEntry{visit("Review", -21*time.Minute, -20*time.Minute)}
++	// deadPID is the owner process of the queued runs whose owner no longer lives.
++	const deadPID = 7
++
++	tests := []struct {
++		name     string
++		batchMax int
++		waitMin  int
++		runs     []GatherRun
++		runsErr  error
++		// queued are other runs already in the queue with no outcome, and dead are such runs whose owner is dead.
++		queued []string
++		dead   []string
++		// noOwnEntry leaves the caller out of the queue.
++		noOwnEntry bool
++		// arrange, when set, changes the queue or the seams before the wait.
++		arrange func(t *testing.T, deps *Deps, queue *landingqueue.Store)
++		// joinsAt is when the run "sib" joins the queue, measured from the wait's start; 0 never joins.
++		joinsAt time.Duration
++		// landedAtFirstSleep gives the caller's entry the landed outcome during the first sleep.
++		landedAtFirstSleep bool
++		wantWaited         time.Duration
++	}{
++		{name: "WaitsUntilDueRunJoins", batchMax: 3, waitMin: 10, runs: due, joinsAt: 5 * time.Minute, wantWaited: 5*time.Minute + 5*time.Second},
++		{name: "WaitsOutWindowForDueRunThatNeverJoins", batchMax: 3, waitMin: 10, runs: due, wantWaited: 10 * time.Minute},
++		{name: "StopsOnceOwnEntryHasAnOutcome", batchMax: 3, waitMin: 10, runs: due, landedAtFirstSleep: true, wantWaited: 5 * time.Second},
++		{name: "LandsAtOnceWhenEveryEstimateIsPastWindow", batchMax: 3, waitMin: 10, runs: []GatherRun{timing, atCode}},
++		{name: "IgnoresOverdueRun", batchMax: 3, waitMin: 10, runs: []GatherRun{timing, overdue}},
++		{name: "IgnoresRunOnOtherParent", batchMax: 3, waitMin: 10, runs: []GatherRun{timing, atDescribe("sib", "release", true)}},
++		{name: "IgnoresRunThatIsNotRunning", batchMax: 3, waitMin: 10, runs: []GatherRun{timing, atDescribe("sib", "main", false)}},
++		{name: "IgnoresRunAlreadyQueued", batchMax: 3, waitMin: 10, runs: due, queued: []string{"sib"}},
++		{name: "LandsAtOnceWhenQueueHoldsFullBatch", batchMax: 2, waitMin: 10, runs: due, queued: []string{"other"}},
++		{name: "DeadEntryDoesNotFillTheBatch", batchMax: 2, waitMin: 10, runs: due, dead: []string{"other"}, wantWaited: 10 * time.Minute},
++		{name: "WindowZeroWaitsForNone", batchMax: 3, runs: due},
++		{name: "BatchOfOneWaitsForNone", batchMax: 1, waitMin: 10, runs: due},
++		{name: "FailedRunsReadLandsAtOnce", batchMax: 3, waitMin: 10, runsErr: errors.New("board unreadable")},
++		{name: "MissingOwnEntryLandsAtOnce", batchMax: 3, waitMin: 10, runs: due, noOwnEntry: true},
++		{name: "OwnEntryWithOutcomeLandsAtOnce", batchMax: 3, waitMin: 10, runs: due, arrange: func(t *testing.T, _ *Deps, queue *landingqueue.Store) {
++			if err := queue.SetOutcome("own", landingqueue.OutcomeFailed, ""); err != nil {
++				t.Fatalf("SetOutcome(own) = %v; want nil", err)
++			}
++		}},
++		{name: "FailedOwnEntryReadLandsAtOnce", batchMax: 3, waitMin: 10, runs: due, arrange: func(t *testing.T, _ *Deps, queue *landingqueue.Store) {
++			damageQueue(t, queue, "", "{")
++		}},
++		{name: "FailedQueueReadLandsAtOnce", batchMax: 3, waitMin: 10, runs: due, arrange: func(t *testing.T, _ *Deps, queue *landingqueue.Store) {
++			damageQueue(t, queue, "not-hex.json", "{}")
++		}},
++		{name: "PauseCoveringTheRunEndsTheWait", batchMax: 3, waitMin: 10, runs: due, arrange: func(_ *testing.T, deps *Deps, _ *landingqueue.Store) {
++			deps.PullRequest.PauseCovered = func() (bool, error) { return true, nil }
++		}},
++		{name: "FailedPauseReadEndsTheWait", batchMax: 3, waitMin: 10, runs: due, arrange: func(_ *testing.T, deps *Deps, _ *landingqueue.Store) {
++			deps.PullRequest.PauseCovered = func() (bool, error) { return false, errors.New("pause record unreadable") }
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			queue := &landingqueue.Store{Dir: t.TempDir(), Branch: "main", Alive: func(pid int, _ string) bool { return pid != deadPID }}
++			var entries []landingqueue.Entry
++			if !tt.noOwnEntry {
++				entries = append(entries, landingqueue.Entry{Slug: "own"})
++			}
++			for _, slug := range tt.queued {
++				entries = append(entries, landingqueue.Entry{Slug: slug})
++			}
++			for _, slug := range tt.dead {
++				entries = append(entries, landingqueue.Entry{Slug: slug, PID: deadPID})
++			}
++			for _, entry := range entries {
++				entry.JoinedAt = gatherEpoch
++				if err := queue.Join(entry); err != nil {
++					t.Fatalf("Join(%s) = %v; want nil", entry.Slug, err)
++				}
++			}
++			now := gatherEpoch
++			fz := &Finalize{deps: Deps{
++				Slug:         "own",
++				ParentBranch: "main",
++				Config:       Config{BatchMax: tt.batchMax, BatchWaitMin: tt.waitMin},
++				Queue:        queue,
++				MemberDeps:   func(string) (Deps, error) { return Deps{}, nil },
++				Gather: GatherDeps{
++					Runs: func() ([]GatherRun, error) { return tt.runs, tt.runsErr },
++					Now:  func() time.Time { return now },
++					Sleep: func(_ context.Context, d time.Duration) error {
++						before := now.Sub(gatherEpoch)
++						now = now.Add(d)
++						if tt.landedAtFirstSleep && before == 0 {
++							return queue.SetOutcome("own", landingqueue.OutcomeLanded, "c1")
++						}
++						if tt.joinsAt > 0 && before < tt.joinsAt && now.Sub(gatherEpoch) >= tt.joinsAt {
++							return queue.Join(landingqueue.Entry{Slug: "sib", JoinedAt: now})
++						}
++						return nil
++					},
++				},
++			}}
++			if tt.arrange != nil {
++				tt.arrange(t, &fz.deps, queue)
++			}
++
++			if end := fz.gatherBatch(context.Background()); end != nil {
++				t.Fatalf("gatherBatch() = %+v; want nil", end)
++			}
++			if waited := now.Sub(gatherEpoch); waited != tt.wantWaited {
++				t.Errorf("gatherBatch() waited %v; want %v", waited, tt.wantWaited)
++			}
++		})
++	}
++}
++
++// TestGatherBatch_Cancelled verifies a wait whose context ends returns an ending carrying the cancellation.
++func TestGatherBatch_Cancelled(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	queue := &landingqueue.Store{Dir: t.TempDir(), Branch: "main", Alive: func(int, string) bool { return true }}
++	if err := queue.Join(landingqueue.Entry{Slug: "own", JoinedAt: gatherEpoch}); err != nil {
++		t.Fatalf("Join(own) = %v; want nil", err)
++	}
++	ctx, cancel := context.WithCancel(context.Background())
++	due := GatherRun{Slug: "sib", ParentBranch: "main", Rows: gatherRows, Current: "Describe", Running: true}
++	fz := &Finalize{deps: Deps{
++		Slug:         "own",
++		ParentBranch: "main",
++		Config:       Config{BatchMax: 3, BatchWaitMin: 10},
++		Queue:        queue,
++		MemberDeps:   func(string) (Deps, error) { return Deps{}, nil },
++		Gather: GatherDeps{
++			Runs: func() ([]GatherRun, error) { return []GatherRun{due}, nil },
++			Now:  func() time.Time { return gatherEpoch },
++			Sleep: func(ctx context.Context, _ time.Duration) error {
++				cancel()
++				return ctx.Err()
++			},
++		},
++	}}
++
++	end := fz.gatherBatch(ctx)
++	if end == nil || !errors.Is(end.err, context.Canceled) {
++		t.Errorf("gatherBatch() over a cancelled wait = %+v; want an ending whose error is context.Canceled", end)
++	}
++}
+diff --git a/internal/landingshed/keynames.go b/internal/landingshed/keynames.go
+index e8543b8d7..ebc3660b3 100644
+--- a/internal/landingshed/keynames.go
++++ b/internal/landingshed/keynames.go
+@@ -22,6 +22,7 @@ const (
+ 	describeReviewKey           = "describe_review"
+ 	describeReviewTimeoutMinKey = "describe_review_timeout_min"
+ 	batchMaxKey                 = "batch_max"
++	batchWaitMinKey             = "batch_wait_min"
+ )
+ 
+ // beamPullRequestName returns the full name of the beam key that decides how a landing goes.
+diff --git a/internal/landingshed/template.yaml b/internal/landingshed/template.yaml
+index 3d90a3277..1cfb8d460 100644
+--- a/internal/landingshed/template.yaml
++++ b/internal/landingshed/template.yaml
+@@ -32,4 +32,5 @@ finalize_fix_attempts: 2  # fixer turns one Finalize row entry may spend
+ finalize_fix_max_lines: 40  # added plus deleted lines a fixer change may hold before it is over the cap
+ finalize_fix_review_rounds: 3  # fix reviews one Finalize row entry may run over a fixer change past the caps; each review that does not approve sends its findings back to the fixer, and the last halts for the operator
+ batch_max: 4  # most runs one landing batch on a parent takes, gated with one gate run; 1 lands every run alone under the parent lock; a value below 1 reads as 1
++batch_wait_min: 10  # minutes a run at Finalize waits, before it takes the parent lock, for other runs on its parent estimated to reach Finalize within them, so they land in one batch under one gate run; a run's estimate sums the median time the hub's in-flight runs spent in each row it has left before Finalize; a run already at Finalize with no queue entry counts as arriving now; a run that entered its current row longer ago than that row's median plus these minutes, halts and pauses included, is not waited for; the wait ends once no run is due, the batch is full, the run's own queue entry has an outcome or the minutes pass; 0 waits for none, and a value below 0 reads as 0
+ parent_lock_idle_release_min: 10  # minutes a waiting run keeps its parent lock before the lock is released, bar a run at Finalize and running or with a live verify, which keeps it; a value below 1 reads as 10
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 1fbd2f786..189ad4437 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -379,6 +379,11 @@ func landingDeps(
+ 			return f.IsAncestor(sha, ref)
+ 		},
+ 		Queue: &landingqueue.Store{Dir: landingqueue.Dir(fabriclayout.BoltDir(l.HubPath)), Branch: parentBranch},
++		Gather: landingshed.GatherDeps{
++			Runs:  gatherRuns(l),
++			Now:   time.Now,
++			Sleep: sleepContext,
++		},
+ 		RecordsHead: func() (string, error) {
+ 			return gitrepo.New(fabricengine.RecordsWorktree(l)).CurrentSHA()
+ 		},
+diff --git a/internal/loomcli/landingdeps_test.go b/internal/loomcli/landingdeps_test.go
+index 831eccc7d..d3e497e65 100644
+--- a/internal/loomcli/landingdeps_test.go
++++ b/internal/loomcli/landingdeps_test.go
+@@ -46,6 +46,7 @@ import (
+ //lym:seam internal/landingqueue#BackstopSeams
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
++//lym:seam internal/landingshed#GatherDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ func TestLandingDeps_EveryFieldPopulated(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -157,6 +158,13 @@ func TestLandingDeps_EveryFieldPopulated(t *testing.T) {
+ 		}
+ 	}
+ 
++	gather := reflect.ValueOf(deps.Gather)
++	for i := 0; i < gather.NumField(); i++ {
++		if gather.Field(i).IsZero() {
++			t.Errorf("landingDeps(...).Gather.%s is the zero value; want it populated", gather.Type().Field(i).Name)
++		}
++	}
++
+ 	detach := reflect.ValueOf(deps.Detach)
+ 	for i := 0; i < detach.NumField(); i++ {
+ 		if detach.Field(i).IsZero() {
+diff --git a/internal/loomcli/landinggather.go b/internal/loomcli/landinggather.go
+new file mode 100644
+index 000000000..b3f0000b6
+--- /dev/null
++++ b/internal/loomcli/landinggather.go
+@@ -0,0 +1,85 @@
++// landinggather.go reads the hub's in-flight runs that Finalize's batch wait estimates arrivals from.
++
++package loomcli
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// gatherRuns returns the reader of the in-flight runs on this machine of the hub at l.
++// A run is a board task whose run holds its entry and whose worktree is on this machine.
++// Its parent branch comes from its origin record and its rows from its recipe.
++// Its state and history come from its status file.
++// A run with no origin record or status file is left out, and so, with a Warn, is one whose records cannot be read.
++func gatherRuns(l *lymcwd.Location) func() ([]landingshed.GatherRun, error) {
++	return func() ([]landingshed.GatherRun, error) {
++		board, err := boardengine.OpenHub(l.HubPath)
++		if err != nil {
++			return nil, err
++		}
++		tasks, err := board.ListTasksFull()
++		if err != nil {
++			return nil, err
++		}
++		var runs []landingshed.GatherRun
++		for _, task := range runStatusTasks(tasks) {
++			task.Recipe = board.RecipeOf(task)
++			run, found, err := readGatherRun(l, task)
++			if err != nil {
++				logger.Warn("loom: read an in-flight run for the landing batch wait failed, so the wait leaves it out", "slug", task.Slug, "cause", err)
++				continue
++			}
++			if found {
++				runs = append(runs, run)
++			}
++		}
++		return runs, nil
++	}
++}
++
++// readGatherRun reads the run of task from its worktree under the hub at l.
++// found is false for a task whose worktree, origin record or status file is not on this machine.
++func readGatherRun(l *lymcwd.Location, task boardengine.Task) (run landingshed.GatherRun, found bool, err error) {
++	root := fabricengine.WorktreePath(l, task.Slug)
++	if _, err := os.Stat(root); errors.Is(err, fs.ErrNotExist) {
++		return run, false, nil
++	}
++	peer, err := lymcwd.ResolveWorktree(root)
++	if err != nil {
++		return run, false, err
++	}
++	origin, found, err := fabricengine.ReadOriginFor(l, task.Slug)
++	if err != nil || !found {
++		return run, false, err
++	}
++	statusPath := shedrun.StatusFile(peer, shedrun.SelfRunID)
++	if _, err := os.Stat(statusPath); errors.Is(err, fs.ErrNotExist) {
++		return run, false, nil
++	}
++	status, found, err := state.ReadJSON[shedengine.Status](statusPath, shedrun.StatusLock(peer, shedrun.SelfRunID))
++	if err != nil || !found {
++		return run, false, err
++	}
++	// A recipe that names no embedded recipe gives no rows, so the wait makes no estimate for the run.
++	rows, _ := loomrecipe.RowNames(peerRecipe(peer, task))
++	return landingshed.GatherRun{
++		Slug:         seedSlug(peer.WorktreeName),
++		ParentBranch: origin.ParentBranch,
++		Rows:         rows,
++		Current:      status.CurrentProducer,
++		Running:      status.State == shedengine.StateRunning,
++		History:      status.History,
++	}, true, nil
++}
+diff --git a/internal/loomcli/landinggather_integration_test.go b/internal/loomcli/landinggather_integration_test.go
+new file mode 100644
+index 000000000..c3ebd3c02
+--- /dev/null
++++ b/internal/loomcli/landinggather_integration_test.go
+@@ -0,0 +1,99 @@
++// landinggather_integration_test.go drives the reader of the in-flight runs over a real hub:
++// its board, its pairs' origin records and their run status files.
++
++package loomcli
++
++import (
++	"encoding/json"
++	"fmt"
++	"os"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestGatherRuns pins what the reader makes of each run the board holds.
++// A run's slug, parent branch, rows, current row, running state and history come from its pair's records.
++// A run with no worktree, origin record or status file on this machine is left out.
++func TestGatherRuns(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	hub := hubforge.CopyHub(t, pairHubShape)
++	const running = hubforge.TemplatePairSlug
++	prime, err := lymcwd.ResolveWorktree(hub.PrimeWorktree())
++	if err != nil {
++		t.Fatalf("ResolveWorktree(prime) error = %v; want nil", err)
++	}
++	history := []shedengine.HistoryEntry{
++		{Producer: "Preflight", Outcome: shedengine.Done, StartedAt: "2026-11-30T12:00:00Z", At: "2026-11-30T12:01:00Z"},
++		{Producer: "Darn", Outcome: shedengine.Done, StartedAt: "2026-11-30T12:01:00Z", At: "2026-11-30T12:09:00Z"},
++	}
++	pairs := map[string]*lymcwd.Location{}
++	for _, slug := range []string{running, "paused", "nostatus", "noorigin"} {
++		if slug != running {
++			hubforge.AddPair(t, hub, slug)
++		}
++		pair, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(slug))
++		if err != nil {
++			t.Fatalf("ResolveWorktree(%s) error = %v; want nil", slug, err)
++		}
++		pairs[slug] = pair
++		if err := fabricengine.WriteOrigin(fabricengine.NewMutations(""), prime, slug, fabriclayout.Origin{ParentBranch: "release"}); err != nil {
++			t.Fatalf("WriteOrigin(%s) = %v; want nil", slug, err)
++		}
++		if slug == "nostatus" {
++			continue
++		}
++		status := shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Describe", History: history}
++		if slug == "paused" {
++			status.State = shedengine.StatePaused
++		}
++		content, err := json.Marshal(status)
++		if err != nil {
++			t.Fatalf("Marshal(status) error = %v; want nil", err)
++		}
++		writeStatusFile(t, pair, string(content))
++	}
++	if err := os.Remove(fabricengine.OriginRecordPathFor(prime, "noorigin")); err != nil {
++		t.Fatalf("remove the origin record: %v", err)
++	}
++	var entries []string
++	for i, slug := range []string{running, "paused", "nostatus", "noorigin", "noworktree"} {
++		entries = append(entries, fmt.Sprintf(`{"id":%d,"slug":%q,"kind":"task","labels":["bug"],"recipe":%q,"status":"running · Describe"}`, i+1, slug, shedrun.RecipeDarn))
++	}
++	boardkit.WriteBoard(t, hub.BoardDir(), entries...)
++	rows, err := loomrecipe.RowNames(shedrun.RecipeDarn)
++	if err != nil {
++		t.Fatalf("RowNames(darn) error = %v; want nil", err)
++	}
++
++	got, err := gatherRuns(prime)()
++
++	if err != nil {
++		t.Fatalf("gatherRuns() error = %v; want nil", err)
++	}
++	run := func(slug string, isRunning bool) landingshed.GatherRun {
++		return landingshed.GatherRun{Slug: slug, ParentBranch: "release", Rows: rows, Current: "Describe", Running: isRunning, History: history}
++	}
++	if want := []landingshed.GatherRun{run(running, true), run("paused", false)}; !reflect.DeepEqual(got, want) {
++		t.Errorf("gatherRuns() = %+v; want %+v", got, want)
++	}
++	// A run left out for a missing record is no failed read, which the reader would warn about.
++	for _, slug := range []string{"nostatus", "noorigin", "noworktree"} {
++		if _, found, err := readGatherRun(prime, boardengine.Task{Slug: slug, Recipe: shedrun.RecipeDarn}); found || err != nil {
++			t.Errorf("readGatherRun(%s) found = %t, error = %v; want not found and no error", slug, found, err)
++		}
++	}
++}
+diff --git a/internal/loomcli/wiring_beam_test.go b/internal/loomcli/wiring_beam_test.go
+index fd33753d9..8b4056157 100644
+--- a/internal/loomcli/wiring_beam_test.go
++++ b/internal/loomcli/wiring_beam_test.go
+@@ -36,6 +36,7 @@ import (
+ //lym:seam internal/landingqueue#BackstopSeams
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
++//lym:seam internal/landingshed#GatherDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#DarnDeps
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index 02631d68f..bb30e29fb 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -53,6 +53,7 @@ const wantDarnWriteCall = "lym gate test --wait --gate darn-write --stop-on-fail
+ //lym:seam internal/landingqueue#BackstopSeams
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
++//lym:seam internal/landingshed#GatherDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#DarnDeps
+@@ -549,6 +550,7 @@ func TestWire_DarnRecipe(t *testing.T) {
+ //lym:seam internal/landingqueue#BackstopSeams
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
++//lym:seam internal/landingshed#GatherDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#DarnDeps
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 5ebab3d70..9e109fdcc 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -44,6 +44,9 @@ var intentionallyNil = map[string]string{
+ 	"Landing.Backstop.WriteLanding":       "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.DetachState":                 "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.MemberDeps":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.Gather.Runs":                 "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.Gather.Now":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.Gather.Sleep":                "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.WriteLedgerLanding":          "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.RecordsToHold":               "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.BuildChain":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+@@ -171,6 +174,7 @@ var intentionallyNil = map[string]string{
+ //lym:seam internal/landingqueue#BackstopSeams
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
++//lym:seam internal/landingshed#GatherDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#DarnDeps
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 8410f8756..1dd0bfac2 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -264,6 +264,11 @@ func LandingDeps(t testing.TB, dir string) landingshed.Deps {
+ 			return fabricengine.ChainResult{}, nil
+ 		},
+ 		FirstParent: func(string) (string, error) { return "base", nil },
++		Gather: landingshed.GatherDeps{
++			Runs:  func() ([]landingshed.GatherRun, error) { return nil, nil },
++			Now:   time.Now,
++			Sleep: func(context.Context, time.Duration) error { return nil },
++		},
+ 		Detach: landingshed.DetachDeps{
+ 			WriteMarker:  func() error { return nil },
+ 			RemoveMarker: func() error { return nil },
+diff --git a/internal/testkit/envkit/envkit_test.go b/internal/testkit/envkit/envkit_test.go
+index c5971c180..7bff2ba2e 100644
+--- a/internal/testkit/envkit/envkit_test.go
++++ b/internal/testkit/envkit/envkit_test.go
+@@ -36,6 +36,7 @@ import (
+ //lym:seam internal/landingshed#Config
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
++//lym:seam internal/landingshed#GatherDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#DarnDeps
+@@ -118,6 +119,7 @@ func TestFullEnv_FillsEverySeam(t *testing.T) {
+ //lym:seam internal/landingshed#Config
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
++//lym:seam internal/landingshed#GatherDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#DarnDeps
+@@ -173,6 +175,7 @@ func TestNilSeams_ReportsExactPaths(t *testing.T) {
+ //lym:seam internal/landingshed#Config
+ //lym:seam internal/landingshed#Deps
+ //lym:seam internal/landingshed#DetachDeps
++//lym:seam internal/landingshed#GatherDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#DarnDeps
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 385fa52c9..0c3eb6fb6 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -28,6 +28,9 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+ - the parent lock wait in `internal/parentlock/acquire.go`:
+   it polls from one second and doubles to thirty seconds;
+   an `internal/fswatch` event on the branch's lock record also wakes it, never within a second of an attempt's start,
++- Finalize's batch wait in `internal/landingshed/finalize_gather.go`:
++  it polls from five seconds, doubling to thirty while the set of runs it waits for is unchanged,
++  and ends by `landing.batch_wait_min`,
+ - the hibernate request's trigger wait in `internal/hibernateengine/watch.go`, run in the prime's dobby:
+   it polls from one second and doubles to thirty seconds while its reading is unchanged,
+ - the capture wait in `internal/driftengine/wait.go`:
+diff --git a/pattern/PATTERN-landing.md b/pattern/PATTERN-landing.md
+index c9c61a24e..5b8ddbae7 100644
+--- a/pattern/PATTERN-landing.md
++++ b/pattern/PATTERN-landing.md
+@@ -14,6 +14,11 @@ Rule: Moving, merging into or landing on a local parent branch, or merging a run
+ 
+ A run at Finalize writes an entry in its parent branch's landing queue and waits for the parent lock.
+ 
++- **Gather.** Before the lock, a first pass with no outcome waits up to `landing.batch_wait_min` for running runs on its parent
++  that have no entry and are estimated to reach Finalize within that time.
++  A run already at Finalize counts as arriving now.
++  A run that entered its current row longer ago than that row's median plus that time is overdue and not waited for.
++  The wait never holds the parent lock, and 0 waits for none.
+ - **Leader.** The run that takes the lock with no outcome, and whose work the parent does not hold, leads.
+ - **Batch.** The leader takes its own entry, then live entries with no outcome in join order, up to `landing.batch_max`.
+   It skips a paused or moved member.
