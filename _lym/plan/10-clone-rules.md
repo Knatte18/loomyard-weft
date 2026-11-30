@@ -1,18 +1,18 @@
 # Card 10 — clone-rules
 
 **Create:**
-- `plan:internal/fabriccore#CloneArgs` -> `type CloneArgs struct`
-- `plan:internal/fabriccore#CloneResetCommand` -> `func CloneResetCommand(cwd string, args CloneArgs) string`
-- `plan:internal/fabriccore#HubWork` -> `type HubWork struct`
-- `plan:internal/fabriccore#HubWork.All` -> `func (w HubWork) All() []string`
-- `plan:internal/fabriccore#HubWorkWayForward` -> `func HubWorkWayForward(cwd, hubPath, moveAside string, args CloneArgs, work HubWork) string`
-- `plan:internal/fabriccore#ExistingHubRefusal` -> `func ExistingHubRefusal(cwd, hubPath, moveAside string, args CloneArgs, completed bool, work HubWork) *Refusal`
-- `plan:internal/fabriccore#NamedIgnoredWork` -> `func NamedIgnoredWork(dir string, ignored []string) string`
-- `plan:internal/fabriccore#IgnoredPathIsWork` -> `func IgnoredPathIsWork(entry string, written []string, mayHoldEarlierLocks bool) bool`
-- `plan:internal/fabriccore#ResolveShortname` -> `func ResolveShortname(recorded string, found bool, supplied string, freshBind bool) (effective string, writeRecord bool, warning string, refusal *Refusal)`
-- `plan:internal/fabriccore#AdoptRecordedAnchor` -> `func AdoptRecordedAnchor(recorded, source, requested string, requestedExplicitly bool) *Refusal`
-- `plan:internal/fabriccore#SubpathBeforeReset` -> `func SubpathBeforeReset(markerFound bool, recorded, source, requested string, warpHasDir bool) *Refusal`
-- `plan:internal/fabriccore_test#TestCloneRules` -> `func TestCloneRules(t *testing.T)`
+- `internal/fabriccore#CloneArgs`
+- `internal/fabriccore#CloneResetCommand`
+- `internal/fabriccore#HubWork`
+- `internal/fabriccore#HubWork.All`
+- `internal/fabriccore#HubWorkWayForward`
+- `internal/fabriccore#ExistingHubRefusal`
+- `internal/fabriccore#NamedIgnoredWork`
+- `internal/fabriccore#IgnoredPathIsWork`
+- `internal/fabriccore#ResolveShortname`
+- `internal/fabriccore#AdoptRecordedAnchor`
+- `internal/fabriccore#SubpathBeforeReset`
+- `internal/fabriccore_test#TestCloneRules`
 
 **Extends:**
 - `internal/fabriccore/doc.go`

@@ -46,10 +46,10 @@
 - `internal/fabricengine#TestCloneHub_DiscardWorkWithoutResetIsRefused`
 
 **Uses:**
-- `plan:internal/fabriccore#CloneResetCommand`
-- `plan:internal/fabriccore#ExistingHubRefusal`
-- `plan:internal/fabriccore#ResolveShortname`
-- `plan:internal/fabriccore#AdoptRecordedAnchor`
+- `internal/fabriccore#CloneResetCommand`
+- `internal/fabriccore#ExistingHubRefusal`
+- `internal/fabriccore#ResolveShortname`
+- `internal/fabriccore#AdoptRecordedAnchor`
 - `internal/fabriccore_test#checkFlow`
 - `internal/fabriccore_test#flowRow`
 - `internal/fabriccore_test#read`

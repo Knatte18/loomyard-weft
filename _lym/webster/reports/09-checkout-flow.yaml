@@ -1,0 +1,4 @@
+status: OK
+head_sha: 0bdbabbc48d633ef190abb9a6cac3232f19371ca
+batch_gate:
+  result: passed

@@ -1,20 +1,20 @@
 # Card 9 — checkout-flow
 
 **Create:**
-- `plan:internal/fabriccore#FieldCheckoutGuards` -> `const FieldCheckoutGuards Field = "checkout_guards"`
-- `plan:internal/fabriccore#FieldCheckoutTarget` -> `const FieldCheckoutTarget Field = "checkout_target"`
-- `plan:internal/fabriccore#FieldCheckoutBranches` -> `const FieldCheckoutBranches Field = "checkout_branches"`
-- `plan:internal/fabriccore#ActionCodeSwitch` -> `const ActionCodeSwitch ActionKind = "code_switch"`
-- `plan:internal/fabriccore#ActionRecordsSwitch` -> `const ActionRecordsSwitch ActionKind = "records_switch"`
-- `plan:internal/fabriccore#ActionCorrespondenceRefresh` -> `const ActionCorrespondenceRefresh ActionKind = "correspondence_refresh"`
-- `plan:internal/fabriccore#CheckoutFacts` -> `type CheckoutFacts struct`
-- `plan:internal/fabriccore#CheckoutRule` -> `func CheckoutRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#CheckoutVerdict` -> `func CheckoutVerdict(snapshot Snapshot) (regenerate bool, refreshFailed bool)`
-- `plan:internal/fabriccore#CheckoutPaths` -> `func CheckoutPaths(root string, changed, untracked []string) (relChanged, sortedUntracked []string)`
-- `plan:internal/fabricengine#checkoutSteps` -> `type checkoutSteps struct`
-- `plan:internal/fabricengine#Topology.runCheckout` -> `func (t *Topology) runCheckout(rec *Mutations, l *lymcwd.Location, branch string) (fabriccore.Snapshot, error)`
-- `plan:internal/fabricengine#CheckoutSnapshotForTest` -> `func CheckoutSnapshotForTest(t *Topology, l *lymcwd.Location, branch string) (fabriccore.Snapshot, fabriclayout.CheckoutResult, error)`
-- `plan:internal/fabriccore_test#TestCheckoutFlow` -> `func TestCheckoutFlow(t *testing.T)`
+- `internal/fabriccore#FieldCheckoutGuards`
+- `internal/fabriccore#FieldCheckoutTarget`
+- `internal/fabriccore#FieldCheckoutBranches`
+- `internal/fabriccore#ActionCodeSwitch`
+- `internal/fabriccore#ActionRecordsSwitch`
+- `internal/fabriccore#ActionCorrespondenceRefresh`
+- `internal/fabriccore#CheckoutFacts`
+- `internal/fabriccore#CheckoutRule`
+- `internal/fabriccore#CheckoutVerdict`
+- `internal/fabriccore#CheckoutPaths`
+- `internal/fabricengine#checkoutSteps`
+- `internal/fabricengine#Topology.runCheckout`
+- `internal/fabricengine#CheckoutSnapshotForTest`
+- `internal/fabriccore_test#TestCheckoutFlow`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`
