@@ -1,6 +1,6 @@
 # Link each test binary once per gate call
 
-`one-link-per-gate-call` · Task · enhancement, gate · starting · Worktree-Create
+`one-link-per-gate-call` · Task · enhancement, gate · starting · Seed-Child
 
 ## Seen
 
