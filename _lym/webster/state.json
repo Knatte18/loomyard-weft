@@ -1,9 +1,9 @@
 {
   "runGuid": "56cd82b9eebb7584c90bc2ece9d602ad",
-  "planFingerprint": "a53f70e8de232b21f67890e431c24eb64b845024dfe72b25edebd33df27caeaa",
+  "planFingerprint": "cc33688f81abc6ab0b1eac1a434c8882491cd2f9305abda4c6cefcb3ffb787e4",
   "planFileHashes": {
     "00-overview.md": "e6fdd73d6992d183360b44cf44ce840f568ce53801f9baf88a29a7bb123dd993",
-    "01-hub-workspace-layout.md": "529c8c3a346537d49767d2ae11cb83823d9f8fe7e6579c821a0a7a0af19534c9",
+    "01-hub-workspace-layout.md": "dfa2f780c8660e424dc77af9b20ef6e7191133ab4aeeb93769d1522657a7ce6f",
     "02-workspace-builder-seam.md": "31bbbc37036a9dd5c432a5d3c8c8e2614cda01c1f09530c6c1ead50ca3c52138",
     "03-fabric-test-imports.md": "b87c8e1c5829083f1974e68a393f258909b4a47cd6b9c6bb4e6fe1d7878c9c25",
     "04-exclude-and-name-rules.md": "b0cba6bd98299a171caa58af7f78612f55fb61cdd120fdd40041af106b7ad016",
@@ -440,23 +440,43 @@
         "01-hub-workspace-layout"
       ],
       "cardHashes": {
-        "01-hub-workspace-layout": "529c8c3a346537d49767d2ae11cb83823d9f8fe7e6579c821a0a7a0af19534c9"
+        "01-hub-workspace-layout": "dfa2f780c8660e424dc77af9b20ef6e7191133ab4aeeb93769d1522657a7ce6f"
       },
       "startSha": "1aa403c9f43bd10b85b53d04ba89b5cb45d773b5",
       "kind": "fork",
       "spawnedAt": "2026-11-30T17:23:47Z",
       "sessionId": "03ed7106-b1ff-4379-8d9a-4d6ad1bed7de",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-hub-workspace-layout",
+        "status": "done",
+        "head_sha": "ea6119320154214e077df5c046771ee9ec5205aa",
+        "batch_gate": {
+          "result": "passed"
+        }
+      },
+      "cardShas": [
+        "ea6119320154214e077df5c046771ee9ec5205aa"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-a489a9dd559364f1a.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-a489a9dd559364f1a.jsonl"
+      ]
     }
   },
-  "currentBatch": 1,
+  "currentBatch": 0,
   "masterStrand": "d9c4e5965dfaa8525c5f5f5cde8429ae",
   "masterSessionId": "03ed7106-b1ff-4379-8d9a-4d6ad1bed7de",
   "masterEngine": "claude",
   "masterNotePaths": [
     "/home/knatte/Code/loomyard-LYMHUB/fabric-core-add-clone/_lym/loom/friction/webster-master.md"
   ],
-  "masterRecordsBase": "d90fad3b46edb46fd93e0b0ae0051eddb603fed9"
+  "masterRecordsBase": "d90fad3b46edb46fd93e0b0ae0051eddb603fed9",
+  "seenForkTranscripts": [
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-a489a9dd559364f1a.jsonl"
+  ]
 }

@@ -1,15 +1,15 @@
 # Card 1 — hub-workspace-layout
 
 **Create:**
-- `plan:internal/fabriclayout#WorkspaceFolder` -> `type WorkspaceFolder struct`
-- `plan:internal/fabriccore#WorkspacePair` -> `type WorkspacePair struct`
-- `plan:internal/fabriccore#HubWorkspaceFacts` -> `type HubWorkspaceFacts struct`
-- `plan:internal/fabriccore#BeamWorkspaceLayout` -> `type BeamWorkspaceLayout struct`
-- `plan:internal/fabriccore#HubWorkspaceLayout` -> `type HubWorkspaceLayout struct`
-- `plan:internal/fabriccore#LayOutHubWorkspace` -> `func LayOutHubWorkspace(facts HubWorkspaceFacts) HubWorkspaceLayout`
-- `plan:internal/fabriccore#BeamWorkspaceFile` -> `type BeamWorkspaceFile struct`
-- `plan:internal/fabriccore#StaleBeamWorkspaces` -> `func StaleBeamWorkspaces(files []BeamWorkspaceFile, kept map[string]bool) []string`
-- `plan:internal/fabriccore_test#TestHubWorkspaceLayout` -> `func TestHubWorkspaceLayout(t *testing.T)`
+- `internal/fabriclayout#WorkspaceFolder`
+- `internal/fabriccore#WorkspacePair`
+- `internal/fabriccore#HubWorkspaceFacts`
+- `internal/fabriccore#BeamWorkspaceLayout`
+- `internal/fabriccore#HubWorkspaceLayout`
+- `internal/fabriccore#LayOutHubWorkspace`
+- `internal/fabriccore#BeamWorkspaceFile`
+- `internal/fabriccore#StaleBeamWorkspaces`
+- `internal/fabriccore_test#TestHubWorkspaceLayout`
 
 **Extends:**
 - `internal/fabriccore/doc.go`

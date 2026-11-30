@@ -1,0 +1,4 @@
+status: OK
+head_sha: ea6119320154214e077df5c046771ee9ec5205aa
+batch_gate:
+  result: passed
