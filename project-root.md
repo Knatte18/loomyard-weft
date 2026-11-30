@@ -42,10 +42,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B5 |  | **Window placement keeps other hubs lym windows tiled on a shared desktop** | [`kwinplace-shared-desktop-hubs`](design-kwinplace-shared-desktop-hubs.md) | T11 | 2m<br>2m | desktop |
 | B6 |  | **Burler reviewer's fix key can require a parent message the fixer is forbidden to send** | [`burler-fix-key-parent-message`](design-burler-fix-key-parent-message.md) |  | 0m<br>0m | burler, stencil |
 
-## Enhancements (3)
+## Enhancements (4)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
+| E1 |  | **Batch recorded done leaves no record of a batch gate that exited 1 on an unrelated failure** | [`batch-report-unrelated-gate-fail`](design-batch-report-unrelated-gate-fail.md) |  | 0m<br>0m | webster, report |
 | E3 |  | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 1d<br>17h | weaver |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 1d<br>1d | weaver, shed |
 | E14 |  | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | T28 | 20h<br>18h | gate, fabric, loom |
