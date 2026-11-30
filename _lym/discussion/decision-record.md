@@ -22,6 +22,12 @@ Decision: tier-result-cache-back landed (c8da29a65) and the hub's gate.yaml sets
 
 Rationale: The landing changed the cost the entry was written against.
 
+### Added after Discussion (parent, 2026-11-30): Config only: tier1 and tier2 cover the lower tiers
+
+Decision: Option (a). This task makes no repository change. The parent applies the hub gate.yaml edit the darn writer proposed: tier1 covers [0] with LYM_TEST_TIER 0-1; tier2 covers [0, 1] with LYM_TEST_TIER 0-2, command 'go vet {targets} && go test -json {test_targets} {args}', and -timeout=20m in its GOFLAGS. The writer ends the run with a stop report naming that edit. The conditional-covers code change (option b) is not built.
+
+Rationale: The gate already has covers; the costs the writer lists are small next to one link per package, and the code change would overlap farm-tier-run in gatecli/tierrun.go.
+
 ## Constraints
 
 ## Auto-mode assumptions
