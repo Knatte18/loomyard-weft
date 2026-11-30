@@ -45,3 +45,22 @@ Reads:
 - `internal/boardserve/statefile.go`: StatePaths, Paths, State, ReadState, Live, PageAddress, WriteLauncher, Probe
 - `internal/boardengine/expected.go`: Board.Expecting, StaleEntryError and the check run under the write lock
 - `internal/boardcli/cli.go` lines 180-240: the promote verb; the upsert and set-status RunE bodies are at 585-680 and 752-797
+
+## Batch 06-board-serve-open-verbs, attempt 1
+
+Cards 6 and 7 are committed and the batch gate passed. The card gate runs tier0 only; TestBoardServeScenario (boardcli) and the whole
+tier1 of internal/ideengine were also run by hand and passed. cmd/lym's guards were not run. The Windows opener was only vetted with GOOS=windows.
+Departure (trailer on card 6): TestBoardServeScenario has no second `board serve` run beside a live server, since it would wait out the
+production 5s lock wait (PATTERN-test-speed); tier0 TestWriteServeExit pins the `"running":true` envelope instead.
+Additions the cards do not list: boardcli's open.go helpers refuseWithoutHub, writeServeExit, awaitServer and awaitOpener, TestWriteServeExit,
+vscode's runTaskCommand constant and the test helper assertWorktreeTaskShapes. TestWriteConfigFallsBackToBareName and
+TestWriteConfigLeavesUndecodableSettingsAlone were also edited, since both expected one task.
+A `_linux_integration_test.go` name is no build constraint to go, so serve_linux_integration_test.go carries `//go:build linux`.
+For the workspace-task card: `beamStartTaskLabel` ("beam start") is declared in internal/vscode/config.go and alt+shift+0 already runs it.
+
+Reads:
+- `internal/vscode/config.go`: WriteConfig, the task label constants and writeWorktreeTasks
+- `internal/vscode/keybindings.go` lines 22-45: the key block's command constants and entries
+- `internal/boardcli/cli.go`: Command, with the serve and open verbs and the PersistentPreRunE that fills location and config
+- `internal/boardcli/open.go`: refuseRunAgent, openDeps, runOpen and spawnServer
+- `internal/ideengine/spawn_clean_integration_test.go`: readTasks and assertWorktreeTasks

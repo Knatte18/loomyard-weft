@@ -1,0 +1,24 @@
+status: OK
+head_sha: 6dc40984563ed4cfdf7b3d480048d977c1d7a59c
+journal: |
+  Cards 6 and 7 are committed and the batch gate passed. The card gate runs tier0 only; TestBoardServeScenario (boardcli) and the whole
+  tier1 of internal/ideengine were also run by hand and passed. cmd/lym's guards were not run. The Windows opener was only vetted with GOOS=windows.
+  Departure (trailer on card 6): TestBoardServeScenario has no second `board serve` run beside a live server, since it would wait out the
+  production 5s lock wait (PATTERN-test-speed); tier0 TestWriteServeExit pins the `"running":true` envelope instead.
+  Additions the cards do not list: boardcli's open.go helpers refuseWithoutHub, writeServeExit, awaitServer and awaitOpener, TestWriteServeExit,
+  vscode's runTaskCommand constant and the test helper assertWorktreeTaskShapes. TestWriteConfigFallsBackToBareName and
+  TestWriteConfigLeavesUndecodableSettingsAlone were also edited, since both expected one task.
+  A `_linux_integration_test.go` name is no build constraint to go, so serve_linux_integration_test.go carries `//go:build linux`.
+  For the workspace-task card: `beamStartTaskLabel` ("beam start") is declared in internal/vscode/config.go and alt+shift+0 already runs it.
+reads:
+  - path: internal/vscode/config.go
+    holds: WriteConfig, the task label constants and writeWorktreeTasks
+  - path: internal/vscode/keybindings.go
+    lines: 22-45
+    holds: the key block's command constants and entries
+  - path: internal/boardcli/cli.go
+    holds: Command, with the serve and open verbs and the PersistentPreRunE that fills location and config
+  - path: internal/boardcli/open.go
+    holds: refuseRunAgent, openDeps, runOpen and spawnServer
+  - path: internal/ideengine/spawn_clean_integration_test.go
+    holds: readTasks and assertWorktreeTasks

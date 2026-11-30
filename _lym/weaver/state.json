@@ -141,7 +141,7 @@
         "07-vscode-tasks-and-keys"
       ],
       "profile": "dag",
-      "estimate": 193534,
+      "estimate": 193546,
       "breakdown": {
         "weights": {
           "orientation": 25000,
@@ -157,7 +157,7 @@
         },
         "position": 3,
         "startup": 26200,
-        "read_union": 65436,
+        "read_union": 65448,
         "cards": [
           {
             "card": 6,
@@ -180,7 +180,7 @@
             "card": 7,
             "card_text": 684,
             "reads": {
-              "file:docs/overview.md": 25476,
+              "file:docs/overview.md": 25488,
               "package:docs": 2000,
               "package:internal/ideengine": 2000,
               "package:internal/vscode": 2000,
@@ -200,7 +200,7 @@
         "09-beam-start-workspace-task"
       ],
       "profile": "dag",
-      "estimate": 189684,
+      "estimate": 189696,
       "breakdown": {
         "weights": {
           "orientation": 25000,
@@ -216,7 +216,7 @@
         },
         "position": 4,
         "startup": 26200,
-        "read_union": 78308,
+        "read_union": 78320,
         "cards": [
           {
             "card": 8,
@@ -235,7 +235,7 @@
             "card": 9,
             "card_text": 576,
             "reads": {
-              "file:docs/overview.md": 25476,
+              "file:docs/overview.md": 25488,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
               "package:internal/ideengine": 2000,
@@ -313,6 +313,39 @@
       "cardShas": [
         "16d5b1d330c78113ac907deb8eaf6d02385926a9"
       ]
+    },
+    "6": {
+      "slug": "board-serve-open-verbs",
+      "cards": [
+        "06-board-serve-open-verbs",
+        "07-vscode-tasks-and-keys"
+      ],
+      "cardHashes": {
+        "06-board-serve-open-verbs": "ad56df7eb1f8c65548bd29fe422dd7ee295e4c80a21968e0eec6a04d54ecff29",
+        "07-vscode-tasks-and-keys": "26bf4ab10eb7a217ba600e0f71cf2079605cdf74e17bd622daaa8b913a1375f7"
+      },
+      "startSha": "16d5b1d330c78113ac907deb8eaf6d02385926a9",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T07:21:14Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-board-serve-open-verbs",
+        "status": "done",
+        "head_sha": "6dc40984563ed4cfdf7b3d480048d977c1d7a59c",
+        "deviations": [
+          "internal/boardcli/open.go",
+          "internal/vscode/config.go",
+          "internal/vscode/config_test.go",
+          "internal/vscode/keybindings.go"
+        ],
+        "departures": [
+          "6: board: lym board open and lym board serve: PATTERN-test-speed — TestBoardServeScenario leaves out the second `board serve` run beside a live server, which would wait out the production lock wait; a tier0 TestWriteServeExit pins its running envelope instead."
+        ]
+      },
+      "cardShas": [
+        "6dc40984563ed4cfdf7b3d480048d977c1d7a59c"
+      ]
     }
   },
   "attempts": [
@@ -335,11 +368,22 @@
       "strandName": "ly:weaver-bench-tuned:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T07:11:36Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-tuned/_lym/weaver/reports/06-board-serve-open-verbs-a1.yaml",
+      "strandGuid": "569c696c1d3d7a43c44dd48d62c8ea97",
+      "strandName": "ly:weaver-bench-tuned:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T07:21:14Z"
     }
   ],
   "batchEnds": {
     "1": "8aa73fa092104566ce8bd52c7901d55116161513",
-    "4": "16d5b1d330c78113ac907deb8eaf6d02385926a9"
+    "4": "16d5b1d330c78113ac907deb8eaf6d02385926a9",
+    "6": "6dc40984563ed4cfdf7b3d480048d977c1d7a59c"
   },
-  "lastEnd": "16d5b1d330c78113ac907deb8eaf6d02385926a9"
+  "lastEnd": "6dc40984563ed4cfdf7b3d480048d977c1d7a59c"
 }
