@@ -2,8 +2,6 @@
 
 `parked-run-hub-slot` · Note · bug, dobby, batten
 
-Depends on: [`dobby-parked-runs`](design-dobby-parked-runs.md)
-
 ## Seen
 
 `battencli.HubSlots` counts a parked run against `beam.hub_max_runs`, so a run waiting on a dependency blocks a start across the hub.

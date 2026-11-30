@@ -2,8 +2,6 @@
 
 `paused-parked-run-resume` · Note · bug, dobby, tender
 
-Depends on: [`dobby-parked-runs`](design-dobby-parked-runs.md)
-
 ## Seen
 
 A parked run with a pause intent reads Paused above Parked.

@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-chase-arbiter-unsettled-halt.md)
 
-Depends on: [`arbiter-render-first`](design-arbiter-render-first.md), [`dobby-parked-runs`](design-dobby-parked-runs.md), [`plan-ahead-start`](design-plan-ahead-start.md)
+Depends on: [`plan-ahead-start`](design-plan-ahead-start.md)
 
 Filed from the Sketch `full-autonomy-dobby-check`.
 

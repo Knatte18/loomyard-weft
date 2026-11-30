@@ -2,8 +2,6 @@
 
 `tier-build-tags-back` · Note · enhancement, gate, testkit
 
-Depends on: [`gate-cpu-study`](design-gate-cpu-study.md)
-
 ## Seen
 
 Commit `6c5727df0` (2026-11-01) made each package build one test binary holding every tier's tests, the tier chosen at run time through `internal/testkit/tiergate` and `LYM_TEST_TIER`.
