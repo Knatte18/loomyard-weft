@@ -1,10 +1,8 @@
 # A parked run: runfsm's Parked state, its reads, the goto admission and the --resume-parked pass
 
-`parked-run-state` · Task · feature, shed, landing, fabric, loom, batten · starting · Worktree-Create
+`parked-run-state` · Task · feature, shed, landing, fabric, loom, batten · starting · Seed-IDE
 
 Decision record: [Sketch](decision-parked-run-state.md)
-
-Depends on: [`ahead-await-merge`](design-ahead-await-merge.md)
 
 Filed from the Sketch `pipelined-chain-planning`.
 

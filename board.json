@@ -536,36 +536,6 @@
       "revised": "2026-11-29T13:42:52Z"
     },
     {
-      "id": 1893,
-      "handle": "T13",
-      "slug": "ahead-await-merge",
-      "title": "Ahead-Await and the DependencyAwait engine: park on a pending dependency, then merge the parent and set the aligned tip",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "loom",
-        "shed",
-        "landing",
-        "drift",
-        "batten",
-        "report"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `pipelined-chain-planning`.\n\nTakes: plan-ahead-check's record, parser, snapshots, ahead_of setter and row names. Of D2 it builds: the park at Ahead-Await on a wait verdict; the refusal of a goto to Ahead-Check once B's code branch holds a commit of its own, with the way forward of a goto to Plan-Write or a later row; and the first requirement of the round-3 Added after Discussion entry, that a run yielding on an unapproved snapshot is re-called until snapshot_wait_min passes even after Run-Shed has respawned its driverless running child respawnCap times with no status write between (internal/battenshed/innerrun.go), with a test reaching the wait verdict past that count. Of D3 it builds every bullet. Because D3 merges as D5's step 3 does and relies on D5 step 4's branch point, it builds of D5: the DependencyAwait engine; the Dependency-Await row between Plan-Bouncer's Done and Drift-Await, registered in the shedrecipe map with on_reroute: Plan-Burler-Review in contracts/recipes/jacquard-recipe.yaml; step 1; step 2's park; step 3 whole, its park-mark clear committed alone first, the catch-up from origin through fabric, parentMergeTip with takeOwedLocal off, the ancestor check and its three Stuck kinds with their ways forward, Parent-Align's merge step alone from internal/landingshed, the merge record and the merged tip mark; and of step 4 only the branch-point rule, the merge record's merged tip when a merge record exists, otherwise the merge base with the local parent, in pairMergeBase (internal/loomcli/darnwiring.go) and gitFacts (internal/driftcli/wiring.go, reading landingshed.ReadMergeRecord). Of D6 it builds the park mark's first bullet, written and committed before a DependencyAwait row yields on a pending dependency unless the committed HEAD already holds it, and the clears at D3's merge and D5 step 3. Until dependency-await-realign lands, Dependency-Await after step 3 marks the record merged and settled, sets the aligned tip and is Done.\nDelivers: The Ahead-Await and Dependency-Await rows on the DependencyAwait engine, each deciding its off in its own call; Plan-Bouncer's on_done set to Dependency-Await; the merge step exported from internal/landingshed for a caller outside Parent-Align; the shared branch-point rule in both readers; the tier1 tests the two criteria name, the merge's three Stuck rows driven at Ahead-Await included.\nExports: The DependencyAwait engine with its park, merge and mark-writing steps as seams dependency-await-realign extends with steps 4 to 8; the park mark in the plan-ahead record, read from the records checkout's committed HEAD; the exported Parent-Align merge step.\n\nThe part changes these packages:\n\n- internal/loomshed (about 750 changed lines)\n- internal/landingshed (about 150 changed lines)\n- internal/loomcli (about 150 changed lines)\n- internal/driftcli (about 50 changed lines)\n- internal/shedrecipe (about 50 changed lines)\n- contracts/recipes (about 25 changed lines)\n- internal/battenshed (about 60 changed lines)\n- internal/reportengine (about 5 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-29T13:14:11Z",
-      "revised": "2026-11-29T13:14:11Z",
-      "released": "2026-11-29T13:16:00Z",
-      "profile": "solid",
-      "project": "plan-ahead-chains",
-      "discussed": true,
-      "record_body_sha256": "5faef70703b4e37704d5daac3a2bb03ba8f95615109c5ddf23c844bdefc78880"
-    },
-    {
       "id": 1894,
       "handle": "T18",
       "slug": "plan-ahead-plan-inputs",
@@ -580,13 +550,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "ahead-await-merge"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `pipelined-chain-planning`.\n\nTakes: plan-ahead-check's record parser and snapshot layout, and the merged mark ahead-await-merge writes. It builds every bullet of D4.\nDelivers: Plan-Write's table in internal/loomengine/plan.go and contracts/stencils/loom/loom-template-plan.md gaining the snapshot directories as inputs while the record exists and is not marked merged, as design context, never scope; the Plan-Review profile keeping B's decision record as its answer key with the snapshots as context; the stencil telling the writer to cite a dependency's created symbol by its plain glyph; the plan gate reading a ref as present when a snapshot plan creates it (a Create target's unit and member, a Rename pair's New side, a created file), passing path-missing and the glyph resolve pass, only while the record exists and is not marked merged.\nExports: A switch on the plan gate's context that sets the snapshot exemption aside, which dependency-await-realign's step 5 gate run turns off.\n\nThe part changes these packages:\n\n- internal/loomengine (about 40 changed lines)\n- internal/loomshed (about 250 changed lines)\n- internal/planparser (about 120 changed lines)\n- internal/planglyph (about 120 changed lines)\n- contracts/stencils (about 25 changed lines)\n",
-      "status": "starting · Open-Window",
+      "status": "running · Darn-Write",
       "created": "2026-11-29T13:14:11Z",
       "revised": "2026-11-29T13:14:11Z",
       "released": "2026-11-29T13:16:00Z",
@@ -611,13 +579,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "ahead-await-merge"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `pipelined-chain-planning`.\n\nTakes: ahead-await-merge's park mark, committed in the plan-ahead record, and its merged tip and settled marks. Of D6 it builds: pairteardown.ReadRun reading the park mark from the committed HEAD of the pair's records checkout when the pair stands here, otherwise through a new fabric read of the plan-ahead record at the run's records-branch remote-tracking tip beside OriginRunStatus in internal/fabricengine/originreads.go; runfsm's Parked state in order below Landed, Cancelled, Cancelling and Paused and above Halted, Landing and Running; runfsm.Act's wait under the reason parked with its refusal and way forward; runfsm.Aside's Park; the goto admission told by the recipe owner that lets shedengine.Goto move a running run whose committed record holds a park mark while its driver lock and batten run lock are free; the park-mark clear in shedverbs.Spec's GotoAdmitted hook once the move is written, keyed on the mark, marking a record with a merged tip and not settled merged and settled on a goto to Plan-Write, and failing the goto after the move when the clear fails, with the same goto as its way forward; the park-mark clear on cancel and discard; the hidden --resume-parked flag on lym batten run, setting Park aside in batten's act check and passed through childStartArgs to a hidden flag of the inner lym loom start that sets it aside in refuseRestart, each admitted only when the parent's dobby state names the run, read through dobbyengine.ReadState as --continue-pass's check reads it, and refused otherwise with D6's way forward; Run-Shed under the flag spawning lym loom start whatever its respawn count says and resetting the count; lym batten run without the flag and lym loom resume refusing a parked run with that way forward. Every reader takes the state from runfsm.Judge.\nDelivers: Parked as a runfsm state with its order, act answer and aside; ReadRun's park reads; the goto admission and clear; the --resume-parked flag through batten, Run-Shed and loom start; the tier0 tests the criteria name and tier1 tests of the refusals and gotos it builds.\nExports: runfsm.Parked, runfsm.ReasonParked and runfsm.Aside.Park; the hidden --resume-parked flag of lym batten run, which dobby-parked-runs passes from spawnPass.\n\nThe part changes these packages:\n\n- internal/runfsm (about 150 changed lines)\n- internal/pairteardown (about 150 changed lines)\n- internal/fabricengine (about 100 changed lines)\n- internal/shedengine (about 100 changed lines)\n- internal/shedverbs (about 30 changed lines)\n- internal/loomcli (about 300 changed lines)\n- internal/battencli (about 250 changed lines)\n- internal/battenshed (about 80 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-IDE",
       "created": "2026-11-29T13:14:11Z",
       "revised": "2026-11-29T13:14:11Z",
       "released": "2026-11-29T13:16:00Z",
@@ -1094,56 +1060,6 @@
       "created": "2026-11-30T08:27:22Z",
       "revised": "2026-11-30T08:31:24Z",
       "released": "2026-11-30T08:31:35Z",
-      "profile": "light"
-    },
-    {
-      "id": 1939,
-      "handle": "T30",
-      "slug": "tmuxrec-leftover-reedcli-procs",
-      "title": "Batch gate fails in testkit/tmuxrec on leftover processes named after reedcli tests",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "testkit",
-        "reed"
-      ],
-      "issues": [
-        313
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #313](https://github.com/Knatte18/loomyard/issues/313).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `/tmp/lym-1000/r5pg9/TestSmokeLifecycle875159440/001/container/warp-bare-LYMHUB/_bolt/.lym/logs`.\n\n## What happened\n\nA webster batch gate (`lym gate test --gate batch --card ...`) exited 1 on one failure outside any test.\nThe tier0 run of `internal/testkit/tmuxrec` failed because `tmuxkit.Main` found leftover `tmux` and `bash` processes referencing that package's run directory.\nThe fixture paths of those processes are named after `internal/reedcli` tests (`TestSmokeLifecycle`, `TestWatchdogReap`, `TestStrandNamingAndList`, `TestSmokeTeardown`, `TestSmokeStateRecovery`), not after tests of `tmuxrec`.\nExcerpt of the gate output, long argv lines cut:\n\n```\ntmuxkit: process 2679607 left running by the package in /tmp/lym-1000/r5pg9 (deleted): [\"tmux\" \"-f\" \"/tmp/lym-1000/r5pg9/lym-test-tmux.conf\" \"-L\" \"lym-warp-bare-LYMHUB-1f985493\" \"start-server\"]\ntmuxkit: process 2680725 left running by the package in /tmp/lym-1000/r5pg9/TestWatchdogReap1797805736/001/container/warp-bare-LYMHUB/warp-bare (deleted): [\"bash\"]\ntmuxkit: process 2688315 left running by the package in /tmp/lym-1000/r5pg9/TestSmokeLifecycle875159440/001/container/warp-bare-LYMHUB/_bolt/.lym/logs (deleted): [\"tmux\" \"-f\" \"/dev/null\" \"-L\" \"lym-warp-bare-LYMHUB-0afb53ef\" \"new-session\" \"-d\" ...]\ntmuxkit: process 2689179 left running by the package in /tmp/lym-1000/r5pg9/TestSmokeLifecycle875159440/001/container/warp-bare-LYMHUB/warp-bare (deleted): [\"bash\"]\nFAIL\tgithub.com/Knatte18/loomyard/internal/testkit/tmuxrec\t2.116s\n```\n\n## Why it is abnormal\n\n- A package fails for processes that its own tests do not appear to have started, so the red gate points at the wrong package.\n- Every listed cwd is marked `(deleted)`, while `afterRun` removes the package's run directory only after the scan. The processes therefore seem to belong to an earlier directory at the same path.\n- `internal/reedcli` reported `ok` in 0.337s in the same gate output, so its tmux tests do not appear to have run in that step.\n\nUnconfirmed: a `reedcli` tmux-tier run left these processes behind, its run directory was removed, and the same directory name was in use again by `tmuxrec`.\nWhich run started them was not established.\nLater verify runs in the same worktree passed `tmuxrec`.\n\n## What to do\n\n- Find which run left `reedcli` servers and panes alive after its run directory was gone, since its own end-of-package scan should have killed them.\n- Make the leftover scan tell a process of an earlier, deleted directory from one of the current run (for example by the `(deleted)` cwd or the process start time), and report it as a machine finding instead of failing the package.\n\nProvenance: task slug `fabric-core-merge-landing`, note `webster-master.md`.\n",
-      "status": "done",
-      "created": "2026-11-30T08:30:15Z",
-      "revised": "2026-11-30T08:31:19Z",
-      "released": "2026-11-30T08:31:33Z",
-      "profile": "light"
-    },
-    {
-      "id": 1940,
-      "handle": "T31",
-      "slug": "batten-corrupt-object-error",
-      "title": "batten run reports origin unreachable when the task branch tip is a corrupt git object",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "batten",
-        "git"
-      ],
-      "issues": [
-        316
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #316](https://github.com/Knatte18/loomyard/issues/316).\n\nSeen: after a hard crash, the task branch tip commit and four other loose objects in the prime's .git were empty files. lym batten run \u003cslug\u003e answered 'origin is unreachable, so the catch-up acted on no run' on every try, though every remote answered git ls-remote in about one second. lym beam status showed the real cause: runpusher's git rev-list failed with 'object file ... is empty'. Workaround: move the task branch to the last intact commit with git update-ref, delete the empty objects, git reset to rebuild the index, then lym batten run. Expected: batten reports the git error it hit (corrupt object, bad revision) instead of naming origin, and points at the corrupt ref.",
-      "status": "done",
-      "created": "2026-11-30T08:30:24Z",
-      "revised": "2026-11-30T08:31:20Z",
-      "released": "2026-11-30T08:31:34Z",
       "profile": "light"
     },
     {

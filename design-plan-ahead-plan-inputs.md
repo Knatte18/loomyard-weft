@@ -1,10 +1,8 @@
 # Plan-Write reads the snapshots as design context, and the plan gate admits refs a snapshot plan creates
 
-`plan-ahead-plan-inputs` · Task · feature, loom, parsers, quarry, stencil · starting · Open-Window
+`plan-ahead-plan-inputs` · Task · feature, loom, parsers, quarry, stencil · running · Darn-Write
 
 Decision record: [Sketch](decision-plan-ahead-plan-inputs.md)
-
-Depends on: [`ahead-await-merge`](design-ahead-await-merge.md)
 
 Filed from the Sketch `pipelined-chain-planning`.
 
