@@ -1,0 +1,2316 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 21559e03c..4b87d5acc 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -33,7 +33,7 @@ Files beside this one hold what a rarer event needs; read the one that fits befo
+ - `role-intake.md`: when the operator asks for intake.
+ - `role-hibernate.md`: when the operator asks to hibernate the machine.
+ - `role-slack.md`: on mail from `<shortname>:SLACK`, and before you send anything to Slack yourself.
+-- `role-autonomy.md`: while your autonomy is on or a halt notice carries `autonomy: true` or `autonomy: unattended`.
++- `role-autonomy.md`: while your autonomy is on or a halt notice carries an `autonomy:` value other than `false`.
+ 
+ ## The run loop
+ 
+@@ -159,7 +159,7 @@ an arbiter's hand-on question; a `decision` escalation; a review finding;
+ a hard-cap accept; a landing stop; or a false premise in the entry.
+ Only a design question goes to the operator:
+ what to build, a change of a task's scope, or a choice between designs the board entry leaves open.
+-Under `autonomy: unattended` no question goes to the operator, and some accepts below are forbidden:
++Under `autonomy: full` no question goes to the operator, and some accepts below are forbidden:
+ `role-autonomy.md` says what takes their place.
+ 
+ Put every call in as early as you can: a task's scope closes when its first Code-Review round starts.
+@@ -318,7 +318,7 @@ Every autonomous agent of a run, a drift judge, Drift-Expect agent or review fix
+ puts each question it would ask the operator to you, its parent, as creel mail expecting a reply.
+ Answer it with `lym creel post --reply <id> "<text>"`.
+ Settle a run-level call yourself; put a design question to the operator first, then answer the agent with the operator's answer.
+-Under `autonomy: unattended`, `role-autonomy.md` says how you answer instead.
++Under `autonomy: full`, `role-autonomy.md` says how you answer instead.
+ An agent that asked in its pane instead reaches you as a hold notice; answer it as Messaging says.
+ A session the operator chose to sit in, an interactive Discussion, PR-Review, sampler or `drift.judge_interactive` judge, asks the operator in its pane.
+ 
+diff --git a/contracts/orchrole/role-autonomy.md b/contracts/orchrole/role-autonomy.md
+index 74dce75d3..a418cc198 100644
+--- a/contracts/orchrole/role-autonomy.md
++++ b/contracts/orchrole/role-autonomy.md
+@@ -2,17 +2,18 @@
+      RenderRoleFile (internal/orchengine/prompt.go) renders it beside the role; it carries no markers. -->
+ # Autonomy
+ 
+-Read this file while your own autonomy is on, and when a halt notice carries `autonomy: true` or `autonomy: unattended`.
++Read this file while your own autonomy is on, and when a halt notice carries an `autonomy:` value other than `false`.
+ Under autonomy you settle every halt and run-level call yourself,
+ and reach the operator only for a severe halt, a merge-ready beam or a raddle split's approval.
+ Where the role waits for the operator's word, this file is the exception for the runs and beams it covers.
+-The level `unattended` is stricter: Unattended autonomy below says what it changes.
++The level `full` is stricter: Full autonomy below says what it changes.
+ 
+ ## Whose value applies
+ 
+ A halt is handled under the `autonomy:` value its notice carries, never your own worktree's, a beam's own Finalize halt included.
+ A notice reading `false` is relayed to the operator, whichever orch it reaches.
+-A notice reading `true` or `unattended` is settled under that level's rules, whichever orch it reaches.
++A notice reading `true` or `full` is settled under that level's rules, whichever orch it reaches.
++A notice reading `unattended`, stamped before that level was renamed `full`, is settled as `full`.
+ For the steps you take for your own worktree, such as `[beam drained]`, read your own value with `lym config beam --resolved`.
+ 
+ ## Settling a halt
+@@ -30,7 +31,7 @@ For the steps you take for your own worktree, such as `[beam drained]`, read you
+ 
+ ## Severe halts
+ 
+-A severe halt is one of these classes, and no other; under `unattended` the classes are those Unattended autonomy lists:
++A severe halt is one of these classes, and no other; under `full` the classes are those Full autonomy lists:
+ 
+ 1. An owner halt (`owner check:`) or any takeover of a run onto this machine.
+ 2. A scope change: work the task's board entry rules out or lacks, or a new task you would have to file, since you file none beyond a merge task.
+@@ -54,9 +55,9 @@ A relay opens `[operator] severe halt <slug> <key>:`, with `<key>` the `halt:` v
+ then the halt, what you tried and the one action you ask for.
+ A halt you classify with no such notice, such as a scope change or a cancel, opens `[operator] severe halt <slug>:`.
+ 
+-## Unattended autonomy
++## Full autonomy
+ 
+-Under `unattended` you never ask the operator: only a severe halt reaches them.
++Under `full` you never ask the operator: only a severe halt reaches them.
+ The rules for `true` hold except where this section says otherwise.
+ 
+ The severe classes narrow, and a scope change and a cancel are no longer among them.
+@@ -89,7 +90,7 @@ or a red gate, nor on one the arbiter handed on over an input it could not read.
+ Hold the run, with a note naming the findings, or the unread input and the escalation's way forward.
+ The same holds at a run halted at Finalize after its fix reviews ran out of rounds,
+ while an open BLOCKING finding or a red gate remains.
+-When the verb itself refuses an accept under `unattended`, hold the run the same way.
++When the verb itself refuses an accept under `full`, hold the run the same way.
+ 
+ ## Holding a run
+ 
+diff --git a/contracts/specs/shed-recipe-spec.md b/contracts/specs/shed-recipe-spec.md
+index 191e2981a..b78db5711 100644
+--- a/contracts/specs/shed-recipe-spec.md
++++ b/contracts/specs/shed-recipe-spec.md
+@@ -129,7 +129,7 @@ A `Bouncer` row's optional boolean `blocking_escalates` key defaults to false.
+ When true, a round in the soft-cap window whose ledger holds an open BLOCKING entry, or cannot be read,
+ escalates with cause `budget` to the arbiter, which settles it by its budget rules or hands it on to the run's parent;
+ neither the auto-accept nor the soft-cap rule's accept passes such a round.
+-A run whose `beam.autonomy` is `unattended`, or cannot be read, settles every `Bouncer` row as if the key were set.
++A run whose `beam.autonomy` is `full`, or cannot be read, settles every `Bouncer` row as if the key were set.
+ Before it escalates, a verifier pass on the judge's model checks the open BLOCKING entries
+ whose findings the round's fixer reported fixed against the fix commits;
+ each entry it confirms fixed is resolved in the ledger, and only the entries left open reach the parent.
+diff --git a/contracts/stencils/bouncer/bouncer-fragment-decision.md b/contracts/stencils/bouncer/bouncer-fragment-decision.md
+index 609e617a9..79ec3639a 100644
+--- a/contracts/stencils/bouncer/bouncer-fragment-decision.md
++++ b/contracts/stencils/bouncer/bouncer-fragment-decision.md
+@@ -20,7 +20,7 @@ Settle each remaining finding yourself when it is a run-level call, and put it t
+ 
+ When a refusal is named, the round is re-judged before the recorded answer acts while budget is left.
+ An `accept` passes the round over every BLOCKING finding listed once a judgment is admitted, except that over a CONTINUE or CIRCLING verdict an open BLOCKING ledger entry of another class holds it: the round then runs another round, or inside the soft-cap window escalates again with cause budget, which no automatic accept passes. An `accept` at or past the hard cap halts the run if the refusal still holds at the budget.
+-While the task's `beam.autonomy` is `unattended`, or cannot be read, the accept verb refuses a round that holds an open BLOCKING ledger entry of any class, a red live gate or an input that could not be read.
++While the task's `beam.autonomy` is `full`, or cannot be read, the accept verb refuses a round that holds an open BLOCKING ledger entry of any class, a red live gate or an input that could not be read.
+ A `continue` runs another round whose fresh reviewers re-review the artifact, so a listed BLOCKING finding reaches that round's fixer only if they raise it again.
+ 
+ ### Way forward
+diff --git a/contracts/stencils/bouncer/bouncer-template-verify.md b/contracts/stencils/bouncer/bouncer-template-verify.md
+index a9c9e5015..1abe72662 100644
+--- a/contracts/stencils/bouncer/bouncer-template-verify.md
++++ b/contracts/stencils/bouncer/bouncer-template-verify.md
+@@ -1,5 +1,5 @@
+ <!-- This is the Bouncer's verify prompt: the short check of the BLOCKING findings a round's fixer reported fixed.
+-     The Bouncer runs it only at a spent budget, on a row that sets blocking_escalates or in a run whose beam.autonomy is unattended or cannot be read, before it escalates open BLOCKING ledger entries.
++     The Bouncer runs it only at a spent budget, on a row that sets blocking_escalates or in a run whose beam.autonomy is full or cannot be read, before it escalates open BLOCKING ledger entries.
+      Each entry the agent closes is marked resolved in the ledger; every other entry is escalated.
+      It is filled via internal/stencil.Fill and handed to the shuttle as the agent's entire instruction set.
+      Every marker below is a required top-level {{.X}} substitution, and there are no {{if}}/{{range}} conditionals anywhere in this file. -->
+diff --git a/contracts/stencils/loom/loom-template-arbiter.md b/contracts/stencils/loom/loom-template-arbiter.md
+index 675314563..6ac6b9b28 100644
+--- a/contracts/stencils/loom/loom-template-arbiter.md
++++ b/contracts/stencils/loom/loom-template-arbiter.md
+@@ -13,7 +13,7 @@
+      {{.decision_record_path}} and {{.support_log_path}} are the task's decision record and support log.
+      {{.verdict_path}} is the one file the arbiter writes.
+      {{.amendment_target}} is the row a plan amendment routes to, or the literal `none`.
+-     {{.autonomy}} is the run's autonomy level: `false`, `true` or `unattended`.
++     {{.autonomy}} is the run's autonomy level: `false`, `true` or `full`.
+      {{.budget_facts}} is the list of a `budget` escalation's facts and the options its rules leave open, or the literal `none`.
+      {{.parent_directive}} is the hand-back variant of the parent directive rendered by internal/parentdirective.
+      {{.edit_directive}} is the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
+@@ -36,9 +36,9 @@ One stop of run `{{.run_id}}` in task `{{.slug}}` that the run's driver could no
+ You start cold: everything you know comes from the files below.
+ 
+ The run's autonomy level is `{{.autonomy}}`.
+-Under `unattended` you never accept a round, whatever the escalation's cause, that holds an open BLOCKING finding, a red live gate or an input that could not be read:
++Under `full` you never accept a round, whatever the escalation's cause, that holds an open BLOCKING finding, a red live gate or an input that could not be read:
+ where you would accept such a round, hand the escalation on, naming what it holds.
+-The accept verb refuses such a round under `unattended` too.
++The accept verb refuses such a round under `full` too.
+ 
+ ## The run
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 886ddd3f5..7fa2eac7d 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1558,7 +1558,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The perch then skips the soft-cap rule.
+   On a perch whose Bouncer sets `blocking_escalates`, a round with an open BLOCKING finding escalates instead of being accepted,
+   and the arbiter settles it by its budget rules or hands it on to the run's parent.
+-  A run whose `beam.autonomy` is `unattended`, or cannot be read, treats every perch this way.
++  A run whose `beam.autonomy` is `full`, or cannot be read, treats every perch this way.
+   A verifier pass first checks each such finding the fixer reported fixed against the fix commits, and closes the ones it confirms.
+   `loom.split.max_bounces`, `loom.split.hard_max_bounces` and `loom.split.auto_accept`
+   are the split perch's budget, hard cap and auto-accept.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 5e8720c4b..4b6abe18a 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -9,7 +9,7 @@ A study's script finds the repository root with `git rev-parse --show-toplevel`,
+ 
+ ## autonomy — runs without an operator
+ 
+-- [orch-unattended-rules](orch-unattended-rules.md) — which unattended rules the orch role holds, and which wait for severe-halt and stall posts that are not built.
++- [orch-unattended-rules](orch-unattended-rules.md) — which full-autonomy rules the orch role holds, and which wait for severe-halt and stall posts that are not built.
+ - [stop-classes-2026-11-27](autonomy/stop-classes-2026-11-27.md) — which stops runs hit over two weeks, who settled them, a proposed settlement table, and the notices that fired for correct waits.
+ 
+ ## board — what the rendered board shows
+diff --git a/docs/research/bolt-readme-settings-study.md b/docs/research/bolt-readme-settings-study.md
+index 72eaf40c8..8f5983dd1 100644
+--- a/docs/research/bolt-readme-settings-study.md
++++ b/docs/research/bolt-readme-settings-study.md
+@@ -3,6 +3,7 @@
+ A study of code and config on 2026-11-29.
+ The values are this hub's, as read on the machine `neve`.
+ Nothing was run or tried, and no code changed.
++The `beam.autonomy` level `unattended` was later renamed to `full`, and this study uses the new name.
+ 
+ ## Result
+ 
+@@ -54,7 +55,7 @@ and its value cannot be read from the board already.
+ 
+ | Setting | Show | Why | Read from | Per beam or once |
+ | --- | --- | --- | --- | --- |
+-| `beam.autonomy` | yes (shown) | decides whether a halt reaches the operator; the level (`off`, `on`, `unattended`) is what matters | per-task chain | per beam |
++| `beam.autonomy` | yes (shown) | decides whether a halt reaches the operator; the level (`off`, `on`, `full`) is what matters | per-task chain | per beam |
+ | `beam.pull_request` | yes (shown) | `review` leaves a landing waiting for the operator; GitHub's branch rules can require a pull request under `off` | per-task chain | per beam |
+ | `beam.window_placement` | yes | a value of `off` everywhere left the KWin placement doing nothing with no sign of it | per-task chain; `""` hands over to `desktop.window_placement` | per beam |
+ | `desktop.window_placement` | inside the window column | it decides only where the beam key is `""`, so the effective value is what to show | template, hub `desktop.yaml`, machine file | per machine, folded into each row |
+diff --git a/docs/research/orch-unattended-rules.md b/docs/research/orch-unattended-rules.md
+index fb3ea789a..82e9b0d00 100644
+--- a/docs/research/orch-unattended-rules.md
++++ b/docs/research/orch-unattended-rules.md
+@@ -1,15 +1,16 @@
+-# Unattended autonomy in the orch role: what is written and what waits
++# Full autonomy in the orch role: what is written and what waits
+ 
+ Date: 2026-11-29. Read at commit `51f7afe85`.
++The `beam.autonomy` level `unattended` was later renamed to `full`, and this report uses the new name.
+ 
+ ## Written
+ 
+-- `contracts/orchrole/role-autonomy.md` holds the rules for `beam.autonomy: unattended`:
++- `contracts/orchrole/role-autonomy.md` holds the rules for `beam.autonomy: full`:
+   the narrowed severe classes, the hold in place of a cancel or of an accept over an open BLOCKING finding or a red gate,
+   and the narrower reading in place of a question to the operator.
+ - The orch relays every severe halt itself, one whose notice reads `settle: operator` included, keyed by the notice's `halt:` value.
+ - `contracts/orchrole/orch-role.md` points to those rules where its own would ask the operator or accept a round.
+-- `internal/heddleengine/glossary.md` names unattended autonomy, the severe halt and the settlement table.
++- `internal/heddleengine/glossary.md` names full autonomy, the severe halt and the settlement table.
+ 
+ ## Not built
+ 
+@@ -18,7 +19,7 @@ Searches of `internal/` and `contracts/` found none of these:
+ - a post to the hub's Slack program for a halt classed `settle: operator`, and a mention of the operator on such a post;
+ - a chase of a stall the orch leaves unsettled, its severe post, and the `beam.halt_chase_min` key;
+ - reminders of an open severe post;
+-- a warning when a task resolves `true` or `unattended` while the orch's slack button is off or no operator is configured.
++- a warning when a task resolves `true` or `full` while the orch's slack button is off or no operator is configured.
+ 
+ So a severe halt reaches the operator only through the orch's relay:
+ a slow or stopped orch leaves it unreported, and no timer bounds how long a halt waits.
+@@ -29,4 +30,4 @@ Once lym posts severe halts and stalls itself, the role needs these:
+ 
+ - the orch relays only the severe halts it classifies itself, and never one whose notice reads `settle: operator`;
+ - while the orch's slack button is off, it relays such a halt, and each severe stall post, in its pane;
+-- under `unattended` it leaves a halt with no settling action open to the stall post.
++- under `full` it leaves a halt with no settling action open to the stall post.
+diff --git a/internal/arbiterstop/arbiterstop_test.go b/internal/arbiterstop/arbiterstop_test.go
+index accf073e4..a40af84f7 100644
+--- a/internal/arbiterstop/arbiterstop_test.go
++++ b/internal/arbiterstop/arbiterstop_test.go
+@@ -136,7 +136,7 @@ func TestCheckStop_CarriesAutonomy(t *testing.T) {
+ 		autonomy func() dobbyengine.AutonomyLevel
+ 		want     dobbyengine.AutonomyLevel
+ 	}{
+-		{name: "unattended", autonomy: func() dobbyengine.AutonomyLevel { return dobbyengine.AutonomyUnattended }, want: dobbyengine.AutonomyUnattended},
++		{name: "full", autonomy: func() dobbyengine.AutonomyLevel { return dobbyengine.AutonomyFull }, want: dobbyengine.AutonomyFull},
+ 		{name: "true", autonomy: func() dobbyengine.AutonomyLevel { return dobbyengine.AutonomyOn }, want: dobbyengine.AutonomyOn},
+ 		{name: "nil reader reads false", want: dobbyengine.AutonomyOff},
+ 	}
+diff --git a/internal/arbiterstop/budget_test.go b/internal/arbiterstop/budget_test.go
+index 434aeee3a..3096c261d 100644
+--- a/internal/arbiterstop/budget_test.go
++++ b/internal/arbiterstop/budget_test.go
+@@ -30,14 +30,14 @@ func TestRuleBudget(t *testing.T) {
+ 		{name: "unreadable input closes both at false", level: dobbyengine.AutonomyOff, facts: shedadapters.EscalationFacts{Unreadable: "the review"}, wantClosed: 1},
+ 		{name: "green round opens the accept at true", level: dobbyengine.AutonomyOn, facts: shedadapters.EscalationFacts{}, wantAccept: true, wantClosed: 1},
+ 		{name: "green round closes the accept at false", level: dobbyengine.AutonomyOff, facts: shedadapters.EscalationFacts{}, wantClosed: 2},
+-		{name: "green round closes the accept at unattended", level: dobbyengine.AutonomyUnattended, facts: shedadapters.EscalationFacts{}, wantClosed: 2},
++		{name: "green round closes the accept at full", level: dobbyengine.AutonomyFull, facts: shedadapters.EscalationFacts{}, wantClosed: 2},
+ 		{name: "deferred blocking opens both at true", level: dobbyengine.AutonomyOn, facts: shedadapters.EscalationFacts{OpenBlocking: blocking, Deferred: deferred}, wantAccept: true, wantContinue: true},
+ 		{name: "deferred blocking closes the accept at false", level: dobbyengine.AutonomyOff, facts: shedadapters.EscalationFacts{OpenBlocking: blocking, Deferred: deferred}, wantContinue: true, wantClosed: 1},
+-		{name: "deferred blocking closes the accept at unattended", level: dobbyengine.AutonomyUnattended, facts: shedadapters.EscalationFacts{OpenBlocking: blocking, Deferred: deferred}, wantContinue: true, wantClosed: 1},
++		{name: "deferred blocking closes the accept at full", level: dobbyengine.AutonomyFull, facts: shedadapters.EscalationFacts{OpenBlocking: blocking, Deferred: deferred}, wantContinue: true, wantClosed: 1},
+ 		{name: "fewer deferrals than open blocking entries closes the accept at true", level: dobbyengine.AutonomyOn, facts: shedadapters.EscalationFacts{OpenBlocking: []string{"F1", "F3"}, Deferred: deferred}, wantContinue: true, wantClosed: 1},
+ 		{name: "undeferred blocking closes the accept at true", level: dobbyengine.AutonomyOn, facts: shedadapters.EscalationFacts{OpenBlocking: blocking}, wantContinue: true, wantClosed: 1},
+ 		{name: "undeferred blocking closes the accept at false", level: dobbyengine.AutonomyOff, facts: shedadapters.EscalationFacts{OpenBlocking: blocking}, wantContinue: true, wantClosed: 1},
+-		{name: "undeferred blocking closes the accept at unattended", level: dobbyengine.AutonomyUnattended, facts: shedadapters.EscalationFacts{OpenBlocking: blocking}, wantContinue: true, wantClosed: 1},
++		{name: "undeferred blocking closes the accept at full", level: dobbyengine.AutonomyFull, facts: shedadapters.EscalationFacts{OpenBlocking: blocking}, wantContinue: true, wantClosed: 1},
+ 		{name: "live red closes the accept at true", level: dobbyengine.AutonomyOn, facts: shedadapters.EscalationFacts{LiveRed: true, OpenBlocking: blocking, Deferred: deferred}, wantContinue: true, wantClosed: 1},
+ 		{name: "live red with no open blocking leaves the continue open", level: dobbyengine.AutonomyOn, facts: shedadapters.EscalationFacts{LiveRed: true}, wantContinue: true, wantClosed: 1},
+ 		{name: "spent continue closes only the continue at true", level: dobbyengine.AutonomyOn, facts: shedadapters.EscalationFacts{OpenBlocking: blocking, Deferred: deferred, ContinueSpent: true}, wantAccept: true, wantClosed: 1},
+diff --git a/internal/arbiterstop/readers_integration_test.go b/internal/arbiterstop/readers_integration_test.go
+index 2b7eac053..253e59bda 100644
+--- a/internal/arbiterstop/readers_integration_test.go
++++ b/internal/arbiterstop/readers_integration_test.go
+@@ -29,14 +29,14 @@ func TestNewReaders_ReadTheTaskWorktree(t *testing.T) {
+ 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+ 		t.Fatalf("MkdirAll(%q) = %v; want nil", filepath.Dir(path), err)
+ 	}
+-	if err := os.WriteFile(path, []byte("autonomy: unattended\n"), 0o644); err != nil {
++	if err := os.WriteFile(path, []byte("autonomy: full\n"), 0o644); err != nil {
+ 		t.Fatalf("WriteFile(%q) = %v; want nil", path, err)
+ 	}
+ 
+ 	readers := NewReaders(location)
+ 
+-	if level := readers.AutonomyLevel(); level != dobbyengine.AutonomyUnattended {
+-		t.Errorf("AutonomyLevel() = %q; want %q", level, dobbyengine.AutonomyUnattended)
++	if level := readers.AutonomyLevel(); level != dobbyengine.AutonomyFull {
++		t.Errorf("AutonomyLevel() = %q; want %q", level, dobbyengine.AutonomyFull)
+ 	}
+ 	if facts, found, err := readers.EscalationFacts("Plan-Write"); found || err != nil {
+ 		t.Errorf("EscalationFacts(Plan-Write) = %+v, found %v, %v; want not found and no error", facts, found, err)
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index a93147a46..85b25471c 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -166,7 +166,7 @@ var intentionallyNil = map[string]string{
+ 	"ApprovePlan":                         "loom-only seam, batten has no plan segment",
+ 	"SkipPlanReview":                      "loom-only seam, batten has no plan segment",
+ 	"CarryOver":                           "loom-only seam, batten runs no review segment",
+-	"Unattended":                          "loom-only seam, batten runs no review segment",
++	"FullAutonomy":                        "loom-only seam, batten runs no review segment",
+ 	"ReflectFriction":                     "loom-only seam, batten has no reflect segment",
+ 	"Rework.ReadCommitted":                "loom-only seam, batten has no rework segment",
+ 	"Rework.ArchiveWebster":               "loom-only seam, batten has no rework segment",
+diff --git a/internal/beamcli/dobbynoticestamp_integration_test.go b/internal/beamcli/dobbynoticestamp_integration_test.go
+index 7034ddfa5..f0325a760 100644
+--- a/internal/beamcli/dobbynoticestamp_integration_test.go
++++ b/internal/beamcli/dobbynoticestamp_integration_test.go
+@@ -126,7 +126,7 @@ func TestHubDobbyDeps_RunNoticePostCarriesTheRunsAutonomy(t *testing.T) {
+ 	}{
+ 		{"PrimeDobbyOn", prime.WorktreeName, "true", "true", shortname + ":DOBBY", false},
+ 		{"BeamDobbyOff", "task1", "false", "false", shortname + ":task1:DOBBY", false},
+-		{"PrimeDobbyUnattended", prime.WorktreeName, "unattended", "unattended", shortname + ":DOBBY", false},
++		{"PrimeDobbyFull", prime.WorktreeName, "full", "full", shortname + ":DOBBY", false},
+ 		{"BeamDobbyRefused", "task1", "maybe", "false", shortname + ":task1:DOBBY", true},
+ 	}
+ 	var want []postedMail
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index b6703288d..e8c23584c 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -69,20 +69,20 @@ const (
+ )
+ 
+ // The values of beam.autonomy.
+-// false and true are YAML booleans in a layer, and unattended is text.
++// false and true are YAML booleans in a layer, and full is text.
+ const (
+ 	// AutonomyOff relays to the operator every halt the orch does not settle.
+ 	AutonomyOff = "false"
+ 	// AutonomyOn has the orch settle every halt.
+ 	// It reaches the operator only for a severe halt, a merge-ready beam or a raddle split's approval.
+ 	AutonomyOn = "true"
+-	// AutonomyUnattended has the orch settle every halt and never ask the operator; only a severe halt reaches them.
+-	AutonomyUnattended = "unattended"
++	// AutonomyFull has the orch settle every halt and never ask the operator; only a severe halt reaches them.
++	AutonomyFull = "full"
+ )
+ 
+ // AutonomyValues returns every value beam.autonomy takes.
+ func AutonomyValues() []string {
+-	return []string{AutonomyOff, AutonomyOn, AutonomyUnattended}
++	return []string{AutonomyOff, AutonomyOn, AutonomyFull}
+ }
+ 
+ // PullRequestValues returns every value beam.pull_request takes.
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index 8028230c2..a4c4aac54 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -31,7 +31,7 @@ type BeamModes struct {
+ 
+ // BeamMode is how one beam, or the root, runs its members.
+ type BeamMode struct {
+-	// Autonomy is the members' beam.autonomy level as the board shows it: off, on or unattended.
++	// Autonomy is the members' beam.autonomy level as the board shows it: off, on or full.
+ 	Autonomy SettingValue
+ 	// PullRequest is beam.pull_request as it resolves for the members.
+ 	PullRequest SettingValue
+diff --git a/internal/configcli/configcli_test.go b/internal/configcli/configcli_test.go
+index b60402f72..fc26c2ef2 100644
+--- a/internal/configcli/configcli_test.go
++++ b/internal/configcli/configcli_test.go
+@@ -541,9 +541,9 @@ func TestDispatchSet(t *testing.T) {
+ 			module:     "beam",
+ 			seed:       "pull_request: review\n",
+ 			args:       []string{"beam"},
+-			setFlags:   []string{"autonomy=unattended"},
++			setFlags:   []string{"autonomy=full"},
+ 			wantSyncs:  1,
+-			wantValues: map[string]any{"autonomy": "unattended"},
++			wantValues: map[string]any{"autonomy": "full"},
+ 		},
+ 		{
+ 			name:     "a fraction set on an integer key is refused",
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index fb70d801b..cc76f7fc7 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -148,7 +148,7 @@ func Modules() []Module {
+ 		{Name: agentconfig.ModuleName, Template: agentconfig.ConfigTemplate, OpenMaps: agentconfig.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(agentconfig.Load), Spec: agentconfig.ConfigSpec},
+ 		{Name: "batcher", Template: batcher.ConfigTemplate, PerNameMaps: batcher.ConfigPerNameMaps(), CheckLoad: checkLoad(batcher.LoadProfiles), Reinterpretations: []Reinterpretation{{ID: batcher.RetiredActiveReinterpretationID, Rewrite: batcher.RetireActive}}, Spec: batcher.ConfigSpec},
+ 		{Name: "batten", Template: battenshed.ConfigTemplate, CheckValues: battenshed.ValidateLocalValues, CheckLoad: checkLoad(battenshed.LoadConfig), Spec: battenshed.ConfigSpec},
+-		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}}, Spec: dobbyengine.ConfigSpec},
++		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyFull, RunsWithoutFile: true}}, Spec: dobbyengine.ConfigSpec},
+ 		{Name: "board", Template: boardengine.ConfigTemplate, OpenMaps: boardengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoadNamed(boardengine.LoadConfig, "board"), Spec: boardengine.ConfigSpec},
+ 		{Name: "creel", Template: creelconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(creelconfig.LoadConfig), Spec: creelconfig.ConfigSpec},
+ 		{Name: "darn", Template: darnengine.ConfigTemplate, OpenMaps: darnengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoadNamed(darnengine.LoadConfig, "darn"), Spec: darnengine.ConfigSpec},
+@@ -168,7 +168,7 @@ func Modules() []Module {
+ 		{Name: "loom", Template: loomengine.ConfigTemplate, OpenMaps: loomengine.ConfigOpenMaps(), CheckValues: loomengine.ValidateLocalValues, CheckLoad: checkLoadNamed(loomengine.LoadConfig, "loom"), Reinterpretations: []Reinterpretation{{ID: loomengine.CodeAutoAcceptBlockingReinterpretationID, Rewrite: loomengine.FlagCodeAutoAccept, RunsWithoutFile: true}}, Spec: loomengine.ConfigSpec},
+ 		{Name: "models", Template: modelspec.ConfigTemplate, SeedOnly: true, CheckLoad: checkLoad(modelspec.LoadRegistry), Spec: modelspec.ConfigSpec},
+ 		{Name: "orch", Template: orchengine.ConfigTemplate, CheckLoad: checkLoadNamed(orchengine.LoadConfig, "orch"), Reinterpretations: []Reinterpretation{{ID: orchengine.RemoteControlOffReinterpretationID, Rewrite: orchengine.FlagRemoteControlDefault}}, Spec: orchengine.ConfigSpec},
+-		{Name: runprofile.ModuleName, Template: runprofile.ConfigTemplate, HubWide: true, SeedOnly: true, RunSettingsBlocks: true, CheckLoad: checkProfiles, Reinterpretations: []Reinterpretation{{ID: dobbyengine.ProfilePullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretProfilePullRequestModes}, {ID: runprofile.ArrasDefaultReinterpretationID, Rewrite: runprofile.ReinterpretArrasDefault}, {ID: runprofile.JacquardBlocksReinterpretationID, Rewrite: runprofile.ReinterpretJacquardBlocks}}, Spec: runprofile.ConfigSpec},
++		{Name: runprofile.ModuleName, Template: runprofile.ConfigTemplate, HubWide: true, SeedOnly: true, RunSettingsBlocks: true, CheckLoad: checkProfiles, Reinterpretations: []Reinterpretation{{ID: dobbyengine.ProfilePullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretProfilePullRequestModes}, {ID: dobbyengine.ProfileAutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretProfileAutonomyFull}, {ID: runprofile.ArrasDefaultReinterpretationID, Rewrite: runprofile.ReinterpretArrasDefault}, {ID: runprofile.JacquardBlocksReinterpretationID, Rewrite: runprofile.ReinterpretJacquardBlocks}}, Spec: runprofile.ConfigSpec},
+ 		{Name: "reed", Template: reedengine.ConfigTemplate, OpenMaps: reedengine.ConfigOpenMaps(), CheckLoad: checkLoadNamed(reedengine.LoadConfig, "reed"), Spec: reedengine.ConfigSpec},
+ 		{Name: "report", Template: reportconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(reportconfig.LoadConfig), Spec: reportconfig.ConfigSpec},
+ 		{Name: "sampler", Template: samplerengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoadNamed(samplerengine.LoadConfig, "sampler"), Spec: samplerengine.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 1ec8e5532..8150b60b5 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -22,9 +22,10 @@ import (
+ 
+ // TestLookup_BeamCarriesThePullRequestModesReinterpretationAfterThePerTaskOne pins a registration of the beam module.
+ // The reinterpretation of beam.pull_request's renamed on and merge comes after the per-task one.
+-// Dropping it leaves a hub's beam.yaml holding on or merge unloadable.
++// The one of beam.autonomy's renamed unattended comes last.
++// Dropping either leaves a hub's beam.yaml holding a renamed value unloadable.
+ //
+-//testtiming:keep pins the order and shape of the beam module's two Reinterpretations entries, which no walk test reads
++//testtiming:keep pins the order and shape of the beam module's Reinterpretations entries, which no walk test reads
+ func TestLookup_BeamCarriesThePullRequestModesReinterpretationAfterThePerTaskOne(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -39,7 +40,7 @@ func TestLookup_BeamCarriesThePullRequestModesReinterpretationAfterThePerTaskOne
+ 			t.Errorf("reinterpretation %q has Rewrite nil %t, RunsWithoutFile %t; want a Rewrite and RunsWithoutFile set", change.ID, change.Rewrite == nil, change.RunsWithoutFile)
+ 		}
+ 	}
+-	want := []string{"beam-per-task-settings", "beam-pull-request-modes"}
++	want := []string{"beam-per-task-settings", "beam-pull-request-modes", "beam-autonomy-full"}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(beam).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+@@ -91,7 +92,7 @@ func TestLookup_ProfilesCarriesTheJacquardBlocksReinterpretationAfterTheArrasOne
+ 			t.Errorf("reinterpretation %q has no Rewrite; want one", change.ID)
+ 		}
+ 	}
+-	want := []string{"profiles-pull-request-modes", "profiles-arras-default-dropped", "profiles-jacquard-blocks"}
++	want := []string{"profiles-pull-request-modes", "profiles-autonomy-full", "profiles-arras-default-dropped", "profiles-jacquard-blocks"}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(profiles).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index 578319799..436ca8144 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -46,14 +46,14 @@ const (
+ 	// AutonomyOn has the orch settle every halt.
+ 	// It reaches the operator only for a severe halt, a merge-ready beam or a raddle split's approval.
+ 	AutonomyOn AutonomyLevel = beamsetting.AutonomyOn
+-	// AutonomyUnattended has the orch settle every halt and never ask the operator; only a severe halt reaches them.
+-	AutonomyUnattended AutonomyLevel = beamsetting.AutonomyUnattended
++	// AutonomyFull has the orch settle every halt and never ask the operator; only a severe halt reaches them.
++	AutonomyFull AutonomyLevel = beamsetting.AutonomyFull
+ )
+ 
+-// On reports whether the level is true or unattended, the two under which the orch settles halts itself.
++// On reports whether the level is true or full, the two under which the orch settles halts itself.
+ // A reader that asks only whether autonomy is on reads it through On.
+ func (level AutonomyLevel) On() bool {
+-	return level == AutonomyOn || level == AutonomyUnattended
++	return level == AutonomyOn || level == AutonomyFull
+ }
+ 
+ // The values of beam.pull_request, declared once in beamsetting.
+@@ -154,7 +154,7 @@ func ConfigSpec() configengine.Spec {
+ // So is a beam.gate_hold_factor that is negative or not finite, and a beam.gate_hold_min below 1.
+ // A resolved per-task key holding a value it does not take is refused too.
+ // beam.pull_request takes review, off, trail or merge-in, and beam.land_notice takes on or off.
+-// beam.run_watch takes stops, rows or off, and beam.autonomy takes false, true or unattended.
++// beam.run_watch takes stops, rows or off, and beam.autonomy takes false, true or full.
+ // beam.window_placement takes "", off, same or next.
+ // A write the per-task lookup would refuse is therefore refused when it is made.
+ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+@@ -191,14 +191,29 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	if err := yaml.Unmarshal(resolved, &perTask); err != nil {
+ 		return Config{}, configengine.MarkInvalid(fmt.Errorf("unmarshal beam config: %w", err))
+ 	}
++	// The refusal's way forward must write the layer that holds the value.
++	stack, err := configengine.StackLayers(dirs, ConfigSpec())
++	if err != nil {
++		return Config{}, err
++	}
+ 	for _, key := range []string{PullRequestKey, LandNoticeKey, AutonomyKey, RunWatchKey, WindowPlacementKey} {
+-		if _, err := checkTaskSetting(key, perTask[key], "the resolved beam.yaml"); err != nil {
++		local := stack.Origins[key].Layer == configengine.LayerLocal
++		if _, err := checkTaskSetting(key, perTask[key], "the resolved beam.yaml", local); err != nil {
+ 			return Config{}, err
+ 		}
+ 	}
+ 	return cfg, nil
+ }
+ 
++// beamSetCommand returns the command a way forward opens a set of a beam key with.
++// local says the value to replace sits in a worktree's local file, which the command then writes.
++func beamSetCommand(local bool) string {
++	if local {
++		return "lym config beam --layer local"
++	}
++	return "lym config beam"
++}
++
+ // CheckLocalValues refuses a local-layer beam document holding a value its key does not take.
+ // It checks only beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch and beam.window_placement.
+ // The refusal is marked [configengine.ErrInvalid] and names the key, the values it takes and the way forward.
+@@ -212,7 +227,7 @@ func CheckLocalValues(document []byte) error {
+ 		if !set {
+ 			continue
+ 		}
+-		if _, err := checkTaskSetting(key, value, "the task's run_settings"); err != nil {
++		if _, err := checkTaskSetting(key, value, "the task's run_settings", false); err != nil {
+ 			return err
+ 		}
+ 	}
+@@ -221,18 +236,19 @@ func CheckLocalValues(document []byte) error {
+ 
+ // checkTaskSetting returns the per-task key's value as text, or refuses a value its key does not take.
+ // where names the file or layer the value was read from, for the refusal.
++// local says a worktree's local file holds the value.
+ // A refusal is marked [configengine.ErrInvalid] and names the key, the values it takes and the way forward.
+-// beam.autonomy takes a YAML boolean, answered "true" or "false", or the text unattended.
+-func checkTaskSetting(key string, value any, where string) (string, error) {
++// beam.autonomy takes a YAML boolean, answered "true" or "false", or the text full.
++func checkTaskSetting(key string, value any, where string, local bool) (string, error) {
+ 	if key == AutonomyKey {
+ 		if flag, isBool := value.(bool); isBool {
+ 			return strconv.FormatBool(flag), nil
+ 		}
+-		if text, isText := value.(string); isText && text == beamsetting.AutonomyUnattended {
++		if text, isText := value.(string); isText && text == beamsetting.AutonomyFull {
+ 			return text, nil
+ 		}
+ 		levels := beamsetting.AutonomyValues()
+-		return "", configengine.MarkInvalid(fmt.Errorf("config key %q in %s is %v: must be one of %v; way forward: fix it with `lym config beam --set %s=<%s>` in that worktree, or in the task's run_settings for its next run", keyName(key), where, value, levels, key, strings.Join(levels, "|")))
++		return "", configengine.MarkInvalid(fmt.Errorf("config key %q in %s is %v: must be one of %v; way forward: fix it with `%s --set %s=<%s>` in that worktree, or in the task's run_settings for its next run", keyName(key), where, value, levels, beamSetCommand(local), key, strings.Join(levels, "|")))
+ 	}
+ 	allowed := beamsetting.LandNoticeValues()
+ 	switch key {
+@@ -252,5 +268,5 @@ func checkTaskSetting(key string, value any, where string) (string, error) {
+ 		}
+ 	}
+ 	choices := fmt.Sprint(allowed)
+-	return "", configengine.MarkInvalid(fmt.Errorf("config key %q in %s is %v: must be one of %s; way forward: fix it with `lym config beam --set %s=<value>` in that worktree, or in the task's run_settings for its next run", keyName(key), where, value, choices, key))
++	return "", configengine.MarkInvalid(fmt.Errorf("config key %q in %s is %v: must be one of %s; way forward: fix it with `%s --set %s=<value>` in that worktree, or in the task's run_settings for its next run", keyName(key), where, value, choices, beamSetCommand(local), key))
+ }
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index 354b31a3a..6ead370a4 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -59,10 +59,10 @@ func TestLoadConfig(t *testing.T) {
+ 		{name: "a pull_request of review loads", worktree: "pull_request: review\n", want: defaultsWith(func(*Config) {})},
+ 		{name: "a pull_request of trail loads", local: "pull_request: trail\n", want: defaultsWith(func(*Config) {})},
+ 		{name: "a renamed pull_request of on is refused naming the key and the way forward", worktree: "pull_request: \"on\"\n", wantErr: []string{"pull_request", "on", "lym config beam --set pull_request="}},
+-		{name: "a renamed pull_request of merge is refused naming the key and the way forward", local: "pull_request: merge\n", wantErr: []string{"pull_request", "merge", "lym config beam --set pull_request="}},
++		{name: "a renamed pull_request of merge is refused naming the key and the way forward", local: "pull_request: merge\n", wantErr: []string{"pull_request", "merge", "lym config beam --layer local --set pull_request="}},
+ 		{name: "an unknown pull_request is refused naming the key and the way forward", worktree: "pull_request: maybe\n", wantErr: []string{"pull_request", "maybe", "lym config beam --set pull_request="}},
+ 		{name: "a retired land_notice of all is refused naming the key and the way forward", worktree: "land_notice: all\n", wantErr: []string{"land_notice", "all", "lym config beam --set land_notice="}},
+-		{name: "a retired land_notice of per-task is refused naming the key and the way forward", local: "land_notice: per-task\n", wantErr: []string{"land_notice", "per-task", "lym config beam --set land_notice="}},
++		{name: "a retired land_notice of per-task is refused naming the key and the way forward", local: "land_notice: per-task\n", wantErr: []string{"land_notice", "per-task", "lym config beam --layer local --set land_notice="}},
+ 		{name: "a negative board_tidy_every is refused naming the key", worktree: "board_tidy_every: -1\n", wantErr: []string{"board_tidy_every", "lym config beam --set"}},
+ 		{name: "a negative task_headroom is refused naming the key", worktree: "task_headroom: -1\n", wantErr: []string{"task_headroom", "lym config beam --set"}},
+ 		{name: "a worktree layer's adopt_fix_tries resolves as set", worktree: "adopt_fix_tries: 1\n", want: defaultsWith(func(c *Config) { c.AdoptFixTries = 1 })},
+@@ -121,7 +121,7 @@ func TestLoadConfig(t *testing.T) {
+ }
+ 
+ // TestAutonomyLevels_EveryCheckingPathTakesTheThreeLevels pins one value set for every checking path.
+-// The lookup, the load's check and the local values check take false, true and unattended alike.
++// The lookup, the load's check and the local values check take false, true and full alike.
+ // Each refuses any other value the same way.
+ // The local values check is what a board run_settings goes through, so a boolean there still reads.
+ func TestAutonomyLevels_EveryCheckingPathTakesTheThreeLevels(t *testing.T) {
+@@ -139,8 +139,9 @@ func TestAutonomyLevels_EveryCheckingPathTakesTheThreeLevels(t *testing.T) {
+ 	}{
+ 		{name: "the boolean false reads off", document: "autonomy: false\n", want: AutonomyOff},
+ 		{name: "the boolean true reads on", document: "autonomy: true\n", want: AutonomyOn, wantOn: true},
+-		{name: "unattended reads unattended", document: "autonomy: unattended\n", want: AutonomyUnattended, wantOn: true},
+-		{name: "a quoted unattended reads unattended", document: "autonomy: \"unattended\"\n", want: AutonomyUnattended, wantOn: true},
++		{name: "full reads full", document: "autonomy: full\n", want: AutonomyFull, wantOn: true},
++		{name: "a quoted full reads full", document: "autonomy: \"full\"\n", want: AutonomyFull, wantOn: true},
++		{name: "the renamed unattended is refused", document: "autonomy: unattended\n", want: AutonomyOff, wantRefused: true},
+ 		{name: "an unknown text is refused", document: "autonomy: maybe\n", want: AutonomyOff, wantRefused: true},
+ 		{name: "the text true is refused", document: "autonomy: \"true\"\n", want: AutonomyOff, wantRefused: true},
+ 		{name: "a number is refused", document: "autonomy: 1\n", want: AutonomyOff, wantRefused: true},
+@@ -154,7 +155,7 @@ func TestAutonomyLevels_EveryCheckingPathTakesTheThreeLevels(t *testing.T) {
+ 		if !errors.Is(err, configengine.ErrInvalid) {
+ 			t.Errorf("%s = %v; want it marked configengine.ErrInvalid", path, err)
+ 		}
+-		for _, want := range []string{"[false true unattended]", "lym config beam --set autonomy=<false|true|unattended>"} {
++		for _, want := range []string{"[false true full]", "lym config beam --set autonomy=<false|true|full>"} {
+ 			if !strings.Contains(err.Error(), want) {
+ 				t.Errorf("%s = %q; want it to contain %q", path, err.Error(), want)
+ 			}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 898507dcc..3bce22312 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -164,7 +164,10 @@
+ //     LookupWithSource also names the worktree of the chain whose own files set the value, or the hub-wide default.
+ //     A task's value is the one its own worktree's files set, else each parent worktree's own value up to the prime,
+ //     else the hub's default layer's, else the template's.
+-//   - LookupAutonomy answers an AutonomyLevel: false, true or unattended.
++//   - LookupAutonomy answers an AutonomyLevel: false, true or full.
++//     A binary before full called that level unattended; ReinterpretAutonomyFull, ReinterpretProfileAutonomyFull,
++//     RenameRunSettingsValues and CarryAutonomyFull carry a hub's files, board entries and local layers
++//     across the rename.
+ //     Every path that checks the key takes the three alike and refuses any other value, naming them.
+ //   - Each tick reads Deps.LandNotice for each listed run ahead of its Land row and remembers the reading.
+ //     A failed read keeps the last reading and is logged once per episode; a nil LandNotice reads every run as off.
+diff --git a/internal/dobbyengine/reinterpret.go b/internal/dobbyengine/reinterpret.go
+index 55f7ae521..e2f5c388c 100644
+--- a/internal/dobbyengine/reinterpret.go
++++ b/internal/dobbyengine/reinterpret.go
+@@ -1,8 +1,10 @@
+ // reinterpret.go carries a hub across the move of beam.pull_request and beam.land_notice onto the per-task lookup.
+ // It also carries a hub across the renaming of beam.pull_request's on to review and merge to trail.
++// It carries a hub across the renaming of beam.autonomy's unattended to full as well.
+ // Each rewrites the hub's beam.yaml and flags each beam.yaml in the hub that still holds a retired value.
+ // The move also carries the beam settings the board's entries hold into the live worktrees that need them.
+-// The renaming also renames the values the board's entries and the hub's run profiles hold in their run settings.
++// The renaming of unattended also rewrites the local beam.yaml of a machine's worktrees.
++// A renaming also renames the values the board's entries and the hub's run profiles hold in their run settings.
+ 
+ package dobbyengine
+ 
+@@ -83,6 +85,64 @@ func ReinterpretPullRequestModes(existing []byte, worktrees []configengine.HubWo
+ 	return rewritten, rewrote, append(flagged, worktreeFlags...), nil
+ }
+ 
++// AutonomyFullReinterpretationID names the change that renamed beam.autonomy's unattended to full.
++const AutonomyFullReinterpretationID = "beam-autonomy-full"
++
++// renamedAutonomyUnattended is the beam.autonomy value full replaced.
++const renamedAutonomyUnattended = "unattended"
++
++// renamedAutonomyLevels maps the renamed beam.autonomy value to the value that now means the same.
++func renamedAutonomyLevels() map[string]map[string]string {
++	return map[string]map[string]string{
++		AutonomyKey: {renamedAutonomyUnattended: beamsetting.AutonomyFull},
++	}
++}
++
++// ReinterpretAutonomyFull carries a hub's beam config across the renaming of beam.autonomy's unattended to full.
++// An unattended in the hub file becomes full, which keeps what it meant.
++// The own beam.yaml files of each worktree it is told are read too.
++// An unattended in one is flagged with the way forward, since only the hub file is rewritten.
++// A read that fails is flagged and never fails the reinterpretation.
++// A file with no renamed value is returned unchanged.
++func ReinterpretAutonomyFull(existing []byte, worktrees []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	rewritten, rewrote, flagged, err = rewriteHubFile(existing, renamedAutonomyLevels())
++	if err != nil {
++		return nil, nil, nil, err
++	}
++	worktreeFlags, _ := flagRetiredValues(worktrees, renamedAutonomyLevels())
++	return rewritten, rewrote, append(flagged, worktreeFlags...), nil
++}
++
++// CarryAutonomyFull renames beam.autonomy's unattended to full in the local beam.yaml files of the told worktrees.
++// It leaves the prime's local file as it is.
++// The local layer is untracked, so each machine of a hub holds its own.
++// It returns one line per file rewritten.
++// Every unattended that still decides a worktree's value is flagged with the way forward.
++// The prime's local value and a value in a worktree's own file are two such cases.
++// A failed write and a failed read are flagged too.
++func CarryAutonomyFull(worktrees []configengine.HubWorktree) (carried, flagged []string) {
++	for _, worktree := range worktrees {
++		if worktree.Main {
++			continue
++		}
++		dirs := configengine.Dirs{Anchor: worktree.Anchor}
++		localFile := configengine.LocalFile(worktree.Anchor, beamsetting.Module)
++		// A read that fails here is flagged by the pass over every worktree below.
++		value, path, _, err := ownTaskSetting(dirs, AutonomyKey)
++		if err != nil || path != localFile || value != renamedAutonomyUnattended {
++			continue
++		}
++		pairs := []yamlengine.KV{{Key: AutonomyKey, Value: beamsetting.AutonomyFull}}
++		if _, err := configengine.Set(dirs, ConfigSpec(), configengine.LayerLocal, pairs); err != nil {
++			flagged = append(flagged, fmt.Sprintf("%s could not be rewritten: %v", localFile, err))
++			continue
++		}
++		carried = append(carried, localFile+" "+rewriteLine(AutonomyKey, renamedAutonomyUnattended, beamsetting.AutonomyFull))
++	}
++	remaining, _ := flagRetiredValues(worktrees, renamedAutonomyLevels())
++	return carried, append(flagged, remaining...)
++}
++
+ // ProfilePullRequestModesReinterpretationID names the rename of beam.pull_request's on and merge.
+ // It applies to the hub's run profiles.
+ const ProfilePullRequestModesReinterpretationID = "profiles-pull-request-modes"
+@@ -93,6 +153,27 @@ const ProfilePullRequestModesReinterpretationID = "profiles-pull-request-modes"
+ // A file with no renamed value is returned unchanged.
+ // The worktrees argument is unused, as the rewrite judges the file alone.
+ func ReinterpretProfilePullRequestModes(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	return renameProfileValues(existing, renamedModes())
++}
++
++// ProfileAutonomyFullReinterpretationID names the rename of beam.autonomy's unattended to full.
++// It applies to the hub's run profiles.
++const ProfileAutonomyFullReinterpretationID = "profiles-autonomy-full"
++
++// ReinterpretProfileAutonomyFull renames beam.autonomy's unattended to full in the bytes of a hub profiles.yaml.
++// The values sit in the beam settings of each `<profile>.<recipe>` block, and no seed admits unattended.
++// It keeps comments and every other key, and returns one rewrote line per replaced value, naming its block.
++// A file with no renamed value is returned unchanged.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func ReinterpretProfileAutonomyFull(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	return renameProfileValues(existing, renamedAutonomyLevels())
++}
++
++// renameProfileValues replaces each value renames maps in the beam settings of each block of a hub profiles.yaml.
++// renames maps a key to its renamed values, each to the value that now means the same.
++// It keeps comments and every other key, and returns one rewrote line per replaced value, naming its block.
++// A file with no renamed value is returned unchanged, and nothing is ever flagged.
++func renameProfileValues(existing []byte, renames map[string]map[string]string) (rewritten []byte, rewrote, flagged []string, err error) {
+ 	var document yaml.Node
+ 	if err := yaml.Unmarshal(existing, &document); err != nil {
+ 		return nil, nil, nil, fmt.Errorf("parse the profiles config: %w", err)
+@@ -107,7 +188,7 @@ func ReinterpretProfilePullRequestModes(existing []byte, _ []configengine.HubWor
+ 					continue
+ 				}
+ 				for key, value := range mappingEntries(settings) {
+-					replacement, renamed := renamedModes()[key][value.Value]
++					replacement, renamed := renames[key][value.Value]
+ 					if value.Kind != yaml.ScalarNode || !renamed {
+ 						continue
+ 					}
+@@ -162,21 +243,28 @@ func encodeDocument(document *yaml.Node) ([]byte, error) {
+ 	return out.Bytes(), nil
+ }
+ 
+-// RenameRunSettingsModes replaces a renamed beam.pull_request value in the beam settings of a board entry's run_settings.
++// RenameRunSettingsValues replaces a renamed beam.pull_request or beam.autonomy value in run settings.
++// It looks in the beam settings of a board entry's run_settings.
+ // The replacement is the value that now means the same, and no layer admits the renamed one.
+ // It returns the settings and one line per replaced value; settings with none come back as they were, with no line.
+-func RenameRunSettingsModes(settings map[string]any) (map[string]any, []string) {
++func RenameRunSettingsValues(settings map[string]any) (map[string]any, []string) {
+ 	beam, isMapping := settings[beamsetting.Module].(map[string]any)
+ 	if !isMapping {
+ 		return settings, nil
+ 	}
+-	value, _ := beam[PullRequestKey].(string)
+-	replacement, renamed := renamedModes()[PullRequestKey][value]
+-	if !renamed {
+-		return settings, nil
++	var lines []string
++	for _, renames := range []map[string]map[string]string{renamedModes(), renamedAutonomyLevels()} {
++		for key, replacements := range renames {
++			value, _ := beam[key].(string)
++			replacement, renamed := replacements[value]
++			if !renamed {
++				continue
++			}
++			beam[key] = replacement
++			lines = append(lines, rewriteLine(key, value, replacement))
++		}
+ 	}
+-	beam[PullRequestKey] = replacement
+-	return settings, []string{rewriteLine(PullRequestKey, value, replacement)}
++	return settings, lines
+ }
+ 
+ // ReinterpretPerTaskSettings carries a hub's beam config across its retired values.
+@@ -249,11 +337,14 @@ func worktreeLabel(worktree configengine.HubWorktree) string {
+ 
+ // flagRetiredValues returns one line for each value replacements maps that the own beam.yaml files of the worktrees set.
+ // A worktree whose files cannot be read gives one line naming the failure, and the rest are still read.
+-// It also returns the path of each worktree file that sets beam.pull_request.
++// It also returns the path of each worktree file that sets beam.pull_request, when replacements maps that key.
+ func flagRetiredValues(worktrees []configengine.HubWorktree, replacements map[string]map[string]string) (flagged, pullRequestFiles []string) {
+ 	for _, worktree := range worktrees {
+ 		label := worktreeLabel(worktree)
+-		for _, key := range []string{PullRequestKey, LandNoticeKey} {
++		for _, key := range []string{PullRequestKey, LandNoticeKey, AutonomyKey} {
++			if _, mapped := replacements[key]; !mapped {
++				continue
++			}
+ 			value, path, set, err := ownTaskSetting(configengine.Dirs{Anchor: worktree.Anchor}, key)
+ 			if err != nil {
+ 				flagged = append(flagged, fmt.Sprintf("the beam.yaml files of %s could not be read: %v; way forward: fix the file the error names", label, err))
+@@ -267,7 +358,8 @@ func flagRetiredValues(worktrees []configengine.HubWorktree, replacements map[st
+ 			}
+ 			text, isText := value.(string)
+ 			if replacement, retired := replacements[key][text]; isText && retired {
+-				flagged = append(flagged, retiredFlag(label, path, key, text, replacement))
++				local := path == configengine.LocalFile(worktree.Anchor, beamsetting.Module)
++				flagged = append(flagged, retiredFlag(label, path, local, key, text, replacement))
+ 			}
+ 		}
+ 	}
+@@ -275,9 +367,10 @@ func flagRetiredValues(worktrees []configengine.HubWorktree, replacements map[st
+ }
+ 
+ // retiredFlag returns the line that flags a retired value at path, with the way forward in the worktree called label.
+-func retiredFlag(label, path, key, retired, replacement string) string {
+-	opening := fmt.Sprintf("%s sets %s: %s, which is retired, so beam.yaml stops loading there; way forward: run `lym config beam --set %s=%s` in %s",
+-		path, keyName(key), retired, key, replacement, label)
++// local says path is the worktree's local file, which the way forward then writes.
++func retiredFlag(label, path string, local bool, key, retired, replacement string) string {
++	opening := fmt.Sprintf("%s sets %s: %s, which is retired, so beam.yaml stops loading there; way forward: run `%s --set %s=%s` in %s",
++		path, keyName(key), retired, beamSetCommand(local), key, replacement, label)
+ 	if key == PullRequestKey && retired == retiredPullRequestRequired {
+ 		return fmt.Sprintf("%s to load it again, though %s; %s", opening, requiredLoss, requiredWayForward)
+ 	}
+@@ -300,7 +393,7 @@ func retiredMeaning(key, retired string) string {
+ 	case key == PullRequestKey && retired == renamedPullRequestOn:
+ 		return "which keeps what on meant, except that the review now ends only on the operator's word whatever " +
+ 			keyName(AutonomyKey) + " says, since no parent review ends it"
+-	case key == PullRequestKey:
++	case key == PullRequestKey, key == AutonomyKey:
+ 		return "which keeps what it meant"
+ 	case retired == retiredLandNoticeAll:
+ 		return "so every run still gets the landing notice unless a task or worktree below sets off"
+diff --git a/internal/dobbyengine/reinterpret_test.go b/internal/dobbyengine/reinterpret_test.go
+index 2ff92158b..3017ca7fd 100644
+--- a/internal/dobbyengine/reinterpret_test.go
++++ b/internal/dobbyengine/reinterpret_test.go
+@@ -1,7 +1,8 @@
+ // reinterpret_test.go pins the rewrite of a hub's retired beam.pull_request and beam.land_notice values.
+-// It pins the rewrite of beam.pull_request's renamed on and merge too.
+-// It also pins the flags raised for a retired value in the worktrees' own files it is told,
+-// and the carry of the board entries' beam settings into the worktrees that need them.
++// It pins the rewrite of beam.pull_request's renamed on and merge, and of beam.autonomy's renamed unattended, too.
++// It also pins the flags raised for a retired value in the worktrees' own files it is told.
++// It pins the carry of the board entries' beam settings into the worktrees that need them.
++// It pins the rename of unattended in the worktrees' local files.
+ 
+ package dobbyengine
+ 
+@@ -99,7 +100,7 @@ func TestReinterpretPerTaskSettings(t *testing.T) {
+ 			existing:    "max_runs: 3\n",
+ 			primeLocal:  "land_notice: per-task\n",
+ 			wantValues:  map[string]any{"max_runs": 3},
+-			wantFlagged: [][]string{{"{local}", "land_notice: per-task", "lym config beam --set land_notice=off"}},
++			wantFlagged: [][]string{{"{local}", "land_notice: per-task", "lym config beam --layer local --set land_notice=off"}},
+ 		},
+ 		{
+ 			name:          "current values in the prime's files flag only that a worktree's pull_request decides its own landing",
+@@ -309,7 +310,7 @@ func TestReinterpretPullRequestModes(t *testing.T) {
+ 			wantValues: map[string]any{"max_runs": 3},
+ 			wantFlagged: []string{
+ 				"{local} sets beam.pull_request: merge, which is retired, so beam.yaml stops loading there; " +
+-					"way forward: run `lym config beam --set pull_request=trail` in the worktree beam-a, which keeps what it meant",
++					"way forward: run `lym config beam --layer local --set pull_request=trail` in the worktree beam-a, which keeps what it meant",
+ 			},
+ 		},
+ 		{
+@@ -386,38 +387,168 @@ func TestReinterpretPullRequestModes(t *testing.T) {
+ 	}
+ }
+ 
+-func TestReinterpretProfilePullRequestModes(t *testing.T) {
++func TestReinterpretAutonomyFull(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+ 		name     string
+ 		existing string
+-		want     string
++		// worktreeFile and localFile are the own files of a worktree called beam-a, written when set.
++		worktreeFile, localFile string
++		// wantValues are the top-level scalars the output must decode to.
++		wantValues map[string]any
++		// wantRewrote holds the rewrote lines, in order.
++		wantRewrote []string
++		// wantFlagged holds the flagged lines, in order.
++		// {worktree} and {local} stand for the paths of the worktree's own file and local file.
++		wantFlagged []string
++		// wantKept are texts the output must still hold, such as comments.
++		wantKept []string
++	}{
++		{
++			name:        "an unattended autonomy in the hub file becomes full and comments stay",
++			existing:    "# the beam's settings\nautonomy: unattended  # no operator\nmax_runs: 3\n",
++			wantValues:  map[string]any{"autonomy": "full", "max_runs": 3},
++			wantRewrote: []string{"beam.autonomy: unattended is retired; it now reads full, which keeps what it meant"},
++			wantKept:    []string{"# the beam's settings", "# no operator"},
++		},
++		{
++			name:       "a boolean autonomy comes back unchanged",
++			existing:   "autonomy: true\npull_request: \"on\"\n",
++			wantValues: map[string]any{"autonomy": true, "pull_request": "on"},
++		},
++		{
++			name:         "an unattended in a worktree's own file is flagged with its file and the way forward",
++			existing:     "max_runs: 3\n",
++			worktreeFile: "autonomy: unattended\n",
++			wantValues:   map[string]any{"max_runs": 3},
++			wantFlagged: []string{
++				"{worktree} sets beam.autonomy: unattended, which is retired, so beam.yaml stops loading there; " +
++					"way forward: run `lym config beam --set autonomy=full` in the worktree beam-a, which keeps what it meant",
++			},
++		},
++		{
++			name:       "an unattended in a worktree's local file is flagged with that file",
++			existing:   "max_runs: 3\n",
++			localFile:  "autonomy: unattended\n",
++			wantValues: map[string]any{"max_runs": 3},
++			wantFlagged: []string{
++				"{local} sets beam.autonomy: unattended, which is retired, so beam.yaml stops loading there; " +
++					"way forward: run `lym config beam --layer local --set autonomy=full` in the worktree beam-a, which keeps what it meant",
++			},
++		},
++		{
++			name:         "current values and a renamed pull_request in a worktree's files raise no flag",
++			existing:     "max_runs: 3\n",
++			worktreeFile: "autonomy: full\npull_request: merge\n",
++			localFile:    "autonomy: true\n",
++			wantValues:   map[string]any{"max_runs": 3},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var worktrees []configengine.HubWorktree
++			worktreePath, localPath := "", ""
++			if tt.worktreeFile != "" || tt.localFile != "" {
++				anchor := t.TempDir()
++				worktrees = []configengine.HubWorktree{{Name: "beam-a", Anchor: anchor}}
++				worktreePath = configengine.ConfigFile(anchor, "beam")
++				localPath = configengine.LocalFile(anchor, "beam")
++				writeBeamLayer(t, anchor, tt.worktreeFile)
++				if tt.localFile != "" {
++					writeBeamLocalLayer(t, anchor, tt.localFile)
++				}
++			}
++
++			got, rewrote, flagged, err := ReinterpretAutonomyFull([]byte(tt.existing), worktrees)
++			if err != nil {
++				t.Fatalf("ReinterpretAutonomyFull() error = %v; want nil", err)
++			}
++			if !slices.Equal(rewrote, tt.wantRewrote) {
++				t.Errorf("ReinterpretAutonomyFull() rewrote = %q; want %q", rewrote, tt.wantRewrote)
++			}
++			if len(tt.wantRewrote) == 0 && string(got) != tt.existing {
++				t.Errorf("ReinterpretAutonomyFull() = %q; want the input back byte for byte %q", got, tt.existing)
++			}
++			wantFlagged := make([]string, len(tt.wantFlagged))
++			for i, line := range tt.wantFlagged {
++				wantFlagged[i] = strings.NewReplacer("{worktree}", worktreePath, "{local}", localPath).Replace(line)
++			}
++			if !slices.Equal(flagged, wantFlagged) {
++				t.Errorf("ReinterpretAutonomyFull() flagged = %q; want %q", flagged, wantFlagged)
++			}
++
++			var decoded map[string]any
++			if err := yaml.Unmarshal(got, &decoded); err != nil {
++				t.Fatalf("output %q does not parse: %v", got, err)
++			}
++			if len(decoded) != len(tt.wantValues) {
++				t.Errorf("output decodes to %v; want %v", decoded, tt.wantValues)
++			}
++			for key, want := range tt.wantValues {
++				if decoded[key] != want {
++					t.Errorf("output %s = %v; want %v\n%s", key, decoded[key], want, got)
++				}
++			}
++			for _, kept := range tt.wantKept {
++				if !strings.Contains(string(got), kept) {
++					t.Errorf("output = %q; want it to keep %q", got, kept)
++				}
++			}
++		})
++	}
++}
++
++func TestReinterpretProfileRenamedValues(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name        string
++		reinterpret func([]byte, []configengine.HubWorktree) ([]byte, []string, []string, error)
++		existing    string
++		want        string
+ 		// wantRewrote holds the opening of each rewrote line, in order.
+ 		wantRewrote []string
+ 	}{
+ 		{
+-			name:        "a renamed value of a block is replaced and comments stay",
++			name:        "a renamed pull_request of a block is replaced and comments stay",
++			reinterpret: ReinterpretProfilePullRequestModes,
+ 			existing:    "# profiles\nfast:\n  tapestry:\n    beam:\n      pull_request: merge  # lands at once\n      land_notice: \"on\"\n",
+ 			want:        "# profiles\nfast:\n  tapestry:\n    beam:\n      pull_request: \"trail\" # lands at once\n      land_notice: \"on\"\n",
+ 			wantRewrote: []string{"fast.tapestry beam.pull_request: merge is retired; it now reads trail"},
+ 		},
+ 		{
+-			name:     "a file with only current values comes back unchanged",
+-			existing: "fast:\n  darn:\n    beam: {pull_request: review}\n",
+-			want:     "fast:\n  darn:\n    beam: {pull_request: review}\n",
++			name:        "a file with only current pull_request values comes back unchanged",
++			reinterpret: ReinterpretProfilePullRequestModes,
++			existing:    "fast:\n  darn:\n    beam: {pull_request: review, autonomy: unattended}\n",
++			want:        "fast:\n  darn:\n    beam: {pull_request: review, autonomy: unattended}\n",
++		},
++		{
++			name:        "an unattended autonomy of a block becomes full",
++			reinterpret: ReinterpretProfileAutonomyFull,
++			existing:    "fast:\n  darn:\n    beam:\n      autonomy: unattended\n",
++			want:        "fast:\n  darn:\n    beam:\n      autonomy: \"full\"\n",
++			wantRewrote: []string{"fast.darn beam.autonomy: unattended is retired; it now reads full, which keeps what it meant"},
++		},
++		{
++			name:        "a file with only current autonomy values comes back unchanged",
++			reinterpret: ReinterpretProfileAutonomyFull,
++			existing:    "fast:\n  darn:\n    beam: {autonomy: true, pull_request: merge}\n",
++			want:        "fast:\n  darn:\n    beam: {autonomy: true, pull_request: merge}\n",
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got, rewrote, flagged, err := ReinterpretProfilePullRequestModes([]byte(tt.existing), nil)
++			got, rewrote, flagged, err := tt.reinterpret([]byte(tt.existing), nil)
+ 			if err != nil || len(flagged) != 0 {
+-				t.Fatalf("ReinterpretProfilePullRequestModes() flagged = %q, %v; want neither", flagged, err)
++				t.Fatalf("reinterpret() flagged = %q, %v; want neither", flagged, err)
+ 			}
+ 			if string(got) != tt.want {
+-				t.Errorf("ReinterpretProfilePullRequestModes() = %q; want %q", got, tt.want)
++				t.Errorf("reinterpret() = %q; want %q", got, tt.want)
+ 			}
+ 			if !slices.EqualFunc(rewrote, tt.wantRewrote, strings.HasPrefix) {
+ 				t.Errorf("rewrote = %q; want lines opening %q", rewrote, tt.wantRewrote)
+@@ -568,6 +699,47 @@ func TestCarryBeamTaskSettings_UnreadableBoard(t *testing.T) {
+ 	}
+ }
+ 
++// TestCarryAutonomyFull pins which unattended values the carry rewrites in place and which it only flags.
++func TestCarryAutonomyFull(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	_, worktrees := carryHub(t, []string{"local-holder", "file-holder", "current"}, `{}`)
++	prime := anchorOf(t, worktrees, "prime")
++	localHolder := anchorOf(t, worktrees, "local-holder")
++	fileHolder := anchorOf(t, worktrees, "file-holder")
++	current := anchorOf(t, worktrees, "current")
++	writeBeamLocalLayer(t, prime, "autonomy: unattended\n")
++	writeBeamLocalLayer(t, localHolder, "autonomy: unattended\n")
++	writeBeamLayer(t, fileHolder, "autonomy: unattended\n")
++	writeBeamLocalLayer(t, current, "autonomy: true\n")
++
++	carried, flagged := CarryAutonomyFull(worktrees)
++
++	wantCarried := []string{configengine.LocalFile(localHolder, "beam") + " beam.autonomy: unattended is retired; it now reads full, which keeps what it meant"}
++	if !slices.Equal(carried, wantCarried) {
++		t.Errorf("CarryAutonomyFull() carried = %q; want %q", carried, wantCarried)
++	}
++	wantFlagged := []string{
++		configengine.LocalFile(prime, "beam") + " sets beam.autonomy: unattended, which is retired, so beam.yaml stops loading there; " +
++			"way forward: run `lym config beam --layer local --set autonomy=full` in the prime, which keeps what it meant",
++		configengine.ConfigFile(fileHolder, "beam") + " sets beam.autonomy: unattended, which is retired, so beam.yaml stops loading there; " +
++			"way forward: run `lym config beam --set autonomy=full` in the worktree file-holder, which keeps what it meant",
++	}
++	if !slices.Equal(flagged, wantFlagged) {
++		t.Errorf("CarryAutonomyFull() flagged = %q; want %q", flagged, wantFlagged)
++	}
++	for _, want := range []struct {
++		anchor string
++		value  any
++	}{{prime, "unattended"}, {localHolder, "full"}, {fileHolder, "unattended"}, {current, true}} {
++		value, _, _, err := ownTaskSetting(configengine.Dirs{Anchor: want.anchor}, AutonomyKey)
++		if err != nil || value != want.value {
++			t.Errorf("own autonomy of %s = %v, %v; want %v", want.anchor, value, err, want.value)
++		}
++	}
++}
++
+ // containsLineWith reports whether one line holds every one of wants.
+ func containsLineWith(lines []string, wants ...string) bool {
+ 	for _, line := range lines {
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index 90dcf5727..f0aed401c 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -12,6 +12,7 @@ import (
+ 
+ 	"gopkg.in/yaml.v3"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/envsource"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+@@ -46,7 +47,7 @@ func LookupLandNotice(chain TaskSettingChain) (bool, error) {
+ 	return value == LandNoticeOn, err
+ }
+ 
+-// LookupAutonomy returns the beam.autonomy level of the task at the chain's head: false, true or unattended.
++// LookupAutonomy returns the beam.autonomy level of the task at the chain's head: false, true or full.
+ // It decides how far the orch settles the halts of the task's runs without the operator.
+ // A value the key does not take is refused, naming the file that set it.
+ // A refused value reads as AutonomyOff, the level at which the orch asks the operator.
+@@ -96,7 +97,7 @@ const HubWideSource = -1
+ // and the first that sets the key decides.
+ // With none set, the board's default layer decides, and then the template.
+ // An envsource marker in the winning value is expanded the way a load of beam.yaml expands it.
+-// beam.autonomy answers "false", "true" or "unattended".
++// beam.autonomy answers "false", "true" or "full".
+ // A value the key does not take is refused, naming the file that set it.
+ func LookupWithSource(chain TaskSettingChain, key string) (value string, anchor int, err error) {
+ 	places := make([]configengine.Dirs, 0, len(chain.Anchors)+1)
+@@ -121,14 +122,14 @@ func LookupWithSource(chain TaskSettingChain, key string) (value string, anchor
+ 		if index >= len(chain.Anchors) {
+ 			index = HubWideSource
+ 		}
+-		value, err = checkTaskSetting(key, expanded, path)
++		value, err = checkTaskSetting(key, expanded, path, path == configengine.LocalFile(dirs.Anchor, beamsetting.Module))
+ 		return value, index, err
+ 	}
+ 	var template map[string]any
+ 	if err := yaml.Unmarshal([]byte(ConfigTemplate()), &template); err != nil {
+ 		return "", 0, fmt.Errorf("decode beam.yaml's template: %w", err)
+ 	}
+-	value, err = checkTaskSetting(key, template[key], "beam.yaml's template")
++	value, err = checkTaskSetting(key, template[key], "beam.yaml's template", false)
+ 	return value, HubWideSource, err
+ }
+ 
+diff --git a/internal/dobbyengine/tasksetting_test.go b/internal/dobbyengine/tasksetting_test.go
+index 8048fb569..243076614 100644
+--- a/internal/dobbyengine/tasksetting_test.go
++++ b/internal/dobbyengine/tasksetting_test.go
+@@ -315,6 +315,7 @@ func TestLookupTaskSettings_RefusesAValueTheKeyDoesNotTake(t *testing.T) {
+ 			// Quoted, so autonomy's on is written as the text "on" the key refuses, not as the boolean settingDocument maps it to.
+ 			document := tt.key + ": \"" + tt.value + "\"\n"
+ 			var wantPath string
++			wantCommand := "lym config beam --set "
+ 			switch tt.place {
+ 			case "worktree":
+ 				writeBeamLayer(t, anchor, document)
+@@ -322,6 +323,7 @@ func TestLookupTaskSettings_RefusesAValueTheKeyDoesNotTake(t *testing.T) {
+ 			case "local":
+ 				writeBeamLocalLayer(t, anchor, document)
+ 				wantPath = configengine.LocalFile(anchor, "beam")
++				wantCommand = "lym config beam --layer local --set "
+ 			case "hub":
+ 				writeBeamLayer(t, board, document)
+ 				wantPath = configengine.ConfigFile(board, "beam")
+@@ -331,7 +333,7 @@ func TestLookupTaskSettings_RefusesAValueTheKeyDoesNotTake(t *testing.T) {
+ 			if err == nil {
+ 				t.Fatalf("lookup of %s = _, nil; want a refusal", tt.key)
+ 			}
+-			for _, want := range []string{wantPath, tt.key, tt.value, tt.wantValues, "lym config beam --set " + tt.key + "="} {
++			for _, want := range []string{wantPath, tt.key, tt.value, tt.wantValues, wantCommand + tt.key + "="} {
+ 				if !strings.Contains(err.Error(), want) {
+ 					t.Errorf("lookup error = %q; want it to contain %q", err.Error(), want)
+ 				}
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 74e01d391..d04ddeeb8 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -4,7 +4,7 @@ board_tidy_timeout_min: 30  # the minutes the board-tidy agent may run before do
+ task_headroom: 500  # the fewest free tasks under the cgroup task limit (pids.max) for dobby to start a run; 0 never holds a start
+ pull_request: "review"  # per task: whether a task's landing goes through a GitHub pull request: review (one that waits, whatever beam.autonomy says, with a PR-Review agent session in the task's window, until the operator approves or merges it on GitHub or lym loom pr-continue ends the review on the operator's word), off (none, unless GitHub's rules for the parent branch require one), trail (always, squash-merged on GitHub at once with no agent and no review, so the parent keeps a trail of pull requests to backtrack through) or merge-in (none, a true merge keeping the merged commit); the task's run_settings, else the nearest worktree up to the prime that sets it, else the hub's default decides
+ land_notice: "off"  # per task: whether dobby posts a line to the orch once a task's run lands or ends without landing: on or off; a landed motif run's line, saying its entry is now a Sketch, goes whatever this reads; decided like beam.pull_request
+-autonomy: false  # per task: how far the orch settles the halts of the task's runs without the operator: false (it relays every halt it does not settle to the operator), true (it settles every halt and reaches the operator only for a severe halt, a merge-ready beam or a raddle split's approval) or unattended (it settles every halt and never asks the operator; only a severe halt reaches them); set unattended only once every machine of the hub runs a build that knows it, since an older build refuses the beam config while a layer holds it; decided like beam.pull_request
++autonomy: false  # per task: how far the orch settles the halts of the task's runs without the operator: false (it relays every halt it does not settle to the operator), true (it settles every halt and reaches the operator only for a severe halt, a merge-ready beam or a raddle split's approval) or full (it settles every halt and never asks the operator; only a severe halt reaches them); set full only once every machine of the hub runs a build that knows it, since an older build refuses the beam config while a layer holds it; decided like beam.pull_request
+ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for this worktree's subject between two hand adopts; 0 files none
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index d1afe215b..67f9da80b 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -26,8 +26,8 @@ A term settled that this list lacks is added here, in lym's repository at `inter
+ - **hub**: one repository's worktrees, Bolt checkout, board and agents on a machine.
+ - **orch**: the operator's delegate session, which talks with the operator, writes the board and parents runs.
+ - **parent**: the session a run's agents ask and report to, the orch or a run above them.
+-- **autonomy**: a worktree's or a task's mode in which the orch settles every halt of the runs it covers and reaches the operator only for a severe halt, a merge-ready beam or a raddle split's approval. Never: autopilot, full auto.
+-- **unattended autonomy**: autonomy's stricter level, `beam.autonomy: unattended`, in which the orch never asks the operator and only a severe halt reaches them, on Slack. Never: overnight mode, full auto, autopilot.
++- **autonomy**: a worktree's or a task's mode in which the orch settles every halt of the runs it covers and reaches the operator only for a severe halt, a merge-ready beam or a raddle split's approval; "auto" is fine for it. Never: autopilot.
++- **full autonomy**: autonomy's highest level, `beam.autonomy: full`, in which the orch never asks the operator and only a severe halt reaches them, on Slack; "full auto" and "auto full" are fine for it. Never: unattended mode, overnight mode, autopilot.
+ - **severe halt**: a halt in one of autonomy's closed classes, which the settlement table or the orch classifies and which reaches the operator. Never: critical halt, blocker.
+ - **settlement table**: the one table in lym that decides, per stop class and autonomy level, whether lym, the orch or the operator settles a stop. Never: rule book, policy.
+ - **strand**: one agent's pane, holding one session. Never: tab, window.
+diff --git a/internal/hubgeom/autonomy_integration_test.go b/internal/hubgeom/autonomy_integration_test.go
+index c5ad95eec..e1b07b00f 100644
+--- a/internal/hubgeom/autonomy_integration_test.go
++++ b/internal/hubgeom/autonomy_integration_test.go
+@@ -80,7 +80,7 @@ func TestAutonomy(t *testing.T) {
+ 		{name: "a task true under a beam false reads true", taskValue: "true", beamValue: "false", slug: task, want: dobbyengine.AutonomyOn},
+ 		{name: "a task that sets nothing under a beam true reads true", beamValue: "true", slug: task, want: dobbyengine.AutonomyOn},
+ 		{name: "a task false under a beam true reads false", taskValue: "false", beamValue: "true", slug: task, want: dobbyengine.AutonomyOff},
+-		{name: "a task unattended under a beam true reads unattended", taskValue: "unattended", beamValue: "true", slug: task, want: dobbyengine.AutonomyUnattended},
++		{name: "a task full under a beam true reads full", taskValue: "full", beamValue: "true", slug: task, want: dobbyengine.AutonomyFull},
+ 		{name: "the beam's own name starts at the beam, not at its parent", beamValue: "true", primeValue: "false", slug: beamPair, want: dobbyengine.AutonomyOn},
+ 		{name: "the prime's own name reads the prime's chain", primeValue: "true", slug: l.WorktreeName, want: dobbyengine.AutonomyOn},
+ 	}
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index 0200aa0c1..887fd5458 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -28,9 +28,9 @@ import (
+ 
+ // autonomyTexts are the autonomy values the board files show, by beam.autonomy level.
+ var autonomyTexts = map[dobbyengine.AutonomyLevel]string{
+-	dobbyengine.AutonomyOff:        "off",
+-	dobbyengine.AutonomyOn:         "on",
+-	dobbyengine.AutonomyUnattended: "unattended",
++	dobbyengine.AutonomyOff:  "off",
++	dobbyengine.AutonomyOn:   "on",
++	dobbyengine.AutonomyFull: "full",
+ }
+ 
+ // errBeamWorktreeAbsent marks a beam whose worktree is not on this machine, which a hub that spans machines expects.
+@@ -166,7 +166,7 @@ func readBeamMode(prime *lymcwd.Location, slug string, desktop boardengine.Setti
+ 
+ // readBeamSettings reads beam.autonomy, beam.pull_request and beam.window_placement over chain.
+ // Each value carries the worktree whose own files set it.
+-// Autonomy reads as off, on or unattended.
++// Autonomy reads as off, on or full.
+ // A window placement of "" hands the decision to this machine's desktop placement, which desktop holds.
+ func readBeamSettings(chain dobbyengine.TaskSettingChain, desktop boardengine.SettingValue) boardengine.BeamMode {
+ 	autonomy := readBeamSetting(chain, dobbyengine.AutonomyKey)
+diff --git a/internal/hubgeom/beammodes_integration_test.go b/internal/hubgeom/beammodes_integration_test.go
+index 69d951464..b325a0163 100644
+--- a/internal/hubgeom/beammodes_integration_test.go
++++ b/internal/hubgeom/beammodes_integration_test.go
+@@ -75,7 +75,7 @@ func TestBeamModes(t *testing.T) {
+ 	}
+ 	writeBeamFile(t, h.BoardDir(), "autonomy: false\npull_request: \"off\"\nmax_runs: 5\n")
+ 	writeBeamFile(t, l.AnchorPath(), "autonomy: true\nwindow_placement: same\n")
+-	writeBeamFile(t, beamLocation.AnchorPath(), "autonomy: unattended\npull_request: \"trail\"\nwindow_placement: \"\"\nmax_runs: 2\n")
++	writeBeamFile(t, beamLocation.AnchorPath(), "autonomy: full\npull_request: \"trail\"\nwindow_placement: \"\"\nmax_runs: 2\n")
+ 	writeMachineFile(t, l, desktophook.ConfigSpec(), "window_placement: next\n")
+ 	writeMachineFile(t, l, gateslot.ConfigSpec(), "slots: 4\n")
+ 	writeFile(t, configengine.ConfigFile(h.BoardDir(), runprofile.ModuleName),
+@@ -107,7 +107,7 @@ func TestBeamModes(t *testing.T) {
+ 			MaxRuns:         boardengine.SettingValue{Value: "5"},
+ 		},
+ 		Beams: map[string]boardengine.BeamMode{beam: {
+-			Autonomy:          boardengine.SettingValue{Value: "unattended", SetBy: beam},
++			Autonomy:          boardengine.SettingValue{Value: "full", SetBy: beam},
+ 			PullRequest:       boardengine.SettingValue{Value: "trail", SetBy: beam},
+ 			WindowPlacement:   boardengine.SettingValue{Value: "next", SetBy: boardengine.MachineSubject},
+ 			MaxRuns:           boardengine.SettingValue{Value: "2", SetBy: beam},
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 76796cebc..9fca37958 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -59,7 +59,7 @@
+ //
+ // Autonomy is the reader of `beam.autonomy` for runs and orchs.
+ // It answers the level for the worktree it is named, through TaskSettingChain and the per-task lookup.
+-// The level is false, true or unattended, read at the moment of the call.
++// The level is false, true or full, read at the moment of the call.
+ // A failed read answers false and warns once per episode.
+ // AutonomyWithRefusal also hands back a refused value's refusal, for a caller that tells the orch of it.
+ // It reports whether the read succeeded too.
+diff --git a/internal/hubreconcile/carry_test.go b/internal/hubreconcile/carry_test.go
+index 237f8adc2..c94dc7cdf 100644
+--- a/internal/hubreconcile/carry_test.go
++++ b/internal/hubreconcile/carry_test.go
+@@ -92,20 +92,39 @@ func TestCarryMovedRunSettings_FailedBoardWriteIsSkippedAndLeavesTheBoard(t *tes
+ 	}
+ }
+ 
+-// TestCarryMovedRunSettings_RenamedPullRequestValuesAreRewritten does not call t.Parallel:
++// TestCarryMovedRunSettings_RenamedBeamValuesAreRewritten does not call t.Parallel:
+ // it keeps the board write off git with t.Setenv.
+ // Its machine already carried the per-task settings, so only the board carry can rename the entry's value.
+-func TestCarryMovedRunSettings_RenamedPullRequestValuesAreRewritten(t *testing.T) {
++func TestCarryMovedRunSettings_RenamedBeamValuesAreRewritten(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Setenv("BOARD_SKIP_GIT", "1")
+-	tests := []struct{ renamed, want string }{
+-		{"on", "review"},
+-		{"merge", "trail"},
++	tests := []struct {
++		name string
++		// beam is the entry's beam run settings, as the members of a JSON object.
++		beam string
++		want map[string]any
++		// wantRenames are the renames the mailed line must tell, in order.
++		wantRenames []string
++	}{
++		{"pull_request_on", `"pull_request":"on"`, map[string]any{"pull_request": "review"}, []string{"pull_request: on"}},
++		{"pull_request_merge", `"pull_request":"merge"`, map[string]any{"pull_request": "trail"}, []string{"pull_request: merge"}},
++		{"autonomy_unattended", `"autonomy":"unattended"`, map[string]any{"autonomy": "full"}, []string{"autonomy: unattended"}},
++		{
++			"both_keys", `"autonomy":"unattended","pull_request":"merge"`,
++			map[string]any{"pull_request": "trail", "autonomy": "full"},
++			[]string{"pull_request: merge", "autonomy: unattended"},
++		},
+ 	}
++	var mailed string
++	t.Cleanup(InstallNotifier(func(_, line string) (bool, error) {
++		mailed = line
++		return true, nil
++	}))
+ 	for _, tt := range tests {
+-		t.Run(tt.renamed, func(t *testing.T) {
++		t.Run(tt.name, func(t *testing.T) {
++			mailed = ""
+ 			geom, _ := carryHub(t, `{"version":1,"entries":[{"id":0,"slug":"task-a","title":"A","kind":"task",`+
+-				`"run_settings":{"beam":{"pull_request":"`+tt.renamed+`"}}}]}`)
++				`"run_settings":{"beam":{`+tt.beam+`}}}]}`)
+ 			configPath := configengine.ConfigFile(geom.BoardDir, "board")
+ 			marker := geom.carriedMarker(dobbyengine.PerTaskSettingsReinterpretationID)
+ 			for path, content := range map[string]string{configPath: configengine.SparseBaseHeader, marker: ""} {
+@@ -134,9 +153,18 @@ func TestCarryMovedRunSettings_RenamedPullRequestValuesAreRewritten(t *testing.T
+ 				t.Fatalf("parse board.json %s: %v", data, err)
+ 			}
+ 			settings := board.Entries[0].RunSettings
+-			if want := map[string]any{"beam": map[string]any{"pull_request": tt.want}}; !reflect.DeepEqual(settings, want) {
++			if want := map[string]any{"beam": tt.want}; !reflect.DeepEqual(settings, want) {
+ 				t.Errorf("run_settings = %v; want %v", settings, want)
+ 			}
++			rest := mailed
++			for _, rename := range tt.wantRenames {
++				_, after, found := strings.Cut(rest, rename)
++				if !found {
++					t.Errorf("mailed = %q; want the renames %q in order", mailed, tt.wantRenames)
++					break
++				}
++				rest = after
++			}
+ 			if _, err := configreg.PrepareRunSettings(settings); err != nil {
+ 				t.Errorf("PrepareRunSettings(%v) error = %v; want the next seed to accept it", settings, err)
+ 			}
+diff --git a/internal/hubreconcile/doc.go b/internal/hubreconcile/doc.go
+index 6da242f00..7d641fde1 100644
+--- a/internal/hubreconcile/doc.go
++++ b/internal/hubreconcile/doc.go
+@@ -44,7 +44,7 @@
+ // The walk mails the hub's orch one line of what it moved, through notifyMovedKeys, even when a later step failed;
+ // the pair call only logs its moves.
+ // After a committed hub-wide write, carryMovedRunSettings moves the old keys of the board entries' run_settings.
+-// It renames a renamed beam.pull_request value there too, on every walk, since no layer admits one.
++// It renames a renamed beam.pull_request or beam.autonomy value there too, on every walk, since no layer admits one.
+ // A failed carry leaves board.json as it was and the stamp stale.
+ //
+ // # Reinterpretations
+@@ -52,12 +52,17 @@
+ // A binary that changes what a base-file value means registers a configreg.Reinterpretation.
+ // The walk applies each once per hub, guarded by the board marker `_lym/config/reinterpreted-<id>`.
+ // Once the commit landed, a `[reconcile notice]` line goes to the hub's orch through the InstallNotifier notifier.
+-// A machine-local override file is not rewritten, since the marker is shared by every machine of the hub.
++// A reinterpretation rewrites no machine-local override file, since its marker is shared by every machine of the hub.
+ //
+ // The beam settings the board's entries hold are carried into this machine's worktrees by a separate step of the walk.
+ // It runs once per machine, guarded by the untracked marker `.lym/config/carried-<id>` beside the build stamp,
+ // and a walk that skips leaves it for the next walk.
+ //
++// Another per-machine step renames beam.autonomy's unattended to full in local beam.yaml files.
++// Its marker and its skip rule are of the same kind.
++// It rewrites that file in each worktree but the prime.
++// It flags each worktree where unattended still decides the value.
++//
+ // # The pair call
+ //
+ // Options.Pair reconciles that one pair unconditionally.
+diff --git a/internal/hubreconcile/ensure_integration_test.go b/internal/hubreconcile/ensure_integration_test.go
+index 92aa4ae4f..41384cdf8 100644
+--- a/internal/hubreconcile/ensure_integration_test.go
++++ b/internal/hubreconcile/ensure_integration_test.go
+@@ -17,9 +17,12 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"gopkg.in/yaml.v3"
++
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+@@ -795,6 +798,48 @@ func TestEnsure_UnreachableBoardRemoteSkipsHubWideConfigAndLeavesStampAbsent(t *
+ 	}
+ }
+ 
++// TestEnsure_RenamesUnattendedInThisMachinesLocalFilesOfAMarkedHub walks a hub another machine already reinterpreted:
++// the board holds the shared marker, and a pair here still sets the old level in its local beam.yaml.
++func TestEnsure_RenamesUnattendedInThisMachinesLocalFilesOfAMarkedHub(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := newStaleHub(t)
++	// The copied hub's board already tracks the marker, as one another machine reinterpreted does.
++	if _, err := os.Stat(configengine.ReinterpretedMarker(h.BoardDir(), dobbyengine.AutonomyFullReinterpretationID)); err != nil {
++		t.Fatalf("the fixture hub lacks the board marker: %v", err)
++	}
++	// This machine has not carried the rename, so it holds no marker of its own beside the build stamp.
++	carried := filepath.Join(configengine.ScratchDir(h.BoardDir()), "carried-"+dobbyengine.AutonomyFullReinterpretationID)
++	if err := os.Remove(carried); err != nil && !errors.Is(err, os.ErrNotExist) {
++		t.Fatalf("remove the machine's carried marker: %v", err)
++	}
++	local := configengine.LocalFile(h.PairCodeWorktree("pair-a"), "beam")
++	if err := os.MkdirAll(filepath.Dir(local), 0o755); err != nil {
++		t.Fatalf("create the pair's .lym config dir: %v", err)
++	}
++	if err := os.WriteFile(local, []byte("autonomy: unattended\n"), 0o644); err != nil {
++		t.Fatalf("seed the pair's local beam.yaml: %v", err)
++	}
++
++	if err := hubreconcile.Ensure(geometryOf(h), hubreconcile.Options{}); err != nil {
++		t.Fatalf("Ensure: %v", err)
++	}
++
++	var written map[string]any
++	data, err := os.ReadFile(local)
++	if err != nil {
++		t.Fatalf("read the pair's local beam.yaml: %v", err)
++	}
++	if err := yaml.Unmarshal(data, &written); err != nil || written["autonomy"] != "full" {
++		t.Errorf("pair local beam.yaml = %q, %v; want autonomy full", data, err)
++	}
++	want := local + " beam.autonomy: unattended is retired; it now reads full"
++	if mailed := orchMail.lines(h.BoardDir()); !slices.ContainsFunc(mailed, func(line string) bool { return strings.Contains(line, want) }) {
++		t.Errorf("notices = %q; want one holding %q", mailed, want)
++	}
++}
++
+ // commitOldRunSettings commits a board whose one entry holds a run_settings object with an old loom key.
+ func commitOldRunSettings(t *testing.T, h *hubforge.Hub) {
+ 	t.Helper()
+diff --git a/internal/hubreconcile/reinterpret.go b/internal/hubreconcile/reinterpret.go
+index 56581d866..048f15d43 100644
+--- a/internal/hubreconcile/reinterpret.go
++++ b/internal/hubreconcile/reinterpret.go
+@@ -1,6 +1,7 @@
+ // reinterpret.go applies each registered reinterpretation once to the board's base files.
+ // It mails the values each one rewrote or flagged to the hub's orch through the installed notifier.
+ // It also carries the board entries' beam settings into this machine's worktrees once per machine.
++// Once per machine too, it renames beam.autonomy's unattended to full in those worktrees' local files.
+ 
+ package hubreconcile
+ 
+@@ -128,17 +129,34 @@ func carryBeamTaskSettings(geom Geometry, worktrees []fabriclayout.CodeWorktree,
+ 	if err := fsx.AtomicWriteBytes(marker, nil); err != nil {
+ 		logger.Warn("hubreconcile: the marker of the carried beam settings was not written, so the next walk carries them again", "marker", marker, "error", err)
+ 	}
+-	notifyCarriedSettings(geom.BoardDir, label, append(carried, flagged...))
++	notifyCarried(geom.BoardDir, label, "carried the beam settings of the board's entries into this machine's worktrees", append(carried, flagged...))
+ }
+ 
+-// notifyCarriedSettings logs what the carry of the board entries' beam settings wrote or flagged.
++// carryAutonomyFull renames beam.autonomy's unattended to full in this machine's local beam.yaml files, once per machine.
++// Those files are untracked, so the board's shared reinterpretation marker cannot guard the rename,
++// and a marker beside the build stamp guards it instead.
++// What it rewrote or flagged goes to the hub's orch.
++func carryAutonomyFull(geom Geometry, worktrees []fabriclayout.CodeWorktree, label string) {
++	marker := geom.carriedMarker(dobbyengine.AutonomyFullReinterpretationID)
++	if fileExists(marker) {
++		return
++	}
++	carried, flagged := dobbyengine.CarryAutonomyFull(hubWorktrees(worktrees))
++	if err := fsx.AtomicWriteBytes(marker, nil); err != nil {
++		logger.Warn("hubreconcile: the marker of the renamed autonomy level was not written, so the next walk renames it again", "marker", marker, "error", err)
++	}
++	notifyCarried(geom.BoardDir, label, "carried the renaming of beam.autonomy's unattended to full into this machine's worktrees,"+
++		" so an earlier notice's flag on a file rewritten here needs no step", append(carried, flagged...))
++}
++
++// notifyCarried logs what a once-per-machine carry, described by what, wrote or flagged.
+ // It mails that as one line to the hub's orch through the installed notifier; with no lines, it sends nothing.
+-func notifyCarriedSettings(boardDir, label string, lines []string) {
++func notifyCarried(boardDir, label, what string, lines []string) {
+ 	if len(lines) == 0 {
+ 		return
+ 	}
+-	line := fmt.Sprintf("%s lym build %s carried the beam settings of the board's entries into this machine's worktrees: %s", noticePrefix, label, strings.Join(lines, "; "))
+-	logger.Info("hubreconcile: the beam settings of the board's entries were carried into this machine's worktrees", "board", boardDir, "lines", lines)
++	line := fmt.Sprintf("%s lym build %s %s: %s", noticePrefix, label, what, strings.Join(lines, "; "))
++	logger.Info("hubreconcile: a change was carried into this machine's worktrees", "board", boardDir, "change", what, "lines", lines)
+ 	mailOrch(boardDir, line)
+ }
+ 
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index 33f69ac94..9bf85b450 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -181,6 +181,7 @@ func walkHub(geom Geometry, revision string, hooks walkHooks) (skipped bool, err
+ 		if !foundNew {
+ 			if !skipped {
+ 				carryBeamTaskSettings(geom, worktrees, fabricengine.BinaryLabel())
++				carryAutonomyFull(geom, worktrees, fabricengine.BinaryLabel())
+ 			}
+ 			return skipped, nil
+ 		}
+@@ -409,7 +410,8 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ }
+ 
+ // carryMovedRunSettings moves the old keys of the run_settings held by the entries of the board at boardDir.
+-// It also renames a renamed beam.pull_request value there, which every later seed of the entry would refuse.
++// It also renames a renamed beam.pull_request or beam.autonomy value there.
++// Every later seed of the entry would refuse such a value.
+ // It mails the hub's orch one line of what it moved and renamed.
+ // A failed read or write is logged and reported as skipped, so the next walk tries again.
+ func carryMovedRunSettings(boardDir, label string, hooks walkHooks) (skipped bool) {
+@@ -418,7 +420,7 @@ func carryMovedRunSettings(boardDir, label string, hooks walkHooks) (skipped boo
+ 		if err != nil {
+ 			return nil, nil, err
+ 		}
+-		settings, renamed := dobbyengine.RenameRunSettingsModes(settings)
++		settings, renamed := dobbyengine.RenameRunSettingsValues(settings)
+ 		return settings, append(moved, renamed...), nil
+ 	}, hooks.afterRunSettingsCarrySave)
+ 	if err != nil {
+diff --git a/internal/loomcli/autonomy_integration_test.go b/internal/loomcli/autonomy_integration_test.go
+index 551043e84..f7b5b26f8 100644
+--- a/internal/loomcli/autonomy_integration_test.go
++++ b/internal/loomcli/autonomy_integration_test.go
+@@ -33,7 +33,7 @@ func writeConfigFile(t *testing.T, path, content string) {
+ // TestRunAutonomy_ForcesTheRunsKeysOverARealHub reads the run's autonomy from the task's beam.
+ // The task sets nothing itself.
+ // The layers hold the values autonomy forces away from.
+-// With beam.autonomy true or unattended for the beam, every reader of a forced key reads the forced value.
++// With beam.autonomy true or full for the beam, every reader of a forced key reads the forced value.
+ // With it false, every reader reads its layered value.
+ // The rows rewrite the one hub's beam file, so they run serially.
+ func TestRunAutonomy_ForcesTheRunsKeysOverARealHub(t *testing.T) {
+@@ -74,7 +74,7 @@ func TestRunAutonomy_ForcesTheRunsKeysOverARealHub(t *testing.T) {
+ 		forced bool
+ 	}{
+ 		{name: "the beam's autonomy true forces the task's keys", beamFile: "autonomy: true\n", forced: true},
+-		{name: "the beam's autonomy unattended forces the task's keys", beamFile: "autonomy: unattended\n", forced: true},
++		{name: "the beam's autonomy full forces the task's keys", beamFile: "autonomy: full\n", forced: true},
+ 		{name: "the beam's autonomy false reads the layered values", beamFile: "autonomy: false\n"},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/loomcli/circling.go b/internal/loomcli/circling.go
+index 6a0d81c69..96b14c592 100644
+--- a/internal/loomcli/circling.go
++++ b/internal/loomcli/circling.go
+@@ -8,10 +8,10 @@
+ //
+ // The verbs check no caller identity: any shell addressing the run can record a decision.
+ // They refuse unless the run awaits a pending escalation at a Bouncer row, or a halt at Finalize.
+-// The unattended autonomy level narrows `accept`.
++// The full autonomy level narrows `accept`.
+ // There it refuses a round with an open BLOCKING finding, a red live gate or an unread input.
+ // It also refuses a Finalize halt whose fix reviews left findings open.
+-// A level that does not read counts as unattended.
++// A level that does not read counts as full.
+ 
+ package loomcli
+ 
+@@ -57,9 +57,9 @@ const (
+ 	circlingWayRecipe    = `way forward: the embedded tapestry recipe failed to parse, so this lym build is broken; rebuild or reinstall lym, then re-run the verb`
+ 	circlingWayFinalize  = `way forward: fix the findings on the task branch, then run "lym loom resume", which runs the fix reviews afresh; or run "lym loom circling accept %s" to land the change as it stands`
+ 	circlingWayInScope   = `way forward: "--in-scope" answers a decision escalation only; run "lym loom circling continue %s" without it, or read the brief's decision findings and name only their ids`
+-	// circlingWayUnattended and circlingWayFinalizeUnattended take the slug or the autonomy key's name as their verbs need.
+-	circlingWayUnattended         = `way forward: run "lym loom circling continue %s" for another round below the perch's hard cap; at or past it the round waits for the operator, and an accept passes only once %s reads as a level other than unattended for the task`
+-	circlingWayFinalizeUnattended = `way forward: fix the findings on the task branch, then run "lym loom resume", which runs the fix reviews afresh; an accept passes only once %s reads as a level other than unattended for the task`
++	// circlingWayFull and circlingWayFinalizeFull take the slug or the autonomy key's name as their verbs need.
++	circlingWayFull         = `way forward: run "lym loom circling continue %s" for another round below the perch's hard cap; at or past it the round waits for the operator, and an accept passes only once %s reads as a level other than full for the task`
++	circlingWayFinalizeFull = `way forward: fix the findings on the task branch, then run "lym loom resume", which runs the fix reviews afresh; an accept passes only once %s reads as a level other than full for the task`
+ )
+ 
+ // autonomyKeyName is the full name of the autonomy level's config key, as the refusals name it.
+@@ -95,7 +95,7 @@ type circlingDeps struct {
+ // It refuses unless the run awaits at a Bouncer row and the latest round carries an escalation the Bouncer wrote.
+ // The escalation is one of the circling, hard-cap, budget, decision or stalemate kinds, and a round takes one decision.
+ // `continue` also refuses a round at or past its perch's hard cap, whoever asks; `accept` is never refused by the cap.
+-// The unattended autonomy level narrows `accept`, whoever asks.
++// The full autonomy level narrows `accept`, whoever asks.
+ // There it refuses a round with an open BLOCKING finding, a red live gate or an unread input.
+ // It checks no caller identity:
+ // any shell that addresses the run can record a decision, an agent's tmux session in the task worktree included.
+@@ -131,16 +131,16 @@ func circlingVerb(out io.Writer, slug string, deps circlingDeps, decision shedad
+ 		return refuse("the run is awaiting at %s, which is not a review segment's Bouncer row; %s", st.CurrentProducer, circlingWayNotAtHalt)
+ 	}
+ 
+-	if decision == shedadapters.CirclingAccept && deps.autonomy() == dobbyengine.AutonomyUnattended {
++	if decision == shedadapters.CirclingAccept && deps.autonomy() == dobbyengine.AutonomyFull {
+ 		facts, found, err := deps.escalationFacts(subdir)
+ 		if err != nil && !errors.Is(err, shedadapters.ErrEscalationMalformed) {
+ 			return refuse("%s; %s", err, circlingWayRetry)
+ 		}
+ 		// A round with no escalation, or a malformed one, falls through to record, whose refusal names the way forward.
+ 		if found && err == nil {
+-			if held := unattendedAcceptHold(facts); held != "" {
+-				return refuse("round %d at %s %s, and the run's %s is unattended or does not read, where no accept passes such a round; %s",
+-					facts.Round, st.CurrentProducer, held, autonomyKeyName, fmt.Sprintf(circlingWayUnattended, slug, autonomyKeyName))
++			if held := fullAutonomyAcceptHold(facts); held != "" {
++				return refuse("round %d at %s %s, and the run's %s is full or does not read, where no accept passes such a round; %s",
++					facts.Round, st.CurrentProducer, held, autonomyKeyName, fmt.Sprintf(circlingWayFull, slug, autonomyKeyName))
+ 			}
+ 		}
+ 	}
+@@ -197,7 +197,7 @@ func circlingVerb(out io.Writer, slug string, deps circlingDeps, decision shedad
+ // it commits the change description with the open findings appended, and the resume lands the change as it stands.
+ // continue is refused, since a resume already runs the fix reviews afresh.
+ // A rejecting fix review's findings block the change.
+-// Under the unattended autonomy level accept is therefore refused while the fix reviews left findings open.
++// Under the full autonomy level accept is therefore refused while the fix reviews left findings open.
+ // A halt at Finalize on any other cause refuses both verbs.
+ func finalizeCirclingVerb(out io.Writer, slug string, deps circlingDeps, decision shedadapters.CirclingDecision, st shedengine.Status, refuse func(format string, args ...any) int) int {
+ 	if decision != shedadapters.CirclingAccept {
+@@ -205,12 +205,12 @@ func finalizeCirclingVerb(out io.Writer, slug string, deps circlingDeps, decisio
+ 	}
+ 	entry := rowEntry(st.History, st.CurrentProducer)
+ 	var err error
+-	if deps.autonomy() == dobbyengine.AutonomyUnattended {
++	if deps.autonomy() == dobbyengine.AutonomyFull {
+ 		var findings []string
+ 		findings, err = deps.fixReviewFindings(entry)
+ 		if err == nil && len(findings) > 0 {
+-			return refuse("the fix reviews at %s left findings open (%s), and the run's %s is unattended or does not read, where no accept lands them; %s",
+-				st.CurrentProducer, strings.Join(findings, "; "), autonomyKeyName, fmt.Sprintf(circlingWayFinalizeUnattended, autonomyKeyName))
++			return refuse("the fix reviews at %s left findings open (%s), and the run's %s is full or does not read, where no accept lands them; %s",
++				st.CurrentProducer, strings.Join(findings, "; "), autonomyKeyName, fmt.Sprintf(circlingWayFinalizeFull, autonomyKeyName))
+ 		}
+ 	}
+ 	if err == nil {
+@@ -230,9 +230,10 @@ func finalizeCirclingVerb(out io.Writer, slug string, deps circlingDeps, decisio
+ 	})
+ }
+ 
+-// unattendedAcceptHold returns what in an escalated round no accept of an unattended run passes, or "" when nothing does:
+-// an open BLOCKING finding, a red live gate or an input that could not be read.
+-func unattendedAcceptHold(facts shedadapters.EscalationFacts) string {
++// fullAutonomyAcceptHold returns what in an escalated round no accept of a run at full autonomy passes.
++// That is an open BLOCKING finding, a red live gate or an input that could not be read.
++// It returns "" when the round holds none of them.
++func fullAutonomyAcceptHold(facts shedadapters.EscalationFacts) string {
+ 	var held []string
+ 	if len(facts.OpenBlocking) > 0 {
+ 		held = append(held, fmt.Sprintf("holds open BLOCKING findings (%s)", strings.Join(facts.OpenBlocking, ", ")))
+@@ -328,10 +329,10 @@ func (s *circlingState) preRun(cmd *cobra.Command, args []string) error {
+ 			return err
+ 		},
+ 		autonomy: func() dobbyengine.AutonomyLevel {
+-			// The unattended level bounds the accept, so a level that does not read counts as unattended: the bound fails closed.
++			// The full level bounds the accept, so a level that does not read counts as full: the bound fails closed.
+ 			level, _, read := hubgeom.AutonomyWithRefusal(target, target.WorktreeName)
+ 			if !read {
+-				return dobbyengine.AutonomyUnattended
++				return dobbyengine.AutonomyFull
+ 			}
+ 			return level
+ 		},
+@@ -452,7 +453,7 @@ Example:
+ whether a circling, hard-cap, budget, decision or stalemate escalation. On resume the Bouncer
+ settles the segment as approved and the run proceeds to the next row. The
+ perch's hard cap never refuses it. When the task's beam.autonomy is
+-unattended, or cannot be read, it refuses a round that holds an open BLOCKING
++full, or cannot be read, it refuses a round that holds an open BLOCKING
+ finding, a red live gate or an input that could not be read, and a Finalize
+ halt whose fix reviews left findings open. It resumes nothing itself: run
+ "lym loom resume" in the task worktree.
+diff --git a/internal/loomcli/circling_integration_test.go b/internal/loomcli/circling_integration_test.go
+index 9e5a36fd7..777e2a6f9 100644
+--- a/internal/loomcli/circling_integration_test.go
++++ b/internal/loomcli/circling_integration_test.go
+@@ -160,7 +160,7 @@ func TestCirclingCLI_PreRunResolvesTarget(t *testing.T) {
+ 		code, out := run(pair.WorktreePath(), "circling", "accept")
+ 
+ 		if code != 1 || !strings.Contains(out, "could not be read") || !strings.Contains(out, "beam.autonomy") {
+-			t.Errorf("circling accept = %d, %s; want 1 and the unattended refusal naming the unread input", code, out)
++			t.Errorf("circling accept = %d, %s; want 1 and the full-autonomy refusal naming the unread input", code, out)
+ 		}
+ 	})
+ }
+diff --git a/internal/loomcli/circling_test.go b/internal/loomcli/circling_test.go
+index 150c959e6..cc7be87e2 100644
+--- a/internal/loomcli/circling_test.go
++++ b/internal/loomcli/circling_test.go
+@@ -114,8 +114,8 @@ func TestCirclingVerb_Records(t *testing.T) {
+ 	}
+ 	openBlocking := shedadapters.EscalationFacts{Round: 3, Cause: shedadapters.EscalationBudget, OpenBlocking: []string{"f1"}}
+ 	acceptOnOverBlocking := withFacts(escalated(3, shedadapters.EscalationBudget), dobbyengine.AutonomyOn, openBlocking)
+-	unattendedContinue := withFacts(escalated(3, shedadapters.EscalationBudget), dobbyengine.AutonomyUnattended, openBlocking)
+-	unattendedClean := withFacts(escalated(2, shedadapters.EscalationDecision), dobbyengine.AutonomyUnattended, shedadapters.EscalationFacts{Round: 2, Cause: shedadapters.EscalationDecision})
++	fullContinue := withFacts(escalated(3, shedadapters.EscalationBudget), dobbyengine.AutonomyFull, openBlocking)
++	fullClean := withFacts(escalated(2, shedadapters.EscalationDecision), dobbyengine.AutonomyFull, shedadapters.EscalationFacts{Round: 2, Cause: shedadapters.EscalationDecision})
+ 	tests := []struct {
+ 		name      string
+ 		decision  shedadapters.CirclingDecision
+@@ -131,9 +131,9 @@ func TestCirclingVerb_Records(t *testing.T) {
+ 		{"continue below the hard cap on a circling escalation", shedadapters.CirclingContinue, nil, belowCap, 3, "circling", "continue"},
+ 		{"accept at the hard cap", shedadapters.CirclingAccept, nil, acceptAtCap, 4, "hard-cap", "accept"},
+ 		{"continue ruling findings in scope", shedadapters.CirclingContinue, []string{"f1", "f3"}, escalated(2, shedadapters.EscalationDecision), 2, "decision", "continue:f1,f3"},
+-		{"unattended accept of a round with nothing held", shedadapters.CirclingAccept, nil, unattendedClean, 2, "decision", "accept"},
++		{"full-autonomy accept of a round with nothing held", shedadapters.CirclingAccept, nil, fullClean, 2, "decision", "accept"},
+ 		{"accept at level true over open BLOCKING findings", shedadapters.CirclingAccept, nil, acceptOnOverBlocking, 3, "budget", "accept"},
+-		{"unattended continue over open BLOCKING findings", shedadapters.CirclingContinue, nil, unattendedContinue, 3, "budget", "continue"},
++		{"full-autonomy continue over open BLOCKING findings", shedadapters.CirclingContinue, nil, fullContinue, 3, "budget", "continue"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -208,7 +208,7 @@ func blockedAtFinalize() shedengine.Status {
+ 
+ // TestCirclingVerb_AcceptsFinalizeFixReviewHalt pins one behavior:
+ // accept at a run halted at Finalize records the acceptance for Finalize's current row entry and no Bouncer decision.
+-// Open fix review findings stop it only under the unattended autonomy level.
++// Open fix review findings stop it only under the full autonomy level.
+ func TestCirclingVerb_AcceptsFinalizeFixReviewHalt(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	tests := []struct {
+@@ -216,7 +216,7 @@ func TestCirclingVerb_AcceptsFinalizeFixReviewHalt(t *testing.T) {
+ 		fake circlingFake
+ 	}{
+ 		{"autonomy off", circlingFake{status: blockedAtFinalize(), found: true}},
+-		{"unattended with no open findings", circlingFake{status: blockedAtFinalize(), found: true, autonomy: dobbyengine.AutonomyUnattended}},
++		{"full autonomy with no open findings", circlingFake{status: blockedAtFinalize(), found: true, autonomy: dobbyengine.AutonomyFull}},
+ 		{"level true over open findings", circlingFake{status: blockedAtFinalize(), found: true, autonomy: dobbyengine.AutonomyOn, fixFindings: []string{"f1: unchecked error"}}},
+ 	}
+ 	for _, tt := range tests {
+@@ -244,10 +244,10 @@ func TestCirclingVerb_Refusals(t *testing.T) {
+ 	const loomRaise = `run "lym config loom --set review.hard_max_bounces=<n>" in the task worktree`
+ 	const localRaise = `run "lym config loom --layer local --set review.hard_max_bounces=<n>" in the task worktree, and correct the task's run_settings with "lym board upsert" too, so a later Seed-Child writes the same value`
+ 	atPlanBouncer := awaitingAt(loomshed.NamePlanBouncer)
+-	unattendedAt := func(facts shedadapters.EscalationFacts) circlingFake {
+-		return circlingFake{status: atPlanBouncer, found: true, autonomy: dobbyengine.AutonomyUnattended, facts: facts, factsFound: true}
++	fullAt := func(facts shedadapters.EscalationFacts) circlingFake {
++		return circlingFake{status: atPlanBouncer, found: true, autonomy: dobbyengine.AutonomyFull, facts: facts, factsFound: true}
+ 	}
+-	const unattendedWay = `lym loom circling continue task-a`
++	const fullWay = `lym loom circling continue task-a`
+ 	tests := []struct {
+ 		name string
+ 		// decision defaults to accept.
+@@ -300,47 +300,47 @@ func TestCirclingVerb_Refusals(t *testing.T) {
+ 			[]string{"re-run the verb"},
+ 		},
+ 		{
+-			"unattended accept of a hard-cap escalation with an open BLOCKING finding", "",
+-			unattendedAt(shedadapters.EscalationFacts{Round: 4, Cause: shedadapters.EscalationHardCap, OpenBlocking: []string{"f1", "f3"}}),
+-			[]string{"open BLOCKING findings (f1, f3)", "beam.autonomy", unattendedWay},
++			"full-autonomy accept of a hard-cap escalation with an open BLOCKING finding", "",
++			fullAt(shedadapters.EscalationFacts{Round: 4, Cause: shedadapters.EscalationHardCap, OpenBlocking: []string{"f1", "f3"}}),
++			[]string{"open BLOCKING findings (f1, f3)", "beam.autonomy", fullWay},
+ 		},
+ 		{
+-			"unattended accept with a red live gate", "",
+-			unattendedAt(shedadapters.EscalationFacts{Round: 3, Cause: shedadapters.EscalationBudget, LiveRed: true}),
+-			[]string{"red live gate", "beam.autonomy", unattendedWay},
++			"full-autonomy accept with a red live gate", "",
++			fullAt(shedadapters.EscalationFacts{Round: 3, Cause: shedadapters.EscalationBudget, LiveRed: true}),
++			[]string{"red live gate", "beam.autonomy", fullWay},
+ 		},
+ 		{
+-			"unattended accept with an unread input", "",
+-			unattendedAt(shedadapters.EscalationFacts{Round: 3, Cause: shedadapters.EscalationBudget, Unreadable: "round-3-ledger.md"}),
+-			[]string{"could not be read (round-3-ledger.md)", "beam.autonomy", unattendedWay},
++			"full-autonomy accept with an unread input", "",
++			fullAt(shedadapters.EscalationFacts{Round: 3, Cause: shedadapters.EscalationBudget, Unreadable: "round-3-ledger.md"}),
++			[]string{"could not be read (round-3-ledger.md)", "beam.autonomy", fullWay},
+ 		},
+ 		{
+-			"unattended accept of a decision escalation with open BLOCKING findings", "",
+-			unattendedAt(shedadapters.EscalationFacts{Round: 2, Cause: shedadapters.EscalationDecision, OpenBlocking: []string{"f1", "f2"}}),
+-			[]string{"open BLOCKING findings (f1, f2)", "beam.autonomy", unattendedWay},
++			"full-autonomy accept of a decision escalation with open BLOCKING findings", "",
++			fullAt(shedadapters.EscalationFacts{Round: 2, Cause: shedadapters.EscalationDecision, OpenBlocking: []string{"f1", "f2"}}),
++			[]string{"open BLOCKING findings (f1, f2)", "beam.autonomy", fullWay},
+ 		},
+ 		{
+-			"unattended accept at Finalize with open fix review findings", "",
+-			circlingFake{status: blockedAtFinalize(), found: true, autonomy: dobbyengine.AutonomyUnattended, fixFindings: []string{"f1: unchecked error", "f2: missing test"}},
++			"full-autonomy accept at Finalize with open fix review findings", "",
++			circlingFake{status: blockedAtFinalize(), found: true, autonomy: dobbyengine.AutonomyFull, fixFindings: []string{"f1: unchecked error", "f2: missing test"}},
+ 			[]string{"left findings open (f1: unchecked error; f2: missing test)", "beam.autonomy", "lym loom resume"},
+ 		},
+ 		{
+-			"unattended accept whose escalation facts do not read", "",
+-			circlingFake{status: atPlanBouncer, found: true, autonomy: dobbyengine.AutonomyUnattended, factsErr: errors.New("boom")},
++			"full-autonomy accept whose escalation facts do not read", "",
++			circlingFake{status: atPlanBouncer, found: true, autonomy: dobbyengine.AutonomyFull, factsErr: errors.New("boom")},
+ 			[]string{"boom", "re-run the verb"},
+ 		},
+ 		{
+-			"unattended accept of a malformed escalation record", "",
++			"full-autonomy accept of a malformed escalation record", "",
+ 			circlingFake{
+-				status: atPlanBouncer, found: true, autonomy: dobbyengine.AutonomyUnattended,
++				status: atPlanBouncer, found: true, autonomy: dobbyengine.AutonomyFull,
+ 				factsErr:  fmt.Errorf("%w: round-2-escalation.md: bad cause", shedadapters.ErrEscalationMalformed),
+ 				recordErr: fmt.Errorf("%w: round-2-escalation.md: bad cause", shedadapters.ErrEscalationMalformed),
+ 			},
+ 			[]string{"fix or delete the named escalation file"},
+ 		},
+ 		{
+-			"unattended accept at a Finalize halt on another cause", "",
+-			circlingFake{status: blockedAtFinalize(), found: true, autonomy: dobbyengine.AutonomyUnattended, fixFindingsErr: landingshed.ErrNoFixReviewHalt},
++			"full-autonomy accept at a Finalize halt on another cause", "",
++			circlingFake{status: blockedAtFinalize(), found: true, autonomy: dobbyengine.AutonomyFull, fixFindingsErr: landingshed.ErrNoFixReviewHalt},
+ 			[]string{"not after its fix reviews ran out of rounds"},
+ 		},
+ 	}
+diff --git a/internal/loomcli/driftwiring.go b/internal/loomcli/driftwiring.go
+index 72b409d40..71bb7aeef 100644
+--- a/internal/loomcli/driftwiring.go
++++ b/internal/loomcli/driftwiring.go
+@@ -97,7 +97,7 @@ func driftJudgeSessionOpen(location *lymcwd.Location) func() (bool, error) {
+ }
+ 
+ // runAutonomy reports whether autonomy is on for the run of l's worktree, read at the moment of the call.
+-// Autonomy is on at the levels true and unattended.
++// Autonomy is on at the levels true and full.
+ func runAutonomy(l *lymcwd.Location) bool {
+ 	return hubgeom.Autonomy(l, l.WorktreeName).On()
+ }
+diff --git a/internal/loomcli/pawlwiring_integration_test.go b/internal/loomcli/pawlwiring_integration_test.go
+index b830bf1bd..7bf3bf6ce 100644
+--- a/internal/loomcli/pawlwiring_integration_test.go
++++ b/internal/loomcli/pawlwiring_integration_test.go
+@@ -19,8 +19,8 @@ import (
+ 
+ const beamPullRequestURL = "https://github.com/o/r/pull/7"
+ 
+-// TestPawlDeps_AutonomousReadsUnattendedAsOn pins that the seam asks whether the beam's autonomy is on.
+-func TestPawlDeps_AutonomousReadsUnattendedAsOn(t *testing.T) {
++// TestPawlDeps_AutonomousReadsFullAsOn pins that the seam asks whether the beam's autonomy is on.
++func TestPawlDeps_AutonomousReadsFullAsOn(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+@@ -30,7 +30,7 @@ func TestPawlDeps_AutonomousReadsUnattendedAsOn(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("lymcwd.ResolveWorktree(b) error = %v; want nil", err)
+ 	}
+-	writeConfigFile(t, configengine.ConfigFile(beam.AnchorPath(), "beam"), "autonomy: unattended\n")
++	writeConfigFile(t, configengine.ConfigFile(beam.AnchorPath(), "beam"), "autonomy: full\n")
+ 
+ 	deps, err := pawlDeps(beam, "b")
+ 	if err != nil {
+@@ -38,7 +38,7 @@ func TestPawlDeps_AutonomousReadsUnattendedAsOn(t *testing.T) {
+ 	}
+ 
+ 	if !deps.Autonomous() {
+-		t.Error("Autonomous() = false under beam.autonomy unattended; want true")
++		t.Error("Autonomous() = false under beam.autonomy full; want true")
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index fc09ef477..d43f192cb 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -946,11 +946,11 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		PreflightDrift:   preflightDrift,
+ 		Cwd:              cwd,
+ 		AnchorPath:       anchorPath,
+-		Unattended: func() bool {
+-			// The unattended level bounds what a Bouncer accepts,
+-			// so a level that does not read counts as unattended: the bound fails closed.
++		FullAutonomy: func() bool {
++			// The full level bounds what a Bouncer accepts,
++			// so a level that does not read counts as full: the bound fails closed.
+ 			level, _, read := hubgeom.AutonomyWithRefusal(location, location.WorktreeName)
+-			return !read || level == dobbyengine.AutonomyUnattended
++			return !read || level == dobbyengine.AutonomyFull
+ 		},
+ 		AmendmentPath:   loomengine.LoomAmendmentRecord(location),
+ 		HaltConflictDir: runplan.ConflictDir(websterGeom.AnchorRoot),
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index e4c60acae..e2f2f3ed7 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -244,8 +244,8 @@ func TestWire_DefaultConfig(t *testing.T) {
+ 			t.Errorf("c.env.AnchorPath = %q; want %q", c.env.AnchorPath, want)
+ 		}
+ 		// The fixture's hub is no git repository, so the level does not read and the bound fails closed.
+-		if !c.env.Unattended() {
+-			t.Error("c.env.Unattended() = false over a level that does not read; want true")
++		if !c.env.FullAutonomy() {
++			t.Error("c.env.FullAutonomy() = false over a level that does not read; want true")
+ 		}
+ 		if want := loc.WorktreePath(); c.env.WorktreeRoot != want {
+ 			t.Errorf("c.env.WorktreeRoot = %q; want %q", c.env.WorktreeRoot, want)
+diff --git a/internal/orchcli/notify.go b/internal/orchcli/notify.go
+index d764d6a00..ee3600971 100644
+--- a/internal/orchcli/notify.go
++++ b/internal/orchcli/notify.go
+@@ -101,7 +101,7 @@ func WithRunAutonomy(location *lymcwd.Location, slug, line string) string {
+ 	return StampAutonomy(line, hubgeom.Autonomy(location, slug))
+ }
+ 
+-// StampAutonomy returns line followed by "; autonomy: " and level: false, true or unattended.
++// StampAutonomy returns line followed by "; autonomy: " and level: false, true or full.
+ // The orch a halt notice reaches handles the halt under the level its stamp names.
+ func StampAutonomy(line string, level dobbyengine.AutonomyLevel) string {
+ 	return line + "; autonomy: " + string(level)
+diff --git a/internal/orchcli/paths.go b/internal/orchcli/paths.go
+index d3de6a43d..e1f2d4305 100644
+--- a/internal/orchcli/paths.go
++++ b/internal/orchcli/paths.go
+@@ -40,8 +40,8 @@ func orchAutonomy(level dobbyengine.AutonomyLevel) orchengine.AutonomyLevel {
+ 	switch level {
+ 	case dobbyengine.AutonomyOn:
+ 		return orchengine.AutonomyOn
+-	case dobbyengine.AutonomyUnattended:
+-		return orchengine.AutonomyUnattended
++	case dobbyengine.AutonomyFull:
++		return orchengine.AutonomyFull
+ 	}
+ 	return orchengine.AutonomyOff
+ }
+diff --git a/internal/orchcli/start_test.go b/internal/orchcli/start_test.go
+index d95d39e85..d276c8d43 100644
+--- a/internal/orchcli/start_test.go
++++ b/internal/orchcli/start_test.go
+@@ -1709,7 +1709,7 @@ func TestOrchAutonomy_KeepsEachLevel(t *testing.T) {
+ 	}{
+ 		{"Off", dobbyengine.AutonomyOff, orchengine.AutonomyOff},
+ 		{"On", dobbyengine.AutonomyOn, orchengine.AutonomyOn},
+-		{"Unattended", dobbyengine.AutonomyUnattended, orchengine.AutonomyUnattended},
++		{"Full", dobbyengine.AutonomyFull, orchengine.AutonomyFull},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/orchengine/prompt.go b/internal/orchengine/prompt.go
+index 63f595783..a30be7a2a 100644
+--- a/internal/orchengine/prompt.go
++++ b/internal/orchengine/prompt.go
+@@ -53,8 +53,8 @@ func WithPresence(p Paths, pointer string) string {
+ const (
+ 	// autonomyOnLine is appended while the orch's autonomy is true.
+ 	autonomyOnLine = " Autonomy is on: settle every halt yourself and reach the operator only for a severe halt, a merge-ready beam or a raddle split's approval, as role-autonomy.md beside your role says."
+-	// autonomyUnattendedLine is appended while the orch's autonomy is unattended.
+-	autonomyUnattendedLine = " Autonomy is unattended: settle every halt yourself and never ask the operator; only a severe halt reaches them, as role-autonomy.md beside your role says."
++	// autonomyFullLine is appended while the orch's autonomy is full.
++	autonomyFullLine = " Autonomy is full: settle every halt yourself and never ask the operator; only a severe halt reaches them, as role-autonomy.md beside your role says."
+ 	// autonomyOffLine is appended while the orch's autonomy is false.
+ 	autonomyOffLine = " Autonomy is off."
+ )
+@@ -69,8 +69,8 @@ func WithLaunchFacts(p Paths, pointer string) string {
+ 		switch p.Autonomy() {
+ 		case AutonomyOn:
+ 			line = autonomyOnLine
+-		case AutonomyUnattended:
+-			line = autonomyUnattendedLine
++		case AutonomyFull:
++			line = autonomyFullLine
+ 		}
+ 	}
+ 	return WithPresence(p, pointer) + line
+diff --git a/internal/orchengine/prompt_test.go b/internal/orchengine/prompt_test.go
+index b5e8ec7fa..349ddeafc 100644
+--- a/internal/orchengine/prompt_test.go
++++ b/internal/orchengine/prompt_test.go
+@@ -42,10 +42,10 @@ func TestWithLaunchFacts(t *testing.T) {
+ 	}{
+ 		{name: "OnUnderSlack", presence: slackengine.PresenceSlack, autonomy: AutonomyOn, want: pointer + presenceLine + autonomyOnLine},
+ 		{name: "OffUnderSlack", presence: slackengine.PresenceSlack, autonomy: AutonomyOff, want: pointer + presenceLine + autonomyOffLine},
+-		{name: "UnattendedUnderSlack", presence: slackengine.PresenceSlack, autonomy: AutonomyUnattended, want: pointer + presenceLine + autonomyUnattendedLine},
++		{name: "FullUnderSlack", presence: slackengine.PresenceSlack, autonomy: AutonomyFull, want: pointer + presenceLine + autonomyFullLine},
+ 		{name: "OnUnderTerminal", presence: slackengine.PresenceTerminal, autonomy: AutonomyOn, want: pointer + autonomyOnLine},
+ 		{name: "OffUnderTerminal", presence: slackengine.PresenceTerminal, autonomy: AutonomyOff, want: pointer + autonomyOffLine},
+-		{name: "UnattendedUnderTerminal", presence: slackengine.PresenceTerminal, autonomy: AutonomyUnattended, want: pointer + autonomyUnattendedLine},
++		{name: "FullUnderTerminal", presence: slackengine.PresenceTerminal, autonomy: AutonomyFull, want: pointer + autonomyFullLine},
+ 		{name: "OnWithNoPresencePath", noPath: true, autonomy: AutonomyOn, want: pointer + autonomyOnLine},
+ 		{name: "OffWithNoPresencePath", noPath: true, autonomy: AutonomyOff, want: pointer + autonomyOffLine},
+ 		{name: "NilSeamReadsOff", presence: slackengine.PresenceSlack, nilSeam: true, want: pointer + presenceLine + autonomyOffLine},
+diff --git a/internal/orchengine/state.go b/internal/orchengine/state.go
+index 5f19cc915..59fd146af 100644
+--- a/internal/orchengine/state.go
++++ b/internal/orchengine/state.go
+@@ -53,8 +53,8 @@ const (
+ 	AutonomyOff AutonomyLevel = iota
+ 	// AutonomyOn settles halts and reaches the operator for the few cases the orch role names.
+ 	AutonomyOn
+-	// AutonomyUnattended never asks the operator, and only a severe halt reaches them.
+-	AutonomyUnattended
++	// AutonomyFull never asks the operator, and only a severe halt reaches them.
++	AutonomyFull
+ )
+ 
+ // PendingStep is one post or inject the watcher persisted before sending it to creel.
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index d25fcd7fc..6437ace39 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -168,11 +168,11 @@ type BouncerConfig struct {
+ 	// It checks the open BLOCKING entries whose findings the round's fixer reported fixed.
+ 	// Each entry it confirms fixed is resolved in the ledger, so only the entries left open are escalated.
+ 	BlockingEscalates bool
+-	// Unattended reports, at each settle, whether the run's autonomy level is unattended or cannot be read.
++	// FullAutonomy reports, at each settle, whether the run's autonomy level is full or cannot be read.
+ 	// While it answers true the Bouncer settles as with BlockingEscalates set.
+ 	// Neither the auto-accept nor the soft-cap rule's accept then passes a round with an open BLOCKING ledger entry.
+ 	// Nil is the absent value and reads false.
+-	Unattended func() bool
++	FullAutonomy func() bool
+ 	// EscalateDecisions makes a judged round escalate with cause decision, whatever the judge ruled.
+ 	// It does so when its accepted review holds a finding of class decision; false, the default, changes nothing.
+ 	// The arbiter settles it where the board entry and the decision record answer it; otherwise the run's parent does.
+@@ -303,7 +303,7 @@ type Bouncer struct {
+ // The soft-cap rule's automatic continue is exempt as well.
+ // With cfg.AutoAccept set, a spent budget turns a freshly judged CONTINUE or CIRCLING round into an automatic accept.
+ // Such a round returns Done instead of running the soft-cap rule.
+-// Either cfg.BlockingEscalates set or cfg.Unattended answering true changes that over an open BLOCKING ledger entry.
++// Either cfg.BlockingEscalates set or cfg.FullAutonomy answering true changes that over an open BLOCKING ledger entry.
+ // A spent budget then escalates with cause budget instead, unless a verifier pass confirms the round's fix closed it.
+ // A judge that never recovers halts within MaxBounces counted Stucks.
+ // A continue past the soft cap buys exactly one judged round.
+@@ -1568,7 +1568,7 @@ func (b *Bouncer) softCapRule(round int, verdict bouncerVerdict, ptr shedengine.
+ // The verification first closes each entry whose finding the fixer reported fixed and a verifier pass confirms.
+ // An entry of class leftOut is not counted.
+ // An empty leftOut counts every class, and an entry with no class always counts.
+-// It returns "" when neither BlockingEscalates nor Unattended applies, or no counted entry stays open.
++// It returns "" when neither BlockingEscalates nor FullAutonomy applies, or no counted entry stays open.
+ // unreadable reports that the detail is the ledger's read failure.
+ func (b *Bouncer) blockingEscalationDetail(round int, leftOut burlerengine.Class) (detail string, unreadable bool) {
+ 	if !b.blockingEscalates() {
+@@ -1593,9 +1593,9 @@ func (b *Bouncer) blockingEscalationDetail(round int, leftOut burlerengine.Class
+ }
+ 
+ // blockingEscalates reports whether a spent budget over an open BLOCKING entry escalates:
+-// BlockingEscalates is set, or the run is unattended.
++// BlockingEscalates is set, or the run's autonomy is full.
+ func (b *Bouncer) blockingEscalates() bool {
+-	return b.cfg.BlockingEscalates || (b.cfg.Unattended != nil && b.cfg.Unattended())
++	return b.cfg.BlockingEscalates || (b.cfg.FullAutonomy != nil && b.cfg.FullAutonomy())
+ }
+ 
+ // openBlockingKeys returns the keys of round's ledger entries that are open at severity BLOCKING, in ledger order.
+diff --git a/internal/shedadapters/bouncer_escalation_test.go b/internal/shedadapters/bouncer_escalation_test.go
+index 4a82d6372..1085138fe 100644
+--- a/internal/shedadapters/bouncer_escalation_test.go
++++ b/internal/shedadapters/bouncer_escalation_test.go
+@@ -480,8 +480,8 @@ func TestBouncer_AutoAccept(t *testing.T) {
+ 		wantCause EscalationCause
+ 		// liveRed is BouncerConfig.LiveRed; nil tells none.
+ 		liveRed func(round int) (bool, error)
+-		// unattended is BouncerConfig.Unattended; nil is absent.
+-		unattended func() bool
++		// fullAutonomy is BouncerConfig.FullAutonomy; nil is absent.
++		fullAutonomy func() bool
+ 		// wantUnreadable and wantLiveRed are the marks the escalation record of a wantCause row must carry.
+ 		wantUnreadable, wantLiveRed bool
+ 		// wantDetail and wantDetailAlso are text the escalation brief must carry.
+@@ -505,12 +505,12 @@ func TestBouncer_AutoAccept(t *testing.T) {
+ 		{name: "BlockingEscalates escalates an open BLOCKING entry to the parent instead of accepting", verdict: "CONTINUE", harvest: true, autoAccept: true, blockingEscalates: true, bounces: spentBounces,
+ 			ledger:      []evidenceEntry{{"alpha", "resolved", "design", "MEDIUM"}, {"hard", "open", "scope", "BLOCKING"}},
+ 			wantOutcome: shedengine.Awaiting, wantCause: EscalationBudget, wantDetail: "BLOCKING findings open (hard)"},
+-		{name: "Unattended answering true escalates an open BLOCKING entry to the parent instead of accepting", verdict: "CONTINUE", harvest: true, autoAccept: true, unattended: func() bool { return true }, bounces: spentBounces,
++		{name: "FullAutonomy answering true escalates an open BLOCKING entry to the parent instead of accepting", verdict: "CONTINUE", harvest: true, autoAccept: true, fullAutonomy: func() bool { return true }, bounces: spentBounces,
+ 			ledger:      []evidenceEntry{{"alpha", "resolved", "design", "MEDIUM"}, {"hard", "open", "scope", "BLOCKING"}},
+ 			wantOutcome: shedengine.Awaiting, wantCause: EscalationBudget, wantDetail: "BLOCKING findings open (hard)"},
+-		{name: "Unattended answering true accepts a ledger with no open BLOCKING entry", verdict: "CONTINUE", harvest: true, autoAccept: true, unattended: func() bool { return true }, bounces: spentBounces,
++		{name: "FullAutonomy answering true accepts a ledger with no open BLOCKING entry", verdict: "CONTINUE", harvest: true, autoAccept: true, fullAutonomy: func() bool { return true }, bounces: spentBounces,
+ 			wantOutcome: shedengine.Done, wantSettled: true, wantAutomaticValue: true},
+-		{name: "Unattended answering false leaves an open BLOCKING entry to the auto-accept", verdict: "CONTINUE", harvest: true, autoAccept: true, unattended: func() bool { return false }, bounces: spentBounces,
++		{name: "FullAutonomy answering false leaves an open BLOCKING entry to the auto-accept", verdict: "CONTINUE", harvest: true, autoAccept: true, fullAutonomy: func() bool { return false }, bounces: spentBounces,
+ 			ledger:      []evidenceEntry{{"alpha", "resolved", "design", "MEDIUM"}, {"hard", "open", "scope", "BLOCKING"}},
+ 			wantOutcome: shedengine.Done, wantSettled: true, wantAutomaticValue: true},
+ 		{name: "BlockingEscalates escalates an open BLOCKING entry without auto-accept instead of running the rule", verdict: "CONTINUE", harvest: true, blockingEscalates: true, bounces: spentBounces,
+@@ -594,7 +594,7 @@ func TestBouncer_AutoAccept(t *testing.T) {
+ 				cfg.HardCap = tt.hardCap
+ 			}
+ 			cfg.LiveRed = tt.liveRed
+-			cfg.Unattended = tt.unattended
++			cfg.FullAutonomy = tt.fullAutonomy
+ 			seams.install(&cfg)
+ 			carry.install(&cfg)
+ 			rounds := []bouncerJudgeFixture{
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index c4f0cb668..0976f1f4a 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -173,7 +173,8 @@
+ // A recorded decision is acted on first, whatever the budget.
+ // A pending accept settles its record and maps to Done after Approve and Commit.
+ // A continue below the hard cap maps to Stuck, BudgetExempt when the cause is budget or the budget is reached.
+-// BouncerConfig.BlockingEscalates set, or BouncerConfig.Unattended answering true, guards an open BLOCKING ledger entry.
++// Setting BouncerConfig.BlockingEscalates guards an open BLOCKING ledger entry.
++// So does a BouncerConfig.FullAutonomy that answers true.
+ // A spent budget over such an entry escalates with cause budget, so no automatic accept passes the round.
+ // The escalation record also marks an escalation raised over an input that could not be read, and a red live gate.
+ // ReadEscalationFacts reads those marks.
+diff --git a/internal/shedadapters/escalationfacts.go b/internal/shedadapters/escalationfacts.go
+index 7b148311b..0299eb8d6 100644
+--- a/internal/shedadapters/escalationfacts.go
++++ b/internal/shedadapters/escalationfacts.go
+@@ -12,7 +12,7 @@ import (
+ )
+ 
+ // EscalationFacts is what a review segment's latest escalated round holds.
+-// The arbiter's rules for a `budget` escalation decide from it, and so does the accept an unattended run refuses.
++// The arbiter's rules for a `budget` escalation decide from it, and so does the accept a run at full autonomy refuses.
+ type EscalationFacts struct {
+ 	// Round is the escalated round.
+ 	Round int
+diff --git a/internal/shedarbiter/prompt_test.go b/internal/shedarbiter/prompt_test.go
+index 0071d695c..d91cde72a 100644
+--- a/internal/shedarbiter/prompt_test.go
++++ b/internal/shedarbiter/prompt_test.go
+@@ -54,7 +54,7 @@ func TestPrompt(t *testing.T) {
+ 		VerdictPath:        "/hub/wt/.lym/arbiter/attempt-1/verdict.yaml",
+ 		AmendmentTarget:    "Plan-Burler-Review",
+ 		MayEdit:            true,
+-		Autonomy:           dobbyengine.AutonomyUnattended,
++		Autonomy:           dobbyengine.AutonomyFull,
+ 		BudgetFacts:        "- Accept: closed.\n- Continue: open.",
+ 	}
+ 	batten := in
+@@ -79,7 +79,7 @@ func TestPrompt(t *testing.T) {
+ 			want: []string{
+ 				in.Recipe, in.RunID, in.Slug, in.Worktree, in.EnvelopePath, in.ReportPath, in.BriefPath, in.CaseBriefPath, in.DecisionRecordPath, in.SupportLogPath, in.VerdictPath,
+ 				"amendment target `" + in.AmendmentTarget + "`", fixHeading, "committed in `" + in.Worktree + "`", "`Arbiter-Attempt: " + in.RunID + "`",
+-				"Your run's parent is `" + in.ParentName + "`", "autonomy level is `unattended`", "## Budget facts\n\n" + in.BudgetFacts + "\n",
++				"Your run's parent is `" + in.ParentName + "`", "autonomy level is `full`", "## Budget facts\n\n" + in.BudgetFacts + "\n",
+ 			},
+ 			wantNot: []string{noFixHeading, "No parent is recorded"},
+ 		},
+diff --git a/internal/sheddriver/stopidentity_test.go b/internal/sheddriver/stopidentity_test.go
+index 793b18246..e2c32ce47 100644
+--- a/internal/sheddriver/stopidentity_test.go
++++ b/internal/sheddriver/stopidentity_test.go
+@@ -662,7 +662,7 @@ func TestGoDriver_RepeatedFailedHandBacks(t *testing.T) {
+ 		wantSettles []string
+ 	}{
+ 		{name: "level true", level: stopclass.LevelOn, wantSettles: []string{"orch", "orch", "operator"}},
+-		{name: "level unattended", level: stopclass.LevelUnattended, wantSettles: []string{"orch", "orch", "operator"}},
++		{name: "level full", level: stopclass.LevelFull, wantSettles: []string{"orch", "orch", "operator"}},
+ 		{name: "level false", level: stopclass.LevelOff, wantSettles: []string{"orch", "orch", "orch"}},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/shedrecipe/entries_bouncer.go b/internal/shedrecipe/entries_bouncer.go
+index 42874a31b..7ca2f8405 100644
+--- a/internal/shedrecipe/entries_bouncer.go
++++ b/internal/shedrecipe/entries_bouncer.go
+@@ -354,7 +354,7 @@ func bouncerEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer
+ 		ReviewInputs:      reviewInputs,
+ 
+ 		BlockingEscalates: blockingEscalates,
+-		Unattended:        env.Unattended,
++		FullAutonomy:      env.FullAutonomy,
+ 		EscalateDecisions: escalateDecisions,
+ 		ScopeClosed:       scopeClosed,
+ 		ColorSegment:      colorSegment,
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index d28a9935b..a04d0ae55 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -90,10 +90,10 @@ type Env struct {
+ 	PreflightHarden func() error
+ 	// AnchorPath is the told anchor path, read by Webster, Bouncer and the gate resolver's "plan" gate.
+ 	AnchorPath string
+-	// Unattended reports whether the run's autonomy level is unattended or cannot be read.
++	// FullAutonomy reports whether the run's autonomy level is full or cannot be read.
+ 	// Every Bouncer reads it at each settle.
+ 	// Nil reads false.
+-	Unattended func() bool
++	FullAutonomy func() bool
+ 	// AmendmentPath is the told plan amendment record path, read by the Plan-Burler-Review row alone.
+ 	AmendmentPath string
+ 	// HaltConflictDir is the told conflict directory holding the plan executor's halt reason.
+diff --git a/internal/slackcli/wiring_test.go b/internal/slackcli/wiring_test.go
+index 4c1259dca..ec59f325c 100644
+--- a/internal/slackcli/wiring_test.go
++++ b/internal/slackcli/wiring_test.go
+@@ -60,8 +60,8 @@ func TestReceiverPaused(t *testing.T) {
+ 	}
+ }
+ 
+-// TestWireProduction_OrchAutonomousReadsUnattendedAsOn pins that the seam asks whether the orch's autonomy is on.
+-func TestWireProduction_OrchAutonomousReadsUnattendedAsOn(t *testing.T) {
++// TestWireProduction_OrchAutonomousReadsFullAsOn pins that the seam asks whether the orch's autonomy is on.
++func TestWireProduction_OrchAutonomousReadsFullAsOn(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+@@ -74,7 +74,7 @@ func TestWireProduction_OrchAutonomousReadsUnattendedAsOn(t *testing.T) {
+ 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+ 		t.Fatalf("MkdirAll = %v", err)
+ 	}
+-	if err := os.WriteFile(path, []byte("autonomy: unattended\n"), 0o644); err != nil {
++	if err := os.WriteFile(path, []byte("autonomy: full\n"), 0o644); err != nil {
+ 		t.Fatalf("WriteFile(%q) = %v", path, err)
+ 	}
+ 
+@@ -84,7 +84,7 @@ func TestWireProduction_OrchAutonomousReadsUnattendedAsOn(t *testing.T) {
+ 	}
+ 
+ 	if !c.orchAutonomous() {
+-		t.Error("orchAutonomous() = false under beam.autonomy unattended; want true")
++		t.Error("orchAutonomous() = false under beam.autonomy full; want true")
+ 	}
+ }
+ 
+diff --git a/internal/stopclass/doc.go b/internal/stopclass/doc.go
+index 394e8e713..126890246 100644
+--- a/internal/stopclass/doc.go
++++ b/internal/stopclass/doc.go
+@@ -4,7 +4,7 @@
+ //
+ // The verdict is read in a fixed order:
+ //
+-//  1. The operator, when the level is "true" or "unattended" and the class's operator case holds:
++//  1. The operator, when the level is "true" or "full" and the class's operator case holds:
+ //     always, or at the third halt at the row and after.
+ //  2. lym, while lym's settles of the class at the row are within its bound.
+ //  3. The orch otherwise.
+diff --git a/internal/stopclass/stopclass.go b/internal/stopclass/stopclass.go
+index c0dacae26..de2c7f4b4 100644
+--- a/internal/stopclass/stopclass.go
++++ b/internal/stopclass/stopclass.go
+@@ -55,8 +55,8 @@ const (
+ 	LevelOff Level = "false"
+ 	// LevelOn has the orch settle every halt but the severe ones.
+ 	LevelOn Level = "true"
+-	// LevelUnattended has the orch settle every halt and never ask the operator; only a severe halt reaches them.
+-	LevelUnattended Level = "unattended"
++	// LevelFull has the orch settle every halt and never ask the operator; only a severe halt reaches them.
++	LevelFull Level = "full"
+ )
+ 
+ // Verdict names who settles a stop.
+@@ -87,7 +87,7 @@ type Decision struct {
+ 	Bound int
+ }
+ 
+-// operatorCase is when a class reaches the operator under the levels "true" and "unattended".
++// operatorCase is when a class reaches the operator under the levels "true" and "full".
+ type operatorCase int
+ 
+ const (
+@@ -126,7 +126,7 @@ var table = map[Class]settlement{
+ }
+ 
+ // Settle decides who settles a stop of class at level, from the row's halt count and lym's settles of the class there.
+-// It answers the operator when the level is "true" or "unattended" and the class's operator case holds.
++// It answers the operator when the level is "true" or "full" and the class's operator case holds.
+ // Otherwise it answers lym while lymSettles is within the class's bound, and the orch after that.
+ // It panics on a class or level outside its constants, which only a caller's own bug produces.
+ func Settle(class Class, level Level, haltsAtRow, lymSettles int) Decision {
+@@ -137,7 +137,7 @@ func Settle(class Class, level Level, haltsAtRow, lymSettles int) Decision {
+ 	decision := Decision{Verdict: VerdictOrch, Bound: row.lymBound}
+ 	switch level {
+ 	case LevelOff:
+-	case LevelOn, LevelUnattended:
++	case LevelOn, LevelFull:
+ 		if row.operator == operatorAlways || (row.operator == operatorThirdHalt && haltsAtRow >= severeHaltAtRow) {
+ 			decision.Verdict = VerdictOperator
+ 			return decision
+diff --git a/internal/stopclass/stopclass_test.go b/internal/stopclass/stopclass_test.go
+index 330f397a3..4d07f29ff 100644
+--- a/internal/stopclass/stopclass_test.go
++++ b/internal/stopclass/stopclass_test.go
+@@ -23,33 +23,33 @@ type verdictGrid map[stopclass.Level][3]stopclass.Verdict
+ var (
+ 	// retriedOnce is a class lym retries once, then hands to the orch, and that turns severe at the third halt.
+ 	retriedOnce = verdictGrid{
+-		stopclass.LevelOff:        {lym, orch, orch},
+-		stopclass.LevelOn:         {lym, orch, operator},
+-		stopclass.LevelUnattended: {lym, orch, operator},
++		stopclass.LevelOff:  {lym, orch, orch},
++		stopclass.LevelOn:   {lym, orch, operator},
++		stopclass.LevelFull: {lym, orch, operator},
+ 	}
+ 	// handedOn is a class the orch takes from the first halt and that turns severe at the third halt.
+ 	handedOn = verdictGrid{
+-		stopclass.LevelOff:        {orch, orch, orch},
+-		stopclass.LevelOn:         {orch, orch, operator},
+-		stopclass.LevelUnattended: {orch, orch, operator},
++		stopclass.LevelOff:  {orch, orch, orch},
++		stopclass.LevelOn:   {orch, orch, operator},
++		stopclass.LevelFull: {orch, orch, operator},
+ 	}
+ 	// waited is a wait lym settles every time.
+ 	waited = verdictGrid{
+-		stopclass.LevelOff:        {lym, lym, lym},
+-		stopclass.LevelOn:         {lym, lym, lym},
+-		stopclass.LevelUnattended: {lym, lym, lym},
++		stopclass.LevelOff:  {lym, lym, lym},
++		stopclass.LevelOn:   {lym, lym, lym},
++		stopclass.LevelFull: {lym, lym, lym},
+ 	}
+ 	// orchOnly is a class the orch takes at every halt, with no counted operator case.
+ 	orchOnly = verdictGrid{
+-		stopclass.LevelOff:        {orch, orch, orch},
+-		stopclass.LevelOn:         {orch, orch, orch},
+-		stopclass.LevelUnattended: {orch, orch, orch},
++		stopclass.LevelOff:  {orch, orch, orch},
++		stopclass.LevelOn:   {orch, orch, orch},
++		stopclass.LevelFull: {orch, orch, orch},
+ 	}
+ 	// alwaysSevere is a class that reaches the operator at every halt under autonomy.
+ 	alwaysSevere = verdictGrid{
+-		stopclass.LevelOff:        {orch, orch, orch},
+-		stopclass.LevelOn:         {operator, operator, operator},
+-		stopclass.LevelUnattended: {operator, operator, operator},
++		stopclass.LevelOff:  {orch, orch, orch},
++		stopclass.LevelOn:   {operator, operator, operator},
++		stopclass.LevelFull: {operator, operator, operator},
+ 	}
+ )
+ 
+@@ -129,7 +129,7 @@ func TestLevelAndVerdict_HoldTheirRecordedStrings(t *testing.T) {
+ 	}{
+ 		{"LevelOff", string(stopclass.LevelOff), "false"},
+ 		{"LevelOn", string(stopclass.LevelOn), "true"},
+-		{"LevelUnattended", string(stopclass.LevelUnattended), "unattended"},
++		{"LevelFull", string(stopclass.LevelFull), "full"},
+ 		{"VerdictLym", string(stopclass.VerdictLym), "lym"},
+ 		{"VerdictOrch", string(stopclass.VerdictOrch), "orch"},
+ 		{"VerdictOperator", string(stopclass.VerdictOperator), "operator"},
+@@ -158,12 +158,12 @@ func TestSettle_ReadsOperatorThenLymThenOrch(t *testing.T) {
+ 		lymSettles int
+ 		want       stopclass.Verdict
+ 	}{
+-		{"ThirdHaltOutranksLymBound", stopclass.ClassAgentFailure, stopclass.LevelUnattended, 3, 0, operator},
++		{"ThirdHaltOutranksLymBound", stopclass.ClassAgentFailure, stopclass.LevelFull, 3, 0, operator},
+ 		{"FourthHaltStaysSevere", stopclass.ClassGateAttempts, stopclass.LevelOn, 4, 3, operator},
+ 		{"ThirdHaltAtLevelOffLeavesLymBound", stopclass.ClassAgentFailure, stopclass.LevelOff, 3, 0, lym},
+ 		{"LymBoundOutranksOrch", stopclass.ClassBoardClaim, stopclass.LevelOn, 2, 0, lym},
+-		{"PastLymBoundGoesToOrch", stopclass.ClassBounceBudget, stopclass.LevelUnattended, 1, 1, orch},
+-		{"WaitIgnoresHaltCount", stopclass.ClassPause, stopclass.LevelUnattended, 5, 5, lym},
++		{"PastLymBoundGoesToOrch", stopclass.ClassBounceBudget, stopclass.LevelFull, 1, 1, orch},
++		{"WaitIgnoresHaltCount", stopclass.ClassPause, stopclass.LevelFull, 5, 5, lym},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 8410f8756..3f1dc89ba 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -594,7 +594,7 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 		SeedDiscussedRecord: func() (bool, error) { return false, nil },
+ 		SkipPlanReview:      func() (bool, error) { return false, nil },
+ 		CarryOver:           func(discussionparser.CarryOver) error { return nil },
+-		Unattended:          func() bool { return false },
++		FullAutonomy:        func() bool { return false },
+ 		DocumentSubject: func([]string) (shedadapters.Subject, bool, error) {
+ 			return shedadapters.Subject{Kind: shedadapters.SubjectDocument, Hash: "document-hash"}, true, nil
+ 		},
