@@ -1,6 +1,6 @@
 # Farm core: lymfarm, the farmwire protocol, the farm dialling a hub listener, pairing's command and the gaterun move
 
-`farm-core-connect` · Task · feature, gate, process, cwd, deploy, pattern · starting · Open-IDE
+`farm-core-connect` · Task · feature, gate, process, cwd, deploy, pattern · running · Plan-Write
 
 Decision record: [Sketch](decision-farm-core-connect.md)
 
