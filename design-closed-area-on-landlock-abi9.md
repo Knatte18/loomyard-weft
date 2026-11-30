@@ -2,8 +2,6 @@
 
 `closed-area-on-landlock-abi9` · Note · enhancement, docs
 
-Depends on: [`landlock-abi9-kernel-study`](design-landlock-abi9-kernel-study.md)
-
 ## Operator decision (2026-11-30)
 
 The closed area is built on Landlock ABI 9, whose `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` restricts connects to pathname UNIX sockets by path, instead of the seccomp user-notification connect filter the records of `area-seccomp-core` and `area-creel-identity` build on ABI 8.
