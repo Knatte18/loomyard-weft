@@ -1358,10 +1358,31 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nThe closed area (P7) is to be built on Landlock ABI 9 instead of a seccomp connect filter (operator decision, 2026-11-30).\nABI 9 adds `LANDLOCK_ACCESS_FS_RESOLVE_UNIX`, which restricts `connect()` and `sendmsg()` to pathname UNIX sockets by path; ABI 8, on Neve's kernel 7.0.0-31, does not (measured in `docs/research/platform/sandbox-without-new-kernel-2026-11-23.md`).\nThe operator will take the kernel requirement to IT for OSL-1046.\n\n## What to find\n\n1. The first mainline kernel release whose `include/uapi/linux/landlock.h` defines `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` and whose Landlock ABI is 9, with the commit or tag that shows it.\n2. Every way an Ubuntu machine gets that kernel: Ubuntu's own packages (HWE, a newer release), the mainline builds at kernel.ubuntu.com, and what each needs (root, Secure Boot signing, DKMS modules such as the GPU driver).\n3. The steps the operator runs on Neve as root to install it and to roll back, written out in full.\n4. What changes in P7's records if the connect filter goes: which decisions of `area-seccomp-core` and `area-creel-identity` fall away or shrink. Read the records with `lym board get \u003cslug\u003e --record`; change no board entry.\n\n## Probe\n\nWrite one probe under `docs/research/platform/`, building on `seccomp-connect-probe/` and `same-uid-probe/`, that reports the running kernel's Landlock ABI and, where ABI 9 is present, restricts itself with `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` granting only one test socket and then tries to connect to: the test socket, another hub's tmux socket, the session bus, and the SSH agent.\nRun it once on Neve's current kernel, where it must report ABI 8 and say the check cannot run.\nNo other runs: the measurement on ABI 9 waits for the operator's kernel upgrade.\n\n## Output\n\nA dated report under `docs/research/platform/` with the findings, the install and rollback steps, and the probe's one run.\nRuns no kernel install and changes nothing on the machine.\n",
-      "status": "draft",
       "created": "2026-11-30T09:50:04Z",
       "revised": "2026-11-30T09:50:04Z",
+      "released": "2026-11-30T09:50:14Z",
       "profile": "docs"
+    },
+    {
+      "id": 1947,
+      "handle": "E2",
+      "slug": "closed-area-on-landlock-abi9",
+      "title": "Rewrite the closed area records for Landlock ABI 9",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [
+        "landlock-abi9-kernel-study"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Operator decision (2026-11-30)\n\nThe closed area is built on Landlock ABI 9, whose `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` restricts connects to pathname UNIX sockets by path, instead of the seccomp user-notification connect filter the records of `area-seccomp-core` and `area-creel-identity` build on ABI 8.\nEvery machine that runs an area needs a kernel with ABI 9; the operator takes that requirement to IT for OSL-1046.\nCross-hub creel to trusted hubs only, as today, and the Slack relay across machines stay required.\n\n## Idea\n\nOnce the kernel study lands, rewrite the P7 records (motif) for ABI 9: drop the connect filter and the supervisor's connect decision, shrink the creel identity work that existed because `SO_PEERCRED` named the supervisor, keep the supervisor for the Slack relay, memory caps and host exits, and raise `lym area start`'s kernel check to ABI 9.\nP7 stays parked until the operator takes it up.\n",
+      "created": "2026-11-30T09:50:13Z",
+      "revised": "2026-11-30T09:50:13Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
