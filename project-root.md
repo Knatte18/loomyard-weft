@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) | 12d<br>12d | shuttle |
 
-## Bugs (7)
+## Bugs (8)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -39,9 +39,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B2 |  | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) |  | 1h<br>1h |  |
 | B3 |  | **Weaver batches peak above the context budget their estimates stay under** | [`weaver-batch-budget-overrun`](design-weaver-batch-budget-overrun.md) |  | 15m<br>15m | weaver, webster |
 | B4 |  | **A githubclient test failed once in a plan verify and passed on rerun** | [`githubclient-flaky-test`](design-githubclient-flaky-test.md) |  | 15m<br>15m | testkit |
-| B5 |  | **Window placement keeps other hubs lym windows tiled on a shared desktop** | [`kwinplace-shared-desktop-hubs`](design-kwinplace-shared-desktop-hubs.md) | T11 | 2m<br>2m | desktop |
+| B5 |  | **Window placement keeps other hubs lym windows tiled on a shared desktop** | [`kwinplace-shared-desktop-hubs`](design-kwinplace-shared-desktop-hubs.md) | T11 | 3m<br>3m | desktop |
 | B6 |  | **Burler reviewer's fix key can require a parent message the fixer is forbidden to send** | [`burler-fix-key-parent-message`](design-burler-fix-key-parent-message.md) |  | 0m<br>0m | burler, stencil |
 | B7 |  | **Batch gate fails in testkit/tmuxrec on leftover processes named after reedcli tests** | [`tmuxrec-leftover-reedcli-procs`](design-tmuxrec-leftover-reedcli-procs.md) |  | 0m<br>0m | testkit, reed |
+| B8 |  | **batten run reports origin unreachable when the task branch tip is a corrupt git object** | [`batten-corrupt-object-error`](design-batten-corrupt-object-error.md) |  | 0m<br>0m | batten, git |
 
 ## Enhancements (4)
 
