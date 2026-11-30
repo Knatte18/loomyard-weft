@@ -1,6 +1,6 @@
 # Batch gate fails in testkit/tmuxrec on leftover processes named after reedcli tests
 
-`tmuxrec-leftover-reedcli-procs` · Task · bug, testkit, reed · starting · Open-Window
+`tmuxrec-leftover-reedcli-procs` · Task · bug, testkit, reed · starting · Seed-IDE
 
 Imported from [issue #313](https://github.com/Knatte18/loomyard/issues/313).
 
