@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "a06fc9695b4b0db28614ce95b7d873fe92fcbd07",
+  "added_decisions": [
+    {
+      "title": "Upkeep gate stays as it is",
+      "digest": "6f978d3661b9e32d276884be4fddfc16cb6373244ee7dcb4a1dd0c8284a4a058"
+    }
+  ]
+}
