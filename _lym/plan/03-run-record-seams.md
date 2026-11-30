@@ -41,7 +41,10 @@ New fields, each a function or value in fabric's own vocabulary:
 
 `internal/fabriccli`'s `runRecordPaths` and `statusCodec`, which `InstallRequiredSeams` installs, fill them from `shedrun.RunsRootRel`, `shedrun.RunDirRel`, `shedrun.SelfRunID` and the three closures above.
 A required seam stays one struct per setter, and `fabriccore.RefuseUnsupplied`'s rule is unchanged.
-A test that installs a struct of its own fills every field a verb it runs reads: the two partial installs in `internal/fabricengine`'s tests, `installRunRecordPaths` and `newTakeoverFixture`, gain `RunsRootRel`, `RunDirRel` and `SelfRunID` under their own roots, beside the fields they set today, so the replays cards 5 and 6 route through these fields read a path of the test's own and never a nil function.
+A test that installs a struct of its own fills every field a verb it runs reads: the two partial installs in `internal/fabricengine`'s tests, `installRunRecordPaths` and `newTakeoverFixture`, gain `RunsRootRel`, `RunDirRel` and `SelfRunID` under their own roots, beside the fields they set today.
+`newTakeoverFixture` (`takeoverrun_integration_test.go:49`), which sets only `TreeStatusRel` today, also gains `StatusFile`, a path under the fixture's own record root beside the one `TreeStatusRel` names;
+`installRunRecordPaths` already sets it.
+So the replays cards 5 and 6 route through these fields, the Finalize check's `StatusFile` read included, read a path of the test's own and never a nil function.
 
 `TestInstallRequiredSeams` (tier1, sequential) gains rows over the installed adapter against shed's real data, as D13's adapter test asks:
 a status `shedengine`'s own writer wrote in state `running` reads `Unfinished` true and one in state `done` reads false;
@@ -53,6 +56,6 @@ The rows add nothing to a tier0 run.
 
 `internal/fabricengine/doc.go`'s `# Required seams` section names the new fields in its sentence on what each seam supplies.
 
-**ImpactSummary:** six fields join two seam structs and one layout type is added; `internal/fabriccli`'s installer and its tier1 test change, two partial test installs in `internal/fabricengine` fill the new fields, and no verb reads the fields yet.
+**ImpactSummary:** six fields join two seam structs and one layout type is added; `internal/fabriccli`'s installer and its tier1 test change, two partial test installs in `internal/fabricengine` fill the new fields, `newTakeoverFixture` also gains the `StatusFile` it lacked, and no verb reads the new fields yet.
 
 **Commit:** 3: fabric: widen the run-records and status codec seams for the pull and replay cut

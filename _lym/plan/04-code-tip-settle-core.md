@@ -81,7 +81,9 @@ It adds about 0.05 seconds to a tier0 run.
 
 `TestRunRecordVerbs_RefuseAnUnsuppliedSeam` (tier1, sequential: it unsets a process-global seam, so it calls no `t.Parallel`) is the engine test of the refusals this part adds.
 It builds its pair through `newPairFixture` first, then unsets the status codec through `fabricengine.SetStatusCodec(nil)` and puts the installed one back before it returns, as D13's sequential rule asks.
-Its rows: `UpstreamRunUnfinished` returns the refusal naming `status_codec`; `ReturnToPreviousTransition` returns the refusal naming `status_codec` with the records branch's local and origin tips unchanged, so nothing was fetched or committed.
+Its rows: `UpstreamRunUnfinished` returns the refusal naming `status_codec`;
+`ReturnToPreviousTransition` returns the refusal naming `status_codec`, with nothing fetched or committed.
+That row first moves origin's records branch from a second checkout, then asserts after the refused call that the pair's records worktree still names the old tip at `refs/remotes/origin/<records branch>` and at its local branch, so a refusal placed after the fetch would fail it.
 Card 5 adds its pull row.
 It adds nothing to a tier0 run.
 
@@ -100,6 +102,6 @@ Its three rows move to `TestUpstreamRunUnfinished`, a tier1 parallel test in `in
 
 `internal/fabriccore/doc.go` gains a paragraph: the flow that returns a run to its previous transition refuses an unsupplied process, reads the transitions and the status at the previous one, and lists the rewind and its commit.
 
-**ImpactSummary:** two fabricengine verbs keep their signatures and texts while their rule moves to a new core flow; one fabricengine test and helper go, one subtest moves to shedengine, one sequential engine test reaches the new refusals, and the only caller, `battencli`'s give-up, is untouched.
+**ImpactSummary:** two fabricengine verbs keep their signatures and texts while their rule moves to a new core flow; one fabricengine test and helper go, one subtest moves to shedengine, and one sequential engine test reaches the new refusals; `ReturnToPreviousTransition`'s one caller is `battencli`'s give-up and `UpstreamRunUnfinished`'s is `fabriccli`'s anchor verb (`anchordeps.go`), both untouched, meeting the new refusal only in a process with no seams installed.
 
 **Commit:** 4: fabric: move the code-tip settle into the core and cut its shed imports

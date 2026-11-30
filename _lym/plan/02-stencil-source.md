@@ -62,8 +62,12 @@ The search `grep -rn 'fabricengine\.StencilSource\|fabricengine\.StencilBaseBySt
 Both go to `internal/stencilsource`'s external test package, whose `TestMain` runs `tmuxkit.Main` as `PATTERN-test-isolation` asks.
 `TestStencilBaseByStamp` keeps seeding its revisions through `fabricengine.CommitSeededStencils`.
 Each is the one test of its function; neither is duplicated elsewhere, so both are kept.
+`TestStencilBaseByStamp` gains one subtest, `SkipsARevisionThatDeletedTheStencil`:
+it seeds an older default, commits the stencil file's deletion in the Bolt checkout, seeds a newer default,
+and asserts that the older seed's stamp is still found with the older bytes and that seed's revision.
+`PathRevisions` then lists the deleting revision, which does not hold the path, so `FileAtRevision` answers not found there and `StencilBaseByStamp` skips it.
 They are also the tests of fabric's four new reads, through the only package that calls them:
-`TestStencilBaseByStamp` reaches `PathRevisions` and `FileAtRevision`, a revision that does not hold the path included, and the ordering table of `TestStencilSource_BuildAncestryFollowsTheRevision` reaches `CommitExistsAt` and `IsAncestorAt`, so the reads take no test of their own.
+`TestStencilBaseByStamp` reaches `PathRevisions` and `FileAtRevision`, the new subtest's revision that does not hold the path included, and the ordering table of `TestStencilSource_BuildAncestryFollowsTheRevision` reaches `CommitExistsAt` and `IsAncestorAt`, so the reads take no test of their own.
 `warpforward_integration_test.go` drops the `internal/stencilstore` import, and `warpforward.go` its import and its `StencilSource` paragraph of the file comment.
 `internal/fabricengine/stencilhistory.go` goes whole, with its file comment about `internal/stencilcli` and `internal/gitrepo`.
 
