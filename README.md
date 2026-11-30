@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-30 18:43 UTC; every age below is as of then.
+Rendered 2026-11-30 18:44 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -32,8 +32,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Profile the CPU the hub services use**<br>• The hub services took 12 % of busy CPU; lym loom step ran at a full CPU for 50 s | [`hub-services-cpu-profile`](design-hub-services-cpu-profile.md) | darn · docs |  | 1 | 1h<br>48m | loom, dobby, creel |
-| T12 | **Replace waits in the slow tier2 smoke tests**<br>• Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2 | [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md) | darn · light |  | 2 | 1h<br>48m | testkit, reed |
+| T11 | **Profile the CPU the hub services use**<br>• The hub services took 12 % of busy CPU; lym loom step ran at a full CPU for 50 s | [`hub-services-cpu-profile`](design-hub-services-cpu-profile.md) | darn · docs |  | 1 | 1h<br>49m | loom, dobby, creel |
+| T12 | **Replace waits in the slow tier2 smoke tests**<br>• Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2 | [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md) | darn · light |  | 2 | 1h<br>49m | testkit, reed |
 
 ### Layer A (1)
 
@@ -57,13 +57,13 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E6 |  | **Turn tier0 test cache on and watch the build cache grow** | [`tier0-cache-on-and-measure`](design-tier0-cache-on-and-measure.md) | T6 | 2m<br>2m | gate |
+| E6 |  | **Turn tier0 test cache on and watch the build cache grow** | [`tier0-cache-on-and-measure`](design-tier0-cache-on-and-measure.md) | T6 | 3m<br>3m | gate |
 
 ### Done (1)
 
 | # | Entry | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- |
-| T1 | **Finalize runs tier0 only over the packages the merged diff reaches**<br>• Finalize tier0 runs all 217 packages; run only those the merged change reaches and keep the full set for upkeep | [`finalize-tier0-merged-scope`](design-finalize-tier0-merged-scope.md) | 1h<br>50m | gate, landing |
+| T1 | **Finalize runs tier0 only over the packages the merged diff reaches**<br>• Finalize tier0 runs all 217 packages; run only those the merged change reaches and keep the full set for upkeep | [`finalize-tier0-merged-scope`](design-finalize-tier0-merged-scope.md) | 1h<br>51m | gate, landing |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
@@ -149,7 +149,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records** | [`farm-tier-run`](design-farm-tier-run.md)<br>[Sketch](decision-farm-tier-run.md) | jacquard · solid | halted · Plan-Bouncer | neve | 1d<br>1d | gate, git, reconcile |
+| T9 | **A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records** | [`farm-tier-run`](design-farm-tier-run.md)<br>[Sketch](decision-farm-tier-run.md) | jacquard · solid | Plan-Burler-Review | neve | 1d<br>1d | gate, git, reconcile |
 
 ### Layer A (2)
 
@@ -233,14 +233,14 @@ Owner `neve`
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 2h<br>2h | shuttle, pattern |
 | B11 |  | **A parked run holds no hub slot, and its resume takes one under both caps** | [`parked-run-hub-slot`](design-parked-run-hub-slot.md) | 1h<br>1h | dobby, batten |
 | B12 |  | **A paused parked run can be resumed** | [`paused-parked-run-resume`](design-paused-parked-run-resume.md) | 1h<br>1h | dobby, tender |
-| B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 5m<br>5m | desktop, termwindow |
+| B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 6m<br>6m | desktop, termwindow |
 
 ### Enhancements (6)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Drop merge-in from the settable beam.pull_request values** | [`pull-request-drop-merge-in`](design-pull-request-drop-merge-in.md) |  | 8h<br>8h | config, landing |
-| E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Once Finalize narrows tier0 on a moved parent, nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 45m<br>45m | gate, landing |
+| E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Once Finalize narrows tier0 on a moved parent, nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 46m<br>46m | gate, landing |
 | E3 |  | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 1d<br>1d | weaver |
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  | 2h<br>2h | config, loom, weaver, webster |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 2d<br>2d | weaver, shed |
