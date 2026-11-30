@@ -10,17 +10,11 @@ Groups the entries filed from the Sketch `self-healing-runs`: stop-settlement-ta
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over** | [`arbiter-render-first`](design-arbiter-render-first.md)<br>[Sketch](decision-arbiter-render-first.md) | darn · light | Friction-Reflect | neve | 53m<br>53m | arbiter, shed |
-
 ## Draft (3)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light | T2<br>T24<br>T25 |  | 53m<br>53m | dobby, shuttle, batten |
+| T3 | `draft` **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light | T24<br>T25 |  | 53m<br>53m | dobby, shuttle, batten |
 | T4 | `draft` **The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time** | [`chase-idle-gate-overrun`](design-chase-idle-gate-overrun.md)<br>[Sketch](decision-chase-idle-gate-overrun.md) | darn · light | T3<br>T6<br>T24<br>T25 |  | 53m<br>53m | dobby, batten |
 | T5 | `draft` **The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section** | [`chase-precedence-ladder`](design-chase-precedence-ladder.md)<br>[Sketch](decision-chase-precedence-ladder.md) | darn · solid | T4<br>T24<br>T25 |  | 53m<br>53m | dobby, orch |
 
@@ -29,3 +23,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Automatic intake and bug triage under full autonomy** | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md) | T5 | 1h<br>53m | dobby, board, orch |
+
+## Done (1)
+
+| # | Entry | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- |
+| T2 | **Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over** | [`arbiter-render-first`](design-arbiter-render-first.md)<br>[Sketch](decision-arbiter-render-first.md) | 53m<br>53m | arbiter, shed |
