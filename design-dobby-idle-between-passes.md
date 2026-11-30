@@ -1,6 +1,6 @@
 # Dobby sits idle up to 30 s between every two passes of a run
 
-`dobby-idle-between-passes` · Task · enhancement, dobby · running · Record-Write
+`dobby-idle-between-passes` · Task · enhancement, dobby · running · Darn-Write
 
 ## Seen
 
