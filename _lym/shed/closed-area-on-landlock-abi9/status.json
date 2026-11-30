@@ -3,6 +3,7 @@
   "state": "awaiting",
   "error": "bouncer Discussion-Bouncer: round 1 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/closed-area-on-landlock-abi9/_lym/reviews/discussion/round-1-escalation.md; record the answer with `lym loom decision add closed-area-on-landlock-abi9`, then decide with `lym loom circling accept closed-area-on-landlock-abi9` or `lym loom circling continue closed-area-on-landlock-abi9`, then run `lym loom resume` in the task worktree to resume",
   "parent_notice": "Review segment of task `closed-area-on-landlock-abi9` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/closed-area-on-landlock-abi9/_lym/reviews/discussion/round-1-escalation.md` with a one-shot fork. Way forward: record each answer with \"lym loom decision add closed-area-on-landlock-abi9 --by parent\", one entry per answered finding, then decide with \"lym loom circling accept closed-area-on-landlock-abi9\" or \"lym loom circling continue closed-area-on-landlock-abi9\".",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
