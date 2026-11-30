@@ -1,12 +1,11 @@
 {
-  "current_producer": "PR-Review",
+  "current_producer": "Finalize",
   "state": "running",
   "error": "",
-  "pending_by": "operator",
   "pause_requested": false,
   "activity": {
-    "now": "PR-Review",
-    "last": "Describe → done",
+    "now": "Finalize",
+    "last": "PR-Review → done",
     "wait": ""
   },
   "history": [
@@ -306,6 +305,14 @@
           "end": "2026-11-30T12:58:45.420370625Z"
         }
       ]
+    },
+    {
+      "producer": "PR-Review",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-11-30T15:26:17Z",
+      "started_at": "2026-11-30T15:26:17Z",
+      "by": "operator"
     }
   ],
   "product": {
