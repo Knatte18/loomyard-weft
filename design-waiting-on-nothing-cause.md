@@ -1,6 +1,6 @@
 # Trace why a running run shows waiting on nothing while nothing happens
 
-`waiting-on-nothing-cause` · Task · bug, loom, cli · running · Friction-Reflect
+`waiting-on-nothing-cause` · Task · bug, loom, cli · done
 
 ## Seen
 
