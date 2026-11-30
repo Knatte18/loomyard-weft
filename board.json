@@ -910,28 +910,6 @@
       "revised": "2026-11-30T09:33:49Z"
     },
     {
-      "id": 1947,
-      "handle": "S1",
-      "slug": "closed-area-on-landlock-abi9",
-      "title": "Rewrite the closed area records for Landlock ABI 9",
-      "kind": "note",
-      "labels": [
-        "sketch",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Operator decision (2026-11-30)\n\nThe closed area is built on Landlock ABI 9, whose `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` restricts connects to pathname UNIX sockets by path, instead of the seccomp user-notification connect filter the records of `area-seccomp-core` and `area-creel-identity` build on ABI 8.\nEvery machine that runs an area needs a kernel with ABI 9.\nNo seccomp fallback for ABI 8 kernels is designed or built: the operator does not expect OSL-1046 to get an ABI 9 kernel in a time that matters, so the area targets machines that have one.\nCross-hub creel to trusted hubs only, as today, and the Slack relay across machines stay required.\n\n## Study\n\nThe kernel study landed in `42dbd22ee`: `docs/research/platform/landlock-abi9-kernel-2026-11-30.md`.\nIts section \"What changes in the closed-area design\" goes through the records decision by decision.\nIt is judged from the records and the kernel source, not measured: the probe's ABI 9 part waits for the kernel upgrade.\n\n- Linux 7.1 is the first mainline release with ABI 9.\n- The supervisor's connect decision, creel's move to `SCM_CREDENTIALS` and the AppArmor fallback fall away, so `area-apparmor-barrier` has nothing left to build.\n- Grants are fixed when the area starts, which other hubs' creel sockets do not fit: each needs a directory holding only that socket, and a hub added or newly trusted later is reachable only after the area restarts.\n- The inside test loses its seccomp half. The design must decide whether to keep a static `clone3` filter or change the test.\n\n## Idea\n\nRewrite the P7 records (motif) for ABI 9: drop the connect filter and the supervisor's connect decision, shrink the creel identity work that existed because `SO_PEERCRED` named the supervisor, keep the supervisor for the Slack relay, memory caps and host exits, and raise `lym area start`'s kernel check to ABI 9.\nP7 stays parked until the operator takes it up.\n",
-      "created": "2026-11-30T09:50:13Z",
-      "revised": "2026-11-30T16:37:23Z",
-      "released": "2026-11-30T11:54:06Z",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "ab4ff952cd27ce275850ad928e877ff40faf3210a1f90fc379debb3bd297cc46"
-    },
-    {
       "id": 1949,
       "handle": "E1",
       "slug": "pull-request-drop-merge-in",
@@ -1356,6 +1334,28 @@
       "project": "self-healing-autonomy",
       "discussed": true,
       "record_body_sha256": "80839ac5d106a25693c060d871ab4fe0356fa04872d9ee2f9028021aa7d78c38"
+    },
+    {
+      "id": 1974,
+      "handle": "T1",
+      "slug": "gate-cpu-study",
+      "title": "Study what uses the CPU in gate runs and how to cut test time",
+      "kind": "task",
+      "labels": [
+        "research",
+        "gate",
+        "testkit"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`docs/research/darn-slowdown-study.md` (2026-11-30) found the median darn run went from 29 to 64 minutes, mostly in test gates.\nIt shows tests slow each other down under load: the machine's one-minute load rose from about 11 on 11-21 to 39 on 11-28 on 12 CPUs, with CPU idle down to 9 %.\nThe hub ran up to 8 runs before without that congestion (operator, 2026-11-30), so the study's rise in runs in flight does not explain it alone.\nIt leaves three things unexplained:\n\n- A `Darn-Write` verify pass went from about 2 to about 7 minutes between W44 and W45, before gate run records began on 11-16.\n- A tier1 run alone got 17 to 31 percent slower.\n- What uses the CPU: compiling, test binaries, agent processes, or something else, such as build cache misses across worktrees.\n\n## Idea\n\nA study, landed as a report under `docs/research/`, with two parts.\n\n### Why\n\nFind what uses the machine's CPU during gate runs, and why each run now costs more CPU than before.\nRead the records the hub and the machine already hold: gate run records, status histories, usage records, `sysstat`, Go build and test cache state per worktree, and the git history of the gate, testkit and Go toolchain settings between W44 and W48.\nExplain the W44 to W45 jump and the slowdown of a run alone, naming the commit or setting where the records allow.\n\n### What to do about it\n\nPropose concrete, measured ways to cut test time and CPU use, such as:\n\n- sharing the Go build and test cache across worktrees, or why it already is;\n- fewer or narrower gate calls per run, the agents' own calls included;\n- a smaller `Finalize` package set, beside what `darn-gate-time-cut` builds;\n- splitting or speeding the slowest and most launched packages (`internal/loomcli`, `internal/webstercli`, `internal/pairteardown`, `internal/reedcli`, `internal/fabricengine`);\n- `GOMAXPROCS`, `-p` and slot settings per tier;\n- tests that spend their time waiting or sleeping.\n\nRank each by the minutes or CPU it saves and the work it takes, from the records.\nEach becomes a note proposal in the report; the run files no note itself.\n\n## Bounds\n\n- At most 6 gate calls in all, each one tier1 run of a single named package set, to check a cache or flag hypothesis; no other test runs.\n- At most 2 process samples of the machine during gate runs, each under 5 minutes.\n- No change to production code, config or the hub's settings.\n",
+      "status": "draft",
+      "created": "2026-11-30T16:52:50Z",
+      "revised": "2026-11-30T16:52:50Z",
+      "profile": "docs"
     }
   ],
   "prime_owner": "neve",
