@@ -2,8 +2,6 @@
 
 `kwinplace-overfull-loose-windows` · Task · bug, desktop, termwindow
 
-Depends on: [`kwinplace-shared-desktop-hubs`](design-kwinplace-shared-desktop-hubs.md)
-
 ## Seen (2026-11-30, Neve, operator)
 
 - Desktop B3 showed three windows tiled 1x3 and two more lym windows loose beside them, not snapped to any zone.
