@@ -1,8 +1,8 @@
-# Full autonomy: a periodic dobby check finds stuck runs, takes in issues and triages bugs
+# Full autonomy: a periodic dobby check finds stuck runs
 
 ## Goal
 
-Under `beam.autonomy: full` no run stalls silently, the hub repository's open issues are taken in without the operator, and new bug notes reach the orch to be started as darn light tasks.
+Under `beam.autonomy: full` no run stalls silently.
 
 The entry is labelled `bug` for GitHub issue #319.
 Observed fault: on 2026-11-30 two Code-Bouncer escalations, `hub-wide-max-runs` attempt-2 (spawned 09:59:41 +01:00) and `landing-batch-gather-window` attempt-1 (spawned 10:19:31 +01:00), each left an arbiter attempt directory holding only `attempt.json` with an empty `strand_guid`, no `prompt.md`, no envelope and no verdict.
@@ -17,9 +17,6 @@ In:
 - The fix of the arbiter spawn failure (D2, D3).
 - New stall kinds in the dobby's existing stall chase: an arbiter left without a driver, a halt with no settling action, idle agents with no recorded wait, a gate or verify past its budget, and a row that overran its usual time (D4 to D9).
 - A run halted at one of its own batten rows, which the chase and the severe post then read as they read a task pair's halt (D5).
-- Intake run by the dobby under `full` through a new intake agent, which the orch's operator-asked intake also uses (D10 to D12, D15).
-- Bug-note triage: the dobby mails the orch new bug notes under `full`, and the orch role under `full` starts them as darn light tasks (D13, D14).
-- The glossary lines D16 gives.
 
 Out:
 
@@ -27,19 +24,18 @@ Out:
   The three existing chase kinds and the severe-halt Slack post stay as they are but for two widenings.
   D5 has them read the halt of a run whose batten status is `blocked`, `failed` or `awaiting` as well as a running run's task pair;
   and under D9's precedence a chase of a new severe kind can cover a later stall of an existing kind at the same key while it stands, as an existing kind's chase can cover a later new stall.
-- Intake or triage under `beam.autonomy: true` or `false`: there the orch runs intake only when the operator asks, now through the intake agent.
+- Automatic intake and triage under full autonomy, which the note `intake-under-full-autonomy` holds (operator, 2026-11-30).
 
 ## Decisions
 
-### D1 — One home: the dobby's stall chase, with intake and triage beside it
+### D1 — One home: the dobby's stall chase
 
 The new stall kinds join the stall chase in `internal/dobbyengine/severe.go`, on the dobby's probe tick, under the levels `true` and `full` as the existing chase runs.
 Each new kind keeps a stall record in the dobby state record as the existing kinds do, so a restarted dobby never repeats a chase or a severe post.
-Intake (D11) and triage (D13) run only under `full`, only in the hub prime's dobby on the prime owner machine, read with the prime's resolved `beam.autonomy`.
 
 Rationale: the operator ruled the mechanism a periodic dobby check in lym code (2026-11-30), and `eba83180a` already holds the chase, its dedup state, its pause handling and its severe ladder;
 a second loop would duplicate all four.
-The operator tied intake and triage to `full`; stall detection serves both autonomy levels because the orch settles every halt under either.
+Stall detection serves both autonomy levels because the orch settles every halt under either.
 
 ### D2 — The arbiter and tackler calls render their prompt before they record the attempt
 
@@ -198,161 +194,6 @@ Rationale: the entry asks that each mail names the run, what is stuck, since whe
 one chase per key keeps one severe post per stall, as the role's rules promise, and a slow kind's chase never silences a stall that can go severe.
 A cover ends with its stall, and a held stall covers nothing after its pause lifts, so no stall stays silent behind a stall nobody is still chased about.
 
-### D10 — An intake agent and the verb that starts it
-
-A new package `internal/intakeagent` (new) starts one intake agent: an interactive strand spawned through shuttle and reed, in the prime's reed session, with a spawned-role name from `internal/agentname`, a prompt rendered from a new stencil, a 30-minute timeout and a report file the agent writes.
-The package keeps an intake record under `.lym`, named through `internal/lymdirs`, holding the strand GUID, start time, report path, starter (the dobby or the verb), the starting orch's strand, the issue numbers of the listing the agent was started on, and whether that listing holds an outsider's issue or comment (D15).
-A new verb, `lym board intake start`, starts the agent under a lock around its check and its spawn, and refuses while the intake record names a live strand, naming it.
-The verb refuses off the prime's owner machine, since the prime's dobby reads the intake record only there;
-the refusal names the owner machine and, as the way forward, asking the prime's orch or the operator there to start it.
-Any orch of the hub may run it: the record keeps the strand of the orch that ran it, and the dobby's own start records the prime's orch.
-
-The agent's parent is the orch the intake record names, which receives its creel questions.
-Its stencil renders the parent and edit directives the way the judges' stencils do, as `PATTERN-stencil-ownership` asks of a spawned role's stencil,
-and the role gets every skill, guard, hook and directive on each engine, as `PATTERN-engine-parity` asks.
-The stencil carries the outcome rules the orch's intake fork follows today in `contracts/orchrole/role-intake.md`: a new note, a fold, a close as noise or a close as already fixed, with the same conditions, writes and one-line-per-issue report.
-It also requires a final completion line, `done`, written after every other report line and every close retry.
-A note the agent splits from a comment records that comment's issue number in its `issues`, as an imported note does (D13, D15).
-The orch's intake on the operator's ask runs that verb instead of its own fork, and `contracts/orchrole/role-intake.md` keeps only the orch's part: list, start, and handle the `failed` lines of the `[dobby intake]` line D12 sends.
-
-Rationale: the operator ruled that the dobby, not the orch, runs intake under `full` and spawns its own agent;
-one agent for both callers keeps the intake rules in one place.
-
-### D11 — The dobby's intake check
-
-Under `full`, the prime's dobby lists open issues as `lym board intake list` does, through `internal/hubissues`, once per `beam.intake_interval_min` (new key, default 30).
-The key is hub-wide, read from the prime's resolved config, and a value below 5 is refused at load, as `beam.halt_chase_min` below 1 is.
-A non-empty list starts the intake agent as the verb does; an empty list, an error or a live agent starts nothing, and an error is logged and retried at the next interval.
-The dobby keeps the time of its last listing in its state record, so a re-exec inside the interval lists nothing.
-It also keeps the set of issue numbers an earlier agent reported as `failed`;
-a listing whose open issues are all in that set starts no agent, and an issue leaves the set once a listing no longer shows it open.
-The dobby starts its agent on the listing less that set, so an issue whose import keeps failing never rides along in a later agent's listing.
-`lym board intake start` reads no such set, so the operator's start takes every open issue, the failed ones included.
-Bound: at most one listing per interval and one intake agent at a time, both only under `full` in the prime's dobby.
-
-Rationale: the listing costs no model call, so the agent is spawned only when there is work, and an issue whose import keeps failing spawns no agent at every interval.
-An imported issue whose close failed is not listed again, since the listing skips every issue a board entry records.
-
-### D12 — The dobby concludes the intake agent and reports it
-
-At every autonomy level, the prime's dobby concludes the agent the intake record names once its strand has ended, read through shuttle, its report ends with the completion line `done`, or its 30-minute timeout has passed:
-it stops the strand through shuttle's stop verb, clears the record, and posts one `[dobby intake]` line to the orch the intake record names, naming the notes filed, the entries folded into, the issues closed and each `failed` line.
-A report without the completion line counts as no report.
-An agent concluded with no report gets a line saying so, naming the agent's start time, so the orch can read the board's intake writes since then, and naming `lym board intake start`;
-the agent may have imported or closed some issues before it stopped, and under `full` the next interval lists the issues still open again.
-
-Rationale: the entry asks for one line naming the notes filed and the issues closed;
-the record lets a re-exec'd dobby conclude an agent an earlier process started, and the orch's operator-asked intake gets its report the same way.
-The completion line keeps a probe tick from stopping an agent that is still writing its report or retrying a close.
-
-### D13 — The dobby mails new bug notes for triage
-
-Under `full`, the prime's dobby finds bug notes, entries of kind note labelled `bug` that are not Sketches, and mails the prime's orch one `[dobby triage]` line listing each new one with its handle, slug, labels and `issues`.
-It takes only a bug note whose `beam.autonomy` resolves to `full` through `dobbyengine.LookupAutonomy` over `hubgeom.TaskSettingChain` of the note's slug, which walks the note's board parents up to the prime;
-every other bug note stays the operator's and is not mailed.
-The dobby keeps a seen set of bug notes in its state record.
-A note is new when it reads as a bug note and is absent from the seen set, so a note labelled `bug` after the set was seeded is new.
-A dobby with no seen set, on a first run or after its state record is lost or the prime owner machine changed, seeds it on its first triage pass with every bug note the board then holds and mails none of them,
-so notes from before then stay the operator's.
-A note is listed apart, as left for the operator, when it carries D15's provenance mark,
-or when an issue it records in its `issues`, or any comment on such an issue, has an author other than the login of githubclient's token.
-The mark is set when the text is written, so a note whose outsider comment was deleted after its import, and one an agent filed under a token-authored issue number, are still left.
-The live authors are read through `hubissues` by the issue number, never from text the note holds.
-A per-issue author read that fails leaves the note owed: it is not mailed, stays out of the seen set and is read again on the next pass.
-One that GitHub answers as not found, as for a deleted or transferred issue, lists the note as left for the operator.
-Beyond the seeded notes, a note enters the seen set only once its send succeeds:
-a note whose beam is not at `full`, and one whose send finds no orch strand, stay out of the set and are read again on the next pass, and each note is mailed as new once.
-The set keeps with each mailed note the issue numbers its `issues` held when mailed, and whether it carried the provenance mark.
-On each triage pass the dobby re-reads every mailed note whose `issues` have gained a number that no mailed note held when mailed, as a fold of a new issue adds;
-it runs the author check above on those added issues, records the grown numbers once the send succeeds, and posts a `[dobby triage]` line listing the note again,
-as left for the operator when an added issue or a comment on it has another author, and for triage otherwise.
-A mailed note that gains the mark, as a merge of a marked note into it gives, is listed again as left for the operator once the send succeeds.
-A merge of unmarked mailed notes into one, as D14's bundle makes, gains no such number and no mark, and lists nothing again.
-
-`internal/hubissues` gains the author of each issue and each comment, which GitHub's REST issue and issue-comment objects carry as `user.login` (docs.github.com, REST API, Issues), and the token's login, from the authenticated-user endpoint `GET /user` (docs.github.com, REST API, Users, "Get the authenticated user").
-Observed 2026-11-30: `gh api user` with the hub's `gh auth` OAuth token returns the authenticated `User` object.
-A triage pass whose login does not read, whatever the token's source, mails nothing and adds nothing to the seen set, and the next probe tick tries again.
-
-Rationale: the intake agent's new bug notes and every run's filed bug notes then reach the orch with no operator step;
-the operator asked for new bug notes to be taken in, and text an outsider wrote, in an issue or a comment, never starts work on autonomy's own word.
-
-### D14 — Under full the orch starts triaged bug notes as darn light tasks
-
-`contracts/orchrole/role-autonomy.md`'s Full autonomy gains a triage rule for a `[dobby triage]` line:
-
-- The orch takes each listed bug note whose fix fits one darn light run.
-- It promotes a note only when each issue in its `issues` is one the latest `[dobby triage]` lines name for that note or for a note merged into it;
-  a note that holds any other issue waits for the line that lists it again.
-- It promotes no note that carries D15's provenance mark, and merges no note a line left for the operator into one it promotes.
-- It bundles notes of the same package into one task: it keeps one, folds the others into it with `lym board merge`, and promotes the kept note.
-- It sets the task's recipe to `darn`, its profile to `light` and its `depends_on` to each running or released task that changes the same package, all before it releases the task, so its parent's dobby starts it only as darn light.
-- A note whose fix needs more than darn light, a Sketch, a feature, a change of scope, or one the line lists as left for the operator stays a note.
-- The orch posts one line to `<shortname>:SLACK` naming the tasks it started and the notes it left, with no `[operator]` prefix.
-
-Bound: the rule lets the orch create tasks only from notes a `[dobby triage]` line lists for triage, only as darn tasks with the profile `light`, and only under `full`.
-Under `true` the orch still files no task beyond a merge task.
-The rule is held by the role text and review; the board's task guard admits the orch, as it does today.
-
-Rationale: the operator ruled that incoming bugs are triaged and fixed automatically under `full`, and named large starts such as raddle splits as the risky step;
-darn light on one bug bounds the work autonomy starts on its own.
-
-### D15 — The board guard bounds the intake agent
-
-The board guard is an allowlist over a write's net change, keyed on the intake agent's spawned role and judged where the write critical section runs the task creation check (`checkTaskCreation` in `internal/boardengine/board.go`).
-From a strand of that role only these net changes pass:
-an upsert of a new note that records in its `issues` an issue of the listing the intake record keeps;
-an upsert that adds labels to an existing entry and changes nothing else but the provenance mark below;
-and a `lym board intake import` of a listed issue, as a new note or as a fold into an existing note.
-Every other change is refused whatever verb made it, among them a task creation, a promotion, a release, a body edit of an existing entry, any `run_settings`, `profile` or `depends_on` write, a status change, a removal, a rename, a prune and a merge.
-A creation or promotion refusal names `"kind":"note"` as the way forward; a release refusal names leaving the release to the orch or the operator.
-An import whose `into` names an entry of kind task or project is refused naming a new note as the way forward, and an import of an issue outside the listing is refused naming that listing.
-An upsert the allowlist refuses names `lym board intake import` or a new note as the way forward;
-a status change, a removal, a rename, a prune or a merge names leaving the change to the orch or the operator through a creel question to the agent's parent.
-Writes through `writePushed` in `internal/boardengine/board.go`, the landing's done mark and the `ahead_of` write, skip that point;
-no board verb reaches them today, and a verb that comes to reach them takes the same refusal.
-`lym board intake close` from that strand refuses an issue outside the listing the intake record keeps, naming that listing.
-The run-agent check `IsRunAgentSession` and its other callers stay as they are.
-
-Code also marks an entry's provenance when its text is written, in a new board field, `outsider_text`, which no verb clears.
-A `lym board intake import`, by any caller, marks the entry it creates or folds into when the issue or a comment it carries has an author other than the login of githubclient's token, or an author that does not read.
-The intake record notes, when the agent starts, whether any issue or comment of its listing has such an author;
-when it does, every write from the intake strand marks the entry it changes.
-`lym board intake list` run from the intake strand prints only the recorded listing.
-A `lym board merge` carries the mark: the kept entry is marked when any entry merged into it was.
-The mark is permanent on purpose: a marked note leaves autonomous triage for good, and the operator promotes it by hand once they have vetted it.
-
-Bound: the guard trusts the strand name its caller passes (`internal/boardengine/doc.go`, "Run agents file notes, never tasks"),
-so it bounds an agent steered through lym's verbs, not a process that forges its name.
-So every note the agent files names an issue of its listing, and a note whose text may have come from an outsider is marked whichever issue it names.
-The intake stencil turns a fold refused because its entry is a task or a project into a new note, as it does a fold refused because its entry is run-held.
-Its creel mail and its file edits stay bounded by its stencil's text alone, which sends its questions to its parent and edits no file.
-
-Rationale: the intake strand's name carries no slug, so the guard as it stands would let it create, promote or release a task;
-and since an outsider's issue text now reaches an agent started with no operator step, each board write that text could steer is refused by code, not prompt text.
-An allowlist refuses a verb the guard never named, and a mark written with the text outlives a comment its author deletes and an issue number the agent chose.
-
-### D16 — The glossary names the intake agent and who makes a task
-
-`internal/heddleengine/glossary.md` gains the line:
-**intake agent**: the agent the dobby, or the orch on the operator's ask, starts to take the hub repository's open issues onto the board as notes or folds, or close them. Never: intake fork.
-
-Its `task` line becomes:
-**task**: an entry a run works; only the operator makes or promotes one, or the orch under full autonomy from a bug note the dobby's triage lists. Never: card, job.
-
-Rationale: the intake agent is a new term, and D14 changes who may make a task.
-
-### Added after Discussion (parent, 2026-11-30): Intake folds never reach a task
-
-Decision: D15 adds: the board guard, keyed on the intake role, refuses from the intake strand a lym board intake import whose into names an entry of kind task, naming a new note as the way forward, and refuses an import of an issue outside the listing the intake record keeps, naming that listing. D13 adds: the dobby keeps with each mailed note the issue numbers it held when mailed, and a triage pass that finds a mailed note carrying a newer issue rechecks that issue's author before the orch acts on the note.
-
-Rationale: Round 2 BLOCKING d15-intake-fold-carries-outsider-text: under full an outsider's issue can be folded into a released task or a mailed bug note with no operator step. The narrower reading closes the fold path rather than widening what intake does.
-
-### Added after Discussion (parent, 2026-11-30): Automatic intake leaves this task
-
-Decision: This task builds no automatic intake and no automatic triage of issue-born notes: dobby neither spawns an intake agent nor starts tasks from imported issues. Intake stays on the operator's word. The stuck-run chase and the arbiter spawn fix stay in scope. Intake under full autonomy is designed later in its own note.
-
-Rationale: Operator, 2026-11-30, in chat with the orch: chose to take automatic intake out of this task and design intake under full autonomy later, after three Discussion rounds kept finding defects on the path from outsider issue text to a started task or unattended board write (d13-provenance-rebuilt-from-issue-numbers).
-
 ## Constraints
 
 - Root cause of issue #319 (bug): the arbiter call ran inside a long-lived run driver whose binary predated `bc7ba275d` (landed 09:55 +01:00), which changed `loom-template-arbiter` and `bouncer-fragment-decision`.
@@ -366,10 +207,7 @@ Rationale: Operator, 2026-11-30, in chat with the orch: chose to take automatic 
   This task adds kinds and D9's precedence, under which a chase of a severe kind covers every later stall at its key and a chase of a slow kind covers only slow ones, each only while its stall stands and no lifted pause holds it;
   it also has them read a batten run's own halt (D5), and changes nothing else in those three.
 - `PATTERN-daemon-wakeups`: every new check runs on the dobby's existing probe tick or its own interval inside the loop; no new loop or ticker.
-- `PATTERN-github-auth`: the dobby reaches GitHub only through `internal/hubissues`, which authenticates through `internal/githubclient`; the intake agent closes issues only through `lym board intake`.
-- Darn's default profile is `light` (`lym board profiles`, 2026-11-30: `"defaults":{"darn":"light",…}`).
 - The timing report groups a recipe's rows into phases (`internal/reportengine/timingspans.go`) and medians each phase's per-run seconds over landed runs with machine sleep removed (`reportengine.ComputeTiming`, whose `TimingReport.Phases` holds one `reportengine.PhaseMedian` per phase); it has no per-row median.
-- `hubissues` records no issue or comment author today (`internal/hubissues/hubissues.go`).
 - The drive's hand-back writes the driver park marker after every hand-back but a friction-failed done (`internal/sheddriver/drivehandback.go`, `handBackRun`), and the plan-ahead record's `parked` mark is written only by the `Ahead-Await` and `Dependency-Await` rows (`internal/loomshed/dependencyawait.go`).
 
 ## Auto-mode assumptions
@@ -379,9 +217,6 @@ Rationale: Operator, 2026-11-30, in chat with the orch: chose to take automatic 
 - D7: the gate-hold chase replaces the notice for a run whose autonomy is on.
 - D8: the row bound comes from phase medians over a 30-day window, with constants rather than config keys.
 - D9: idle and overrun stalls are chased but never posted as severe, and their chase covers no stall of a severe kind.
-- D10: the orch's operator-asked intake moves onto the intake agent too, and any orch of the hub may start it.
-- D11: the intake interval's default, and a value below the floor refused at load.
-- D13: triage takes only bug notes absent from its seen set, which a first pass seeds with every bug note then on the board, under a beam at `full`, and leaves to the operator notes carrying an outsider's issue or comment or D15's provenance mark.
 
 ## Open risks
 
@@ -430,42 +265,8 @@ None.
   a D7 chase at a row, a question covered under it, a pause and its lift with the gate hold still standing, after which the question is chased and, under `full`, posted as severe;
   and a new kind's chase measured on awake time across a recorded sleep.
   Review: each chase line names the run, what is stuck, since when and the orch's action D9 gives its kind, and `contracts/orchrole/role-autonomy.md`'s Chases section names each new kind with that action.
-- D10: a tier2 test starts the intake agent through `lym board intake start` against a stand-in engine, checks the intake record names its strand and the starting orch, and checks that a second start while it is live is refused naming the live strand;
-  a further case checks that the verb refuses off the prime's owner machine, naming that machine and asking the prime's orch or the operator there to start it.
-  The intake agent's seat joins the production seat tables that `internal/shuttleparity`'s tier0 parity tests prepare on both engines, so its launch manifests are compared.
-  Review: the intake stencil carries every outcome rule `contracts/orchrole/role-intake.md` gave the fork, renders the parent and edit directives and requires the completion line, and that file keeps only the orch's part.
-- D11: a tier0 test checks that under `full` a non-empty listing starts one intake agent, that an empty listing, a listing error, a live agent, the level `true` and a dobby other than the prime's start none, that the listing runs at most once per interval, also across a dobby re-exec, and that a listing whose open issues all failed before starts no agent.
-  A tier0 config test in `internal/dobbyengine` checks the default of 30 and that a value below 5 is refused at load.
-- D12: a tier0 test checks that the dobby concludes an agent the intake record names once its report ends with the completion line, stops its strand and posts the `[dobby intake]` line with a note, a fold, a close and a `failed` line to the orch the record names;
-  that a report without the completion line on a live strand is not concluded;
-  that it does so for an agent the verb started under the level `true`;
-  that a restarted dobby concludes an agent an earlier process started;
-  and that an agent past its timeout with no report gets the no-report line naming its start time.
-- D13: a tier0 test checks that a bug note absent from the seen set is mailed once, and a Sketch and a note of another type are not,
-  that a dobby with no seen set mails none of the bug notes on the board at its first pass, and a note labelled `bug` after that pass is mailed,
-  that a note from an issue by another author, a note whose issue is token-authored but carries an outsider's comment, and a note split from such a comment are listed as left for the operator,
-  that a note filed under a token-authored issue number by an agent whose listing holds an outsider's issue, a note whose outsider comment was deleted after its import, and a note merged with a left one are left for the operator,
-  that a note whose per-issue author read fails is not mailed and stays owed, while one whose issue reads as not found is left for the operator,
-  that a mailed note that later gains an outsider's issue is listed again as left for the operator, and that a merge of two unmarked mailed notes lists nothing again,
-  that a bug note under a beam at `true` is not mailed and is mailed once its beam reads `full`, that a send finding no orch strand leaves the note owed, that a pass whose token login does not read mails nothing and adds nothing to the seen set,
-  and that a restarted dobby does not mail a note again.
-- D14: Review: `contracts/orchrole/role-autonomy.md`'s Full autonomy states the triage rule with its bundle, chain, recipe-and-profile-before-release and left-for-the-operator cases, and promotes a note only when each of its `issues` is one the latest `[dobby triage]` lines name for it or for a note merged into it;
-  it promotes no marked note and merges no note left for the operator into one it promotes;
-  the `true` rules still let the orch file no task beyond a merge task.
-- D15: a tier0 test in `internal/boardengine` checks that the task guard refuses a creation, a promotion and a release from the intake role's strand name, each naming its way forward, and still admits the orch's;
-  that from the intake role's strand an upsert of a new note recording a listed issue, a labels-only addition to an existing entry and an import of a listed issue as a new note or a fold into a note pass,
-  while a new note recording no listed issue, a body edit of an existing entry, a `run_settings`, `profile` or `depends_on` write, a merge, a remove, a set-status, a set-deps and a rename are refused naming `lym board intake`;
-  that from that strand `lym board intake close` refuses an issue outside the recorded listing,
-  and `lym board intake import` refuses a fold into a task or into a project, naming a new note, and an issue outside the recorded listing, naming that listing;
-  that an import by any caller marks its entry when the issue or a carried comment has an author other than the token's login or an author that does not read;
-  that from the intake strand of a listing holding such an author a new note and a labels addition mark their entry;
-  that a merge marks the kept entry when a merged one was marked;
-  and that `lym board intake list` from the intake strand prints only the recorded listing.
-- D16: Review: `internal/heddleengine/glossary.md` holds the intake agent line and the changed task line D16 gives.
 
 ## Notes for the plan writer
 
 - The stall chase's entry and per-run work sit in `internal/dobbyengine/severe.go`; its deps are wired in `internal/beamcli/dobbydeps.go`.
-- The judges' spawn seam in `internal/sheddriver/agentshuttle.go` is the precedent D10's spawn can follow.
-- `lym board merge` folds entries in one atomic write, which D14's bundle uses.
 - D4's and D5's live-arbiter check needs a shuttle lookup of a run's strands by role, which shuttle has no form of today; read how `internal/shuttleengine` records a strand's run and role before adding it.
