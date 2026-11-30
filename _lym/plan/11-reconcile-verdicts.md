@@ -1,37 +1,37 @@
 # Card 11 — reconcile-verdicts
 
 **Create:**
-- `plan:internal/fabriccore#WarpBindingFacts` -> `type WarpBindingFacts struct`
-- `plan:internal/fabriccore#WarpBindingVerdict` -> `func WarpBindingVerdict(facts WarpBindingFacts) (fabriclayout.WarpBindingOutcome, string)`
-- `plan:internal/fabriccore#StaleJunctions` -> `func StaleJunctions(desired, onDisk []string) []string`
-- `plan:internal/fabriccore#AfterStaleRemoval` -> `func AfterStaleRemoval(action fabriclayout.ReconcileAction, removed []string) (fabriclayout.ReconcileAction, string)`
-- `plan:internal/fabriccore#ReconcileRepairsWiring` -> `func ReconcileRepairsWiring(weftExisted bool, action fabriclayout.ReconcileAction, pairError string) bool`
-- `plan:internal/fabriccore#VanishedPair` -> `func VanishedPair(pr fabriclayout.ReconcilePairResult) fabriclayout.ReconcilePairResult`
-- `plan:internal/fabriccore#ReconcilePairFacts` -> `type ReconcilePairFacts struct`
-- `plan:internal/fabriccore#ReconcileSweepFacts` -> `type ReconcileSweepFacts struct`
-- `plan:internal/fabriccore#FieldSweepWorktrees` -> `const FieldSweepWorktrees Field = "sweep_worktrees"`
-- `plan:internal/fabriccore#FieldSweepPair` -> `const FieldSweepPair Field = "sweep_pair"`
-- `plan:internal/fabriccore#FieldSweepVanished` -> `const FieldSweepVanished Field = "sweep_vanished"`
-- `plan:internal/fabriccore#FieldSweepRaw` -> `const FieldSweepRaw Field = "sweep_raw"`
-- `plan:internal/fabriccore#FieldSweepMarker` -> `const FieldSweepMarker Field = "sweep_marker"`
-- `plan:internal/fabriccore#FieldSweepTreeAnchor` -> `const FieldSweepTreeAnchor Field = "sweep_tree_anchor"`
-- `plan:internal/fabriccore#FieldSweepJunctions` -> `const FieldSweepJunctions Field = "sweep_junctions"`
-- `plan:internal/fabriccore#FieldWarpBinding` -> `const FieldWarpBinding Field = "warp_binding"`
-- `plan:internal/fabriccore#ActionWeftBranchResolve` -> `const ActionWeftBranchResolve ActionKind = "weft_branch_resolve"`
-- `plan:internal/fabriccore#ActionWorktreePrune` -> `const ActionWorktreePrune ActionKind = "worktree_prune"`
-- `plan:internal/fabriccore#ActionDormantWeftCreate` -> `const ActionDormantWeftCreate ActionKind = "dormant_weft_create"`
-- `plan:internal/fabriccore#ActionLockDirRestore` -> `const ActionLockDirRestore ActionKind = "lock_dir_restore"`
-- `plan:internal/fabriccore#ActionAnchorMarkerCommit` -> `const ActionAnchorMarkerCommit ActionKind = "anchor_marker_commit"`
-- `plan:internal/fabriccore#ActionPairPushSpawn` -> `const ActionPairPushSpawn ActionKind = "pair_push_spawn"`
-- `plan:internal/fabriccore#ActionJunctionWire` -> `const ActionJunctionWire ActionKind = "junction_wire"`
-- `plan:internal/fabriccore#ActionScratchLink` -> `const ActionScratchLink ActionKind = "scratch_link"`
-- `plan:internal/fabriccore#ActionJunctionRemove` -> `const ActionJunctionRemove ActionKind = "junction_remove"`
-- `plan:internal/fabriccore#ReconcileSweepRule` -> `func ReconcileSweepRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#ReconcileSweepVerdict` -> `func ReconcileSweepVerdict(snapshot Snapshot) fabriclayout.ReconcileResult`
-- `plan:internal/fabriccore_test#TestReconcileVerdicts` -> `func TestReconcileVerdicts(t *testing.T)`
-- `plan:internal/fabriccore_test#TestReconcileSweepFlow` -> `func TestReconcileSweepFlow(t *testing.T)`
-- `plan:internal/fabricengine#Topology.runReconcile` -> `func (t *Topology) runReconcile(rec *Mutations, l *lymcwd.Location) (fabriccore.Snapshot, fabriclayout.ReconcileResult, error)`
-- `plan:internal/fabricengine#ReconcileSnapshotForTest` -> `func ReconcileSnapshotForTest(t *Topology, l *lymcwd.Location) (fabriccore.Snapshot, fabriclayout.ReconcileResult, error)`
+- `internal/fabriccore#WarpBindingFacts`
+- `internal/fabriccore#WarpBindingVerdict`
+- `internal/fabriccore#StaleJunctions`
+- `internal/fabriccore#AfterStaleRemoval`
+- `internal/fabriccore#ReconcileRepairsWiring`
+- `internal/fabriccore#VanishedPair`
+- `internal/fabriccore#ReconcilePairFacts`
+- `internal/fabriccore#ReconcileSweepFacts`
+- `internal/fabriccore#FieldSweepWorktrees`
+- `internal/fabriccore#FieldSweepPair`
+- `internal/fabriccore#FieldSweepVanished`
+- `internal/fabriccore#FieldSweepRaw`
+- `internal/fabriccore#FieldSweepMarker`
+- `internal/fabriccore#FieldSweepTreeAnchor`
+- `internal/fabriccore#FieldSweepJunctions`
+- `internal/fabriccore#FieldWarpBinding`
+- `internal/fabriccore#ActionWeftBranchResolve`
+- `internal/fabriccore#ActionWorktreePrune`
+- `internal/fabriccore#ActionDormantWeftCreate`
+- `internal/fabriccore#ActionLockDirRestore`
+- `internal/fabriccore#ActionAnchorMarkerCommit`
+- `internal/fabriccore#ActionPairPushSpawn`
+- `internal/fabriccore#ActionJunctionWire`
+- `internal/fabriccore#ActionScratchLink`
+- `internal/fabriccore#ActionJunctionRemove`
+- `internal/fabriccore#ReconcileSweepRule`
+- `internal/fabriccore#ReconcileSweepVerdict`
+- `internal/fabriccore_test#TestReconcileVerdicts`
+- `internal/fabriccore_test#TestReconcileSweepFlow`
+- `internal/fabricengine#Topology.runReconcile`
+- `internal/fabricengine#ReconcileSnapshotForTest`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`
