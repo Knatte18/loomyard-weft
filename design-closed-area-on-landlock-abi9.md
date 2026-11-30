@@ -1,6 +1,6 @@
 # Rewrite the closed area records for Landlock ABI 9
 
-`closed-area-on-landlock-abi9` · Task · enhancement, docs · starting · Seed-Child
+`closed-area-on-landlock-abi9` · Task · enhancement, docs · running · Discussion-Write
 
 ## Operator decision (2026-11-30)
 
