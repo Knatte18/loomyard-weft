@@ -15,11 +15,13 @@
      parent_directive is an optional marker, rendered by internal/parentdirective.
      twill_directive is an optional marker, rendered by internal/twilldirective through internal/loomengine;
      it sits on the line that would otherwise be blank, so an empty value leaves the blank line and the prompt's bytes unchanged.
+     ahead_snapshots is an optional marker on such a line too.
+     internal/loomengine's PlanTable fills it from loom-fragment-plan-ahead while the run plans ahead of unlanded dependencies.
      edit_directive is a required marker, rendered unconditionally by internal/editdirective.
      self_check is a required marker, the body of Step 5, filled by internal/loomengine's PlanTable.
      It carries the fragment that has the writer run the validator or, when the row's gate has a cold fixer, the one that has it run none.
-     The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.yaml's subagent_model.
-lym-stencil: sha256=0798d16c223bf93663bf42a3f446a324e874b672977c3c082b86968cc9da4f37 build=40c66912c08839dc8d46483f325e6474c3062a7d time=2026-11-17T14:20:00Z -->
+     The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.subagent_model.
+lym-stencil: sha256=8e3b0d78cef997105b06ef3c4b65b96cb69695a204e266bd353c13004ddcde47 build=fa25d8ab7c1a3ed116e19ea41ed5be9d38fcf565 time=2026-11-30T12:43:50Z -->
 
 # Plan — read the decision record, write a plan-format flat-card plan
 
@@ -39,7 +41,7 @@ If the file is missing or empty, STOP and report that rather than inventing scop
 Then read `{{.relevant_path}}` if it exists.
 It lists the files and members the Discussion read and found relevant, as a head start for Step 2: it never adds scope, and `{{.specs_dir}}/loom/loom-discussion-spec.md` defines its format.
 A missing list is not an error; explore as Step 2 says.
-
+{{.ahead_snapshots}}
 An entry between `<!-- lym:carry-over … -->` marker lines in `## Open risks` lists review findings the closing round's fixer fixed or disputed, unseen by a fresh reviewer; the entry's fixer report says which.
 Check each one against the code while you explore, and never plan an entry as scope.
 

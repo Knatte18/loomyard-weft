@@ -4,7 +4,7 @@
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills.
      ReadRubric fills gate_tiers from the hub's gate.yaml tiers and gate lists, or with none.
      internal/stencil's StripLeadingComment removes this leading comment before either consumer sees it.
-lym-stencil: sha256=d0129d9ac54413ba14b86867d5b104ee356281791863ae73035959ba29fb65e7 build=1ae03e17f62aa83fbd81bfa9dbadabad3645366e time=2026-11-28T11:31:35Z -->
+lym-stencil: sha256=21722092073b9d76a163800f1a7dd958ed51c0af84bf400f160b32a503dc4c4c build=fa25d8ab7c1a3ed116e19ea41ed5be9d38fcf565 time=2026-11-30T12:43:50Z -->
 
 # Plan-Review rubric
 
@@ -110,6 +110,10 @@ Do not flag any of the following as a finding:
   it licenses a card's scope unless it overturns a Decision of the decision record, and a card carrying a finding that overturns a Decision with no `Added after Discussion` entry recording it is a finding.
   The live generation's round is, among `_lym/loom/rework/round-<N>/` directories, the highest `N` whose `record.json` carries a `class` and whose `first_card` equals the `first_card` in `_lym/plan/00-overview.md`'s frontmatter (absent means `1`).
   With no such round (generation 0, or a fresh Plan-Write plan after an operator `goto Plan-Write`), the decision record alone is the answer key.
+  While `_lym/loom/plan-ahead.json` exists and does not record `merged: true`,
+  each directory under `_lym/loom/ahead/` is the snapshot of a dependency the run plans ahead of.
+  A snapshot's decision record and plan are context, never the answer key, and they license no card's scope.
+  A card naming what a snapshot plan creates by its plain glyph or path is no finding for naming what the tree lacks.
   The round's `prior-generation/` archive is context only, and a finding raised against anything inside it is never legitimate.
 - **A card that carries a research step.**
   A card that leaves a fact the design depends on to be found out while it runs, or carries a rule to halt when its work discovers such a fact, is a finding.
