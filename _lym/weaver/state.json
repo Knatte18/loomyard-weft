@@ -1,14 +1,14 @@
 {
   "runGuid": "f1a806d193493969ed5c6c9d8b03e0cf",
   "planRecordsCommit": "d450d40fbe492eba7dda15b1eb13a092befc71e3",
-  "planFingerprint": "257f308342223478e38e40285d5ef1ce8224b4c5bd6d4e8eada808d71ceb520a",
+  "planFingerprint": "8433c7d336c9baf7cdaae73abfff1fd2754baf32666aa9ed4f79b6973cd0efee",
   "planFileHashes": {
     "00-overview.md": "f9c6cb1e647efb24d5db9103eaabdbc1bd5b2aca6302de029ea7632896077d2c",
     "01-farmwire-run-protocol.md": "129b7fb5417fc1478dcc936f248fb9eab1f0ec3cf91010718d9c486b577ec247",
     "02-gitrepo-tree-stream.md": "7d1d8cf62794802fca7f32c7101296b9b0f6d7f4159f89dd492d25f4d2a6c586",
     "03-buildvcs-stamp.md": "605a7a9e5651c16b6664435dfbfb8d74f411728dab768dda8761d7c2042bc654",
     "04-gaterun-attempt.md": "dc2acac05a8d9692b477e0b3327284df1944e0db3d99b22a82cb12530c5fe2b7",
-    "05-farmserve-ram-root.md": "311a99f68dd5292c5459c460b2e3296be315c80899d096103d682c96ab52a2e9",
+    "05-farmserve-ram-root.md": "63a09429304288a98e5e1c085f79899e99643ee106663d2a050c8cb60a22a508",
     "06-lymfarm-runner-mode.md": "7fb56ce3265f00f2f5fdb5c873774a05e46838253ee9117fbdcfc5c0b245a085",
     "07-farmserve-runs.md": "9a543fe614853d8f22227c0a389d9cec10e182e52ea5ac7053eba6bd8026b28d",
     "08-farmlisten-run-relay.md": "b4a5f46d5fde88db14066f04c4c078a6c7920659e883acbf9381e072e5a6fe80",
@@ -509,6 +509,35 @@
       "cardShas": [
         "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7"
       ]
+    },
+    "5": {
+      "slug": "farmserve-ram-root",
+      "cards": [
+        "05-farmserve-ram-root"
+      ],
+      "cardHashes": {
+        "05-farmserve-ram-root": "63a09429304288a98e5e1c085f79899e99643ee106663d2a050c8cb60a22a508"
+      },
+      "startSha": "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T19:09:01Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-farmserve-ram-root",
+        "status": "done",
+        "head_sha": "3156742d6faf92cdf26bbe9425f852efcb68e207",
+        "deviations": [
+          "cmd/lymfarm/main.go",
+          "internal/farmserve/ramroot.go",
+          "internal/farmserve/ramroot_linux.go",
+          "internal/farmserve/ramroot_other.go",
+          "internal/farmserve/serve.go"
+        ]
+      },
+      "cardShas": [
+        "3156742d6faf92cdf26bbe9425f852efcb68e207"
+      ]
     }
   },
   "attempts": [
@@ -531,11 +560,22 @@
       "strandName": "ly:farm-tier-run:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T19:02:03Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/weaver/reports/05-farmserve-ram-root-a1.yaml",
+      "strandGuid": "a80daca55e7cd1aaab4a5c9970eb4139",
+      "strandName": "ly:farm-tier-run:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T19:09:01Z"
     }
   ],
   "batchEnds": {
     "1": "c17a0bb512cdec9a502258e953be9b1e683fb7a9",
-    "2": "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7"
+    "2": "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7",
+    "5": "3156742d6faf92cdf26bbe9425f852efcb68e207"
   },
-  "lastEnd": "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7"
+  "lastEnd": "3156742d6faf92cdf26bbe9425f852efcb68e207"
 }

@@ -33,3 +33,20 @@ Reads:
 - `internal/buildvcs/buildvcs.go`: Identity, Running, StampFlags
 - `internal/gatecli/tierrun.go` lines 564-675: runInvocations, the local attempt's prebuild, guards and command loop
 - `internal/farmwire/runmessages.go`: RunRequest, TierCommand, GuardKill, RunResult
+
+## Batch 05-farmserve-ram-root, attempt 1
+
+farmserve.Run calls prepareRAMRoot (serve.go), which mounts and sweeps but drops the *ramRoot:
+the scheduler must change it to keep the root, and treat a nil root (empty Options.RAMRoot or a failed mount) as no root.
+newRun, freeMB and runDir.remove have no production caller yet; runDir holds only `path`, so join the lymdirs.FarmRun*Name children on it.
+cmd/lymfarm now parses `serve [-test-root dir [-test-size size]]` with its own FlagSet after the mode word.
+A tier1 test runs several servers by starting bash through lymbin.StartFarm (see ramroot_integration_linux_test.go);
+StartFarm sets no stdout, so a script writes to stderr, and its cleanup skips a command already waited on, so the script traps its own jobs.
+The card gate is tier0; run farm tests with `lym gate test --tier 1 ./internal/farmserve ./internal/farmlisten`.
+
+Reads:
+- `internal/farmserve/serve.go` lines 33-148: Options, Run (lock, RAM root, pid file, pairings, dial loops) and prepareRAMRoot
+- `internal/farmserve/ramroot.go`: ramRoot, openRAMRoot, sweep, runDir, newRun, remove
+- `internal/farmserve/ramroot_linux.go`: mountTmpfs and ramRoot.freeMB
+- `internal/lymdirs/dirs.go` lines 150-235: the Farm directory, file and size constants
+- `internal/testkit/lymbin/farm_linux.go`: StartFarm and its namespace and ambient capability setup

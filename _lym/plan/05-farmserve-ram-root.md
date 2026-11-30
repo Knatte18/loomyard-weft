@@ -1,21 +1,21 @@
 # Card 5 — farmserve-ram-root
 
 **Create:**
-- `plan:internal/lymdirs#FarmRAMRootSize` -> `const FarmRAMRootSize = "16g"`
-- `plan:internal/lymdirs#FarmRunTreeName` -> `const FarmRunTreeName = "tree"`
-- `plan:internal/lymdirs#FarmRunPoolName` -> `const FarmRunPoolName = "pool"`
-- `plan:internal/lymdirs#FarmRunHomeName` -> `const FarmRunHomeName = "home"`
-- `plan:internal/lymdirs#FarmRunTmpName` -> `const FarmRunTmpName = "tmp"`
-- `plan:internal/lymdirs#FarmPrebuiltDirName` -> `const FarmPrebuiltDirName = "prebuilt"`
-- `plan:internal/lymdirs#FarmGoCacheDirName` -> `const FarmGoCacheDirName = "gocache"`
-- `plan:internal/lymdirs#FarmGoModCacheDirName` -> `const FarmGoModCacheDirName = "gomodcache"`
-- `plan:internal/farmserve#ramRoot` -> `type ramRoot struct`
-- `plan:internal/farmserve#openRAMRoot` -> `func openRAMRoot(dir, size string) (*ramRoot, error)`
-- `plan:internal/farmserve#ramRoot.sweep` -> `func (r *ramRoot) sweep() error`
-- `plan:internal/farmserve#ramRoot.freeMB` -> `func (r *ramRoot) freeMB() (int64, error)`
-- `plan:internal/farmserve#runDir` -> `type runDir struct`
-- `plan:internal/farmserve#ramRoot.newRun` -> `func (r *ramRoot) newRun() (runDir, error)`
-- `plan:internal/farmserve#runDir.remove` -> `func (d runDir) remove() error`
+- `internal/lymdirs#FarmRAMRootSize`
+- `internal/lymdirs#FarmRunTreeName`
+- `internal/lymdirs#FarmRunPoolName`
+- `internal/lymdirs#FarmRunHomeName`
+- `internal/lymdirs#FarmRunTmpName`
+- `internal/lymdirs#FarmPrebuiltDirName`
+- `internal/lymdirs#FarmGoCacheDirName`
+- `internal/lymdirs#FarmGoModCacheDirName`
+- `internal/farmserve#ramRoot`
+- `internal/farmserve#openRAMRoot`
+- `internal/farmserve#ramRoot.sweep`
+- `internal/farmserve#ramRoot.freeMB`
+- `internal/farmserve#runDir`
+- `internal/farmserve#ramRoot.newRun`
+- `internal/farmserve#runDir.remove`
 - `internal/farmserve/ramroot_integration_linux_test.go`
 
 **Edit:**
