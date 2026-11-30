@@ -1,6 +1,6 @@
 # lym config beam refuses autonomy=unattended: a loader decodes it as bool
 
-`config-beam-refuses-unattended` · Task · bug, config, dobby · running · Code-Burler-Review
+`config-beam-refuses-unattended` · Task · bug, config, dobby · running · Code-Burler-Fix
 
 ## Seen (2026-11-29, Neve, lym deployed from main 25108256e)
 
