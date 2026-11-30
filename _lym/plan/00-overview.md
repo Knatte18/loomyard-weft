@@ -47,7 +47,7 @@ The run files the board note for the Septim trial.
 - **Decision:** The farm lease and chooser, the per-run 8 MiB buffer, the runner, the run user and uid drop, `--probe`, the bootstrap fetch, the kept previous binary and the handoff to a running server are later parts'.
   The start script in this part writes nothing but the pairing it holds and execs the installed server; a start that finds the server's lock held exits naming the running server's pid and the command that stops it.
   With no root step in this part, the server needs no non-root test option yet;
-  every test still starts a server, directly or through the start script, in an unprivileged user and mount namespace through `internal/testkit/farmkit`, as the Constraints ask.
+  every test still starts a server, directly or through the start script, in an unprivileged user and mount namespace through `internal/testkit/lymbin`'s `StartFarm`, as the Constraints ask.
 - **Rationale:** The decision record's Takes line builds these clauses of D1, D2, D3 and D6 here and leaves the rest of D4 and D7 to D11 to farm-tier-run and farm-pair-bootstrap.
 - **Applies to:** cards 11, 12, 13, 15 and 16
 
@@ -58,10 +58,11 @@ The run files the board note for the Septim trial.
 - **Rationale:** The Constraints have a test run the start script without the `wsl` prefix against a directory the test names, and the server takes its lock before it reads the pairing, so the directory cannot come from the pairing.
 - **Applies to:** cards 11, 12, 13, 15 and 16
 
-### Decision: a lost connection redials at once
+### Decision: a lost connection redials within a second
 
-- **Decision:** The server redials as soon as a connection ends; only a pass over every candidate that connects to none waits the 1 s to 30 s backoff.
-- **Rationale:** A caller restart is reached without waiting, and D3's reconnect test waits out no production duration.
+- **Decision:** The server redials after a lost connection at once when 1 s has passed since the previous dial's start, and otherwise once it has;
+  only a pass over every candidate that connects to none waits the 1 s to 30 s backoff.
+- **Rationale:** A caller restart is reached within a second, a connection that ends right after its handshake never spins the dial loop faster than once a second (`PATTERN-daemon-wakeups`), and D3's reconnect test waits out no backoff.
 - **Applies to:** cards 11 and 13
 
 ## Rename mechanic
@@ -78,3 +79,4 @@ The run files the board note for the Septim trial.
 ## PATTERN changes
 
 - `PATTERN-cli-cobra` — changes: Adding or wiring a CLI module: a cobra subtree under one root in `cmd/lym/main.go`; standalone wiring only through `internal/cliwire`; the farm server `cmd/lymfarm` (new) is the one other program. (test)
+- `PATTERN-test-isolation` — changes: lymbin's os/exec exemption covers the go build of ./cmd/lym and ./cmd/lymfarm, and starting a built lymfarm or its start script in an unprivileged user and mount namespace, ended at cleanup.

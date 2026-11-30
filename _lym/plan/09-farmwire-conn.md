@@ -54,6 +54,7 @@ a peer that sends nothing ends the handshake once the injected silence passes.
 a frame whose MAC byte is flipped in transit returns `ErrBadMAC` and the connection is closed;
 a replayed frame is refused;
 a body over 64 KiB is refused by `Send`;
+an `UpdateChunk` of `MaxChunkBytes` with the largest offset and the last flag, JSON-encoded, is a body under `MaxFrameBytes` that `Send` accepts;
 a raw header the test writes to the pipe announcing 64 KiB plus one is refused by `Receive`, which closes;
 under short injected timing a silent peer ends the connection and a quiet sender emits a heartbeat the peer consumes.
 `TestMux` rows: two run ids' frames reach their own deliveries, a control frame reaches `control`, and a run frame of an unregistered run id reaches `control`.

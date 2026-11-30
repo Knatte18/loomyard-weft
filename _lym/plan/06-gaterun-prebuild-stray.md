@@ -30,7 +30,7 @@ Run `git mv` on the three files first.
 The store helpers move unexported, and `TestStorePrebuilt` moves with `prebuild_test.go`.
 `needsPrebuiltLym`, `invocationsUseLymBinary` and `isDirectoryTarget` read `gatecli`'s `tierRun` and `invocation`, so they stay in `gatecli`: cut them out of the moved file into `tierrun.go`, and cut `TestInvocationsUseLymBinary` into `tierrun_test.go`, before the package clause changes.
 `buildRoot` stays in `gatecli` the same way.
-`untrackedWorktreeFiles` becomes `UntrackedFiles`, and `strayFilesLine` keeps its text inside `StrayLine`.
+`untrackedWorktreeFiles` becomes `UntrackedFiles`, and `strayFilesLine` moves unexported with its text unchanged and renders the line `StrayLine` returns.
 `StrayLine` lists the untracked, non-ignored files under root after a run and returns the line naming those `before` lacks, or "" when there are none or git cannot list the files.
 `checkStrayFiles`, which reads `gatecli`'s `tierResult` and `testRequest`, is folded into `runTierChecked`: it calls `StrayLine` and, for a non-empty line, does what `checkStrayFiles` did, the log, stderr, causes, `strayLine` and the exit code.
 `untrackedBeforeRun` stays in `gatecli`, cut into `tierrun.go`, and calls `UntrackedFiles`;
@@ -39,7 +39,9 @@ The store helpers move unexported, and `TestStorePrebuilt` moves with `prebuild_
 Every line keeps its text, so `strayfiles_integration_test.go`'s assertions through `runTier` and `TestRunGreenAwareFailsATierThatLeavesAStrayFile` keep passing unchanged.
 `gatecli`'s doc.go `# Stray files` and its prebuilt-`lym` paragraph name `gaterun` as their home, and `gaterun`'s doc gains both.
 
-Tests: `TestStrayLine`, tier1 since it runs git through a temp repository built with `gitkit`, takes the rows of the deleted `TestStrayFilesLine` and `TestCheckStrayFiles`:
-no new file gives "", an ignored file gives "", new files give the sorted, quoted line capped at ten names with the rest counted, and a root git cannot list gives "".
+Tests: `TestStrayLine`, tier0, takes the rows of the deleted `TestStrayFilesLine` and calls `strayFilesLine` inside package `gaterun`, running no git:
+one name, a quoted name with a comma or a newline, and twelve names capped at ten with the count.
+`TestRunTierStrayFiles` and `TestRunGreenAwareFailsATierThatLeavesAStrayFile` keep covering `StrayLine` and the check folded into `runTierChecked` through `runTier`,
+the rows of the deleted `TestCheckStrayFiles` included: a new file fails a passing result, a failing exit code is kept, and a directory outside every repository is left unchecked.
 
 **ImpactSummary:** Moves the prebuild and stray-file files into gaterun; four gatecli call sites retarget, three tierRun-bound helpers stay put, and line text and tier behaviour are unchanged.

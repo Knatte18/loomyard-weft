@@ -7,6 +7,8 @@
 - `plan:internal/farmwire#RoleFarm` -> `const RoleFarm Role = "farm"`
 - `plan:internal/farmwire#RoleCaller` -> `const RoleCaller Role = "caller"`
 - `plan:internal/farmwire#ProtocolVersion` -> `const ProtocolVersion = 1`
+- `plan:internal/farmwire#HandshakeVersion` -> `const HandshakeVersion = 1`
+- `plan:internal/farmwire#MaxChunkBytes` -> `const MaxChunkBytes = 32 << 10`
 - `plan:internal/farmwire#ChallengeBytes` -> `const ChallengeBytes = 32`
 - `plan:internal/farmwire#NewChallenge` -> `func NewChallenge(random io.Reader) ([]byte, error)`
 - `plan:internal/farmwire#Proof` -> `func Proof(token []byte, role Role, farmChallenge, callerChallenge []byte) []byte`
@@ -36,10 +38,14 @@
 The frozen messages travel as JSON frame bodies whose field names are fixed:
 `Hello` is the farm's first frame after the proofs, holding the build id (the SHA-256 of its own `lymfarm` binary), `ProtocolVersion`, its slot count (D6) and its machine name;
 `Candidates` is the caller's address list, sent on every connect (D2);
-`UpdateRequest` names a SHA-256 and `UpdateChunk` carries one bounded piece of that binary with its offset and a last flag;
+`UpdateRequest` names a SHA-256 and `UpdateChunk` carries one piece of that binary of at most `MaxChunkBytes`, 32 KiB, with its offset and a last flag;
+the piece is base64 in the JSON body, so a full chunk with its field names and offset encodes to under 44 KiB, within the frame cap of the next card.
 `Handoff` is D2's message to a running server, holding the handshake version and the `Pairing`.
 `Pairing` holds the hub's short name, the token in hex, the server binary's SHA-256, the handshake version, the install directory and the candidate addresses.
-`DecodePairing` is its sole parser: it refuses unknown versions, a token that is not 64 hex digits, a SHA-256 that is not 64 hex digits, an empty hub or install directory, an install directory that is not absolute and an empty candidate list, each naming the field.
+The handshake version is `HandshakeVersion`, the version of the frozen part, which `Pairing` and `Handoff` carry;
+`Hello` carries `ProtocolVersion` alone, so a protocol bump leaves every stored pairing and every handoff decodable.
+`DecodePairing` is its sole parser: it refuses a missing or non-positive version, a token that is not 64 hex digits, a SHA-256 that is not 64 hex digits, an empty hub or install directory, an install directory that is not absolute and an empty candidate list, each naming the field.
+It returns any other version for its caller to act on; under D2 that caller is the server, which drains on another handshake version in farm-pair-bootstrap.
 The provisioning facts of D8 are not part of these messages; they travel after the frozen part in a later part.
 The frame header and the MAC come in the next card.
 `doc.go` states the package, the role labels, the proof and key derivation, the frozen messages and the rule that their shape never changes in a later build.
@@ -47,5 +53,5 @@ The frame header and the MAC come in the next card.
 
 Tests, both tier0:
 `TestProof` pins that both ends' proofs verify with one token and two challenges, that a proof under another token differs, that the farm's and the caller's proofs over the same challenges differ so a reflected proof fails, that the two session keys differ from each other and from the token, and the exact hex of one proof and one key pair for fixed inputs, since another build must compute the same.
-`TestDecodePairing` has one row per refusal above and a valid row whose decoded fields equal the input, plus the exact JSON field names of `Pairing`, `Hello`, `Candidates`, `UpdateRequest`, `UpdateChunk` and `Handoff`, which a later build reads.
+`TestDecodePairing` has one row per refusal above, a row whose version is above `HandshakeVersion` and decodes with that version, and a valid row whose decoded fields equal the input, plus the exact JSON field names of `Pairing`, `Hello`, `Candidates`, `UpdateRequest`, `UpdateChunk` and `Handoff`, which a later build reads.
 They add under 0.1 s to one tier0 run.

@@ -81,7 +81,7 @@ It also holds two exported seams, `ProcessCap func(ctx context.Context, marker s
 a nil seam means the production guard, `newProcessCap(marker, period).run` and `newMemoryGuard(limit, stderr).run`, as `testRequest`'s two seam fields meant before.
 `RunCommand` starts the shell through `NewShellChild` and `RunTiedChild`, runs the process cap over the run marker it reads from the command's environment, the memory guard and the watchdog exactly as `runInvocations` did, and returns `Outcome`:
 whether the shell started, the wait error, and `Stops`.
-`Stops` is `runStops` with exported fields `ProcessCap`, `GuardKills` and `MemoryCap` and its three methods exported, and `GuardKill` is `guardKill` exported.
+`Stops` is `runStops` with exported fields `ProcessCap`, `GuardKills` and `MemoryCap` and its three methods exported, and `GuardKill` is `guardKill` with its fields exported as `Line` and `SlicePressure`, so a caller outside `gaterun` can build a kill.
 A kill at the command's cap sets `MemoryCap` to `TierMemoryCapLine`; a kill at the carried session cap sets it to `CarriedCapKillLine`.
 The four line and refusal helpers move from `tierrun.go` with their text unchanged and become the exported names above.
 `CarriedCapKillLine` takes the session's cap key as `sessionCapKey`, so `gaterun` does not import `internal/reedengine`;
@@ -103,8 +103,13 @@ Every message keeps its text, so no exact-string assertion changes.
 Tests: `internal/gaterun/testmain_test.go` is a support file, `untagged`, whose `TestMain` calls `gitkit.HermeticGitEnv` and `tmuxkit.Main` (`PATTERN-test-isolation`).
 `TestRunTierProcessCap` and `TestRunTierMemoryGuard` stay in `gatecli` with their rows, which pin the tier result's mapping of the stops:
 exit 1 for a command that exited 0 under a tripped cap or a guard kill, `processCapped`, `memoryStopped`, the slice-pressure rerun decision, the unfinished-tests line naming `TestHog`, and the lines in causes, stderr and log.
-Their seams now script the run functions `Guards` takes, a cap that returns its line once the command's marker is seen and a guard that returns its kills, so each guard trips without a runaway as before;
-the guards' own sampling and kills stay covered by the moved `TestProcessCap` and `TestMemoryGuard`.
+Their seams now script the run functions `Guards` takes, so each guard trips without a runaway as before.
+The scripted `ProcessCap` returns a literal cap line once the command's marker is seen, and the row asserts that line in causes and stderr.
+The scripted `MemoryGuard` returns `GuardKill` values whose lines are literals declared in `tierrun_test.go`,
+and writes each line to the request's stderr, as the production guard writes its line to `Guards`' stderr.
+The two tests thus reference none of `processCapLine`, `memoryGuardLine`, `testRunFlagPrefix`, `guardTree`, `guardLimit`, `guardFloor`, `guardTestDir`, `guardFilter`, `testBinaryPath` or `testBinaryPID`,
+which move to `gaterun` unexported with the moved test files.
+The guards' own sampling, kills and printed lines stay covered by the moved `TestProcessCap` and `TestMemoryGuard`.
 `TestRunTierMemoryCapKillsARunawayCommandAndNamesTheCap` builds its expected line with `gaterun.TierMemoryCapLine`.
 `TestStops`, tier0, takes `TestRunStopsSlicePressureOnly`'s rows against `Stops`, and `TestMemoryCapLines`, tier0, takes `TestTierMemoryCapLine`'s.
 Together they add nothing to one tier0 run beyond the shells the existing tests already ran.

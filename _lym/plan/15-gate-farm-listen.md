@@ -26,11 +26,12 @@
 - `internal/farmlisten#ReadState`
 - `internal/farmwire#Handshake`
 - `internal/runproc#RoleFarmListener`
+- `internal/machinename#Hostname`
 - `internal/gateslot#FarmEnabledKey`
 - `internal/gateslot#FarmListenKey`
 - `internal/testkit/lymbin#BuildFarm`
-- `internal/testkit/farmkit#Install`
-- `internal/testkit/farmkit#Start`
+- `internal/testkit/lymbin#InstallFarm`
+- `internal/testkit/lymbin#StartFarm`
 
 **Intent:** Mount `lym gate farm` in `internal/gatecli` with its `listen` leaf, and show the listener in `lym gate status` (D1, D3, D5, D6).
 `farmCmd` is a group with no audience annotation that prints help on a bare call; `newCommand` adds it.
@@ -42,6 +43,7 @@ with `gate.farm.listen` empty or the token file missing, naming `lym gate farm p
 The key names are rendered from `FarmEnabledKey` and `FarmListenKey`.
 Otherwise it registers itself under `runproc.HubOwner` at `fabriclayout.RunProcDir` with `runproc.SelfRecord(runproc.RoleFarmListener)` and runs `farmlisten.Run` on the written address with the token, `farmPaths` and the candidates, until SIGINT or SIGTERM.
 `farmCandidates` is D2's one candidate seam in production: the host name and every non-loopback address of the machine's up interfaces, each joined with the port, never a loopback address.
+`runFarmListen` fills its host-name seam with `machinename.Hostname`, so no `gatecli` file calls `os.Hostname`.
 `listen` takes a hidden, repeatable `--candidate <host:port>` flag that replaces that list; it is the seam a test on one machine fills with a loopback address, as D2 says, and `pair` never passes it.
 Bound: the flag changes only the addresses the farm is told to dial next; each still has to pass D5's proof with the hub's token, so it lets a caller of `lym` move its own farm and grants nothing else.
 `farmPaths` and `farmTokenPath` place the listener's files and the token under `lymdirs.FarmDirName` in `fabriclayout.HubScratchDir`.
@@ -55,7 +57,7 @@ Tests:
 It adds under 0.1 s to one tier0 run.
 `TestFarmListenAuthenticatesTheFarm`, tier1, is the D1, D3 and D5 acceptance test, in a `hubforge` hub with `lym` from `lymbin.Build`.
 Its first rows pin the refusals: `listen` run from a temp directory outside every hub names a hub directory; in the template's hub it names `lym config gate --set farm.enabled=true`; with the key set and `gate.farm.listen` empty, and then with the address set and no token file, it names `lym gate farm pair`.
-The test then sets `gate.farm.listen` to `0.0.0.0` with a free port on the machine layer with `configengine.Set`, writes the hub's token file, starts `lym gate farm listen --candidate 127.0.0.1:<port>`, and starts `lymfarm` through `farmkit.Install` and `farmkit.Start` with a pairing that names the loopback address and the token, capturing each process's stderr.
+The test then sets `gate.farm.listen` to `0.0.0.0` with a free port on the machine layer with `configengine.Set`, writes the hub's token file, starts `lym gate farm listen --candidate 127.0.0.1:<port>`, and starts `lymfarm` through `lymbin.InstallFarm` and `lymbin.StartFarm` with a pairing that names the loopback address and the token, capturing each process's stderr.
 Rows, each waiting at most one minute on `lym gate status`:
 the farm dials and both ends authenticate, and status lists the farm with its machine and slots;
 a server holding a wrong token is refused, status gains no farm, and both processes' stderr names the failed proof and holds neither token;
