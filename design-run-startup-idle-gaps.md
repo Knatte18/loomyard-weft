@@ -16,12 +16,22 @@ Its batten rows, from `lym batten status`:
 | Open-IDE | 19:18:38 | 19:18:38 |
 
 The rows themselves take about 40 s, Worktree-Create almost all of it.
-The rest, about 55 s, is idle gaps of 10 to 23 s between rows, where nothing runs.
+The rest, about 55 s, is idle gaps of 10 to 23 s between rows.
 The timing report's `setup` phase, 5 to 54 s per run, does not show these gaps.
+
+## Likely cause
+
+A batten pass ends after a setup row, and nothing wakes dobby to give the next one.
+`planPass` in `internal/dobbyengine/passes.go` ignores a status write that is not later than the run's last pass exit,
+so the pass's own writes never trigger the next pass.
+A pass exit is no file event, so the loop in `internal/dobbyengine/loop.go` sleeps until its probe timer:
+`wait = max(wait, d.probe, wakeFloor)`, with `notice_probe_s` defaulting to 30 s.
+Each gap is the rest of that 30 s cycle.
+The same wait follows every pass that ends without a later write, so it also costs time after startup, on every pass boundary.
 
 ## Idea
 
-- Find what each gap waits on: a dobby pass interval, a new batten pass per row, or a poll.
-- Run the setup rows back to back in one pass, so startup costs only the rows' own time.
+- Wake the loop when a pass it spawned exits, and plan the run's next pass at once.
+- Or run the setup rows back to back in one pass.
 - Look at what Worktree-Create spends its 36 s on, such as fabric add, fetch or the records worktree.
 - Count the gaps into the timing report's `setup` phase.
