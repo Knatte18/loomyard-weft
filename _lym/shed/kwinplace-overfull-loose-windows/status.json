@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-30T15:33:35Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/kwinplace-overfull-loose-windows/_lym/landing/summary.md",
+      "at": "2026-11-30T15:44:53Z",
+      "started_at": "2026-11-30T15:33:35Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T15:41:12.44482685Z",
+          "end": "2026-11-30T15:41:12.500502387Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T15:41:12.707947474Z",
+          "end": "2026-11-30T15:44:06.225457134Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-30T15:44:06.34794167Z",
+          "end": "2026-11-30T15:44:13.110540152Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-30T15:44:13.306537024Z",
+          "end": "2026-11-30T15:44:13.698599447Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T15:44:13.757082594Z",
+          "end": "2026-11-30T15:44:13.757300462Z"
+        }
+      ]
     }
   ],
   "product": {
