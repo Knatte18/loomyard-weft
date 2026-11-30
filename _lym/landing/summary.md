@@ -1,38 +1,48 @@
 # Window placement keeps other hubs' windows tiled on a shared desktop
 
 Two hubs on one machine can put terminal windows on the same KDE desktop.
-Placement, retile and the regrid after a window closes counted only the windows of the placing hub's own places file.
+Placement, retile and the regrid after a window closes counted only the windows in the acting hub's own places file.
 `apply.js` unmanages every window on the target desktop before it builds the grid,
 so a placement or regrid by one hub untiled the other hub's windows there.
 
 ## What changes
 
-- `kwinplace.Request` and `kwinplace.RetileRequest` take `OtherBoltDirs`: the Bolt checkouts of the machine's other hubs.
-  Placement, retile and regrid read those hubs' places files under the placement lock.
-- `PlanInput.OtherHubs` carries those places to the planner.
-  `hubWindowsOn` counts a window any of them names, so it takes up room on the target desktop and keeps a zone after the hub's own homed windows.
-- `hubWindowIDs` takes the other hubs' places too.
-  Retile and regrid then give those windows zones as they stand, and count them toward a home desktop's room.
-  Only the hub's own windows are ever moved off their desktop.
-- `reedcli` resolves the other hubs from the machine record of hubs (`hubregistry.Live` in the per-user state directory), leaving out its own hub.
-  `place-window`, `watch-window` (through `retileFlow`) and `retile` all pass the list on.
-  A record that cannot be found or read is logged, and placement goes on with the hub's own windows alone, as before.
+Windows that other hubs on the machine remember now keep a zone in the grid built on a shared desktop.
+They also take up room there, so a desktop fills sooner and a new window may go to a later one.
+
+- `kwinplace.Request` and `kwinplace.RetileRequest` take `OtherBoltDirs`, the Bolt checkouts of the machine's other hubs.
+- `PlanInput.OtherHubs` carries those hubs' places to the planner, and `hubWindowsOn` counts the windows they name.
+- `hubWindowIDs` takes those places too, so retile and regrid give such windows zones as they stand.
+  Only the acting hub's own windows are moved off their desktop.
+- `reedcli` resolves the other hubs with `hubregistry.Live` over the machine record in the per-user state directory,
+  leaving out its own hub.
+  `place-window`, `watch-window` and `retile` all pass the list on.
 - The package docs of `kwinplace` and `reedcli`, and the `retile` verb's help, say which windows count.
 
 ## Design decisions
 
-- `kwinplace` stays free of the registry: it takes Bolt checkouts as plain paths and reads their places files itself.
-  The reedcli caller does the registry read.
-- The other hubs' places are read at each locked query rather than once per request, so an entry another hub wrote during the waits counts.
-- A hub that has never started its creel daemon is not in the machine record, so its windows still take no zone.
-- A regrid after a window closes still leaves a desktop untouched when no window of the closing hub is left there.
-  Another hub's windows on that desktop keep their old grid, with an empty zone where the closed window was.
+- `kwinplace` does not read the hub registry: it takes Bolt checkouts as plain paths and reads their places files.
+  The registry read is in `reedcli`.
+- The other hubs' places are read after the query made under the placement lock, not once per request,
+  so an entry another hub writes while a placement waits still counts.
+- If the state directory cannot be found, or the machine record cannot be read, a warning is logged
+  and only the acting hub's windows count, as before.
 
-## Tests
+## Limits
 
-- `TestFlow_Place/AnotherHubsWindowKeepsItsZone`, `TestFlow_Retile/AnotherHubsWindowsKeepTheirZonesAndTakeRoom` and `TestFlow_Regrid/AnotherHubsWindowKeepsItsZoneAfterTheOthers` each seed a second hub's places file.
-  They pin that its window gets a zone in the applied grid, and that it takes room from a full home.
-- `TestOtherHubBoltDirsIn` pins that the machine record yields every other live hub's Bolt checkout, and that an unreadable record yields none.
+- A hub whose creel daemon has never recorded it in the machine record is not seen, so its windows take no zone.
+- A regrid after a window closes leaves the desktop untouched when the closing hub has no window left to grid there.
+  Another hub's windows on it keep their old tiles, with an empty one where the closed window was.
+
+## To check by hand
+
+- Test coverage of the other-hubs wiring into the reed verbs,
+  in `placementRequest` (`internal/reedcli/placewindowchild.go`) and `retileFlow` (`internal/reedcli/retile.go`).
+  `TestPlacementRequest` and `TestRetileFlow_TellsTheOtherHubs` assert that each passes another hub's Bolt checkout;
+  check that this covers the wiring well enough.
+- The change's tests do not drive a real KWin session with two hubs.
+  Put windows of two hubs on one desktop, then place a window, run `retile` and close a window,
+  and see that the other hub's windows stay tiled.
 
 ## Merge danger
 
