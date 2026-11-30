@@ -554,7 +554,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `pipelined-chain-planning`.\n\nTakes: plan-ahead-check's record parser and snapshot layout, and the merged mark ahead-await-merge writes. It builds every bullet of D4.\nDelivers: Plan-Write's table in internal/loomengine/plan.go and contracts/stencils/loom/loom-template-plan.md gaining the snapshot directories as inputs while the record exists and is not marked merged, as design context, never scope; the Plan-Review profile keeping B's decision record as its answer key with the snapshots as context; the stencil telling the writer to cite a dependency's created symbol by its plain glyph; the plan gate reading a ref as present when a snapshot plan creates it (a Create target's unit and member, a Rename pair's New side, a created file), passing path-missing and the glyph resolve pass, only while the record exists and is not marked merged.\nExports: A switch on the plan gate's context that sets the snapshot exemption aside, which dependency-await-realign's step 5 gate run turns off.\n\nThe part changes these packages:\n\n- internal/loomengine (about 40 changed lines)\n- internal/loomshed (about 250 changed lines)\n- internal/planparser (about 120 changed lines)\n- internal/planglyph (about 120 changed lines)\n- contracts/stencils (about 25 changed lines)\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-11-29T13:14:11Z",
       "revised": "2026-11-29T13:14:11Z",
       "released": "2026-11-29T13:16:00Z",
