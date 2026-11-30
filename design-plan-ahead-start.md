@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-plan-ahead-start.md)
 
-Depends on: [`dependency-await-realign`](design-dependency-await-realign.md), [`dobby-parked-runs`](design-dobby-parked-runs.md)
+Depends on: [`dobby-parked-runs`](design-dobby-parked-runs.md)
 
 Filed from the Sketch `pipelined-chain-planning`.
 
