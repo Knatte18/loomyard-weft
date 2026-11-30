@@ -1,0 +1,732 @@
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index b9a64f71b..ee6f51346 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -31,7 +31,10 @@
+ // So is a desktop after the last one when every desktop from the window's start on is full.
+ // A home that is no longer a desktop otherwise is forgotten once the window is placed,
+ // and the window takes the desktop it lands on as its home unless it was placed on a stand-in anchor.
+-// Only the windows of the hub's entries count on a desktop: the grid holds as many zones as they are.
++// Only lym's own windows count on a desktop.
++// Those are the windows of the hub's entries and the ones remembered by the machine's other hubs.
++// The caller names those hubs' Bolt checkouts.
++// The grid holds as many zones as they are, so a placement keeps another hub's windows on a shared desktop tiled.
+ // The zones are spread over the fewest rows, and no zone is smaller than the smallest tile.
+ // A desktop whose next window would need a smaller zone is full and never a target.
+ // Only the target desktop's windows are rearranged.
+@@ -57,12 +60,13 @@
+ // It starts it through an intermediate that exits at once.
+ // Once the window's process ends, the watch builds again, under the placement lock, the grid of the desktop it left.
+ // A watch whose worktree's entry has taken a newer window builds that of the desktop the window was placed on.
+-// That grid has one zone to each window of the hub still there.
++// That grid has one zone to each window of the hub still there, and one to each window another hub remembers there.
+ // A watch's regrid that fails because a lock stayed taken is tried again a few times.
+ //
+ // A retile, run by hand, puts the hub's open windows back on their home desktops under the same placement lock.
+ // It rebuilds each home desktop's grid with the hub's windows homed there first, in order-key order.
+-// The hub's other windows on that desktop follow as they stand, and a window of no entry of the hub takes no zone.
++// The other windows on that desktop that the hub or another hub of the machine remembers follow as they stand,
++// and a window no hub remembers takes no zone.
+ // A desktop whose grid already stands so is left untouched.
+ // It leaves a window where it is while its placement runs or when its worktree's mode is off or cannot be read.
+ // It also leaves a window that is minimized, has no home that is still a desktop, or whose home has no zone left for it.
+diff --git a/internal/kwinplace/flow.go b/internal/kwinplace/flow.go
+index fb5d3c730..cf323f687 100644
+--- a/internal/kwinplace/flow.go
++++ b/internal/kwinplace/flow.go
+@@ -38,6 +38,10 @@ const windowQueryPause = time.Second
+ type Request struct {
+ 	// BoltDir is the hub's Bolt checkout, under which the remembered places are kept.
+ 	BoltDir string
++	// OtherBoltDirs are the Bolt checkouts of the machine's other hubs.
++	// The windows their remembered places name take up room on a desktop as the hub's own do.
++	// They also keep a zone in the grid built there.
++	OtherBoltDirs []string
+ 	// Worktree, Title and PID name the window.
+ 	Worktree string
+ 	Title    string
+@@ -326,6 +330,7 @@ func (f Flow) placeLocked(ctx context.Context, run *flowRun, needsAnchor *bool)
+ 	plan := Plan(PlanInput{
+ 		Snapshot:       snap,
+ 		Places:         places,
++		OtherHubs:      readOtherPlaces(req.OtherBoltDirs),
+ 		Mode:           req.Mode,
+ 		MinTileWidth:   req.MinTileWidth,
+ 		MinTileHeight:  req.MinTileHeight,
+diff --git a/internal/kwinplace/flow_test.go b/internal/kwinplace/flow_test.go
+index 3cc3964d3..4e7f7b820 100644
+--- a/internal/kwinplace/flow_test.go
++++ b/internal/kwinplace/flow_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/google/go-cmp/cmp"
+ )
+ 
+ // TestFlow_PlaceLogsWhyItGaveUpOnTheParent is not parallel: it captures the process-wide logger.
+@@ -247,6 +248,29 @@ func (h *flowHarness) seed(entry Entry) {
+ 	}
+ }
+ 
++// seedOtherHub writes entries to the places file of another hub of the machine, which the harness's requests name.
++// It returns that hub's Bolt checkout.
++func (h *flowHarness) seedOtherHub(entries ...Entry) string {
++	h.t.Helper()
++	boltDir := h.t.TempDir()
++	h.writeOtherHub(boltDir, entries...)
++	h.req.OtherBoltDirs = append(h.req.OtherBoltDirs, boltDir)
++	return boltDir
++}
++
++// writeOtherHub writes entries to the places file of the hub whose Bolt checkout is at boltDir.
++func (h *flowHarness) writeOtherHub(boltDir string, entries ...Entry) {
++	h.t.Helper()
++	if err := writePlaces(PlacesPath(boltDir), func(places Places) Places {
++		for _, entry := range entries {
++			places[entry.Worktree] = entry
++		}
++		return places
++	}); err != nil {
++		h.t.Fatal(err)
++	}
++}
++
+ // parentOn records the parent's window as placed on desktop.
+ func (h *flowHarness) parentOn(desktop string) {
+ 	h.seed(Entry{Worktree: parentName, PID: 9, Title: "T9!", SettledBy: 9, LastDesktop: desktop})
+@@ -352,6 +376,37 @@ func TestFlow_Place(t *testing.T) {
+ 		}
+ 	})
+ 
++	run("AnotherHubsWindowKeepsItsZone", func(t *testing.T, h *flowHarness) {
++		h.parentOn("d2")
++		h.windows = append(h.windows, planWindow(60, "d2"))
++		h.seedOtherHub(homed(60, "d2", 0))
++		if err := h.place(); err != nil {
++			t.Fatalf("Place() error = %v", err)
++		}
++		want := []ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 2, Zones: []string{"w60", "w1"}, Moved: []string{"w1"}}}
++		if diff := cmp.Diff(want, h.applies); diff != "" {
++			t.Errorf("Place() applies mismatch (-want +got):\n%s", diff)
++		}
++	})
++
++	run("AnEntryAnotherHubWritesBeforeTheLockedQueryCounts", func(t *testing.T, h *flowHarness) {
++		h.parentOn("d2")
++		h.windows = append(h.windows, planWindow(60, "d2"))
++		boltDir := h.seedOtherHub()
++		h.onQuery = func(n int) {
++			if n == 2 {
++				h.writeOtherHub(boltDir, homed(60, "d2", 0))
++			}
++		}
++		if err := h.place(); err != nil {
++			t.Fatalf("Place() error = %v", err)
++		}
++		want := []ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 2, Zones: []string{"w60", "w1"}, Moved: []string{"w1"}}}
++		if diff := cmp.Diff(want, h.applies); diff != "" {
++			t.Errorf("Place() applies mismatch (-want +got):\n%s", diff)
++		}
++	})
++
+ 	run("AWindowThatNeverAppears", func(t *testing.T, h *flowHarness) {
+ 		// One attempt, so the queries show the bound of one wait.
+ 		h.flow.placeAttempts = 1
+diff --git a/internal/kwinplace/places.go b/internal/kwinplace/places.go
+index 96f23e970..1906d2b04 100644
+--- a/internal/kwinplace/places.go
++++ b/internal/kwinplace/places.go
+@@ -107,6 +107,15 @@ func ReadPlaces(path string) Places {
+ 	return places
+ }
+ 
++// readOtherPlaces returns the places recorded for each hub whose Bolt checkout is among boltDirs.
++func readOtherPlaces(boltDirs []string) []Places {
++	others := make([]Places, 0, len(boltDirs))
++	for _, boltDir := range boltDirs {
++		others = append(others, ReadPlaces(PlacesPath(boltDir)))
++	}
++	return others
++}
++
+ // RecordOpen records that the worktree's window is now process pid titled title, not yet placed.
+ // What the entry remembers of the place is kept.
+ func RecordOpen(path, worktree string, pid int, title string, now time.Time) error {
+diff --git a/internal/kwinplace/planner.go b/internal/kwinplace/planner.go
+index 0960fc568..c6bfbb0ff 100644
+--- a/internal/kwinplace/planner.go
++++ b/internal/kwinplace/planner.go
+@@ -99,6 +99,9 @@ func CurrentOrder(tiles []Tile, windows []Window) []string {
+ type PlanInput struct {
+ 	Snapshot Snapshot
+ 	Places   Places
++	// OtherHubs are the places the machine's other hubs remember.
++	// The windows they name take up room on a desktop as the hub's own do.
++	OtherHubs []Places
+ 	// Mode is the window placement mode, one that places.
+ 	Mode          string
+ 	MinTileWidth  int
+@@ -142,7 +145,8 @@ type Placement struct {
+ // It passes on to later desktops while one is full, so a full desktop is never the target.
+ // A desktop after the last one is to be created when no desktop is left:
+ // the mode counts past the last one, or each desktop from the start on is full.
+-// Only the windows of the hub's other worktrees count toward a desktop's grid; no other window is named in the result.
++// Only the windows of the hub's other worktrees and of the machine's other hubs count toward a desktop's grid;
++// no other window is named in the result.
+ func Plan(in PlanInput) Placement {
+ 	var placed Window
+ 	for _, window := range in.Snapshot.Windows {
+@@ -202,8 +206,9 @@ func Plan(in PlanInput) Placement {
+ 	return Placement{Placed: placed.InternalID, Create: missingDesktops(len(desktops), len(desktops), in.Places)}
+ }
+ 
+-// hubWindowsOn returns the windows of the hub's other worktrees that take up room on desktop, the placed one left out.
+-// A window takes up room when it sits on the tiling output, on that desktop alone, and is not minimized.
++// hubWindowsOn returns the windows on desktop that belong to the hub's other worktrees or to the machine's other hubs.
++// The placed window is left out.
++// Only a window that takes up room counts: one on the tiling output, on that desktop alone, and not minimized.
+ func hubWindowsOn(in PlanInput, placed Window, desktop string) []Window {
+ 	var windows []Window
+ 	for _, window := range in.Snapshot.Windows {
+@@ -214,13 +219,25 @@ func hubWindowsOn(in PlanInput, placed Window, desktop string) []Window {
+ 		if slices.ContainsFunc(slices.Collect(maps.Keys(in.Places)), func(worktree string) bool {
+ 			other := in.Places[worktree]
+ 			return worktree != in.Worktree && window.Matches(other.PID, other.Title)
+-		}) {
++		}) || rememberedIn(window, in.OtherHubs) {
+ 			windows = append(windows, window)
+ 		}
+ 	}
+ 	return windows
+ }
+ 
++// rememberedIn reports whether an entry of any of hubs names the window.
++func rememberedIn(window Window, hubs []Places) bool {
++	return slices.ContainsFunc(hubs, func(places Places) bool {
++		for _, entry := range places {
++			if window.Matches(entry.PID, entry.Title) {
++				return true
++			}
++		}
++		return false
++	})
++}
++
+ // missingDesktops returns the desktops to create so that one stands at position, there being count of them now:
+ // one at every position from count up to it, each under the name an entry of places remembers for its position.
+ func missingDesktops(count, position int, places Places) []NewDesktop {
+diff --git a/internal/kwinplace/retile.go b/internal/kwinplace/retile.go
+index ba111e150..c98f97073 100644
+--- a/internal/kwinplace/retile.go
++++ b/internal/kwinplace/retile.go
+@@ -29,6 +29,10 @@ const (
+ type RetileRequest struct {
+ 	// BoltDir is the hub's Bolt checkout, under which the remembered places are kept.
+ 	BoltDir string
++	// OtherBoltDirs are the Bolt checkouts of the machine's other hubs.
++	// The windows their remembered places name take up room on a desktop as the hub's own do.
++	// They also keep a zone in the grid built there.
++	OtherBoltDirs []string
+ 	// MinTileWidth and MinTileHeight are the smallest zone a grid may have, both positive.
+ 	MinTileWidth  int
+ 	MinTileHeight int
+@@ -116,8 +120,9 @@ func (f Flow) queryTiling(ctx context.Context, tilingOutput string, minTileWidth
+ 
+ // Retile puts each open window of the hub back on its home desktop, tiled in its zone in order-key order.
+ // It holds the placement lock throughout, so no placement runs between its query and its applies.
+-// Each home desktop's grid holds the hub's windows homed there first, then the hub's other windows there as they stand;
+-// a window of no entry of the hub takes no zone and is never moved off its desktop.
++// Each home desktop's grid holds the hub's windows homed there first.
++// The other windows there that the hub or another hub of the machine remembers follow them, as they stand.
++// A window no hub remembers takes no zone, and only the hub's own windows are moved off their desktop.
+ // A desktop whose grid already holds its windows so is left untouched.
+ // A window is left where it is when its placement is still running or its worktree's mode is off or cannot be read.
+ // It is also left when it is minimized, has no home that is still a desktop, or has a home with no zone left for it.
+@@ -148,7 +153,7 @@ func (f Flow) Retile(ctx context.Context, req RetileRequest) (RetileReport, erro
+ 
+ 	path := PlacesPath(req.BoltDir)
+ 	places := ReadPlaces(path)
+-	hub := hubWindowIDs(snap, places)
++	hub := hubWindowIDs(snap, places, readOtherPlaces(req.OtherBoltDirs))
+ 	grids, moving, unplaced := planRetile(snap, places, tilingOutput, capacity, hub, req.Mode)
+ 	report := RetileReport{Retiled: []RetiledWindow{}, InPlace: []RetiledWindow{}, NotPlaced: unplaced}
+ 	var landed []homedWindow
+@@ -202,7 +207,8 @@ func (f Flow) Retile(ctx context.Context, req RetileRequest) (RetileReport, erro
+ // It adds to the window's reason in unplaced when the window gets no zone back.
+ // The only error it returns is that of an ended ctx.
+ // snap is the one the grids were planned from.
+-// moving holds the internal ids of the windows they hold, and hub holds those of the hub's open windows.
++// moving holds the internal ids of the windows they hold.
++// hub holds those of the open windows the hub or another hub of the machine remembers.
+ func (f Flow) putBack(ctx context.Context, snap Snapshot, tilingOutput string, capacity Grid, applied []homeGrid, stranded []homedWindow, moving, hub map[string]bool, unplaced []UnplacedWindow) error {
+ 	// A failed apply may have moved its windows all the same, so where they sit is read again.
+ 	fresh, _, err := f.Query(ctx, tilingOutput, f.now(), defaultScriptLockWait)
+@@ -271,12 +277,15 @@ func landedOn(report ApplyReport, id, desktop string) bool {
+ 	})
+ }
+ 
+-// hubWindowIDs returns the internal ids of the open windows that entries of places name.
+-func hubWindowIDs(snap Snapshot, places Places) map[string]bool {
++// hubWindowIDs returns the internal ids of the open windows that entries of places or of others name.
++// places are the hub's own, and others those of the machine's other hubs.
++func hubWindowIDs(snap Snapshot, places Places, others []Places) map[string]bool {
+ 	hub := map[string]bool{}
+-	for _, entry := range places {
+-		if window, open := windowIn(snap, entry.PID, entry.Title); open {
+-			hub[window.InternalID] = true
++	for _, remembered := range append([]Places{places}, others...) {
++		for _, entry := range remembered {
++			if window, open := windowIn(snap, entry.PID, entry.Title); open {
++				hub[window.InternalID] = true
++			}
+ 		}
+ 	}
+ 	return hub
+@@ -285,7 +294,7 @@ func hubWindowIDs(snap Snapshot, places Places) map[string]bool {
+ // planRetile returns, in desktop order, the grid of each home desktop that has a window of the hub to hold.
+ // It also returns the internal ids of the windows those grids hold.
+ // Its last result lists the open windows of the hub that are left where they are.
+-// hub holds the internal ids of the hub's open windows.
++// hub holds the internal ids of the open windows the hub or another hub of the machine remembers.
+ func planRetile(snap Snapshot, places Places, tilingOutput string, capacity Grid, hub map[string]bool, mode func(string) (string, error)) ([]homeGrid, map[string]bool, []UnplacedWindow) {
+ 	unplaced := []UnplacedWindow{}
+ 	byHome := map[string][]homedWindow{}
+@@ -379,8 +388,8 @@ func sitsOn(window Window, desktop, tilingOutput string) bool {
+ 	return window.Output == tilingOutput && slices.Equal(window.Desktops, []string{desktop})
+ }
+ 
+-// otherWindows returns the windows of the hub that take up room on desktop beside the ones moving names.
+-// hub holds the internal ids of the hub's open windows.
++// otherWindows returns the windows hub names that take up room on desktop beside the ones moving names.
++// hub holds the internal ids of the open windows the hub or another hub of the machine remembers.
+ func otherWindows(snap Snapshot, desktop, tilingOutput string, moving, hub map[string]bool) []Window {
+ 	var others []Window
+ 	for _, window := range snap.Windows {
+@@ -392,7 +401,7 @@ func otherWindows(snap Snapshot, desktop, tilingOutput string, moving, hub map[s
+ }
+ 
+ // gridOrder returns the apply of desktop's grid.
+-// The moved windows come first, then the hub's other windows there as they stand.
++// The moved windows come first, then the other windows there that hub names, as they stand.
+ // The other windows givenBack names come last.
+ // The grid has no more zones than capacity, so windows past it get none.
+ func gridOrder(snap Snapshot, desktop, tilingOutput string, capacity Grid, moved []string, moving, givenBack, hub map[string]bool) ApplyOrder {
+diff --git a/internal/kwinplace/retile_test.go b/internal/kwinplace/retile_test.go
+index 6175e52cc..a1ddbc5d1 100644
+--- a/internal/kwinplace/retile_test.go
++++ b/internal/kwinplace/retile_test.go
+@@ -24,15 +24,7 @@ func (h *flowHarness) retile(mode func(worktree string) (string, error)) (Retile
+ // retileWithin is retile under ctx.
+ func (h *flowHarness) retileWithin(ctx context.Context, mode func(worktree string) (string, error)) (RetileReport, error) {
+ 	h.t.Helper()
+-	if mode == nil {
+-		mode = func(string) (string, error) { return "same", nil }
+-	}
+-	return h.flow.Retile(ctx, RetileRequest{
+-		BoltDir:       h.req.BoltDir,
+-		MinTileWidth:  h.req.MinTileWidth,
+-		MinTileHeight: h.req.MinTileHeight,
+-		Mode:          mode,
+-	})
++	return h.flow.Retile(ctx, h.retileRequest(mode))
+ }
+ 
+ // offFor answers off for the named worktrees and same for every other.
+@@ -183,6 +175,20 @@ func TestFlow_Retile(t *testing.T) {
+ 			[]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 3, Zones: []string{"w1", "w2", "w3"}, Moved: []string{"w1", "w2", "w3"}}})
+ 	})
+ 
++	run("AnotherHubsWindowsKeepTheirZonesAndTakeRoom", func(t *testing.T, h *flowHarness) {
++		// The screen takes three zones, and d2 holds two windows another hub remembers.
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d1"), planWindow(60, "d2"), planWindow(61, "d2")}
++		h.seed(homed(1, "d2", 0))
++		h.seed(homed(2, "d2", 1))
++		// The other hub's entries are written during the locked query, so only a read after it sees them.
++		boltDir := h.seedOtherHub()
++		h.onQuery = func(int) { h.writeOtherHub(boltDir, homed(60, "d2", 0), homed(61, "d2", 1)) }
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{Retiled: []RetiledWindow{{"t1", "B1"}}, NotPlaced: []UnplacedWindow{{"t2", reasonFull}}},
++			[]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 3, Zones: []string{"w1", "w60", "w61"}, Moved: []string{"w1"}}})
++	})
++
+ 	run("AFullHomeTakesTheWindowsThatFit", func(t *testing.T, h *flowHarness) {
+ 		// The screen takes three zones, and two windows of the hub homed after the two coming already sit on d2.
+ 		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d1"), planWindow(50, "d2"), planWindow(51, "d2")}
+diff --git a/internal/kwinplace/watch.go b/internal/kwinplace/watch.go
+index 04932f7d9..147e56cbd 100644
+--- a/internal/kwinplace/watch.go
++++ b/internal/kwinplace/watch.go
+@@ -51,12 +51,15 @@ func (f Flow) RegridAfterClose(ctx context.Context, req RetileRequest, worktree
+ 	}
+ }
+ 
+-// Regrid builds again, under the placement lock, the grid of desktop around the windows of the hub that sit on it,
+-// so the grid takes as many zones as they are and no more than the screen takes.
++// Regrid builds again, under the placement lock, the grid of desktop.
++// The grid holds the hub's windows on desktop and the other windows there that any hub of the machine remembers.
++// It takes as many zones as those windows and no more than the screen takes.
+ // The windows homed on desktop come first in order-key order, then the hub's other windows there as they stand.
+-// A window whose placement still runs, or whose worktree's mode is off or cannot be read, keeps its zone after them;
+-// a minimized window and a window of no entry of the hub get none.
+-// A desktop that no longer exists, that holds no window to grid, or whose grid already stands so is left untouched.
++// A window whose placement still runs, or whose worktree's mode is off or cannot be read, keeps its zone after them.
++// So does a window another hub of the machine remembers.
++// A minimized window and a window no hub remembers get none.
++// A desktop that no longer exists or holds no window of the hub to grid is left untouched.
++// A desktop whose grid already stands so is also left untouched.
+ func (f Flow) Regrid(ctx context.Context, req RetileRequest, desktop string) error {
+ 	tilingOutput, err := f.ReadTilingOutput(ctx)
+ 	if err != nil {
+@@ -115,7 +118,7 @@ func (f Flow) Regrid(ctx context.Context, req RetileRequest, desktop string) err
+ 		moved = append(moved, member.window.InternalID)
+ 		moving[member.window.InternalID] = true
+ 	}
+-	order := gridOrder(snap, desktop, tilingOutput, capacity, moved, moving, nil, hubWindowIDs(snap, places))
++	order := gridOrder(snap, desktop, tilingOutput, capacity, moved, moving, nil, hubWindowIDs(snap, places, readOtherPlaces(req.OtherBoltDirs)))
+ 	if gridStands(snap.Tiles[desktop], order.Zones, members, desktop, tilingOutput) {
+ 		return nil
+ 	}
+diff --git a/internal/kwinplace/watch_test.go b/internal/kwinplace/watch_test.go
+index f04c060b5..c9c7789d4 100644
+--- a/internal/kwinplace/watch_test.go
++++ b/internal/kwinplace/watch_test.go
+@@ -15,9 +15,19 @@ import (
+ 	"github.com/google/go-cmp/cmp"
+ )
+ 
+-// retileRequest is the harness's hub as a retile or a regrid is told it, every worktree's mode answered by mode.
++// retileRequest is the harness's hub as a retile or a regrid is told it, every worktree's mode answered by mode;
++// nil answers same for all.
+ func (h *flowHarness) retileRequest(mode func(worktree string) (string, error)) RetileRequest {
+-	return RetileRequest{BoltDir: h.req.BoltDir, MinTileWidth: h.req.MinTileWidth, MinTileHeight: h.req.MinTileHeight, Mode: mode}
++	if mode == nil {
++		mode = func(string) (string, error) { return "same", nil }
++	}
++	return RetileRequest{
++		BoltDir:       h.req.BoltDir,
++		OtherBoltDirs: h.req.OtherBoltDirs,
++		MinTileWidth:  h.req.MinTileWidth,
++		MinTileHeight: h.req.MinTileHeight,
++		Mode:          mode,
++	}
+ }
+ 
+ // wantApplies checks that the flow ran the applies want names, in order.
+@@ -139,6 +149,18 @@ func TestFlow_Regrid(t *testing.T) {
+ 		h.wantApplies([]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 2, Zones: []string{"w3", "w2"}, Moved: []string{"w3"}}})
+ 	})
+ 
++	run("AnotherHubsWindowKeepsItsZoneAfterTheOthers", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(60, "d2"), planWindow(2, "d2")}
++		h.seed(homed(2, "d2", 0))
++		// The other hub's entry is written during the locked query, so only a read after it sees it.
++		boltDir := h.seedOtherHub()
++		h.onQuery = func(int) { h.writeOtherHub(boltDir, homed(60, "d2", 0)) }
++		if err := regrid(h, "d2", offFor()); err != nil {
++			t.Fatalf("Regrid() error = %v", err)
++		}
++		h.wantApplies([]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 2, Zones: []string{"w2", "w60"}, Moved: []string{"w2"}}})
++	})
++
+ 	run("AWindowStillBeingPlacedKeepsItsZoneAfterTheOthers", func(t *testing.T, h *flowHarness) {
+ 		h.windows = []Window{planWindow(2, "d2"), planWindow(3, "d2"), planWindow(4, "d2")}
+ 		h.seed(homed(2, "d2", 1))
+diff --git a/internal/reedcli/doc.go b/internal/reedcli/doc.go
+index 83d238f32..c0a1c4c00 100644
+--- a/internal/reedcli/doc.go
++++ b/internal/reedcli/doc.go
+@@ -33,4 +33,8 @@
+ // `retile`, run by hand, puts the hub's open terminal windows back on their home desktops and tiling zones.
+ // It reads each window's placement mode as `place-window` does.
+ // A window whose mode is off or cannot be read stays where it is.
++//
++// `place-window`, `watch-window` and `retile` read the machine record of hubs for the machine's other live hubs.
++// They tell the placement those hubs' Bolt checkouts,
++// so the windows those hubs placed keep a zone in the grid built on a shared desktop.
+ package reedcli
+diff --git a/internal/reedcli/placewindowchild.go b/internal/reedcli/placewindowchild.go
+index 95ca834e6..53e80936c 100644
+--- a/internal/reedcli/placewindowchild.go
++++ b/internal/reedcli/placewindowchild.go
+@@ -192,6 +192,7 @@ func placementRequest(location *lymcwd.Location, dirs configengine.Dirs, window
+ 
+ 	return kwinplace.Request{
+ 		BoltDir:       fabriclayout.BoltDir(window.hubPath),
++		OtherBoltDirs: otherHubBoltDirs(window.hubPath),
+ 		Worktree:      window.worktree,
+ 		Title:         window.title,
+ 		PID:           window.pid,
+diff --git a/internal/reedcli/placewindowchild_integration_test.go b/internal/reedcli/placewindowchild_integration_test.go
+index f923a2617..85c0598ef 100644
+--- a/internal/reedcli/placewindowchild_integration_test.go
++++ b/internal/reedcli/placewindowchild_integration_test.go
+@@ -1,7 +1,7 @@
+ //go:build !windows
+ 
+ // placewindowchild_integration_test.go runs the detached placement child of a built binary against real hubs.
+-// It also resolves a placement request and the retile's mode lookup over a real hub.
++// It also resolves a placement request, the retile's request and the retile's mode lookup over a real hub.
+ // One test runs the retile verb outside a hub, and two run the window watch.
+ // The child's PATH holds no program reaching a desktop.
+ // The window command is POSIX shell, so Windows is left out.
+@@ -36,6 +36,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/kdekit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+@@ -207,6 +208,53 @@ func settled(hubPath, worktree string) bool {
+ 	return found && entry.Settled()
+ }
+ 
++// recordMachineHub records a hub of its own in the machine record the test process reads, and returns its path.
++func recordMachineHub(t *testing.T) string {
++	t.Helper()
++	registry, err := standalonestate.UserStateDir()
++	if err != nil {
++		t.Fatal(err)
++	}
++	return recordHub(t, t.TempDir(), registry, "zz")
++}
++
++// TestRetileFlow_TellsTheOtherHubs resolves the retile's request in a session that passes the placement checks.
++// It is not parallel: the environment is process-global.
++func TestRetileFlow_TellsTheOtherHubs(t *testing.T) {
++	tiergate.Require(t, 1)
++
++	falsePath, err := exec.LookPath("false")
++	if err != nil {
++		t.Skipf("no false on PATH: %v", err)
++	}
++	recording, err := kdekit.Embedded(kdekit.PlasmaWayland)
++	if err != nil {
++		t.Fatal(err)
++	}
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	other := recordMachineHub(t)
++	bin := t.TempDir()
++	for program := range recording.Programs {
++		if err := os.Symlink(falsePath, filepath.Join(bin, program)); err != nil {
++			t.Fatalf("link %s: %v", program, err)
++		}
++	}
++	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
++	for key, value := range recording.Env {
++		t.Setenv(key, value)
++	}
++
++	_, request, err := retileFlow(h.Location)
++
++	if err != nil {
++		t.Fatalf("retileFlow() error = %v", err)
++	}
++	// The record is shared by the package's tests, so it may hold further hubs.
++	if want := fabriclayout.BoltDir(other); !slices.Contains(request.OtherBoltDirs, want) {
++		t.Errorf("retileFlow() other Bolt checkouts = %q; want them to hold %q", request.OtherBoltDirs, want)
++	}
++}
++
+ // TestPlacementRequest resolves the prime's window and a task's under it, over one hub.
+ func TestPlacementRequest(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -226,6 +274,7 @@ func TestPlacementRequest(t *testing.T) {
+ 	primeName := h.Location.WorktreeName
+ 	wantWorktrees := []string{primeName, "task"}
+ 	slices.Sort(wantWorktrees)
++	otherBoltDir := fabriclayout.BoltDir(recordMachineHub(t))
+ 
+ 	tests := []struct {
+ 		name       string
+@@ -254,6 +303,10 @@ func TestPlacementRequest(t *testing.T) {
+ 				t.Errorf("placementRequest() = parent %q, mode %q, tile %dx%d; want %q, %q, 400x300",
+ 					got.Parent, got.Mode, got.MinTileWidth, got.MinTileHeight, tt.wantParent, tt.wantMode)
+ 			}
++			// The record is shared by the package's tests, so it may hold further hubs.
++			if !slices.Contains(got.OtherBoltDirs, otherBoltDir) {
++				t.Errorf("placementRequest() other Bolt checkouts = %q; want them to hold %q", got.OtherBoltDirs, otherBoltDir)
++			}
+ 			worktrees, err := got.Worktrees()
+ 			slices.Sort(worktrees)
+ 			if err != nil || !slices.Equal(worktrees, wantWorktrees) {
+diff --git a/internal/reedcli/retile.go b/internal/reedcli/retile.go
+index 186af4ee3..fc5d979a2 100644
+--- a/internal/reedcli/retile.go
++++ b/internal/reedcli/retile.go
+@@ -8,14 +8,18 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"path/filepath"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/desktophook"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/kwinplace"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -35,6 +39,36 @@ func retileWindowMode(prime *lymcwd.Location, primeName, machineMode string) fun
+ 	}
+ }
+ 
++// otherHubBoltDirs returns the Bolt checkouts of the machine's live hubs other than the one at hubPath.
++// It reads the machine record of hubs in the per-user state directory.
++// A record that cannot be found or read is logged and lists none, so the hub's own windows still count.
++func otherHubBoltDirs(hubPath string) []string {
++	registryDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		logger.Warn("reed: the machine record of hubs is not found; other hubs' windows take no zone", "error", err)
++		return nil
++	}
++	return otherHubBoltDirsIn(registryDir, hubPath)
++}
++
++// otherHubBoltDirsIn returns the Bolt checkouts of the live hubs of the machine record in registryDir.
++// It leaves out the hub at hubPath.
++// A record that cannot be read is logged and lists none.
++func otherHubBoltDirsIn(registryDir, hubPath string) []string {
++	entries, err := hubregistry.Live(registryDir)
++	if err != nil {
++		logger.Warn("reed: the machine record of hubs is unreadable; other hubs' windows take no zone", "error", err)
++		return nil
++	}
++	var boltDirs []string
++	for _, entry := range entries {
++		if filepath.Clean(entry.HubPath) != filepath.Clean(hubPath) {
++			boltDirs = append(boltDirs, fabriclayout.BoltDir(entry.HubPath))
++		}
++	}
++	return boltDirs
++}
++
+ // retileFlow returns the flow and the request that retile the hub holding location.
+ // Both follow the desktop config of the worktree at location.
+ func retileFlow(location *lymcwd.Location) (kwinplace.Flow, kwinplace.RetileRequest, error) {
+@@ -65,6 +99,7 @@ func retileFlow(location *lymcwd.Location) (kwinplace.Flow, kwinplace.RetileRequ
+ 	}
+ 	return kwinplace.NewFlow(runner, nil), kwinplace.RetileRequest{
+ 		BoltDir:       fabriclayout.BoltDir(location.HubPath),
++		OtherBoltDirs: otherHubBoltDirs(location.HubPath),
+ 		MinTileWidth:  desktop.Tiling.MinTileWidth,
+ 		MinTileHeight: desktop.Tiling.MinTileHeight,
+ 		Mode:          retileWindowMode(prime, primeName, desktop.WindowPlacement),
+@@ -91,9 +126,10 @@ remembers back on its home desktop, tiled in its zone, and returns once
+ KWin has been told. It takes the lock window placement takes, so it waits
+ for a placement that is under way, and no window opens into the grid it
+ builds. Each home desktop's grid holds the hub's windows homed there in
+-their remembered order, then the hub's other windows there as they stand,
+-one zone each, spread over the fewest rows; a window that belongs to no
+-hub takes no zone and is never moved off its desktop. A desktop whose
++their remembered order, then the other windows there that this hub or
++another hub on the machine placed, as they stand, one zone each, spread
++over the fewest rows; a window that belongs to no hub takes no zone and
++is never moved off its desktop. A desktop whose
+ grid already stands so is left untouched. A home is found by its
+ desktop's name, or else its position, once its desktop's id is gone.
+ 
+diff --git a/internal/reedcli/retile_test.go b/internal/reedcli/retile_test.go
+new file mode 100644
+index 000000000..311fc2764
+--- /dev/null
++++ b/internal/reedcli/retile_test.go
+@@ -0,0 +1,90 @@
++// retile_test.go pins the Bolt checkouts of the machine's other hubs that a placement and a retile are told.
++
++package reedcli
++
++import (
++	"os"
++	"path/filepath"
++	"runtime"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
++	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// recordHub creates a hub under root whose Bolt record reads shortname, records it in registry and returns its path.
++func recordHub(t *testing.T, root, registry, shortname string) string {
++	t.Helper()
++	hub := filepath.Join(root, shortname)
++	if err := os.MkdirAll(fabriclayout.BoltDir(hub), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := fabricengine.WriteShortname(fabriclayout.BoltDir(hub), shortname); err != nil {
++		t.Fatal(err)
++	}
++	now := time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
++	if err := hubregistry.Record(registry, hub, shortname, now); err != nil {
++		t.Fatal(err)
++	}
++	return hub
++}
++
++func TestOtherHubBoltDirsIn(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	root, registry := t.TempDir(), t.TempDir()
++	own := recordHub(t, root, registry, "aa")
++	other := recordHub(t, root, registry, "bb")
++	want := []string{fabriclayout.BoltDir(other)}
++	if got := otherHubBoltDirsIn(registry, own); !slices.Equal(got, want) {
++		t.Errorf("otherHubBoltDirsIn() = %q; want %q", got, want)
++	}
++}
++
++// TestOtherHubBoltDirs_ListsNoneAndWarnsWithoutARecord is not parallel:
++// it captures the process-wide logger and empties the variables the per-user state directory is read from.
++func TestOtherHubBoltDirs_ListsNoneAndWarnsWithoutARecord(t *testing.T) {
++	tiergate.Require(t, 0)
++
++	tests := []struct {
++		name string
++		// list asks for the other hubs where the machine record cannot be had.
++		list    func(t *testing.T) []string
++		wantLog string
++	}{
++		{"NoStateDirectory", func(t *testing.T) []string {
++			t.Setenv("HOME", "")
++			t.Setenv("XDG_STATE_HOME", "")
++			t.Setenv("LOCALAPPDATA", "")
++			return otherHubBoltDirs(t.TempDir())
++		}, "the machine record of hubs is not found"},
++		{"AnUnreadableRecord", func(t *testing.T) []string {
++			if runtime.GOOS == "windows" || os.Geteuid() == 0 {
++				t.Skip("the mode bits do not make a file unreadable on Windows or to root")
++			}
++			root, registry := t.TempDir(), t.TempDir()
++			recordHub(t, root, registry, "bb")
++			permkit.Chmod(t, filepath.Join(registry, hubregistry.RecordFileName), 0o000)
++			return otherHubBoltDirsIn(registry, t.TempDir())
++		}, "the machine record of hubs is unreadable"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			logs := logcapture.Capture(t)
++			if got := tt.list(t); got != nil {
++				t.Errorf("other Bolt checkouts = %q; want none", got)
++			}
++			if got := logs.String(); !strings.Contains(got, tt.wantLog) {
++				t.Errorf("logs = %q; want them to hold %q", got, tt.wantLog)
++			}
++		})
++	}
++}
