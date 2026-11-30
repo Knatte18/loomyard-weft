@@ -1,0 +1,3005 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 4b87d5acc..23da17200 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -96,9 +96,14 @@ Only these reach you:
+   Also for a run, a gate slot it holds past its bound, naming the holder's process tree
+   and any process outside it that carries its marker: dobby only reports, so you decide what to end.
+ - Dobby's own lines, from the same senders:
+-  a refused start, a pass that keeps failing, landings into a beam, and the board tidy's report path.
++  a refused start, a pass that keeps failing, landings into a beam, the board tidy's report path,
++  and the warning that what lym posts to Slack cannot reach the operator, which names its way forward.
+   You put the report's removals and scope changes to the operator.
+   A motif run's landing line says its entry is now a Sketch: follow it up under After landing.
++- A line from the same senders opening `[dobby chase]`, a stall you left unsettled:
++  `role-autonomy.md`'s section Chases says how to handle it.
++- A line from the same senders opening `[operator] severe halt`, sent while your slack button is off:
++  `role-autonomy.md`'s section Severe halts says how to handle it.
+ - `[run watch]` lines, from `<shortname>:DOBBY` or `<shortname>:<slug>:DOBBY`:
+   a line whose state is `landed` reports a landing and is no stop;
+   any other stop line is a stop, and a later `[batten notice]` or driver line for the same stop adds its detail and opens no second fork;
+diff --git a/contracts/orchrole/role-autonomy.md b/contracts/orchrole/role-autonomy.md
+index a418cc198..d3622bdc3 100644
+--- a/contracts/orchrole/role-autonomy.md
++++ b/contracts/orchrole/role-autonomy.md
+@@ -45,15 +45,32 @@ Count class 5 from the run's status history.
+ Each halt entry, a Stuck at the row with no `routed_to`, counts as one halt plus its `repeats`.
+ A third halt at a row is severe.
+ 
+-A halt whose notice reads `settle: operator` is severe: the settlement table has classed it.
++A halt whose notice reads `settle: operator` is severe: the settlement table has classed it,
++and lym posts it to Slack itself, so you never relay it.
+ Classify every other halt against the list, and never relay a halt outside it as severe.
+ 
+-Relay every severe halt yourself, a `settle: operator` one included.
+-File the bug a repeating stop shows with `lym selfreport create` before you relay it, never as a task,
+-a `settle: operator` third halt at a row included.
++Relay only the severe halts you classify yourself.
++File the bug a repeating stop shows with `lym selfreport create`, never as a task:
++before you relay it, or without relaying it for a `settle: operator` third halt at a row.
+ A relay opens `[operator] severe halt <slug> <key>:`, with `<key>` the `halt:` value its notice carries,
+ then the halt, what you tried and the one action you ask for.
+ A halt you classify with no such notice, such as a scope change or a cancel, opens `[operator] severe halt <slug>:`.
++Never open any other line with `[operator] severe halt`: Slack notifies the operator's phone for it.
++
++While the slack button of the dobby's orch is off, the relay drops what lym posts to Slack.
++Then relay in your pane each halt whose notice reads `settle: operator`,
++and each `[operator] severe halt` line the dobby sends you for a stall.
++
++## Chases
++
++A line opening `[dobby chase]` names a stall you left unsettled for `beam.halt_chase_min` minutes:
++a halt handed to you with `settle: orch`, a driver dead past its respawn cap,
++or a question an agent of a run asked in creel that is still unanswered.
++Settle it as its way forward says.
++One that names `lym loom resume` means a parent decision was recorded after the halt and the run was not resumed.
++A hold, or any other pause of the run, ends the chase:
++a stall already chased gets no further chase or severe post, even once the pause lifts,
++and one not yet chased is chased `beam.halt_chase_min` minutes after the lift.
+ 
+ ## Full autonomy
+ 
+@@ -72,6 +89,9 @@ A severe halt is one of these, and no other:
+ Once you relay a severe halt, hold the run.
+ When the hold is refused because another machine owns the run, the relay stands alone.
+ 
++Never relay a halt you find no settling action for: leave it open,
++and lym posts it as severe one `beam.halt_chase_min` interval after its chase, so one halt gets one severe post.
++
+ - **A scope change:** file it as a board note for a new task, and let the run finish within its decision record.
+ - **A cancel:** never run `lym batten cancel`.
+   Hold a run you would cancel, such as one whose entry landed work has overtaken.
+@@ -81,6 +101,8 @@ When the hold is refused because another machine owns the run, the relay stands
+ - **An agent's question:** answer it yourself, a design question with the narrower reading, and never relay it.
+   The one exception is a question that shows its run cannot finish within its decision record:
+   relay it as that run's severe halt, hold the run, and answer the agent that the run is held.
++  lym itself posts as severe a question left unanswered past its chase;
++  while your slack button is off, show the line the dobby sends you for it in your pane, as Severe halts says.
+ - **A defect or hub config stop you settle:** also file it with `lym selfreport create`.
+ 
+ ### Rounds you never accept
+diff --git a/docs/research/orch-unattended-rules.md b/docs/research/orch-unattended-rules.md
+index 82e9b0d00..89a55179e 100644
+--- a/docs/research/orch-unattended-rules.md
++++ b/docs/research/orch-unattended-rules.md
+@@ -31,3 +31,11 @@ Once lym posts severe halts and stalls itself, the role needs these:
+ - the orch relays only the severe halts it classifies itself, and never one whose notice reads `settle: operator`;
+ - while the orch's slack button is off, it relays such a halt, and each severe stall post, in its pane;
+ - under `full` it leaves a halt with no settling action open to the stall post.
++
++## Built since
++
++The dobby now posts a `settle: operator` halt to the hub's Slack program, the relay mentions the operator on a severe-halt post,
++the dobby chases a `settle: orch` halt, a driver dead past its respawn cap and an agent's open question in creel
++after `beam.halt_chase_min`,
++posts such a stall as severe under `full`, reminds of an open severe post and warns when Slack cannot reach the operator.
++`role-autonomy.md` carries the three rules above.
+diff --git a/internal/battencli/dobbynotice.go b/internal/battencli/dobbynotice.go
+index d0b0fbb38..9ea03a6df 100644
+--- a/internal/battencli/dobbynotice.go
++++ b/internal/battencli/dobbynotice.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
+@@ -69,7 +70,8 @@ func DobbyRunNotices(prime *lymcwd.Location, pauseRecordPath string, quiet time.
+ }
+ 
+ // readNoticeChild reads the child of slug for the run notices: its status and the status file's modification time.
+-// It also reports the task worktree's directory and whether batten's Run-Shed row has reached its respawn cap.
++// It also reports the task worktree's directory, whether batten's Run-Shed row has reached its respawn cap,
++// and the halt facts of the child's current halt.
+ // An absent task worktree or child status reads as not found.
+ // A present worktree with no child status still reports its directory.
+ func readNoticeChild(prime *lymcwd.Location, slug string, locateTask func() (*lymcwd.Location, error)) (dobbyengine.ChildReading, bool, error) {
+@@ -125,9 +127,39 @@ func readNoticeChild(prime *lymcwd.Location, slug string, locateTask func() (*ly
+ 			child.NewestHistory = at
+ 		}
+ 	}
++	child.Halt, child.HaltUnread = childHalt(slug, taskLocation, status)
+ 	return child, true, nil
+ }
+ 
++// childHalt reads the halt facts the hand-back of the child's current stop recorded.
++// The driver's stop record names the stop.
++// The facts are read from the halt entry the record names, or from the record when it names none.
++// A running child and a record whose open stop is not the status's current stop read none,
++// so the next transition's entry and the run's next stop supersede the facts.
++// A fold that clears the entry's facts reads none either.
++// unread is true when the stop record does not read.
++func childHalt(slug string, taskLocation *lymcwd.Location, status shedengine.Status) (halt dobbyengine.HaltReading, unread bool) {
++	if status.State == shedengine.StateRunning {
++		return dobbyengine.HaltReading{}, false
++	}
++	record, found, err := state.ReadJSON[shedrun.StopRecord](shedrun.StopRecordFile(taskLocation, shedrun.SelfRunID), shedrun.StopRecordLock(taskLocation, shedrun.SelfRunID))
++	if err != nil {
++		logger.Debug("battencli: the child's stop record is unreadable; the child reads no halt facts", "slug", slug, "error", err)
++		return dobbyengine.HaltReading{}, true
++	}
++	if !found || !record.Open || record.Stop.StopKey != sheddriver.StopKeyOf(status) {
++		return dobbyengine.HaltReading{}, false
++	}
++	facts := record.Stop.Facts
++	if index := record.Stop.HistoryIndex; index != nil {
++		if *index < 0 || *index >= len(status.History) {
++			return dobbyengine.HaltReading{}, false
++		}
++		facts = status.History[*index].HaltFacts
++	}
++	return dobbyengine.HaltReading{Class: facts.Class, Settle: facts.Settle, HaltsAtRow: facts.HaltsAtRow, Key: facts.Halt}, false
++}
++
+ // noticeDriverAlive reports whether the child of slug has a live driver:
+ // a live driver strand, or a held driver, run or bootstrap lock.
+ // A lock that cannot be read reads as held, since a lock read must not make a working driver look dead.
+diff --git a/internal/battencli/dobbynotice_test.go b/internal/battencli/dobbynotice_test.go
+index 37a1f0f3a..3b16ba425 100644
+--- a/internal/battencli/dobbynotice_test.go
++++ b/internal/battencli/dobbynotice_test.go
+@@ -1,5 +1,5 @@
+ // dobbynotice_test.go pins what the run notices read of a child over a task worktree on disk:
+-// the mapping of its status file and respawn memory record into dobby's reading;
++// the mapping of its status file, stop record and respawn memory record into dobby's reading;
+ // the held-lock reading of a child's driver; and the end time of its newest ended shuttle run.
+ 
+ package battencli
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
+ 	"github.com/Knatte18/loomyard/internal/battenshed"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -208,6 +209,124 @@ func TestReadNoticeChild(t *testing.T) {
+ 	}
+ }
+ 
++func TestReadNoticeChild_HaltFacts(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const slug = "run-a"
++	onEntry := shedengine.HaltFacts{Class: "unnamed", Settle: "operator", HaltsAtRow: 3, Halt: "Code-Review/s1"}
++	onRecord := shedengine.HaltFacts{Class: "agent-launch", Settle: "orch", HaltsAtRow: 1, Halt: "Code-Review/s2"}
++	entryIndex := 1
++	history := func(facts shedengine.HaltFacts) []shedengine.HistoryEntry {
++		return []shedengine.HistoryEntry{{Producer: "Worktree-Create"}, {Producer: "Code-Review", HaltFacts: facts}}
++	}
++	stopAt := func(runState shedengine.State, length int, index *int, facts shedengine.HaltFacts) shedrun.RecordedStop {
++		return shedrun.RecordedStop{
++			ID: "s", StopKey: shedrun.StopKey{CurrentProducer: "Code-Review", HistoryLength: length, State: string(runState)},
++			HistoryIndex: index, Facts: facts,
++		}
++	}
++
++	pastHistory := 2
++
++	tests := []struct {
++		name   string
++		status shedengine.Status
++		record shedrun.StopRecord
++		// noRecord writes no stop record, and corrupt writes one that does not parse.
++		noRecord, corrupt bool
++		want              dobbyengine.HaltReading
++		wantUnread        bool
++	}{
++		{
++			name:     "NoStopRecordReadsNone",
++			status:   shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Code-Review", History: history(onEntry)},
++			noRecord: true,
++		},
++		{
++			name:   "AnIndexPastTheHistoryReadsNone",
++			status: shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Code-Review", History: history(onEntry)},
++			record: shedrun.StopRecord{Open: true, Stop: stopAt(shedengine.StateBlocked, 2, &pastHistory, onRecord)},
++		},
++		{
++			name:       "AnUnreadableStopRecordSaysTheHaltIsUnread",
++			status:     shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Code-Review", History: history(onEntry)},
++			corrupt:    true,
++			wantUnread: true,
++		},
++		{
++			name:   "TheHaltEntryTheRecordNamesCarriesTheFacts",
++			status: shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Code-Review", History: history(onEntry)},
++			record: shedrun.StopRecord{Open: true, Stop: stopAt(shedengine.StateBlocked, 2, &entryIndex, onRecord)},
++			want:   dobbyengine.HaltReading{Class: "unnamed", Settle: "operator", HaltsAtRow: 3, Key: "Code-Review/s1"},
++		},
++		{
++			name:   "AFailedStopWithNoHistoryEntryReadsTheRecordsFacts",
++			status: shedengine.Status{State: shedengine.StateFailed, CurrentProducer: "Code-Review", History: history(shedengine.HaltFacts{})},
++			record: shedrun.StopRecord{Open: true, Stop: stopAt(shedengine.StateFailed, 2, nil, onRecord)},
++			want:   dobbyengine.HaltReading{Class: "agent-launch", Settle: "orch", HaltsAtRow: 1, Key: "Code-Review/s2"},
++		},
++		{
++			name:   "AFoldThatClearedTheEntrysFactsReadsNone",
++			status: shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Code-Review", History: history(shedengine.HaltFacts{})},
++			record: shedrun.StopRecord{Open: true, Stop: stopAt(shedengine.StateBlocked, 2, &entryIndex, onRecord)},
++		},
++		{
++			name: "TheNextTransitionReadsNone",
++			status: shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Code-Review",
++				History: append(history(onEntry), shedengine.HistoryEntry{Producer: "Code-Review"})},
++			record: shedrun.StopRecord{Open: true, Stop: stopAt(shedengine.StateBlocked, 2, &entryIndex, onRecord)},
++		},
++		{
++			name:   "AClosedStopReadsNone",
++			status: shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Code-Review", History: history(onEntry)},
++			record: shedrun.StopRecord{Stop: stopAt(shedengine.StateBlocked, 2, &entryIndex, onRecord)},
++		},
++		{
++			name:   "ARunningChildReadsNone",
++			status: shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Code-Review", History: history(onEntry)},
++			record: shedrun.StopRecord{Open: true, Stop: stopAt(shedengine.StateRunning, 2, &entryIndex, onRecord)},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			prime := noticeTaskWorktree(t, slug)
++			locateTask := taskWorktreeLocator(prime, slug)
++			taskLocation, err := locateTask()
++			if err != nil {
++				t.Fatalf("locate the task worktree: %v", err)
++			}
++			statusPath, statusLockPath := shedrun.StatusFile(taskLocation, shedrun.SelfRunID), shedrun.StatusLock(taskLocation, shedrun.SelfRunID)
++			recordPath, recordLockPath := shedrun.StopRecordFile(taskLocation, shedrun.SelfRunID), shedrun.StopRecordLock(taskLocation, shedrun.SelfRunID)
++			for _, dir := range []string{filepath.Dir(statusPath), filepath.Dir(statusLockPath), filepath.Dir(recordPath), filepath.Dir(recordLockPath)} {
++				if err := os.MkdirAll(dir, 0o755); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if err := state.WriteJSON(statusPath, statusLockPath, tt.status); err != nil {
++				t.Fatal(err)
++			}
++			switch {
++			case tt.corrupt:
++				if err := os.WriteFile(recordPath, []byte("{not json"), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			case !tt.noRecord:
++				if err := state.WriteJSON(recordPath, recordLockPath, tt.record); err != nil {
++					t.Fatal(err)
++				}
++			}
++			child, found, err := readNoticeChild(prime, slug, locateTask)
++			if err != nil || !found {
++				t.Fatalf("readNoticeChild() found=%v, error=%v; want the child found", found, err)
++			}
++			if child.Halt != tt.want || child.HaltUnread != tt.wantUnread {
++				t.Errorf("readNoticeChild() Halt = %+v, HaltUnread = %v; want %+v, %v", child.Halt, child.HaltUnread, tt.want, tt.wantUnread)
++			}
++		})
++	}
++}
++
+ func TestChildDriverLockHeld(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 296b74d2a..95a99ac46 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -160,9 +160,16 @@ func (s *runAutonomyStamps) stamp(slug, line string) string {
+ 
+ // level reads the autonomy level of the run slug, telling the orch of a refused value first.
+ func (s *runAutonomyStamps) level(slug string) dobbyengine.AutonomyLevel {
++	level, _ := s.readLevel(slug)
++	return level
++}
++
++// readLevel returns what level returns and whether the read succeeded.
++// A failed read answers the level that asks the operator, which is not the run's own.
++func (s *runAutonomyStamps) readLevel(slug string) (dobbyengine.AutonomyLevel, bool) {
+ 	level, refusal, read := hubgeom.AutonomyWithRefusal(s.worktree, slug)
+ 	s.tellRefusal(slug, refusal, read)
+-	return level
++	return level, read
+ }
+ 
+ // tellRefusal posts the run slug's refusal unless the open episode already has.
+@@ -475,6 +482,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		},
+ 		RunNotices:    runNotices,
+ 		WaitReminders: waitReminderDeps(prime, worktree, geom.Slug, pause.RecordPath, dirs),
++		Severe:        severeDeps(prime, worktree, geom.Slug, autonomy),
+ 		LandNotice: func(slug string) (bool, error) {
+ 			chain, err := hubgeom.TaskSettingChain(prime, slug)
+ 			if err != nil {
+@@ -978,23 +986,127 @@ func waitReminderDeps(prime, worktree *lymcwd.Location, slug, pauseRecordPath st
+ 			config, err := slackengine.LoadConfig(dirs)
+ 			return time.Duration(config.RemindAfterMin) * time.Minute, err
+ 		},
+-		Post: func(_ context.Context, line string) error {
+-			geometry, err := hubgeom.SlackGeometry(prime.HubPath)
+-			if err != nil {
+-				return err
++		Post: slackProgramPost(prime, worktree, slug),
++	}
++}
++
++// slackProgramPost returns a post of one line to the hub's Slack program, `<shortname>:SLACK`.
++// The post goes under the program name of the dobby of worktree, whose beam slug is slug.
++// The relay routes the line to that dobby's orch's channel.
++// The Slack geometry resolves at each post, so a hub it fails for loses the post and never its dobby.
++func slackProgramPost(prime, worktree *lymcwd.Location, slug string) func(context.Context, string) error {
++	return func(_ context.Context, line string) error {
++		geometry, err := hubgeom.SlackGeometry(prime.HubPath)
++		if err != nil {
++			return err
++		}
++		relay, err := agentname.FormatProgram(geometry.Shortname, slackengine.SlackProgram)
++		if err != nil {
++			return err
++		}
++		client, err := creelcli.NewScopedProgramClient(worktree, slug, dobbyProgram)
++		if err != nil {
++			return err
++		}
++		_, err = client.Post(relay, line)
++		return err
++	}
++}
++
++// severeDeps fills the seams of the severe posts, the stall chase and the Slack reach warning of the dobby of worktree.
++// slug is that dobby's beam slug, and prime the hub's prime.
++// autonomy reads each run's beam.autonomy level and stamps the chase lines with it.
++func severeDeps(prime, worktree *lymcwd.Location, slug string, autonomy *runAutonomyStamps) dobbyengine.SevereDeps {
++	return dobbyengine.SevereDeps{
++		Level: func(run string) (dobbyengine.AutonomyLevel, error) {
++			level, read := autonomy.readLevel(run)
++			if !read {
++				return level, fmt.Errorf("the %s of run %s does not read", autonomyName(), run)
+ 			}
+-			relay, err := agentname.FormatProgram(geometry.Shortname, slackengine.SlackProgram)
+-			if err != nil {
+-				return err
++			return level, nil
++		},
++		Slack: slackProgramPost(prime, worktree, slug),
++		// Untagged, so no run notice replaces an unread chase line.
++		Orch: func(_ context.Context, run, line string) error {
++			posted, err := orchcli.NotifyRunFrom(worktree, slug, dobbyProgram, creelengine.PostTags{}, autonomy.stamp(run, line))
++			if err == nil && !posted {
++				return dobbyengine.ErrNoOrchStrand
+ 			}
++			return err
++		},
++		Reach: func() (dobbyengine.SlackReach, error) { return dobbySlackReach(prime, slug) },
++		Questions: func(_ context.Context, run string) ([]dobbyengine.QuestionReading, error) {
+ 			client, err := creelcli.NewScopedProgramClient(worktree, slug, dobbyProgram)
+ 			if err != nil {
+-				return err
++				return nil, err
+ 			}
+-			_, err = client.Post(relay, line)
+-			return err
++			open, err := client.OpenQuestions()
++			if err != nil {
++				return nil, err
++			}
++			return agentQuestions(open, run), nil
+ 		},
++		DecisionAfter: func(run string, since time.Time) (bool, error) { return decisionRecordedAfter(prime, run, since) },
++	}
++}
++
++// agentQuestions returns the questions of open that an agent of the run slug asked.
++// An orch strand's question is its own and no agent's.
++func agentQuestions(open []creelengine.OpenQuestion, slug string) []dobbyengine.QuestionReading {
++	var asked []dobbyengine.QuestionReading
++	for _, question := range open {
++		if agentname.TaskSlug(question.From) == slug && !creelengine.IsOrchStrand(question.From) {
++			asked = append(asked, dobbyengine.QuestionReading{ID: question.ID, From: question.From, Asked: question.Posted})
++		}
++	}
++	return asked
++}
++
++// dobbySlackReach reads whether the orch of the beam slug, the hub's own for an empty slug, has its slack button on.
++// It also reads whether the hub's Slack setup names an operator the relay can mention.
++// A hub with no setup file names none.
++func dobbySlackReach(prime *lymcwd.Location, slug string) (dobbyengine.SlackReach, error) {
++	geometry, err := hubgeom.SlackGeometry(prime.HubPath)
++	if err != nil {
++		return dobbyengine.SlackReach{}, err
++	}
++	orch, err := agentname.Format(geometry.Shortname, slug, agentname.RoleOrch)
++	if err != nil {
++		return dobbyengine.SlackReach{}, err
++	}
++	return slackReachOf(geometry.ForwardingPath, geometry.SetupPath, orch)
++}
++
++// slackReachOf reads the slack button of orch from the forwarding record at forwardingPath.
++// It also reads whether the setup file at setupPath names an operator.
++func slackReachOf(forwardingPath, setupPath, orch string) (dobbyengine.SlackReach, error) {
++	on, err := slackengine.ForwardingOn(forwardingPath, orch)
++	if err != nil {
++		return dobbyengine.SlackReach{}, err
++	}
++	setup, found, err := slackengine.ReadSetup(setupPath)
++	if err != nil {
++		return dobbyengine.SlackReach{}, err
++	}
++	return dobbyengine.SlackReach{ButtonOn: on, Operator: found && setup.OperatorID != ""}, nil
++}
++
++// decisionRecordedAfter reports whether the decision record of the run slug was written after since.
++// Recording a parent decision with `lym loom decision add` writes it.
++// A pair with no decision record reads as none.
++func decisionRecordedAfter(prime *lymcwd.Location, slug string, since time.Time) (bool, error) {
++	pair, err := pairLocation(prime, slug)
++	if err != nil {
++		return false, err
++	}
++	info, err := os.Stat(loomengine.DiscussionDecisionRecord(pair))
++	if errors.Is(err, fs.ErrNotExist) {
++		return false, nil
++	}
++	if err != nil {
++		return false, err
+ 	}
++	return info.ModTime().After(since), nil
+ }
+ 
+ // holdReexec returns a binary check that runs check only while holds reports false.
+diff --git a/internal/beamcli/dobbydeps_test.go b/internal/beamcli/dobbydeps_test.go
+index 12478fbcd..004cffd13 100644
+--- a/internal/beamcli/dobbydeps_test.go
++++ b/internal/beamcli/dobbydeps_test.go
+@@ -1,5 +1,6 @@
+ // dobbydeps_test.go pins how the dobby reads a hub reconcile's report on the ended runs it asked to tear down.
+ // It also pins the gate the describer agent's run carries over its draft, and the findings read of a description.
++// It also pins what the severe posts read of a run's decision record, the Slack reach and the open questions.
+ 
+ package beamcli
+ 
+@@ -15,16 +16,117 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/slackengine"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++func TestDecisionRecordedAfter(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	written := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
++
++	tests := []struct {
++		name    string
++		missing bool
++		since   time.Time
++		want    bool
++	}{
++		{name: "AMissingRecordReadsNone", missing: true, since: written.Add(-time.Hour)},
++		{name: "ARecordWrittenAfterSince", since: written.Add(-time.Hour), want: true},
++		{name: "ARecordWrittenBeforeSince", since: written.Add(time.Hour)},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			prime := &lymcwd.Location{RepoName: "repo", HubPath: t.TempDir(), WorktreeName: "prime", AnchorRel: "."}
++			pair, err := pairLocation(prime, "task1")
++			if err != nil {
++				t.Fatalf("pairLocation() = %v; want nil", err)
++			}
++			if !tt.missing {
++				record := loomengine.DiscussionDecisionRecord(pair)
++				if err := os.MkdirAll(filepath.Dir(record), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(record, []byte("# record\n"), 0o644); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Chtimes(record, written, written); err != nil {
++					t.Fatal(err)
++				}
++			}
++			got, err := decisionRecordedAfter(prime, "task1", tt.since)
++			if err != nil || got != tt.want {
++				t.Errorf("decisionRecordedAfter() = %v, %v; want %v, nil", got, err, tt.want)
++			}
++		})
++	}
++}
++
++func TestSlackReachOf(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name     string
++		button   bool
++		operator string
++		noSetup  bool
++		want     dobbyengine.SlackReach
++	}{
++		{name: "ButtonOnWithAnOperator", button: true, operator: "U1", want: dobbyengine.SlackReach{ButtonOn: true, Operator: true}},
++		{name: "TheButtonOff", operator: "U1", want: dobbyengine.SlackReach{Operator: true}},
++		{name: "ASetupWithNoOperator", button: true, want: dobbyengine.SlackReach{ButtonOn: true}},
++		{name: "NoSetupFile", button: true, noSetup: true, want: dobbyengine.SlackReach{ButtonOn: true}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			forwarding, setup := filepath.Join(dir, slackengine.ForwardingFileName), filepath.Join(dir, slackengine.SetupFileName)
++			if _, err := slackengine.WriteForwarding(forwarding, "ly:orch", tt.button, time.Unix(1, 0)); err != nil {
++				t.Fatalf("WriteForwarding() = %v; want nil", err)
++			}
++			if !tt.noSetup {
++				if err := slackengine.WriteSetup(setup, slackengine.Setup{OperatorID: tt.operator}); err != nil {
++					t.Fatalf("WriteSetup() = %v; want nil", err)
++				}
++			}
++			got, err := slackReachOf(forwarding, setup, "ly:orch")
++			if err != nil || got != tt.want {
++				t.Errorf("slackReachOf() = %+v, %v; want %+v, nil", got, err, tt.want)
++			}
++		})
++	}
++}
++
++// TestAgentQuestions pins which of the hub's open questions are a run's agents' own:
++// a strand of the run's pair that is no orch.
++func TestAgentQuestions(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	asked := time.Unix(100, 0)
++	open := []creelengine.OpenQuestion{
++		{ID: 1, From: "ly:task1:driver", Posted: asked},
++		{ID: 2, From: "ly:task2:driver", Posted: asked},
++		{ID: 3, From: "ly:task1:orch", Posted: asked},
++		{ID: 4, From: "ly:orch", Posted: asked},
++	}
++	want := []dobbyengine.QuestionReading{{ID: 1, From: "ly:task1:driver", Asked: asked}}
++	if got := agentQuestions(open, "task1"); !slices.Equal(got, want) {
++		t.Errorf("agentQuestions() = %+v; want %+v", got, want)
++	}
++}
++
+ // TestRestartHubPushers pins that the hub's own targets are started in order:
+ // the prime's, the board's, the landing and each beam pair with parent work.
+ // It also pins that a failing start does not stop the others.
+diff --git a/internal/creelcli/goclient.go b/internal/creelcli/goclient.go
+index f7a5ee27d..35d0cb4e5 100644
+--- a/internal/creelcli/goclient.go
++++ b/internal/creelcli/goclient.go
+@@ -176,6 +176,12 @@ func (c *GoClient) AwaitsReply(strand string) (bool, error) {
+ 	return resp.AwaitsReply, err
+ }
+ 
++// OpenQuestions returns the questions the hub's strands asked that are still open, oldest first.
++func (c *GoClient) OpenQuestions() ([]creelengine.OpenQuestion, error) {
++	resp, err := c.client.Call(creelengine.Request{Verb: creelengine.VerbOpenQuestions}, goCallTimeout, nil)
++	return resp.OpenQuestions, err
++}
++
+ // AwaitsReplyProbe returns a probe that reports whether a strand of the location's hub awaits a reply.
+ // The reply is the answer to a question the strand asked.
+ // Each call asks the hub's daemon.
+diff --git a/internal/creelengine/awaitsreply_test.go b/internal/creelengine/awaitsreply_test.go
+index 2581075e8..2d76afff9 100644
+--- a/internal/creelengine/awaitsreply_test.go
++++ b/internal/creelengine/awaitsreply_test.go
+@@ -1,10 +1,13 @@
+ // awaitsreply_test.go pins awaits-reply: which questions a strand still waits on, in the store and through the daemon.
++// It also pins open-questions: the hub's questions still open.
+ 
+ package creelengine_test
+ 
+ import (
+ 	"testing"
+ 
++	"github.com/google/go-cmp/cmp"
++
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/creelfake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -111,6 +114,31 @@ func TestStore_AwaitsReply(t *testing.T) {
+ 	})
+ }
+ 
++func TestStore_OpenQuestions(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	e := newEnv(t)
++	// A read makes batten's mailbox known, so it can hold mail.
++	e.readBodies(t, program(batten), "")
++	e.postMarked(t, strand(alpha), batten, "held by a program")
++	e.post(t, strand(alpha), orch, "fyi")
++	answered := e.postMarked(t, strand(beta), orch, "answered")
++	open := e.postMarked(t, strand(alpha), orch, "still open")
++	e.readBodies(t, strand(orch), "")
++	if _, err := e.store.Reply(strand(orch), answered, "yes"); err != nil {
++		t.Fatalf("Reply: %v", err)
++	}
++
++	got, err := e.store.OpenQuestions()
++	if err != nil {
++		t.Fatalf("OpenQuestions: %v", err)
++	}
++	want := []creelengine.OpenQuestion{{ID: open, From: alpha, Posted: epoch}}
++	if diff := cmp.Diff(want, got); diff != "" {
++		t.Errorf("OpenQuestions() mismatch (-want +got):\n%s", diff)
++	}
++}
++
+ func TestDaemon_AwaitsReplyAnswersThroughTheProtocol(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -126,4 +154,8 @@ func TestDaemon_AwaitsReplyAnswersThroughTheProtocol(t *testing.T) {
+ 			t.Errorf("awaits-reply for %q = %v; want %v", tt.strand, got, tt.want)
+ 		}
+ 	}
++	open := mustCall(t, c, creelengine.Request{Verb: creelengine.VerbOpenQuestions}).OpenQuestions
++	if len(open) != 1 || open[0].From != alpha {
++		t.Errorf("open-questions = %+v; want the one question of %q", open, alpha)
++	}
+ }
+diff --git a/internal/creelengine/doc.go b/internal/creelengine/doc.go
+index 06bea81e9..704da3b5c 100644
+--- a/internal/creelengine/doc.go
++++ b/internal/creelengine/doc.go
+@@ -113,6 +113,9 @@
+ // awaits-reply answers whether a strand awaits the reply to a question it asked:
+ // a strand holds its marked message, unanswered and not settled unanswered, or it holds an unread reply to one.
+ // Only the Go client sends it, and it changes nothing.
++// open-questions lists the marked messages strands of this hub sent, each with its sender and send time.
++// A listed message is held by a strand, unanswered and not settled unanswered.
++// Only the Go client sends it, and it changes nothing.
+ //
+ // forward moves an unread message the caller holds to another receiver.
+ // The holder changes, the sender stays, and the caller joins the message's path.
+diff --git a/internal/creelengine/protocol.go b/internal/creelengine/protocol.go
+index 092b1b3cd..0eea4c356 100644
+--- a/internal/creelengine/protocol.go
++++ b/internal/creelengine/protocol.go
+@@ -39,6 +39,9 @@ const (
+ 	// VerbAwaitsReply answers whether the strand in From awaits the reply to a question it asked.
+ 	// Only the Go client sends it.
+ 	VerbAwaitsReply = "awaits-reply"
++	// VerbOpenQuestions answers the questions this hub's strands asked that are still open.
++	// Only the Go client sends it.
++	VerbOpenQuestions = "open-questions"
+ )
+ 
+ // CodeStrandClaimOutsidePane is the Response.Code of a refused strand claim for a listed strand, from no strand pane.
+@@ -130,6 +133,8 @@ type Response struct {
+ 	Log         []LogEntry   `json:"log,omitempty"`
+ 	// AwaitsReply is the answer of awaits-reply.
+ 	AwaitsReply bool `json:"awaits_reply,omitempty"`
++	// OpenQuestions is the answer of open-questions, oldest first.
++	OpenQuestions []OpenQuestion `json:"open_questions,omitempty"`
+ 	// Outcome is how a waited-on thing settled, with the reply or returned message in Message.
+ 	Outcome OutcomeKind `json:"outcome,omitempty"`
+ 	Message *Message    `json:"message,omitempty"`
+diff --git a/internal/creelengine/server.go b/internal/creelengine/server.go
+index 8cb7bad48..77fc83365 100644
+--- a/internal/creelengine/server.go
++++ b/internal/creelengine/server.go
+@@ -356,6 +356,12 @@ func (d *daemon) dispatch(conn *net.UnixConn, reader *bufio.Reader, sender Sende
+ 			return err
+ 		}
+ 		ok.AwaitsReply = awaits
++	case VerbOpenQuestions:
++		open, err := store.OpenQuestions()
++		if err != nil {
++			return err
++		}
++		ok.OpenQuestions = open
+ 	case VerbForward:
+ 		if err := store.Forward(sender, req.ID, req.Receiver); err != nil {
+ 			return err
+diff --git a/internal/creelengine/verbs.go b/internal/creelengine/verbs.go
+index cb22704b2..fc6a89de9 100644
+--- a/internal/creelengine/verbs.go
++++ b/internal/creelengine/verbs.go
+@@ -1106,6 +1106,32 @@ func (s *Store) AwaitsReply(strand string) (bool, error) {
+ 	return awaits, err
+ }
+ 
++// OpenQuestion is one question a strand asked that is neither answered nor settled.
++type OpenQuestion struct {
++	ID int64 `json:"id"`
++	// From is the strand that asked it.
++	From string `json:"from"`
++	// Posted is when it was sent.
++	Posted time.Time `json:"posted"`
++}
++
++// OpenQuestions returns, oldest first, each question a strand of this hub asked that a strand still holds open.
++// A reply the asker has not read is no open question.
++// A question a program holds is not listed.
++func (s *Store) OpenQuestions() ([]OpenQuestion, error) {
++	var open []OpenQuestion
++	err := s.do(func() error {
++		for _, msg := range s.state.messages {
++			if isOpenQuestionOfThisHub(msg) {
++				open = append(open, OpenQuestion{ID: msg.ID, From: msg.From, Posted: msg.Posted})
++			}
++		}
++		sort.Slice(open, func(i, j int) bool { return open[i].ID < open[j].ID })
++		return nil
++	})
++	return open, err
++}
++
+ // Forward moves an unread message the caller holds to receiver.
+ // The holder changes, From stays, and the caller joins the message's path.
+ // A message from another hub or machine is forwarded only to a strand of this hub.
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index 436ca8144..60282892b 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -116,6 +116,9 @@ type Config struct {
+ 	GateHoldFactor float64 `yaml:"gate_hold_factor"`
+ 	// GateHoldMin is the minutes the gate-hold bound is for a holder with no tier or a tier with no timeout.
+ 	GateHoldMin int `yaml:"gate_hold_min"`
++	// HaltChaseMin is the minutes a stall under autonomy stands before the orch is chased about it.
++	// Under full autonomy it is also the minutes the chase stands before the stall is posted to Slack as severe.
++	HaltChaseMin int `yaml:"halt_chase_min"`
+ }
+ 
+ // ConfigSpec returns beam's layered-load spec: a per-worktree module whose keys are all open to every layer.
+@@ -140,6 +143,7 @@ func ConfigSpec() configengine.Spec {
+ 			"adopt_fix_tries":        configengine.CategoryNone,
+ 			gateHoldFactorKey:        configengine.CategoryNone,
+ 			gateHoldMinKey:           configengine.CategoryNone,
++			haltChaseMinKey:          configengine.CategoryNone,
+ 		},
+ 		RetiredKeys: map[string]configengine.Category{
+ 			"test_map_upkeep": configengine.CategoryNone,
+@@ -151,7 +155,7 @@ func ConfigSpec() configengine.Spec {
+ 
+ // LoadConfig resolves beam.yaml strictly from the layer stack under dirs, since dobby only ever runs inside a hub.
+ // A negative value is refused, naming its key.
+-// So is a beam.gate_hold_factor that is negative or not finite, and a beam.gate_hold_min below 1.
++// So is a beam.gate_hold_factor that is negative or not finite, and a beam.gate_hold_min or beam.halt_chase_min below 1.
+ // A resolved per-task key holding a value it does not take is refused too.
+ // beam.pull_request takes review, off, trail or merge-in, and beam.land_notice takes on or off.
+ // beam.run_watch takes stops, rows or off, and beam.autonomy takes false, true or full.
+@@ -184,8 +188,16 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	if factor := cfg.GateHoldFactor; math.IsNaN(factor) || math.IsInf(factor, 0) || factor < 0 {
+ 		return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is %v: must be a finite number that is not negative; way forward: fix it with `lym config beam --set %s=<value>`", keyName(gateHoldFactorKey), factor, gateHoldFactorKey))
+ 	}
+-	if cfg.GateHoldMin < 1 {
+-		return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is %d: must be at least 1; way forward: fix it with `lym config beam --set %s=<value>`", keyName(gateHoldMinKey), cfg.GateHoldMin, gateHoldMinKey))
++	for _, key := range []struct {
++		name  string
++		value int
++	}{
++		{gateHoldMinKey, cfg.GateHoldMin},
++		{haltChaseMinKey, cfg.HaltChaseMin},
++	} {
++		if key.value < 1 {
++			return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is %d: must be at least 1; way forward: fix it with `lym config beam --set %s=<value>`", keyName(key.name), key.value, key.name))
++		}
+ 	}
+ 	var perTask map[string]any
+ 	if err := yaml.Unmarshal(resolved, &perTask); err != nil {
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index 6ead370a4..16698fc79 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -32,7 +32,7 @@ func defaultsWith(change func(*Config)) Config {
+ 	cfg := Config{
+ 		MaxRuns: 3, BoardTidyEvery: 5, BoardTidyTimeoutMin: 30,
+ 		TaskHeadroom: 500, AdoptFixTries: 3,
+-		GateHoldFactor: 1.5, GateHoldMin: 90,
++		GateHoldFactor: 1.5, GateHoldMin: 90, HaltChaseMin: 10,
+ 	}
+ 	change(&cfg)
+ 	return cfg
+@@ -80,6 +80,8 @@ func TestLoadConfig(t *testing.T) {
+ 		{name: "a gate_hold_factor that is not a number is refused", worktree: "gate_hold_factor: .nan\n", wantErr: []string{"gate_hold_factor", "NaN", "must be a finite number"}},
+ 		{name: "an infinite gate_hold_factor is refused", worktree: "gate_hold_factor: .inf\n", wantErr: []string{"gate_hold_factor", "+Inf", "must be a finite number"}},
+ 		{name: "a gate_hold_min of 0 is refused naming the key", worktree: "gate_hold_min: 0\n", wantErr: []string{"gate_hold_min", "at least 1", "lym config beam --set"}},
++		{name: "a halt_chase_min of 25 resolves as set", worktree: "halt_chase_min: 25\n", want: defaultsWith(func(c *Config) { c.HaltChaseMin = 25 })},
++		{name: "a halt_chase_min of 0 is refused naming the key in full", worktree: "halt_chase_min: 0\n", wantErr: []string{`"beam.halt_chase_min"`, "at least 1", "lym config beam --set halt_chase_min=<value>"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 3bce22312..d56651909 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -154,8 +154,43 @@
+ //     Beam-Await is not among the rows, since it waits on the beam's members as well as the operator.
+ //   - While WaitReminders.Away reads true, a wait as old as WaitReminders.Interval gets one reminder line
+ //     through WaitReminders.Post, and each further interval brings another.
++//   - Each severe post the state record holds open is reminded of the same way, without the line prefix the Slack relay
++//     mentions the operator on, until its end event removes it.
+ //   - A nil WaitReminders.Post or RunNotices.ReadChild checks nothing, and an anchor change stops the check.
+ //
++// The severe posts and the stall chase:
++//
++//   - On each probe tick dobby reads Severe.Level for every running, non-cancelling run;
++//     only a run whose `beam.autonomy` is true or full gets a post or a chase.
++//   - The child read carries the halt facts the hand-back of the child's current halt recorded.
++//     A halt whose verdict is operator is posted once, by its halt key, through Severe.Slack to the hub's Slack program,
++//     as one line opening `[operator] severe halt <slug> <key>:`; the post does not depend on a recorded orch strand.
++//   - A stall is a halt whose verdict is orch and that still stands,
++//     a running child whose driver is dead past its respawn cap,
++//     or a question an agent of the run asked in creel, read through Severe.Questions,
++//     that is neither answered nor settled.
++//     A stall that stood `beam.halt_chase_min` minutes gets one `[dobby chase]` line through Severe.Orch;
++//     a halt whose decision record was written after it names `lym loom resume`.
++//     Under full autonomy a stall still standing `beam.halt_chase_min` minutes after its chase is posted as severe.
++//     The line of a post made while the orch's slack button is off or unreadable also goes to the orch,
++//     tried until it lands.
++//     Under full autonomy a chase that finds no orch strand counts as sent, so the post still follows.
++//   - A pause covering the run, the orch's hold among them, holds each stall: it is neither chased nor posted.
++//     One not yet chased, or first read after the lift and begun before it, counts its interval from the lift.
++//     One already chased stays held, so a stall gets one chase and at most one severe post.
++//   - State.Runs keeps each run's open posts, its stalls and when a pause last covered and left it,
++//     so a restarted dobby sends no post or chase twice.
++//     A post ends when the run leaves its halt, or its stall ends or is held.
++//     A halt stall ends at any transition, a driver stall at a revive and a question stall at its answer or settle.
++//     The memory outlives a pause, a cancel under way,
++//     and a failed read of the child status, the stop record, the autonomy level or the pause record.
++//     It ends with the run's state entry, once the run is done or left the listing,
++//     and with an autonomy level that reads off on a running run.
++//     A run listed paused has the pause recorded whatever its level.
++//   - While any run's level is on and Severe.Reach reads the orch's slack button off or no operator configured,
++//     one warning per episode goes through Deps.Notice naming `lym slack`.
++//     A reading that reaches the operator ends the episode, and so does no run having autonomy on.
++//
+ // The landing notice:
+ //
+ //   - `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch` and `beam.window_placement`
+diff --git a/internal/dobbyengine/keynames.go b/internal/dobbyengine/keynames.go
+index 228c57df1..04d40734f 100644
+--- a/internal/dobbyengine/keynames.go
++++ b/internal/dobbyengine/keynames.go
+@@ -16,6 +16,10 @@ const (
+ 	gateHoldMinKey    = "gate_hold_min"
+ )
+ 
++// haltChaseMinKey is the beam.yaml key of the minutes a stall stands before its chase,
++// and the chase before the stall's severe post.
++const haltChaseMinKey = "halt_chase_min"
++
+ // keyName returns the full name of the beam.yaml key at path.
+ func keyName(path string) string {
+ 	return configengine.KeyName(beamsetting.Module, path)
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 8eba93d57..8897600d2 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -164,7 +164,10 @@ type Deps struct {
+ 	// GateHolds are the seams of the gate-hold notice; a nil GateHolds.Holders or GateHolds.Post checks nothing.
+ 	GateHolds GateHoldDeps
+ 	// WaitReminders are the seams the reminders of a child waiting on the operator read; nil WaitReminders.Post sends none.
++	// They also remind of each severe post the state record holds open.
+ 	WaitReminders WaitReminderDeps
++	// Severe are the seams of the severe posts, the stall chase and the Slack reach warning; a nil Severe.Level runs none.
++	Severe SevereDeps
+ 	// CanLand reads whether the beam of this dobby is flagged ready with nothing working under it, and who owns its parent.
+ 	// A nil CanLand takes no landing step; the prime's dobby takes none whatever it returns.
+ 	CanLand func() (LandReading, error)
+@@ -435,6 +438,10 @@ type daemon struct {
+ 	lastWaitCheck time.Time
+ 	// lastReminders holds when each wait was last reminded of, by slug, in memory only.
+ 	lastReminders map[string]time.Time
++	// lastPostReminders holds when each open severe post was last reminded of, by slug and key, in memory only.
++	lastPostReminders map[string]time.Time
++	// severeFailures guards the severe posts' reads and orch sends by slug and seam, or by a `|`-prefixed name.
++	severeFailures logger.EpisodeSet
+ 	// waitFailures guards the wait reads by slug or `|`-prefixed name: Warn first, Debug while it repeats, Info on recovery.
+ 	waitFailures logger.EpisodeSet
+ 	// teardown is the teardown of leftover pairs in flight, nil when none is.
+@@ -749,6 +756,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 		}
+ 		d.noticeKeptPairs(ctx)
+ 		d.runNotices(ctx, now)
++		d.severeHalts(ctx, now)
+ 		d.waitReminders(ctx, now)
+ 		d.landNotices(ctx, now, d.listedRuns)
+ 		d.runWatch(ctx, now)
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index 6f7282c2a..7199c4f19 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -85,6 +85,11 @@ type ChildReading struct {
+ 	PairDir string
+ 	// RespawnCap is the respawn count batten stopped at with no status write between, zero while the child is not capped.
+ 	RespawnCap int
++	// Halt is what the hand-back of the child's current halt recorded, zero while it stands at none.
++	Halt HaltReading
++	// HaltUnread is true when the record of the child's current stop does not read,
++	// so a zero Halt then says nothing about the halt.
++	HaltUnread bool
+ }
+ 
+ // AgentRun is one agent run of a child, as the run notices read it.
+diff --git a/internal/dobbyengine/seam_enforcement_test.go b/internal/dobbyengine/seam_enforcement_test.go
+index d64845233..8a95c33af 100644
+--- a/internal/dobbyengine/seam_enforcement_test.go
++++ b/internal/dobbyengine/seam_enforcement_test.go
+@@ -39,6 +39,7 @@ var dobbyengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/state",
+ 	"github.com/Knatte18/loomyard/internal/stencil",
+ 	"github.com/Knatte18/loomyard/internal/stencilstore",
++	"github.com/Knatte18/loomyard/internal/stopclass",
+ 	"github.com/Knatte18/loomyard/internal/yamlengine",
+ 	"gopkg.in/yaml.v3",
+ }
+diff --git a/internal/dobbyengine/severe.go b/internal/dobbyengine/severe.go
+new file mode 100644
+index 000000000..ddb30a106
+--- /dev/null
++++ b/internal/dobbyengine/severe.go
+@@ -0,0 +1,622 @@
++// severe.go implements what reaches the operator of a run the dobby drives under autonomy.
++// It posts each halt the settlement table makes severe to the hub's Slack program.
++// It chases the orch about a stall it leaves unsettled past beam.halt_chase_min.
++// Under full autonomy it also posts that stall as severe.
++// It also warns the orch once per episode when autonomy is on and nothing lym posts can reach the operator on Slack.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/stopclass"
++)
++
++// chasePrefix opens every chase line, so the orch can tell a chase from operator input.
++const chasePrefix = "[dobby chase]"
++
++// severeHaltPrefix opens every severe post; the Slack relay mentions the operator on a post that opens with it.
++const severeHaltPrefix = "[operator] severe halt"
++
++// The kinds of stall the dobby chases.
++const (
++	// stallKindHalt is a halt handed back to the orch, `settle: orch`, that still stands.
++	stallKindHalt = "halt"
++	// stallKindDriver is a running child whose driver is dead past the respawn cap.
++	stallKindDriver = "driver"
++	// stallKindQuestion is an agent's question in creel that is neither answered nor settled.
++	stallKindQuestion = "question"
++)
++
++// ErrNoOrchStrand is what the Orch seam returns when no orch strand is recorded to receive a line.
++var ErrNoOrchStrand = errors.New("no orch strand is recorded to receive the line")
++
++// HaltReading is what the hand-back of a child's current halt recorded about it: the halt facts.
++// It is the zero value while the child stands at no halt whose hand-back recorded them.
++type HaltReading struct {
++	// Class is the settlement table's class of the halt.
++	Class string
++	// Settle is who settles it: orch or operator.
++	Settle string
++	// HaltsAtRow is the halt count at the halt's row, the halt itself among them.
++	HaltsAtRow int
++	// Key is the halt's key, distinct for every stop.
++	Key string
++}
++
++// QuestionReading is one question an agent of a run asked in creel that is still open.
++type QuestionReading struct {
++	// ID is the id of the question's message.
++	ID int64
++	// From is the strand that asked it.
++	From string
++	// Asked is when it was sent.
++	Asked time.Time
++}
++
++// SlackReach is whether what lym posts to Slack can reach the operator.
++type SlackReach struct {
++	// ButtonOn reports whether the slack button of the dobby's orch is on.
++	// The relay drops the mail of an orch whose button is off.
++	ButtonOn bool
++	// Operator reports whether the relay has a configured operator to mention.
++	Operator bool
++}
++
++// SevereDeps holds the seams of the severe posts, the stall chase and the Slack reach warning, told by the hub wiring.
++// The child and the pause they read come through the run notices' seams.
++// A nil Level runs none of them.
++type SevereDeps struct {
++	// Level reads the beam.autonomy level of the run slug.
++	// A failed read is an error, never a level.
++	Level func(slug string) (AutonomyLevel, error)
++	// Slack leaves one line for the hub's Slack program under the dobby's program name.
++	Slack func(ctx context.Context, line string) error
++	// Orch posts one line about the run slug to the dobby's orch.
++	// It returns ErrNoOrchStrand when no orch strand is recorded.
++	Orch func(ctx context.Context, slug, line string) error
++	// Reach reads whether the dobby's orch has its slack button on and whether the relay has an operator to mention.
++	Reach func() (SlackReach, error)
++	// Questions reads the open questions the agents of the run slug asked.
++	// A nil Questions reads none.
++	Questions func(ctx context.Context, slug string) ([]QuestionReading, error)
++	// DecisionAfter reports whether a parent decision was recorded in the decision record of the run slug after since.
++	// A nil DecisionAfter reads none.
++	DecisionAfter func(slug string, since time.Time) (bool, error)
++}
++
++// SevereState is the dobby's memory of what it posted and chased about one run, and of the pauses over it.
++// It is kept in the run's entry of the state record.
++// A restarted dobby reads it, so it sends no post and no chase twice.
++type SevereState struct {
++	// Posts are the severe posts whose end event has not come, which the wait reminders remind of.
++	Posts []SeverePost `json:"posts,omitempty"`
++	// Stalls are the stalls the run stands in: at most one of its own, a halt or a driver, and each open question.
++	Stalls []StallState `json:"stalls,omitempty"`
++	// HeldAt is when a pause first covered the run, zero while none is seen to cover it.
++	HeldAt time.Time `json:"held_at,omitzero"`
++	// LiftedAt is when the last pause over the run was lifted, zero before any was.
++	// A stall first read after it and begun before it counts its chase interval from it.
++	LiftedAt time.Time `json:"lifted_at,omitzero"`
++}
++
++// SeverePost is one severe post the dobby made.
++type SeverePost struct {
++	// Key is the key of the halt or stall the post named.
++	Key string `json:"key"`
++	// At is when the post was made.
++	At time.Time `json:"at"`
++}
++
++// StallState is one stall of a run that nobody settles.
++// It is a halt handed to the orch, a dead driver past its cap or an agent's open question.
++type StallState struct {
++	// Key names the stall.
++	// A halt stall takes the halt's key.
++	// A dead driver's is `driver-<row>-<unix seconds>` and a question's is `question-<id>`.
++	Key string `json:"key"`
++	// Kind is the stall's kind: a halt, a driver or a question.
++	Kind string `json:"kind"`
++	// Row is the row the child stood at when the stall opened.
++	Row string `json:"row"`
++	// Since is when the stall began.
++	// That is the halt's status write, the first reading of the driver dead past its cap or the question's send time.
++	Since time.Time `json:"since"`
++	// StatusModified is the child status's write time when a driver stall opened.
++	// A later write means a revived driver wrote it.
++	StatusModified time.Time `json:"status_modified,omitzero"`
++	// QuestionID and Asker are the message id and the sending strand of a question stall.
++	QuestionID int64  `json:"question_id,omitempty"`
++	Asker      string `json:"asker,omitempty"`
++	// ChasedAt is when the chase was sent, or, under full autonomy, found no orch strand to go to; zero before that.
++	ChasedAt time.Time `json:"chased_at,omitzero"`
++	// PostedAt is when the stall was posted as severe, zero before it was.
++	PostedAt time.Time `json:"posted_at,omitzero"`
++	// OrchSentAt is when the post's line reached the orch, or when a post made with the slack button on needed none.
++	// It is zero while the line is still owed.
++	OrchSentAt time.Time `json:"orch_sent_at,omitzero"`
++	// HeldAt is when a pause first covered the stall.
++	// A stall that holds it is neither chased nor posted.
++	HeldAt time.Time `json:"held_at,omitzero"`
++	// LiftedAt is when the pause over a stall not yet chased was lifted, from which its chase interval counts anew.
++	LiftedAt time.Time `json:"lifted_at,omitzero"`
++}
++
++// severeHalts runs the severe posts and the stall chase of every listed run running with no cancel under way.
++// The Slack reach warning runs after them.
++// It runs on a probe tick only.
++// A running run whose level reads off keeps no memory, so nothing it did under autonomy is chased or reminded of.
++// A listed run that is not running, or has a cancel under way, keeps its memory.
++// A paused one has its stalls held and the pause recorded, whatever its level.
++// A failure is logged once per episode and never fails the tick.
++func (d *daemon) severeHalts(ctx context.Context, now time.Time) {
++	seams := d.deps.Severe
++	if seams.Level == nil || d.deps.RunNotices.ReadChild == nil || !d.probeDue {
++		return
++	}
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		d.severeFailures.Fail("|state", "dobbyengine: the state record is unreadable; no severe post or chase this tick", "error", err)
++		return
++	}
++	d.severeFailures.Recover("|state", "dobbyengine: the state record reads again for the severe posts")
++	config, err := d.deps.LoadConfig()
++	if err != nil {
++		d.severeFailures.Fail("|config", "dobbyengine: the beam config does not load; no severe post or chase this tick", "error", err)
++		return
++	}
++	d.severeFailures.Recover("|config", "dobbyengine: the beam config loads again for the severe posts")
++	chaseAfter := time.Duration(config.HaltChaseMin) * time.Minute
++	var autonomous []string
++	// mayBeOn is true while any listed run, driven or not, has autonomy on or a level that does not read.
++	mayBeOn := false
++	for _, run := range d.runs {
++		recorded := current.Runs[run.Slug].Severe
++		next := recorded
++		driven := run.State == runStateRunning && !run.CancelMarker
++		level, err := seams.Level(run.Slug)
++		if err != nil {
++			d.severeFailures.Fail(run.Slug+"|level", "dobbyengine: the run's autonomy level is unreadable; no severe post or chase", "slug", run.Slug, "error", err)
++		} else {
++			d.severeFailures.Recover(run.Slug+"|level", "dobbyengine: the run's autonomy level reads again", "slug", run.Slug)
++		}
++		mayBeOn = mayBeOn || err != nil || level.On()
++		switch {
++		case run.State == runStatePaused:
++			next = holdSevere(recorded, now)
++		case driven && err == nil:
++			next = SevereState{}
++			if level.On() {
++				autonomous = append(autonomous, run.Slug)
++				next = d.severeRun(ctx, now, run.Slug, level, recorded, chaseAfter)
++			}
++		}
++		if !sameSevere(recorded, next) {
++			d.saveSevere(run.Slug, next)
++		}
++	}
++	d.warnSlackReach(ctx, autonomous, mayBeOn, current.SlackReachWarned)
++}
++
++// severeRun returns the memory of the run slug after this tick's severe post, chases and stall posts, given recorded.
++// A halt whose verdict is operator is posted at once.
++// A stall is chased once it has stood chaseAfter.
++// Under full autonomy it is posted as severe once the chase has stood chaseAfter.
++// A post stays in the memory until its end event: the run leaving the halt, or the stall ending or being held.
++// A child, a pause record or a driver liveness that does not read keeps the recorded memory.
++func (d *daemon) severeRun(ctx context.Context, now time.Time, slug string, level AutonomyLevel, recorded SevereState, chaseAfter time.Duration) SevereState {
++	child, found, err := d.deps.RunNotices.ReadChild(slug)
++	if err != nil {
++		d.severeFailures.Fail(slug+"|child", "dobbyengine: the child is unreadable; no severe post or chase", "slug", slug, "error", err)
++		return recorded
++	}
++	d.severeFailures.Recover(slug+"|child", "dobbyengine: the child reads again for the severe posts", "slug", slug)
++	if !found {
++		return recorded
++	}
++	if child.HaltUnread {
++		d.severeFailures.Fail(slug+"|halt", "dobbyengine: the child's stop record is unreadable; no severe post or chase", "slug", slug)
++		return recorded
++	}
++	d.severeFailures.Recover(slug+"|halt", "dobbyengine: the child's stop record reads again for the severe posts", "slug", slug)
++	pause, err := d.deps.RunNotices.Pause(slug)
++	if err != nil {
++		d.severeFailures.Fail(slug+"|pause", "dobbyengine: the pause record is unreadable; no severe post or chase", "slug", slug, "error", err)
++		return recorded
++	}
++	d.severeFailures.Recover(slug+"|pause", "dobbyengine: the pause record reads again for the severe posts", "slug", slug)
++	haltKey := ""
++	if child.State != childStateRunning {
++		haltKey = child.Halt.Key
++	}
++
++	var next SevereState
++	// unasked is true while the open questions do not read, and no question is then chased.
++	unasked := false
++	if pause.Covered {
++		next = holdSevere(recorded, now)
++	} else {
++		next.LiftedAt = recorded.LiftedAt
++		if !recorded.HeldAt.IsZero() {
++			next.LiftedAt = now
++		}
++		run, ok := d.readRunStall(ctx, now, slug, child, haltKey, recorded.Stalls, next.LiftedAt)
++		if !ok {
++			return recorded
++		}
++		if run != nil {
++			next.Stalls = append(next.Stalls, *run)
++		}
++		var questions []StallState
++		questions, unasked = d.readQuestionStalls(ctx, now, slug, child, recorded.Stalls, next.LiftedAt)
++		next.Stalls = append(next.Stalls, questions...)
++	}
++
++	next.Posts = openPosts(recorded.Posts, next.Stalls, haltKey)
++	if haltKey != "" && child.Halt.Settle == string(stopclass.VerdictOperator) && !postedKey(next.Posts, haltKey) {
++		if err := d.deps.Severe.Slack(ctx, severeHaltLine(slug, child)); err != nil {
++			logger.Warn("dobbyengine: a severe halt was not posted to Slack; the next probe tick tries again", "slug", slug, "halt", haltKey, "error", err)
++		} else {
++			next.Posts = append(next.Posts, SeverePost{Key: haltKey, At: now})
++		}
++	}
++	for i := range next.Stalls {
++		if unasked && next.Stalls[i].Kind == stallKindQuestion {
++			continue
++		}
++		d.chaseStall(ctx, now, slug, level, child, &next.Stalls[i], &next.Posts, chaseAfter)
++	}
++	return next
++}
++
++// holdSevere returns memory with the run and every stall held since now, unless held already.
++// The held stalls' posts are left out, so their reminders stop.
++func holdSevere(memory SevereState, now time.Time) SevereState {
++	held := SevereState{HeldAt: memory.HeldAt, LiftedAt: memory.LiftedAt}
++	if held.HeldAt.IsZero() {
++		held.HeldAt = now
++	}
++	for _, stall := range memory.Stalls {
++		if stall.HeldAt.IsZero() {
++			stall.HeldAt = now
++		}
++		held.Stalls = append(held.Stalls, stall)
++	}
++	for _, post := range memory.Posts {
++		if !slices.ContainsFunc(memory.Stalls, func(stall StallState) bool { return stall.Key == post.Key }) {
++			held.Posts = append(held.Posts, post)
++		}
++	}
++	return held
++}
++
++// liftStall returns a recorded stall as it goes on with no pause covering it.
++// One not yet chased is no longer held, and its chase interval counts from now.
++// One already chased stays held, so a stall gets one chase and at most one severe post.
++func liftStall(stall StallState, now time.Time) StallState {
++	if !stall.HeldAt.IsZero() && stall.ChasedAt.IsZero() {
++		stall.HeldAt, stall.LiftedAt = time.Time{}, now
++	}
++	return stall
++}
++
++// openPosts returns the recorded posts whose end event has not come.
++// A stall's post stands while the stall is not held.
++// Any other post is of a halt, and stands while the child is at the halt of haltKey.
++func openPosts(recorded []SeverePost, stalls []StallState, haltKey string) []SeverePost {
++	var open []SeverePost
++	for _, post := range recorded {
++		i := slices.IndexFunc(stalls, func(stall StallState) bool { return stall.Key == post.Key })
++		if (i >= 0 && stalls[i].HeldAt.IsZero()) || (i < 0 && post.Key == haltKey) {
++			open = append(open, post)
++		}
++	}
++	return open
++}
++
++// readRunStall returns the stall of its own the child of slug stands in, nil for none.
++// It carries over the recorded one when it is the same stall.
++// A stall with no record that began before lifted, when the last pause over the run lifted, counts from lifted.
++// haltKey is the key of the halt the child stands at, empty for none.
++// A halt stall is a halt whose verdict is orch;
++// a driver stall is a running child whose driver is dead past its respawn cap.
++// ok is false when the driver's liveness could not be read.
++func (d *daemon) readRunStall(ctx context.Context, now time.Time, slug string, child ChildReading, haltKey string, recorded []StallState, lifted time.Time) (*StallState, bool) {
++	var stall StallState
++	var same func(StallState) bool
++	switch {
++	case haltKey != "" && child.Halt.Settle == string(stopclass.VerdictOrch):
++		since := child.Modified
++		if since.IsZero() {
++			since = now
++		}
++		stall = StallState{Key: haltKey, Kind: stallKindHalt, Row: child.CurrentProducer, Since: since}
++		same = func(held StallState) bool { return held.Kind == stallKindHalt && held.Key == haltKey }
++	case child.State == childStateRunning && child.RespawnCap > 0:
++		alive, err := d.deps.RunNotices.DriverAlive(ctx, slug)
++		if err != nil {
++			d.severeFailures.Fail(slug+"|driver", "dobbyengine: the child's driver liveness is unreadable; no driver chase", "slug", slug, "error", err)
++			return nil, false
++		}
++		d.severeFailures.Recover(slug+"|driver", "dobbyengine: the child's driver liveness reads again for the driver chase", "slug", slug)
++		if alive {
++			return nil, true
++		}
++		stall = StallState{
++			Key:  fmt.Sprintf("driver-%s-%d", child.CurrentProducer, now.Unix()),
++			Kind: stallKindDriver, Row: child.CurrentProducer, Since: now, StatusModified: child.Modified,
++		}
++		same = func(held StallState) bool {
++			return held.Kind == stallKindDriver && held.Row == child.CurrentProducer && held.StatusModified.Equal(child.Modified)
++		}
++	default:
++		return nil, true
++	}
++	if i := slices.IndexFunc(recorded, same); i >= 0 {
++		stall = liftStall(recorded[i], now)
++	} else if lifted.After(stall.Since) {
++		stall.LiftedAt = lifted
++	}
++	return &stall, true
++}
++
++// readQuestionStalls returns one stall for each open question of the agents of slug.
++// It carries over the recorded one of the same question.
++// A question with no record that was asked before lifted, when the last pause over the run lifted, counts from lifted.
++// unread is true when the questions do not read; the recorded question stalls are then returned as they go on.
++func (d *daemon) readQuestionStalls(ctx context.Context, now time.Time, slug string, child ChildReading, recorded []StallState, lifted time.Time) (stalls []StallState, unread bool) {
++	if d.deps.Severe.Questions == nil {
++		return nil, false
++	}
++	questions, err := d.deps.Severe.Questions(ctx, slug)
++	if err != nil {
++		d.severeFailures.Fail(slug+"|questions", "dobbyengine: the agents' open questions are unreadable; no question chase", "slug", slug, "error", err)
++		for _, stall := range recorded {
++			if stall.Kind == stallKindQuestion {
++				stalls = append(stalls, liftStall(stall, now))
++			}
++		}
++		return stalls, true
++	}
++	d.severeFailures.Recover(slug+"|questions", "dobbyengine: the agents' open questions read again", "slug", slug)
++	for _, question := range questions {
++		stall := StallState{
++			Key: fmt.Sprintf("question-%d", question.ID), Kind: stallKindQuestion, Row: child.CurrentProducer,
++			Since: question.Asked, QuestionID: question.ID, Asker: question.From,
++		}
++		if i := slices.IndexFunc(recorded, func(held StallState) bool { return held.Key == stall.Key }); i >= 0 {
++			stall = liftStall(recorded[i], now)
++		} else if lifted.After(stall.Since) {
++			stall.LiftedAt = lifted
++		}
++		stalls = append(stalls, stall)
++	}
++	return stalls, false
++}
++
++// chaseStall sends stall its chase line once it has stood chaseAfter.
++// Under full autonomy a chase that finds no orch strand counts as sent, so the post still follows.
++// Under full autonomy it posts the stall as severe once the chase has stood chaseAfter more.
++// It appends that post to posts.
++// The line of a post made while the orch's slack button is off or unreadable goes to the orch too.
++// The relay drops the post while the button is off.
++// A send that fails is tried again on the next probe tick.
++// A held stall is left alone.
++func (d *daemon) chaseStall(ctx context.Context, now time.Time, slug string, level AutonomyLevel, child ChildReading, stall *StallState, posts *[]SeverePost, chaseAfter time.Duration) {
++	seams := d.deps.Severe
++	if !stall.HeldAt.IsZero() {
++		return
++	}
++	if stall.ChasedAt.IsZero() {
++		from := stall.Since
++		if stall.LiftedAt.After(from) {
++			from = stall.LiftedAt
++		}
++		if now.Sub(from) < chaseAfter {
++			return
++		}
++		err := d.sendOrch(ctx, slug, d.chaseLine(now, slug, child, *stall))
++		if err == nil || (level == AutonomyFull && errors.Is(err, ErrNoOrchStrand)) {
++			stall.ChasedAt = now
++		}
++		return
++	}
++	if stall.PostedAt.IsZero() {
++		if level != AutonomyFull || now.Sub(stall.ChasedAt) < chaseAfter {
++			return
++		}
++		if err := seams.Slack(ctx, stallPostLine(now, slug, child, *stall)); err != nil {
++			logger.Warn("dobbyengine: a severe stall was not posted to Slack; the next probe tick tries again", "slug", slug, "stall", stall.Key, "error", err)
++			return
++		}
++		stall.PostedAt = now
++		*posts = append(*posts, SeverePost{Key: stall.Key, At: now})
++		if reach, err := seams.Reach(); err == nil && reach.ButtonOn {
++			stall.OrchSentAt = now
++		}
++	}
++	if !stall.OrchSentAt.IsZero() {
++		return
++	}
++	// The line is rendered as of the post, so a retry sends the very line Slack got.
++	if d.sendOrch(ctx, slug, stallPostLine(stall.PostedAt, slug, child, *stall)) == nil {
++		stall.OrchSentAt = now
++	}
++}
++
++// sendOrch sends line about the run slug to the orch, and returns the send's error.
++// A failure is logged once per episode.
++func (d *daemon) sendOrch(ctx context.Context, slug, line string) error {
++	err := d.deps.Severe.Orch(ctx, slug, line)
++	if err != nil {
++		d.severeFailures.Fail(slug+"|orch", "dobbyengine: a line about a stall did not reach the orch", "slug", slug, "error", err)
++		return err
++	}
++	d.severeFailures.Recover(slug+"|orch", "dobbyengine: a line reaches the orch again", "slug", slug)
++	return nil
++}
++
++// chaseLine renders the chase line of stall: what stands unsettled, for how long, and the way forward.
++// A halt stall whose run's decision record took a parent decision after the halt says so and names `lym loom resume`.
++func (d *daemon) chaseLine(now time.Time, slug string, child ChildReading, stall StallState) string {
++	minutes := int(now.Sub(stall.Since).Minutes())
++	switch stall.Kind {
++	case stallKindDriver:
++		return fmt.Sprintf("%s %s %s: the driver at %s is dead past its respawn cap for %d minutes; way forward: %s",
++			chasePrefix, slug, stall.Key, stall.Row, minutes, loomStartRemedy)
++	case stallKindQuestion:
++		return fmt.Sprintf("%s %s %s: the question #%d from %s is unanswered for %d minutes; way forward: answer it with `lym creel post --reply %d \"<text>\"` when you hold it, else read it with `lym creel log --id %d`",
++			chasePrefix, slug, stall.Key, stall.QuestionID, stall.Asker, minutes, stall.QuestionID, stall.QuestionID)
++	}
++	line := fmt.Sprintf("%s %s %s: %s at %s for %d minutes with settle: orch, and nothing settled it; way forward: settle the halt",
++		chasePrefix, slug, stall.Key, child.State, stall.Row, minutes)
++	if d.decisionAfter(slug, stall.Since) {
++		line += `; a parent decision was recorded after the halt and the run was not resumed: run "lym loom resume" in the task worktree`
++	}
++	return line
++}
++
++// decisionAfter reports whether the run slug's decision record took a parent decision after since.
++// A nil seam or a failed read reads none, logged once per episode.
++func (d *daemon) decisionAfter(slug string, since time.Time) bool {
++	if d.deps.Severe.DecisionAfter == nil {
++		return false
++	}
++	after, err := d.deps.Severe.DecisionAfter(slug, since)
++	if err != nil {
++		d.severeFailures.Fail(slug+"|decision", "dobbyengine: the run's decision record is unreadable; the chase names no decision", "slug", slug, "error", err)
++		return false
++	}
++	d.severeFailures.Recover(slug+"|decision", "dobbyengine: the run's decision record reads again", "slug", slug)
++	return after
++}
++
++// severeHaltLine renders the severe post of a halt whose verdict is operator:
++// the halt, what lym tried and the one action it asks for.
++func severeHaltLine(slug string, child ChildReading) string {
++	var b strings.Builder
++	fmt.Fprintf(&b, "%s %s %s: %s at %s, class %s, halt %d at this row; lym settled what its bounds allow and handed the halt back",
++		severeHaltPrefix, slug, child.Halt.Key, child.State, child.CurrentProducer, child.Halt.Class, child.Halt.HaltsAtRow)
++	if child.Error != "" {
++		fmt.Fprintf(&b, "; waiting: %s", oneLineCut(pairRelative(child.Error, child.PairDir), runNoticeErrorMax))
++	}
++	b.WriteString("; way forward: reply here with how to settle it")
++	return b.String()
++}
++
++// stallPostLine renders the severe post, made at now, of a stall left unsettled after its chase.
++func stallPostLine(now time.Time, slug string, child ChildReading, stall StallState) string {
++	what := fmt.Sprintf("%s at %s with settle: orch", child.State, stall.Row)
++	switch stall.Kind {
++	case stallKindDriver:
++		what = fmt.Sprintf("the driver at %s is dead past its respawn cap", stall.Row)
++	case stallKindQuestion:
++		what = fmt.Sprintf("the question #%d from %s is unanswered", stall.QuestionID, stall.Asker)
++	}
++	return fmt.Sprintf("%s %s %s: %s for %d minutes; nothing settled it since its chase fell due at %s; way forward: reply here with how to settle it",
++		severeHaltPrefix, slug, stall.Key, what, int(now.Sub(stall.Since).Minutes()), stall.ChasedAt.UTC().Format(time.RFC3339))
++}
++
++// warnSlackReach posts the orch one warning per episode when what lym posts cannot reach the operator.
++// It warns only while a run of autonomous, the slugs whose level is on, exists.
++// The operator is out of reach while the orch's slack button is off or the relay has no operator to mention.
++// warned is the state record's memory of the episode.
++// A reading that reaches the operator ends it, and so does no listed run having autonomy on:
++// mayBeOn is true while one has it on, or a level did not read.
++// The warning changes nothing.
++func (d *daemon) warnSlackReach(ctx context.Context, autonomous []string, mayBeOn, warned bool) {
++	if d.deps.Severe.Reach == nil || d.deps.Notice == nil {
++		return
++	}
++	if len(autonomous) == 0 {
++		if warned && !mayBeOn {
++			d.saveSlackReachWarned(false)
++		}
++		return
++	}
++	reach, err := d.deps.Severe.Reach()
++	if err != nil {
++		d.severeFailures.Fail("|reach", "dobbyengine: the Slack reach is unreadable; no reach warning", "error", err)
++		return
++	}
++	d.severeFailures.Recover("|reach", "dobbyengine: the Slack reach reads again")
++	if reach.ButtonOn && reach.Operator {
++		if warned {
++			d.saveSlackReachWarned(false)
++		}
++		return
++	}
++	if warned {
++		return
++	}
++	var causes, ways []string
++	if !reach.ButtonOn {
++		causes = append(causes, "the slack button of this worktree's orch is off")
++		ways = append(ways, "press the slack button on the orch's status bar")
++	}
++	if !reach.Operator {
++		causes = append(causes, "no operator is configured for the relay to mention")
++		ways = append(ways, "run `lym slack setup --operator <user-id>` from the operator's terminal")
++	}
++	line := fmt.Sprintf("%s: %s is on for %s, but %s, so the severe halts and stalls lym posts reach no one on Slack; way forward: %s, then check with `lym slack status`",
++		d.geom.WorktreeName, keyName(AutonomyKey), strings.Join(autonomous, ", "), strings.Join(causes, " and "), strings.Join(ways, " and "))
++	if err := d.deps.Notice(ctx, line); err != nil {
++		logger.Warn("dobbyengine: the Slack reach warning was not posted; the next probe tick tries again", "error", err)
++		return
++	}
++	d.saveSlackReachWarned(true)
++}
++
++// saveSevere writes memory into the run's entry of the state record.
++// A write failure is a Warn: a lost memory costs at most one repeated post or chase.
++func (d *daemon) saveSevere(slug string, memory SevereState) {
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		if s.Runs == nil {
++			s.Runs = map[string]RunState{}
++		}
++		run := s.Runs[slug]
++		run.Severe = memory
++		s.Runs[slug] = run
++		return nil
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: the severe post memory could not be recorded", "slug", slug, "error", err)
++	}
++}
++
++// saveSlackReachWarned records whether the Slack reach warning of the current episode went out.
++// A write failure is a Warn: a lost record costs at most one repeated warning.
++func (d *daemon) saveSlackReachWarned(warned bool) {
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		s.SlackReachWarned = warned
++		return nil
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: the Slack reach warning could not be recorded", "error", err)
++	}
++}
++
++// postedKey reports whether posts holds a post of key.
++func postedKey(posts []SeverePost, key string) bool {
++	return slices.ContainsFunc(posts, func(post SeverePost) bool { return post.Key == key })
++}
++
++// sameSevere reports whether two memories hold the same posts, stalls and pause times.
++func sameSevere(a, b SevereState) bool {
++	samePosts := slices.EqualFunc(a.Posts, b.Posts, func(x, y SeverePost) bool { return x.Key == y.Key && x.At.Equal(y.At) })
++	samePause := a.HeldAt.Equal(b.HeldAt) && a.LiftedAt.Equal(b.LiftedAt)
++	return samePosts && samePause && slices.EqualFunc(a.Stalls, b.Stalls, sameStall)
++}
++
++// sameStall reports whether two stalls hold the same facts, comparing times as instants.
++func sameStall(x, y StallState) bool {
++	return x.Key == y.Key && x.Kind == y.Kind && x.Row == y.Row && x.QuestionID == y.QuestionID && x.Asker == y.Asker &&
++		x.Since.Equal(y.Since) && x.StatusModified.Equal(y.StatusModified) && x.ChasedAt.Equal(y.ChasedAt) &&
++		x.PostedAt.Equal(y.PostedAt) && x.OrchSentAt.Equal(y.OrchSentAt) && x.HeldAt.Equal(y.HeldAt) && x.LiftedAt.Equal(y.LiftedAt)
++}
+diff --git a/internal/dobbyengine/severe_test.go b/internal/dobbyengine/severe_test.go
+new file mode 100644
+index 000000000..9b3c15371
+--- /dev/null
++++ b/internal/dobbyengine/severe_test.go
+@@ -0,0 +1,817 @@
++// severe_test.go pins the severe posts, the stall chase, their reminders and the Slack reach warning.
++// It drives them over the notice harness's fake child and fake Slack, orch and reach seams.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/slackengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// severeFake is what the severe seams of one test read, and what they sent.
++type severeFake struct {
++	level     AutonomyLevel
++	reach     SlackReach
++	decision  bool
++	questions []QuestionReading
++	// levelErr, reachErr and questionsErr fail their reads while set.
++	levelErr, reachErr, questionsErr error
++	// slackFails, orchFails and noticeFails are consumed one per call of their send, a nil entry succeeding.
++	slackFails, orchFails, noticeFails []error
++	// slack and orch are the lines sent to the hub's Slack program and to the dobby's orch, in order.
++	slack, orch []string
++}
++
++// failNext takes the next scripted failure off queue.
++func failNext(queue *[]error) error {
++	if len(*queue) == 0 {
++		return nil
++	}
++	err := (*queue)[0]
++	*queue = (*queue)[1:]
++	return err
++}
++
++// newSevereHarness returns a notice harness whose dobby runs the severe posts with a ten-minute beam.halt_chase_min,
++// and the fakes its seams read.
++// The run's level is true, and the orch's slack button is on with an operator configured.
++func newSevereHarness(t *testing.T) (*passHarness, *noticeFake, *severeFake) {
++	t.Helper()
++	h, f := newNoticeHarness(t)
++	s := &severeFake{level: AutonomyOn, reach: SlackReach{ButtonOn: true, Operator: true}}
++	h.d.deps.LoadConfig = func() (Config, error) { return Config{MaxRuns: h.fake.maxRuns, HaltChaseMin: 10}, nil }
++	notice := h.d.deps.Notice
++	h.d.deps.Notice = func(ctx context.Context, line string) error {
++		if err := failNext(&s.noticeFails); err != nil {
++			return err
++		}
++		return notice(ctx, line)
++	}
++	h.d.deps.Severe = SevereDeps{
++		Level: func(string) (AutonomyLevel, error) { return s.level, s.levelErr },
++		Slack: func(_ context.Context, line string) error {
++			if err := failNext(&s.slackFails); err != nil {
++				return err
++			}
++			s.slack = append(s.slack, line)
++			return nil
++		},
++		Orch: func(_ context.Context, _, line string) error {
++			if err := failNext(&s.orchFails); err != nil {
++				return err
++			}
++			s.orch = append(s.orch, line)
++			return nil
++		},
++		Reach: func() (SlackReach, error) { return s.reach, s.reachErr },
++		Questions: func(context.Context, string) ([]QuestionReading, error) {
++			return s.questions, s.questionsErr
++		},
++		DecisionAfter: func(string, time.Time) (bool, error) { return s.decision, nil },
++	}
++	return h, f, s
++}
++
++// haltAt makes the harness's child halted at Code-Review under key, with settle as its verdict, written now.
++func haltAt(h *passHarness, f *noticeFake, key, settle string) {
++	f.child = ChildReading{
++		State: "blocked", CurrentProducer: "Code-Review", Modified: h.clock.now(), PairDir: "/wt/task",
++		Halt: HaltReading{Class: "unnamed", Settle: settle, HaltsAtRow: 3, Key: key},
++	}
++}
++
++// deadDriver makes the harness's child running at Plan-Write with its driver dead past the respawn cap.
++func deadDriver(h *passHarness, f *noticeFake) {
++	f.child = ChildReading{State: childStateRunning, CurrentProducer: "Plan-Write", Modified: h.clock.now(), PairDir: "/wt/task", RespawnCap: 3}
++	f.alive = false
++}
++
++// probeAfter moves the clock by d and runs one probe tick, which moves it ten seconds more.
++func (h *passHarness) probeAfter(d time.Duration) {
++	h.t.Helper()
++	h.advance(d)
++	h.tick(true)
++}
++
++// listAs makes the harness's one run list in batten state state.
++func (h *passHarness) listAs(state string) {
++	run := runningRun("task")
++	run.State = state
++	h.fake.runs = []RunView{run}
++}
++
++func TestSevereHalts_OperatorVerdictIsPosted(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	posted := func(key string) string {
++		return "[operator] severe halt task " + key + ": blocked at Code-Review, class unnamed, halt 3 at this row; " +
++			"lym settled what its bounds allow and handed the halt back; way forward: reply here with how to settle it"
++	}
++
++	tests := []struct {
++		name  string
++		level AutonomyLevel
++		act   func(h *passHarness, f *noticeFake, s *severeFake)
++		want  []string
++	}{
++		{
++			name: "OnePostUnderTrueWhateverTheTicks", level: AutonomyOn,
++			act:  func(h *passHarness, _ *noticeFake, _ *severeFake) { h.probeAfter(time.Minute); h.probeAfter(time.Hour) },
++			want: []string{posted("Code-Review/k1")},
++		},
++		{
++			name: "OnePostUnderFull", level: AutonomyFull,
++			act:  func(h *passHarness, _ *noticeFake, _ *severeFake) { h.probeAfter(time.Minute) },
++			want: []string{posted("Code-Review/k1")},
++		},
++		{
++			name: "NoneUnderFalse", level: AutonomyOff,
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) { h.probeAfter(time.Minute) },
++		},
++		{
++			name: "ASecondHaltOfTheRowGetsAKeyAndAPostOfItsOwn", level: AutonomyOn,
++			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				h.probeAfter(time.Minute)
++				haltAt(h, f, "Code-Review/k2", "operator")
++				h.probeAfter(time.Minute)
++			},
++			want: []string{posted("Code-Review/k1"), posted("Code-Review/k2")},
++		},
++		{
++			name: "ARestartedDobbyDoesNotPostAgain", level: AutonomyOn,
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(time.Minute)
++				h.restartDobby()
++				h.probeAfter(time.Minute)
++			},
++			want: []string{posted("Code-Review/k1")},
++		},
++		{
++			name: "AnOrchVerdictIsNotPosted", level: AutonomyOn,
++			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				haltAt(h, f, "Code-Review/k1", "orch")
++				h.probeAfter(time.Minute)
++			},
++		},
++		{
++			name: "APauseAndResumeOfTheRunPostsNoSecondTime", level: AutonomyOn,
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(time.Minute)
++				h.listAs(runStatePaused)
++				h.probeAfter(time.Minute)
++				h.listAs(runStateRunning)
++				h.probeAfter(time.Minute)
++			},
++			want: []string{posted("Code-Review/k1")},
++		},
++		{
++			name: "ACancelUnderWayKeepsThePostedKey", level: AutonomyOn,
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(time.Minute)
++				run := runningRun("task")
++				run.CancelMarker = true
++				h.fake.runs = []RunView{run}
++				h.probeAfter(time.Minute)
++				h.listAs(runStateRunning)
++				h.probeAfter(time.Minute)
++			},
++			want: []string{posted("Code-Review/k1")},
++		},
++		{
++			name: "AFailedLevelReadKeepsThePostedKey", level: AutonomyOn,
++			act: func(h *passHarness, _ *noticeFake, s *severeFake) {
++				h.probeAfter(time.Minute)
++				s.level, s.levelErr = AutonomyOff, errors.New("unread")
++				h.probeAfter(time.Minute)
++				s.level, s.levelErr = AutonomyOn, nil
++				h.probeAfter(time.Minute)
++			},
++			want: []string{posted("Code-Review/k1")},
++		},
++		{
++			name: "AChildReadAsAbsentOrWithAnUnreadHaltKeepsThePostedKey", level: AutonomyOn,
++			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				h.probeAfter(time.Minute)
++				f.childMissing = true
++				h.probeAfter(time.Minute)
++				f.childMissing = false
++				halt := f.child.Halt
++				f.child.Halt, f.child.HaltUnread = HaltReading{}, true
++				h.probeAfter(time.Minute)
++				f.child.Halt, f.child.HaltUnread = halt, false
++				h.probeAfter(time.Minute)
++			},
++			want: []string{posted("Code-Review/k1")},
++		},
++		{
++			name: "AFailedPostIsTriedOnTheNextProbeTick", level: AutonomyOn,
++			act: func(h *passHarness, _ *noticeFake, s *severeFake) {
++				s.slackFails = []error{errors.New("slack down")}
++				h.probeAfter(time.Minute)
++				h.probeAfter(time.Minute)
++				h.probeAfter(time.Minute)
++			},
++			want: []string{posted("Code-Review/k1")},
++		},
++		{
++			name: "ARunThatLeftTheListingLosesItsMemory", level: AutonomyOn,
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(time.Minute)
++				h.fake.runs = nil
++				h.probeAfter(time.Minute)
++				h.listAs(runStateRunning)
++				h.probeAfter(time.Minute)
++			},
++			want: []string{posted("Code-Review/k1"), posted("Code-Review/k1")},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, f, s := newSevereHarness(t)
++			s.level = tt.level
++			haltAt(h, f, "Code-Review/k1", "operator")
++			tt.act(h, f, s)
++			if diff := cmp.Diff(tt.want, s.slack); diff != "" {
++				t.Errorf("Slack posts mismatch (-want +got):\n%s", diff)
++			}
++			// The relay mentions the operator on this prefix alone.
++			for _, line := range s.slack {
++				if !strings.HasPrefix(line, slackengine.SevereHaltPrefix) {
++					t.Errorf("post %q does not open with the relay's prefix %q", line, slackengine.SevereHaltPrefix)
++				}
++			}
++		})
++	}
++}
++
++func TestSevereHalts_StallChase(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const (
++		haltChase     = "[dobby chase] task Code-Review/k1: blocked at Code-Review for 11 minutes with settle: orch, and nothing settled it; way forward: settle the halt"
++		questionChase = "[dobby chase] task question-7: the question #7 from ly:task:driver is unanswered for 11 minutes; " +
++			"way forward: answer it with `lym creel post --reply 7 \"<text>\"` when you hold it, else read it with `lym creel log --id 7`"
++	)
++	haltPost := func(t0 time.Time) string {
++		return stallPost(t0, "Code-Review/k1", "blocked at Code-Review with settle: orch", 22)
++	}
++	// asked makes the child a running one with a live driver and one open question sent now.
++	asked := func(h *passHarness, f *noticeFake, s *severeFake) {
++		f.child = ChildReading{State: childStateRunning, CurrentProducer: "Code-Fix", Modified: h.clock.now(), PairDir: "/wt/task"}
++		s.questions = []QuestionReading{{ID: 7, From: "ly:task:driver", Asked: h.clock.now()}}
++	}
++
++	tests := []struct {
++		name string
++		// setup runs on the fresh harness; act then drives its clock and ticks.
++		setup     func(h *passHarness, f *noticeFake, s *severeFake)
++		act       func(h *passHarness, f *noticeFake, s *severeFake)
++		wantOrch  func(t0 time.Time) []string
++		wantSlack func(t0 time.Time) []string
++	}{
++		{
++			name: "AHaltWithSettleOrchIsChasedOnceAfterTheIntervalAndNeverPostedUnderTrue",
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(9 * time.Minute)
++				h.probeAfter(2 * time.Minute)
++				h.probeAfter(time.Hour)
++			},
++			wantOrch: func(time.Time) []string { return []string{haltChase} },
++		},
++		{
++			name:  "AParentDecisionAfterTheHaltNamesLymLoomResume",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake) { s.decision = true },
++			act:   func(h *passHarness, _ *noticeFake, _ *severeFake) { h.probeAfter(11 * time.Minute) },
++			wantOrch: func(time.Time) []string {
++				return []string{haltChase + `; a parent decision was recorded after the halt and the run was not resumed: run "lym loom resume" in the task worktree`}
++			},
++		},
++		{
++			name:  "UnderFullTheStallIsPostedOneIntervalAfterTheChase",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake) { s.level = AutonomyFull },
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(5 * time.Minute)
++				h.probeAfter(6 * time.Minute)
++				h.probeAfter(time.Hour)
++			},
++			wantOrch:  func(time.Time) []string { return []string{haltChase} },
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++		},
++		{
++			name:  "WithTheSlackButtonOffThePostsLineAlsoGoesToTheOrch",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake) { s.level, s.reach.ButtonOn = AutonomyFull, false },
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
++			},
++			wantOrch:  func(t0 time.Time) []string { return []string{haltChase, haltPost(t0)} },
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++		},
++		{
++			name: "AnUnreadableReachSendsThePostsLineToTheOrch",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake) {
++				s.level, s.reachErr = AutonomyFull, errors.New("unread")
++			},
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
++			},
++			wantOrch:  func(t0 time.Time) []string { return []string{haltChase, haltPost(t0)} },
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++		},
++		{
++			name:  "AFailedLineToTheOrchWithTheButtonOffIsTriedAgain",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake) { s.level, s.reach.ButtonOn = AutonomyFull, false },
++			act: func(h *passHarness, _ *noticeFake, s *severeFake) {
++				h.probeAfter(11 * time.Minute)
++				s.orchFails = []error{errors.New("creel down")}
++				h.probeAfter(11 * time.Minute)
++				// A button pressed since the post does not bring back the copy the relay dropped.
++				s.reach.ButtonOn = true
++				h.probeAfter(time.Minute)
++				h.probeAfter(time.Minute)
++			},
++			wantOrch:  func(t0 time.Time) []string { return []string{haltChase, haltPost(t0)} },
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++		},
++		{
++			name:  "AFailedChaseIsTriedOnTheNextProbeTick",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake) { s.orchFails = []error{errors.New("creel down")} },
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(11*time.Minute - 10*time.Second)
++				h.probeAfter(0)
++				h.probeAfter(time.Minute)
++			},
++			wantOrch: func(time.Time) []string { return []string{haltChase} },
++		},
++		{
++			name: "WithNoOrchStrandTheStallIsStillPostedUnderFull",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake) {
++				s.level, s.orchFails = AutonomyFull, []error{ErrNoOrchStrand}
++			},
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
++			},
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++		},
++		{
++			name:  "WithNoOrchStrandUnderTrueTheChaseWaitsForOne",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake) { s.orchFails = []error{ErrNoOrchStrand} },
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(11*time.Minute - 10*time.Second)
++				h.probeAfter(0)
++				h.probeAfter(time.Minute)
++			},
++			wantOrch: func(time.Time) []string { return []string{haltChase} },
++		},
++		{
++			name:  "AFailedStallPostIsTriedOnTheNextProbeTick",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake) { s.level = AutonomyFull },
++			act: func(h *passHarness, _ *noticeFake, s *severeFake) {
++				h.probeAfter(11 * time.Minute)
++				s.slackFails = []error{errors.New("slack down")}
++				h.probeAfter(11*time.Minute - 10*time.Second)
++				h.probeAfter(0)
++				h.probeAfter(time.Minute)
++			},
++			wantOrch:  func(time.Time) []string { return []string{haltChase} },
++			wantSlack: func(t0 time.Time) []string { return []string{haltPost(t0)} },
++		},
++		{
++			name: "ATransitionEndsTheChase",
++			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				h.probeAfter(5 * time.Minute)
++				f.child = ChildReading{State: childStateRunning, CurrentProducer: "Code-Fix", Modified: h.clock.now(), PairDir: "/wt/task"}
++				h.probeAfter(time.Minute)
++				h.probeAfter(30 * time.Minute)
++			},
++		},
++		{
++			name:  "APausedRunIsNeverChased",
++			setup: func(_ *passHarness, f *noticeFake, _ *severeFake) { f.pause.Covered = true },
++			act:   func(h *passHarness, _ *noticeFake, _ *severeFake) { h.probeAfter(time.Hour) },
++		},
++		{
++			name:  "AHoldAfterTheChaseGetsNoSeverePostEvenOnceLifted",
++			setup: func(_ *passHarness, _ *noticeFake, s *severeFake) { s.level = AutonomyFull },
++			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				h.probeAfter(11 * time.Minute)
++				f.pause.Covered = true
++				h.probeAfter(time.Hour)
++				f.pause.Covered = false
++				h.probeAfter(time.Minute)
++				h.probeAfter(time.Hour)
++			},
++			wantOrch: func(time.Time) []string { return []string{haltChase} },
++		},
++		{
++			name: "AHoldBeforeTheChaseCountsTheIntervalFromTheLift",
++			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				h.probeAfter(time.Minute)
++				f.pause.Covered = true
++				h.probeAfter(time.Hour)
++				f.pause.Covered = false
++				h.probeAfter(time.Minute)
++				h.probeAfter(9 * time.Minute)
++				h.probeAfter(time.Minute)
++			},
++			wantOrch: func(time.Time) []string {
++				return []string{strings.Replace(haltChase, "for 11 minutes", "for 72 minutes", 1)}
++			},
++		},
++		{
++			name:  "AHaltOpenedUnderAPauseCountsTheIntervalFromTheLift",
++			setup: func(_ *passHarness, f *noticeFake, _ *severeFake) { f.pause.Covered = true },
++			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				h.probeAfter(time.Hour)
++				f.pause.Covered = false
++				h.probeAfter(time.Minute)
++				h.probeAfter(9 * time.Minute)
++				h.probeAfter(time.Minute)
++			},
++			wantOrch: func(time.Time) []string {
++				return []string{strings.Replace(haltChase, "for 11 minutes", "for 71 minutes", 1)}
++			},
++		},
++		{
++			name: "AQuestionAskedUnderAPauseCountsTheIntervalFromTheLift",
++			setup: func(h *passHarness, f *noticeFake, s *severeFake) {
++				asked(h, f, s)
++				f.pause.Covered = true
++			},
++			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				h.probeAfter(time.Hour)
++				f.pause.Covered = false
++				h.probeAfter(time.Minute)
++				h.probeAfter(9 * time.Minute)
++				h.probeAfter(time.Minute)
++			},
++			wantOrch: func(time.Time) []string {
++				return []string{strings.Replace(questionChase, "for 11 minutes", "for 71 minutes", 1)}
++			},
++		},
++		{
++			name: "ARestartedDobbySendsNoChaseAgain",
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(11 * time.Minute)
++				h.restartDobby()
++				h.probeAfter(time.Minute)
++			},
++			wantOrch: func(time.Time) []string { return []string{haltChase} },
++		},
++		{
++			name: "ADeadDriverPastItsCapIsChasedOnce",
++			setup: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				deadDriver(h, f)
++			},
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(0)
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(time.Hour)
++			},
++			wantOrch: func(t0 time.Time) []string {
++				return []string{driverChase(driverKey(t0))}
++			},
++		},
++		{
++			name: "ADriverRevivedAndDeadAgainBetweenTwoTicksIsChasedAgain",
++			setup: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				deadDriver(h, f)
++			},
++			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				h.probeAfter(0)
++				h.probeAfter(11 * time.Minute)
++				f.child.Modified = h.clock.now()
++				h.probeAfter(0)
++				h.probeAfter(11 * time.Minute)
++			},
++			wantOrch: func(t0 time.Time) []string {
++				// The second death is first read at the third probe tick.
++				second := fmt.Sprintf("driver-Plan-Write-%d", t0.Add(11*time.Minute+30*time.Second).Unix())
++				return []string{driverChase(driverKey(t0)), driverChase(second)}
++			},
++		},
++		{
++			name: "ARevivedDriverEndsTheChase",
++			setup: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				deadDriver(h, f)
++			},
++			act: func(h *passHarness, f *noticeFake, _ *severeFake) {
++				h.probeAfter(0)
++				f.alive = true
++				h.probeAfter(time.Hour)
++			},
++		},
++		{
++			name: "AnOpenQuestionIsChasedOnceAndPostedUnderFull",
++			setup: func(h *passHarness, f *noticeFake, s *severeFake) {
++				asked(h, f, s)
++				s.level = AutonomyFull
++			},
++			act: func(h *passHarness, _ *noticeFake, s *severeFake) {
++				h.probeAfter(11 * time.Minute)
++				// An unread listing keeps the stall and sends nothing for it.
++				s.questionsErr = errors.New("creel down")
++				h.probeAfter(11 * time.Minute)
++				s.questionsErr = nil
++				h.probeAfter(time.Minute)
++				h.probeAfter(time.Hour)
++			},
++			wantOrch: func(time.Time) []string { return []string{questionChase} },
++			wantSlack: func(t0 time.Time) []string {
++				return []string{fmt.Sprintf("[operator] severe halt task question-7: the question #7 from ly:task:driver is unanswered for 23 minutes; "+
++					"nothing settled it since its chase fell due at %s; way forward: reply here with how to settle it",
++					t0.Add(11*time.Minute+10*time.Second).UTC().Format(time.RFC3339))}
++			},
++		},
++		{
++			name:  "AnAnsweredQuestionIsNotChased",
++			setup: asked,
++			act: func(h *passHarness, _ *noticeFake, s *severeFake) {
++				h.probeAfter(5 * time.Minute)
++				s.questions = nil
++				h.probeAfter(time.Hour)
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, f, s := newSevereHarness(t)
++			t0 := h.clock.now()
++			haltAt(h, f, "Code-Review/k1", "orch")
++			if tt.setup != nil {
++				tt.setup(h, f, s)
++			}
++			tt.act(h, f, s)
++			var wantOrch, wantSlack []string
++			if tt.wantOrch != nil {
++				wantOrch = tt.wantOrch(t0)
++			}
++			if tt.wantSlack != nil {
++				wantSlack = tt.wantSlack(t0)
++			}
++			if diff := cmp.Diff(wantOrch, s.orch); diff != "" {
++				t.Errorf("orch lines mismatch (-want +got):\n%s", diff)
++			}
++			if diff := cmp.Diff(wantSlack, s.slack); diff != "" {
++				t.Errorf("Slack posts mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
++
++// driverChase is the chase line of a dead driver at Plan-Write keyed key, chased eleven minutes after it began.
++func driverChase(key string) string {
++	return fmt.Sprintf("[dobby chase] task %s: the driver at Plan-Write is dead past its respawn cap for 11 minutes; way forward: %s", key, loomStartRemedy)
++}
++
++// stallPost is the severe post of a stall that began at t0 and was chased at its first probe tick past eleven minutes.
++func stallPost(t0 time.Time, key, what string, minutes int) string {
++	chased := t0.Add(11*time.Minute + 10*time.Second).UTC().Format(time.RFC3339)
++	return fmt.Sprintf("[operator] severe halt task %s: %s for %d minutes; nothing settled it since its chase fell due at %s; way forward: reply here with how to settle it",
++		key, what, minutes, chased)
++}
++
++// driverKey is the key of a dead driver at Plan-Write first read at the harness's first probe tick after t0.
++func driverKey(t0 time.Time) string {
++	return fmt.Sprintf("driver-Plan-Write-%d", t0.Add(10*time.Second).Unix())
++}
++
++func TestSevereHalts_RemindersStopAtTheEndEvent(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	reminder := func(key, minutes string) string {
++		return "task: severe halt " + key + " open for " + minutes + " minutes"
++	}
++
++	tests := []struct {
++		name string
++		act  func(h *passHarness, f *noticeFake, s *severeFake, r *reminderFake)
++		want func(t0 time.Time) []string
++	}{
++		{
++			name: "AnOpenHaltPostIsRemindedOfEachInterval",
++			act: func(h *passHarness, f *noticeFake, _ *severeFake, _ *reminderFake) {
++				haltAt(h, f, "Code-Review/k1", "operator")
++				h.probeAfter(0)
++				h.minutes(65)
++			},
++			want: func(time.Time) []string {
++				return []string{reminder("Code-Review/k1", "30"), reminder("Code-Review/k1", "60")}
++			},
++		},
++		{
++			name: "RemindersStopOnceTheRunLeavesTheHalt",
++			act: func(h *passHarness, f *noticeFake, _ *severeFake, _ *reminderFake) {
++				haltAt(h, f, "Code-Review/k1", "operator")
++				h.probeAfter(0)
++				h.minutes(31)
++				f.child = ChildReading{State: childStateRunning, CurrentProducer: "Code-Fix", Modified: h.clock.now(), PairDir: "/wt/task"}
++				h.probeAfter(0)
++				h.minutes(40)
++			},
++			want: func(time.Time) []string { return []string{reminder("Code-Review/k1", "30")} },
++		},
++		{
++			name: "RemindersOfADeadDriverStallStopOnceItIsRevived",
++			act: func(h *passHarness, f *noticeFake, s *severeFake, _ *reminderFake) {
++				s.level = AutonomyFull
++				deadDriver(h, f)
++				h.probeAfter(0)
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
++				h.minutes(31)
++				f.alive = true
++				h.probeAfter(0)
++				h.minutes(40)
++			},
++			want: func(t0 time.Time) []string { return []string{reminder(driverKey(t0), "30")} },
++		},
++		{
++			name: "RemindersOfAStallStopWhileItsRunIsPaused",
++			act: func(h *passHarness, f *noticeFake, s *severeFake, _ *reminderFake) {
++				s.level = AutonomyFull
++				deadDriver(h, f)
++				h.probeAfter(0)
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(11 * time.Minute)
++				h.minutes(31)
++				h.listAs(runStatePaused)
++				h.probeAfter(0)
++				h.minutes(40)
++			},
++			want: func(t0 time.Time) []string { return []string{reminder(driverKey(t0), "30")} },
++		},
++		{
++			name: "AReturnToAwayRemindsAtOnce",
++			act: func(h *passHarness, f *noticeFake, _ *severeFake, r *reminderFake) {
++				haltAt(h, f, "Code-Review/k1", "operator")
++				h.probeAfter(0)
++				h.minutes(31)
++				r.away = false
++				h.minutes(2)
++				r.away = true
++				h.minutes(1)
++			},
++			want: func(time.Time) []string {
++				return []string{reminder("Code-Review/k1", "30"), reminder("Code-Review/k1", "34")}
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, f, s := newSevereHarness(t)
++			t0 := h.clock.now()
++			r := &reminderFake{away: true}
++			h.d.deps.WaitReminders = WaitReminderDeps{
++				Rows:         []string{"PR-Review"},
++				LatestResume: func(string) (time.Time, error) { return time.Time{}, nil },
++				Away:         func() (bool, error) { return r.away, nil },
++				Interval:     func() (time.Duration, error) { return 30 * time.Minute, nil },
++				Post: func(_ context.Context, line string) error {
++					r.posts = append(r.posts, line)
++					return nil
++				},
++			}
++			tt.act(h, f, s, r)
++			if diff := cmp.Diff(tt.want(t0), r.posts); diff != "" {
++				t.Errorf("reminders mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
++
++func TestSevereHalts_SlackReachWarning(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const (
++		opening    = "prime: beam.autonomy is on for task, but "
++		closing    = ", so the severe halts and stalls lym posts reach no one on Slack; way forward: "
++		check      = ", then check with `lym slack status`"
++		buttonOff  = opening + "the slack button of this worktree's orch is off" + closing + "press the slack button on the orch's status bar" + check
++		noOperator = opening + "no operator is configured for the relay to mention" + closing +
++			"run `lym slack setup --operator <user-id>` from the operator's terminal" + check
++	)
++
++	tests := []struct {
++		name  string
++		level AutonomyLevel
++		act   func(h *passHarness, s *severeFake)
++		want  []string
++	}{
++		{
++			name: "OneWarningPerEpisodeWithTheButtonOff", level: AutonomyOn,
++			act: func(h *passHarness, s *severeFake) {
++				s.reach.ButtonOn = false
++				h.probeAfter(time.Minute)
++				h.probeAfter(time.Minute)
++			},
++			want: []string{buttonOff},
++		},
++		{
++			name: "NoOperatorConfiguredWarnsUnderFull", level: AutonomyFull,
++			act: func(h *passHarness, s *severeFake) {
++				s.reach.Operator = false
++				h.probeAfter(time.Minute)
++			},
++			want: []string{noOperator},
++		},
++		{
++			name: "TheCauseClearedAndReturnedWarnsAgain", level: AutonomyOn,
++			act: func(h *passHarness, s *severeFake) {
++				s.reach.ButtonOn = false
++				h.probeAfter(time.Minute)
++				s.reach.ButtonOn = true
++				h.probeAfter(time.Minute)
++				s.reach.ButtonOn = false
++				h.probeAfter(time.Minute)
++			},
++			want: []string{buttonOff, buttonOff},
++		},
++		{
++			name: "AutonomyTurnedOffAndOnWarnsAgain", level: AutonomyOn,
++			act: func(h *passHarness, s *severeFake) {
++				s.reach.ButtonOn = false
++				h.probeAfter(time.Minute)
++				s.level = AutonomyOff
++				h.probeAfter(time.Minute)
++				s.level = AutonomyOn
++				h.probeAfter(time.Minute)
++			},
++			want: []string{buttonOff, buttonOff},
++		},
++		{
++			name: "APausedRunEndsNoEpisode", level: AutonomyOn,
++			act: func(h *passHarness, s *severeFake) {
++				s.reach.ButtonOn = false
++				h.probeAfter(time.Minute)
++				h.listAs(runStatePaused)
++				h.probeAfter(time.Minute)
++				h.listAs(runStateRunning)
++				h.probeAfter(time.Minute)
++			},
++			want: []string{buttonOff},
++		},
++		{
++			name: "AFailedLevelReadEndsNoEpisode", level: AutonomyOn,
++			act: func(h *passHarness, s *severeFake) {
++				s.reach.ButtonOn = false
++				h.probeAfter(time.Minute)
++				s.levelErr = errors.New("unread")
++				h.probeAfter(time.Minute)
++				s.levelErr = nil
++				h.probeAfter(time.Minute)
++			},
++			want: []string{buttonOff},
++		},
++		{
++			name: "AFailedWarningIsTriedOnTheNextProbeTick", level: AutonomyOn,
++			act: func(h *passHarness, s *severeFake) {
++				s.reach.ButtonOn = false
++				s.noticeFails = []error{errors.New("no orch")}
++				h.probeAfter(time.Minute)
++				h.probeAfter(time.Minute)
++				h.probeAfter(time.Minute)
++			},
++			want: []string{buttonOff},
++		},
++		{
++			name: "NoneWhileAutonomyIsOff", level: AutonomyOff,
++			act: func(h *passHarness, s *severeFake) {
++				s.reach.ButtonOn = false
++				h.probeAfter(time.Minute)
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, _, s := newSevereHarness(t)
++			s.level = tt.level
++			tt.act(h, s)
++			var got []string
++			for _, line := range h.fake.notices {
++				if strings.HasPrefix(line, "prime: ") {
++					got = append(got, line)
++				}
++			}
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("warnings mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index a5db0f76f..385d577a4 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -57,6 +57,8 @@ type State struct {
+ 	CatchUp *CatchUpWait `json:"catch_up,omitempty"`
+ 	// PushPeriod is the owed period of the push summary, nil while nothing is owed.
+ 	PushPeriod *PushPeriod `json:"push_period,omitempty"`
++	// SlackReachWarned reports whether the current episode's warning that lym's Slack posts reach no operator went out.
++	SlackReachWarned bool `json:"slack_reach_warned,omitempty"`
+ }
+ 
+ // PushPeriod is one stretch of time in which a push or a network wait stood owed.
+@@ -103,6 +105,9 @@ type RunState struct {
+ 	OperatorWait OperatorWaitState `json:"operator_wait,omitzero"`
+ 	// Pause is the run's pause episode, nil while no pause covers the run and its lift owes no resume.
+ 	Pause *PauseEpisode `json:"pause,omitempty"`
++	// Severe is what the dobby posted to Slack and chased about the run under autonomy.
++	// It also records when a pause last covered and left the run.
++	Severe SevereState `json:"severe,omitzero"`
+ }
+ 
+ // StartState is dobby's record of one task it tries to start.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index d04ddeeb8..dfec2e25c 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -10,3 +10,4 @@ run_watch: "stops"  # per task: which changes of a task's run dobby mails the or
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time; 0 sends no gate-hold notice
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min; at least 1
++halt_chase_min: 10  # under beam.autonomy true or full, the minutes a halt handed to the orch, a dead driver past its respawn cap or an agent's unanswered creel question stands before dobby chases the orch once; under full, a stall still standing this many minutes after the chase is posted to Slack as a severe halt; at least 1
+diff --git a/internal/dobbyengine/waitreminder.go b/internal/dobbyengine/waitreminder.go
+index fffd8710c..5004f9494 100644
+--- a/internal/dobbyengine/waitreminder.go
++++ b/internal/dobbyengine/waitreminder.go
+@@ -1,6 +1,7 @@
+ // waitreminder.go implements the wait reminders.
+ // It keeps the start of each child's wait on the operator in the state record.
+ // It also posts one reminder line per interval to the hub's Slack program while the operator is away.
++// Each wait gets one, and so does each severe post the state record holds open.
+ 
+ package dobbyengine
+ 
+@@ -60,7 +61,23 @@ func (d *daemon) waitReminders(ctx context.Context, now time.Time) {
+ 	d.waitFailures.Recover("|state", "dobbyengine: the state record reads again for the wait check")
+ 	waits, unread := d.readWaits(now, current.Runs)
+ 	d.recordWaits(current.Runs, waits, unread)
+-	d.remindOfWaits(ctx, now, waits)
++	d.remindOfWaits(ctx, now, waits, openSeverePosts(current.Runs))
++}
++
++// openSeverePosts returns the severe posts the recorded runs hold open, by slug.
++func openSeverePosts(recorded map[string]RunState) map[string][]SeverePost {
++	posts := map[string][]SeverePost{}
++	for slug, run := range recorded {
++		if len(run.Severe.Posts) > 0 {
++			posts[slug] = run.Severe.Posts
++		}
++	}
++	return posts
++}
++
++// postReminderKey is the key of an open severe post's last reminder: its slug and its key.
++func postReminderKey(slug, key string) string {
++	return slug + "|" + key
+ }
+ 
+ // readWaits returns the wait of each run whose batten state is running with no cancel under way, by slug.
+@@ -160,12 +177,21 @@ func (d *daemon) recordWaits(recorded map[string]RunState, waits map[string]Oper
+ 	}
+ }
+ 
+-// remindOfWaits, while the operator is away, posts one line for each wait at least an interval old.
+-// A wait is posted only if it has no reminder or its last reminder is an interval old.
++// remindOfWaits posts one line for each wait at least an interval old while the operator is away.
++// It also posts one for each severe post of posts at least an interval old.
++// A wait or post is reminded of only if it has no reminder or its last reminder is an interval old.
+ // A presence other than away forgets every last reminder, so a return reminds at once of a wait past the interval.
+ // A post that fails is logged at Warn and tried at the next check.
+-func (d *daemon) remindOfWaits(ctx context.Context, now time.Time, waits map[string]OperatorWaitState) {
++func (d *daemon) remindOfWaits(ctx context.Context, now time.Time, waits map[string]OperatorWaitState, posts map[string][]SeverePost) {
+ 	seams := d.deps.WaitReminders
++	maps.DeleteFunc(d.lastPostReminders, func(key string, _ time.Time) bool {
++		for slug, open := range posts {
++			if slices.ContainsFunc(open, func(post SeverePost) bool { return postReminderKey(slug, post.Key) == key }) {
++				return false
++			}
++		}
++		return true
++	})
+ 	away, err := seams.Away()
+ 	if err != nil {
+ 		d.waitFailures.Fail("|presence", "dobbyengine: the presence is unreadable; no wait reminder", "error", err)
+@@ -174,9 +200,10 @@ func (d *daemon) remindOfWaits(ctx context.Context, now time.Time, waits map[str
+ 	d.waitFailures.Recover("|presence", "dobbyengine: the presence reads again")
+ 	if !away {
+ 		clear(d.lastReminders)
++		clear(d.lastPostReminders)
+ 		return
+ 	}
+-	if len(waits) == 0 {
++	if len(waits) == 0 && len(posts) == 0 {
+ 		return
+ 	}
+ 	interval, err := seams.Interval()
+@@ -202,4 +229,30 @@ func (d *daemon) remindOfWaits(ctx context.Context, now time.Time, waits map[str
+ 		}
+ 		d.lastReminders[slug] = now
+ 	}
++	d.remindOfSeverePosts(ctx, now, posts, interval)
++}
++
++// remindOfSeverePosts posts one line for each open severe post at least an interval old.
++// A post whose last reminder is less than an interval old is skipped.
++// The line names the post's key and carries no prefix the Slack relay mentions the operator on.
++// A post that fails is logged at Warn and tried at the next check.
++func (d *daemon) remindOfSeverePosts(ctx context.Context, now time.Time, posts map[string][]SeverePost, interval time.Duration) {
++	for _, slug := range slices.Sorted(maps.Keys(posts)) {
++		for _, post := range posts[slug] {
++			key := postReminderKey(slug, post.Key)
++			last, reminded := d.lastPostReminders[key]
++			if now.Sub(post.At) < interval || (reminded && now.Sub(last) < interval) {
++				continue
++			}
++			line := fmt.Sprintf("%s: severe halt %s open for %d minutes", slug, post.Key, int(now.Sub(post.At).Minutes()))
++			if err := d.deps.WaitReminders.Post(ctx, line); err != nil {
++				logger.Warn("dobbyengine: a severe post reminder was not posted; the next check tries again", "slug", slug, "key", post.Key, "error", err)
++				continue
++			}
++			if d.lastPostReminders == nil {
++				d.lastPostReminders = map[string]time.Time{}
++			}
++			d.lastPostReminders[key] = now
++		}
++	}
+ }
+diff --git a/internal/slackcli/wiring.go b/internal/slackcli/wiring.go
+index 89e33ceeb..fd10bd0f3 100644
+--- a/internal/slackcli/wiring.go
++++ b/internal/slackcli/wiring.go
+@@ -380,7 +380,8 @@ func runRelay(ctx context.Context, hubPath, primeName string) error {
+ 			Paused:  func(receiver string) (bool, error) { return receiverPaused(hubPath, prime, receiver) },
+ 			Project: func(slug string) (string, string, error) { return orchProject(hubPath, slug) },
+ 
+-			MachineNames: machinename.Names,
++			MachineNames:  machinename.Names,
++			MentionWindow: func() (time.Duration, error) { return mentionWindow(prime) },
+ 		},
+ 		LiveHubs:       liveHubGeometries,
+ 		Clock:          slackengine.SystemClock{},
+@@ -398,6 +399,13 @@ func runRelay(ctx context.Context, hubPath, primeName string) error {
+ 	return slackengine.RunRelay(ctx, geom, deps)
+ }
+ 
++// mentionWindow reads `slack.remind_after_min` of the hub whose prime is prime.
++// Within that window a repeat of one severe halt mentions the operator no more.
++func mentionWindow(prime *lymcwd.Location) (time.Duration, error) {
++	config, err := slackengine.LoadConfig(fabricengine.ConfigDirs(prime))
++	return time.Duration(config.RemindAfterMin) * time.Minute, err
++}
++
+ // receiverPaused reports whether a pause covers the orch named receiver:
+ // the prime's for the hub's own orch, and the beam's own for a beam's.
+ func receiverPaused(hubPath string, prime *lymcwd.Location, receiver string) (bool, error) {
+diff --git a/internal/slackcli/wiring_test.go b/internal/slackcli/wiring_test.go
+index ec59f325c..c50c82d38 100644
+--- a/internal/slackcli/wiring_test.go
++++ b/internal/slackcli/wiring_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/testkit/locationkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -88,6 +89,25 @@ func TestWireProduction_OrchAutonomousReadsFullAsOn(t *testing.T) {
+ 	}
+ }
+ 
++// TestMentionWindow_ReadsRemindAfterMin pins which key the relay's mention window is read from.
++func TestMentionWindow_ReadsRemindAfterMin(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	prime := locationkit.Location(t.TempDir(), "prime", ".")
++	path := configengine.ConfigFile(prime.AnchorPath(), "slack")
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatalf("MkdirAll = %v", err)
++	}
++	if err := os.WriteFile(path, []byte("remind_after_min: 7\n"), 0o644); err != nil {
++		t.Fatalf("WriteFile(%q) = %v", path, err)
++	}
++
++	if got, err := mentionWindow(prime); err != nil || got != 7*time.Minute {
++		t.Errorf("mentionWindow() = %v, %v; want 7m, nil", got, err)
++	}
++}
++
+ func TestWorktreeOrch(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/internal/slackengine/doc.go b/internal/slackengine/doc.go
+index 0d83fd6c7..79b8db165 100644
+--- a/internal/slackengine/doc.go
++++ b/internal/slackengine/doc.go
+@@ -41,6 +41,10 @@
+ // Outbound, the relay posts each message of its mailbox to the channel of its sender's orch.
+ // It posts each under the sender's name in the form `<machine>::<sender>`.
+ // It drops the mail of an orch whose button is off.
++// A post whose first line opens `[operator] severe halt <slug>` mentions the configured operator.
++// The mention makes Slack notify them, whether lym or an orch sent the post.
++// A post of the same slug and halt key within `slack.remind_after_min` mentions no one.
++// Every other post mentions no one.
+ // Posting is at least once, and a message Slack accepted is not posted again.
+ // A record that fails to write stays in memory and is lost when the relay ends,
+ // so a restart before a good write can post that mail again.
+diff --git a/internal/slackengine/inbound.go b/internal/slackengine/inbound.go
+index 014d77c79..88daa6b85 100644
+--- a/internal/slackengine/inbound.go
++++ b/internal/slackengine/inbound.go
+@@ -135,6 +135,9 @@ type Hub struct {
+ 	// MachineNames reads this machine's current name and its former names.
+ 	// The relay always sets it.
+ 	MachineNames func() (current string, former []string, err error)
++	// MentionWindow reads `slack.remind_after_min`, within which a repeat of one severe halt mentions the operator no more.
++	// A nil MentionWindow reads no window, so every severe-halt post mentions the operator.
++	MentionWindow func() (time.Duration, error)
+ }
+ 
+ // owedRead is a read of one orch's channel, or of one thread in it, that is still to be made.
+diff --git a/internal/slackengine/inbound_test.go b/internal/slackengine/inbound_test.go
+index cfec62c55..61ccc96a7 100644
+--- a/internal/slackengine/inbound_test.go
++++ b/internal/slackengine/inbound_test.go
+@@ -835,6 +835,10 @@ type fakeHub struct {
+ 	// projects maps a beam slug to the project the board names for it; a slug it lacks runs project P1 of its own slug.
+ 	projects   map[string]projectName
+ 	projectErr error
++	// mentionWindow is the window within which a repeat of one severe halt mentions the operator no more.
++	mentionWindow time.Duration
++	// mentionWindowErr fails the window's read when set.
++	mentionWindowErr error
+ }
+ 
+ // projectName is the handle and the slug of a board project.
+@@ -869,6 +873,11 @@ func (h *fakeHub) hub() slackengine.Hub {
+ 			return "P1", slug, nil
+ 		},
+ 		MachineNames: func() (string, []string, error) { return testHubMachine, []string{"Old_Box"}, nil },
++		MentionWindow: func() (time.Duration, error) {
++			h.mu.Lock()
++			defer h.mu.Unlock()
++			return h.mentionWindow, h.mentionWindowErr
++		},
+ 	}
+ }
+ 
+diff --git a/internal/slackengine/outbound.go b/internal/slackengine/outbound.go
+index 7b9f7e572..a263d176f 100644
+--- a/internal/slackengine/outbound.go
++++ b/internal/slackengine/outbound.go
+@@ -71,6 +71,10 @@ type outbound struct {
+ 	unsaved *outboxRecord
+ 	// saveFault is the first failed write of the outbox record in the current read.
+ 	saveFault error
++	// operator is the Slack user id of the configured operator, read at the start of each read; empty when none is set.
++	operator string
++	// mentions is when each severe halt last mentioned the operator, kept for the relay process's life.
++	mentions operatorMentions
+ }
+ 
+ func newOutbound(geom Geometry, mailbox Mailbox, slack SlackClient, clock Clock, floor *sharedFloor, keeper *channelKeeper, hub Hub) *outbound {
+@@ -88,13 +92,14 @@ func newOutbound(geom Geometry, mailbox Mailbox, slack SlackClient, clock Clock,
+ // A post Slack accepted counts as done whatever fails after it.
+ // A record that fails to write stays in memory in the file's place, and the read returns the write's error once it ends.
+ func (out *outbound) read(ctx context.Context) (time.Duration, error) {
+-	_, found, err := ReadSetup(out.geom.SetupPath)
++	setup, found, err := ReadSetup(out.geom.SetupPath)
+ 	if err != nil {
+ 		return out.wait.afterIdle(), err
+ 	}
+ 	if !found {
+ 		return out.wait.afterIdle(), fmt.Errorf("slack: the setup file %s is gone; way forward: run `lym slack setup --operator <user-id>` from the operator's terminal", out.geom.SetupPath)
+ 	}
++	out.operator = setup.OperatorID
+ 	out.saveFault = nil
+ 	handlerRan := false
+ 	pollStarted := out.clock.Now()
+@@ -175,12 +180,16 @@ func (out *outbound) reportStale(ctx context.Context, record *outboxRecord) erro
+ // Mail of an orch whose slack button is off is handled unposted.
+ // A message of a beam with no open channel is left unhandled and the rest of the batch goes on;
+ // the batch then ends with errNoOpenChannel, so only that beam's own mail waits.
++// A message whose first line opens SevereHaltPrefix mentions the configured operator, whoever sent it.
++// It mentions no one when a post of the same slug and key mentioned them less than `slack.remind_after_min` ago;
++// a keyless post meets only an earlier keyless post of its slug.
+ // It returns errReadBudget once the posting budget ends, and the error of a failed post.
+ func (out *outbound) postMessages(ctx context.Context, record *outboxRecord, messages []creelengine.Message) error {
+ 	forwarding, err := ReadForwarding(out.geom.ForwardingPath)
+ 	if err != nil {
+ 		return err
+ 	}
++	window := out.mentions.window(out.hub.MentionWindow)
+ 	messages = slices.Clone(messages)
+ 	slices.SortFunc(messages, func(a, b creelengine.Message) int { return cmp.Compare(a.ID, b.ID) })
+ 	started := out.clock.Now()
+@@ -198,11 +207,22 @@ func (out *outbound) postMessages(ctx context.Context, record *outboxRecord, mes
+ 			logger.Warn("slackengine: dropped mail from a sender the relay does not post", "id", message.ID, "from", message.From)
+ 		} else if !sortedContains(forwarding, orch) {
+ 			logger.Info("slackengine: dropped mail of an orch whose slack button is off", "id", message.ID, "from", message.From, "orch", orch)
+-		} else if err := out.postTo(ctx, record, message, orch, slackEscape.Replace(message.Body), sender); errors.Is(err, errNoOpenChannel) {
+-			waiting = true
+-			continue
+-		} else if err != nil {
+-			return err
++		} else {
++			text := slackEscape.Replace(message.Body)
++			slug, key, severe := severeHaltHeader(message.Body)
++			mention := severe && out.mentions.due(out.operator, slug, key, out.clock.Now(), window)
++			if mention {
++				text = mentionText(out.operator, text)
++			}
++			if err := out.postTo(ctx, record, message, orch, text, sender); errors.Is(err, errNoOpenChannel) {
++				waiting = true
++				continue
++			} else if err != nil {
++				return err
++			}
++			if mention {
++				out.mentions.record(slug, key, out.clock.Now(), window)
++			}
+ 		}
+ 		record.Handled = append(record.Handled, message.ID)
+ 		delete(record.Refusals, message.ID)
+diff --git a/internal/slackengine/severemention.go b/internal/slackengine/severemention.go
+new file mode 100644
+index 000000000..1f5e81256
+--- /dev/null
++++ b/internal/slackengine/severemention.go
+@@ -0,0 +1,92 @@
++// severemention.go decides which outbound posts mention the configured operator.
++// A severe-halt post mentions them, so Slack notifies their phone; a repeat of the same halt within the window does not.
++
++package slackengine
++
++import (
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// SevereHaltPrefix opens the first line of every severe-halt post, lym's and an orch's alike.
++// The slug follows it, then the halt's key when the halt has one, then a colon.
++const SevereHaltPrefix = "[operator] severe halt "
++
++// severeHaltHeader returns the slug and the key a body's first line names after SevereHaltPrefix.
++// The key is empty for a keyless post.
++// ok is false for a body whose first line does not open with the prefix and a slug.
++func severeHaltHeader(body string) (slug, key string, ok bool) {
++	firstLine, _, _ := strings.Cut(body, "\n")
++	rest, found := strings.CutPrefix(firstLine, SevereHaltPrefix)
++	if !found {
++		return "", "", false
++	}
++	header, _, _ := strings.Cut(rest, ":")
++	fields := strings.Fields(header)
++	switch len(fields) {
++	case 0:
++		return "", "", false
++	case 1:
++		return fields[0], "", true
++	}
++	return fields[0], fields[1], true
++}
++
++// operatorMentions remembers, in memory, when each severe halt last mentioned the operator, by slug and key.
++type operatorMentions struct {
++	last map[string]time.Time
++	// windowRead is the failure episode of the window's read.
++	windowRead logger.Episode
++}
++
++// mentionKey is the memory's key of a halt: its slug and key, so a keyless post meets only an earlier keyless one.
++func mentionKey(slug, key string) string {
++	return slug + "\x00" + key
++}
++
++// due reports whether a severe-halt post of slug and key mentions operator at now:
++// it does unless the memory holds a mention of the same slug and key less than window ago.
++// No configured operator mentions no one.
++func (m *operatorMentions) due(operator, slug, key string, now time.Time, window time.Duration) bool {
++	if operator == "" {
++		return false
++	}
++	last, seen := m.last[mentionKey(slug, key)]
++	return !seen || now.Sub(last) >= window
++}
++
++// record keeps that the halt of slug and key mentioned the operator at now, and forgets each mention older than window.
++func (m *operatorMentions) record(slug, key string, now time.Time, window time.Duration) {
++	if m.last == nil {
++		m.last = map[string]time.Time{}
++	}
++	for held, at := range m.last {
++		if now.Sub(at) >= window {
++			delete(m.last, held)
++		}
++	}
++	m.last[mentionKey(slug, key)] = now
++}
++
++// window reads the dedup window through read, `slack.remind_after_min`.
++// A nil read or a failed one reads as no window, so every severe-halt post mentions the operator;
++// a failure is logged once per episode.
++func (m *operatorMentions) window(read func() (time.Duration, error)) time.Duration {
++	if read == nil {
++		return 0
++	}
++	window, err := read()
++	if err != nil {
++		m.windowRead.Fail("slackengine: the mention window is unreadable; every severe-halt post mentions the operator", "error", err)
++		return 0
++	}
++	m.windowRead.Recover("slackengine: the mention window reads again")
++	return window
++}
++
++// mentionText returns text with the Slack mention of operator before it.
++func mentionText(operator, text string) string {
++	return "<@" + operator + "> " + text
++}
+diff --git a/internal/slackengine/severemention_test.go b/internal/slackengine/severemention_test.go
+new file mode 100644
+index 000000000..d8edaceff
+--- /dev/null
++++ b/internal/slackengine/severemention_test.go
+@@ -0,0 +1,152 @@
++// severemention_test.go pins which outbound posts mention the configured operator, over the outbound harness.
++
++package slackengine_test
++
++import (
++	"errors"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/slackengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestOutboundRead_SevereHaltPostMentionsTheOperator(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const (
++		program = "ly:DOBBY"
++		window  = 30 * time.Minute
++		keyed   = "[operator] severe halt task Plan-Write/1: halted"
++		keyedB  = "[operator] severe halt task Plan-Write/2: halted again"
++		keyless = "[operator] severe halt task: a scope change"
++		// noColon is a keyless first line with nothing after the slug, so only the line's end closes its header.
++		noColon = "[operator] severe halt task"
++	)
++	mentioned := func(text string) string { return "<@" + testOperator + "> " + text }
++
++	// step is one message posted in a read of its own, after the clock moved by after.
++	// A step with the id of an earlier one redelivers that message; one with no id takes its place in the row.
++	type step struct {
++		from, body string
++		after      time.Duration
++		id         int64
++		failPost   bool
++	}
++	tests := []struct {
++		name  string
++		steps []step
++		// noOperator configures no operator, and windowErr fails the window's read.
++		noOperator, windowErr bool
++		want                  []string
++	}{
++		{
++			name:  "AMultiLineBodyIsReadByItsFirstLine",
++			steps: []step{{from: program, body: noColon + "\nmore"}, {from: program, body: noColon + "\nother", after: time.Minute}},
++			want:  []string{mentioned(noColon + "\nmore"), noColon + "\nother"},
++		},
++		{
++			name:       "NoConfiguredOperatorMentionsNoOne",
++			steps:      []step{{from: program, body: keyed}},
++			noOperator: true,
++			want:       []string{keyed},
++		},
++		{
++			name:      "AnUnreadableWindowMentionsOnEveryPost",
++			steps:     []step{{from: program, body: keyed}, {from: program, body: keyed, after: time.Minute}},
++			windowErr: true,
++			want:      []string{mentioned(keyed), mentioned(keyed)},
++		},
++		{
++			name:  "AFailedPostRecordsNoMentionSoItsRetryMentions",
++			steps: []step{{from: program, body: keyed, id: 1, failPost: true}, {from: program, body: keyed, id: 1, after: time.Minute}},
++			want:  []string{mentioned(keyed)},
++		},
++		{
++			name:  "FromAnOrchAndFromAProgram",
++			steps: []step{{from: primeOrch, body: keyed}, {from: program, body: keyedB}},
++			want:  []string{mentioned(keyed), mentioned(keyedB)},
++		},
++		{
++			name:  "ASecondPostOfTheSameSlugAndKeyWithinTheWindowMentionsNoOne",
++			steps: []step{{from: program, body: keyed}, {from: primeOrch, body: keyed, after: 10 * time.Minute}},
++			want:  []string{mentioned(keyed), keyed},
++		},
++		{
++			name:  "TheSameKeyPastTheWindowMentionsAgain",
++			steps: []step{{from: program, body: keyed}, {from: primeOrch, body: keyed, after: window}},
++			want:  []string{mentioned(keyed), mentioned(keyed)},
++		},
++		{
++			name:  "AKeylessPostDedupsAgainstAnEarlierKeylessOne",
++			steps: []step{{from: primeOrch, body: keyless}, {from: primeOrch, body: keyless, after: time.Minute}},
++			want:  []string{mentioned(keyless), keyless},
++		},
++		{
++			name:  "AKeylessPostAfterAKeyedOneOfTheSlugMentions",
++			steps: []step{{from: program, body: keyed}, {from: primeOrch, body: keyless, after: time.Minute}},
++			want:  []string{mentioned(keyed), mentioned(keyless)},
++		},
++		{
++			name:  "ADistinctSecondHaltOfTheSlugWithinTheWindowMentions",
++			steps: []step{{from: program, body: keyed}, {from: program, body: keyedB, after: time.Minute}},
++			want:  []string{mentioned(keyed), mentioned(keyedB)},
++		},
++		{
++			name: "OtherOperatorLinesAndRemindersMentionNoOne",
++			steps: []step{
++				{from: primeOrch, body: "[operator] split ready task: attach"},
++				{from: primeOrch, body: "[operator] merge ready beam: url"},
++				{from: primeOrch, body: "[operator] held task: findings open"},
++				{from: program, body: "task: severe halt Plan-Write/1 open for 30 minutes"},
++			},
++			want: []string{
++				"[operator] split ready task: attach", "[operator] merge ready beam: url",
++				"[operator] held task: findings open", "task: severe halt Plan-Write/1 open for 30 minutes",
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newOutboundHarness(t)
++			h.hub.set(func(h *fakeHub) {
++				h.mentionWindow = window
++				if tt.windowErr {
++					h.mentionWindowErr = errors.New("unread")
++				}
++			})
++			if tt.noOperator {
++				if err := slackengine.WriteSetup(h.geom.SetupPath, slackengine.Setup{}); err != nil {
++					t.Fatalf("WriteSetup = %v", err)
++				}
++			}
++			for i, s := range tt.steps {
++				h.clock.Advance(s.after)
++				id := s.id
++				if id == 0 {
++					id = int64(i + 1)
++				}
++				h.mailbox.scriptReadWait(readStep{messages: []creelengine.Message{h.mailFrom(id, s.from, s.body)}})
++				if s.failPost {
++					h.slack.failures["PostAs"] = []error{errors.New("slack down")}
++					if _, err := h.read(); err == nil {
++						t.Fatal("Read() = nil; want the failed post's error")
++					}
++					continue
++				}
++				h.mustRead()
++			}
++			var got []string
++			for _, posted := range h.slack.postedTexts() {
++				got = append(got, posted.Text)
++			}
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("posted texts mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
