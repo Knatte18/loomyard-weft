@@ -96,7 +96,7 @@ _No rounds yet._
 - Missing `connect` entry refuses the start (D5). Auto-pick: fail closed.
 - "Trusted hubs only, as today" read as today's reachability and trust rule (D8). Auto-pick: the entry says "as today".
 - Decision ids kept from the old Sketch (D4 and D15 repurposed). Auto-pick: maps the study's verdicts.
-- Replacing P7's records and removing `area-apparmor-barrier`: open, put to the parent under Open risks; P7 stays parked.
+- Replacing P7's records and removing `area-apparmor-barrier`: settled by the arbiter's added entry; the parent folds this record into P7 after approval, and P7 stays parked.
 - Placement of an area hub's windows with built-in desktop defaults (D13). Auto-pick after the lens review: the hub's desktop config is agent-written.
 - Supervisor refreshes the creel directories' times daily (D5). Auto-pick after the lens review: keeps `/tmp` aging from cutting the grant.
 - lym finds itself inside an area through the inside test on its own pid (D3). Auto-pick after the lens review: needs no environment marker an agent could change.
