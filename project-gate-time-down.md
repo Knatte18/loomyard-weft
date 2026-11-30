@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T6 | **Give tier0 its test result cache back**<br>• Each tier gets its own go test arguments and tier0 drops -count=1, so unchanged packages stop relinking and rerunning | [`tier-result-cache-back`](design-tier-result-cache-back.md) | darn · solid | landing · Finalize | neve | 2h<br>1h | gate, testkit |
 | T11 | **Profile the CPU the hub services use**<br>• The hub services took 12 % of busy CPU; lym loom step ran at a full CPU for 50 s | [`hub-services-cpu-profile`](design-hub-services-cpu-profile.md) | darn · docs | landing · Finalize | neve | 1h<br>1h | loom, dobby, creel |
-| T12 | **Replace waits in the slow tier2 smoke tests**<br>• Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2 | [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md) | darn · light | starting · Seed-Child | neve | 1h<br>1h | testkit, reed |
+| T12 | **Replace waits in the slow tier2 smoke tests**<br>• Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2 | [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md) | darn · light | starting · Open-Window | neve | 1h<br>1h | testkit, reed |
 
 ## Layer A (1)
 
@@ -57,8 +57,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E6 |  | **Turn tier0 test cache on and watch the build cache grow** | [`tier0-cache-on-and-measure`](design-tier0-cache-on-and-measure.md) | T6 | 45m<br>45m | gate |
-| E8 |  | **Gate runs inside card Verify and drift steps keep no test cache** | [`verify-gate-keeps-test-cache`](design-verify-gate-keeps-test-cache.md) | T6 | 19m<br>19m | gate |
+| E6 |  | **Turn tier0 test cache on and watch the build cache grow** | [`tier0-cache-on-and-measure`](design-tier0-cache-on-and-measure.md) | T6 | 46m<br>46m | gate |
+| E8 |  | **Gate runs inside card Verify and drift steps keep no test cache** | [`verify-gate-keeps-test-cache`](design-verify-gate-keeps-test-cache.md) | T6 | 20m<br>20m | gate |
 | E9 |  | **Bound the dropped-entry check's walk of the records history** | [`record-history-check-cpu`](design-record-history-check-cpu.md) |  | 12m<br>12m | loom |
 | E10 |  | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) |  | 12m<br>12m | batten |
 | E11 |  | **Make a dobby tick judge only the runs that changed** | [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md) |  | 12m<br>12m | dobby |

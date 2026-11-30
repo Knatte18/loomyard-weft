@@ -1,6 +1,6 @@
 # Replace waits in the slow tier2 smoke tests
 
-`tier2-waiting-smoke-tests` · Task · enhancement, testkit, reed · starting · Seed-Child
+`tier2-waiting-smoke-tests` · Task · enhancement, testkit, reed · starting · Open-Window
 
 ## Seen
 
