@@ -79,3 +79,21 @@ Reads:
 - `internal/farmlisten/state.go` lines 38-70: State with Farms, Queue, Refused and RefusedFarm
 - `internal/gatecli/farm.go` lines 197-226: farmStatus, the farm object of `lym gate status`
 - `internal/farmserve/ramroot.go` lines 60-95: newRun and runDir.remove, which lay out and delete a run directory
+
+## Batch 07-farmserve-runs, attempt 1
+
+The farm serves leases and runs (internal/farmserve/connection.go). A lease answer's Machine is always set, and Tree only on a grant;
+a busy refusal starts "busy: ". A run with no verdict ends with an empty FrameRunEnd, for which farmlisten's relay.end logs
+a "does not decode" Warn and leaves result nil. A queue report is sent on connect and on every holder or queue change.
+A tree entry that is a symlink goes through fslink.CreateFileLink.
+The card gate runs no guard step: `lym gate test --tier 0 ./cmd/lym` caught a raw os.Symlink that the card gate passed.
+Beyond the card's targets: new files connection.go, spool.go, unpack.go, freespace.go and nofollow_{unix,windows}.go, and
+TheProcessCap in runner_integration_linux_test.go now forks shells instead of starting 1100 `sleep`s, which tripped the
+memory guard (5.8 to 8 GB) even when run alone.
+Run farm tests with `lym gate test --tier 1 ./internal/farmserve ./internal/farmlisten`.
+
+Reads:
+- `internal/farmserve/connection.go`: the frames the farm takes and sends for leases, run start, cancel, run end and queue reports
+- `internal/farmserve/runsession.go`: runSession.run, the unpack and InitEmpty step, the runner start, and the end and kill sequence
+- `internal/farmserve/scheduler.go`: lease order, slot clamp, busy and no-root refusals, and report()
+- `internal/farmserve/runsession_integration_linux_test.go` lines 380-500: a dialer served over net.Pipe with a scripted caller end that leases, starts and cancels runs

@@ -1,15 +1,15 @@
 # Card 7 — farmserve-runs
 
 **Create:**
-- `plan:internal/farmserve#scheduler` -> `type scheduler struct`
-- `plan:internal/farmserve#newScheduler` -> `func newScheduler(slots int, freeMB func() (int64, error), now func() time.Time) *scheduler`
-- `plan:internal/farmserve#scheduler.request` -> `func (s *scheduler) request(caller string, request farmwire.LeaseRequest, answer func(farmwire.LeaseAnswer))`
-- `plan:internal/farmserve#scheduler.cancel` -> `func (s *scheduler) cancel(caller string, runID uint32)`
-- `plan:internal/farmserve#scheduler.release` -> `func (s *scheduler) release(caller string, runID uint32)`
-- `plan:internal/farmserve#scheduler.report` -> `func (s *scheduler) report() farmwire.QueueReport`
-- `plan:internal/farmserve#runSession` -> `type runSession struct`
-- `plan:internal/farmserve#runSession.run` -> `func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree io.Reader) (farmwire.RunResult, bool)`
-- `plan:internal/farmserve#TestScheduler` -> `func TestScheduler(t *testing.T)`
+- `internal/farmserve#scheduler`
+- `internal/farmserve#newScheduler`
+- `internal/farmserve#scheduler.request`
+- `internal/farmserve#scheduler.cancel`
+- `internal/farmserve#scheduler.release`
+- `internal/farmserve#scheduler.report`
+- `internal/farmserve#runSession`
+- `internal/farmserve#runSession.run`
+- `internal/farmserve#TestScheduler`
 - `internal/farmserve/runsession_integration_linux_test.go`
 
 **Edit:**
