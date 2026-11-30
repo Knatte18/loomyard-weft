@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "Cards 11 and 6, the environment of a farm command: card 11 sends 'the call's env', which `internal/gatecli/run.go` builds from the whole `os.Environ()` plus the run marker (`gateEnv`, `exe.env`), while card 6 says the runner passes its own environment on. Which environment does a command get on the farm, what do caller values such as PATH, GOCACHE, XDG paths and credentials do there, and does the process cap in `gaterun.RunCommand` still find its marker?"
+  - "Cards 6 and 4, build and module caches: with HOME set to the run's `home` sibling and the run directory deleted after each run, where do GOCACHE, GOMODCACHE and the go env file resolve for the prebuild and the tier commands, and does the constraint that farm worktrees share the farm's build cache still hold?"
+  - "Cards 7 and 6, ending a runner: `proc.StartTied` puts each command in its own process group (`internal/proc/tied_linux.go`). On each end path of card 7 (cancel, lost connection, outlived timeout, kill of the runner's group, server death), which processes are still alive when the run directory is removed and the slot released, and does a card's test reach the kill path?"
+  - "Cards 7 and 8, flow on the held connection: the listener's relay is specified as never blocking its Mux receiver. Is the farm side's handling of the tree's data frames, and of the scheduler's and run sessions' writes, specified so that a large upload or slow unpack cannot stall heartbeats, other runs or a cancel (D3)? Read `internal/farmwire/mux.go` and `conn.go`."
+  - "Cards 10 to 12, readers of run records: besides `runReport`, who reads `RunRecord` outcome, wall time, rerun or tier fields (for example `longWait` and `ranEveryListedTier` in `internal/gatecli/detachfront.go`, and any other caller of `ReadRunRecords`), and what do a `no-verdict` record, a farm host's timings and the extra local rerun record do to each?"
+  - "Cards 11 and 12 against `internal/gatecli/run.go` and `tierrun.go`: does the farm path keep each thing the local path does around and inside `runWithSlots`, `runGreenAware`, `runTierChecked` and `retryTier` (phase and observer hooks, halt on cancel, green record, vet and guard steps, rerun delay and marks, trimpath line, started lines)? Check also that `farmRunRequest`'s inputs give every line `runInvocations` prints and every refusal it makes."
+  - "Cards 8, 9 and 12, listener lifecycle: trace concurrent starts, `lym gate farm pair` against a live or draining listener (`startFarmListener` in `internal/gatecli/pair.go` ends a live one on an address or token mismatch), and the drain with a granted but unstarted lease. Does each match D4 and D6, and does every refusal a card prescribes have a reaching input and test?"
+---
+
+Seed focus for round 1, drawn from the plan, the decision record and a light read of the code the cards build on.
+None of these entries is a judged finding.
