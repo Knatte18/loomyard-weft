@@ -1,0 +1,20 @@
+# Webster batches by dependency and shared code, not only adjacent cards
+
+`webster-dag-style-batching` · Note · enhancement, webster
+
+## Seen
+
+Webster's `wide` profile uses the `cost` batchifier, which forms only contiguous batches: it can join cards that stand next to each other in the plan, nothing else.
+Weaver's `dag` batchifier (`internal/batcher/dag.go`) takes cards out of plan order when no dependency forbids it,
+and fills a batch with the cards that share the most files and directories with it.
+In the bench of 2026-11-30 (`docs/research/weaver-tuning-bench.md`) that cut nine batches to four.
+
+## Operator view (2026-11-30)
+
+Contiguous-only batching is too restrictive; Webster should batch more the way `dag` does.
+
+## Idea
+
+Give Webster a batchifier that groups by the `dag` dependency graph and shared code,
+while keeping the `cost` estimator's position terms (`orientation`, `batch_growth`),
+since a Webster fork inherits Merriam's start and its context grows with its position.
