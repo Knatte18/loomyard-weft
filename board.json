@@ -927,29 +927,6 @@
       "profile": "light"
     },
     {
-      "id": 1901,
-      "handle": "T29",
-      "slug": "agent-builds-trimpath",
-      "title": "Agent sessions build Go without -trimpath, so their compile checks share no cache",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "### Seen (2026-11-29, gate-disk-retention)\n\nA sample of 300 Go build cache entries of 1–20 MB written in the last 24 hours found 35, about 9% of the sampled bytes, holding a worktree's absolute path.\nGate runs build with `-trimpath`, so these come from builds without it: agent sessions' own `go build` and `go vet` compile checks, one set per worktree, which no other worktree reuses.\nThe other 91% are trimmed builds of distinct source trees, the normal cost of many worktrees changing code.\n\n### Idea\n\nExport `GOFLAGS=-trimpath` to agent sessions, for example with `lym config env --set vars.GOFLAGS=-trimpath` on a Go hub, so their compile checks share cache entries with gate runs and with each other.\nCheck first that no agent workflow relies on absolute paths from `runtime.Caller` in a raw build.\n",
-      "status": "done",
-      "created": "2026-11-29T13:57:18Z",
-      "revised": "2026-11-29T14:10:51Z",
-      "released": "2026-11-29T14:11:05Z",
-      "profile": "light"
-    },
-    {
       "id": 1902,
       "handle": "P1",
       "slug": "llm-session-standin",
@@ -1100,28 +1077,6 @@
       "body": "Seen while updating the opening of `docs/overview.md` and the `lym loom --help` text, and left as they are:\n\n- The execution-stack section of `docs/overview.md` says shuttle runs Claude and that another engine is no priority, while Codex is a registered engine.\n- `lym loom run --help` lists the rows that spawn an agent and leaves out `Webster`.\n- `lym --help` calls `lym` the CLI for a task tracker.\n- Comments in `internal/loomcli` and `internal/shedrecipe` still name a `Publish` row.\n",
       "created": "2026-11-29T14:13:58Z",
       "revised": "2026-11-29T14:13:58Z"
-    },
-    {
-      "id": 1908,
-      "handle": "T33",
-      "slug": "overview-pane-cpu",
-      "title": "lym batten overview uses about 29% of a core while it runs",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-11-29, Neve)\n\nThe prime window's `lym batten overview` (pid 3189, up 5 days 19 hours) shows 28.9% CPU in `ps`, an average over its whole life, while eight runs are in flight.\n`internal/statuspane/pane.go` polls the frame every 1 to 8 seconds (`initialWait`, `maxWait`).\nEach frame in `internal/battencli/overview.go` builds everything again:\nevery run's shed status, the dobby view, the orch states and the beam parents.\nNothing in the frame source caches work between polls when nothing has changed.\n\n## Idea\n\nProfile one overview process under load, with `pprof` or a CPU profile written on a signal, to find the hot reads.\nThen cache each input by the mtime of its file, or watch the files with `internal/fswatch`, so a poll where nothing changed costs almost nothing.\n",
-      "status": "done",
-      "created": "2026-11-29T14:21:42Z",
-      "revised": "2026-11-29T14:22:24Z",
-      "released": "2026-11-29T14:22:26Z",
-      "profile": "light"
     },
     {
       "id": 1909,
