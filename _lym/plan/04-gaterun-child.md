@@ -7,11 +7,11 @@
 
 **Create:**
 - `internal/gaterun/doc.go`
-- `plan:internal/gaterun#RunTiedChild` -> `func RunTiedChild(cmd *exec.Cmd, pipeWaitDelay time.Duration, niceness int, memoryLimit int64, started func(pid int)) (capKilled, carriedCapKilled bool, err error)`
-- `plan:internal/gaterun#NewShellChild` -> `func NewShellChild(ctx context.Context, command string) *exec.Cmd`
-- `plan:internal/gaterun#RunAtLowPriority` -> `func RunAtLowPriority(cmd *exec.Cmd) error`
-- `plan:internal/gaterun#TerminatingSignals` -> `var TerminatingSignals []os.Signal`
-- `plan:internal/gaterun#DefaultPipeWaitDelay` -> `const DefaultPipeWaitDelay = 10 * time.Second`
+- `internal/gaterun#RunTiedChild`
+- `internal/gaterun#NewShellChild`
+- `internal/gaterun#RunAtLowPriority`
+- `internal/gaterun#TerminatingSignals`
+- `internal/gaterun#DefaultPipeWaitDelay`
 
 **Edit:**
 - `internal/gatecli#execution.runBuild`

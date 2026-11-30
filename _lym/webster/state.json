@@ -1,12 +1,12 @@
 {
   "runGuid": "347f95b3ae27da6bd8899153621114d9",
-  "planFingerprint": "fdc29debf9d58cbafa8f66d5101437509ab6bcc0b6ec1a8e9e16617cc1646bfb",
+  "planFingerprint": "9b335fd49cc2745f18acd1426d6d796fcf0ecd1f4379d31d9c50a8687962a099",
   "planFileHashes": {
     "00-overview.md": "60a66a76f29cc52a6ca0dff7c24c46e871ace867a6c3e4e8466f6d1a20cd3fa1",
-    "01-lymdirs-farm-paths.md": "852ca065470adb1d48391657b9653bec2c15b32027af1eb71ffa659eba809159",
-    "02-runproc-listener-role.md": "9b47b5e3b2e1fa13a424822959c78f280d8338ee4fec2f601b8e48cfdb5e97bf",
-    "03-gate-farm-keys.md": "ab0e5c45b674dce3a8ce3f29607c0572b5b218b0b87abcb6374b5393bf4ccd38",
-    "04-gaterun-child.md": "8eb9d5aa099d0ba2cd3e878d7d058bfc8ab678eebc5f591d9280a1a00a23e1ca",
+    "01-lymdirs-farm-paths.md": "0086474acc9283993369db8e20afeadab8dab20e99e94c04c6565a39cc9b0221",
+    "02-runproc-listener-role.md": "6f047d6927f04a9b1ec52b379d949415553892839a692c81f1dd053d1707a33c",
+    "03-gate-farm-keys.md": "9b995b14b5adf9e3e03116dde0e91e7f3e05d3c613cda5ae6db8cea7f1891de8",
+    "04-gaterun-child.md": "3c01b4585de1af0cd9fbf327320fd5ed6ffdb62d8f13dae5696b30eda0bb4504",
     "05-gaterun-guards.md": "a414d1095956c3002d01ed9c63afda20a7d6bc7caef78d63454aab29930f232c",
     "06-gaterun-prebuild-stray.md": "6648059324568e93ed6f9f89c7b9d473c42963d15c2db8db8134ba355bbb6858",
     "07-gatecli-executor-seam.md": "54d69984fb3c05b9c828cb2f8cb10e028e836ee83e5260977d06a4bb3a2c3e9a",
@@ -432,26 +432,47 @@
         "04-gaterun-child"
       ],
       "cardHashes": {
-        "01-lymdirs-farm-paths": "852ca065470adb1d48391657b9653bec2c15b32027af1eb71ffa659eba809159",
-        "02-runproc-listener-role": "9b47b5e3b2e1fa13a424822959c78f280d8338ee4fec2f601b8e48cfdb5e97bf",
-        "03-gate-farm-keys": "ab0e5c45b674dce3a8ce3f29607c0572b5b218b0b87abcb6374b5393bf4ccd38",
-        "04-gaterun-child": "8eb9d5aa099d0ba2cd3e878d7d058bfc8ab678eebc5f591d9280a1a00a23e1ca"
+        "01-lymdirs-farm-paths": "0086474acc9283993369db8e20afeadab8dab20e99e94c04c6565a39cc9b0221",
+        "02-runproc-listener-role": "6f047d6927f04a9b1ec52b379d949415553892839a692c81f1dd053d1707a33c",
+        "03-gate-farm-keys": "9b995b14b5adf9e3e03116dde0e91e7f3e05d3c613cda5ae6db8cea7f1891de8",
+        "04-gaterun-child": "3c01b4585de1af0cd9fbf327320fd5ed6ffdb62d8f13dae5696b30eda0bb4504"
       },
       "startSha": "60b6d29965d8297e42479ece781b210ccdabb678",
       "kind": "fork",
       "spawnedAt": "2026-11-30T09:08:54Z",
       "sessionId": "36d8db4c-4429-4f08-b4b7-dac9efa6ff34",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-lymdirs-farm-paths",
+        "status": "done",
+        "head_sha": "d34a7741e10670135d37a8a52e47441c3d300547",
+        "deviations": [
+          "internal/gatecli/cli.go",
+          "internal/gateslot/config.go"
+        ]
+      },
+      "cardShas": [
+        "d34a7741e10670135d37a8a52e47441c3d300547"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-farm-core-connect/36d8db4c-4429-4f08-b4b7-dac9efa6ff34/subagents/agent-a36dea5b0b915babf.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-farm-core-connect/36d8db4c-4429-4f08-b4b7-dac9efa6ff34/subagents/agent-a36dea5b0b915babf.jsonl"
+      ]
     }
   },
-  "currentBatch": 1,
+  "currentBatch": 0,
   "masterStrand": "f035dc5ea590bd00b44af3ea39575468",
   "masterSessionId": "36d8db4c-4429-4f08-b4b7-dac9efa6ff34",
   "masterEngine": "claude",
   "masterNotePaths": [
     "/home/knatte/Code/loomyard-LYMHUB/farm-core-connect/_lym/loom/friction/webster-master.md"
   ],
-  "masterRecordsBase": "cd5a8abd5579859254af45de4ace17eca9710931"
+  "masterRecordsBase": "cd5a8abd5579859254af45de4ace17eca9710931",
+  "seenForkTranscripts": [
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-farm-core-connect/36d8db4c-4429-4f08-b4b7-dac9efa6ff34/subagents/agent-a36dea5b0b915babf.jsonl"
+  ]
 }

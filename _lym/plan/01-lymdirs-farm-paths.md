@@ -1,21 +1,21 @@
 # Card 1 — lymdirs-farm-paths
 
 **Create:**
-- `plan:internal/lymdirs#FarmDirName` -> `const FarmDirName = "farm"`
-- `plan:internal/lymdirs#FarmTokenFileName` -> `const FarmTokenFileName = "token"`
-- `plan:internal/lymdirs#FarmServerBinDirName` -> `const FarmServerBinDirName = "lymfarm-bin"`
-- `plan:internal/lymdirs#FarmListenerStateName` -> `const FarmListenerStateName = "listener.json"`
-- `plan:internal/lymdirs#FarmListenerLockName` -> `const FarmListenerLockName = "listener.lock"`
-- `plan:internal/lymdirs#FarmListenerLogName` -> `const FarmListenerLogName = "listener.log"`
-- `plan:internal/lymdirs#FarmListenerSocketName` -> `const FarmListenerSocketName = "listener.sock"`
-- `plan:internal/lymdirs#FarmInstallDir` -> `const FarmInstallDir = "/var/lib/lymfarm"`
-- `plan:internal/lymdirs#FarmServerLockName` -> `const FarmServerLockName = "lymfarm.lock"`
-- `plan:internal/lymdirs#FarmServerPidName` -> `const FarmServerPidName = "lymfarm.pid"`
-- `plan:internal/lymdirs#FarmHandoffSocketName` -> `const FarmHandoffSocketName = "handoff.sock"`
-- `plan:internal/lymdirs#FarmPairingsDirName` -> `const FarmPairingsDirName = "pairings"`
-- `plan:internal/lymdirs#FarmStartScriptPrefix` -> `const FarmStartScriptPrefix = "start-"`
-- `plan:internal/lymdirs#FarmRAMRootDir` -> `const FarmRAMRootDir = "/run/lymfarm"`
-- `plan:internal/lymdirs#FarmGoDirName` -> `const FarmGoDirName = "go"`
+- `internal/lymdirs#FarmDirName`
+- `internal/lymdirs#FarmTokenFileName`
+- `internal/lymdirs#FarmServerBinDirName`
+- `internal/lymdirs#FarmListenerStateName`
+- `internal/lymdirs#FarmListenerLockName`
+- `internal/lymdirs#FarmListenerLogName`
+- `internal/lymdirs#FarmListenerSocketName`
+- `internal/lymdirs#FarmInstallDir`
+- `internal/lymdirs#FarmServerLockName`
+- `internal/lymdirs#FarmServerPidName`
+- `internal/lymdirs#FarmHandoffSocketName`
+- `internal/lymdirs#FarmPairingsDirName`
+- `internal/lymdirs#FarmStartScriptPrefix`
+- `internal/lymdirs#FarmRAMRootDir`
+- `internal/lymdirs#FarmGoDirName`
 
 **Extends:**
 - `internal/lymdirs/doc.go`

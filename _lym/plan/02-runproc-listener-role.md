@@ -1,7 +1,7 @@
 # Card 2 — runproc-listener-role
 
 **Create:**
-- `plan:internal/runproc#RoleFarmListener` -> `const RoleFarmListener = "farm-listener"`
+- `internal/runproc#RoleFarmListener`
 
 **Extends:**
 - `internal/runproc#subjectPassSpared`

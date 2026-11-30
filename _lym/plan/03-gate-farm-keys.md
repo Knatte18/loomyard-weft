@@ -1,9 +1,9 @@
 # Card 3 — gate-farm-keys
 
 **Create:**
-- `plan:internal/gateslot#FarmConfig` -> `type FarmConfig struct`
-- `plan:internal/gateslot#FarmEnabledKey` -> `const FarmEnabledKey = "farm.enabled"`
-- `plan:internal/gateslot#FarmListenKey` -> `const FarmListenKey = "farm.listen"`
+- `internal/gateslot#FarmConfig`
+- `internal/gateslot#FarmEnabledKey`
+- `internal/gateslot#FarmListenKey`
 
 **Edit:**
 - `internal/gateslot#ConfigSpec`
