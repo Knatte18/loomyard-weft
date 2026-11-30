@@ -136,6 +136,12 @@ Decision: Septim's WSL2 distribution is Ubuntu 26.04.1 LTS (resolute) from 2026-
 
 Rationale: The operator upgraded Septim from 24.04.5 after the earlier recordings; the kernel is unchanged, so the seccomp and mount recordings stand.
 
+### Added after Discussion (parent, 2026-11-30): The farm test start lives in lymbin, whose os/exec bound widens to lymfarm
+
+Decision: Plan-Review round 1 F1 takes option 2: no new kit farmkit. The namespace start of a built lymfarm or its start script, in an unprivileged user and mount namespace and ended at cleanup, goes into lymbin, the kit already allowed to spawn the binaries it builds. lymbin's os/exec bound widens from the go build of ./cmd/lym to also the go build of ./cmd/lymfarm and that start. Card 12 drops farmkit from its Create list and adds under Edit: internal/testkit#TestEnforcement_TestkitInvariant (lymbin's widened bound), internal/testkit/doc.go (the exempt-kit sentence) and pattern/PATTERN-test-isolation.md (lymbin's widened bound).
+
+Rationale: Under unattended autonomy the parent takes the narrower reading: widening an existing exemption keeps the set of process-spawning kits unchanged, where option 1 adds a fourth exempt kit.
+
 ## Constraints
 
 - Every Go gate build on the farm keeps `-trimpath`, so worktrees at different paths share the farm's build cache, and the hub's tier env (`-p=4`, `GOMAXPROCS=4`) applies unchanged.
@@ -198,3 +204,4 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
 ## PATTERN changes
 
 - `PATTERN-cli-cobra` — changes: Adding or wiring a CLI module: a cobra subtree under one root in `cmd/lym/main.go`; standalone wiring only through `internal/cliwire`; the farm server `cmd/lymfarm` (new) is the one other program. (test)
+- `PATTERN-test-isolation` — changes: lymbin's os/exec exemption covers the go build of ./cmd/lym and ./cmd/lymfarm, and starting a built lymfarm or its start script in an unprivileged user and mount namespace, ended at cleanup. — added after Discussion (parent, 2026-11-30)
