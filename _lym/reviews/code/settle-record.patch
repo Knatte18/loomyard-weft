@@ -1,0 +1,3601 @@
+diff --git a/contracts/recipes/jacquard-recipe.yaml b/contracts/recipes/jacquard-recipe.yaml
+index ffab97bf5..1375ba37c 100644
+--- a/contracts/recipes/jacquard-recipe.yaml
++++ b/contracts/recipes/jacquard-recipe.yaml
+@@ -9,7 +9,7 @@
+ # The recipe declares contract: loom, so Shed checks the loom contract when it builds it.
+ # Its Record-Seed row stands for the record row, since the recipe writes no record of its own.
+ #
+-# The main line is Preflight, Record-Seed, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write, the Plan-Review ring,
++# The main line is Preflight, Record-Seed, Ahead-Check, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write, the Plan-Review ring,
+ # Drift-Await, Drift-Expect, Webster, Parent-Align, the Drift-Verify, the Code-Review ring, Drift-Recheck, Describe,
+ # PR-Review, Finalize and Friction-Reflect.
+ # Record-Seed writes the board entry's stored decision record when the run has no record,
+@@ -32,7 +32,7 @@
+ #
+ # Those are not the whole escalate-to-a-human set, and the difference matters when auditing
+ # routing from this header.
+-# These PRODUCER rows also carry no on_stuck -- Record-Seed, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write,
++# These PRODUCER rows also carry no on_stuck -- Record-Seed, Ahead-Check, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write,
+ # Drift-Await, Drift-Expect, Webster, Drift-Verify, Drift-Recheck, Describe and PR-Review -- and their Stuck halts the whole run just
+ # as a gate's does.
+ # PR-Review carries no entry_gate either: whether it opens a pull request reads the parent's anchor, a
+@@ -111,7 +111,21 @@ producers:
+   # record its Stuck halts the run with nothing written, and its reason names the way forward.
+   - name: Record-Seed
+     engine: RecordSeed
++    on_done: Ahead-Check
++
++  # Ahead-Check decides, before any plan is written, whether the run plans ahead of its unlanded dependencies or waits
++  # for them. It writes no plan-ahead record when every dependency has landed, gives the verdict wait at once for a
++  # dependency that no longer counts as planned, and otherwise snapshots each dependency's decision record and plan
++  # from its records branch. It yields on a snapshot plan not yet approved until tapestry.plan_ahead.snapshot_wait_min
++  # has passed, and otherwise one check session, on tapestry.plan_ahead.check_model, writes the verdict. Its Stuck
++  # halts the run, with the ways forward in its reason.
++  - name: Ahead-Check
++    engine: AheadCheck
+     on_done: Drift-Baseline
++    config:
++      model_setting: tapestry.plan_ahead.check_model
++      fallback_model_setting: tapestry.plan.reviewer_model
++      snapshot_wait_setting: tapestry.plan_ahead.snapshot_wait_min
+ 
+   # Drift-Baseline records the task's regression scope from drift.yaml, with no agent, and takes the baseline capture
+   # while the plan is written. Its Stuck halts the run, with the ways forward in its reason.
+diff --git a/contracts/stencils/loom/loom-template-ahead-check.md b/contracts/stencils/loom/loom-template-ahead-check.md
+new file mode 100644
+index 000000000..5a248b0be
+--- /dev/null
++++ b/contracts/stencils/loom/loom-template-ahead-check.md
+@@ -0,0 +1,52 @@
++<!-- This is the Ahead-Check session's entire instruction set.
++     It ships as an embedded default in the top-level stencils package (contracts/stencils/stencils.go).
++     internal/seatengine reads it from the seeded stencils directory at call time and fills it from the table
++     internal/shedrecipe's AheadCheck entry builds; the result is the session's whole prompt.
++     Every marker below is a top-level substitution, and the file has no conditionals.
++     The engine fills the parent and edit directives; the table fills the paths and the two verdict words. -->
++
++# Ahead-Check — judge whether this task plans ahead of its dependencies
++
++You are the Ahead-Check session: one autonomous session that decides, before any plan of this task is written, whether the task plans now, ahead of the dependencies it waits on, or waits for them to land.
++You change no code and write no plan.
++No operator is present, so make best-judgment calls and never block on a dialog.
++
++{{.parent_directive}}
++{{.edit_directive}}
++## Step 1 — Read this task
++
++Read this task's decision record, `{{.record_path}}`, whole.
++It settles what the task builds, and on what.
++
++## Step 2 — Read every snapshot
++
++Each dependency this task waits on has one snapshot directory under `{{.snapshots_dir}}`, named by the dependency's slug.
++A snapshot holds the dependency's decision record, as `{{.snapshot_record}}` shows for a slug, and its approved plan, as `{{.snapshot_plan}}` shows.
++Read every snapshot's record whole, and its plan's overview and the cards that touch what this task builds on.
++The snapshots are copies taken for you: never edit them.
++
++## Step 3 — Judge each dependency
++
++For each dependency, estimate how much of what this task builds on it the dependency's change will still reshape once it lands.
++Weigh what its record leaves open or names as a risk, what its plan defers, and the cards likely to move while it is built and reviewed.
++A dependency whose record and plan settle every part this task builds on is safe to plan ahead of.
++One that leaves such a part open, or whose cards there are likely to move, is not.
++
++The verdict is `{{.verdict_ahead}}` when the task can plan ahead of every dependency, and `{{.verdict_wait}}` when any one of them is not safe to plan ahead of.
++
++## Step 4 — Write the verdict
++
++Write the verdict to `{{.verdict_path}}` as this YAML mapping, with one reason per dependency, keyed by its slug, and no other key:
++
++```yaml
++verdict: {{.verdict_ahead}}
++reasons:
++  <slug>: <one line: what this task builds on the dependency, and why its change will or will not reshape that>
++```
++
++Write nothing else: this file is your only output.
++
++## Step 5 — End your turn
++
++When you end your turn, lym checks the file against the snapshots and returns each problem to you: correct the file and end your turn again.
++Recording the verdict is not yours: lym records it once the file checks out.
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index 638183c05..867233540 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -73,6 +73,7 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		{"twill-relaunch", TwillRelaunch, []string{"disposition_place", "format_step", "relaunch_files", "self_check_command", "self_check_step"}},
+ 		{"drift-template-expect", DriftTemplateExpect, []string{"baseline_dir", "diff_mode", "edit_directive", "expectation_format", "expected_path", "listing_path", "parent_directive", "plan_reading", "subject_reading"}},
+ 		{"drift-template-judge", DriftTemplateJudge, []string{"edit_directive", "judgement_path", "mode_rules", "parent_directive", "request_path", "subject_reading"}},
++		{"loom-template-ahead-check", LoomTemplateAheadCheck, []string{"edit_directive", "parent_directive", "record_path", "snapshot_plan", "snapshot_record", "snapshots_dir", "verdict_ahead", "verdict_path", "verdict_wait"}},
+ 		{"loom-template-discussion-chair", LoomTemplateDiscussionChair, nil},
+ 		{"loom-template-discussion-advisor", LoomTemplateDiscussionAdvisor, []string{"decision_record_path", "edit_directive", "output_files", "parent_directive", "pattern_directive", "slug", "support_log_path"}},
+ 		{"webster-body-verify-fix", WebsterBodyVerifyFix, []string{"fix_gate", "outcome_path", "plan_dir", "report_path", "summary_path", "worktree_root"}},
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 27f59293e..c9bdfacdc 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -99,6 +99,12 @@ var DriftTemplateExpect []byte
+ //go:embed drift/drift-template-judge.md
+ var DriftTemplateJudge []byte
+ 
++// LoomTemplateAheadCheck is the Ahead-Check session's shipped-default prompt.
++// It is the whole instruction set of the session that judges whether a task plans ahead of its unlanded dependencies.
++//
++//go:embed loom/loom-template-ahead-check.md
++var LoomTemplateAheadCheck []byte
++
+ // LoomTemplateDiscussion is the loom Discussion producer's shipped-default interview prompt.
+ //
+ //go:embed loom/loom-template-discussion.md
+@@ -964,6 +970,7 @@ var entries = []registryEntry{
+ 	{"raddle-template-agent", &RaddleTemplateAgent},
+ 	{"drift-template-expect", &DriftTemplateExpect},
+ 	{"drift-template-judge", &DriftTemplateJudge},
++	{"loom-template-ahead-check", &LoomTemplateAheadCheck},
+ 	{"loom-template-discussion", &LoomTemplateDiscussion},
+ 	{"loom-template-discussion-chair", &LoomTemplateDiscussionChair},
+ 	{"loom-template-discussion-advisor", &LoomTemplateDiscussionAdvisor},
+@@ -1146,6 +1153,7 @@ var roleOpeningStencils = map[string][]string{
+ 	"raddle":               {"raddle-template-agent"},
+ 	"drift-expect":         {"drift-template-expect"},
+ 	"drift-judge":          {"drift-template-judge"},
++	"ahead-check":          {"loom-template-ahead-check"},
+ 	"board-tidy":           {"beam-template-board-tidy"},
+ 	"beam-describe":        {"beam-template-describe"},
+ }
+diff --git a/docs/overview.md b/docs/overview.md
+index 886ddd3f5..a26e38fce 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1083,6 +1083,9 @@ User-facing modules each get one `lym <module>` namespace:
+ - **loom** — phased orchestrator: drives its flat, ordered producer list, each row gated by a `Bouncer` review segment.
+   The list is `contracts/recipes/tapestry-recipe.yaml`, assembled by `internal/loomrecipe`:
+   its `Motif` block runs `motif-recipe.yaml`'s Discussion rows and its `Jacquard` block runs `jacquard-recipe.yaml`'s rows after them.
++  Jacquard's `Ahead-Check` row, after `Record-Seed`, decides before any plan is written whether the run plans ahead of its unlanded dependencies.
++  It snapshots each dependency's decision record and plan into `_lym/loom/ahead/<slug>/`, has one session judge them,
++  and records the verdict in `_lym/loom/plan-ahead.json` and the board entry's `ahead_of`.
+   The packages are `internal/loomcli` + `internal/loomengine` + `internal/loomshed`.
+   Two more packages serve it: `internal/loomrecipe` and `internal/shedverbs`.
+   The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
+diff --git a/internal/agentconfig/config.go b/internal/agentconfig/config.go
+index bc8d076d6..dbc967d2b 100644
+--- a/internal/agentconfig/config.go
++++ b/internal/agentconfig/config.go
+@@ -19,6 +19,7 @@ type Role string
+ // The roles lym starts, one per skill list.
+ const (
+ 	RoleAgent             Role = "agent"
++	RoleAheadCheck        Role = "ahead-check"
+ 	RoleArbiter           Role = "arbiter"
+ 	RoleBoardTidy         Role = "board-tidy"
+ 	RoleBouncerJudge      Role = "bouncer-judge"
+@@ -47,7 +48,7 @@ const (
+ 
+ // roles is every Role, in sort order.
+ var roles = []Role{
+-	RoleAgent, RoleArbiter, RoleBoardTidy, RoleBouncerJudge, RoleBouncerSeed, RoleBurler, RoleConflictResolver,
++	RoleAgent, RoleAheadCheck, RoleArbiter, RoleBoardTidy, RoleBouncerJudge, RoleBouncerSeed, RoleBurler, RoleConflictResolver,
+ 	RoleDarn, RoleDescriber, RoleDiscussion, RoleDiscussionAdvisor, RoleDriftExpect, RoleDriftJudge,
+ 	RoleDriver, RoleFixReview, RoleFriction, RoleGateFixer, RoleMergeFixer, RoleOrch, RolePlan,
+ 	RolePRReviewer, RoleRaddle, RoleSampler, RoleTackler, RoleWebster,
+diff --git a/internal/agentconfig/template.yaml b/internal/agentconfig/template.yaml
+index cf4c2155b..7ddbcec20 100644
+--- a/internal/agentconfig/template.yaml
++++ b/internal/agentconfig/template.yaml
+@@ -3,6 +3,7 @@ efforts:  # the Claude Code reasoning effort of every Claude session lym launche
+   fable: high
+ skills:  # the skills each role lym starts loads in its first turn, in order, keyed by role; the hub's language.skills follow for a role that writes or reviews code; every role lym starts must hold a list, so a role set to null is refused at load, and [] loads none; a role this file leaves out takes the template's list
+   agent: [scribe:prose, scribe:conversation, ly:cli, ly:board]
++  ahead-check: [scribe:prose]
+   arbiter: []
+   board-tidy: [ly:board]
+   bouncer-judge: [scribe:prose]
+diff --git a/internal/battencli/overview_test.go b/internal/battencli/overview_test.go
+index f0edd4196..f5e7a9b05 100644
+--- a/internal/battencli/overview_test.go
++++ b/internal/battencli/overview_test.go
+@@ -96,7 +96,7 @@ func TestOverviewRunCells(t *testing.T) {
+ 				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(90))}),
+ 				Child:  foundStatus(shedengine.StateRunning, "Plan-Write", shedengine.HistoryEntry{At: stamp(minutesAgo(30))}),
+ 			},
+-			want: RunCells{State: "running", Stage: "6.10 Plan-Write", InStage: "30m"},
++			want: RunCells{State: "running", Stage: "6.11 Plan-Write", InStage: "30m"},
+ 		},
+ 		{
+ 			name: "a child row in a review segment takes its segment's number",
+@@ -105,7 +105,7 @@ func TestOverviewRunCells(t *testing.T) {
+ 				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(90))}),
+ 				Child:  foundStatus(shedengine.StateRunning, "Plan-Burler-Review", shedengine.HistoryEntry{At: stamp(minutesAgo(30))}),
+ 			},
+-			want: RunCells{State: "running", Stage: "6.11 Plan-Burler-Review", InStage: "30m"},
++			want: RunCells{State: "running", Stage: "6.12 Plan-Burler-Review", InStage: "30m"},
+ 		},
+ 		{
+ 			name: "a child row shows alone when the child recipe is unknown",
+@@ -137,7 +137,7 @@ func TestOverviewRunCells(t *testing.T) {
+ 				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(40))}),
+ 				Child:  foundStatus(shedengine.StateRunning, "Plan-Write"),
+ 			},
+-			want: RunCells{State: "running", Stage: "6.10 Plan-Write", InStage: "40m"},
++			want: RunCells{State: "running", Stage: "6.11 Plan-Write", InStage: "40m"},
+ 		},
+ 		{
+ 			name: "a run in Run-Shed whose child status is not found shows batten's producer",
+@@ -386,7 +386,7 @@ func TestDobbyRunCells_ReadsTheRunsFromDisk(t *testing.T) {
+ 	}
+ 
+ 	want := map[string]RunCells{
+-		"run-a":      {State: "running", Stage: "6.10 Plan-Write", InStage: "2h00m", Owes: owesPush},
++		"run-a":      {State: "running", Stage: "6.11 Plan-Write", InStage: "2h00m", Owes: owesPush},
+ 		"run-b":      {State: "running", Stage: "Plan", InStage: "1h00m", Owes: owesTip},
+ 		"future-key": {State: "running", Stage: "Plan", InStage: "-"},
+ 	}
+@@ -538,7 +538,7 @@ func TestDobbyRunCells_ResolvesTheChildPairAgainInEachRunShedSpell(t *testing.T)
+ 	if err := shedrun.WriteSeed(locationkit.Location(hub, slug, "."), shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeTapestry, Driver: shedrun.DriverGo}); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	check("read in the first Run-Shed spell", RunCells{State: "running", Stage: "6.10 Plan-Write", InStage: "2h00m"})
++	check("read in the first Run-Shed spell", RunCells{State: "running", Stage: "6.11 Plan-Write", InStage: "2h00m"})
+ 
+ 	// The run leaves Run-Shed, the pair's anchor moves, and a new run enters Run-Shed again.
+ 	writeOverviewStatus(t, battenStatus, shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Plan"}, minutesAgo(50))
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index a93147a46..44d59e9f3 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -185,6 +185,11 @@ var intentionallyNil = map[string]string{
+ 	"RecordSeed.ReadStored":               "loom-only seam, batten wires no loom record",
+ 	"RecordSeed.Commit":                   "loom-only seam, batten wires no loom record",
+ 	"RecordSeed.ReadSeed":                 "loom-only seam, batten wires no loom record",
++	"AheadCheck.Dependencies":             "loom-only seam, batten runs no Ahead-Check row",
++	"AheadCheck.Snapshot":                 "loom-only seam, batten runs no Ahead-Check row",
++	"AheadCheck.SetAheadOf":               "loom-only seam, batten runs no Ahead-Check row",
++	"AheadCheck.SnapshotWait":             "loom-only seam, batten runs no Ahead-Check row",
++	"AheadCheck.Now":                      "loom-only seam, batten runs no Ahead-Check row",
+ 	"RaddleWrite.Deps.SplitPerch":         "raddle-only seam, batten runs no raddle row",
+ 	"RaddleWrite.Deps.AutoApprove":        "raddle-only seam, batten runs no raddle row",
+ 	"RaddleWrite.Deps.FreshEntry":         "raddle-only seam, batten runs no raddle row",
+@@ -261,6 +266,7 @@ var intentionallyNil = map[string]string{
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
++//lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index a6d658440..5706e19de 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -247,6 +247,31 @@ func (b *Board) SetStatus(idOrSlug any, status *string) error {
+ // An unreachable origin returns an error wrapping ErrOwnerOriginUnreachable; a push that failed leaves the commit local.
+ // BOARD_SKIP_GIT writes board.json with no pull, commit or push, and BOARD_SKIP_PUSH commits with no pull or push.
+ func (b *Board) SetStatusPushed(slug string, status *string) error {
++	return b.writePushed("board: status of "+slug, "status", func(store *Store) (bool, error) {
++		return true, store.SetStatus(slug, status)
++	})
++}
++
++// SetAheadOf sets the ahead_of list of the entry slug to the slugs in aheadOf, stored sorted and without duplicates.
++// A nil or empty list clears it.
++// It is the only writer of the field.
++// The field is a run fact, committed and pushed before the call returns, like a landing's done mark.
++// It brings the Bolt up to date with origin first, commits the write and waits for the push, and it spawns no sync.
++// It writes and commits nothing when the entry already holds exactly that list.
++// It refuses an absent entry, and a non-empty list on an entry whose status is not a run status.
++// An unreachable origin returns an error wrapping ErrOwnerOriginUnreachable; a push that failed leaves the commit local.
++// BOARD_SKIP_GIT writes board.json with no pull, commit or push, and BOARD_SKIP_PUSH commits with no pull or push.
++func (b *Board) SetAheadOf(slug string, aheadOf []string) error {
++	return b.writePushed("board: ahead_of of "+slug, "ahead_of", func(store *Store) (bool, error) {
++		return store.SetAheadOf(slug, aheadOf)
++	})
++}
++
++// writePushed runs mutate over a freshly loaded store.
++// It commits the saved board under message and pushes it before it returns.
++// what names the write in the refusal returned when the board could not be brought up to date.
++// A mutate that reports no change saves, renders and commits nothing.
++func (b *Board) writePushed(message, what string, mutate func(store *Store) (changed bool, err error)) error {
+ 	opts := fabricengine.SyncOptions{SkipGit: b.skipGit, SkipPush: b.skipPush, BackoffSleep: b.backoffSleep}
+ 	bolt := fabricengine.NewBolt(b.boardPath)
+ 	write := func() ([]string, error) {
+@@ -257,9 +282,13 @@ func (b *Board) SetStatusPushed(slug string, status *string) error {
+ 		if err := store.Load(); err != nil {
+ 			return nil, err
+ 		}
+-		if err := store.SetStatus(slug, status); err != nil {
++		changed, err := mutate(store)
++		if err != nil {
+ 			return nil, err
+ 		}
++		if !changed {
++			return nil, nil
++		}
+ 		if err := store.Save(); err != nil {
+ 			return nil, fmt.Errorf("save store: %w", err)
+ 		}
+@@ -270,7 +299,6 @@ func (b *Board) SetStatusPushed(slug string, status *string) error {
+ 		return append([]string{boardFile}, rendered...), nil
+ 	}
+ 
+-	message := "board: status of " + slug
+ 	if b.skipGit || b.skipPush {
+ 		_, _, err := bolt.CommitWritten(message, write, opts)
+ 		return err
+@@ -285,7 +313,7 @@ func (b *Board) SetStatusPushed(slug string, status *string) error {
+ 	case fabriclayout.BoltSkipFetchFailed:
+ 		return fmt.Errorf("%w: %s", ErrOwnerOriginUnreachable, result.SkipDetail)
+ 	default:
+-		return fmt.Errorf("board: the status write was refused, since the board could not be brought up to date: %s", result.SkipDetail)
++		return fmt.Errorf("board: the %s write was refused, since the board could not be brought up to date: %s", what, result.SkipDetail)
+ 	}
+ 	return pushOwnerCommit(bolt, opts, rec, time.Sleep, false)
+ }
+diff --git a/internal/boardengine/board_test.go b/internal/boardengine/board_test.go
+index 1a7e0fdfd..4a141916f 100644
+--- a/internal/boardengine/board_test.go
++++ b/internal/boardengine/board_test.go
+@@ -5,6 +5,7 @@ package boardengine_test
+ import (
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -479,6 +480,178 @@ func TestSetRunStatus(t *testing.T) {
+ 	}
+ }
+ 
++// aheadSeed returns a board.json holding one task x with the given status and, when not empty, the ahead_of slugs.
++// Its keys stand in an order the board never writes, so any rewrite of the file changes its bytes.
++func aheadSeed(status, aheadOf string) string {
++	ahead := ""
++	if aheadOf != "" {
++		ahead = `,"ahead_of":[` + aheadOf + `]`
++	}
++	return `{"version":1,"entries":[{"slug":"x","id":0,"title":"X","kind":"task","labels":["bug"],"issues":[],"depends_on":[],"status":"` + status + `"` + ahead + `}]}`
++}
++
++// newAheadBoard returns a board over a temp directory that holds seed as its board.json, with git skipped.
++func newAheadBoard(t *testing.T, seed string) (*boardengine.Board, string) {
++	t.Helper()
++	w, boardPath := newTestBoard(t)
++	if err := os.WriteFile(filepath.Join(boardPath, "board.json"), []byte(seed), 0o644); err != nil {
++		t.Fatalf("seed board.json: %v", err)
++	}
++	return w, boardPath
++}
++
++// TestAheadOfFollowsRunStatus pins that ahead_of lives and dies with the run status.
++// A status that is not a run status clears it, through a status write or an upsert of a null status.
++// Another run status and a rewrite by another writer keep it, and an upsert naming it is refused.
++func TestAheadOfFollowsRunStatus(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	done := "done"
++	tests := []struct {
++		name    string
++		write   func(w *boardengine.Board) error
++		wantErr string
++		want    []string
++	}{
++		{"StatusClearedClearsIt", func(w *boardengine.Board) error { return w.SetStatus("x", nil) }, "", nil},
++		{"DoneClearsIt", func(w *boardengine.Board) error { return w.SetStatus("x", &done) }, "", nil},
++		{"UpsertOfNullStatusClearsIt", func(w *boardengine.Board) error {
++			_, err := w.UpsertTask(map[string]any{"slug": "x", "status": nil})
++			return err
++		}, "", nil},
++		{"AnotherRunStatusKeepsIt", func(w *boardengine.Board) error {
++			return w.SetStatus("x", strPtr(boardengine.RunStatus("running", "Webster")))
++		}, "", []string{"a"}},
++		{"UpsertOfAnotherFieldKeepsIt", func(w *boardengine.Board) error {
++			_, err := w.UpsertTask(map[string]any{"slug": "x", "profile": "fast"})
++			return err
++		}, "", []string{"a"}},
++		{"UpsertNamingItIsRefused", func(w *boardengine.Board) error {
++			_, err := w.UpsertTask(map[string]any{"slug": "x", "ahead_of": []string{"b"}})
++			return err
++		}, `unknown field: "ahead_of"`, []string{"a"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			w, _ := newAheadBoard(t, aheadSeed("running · Plan-Write", `"a"`))
++			err := tt.write(w)
++			if (tt.wantErr == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), tt.wantErr)) {
++				t.Fatalf("write error = %v; want one containing %q", err, tt.wantErr)
++			}
++			got, found, err := w.GetTask("x")
++			if err != nil || !found {
++				t.Fatalf("GetTask(x) found %v, err %v", found, err)
++			}
++			if !slices.Equal(got.AheadOf, tt.want) {
++				t.Errorf("ahead_of = %v; want %v", got.AheadOf, tt.want)
++			}
++		})
++	}
++}
++
++// TestAheadOfFollowsItsSlugs pins that the writers that rename, remove or reshape an entry carry ahead_of with it.
++func TestAheadOfFollowsItsSlugs(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	seed := func(dependencyStatus string) string {
++		return `{"version":1,"entries":[` +
++			`{"slug":"x","id":0,"title":"X","kind":"task","labels":["bug"],"status":"running · Plan-Write","ahead_of":["a"]},` +
++			`{"slug":"a","id":1,"title":"A","kind":"task","labels":["bug"]` + dependencyStatus + `}]}`
++	}
++	tests := []struct {
++		name   string
++		status string
++		write  func(w *boardengine.Board) error
++		want   []string
++	}{
++		{name: "RenameRewritesTheSlug", write: func(w *boardengine.Board) error {
++			_, err := w.Rename("a", "a2")
++			return err
++		}, want: []string{"a2"}},
++		{name: "RemoveStripsTheSlug", write: func(w *boardengine.Board) error { return w.RemoveTask("a") }},
++		{name: "PruneStripsTheSlug", status: `,"status":"done"`, write: func(w *boardengine.Board) error {
++			_, err := w.Prune(true)
++			return err
++		}},
++		{name: "SketchClearsIt", write: func(w *boardengine.Board) error { return w.MakeSketch("x") }},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			_, boardPath := newAheadBoard(t, seed(tt.status))
++			// A Sketch carries the sketch type label, which a loaded config always lists.
++			types := append(slices.Clone(testTypes), boardengine.Label{Name: boardengine.SketchType})
++			w := boardengine.New(boardengine.Config{Path: boardPath, Readme: "Home.md", DesignPrefix: "proposal-", Types: types, Labels: testLabels, SkipGit: true})
++			if err := tt.write(w); err != nil {
++				t.Fatalf("write error = %v", err)
++			}
++			got, found, err := w.GetTask("x")
++			if err != nil || !found {
++				t.Fatalf("GetTask(x) found %v, err %v", found, err)
++			}
++			if !slices.Equal(got.AheadOf, tt.want) {
++				t.Errorf("ahead_of = %v; want %v", got.AheadOf, tt.want)
++			}
++		})
++	}
++}
++
++// TestSetAheadOf pins Board.SetAheadOf over a board with git skipped:
++// the list is stored sorted and without duplicates, a nil list clears it, and an unchanged list rewrites nothing.
++// An absent entry and a non-empty list on an entry with no run status are refused.
++func TestSetAheadOf(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const running = "running · Plan-Write"
++	tests := []struct {
++		name    string
++		seed    string
++		slug    string
++		list    []string
++		wantErr string
++		want    []string
++		// unchanged requires board.json to keep the seed's bytes, since a rewrite would reorder its keys.
++		unchanged bool
++	}{
++		{name: "SetsTheListSortedAndDeduplicated", seed: aheadSeed(running, ""), slug: "x", list: []string{"b", "a", "b"}, want: []string{"a", "b"}},
++		{name: "ReplacesTheList", seed: aheadSeed(running, `"a"`), slug: "x", list: []string{"c"}, want: []string{"c"}},
++		{name: "NilClearsIt", seed: aheadSeed(running, `"a"`), slug: "x", list: nil, want: nil},
++		{name: "SameListInAnyOrderWritesNothing", seed: aheadSeed(running, `"a","b"`), slug: "x", list: []string{"b", "a"}, want: []string{"a", "b"}, unchanged: true},
++		{name: "EmptyListOnAnEntryWithNoneWritesNothing", seed: aheadSeed(running, ""), slug: "x", list: []string{}, want: nil, unchanged: true},
++		{name: "AbsentEntryIsRefused", seed: aheadSeed(running, ""), slug: "ghost", list: []string{"a"}, wantErr: "task not found", unchanged: true},
++		{name: "NonRunStatusIsRefusedNamingTheWayForward", seed: aheadSeed("done", ""), slug: "x", list: []string{"a"},
++			wantErr: "; way forward: set ahead_of while a run holds the entry", want: nil, unchanged: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			w, boardPath := newAheadBoard(t, tt.seed)
++			err := w.SetAheadOf(tt.slug, tt.list)
++			if (tt.wantErr == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), tt.wantErr)) {
++				t.Fatalf("SetAheadOf(%q, %v) = %v; want an error containing %q", tt.slug, tt.list, err, tt.wantErr)
++			}
++			raw, readErr := os.ReadFile(filepath.Join(boardPath, "board.json"))
++			if readErr != nil {
++				t.Fatalf("read board.json: %v", readErr)
++			}
++			if tt.unchanged != (string(raw) == tt.seed) {
++				t.Errorf("board.json = %s; want it unchanged: %v", raw, tt.unchanged)
++			}
++			if tt.slug != "x" {
++				return
++			}
++			got, found, err := w.GetTask("x")
++			if err != nil || !found {
++				t.Fatalf("GetTask(x) found %v, err %v", found, err)
++			}
++			if !slices.Equal(got.AheadOf, tt.want) {
++				t.Errorf("ahead_of = %v; want %v", got.AheadOf, tt.want)
++			}
++		})
++	}
++}
++
+ // TestPriorityRoundTrip pins that every Board write path keeps a note's priority.
+ // It also pins that board.json names the priority only on a high or low note.
+ // It also pins that a write giving a task a priority is refused and that a promote clears the priority.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 1bf51d227..51977a18a 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -202,12 +202,21 @@
+ // so a batch or merge that clears the status early and then edits the entry is still refused, and nothing reaches disk.
+ // A status-only net change passes.
+ // The discussed flag is no scope either, and only StoreDecisionRecord writes it.
++// The plan-ahead mark, ahead_of, is no scope, as run_settings and profile are not.
+ // MakeSketch's change, ending a Discussion-only run, passes.
+ // So does a family's project conversion under a Raddle-File run.
+ // Prune passes, since a held entry's dependency on a done entry that the same write removes is not a change.
+ // The refusal is a *RunLockedError that matches ErrRunLocked through errors.Is.
+ // An abandoned run is ended with `lym batten cancel <slug>` from the prime.
+ //
++// A run's plan-ahead mark is the ahead_of list: the slugs of the dependencies whose plan the run plans or parks ahead of.
++// Only SetAheadOf writes it, committed and pushed before it returns, as a landing's done mark is.
++// It stores the list sorted and without duplicates, and writes nothing when the entry already holds it.
++// It is a run fact like the status: any write that leaves the entry with no run status clears it.
++// The replay merges it as a field, and an upsert payload naming it is refused as an unknown field.
++// The board files show it beside the status as "plans ahead of" the slugs.
++// They show "parked ahead of" while the status names AheadAwaitRow or DependencyAwaitRow as its producer.
++//
+ // # The landing hold
+ //
+ // Whether an entry is held and whether its run is in flight are two questions with two readers.
+@@ -369,9 +378,10 @@
+ //
+ // Board sequences all mutating operations with a file lock:
+ // lock → load → mutate → save board.json → move or remove decision record files → render → write files.
+-// After each write but the run claim, the owner write and a landing's `done`, spawn.go starts the board's pusher.
++// The run claim, the owner write, a landing's `done` and the plan-ahead mark are exceptions to the background push.
++// After every other write, spawn.go starts the board's pusher.
+ // That process commits and pushes the changes to the remote, and the write returns without waiting for it.
+-// The three exceptions each pull the Bolt first, commit, wait for their push and spawn no sync.
++// Those exceptions each pull the Bolt first, commit, wait for their push and spawn no sync.
+ // Read methods (Get/List) bypass the lock and load directly from disk, persisting nothing.
+ //
+ // Board.Expecting returns a copy of the board that expects one entry's revision, which Board.View gave a viewer.
+diff --git a/internal/boardengine/raddlefile.go b/internal/boardengine/raddlefile.go
+index d60520eaf..a893cf2d1 100644
+--- a/internal/boardengine/raddlefile.go
++++ b/internal/boardengine/raddlefile.go
+@@ -439,6 +439,7 @@ func (b *Board) EndRaddleEntry(slug string) error {
+ 		}
+ 		done := StatusDone
+ 		store.tasks[i].Status = &done
++		clearEndedRunFacts(&store.tasks[i])
+ 		return nil, nil
+ 	}, nil)
+ 	return err
+@@ -455,6 +456,7 @@ func (b *Board) ClearProjectRunStatus(slug string) error {
+ 			return noWrite{}, nil
+ 		}
+ 		store.tasks[i].Status = nil
++		clearEndedRunFacts(&store.tasks[i])
+ 		return nil, nil
+ 	}, nil)
+ 	return err
+diff --git a/internal/boardengine/rename.go b/internal/boardengine/rename.go
+index 86cfc1205..db609386b 100644
+--- a/internal/boardengine/rename.go
++++ b/internal/boardengine/rename.go
+@@ -23,7 +23,7 @@ type RenameResult struct {
+ 
+ // Rename changes the slug of the entry that selector names to the slug to, under the write lock.
+ // selector is a slug string, a numeric id or a Handle.
+-// It replaces the old slug with to in every other entry's depends_on, project and order.
++// It replaces the old slug with to in every other entry's depends_on, ahead_of, project and order.
+ // The entry keeps its id, handle, position and every other field, and no entry's dates are revised by the rename.
+ // It refuses an absent entry, an entry a run holds, a front task, a beam, or an entry whose pair exists.
+ // It also refuses a target that is empty, longer than MaxSlugLength, or already an entry's slug.
+@@ -46,7 +46,7 @@ func (b *Board) Rename(selector any, to string) (RenameResult, error) {
+ }
+ 
+ // Rename changes the slug of the entry that selector names to the slug to.
+-// It rewrites every other entry's depends_on, project and order to match.
++// It rewrites every other entry's depends_on, ahead_of, project and order to match.
+ // It refuses an absent entry, an entry a run holds, a front task, a beam, or an entry whose pair exists.
+ // It also refuses a target that is empty, longer than MaxSlugLength, or already an entry's slug.
+ // The run-held refusal is a *RunLockedError.
+@@ -91,7 +91,7 @@ func (s *Store) Rename(selector any, to string) (RenameResult, error) {
+ 	return RenameResult{Task: task, From: current.Slug, Mentions: mentions}, nil
+ }
+ 
+-// renameSlug replaces from with to in place, in every entry's slug, project, depends_on and order.
++// renameSlug replaces from with to in place, in every entry's slug, project, depends_on, ahead_of and order.
+ func renameSlug(tasks []Task, from, to string) {
+ 	for i := range tasks {
+ 		if tasks[i].Slug == from {
+@@ -105,6 +105,11 @@ func renameSlug(tasks []Task, from, to string) {
+ 				tasks[i].DependsOn[j] = to
+ 			}
+ 		}
++		for j, ahead := range tasks[i].AheadOf {
++			if ahead == from {
++				tasks[i].AheadOf[j] = to
++			}
++		}
+ 		for j, member := range tasks[i].Order {
+ 			if member == from {
+ 				tasks[i].Order[j] = to
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 6797d63c0..f97fe251c 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -246,6 +246,30 @@ const recipeProfileSeparator = " · "
+ // runningState is the run state the At cell leaves out, since the Running section already says it.
+ const runningState = "running"
+ 
++// The rows of a run's recipe at which the run parks ahead of a dependency.
++// The render reads them to tell a parked run from one planning ahead.
++const (
++	AheadAwaitRow      = "Ahead-Await"
++	DependencyAwaitRow = "Dependency-Await"
++)
++
++// aheadSeparator stands between the status and the plan-ahead text in one cell or metadata line.
++const aheadSeparator = " · "
++
++// aheadText states what t's run plans or parks ahead of, empty when its ahead_of is empty.
++// A run whose status names AheadAwaitRow or DependencyAwaitRow is parked ahead of the slugs.
++// Any other run plans ahead of them.
++func aheadText(t Task) string {
++	if len(t.AheadOf) == 0 {
++		return ""
++	}
++	slugs := strings.Join(t.AheadOf, ", ")
++	if producer, _ := RunStatusProducer(t.Status); producer == AheadAwaitRow || producer == DependencyAwaitRow {
++		return "parked ahead of " + slugs
++	}
++	return "plans ahead of " + slugs
++}
++
+ // cellBullet starts one detail line under the title inside one table cell.
+ // A markdown list does not render in a table cell.
+ const cellBullet = cellBreak + "• "
+@@ -320,7 +344,7 @@ func noteType(t Task, types []string) string {
+ 	return ""
+ }
+ 
+-// metaLine is `slug` · [middle ·] [labels ·] [status], the design doc header's metadata line.
++// metaLine is `slug` · [middle ·] [labels ·] [status ·] [ahead text], the design doc header's metadata line.
+ func metaLine(t Task, middle ...string) string {
+ 	parts := append([]string{"`" + t.Slug + "`"}, middle...)
+ 	if len(t.Labels) > 0 {
+@@ -329,6 +353,9 @@ func metaLine(t Task, middle ...string) string {
+ 	if t.Status != nil {
+ 		parts = append(parts, *t.Status)
+ 	}
++	if ahead := aheadText(t); ahead != "" {
++		parts = append(parts, ahead)
++	}
+ 	return strings.Join(parts, " · ")
+ }
+ 
+@@ -719,7 +746,7 @@ func (b boardView) entrySections(project Task, level int) []string {
+ 		return []string{entryCell(t), recipeCell(t, b.out), b.afterCell(t), b.queueCell(t)}
+ 	}}
+ 	section(runningHeading, byLayer(runningLayer), readmeTable{columns: []string{columnTask, columnRecipe, columnAt, columnOwner}, cells: func(t Task) []string {
+-		return []string{entryCell(t), recipeCell(t, b.out), atCell(*t.Status), cellText(b.ownerOf(t.Slug))}
++		return []string{entryCell(t), recipeCell(t, b.out), atCell(t), cellText(b.ownerOf(t.Slug))}
+ 	}})
+ 	section(readyHeading, byLayer(readyLayer), waitTable)
+ 	// Tasks are ordered by layer, so each dependency layer, Independent and Draft, is one contiguous run.
+@@ -1038,12 +1065,18 @@ func recipeCell(t Task, out Outputs) string {
+ 	return recipe + recipeProfileSeparator + cellText(t.Profile)
+ }
+ 
+-// atCell is where a run stands: the producer alone while it is running, else the whole run status.
+-func atCell(status string) string {
+-	if state, producer, _ := strings.Cut(status, runStatusSeparator); state == runningState {
+-		return cellText(producer)
++// atCell is where t's run stands: the producer alone while it is running, else the whole run status.
++// The plan-ahead text follows it when t has any.
++// t must carry a status.
++func atCell(t Task) string {
++	cell := *t.Status
++	if state, producer, _ := strings.Cut(cell, runStatusSeparator); state == runningState {
++		cell = producer
++	}
++	if ahead := aheadText(t); ahead != "" {
++		cell += aheadSeparator + ahead
+ 	}
+-	return cellText(status)
++	return cellText(cell)
+ }
+ 
+ // labelsCell lists the labels of t that are not type labels; the section shows a note's type.
+diff --git a/internal/boardengine/render_test.go b/internal/boardengine/render_test.go
+index 606b70507..9706f2ac8 100644
+--- a/internal/boardengine/render_test.go
++++ b/internal/boardengine/render_test.go
+@@ -313,6 +313,57 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 	})
+ }
+ 
++// TestRender_AheadOfMark pins the plan-ahead text beside a run's status:
++// the Running table's At cell and the design doc's metadata line state it, "parked" at the two park rows.
++func TestRender_AheadOfMark(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		status   string
++		aheadOf  []string
++		wantAt   string
++		wantMeta string
++	}{
++		{"PlansAheadWhileRunning", boardengine.RunStatus("running", "Plan-Write"), []string{"a"},
++			"Plan-Write · plans ahead of a", "`run` · Task · enhancement · running · Plan-Write · plans ahead of a"},
++		{"ParkedAtAheadAwait", boardengine.RunStatus("paused", boardengine.AheadAwaitRow), []string{"a", "b"},
++			"paused · Ahead-Await · parked ahead of a, b", "`run` · Task · enhancement · paused · Ahead-Await · parked ahead of a, b"},
++		{"ParkedAtDependencyAwait", boardengine.RunStatus("running", boardengine.DependencyAwaitRow), []string{"a"},
++			"Dependency-Await · parked ahead of a", "`run` · Task · enhancement · running · Dependency-Await · parked ahead of a"},
++		{"NoAheadOfStatesNothing", boardengine.RunStatus("running", "Plan-Write"), nil,
++			"Plan-Write", "`run` · Task · enhancement · running · Plan-Write"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			task := boardengine.Task{Handle: "T1", Slug: "run", Title: "Run", Kind: boardengine.KindTask, Labels: []string{"enhancement"},
++				Body: "body", Status: &tt.status, AheadOf: tt.aheadOf}
++			files, err := boardengine.Render([]boardengine.Task{task}, "", boardengine.Outputs{Readme: "Home.md", DesignPrefix: "d-"}, renderTime)
++			if err != nil {
++				t.Fatalf("Render: %v", err)
++			}
++			var row, meta string
++			for _, line := range strings.Split(files["Home.md"], "\n") {
++				if strings.Contains(line, "**Run**") {
++					row = line
++				}
++			}
++			for _, line := range strings.Split(files["d-run.md"], "\n") {
++				if strings.HasPrefix(line, "`run` · ") {
++					meta = line
++				}
++			}
++			if !strings.Contains(row, "| "+tt.wantAt+" |") {
++				t.Errorf("README row = %q; want an At cell %q", row, tt.wantAt)
++			}
++			if meta != tt.wantMeta {
++				t.Errorf("design doc metadata line = %q; want %q", meta, tt.wantMeta)
++			}
++		})
++	}
++}
++
+ // TestFormatAge pins the unit boundaries, the unknown-date blank and the clamp of a future date.
+ func TestFormatAge(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index d36df5add..e6c7f6975 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -210,6 +210,7 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: "owner_machine", Get: func(t Task) any { return t.OwnerMachine }, Set: func(dst *Task, src Task) { dst.OwnerMachine = src.OwnerMachine }},
+ 		{Name: "project", Get: func(t Task) any { return t.Project }, Set: func(dst *Task, src Task) { dst.Project = src.Project }},
+ 		{Name: "order", Get: func(t Task) any { return orEmpty(t.Order) }, Set: func(dst *Task, src Task) { dst.Order = slices.Clone(src.Order) }},
++		{Name: "ahead_of", Get: func(t Task) any { return orEmpty(t.AheadOf) }, Set: func(dst *Task, src Task) { dst.AheadOf = slices.Clone(src.AheadOf) }},
+ 		{Name: "beam", Get: func(t Task) any { return t.Beam }, Set: func(dst *Task, src Task) { dst.Beam = src.Beam }},
+ 		{Name: "front", Get: func(t Task) any { return t.Front }, Set: func(dst *Task, src Task) { dst.Front = src.Front }},
+ 		{Name: onLandKey, Get: func(t Task) any { return t.OnLand }, Set: func(dst *Task, src Task) { dst.OnLand = src.OnLand }},
+diff --git a/internal/boardengine/replay_test.go b/internal/boardengine/replay_test.go
+index b5616840c..8ae1b5e7a 100644
+--- a/internal/boardengine/replay_test.go
++++ b/internal/boardengine/replay_test.go
+@@ -113,6 +113,10 @@ func withBeamColor(color string) func(*Task) {
+ 	return func(task *Task) { task.BeamColor = color }
+ }
+ 
++func withAheadOf(slugs ...string) func(*Task) {
++	return func(task *Task) { task.AheadOf = slugs }
++}
++
+ func withReleased(released time.Time) func(*Task) {
+ 	return func(task *Task) { task.Released = released }
+ }
+@@ -235,6 +239,20 @@ func TestFabricReplay(t *testing.T) {
+ 	beamEntry := []Task{replayEntry("a", asProject, asBeam)}
+ 	legacyPullRequest := []Task{replayEntry("a", withUnknownKey("pull_request", `"merge"`))}
+ 	rows := []replayRow{
++		{
++			name:        "ACommitThatSetsOnlyAheadOfLandsOnAMovedOrigin",
++			base:        []Task{replayEntry("a", withTitle("A"), withStatus(runLocked))},
++			origin:      []Task{replayEntry("a", withTitle("origin"), withStatus(runLocked))},
++			parent:      []Task{replayEntry("a", withTitle("A"), withStatus(runLocked))},
++			commit:      []Task{replayEntry("a", withTitle("A"), withStatus(runLocked), withAheadOf("b"))},
++			wantEntries: map[string]string{"a": "origin"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				t.Helper()
++				if want := []string{"b"}; !reflect.DeepEqual(got["a"].AheadOf, want) {
++					t.Errorf("entry a ahead_of = %v; want %v", got["a"].AheadOf, want)
++				}
++			},
++		},
+ 		{
+ 			name:        "ACommitThatSetsOnlyALegacyNotifyOnLandLandsAsBeamLandNotice",
+ 			base:        oneEntry,
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index e32da6d0b..d80cc04f6 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -209,8 +209,8 @@ func removedDoneSlugs(loaded, after []Task) map[string]bool {
+ // Project, Order and Beam are compared, so a held entry takes no membership or beam change.
+ // Front and OnLand are compared as Kind is: they never change after the filing,
+ // and a run-held entry takes no change to them.
+-// RunSettings, Profile, OwnerMachine, Discussed and RecordBodySHA256 are never compared:
+-// a run settings, profile, owner, discussed-flag or record-stamp change is not a scope change,
++// RunSettings, Profile, OwnerMachine, Discussed, RecordBodySHA256 and AheadOf are never compared:
++// a run settings, profile, owner, discussed-flag, record-stamp or plan-ahead change is not a scope change,
+ // so a run-held entry takes it.
+ // Unknown is never compared either, since this binary cannot change a kept key.
+ func scopeChanged(before, now Task, removedDone map[string]bool) bool {
+@@ -275,6 +275,7 @@ func cloneTasks(tasks []Task) []Task {
+ 		task.Issues = slices.Clone(task.Issues)
+ 		task.DependsOn = slices.Clone(task.DependsOn)
+ 		task.Order = slices.Clone(task.Order)
++		task.AheadOf = slices.Clone(task.AheadOf)
+ 		task.RunSettings = cloneSettings(task.RunSettings)
+ 		task.Unknown = maps.Clone(task.Unknown)
+ 		if task.Status != nil {
+diff --git a/internal/boardengine/sketch.go b/internal/boardengine/sketch.go
+index 46e57abc3..7274c1502 100644
+--- a/internal/boardengine/sketch.go
++++ b/internal/boardengine/sketch.go
+@@ -56,6 +56,7 @@ func sketchOf(t Task, vocab Vocabulary) Task {
+ // withoutRunFields returns t with no status and with every field a run, a landing or the dependency graph reads cleared.
+ func withoutRunFields(t Task) Task {
+ 	t.Status = nil
++	t.AheadOf = nil
+ 	t.DependsOn = []string{}
+ 	t.Isolated = false
+ 	t.Recipe = ""
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 0d4a8f8ba..109400129 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -623,6 +623,7 @@ type MergeStatusUpdate struct {
+ // and an upsert naming it is refused as an unknown field.
+ // "record_body_sha256" is output only in the same way: a write that stores the entry's decision record stamps it.
+ // "released" is output only too: a write that releases a task stamps it, and `lym board queue` moves it.
++// "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+ func UpsertPayloadKeys() (required, optional []string) {
+ 	return []string{"slug"}, []string{"title", "brief", "body", "depends_on", "isolated", "status", "kind", "labels", "recipe", "priority", "short_name", "issues", "created", "revised", "run_settings", "profile", "owner_machine", "project", "order", "beam", "front", onLandKey, "discussed"}
+ }
+@@ -777,14 +778,14 @@ func (s *Store) GetTask(selector any) (Task, bool) {
+ }
+ 
+ // RemoveTask deletes the entry that selector identifies: a slug string, a numeric id or a Handle.
+-// It strips the entry's slug from the depends_on of every remaining entry.
++// It strips the entry's slug from the depends_on and ahead_of of every remaining entry.
+ // It returns an error when no entry matches.
+ func (s *Store) RemoveTask(selector any) error {
+ 	return s.removeEntry(selector, true)
+ }
+ 
+ // removeEntry deletes the entry that selector identifies.
+-// When stripDependencies is set, it also strips that entry's slug from the depends_on of every remaining entry.
++// When stripDependencies is set, it also strips that slug from every remaining entry's depends_on and ahead_of.
+ // A caller that puts an entry of the same slug back in the same write passes false, so its dependents keep waiting.
+ func (s *Store) removeEntry(selector any, stripDependencies bool) error {
+ 	i, found := s.index(selector)
+@@ -800,12 +801,16 @@ func (s *Store) removeEntry(selector any, stripDependencies bool) error {
+ 		if slices.Contains(s.tasks[j].DependsOn, slug) {
+ 			s.tasks[j].DependsOn = slices.DeleteFunc(slices.Clone(s.tasks[j].DependsOn), func(dep string) bool { return dep == slug })
+ 		}
++		if slices.Contains(s.tasks[j].AheadOf, slug) {
++			s.tasks[j].AheadOf = slices.DeleteFunc(slices.Clone(s.tasks[j].AheadOf), func(ahead string) bool { return ahead == slug })
++		}
+ 	}
+ 	return nil
+ }
+ 
+ // SetStatus sets or clears the status field of the entry that selector identifies.
+ // The selector is a slug string, a numeric id or a Handle.
++// A status that is not a run status also clears the entry's ahead_of.
+ // It returns an error when no entry matches.
+ func (s *Store) SetStatus(selector any, status *string) error {
+ 	i, found := s.index(selector)
+@@ -819,9 +824,33 @@ func (s *Store) SetStatus(selector any, status *string) error {
+ 		return err
+ 	}
+ 	s.tasks[i].Status = status
++	clearEndedRunFacts(&s.tasks[i])
+ 	return nil
+ }
+ 
++// SetAheadOf replaces the ahead_of list of the entry that selector identifies, and reports whether the entry changed.
++// The selector is a slug string, a numeric id or a Handle.
++// The list is stored sorted and without duplicates, and a nil or empty list clears it.
++// It changes nothing when the entry already holds exactly that list, nil and empty being equal.
++// It returns an error when no entry matches.
++// It also returns one for a non-empty list on an entry whose status is not a run status.
++func (s *Store) SetAheadOf(selector any, aheadOf []string) (changed bool, err error) {
++	i, found := s.index(selector)
++	if !found {
++		return false, fmt.Errorf("task not found: %v", selector)
++	}
++	list := slices.Compact(slices.Sorted(slices.Values(aheadOf)))
++	if slices.Equal(s.tasks[i].AheadOf, list) {
++		return false, nil
++	}
++	if len(list) > 0 && !IsRunStatus(s.tasks[i].Status) {
++		return false, fmt.Errorf("entry %q has no run status, and ahead_of records what a run plans or parks ahead of; "+
++			"way forward: set ahead_of while a run holds the entry, once its status names the run's state and producer", s.tasks[i].Slug)
++	}
++	s.tasks[i].AheadOf = list
++	return true, nil
++}
++
+ // SetDeps replaces the depends_on list of the entry that selector identifies.
+ // The selector is a slug string, a numeric id or a Handle.
+ // It runs full validation before the write, and it returns an error when no entry matches.
+@@ -994,7 +1023,7 @@ func (s *Store) promoteTo(idOrSlug any, recipe string, dependsOn []string, recor
+ }
+ 
+ // Prune removes every done entry except the survivors described here, and returns the removed slugs in store order.
+-// It strips the removed slugs from the depends_on and order of the surviving entries.
++// It strips the removed slugs from the depends_on, ahead_of and order of the surviving entries.
+ // An abandoned entry survives, and so does a done project that a surviving entry names as its project.
+ func (s *Store) Prune() []string {
+ 	gone := make(map[string]bool)
+@@ -1036,6 +1065,9 @@ func (s *Store) Prune() []string {
+ 		if len(kept[i].Order) > 0 {
+ 			kept[i].Order = slices.DeleteFunc(slices.Clone(kept[i].Order), func(slug string) bool { return gone[slug] })
+ 		}
++		if len(kept[i].AheadOf) > 0 {
++			kept[i].AheadOf = slices.DeleteFunc(slices.Clone(kept[i].AheadOf), func(slug string) bool { return gone[slug] })
++		}
+ 	}
+ 
+ 	s.tasks = kept
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index 4e75d09bb..c3801baf5 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -43,6 +43,10 @@ type Task struct {
+ 	// Only the write critical section and MoveInQueue set it.
+ 	Released time.Time `json:"released,omitzero"`
+ 
++	// AheadOf lists the slugs of the dependencies whose plan this entry's run plans or parks ahead of.
++	// It is a run fact like Status, written only by SetAheadOf and cleared with the run status.
++	AheadOf []string `json:"ahead_of,omitempty"`
++
+ 	// RunSettings maps a module name to a mapping of that module's config keys, nested as in its YAML file;
+ 	// an empty value is stored as no field.
+ 	RunSettings map[string]any `json:"run_settings,omitempty"`
+@@ -294,9 +298,11 @@ const (
+ // A normal priority and empty run settings are stored as the empty value,
+ // and the dates are stored in whole UTC seconds.
+ // The owner and beam color are cleared unless t is a beam project.
++// An entry with no run status holds no ahead_of.
+ // Only a project carries order or beam, and a task's recipe is never the project recipe.
+ // A project carries none of depends_on, profile, run_settings or priority.
+ func normalizeTask(t *Task) error {
++	clearEndedRunFacts(t)
+ 	if t.Kind != KindTask && t.Kind != KindNote && t.Kind != KindProject {
+ 		return fmt.Errorf("kind %q is not one of %s, %s, %s", t.Kind, KindTask, KindNote, KindProject)
+ 	}
+@@ -335,6 +341,14 @@ func normalizeTask(t *Task) error {
+ 	return nil
+ }
+ 
++// clearEndedRunFacts clears the facts only a run holds from t when its status is not a run status.
++// It clears AheadOf, so an entry whose run ended, was cancelled or landed keeps no plan-ahead mark.
++func clearEndedRunFacts(t *Task) {
++	if !IsRunStatus(t.Status) {
++		t.AheadOf = nil
++	}
++}
++
+ // checkProjectFields refuses a project that carries a field only a task carries, naming the field to drop.
+ // A project's recipe is accepted only when it is empty or the project recipe.
+ func checkProjectFields(t Task) error {
+diff --git a/internal/fabricengine/recordsreads.go b/internal/fabricengine/recordsreads.go
+index 3f4b7561a..2956202bd 100644
+--- a/internal/fabricengine/recordsreads.go
++++ b/internal/fabricengine/recordsreads.go
+@@ -1,5 +1,6 @@
+-// recordsreads.go holds the read-only reads that restore a pair's records after the pair is gone:
+-// the slug's archive and set-aside tags with their files, one file of a records branch, and a branch's upstream.
++// recordsreads.go holds the read-only reads of another pair's records:
++// the slug's archive and set-aside tags with their files, one file of a records branch, a branch's upstream,
++// and a snapshot of a live pair's records branch at its tip.
+ // None of them writes a branch, a tag or a remote-tracking ref; a commit only origin holds is fetched by its SHA alone.
+ 
+ package fabricengine
+@@ -7,6 +8,7 @@ package fabricengine
+ import (
+ 	"errors"
+ 	"fmt"
++	"path"
+ 	"path/filepath"
+ 	"sort"
+ 
+@@ -19,6 +21,108 @@ import (
+ // configKeyNotSetExit is the exit code `git config --get` answers for a key that is not set.
+ const configKeyNotSetExit = 1
+ 
++// ErrRecordsTipUnreadable marks a pair whose records branch tip cannot be read.
++// The branch is absent where the read looks, or origin cannot be asked or fetched from.
++// A standing pair whose task branch cannot be read is marked too.
++// PairRecordsSnapshot returns an error wrapping it.
++var ErrRecordsTipUnreadable = errors.New("fabricengine: the records branch tip cannot be read")
++
++// RecordsSnapshot is the content of a pair's records branch at one tip.
++type RecordsSnapshot struct {
++	// Branch is the records branch read.
++	Branch string
++	// Tip is the commit the files were read at.
++	Tip string
++	// FromOrigin reports that the tip is origin's, read because the pair stands on no worktree here.
++	FromOrigin bool
++	// Files holds each file read, keyed by its slash path relative to the anchor the branch records.
++	Files map[string][]byte
++}
++
++// PairRecordsSnapshot reads files and whole directories of slug's records branch at one tip.
++// It reads the local branch's tip when slug's pair stands on a worktree here, and origin's tip otherwise;
++// an origin tip the records repository lacks is fetched by its SHA, writing no branch, tag or remote-tracking ref.
++// files and dirs are slash paths relative to the anchor the branch records at that tip.
++// A file the tip lacks is left out, and a directory contributes every regular file under it.
++// A tip that cannot be read, locally or at origin, is an error wrapping ErrRecordsTipUnreadable.
++func (t *Topology) PairRecordsSnapshot(l *lymcwd.Location, slug string, files, dirs []string) (RecordsSnapshot, error) {
++	recordsRoot, err := RecordsRepoRoot(l)
++	if err != nil {
++		return RecordsSnapshot{}, fmt.Errorf("resolve the records repository: %w", err)
++	}
++	repo := gitrepo.New(recordsRoot)
++
++	snapshot, err := t.pairRecordsTip(l, repo, recordsRoot, slug)
++	if err != nil {
++		return RecordsSnapshot{}, err
++	}
++
++	names, err := RepoWiredNames(l)
++	if err != nil {
++		return RecordsSnapshot{}, fmt.Errorf("load the fabric config: %w", err)
++	}
++	anchor, err := treeAnchor(recordsRoot, snapshot.Tip, names, l.AnchorRel)
++	if err != nil {
++		return RecordsSnapshot{}, fmt.Errorf("read the anchor of the records branch %q: %w", snapshot.Branch, err)
++	}
++	rels := append([]string(nil), files...)
++	for _, dir := range dirs {
++		under, err := repo.FilesUnderDirAtRevision(snapshot.Tip, path.Join(filepath.ToSlash(anchor), dir))
++		if err != nil {
++			return RecordsSnapshot{}, fmt.Errorf("list %s of the records branch %q at %s: %w", dir, snapshot.Branch, snapshot.Tip, err)
++		}
++		for _, rel := range under {
++			rels = append(rels, path.Join(dir, rel))
++		}
++	}
++	if snapshot.Files, err = recordsFilesAt(recordsRoot, snapshot.Tip, anchor, rels); err != nil {
++		return RecordsSnapshot{}, fmt.Errorf("read the records branch %q: %w", snapshot.Branch, err)
++	}
++	return snapshot, nil
++}
++
++// pairRecordsTip returns the records branch of slug's pair and the tip PairRecordsSnapshot reads it at.
++// A pair on a worktree here gives its local branch's tip; any other pair gives origin's tip, fetched by SHA when absent.
++func (t *Topology) pairRecordsTip(l *lymcwd.Location, repo *gitrepo.Repo, recordsRoot, slug string) (RecordsSnapshot, error) {
++	if pathPresent(WorktreePath(l, slug)) {
++		warp, _, err := t.pairTaskBranchLocal(l, slug)
++		if err != nil {
++			return RecordsSnapshot{}, fmt.Errorf("%w: read the task branch of the pair %q: %v", ErrRecordsTipUnreadable, slug, err)
++		}
++		branch := fabriclayout.RecordsBranchName(warp)
++		tip, err := repo.RefSHA("refs/heads/" + branch)
++		if err != nil {
++			return RecordsSnapshot{}, fmt.Errorf("%w: the local records branch %q of the pair %q: %v", ErrRecordsTipUnreadable, branch, slug, err)
++		}
++		return RecordsSnapshot{Branch: branch, Tip: tip}, nil
++	}
++
++	if _, err := repo.RemoteURL(originRemoteName); err != nil {
++		return RecordsSnapshot{}, fmt.Errorf("%w: the pair %q stands on no worktree here and the records repository has no origin", ErrRecordsTipUnreadable, slug)
++	}
++	warp, err := t.originPairBranch(l, slug)
++	if err != nil {
++		return RecordsSnapshot{}, fmt.Errorf("%w: look up the pair %q on origin: %v", ErrRecordsTipUnreadable, slug, err)
++	}
++	if warp == "" {
++		return RecordsSnapshot{}, fmt.Errorf("%w: origin holds no records branch of the pair %q", ErrRecordsTipUnreadable, slug)
++	}
++	branch := fabriclayout.RecordsBranchName(warp)
++	tip, err := remoteHeadTip(recordsRoot, branch)
++	if err != nil {
++		return RecordsSnapshot{}, fmt.Errorf("%w: %v", ErrRecordsTipUnreadable, err)
++	}
++	if tip == "" {
++		return RecordsSnapshot{}, fmt.Errorf("%w: origin holds no records branch %q", ErrRecordsTipUnreadable, branch)
++	}
++	if !repo.SHAExists(tip) {
++		if _, err := repo.FetchWithArgs(originRemoteName, tip); err != nil {
++			return RecordsSnapshot{}, fmt.Errorf("%w: fetch the tip %s of the records branch %q from origin: %v", ErrRecordsTipUnreadable, tip, branch, err)
++		}
++	}
++	return RecordsSnapshot{Branch: branch, Tip: tip, FromOrigin: true}, nil
++}
++
+ // SlugRecordsTags lists the tags that keep slug's records:
+ // its archive tags on origin, and the records repository's local archive and set-aside tags.
+ // Each tag carries the content of every path in anchoredRels that its commit holds, under that commit's own anchor.
+diff --git a/internal/fabricengine/recordsreads_integration_test.go b/internal/fabricengine/recordsreads_integration_test.go
+index ed5950de2..d05897f97 100644
+--- a/internal/fabricengine/recordsreads_integration_test.go
++++ b/internal/fabricengine/recordsreads_integration_test.go
+@@ -1,12 +1,15 @@
+ // recordsreads_integration_test.go covers the read-only reads of the records repository.
+ // It covers a slug's archive and set-aside tags with their files.
+-// It also covers one file of a records branch and a records branch's upstream.
++// It also covers one file of a records branch, a records branch's upstream and a pair's records snapshot.
+ //
+ // Package fabricengine_test; shares the single TestMain in testmain_test.go.
+ 
+ package fabricengine_test
+ 
+ import (
++	"errors"
++	"path"
++	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 
+@@ -37,6 +40,7 @@ func recordsRootOf(t *testing.T, h *hubforge.Hub) string {
+ // An origin that cannot be listed is an error naming the ls-remote.
+ // RecordsBranchFile reads a local branch, an origin-only branch and an absent branch.
+ // RecordsBranchHasUpstream follows the branch's upstream setting.
++// PairRecordsSnapshot reads a standing pair's local tip, a gone pair's origin tip, and refuses a pair neither holds.
+ func TestSlugRecordsTags(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -174,6 +178,67 @@ func TestSlugRecordsTags(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a pair records snapshot reads the local tip, then origin's, and refuses a pair neither holds", func(t *testing.T) {
++		t.Parallel()
++
++		const slug = "records-snapshot"
++		weftBranch := fabriclayout.RecordsBranchName(slug)
++		recordRel := filepath.ToSlash(originRecord)
++		recordDir := path.Dir(recordRel)
++		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		hubforge.AddPair(t, h, slug)
++		root := recordsRootOf(t, h)
++		localTip := strings.TrimSpace(gitkit.Git(t, root, "rev-parse", "refs/heads/"+weftBranch))
++		want := gitkit.Git(t, root, "show", localTip+":"+recordRel)
++
++		local, err := h.Topology.PairRecordsSnapshot(h.Location, slug, []string{recordRel, "_lym/no-such-file"}, []string{recordDir})
++		if err != nil {
++			t.Fatalf("PairRecordsSnapshot(local) error = %v", err)
++		}
++		if local.Tip != localTip || local.FromOrigin || local.Branch != weftBranch {
++			t.Errorf("PairRecordsSnapshot(local) = tip %q, origin %v, branch %q; want tip %q, local, branch %q", local.Tip, local.FromOrigin, local.Branch, localTip, weftBranch)
++		}
++		if got := string(local.Files[recordRel]); got != want || len(local.Files) != 1 {
++			t.Errorf("PairRecordsSnapshot(local) files = %v; want only %q holding %q", local.Files, recordRel, want)
++		}
++
++		if _, err := h.Topology.Remove(h.Location, slug, false, false, ""); err != nil {
++			t.Fatalf("Remove: %v", err)
++		}
++		if gitkit.BranchExists(t, root, weftBranch) {
++			mustGit(root, "branch", "-D", weftBranch)
++		}
++		remote, err := h.Topology.PairRecordsSnapshot(h.Location, slug, nil, []string{recordDir})
++		if err != nil {
++			t.Fatalf("PairRecordsSnapshot(origin) error = %v", err)
++		}
++		if !remote.FromOrigin || remote.Tip == "" || string(remote.Files[recordRel]) == "" {
++			t.Errorf("PairRecordsSnapshot(origin) = %+v; want origin's tip with the origin record", remote)
++		}
++		if gitkit.BranchExists(t, root, weftBranch) {
++			t.Errorf("PairRecordsSnapshot(origin) wrote the local branch %q", weftBranch)
++		}
++
++		// A commit pushed from another clone is one the records repository lacks until the read fetches it.
++		originURL := strings.TrimSpace(gitkit.Git(t, root, "remote", "get-url", "origin"))
++		laterRel := path.Join(recordDir, "later.md")
++		pushed := strings.TrimSpace(gitkit.CommitOnBare(t, originURL, weftBranch, laterRel, "later\n", "later"))
++		fetched, err := h.Topology.PairRecordsSnapshot(h.Location, slug, nil, []string{recordDir})
++		if err != nil {
++			t.Fatalf("PairRecordsSnapshot(moved origin) error = %v", err)
++		}
++		if !fetched.FromOrigin || fetched.Tip != pushed || string(fetched.Files[laterRel]) != "later\n" {
++			t.Errorf("PairRecordsSnapshot(moved origin) = tip %q, origin %v, files %v; want origin's tip %q holding %q", fetched.Tip, fetched.FromOrigin, fetched.Files, pushed, laterRel)
++		}
++		if gitkit.BranchExists(t, root, weftBranch) {
++			t.Errorf("PairRecordsSnapshot(moved origin) wrote the local branch %q", weftBranch)
++		}
++
++		if _, err := h.Topology.PairRecordsSnapshot(h.Location, "no-such-pair", []string{recordRel}, nil); !errors.Is(err, fabricengine.ErrRecordsTipUnreadable) {
++			t.Errorf("PairRecordsSnapshot(absent) error = %v; want one wrapping ErrRecordsTipUnreadable", err)
++		}
++	})
++
+ 	t.Run("a records branch has an upstream only while its setting stands", func(t *testing.T) {
+ 		t.Parallel()
+ 
+diff --git a/internal/loomcli/aheadwiring.go b/internal/loomcli/aheadwiring.go
+new file mode 100644
+index 000000000..13639c169
+--- /dev/null
++++ b/internal/loomcli/aheadwiring.go
+@@ -0,0 +1,117 @@
++// aheadwiring.go builds the Ahead-Check row's deps for a worktree.
++// The deps read the run's dependencies from the board and a dependency's snapshot through fabric.
++// They also write the board's plan-ahead mark.
++
++package loomcli
++
++import (
++	"errors"
++	"fmt"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// aheadCheckDeps returns the Ahead-Check row's deps for the worktree at l.
++// Building it opens nothing: the board and fabric are read on each call.
++func aheadCheckDeps(l *lymcwd.Location) loomshed.AheadCheckDeps {
++	return loomshed.AheadCheckDeps{
++		RecordPath:     loomengine.PlanAheadRecordPath(l),
++		RecordLockPath: loomengine.PlanAheadRecordLockPath(l),
++		SnapshotsDir:   loomengine.AheadSnapshotsDir(l),
++		VerdictPath:    loomengine.AheadVerdictPath(l),
++		Dependencies:   func() ([]loomshed.AheadDependency, error) { return aheadDependencies(l) },
++		Snapshot:       func(slug string) (loomshed.AheadSnapshot, error) { return aheadSnapshot(l, slug) },
++		SetAheadOf: func(slugs []string) error {
++			board, err := boardengine.OpenHub(l.HubPath)
++			if err != nil {
++				return fmt.Errorf("open the board: %w", err)
++			}
++			return board.SetAheadOf(seedSlug(l.WorktreeName), slugs)
++		},
++	}
++}
++
++// aheadDependencies returns the dependencies of the board entry of the run at l, in the entry's order.
++// A dependency the board no longer counts as pending has landed; any other is judged by countsAsPlanned.
++// A run with no board entry has no dependencies.
++func aheadDependencies(l *lymcwd.Location) ([]loomshed.AheadDependency, error) {
++	board, err := boardengine.OpenHub(l.HubPath)
++	if err != nil {
++		return nil, fmt.Errorf("open the board: %w", err)
++	}
++	entries, err := board.ListTasksFull()
++	if err != nil {
++		return nil, fmt.Errorf("list the board: %w", err)
++	}
++	bySlug := make(map[string]boardengine.Task, len(entries))
++	for _, entry := range entries {
++		bySlug[entry.Slug] = entry
++	}
++	own, found := bySlug[seedSlug(l.WorktreeName)]
++	if !found {
++		return nil, nil
++	}
++	pending := boardengine.NewDependencies(entries).Pending(own)
++	dependencies := make([]loomshed.AheadDependency, 0, len(own.DependsOn))
++	for _, slug := range own.DependsOn {
++		if !slices.Contains(pending, slug) {
++			dependencies = append(dependencies, loomshed.AheadDependency{Slug: slug, Landed: true})
++			continue
++		}
++		planned, err := countsAsPlanned(bySlug[slug], board.RecipeOf(bySlug[slug]))
++		if err != nil {
++			return nil, fmt.Errorf("judge the dependency %q: %w", slug, err)
++		}
++		dependencies = append(dependencies, loomshed.AheadDependency{Slug: slug, Planned: planned})
++	}
++	return dependencies, nil
++}
++
++// countsAsPlanned reports whether dependency's run stands past its plan's approval with no plan-ahead mark of its own.
++// Its status must name a row that recipe, the one the entry runs, reaches from the plan's approval,
++// and its entry must carry no ahead_of.
++func countsAsPlanned(dependency boardengine.Task, recipe string) (bool, error) {
++	if dependency.Kind != boardengine.KindTask || len(dependency.AheadOf) > 0 {
++		return false, nil
++	}
++	producer, ok := boardengine.RunStatusProducer(dependency.Status)
++	if !ok {
++		return false, nil
++	}
++	return loomrecipe.PastPlanApproval(recipe, producer)
++}
++
++// aheadSnapshot reads the decision record and the top-level plan files of slug's records branch through fabric.
++// It reads the local tip while slug's pair stands here and origin's otherwise;
++// a tip it cannot read is an error wrapping loomshed.ErrAheadSnapshotUnreadable.
++func aheadSnapshot(l *lymcwd.Location, slug string) (loomshed.AheadSnapshot, error) {
++	cfg, err := fabricengine.LoadConfig(fabricengine.ConfigDirs(l))
++	if err != nil {
++		return loomshed.AheadSnapshot{}, fmt.Errorf("load the fabric config: %w", err)
++	}
++	recordRel := filepath.ToSlash(loomengine.DiscussionDecisionRecordRel())
++	planRel := planparser.PlanDirRel()
++	read, err := fabricengine.NewTopology(cfg).PairRecordsSnapshot(l, slug, []string{recordRel}, []string{planRel})
++	if errors.Is(err, fabricengine.ErrRecordsTipUnreadable) {
++		return loomshed.AheadSnapshot{}, fmt.Errorf("%w: %w", loomshed.ErrAheadSnapshotUnreadable, err)
++	}
++	if err != nil {
++		return loomshed.AheadSnapshot{}, err
++	}
++	plan := map[string][]byte{}
++	for rel, data := range read.Files {
++		if name, inPlan := strings.CutPrefix(rel, planRel+"/"); inPlan && !strings.Contains(name, "/") {
++			plan[name] = data
++		}
++	}
++	return loomshed.AheadSnapshot{Tip: read.Tip, Record: read.Files[recordRel], Plan: plan}, nil
++}
+diff --git a/internal/loomcli/aheadwiring_integration_test.go b/internal/loomcli/aheadwiring_integration_test.go
+new file mode 100644
+index 000000000..b985731df
+--- /dev/null
++++ b/internal/loomcli/aheadwiring_integration_test.go
+@@ -0,0 +1,179 @@
++// aheadwiring_integration_test.go drives the real Ahead-Check deps over a hub forged by hubforge:
++// the dependencies the board gives, a dependency's snapshot read from its records branch and the board's plan-ahead mark.
++// This package's own testmain_test.go arms the hermetic git test environment for the whole binary,
++// so this file adds no TestMain.
++
++package loomcli
++
++import (
++	"errors"
++	"maps"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestAheadCheckDeps_OverRealHub asserts the behaviors of the real Ahead-Check closures.
++// A done dependency has landed, and one past its plan's approval counts as planned;
++// back at Plan-Write, or while it carries ahead_of itself, it no longer does.
++// An entry with no recipe field is judged by the board's default recipe.
++// A dependency's snapshot holds the decision record and the plan its records branch committed,
++// and a slug with no records branch is unreadable.
++// The mark lands on the run's own board entry in one commit, and setting it again commits nothing.
++// The subtests share the one hub's board in order, so they are not parallel.
++func TestAheadCheckDeps_OverRealHub(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := hubforge.CopyHub(t, pairHubShape)
++	const caller = hubforge.TemplatePairSlug
++	const dependency = "dependency"
++	hubforge.AddPair(t, h, dependency)
++
++	boardConfig, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
++	if err != nil {
++		t.Fatalf("load board config: %v", err)
++	}
++	boardConfig.Path = h.BoardDir()
++	board := boardengine.New(boardConfig)
++	const landed = "landed"
++	// bare names no recipe, so it runs the board's default, darn, whose Finalize follows no plan approval.
++	const bare = "bare"
++	for _, entry := range []struct {
++		slug, status, recipe string
++		depends              []string
++	}{
++		{landed, "running · Finalize", shedrun.RecipeTapestry, nil},
++		{dependency, "running · Webster", shedrun.RecipeTapestry, nil},
++		{bare, "running · Finalize", "", nil},
++		{caller, "running · Ahead-Check", shedrun.RecipeTapestry, []string{dependency, landed, bare}},
++	} {
++		payload := map[string]any{"slug": entry.slug, "title": "Title of " + entry.slug, "kind": "task", "labels": []string{"bug"}}
++		if entry.recipe != "" {
++			payload["recipe"] = entry.recipe
++		}
++		if entry.depends != nil {
++			payload["depends_on"] = entry.depends
++		}
++		if _, err := board.UpsertTask(payload); err != nil {
++			t.Fatalf("seed board task %q: %v", entry.slug, err)
++		}
++		if err := board.SetRunStatus(entry.slug, entry.status); err != nil {
++			t.Fatalf("set run status of %q: %v", entry.slug, err)
++		}
++	}
++	done := "done"
++	if err := board.SetStatus(landed, &done); err != nil {
++		t.Fatalf("land %q: %v", landed, err)
++	}
++
++	dependencyLocation, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(dependency))
++	if err != nil {
++		t.Fatalf("lymcwd.ResolveWorktree(dependency) error = %v", err)
++	}
++	recordPath := loomengine.DiscussionDecisionRecord(dependencyLocation)
++	if err := os.MkdirAll(filepath.Dir(recordPath), 0o755); err != nil {
++		t.Fatalf("MkdirAll: %v", err)
++	}
++	if err := os.WriteFile(recordPath, []byte("# The dependency's record\n"), 0o644); err != nil {
++		t.Fatalf("write the dependency's record: %v", err)
++	}
++	plankit.Write(t, planparser.PlanDir(dependencyLocation.AnchorPath()), plankit.Plan{Approved: true, Language: "none", Framing: "Framing.", Cards: []plankit.Card{{
++		Number: 1, Slug: "only", ImpactSummary: "impact", Groups: []plankit.Group{{Label: "Prosa", Targets: []string{"README.md"}}},
++	}}})
++	rels := []string{loomengine.DiscussionDirRel(), planparser.PlanDirRel()}
++	if _, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), dependencyLocation, rels, "dependency: record and plan", fabricengine.EnvSyncOptions()); err != nil {
++		t.Fatalf("commit the dependency's record and plan: %v", err)
++	}
++
++	callerLocation, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(caller))
++	if err != nil {
++		t.Fatalf("lymcwd.ResolveWorktree(caller) error = %v", err)
++	}
++	deps := aheadCheckDeps(callerLocation)
++
++	t.Run("the board gives a landed dependency and a planned one, which Plan-Write unplans", func(t *testing.T) {
++		got, err := deps.Dependencies()
++		want := []loomshed.AheadDependency{{Slug: dependency, Planned: true}, {Slug: landed, Landed: true}, {Slug: bare}}
++		if err != nil || !reflect.DeepEqual(got, want) {
++			t.Fatalf("Dependencies() = %+v, %v; want %+v", got, err, want)
++		}
++		if err := board.SetAheadOf(dependency, []string{landed}); err != nil {
++			t.Fatalf("mark the dependency as planning ahead: %v", err)
++		}
++		got, err = deps.Dependencies()
++		if err != nil || len(got) != 3 || got[0].Planned {
++			t.Errorf("Dependencies() with the dependency ahead = %+v, %v; want the dependency not planned", got, err)
++		}
++		// Cleared here, so the Plan-Write read below is judged by the status alone.
++		if err := board.SetAheadOf(dependency, nil); err != nil {
++			t.Fatalf("clear the dependency's mark: %v", err)
++		}
++		if err := board.SetRunStatus(dependency, "running · Plan-Write"); err != nil {
++			t.Fatalf("send the dependency back to Plan-Write: %v", err)
++		}
++		t.Cleanup(func() {
++			if err := board.SetRunStatus(dependency, "running · Webster"); err != nil {
++				t.Errorf("restore the dependency's status: %v", err)
++			}
++		})
++		got, err = deps.Dependencies()
++		if err != nil || len(got) != 3 || got[0].Planned {
++			t.Errorf("Dependencies() at Plan-Write = %+v, %v; want the dependency no longer planned", got, err)
++		}
++	})
++
++	t.Run("a snapshot holds the committed record and plan, and a slug with no records branch is unreadable", func(t *testing.T) {
++		snapshot, err := deps.Snapshot(dependency)
++		if err != nil {
++			t.Fatalf("Snapshot() error = %v", err)
++		}
++		if string(snapshot.Record) != "# The dependency's record\n" || snapshot.Tip == "" {
++			t.Errorf("Snapshot() = record %q at %q; want the committed record at a tip", snapshot.Record, snapshot.Tip)
++		}
++		if names := slices.Sorted(maps.Keys(snapshot.Plan)); !reflect.DeepEqual(names, []string{"00-overview.md", "01-only.md"}) {
++			t.Errorf("Snapshot() plan files = %v; want the overview and the one card", names)
++		}
++
++		if _, err := deps.Snapshot("no-such-pair"); !errors.Is(err, loomshed.ErrAheadSnapshotUnreadable) {
++			t.Errorf("Snapshot(no-such-pair) error = %v; want one wrapping loomshed.ErrAheadSnapshotUnreadable", err)
++		}
++	})
++
++	t.Run("the mark lands on the run's own entry", func(t *testing.T) {
++		if err := deps.SetAheadOf([]string{dependency}); err != nil {
++			t.Fatalf("SetAheadOf() error = %v", err)
++		}
++		task, found, err := board.GetTask(caller)
++		if err != nil || !found || !reflect.DeepEqual(task.AheadOf, []string{dependency}) {
++			t.Errorf("caller entry ahead_of = %v, %v, %v; want [%s]", task.AheadOf, found, err, dependency)
++		}
++		subject := strings.TrimSpace(gitkit.Git(t, h.BoardDir(), "log", "-1", "--format=%s"))
++		if want := "board: ahead_of of " + caller; subject != want {
++			t.Errorf("board HEAD subject = %q; want %q", subject, want)
++		}
++		head := gitkit.RevParse(t, h.BoardDir(), "HEAD")
++		if err := deps.SetAheadOf([]string{dependency}); err != nil {
++			t.Fatalf("SetAheadOf(same list) error = %v", err)
++		}
++		if after := gitkit.RevParse(t, h.BoardDir(), "HEAD"); after != head {
++			t.Errorf("board HEAD = %s after an unchanged mark; want it still at %s", after, head)
++		}
++	})
++}
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index fc09ef477..6423bee6e 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -1084,6 +1084,9 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		// RecordSeed is filled for every recipe: only a recipe with a RecordSeed row reads it,
+ 		// and it opens the board and reads the seed on a call, never at wire time.
+ 		RecordSeed: recordSeedDeps(location, record, c.runID, discussionRow),
++		// AheadCheck is filled for every recipe: only a recipe with an AheadCheck row reads it,
++		// and it opens the board and fabric on a call, never at wire time.
++		AheadCheck: aheadCheckDeps(location),
+ 		// RaddleWrite and RaddleFile are filled for every recipe: only a recipe with a raddle row reads them,
+ 		// and every closure reads the board, the status or the setting on a call, never at wire time.
+ 		RaddleWrite: raddleWriteEnv(location, loomCfg, websterGeom.StencilsDir, websterGeom.SpecsDir, registry, seedSlug(location.WorktreeName), c.recipe, settingLookup),
+diff --git a/internal/loomcli/wiring_beam_test.go b/internal/loomcli/wiring_beam_test.go
+index fd33753d9..e343df8e7 100644
+--- a/internal/loomcli/wiring_beam_test.go
++++ b/internal/loomcli/wiring_beam_test.go
+@@ -38,6 +38,7 @@ import (
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
++//lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index 02631d68f..2a9392689 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -55,6 +55,7 @@ const wantDarnWriteCall = "lym gate test --wait --gate darn-write --stop-on-fail
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
++//lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 5ebab3d70..00e3c2fd3 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -152,6 +152,8 @@ var intentionallyNil = map[string]string{
+ 	"Sampler.PauseCovered":                "sampler-only seam, filled by wire for a sampler seed",
+ 	"Sampler.Now":                         "sampler-only seam, filled by wire for a sampler seed",
+ 	"Sampler.Sleep":                       "sampler-only seam, filled by wire for a sampler seed",
++	"AheadCheck.SnapshotWait":             "filled by the AheadCheck entry from the setting its row names",
++	"AheadCheck.Now":                      "filled by the AheadCheck entry from Env.Now",
+ }
+ 
+ // TestWire_EverySeamFilled pins that wire fills every shedrecipe.Env seam, VerifyHold among them.
+@@ -173,6 +175,7 @@ var intentionallyNil = map[string]string{
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
++//lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+diff --git a/internal/loomengine/keys.go b/internal/loomengine/keys.go
+index 6f230b214..cbfe2aa6d 100644
+--- a/internal/loomengine/keys.go
++++ b/internal/loomengine/keys.go
+@@ -31,10 +31,10 @@ func DarnVerifyAttemptsName() string {
+ }
+ 
+ // FullKeyName returns the full name, `<module>.<path>`, of the loom.yaml or tapestry.yaml key at path.
+-// A path under the plan or parts area belongs to tapestry, and every other path to loom.
++// A path under the plan, parts or plan_ahead area belongs to tapestry, and every other path to loom.
+ func FullKeyName(path string) string {
+ 	module := loomModule
+-	if area, _, _ := strings.Cut(path, "."); area == areaPlan || area == areaParts {
++	if area, _, _ := strings.Cut(path, "."); area == areaPlan || area == areaParts || area == areaPlanAhead {
+ 		module = tapestryModule
+ 	}
+ 	return configengine.KeyName(module, path)
+@@ -50,6 +50,7 @@ const (
+ 	areaReview     = "review"
+ 	areaPlan       = "plan"
+ 	areaParts      = "parts"
++	areaPlanAhead  = "plan_ahead"
+ )
+ 
+ // The leaf names the areas hold.
+@@ -81,6 +82,8 @@ const (
+ 	leafChair                  = "chair"
+ 	leafChairTimeoutMin        = "chair_timeout_min"
+ 	leafSplit                  = "split"
++	leafCheckModel             = "check_model"
++	leafSnapshotWaitMin        = "snapshot_wait_min"
+ )
+ 
+ // The loom.yaml paths.
+@@ -125,6 +128,11 @@ const (
+ 	partsWriterKey          = areaParts + "." + leafWriter
+ 	partsChairKey           = areaParts + "." + leafChair
+ 	partsChairTimeoutMinKey = areaParts + "." + leafChairTimeoutMin
++
++	// PlanAheadCheckModelKey and PlanAheadSnapshotWaitKey are the tapestry.yaml paths of the Ahead-Check row's settings.
++	// The recipe's row names them, so its setting lookup and this module's load read the same keys.
++	PlanAheadCheckModelKey   = areaPlanAhead + "." + leafCheckModel
++	PlanAheadSnapshotWaitKey = areaPlanAhead + "." + leafSnapshotWaitMin
+ )
+ 
+ // segmentKey returns the path of leaf in the area of the review segment named segment.
+diff --git a/internal/loomengine/planaheadpaths.go b/internal/loomengine/planaheadpaths.go
+new file mode 100644
+index 000000000..809556f2f
+--- /dev/null
++++ b/internal/loomengine/planaheadpaths.go
+@@ -0,0 +1,75 @@
++// planaheadpaths.go declares the paths of a run's plan-ahead files under loom's durable directory.
++// They are the plan-ahead record and its lock, the snapshot directory and the check's verdict file.
++// The snapshot directory holds one subdirectory per dependency.
++
++package loomengine
++
++import (
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// The names of the plan-ahead files within LoomDurableDir.
++const (
++	planAheadRecordFileName = "plan-ahead.json"
++	planAheadLockSuffix     = ".lock"
++	aheadSnapshotsDirName   = "ahead"
++	aheadVerdictFileName    = "ahead-verdict.yaml"
++)
++
++// PlanAheadRecordRel returns the worktree-anchor-relative path of the plan-ahead record.
++func PlanAheadRecordRel() string {
++	return filepath.Join(LoomDurableDirRel(), planAheadRecordFileName)
++}
++
++// PlanAheadRecordPath returns the path of the plan-ahead record in the worktree at l.
++// The record says whether the run plans ahead of its unlanded dependencies.
++func PlanAheadRecordPath(l *lymcwd.Location) string {
++	return filepath.Join(l.AnchorPath(), PlanAheadRecordRel())
++}
++
++// PlanAheadRecordLockPath returns the path of the lock that guards the plan-ahead record of the worktree at l.
++// The lock sits in the never-tracked lock directory, mirroring the record's path.
++func PlanAheadRecordLockPath(l *lymcwd.Location) string {
++	return lock.TrackedFileLockPath(PlanAheadRecordPath(l), planAheadLockSuffix)
++}
++
++// AheadSnapshotsRel returns the worktree-anchor-relative path of the directory holding the dependencies' snapshots.
++func AheadSnapshotsRel() string {
++	return filepath.Join(LoomDurableDirRel(), aheadSnapshotsDirName)
++}
++
++// AheadSnapshotsDir returns the directory holding one snapshot directory per dependency, in the worktree at l.
++func AheadSnapshotsDir(l *lymcwd.Location) string {
++	return filepath.Join(l.AnchorPath(), AheadSnapshotsRel())
++}
++
++// AheadSnapshotDir returns the snapshot directory of the dependency slug within snapshotsDir.
++func AheadSnapshotDir(snapshotsDir, slug string) string {
++	return filepath.Join(snapshotsDir, slug)
++}
++
++// AheadSnapshotRecord returns the path of the dependency's decision record within its snapshot directory.
++// It carries the record's own file name.
++func AheadSnapshotRecord(snapshotDir string) string {
++	return filepath.Join(snapshotDir, filepath.Base(DiscussionDecisionRecordRel()))
++}
++
++// AheadSnapshotPlanDir returns the path of the dependency's plan directory within its snapshot directory.
++// It carries the plan directory's own name, so planparser parses it as it parses a run's plan.
++func AheadSnapshotPlanDir(snapshotDir string) string {
++	return filepath.Join(snapshotDir, filepath.Base(planparser.PlanDirRel()))
++}
++
++// AheadVerdictRel returns the worktree-anchor-relative path of the verdict file the plan-ahead check session writes.
++func AheadVerdictRel() string {
++	return filepath.Join(LoomDurableDirRel(), aheadVerdictFileName)
++}
++
++// AheadVerdictPath returns the path of the plan-ahead check's verdict file in the worktree at l.
++func AheadVerdictPath(l *lymcwd.Location) string {
++	return filepath.Join(l.AnchorPath(), AheadVerdictRel())
++}
+diff --git a/internal/loomengine/tapestry.go b/internal/loomengine/tapestry.go
+index 9d6bb363e..359020f72 100644
+--- a/internal/loomengine/tapestry.go
++++ b/internal/loomengine/tapestry.go
+@@ -29,8 +29,18 @@ const tapestryModule = "tapestry"
+ // It holds the model-specs, timeout, lens fans and review settings.
+ // The tapestry.implementer key is read where the recipe builds the Webster row, never here.
+ type TapestryConfig struct {
+-	Plan  PlanConfig  `yaml:"plan"`
+-	Parts PartsConfig `yaml:"parts"`
++	Plan      PlanConfig      `yaml:"plan"`
++	Parts     PartsConfig     `yaml:"parts"`
++	PlanAhead PlanAheadConfig `yaml:"plan_ahead"`
++}
++
++// PlanAheadConfig is the plan_ahead area of tapestry.yaml: the Ahead-Check row's check session and snapshot wait.
++// The row reads both keys through its setting lookup at call time; the load only refuses a bad value early.
++type PlanAheadConfig struct {
++	// CheckModel is the model-spec of the check session; empty takes tapestry.plan.reviewer_model's first entry.
++	CheckModel string `yaml:"check_model"`
++	// SnapshotWaitMin is the minutes the row waits on an unapproved snapshot plan before it gives the verdict wait.
++	SnapshotWaitMin int `yaml:"snapshot_wait_min"`
+ }
+ 
+ // PlanConfig is the plan area of tapestry.yaml: the Plan-Write agent and the Plan-Review perch.
+@@ -161,7 +171,7 @@ func TapestryConfigSpec() configengine.Spec {
+ 			"plan.assist_reviewer_fan":   none,
+ 		},
+ 	}
+-	for _, key := range []string{planSplitKey, partsDepthKey, partsMaxKey, partsModelKey, partsWriterKey, partsChairKey, partsChairTimeoutMinKey} {
++	for _, key := range []string{planSplitKey, partsDepthKey, partsMaxKey, partsModelKey, partsWriterKey, partsChairKey, partsChairTimeoutMinKey, PlanAheadCheckModelKey, PlanAheadSnapshotWaitKey} {
+ 		spec.Categories[key] = none
+ 	}
+ 	for key, category := range reviewbudget.Categories([]string{string(PerchPlan)}) {
+@@ -294,6 +304,15 @@ func LoadTapestryConfig(dirs configengine.Dirs, module string) (TapestryConfig,
+ 	if cfg.Parts.Max < 1 {
+ 		return TapestryConfig{}, fmt.Errorf("config key %q: must be at least 1, got %d; set it to 1 or more", FullKeyName(partsMaxKey), cfg.Parts.Max)
+ 	}
++	// An empty tapestry.plan_ahead.check_model takes tapestry.plan.reviewer_model and must load cleanly.
++	if cfg.PlanAhead.CheckModel != "" {
++		if _, err := modelspec.Parse(cfg.PlanAhead.CheckModel); err != nil {
++			return TapestryConfig{}, fmt.Errorf("config key %q: %w; set a model-spec with \"lym config tapestry\", or \"\" to take %s", FullKeyName(PlanAheadCheckModelKey), err, FullKeyName(segmentKey(areaPlan, leafReviewerModel)))
++		}
++	}
++	if cfg.PlanAhead.SnapshotWaitMin < 1 {
++		return TapestryConfig{}, fmt.Errorf("config key %q: must be at least 1, got %d; set it to 1 or more", FullKeyName(PlanAheadSnapshotWaitKey), cfg.PlanAhead.SnapshotWaitMin)
++	}
+ 	// With tapestry.plan.timeout_min 0 the effective plan timeout is shuttle.run_timeout_min, which the table builder checks.
+ 	if cfg.Parts.ChairTimeoutMin != nil && cfg.Plan.TimeoutMin > 0 && *cfg.Parts.ChairTimeoutMin <= cfg.Plan.TimeoutMin {
+ 		return TapestryConfig{}, fmt.Errorf("config key %q: %d is not above %s %d; set it above that key or to null for twice it", FullKeyName(partsChairTimeoutMinKey), *cfg.Parts.ChairTimeoutMin, FullKeyName(planTimeoutMinKey), cfg.Plan.TimeoutMin)
+diff --git a/internal/loomengine/tapestry.yaml b/internal/loomengine/tapestry.yaml
+index ac4dd2392..7e3dfae2f 100644
+--- a/internal/loomengine/tapestry.yaml
++++ b/internal/loomengine/tapestry.yaml
+@@ -15,6 +15,9 @@ plan:
+   max_bounces: ~  # bounce budget of the Plan-Review perch: N gives N judged Burler rounds; null takes loom.review.max_bounces; 0 runs no review round: the perch's Bouncer settles approved at once; a checkpoint above this budget means the perch never rules CIRCLING and reaches the soft-cap rule, or the accept, instead
+   hard_max_bounces: 0  # hard cap of the Plan-Review perch: a round numbered at or past it is never continued, it is accepted or escalated hard-cap; 0 takes loom.review.hard_max_bounces
+   auto_accept: false  # true makes the Plan-Review perch accept a harvested round at a spent budget instead of running the soft-cap rule
++plan_ahead:
++  check_model: ""  # model-spec for the Ahead-Check session, which reads the task's decision record and each unlanded dependency's snapshot and judges whether the task plans ahead of them or waits; empty, the default, takes tapestry.plan.reviewer_model, its first entry when that is a list
++  snapshot_wait_min: 60  # minutes Ahead-Check waits from its first look at a dependency snapshot whose plan is not yet approved, while that dependency counts as planned, before it gives the verdict wait; at least 1
+ implementer: webster  # engine of the Webster row, the implementer that builds the approved plan on the task branch and batches it its own way; webster, the only value, runs the Merriam session with one fork per batch
+ parts:
+   depth: light  # reading depth of the Parts-Write agent: light reads the decision record, relevant.md and lym quarry glyphs over the packages the record names; medium adds lym quarry toc of each package the task touches and lym quarry expand of the types the record names
+diff --git a/internal/loomengine/tapestry_test.go b/internal/loomengine/tapestry_test.go
+index d57fa1d68..ca880486f 100644
+--- a/internal/loomengine/tapestry_test.go
++++ b/internal/loomengine/tapestry_test.go
+@@ -131,7 +131,8 @@ func TestLoadTapestryConfig(t *testing.T) {
+ 				MaxBounces: intPtr(2), HardMaxBounces: 3, AutoAccept: true,
+ 				Split: false,
+ 			},
+-			Parts: PartsConfig{Depth: "light", Max: 6, Model: "opus[medium]", Writer: "opus[medium]", Chair: "opus[medium]"},
++			Parts:     PartsConfig{Depth: "light", Max: 6, Model: "opus[medium]", Writer: "opus[medium]", Chair: "opus[medium]"},
++			PlanAhead: PlanAheadConfig{CheckModel: "", SnapshotWaitMin: 60},
+ 		}
+ 		if !reflect.DeepEqual(loaded, want) {
+ 			t.Errorf("LoadTapestryConfig() = %+v; want %+v", loaded, want)
+@@ -333,6 +334,8 @@ func TestLoadTapestryConfig(t *testing.T) {
+ 		{name: "malformed parts.chair spec", key: "parts.chair", value: `"opus[effort"`},
+ 		{name: "unknown parts.depth", key: "parts.depth", value: "deep", wantIn: []string{"light", "medium"}},
+ 		{name: "zero parts.max", key: "parts.max", value: "0", wantIn: []string{"set it to 1 or more"}},
++		{name: "malformed plan_ahead.check_model spec", key: "plan_ahead.check_model", value: `"opus[effort"`, wantIn: []string{"lym config tapestry", "tapestry.plan.reviewer_model"}},
++		{name: "zero plan_ahead.snapshot_wait_min", key: "plan_ahead.snapshot_wait_min", value: "0", wantIn: []string{"tapestry.plan_ahead.snapshot_wait_min", "set it to 1 or more"}},
+ 		{name: "parts.chair_timeout_min not above plan.timeout_min", key: "parts.chair_timeout_min", value: "120", wantIn: []string{"120", "not above tapestry.plan.timeout_min", "set it above that key", "null"}},
+ 		{
+ 			name: "plan.hard_max_bounces below the budget inherited from loom.yaml",
+diff --git a/internal/loomrecipe/blockrecipes_test.go b/internal/loomrecipe/blockrecipes_test.go
+index dfaede797..be30d9836 100644
+--- a/internal/loomrecipe/blockrecipes_test.go
++++ b/internal/loomrecipe/blockrecipes_test.go
+@@ -27,7 +27,7 @@ var motifRowNames = []string{loomshed.NameDiscussionWrite, loomshed.NameDiscussi
+ // TestTapestryBlocks asserts the expanded tapestry recipe is the Motif block's rows followed by the Jacquard block's.
+ // Each row is as the pre-block recipe held it, config included, but for the edges the blocks add:
+ // Motif enters Discussion-Write and Discussion-Bouncer exits to Jacquard.
+-// Jacquard enters Preflight, whose Done enters Record-Seed ahead of Drift-Baseline.
++// Jacquard enters Preflight, whose Done enters Record-Seed, then Ahead-Check ahead of Drift-Baseline.
+ // The top-level keys match the pre-block recipe's but for the entry, and jacquard's but for the entry equal tapestry's.
+ func TestTapestryBlocks(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -84,7 +84,12 @@ func TestTapestryBlocks(t *testing.T) {
+ 				BlockGate: shedrecipe.BlockGateAlways,
+ 			},
+ 			preflight,
+-			shedbuild.Row{Name: loomshed.NameRecordSeed, Engine: shedrecipe.LoomSeedEngine, OnDone: loomshed.NameDriftBaseline, BlockPath: loomshed.NameJacquard},
++			shedbuild.Row{Name: loomshed.NameRecordSeed, Engine: shedrecipe.LoomSeedEngine, OnDone: loomshed.NameAheadCheck, BlockPath: loomshed.NameJacquard},
++			shedbuild.Row{Name: loomshed.NameAheadCheck, Engine: "AheadCheck", OnDone: loomshed.NameDriftBaseline, BlockPath: loomshed.NameJacquard, Config: map[string]any{
++				"model_setting":          "tapestry.plan_ahead.check_model",
++				"fallback_model_setting": "tapestry.plan.reviewer_model",
++				"snapshot_wait_setting":  "tapestry.plan_ahead.snapshot_wait_min",
++			}},
+ 		)
+ 		want = append(want, jacquardRows...)
+ 
+diff --git a/internal/loomrecipe/names.go b/internal/loomrecipe/names.go
+index 367f921e1..9e410faa4 100644
+--- a/internal/loomrecipe/names.go
++++ b/internal/loomrecipe/names.go
+@@ -1,6 +1,6 @@
+ // names.go derives facts from the embedded recipes.
+ // It gives the engine set, and the row names and rows in file order.
+-// It also gives the amendment target and the entry number of each row.
++// It also gives the amendment target, the entry number of each row and whether a row follows the plan's approval.
+ 
+ package loomrecipe
+ 
+@@ -102,6 +102,44 @@ func Rows(recipe string) ([]RecipeRow, error) {
+ 	return rows, nil
+ }
+ 
++// planApproveSeam is the approve_seam value of the one row that knows the plan passed review.
++const planApproveSeam = "plan"
++
++// PastPlanApproval reports whether row follows the plan's approval in the named recipe.
++// It does when a walk from the on_done of the row whose approve_seam is plan reaches row,
++// so a run standing at row has an approved plan behind it.
++// The walk follows on_done and on_stuck but never on_reroute, so the plan's own review ring is never on it.
++// A recipe with no such row, and a row the walk does not reach, report false.
++// The recipe names are the shedrun.Recipe* constants; any other name is refused with an error naming it.
++func PastPlanApproval(recipe, row string) (bool, error) {
++	parsed, err := parseEmbeddedRecipe(recipe)
++	if err != nil {
++		return false, err
++	}
++	edges := make(map[string][]string, len(parsed.Producers))
++	var pending []string
++	for _, producer := range parsed.Producers {
++		edges[producer.Name] = []string{producer.OnDone, producer.OnStuck}
++		if seam, _ := producer.Config["approve_seam"].(string); seam == planApproveSeam {
++			pending = []string{producer.OnDone}
++		}
++	}
++	seen := map[string]bool{}
++	for len(pending) > 0 {
++		name := pending[0]
++		pending = pending[1:]
++		if name == "" || seen[name] {
++			continue
++		}
++		if name == row {
++			return true, nil
++		}
++		seen[name] = true
++		pending = append(pending, edges[name]...)
++	}
++	return false, nil
++}
++
+ // AmendmentTarget returns the optional `amendment_target` of the named recipe:
+ // the row a plan amendment routes to, empty when the recipe sets none.
+ // The recipe names are the shedrun.Recipe* constants; any other name is refused with an error naming it.
+diff --git a/internal/loomrecipe/progress_test.go b/internal/loomrecipe/progress_test.go
+index 634e4d433..f2c371c7c 100644
+--- a/internal/loomrecipe/progress_test.go
++++ b/internal/loomrecipe/progress_test.go
+@@ -102,7 +102,7 @@ func TestRouting_ProgressAt(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("Motif, Discussion-Write, Discussion-Review, Jacquard and Preflight come before Drift-Baseline", func(t *testing.T) {
++	t.Run("Motif, Discussion-Write, Discussion-Review, Jacquard, Preflight and Ahead-Check come before Drift-Baseline", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, want := range []struct {
+ 			row  string
+@@ -116,7 +116,8 @@ func TestRouting_ProgressAt(t *testing.T) {
+ 			// The step a pass-over of Motif moves to.
+ 			{loomshed.NameJacquard, 4, loomshed.NameJacquard},
+ 			{loomshed.NamePreflight, 5, loomshed.NamePreflight},
+-			{loomshed.NameDriftBaseline, 7, loomshed.NameDriftBaseline},
++			{loomshed.NameAheadCheck, 7, loomshed.NameAheadCheck},
++			{loomshed.NameDriftBaseline, 8, loomshed.NameDriftBaseline},
+ 		} {
+ 			if got := routing.ProgressAt(want.row); got.Step != want.step || got.Name != want.name {
+ 				t.Errorf("ProgressAt(%q) = step %d %q; want step %d %q", want.row, got.Step, got.Name, want.step, want.name)
+diff --git a/internal/loomrecipe/recipe_test.go b/internal/loomrecipe/recipe_test.go
+index 6acceedbe..32a9dc30d 100644
+--- a/internal/loomrecipe/recipe_test.go
++++ b/internal/loomrecipe/recipe_test.go
+@@ -295,6 +295,44 @@ func TestRowNames_FollowEachRecipesRowOrder(t *testing.T) {
+ 	}
+ }
+ 
++// TestPastPlanApproval pins which rows of the shipped recipes follow the plan's approval.
++// Those are the rows after the plan's Bouncer, the code review ring included, never the plan rows or their review ring.
++// A recipe with no plan has none, and an unknown recipe name is refused.
++func TestPastPlanApproval(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	for _, tt := range []struct {
++		recipe string
++		row    string
++		want   bool
++	}{
++		{shedrun.RecipeJacquard, loomshed.NameWebster, true},
++		{shedrun.RecipeJacquard, loomshed.NameDriftAwait, true},
++		{shedrun.RecipeJacquard, loomshed.NameFinalize, true},
++		{shedrun.RecipeTapestry, loomshed.NameWebster, true},
++		{shedrun.RecipeJacquard, loomshed.NameCodeBurlerReview, true},
++		{shedrun.RecipeJacquard, loomshed.NameCodeBurlerFix, true},
++		{shedrun.RecipeTapestry, loomshed.NameCodeBurlerFix, true},
++		{shedrun.RecipeJacquard, loomshed.NamePlanBurlerReview, false},
++		{shedrun.RecipeJacquard, loomshed.NamePreflight, false},
++		{shedrun.RecipeJacquard, loomshed.NamePlanWrite, false},
++		{shedrun.RecipeJacquard, loomshed.NamePlanBouncer, false},
++		{shedrun.RecipeJacquard, loomshed.NamePlanBurlerFix, false},
++		{shedrun.RecipeDarn, loomshed.NameDarnWrite, false},
++		{shedrun.RecipeJacquard, "No-Such-Row", false},
++	} {
++		got, err := PastPlanApproval(tt.recipe, tt.row)
++		if err != nil || got != tt.want {
++			t.Errorf("PastPlanApproval(%q, %q) = %v, %v; want %v, nil", tt.recipe, tt.row, got, err, tt.want)
++		}
++	}
++
++	if _, err := PastPlanApproval("no-such-recipe", loomshed.NameWebster); err == nil || !strings.Contains(err.Error(), "no-such-recipe") {
++		t.Errorf("PastPlanApproval(%q) error = %v; want a refusal naming the recipe", "no-such-recipe", err)
++	}
++}
++
+ // TestAmendmentTarget pins that loom's recipe names Plan-Burler-Review and that darn's and batten's name none;
+ // an unknown recipe name is refused.
+ func TestAmendmentTarget(t *testing.T) {
+@@ -345,16 +383,16 @@ func TestEntryNumbers(t *testing.T) {
+ 		{"loom", shedrun.RecipeTapestry, map[string]int{
+ 			"Motif": 1, "Discussion-Write": 2,
+ 			"Discussion-Bouncer": 3, "Discussion-Burler-Review": 3, "Discussion-Burler-Fix": 3,
+-			"Jacquard": 4, "Preflight": 5, "Record-Seed": 6,
+-			"Drift-Baseline": 7,
+-			"Parts-Write":    8, "Parts-Plan-Write": 9,
+-			"Plan-Write":   10,
+-			"Plan-Bouncer": 11, "Plan-Burler-Review": 11, "Plan-Burler-Fix": 11,
+-			"Drift-Await": 12, "Drift-Expect": 13,
+-			"Webster": 14, "Parent-Align": 15,
+-			"Drift-Verify": 16,
+-			"Code-Bouncer": 17, "Code-Burler-Review": 17, "Code-Burler-Fix": 17,
+-			"Drift-Recheck": 18, "Describe": 19, "PR-Review": 20, "Finalize": 21, "Friction-Reflect": 22,
++			"Jacquard": 4, "Preflight": 5, "Record-Seed": 6, "Ahead-Check": 7,
++			"Drift-Baseline": 8,
++			"Parts-Write":    9, "Parts-Plan-Write": 10,
++			"Plan-Write":   11,
++			"Plan-Bouncer": 12, "Plan-Burler-Review": 12, "Plan-Burler-Fix": 12,
++			"Drift-Await": 13, "Drift-Expect": 14,
++			"Webster": 15, "Parent-Align": 16,
++			"Drift-Verify": 17,
++			"Code-Bouncer": 18, "Code-Burler-Review": 18, "Code-Burler-Fix": 18,
++			"Drift-Recheck": 19, "Describe": 20, "PR-Review": 21, "Finalize": 22, "Friction-Reflect": 23,
+ 		}},
+ 		{"motif", shedrun.RecipeMotif, map[string]int{
+ 			"Discussion-Write": 1, "Discussion-Bouncer": 2, "Discussion-Burler-Review": 2, "Discussion-Burler-Fix": 2,
+diff --git a/internal/loomrecipe/sequence_test.go b/internal/loomrecipe/sequence_test.go
+index 00b916778..b9d8d4d88 100644
+--- a/internal/loomrecipe/sequence_test.go
++++ b/internal/loomrecipe/sequence_test.go
+@@ -89,7 +89,7 @@ func deriveSequenceOrder() []wantSequenceEntry {
+ 
+ // TestSequence_FullRunBlocksAtMergeIn runs the built row list of an undiscussed entry from Motif through Webster.
+ // The run walks Motif, the Discussion rows, Jacquard and Preflight.
+-// It then walks Record-Seed, which writes nothing, and Drift-Baseline.
++// It then walks Record-Seed, which writes nothing, Ahead-Check, which finds no dependency, and Drift-Baseline.
+ // It checks that the run blocks on Merge-In's Stuck verdict, never reaching the Code-Review perch.
+ // It also checks that the plan is left approved after the run.
+ // The fake writer seeds and rewrites the plan unapproved.
+diff --git a/internal/loomrecipe/shape_test.go b/internal/loomrecipe/shape_test.go
+index 749eeb12e..2a6a9012f 100644
+--- a/internal/loomrecipe/shape_test.go
++++ b/internal/loomrecipe/shape_test.go
+@@ -91,6 +91,7 @@ var wantProducerTable = []wantProducerRow{
+ 	{loomshed.NameJacquard, shedrecipe.EngineBlock, blockProducerType()},
+ 	{loomshed.NamePreflight, "Preflight", reflect.TypeOf(preflightshed.NewPreflightWithChecks("", "", preflightshed.Checks{}))},
+ 	{loomshed.NameRecordSeed, shedrecipe.LoomSeedEngine, reflect.TypeOf(loomshed.NewRecordSeed("", loomshed.RecordSeedDeps{}))},
++	{loomshed.NameAheadCheck, "AheadCheck", reflect.TypeOf(loomshed.NewAheadCheck("", nil, loomshed.AheadCheckDeps{}))},
+ 	{loomshed.NameDriftBaseline, "DriftBaseline", driftBaselineType},
+ 	{loomshed.NamePartsWrite, "PartsWrite", reflect.TypeOf(loomshed.NewPlanWrite("", nil, nil))},
+ 	{loomshed.NamePartsPlanWrite, "PartsPlanWrite", reflect.TypeOf(loomshed.NewPlanWrite("", nil, nil))},
+diff --git a/internal/loomshed/aheadcheck.go b/internal/loomshed/aheadcheck.go
+new file mode 100644
+index 000000000..f8723ce48
+--- /dev/null
++++ b/internal/loomshed/aheadcheck.go
+@@ -0,0 +1,484 @@
++// aheadcheck.go implements the Ahead-Check producer.
++// It decides before any plan is written whether a run plans ahead of its unlanded dependencies or waits for them.
++// It holds the plan-ahead record's one parser and the parser and gate of the check session's verdict file.
++
++package loomshed
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"io/fs"
++	"maps"
++	"os"
++	"path/filepath"
++	"slices"
++	"sort"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/state"
++	"gopkg.in/yaml.v3"
++)
++
++// The two plan-ahead verdicts: the run plans ahead of its dependencies, or it waits for them to land.
++const (
++	AheadVerdictAhead = "ahead"
++	AheadVerdictWait  = "wait"
++)
++
++// The reasons Go itself records for a dependency on a wait verdict it gives without a check session.
++const (
++	// AheadReasonNotPlanned is the reason of a dependency whose run no longer counts as planned.
++	AheadReasonNotPlanned = "dependency no longer counts as planned"
++	// AheadReasonNotApproved is the reason of a dependency whose snapshot plan stayed unapproved past the snapshot wait.
++	AheadReasonNotApproved = "snapshot plan not approved"
++	// aheadReasonUnparsed leads the reason of a dependency whose snapshot plan still failed to parse past that wait.
++	aheadReasonUnparsed = "snapshot plan does not parse"
++	// aheadReasonNotJudged is the reason of a dependency the verdict was not judged on, since another one decided it.
++	aheadReasonNotJudged = "not judged: another dependency decided the wait"
++)
++
++// ErrAheadSnapshotUnreadable marks a dependency whose records branch tip cannot be read, locally or at origin.
++// A snapshot seam returns an error wrapping it.
++var ErrAheadSnapshotUnreadable = errors.New("loomshed: a dependency's records branch tip cannot be read")
++
++// PlanAheadRecord is the plan-ahead record: whether the run plans ahead of its unlanded dependencies.
++// Go writes it, and it is read and rewritten only through ReadPlanAhead and UpdatePlanAhead, which keep unknown keys.
++// A record holding no verdict and only FirstYield is a check waiting on an unapproved snapshot plan.
++type PlanAheadRecord struct {
++	// Dependencies are the unlanded dependencies the verdict covers, each with its snapshot's source tip and reason.
++	Dependencies []PlanAheadDependency `json:"dependencies,omitempty"`
++	// Verdict is AheadVerdictAhead or AheadVerdictWait, empty before the verdict is taken.
++	Verdict string `json:"verdict,omitempty"`
++	// FirstYield is when the check first waited on an unapproved snapshot plan; zero when it never waited.
++	FirstYield time.Time `json:"first_yield,omitzero"`
++	// Parked marks a run that parked on a pending dependency.
++	Parked bool `json:"parked,omitempty"`
++	// MergedTip is the parent's tip the run merged once its dependencies landed.
++	MergedTip string `json:"merged_tip,omitempty"`
++	// Realigned marks a plan re-aligned onto the landed dependencies.
++	Realigned bool `json:"realigned,omitempty"`
++	// Merged marks the parent merged into the run's code branch.
++	Merged bool `json:"merged,omitempty"`
++	// Settled marks a record no later row acts on again.
++	Settled bool `json:"settled,omitempty"`
++}
++
++// PlanAheadDependency is one unlanded dependency of a plan-ahead record.
++type PlanAheadDependency struct {
++	// Slug is the dependency's board entry slug.
++	Slug string `json:"slug"`
++	// SourceTip is the records branch commit its snapshot was read at, empty when none was taken.
++	SourceTip string `json:"source_tip,omitempty"`
++	// Reason is why the verdict holds for this dependency.
++	Reason string `json:"reason,omitempty"`
++}
++
++// ReadPlanAhead reads the plan-ahead record at path under the lock at lockPath.
++// found is false when no record exists; a key the type does not declare is accepted.
++func ReadPlanAhead(path, lockPath string) (record PlanAheadRecord, found bool, err error) {
++	return state.ReadJSON[PlanAheadRecord](path, lockPath)
++}
++
++// UpdatePlanAhead rewrites the plan-ahead record at path under the lock at lockPath through mutate.
++// mutate gets the current record and whether one exists, and every key the type does not declare survives the rewrite.
++func UpdatePlanAhead(path, lockPath string, mutate func(record PlanAheadRecord, found bool) (PlanAheadRecord, error)) error {
++	return state.UpdateJSON(path, lockPath, mutate)
++}
++
++// AheadVerdict is the verdict file the check session writes, in YAML.
++type AheadVerdict struct {
++	// Verdict is AheadVerdictAhead or AheadVerdictWait.
++	Verdict string `yaml:"verdict"`
++	// Reasons maps each snapshotted dependency's slug to the session's reason for it.
++	Reasons map[string]string `yaml:"reasons"`
++}
++
++// ParseAheadVerdict parses a verdict file and checks it against the snapshotted slugs.
++// The file is agent-written, so an unknown key is refused.
++// It refuses a verdict other than ahead or wait, and a slug with no reason or an empty one.
++// It also refuses a reason for a slug not snapshotted.
++// The error lists every problem and names its way forward.
++func ParseAheadVerdict(data []byte, slugs []string) (AheadVerdict, error) {
++	var verdict AheadVerdict
++	decoder := yaml.NewDecoder(bytes.NewReader(data))
++	decoder.KnownFields(true)
++	if err := decoder.Decode(&verdict); err != nil {
++		return AheadVerdict{}, fmt.Errorf("the verdict file does not parse: %v; way forward: write it as the mapping the prompt shows, with the keys verdict and reasons only", err)
++	}
++	var problems []string
++	if verdict.Verdict != AheadVerdictAhead && verdict.Verdict != AheadVerdictWait {
++		problems = append(problems, fmt.Sprintf("verdict is %q, not %q or %q", verdict.Verdict, AheadVerdictAhead, AheadVerdictWait))
++	}
++	for _, slug := range slugs {
++		if strings.TrimSpace(verdict.Reasons[slug]) == "" {
++			problems = append(problems, fmt.Sprintf("dependency %q has no reason", slug))
++		}
++	}
++	for _, slug := range slices.Sorted(maps.Keys(verdict.Reasons)) {
++		if !slices.Contains(slugs, slug) {
++			problems = append(problems, fmt.Sprintf("dependency %q has no snapshot", slug))
++		}
++	}
++	if len(problems) > 0 {
++		return AheadVerdict{}, fmt.Errorf("the verdict file is invalid: %s; way forward: give the verdict %s or %s and one reason for each of %s",
++			strings.Join(problems, "; "), AheadVerdictAhead, AheadVerdictWait, strings.Join(slugs, ", "))
++	}
++	return verdict, nil
++}
++
++// snapshotSlugs returns the slugs of the dependency snapshots under snapshotsDir, sorted; an absent directory holds none.
++func snapshotSlugs(snapshotsDir string) ([]string, error) {
++	entries, err := os.ReadDir(snapshotsDir)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, fmt.Errorf("list the snapshots in %s: %w", snapshotsDir, err)
++	}
++	var slugs []string
++	for _, entry := range entries {
++		if entry.IsDir() {
++			slugs = append(slugs, entry.Name())
++		}
++	}
++	sort.Strings(slugs)
++	return slugs, nil
++}
++
++// readAheadVerdict reads and parses the verdict file at verdictPath against the snapshots under snapshotsDir.
++func readAheadVerdict(verdictPath, snapshotsDir string) (AheadVerdict, error) {
++	slugs, err := snapshotSlugs(snapshotsDir)
++	if err != nil {
++		return AheadVerdict{}, err
++	}
++	data, err := os.ReadFile(verdictPath)
++	if err != nil {
++		return AheadVerdict{}, fmt.Errorf("read the verdict file %s: %w", verdictPath, err)
++	}
++	return ParseAheadVerdict(data, slugs)
++}
++
++// NewAheadVerdictGate returns the gate of the check session.
++// It passes once the verdict file parses against the snapshots.
++// A missing or invalid file fails the gate with the problems as its findings.
++// A snapshot listing fault is the gate's error.
++func NewAheadVerdictGate(verdictPath, snapshotsDir string) shuttleengine.Gate {
++	return func() (shuttleengine.GateResult, error) {
++		slugs, err := snapshotSlugs(snapshotsDir)
++		if err != nil {
++			return shuttleengine.GateResult{}, err
++		}
++		data, err := os.ReadFile(verdictPath)
++		if errors.Is(err, fs.ErrNotExist) {
++			return shuttleengine.GateResult{Findings: fmt.Sprintf("no verdict file is written at %s; way forward: write it as the prompt shows", verdictPath)}, nil
++		}
++		if err != nil {
++			return shuttleengine.GateResult{}, fmt.Errorf("read the verdict file %s: %w", verdictPath, err)
++		}
++		if _, err := ParseAheadVerdict(data, slugs); err != nil {
++			return shuttleengine.GateResult{Findings: err.Error()}, nil
++		}
++		return shuttleengine.GateResult{Passed: true}, nil
++	}
++}
++
++// AheadDependency is one dependency of the run's board entry as the check reads it.
++type AheadDependency struct {
++	// Slug is the dependency's board entry slug.
++	Slug string
++	// Landed reports that the dependency no longer holds the run back: it is done or gone from the board.
++	Landed bool
++	// Planned reports that the dependency's run stands past its plan's approval and plans ahead of nothing itself.
++	Planned bool
++}
++
++// AheadSnapshot is a dependency's decision record and plan as its records branch holds them at one tip.
++type AheadSnapshot struct {
++	// Tip is the records branch commit the files were read at.
++	Tip string
++	// Record is the decision record's bytes, nil when the branch holds none.
++	Record []byte
++	// Plan maps each top-level plan file's name to its bytes.
++	Plan map[string][]byte
++}
++
++// AheadCheckDeps are the told paths and seams of the Ahead-Check producer.
++type AheadCheckDeps struct {
++	// RecordPath and RecordLockPath are the plan-ahead record and its lock.
++	RecordPath     string
++	RecordLockPath string
++	// SnapshotsDir is the directory the snapshots are written under, one directory per dependency.
++	SnapshotsDir string
++	// VerdictPath is the check session's verdict file.
++	VerdictPath string
++	// Dependencies returns the run's board entry's dependencies.
++	Dependencies func() ([]AheadDependency, error)
++	// Snapshot reads a dependency's records branch; an unreadable tip is an error wrapping ErrAheadSnapshotUnreadable.
++	Snapshot func(slug string) (AheadSnapshot, error)
++	// SetAheadOf writes the run's board entry's plan-ahead mark, the slugs it plans or parks ahead of; nil clears it.
++	SetAheadOf func(slugs []string) error
++	// SnapshotWait returns how long the check waits on an unapproved snapshot plan before it gives the verdict wait.
++	SnapshotWait func() (time.Duration, error)
++	// Now is the clock; nil takes time.Now.
++	Now func() time.Time
++}
++
++// aheadCheck is the Ahead-Check producer.
++type aheadCheck struct {
++	name    string
++	session shedengine.ShedProducer
++	deps    AheadCheckDeps
++}
++
++// NewAheadCheck returns the producer of the Ahead-Check row, identified as name.
++// Over a plan-ahead record that holds a verdict, its Call first clears the plan-ahead mark and then removes the record.
++// The snapshots and the verdict file go with the record, and a failed clear leaves them all in place.
++// A record holding only the first yield's time is kept.
++// With every dependency landed it writes no record and is Done.
++// A dependency that no longer counts as planned gives the verdict wait at once, with no session.
++// Otherwise it snapshots each unlanded dependency's decision record and plan;
++// a tip it cannot read is Stuck, naming the pull from the hub's prime worktree and the resume as the way forward.
++// A snapshot plan that is not approved yields, and the first yield's time is recorded.
++// Once the snapshot wait has passed since then, the verdict is wait.
++// The reason is then snapshot plan not approved.
++// A snapshot plan that does not parse gets a reason holding the parse error instead.
++// Otherwise session, the check session, judges the snapshots and writes the verdict file.
++// Each verdict is written to the record with the snapshots' tips and reasons.
++// The mark is then set to the unlanded dependencies.
++func NewAheadCheck(name string, session shedengine.ShedProducer, deps AheadCheckDeps) shedengine.ShedProducer {
++	return &aheadCheck{name: name, session: session, deps: deps}
++}
++
++// Call runs one pass of the check; see NewAheadCheck.
++func (p *aheadCheck) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	if err := entryErr(ctx, p.name); err != nil {
++		return "", shedengine.OutputPointer{}, err
++	}
++	record, err := p.startOver()
++	if err != nil {
++		return "", shedengine.OutputPointer{}, err
++	}
++
++	dependencies, err := p.deps.Dependencies()
++	if err != nil {
++		return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: read the dependencies: %w", p.name, err)
++	}
++	var unlanded []AheadDependency
++	for _, dependency := range dependencies {
++		if !dependency.Landed {
++			unlanded = append(unlanded, dependency)
++		}
++	}
++	if len(unlanded) == 0 {
++		if err := p.removeRecord(); err != nil {
++			return "", shedengine.OutputPointer{}, err
++		}
++		return shedengine.Done, shedengine.OutputPointer{}, nil
++	}
++
++	if slices.ContainsFunc(unlanded, func(d AheadDependency) bool { return !d.Planned }) {
++		reasons := make(map[string]string, len(unlanded))
++		for _, dependency := range unlanded {
++			reasons[dependency.Slug] = aheadReasonNotJudged
++			if !dependency.Planned {
++				reasons[dependency.Slug] = AheadReasonNotPlanned
++			}
++		}
++		return p.writeVerdict(AheadVerdictWait, unlanded, nil, reasons)
++	}
++
++	tips, unapproved, outcome, pointer, err := p.takeSnapshots(ctx, unlanded)
++	if err != nil || outcome != "" {
++		return outcome, pointer, err
++	}
++
++	if len(unapproved) > 0 {
++		return p.awaitApproval(record, unlanded, tips, unapproved)
++	}
++
++	outcome, pointer, err = p.session.Call(ctx)
++	if err != nil {
++		return "", shedengine.OutputPointer{}, err
++	}
++	if outcome != shedengine.Done {
++		if err := cancelErr(ctx, p.name); err != nil {
++			return "", shedengine.OutputPointer{}, err
++		}
++		return outcome, pointer, nil
++	}
++	verdict, err := readAheadVerdict(p.deps.VerdictPath, p.deps.SnapshotsDir)
++	if err != nil {
++		return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: %w", p.name, err)
++	}
++	return p.writeVerdict(verdict.Verdict, unlanded, tips, verdict.Reasons)
++}
++
++// startOver clears the mark and then removes a plan-ahead record that holds a verdict.
++// The snapshots and the verdict file go with the record.
++// The mark goes first, so a failed clear leaves the record for the next call to retry both.
++// It returns the record that stands after it: a kept record holding no verdict, or the zero record.
++func (p *aheadCheck) startOver() (PlanAheadRecord, error) {
++	record, found, err := ReadPlanAhead(p.deps.RecordPath, p.deps.RecordLockPath)
++	if err != nil {
++		return PlanAheadRecord{}, fmt.Errorf("loomshed: %s: read the plan-ahead record: %w", p.name, err)
++	}
++	if !found || record.Verdict == "" {
++		return record, nil
++	}
++	if err := p.deps.SetAheadOf(nil); err != nil {
++		return PlanAheadRecord{}, fmt.Errorf("loomshed: %s: clear the plan-ahead mark: %w", p.name, err)
++	}
++	if err := p.removeRecord(); err != nil {
++		return PlanAheadRecord{}, err
++	}
++	return PlanAheadRecord{}, nil
++}
++
++// removeRecord removes the plan-ahead record, the snapshots and the verdict file; an absent one is no error.
++func (p *aheadCheck) removeRecord() error {
++	for _, path := range []string{p.deps.RecordPath, p.deps.VerdictPath} {
++		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
++			return fmt.Errorf("loomshed: %s: remove %s: %w", p.name, path, err)
++		}
++	}
++	if err := os.RemoveAll(p.deps.SnapshotsDir); err != nil {
++		return fmt.Errorf("loomshed: %s: remove the snapshots in %s: %w", p.name, p.deps.SnapshotsDir, err)
++	}
++	return nil
++}
++
++// takeSnapshots writes a fresh snapshot of every dependency under the snapshots directory.
++// It returns each snapshot's tip by slug, and each slug whose snapshot plan is not approved.
++// Such a slug maps to its plan's parse error, nil for a plan that is absent or merely unapproved.
++// An unreadable tip comes back as the Stuck outcome and its pointer, with no error.
++func (p *aheadCheck) takeSnapshots(ctx context.Context, dependencies []AheadDependency) (tips map[string]string, unapproved map[string]error, outcome shedengine.Outcome, pointer shedengine.OutputPointer, err error) {
++	if err := os.RemoveAll(p.deps.SnapshotsDir); err != nil {
++		return nil, nil, "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: clear the snapshots in %s: %w", p.name, p.deps.SnapshotsDir, err)
++	}
++	tips = make(map[string]string, len(dependencies))
++	unapproved = map[string]error{}
++	for _, dependency := range dependencies {
++		snapshot, err := p.deps.Snapshot(dependency.Slug)
++		if errors.Is(err, ErrAheadSnapshotUnreadable) {
++			if err := cancelErr(ctx, p.name); err != nil {
++				return nil, nil, "", shedengine.OutputPointer{}, err
++			}
++			reason := fmt.Sprintf("the records branch of the dependency %q cannot be read, locally or at origin: %v; "+
++				"way forward: run \"lym fabric pull\" in the hub's prime worktree, then \"lym loom resume\"", dependency.Slug, err)
++			return nil, nil, shedengine.Stuck, shedengine.OutputPointer{Reason: reason}, nil
++		}
++		if err != nil {
++			return nil, nil, "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: snapshot the dependency %q: %w", p.name, dependency.Slug, err)
++		}
++		approved, parseErr, err := writeSnapshot(loomengine.AheadSnapshotDir(p.deps.SnapshotsDir, dependency.Slug), snapshot)
++		if err != nil {
++			return nil, nil, "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: write the snapshot of %q: %w", p.name, dependency.Slug, err)
++		}
++		tips[dependency.Slug] = snapshot.Tip
++		if !approved {
++			unapproved[dependency.Slug] = parseErr
++		}
++	}
++	return tips, unapproved, "", shedengine.OutputPointer{}, nil
++}
++
++// writeSnapshot writes snapshot's decision record and plan files into dir and reports whether its plan is approved.
++// A plan that is absent or does not parse is not approved; parseErr is what a plan that does not parse failed on.
++// err is a failure to write the snapshot.
++func writeSnapshot(dir string, snapshot AheadSnapshot) (approved bool, parseErr, err error) {
++	planDir := loomengine.AheadSnapshotPlanDir(dir)
++	if err := os.MkdirAll(planDir, 0o755); err != nil {
++		return false, nil, err
++	}
++	if snapshot.Record != nil {
++		if err := os.WriteFile(loomengine.AheadSnapshotRecord(dir), snapshot.Record, 0o644); err != nil {
++			return false, nil, err
++		}
++	}
++	for name, data := range snapshot.Plan {
++		if err := os.WriteFile(filepath.Join(planDir, name), data, 0o644); err != nil {
++			return false, nil, err
++		}
++	}
++	if len(snapshot.Plan) == 0 {
++		return false, nil, nil
++	}
++	plan, parseErr := planparser.ParsePlan(planDir)
++	if parseErr != nil {
++		return false, parseErr, nil
++	}
++	return plan.Approved, nil, nil
++}
++
++// awaitApproval yields on unapproved snapshot plans until the snapshot wait has passed since the first yield.
++// The record keeps that yield's time.
++// Once the wait has passed, it gives the verdict wait.
++func (p *aheadCheck) awaitApproval(record PlanAheadRecord, dependencies []AheadDependency, tips map[string]string, unapproved map[string]error) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	now := p.now()
++	if record.FirstYield.IsZero() {
++		err := UpdatePlanAhead(p.deps.RecordPath, p.deps.RecordLockPath, func(current PlanAheadRecord, _ bool) (PlanAheadRecord, error) {
++			current.FirstYield = now
++			return current, nil
++		})
++		if err != nil {
++			return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: record the first yield: %w", p.name, err)
++		}
++		return shedengine.Yield, shedengine.OutputPointer{}, nil
++	}
++	wait, err := p.deps.SnapshotWait()
++	if err != nil {
++		return "", shedengine.OutputPointer{}, err
++	}
++	if now.Sub(record.FirstYield) < wait {
++		return shedengine.Yield, shedengine.OutputPointer{}, nil
++	}
++	reasons := make(map[string]string, len(dependencies))
++	for _, dependency := range dependencies {
++		reasons[dependency.Slug] = aheadReasonNotJudged
++		if parseErr, found := unapproved[dependency.Slug]; found {
++			reasons[dependency.Slug] = AheadReasonNotApproved
++			if parseErr != nil {
++				reasons[dependency.Slug] = fmt.Sprintf("%s: %v", aheadReasonUnparsed, parseErr)
++			}
++		}
++	}
++	return p.writeVerdict(AheadVerdictWait, dependencies, tips, reasons)
++}
++
++// writeVerdict writes verdict to the plan-ahead record with each dependency's tip and reason.
++// It then sets the plan-ahead mark to the dependencies and is Done.
++func (p *aheadCheck) writeVerdict(verdict string, dependencies []AheadDependency, tips, reasons map[string]string) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	entries := make([]PlanAheadDependency, len(dependencies))
++	slugs := make([]string, len(dependencies))
++	for i, dependency := range dependencies {
++		entries[i] = PlanAheadDependency{Slug: dependency.Slug, SourceTip: tips[dependency.Slug], Reason: reasons[dependency.Slug]}
++		slugs[i] = dependency.Slug
++	}
++	err := UpdatePlanAhead(p.deps.RecordPath, p.deps.RecordLockPath, func(current PlanAheadRecord, _ bool) (PlanAheadRecord, error) {
++		current.Dependencies = entries
++		current.Verdict = verdict
++		return current, nil
++	})
++	if err != nil {
++		return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: write the plan-ahead record: %w", p.name, err)
++	}
++	if err := p.deps.SetAheadOf(slugs); err != nil {
++		return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: set the plan-ahead mark: %w", p.name, err)
++	}
++	return shedengine.Done, shedengine.OutputPointer{Path: p.deps.RecordPath}, nil
++}
++
++// now returns the producer's clock reading.
++func (p *aheadCheck) now() time.Time {
++	if p.deps.Now == nil {
++		return time.Now()
++	}
++	return p.deps.Now()
++}
+diff --git a/internal/loomshed/aheadcheck_test.go b/internal/loomshed/aheadcheck_test.go
+new file mode 100644
+index 000000000..901a63111
+--- /dev/null
++++ b/internal/loomshed/aheadcheck_test.go
+@@ -0,0 +1,413 @@
++// aheadcheck_test.go covers the Ahead-Check producer over a temp directory and fake seams.
++// It also covers the plan-ahead record's tolerant rewrite and the verdict file's parser.
++
++package loomshed
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// aheadStart is the fixture clock's first reading.
++var aheadStart = time.Date(2026, 11, 30, 8, 0, 0, 0, time.UTC)
++
++// aheadSession is a check session stand-in that writes verdict to the verdict file and returns outcome.
++type aheadSession struct {
++	path    string
++	verdict string
++	outcome shedengine.Outcome
++	calls   int
++}
++
++// Call implements shedengine.ShedProducer.
++func (s *aheadSession) Call(context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	s.calls++
++	if s.verdict != "" {
++		if err := os.WriteFile(s.path, []byte(s.verdict), 0o644); err != nil {
++			return "", shedengine.OutputPointer{}, err
++		}
++	}
++	return s.outcome, shedengine.OutputPointer{}, nil
++}
++
++// aheadFixture is an Ahead-Check producer's deps over a temp anchor, with a settable clock and dependency list.
++// Its seams record the plan-ahead marks set and the snapshots read.
++type aheadFixture struct {
++	deps      AheadCheckDeps
++	session   *aheadSession
++	now       time.Time
++	depends   []AheadDependency
++	snapshots map[string]AheadSnapshot
++	marks     [][]string
++	reads     []string
++}
++
++// newAheadFixture returns a fixture whose session writes no verdict and returns Done, and whose snapshot wait is an hour.
++func newAheadFixture(t *testing.T) *aheadFixture {
++	t.Helper()
++	root := t.TempDir()
++	fixture := &aheadFixture{now: aheadStart, snapshots: map[string]AheadSnapshot{}}
++	fixture.deps = AheadCheckDeps{
++		RecordPath:     filepath.Join(root, "loom", "plan-ahead.json"),
++		RecordLockPath: filepath.Join(root, "locks", "plan-ahead.json.lock"),
++		SnapshotsDir:   filepath.Join(root, "loom", "ahead"),
++		VerdictPath:    filepath.Join(root, "loom", "ahead-verdict.yaml"),
++		Dependencies:   func() ([]AheadDependency, error) { return fixture.depends, nil },
++		Snapshot: func(slug string) (AheadSnapshot, error) {
++			fixture.reads = append(fixture.reads, slug)
++			snapshot, ok := fixture.snapshots[slug]
++			if !ok {
++				return AheadSnapshot{}, fmt.Errorf("%w: no records branch of %q", ErrAheadSnapshotUnreadable, slug)
++			}
++			return snapshot, nil
++		},
++		SetAheadOf: func(slugs []string) error {
++			fixture.marks = append(fixture.marks, slugs)
++			return nil
++		},
++		SnapshotWait: func() (time.Duration, error) { return time.Hour, nil },
++		Now:          func() time.Time { return fixture.now },
++	}
++	fixture.session = &aheadSession{path: fixture.deps.VerdictPath, outcome: shedengine.Done}
++	return fixture
++}
++
++// call runs one pass of the producer.
++func (f *aheadFixture) call(t *testing.T) (shedengine.Outcome, shedengine.OutputPointer) {
++	t.Helper()
++	outcome, pointer, err := NewAheadCheck(NameAheadCheck, f.session, f.deps).Call(context.Background())
++	if err != nil {
++		t.Fatalf("Call() error = %v", err)
++	}
++	return outcome, pointer
++}
++
++// record reads the plan-ahead record, failing the test on a read error.
++func (f *aheadFixture) record(t *testing.T) (PlanAheadRecord, bool) {
++	t.Helper()
++	record, found, err := ReadPlanAhead(f.deps.RecordPath, f.deps.RecordLockPath)
++	if err != nil {
++		t.Fatalf("ReadPlanAhead() error = %v", err)
++	}
++	return record, found
++}
++
++// aheadPlan returns the files of a one-card plan, approved or not.
++func aheadPlan(approved bool) map[string][]byte {
++	return plankit.Render(plankit.Plan{Approved: approved, Language: "none", Framing: "Framing.", Cards: []plankit.Card{{
++		Number: 1, Slug: "only", ImpactSummary: "impact", Groups: []plankit.Group{{Label: "Prosa", Targets: []string{"README.md"}}},
++	}}})
++}
++
++// TestAheadCheck_Call covers each way one pass of the check ends.
++// The cases are no record, a wait with no session, a Stuck tip, the unapproved-plan yields and a session's verdict.
++func TestAheadCheck_Call(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("a verdict record is removed with the mark, and every dependency landed leaves no record", func(t *testing.T) {
++		t.Parallel()
++		f := newAheadFixture(t)
++		if err := UpdatePlanAhead(f.deps.RecordPath, f.deps.RecordLockPath, func(PlanAheadRecord, bool) (PlanAheadRecord, error) {
++			return PlanAheadRecord{Verdict: AheadVerdictAhead, Dependencies: []PlanAheadDependency{{Slug: "a"}}}, nil
++		}); err != nil {
++			t.Fatalf("seed the record: %v", err)
++		}
++		f.depends = []AheadDependency{{Slug: "a", Landed: true}}
++
++		outcome, _ := f.call(t)
++
++		if _, found := f.record(t); outcome != shedengine.Done || found {
++			t.Errorf("Call() = %v with a record found %v; want Done and no record", outcome, found)
++		}
++		if !reflect.DeepEqual(f.marks, [][]string{nil}) || f.session.calls != 0 || len(f.reads) != 0 {
++			t.Errorf("marks %v, session calls %d, reads %v; want the mark cleared once, no session and no snapshot", f.marks, f.session.calls, f.reads)
++		}
++	})
++
++	t.Run("a failed clear of the mark keeps the verdict record for the next call", func(t *testing.T) {
++		t.Parallel()
++		f := newAheadFixture(t)
++		if err := UpdatePlanAhead(f.deps.RecordPath, f.deps.RecordLockPath, func(PlanAheadRecord, bool) (PlanAheadRecord, error) {
++			return PlanAheadRecord{Verdict: AheadVerdictAhead, Dependencies: []PlanAheadDependency{{Slug: "a"}}}, nil
++		}); err != nil {
++			t.Fatalf("seed the record: %v", err)
++		}
++		f.depends = []AheadDependency{{Slug: "a", Landed: true}}
++		clearMark := f.deps.SetAheadOf
++		failed := false
++		f.deps.SetAheadOf = func(slugs []string) error {
++			if !failed {
++				failed = true
++				return errors.New("origin unreachable")
++			}
++			return clearMark(slugs)
++		}
++
++		_, _, err := NewAheadCheck(NameAheadCheck, f.session, f.deps).Call(context.Background())
++
++		if record, _ := f.record(t); err == nil || record.Verdict != AheadVerdictAhead {
++			t.Fatalf("Call() error = %v with the record %+v; want an error and the verdict kept", err, record)
++		}
++		outcome, _ := f.call(t)
++		if _, found := f.record(t); outcome != shedengine.Done || found || !reflect.DeepEqual(f.marks, [][]string{nil}) {
++			t.Errorf("next Call() = %v, record found %v, marks %v; want Done, no record and the mark cleared", outcome, found, f.marks)
++		}
++	})
++
++	t.Run("a snapshot plan that does not parse yields, then waits naming the parse error", func(t *testing.T) {
++		t.Parallel()
++		f := newAheadFixture(t)
++		f.depends = []AheadDependency{{Slug: "a", Planned: true}}
++		plan := aheadPlan(true)
++		delete(plan, "01-only.md")
++		f.snapshots["a"] = AheadSnapshot{Tip: "tip-a", Plan: plan}
++
++		if outcome, _ := f.call(t); outcome != shedengine.Yield {
++			t.Fatalf("first Call() = %v; want Yield", outcome)
++		}
++		f.now = aheadStart.Add(time.Hour)
++		outcome, _ := f.call(t)
++
++		record, _ := f.record(t)
++		if outcome != shedengine.Done || record.Verdict != AheadVerdictWait || len(record.Dependencies) != 1 {
++			t.Fatalf("Call() past the wait = %v, record %+v; want Done with the verdict wait over a", outcome, record)
++		}
++		reason := record.Dependencies[0].Reason
++		if !strings.HasPrefix(reason, "snapshot plan does not parse: ") || !strings.Contains(reason, "01-only.md") {
++			t.Errorf("reason = %q; want the parse error naming the missing card file", reason)
++		}
++	})
++
++	t.Run("a dependency that no longer counts as planned waits with no session", func(t *testing.T) {
++		t.Parallel()
++		f := newAheadFixture(t)
++		f.depends = []AheadDependency{{Slug: "a", Planned: true}, {Slug: "b"}, {Slug: "c", Landed: true}}
++
++		outcome, _ := f.call(t)
++
++		record, _ := f.record(t)
++		want := []PlanAheadDependency{{Slug: "a", Reason: aheadReasonNotJudged}, {Slug: "b", Reason: AheadReasonNotPlanned}}
++		if outcome != shedengine.Done || record.Verdict != AheadVerdictWait || !reflect.DeepEqual(record.Dependencies, want) {
++			t.Errorf("Call() = %v, record %+v; want Done with the verdict wait over %+v", outcome, record, want)
++		}
++		if !reflect.DeepEqual(f.marks, [][]string{{"a", "b"}}) || f.session.calls != 0 || len(f.reads) != 0 {
++			t.Errorf("marks %v, session calls %d, reads %v; want the mark on a and b, no session and no snapshot", f.marks, f.session.calls, f.reads)
++		}
++	})
++
++	t.Run("an unreadable records branch tip is Stuck naming the pull and the resume", func(t *testing.T) {
++		t.Parallel()
++		f := newAheadFixture(t)
++		f.depends = []AheadDependency{{Slug: "a", Planned: true}}
++
++		outcome, pointer := f.call(t)
++
++		for _, want := range []string{`"a"`, `way forward: run "lym fabric pull" in the hub's prime worktree, then "lym loom resume"`} {
++			if outcome != shedengine.Stuck || !strings.Contains(pointer.Reason, want) {
++				t.Errorf("Call() = %v, %q; want Stuck with a reason holding %q", outcome, pointer.Reason, want)
++			}
++		}
++		if f.session.calls != 0 || len(f.marks) != 0 {
++			t.Errorf("session calls %d, marks %v; want neither", f.session.calls, f.marks)
++		}
++	})
++
++	t.Run("an unapproved snapshot plan yields until the wait passes, then waits", func(t *testing.T) {
++		t.Parallel()
++		f := newAheadFixture(t)
++		f.depends = []AheadDependency{{Slug: "a", Planned: true}, {Slug: "b", Planned: true}}
++		f.snapshots["a"] = AheadSnapshot{Tip: "tip-a", Record: []byte("# a\n"), Plan: aheadPlan(false)}
++		f.snapshots["b"] = AheadSnapshot{Tip: "tip-b", Record: []byte("# b\n"), Plan: aheadPlan(true)}
++
++		if outcome, _ := f.call(t); outcome != shedengine.Yield {
++			t.Fatalf("first Call() = %v; want Yield", outcome)
++		}
++		f.now = aheadStart.Add(59 * time.Minute)
++		if outcome, _ := f.call(t); outcome != shedengine.Yield {
++			t.Fatalf("Call() before the wait passed = %v; want Yield", outcome)
++		}
++		record, _ := f.record(t)
++		if !record.FirstYield.Equal(aheadStart) || record.Verdict != "" || len(f.marks) != 0 {
++			t.Errorf("record after the yields = %+v, marks %v; want only the first yield's time and no mark", record, f.marks)
++		}
++
++		f.now = aheadStart.Add(time.Hour)
++		outcome, _ := f.call(t)
++
++		record, _ = f.record(t)
++		want := []PlanAheadDependency{{Slug: "a", SourceTip: "tip-a", Reason: AheadReasonNotApproved}, {Slug: "b", SourceTip: "tip-b", Reason: aheadReasonNotJudged}}
++		if outcome != shedengine.Done || record.Verdict != AheadVerdictWait || !reflect.DeepEqual(record.Dependencies, want) {
++			t.Errorf("Call() past the wait = %v, record %+v; want Done with the verdict wait over %+v", outcome, record, want)
++		}
++		if f.session.calls != 0 || !reflect.DeepEqual(f.marks, [][]string{{"a", "b"}}) {
++			t.Errorf("session calls %d, marks %v; want no session and the mark on a and b", f.session.calls, f.marks)
++		}
++	})
++
++	t.Run("approved snapshots go to the session, whose verdict is recorded with the tips", func(t *testing.T) {
++		t.Parallel()
++		f := newAheadFixture(t)
++		f.depends = []AheadDependency{{Slug: "a", Planned: true}}
++		f.snapshots["a"] = AheadSnapshot{Tip: "tip-a", Record: []byte("# a\n"), Plan: aheadPlan(true)}
++		f.session.verdict = "verdict: ahead\nreasons:\n  a: its record settles every part this task builds on\n"
++
++		outcome, pointer := f.call(t)
++
++		record, _ := f.record(t)
++		want := []PlanAheadDependency{{Slug: "a", SourceTip: "tip-a", Reason: "its record settles every part this task builds on"}}
++		if outcome != shedengine.Done || pointer.Path != f.deps.RecordPath || record.Verdict != AheadVerdictAhead || !reflect.DeepEqual(record.Dependencies, want) {
++			t.Errorf("Call() = %v, %q, record %+v; want Done at the record with the verdict ahead over %+v", outcome, pointer.Path, record, want)
++		}
++		snapshot := loomengine.AheadSnapshotDir(f.deps.SnapshotsDir, "a")
++		if data, err := os.ReadFile(loomengine.AheadSnapshotRecord(snapshot)); err != nil || string(data) != "# a\n" {
++			t.Errorf("snapshot record = %q, %v; want the dependency's record", data, err)
++		}
++		if _, err := os.Stat(filepath.Join(loomengine.AheadSnapshotPlanDir(snapshot), "00-overview.md")); err != nil {
++			t.Errorf("snapshot plan overview: %v; want it written", err)
++		}
++		if f.session.calls != 1 || !reflect.DeepEqual(f.marks, [][]string{{"a"}}) {
++			t.Errorf("session calls %d, marks %v; want one session and the mark on a", f.session.calls, f.marks)
++		}
++	})
++
++	t.Run("a session that is not Done passes its outcome through and records nothing", func(t *testing.T) {
++		t.Parallel()
++		f := newAheadFixture(t)
++		f.depends = []AheadDependency{{Slug: "a", Planned: true}}
++		f.snapshots["a"] = AheadSnapshot{Tip: "tip-a", Plan: aheadPlan(true)}
++		f.session.outcome = shedengine.Stuck
++
++		outcome, _ := f.call(t)
++
++		if _, found := f.record(t); outcome != shedengine.Stuck || found || len(f.marks) != 0 {
++			t.Errorf("Call() = %v with a record found %v and marks %v; want Stuck, no record and no mark", outcome, found, f.marks)
++		}
++	})
++}
++
++// TestUpdatePlanAhead_KeepsAnUnknownKey pins that a record rewrite keeps a key its type does not declare.
++func TestUpdatePlanAhead_KeepsAnUnknownKey(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	f := newAheadFixture(t)
++	if err := os.MkdirAll(filepath.Dir(f.deps.RecordPath), 0o755); err != nil {
++		t.Fatalf("MkdirAll: %v", err)
++	}
++	if err := os.WriteFile(f.deps.RecordPath, []byte(`{"first_yield":"2026-11-30T08:00:00Z","later_mark":{"by":"a newer binary"}}`), 0o644); err != nil {
++		t.Fatalf("seed the record: %v", err)
++	}
++
++	err := UpdatePlanAhead(f.deps.RecordPath, f.deps.RecordLockPath, func(record PlanAheadRecord, _ bool) (PlanAheadRecord, error) {
++		record.Verdict = AheadVerdictWait
++		return record, nil
++	})
++	if err != nil {
++		t.Fatalf("UpdatePlanAhead() error = %v", err)
++	}
++
++	data, err := os.ReadFile(f.deps.RecordPath)
++	if err != nil {
++		t.Fatalf("read the record: %v", err)
++	}
++	var raw map[string]any
++	if err := json.Unmarshal(data, &raw); err != nil {
++		t.Fatalf("decode the record: %v", err)
++	}
++	if raw["verdict"] != AheadVerdictWait || raw["first_yield"] != "2026-11-30T08:00:00Z" || !reflect.DeepEqual(raw["later_mark"], map[string]any{"by": "a newer binary"}) {
++		t.Errorf("record after the rewrite = %s; want the verdict set and first_yield and later_mark kept", data)
++	}
++}
++
++// TestNewAheadVerdictGate pins that the check session's gate passes only on a valid verdict file.
++// A valid file parses against the snapshots.
++func TestNewAheadVerdictGate(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, tt := range []struct {
++		name         string
++		verdict      string
++		wantPassed   bool
++		wantFindings []string
++	}{
++		{name: "no verdict file", wantFindings: []string{"no verdict file is written", "way forward"}},
++		{name: "an invalid verdict file", verdict: "verdict: ahead\nreasons: {a: x}\n", wantFindings: []string{`dependency "b" has no reason`}},
++		{name: "a valid verdict file", verdict: "verdict: ahead\nreasons: {a: x, b: y}\n", wantPassed: true},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			snapshots := filepath.Join(root, "ahead")
++			for _, slug := range []string{"a", "b"} {
++				if err := os.MkdirAll(filepath.Join(snapshots, slug), 0o755); err != nil {
++					t.Fatalf("MkdirAll: %v", err)
++				}
++			}
++			verdictPath := filepath.Join(root, "ahead-verdict.yaml")
++			if tt.verdict != "" {
++				if err := os.WriteFile(verdictPath, []byte(tt.verdict), 0o644); err != nil {
++					t.Fatalf("write the verdict file: %v", err)
++				}
++			}
++
++			got, err := NewAheadVerdictGate(verdictPath, snapshots)()
++
++			if err != nil || got.Passed != tt.wantPassed {
++				t.Fatalf("gate() = %+v, %v; want Passed %v", got, err, tt.wantPassed)
++			}
++			for _, want := range tt.wantFindings {
++				if !strings.Contains(got.Findings, want) {
++					t.Errorf("gate() findings = %q; want them to hold %q", got.Findings, want)
++				}
++			}
++		})
++	}
++}
++
++// TestParseAheadVerdict covers the verdict file's accepted shape and each refusal.
++func TestParseAheadVerdict(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	slugs := []string{"a", "b"}
++	for _, tt := range []struct {
++		name    string
++		data    string
++		want    AheadVerdict
++		wantErr []string
++	}{
++		{name: "a reason per dependency", data: "verdict: wait\nreasons:\n  a: open part\n  b: settled\n", want: AheadVerdict{Verdict: AheadVerdictWait, Reasons: map[string]string{"a": "open part", "b": "settled"}}},
++		{name: "an unknown verdict", data: "verdict: maybe\nreasons: {a: x, b: y}\n", wantErr: []string{`verdict is "maybe"`, "way forward"}},
++		{name: "a dependency with no reason", data: "verdict: ahead\nreasons: {a: x, b: \" \"}\n", wantErr: []string{`dependency "b" has no reason`}},
++		{name: "a reason for a dependency with no snapshot", data: "verdict: ahead\nreasons: {a: x, b: y, c: z}\n", wantErr: []string{`dependency "c" has no snapshot`}},
++		{name: "an unknown key", data: "verdict: ahead\nreasons: {a: x, b: y}\nconfidence: high\n", wantErr: []string{"does not parse", "the keys verdict and reasons only"}},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := ParseAheadVerdict([]byte(tt.data), slugs)
++			if len(tt.wantErr) == 0 {
++				if err != nil || !reflect.DeepEqual(got, tt.want) {
++					t.Errorf("ParseAheadVerdict() = %+v, %v; want %+v", got, err, tt.want)
++				}
++				return
++			}
++			for _, want := range tt.wantErr {
++				if err == nil || !strings.Contains(err.Error(), want) {
++					t.Errorf("ParseAheadVerdict() error = %v; want it to hold %q", err, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 4b846fd5f..b5f2298f1 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -128,6 +128,21 @@
+ // A missing record with no stored record is Stuck with nothing written.
+ // Its way forward depends on whether the recipe holds a Discussion row.
+ //
++// The Ahead-Check row's producer (NewAheadCheck) runs before any plan is written.
++// It decides whether a run plans ahead of its unlanded dependencies or waits for them.
++// Its record is PlanAheadRecord, read and rewritten only through ReadPlanAhead and UpdatePlanAhead,
++// so a key it does not declare survives a rewrite.
++// On entry a record holding a verdict is removed with the snapshots and the verdict file,
++// and the board's mark is cleared.
++// A record holding only the first yield's time is a re-call after a yield and is kept.
++// A dependency that no longer counts as planned gives the verdict wait with no session.
++// Each other unlanded dependency's decision record and plan are snapshotted from its records branch.
++// A tip that cannot be read is Stuck, and its way forward is a pull from the hub's prime worktree, then a resume.
++// An unapproved snapshot plan yields until the snapshot wait has passed since the first yield.
++// It then gives the verdict wait.
++// Otherwise one check session judges the snapshots and writes the verdict file, which ParseAheadVerdict reads strictly.
++// Every verdict sets the board's mark to the unlanded dependencies.
++//
+ // A raddle run's state is RaddleState, the run's `state.json`.
+ // It is read and updated through internal/state under one lock, so a key it does not declare survives a rewrite.
+ // CheckRaddleProposal is the one D6 check of a proposal on disk, and RecheckRaddleBoard is the one D8 re-check.
+diff --git a/internal/loomshed/interruptpolicy.go b/internal/loomshed/interruptpolicy.go
+index c4d02ef93..e13509d2b 100644
+--- a/internal/loomshed/interruptpolicy.go
++++ b/internal/loomshed/interruptpolicy.go
+@@ -61,6 +61,9 @@ var InterruptPolicies = map[string]string{
+ 	NameRecordWrite: shedverbs.InterruptPolicyReinvoke,
+ 	NameRecordSeed:  shedverbs.InterruptPolicyReinvoke,
+ 
++	// Ahead-Check takes its snapshots afresh on every call and probes for a live check session before it spawns one.
++	NameAheadCheck: shedverbs.InterruptPolicyReinvoke,
++
+ 	// Agent-spawning Drift rows probe for a live chair and reattach to it; Drift-Await and Drift-Recheck spawn nothing.
+ 	NameDriftBaseline: shedverbs.InterruptPolicyReinvoke,
+ 	NameDriftAwait:    shedverbs.InterruptPolicyReinvoke,
+diff --git a/internal/loomshed/loomshed.go b/internal/loomshed/loomshed.go
+index 699ad6234..9487b5c53 100644
+--- a/internal/loomshed/loomshed.go
++++ b/internal/loomshed/loomshed.go
+@@ -31,6 +31,7 @@ const (
+ 	NameSamplerSession    = "Sampler-Session"
+ 	NameRecordWrite       = "Record-Write"
+ 	NameRecordSeed        = "Record-Seed"
++	NameAheadCheck        = "Ahead-Check"
+ 	NameFinalize          = "Finalize"
+ 	NameFrictionReflect   = "Friction-Reflect"
+ 
+diff --git a/internal/reportengine/timingspans.go b/internal/reportengine/timingspans.go
+index fa7299ab5..fc61853a7 100644
+--- a/internal/reportengine/timingspans.go
++++ b/internal/reportengine/timingspans.go
+@@ -63,6 +63,7 @@ func loomPhases() map[string]string {
+ 		loomshed.NamePreflight:       PhaseSetup,
+ 		loomshed.NameJacquard:        PhaseSetup,
+ 		loomshed.NameRecordSeed:      PhaseSetup,
++		loomshed.NameAheadCheck:      PhasePlan,
+ 		loomshed.NameDescribe:        PhaseWebster,
+ 		loomshed.NameDriftBaseline:   PhasePlan,
+ 		loomshed.NamePartsWrite:      PhasePlan,
+diff --git a/internal/shedbuild/build_engines_test.go b/internal/shedbuild/build_engines_test.go
+index 0a1ff4be3..a7f4f2f5f 100644
+--- a/internal/shedbuild/build_engines_test.go
++++ b/internal/shedbuild/build_engines_test.go
+@@ -25,6 +25,11 @@ import (
+ // the lead's includes seat-directive-chair.
+ func engineMinimalConfig(advisorStencilName, leadStencilName, rubricStencilName string) map[string]map[string]any {
+ 	return map[string]map[string]any{
++		"AheadCheck": {
++			"model_setting":          "tapestry.plan_ahead.check_model",
++			"fallback_model_setting": "tapestry.plan.reviewer_model",
++			"snapshot_wait_setting":  "tapestry.plan_ahead.snapshot_wait_min",
++		},
+ 		"Bouncer": {
+ 			"run_subdir":     "review-segment",
+ 			"artifact_paths": []string{"out/artifact.md"},
+diff --git a/internal/shedrecipe/conformance_test.go b/internal/shedrecipe/conformance_test.go
+index 63d1a71d3..265f7d54a 100644
+--- a/internal/shedrecipe/conformance_test.go
++++ b/internal/shedrecipe/conformance_test.go
+@@ -31,6 +31,7 @@ func minimalEntries() map[string]minimalEntry {
+ 		"SamplerSession":  {newTestEnv, emptyConfig},
+ 		"RecordWrite":     {newTestEnv, emptyConfig},
+ 		"RecordSeed":      {newTestEnv, emptyConfig},
++		"AheadCheck":      {aheadCheckTestEnv, func(*testing.T, Env) Config { return aheadCheckTestConfig() }},
+ 		"RaddleWrite":     {newTestEnv, func(*testing.T, Env) Config { return gatesCfg("raddle", 3) }},
+ 		"RaddleFile":      {newTestEnv, emptyConfig},
+ 		"Finalize":        {withLanding, emptyConfig},
+diff --git a/internal/shedrecipe/doc.go b/internal/shedrecipe/doc.go
+index 4a21941c5..978e62658 100644
+--- a/internal/shedrecipe/doc.go
++++ b/internal/shedrecipe/doc.go
+@@ -51,6 +51,13 @@
+ // Only rows of the recipes embedded in the binary name settings,
+ // so a key that a local layer cannot override is never read from one.
+ //
++// # The Ahead-Check row
++//
++// The AheadCheck entry's three "_setting" keys are checked when the row is built and read at every call,
++// so a setting changed while the row yields on an unapproved snapshot plan counts at its next pass.
++// They name the check session's model-spec, the setting whose value or first entry serves when it is empty,
++// and the snapshot wait in minutes, which is refused below 1.
++//
+ // # The Drift rows
+ //
+ // The DriftBaseline, DriftAwait, DriftExpect and DriftVerify entries build regression rows over Env.Drift.
+diff --git a/internal/shedrecipe/entries_aheadcheck.go b/internal/shedrecipe/entries_aheadcheck.go
+new file mode 100644
+index 000000000..a5c1bda4a
+--- /dev/null
++++ b/internal/shedrecipe/entries_aheadcheck.go
+@@ -0,0 +1,217 @@
++// entries_aheadcheck.go implements aheadCheckEntry, the Constructor for the "AheadCheck" registry row,
++// and the seat table of the row's check session, built from the settings the row names.
++
++package shedrecipe
++
++import (
++	"fmt"
++	"math"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/modelspec"
++	"github.com/Knatte18/loomyard/internal/seatengine"
++	"github.com/Knatte18/loomyard/internal/segmentcolor"
++	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// The Config keys of the AheadCheck row, each naming the module.key setting it reads at call time.
++const (
++	// aheadModelSettingKey names the check session's model-spec setting.
++	aheadModelSettingKey = "model_setting"
++	// aheadFallbackModelSettingKey names the setting whose value, or its first entry, serves when the model setting is empty.
++	aheadFallbackModelSettingKey = "fallback_model_setting"
++	// aheadWaitSettingKey names the setting holding the snapshot wait in minutes.
++	aheadWaitSettingKey = "snapshot_wait_setting"
++)
++
++// aheadCheckStencil is the stencil that opens the check session.
++const aheadCheckStencil = "loom-template-ahead-check"
++
++// aheadCheckRole is the strand role of the check session.
++const aheadCheckRole = "ahead-check"
++
++// aheadCheckTimeout bounds the check session's run: it reads documents and writes one short file.
++const aheadCheckTimeout = 30 * time.Minute
++
++// aheadVerdictAttempts is the verdict gate's re-prompt budget.
++const aheadVerdictAttempts = 3
++
++// aheadCheckEntry is the Constructor for the "AheadCheck" registry row.
++// Its three Config keys each name a module.key setting, read at every call:
++// the check session's model-spec, the setting that serves when it is empty, and the snapshot wait in minutes.
++// The record, its lock, the snapshots directory, the verdict file and Env.DecisionRecordPath must be absolute;
++// the Dependencies, Snapshot and SetAheadOf seams of Env.AheadCheck and Env.Seats must be non-nil.
++// It returns loomshed.NewAheadCheck over a MultiLLM producer whose one seat opens the loom-template-ahead-check stencil.
++func aheadCheckEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
++	const entry = "AheadCheck"
++	if err := configRejectUnknown(cfg, aheadModelSettingKey, aheadFallbackModelSettingKey, aheadWaitSettingKey); err != nil {
++		return nil, err
++	}
++	for _, key := range []string{aheadModelSettingKey, aheadFallbackModelSettingKey, aheadWaitSettingKey} {
++		_, named, err := settingRef(entry, row, cfg, key, env)
++		if err != nil {
++			return nil, err
++		}
++		if !named {
++			return nil, fmt.Errorf("shedrecipe: %s: row %q: config key %q names no setting; way forward: set %s to a module.key setting reference in the recipe", entry, row.Name, key, key)
++		}
++	}
++	deps := env.AheadCheck
++	for _, path := range []struct{ field, value string }{
++		{"AheadCheck.RecordPath", deps.RecordPath},
++		{"AheadCheck.RecordLockPath", deps.RecordLockPath},
++		{"AheadCheck.SnapshotsDir", deps.SnapshotsDir},
++		{"AheadCheck.VerdictPath", deps.VerdictPath},
++		{"DecisionRecordPath", env.DecisionRecordPath},
++	} {
++		if err := requireAbsRoot(entry, path.field, path.value); err != nil {
++			return nil, err
++		}
++	}
++	for _, seam := range []struct {
++		field string
++		value any
++	}{
++		{"AheadCheck.Dependencies", deps.Dependencies},
++		{"AheadCheck.Snapshot", deps.Snapshot},
++		{"AheadCheck.SetAheadOf", deps.SetAheadOf},
++		{"Seats", env.Seats},
++	} {
++		if err := requireSeam(entry, seam.field, seam.value); err != nil {
++			return nil, err
++		}
++	}
++
++	deps.Now = env.Now
++	deps.SnapshotWait = func() (time.Duration, error) { return aheadSnapshotWait(entry, row, cfg, env) }
++	tables := func() (seatengine.Table, error) {
++		spec, ref, err := aheadCheckModel(entry, row, cfg, env)
++		if err != nil {
++			return seatengine.Table{}, err
++		}
++		parsed, err := modelspec.Parse(spec)
++		if err != nil {
++			return seatengine.Table{}, fmt.Errorf("shedrecipe: %s: row %q: setting %s: %w", entry, row.Name, configengine.KeyName(ref.Module, ref.Key), err)
++		}
++		resolved, err := env.Models.Resolve(parsed)
++		if err != nil {
++			return seatengine.Table{}, fmt.Errorf("shedrecipe: %s: row %q: setting %s: %w", entry, row.Name, configengine.KeyName(ref.Module, ref.Key), err)
++		}
++		return AheadCheckTable(env.DecisionRecordPath, deps.SnapshotsDir, deps.VerdictPath,
++			shuttleengine.NewModelChoice(resolved), shuttleengine.ModelKey{Module: ref.Module, Key: ref.Key}), nil
++	}
++	session := shedadapters.NewMultiLLMProducerSourced(row.Name, tables, env.Seats, env.Now, nil).KeepGateFindings(env.gateFindingsPath(row.Name))
++	return loomshed.NewAheadCheck(row.Name, session, deps), nil
++}
++
++// AheadCheckTable builds the seat table of the plan-ahead check session.
++// Its one seat is a non-interactive lead whose only output is the verdict file.
++// Its gate holds the handoff until the verdict parses against the snapshots under snapshotsDir.
++func AheadCheckTable(recordPath, snapshotsDir, verdictPath string, model shuttleengine.ModelChoice, modelKey shuttleengine.ModelKey) seatengine.Table {
++	sampleDir := loomengine.AheadSnapshotDir(snapshotsDir, "<slug>")
++	return seatengine.Table{
++		RolePrefix: aheadCheckRole,
++		Segment:    segmentcolor.Plan,
++		Timeout:    aheadCheckTimeout,
++		Gate: shuttleengine.GateSpec{{
++			Name:     "verdict",
++			Gate:     loomshed.NewAheadVerdictGate(verdictPath, snapshotsDir),
++			Attempts: aheadVerdictAttempts,
++		}},
++		Values: map[string]string{
++			"record_path":     recordPath,
++			"snapshots_dir":   snapshotsDir,
++			"snapshot_record": loomengine.AheadSnapshotRecord(sampleDir),
++			"snapshot_plan":   loomengine.AheadSnapshotPlanDir(sampleDir),
++			"verdict_path":    verdictPath,
++			"verdict_ahead":   loomshed.AheadVerdictAhead,
++			"verdict_wait":    loomshed.AheadVerdictWait,
++		},
++		Seats: []seatengine.Seat{{
++			Stencil:     aheadCheckStencil,
++			ConfigRole:  agentconfig.RoleAheadCheck,
++			ModelChoice: model,
++			ModelKey:    modelKey,
++			Inputs:      []string{recordPath, snapshotsDir},
++			Outputs:     []string{verdictPath},
++		}},
++	}
++}
++
++// aheadCheckModel returns the check session's model-spec and the setting it came from.
++// It is the model setting's value when that is a non-empty string.
++// Otherwise it is the fallback setting's value, or that value's first entry when it is a list.
++// A fallback with no model-spec, and a value of any other shape, is refused naming the setting in full.
++func aheadCheckModel(entry string, row RowIdentity, cfg Config, env Env) (string, settingReference, error) {
++	value, ref, _, err := readSetting(entry, row, cfg, aheadModelSettingKey, env)
++	if err != nil {
++		return "", settingReference{}, err
++	}
++	switch spec := value.(type) {
++	case nil:
++	case string:
++		if spec != "" {
++			return spec, ref, nil
++		}
++	default:
++		return "", settingReference{}, fmt.Errorf("shedrecipe: %s: row %q: setting %s holds a %T, want a model-spec; way forward: set it to a model-spec, or \"\" to take %s",
++			entry, row.Name, configengine.KeyName(ref.Module, ref.Key), value, aheadFallbackName(entry, row, cfg, env))
++	}
++
++	fallback, fallbackRef, _, err := readSetting(entry, row, cfg, aheadFallbackModelSettingKey, env)
++	if err != nil {
++		return "", settingReference{}, err
++	}
++	var first any = fallback
++	if list, ok := fallback.([]any); ok && len(list) > 0 {
++		first = list[0]
++	}
++	if spec, ok := first.(string); ok && spec != "" {
++		return spec, fallbackRef, nil
++	}
++	return "", settingReference{}, fmt.Errorf("shedrecipe: %s: row %q: setting %s is empty and %s holds no model-spec to take; way forward: set either to a model-spec",
++		entry, row.Name, configengine.KeyName(ref.Module, ref.Key), configengine.KeyName(fallbackRef.Module, fallbackRef.Key))
++}
++
++// aheadFallbackName returns the full name of the fallback model setting, or the Config key when it cannot be read.
++func aheadFallbackName(entry string, row RowIdentity, cfg Config, env Env) string {
++	ref, named, err := settingRef(entry, row, cfg, aheadFallbackModelSettingKey, env)
++	if err != nil || !named {
++		return aheadFallbackModelSettingKey
++	}
++	return configengine.KeyName(ref.Module, ref.Key)
++}
++
++// aheadSnapshotWait returns the snapshot wait the wait setting holds in minutes.
++// A value that is not a whole number, or one below 1, is refused naming the setting in full and the command that sets it.
++func aheadSnapshotWait(entry string, row RowIdentity, cfg Config, env Env) (time.Duration, error) {
++	value, ref, _, err := readSetting(entry, row, cfg, aheadWaitSettingKey, env)
++	if err != nil {
++		return 0, err
++	}
++	name := configengine.KeyName(ref.Module, ref.Key)
++	minutes, whole := 0, false
++	switch v := value.(type) {
++	case int:
++		minutes, whole = v, true
++	case int64:
++		minutes, whole = int(v), true
++	case float64:
++		minutes, whole = int(v), v == math.Trunc(v)
++	}
++	if !whole {
++		return 0, fmt.Errorf("shedrecipe: %s: row %q: setting %s holds %v, want a whole number of minutes; way forward: run \"lym config %s --set %s=<minutes>\" with 1 or more",
++			entry, row.Name, name, value, ref.Module, ref.Key)
++	}
++	if minutes < 1 {
++		return 0, fmt.Errorf("shedrecipe: %s: row %q: setting %s holds %d, below 1; way forward: run \"lym config %s --set %s=<minutes>\" with 1 or more",
++			entry, row.Name, name, minutes, ref.Module, ref.Key)
++	}
++	return time.Duration(minutes) * time.Minute, nil
++}
+diff --git a/internal/shedrecipe/entries_aheadcheck_test.go b/internal/shedrecipe/entries_aheadcheck_test.go
+new file mode 100644
+index 000000000..8af974388
+--- /dev/null
++++ b/internal/shedrecipe/entries_aheadcheck_test.go
+@@ -0,0 +1,155 @@
++// entries_aheadcheck_test.go covers how aheadCheckEntry validates its Config keys and Env.AheadCheck when built.
++// It also covers the model-spec and snapshot wait read from the settings the Config names.
++
++package shedrecipe
++
++import (
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// aheadCheckTestSettings are the setting values the AheadCheck tests answer by default.
++func aheadCheckTestSettings() map[string]any {
++	return map[string]any{
++		"tapestry.plan_ahead.check_model":       "",
++		"tapestry.plan.reviewer_model":          []any{"opus[medium]", "sonnet[high]"},
++		"tapestry.plan_ahead.snapshot_wait_min": 60,
++	}
++}
++
++// aheadCheckTestConfig is the AheadCheck row's Config as the jacquard recipe writes it.
++func aheadCheckTestConfig() Config {
++	return Config{
++		aheadModelSettingKey:         "tapestry.plan_ahead.check_model",
++		aheadFallbackModelSettingKey: "tapestry.plan.reviewer_model",
++		aheadWaitSettingKey:          "tapestry.plan_ahead.snapshot_wait_min",
++	}
++}
++
++// aheadCheckTestEnv returns a filled Env whose setting lookup answers aheadCheckTestSettings.
++func aheadCheckTestEnv(t *testing.T) Env {
++	t.Helper()
++	env := newTestEnv(t)
++	env.Setting = fakeSetting(aheadCheckTestSettings())
++	return env
++}
++
++// TestAheadCheckEntry covers the refusal of each relative path, nil seam and Config key that names no setting,
++// and the build over a filled Env.
++func TestAheadCheckEntry(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	for _, tt := range []struct {
++		name string
++		want string
++		edit func(*Env, Config)
++	}{
++		{"RelativeRecordPath", "AheadCheck.RecordPath", func(e *Env, _ Config) { e.AheadCheck.RecordPath = "plan-ahead.json" }},
++		{"RelativeRecordLockPath", "AheadCheck.RecordLockPath", func(e *Env, _ Config) { e.AheadCheck.RecordLockPath = "plan-ahead.json.lock" }},
++		{"RelativeSnapshotsDir", "AheadCheck.SnapshotsDir", func(e *Env, _ Config) { e.AheadCheck.SnapshotsDir = "ahead" }},
++		{"RelativeVerdictPath", "AheadCheck.VerdictPath", func(e *Env, _ Config) { e.AheadCheck.VerdictPath = "ahead-verdict.yaml" }},
++		{"EmptyDecisionRecordPath", "DecisionRecordPath", func(e *Env, _ Config) { e.DecisionRecordPath = "" }},
++		{"NilDependencies", "AheadCheck.Dependencies", func(e *Env, _ Config) { e.AheadCheck.Dependencies = nil }},
++		{"NilSnapshot", "AheadCheck.Snapshot", func(e *Env, _ Config) { e.AheadCheck.Snapshot = nil }},
++		{"NilSetAheadOf", "AheadCheck.SetAheadOf", func(e *Env, _ Config) { e.AheadCheck.SetAheadOf = nil }},
++		{"NilSeats", "Seats", func(e *Env, _ Config) { e.Seats = nil }},
++		{"NoWaitSetting", "way forward: set snapshot_wait_setting", func(_ *Env, c Config) { delete(c, aheadWaitSettingKey) }},
++		{"UnknownKey", "extra", func(_ *Env, c Config) { c["extra"] = "x" }},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			env, cfg := aheadCheckTestEnv(t), aheadCheckTestConfig()
++			tt.edit(&env, cfg)
++			_, err := aheadCheckEntry(RowIdentity{Name: "Ahead-Check"}, cfg, env)
++			assertErrContains(t, err, tt.want)
++		})
++	}
++
++	t.Run("BuildsWithAFilledEnv", func(t *testing.T) {
++		t.Parallel()
++		producer, err := aheadCheckEntry(RowIdentity{Name: "Ahead-Check"}, aheadCheckTestConfig(), aheadCheckTestEnv(t))
++		if err != nil || producer == nil {
++			t.Fatalf("aheadCheckEntry() = %v, %v; want a producer and nil", producer, err)
++		}
++	})
++}
++
++// TestAheadCheckSettings covers the model-spec and the snapshot wait the row reads at call time.
++// It covers their defaults and every refusal, each naming the setting in full.
++func TestAheadCheckSettings(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	row := RowIdentity{Name: "Ahead-Check"}
++
++	for _, tt := range []struct {
++		name     string
++		settings map[string]any
++		want     string
++		wantKey  string
++		wantErr  []string
++	}{
++		{name: "a set check model", settings: map[string]any{"tapestry.plan_ahead.check_model": "haiku[low]"}, want: "haiku[low]", wantKey: "plan_ahead.check_model"},
++		{name: "an empty check model takes the first reviewer model", want: "opus[medium]", wantKey: "plan.reviewer_model"},
++		{name: "an empty check model takes a one-model reviewer setting", settings: map[string]any{"tapestry.plan.reviewer_model": "sonnet[high]"}, want: "sonnet[high]", wantKey: "plan.reviewer_model"},
++		{name: "both empty", settings: map[string]any{"tapestry.plan.reviewer_model": ""}, wantErr: []string{"tapestry.plan_ahead.check_model is empty and tapestry.plan.reviewer_model holds no model-spec", "way forward"}},
++		{name: "a check model of another shape", settings: map[string]any{"tapestry.plan_ahead.check_model": 3}, wantErr: []string{"tapestry.plan_ahead.check_model holds a int", "or \"\" to take tapestry.plan.reviewer_model"}},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			env := aheadCheckTestEnv(t)
++			settings := aheadCheckTestSettings()
++			for key, value := range tt.settings {
++				settings[key] = value
++			}
++			env.Setting = fakeSetting(settings)
++			got, ref, err := aheadCheckModel("AheadCheck", row, aheadCheckTestConfig(), env)
++			if len(tt.wantErr) == 0 {
++				if err != nil || got != tt.want || ref.Key != tt.wantKey {
++					t.Errorf("aheadCheckModel() = %q from %q, %v; want %q from %q", got, ref.Key, err, tt.want, tt.wantKey)
++				}
++				return
++			}
++			for _, want := range tt.wantErr {
++				if err == nil || !strings.Contains(err.Error(), want) {
++					t.Errorf("aheadCheckModel() error = %v; want it to hold %q", err, want)
++				}
++			}
++		})
++	}
++
++	for _, tt := range []struct {
++		name    string
++		value   any
++		want    time.Duration
++		wantErr []string
++	}{
++		{name: "the default", value: 60, want: time.Hour},
++		{name: "one minute", value: 1, want: time.Minute},
++		{name: "zero", value: 0, wantErr: []string{"tapestry.plan_ahead.snapshot_wait_min holds 0, below 1", `way forward: run "lym config tapestry --set plan_ahead.snapshot_wait_min=<minutes>"`}},
++		{name: "not a number", value: "soon", wantErr: []string{"tapestry.plan_ahead.snapshot_wait_min holds soon, want a whole number of minutes", "way forward"}},
++	} {
++		t.Run("snapshot wait "+tt.name, func(t *testing.T) {
++			t.Parallel()
++			env := aheadCheckTestEnv(t)
++			settings := aheadCheckTestSettings()
++			settings["tapestry.plan_ahead.snapshot_wait_min"] = tt.value
++			env.Setting = fakeSetting(settings)
++			got, err := aheadSnapshotWait("AheadCheck", row, aheadCheckTestConfig(), env)
++			if len(tt.wantErr) == 0 {
++				if err != nil || got != tt.want {
++					t.Errorf("aheadSnapshotWait() = %v, %v; want %v", got, err, tt.want)
++				}
++				return
++			}
++			for _, want := range tt.wantErr {
++				if err == nil || !strings.Contains(err.Error(), want) {
++					t.Errorf("aheadSnapshotWait() error = %v; want it to hold %q", err, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/shedrecipe/fixture_test.go b/internal/shedrecipe/fixture_test.go
+index f6f07c857..15fbaf31e 100644
+--- a/internal/shedrecipe/fixture_test.go
++++ b/internal/shedrecipe/fixture_test.go
+@@ -362,6 +362,15 @@ func newTestEnv(t *testing.T) Env {
+ 			SeedPath:       filepath.Join(dir, "seed.json"),
+ 			ReadSeed:       func() (loomshed.ReseedValues, error) { return loomshed.ReseedValues{}, nil },
+ 		},
++		AheadCheck: loomshed.AheadCheckDeps{
++			RecordPath:     filepath.Join(dir, "plan-ahead.json"),
++			RecordLockPath: filepath.Join(dir, "plan-ahead.json.lock"),
++			SnapshotsDir:   filepath.Join(dir, "ahead"),
++			VerdictPath:    filepath.Join(dir, "ahead-verdict.yaml"),
++			Dependencies:   func() ([]loomshed.AheadDependency, error) { return nil, nil },
++			Snapshot:       func(string) (loomshed.AheadSnapshot, error) { return loomshed.AheadSnapshot{}, nil },
++			SetAheadOf:     func([]string) error { return nil },
++		},
+ 		RaddleWrite: validRaddleWriteEnv(dir),
+ 		RaddleFile:  validRaddleFileDeps(dir),
+ 		Slug:        "test-slug",
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index d28a9935b..32e55b458 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -358,6 +358,9 @@ type Env struct {
+ 	RecordWrite loomshed.RecordWriteDeps
+ 	// RecordSeed is a whole-struct passthrough to loomshed.NewRecordSeed, read by the RecordSeed entry only.
+ 	RecordSeed loomshed.RecordSeedDeps
++	// AheadCheck is a whole-struct passthrough to loomshed.NewAheadCheck, read by the AheadCheck entry only.
++	// The entry fills its SnapshotWait from the row's setting and its Now from Env.Now.
++	AheadCheck loomshed.AheadCheckDeps
+ 	// RaddleWrite is a whole-struct passthrough to the Raddle-Write producer and its gate.
+ 	// Only the RaddleWrite entry reads it.
+ 	RaddleWrite RaddleWriteEnv
+diff --git a/internal/shedrecipe/registry.go b/internal/shedrecipe/registry.go
+index 53732b5d6..6a6d84b31 100644
+--- a/internal/shedrecipe/registry.go
++++ b/internal/shedrecipe/registry.go
+@@ -27,6 +27,7 @@ var registry = map[string]Constructor{
+ 	"SamplerSession":      samplerSessionEntry,
+ 	LoomRecordWriteEngine: recordWriteEntry,
+ 	LoomSeedEngine:        recordSeedEntry,
++	"AheadCheck":          aheadCheckEntry,
+ 	"Finalize":            finalizeEntry,
+ 	"FrictionReflect":     frictionReflectEntry,
+ 	"Implementer":         implementerEntry,
+diff --git a/internal/shedrecipe/registry_test.go b/internal/shedrecipe/registry_test.go
+index 090b29f8c..c2b83c775 100644
+--- a/internal/shedrecipe/registry_test.go
++++ b/internal/shedrecipe/registry_test.go
+@@ -86,6 +86,7 @@ func TestNames(t *testing.T) {
+ 	// The exact-contents pin belongs beside the registry rather than with any one consumer of it.
+ 	t.Run("ShipsExpectedEntries", func(t *testing.T) {
+ 		want := []string{
++			"AheadCheck",
+ 			"BeamAwait",
+ 			"BeamDown",
+ 			"BeamUp",
+diff --git a/internal/shedrecipe/seam_enforcement_test.go b/internal/shedrecipe/seam_enforcement_test.go
+index edc45f06f..7e31b7bb9 100644
+--- a/internal/shedrecipe/seam_enforcement_test.go
++++ b/internal/shedrecipe/seam_enforcement_test.go
+@@ -59,6 +59,8 @@ var shedrecipeAllowedImports = []string{
+ 	// internal/hardenshed is imported for the told Campaign type of Env.Harden and the HardenFix row.
+ 	// It takes absolute paths and resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/hardenshed",
++	// internal/agentconfig is imported for the Role a seat table names; it is a leaf and resolves no geometry.
++	"github.com/Knatte18/loomyard/internal/agentconfig",
+ }
+ 
+ // shedrecipeDeniedLymcwdImport is the exact import path the Shed Recipe Registry Invariant excludes
+diff --git a/internal/shuttleparity/seats.go b/internal/shuttleparity/seats.go
+index 180dc9330..682ad5327 100644
+--- a/internal/shuttleparity/seats.go
++++ b/internal/shuttleparity/seats.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/partsparser"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
++	"github.com/Knatte18/loomyard/internal/shedrecipe"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+@@ -142,6 +143,7 @@ var seatTables = []seatTable{
+ 	{Builder: "internal/loomengine#PartsPlanTable", Holders: []string{"internal/loomengine#PartsPlanTable"}, Build: buildPartsPlan},
+ 	{Builder: "internal/loomengine#DiscussionTable", Holders: []string{"internal/loomengine#DiscussionTable"}, Build: buildDiscussion},
+ 	{Builder: "internal/loomengine#RaddleTable", Holders: []string{"internal/loomengine#RaddleTable"}, Build: buildRaddle},
++	{Builder: "internal/shedrecipe#AheadCheckTable", Holders: []string{"internal/shedrecipe#AheadCheckTable"}, Build: buildAheadCheck},
+ }
+ 
+ // standInPath returns the absolute stand-in path of the file called name under env.Dir.
+@@ -429,6 +431,13 @@ func buildDiscussion(env SeatEnv) ([]seatengine.Table, error) {
+ 	return []seatengine.Table{table}, err
+ }
+ 
++// buildAheadCheck builds the plan-ahead check's table with no model, which each seat spec replaces.
++func buildAheadCheck(env SeatEnv) ([]seatengine.Table, error) {
++	table := shedrecipe.AheadCheckTable(standInPath(env, "decision-record.md"), standInPath(env, "ahead"),
++		standInPath(env, "ahead-verdict.yaml"), shuttleengine.ModelChoice{}, shuttleengine.ModelKey{})
++	return []seatengine.Table{table}, nil
++}
++
+ func buildRaddle(env SeatEnv) ([]seatengine.Table, error) {
+ 	cfg, err := loomConfigOf(env)
+ 	if err != nil {
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 8410f8756..f25350835 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -667,6 +667,17 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 			SeedPath:       filepath.Join(dir, "seed.json"),
+ 			ReadSeed:       func() (loomshed.ReseedValues, error) { return loomshed.ReseedValues{}, nil },
+ 		},
++		AheadCheck: loomshed.AheadCheckDeps{
++			RecordPath:     filepath.Join(dir, "loom", "plan-ahead.json"),
++			RecordLockPath: filepath.Join(dir, "locks", "plan-ahead.json.lock"),
++			SnapshotsDir:   filepath.Join(dir, "loom", "ahead"),
++			VerdictPath:    filepath.Join(dir, "loom", "ahead-verdict.yaml"),
++			Dependencies:   func() ([]loomshed.AheadDependency, error) { return nil, nil },
++			Snapshot:       func(string) (loomshed.AheadSnapshot, error) { return loomshed.AheadSnapshot{}, nil },
++			SetAheadOf:     func([]string) error { return nil },
++			SnapshotWait:   func() (time.Duration, error) { return time.Hour, nil },
++			Now:            time.Now,
++		},
+ 		RaddleWrite: raddleWriteEnv(dir),
+ 		RaddleFile:  raddleFileDeps(dir),
+ 		Harden:      hardenCampaign(dir),
+diff --git a/internal/testkit/envkit/envkit_test.go b/internal/testkit/envkit/envkit_test.go
+index c5971c180..82c544e67 100644
+--- a/internal/testkit/envkit/envkit_test.go
++++ b/internal/testkit/envkit/envkit_test.go
+@@ -38,6 +38,7 @@ import (
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
++//lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+@@ -120,6 +121,7 @@ func TestFullEnv_FillsEverySeam(t *testing.T) {
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
++//lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+@@ -175,6 +177,7 @@ func TestNilSeams_ReportsExactPaths(t *testing.T) {
+ //lym:seam internal/landingshed#DetachDeps
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
++//lym:seam internal/loomshed#AheadCheckDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index d680395a8..e97b7d9f0 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -16,6 +16,7 @@ Each on-disk format has one parser; consumers read only its model.
+ - The burler review file and the fixer-report frontmatter: `internal/burlerengine`.
+ - Bridge envelope: `internal/slackengine`.
+ - The Bouncer's verification file: `internal/shedadapters`, through `parseVerification`.
++- The plan-ahead record and the Ahead-Check verdict file: `internal/loomshed`.
+ 
+ A format another task adds joins this list with its sole parser.
+ 
+@@ -104,6 +105,13 @@ Consumers read only the `raddleparser.Proposal` model and the findings its check
+ `internal/lensreport`'s `Returned` is the sole Go reader of a lens report.
+ It reads the `outcome` key alone, in the format `contracts/specs/twill-lens-report-spec.md` pins.
+ 
++## Plan-ahead record and verdict (`internal/loomshed`)
++
++`ReadPlanAhead` and `UpdatePlanAhead` are the only reader and rewriter of `_lym/loom/plan-ahead.json`.
++Both go through `internal/state`, so a key the record's type does not declare survives a rewrite.
++`ParseAheadVerdict` is the only reader of the Ahead-Check session's verdict file.
++The verdict file is agent-written, so its parser is strict and refuses an unknown key.
++
+ ## Fixer report format (`internal/landingshed`)
+ 
+ `internal/landingshed`'s `ParseFixerReport` is the sole parser of the merge fixer's report format.
