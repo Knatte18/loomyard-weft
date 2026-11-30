@@ -20,7 +20,8 @@ In:
 
 - The area's mechanism, kernel check, boot, socket grants, Landlock ruleset and per-hub roots (D1 to D6).
 - What changes for host-side lym, creel and its socket placement, the memory caps, engine config directories, the GitHub token and the Slack relay (D7 to D12).
-- The host exits the supervisor serves (D13), the build order with its stops (D14), the kernel floor with no fallback (D15) and the docs (D16).
+- The host exits the supervisor serves (D13), the build order with its stops (D14), the kernel floor with no fallback (D15), the docs (D16)
+  and the PATTERN backgrounds the area changes (D17).
 
 Out:
 
@@ -44,21 +45,29 @@ Rationale: with ABI 9 the kernel refuses a connect to an ungranted pathname sock
 ### D2 — Off by default; a per-hub area file outside the hub turns it on
 
 - A hub's area is on when its area file `~/.config/lym/area-<hub key>.yaml` exists, `<hub key>` being `reedengine.ServerName` of the hub's canonical path.
+  A hub is an area hub while its area is on or any scope of its area (D3) holds a process, whether or not its area file still exists.
+  D7, D3's spawn-site refusals and the area registry (D8) treat it so,
+  and a refusal over a hub whose area file is gone names the way forward `lym area stop`.
 - It holds `read`, `write` and `exec` path lists, the `connect` list of socket grants (D5), an optional `tmux` path,
   the hub's `shortname` and `repository` (D8), and `deploy` and `deploy_branch` (D13).
   It has no barrier key.
 - Only `internal/areaengine` (new) reads it, from outside the area; it is no `configengine` module, and no hub layer holds an area setting.
 - `lym area init` writes it in full the first time:
   the hub's `shortname` (D8), `deploy_branch` as `main`, and the read, exec and write lists D6 defines,
-  that is the system directories, the Go toolchain, the Claude Code launcher, the installed `lym`, the git config and the machine record,
+  that is the system directories, the Go toolchain, each engine's launcher and installed releases (D6), the installed `lym`'s install directory,
+  the git config and the machine record,
   and on its `read` list every local directory outside the hub that a Claude Code plugin marketplace of the operator's names (D10).
   It writes no `/tmp`, Go-cache or `~/.claude` row.
 - The start refuses when any write grant, the file's `write` list and the derived ones alike
   (the hub root, the area root, the area's Go caches and the hub's creel socket directory of D5 and D6),
-  lies on, under or above a host-side input:
-  the area file and token directory (D11), the hub directory holding the machine record and area registry (D6, D8), the area state directory (D3),
+  lies on, under or above a host-side input, or on or above `$HOME` itself.
+  The host-side inputs are, by rule, every read or execute grant D6 makes outside the hub, every directory on the supervisor's `PATH`,
+  every dot-entry of `$HOME`, and every host-side path a decision names;
+  D6's own grants on `/dev/null`, `/dev/pts` and `/dev/ptmx` and the hub's own creel socket directory under the creel root (D5, D8) are the exceptions.
+  Examples are the area file and token directory (D11), the hub directory holding the machine record and area registry (D6, D8), the area state directory (D3),
   the host lym temp root with its creel root (D5), the user's tmux directory `/tmp/tmux-<uid>`, every other hub's area root (D6),
-  `~/.claude`, `~/.codex`, the installed `lym`, the Go toolchain, the host's Go build and module caches,
+  `~/.claude`, `~/.codex`, `~/.gitconfig`, `~/.config/git`, `~/.config/autostart`, `~/.config/systemd`, `~/.local/bin` and the shell-startup files,
+  the installed `lym`'s install directory, each engine's launcher and installed releases, the Go toolchain, the host's Go build and module caches,
   and every local-directory marketplace path and install location the operator's engine configs name,
   such as the `directory` sources of `~/.claude/plugins/known_marketplaces.json`.
 - `lym area init` and `lym area start` read those configs, and a hub holding such a path is refused with the way forward:
@@ -80,7 +89,14 @@ Rationale: a setting in a hub layer would let an agent disable its own area at t
   With a live supervisor and no server, `lym area start` asks the supervisor's `boot` verb instead.
   With no live supervisor while a scope of the area still holds a process, it refuses, naming the way forward: `lym area stop`, then `lym area start`,
   since a new supervisor would start a second domain beside the old tree and be no ancestor of it (D9).
-  Before it spawns the supervisor, it creates the creel root and the hub's own creel socket directory (D5, D8) when they are missing.
+  Before it spawns the supervisor, it also refuses while the hub has a host-side process outside the area's scopes:
+  a tmux server answering on the host socket `/tmp/tmux-<uid>/<hub key>`, found by the socket's `SO_PEERCRED`,
+  a creel daemon holding the hub's `daemon.lock`, found as the lock's holder,
+  or a process the hub's `runproc` records name (dobby, a run, the relay) whose `/proc/<pid>/exe` is the installed `lym` and whose canonical cwd lies under the hub root.
+  The records lie in the hub, which agents write, so a pid they name counts only through those two kernel facts, which no record can forge.
+  The refusal names the way forward: `lym area stop`, then `lym area start`, from a host shell.
+  Before it spawns the supervisor, it creates the creel root and the hub's own creel socket directory (D5, D8) when they are missing,
+  and removes any socket left in the hub's directory, so the area starts with that directory empty and no host daemon's socket in it.
 - Every host-side caller of a supervisor verb, `lym area start` and `lym reed attach` among them,
   checks that the `SO_PEERCRED` pid of the socket's peer is the record's pid before it sends anything, and refuses otherwise.
   `lym area stop` sends the supervisor no verb, so it works whether the supervisor is alive or dead.
@@ -98,15 +114,18 @@ Rationale: a setting in a hub layer would let an agent disable its own area at t
   The supervisor builds the argv from `PATH` or the file's `tmux`, never from hub config, with the socket path host-side attach derives (D6);
   the hub's `tmux_conf` and `shell` apply inside the server only.
   It builds the server's environment as reed's spawn in `internal/reedengine/lifecycle.go` does, with the scrub, `stripTraceID` and `stripIdentityEnv` applied;
-  it then removes `GH_TOKEN`, `GITHUB_TOKEN`, `DBUS_SESSION_BUS_ADDRESS` and `SSH_AUTH_SOCK`,
-  and sets `TMPDIR`, `GOTMPDIR`, `TMUX_TMPDIR`, `GOCACHE` and `GOMODCACHE` per D6.
+  it then removes `GH_TOKEN`, `GITHUB_TOKEN`, `DBUS_SESSION_BUS_ADDRESS`, `XDG_RUNTIME_DIR` and `SSH_AUTH_SOCK`,
+  so `proc`'s user-bus check never probes `systemd-run` inside (D9),
+  sets `TMPDIR`, `GOTMPDIR`, `TMUX_TMPDIR`, `GOCACHE` and `GOMODCACHE` per D6,
+  and adds D11's `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_<n>` and `GIT_CONFIG_VALUE_<n>` entries,
+  which reed's scrub keeps, since it strips only engine-injected prefixes and runs before they are added.
 - `lym area exec` sets `no_new_privs` with `prctl(PR_SET_NO_NEW_PRIVS)` on the calling thread,
   then applies the Landlock ruleset with `LANDLOCK_RESTRICT_SELF_TSYNC`,
   then installs D4's filter with `SECCOMP_FILTER_FLAG_TSYNC`,
   and then serves the supervisor's start requests over the socket pair,
   so the server, every pane and every session and watchdog `boot` starts carry both.
   landlock_restrict_self(2) refuses with `EPERM` a thread without `no_new_privs`, which fixes that order (measured, Constraints).
-- reed's server spawn in `internal/reedengine/lifecycle.go`, for a hub whose area is on, goes through `lym area start` from outside and through `boot` from inside.
+- reed's server spawn in `internal/reedengine/lifecycle.go`, for an area hub (D2), goes through `lym area start` from outside and through `boot` from inside.
 - Every scope of the area is named with the hub key: the supervisor's `lym-area-<hub key>.scope`,
   and every scope the supervisor makes for the area (D6, D9), `lym-area-<hub key>-<kind>-<pid>.scope`, `<kind>` being `pane`, `run` or `attach` and `<pid>` decimal digits.
   A scope of the area is one whose whole name has one of those forms, so no hub's scope counts as another's whose key its own key extends.
@@ -125,16 +144,21 @@ Rationale: a setting in a hub layer would let an agent disable its own area at t
   the hub restarts with `lym area stop` and `lym area start`, since a new supervisor is no ancestor of the old tree (D9).
 - `lym area stop` ends the hub's runs and hub processes through `runproc`'s end verbs,
   signalling only a pid whose cgroup is a scope of the area, whatever the run records name.
+  It also ends the hub's host-side processes outside the area's scopes, found as `lym area start` finds them, so no record alone names a pid it signals:
+  first the record-named processes and the creel daemon holding the hub's `daemon.lock`, through `runproc`'s end verbs,
+  and last the tmux server answering on the host socket, with `kill-server`, so a stop run from a pane of that server ends the rest first.
+  D7 exempts `lym area`.
   It then lists the area's scopes by their names over the session bus and stops each, which ends every process left in them, the supervisor and its host-side children included,
   whether the supervisor is alive or dead.
 - dobby and the creel daemon join the hub's one domain because a process inside starts them;
-  their spawn sites refuse from outside an area that is on, naming the way forward: start them from a pane of the hub's server.
+  their spawn sites refuse from outside the area of an area hub (D2), naming the way forward: start them from a pane of the hub's server.
   A hub without an area never starts an area hub's creel daemon; its outbound worker retries.
 - Every host-side process that touches a hub with an area,
-  the supervisor, `lym area stop`, the relay, the socket holder and the host creel daemons among them,
+  the supervisor, `lym area stop`, the relay, the socket holder, `lym reed attach` and the host creel daemons among them,
   opens nothing under the hub root, the area root or an area hub's creel socket directory through a symlink:
   it opens each path with `openat2`, `RESOLVE_NO_SYMLINKS` and `RESOLVE_BENEATH` from a descriptor on that root,
   connects to a socket there only through an `O_PATH` descriptor opened that way,
+  takes a working directory there only by `fchdir` to a descriptor opened that way, as the attach the `window` verb starts does (D13),
   and writes there only where a decision names the file.
   The relay's forwarding file, which in-area code writes, is read that way (D12).
 
@@ -186,9 +210,14 @@ a grant binds an existing file, so a socket that is recreated is covered only th
 - The ruleset handles every filesystem right Landlock ABI 9 defines, `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` included, and the signal and abstract-socket scopes,
   and no network right, so TCP and UDP stay open (D16).
   It handles no right of a later ABI, so the area behaves the same on every kernel from ABI 9.
-- Read and execute: the system directories, the Go toolchain, the Claude Code launcher and versions, the installed `lym`, `~/.gitconfig`, `~/.config/git`
-  and `~/.config/lym/machine.json`, as the Landlock study measured;
-  read: `/proc`, `/sys`, `/dev`, `/run`, the hub directory (D8), the area's token directory (D11)
+- Read and execute: the system directories, the Go toolchain, each engine's launcher and its installed releases,
+  the installed `lym` through its install directory, `~/.gitconfig`, `~/.config/git`
+  and `~/.config/lym/machine.json`, as the Landlock study measured.
+  For Claude Code those are its launcher and versions;
+  for Codex they are the `~/.local/bin/codex` link and the releases directory its target lies in,
+  on Neve `~/.codex/packages/standalone/releases/`, never `~/.codex` itself, which holds the operator's Codex login.
+  The installed `lym` is granted through its directory, since a deploy replaces it by rename (`installBinary` in `tools/deploy/main.go`).
+  Read: `/proc`, `/sys`, `/dev`, `/run`, the hub directory (D8), the area's token directory (D11)
   and the area's Slack directory `<area state dir>/slack/` (D12).
 - A Landlock rule on a file follows its inode, and lym and git replace a file by rename,
   so every grant on a record another process rewrites lies on a directory that holds only files an area may read.
@@ -247,12 +276,15 @@ and a cache the host's builds read would carry an agent's planted entry into a h
 
 ### D7 — Host-side lym refuses over an area hub
 
-With a hub's area on, every `lym` verb run outside the area refuses over that hub,
+While a hub is an area hub (D2), every `lym` verb run outside the area refuses over that hub,
 whether it resolves the hub from its cwd, a path argument, a flag, the machine record or a shortname,
 bar `lym area`, `lym reed attach`, the supervisor-started relay of D12, creel's cross-hub `deliver` and `confirm` to the hub, `lym version` and help,
 naming the way forward: run it from a shell window of the hub's server, after `lym area start` from a host shell when no server runs.
 The cwd check is the first step of the root pre-run in `cmd/lym/main.go`, ahead of every other root-level step and any `.git` resolution:
-it walks the canonical cwd's ancestors and refuses when any of them has a hub key, derived from its path as `reedengine.ServerName` derives it, with an area file.
+it walks the canonical cwd's ancestors and refuses when any of them has a hub key, derived from its path as `reedengine.ServerName` derives it,
+with an area file or an area-registry entry (D8),
+and it refuses a canonical cwd under any area root `lyma-<uid>-*` (D6), which agents write,
+every verb included, the exempt ones too, naming the way forward: run it from a directory outside every area root.
 So a directory with its own `.git` nested under an area hub never resolves to a hub of its own outside the check.
 The same check runs wherever a hub is chosen: every hub path lym derives on the host,
 from the cwd, a path argument such as `lym reed window <dir>`'s, a flag such as `--hub-path`, the machine record or a shortname,
@@ -262,11 +294,15 @@ the exit hook's log sweep (`cmd/lym/exitsweep.go`, `logger.NotifyExit`) included
 An exempt verb skips those steps' hub reads;
 `lym reed attach` under an area hub takes that hub, refuses a cwd in no worktree whose canonical parent is the hub root,
 naming the way forward: run it from a worktree directly under the hub root, and reads no hub config or state before it restricts itself (D6).
+Started by the `window` verb, it takes the hub from its arguments, never from its cwd, and enters the worktree as D13 states.
 A verb that walks hubs, such as the machine-record walks of `lym machine start` and the machine sweeps, skips each area hub with a notice naming the same way forward,
 so `lym machine start` pulls no area hub's board, starts none of its worktrees and opens none of its workspaces.
 Cross-hub creel takes an area hub's shortname, socket path and repository name from its area-registry entry alone,
 never from its hub config, its Bolt or its prime's `.git/config` (D8).
-Bound: the refusal covers lym only; the operator's own `git` or VS Code over the hub is outside lym's reach, which D16's docs state.
+Bound: the refusal covers lym only; no other host program may run git over an area hub,
+the operator's own `git`, VS Code, a shell prompt's git status and a file manager's or editor's git integration included,
+and that is outside lym's reach, which D16's docs state.
+Once the area is off and no scope of it holds a process, host lym and git read the hub state agents wrote (D16).
 Rationale: lym on the host reading agent-written hub config, or running git over a repository whose `.git/config` and hooks agents write,
 would run agent-chosen code outside the area.
 
@@ -301,8 +337,10 @@ would run agent-chosen code outside the area.
 - A daemon or client inside an area takes every hub's path, shortname, repository name and socket path, its own hub's included, from host-written records alone,
   never from a hub's files or its own temp root, which is the area root inside:
   a hub without an area from its machine-record entry, and an area hub from its area-registry entry.
-- Every reader and writer of the area registry, `lym area start` and `lym area stop` included, drops a hub's registry entry whose area file is gone,
-  so a hub whose area file is removed works as it does today with no extra verb.
+- Every reader and writer of the area registry, `lym area start` and `lym area stop` included, drops a hub's registry entry
+  once its area file is gone and no scope of its area holds a process (D2).
+  Until then the hub stays refused on the host, naming the way forward `lym area stop` (D7);
+  after it, the hub works as it does today with no extra verb.
 - Inside an area, the outbound worker never starts another hub's daemon; it retries until that hub starts its own.
 - The socket move and the inside-test refusal land in one change, so no daemon binds under the creel root without the refusal;
   a daemon of an older binary binds at the old path, which no area is granted, so it is never reachable from an area.
@@ -322,18 +360,22 @@ and holds no tmux socket.
 
 ### D9 — The memory caps go through a supervisor verb
 
-Inside an area, `proc.CapProcessMemory` and `proc.RunMemoryCapped` ask the supervisor's `cap-memory` verb in place of `busctl` or `systemd-run`.
+Inside an area, `proc.CapProcessMemory`, `proc.RunMemoryCapped` and `proc.RunScopedVia` ask the supervisor's `cap-memory` verb in place of `busctl` or `systemd-run`.
+`RunScopedVia` carries every gate tier and build (`gaterun.RunTiedChild`), so a gate run inside keeps its scope.
 The verb takes a pid, a limit and a kind, pane or run, and makes the transient scope `internal/reedengine/panememory.go` and `internal/proc/memorycap_linux.go` make today,
-named `lym-area-<hub key>-<kind>-<pid>.scope` (D3), with `MemoryMax`, no swap and OOM policy `continue`.
+named `lym-area-<hub key>-<kind>-<pid>.scope` (D3), with `MemoryMax`, no swap and OOM policy `continue`;
+a `run` scope `RunScopedVia` asks for also takes its low CPU weight.
+`RunScopedVia` with a limit of 0 asks for the memory limits of the caller's own cgroup, as it keeps them today, so a run from a pane stays under the pane's cap.
 It records the scope and answers its cgroup path, which takes the place of the marker `scopeStartScript` writes today.
-`RunMemoryCapped` starts a held child that waits on a pipe, has the supervisor cap it, and only then releases it to `exec` the command,
+`RunMemoryCapped` and `RunScopedVia` start a held child that waits on a pipe, have the supervisor cap it, and only then release it to `exec` the command,
 so no child escapes the scope; a refused cap falls back to `RLIMIT_DATA` as today.
 After a kill of its command, `RunMemoryCapped` ends the scope's leftovers through the supervisor's `kill-scope` verb,
-which takes a cgroup path and writes `cgroup.kill` only for a scope the record lists.
+which takes a cgroup path and writes `cgroup.kill` only for a pane or run scope the record lists, never the supervisor's scope or an attach scope.
 Bound: the supervisor opens a pidfd first and then checks that the pid carries a seccomp filter, descends from the supervisor,
-and sits in the supervisor's scope or a pane or run scope of the area, never an attach scope,
-so its own host-side children and the operator's attach clients and their commands, those of the `window` verb included, are refused;
+and is either a process in the supervisor's scope other than the launcher and the tmux server, or a process in a pane or run scope of the area, never one in an attach scope,
+so the launcher, the server, its own host-side children and the operator's attach clients and their commands, those of the `window` verb included, are refused;
 it sets only those properties and starts no process, so an agent gains no bus call through it.
+`kill-scope` reaches only pane and run scopes, so no agent ends the supervisor, the relay or an attach client through it.
 The OOM watch reads its cgroup as today; the journal is unreadable inside, so its notice falls back to a count.
 Rationale: the operator requires the pane cap to survive an area that refuses the bus.
 
@@ -357,7 +399,8 @@ Rationale: writing the host's config directory is the persistence exit, and `PAT
 
 Inside an area, `internal/githubclient` reads only the area's token file, `token` in its token directory `~/.config/lym/area-token-<hub key>/`, granted read-only (D6),
 and git's HTTPS credential comes from `lym area git-credential`, which reads the same file:
-the area's launch environment sets git's credential helper for the hub's host to it through `GIT_CONFIG_COUNT`, after an empty value that clears the host's helpers;
+the server environment the supervisor builds (D3), which every process inside inherits, agent launch lines and background pushers alike,
+sets git's credential helper for the hub's host to it through `GIT_CONFIG_COUNT`, after an empty value that clears the host's helpers;
 an empty `credential.helper` resets the helper list (gitcredentials(7)).
 The operator's `gh` login, `~/.config/gh` and lym's credential directory stay denied.
 The operator writes a fine-grained token limited to the hub's repositories there.
@@ -402,37 +445,53 @@ Rationale: the relay's tokens are a secret outside the area, and the operator re
 
 The supervisor serves, besides D3, D6, D9 and D12, verbs that take no command line from the area:
 
-- `window`: a worktree whose canonical parent is the hub root, never a deeper path, and no title:
-  the supervisor builds the title from the worktree's directory name, keeping only letters, digits, dot, underscore and hyphen.
-  It runs Konsole with `--separate` and the host's `lym reed attach`, which runs its client under the area (D6), and no shell after it,
-  and starts the placement child as `lym area place-window` with Konsole's pid, which places the window as `lym reed place-window` does (`kwinplace.Spawn`).
+- `window`: the name of a worktree that is a direct child of the hub root, never a deeper path, and no title:
+  the supervisor opens it with `openat2`, `RESOLVE_NO_SYMLINKS` and `RESOLVE_BENEATH` from a descriptor on the hub root, refusing anything else,
+  and builds the title from the name, keeping only letters, digits, dot, underscore and hyphen.
+  It runs Konsole with `--separate` and the host's `lym reed attach`, given the hub root, the hub key and the worktree's name as arguments,
+  which runs its client under the area (D6), and no shell after it.
+  That attach takes the hub from those arguments, never from its cwd, and refuses a hub key that is not the root's;
+  before it reads anything, it opens the worktree the same way from a descriptor on that hub root, `fchdir`s into it,
+  and refuses when the descriptor's directory is not a direct child of the root.
+  The verb starts the placement child as `lym area place-window` with Konsole's pid, which places the window as `lym reed place-window` does (`kwinplace.Spawn`).
   Its cwd is the area state directory: it takes no hub path, reads nothing under the hub root, places with lym's built-in desktop defaults, since the hub's desktop config is agent-written,
   and registers its own and its window watch's run-process records in the area state directory.
   `lym reed window` in `internal/termwindow/termwindow.go` routes to it inside an area; no hub config key, the post-window command included, applies to it.
 - `hibernate`: `lym hibernate request` pauses every session as today and then asks the verb, which runs `systemctl hibernate` and nothing else.
 - `deploy`: Batten's Land row (`internal/battenshed/land.go`) records a pending deploy of the landed commit through the verb and goes on, with a notice naming `lym area deploy`.
-  The operator runs `lym area deploy` from a host shell; it shows the pending commit,
-  clones `https://github.com/<repository>.git`, `<repository>` being the area file's `repository` (D8), into its own clone in the area state directory,
-  fetches the area file's `deploy_branch`, checks the commit is on that branch,
-  and runs the area file's `deploy` command there with the host's toolchain and the host's own Go caches, never the area's.
+  The operator runs `lym area deploy` from a host shell;
+  it clones `https://github.com/<repository>.git`, `<repository>` being the area file's `repository` (D8), into its own clone in the area state directory,
+  and fetches the area file's `deploy_branch`.
+  It refuses a commit not on the fetched branch, naming two ways forward:
+  wait for the landing's push and run `lym area deploy` again, or drop the pending deploy with `lym area deploy --drop`.
+  With no last deployed commit recorded in the area state directory, as after Stage 1's hand deploys (D14), it refuses,
+  naming the way forward `lym area deploy --since <commit>`, the commit the operator last deployed, which it records.
+  From that clone, never from hub records, it shows the operator the commits and the diff stat between the last deployed commit and the pending one,
+  and asks for confirmation.
+  Only then does it run the area file's `deploy` command there with the host's toolchain and the host's own Go caches, never the area's,
+  and record the commit as the last deployed.
   It takes neither the URL nor the branch from the hub's `.git/config`, hub config, Bolt or any hub record,
   and refuses when `repository`, `deploy` or `deploy_branch` is missing, naming the way forward: write them into the area file from a host shell.
 - `lym ide` refuses inside an area, naming the reason: VS Code on the host runs git over repositories the area writes.
 
-Bound: the only area-written code a verb runs on the host is the landed commit's own, its deploy tooling included,
-which `lym area deploy` runs when the operator runs it (D16); nothing deploys without the operator's command.
+Bound: a commit on `deploy_branch` is any commit the area's token could push (D11), so the on-branch check proves only that the commit reached the branch.
+The only area-written code a verb runs on the host is that commit's own, its deploy tooling included,
+which `lym area deploy` runs only after the operator has seen the commits and diff stat since the last deploy and confirmed (D16);
+nothing deploys without the operator's command.
 Any area process can hibernate the host or open an attach window; neither runs area code outside the area.
-Nothing from the area reaches Konsole's or the placement child's arguments but the canonical worktree path and the title the supervisor builds from its name.
-Rationale: these exits are broken inside the area, and a deploy on request would run any commit an agent pushed;
-taken from hub records, an agent would choose both the URL and the branch, and the on-branch check would prove nothing.
+Nothing from the area reaches Konsole's or the placement child's arguments but the worktree's name, opened as a direct child of the hub root, and the title the supervisor builds from it.
+Rationale: these exits are broken inside the area, and a deploy on request would run any commit an agent pushed with no operator having seen it;
+taken from hub records, an agent would choose both the URL and the branch, and the range the operator is shown.
 
 ### D14 — Build order with two stops
 
 1. Before any task: the operator boots a kernel with Landlock ABI 9 on Neve, by the study's install steps,
    and runs `docs/research/platform/landlock-resolve-unix-probe/main.go` there; the build starts only once it passes.
-2. Stage 1: D8's socket move, inside test, area registry and hub directory first, landed before the boot; then D1 to D7, D9 to D12 and D16.
+2. Stage 1: D8's socket move, inside test, area registry and hub directory first, landed before the boot; then D1 to D7, D9 to D12, D16 and D17.
+   Inside an area in Stage 1, the Land row skips `landing.deploy` with a notice naming the hand route of step 4.
 3. Stop: the operator runs the area on Neve and decides whether it works well enough to go on.
-4. Stage 2: D13's verbs; until then the operator opens windows, hibernates and deploys by hand from a host shell.
+4. Stage 2: D13's verbs; until then the operator opens windows and hibernates by hand from a host shell,
+   and deploys by hand from a host shell in a clone outside the hub of the repository the area file names, never from the prime.
 
 The Sketch is split into tasks only when the operator takes P7 up.
 Rationale: the probe's ABI 9 half has never run, and the registry and socket placement are what the core's grants and receivers take.
@@ -453,7 +512,7 @@ For an area hub it states what the area closes and what it does not claim:
 a kernel exploit; data leaving over the open network;
 any TCP or UDP service on the machine, on its loopback and link-local addresses included;
 any pseudo-terminal of the user, host shells and other hubs' panes included, which an area process can open, read and write;
-landed lym code running on the host when the operator deploys it, its deploy tooling during `lym area deploy` included;
+any commit on `deploy_branch`, which the area's token can push, running on the host when the operator deploys it, its deploy tooling during `lym area deploy` included;
 which sender posted within the hub, since an agent can still post as a program or `EXTERNAL` there as today;
 another hub's trust in an area hub, which is trust in every agent of the area (D8);
 what the relay does in Slack with this machine's bot on area-written input (D12):
@@ -462,13 +521,39 @@ a public channel per orch, named from the board project agents write, with the o
 bridge channels with other machines' bots invited, through which an area hub's orch mail reaches other machines' orchs with this machine's standing;
 and the orch and bridge channels of any beam, which an agent can make the relay rename and archive by changing the hub's beam records;
 and what pane output and clipboard writes reach the operator's terminal.
-It states that with an area on, the operator runs lym and git over the hub only from a shell window of the hub's server, and opens no area worktree in host VS Code.
+It states that with an area on, the operator runs lym and git over the hub only from a shell window of the hub's server,
+that no host program runs git over an area hub, a shell prompt's git status and a file manager's or editor's git integration included,
+and that the operator opens no area worktree in host VS Code.
+It states that once the area is off, host lym and git read the hub state agents wrote.
 It states that a host rewrite of `~/.gitconfig` reaches an area only at its next `lym area stop` and `lym area start`,
 and that the area's git reads no global config until then (D6).
 `docs/overview.md` describes `lym area`, the area file and the supervisor verbs; the new packages' `doc.go` files state their bounds.
 The glossary `internal/heddleengine/glossary.md` gains `area`.
 Glossary line: **area**: a hub's closed area: one Landlock domain around its tmux server and every process under it, its supervisor outside. Never: jail, container.
 Rationale: the claim is what the operator wanted the repository to be able to state.
+
+### D17 — PATTERN backgrounds the area changes
+
+The area makes these PATTERN backgrounds false as they stand, and each changes with it:
+
+- `PATTERN-child-processes`: where its background says the relay sits under `HubOwner`, it gains that an area hub's relay is the supervisor's child,
+  registers no record and ends through the `slack-relay` verb (D12).
+  Its Reap children paragraph, which rests reaping a released process on no lym process being a subreaper,
+  names the area supervisor as the one subreaper and says it reaps the orphans it adopts (D3).
+- `PATTERN-agent-addressing`: its Across hubs rule gains: for an area hub, the repository name its area-registry entry holds, never its origin remote (D8).
+- `PATTERN-lym-files`: its Temp root background gains the per-hub area root `lyma-<uid>-<h>` beside `lym-<uid>`,
+  with the same creation and owner checks and a run directory under it taken as the root's (D6),
+  and its creel socket sentence moves to `creel/<shortname>-<h>/creel.sock`, an unprefixed entry `Root.Sweep` never touches (D8).
+- `PATTERN-config-layers`: its background gains one sentence naming the area file as outside its layers (D2).
+
+`PATTERN-child-processes`' line changes as PATTERN changes states; the other three keep their lines.
+Rationale: a background that says no lym process subreaps, or that a hub's repository comes from its origin remote, would steer later work against the area.
+
+### Added after Discussion (arbiter, 2026-11-30): The Sketch on T2 is the rewrite of P7's records
+
+Decision: This record, stored on T2 as the motif run stores every record, is the entry's rewrite of the P7 records; the run changes no P7 entry. Once the Sketch is approved, the parent folds it into P7 with lym board upsert --record-file, re-files the parts area-creel-identity, area-seccomp-core and area-host-exits, and removes area-apparmor-barrier, P7 staying parked. The writer replaces the Open risks bullet that begins 'For the parent: P7's stored record and its parts' (with its two following lines) by: 'P7's stored record and its parts area-creel-identity, area-seccomp-core and area-host-exits describe the ABI 8 design, and area-apparmor-barrier has nothing left to build (D15); after approval the parent folds this Sketch into P7, re-files those parts and removes area-apparmor-barrier, with P7 still parked.' Scope Out's 'Changing P7's entries on the board (Open risks).' stays.
+
+Rationale: The entry's Idea asks to rewrite the P7 records and keep P7 parked; a motif run stores its record on its own entry, so the rewrite is this record, and the board step that carries it into P7 is the parent's after approval. Having the run write other board entries (finding F14's option b) would widen the task, so it is not taken.
 
 ## Constraints
 
@@ -489,7 +574,17 @@ Rationale: the claim is what the operator wanted the repository to be able to st
   and a write the ruleset handles fails with `EACCES` from each locked thread.
   With Landlock first, `landlock_restrict_self` fails with `EPERM`. `SECCOMP_FILTER_FLAG_TSYNC` puts the filter on every thread (seccomp(2)).
 - Landlock's abstract-socket and signal scopes refuse an abstract connect and a signal outside the domain with `EPERM` (measured, `docs/research/platform/landlock-area-2026-11-23.md`).
-- tmux tries the session bus to put each pane in a scope; refused, it keeps the pane in the server's cgroup (measured).
+- tmux tries the session bus to put each pane in a scope; refused, it keeps the pane in the server's cgroup
+  (measured, `docs/research/platform/sandbox-without-new-kernel-2026-11-23.md`, section "The supervisor probe").
+- A pidfd's fdinfo shows `Pid:` as `-1` once its process has exited and been reaped (`pidfd_show_fdinfo` in the kernel).
+  Neither the kernel source nor a run was read for this record, and Neve's man pages do not document it;
+  the D8 criterion for a sender that exits before the daemon reads it pins it on the area's kernel.
+- On Neve's 7.0.0-31, `/proc/sys/dev/tty/legacy_tiocsti` reads `0` and the kernel config has `CONFIG_LEGACY_TIOCSTI` unset
+  (read from `/proc/sys/dev/tty/legacy_tiocsti` and `/boot/config-7.0.0-31-generic` on 2026-11-30),
+  so `TIOCSTI` fails for every caller without `CAP_SYS_ADMIN`, on its own terminal too.
+  Whatever the setting, `TIOCSTI` on a terminal that is not the caller's controlling one needs `CAP_SYS_ADMIN` (`tiocsti` in `drivers/tty/tty_io.c`, not read in this run),
+  and a host shell's terminal already controls that shell's session, so no area process injects input there through `TIOCSTI`;
+  the sysctl decides nothing for the area, and the area refuses no setting of it.
 - tmux's `detach-client -E` replaces a client with a shell command, and `-P` signals the client's parent (tmux man page, `detach-client`).
 - `clone3` with `CLONE_INTO_CGROUP` places a child in the cgroup a descriptor opened `O_RDONLY` or `O_PATH` names (clone(2)),
   under the cgroup write check on `cgroup.procs`, which Landlock does not mediate, since it registers no `inode_permission` hook
@@ -526,7 +621,6 @@ Rationale: the claim is what the operator wanted the repository to be able to st
 - Landlock ABI 9 has never run on either machine: the probe's ABI 9 half waits for Neve's kernel upgrade, and D14 makes its pass the first step.
 - Cortex XDR lists no kernel from 7.1 for Ubuntu 26.04, and Landlock under it is unmeasured; OSL-1046 runs no area until it has an ABI 9 kernel IT accepts (D15).
 - An area process can reach any pseudo-terminal of the user (D6, D16).
-  Panes whose terminal tmux opens from the master descriptor (`TIOCGPTPEER`) with only `/dev/tty` granted would close it; it is to be probed on Neve before it is designed.
 - For the parent: P7's stored record and its parts `area-creel-identity`, `area-seccomp-core` and `area-host-exits` describe the ABI 8 design, and `area-apparmor-barrier` has nothing left to build (D15).
   This motif run makes the Sketch on T2 and changes no other entry.
   Does that meet the entry's "rewrite the P7 records", or should the parent, once the Sketch is approved, fold it into P7 with `lym board upsert --record-file`, re-file the parts and remove `area-apparmor-barrier`, with P7 still parked?
@@ -536,9 +630,11 @@ Rationale: the claim is what the operator wanted the repository to be able to st
 - D1, D3: on a kernel with Landlock ABI 9, `lym area start` boots the hub's tmux server so that a pane process carries the Landlock domain and D4's filter, and every thread of it shows `NoNewPrivs: 1`; `lym area exec` run alone refuses without a supervisor's socket pair (`tier2`).
 - D3, D15: `lym area start` refuses, naming Landlock ABI 9 and the way forward, when the kernel reports an ABI below 9 or Landlock disabled; with a live supervisor and no server it boots a new server under that supervisor (`tier1` for the refusal, `tier2` for the boot).
 - D3: with the supervisor killed and the server still running, `lym area start` refuses, naming `lym area stop`, and starts no second supervisor (`tier2`).
+- D3: with a hub running outside an area and its area file written, `lym area start` refuses naming `lym area stop`; after `lym area stop` no host tmux server, dobby or creel daemon of the hub lives, and `lym area start` boots with the hub's creel socket directory holding no socket; a `runproc` record in the hub naming a live host process outside the hub neither refuses the start nor gets that process ended by `lym area stop` (`tier2`).
+- D3: with a link planted under the hub root at a path `lym area stop` and the supervisor open, neither follows it (`tier1`).
 - D3, D5: with no creel root and no creel socket directory for the hub, `lym area start` creates both 0700 before the ruleset is built, and a pane's connect to another hub's daemon started afterwards succeeds (`tier2`).
-- D3: lym in a pane finds itself inside the area and its hub key from its own scope; a host process and the relay find themselves outside (`tier1`).
-- D3: a pane's environment holds none of `GH_TOKEN`, `GITHUB_TOKEN`, `DBUS_SESSION_BUS_ADDRESS` and `SSH_AUTH_SOCK`, and holds `TMPDIR`, `GOTMPDIR`, `TMUX_TMPDIR`, `GOCACHE` and `GOMODCACHE` as D6 sets them (`tier2`).
+- D3: lym in a pane finds itself inside the area and its hub key from its own scope; a host process and the relay find themselves outside (`tier2`).
+- D3: a pane's environment holds none of `GH_TOKEN`, `GITHUB_TOKEN`, `DBUS_SESSION_BUS_ADDRESS`, `XDG_RUNTIME_DIR` and `SSH_AUTH_SOCK`, holds `TMPDIR`, `GOTMPDIR`, `TMUX_TMPDIR`, `GOCACHE` and `GOMODCACHE` as D6 sets them, and holds D11's `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_<n>` and `GIT_CONFIG_VALUE_<n>` entries (`tier2`).
 - D3: an area process cannot unlink the supervisor's socket or bind one at its path, and a host-side caller of a supervisor verb refuses to send when the socket's peer pid is not the record's (`tier1`).
 - D3: reed boots an area hub's server through `lym area start` from outside and through `boot` from inside; dobby and creel spawn sites refuse from outside with their way forward (`tier2`).
 - D3: after the supervisor is killed, a pane's connect to its hub's creel socket still succeeds; `lym area stop` then `lym area start` leaves one dobby and one creel daemon of the hub, both answering, and no process of the old scopes alive (`tier2`).
@@ -548,17 +644,19 @@ Rationale: the claim is what the operator wanted the repository to be able to st
 - D3, D8: a daemon refuses every verb but `deliver` and `confirm` from an orphan of another area hub's attach-client command posting on an inherited creel socket,
   from a survivor of another area hub's killed supervisor, and from a pane of an area hub started after the judging hub (`tier2`).
 - D3, D7, D13: with `<hub>/x/wt` holding a `.git` file and `<hub>/x` holding a `_bolt/_lym` and a reed config whose tmux names a script,
-  `window` and `boot` refuse `<hub>/x/wt`, and a host lym verb run in it refuses with the way forward, never running the script or any git (`tier1`).
+  `window` refuses the name `x/wt`, `boot` refuses `<hub>/x/wt`, and a host lym verb run in it refuses with the way forward, never running the script or any git (`tier1`).
 - D5: inside the area, a connect to the session bus, to a symlink to it, to the system bus, to the SSH agent's socket and to another hub's tmux socket fails with `EACCES`,
   a datagram send addressed to the journal's socket fails with `EACCES`, an abstract connect outside the domain fails,
   and the hub's own tmux and creel sockets and the supervisor's socket connect (`tier2`).
-- D5: a socket the area file adds to `connect` is reachable from a pane, and a missing `connect` entry refuses the start naming it; `lym area show` lists every grant with its source (`tier1`).
+- D5: a socket the area file adds to `connect` is reachable from a pane, and a missing `connect` entry refuses the start naming it; `lym area show` lists every grant with its source (`tier2`).
+- D5: the supervisor's refresh, driven through an injected clock, updates the times of the creel root and the hub's creel directory (`tier1`).
 - D5, D8: a creel daemon of a hub started after the area connects from a pane of the area with no area restart, and so does a daemon restarted after the area started (`tier2`).
-- D2: with no area file the hub boots as today; a file whose `write` list covers `~`, `~/.config`, the installed `lym`, `/tmp` or the host lym temp root is refused at start, and so is a hub whose root lies above `~/.config` (`tier1`).
+- D2: with no area file the hub boots as today; a file whose `write` list covers `~`, `~/.config`, the installed `lym`, `/tmp` or the host lym temp root is refused at start, and so is a hub whose root lies above `~/.config`; a `write` row on `~/.gitconfig`, `~/.local/bin` and `~/.config/autostart` is each refused at start (`tier1`).
 - D2: `lym area init` writes no `/tmp`, Go-cache or `~/.claude` row and writes `deploy_branch` as `main`; a hub holding a local marketplace of the operator's is refused at start, naming the way forward (`tier1`).
 - D6: inside the area, a write under `$HOME`, `/tmp` outside the area root, another hub's lym temp root, another hub's creel socket directory, `~/.config/lym` and the host's Go build and module caches fails,
   and the hub, the area's own Go caches, the area root and the hub's own creel socket directory are writable (`tier1`).
 - D6: the start refuses an area root, a creel root or a creel socket directory that is a link or that another user owns (`tier1`).
+- D6: after the installed `lym` is replaced by rename, a process under the area's ruleset executes the new binary (`tier1`).
 - D6: a host-side `lym reed attach` of an area hub finds its server, boots a cold worktree's session and watchdog under the area through `boot`, and runs its client in `lym-area-<hub key>-attach-<pid>.scope` under the area's ruleset and filter;
   a `detach-client -E` sent to that client runs its command in that scope, where a connect to the session bus fails with `EACCES` (`tier2`).
 - D6: with the hub's `reed` config naming as its tmux a script under the hub, a host-side attach of an area hub never runs it (`tier2`).
@@ -568,7 +666,7 @@ Rationale: the claim is what the operator wanted the repository to be able to st
 - D6, D8: a cross-hub post between an area hub and a hub without one is delivered and confirmed in both directions,
   the area side finding the other's socket from the machine record and the other side the area hub's from its area-registry entry (`tier2`).
 - D6, D8: a pane reads the machine record after a host daemon rewrote it (`tier2`).
-- D7: a lym verb run outside an area hub's area refuses with the way forward before any other root step runs, and `lym area show` and `lym reed attach` run (`tier1`).
+- D7: a lym verb run outside an area hub's area refuses with the way forward before any other root step runs, and `lym area show` and `lym reed attach` run (`tier2`).
 - D7: `lym machine start` run from another hub runs no git over an area hub and names it in a notice (`tier1`).
 - D7: with the area hub's `desktop.machine.yaml` naming a script, `lym reed window` on its worktree run from outside the hub refuses and never runs it;
   a refused verb run in an area hub creates no file under the hub (`tier1`).
@@ -578,21 +676,25 @@ Rationale: the claim is what the operator wanted the repository to be able to st
 - D8: inside an area the outbound worker does not start another hub's daemon, and a hub without an area does not start an area hub's daemon (`tier2`).
 - D8: an area hub whose prime's origin is rewritten to a repository the receiving hub trusts has its orch's mail stamped under the area file's `repository`,
   untrusted unless that repository is listed (`tier2`).
-- D8: with an area hub's area file removed, every registry reader drops its entry and the hub works as one without an area (`tier1`).
-- D9: a strand pane launched in an area lands in its pane scope with its `MemoryMax`; a `RunMemoryCapped` child's own children land in the run scope, and after a kill of its command `kill-scope` leaves none of them alive; the verb refuses a pid outside the supervisor's tree, the relay's pid, and a `detach-client -E` command's pid in an attach scope (`tier2`).
+- D2, D7, D8: with the area file removed while a pane of the area lives, a host lym verb over the hub refuses naming `lym area stop` and the registry keeps the hub's entry; after `lym area stop`, every registry reader drops it and the hub works as one without an area (`tier2`).
+- D9: a strand pane launched in an area lands in its pane scope with its `MemoryMax`; a `RunMemoryCapped` child's own children land in the run scope, and after a kill of its command `kill-scope` leaves none of them alive; `cap-memory` refuses a pid outside the supervisor's tree, the relay's pid, a `detach-client -E` command's pid in an attach scope, the tmux server's pid and the launcher's pid, and `kill-scope` refuses the supervisor's scope and an attach scope (`tier2`).
+- D9: a `lym gate test` tier with a memory limit, run from a pane of an area, runs its test process tree in a run scope of the area with that `MemoryMax` (`tier2`).
 - D10: an agent session in an area, under a listed account and under the default one, writes its transcript under `<hub>/.lym/area/`, and `TranscriptReader` reads it there; the host's `~/.claude` is unwritable inside (`tier3`).
 - D10: inside an area, Claude Code installs a plugin from a local-directory marketplace into the area's config directory (`tier3`).
 - D10: a codex session in an area writes its `auth.json` and sessions under `<hub>/.lym/area/`, and nothing under the operator's Codex home (`tier3`).
-- D11: inside an area, `githubclient` resolves the area's token file and never `gh auth token`, and a `git push` over HTTPS authenticates through `lym area git-credential` (`tier1`).
+- D11: inside an area, `githubclient` resolves the area's token file and never `gh auth token`, and a `git push` over HTTPS authenticates through `lym area git-credential`, also when a process started from a pane, not by an agent launch line, pushes (`tier1`).
 - D12: the relay started through `slack-relay start` from inside runs as the supervisor's child outside the area with no `runproc` record, and `slack-relay stop` ends it (`tier2`).
-- D12: with `relay.log` and the hub's slack directory replaced by links to a file outside the hub, starting the relay leaves that file unchanged (`tier1`).
+- D12: with the hub's forwarding file replaced by a symlink to a file outside the hub, the relay reads nothing through it and that file is unchanged (`tier1`).
 - D12: a cross-machine post and `lym slack away` work from a pane of an area hub,
   and an operator message reaches an area hub's orch while another hub's relay holds the socket (`tier2`).
-- D13: a `window` request for a worktree whose name holds `;` or `=` opens a window whose Konsole and placement-child arguments carry neither character in the title; the verb refuses a worktree that is no direct child of the hub root (`tier1`).
-- D13: with the hub's desktop config naming a script, the `window` verb's placement child places the window, never runs the script, and writes nothing under the hub root (`tier1`).
-- D13: the Land row's deploy inside an area records a pending deploy and runs nothing on the host; with the prime's origin rewritten to another URL and a hub record naming another branch, `lym area deploy` fetches from the area file's repository, checks against its `deploy_branch`, and refuses a commit not on it; `lym ide` inside an area refuses with its reason (`tier1`).
+- D13: a `window` request for a worktree whose name holds `;` or `=` opens a window whose Konsole and placement-child arguments carry neither character in the title; the verb refuses a worktree that is no direct child of the hub root (`tier3`).
+- D13: with the hub's desktop config naming a script, the `window` verb's placement child places the window, never runs the script, and writes nothing under the hub root (`tier3`).
+- D13: the attach the `window` verb starts, run with `<hub>/wt` replaced by a symlink into the area root after the verb's check, refuses, opens no attach outside the area and never runs the linked reed config's `tmux` (`tier1`).
+- D13: the Land row's deploy inside an area records a pending deploy and runs nothing on the host; with the prime's origin rewritten to another URL and a hub record naming another branch, `lym area deploy` fetches from the area file's repository, checks against its `deploy_branch`, and refuses a commit not on it, naming the wait for the landing's push and `lym area deploy --drop`, after which no pending deploy is recorded; with no last deployed commit recorded it refuses naming `--since`; the commits and diff stat it shows come from its deploy clone, never from hub records; `lym ide` inside an area refuses with its reason (`tier1`).
 - D13: `lym hibernate request` inside an area reaches `systemctl hibernate` only through the `hibernate` verb (`tier1`).
 - Review: D14 — the Sketch's split into tasks follows D14's order, with D8's socket move, inside test and registry ahead of the boot.
+- Review: D14 — in Stage 1 the Land row inside an area skips `landing.deploy` with a notice naming the hand route, a host-shell deploy from a clone outside the hub of the area file's repository.
+- Review: D17 — the backgrounds of `PATTERN-child-processes`, `PATTERN-agent-addressing`, `PATTERN-lym-files` and `PATTERN-config-layers` carry D17's changes.
 - Review: D15, D16 — `README.md` states bypass permissions, the Konsole advice, the Linux 7.1 floor, the area's claim, each non-claim and the operator's host-side rules; `docs/overview.md` describes `lym area`; the glossary carries `area` with D16's line.
 
 ## PATTERN changes
@@ -604,9 +706,3 @@ Rationale: the claim is what the operator wanted the repository to be able to st
 
 - The probe `docs/research/platform/landlock-resolve-unix-probe/main.go` is the starting point for the ruleset's socket grant; it restricts one thread and handles the one right, where the area uses `TSYNC` and D6's full set.
   Its tests sit on the security boundary and run on a real kernel.
-- `PATTERN-config-layers` keeps its line: the area file is no config module; its background gains one sentence naming the area file as outside its layers.
-- `PATTERN-lym-files` keeps its line: its Temp root background gains the per-hub area root `lyma-<uid>-<h>` beside `lym-<uid>`, with the same creation and owner checks and a run directory under it taken as the root's,
-  and its creel socket sentence moves to `creel/<shortname>-<h>/creel.sock`, an unprefixed entry `Root.Sweep` never touches.
-- `PATTERN-child-processes`' background, where it says the relay sits under `HubOwner`, gains that an area hub's relay is the supervisor's child, registers no record and ends through the `slack-relay` verb.
-  Its Reap children paragraph, which rests reaping a released process on no lym process being a subreaper, names the area supervisor as the one subreaper and says it reaps the orphans it adopts.
-- `PATTERN-agent-addressing` keeps its overview line; its Across hubs rule gains: for an area hub, the repository name its area-registry entry holds, never its origin remote.
