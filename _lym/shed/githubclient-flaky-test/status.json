@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,54 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/githubclient-flaky-test/_lym/reviews/code/round-1-review.md",
+      "at": "2026-11-30T10:36:33Z",
+      "started_at": "2026-11-30T10:15:58Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T10:27:31.847728953Z",
+          "end": "2026-11-30T10:27:31.867981744Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T10:27:57.905059661Z",
+          "end": "2026-11-30T10:27:57.923036447Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T10:27:31.965476694Z",
+          "end": "2026-11-30T10:27:32.167287468Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-11-30T10:27:33.04717225Z",
+          "end": "2026-11-30T10:27:57.224341248Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T10:27:58.250006531Z",
+          "end": "2026-11-30T10:36:32.435105249Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-11-30T10:36:32.779602929Z",
+          "end": "2026-11-30T10:36:32.781676256Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
