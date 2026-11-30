@@ -2,8 +2,6 @@
 
 `dobby-idle-between-passes` · Task · enhancement, dobby · starting · Worktree-Create
 
-Depends on: [`run-watch-no-landed-line`](design-run-watch-no-landed-line.md)
-
 ## Seen
 
 `run-watch-no-landed-line` (2026-11-30, darn speed) took 1m38s from start to Run-Shed.
