@@ -1,6 +1,6 @@
 # Ahead-Check snapshots a dependency's record and plan and takes the plan-ahead verdict; the board marks ahead_of
 
-`plan-ahead-check` · Task · feature, loom, shed, stencil, fabric, board, report · running · Drift-Await
+`plan-ahead-check` · Task · feature, loom, shed, stencil, fabric, board, report · running · Darn-Write
 
 Decision record: [Sketch](decision-plan-ahead-check.md)
 
