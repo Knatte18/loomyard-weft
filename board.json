@@ -1179,7 +1179,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nDuring the `weaver-tuning-bench` run, the plan-level verify failed once on an `internal/githubclient` test that passed on the rerun\n(`docs/research/weaver-tuning-bench.md`, `83db39c3c`).\n\n## Idea\n\nFind the test and the cause of its flake, such as timing, a shared port or global state, and fix it.\n",
-      "status": "running · Drift-Baseline",
+      "status": "running · Darn-Write",
       "created": "2026-11-30T08:15:06Z",
       "revised": "2026-11-30T08:31:17Z",
       "released": "2026-11-30T08:31:32Z",
