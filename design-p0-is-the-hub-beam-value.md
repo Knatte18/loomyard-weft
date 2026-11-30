@@ -19,3 +19,4 @@ P0 is the hub value; there is no separate hub-wide beam value.
 - `lym config beam --layer default` refuses for these keys and names P0's worktree layer instead.
 - The README's Settings table and docs drop "hub-wide" for beam keys; P0's row is the hub's value.
 - Weigh `beam.max_runs`, whose stack also reads the hub default, in the same way.
+- `beam.hub_max_runs` stays as it is: only the prime's config stack (hub, machine and prime layers) decides it, and this task does not change how it resolves.

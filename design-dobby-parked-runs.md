@@ -20,3 +20,7 @@ The part changes these packages:
 - internal/machinecli (about 30 changed lines)
 - internal/hibernateengine (about 30 changed lines)
 - internal/heddleengine (about 2 changed lines)
+
+## Hub cap (orch, 2026-11-30, after `hub-wide-max-runs` landed `1e68c514c`)
+
+A parked run also holds no slot under `beam.hub_max_runs`: the hub-wide count (`battencli.HubSlots`) leaves out a run the dobby treats as parked, the same way the `beam.max_runs` count does, and a resume takes a slot under both caps.
