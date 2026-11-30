@@ -23,6 +23,12 @@ Splitting into packages comes only after those, and only if a measurement shows 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-30): Measurement gate calls
+
+Decision: The writer may run 'lym gate test --tier 2 ./internal/loomcli -- -count=1' once on the base and once after its changes, in the foreground, and no more measurement calls. If the base run's per-test elapsed shows no clear serial tail, it stops and says so in the change description instead of guessing.
+
+Rationale: Gate slots are shared by five runs; one run each side gives the serial tail and a before/after figure, and the change description states the figures come from single runs.
+
 ## Constraints
 
 ## Auto-mode assumptions
