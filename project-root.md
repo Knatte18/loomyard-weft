@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-11-30 16:52 UTC; every age below is as of then.
+Rendered 2026-11-30 16:53 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,18 +10,13 @@ Autonomy **full** · PR setting **off** · Window **next** · Max runs **6**
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Study what uses the CPU in gate runs and how to cut test time** | [`gate-cpu-study`](design-gate-cpu-study.md) | darn · docs | starting · Worktree-Create | neve | 0m<br>0m | gate, testkit |
 | T6 | **Cut darn gate time: gate slot count and the Finalize full gate** | [`darn-gate-time-cut`](design-darn-gate-time-cut.md) | darn · solid | Darn-Write | neve | 3h<br>3h | gate, darn |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 10h<br>8h |  |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Study what uses the CPU in gate runs and how to cut test time** | [`gate-cpu-study`](design-gate-cpu-study.md) | darn · docs |  | 1 | 0m<br>0m | gate, testkit |
 
 ## Research (2)
 
