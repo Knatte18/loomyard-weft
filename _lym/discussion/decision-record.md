@@ -16,6 +16,12 @@ It changes how tiers are timed, capped and reported, so it is large; weigh it af
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-30): Tier0 now keeps its test result cache
+
+Decision: tier-result-cache-back landed (c8da29a65) and the hub's gate.yaml sets tiers.tier0.test_cache: true. The entry's premise that a test binary is never cached no longer holds for tier0: go test reuses a cached result and skips the link for an unchanged package. Measure and cut the link cost for the packages a gate call still runs, and do not count links the cache already skips.
+
+Rationale: The landing changed the cost the entry was written against.
+
 ## Constraints
 
 ## Auto-mode assumptions
