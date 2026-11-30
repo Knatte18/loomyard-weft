@@ -1,0 +1,16 @@
+docs/overview.md
+internal/battencli/cli.go
+internal/battencli/dobbyreads.go
+internal/battencli/hubslots_integration_test.go
+internal/battencli/overviewdobby.go
+internal/configcli/boardrefresh_integration_test.go
+internal/configreg/configreg_test.go
+internal/dobbyengine/config.go
+internal/dobbyengine/doc.go
+internal/dobbyengine/loop.go
+internal/dobbyengine/starts.go
+internal/dobbyengine/starts_test.go
+internal/dobbyengine/template.yaml
+internal/dobbyengine/view.go
+internal/dobbyengine/view_test.go
+internal/hubgeom/beammodes_integration_test.go
