@@ -1,6 +1,6 @@
 # Give tier0 its test result cache back
 
-`tier-result-cache-back` · Note · enhancement, gate, testkit
+`tier-result-cache-back` · Task · enhancement, gate, testkit · draft
 
 ## Seen
 
