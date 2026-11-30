@@ -2,3 +2,4 @@ max_runs: 4
 window_placement: next
 autonomy: full
 pull_request: off
+land_notice: on
