@@ -2,8 +2,6 @@
 
 `kwinplace-shared-desktop-hubs` · Task · bug, desktop
 
-Depends on: [`kde-desktop-placement`](design-kde-desktop-placement.md)
-
 ## Seen
 
 Code-Review finding F2 of `kde-desktop-placement`, round 1:
