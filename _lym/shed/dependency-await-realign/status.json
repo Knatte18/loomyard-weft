@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-11-30T15:42:59Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dependency-await-realign/_lym/landing/summary.md",
+      "at": "2026-11-30T16:15:53Z",
+      "started_at": "2026-11-30T15:42:59Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T16:05:28.825987125Z",
+          "end": "2026-11-30T16:05:28.870194387Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T16:05:28.986215251Z",
+          "end": "2026-11-30T16:14:41.464493011Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-30T16:14:41.71872062Z",
+          "end": "2026-11-30T16:14:41.726265312Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-11-30T16:14:41.807519402Z",
+          "end": "2026-11-30T16:14:42.324314474Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T16:14:42.511123468Z",
+          "end": "2026-11-30T16:14:42.511325555Z"
+        }
+      ]
     }
   ],
   "product": {
