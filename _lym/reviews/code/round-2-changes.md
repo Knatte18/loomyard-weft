@@ -1,0 +1,9 @@
+internal/gatecli/cli.go
+internal/gatecli/doc.go
+internal/gatecli/scope.go
+internal/gatecli/scopes_integration_test.go
+internal/gateslot/template.yaml
+internal/landingshed/doc.go
+internal/landingshed/finalize.go
+internal/landingshed/verifygate_integration_test.go
+pattern/PATTERN-gate-slot.md
