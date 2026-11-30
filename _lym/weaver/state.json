@@ -67,7 +67,7 @@
         "02-manifest-record"
       ],
       "profile": "dag",
-      "estimate": 193238,
+      "estimate": 193250,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -83,13 +83,13 @@
         },
         "position": 2,
         "startup": 78600,
-        "read_union": 20372,
+        "read_union": 20384,
         "cards": [
           {
             "card": 2,
             "card_text": 1116,
             "reads": {
-              "file:internal/shuttleengine/doc.go": 11256,
+              "file:internal/shuttleengine/doc.go": 11268,
               "package:cmd/lym": 2000,
               "package:internal/shuttleengine": 2000,
               "tests:cmd/lym": 2000,
@@ -335,6 +335,31 @@
       "cardShas": [
         "22d58418bce59ab0bee97eabe90218b0c70bc68a"
       ]
+    },
+    "2": {
+      "slug": "manifest-record",
+      "cards": [
+        "02-manifest-record"
+      ],
+      "cardHashes": {
+        "02-manifest-record": "aa23a855834cbf8d8700f4770d797d5d5912157533f470594308f8a9e0ff878a"
+      },
+      "startSha": "22d58418bce59ab0bee97eabe90218b0c70bc68a",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T15:27:38Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-manifest-record",
+        "status": "done",
+        "head_sha": "1d5a2ae5be06b9793089c03c84516f697e08494f",
+        "deviations": [
+          "internal/shuttleengine/manifest.go"
+        ]
+      },
+      "cardShas": [
+        "1d5a2ae5be06b9793089c03c84516f697e08494f"
+      ]
     }
   },
   "attempts": [
@@ -347,10 +372,21 @@
       "strandName": "ly:weaver-bench-quality-b1:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T12:56:13Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-quality-b1/_lym/weaver/reports/02-manifest-record-a1.yaml",
+      "strandGuid": "3ee80bd3e7d8b32ab207d2c5d1a6d3b0",
+      "strandName": "ly:weaver-bench-quality-b1:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T15:27:38Z"
     }
   ],
   "batchEnds": {
-    "1": "22d58418bce59ab0bee97eabe90218b0c70bc68a"
+    "1": "22d58418bce59ab0bee97eabe90218b0c70bc68a",
+    "2": "1d5a2ae5be06b9793089c03c84516f697e08494f"
   },
-  "lastEnd": "22d58418bce59ab0bee97eabe90218b0c70bc68a"
+  "lastEnd": "1d5a2ae5be06b9793089c03c84516f697e08494f"
 }
