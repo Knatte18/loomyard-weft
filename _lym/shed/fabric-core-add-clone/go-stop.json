@@ -1,0 +1,15 @@
+{
+  "stop": {
+    "id": "20261130T170311.710726718Z-1",
+    "stop_key": {
+      "current_producer": "Plan-Bouncer",
+      "history_length": 15,
+      "state": "awaiting"
+    },
+    "history_index": 14,
+    "class": "budget-escalation",
+    "facts": {}
+  },
+  "open": true,
+  "opened": 1
+}

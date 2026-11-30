@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause budget at plan round 2. Every input read and the live gate is green. The one open BLOCKING ledger entry, workspace-builder-test-stand-ins (F24), is not deferred by the round's fixer report, so the accept is closed, and the continue is open and unspent. Under the budget rules that means a continue. The fix can be carried out: the decision record already settles F24 in the parent's added entry \"Workspace file assertions live in ideengine tests\" (2026-11-30). It says there is no exception to PATTERN-test-stand-ins. Card 2 moves every workspace-file and failing-builder assertion to internal/ideengine tests that drive the real ideengine.Workspace, and fabric keeps HubWorkspaceFilesForTest and the nil-builder case. That ruling is already recorded, so I recorded nothing new. Round 3's fixer applies it, along with F21, F23 and F25 (F23 depends on the same pattern).",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue fabric-core-add-clone"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-add-clone/_lym/shed/fabric-core-add-clone/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-add-clone/_lym/shed/fabric-core-add-clone/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step fabric-core-add-clone --until-stop --arbiter-attempt 1"
+}
