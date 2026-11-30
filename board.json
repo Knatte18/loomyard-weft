@@ -1302,6 +1302,24 @@
       "body": "## Seen (2026-11-30)\n\nThe decision record of the fabric restructure has every part shrink the fabric test code it touches (added entry \"The restructure cuts fabric's test code, it does not only move it\").\nPart `fabric-core-pull-replay` grew it instead: over its review range the test files of the three fabric packages add 1928 lines and delete 1604, a net of +324, mostly `internal/fabriccore/pull_test.go`.\nIts round-1 cut of duplicate Bolt pull cases did not change the sign.\nThe orch accepted round 2 at the perch's hard cap with this BLOCKING finding (`fabric-test-code-net-growth`) open, since an accept was the only outcome left.\n\n## Idea\n\nCut the pull, hubpull, replay, bolt, reconcile and related tests in `internal/fabricengine` and `internal/fabriccore` until that part's net is negative,\nby the record's rule: keep a test only where it alone guards a rule at the lowest tier that can check it, and delete duplicates and the same rule tested at several tiers.\n",
       "created": "2026-11-30T12:11:46Z",
       "revised": "2026-11-30T12:11:46Z"
+    },
+    {
+      "id": 1959,
+      "handle": "B4",
+      "slug": "hardcap-accept-refused-full",
+      "title": "Hard-cap budget escalation asks the orch to accept, but accept is refused under full autonomy",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nOn 2026-11-30 `fabric-core-pull-replay` stopped at Code-Bouncer round 2, past the perch's hard cap, with cause `budget` and BLOCKING `fabric-test-code-net-growth` open.\nThe run watch line and the halt notice route it to the orch (`settle: orch`) and say the round \"can only be accepted\".\n`lym loom circling accept` then refuses, because `beam.autonomy` is `full`, and `continue` is refused past the hard cap.\nThe orch has no verb that settles the halt, so it can only hold the run for the operator, and the chase would later post it as severe.\n\n## Idea\n\nThe settlement table classes a hard-cap round with an open BLOCKING finding under `full` as `settle: operator`, so it reaches the operator at once as a severe halt.\nThe notice names the operator's ways forward (lower the worktree autonomy once and accept, or raise the hard cap and continue), never an accept the orch cannot run.\n",
+      "created": "2026-11-30T12:22:19Z",
+      "revised": "2026-11-30T12:22:19Z"
     }
   ],
   "prime_owner": "neve",
