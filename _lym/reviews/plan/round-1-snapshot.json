@@ -1,0 +1,17 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "93f9c60de70353c4adc2f5a076bc4066427904c34ecd7709b3ea029fa6a83a55",
+  "added_decisions": [
+    {
+      "title": "Septim recordings for D9, D11 and the stand-ins",
+      "digest": "c57fe03a981b1f67fcffd2ddcb67ad390118157d86d223261654c6cabab310b2"
+    },
+    {
+      "title": "Septim runs Ubuntu 26.04",
+      "digest": "082b62c1cf354fb2a8eac682819230298e1ac02ab61321270aeb04b816b2a092"
+    }
+  ]
+}
