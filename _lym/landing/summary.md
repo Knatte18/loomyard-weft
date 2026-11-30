@@ -1,27 +1,37 @@
-# Darn writer runs a reported failure's test itself
+# darn writer runs its own reported-failure test
 
-The gated Step 4 list of the darn writer prompt (`contracts/stencils/darn/darn-fragment-make-change-gated.md`) told a writer whose task starts from a reported test failure to ask its parent to run that test once on the writer's base.
-The parent that spawns a darn writer is an orchestrating session that runs no tests, so every such ask cost a round trip and ended with the writer running the call anyway.
+A darn writer whose verify gate has a cold fixer asked its parent to run the one test a task's reported failure names.
+Where that parent was the orch, which runs no test in its own session,
+the asks cost a round trip and the writer then made the run itself.
 
-Step 4's first item now has the writer run the named test once on its base itself, before it diagnoses anything,
-through the tier-named call `lym gate test --tier <its tier> <its package> -- <selector>` in the foreground.
-What the writer does with the result is unchanged: a test that ran and passed means landed work overtook the entry, and Step 3 settles it;
-a test the report does not show ran is diagnosed as usual.
-Step 3's "run no gate yourself" rule now counts that run as an exception beside the single measuring run of one test class.
+The writer now makes that run itself, once, on its base, before it diagnoses the failure or edits anything.
+It runs it in the foreground through `lym gate test --tier <its tier> <its package>`, narrowed to the named test.
+The rules for reading the run's report are unchanged.
+
+The change is to the gated Step 4 list, `darn-fragment-make-change-gated.md`,
+with matching comments on `DarnFragmentMakeChangeGated`, `DarnInputs.GateFixed` and `DarnTable`.
+A writer without a cold fixer gets the same prompt as before.
 
 ## Design decisions
 
-- The run uses the `--tier` form rather than the hub's measuring call.
-  The reported failure names its own tier, and the `--tier` form holds no test back,
-  while the measuring call runs one gate key's tiers and can skip a test another key's marker holds.
-- The measurement calls of an entry whose deliverable is gate measurements still need the parent's approval first; only the reported-failure run changed.
-- The doc comments of `DarnFragmentMakeChangeGated`, `DarnInputs.GateFixed` and `DarnTable` now name both writer-owned runs and drop the ask.
+- `tier3` is the exception, because running it is the operator's call.
+  For a `tier3` test the writer asks its parent for the operator's leave and waits.
+  It makes the run once leave is given; when the parent reports a run's result instead, it treats it as its own run's.
+  Without leave or a result, with no parent, or when no strand answers, it diagnoses without the run.
+- The same `tier3` rule covers the writer's other single run, for a value or an external tool's behavior that only a test shows.
+  Without leave it makes the change without that run.
+- The ask before the calls of an entry whose deliverable is gate measurements is unchanged.
+- No test covers the new wording, since the fix is static stencil prose.
+  Neither `TestDarnSpec` nor `TestWire_DarnRecipe` checks the reported-failure run or its `tier3` exception.
+  Their match on the start of the no-gate item is now the shorter prefix ``3. Run no `lym gate test` yourself``,
+  because the sentence continues.
 
-## Tests
+## To check by hand
 
-`TestDarnSpec`'s gate-fixed row now requires the prompt to tell the writer to run the reported failure's test itself,
-and requires it no longer to tell the writer to ask its parent for that run.
-Both assertions fail on the previous fragment.
+- A concern that tests pin the gated fragment's prose, in `internal/darnengine/spec_test.go`
+  and `internal/loomcli/wiring_darn_test.go`:
+  the diff adds no assertion on it and only shortens the `gatedNoGateStep` match in each.
+  Check that this remaining match is acceptable.
 
 ## Merge danger
 
