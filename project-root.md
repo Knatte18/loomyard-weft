@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-11-30 11:52 UTC; every age below is as of then.
+Rendered 2026-11-30 11:53 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **P0 holds the hub value of beam settings, no separate hub default** | [`p0-is-the-hub-beam-value`](design-p0-is-the-hub-beam-value.md) | darn · solid | Darn-Write | neve | 2h<br>39m | config, reconcile, board |
+| T1 | **P0 holds the hub value of beam settings, no separate hub default** | [`p0-is-the-hub-beam-value`](design-p0-is-the-hub-beam-value.md) | darn · solid | Darn-Write | neve | 2h<br>40m | config, reconcile, board |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 5h<br>3h |  |
 | T33 | **Window placement keeps other hubs lym windows tiled on a shared desktop** | [`kwinplace-shared-desktop-hubs`](design-kwinplace-shared-desktop-hubs.md) | darn · light | Code-Burler-Fix | neve | 3h<br>3h | desktop |
 
@@ -36,10 +36,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1h<br>1h | testkit |
+| B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1h<br>0m | testkit |
 | B2 |  | **Closed-scope review brief names the bug-entry decision exception** | [`closed-scope-brief-bug-entries`](design-closed-scope-brief-bug-entries.md) |  | 2h<br>2h | shed, stencil |
-| B3 |  | **A landing commit was reset off main 18 s after it was made** | [`landing-commit-reset-off-main`](design-landing-commit-reset-off-main.md) |  | 22m<br>22m | fabric, batten |
-| B4 |  | **Window placement overfills a desktop, leaves windows untiled and skips a desktop with room** | [`kwinplace-overfull-loose-windows`](design-kwinplace-overfull-loose-windows.md) | T33 | 13m<br>13m | desktop, termwindow |
+| B3 |  | **A landing commit was reset off main 18 s after it was made** | [`landing-commit-reset-off-main`](design-landing-commit-reset-off-main.md) |  | 24m<br>24m | fabric, batten |
+| B4 |  | **Window placement overfills a desktop, leaves windows untiled and skips a desktop with room** | [`kwinplace-overfull-loose-windows`](design-kwinplace-overfull-loose-windows.md) | T33 | 14m<br>14m | desktop, termwindow |
 
 ## Enhancements (5)
 
@@ -48,7 +48,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E1 |  | **Drop merge-in from the settable beam.pull_request values** | [`pull-request-drop-merge-in`](design-pull-request-drop-merge-in.md) |  | 1h<br>1h | config, landing |
 | E3 |  | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 1d<br>21h | weaver |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 2d<br>1d | weaver, shed |
-| E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 1h<br>0m | webster |
+| E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 1h<br>1m | webster |
 | E14 |  | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | T28 | 23h<br>22h | gate, fabric, loom |
 
 ## Features (1)
