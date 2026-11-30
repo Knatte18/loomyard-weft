@@ -10,7 +10,8 @@ About 15–20% of Weaver's production code, its stop and re-entry glue, part of 
 Review rounds are a loop too.
 The plan-ahead waits do not need such a row: they are fixed rows that park by `Yield`.
 `bd11a1bb1` built those rows, `Ahead-Await` and `Dependency-Await`, and `1aa403c9f` added the parked run state.
-The tasks `dependency-await-realign` and `dobby-parked-runs`, filed from the Sketch `pipelined-chain-planning`, build the rest of the waits.
+`5d2c08d60` has the dobby close parked runs and resume them,
+and `5df6f3e42` re-aligns a plan written ahead once `Dependency-Await` has merged its dependencies.
 
 ## Idea
 
