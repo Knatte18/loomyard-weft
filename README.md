@@ -155,11 +155,11 @@ Owner `neve`
 | T4 | **The tapestry implementer comment still names webster as the only value** | [`weaver-selectable-implementer`](design-weaver-selectable-implementer.md) | darn · speed |  | 2 | 1h<br>1h | weaver, loom, config |
 | T11 | **Bench the tuned Weaver again, with a review of the result** | [`weaver-bench-quality-review`](design-weaver-bench-quality-review.md) | darn · docs |  | 3 | 1h<br>0m | weaver, report |
 
-### Draft (1)
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **Window placement overfills a desktop, leaves windows untiled and skips a desktop with room** | [`kwinplace-overfull-loose-windows`](design-kwinplace-overfull-loose-windows.md) | darn · solid | T33 |  | 15m<br>0m | desktop, termwindow |
+| T5 | **Window placement overfills a desktop, leaves windows untiled and skips a desktop with room** | [`kwinplace-overfull-loose-windows`](design-kwinplace-overfull-loose-windows.md) | darn · solid | T33 |  | 15m<br>0m | desktop, termwindow |
 
 ### Research (2)
 

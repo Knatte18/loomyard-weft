@@ -1313,9 +1313,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-30, Neve, operator)\n\n- Desktop B3 showed three windows tiled 1x3 and two more lym windows loose beside them, not snapped to any zone.\n- One run window sat on B4.\n- The run window that spawned next (`p0-is-the-hub-beam-value`, about 12:37 +01:00) went to B4 while B3 had room.\n\nThe hub's `_bolt/.lym/window-places/places.json` at the time gave six live worktrees B3 (`homeNumber` 4) as their home:\n`fabric-core-pull-replay`, `farm-core-connect`, `ahead-await-merge`, `tmuxrec-leftover-reedcli-procs`, `batten-corrupt-object-error` and `kwinplace-shared-desktop-hubs` (order keys 0 to 5).\nThe last of them was homed on B3 at 12:31, when five of the others were already there.\n`p0-is-the-hub-beam-value` and the landed `darn-asks-parent-deferred-428132` have no home and B4 as their last desktop.\n\n## Not established\n\n- The screen's capacity under `MinTileWidth`/`MinTileHeight`, so whether B3 was full by the planner's count.\n- Why `Plan` put a sixth window on B3 while it later judged B3 too full for the next one, and why `apply.js` tiled only three of the windows on B3.\n- One suspect: `hubWindowsOn` and `Window.Matches` count a window only when PID and title match its places entry, so a window whose title changed is not counted, and the desktop looks emptier than it is.\n\n## Idea\n\nReproduce from a recorded KWin snapshot of this state and fix the planner and `apply.js` so that a desktop never holds more lym windows than its grid tiles, every lym window on a desktop sits in a zone, and a new window goes to the first desktop from its anchor with room.\n",
-      "status": "draft",
       "created": "2026-11-30T11:39:02Z",
       "revised": "2026-11-30T11:54:05Z",
+      "released": "2026-11-30T11:54:06Z",
       "profile": "solid"
     }
   ],
