@@ -1,6 +1,6 @@
 # Trace why a running run shows waiting on nothing while nothing happens
 
-`waiting-on-nothing-cause` · Task · bug, loom, cli · draft
+`waiting-on-nothing-cause` · Task · bug, loom, cli
 
 Depends on: [`stale-overview-help-leftovers`](design-stale-overview-help-leftovers.md)
 
