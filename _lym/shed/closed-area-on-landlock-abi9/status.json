@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Burler-Review",
+  "current_producer": "Discussion-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Burler-Review",
-    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
+    "now": "Discussion-Burler-Fix",
+    "last": "Discussion-Burler-Review → bounced to Discussion-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -161,6 +161,30 @@
       "budget_exempt": true,
       "routed_to": "Discussion-Burler-Review",
       "by": "shed"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/closed-area-on-landlock-abi9/_lym/reviews/discussion/round-3-review.md",
+      "at": "2026-11-30T16:31:19Z",
+      "started_at": "2026-11-30T16:25:13Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-11-30T16:31:18.849132996Z",
+          "end": "2026-11-30T16:31:18.849569602Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-11-30T16:31:18.898588479Z",
+          "end": "2026-11-30T16:31:18.898876558Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix"
     }
   ],
   "product": {
