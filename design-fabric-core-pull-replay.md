@@ -1,10 +1,8 @@
 # Fabric core: pull, replay, bolt, reconcile, parent tips and warp forward move to the core; stencil reads leave fabric
 
-`fabric-core-pull-replay` · Task · enhancement, fabric, testkit, shed, stencil, board, heddle
+`fabric-core-pull-replay` · Task · enhancement, fabric, testkit, shed, stencil, board, heddle · starting · Worktree-Create
 
 Decision record: [Sketch](decision-fabric-core-pull-replay.md)
-
-Depends on: [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md)
 
 Filed from the Sketch `fabric-git-free-core`.
 
