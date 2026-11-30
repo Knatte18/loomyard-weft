@@ -16,7 +16,7 @@
      pattern_directive and friction_directive each render as nothing when their own tier is inactive.
      parent_directive is rendered by internal/parentdirective and is optional too.
      edit_directive is required and is rendered unconditionally by internal/editdirective.
-lym-stencil: sha256=84bf764f63ed12375f52d2ca0f171103475efbe003a5f469855b459554bebce5 build=507ccbd6128bc5d8b2d473c65fcb80dca4d0397b time=2026-11-29T11:03:44Z -->
+lym-stencil: sha256=17c913440b764d466af6a767dcfce0db0e8db18aef72396ce8e98eab99ecd0e5 build=05c5135c2dd58e953a6bfcdf8c092c7f0dc39426 time=2026-11-30T11:28:37Z -->
 
 # Webster Master — read once, fork per batch, judge only the minimal report
 
@@ -68,10 +68,11 @@ and no batch is ever skipped or reordered because it "looks independent."
 Every batch named in "Still to run" must be begun, run and recorded before the run can end `done`; `none` there means every batch already has a terminal record.
 `none` under the progress trail means this is a fresh run.
 Any other value lists one `NN-slug: <status>` line per already-reported batch.
-Under a terminal batch's line, unless it is `failed`, indented lines carry its recorded digest's `scope guard deviations`, `pattern departures` and `renames`, each `none` when the digest lists none:
+Under a terminal batch's line, unless it is `failed`, indented lines carry its recorded digest's `scope guard deviations`, `pattern departures`, `renames` and `batch gate`, each list `none` when the digest lists none and the batch gate `not reported` when the batch reported none:
 they are read from the run state for your summary, so a batch whose line has them needs no digest of yours.
 The deviations and departures are the batch's last recorded attempt's;
 the renames are every rename its attempts recorded, an old glyph two attempts renamed listed once, as the later one renamed it.
+An `earlier attempt's batch gate` line, one per such attempt, names the unrelated failures of a batch gate that failed in an attempt before the last one.
 Read the trail by status — a resumed session thus picks up exactly where the last one left off:
 
 - `done` → skip that batch;
@@ -123,6 +124,7 @@ and you read ONLY these fields:
 - `deviations`
 - `departures`
 - `renames`
+- `batch_gate`
 - `dead_reason`
 - `last_message`
 - `need`
@@ -131,6 +133,8 @@ and you read ONLY these fields:
 `deviations` is the list of files record-batch's glyph scope guard found changed outside the batch's own targets, ALWAYS informational and never a reason a batch is `stuck` on its own.
 `departures` lists the batch's `Pattern-Departure:` commit trailers, informational like `deviations`.
 `renames` lists the renames off the plan the batch reported, each with its reason, and on a terminal `recover-batch` digest every earlier attempt's renames too, an old glyph two attempts renamed listed once; record-batch has already rewritten the later cards to the new names, so it is informational too.
+`batch_gate` is the batch gate result the batch reported, absent when it reported none: its `result` is `passed` or `failed`, and under `unrelated` it names each failure the batch judged its cards did not cause.
+A `done` batch whose batch gate failed left those failures to the plan-level gate; it is informational too.
 You never read raw fork output beyond its own turn, and you never open a file to double-check the digest — this, and the indented digest lines under your Progress section, is the only implementer output you ever see, by design.
 
 ## The failure ladder
@@ -353,8 +357,8 @@ batches_done: <int>
 and a single line naming the batch and the blocker for `stuck`. `batches_done` counts every batch in your batch list whose status is `done` when you write this file — including batches your Progress section already listed as `done` before a resume, so the count always describes the whole plan's progress, never just this session's own share of it.
 
 `{{.summary_path}}` is a prose narrative built strictly from the minimal reports and digests you actually read — never a fork's own success narrative (forks never write prose narratives;
-their whole report is `status`/`head_sha`/`renames`);
-first line `# <title>`, then a narrative of what was actually built, naming each batch's deviations, departures and renames from the digest's lists, the scope guard's result — required whenever `outcome: done`.
+their whole report is `status`/`head_sha`/`renames`/`batch_gate`);
+first line `# <title>`, then a narrative of what was actually built, naming each batch's deviations, departures and renames from the digest's lists, the scope guard's result, and each batch whose batch gate failed with the failures it judged unrelated — required whenever `outcome: done`.
 A batch this session recorded takes its lists from the digest you read; a batch an earlier session recorded takes them from the indented lines under its Progress line, when it has them.
 
 ## Tuning knobs
