@@ -1,0 +1,13 @@
+attempt: 1
+cap: 2
+command: lym gate test --wait --gate webster
+exit_code: 1
+failures:
+    - id: github.com/Knatte18/loomyard/internal/lymcwd.TestEnforcement_LocationLiterals/tree-scan
+      kind: test
+      package: github.com/Knatte18/loomyard/internal/lymcwd
+      tail: |-
+        internal/lymcwd/enforcement_test.go:996: lymcwd.Location composite literals found outside internal/lymcwd, use lymcwd.NamedWorktree:
+        /home/knatte/Code/loomyard-LYMHUB/weaver-bench-quality-b1/internal/shuttleparity/seattables.go:321:14
+log_path: /home/knatte/Code/loomyard-LYMHUB/weaver-bench-quality-b1/.lym/verify/verify-8.log
+fixer: verify fixer
