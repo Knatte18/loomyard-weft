@@ -1,6 +1,8 @@
 # Run startup spends half its minute idle between rows
 
-`run-startup-idle-gaps` · Note · enhancement, batten, dobby, fabric
+`run-startup-idle-gaps` · Task · enhancement, batten, dobby, fabric · draft
+
+Depends on: [`run-watch-no-landed-line`](design-run-watch-no-landed-line.md)
 
 ## Seen
 
@@ -17,21 +19,21 @@ Its batten rows, from `lym batten status`:
 
 The rows themselves take about 40 s, Worktree-Create almost all of it.
 The rest, about 55 s, is idle gaps of 10 to 23 s between rows.
-The timing report's `setup` phase, 5 to 54 s per run, does not show these gaps.
 
-## Likely cause
+## Cause
 
-A batten pass ends after a setup row, and nothing wakes dobby to give the next one.
+A batten pass ends after a row, and nothing wakes dobby to give the next one.
 `planPass` in `internal/dobbyengine/passes.go` ignores a status write that is not later than the run's last pass exit,
 so the pass's own writes never trigger the next pass.
 A pass exit is no file event, so the loop in `internal/dobbyengine/loop.go` sleeps until its probe timer:
 `wait = max(wait, d.probe, wakeFloor)`, with `notice_probe_s` defaulting to 30 s.
-Each gap is the rest of that 30 s cycle.
-The same wait follows every pass that ends without a later write, so it also costs time after startup, on every pass boundary.
+Each gap is the rest of that 30 s cycle, on every pass boundary, not only at startup.
 
-## Idea
+## Fix (operator, 2026-11-30)
 
-- Wake the loop when a pass it spawned exits, and plan the run's next pass at once.
-- Or run the setup rows back to back in one pass.
-- Look at what Worktree-Create spends its 36 s on, such as fabric add, fetch or the records worktree.
-- Count the gaps into the timing report's `setup` phase.
+Dobby drives the run step by step with no idle gap:
+
+- When a pass dobby spawned exits, dobby wakes its own loop at once, as a watch event does.
+- That tick reads the exit and plans the run's next pass, so the next row starts at once.
+- The probe timer stays as the fallback for changes dobby did not cause.
+- A test shows that a pass exit starts the next pass without waiting for the probe interval.
