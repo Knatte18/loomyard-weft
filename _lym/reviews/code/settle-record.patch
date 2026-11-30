@@ -1,0 +1,622 @@
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index f7fbf0eb2..62ae82ea8 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -71,7 +71,7 @@ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, reru
+ 		RunE: clihelp.GroupRunE,
+ 	}
+ 
+-	var dir, tags, base, gate string
++	var dir, tags, base, gate, tier0Base string
+ 	var tiers []int
+ 	var upto, copies int
+ 	var cards []string
+@@ -82,16 +82,16 @@ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, reru
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `test runs the tiers of gate.tiers, in ascending tier number, going on past a failed one unless --stop-on-fail ends the call there.
+ --gate K runs the tiers and the scope that key K of ` + keyName(gatesKey) + ` names, and goes with none of --tier, --upto, --all and --base.
+-A key of scope card needs --card <id> per card, scope all runs every tier whole bar --diff, scope diff the default diff scope.
++Scope card needs --card <id> per card, scope all runs every tier whole bar --diff and --tier0-base, scope diff the default diff scope.
+ Scope marked runs only the key's //lym:only tests.
+ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:only tests.
+ <targets> beside --gate replace the scope, or narrow scope marked.
+---tier N names a tier and may repeat; the default is tier0 without --upto or --gate.
++--tier N names a tier and may repeat; default tier0 without --upto or --gate.
+ --upto N adds every declared tier from 0 through N, bar a manual one, which --tier alone runs.
+ Each tier takes the gate slots it asks for, bounded by its ` + tierKeyName("<tier>", tierTimeoutMinLeaf) + `.
+ Without --wait, an agent strand's call runs in a detached runner it starts or joins and answers done false with exit 75, no failure, once its keep-warm cap passes:
+ run the same command again in a turn that does nothing else, so the prompt cache stays warm; it prints the result once the run ended.
+-With --wait, and with no strand, the tiers run in this process.
++With --wait, and with no strand, tiers run in this process.
+ The exit code is the first failing run's own, or 0.
+ Each tier's stderr summary line shows its slot wait as wait and its run time without that wait as wall.
+ Without --gate the scope is the explicit <targets>, --all, --card <id>, --base <rev>, or the diff from the merge base with the pair's parent branch.
+@@ -114,7 +114,7 @@ Examples:
+ 			request := testRequest{
+ 				goBinary: goBinary, samplePeriod: samplePeriod, preTierCeiling: preTierCeiling, timeoutUnit: timeoutUnit, rerunDelay: rerunDelay, pipeWaitDelay: pipeWaitDelay,
+ 				stderr: cmd.ErrOrStderr(), dir: dir, tags: tags, gate: gate, tiers: tiers, cards: cards, mainPackages: mainPackages, base: base, all: all, guards: guards, targets: args,
+-				upto: upto, uptoGiven: cmd.Flags().Changed("upto"), stopOnFail: stopOnFail, copies: copies, noCarry: noCarry, diff: diff,
++				upto: upto, uptoGiven: cmd.Flags().Changed("upto"), stopOnFail: stopOnFail, copies: copies, noCarry: noCarry, diff: diff, tier0Base: tier0Base,
+ 				phase: phaseFrom(cmd.Context()), runAgent: os.Getenv(agentname.StrandNameEnv) != "",
+ 			}
+ 			if dash := cmd.ArgsLenAtDash(); dash >= 0 {
+@@ -141,6 +141,7 @@ Examples:
+ 	testCmd.Flags().BoolVar(&stopOnFail, gateslot.StopOnFailFlag, false, "end the call at its first failed run, so no later tier, vet or guard run starts")
+ 	testCmd.Flags().BoolVar(&noCarry, gateslot.NoCarryFlag, false, "run every tier of the call even where its last green run covers the unchanged tree")
+ 	testCmd.Flags().BoolVar(&diff, gateslot.DiffFlag, false, "with --gate naming a key of scope all, run its tiers over the diff from the merge base with the parent branch instead of the whole tree")
++	testCmd.Flags().StringVar(&tier0Base, gateslot.Tier0BaseFlag, "", "with --gate naming a key of scope all, run tier0 over the diff from this revision to the working tree and the key's other tiers whole")
+ 	testCmd.Flags().IntVar(&copies, "copies", 0, "with --gate and explicit targets, run this many copies of the key's one tier side by side inside one slot lease; 0 is off")
+ 	testCmd.Flags().BoolVar(&wait, "wait", false, "run the tiers in this process and block until they end, instead of in the detached runner an agent call starts or joins")
+ 	cmd.AddCommand(testCmd)
+@@ -201,6 +202,9 @@ type testRequest struct {
+ 	noCarry bool
+ 	// diff is the --diff flag: a --gate key of scope all runs its tiers over the computed scope instead of the whole tree.
+ 	diff bool
++	// tier0Base is the --tier0-base revision.
++	// A --gate key of scope all then runs tier0 over the diff from it, and its other tiers whole.
++	tier0Base string
+ 	// copies is the --copies value: how many copies of the gate key's one tier run side by side; 0 is off.
+ 	copies int
+ 	// copiesRun is how many copies the tier run in progress runs; 0 runs the tier once.
+diff --git a/internal/gatecli/cli_test.go b/internal/gatecli/cli_test.go
+index 88c1c330f..ae50a5fac 100644
+--- a/internal/gatecli/cli_test.go
++++ b/internal/gatecli/cli_test.go
+@@ -78,6 +78,8 @@ func TestGateTest_RefusesBeforeResolvingTheHub(t *testing.T) {
+ 		{name: "--copies without --gate names --gate", args: []string{"test", "--copies", "2", "./pkg"}, wantError: "name the gate key with --gate"},
+ 		{name: "--copies without targets names the targets", args: []string{"test", "--copies", "2", "--gate", "live"}, wantError: "name the packages to run as targets"},
+ 		{name: "--diff without --gate names a key of scope all", args: []string{"test", "--diff"}, wantError: "name a key of scope all with --gate"},
++		{name: "--tier0-base without --gate names a key of scope all", args: []string{"test", "--tier0-base", "main"}, wantError: "name a key of scope all with --gate"},
++		{name: "--tier0-base beside --diff keeps one", args: []string{"test", "--gate", "finalize", "--diff", "--tier0-base", "main"}, wantError: "keep one of --diff and --tier0-base"},
+ 	}
+ 	for _, tc := range tests {
+ 		t.Run(tc.name, func(t *testing.T) {
+diff --git a/internal/gatecli/detachfront.go b/internal/gatecli/detachfront.go
+index f1e04f6fb..efb2c32ec 100644
+--- a/internal/gatecli/detachfront.go
++++ b/internal/gatecli/detachfront.go
+@@ -377,6 +377,9 @@ func (r testRequest) words() []string {
+ 	if r.diff {
+ 		words = append(words, "--"+gateslot.DiffFlag)
+ 	}
++	if r.tier0Base != "" {
++		add(gateslot.Tier0BaseFlag, r.tier0Base)
++	}
+ 	if r.copies > 0 {
+ 		add("copies", strconv.Itoa(r.copies))
+ 	}
+diff --git a/internal/gatecli/detachfront_test.go b/internal/gatecli/detachfront_test.go
+index 66be74d51..e3c2dc413 100644
+--- a/internal/gatecli/detachfront_test.go
++++ b/internal/gatecli/detachfront_test.go
+@@ -469,6 +469,7 @@ func TestTestRequestWords_MainPackages(t *testing.T) {
+ 		{"Copies", testRequest{gate: "live", targets: []string{"./pkg"}, copies: 2}, []string{"--gate=live", "--copies=2", "./pkg"}},
+ 		{"CopiesUnset", testRequest{gate: "live", targets: []string{"./pkg"}}, []string{"--gate=live", "./pkg"}},
+ 		{"Diff", testRequest{gate: "finalize", diff: true}, []string{"--gate=finalize", "--diff"}},
++		{"Tier0Base", testRequest{gate: "finalize", tier0Base: "abc"}, []string{"--gate=finalize", "--tier0-base=abc"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index aba36fcb2..4c69bb04e 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -10,7 +10,7 @@
+ //
+ // # Verb
+ //
+-// The form is `lym gate test [-C <dir>] [--gate <key> [--diff]] [--tier N]... [--upto N] [--card <id>]... [--main-packages] [--base <rev>] [--all] [--guards] [--stop-on-fail] [--no-carry] [--copies N] [--wait] [<targets>...] [-- <args>]`.
++// The form is `lym gate test [-C <dir>] [--gate <key> [--diff | --tier0-base <rev>]] [--tier N]... [--upto N] [--card <id>]... [--main-packages] [--base <rev>] [--all] [--guards] [--stop-on-fail] [--no-carry] [--copies N] [--wait] [<targets>...] [-- <args>]`.
+ // It runs the tiers the hub declares in gate.yaml in ascending tier number.
+ // It then runs the vet step and the guard step below when they are planned.
+ // A run that fails does not stop the call: every later tier, vet and guard run still runs,
+@@ -39,6 +39,13 @@
+ // `--diff` beside a key of scope `all` runs the computed form instead.
+ // A landing gate takes it when its merge-in brought no parent commits and another verify passed the same tree.
+ // `--diff` with no `--gate`, or beside a key of another scope, is refused.
++// `--tier0-base <rev>` beside a key of scope `all` runs tier0 over the impacted set of the diff from `<rev>`,
++// and the key's other tiers whole, under the `go` scoper; under any other scoper every tier runs whole.
++// A landing gate takes it when its merge-in brought parent commits.
++// The revision it names is the task's merge base with the parent before that merge.
++// A call that narrows tier0 records scope form `base` for every listed tier, the tiers that run whole included;
++// one that runs every tier whole records `all`.
++// `--tier0-base` with no `--gate`, beside `--diff` or beside a key of another scope is refused.
+ // A key of scope `marked` runs only the tests marked for it, as Held tests below says.
+ // Explicit `<targets>` beside `--gate` replace the key's scope, bar a key of scope `marked`, whose call they narrow.
+ // Each run record carries the key as `gate_key`.
+@@ -169,7 +176,7 @@
+ // each other listed tier passes with zero discovered and takes no slot, and only the guard step runs.
+ // A tier with `carry: false` runs whole over its `all_targets` under every scope form but explicit targets.
+ // The import graph cannot see everything a narrower run skips, such as `go build ./...`;
+-// the whole runs at `final` and `landing` cover that, bar a landing gate a `--diff` call narrows.
++// the whole runs at `final` and `landing` cover that, bar a landing gate a `--diff` or `--tier0-base` call narrows.
+ //
+ // Under the `dotnet` scoper the forms are derived through `dotnetimpact` over test projects and their classes.
+ // A narrowed share runs each selected test project once in the tier's `dir`.
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 48c8caa69..0b851e863 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -413,6 +413,12 @@ func flagShapeRefusal(request testRequest) string {
+ 	if request.diff && request.gate == "" {
+ 		return fmt.Sprintf("gate test: --%s runs a --gate key of scope all over the diff scope, and the call names no key; way forward: name a key of scope all with --gate, or drop --%s, then re-run the same command", gateslot.DiffFlag, gateslot.DiffFlag)
+ 	}
++	if request.tier0Base != "" && request.gate == "" {
++		return fmt.Sprintf("gate test: --%s runs tier0 of a --gate key of scope all over the diff from a revision, and the call names no key; way forward: name a key of scope all with --gate, or drop --%s, then re-run the same command", gateslot.Tier0BaseFlag, gateslot.Tier0BaseFlag)
++	}
++	if request.tier0Base != "" && request.diff {
++		return fmt.Sprintf("gate test: --%s and --%s each narrow a key of scope all, and a call takes one; way forward: keep one of --%s and --%s, then re-run the same command", gateslot.DiffFlag, gateslot.Tier0BaseFlag, gateslot.DiffFlag, gateslot.Tier0BaseFlag)
++	}
+ 	if request.tags != "" {
+ 		return fmt.Sprintf("gate test: --tags %q is refused, since a tier's own command sets its build tags; way forward: name the tier that compiles them with --tier, for example --tier 1, and re-run the same command", request.tags)
+ 	}
+@@ -479,6 +485,9 @@ func gateKeyRefusal(cfg gateslot.Config, request testRequest) string {
+ 	if request.diff && key.Scope != scopeAll {
+ 		return fmt.Sprintf("gate test: --%s runs a key of scope all over the diff scope, and --gate %q has scope %s; way forward: drop --%s, or name a key of scope all, then re-run the same command", gateslot.DiffFlag, request.gate, key.Scope, gateslot.DiffFlag)
+ 	}
++	if request.tier0Base != "" && key.Scope != scopeAll {
++		return fmt.Sprintf("gate test: --%s runs tier0 of a key of scope all over the diff from a revision, and --gate %q has scope %s; way forward: drop --%s, or name a key of scope all, then re-run the same command", gateslot.Tier0BaseFlag, request.gate, key.Scope, gateslot.Tier0BaseFlag)
++	}
+ 	if request.copies > 0 && key.Scope == gateslot.ScopeMarked {
+ 		return fmt.Sprintf("gate test: --copies runs copies of a listed tier's run, and --gate %q has scope marked, whose tests run only in the guard step, which runs no copies; way forward: drop --copies, or name a key of scope diff or all, then re-run the same command", request.gate)
+ 	}
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 25af9426b..bcb6675b1 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -152,6 +152,7 @@ func skippedInside(cfg gateslot.Config, numbers []int, inside map[string][]impac
+ 
+ // computeScope returns the scope of request over the worktree at root, for the config cfg.
+ // Explicit targets take no computation, and --all takes only allScope's inert check.
++// A --gate key of scope all under --tier0-base takes that check, then tier0BaseScope's narrowing of tier0.
+ // Otherwise the form is --card when a card is named, --base when a base is given, and the computed form otherwise.
+ // The computed form takes its base per listed tier.
+ // A computed tier's base is the newest ancestor of HEAD that green holds whole-green for the tier.
+@@ -193,9 +194,16 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 	}
+ 	switch {
+ 	case len(request.targets) > 0:
++		if request.tier0Base != "" {
++			printLine(request.stderr, fmt.Sprintf("gate test: explicit targets replace the scope of --gate %s, so --%s narrows nothing", request.gate, gateslot.Tier0BaseFlag))
++		}
+ 		return scope{form: scopeTargets}, nil
+ 	case request.all:
+-		return allScope(ctx, cfg, location, root, request), nil
++		whole := allScope(ctx, cfg, location, root, request)
++		if request.tier0Base == "" || !whole.whole {
++			return whole, nil
++		}
++		return tier0BaseScope(ctx, cfg, root, request)
+ 	}
+ 	form := scopeComputed
+ 	if request.base != "" {
+@@ -496,6 +504,56 @@ func allScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Locatio
+ 	return scope{form: scopeAll}
+ }
+ 
++// tier0BaseScope returns the scope of a --gate key of scope all under --tier0-base.
++// Under the go scoper tier0 runs the impacted set of the diff from the revision to the working tree,
++// and every other listed tier runs whole.
++// The guard step then runs the tier0 guard tests outside that set.
++// tier0's share is empty when that diff is inert-only.
++// A derivation that falls back runs every tier whole, naming the reason on request.stderr.
++// So does a call whose kept tiers hold no tier0, and a hub under another scoper.
++// A guard or watch scan error refuses with its file, line and way forward.
++func tier0BaseScope(ctx context.Context, cfg gateslot.Config, root string, request testRequest) (scope, error) {
++	whole := scope{form: scopeAll, whole: true}
++	numbers := keptTiers(cfg, request)
++	if cfg.Scoper != gateslot.ScoperGo || !slices.Contains(numbers, 0) {
++		return whole, nil
++	}
++	tier0, err := cfg.Tier(0)
++	if err != nil {
++		return scope{}, fmt.Errorf("gate test: %w", err)
++	}
++	base := request.tier0Base
++	var share tierScope
++	if allInertSince(ctx, cfg, root, base) {
++		printLine(request.stderr, fmt.Sprintf("gate test: diff scope from %s for %s: every changed file is inert, so the scope is empty", base, tierName(0)))
++	} else {
++		targets, err := impactset.DeriveTargets(ctx, root, base)
++		if err != nil {
++			if impactset.IsGuardScanError(err) {
++				return scope{}, errors.New(guardScanRefusal(root, err))
++			}
++			return scope{}, fmt.Errorf("gate test: cannot derive the impacted set of the diff from %s: %w; way forward: re-run the same command", base, err)
++		}
++		printLine(request.stderr, fmt.Sprintf("gate test: diff scope from %s for %s", base, tierName(0)))
++		if targets.Whole {
++			printLine(request.stderr, "gate test: the scope falls back to whole: "+targets.Fallback)
++			return whole, nil
++		}
++		share = tierScope{modules: make([]moduleTargets, len(targets.Modules)), skip: skipNames(targets.Unwatched)}
++		for i, module := range targets.Modules {
++			share.modules[i] = moduleTargets{dir: module.Dir, targets: module.Packages}
++		}
++	}
++	shares := map[int]tierScope{0: share}
++	for _, number := range numbers {
++		if number != 0 {
++			shares[number] = tierScope{whole: true}
++		}
++	}
++	// The tiers that run whole leave the guard tests outside tier0's set to the module scan.
++	return scope{form: scopeBase, tiers: shares, guardStep: true, guardDir: tier0.Dir}, nil
++}
++
+ // allInertSince reports whether every changed file matches the hub's gate.inert_paths.
+ // The changed files are those that differ between base and the working tree, untracked files included.
+ // A hub with no gate.inert_paths, an empty diff and a diff that cannot be read report false.
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index bcf624a5b..331db759e 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -472,6 +472,102 @@ func TestGateTest_Scopes(t *testing.T) {
+ 			t.Errorf("tier0 run record = %+v; want the computed scope of the finalize key", run)
+ 		}
+ 		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "darn-write", "--diff"), `--gate "darn-write" has scope diff`, "way forward")
++		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "darn-write", "--tier0-base", f.mergeBase), `--gate "darn-write" has scope diff`, "way forward")
++	})
++
++	t.Run("--tier0-base runs tier0 of a key of scope all over the diff from that revision and the key's other tiers whole", func(t *testing.T) {
++		t.Parallel()
++		f := newScopesHub(t)
++		config := scopesConfigWith(t, "go", func(cfg map[string]any) {
++			delete(cfg["tiers"].(map[string]any)["tier1"].(map[string]any), "covers")
++			cfg["gates"] = map[string]any{"finalize": map[string]any{"tiers": []int{0, 1}, "scope": "all"}}
++		})
++		if err := os.WriteFile(f.configPath, config, 0o644); err != nil {
++			t.Fatal(err)
++		}
++		base := f.commitChange(t, "lib/lib.go", "package lib\n\nfunc One() int { return 2 }\n")
++		f.edit(t, "other/other.go", "package other\n\nvar Changed = true\n")
++		g := f.gate(t, f.pair, nil, "--gate", "finalize", "--tier0-base", base)
++		f.wantArgs(t, g, []string{"./other"}, []string{"./..."}, guardInvocation)
++		f.wantDerivation(t, g, base, "tier0")
++		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "base" || run.GateKey != "finalize" {
++			t.Errorf("tier0 run record = %+v; want the base scope of the finalize key", run)
++		}
++	})
++
++	t.Run("--tier0-base narrows tier0 only where there is a set to narrow it to", func(t *testing.T) {
++		t.Parallel()
++		afterCommit := func(rel, content string) func(*testing.T, *scopesHub) string {
++			return func(t *testing.T, f *scopesHub) string {
++				base := f.commitChange(t, "lib/lib.go", "package lib\n\nfunc One() int { return 2 }\n")
++				f.edit(t, rel, content)
++				return base
++			}
++		}
++		otherEdit := afterCommit("other/other.go", "package other\n\nvar Changed = true\n")
++		whole := [][]string{{"./..."}, {"./..."}}
++		tests := []struct {
++			name        string
++			scoper      string
++			tier1Covers bool
++			// prepare edits the pair and returns the --tier0-base revision.
++			prepare func(*testing.T, *scopesHub) string
++			want    [][]string
++			// line is a stderr line the call prints, with %s standing for the revision; empty wants no derivation line.
++			line string
++		}{
++			{name: "no kept tier is tier0", scoper: "go", tier1Covers: true, prepare: otherEdit, want: [][]string{{"./..."}}},
++			{name: "a scoper other than go", scoper: "none", prepare: otherEdit, want: whole},
++			{
++				name: "an inert-only diff from the revision", scoper: "go",
++				prepare: afterCommit("docs/note.md", "inert note\n"),
++				want:    [][]string{{"./..."}, guardInvocation},
++				line:    "gate test: diff scope from %s for tier0: every changed file is inert, so the scope is empty",
++			},
++			{
++				name: "an inert-only diff from the merge base", scoper: "go",
++				prepare: func(t *testing.T, f *scopesHub) string {
++					f.edit(t, "docs/note.md", "inert note\n")
++					return f.mergeBase
++				},
++				line: "every file changed since %s is inert, so the scope is empty",
++			},
++			{
++				name: "a revision that is no ancestor of HEAD", scoper: "go",
++				prepare: func(t *testing.T, f *scopesHub) string {
++					return gitkit.Git(t, f.pair, "commit-tree", "HEAD^{tree}", "-m", "unrelated")
++				},
++				want: whole,
++				line: "the scope falls back to whole: base %s is not an ancestor of HEAD",
++			},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				f := newScopesHub(t)
++				config := scopesConfigWith(t, tt.scoper, func(cfg map[string]any) {
++					cfg["inert_paths"] = []string{"*.md"}
++					if !tt.tier1Covers {
++						delete(cfg["tiers"].(map[string]any)["tier1"].(map[string]any), "covers")
++					}
++					cfg["gates"] = map[string]any{"finalize": map[string]any{"tiers": []int{0, 1}, "scope": "all"}}
++				})
++				if err := os.WriteFile(f.configPath, config, 0o644); err != nil {
++					t.Fatal(err)
++				}
++				base := tt.prepare(t, f)
++				g := f.gate(t, f.pair, nil, "--gate", "finalize", "--tier0-base", base)
++				f.wantArgs(t, g, tt.want...)
++				output := g.stdout.String()
++				if tt.line == "" {
++					if strings.Contains(output, "diff scope from") {
++						t.Errorf("stdout = %q; want no derivation line", output)
++					}
++				} else if line := fmt.Sprintf(tt.line, base); !strings.Contains(output, line) {
++					t.Errorf("stdout = %q; want it to hold %q", output, line)
++				}
++			})
++		}
+ 	})
+ 
+ 	t.Run("a computed scope skips a //lym:watch test of an impacted package when the diff touches no file its pattern names, and runs it when the diff adds one", func(t *testing.T) {
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 8e0f8b163..69cff198f 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -15,7 +15,7 @@ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may ad
+ tiers: {}
+ 
+ # gate.gates maps a gate key to the tiers that site runs and the scope it runs them over, written {tiers: [<n>...], scope: card|diff|all|marked}.
+-# The keys lym reads: card and batch (scope card: card runs the cards' packages alone and no guard step; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, parent-align, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --diff takes the diff from the merge base), webster-fix, darn-write, code-burler-fix, harden-burler-fix, harden-live and pr-review (scope diff, the diff from the merge base), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
++# The keys lym reads: card and batch (scope card: card runs the cards' packages alone and no guard step; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, parent-align, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --diff takes the diff from the merge base, and one it narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole), webster-fix, darn-write, code-burler-fix, harden-burler-fix, harden-live and pr-review (scope diff, the diff from the merge base), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
+ # Under the go scoper a Go test marked //lym:only <key>... runs only in a --gate call whose key the marker names, and a call without --gate; every other key's call skips it.
+ # Scope marked runs only the tests marked for the key, each under its file's tier whatever tiers the key lists, so gate.gates.upkeep needs no tier1 to run marked tier1 tests; a manual tier's marked tests run only when the key lists that tier or one that covers it; a marked test of a manual tier the key names in neither way or of a tier the hub does not declare, and a key no test is marked for, refuse the call.
+ # The two harden keys name tier 0, the tier a key may name before the hub declares more, so a hardener run needs no gate write; a hub whose live tests sit in a higher tier may point harden-live at one tier below tier3, since the run's concurrent copies call runs that same key.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 5c581e697..7fa29583c 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -534,6 +534,17 @@ func DiffCall(call string) string {
+ 	return call + " --" + DiffFlag
+ }
+ 
++// Tier0BaseFlag is the `lym gate test` flag, without its dashes, that narrows tier0 of a `--gate` key of scope all.
++// Tier0 then runs over the diff from a named revision, and the key's other tiers run whole.
++const Tier0BaseFlag = "tier0-base"
++
++// Tier0BaseCall returns call with Tier0BaseFlag naming base added last.
++// The given call is a `lym gate test --gate` call of a key of scope all with no `--`.
++// The returned call runs tier0 over the packages the diff from base to the working tree reaches.
++func Tier0BaseCall(call, base string) string {
++	return call + " --" + Tier0BaseFlag + " " + base
++}
++
+ // StopOnFailFlag is the `lym gate test` flag, without its dashes, that ends a call at its first failed run.
+ const StopOnFailFlag = "stop-on-fail"
+ 
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index d46fbb2a0..99aed51a5 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -84,8 +84,14 @@
+ // A run that lands alone merges the parent again and gates the merged tree under the lock.
+ // That gate runs its key over the diff from the merge base, through `gateslot.DiffCall`, when three things hold:
+ // the merge brought no parent commits, the key has scope all, and another verify of the run passed the same tree.
++// When the merge brought parent commits and the key has scope all, the gate runs through `gateslot.Tier0BaseCall`.
++// It names the task's merge base with the parent read before that merge:
++// the parent tip last merged into the task, or the fork point when no merge came before.
++// tier0 then runs over the packages the run's whole change and the parent commits merged by that merge reach,
++// and the key's other tiers run whole.
++// A darn tree-scoped call keeps its targets, which that narrowing does not touch.
+ // Otherwise it runs the key's call as it is.
+-// Bound: no such landing runs a test the import graph cannot reach from the change.
++// Bound: no such landing runs a test the import graph cannot reach from the change in a tier it narrows.
+ // A test reading another package's files is one example.
+ // Bound: such a landing trusts the parent's tip as it stands, however that tip was made.
+ // A whole gate, a narrowed one or a commit outside Finalize may have made it.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 7529f8084..f4066b42a 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -96,6 +96,10 @@ type Finalize struct {
+ 	parentHeadMerged string
+ 	// mergedUpToDate reports that the latest merge-in of this process found the task already holding the parent's tip.
+ 	mergedUpToDate bool
++	// mergeInBase is the task's merge base with the parent branch read right before the latest merge-in of this process:
++	// the parent tip last merged into the task, or the fork point when no merge came before.
++	// It is empty when no merge base was read.
++	mergeInBase string
+ 	// flaky holds each gate failure of this process that passed when run once more on the same head.
+ 	flaky []flakyPass
+ 	// configBeforeMerge is the read of the task's config changes made before the current call's first merge of the parent.
+@@ -1259,6 +1263,12 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // The verified-tree record holds another call's pass of the merged tree, such as the writer row's verify.
+ // Narrowing then trusts the parent's tip as it stands.
+ // That includes a tip that another narrowed landing or a commit outside Finalize made.
++// The gate narrows tier0 alone when the merge-in brought parent commits and the key has scope all.
++// Tier0 then runs over the diff from the task's merge base with the parent before that merge,
++// and the key's other tiers run whole.
++// That diff holds the run's whole change and the parent commits merged by that merge,
++// so a break between the two that each passed alone still reaches tier0.
++// A darn tree-scoped call keeps its targets, which that narrowing does not touch.
+ // Any other pass runs the key's call as it is.
+ // A passing gate removes the landing failure record and a failing one writes it.
+ // The fixer and the fix review run with the parent lock freed.
+@@ -1307,9 +1317,15 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 	}
+ 
+ 	gate := fz.gate
+-	gate.overDiff = fz.mergedUpToDate && gate.keyRunsWhole(finalizeName) && gate.passedByAnotherCall(finalizeName)
+-	if gate.overDiff {
+-		logger.Info("landingshed: the merge-in brought no parent commits onto a tree another verify passed, so the gate runs over the diff", "producer", finalizeName)
++	switch {
++	case fz.mergedUpToDate:
++		gate.overDiff = gate.keyRunsWhole(finalizeName) && gate.passedByAnotherCall(finalizeName)
++		if gate.overDiff {
++			logger.Info("landingshed: the merge-in brought no parent commits onto a tree another verify passed, so the gate runs over the diff", "producer", finalizeName)
++		}
++	case fz.mergeInBase != "" && gate.keyRunsWhole(finalizeName):
++		gate.tier0Base = fz.mergeInBase
++		logger.Info("landingshed: the merge-in brought parent commits, so the gate's call names the task's merge base with the parent before that merge for tier0 to diff from; a call with explicit targets keeps them", "producer", finalizeName, "base", fz.mergeInBase)
+ 	}
+ 	gateReason, unjudged, err := gate.check(ctx, finalizeName, fz.deps.ParentBranch)
+ 	if err != nil {
+@@ -1582,7 +1598,7 @@ func (fz *Finalize) mergeParent(ctx context.Context, tip string) *ending {
+ 	if merge.Outcome == mergeresolve.OutcomeStuck {
+ 		return stuck(ctx, finalizeName, merge.Reason)
+ 	}
+-	fz.mergedUpToDate = merge.AlreadyUpToDate
++	fz.mergedUpToDate, fz.mergeInBase = merge.AlreadyUpToDate, before.taskBase
+ 	if end := fz.removeLeftovers(ctx); end != nil {
+ 		return end
+ 	}
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index 0433483fb..de7048353 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -49,6 +49,9 @@ type verifyGate struct {
+ 	onFlakyPass func(flakyPass)
+ 	// overDiff makes the gate run its key's call over the diff from the merge base, through gateslot.DiffCall.
+ 	overDiff bool
++	// tier0Base, when set, narrows tier0 of the gate key's call to the diff from that commit.
++	// The narrowed call is built through gateslot.Tier0BaseCall.
++	tier0Base string
+ 	// treePasses returns the commands whose pass the verified-tree record holds for HEAD's tree; nil reads none.
+ 	treePasses func() ([]string, error)
+ 	// runsWhole reports whether the named gate key has scope all; nil reports no key as such.
+@@ -203,7 +206,7 @@ func (g verifyGate) keyRunsWhole(producer string) bool {
+ }
+ 
+ // passedByAnotherCall reports whether the verified-tree record holds another command's pass of HEAD's tree.
+-// The call of the gate's own key does not count, whether it ran whole or over the diff.
++// The call of the gate's own key does not count, whether it ran whole or narrowed by a flag added to it.
+ // Neither does a call that carries `--` arguments or `--card` ids, which runs a selection of tests, nor a red-first call.
+ // A gate told no command or no record read reports false, and so does a read that fails, which it logs for producer.
+ func (g verifyGate) passedByAnotherCall(producer string) bool {
+@@ -221,7 +224,7 @@ func (g verifyGate) passedByAnotherCall(producer string) bool {
+ 		return false
+ 	}
+ 	return slices.ContainsFunc(passes, func(command string) bool {
+-		return command != own && command != gateslot.DiffCall(own) &&
++		return command != own && !strings.HasPrefix(command, own+" ") &&
+ 			!strings.Contains(command, " -- ") && !strings.Contains(command, " --card ") &&
+ 			!strings.HasPrefix(command, gateslot.RedFirstCall(""))
+ 	})
+@@ -288,8 +291,8 @@ func listShown(items []string) string {
+ 	return list
+ }
+ 
+-// gateCall reads the call of the row's gate key for producer, over the diff when the gate is told overDiff,
+-// and the verify site it runs at.
++// gateCall reads the call of the row's gate key for producer, and the verify site it runs at.
++// The call runs over the diff when the gate is told overDiff, and with tier0 over the diff from tier0Base when told one.
+ // The site's base command, when the gate is told one, is the command whose record entry every pass keeps.
+ // ok is false when no command is wired, and when the source carries none for the key;
+ // the latter logs skipped as a warning, with the producer and fields.
+@@ -304,8 +307,11 @@ func (g verifyGate) gateCall(producer, skipped string, fields ...any) (command s
+ 		logger.Warn(skipped, append([]any{"producer", producer}, fields...)...)
+ 		return "", verifytree.Site{}, false, nil
+ 	}
+-	if g.overDiff {
++	switch {
++	case g.overDiff:
+ 		command = gateslot.DiffCall(command)
++	case g.tier0Base != "":
++		command = gateslot.Tier0BaseCall(command, g.tier0Base)
+ 	}
+ 	site = verifytree.Site{Label: producer, Hold: g.hold}
+ 	if g.baseCommand != nil {
+diff --git a/internal/landingshed/verifygate_integration_test.go b/internal/landingshed/verifygate_integration_test.go
+index 6231e4521..e2d01a070 100644
+--- a/internal/landingshed/verifygate_integration_test.go
++++ b/internal/landingshed/verifygate_integration_test.go
+@@ -50,6 +50,7 @@ func gateRunsWholeOver(t *testing.T, scope string) func(string) (bool, error) {
+ }
+ 
+ // TestFinalize_NarrowsTheGateToTheDiff pins when Finalize's gate runs its key over the diff from the merge base.
++// It also pins when tier0 runs over the diff from the merge base read before a merge-in that brought parent commits.
+ // It runs over a real verified-tree record of a scratch repo, and the key's scope comes from a real gate config.
+ // A fixer's change after a failed narrowed gate is gated by the key's own call.
+ func TestFinalize_NarrowsTheGateToTheDiff(t *testing.T) {
+@@ -59,10 +60,14 @@ func TestFinalize_NarrowsTheGateToTheDiff(t *testing.T) {
+ 	// own is the call of the row's gate key and other another verify's, each a command every shell passes.
+ 	const own, other = "echo finalize", "echo darn-write"
+ 	narrowed := gateslot.DiffCall(own)
++	const mergeBase = "base-1"
++	tier0Narrowed := gateslot.Tier0BaseCall(own, mergeBase)
+ 	tests := []struct {
+ 		name     string
+ 		upToDate bool
+-		scope    string
++		// mergeBase is the merge base with the parent read before the merge-in; empty reads none.
++		mergeBase string
++		scope     string
+ 		// passes are the commands that pass the tree before Finalize is called.
+ 		passes []string
+ 		// noRepo makes the record read run over a directory that is no git repository.
+@@ -72,10 +77,13 @@ func TestFinalize_NarrowsTheGateToTheDiff(t *testing.T) {
+ 		want      string
+ 	}{
+ 		{name: "an unmoved parent and another call's pass of the tree", upToDate: true, scope: "all", passes: []string{other, own}, want: narrowed},
+-		{name: "an unmoved parent and only the key's own passes", upToDate: true, scope: "all", passes: []string{own, narrowed}, want: own},
++		{name: "an unmoved parent and only the key's own passes", upToDate: true, scope: "all", passes: []string{own, narrowed, tier0Narrowed}, want: own},
+ 		{name: "only the pass of a few named tests", upToDate: true, scope: "all", passes: []string{other + " -- -run TestA"}, want: own},
+ 		{name: "only the pass of a card's call", upToDate: true, scope: "all", passes: []string{other + " --card 1"}, want: own},
+-		{name: "a merge that brought parent commits", scope: "all", passes: []string{other}, want: own},
++		{name: "a merge that brought parent commits", mergeBase: mergeBase, scope: "all", want: tier0Narrowed},
++		{name: "a merge that brought parent commits with no merge base read", scope: "all", passes: []string{other}, want: own},
++		{name: "a merge that brought parent commits under a key of scope diff", mergeBase: mergeBase, scope: "diff", want: own},
++		{name: "a failed tier0-narrowed gate", mergeBase: mergeBase, scope: "all", gateFails: true, want: tier0Narrowed + "," + own},
+ 		{name: "a record that cannot be read", upToDate: true, scope: "all", passes: []string{other}, noRepo: true, want: own},
+ 		{name: "a key of scope diff", upToDate: true, scope: "diff", passes: []string{other}, want: own},
+ 		{name: "a gate config that cannot be read", upToDate: true, passes: []string{other}, want: own},
+@@ -100,6 +108,9 @@ func TestFinalize_NarrowsTheGateToTheDiff(t *testing.T) {
+ 
+ 			fx := newFinalizeGateFixture(t)
+ 			fx.fz.resolver = &countingResolver{onMerge: func(int) bool { return tt.upToDate }}
++			if tt.mergeBase != "" {
++				fx.fz.deps.MergeBase = func(string) (string, error) { return tt.mergeBase, nil }
++			}
+ 			fx.fz.gate.command = func(string) (string, error) { return own, nil }
+ 			fx.fz.gate.treePasses, fx.fz.gate.runsWhole = wired.treePasses, wired.runsWhole
+ 			if tt.gateFails {
+diff --git a/internal/loomcli/arm.go b/internal/loomcli/arm.go
+index 7761dc627..bbc89ab7d 100644
+--- a/internal/loomcli/arm.go
++++ b/internal/loomcli/arm.go
+@@ -386,8 +386,9 @@ func recipeIsLoom(recipe string) bool {
+ 
+ // verifySource returns the verify source of the run's recipe:
+ // darn.yaml's for a recipe whose verify_source is tree_scope, and the hub's gate-call source otherwise.
+-// A pawl run sets verify_source to plan and reads no plan,
+-// so its Finalize runs the `finalize` gate key over the merged tree, whole unless it narrows the call with `--diff`.
++// A pawl run sets verify_source to plan and reads no plan.
++// Its Finalize therefore runs the `finalize` gate key over the merged tree.
++// That run is whole unless Finalize narrows the call with `--diff` or `--tier0-base`.
+ // A recipe that selects no embedded recipe reads as the tapestry recipe.
+ func (c *loomCLI) verifySource() verifySource {
+ 	source, err := loomrecipe.VerifySource(c.recipe)
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 99dc4efb8..2f1c73cfb 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -124,6 +124,11 @@ the `landing` gate's at Parent-Align, Finalize, Code-Burler-Fix and Darn-Write.
+   A darn Finalize runs its `finalize` key's call over the touched trees' targets instead, for a tree-scoped diff.
+   Finalize runs its call with `--diff`, through `gateslot.DiffCall`, when its merge-in under the lock brought no parent commits,
+   the key has scope `all` and the verified-tree record holds another call's pass of the merged tree.
++  When the merge-in brought parent commits and the key has scope `all`, it runs the call with `--tier0-base`,
++  through `gateslot.Tier0BaseCall`, naming the task's merge base with the parent before that merge:
++  tier0 runs over what the run's whole change and the parent commits merged by that merge reach,
++  and the other tiers whole.
++  A darn Finalize's tree-scoped call keeps its targets, which the flag does not narrow.
+   The call is resolved each time it runs and is one `lym gate test --wait` call;
+   an empty one, rendered when no touched tree contributes a target, runs nothing.
+   A Finalize gate failure whose report lists tier and guard runs alone reruns once on the same head before any fixer,
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 925b9586e..c157556ed 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -155,7 +155,7 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+ - A whole-repository guard of `cmd/lym`, one that carries no `//lym:watch`, names `parent-align finalize`.
+   So do the tree-sitter link check and the Linux cross-compile.
+   Each catches a break and leaves the task gates, where `cmd/lym`'s test binary would otherwise run it on nearly every change.
+-  It runs once at landing over the whole tree or, at a landing `--diff` narrows, through the guard step,
++  It runs once at landing over the whole tree or, at a landing `--diff` or `--tier0-base` narrows, through the guard step,
+   which runs a watched one only on a change it watches.
+   Naming both landing keys lets Finalize carry Parent-Align's pass over an unchanged tree.
+ - A landing guard whose rule holds file by file can also run as a gate key's lint step over the files a change touches.
