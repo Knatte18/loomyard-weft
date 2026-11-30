@@ -166,6 +166,12 @@ Decision: F15, option (a): card 6 keeps the one-slot pool, states that a nested 
 
 Rationale: Parent decision, 2026-11-30, the narrower reading: option (b) needs a decision-record change outside D10, and the farm run already holds one slot, so a nested call cannot add load beyond it.
 
+### Added after Discussion (parent, 2026-11-30): Tiers with memory_mb and --copies calls stay local until D11
+
+Decision: Add to D16's stay-local list: a tier that sets memory_mb, and a gate call with --copies. farmRoute keeps both local, as it does now. Cards 1, 4 and 11 drop their memory fields and the rows that test them; TestFarmRunStaysLocal keeps its memory_mb and --copies rows as stay-local cases.
+
+Rationale: F29: the narrower reading. The farm cannot set a memory cap before D11, so sending such a tier would only buy a refusal and a local rerun; carrying memory fields no caller ever fills is dead weight. --copies runs are rare and stay local for the same reason.
+
 ## Constraints
 
 - Every Go gate build on the farm keeps `-trimpath`, so worktrees at different paths share the farm's build cache, and the hub's tier env (`-p=4`, `GOMAXPROCS=4`) applies unchanged.
