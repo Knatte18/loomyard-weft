@@ -2,6 +2,8 @@
 
 `one-link-per-gate-call` · Task · enhancement, gate · draft
 
+Depends on: [`tier-result-cache-back`](design-tier-result-cache-back.md)
+
 ## Seen
 
 `docs/research/gate-cpu-study.md` (2026-11-30): from 11-26 to 11-30, 218 000 packages were launched, 24 % of them repeats of a package another tier of the same call had launched.

@@ -2,6 +2,8 @@
 
 `tier-result-cache-back` · Task · enhancement, gate, testkit · draft
 
+Depends on: [`gate-test-parallel-12`](design-gate-test-parallel-12.md)
+
 ## Seen
 
 `docs/research/gate-cpu-study.md` (2026-11-30):
