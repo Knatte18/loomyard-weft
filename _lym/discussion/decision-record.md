@@ -16,6 +16,12 @@ Let the writer run that single reported-failure run itself, as it runs its singl
 
 ## Decisions
 
+### Added after Discussion (arbiter, 2026-11-30): No test seam
+
+Decision: The darn writer's reported-failure run, and its tier3 exception, have no test: TestDarnSpec and TestWire_DarnRecipe only tell the gated Step 4 list from the ungated one, by the prefix of its no-gate item.
+
+Rationale: The fix changes only a stencil's static prose, which PATTERN-test-speed says no test pins; the task is labelled bug and no other test can reach a stencil wording change.
+
 ## Constraints
 
 ## Auto-mode assumptions
