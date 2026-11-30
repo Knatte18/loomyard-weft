@@ -29,5 +29,6 @@
       "title": "Prime settings failure keeps its order and text",
       "digest": "c1d0e8aa4a3dc27dfe8ac185d74905d4068dd392a6f55fc120d857fe0c0d2abf"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
