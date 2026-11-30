@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "5e7bd4dca217c9c3e15eb5c9933edce85707a684",
+  "added_decisions": [
+    {
+      "title": "Measurement calls and who applies the config",
+      "digest": "5421a08b1379bfc16664acd6a49a746a3bb8f14e0462d0c667862eda77ec3994"
+    }
+  ]
+}
