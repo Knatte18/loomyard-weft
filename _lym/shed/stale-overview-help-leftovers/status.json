@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,52 @@
       "output": "",
       "at": "2026-11-30T09:01:35Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/stale-overview-help-leftovers/_lym/landing/summary.md",
+      "at": "2026-11-30T09:02:55Z",
+      "started_at": "2026-11-30T09:01:35Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T09:02:07.354955987Z",
+          "end": "2026-11-30T09:02:07.355009137Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T09:02:53.387414078Z",
+          "end": "2026-11-30T09:02:53.387462739Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-30T09:02:07.466557802Z",
+          "end": "2026-11-30T09:02:07.466714796Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-11-30T09:02:07.52340249Z",
+          "end": "2026-11-30T09:02:45.566602283Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-11-30T09:02:46.002742604Z",
+          "end": "2026-11-30T09:02:53.013332781Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-30T09:02:53.460220421Z",
+          "end": "2026-11-30T09:02:53.46025175Z"
+        }
+      ]
     }
   ],
   "product": {
