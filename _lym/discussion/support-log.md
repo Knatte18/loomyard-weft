@@ -96,18 +96,38 @@ Duplicates across lenses are merged into one line.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+The review raised 24 findings, 3 of them blocking; every premise held against the code, and every finding was fixed.
+
+- D5 now tells the driver park marker every hand-back writes from a recipe's planned park, and exempts halts tracked under the empty class, `Beam-Await` and the raddle split approval.
+- D9's precedence splits severe kinds from slow ones, keeps the chased keys in the state record, and runs the new kinds' intervals on awake time.
+- D13 checks comment authors, reads each note's beam autonomy, counts a note new at its first sighting, and marks it mailed only on a successful send.
+  The token login was observed with `gh api user` on 2026-11-30.
+- D4 gained the start grace and a live-arbiter check, and lost its attempt-number key.
+- D7, D8, D10, D11, D12 and D15 gained the bounds, ways forward and acceptance rows the review asked for.
+
+### Round 2
+
+The review raised 6 findings, 4 of them blocking; every premise held against the code, and every finding was fixed.
+
+- D5 lost its wait-by-design exemption: the Bouncer escalation is the only producer that returns Awaiting, so an unstamped awaiting halt is an escalation the orch must rule on.
+  Each declared wait now counts only in the run state it waits in, so none holds a halt off.
+- D9's severe cover lasts only while the covering stall stands, and the chased keys follow the stalls through a pause and a level that reads off.
+- D15 bounds `lym board intake import` from the intake strand, D13 lists a mailed note again when its `issues` grow, and D14 promotes only a note whose `issues` match its latest triage line.
+- D13 replaced its watermark with a seen set that a first pass seeds without mailing.
+- D7 chases a gate or verify stall on the tick it opens, and D4's grace states its real purpose.
 
 ## Question ledger
 
 - Resolved (auto-pick): new stall kinds run under `true` and `full`; intake and triage under `full` only. Rationale in D1.
 - Resolved (auto-pick): the #319 fix is render-before-record plus a hand-over on a newer stencil board copy. Rationale in D2 and D3.
-- Resolved (auto-pick): an arbiter stall needs the driver lock released, and is chased at once; the 3-minute bound of the first draft was dropped in the lens review. Rationale in D4.
+- Resolved (auto-pick): an arbiter stall needs the driver lock released and no live arbiter strand, waits out the driver start grace, and is then chased at once; the 3-minute bound of the first draft was dropped in the lens review. Rationale in D4.
 - Resolved (auto-pick): row-overrun bound from phase medians, factor 3, floor 60 minutes, fallback 180 minutes, refreshed every 6 hours. Rationale in D8.
 - Resolved (auto-pick): one intake agent for the dobby and the orch, with its own verb and stencil. Rationale in D10.
 - Resolved (auto-pick): `beam.intake_interval_min` defaults to 30, floored at 5. Rationale in D11.
-- Resolved (auto-pick): triage takes only bug notes created after it first runs. Rationale in D13.
+- Resolved (auto-pick): triage takes only bug notes absent from its seen set, which a first pass seeds with every bug note then on the board, under a beam at `full`. Rationale in D13.
 - Resolved (auto-pick): the orch starts only darn light tasks from triaged bug notes, and never Sketches, features or larger profiles. Rationale in D14.
 - Resolved (auto-pick): idle and row-overrun stalls are chased but never posted as severe. Rationale in D9.
-- Resolved (auto-pick): notes from issues another author wrote are left for the operator. Rationale in D13.
+- Resolved (auto-pick): notes whose issue, or a comment on it, another author wrote are left for the operator. Rationale in D13.
 - Open, unresolvable by research: the exact text of the render error behind #319, which no kept record holds; D2 and D3 hold either way.
