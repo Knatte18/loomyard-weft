@@ -441,9 +441,27 @@
       "bracketTranscripts": [
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-a254eebef302d2c7c.jsonl"
       ]
+    },
+    "3": {
+      "slug": "run-record-seams",
+      "cards": [
+        "03-run-record-seams",
+        "04-code-tip-settle-core"
+      ],
+      "cardHashes": {
+        "03-run-record-seams": "c2a669c54c857bd52e5af819bbb490148250e324364a83c8a60c4147fef8c364",
+        "04-code-tip-settle-core": "823638c414ee1dd9ea73ca3edf7d540f8bf3705a62f8b610ff5ad27d47480261"
+      },
+      "startSha": "37faeaf336d3f51b7bf71aada5d25250990a2afb",
+      "kind": "fork",
+      "spawnedAt": "2026-11-30T08:38:58Z",
+      "sessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 3,
   "masterStrand": "ab1201ec9ff6d7ba1b5e2ad932e97cd8",
   "masterSessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
   "masterEngine": "claude",
