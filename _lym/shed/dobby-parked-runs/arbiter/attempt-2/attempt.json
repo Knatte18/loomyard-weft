@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-30T18:27:04.306286196+01:00",
+  "deadline": "2026-11-30T18:57:04.306286196+01:00",
+  "strand_guid": "e37023769e0f13c08e978fd49f3a1b02",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-parked-runs/_lym/shed/dobby-parked-runs/drive-reports/drive-envelope-20261130-182703-ed76.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-parked-runs/_lym/shed/dobby-parked-runs/drive-reports/drive-report-20261130-182703-e135.md",
+  "snapshot": {
+    "head": "2c3d57dc5cedfc7b8538ebda4f0322fd61eaddc4",
+    "branch": "dobby-parked-runs",
+    "dirty": {}
+  }
+}

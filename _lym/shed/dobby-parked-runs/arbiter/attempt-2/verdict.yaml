@@ -1,0 +1,12 @@
+verdict: resume
+reason: |-
+  Cause `decision` at Code-Review round 2. No BLOCKING finding is open, the live gate is not red (live_red false), every input reads (unreadable false), and the brief names no refusal. The judge's verdict is CONVERGED.
+
+  F1 (decision, MEDIUM) carries round 1's F5: the board entry's 2026-11-30 orch corrections "Hub cap" and "Paused parked runs". The parent has already ruled on it. At round 1 it continued with only F9 in scope (round-1-circling-decision.md, in_scope [F9]). It also filed both corrections as board notes for new tasks, each depending on this one: B11 `parked-run-hub-slot` and B12 `paused-parked-run-resume`. That ruling keeps them out of this run's scope, and the review's own fix says to defer F1 to the parent. Nothing is left to build here.
+
+  F2 (scope, MEDIUM) carries round 1's F9, the missing tier2 test that a resume reopens the session. The round-2 fixer answered it after the round-2 review, which was written at 18:01. Commits 4de5e7183 and cba922b6f add internal/loomcli/integration_parkedresume_test.go. They also fix the defect that test exposed: `batten step` dropped `--resume-parked`. Commit 2c3d57dc5 repairs the tier1 gate (lymbin ForkLock). The fixer reports tiers 0 to 2 green on the touched packages.
+
+  Every decision finding is answered and the fix in place answers F2, so the segment can close. The scope is closed, so no decision can be recorded. I accepted.
+verbs:
+  - |-
+    lym loom circling accept dobby-parked-runs
