@@ -2,8 +2,6 @@
 
 `p0-is-the-hub-beam-value` · Note · enhancement, config, reconcile, board
 
-Depends on: [`hub-wide-max-runs`](design-hub-wide-max-runs.md)
-
 ## Seen
 
 The per-task beam keys (`autonomy`, `pull_request`, `land_notice`, `run_watch`, `window_placement`) resolve from the task's own worktree, then each worktree above it up to the prime (P0), then the hub default `_bolt/_lym/config/beam.yaml` (written with `--layer default` from the prime), then the template.

@@ -1118,29 +1118,6 @@
       "profile": "light"
     },
     {
-      "id": 1929,
-      "handle": "T3",
-      "slug": "hub-wide-max-runs",
-      "title": "A hub-wide cap on runs in flight across the prime and every beam",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-11-30)\n\n`beam.max_runs` (`MaxRunsKey`, `internal/dobbyengine/config.go:96-105`) is worktree-wide: each beam's dobby counts only the runs it drives itself.\nThree beams at 8 each can drive 24 runs on one machine, while the gate slots are shared by the whole machine.\n\n## Operator decision (2026-11-30)\n\nThe hub needs a hub-wide max runs as well as the per-beam one.\n\n## Idea\n\n- A hub-level key capping the runs in flight across the prime and every beam, which every dobby checks before a start, beside its own `beam.max_runs`.\n- The README's Settings table shows the hub cap beside each beam's.\n",
-      "status": "done",
-      "created": "2026-11-30T07:02:57Z",
-      "revised": "2026-11-30T07:16:43Z",
-      "released": "2026-11-30T07:16:44Z",
-      "profile": "light"
-    },
-    {
       "id": 1932,
       "handle": "T1",
       "slug": "landing-batch-gather-window",
@@ -1202,7 +1179,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nDuring the `weaver-tuning-bench` run, the plan-level verify failed once on an `internal/githubclient` test that passed on the rerun\n(`docs/research/weaver-tuning-bench.md`, `83db39c3c`).\n\n## Idea\n\nFind the test and the cause of its flake, such as timing, a shared port or global state, and fix it.\n",
-      "status": "starting · Seed-IDE",
+      "status": "running · Drift-Baseline",
       "created": "2026-11-30T08:15:06Z",
       "revised": "2026-11-30T08:31:17Z",
       "released": "2026-11-30T08:31:32Z",
@@ -1298,7 +1275,7 @@
       "isolated": false,
       "brief": "",
       "body": "# Part 1: batch estimates under the budget, peaks above it\n\n## Seen\n\n`docs/research/weaver-tuning-bench.md` (`83db39c3c`): three of the bench run's four batches peaked above the profile's 200k context budget,\nalthough every batch's estimate was under it.\n\n## Idea\n\nFind what the batch estimate leaves out, such as the master's carried context, the files the implementer reads or the gate output it takes in,\nand calibrate the estimate against the bench's measured peaks.\n\n# Part 2: a batch gate red on an unrelated failure leaves no record\n\nImported from [issue #314](https://github.com/Knatte18/loomyard/issues/314).\n\n## What happened\n\nA webster batch fork ran its batch gate once, got exit 1 on a tier0 failure it judged unrelated to its cards, and did not rerun it.\nThe batch report read `status: OK` and the batch was recorded `done`.\nThe run summary says all execution batches recorded `done` and carries nothing about the red gate; the fact survived only in the Webster master's friction note.\n\n## Why it is abnormal\n\nThe batch prompt allows `OK` when a batch gate step fails only on failures the cards did not cause, and leaves them to the `webster` gate.\nThe recorded outcome then cannot be told apart from a batch whose gate passed.\nA misjudged or intermittent failure that the `webster` gate does not reproduce leaves no trace in the run's records.\n\n## What to do\n\nHave the batch report carry the batch gate's result, naming each failure judged unrelated, and show it in the batch digest and run summary.\n\nProvenance: task slug `fabric-core-merge-landing`, note `webster-master.md`.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-30T08:15:05Z",
       "revised": "2026-11-30T08:31:14Z",
       "released": "2026-11-30T08:31:30Z",
@@ -1358,9 +1335,7 @@
         "board"
       ],
       "issues": [],
-      "depends_on": [
-        "hub-wide-max-runs"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe per-task beam keys (`autonomy`, `pull_request`, `land_notice`, `run_watch`, `window_placement`) resolve from the task's own worktree, then each worktree above it up to the prime (P0), then the hub default `_bolt/_lym/config/beam.yaml` (written with `--layer default` from the prime), then the template.\nP0 is always the top beam, so the hub default only decides when P0 leaves a key unset, and it gives the operator two places that both look hub-wide.\nThe Bolt README's Settings table marks a P0 value \"(hub-wide)\".\n\n## Operator decision (2026-11-30)\n\nP0 is the hub value; there is no separate hub-wide beam value.\n\n## Idea\n\n- The beam keys' chain ends at P0, then the template; the hub default `beam.yaml` in Bolt no longer takes part for them.\n- Reconcile moves any value the hub default holds into P0's `beam.yaml` once, where P0 leaves that key unset, and drops the hub default file or those keys from it.\n- `lym config beam --layer default` refuses for these keys and names P0's worktree layer instead.\n- The README's Settings table and docs drop \"hub-wide\" for beam keys; P0's row is the hub's value.\n- Weigh `beam.max_runs`, whose stack also reads the hub default, in the same way.\n",
