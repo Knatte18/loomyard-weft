@@ -482,9 +482,10 @@
       "brief": "",
       "body": "## Seen\n\nThe Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tier1 warm in 69 s on all cores and 82 s on four.\n`internal/fabricengine` alone took 65 of those 69 s; the next package took 26 s.\nIn tier2, `internal/loomcli` took 57 of 58 s, and the run averaged 1.3 cores.\nMore cores barely help: the gate waits on one package's serial tail, on Neve as on Septim.\n\nThe bench predates `03ffb8c68` and `07b2df8e6`, which moved fabric's merge, takeover, discard, pull, replay and reconcile rules and many of their tests into `internal/fabriccore`,\nso fabricengine's figure needs a new measurement.\nThe first landing notes that the test code of `fabricengine`, `fabriccore` and `fabriccli` together barely shrank, and asks whether more should go.\nUnder the second it grew by a net 162 lines.\n\n## Tried before\n\n`docs/research/speed/fabricengine-shards-2026-11-09/report.md` sharded fabricengine's tier1 tests into two and four processes on OSL-1046 under load.\nThe wall did not fall: 242 s as one process, 249 s as two shards, 292 s as four.\nThe package used 1.23 cores of 16, and 59.5 percent of its wall was serial top-level tests that are not marked parallel.\nEach git spawn got slower as concurrency rose (6.8 ms to 10.6 ms), so more shards did not finish the same spawns sooner.\nThe report points at fewer git processes in the serial phase and fewer serial top-level tests, not at more shards.\nThat run was on a loaded machine with Cortex XDR scanning every spawn; a quiet machine was not measured.\nThe cuts measured in `docs/research/speed/test-speed-effect-2026-11-28/report.md` show parallel rows over a hub each did help elsewhere:\n`internal/battencli` fell from 44 s to 17 s and `internal/webstercli` from 24 s to 11 s.\n\n## Idea\n\nCut the wall time of those two packages by the levers the shard report names:\nfewer git processes in fabricengine's serial phase, and more of its top-level tests marked parallel where they share no process-wide state (working directory, environment, registered replayers).\nSplitting into packages comes only after those, and only if a measurement on a quiet machine shows it moves the wall.\nThe remaining fabric-core tasks move more of fabricengine's code and tests into `internal/fabriccore`; this work follows them, so it builds on the moved tests.\n",
       "created": "2026-11-29T12:17:54Z",
-      "revised": "2026-11-30T17:02:38Z",
+      "revised": "2026-11-30T17:18:17Z",
       "released": "2026-11-30T17:02:34Z",
-      "profile": "light"
+      "profile": "light",
+      "project": "gate-time-down"
     },
     {
       "id": 1897,
@@ -993,9 +994,10 @@
       "brief": "",
       "body": "## Seen (2026-11-30)\n\nThe decision record of the fabric restructure has every part shrink the fabric test code it touches (added entry \"The restructure cuts fabric's test code, it does not only move it\").\nPart `fabric-core-pull-replay` grew it instead: over its review range the test files of the three fabric packages add 1928 lines and delete 1604, a net of +324, mostly `internal/fabriccore/pull_test.go`.\nIts round-1 cut of duplicate Bolt pull cases did not change the sign.\nThe orch accepted round 2 at the perch's hard cap with this BLOCKING finding (`fabric-test-code-net-growth`) open, since an accept was the only outcome left.\n\nThe part landed as `07b2df8e6`.\nIts change description gives a net of +162 lines: `internal/fabricengine` -1221, `internal/fabriccore` +1315 and `internal/fabriccli` +68.\nIt also says the engine's reconcile test files have not been checked whole for duplicates.\n\n## Idea\n\nCut the pull, hubpull, replay, bolt, reconcile and related tests in `internal/fabricengine` and `internal/fabriccore` until that part's net is negative,\nby the record's rule: keep a test only where it alone guards a rule at the lowest tier that can check it, and delete duplicates and the same rule tested at several tiers.\n\nThe change description of `07b2df8e6` lists under \"To check by hand\" the engine and real-hub assertions given up with deleted tests. The cut checks each one: it keeps a guard at the lowest tier that can hold it, or the drop stays stated in the cut's own change description.\n",
       "created": "2026-11-30T12:11:46Z",
-      "revised": "2026-11-30T17:02:28Z",
+      "revised": "2026-11-30T17:18:16Z",
       "released": "2026-11-30T16:58:27Z",
-      "profile": "light"
+      "profile": "light",
+      "project": "gate-time-down"
     },
     {
       "id": 1959,
