@@ -85,7 +85,7 @@
       "id": 1678,
       "handle": "P7",
       "slug": "closed-area",
-      "title": "A closed area per hub: Landlock and a seccomp connect supervisor",
+      "title": "A closed area per hub: one Landlock ABI 9 domain, its supervisor outside",
       "kind": "project",
       "labels": [
         "feature",
@@ -112,11 +112,11 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Groups the entries filed from the Sketch `sandbox-closed-area-build`: area-creel-identity, area-seccomp-core, area-apparmor-barrier, area-host-exits.\n\n## Parked\n\nNot to be released or worked yet (operator, 2026-11-26): there is far too little data to build it, and the right kernel is missing.\nThe kernel must be upgraded well beyond what the machines run before any of it can work: the Landlock version in use has no socket support (operator, 2026-11-26).\nIts tasks stay draft until the operator takes it up again.\nThe closed area is built last of all, with no other run in flight (operator, 2026-11-26); this holds for every member, area-creel-identity included, though it has no blocker on the board.\n",
+      "body": "Groups the parts of the closed area: area-creel-identity, area-seccomp-core and area-host-exits.\n\n## Design\n\nThe stored decision record is the design: `lym board get closed-area --record`.\nEach hub's area is one Landlock ABI 9 domain around its tmux server and every process under it (D1).\nIts socket grants on `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` are its connect barrier (D5, D6);\na static seccomp filter keeps every area process in its scope and decides no connect (D4).\nA supervisor outside the area boots it and serves the host exits as fixed verbs (D3, D9, D12, D13).\nEvery machine that runs an area needs Linux 7.1 or later, and no barrier is built for a lower ABI (D15).\n\n## Parts\n\nThe parts follow D14's build order:\n\n- area-creel-identity: D8, with the pieces of D3 and D6 it rests on, landed before the area's boot.\n- area-seccomp-core: Stage 1, D1 to D7, D9 to D12, D16 and D17.\n- area-host-exits: Stage 2, D13, after the operator's stop of D14 step 3.\n\n## Parked\n\nNot to be released or worked yet (operator, 2026-11-26).\nBefore any task, the operator boots a kernel with Landlock ABI 9 on Neve and runs the probe `docs/research/platform/landlock-resolve-unix-probe/main.go` there;\nthe build starts only once it passes (D14 step 1).\nIts tasks stay draft until the operator takes it up again.\nThe closed area is built last of all, with no other run in flight (operator, 2026-11-26);\nthis holds for every member, area-creel-identity included, though it has no blocker on the board.\n",
       "created": "2026-11-26T11:58:18Z",
-      "revised": "2026-11-26T20:49:28Z",
+      "revised": "2026-11-30T16:46:07Z",
       "discussed": true,
-      "record_body_sha256": "321e7e2528c4341273b2e35be0b6da5faaf8dc0776dfc642603a1c34b53b5eb5"
+      "record_body_sha256": "d56c4e47a63fea2bd522bf1b182233eb085f5177ce1406ff4494c57869eade89"
     },
     {
       "id": 1679,
