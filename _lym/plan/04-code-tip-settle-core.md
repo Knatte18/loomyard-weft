@@ -1,15 +1,15 @@
 # Card 4 — code-tip-settle-core
 
 **Create:**
-- `plan:internal/fabriccore#CodeTipTransition` -> `type CodeTipTransition struct`
-- `plan:internal/fabriccore#CodeTipSettleFacts` -> `type CodeTipSettleFacts struct`
-- `plan:internal/fabriccore#FieldCodeTipTransitions` -> `const FieldCodeTipTransitions Field = "code_tip_transitions"`
-- `plan:internal/fabriccore#FieldCodeTipStatus` -> `const FieldCodeTipStatus Field = "code_tip_status"`
-- `plan:internal/fabriccore#CodeTipSettleRule` -> `func CodeTipSettleRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#CodeTipSettleVerdict` -> `func CodeTipSettleVerdict(snapshot Snapshot) (returned bool, stop string)`
-- `plan:internal/fabriccore_test#TestCodeTipSettle` -> `func TestCodeTipSettle(t *testing.T)`
-- `plan:internal/shedengine_test#TestUpstreamRunUnfinished` -> `func TestUpstreamRunUnfinished(t *testing.T)`
-- `plan:internal/fabricengine_test#TestRunRecordVerbs_RefuseAnUnsuppliedSeam` -> `func TestRunRecordVerbs_RefuseAnUnsuppliedSeam(t *testing.T)`
+- `internal/fabriccore#CodeTipTransition`
+- `internal/fabriccore#CodeTipSettleFacts`
+- `internal/fabriccore#FieldCodeTipTransitions`
+- `internal/fabriccore#FieldCodeTipStatus`
+- `internal/fabriccore#CodeTipSettleRule`
+- `internal/fabriccore#CodeTipSettleVerdict`
+- `internal/fabriccore_test#TestCodeTipSettle`
+- `internal/shedengine_test#TestUpstreamRunUnfinished`
+- `internal/fabricengine_test#TestRunRecordVerbs_RefuseAnUnsuppliedSeam`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`

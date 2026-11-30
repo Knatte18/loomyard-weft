@@ -36,7 +36,7 @@
 - `internal/fabricengine#landingRunDone`
 - `internal/fabricengine/doc.go`
 - `internal/fabricengine_test#TestRecordsReplay`
-- `plan:internal/fabricengine_test#TestRunRecordVerbs_RefuseAnUnsuppliedSeam`
+- `internal/fabricengine_test#TestRunRecordVerbs_RefuseAnUnsuppliedSeam`
 
 **Delete:**
 - `internal/fabricengine#endedDone`

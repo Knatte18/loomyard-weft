@@ -1,13 +1,13 @@
 {
   "runGuid": "8ce9c92816e1b6f31616e0738031fd3e",
-  "planFingerprint": "453bb800e304bb44ca20118f45e4a0716710ee2d4842f4aa034173bfc03f57b9",
+  "planFingerprint": "aa7b5180687cf381ba2adb2a2a9c3f74d791c5a0e9aab4c09ff1d379e1facf0b",
   "planFileHashes": {
     "00-overview.md": "cd0e9af98cd4e3a11d2874c6d881f0280fa4f8d822b84875aa77061295b49c44",
     "01-shed-status-bytes-test.md": "bb6da91ebd4ddea0149e2f28ccced2e642ec69019ee3bcadf2b1d21288338d16",
     "02-stencil-source.md": "19a6db87dbce6f656ed675f8023a2c8854079c03020d58872638a033b4431825",
-    "03-run-record-seams.md": "c2a669c54c857bd52e5af819bbb490148250e324364a83c8a60c4147fef8c364",
-    "04-code-tip-settle-core.md": "823638c414ee1dd9ea73ca3edf7d540f8bf3705a62f8b610ff5ad27d47480261",
-    "05-ended-and-finalize-rules.md": "40e0d98dd1f3f404d972242595c8d14455878627f184c39f676f0373450b34ee",
+    "03-run-record-seams.md": "966fe1ee16d8b50f1046229dd539d2ccb888239d9632a11c2745811027847d39",
+    "04-code-tip-settle-core.md": "b4c957c46c63982934141054e00f20ee1bd37354f2f748cb37fccf16dd533fce",
+    "05-ended-and-finalize-rules.md": "e4cb128de5ae16c5e6cd2d25d67196fb50fe7cf79b3babfe9ca93f58deacf664",
     "06-replay-classification.md": "57c7e71ef7e20f16ee93073e29042c67880d80c5671c7a532cdfbbc2bd161a48",
     "07-pull-verdicts.md": "b2b563004f426437ba18384bf9e07a3d818a945d3165255feff28247d7d85924",
     "08-bolt-and-hub-pull-verdicts.md": "abb38f99078b76484b861953b172992813666bfe66adcd299182d2174e0c3a3c",
@@ -449,19 +449,38 @@
         "04-code-tip-settle-core"
       ],
       "cardHashes": {
-        "03-run-record-seams": "c2a669c54c857bd52e5af819bbb490148250e324364a83c8a60c4147fef8c364",
-        "04-code-tip-settle-core": "823638c414ee1dd9ea73ca3edf7d540f8bf3705a62f8b610ff5ad27d47480261"
+        "03-run-record-seams": "966fe1ee16d8b50f1046229dd539d2ccb888239d9632a11c2745811027847d39",
+        "04-code-tip-settle-core": "b4c957c46c63982934141054e00f20ee1bd37354f2f748cb37fccf16dd533fce"
       },
       "startSha": "37faeaf336d3f51b7bf71aada5d25250990a2afb",
       "kind": "fork",
       "spawnedAt": "2026-11-30T08:38:58Z",
       "sessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-run-record-seams",
+        "status": "done",
+        "head_sha": "93e1108e5a685f678dc4f644f54b81145a0a1b8a",
+        "deviations": [
+          "internal/fabriccli/requiredseams.go",
+          "internal/fabriccore/codetipsettle.go",
+          "internal/fabricengine/codetipsettle.go"
+        ]
+      },
+      "cardShas": [
+        "93e1108e5a685f678dc4f644f54b81145a0a1b8a"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-ae31da2abc043998c.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-ae31da2abc043998c.jsonl"
+      ]
     }
   },
-  "currentBatch": 3,
+  "currentBatch": 0,
   "masterStrand": "ab1201ec9ff6d7ba1b5e2ad932e97cd8",
   "masterSessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
   "masterEngine": "claude",
@@ -470,6 +489,7 @@
   ],
   "masterRecordsBase": "4a07f34fb968114d022c28b296c1321a0c35a68e",
   "seenForkTranscripts": [
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-a254eebef302d2c7c.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-a254eebef302d2c7c.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-ae31da2abc043998c.jsonl"
   ]
 }

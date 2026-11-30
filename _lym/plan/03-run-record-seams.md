@@ -1,7 +1,7 @@
 # Card 3 — run-record-seams
 
 **Create:**
-- `plan:internal/fabriclayout#RunStatusRows` -> `type RunStatusRows struct`
+- `internal/fabriclayout#RunStatusRows`
 
 **Extends:**
 - `internal/fabricengine#RunRecordPaths`
