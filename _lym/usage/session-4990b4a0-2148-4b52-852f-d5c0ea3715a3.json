@@ -1,0 +1,14 @@
+{
+  "session_id": "4990b4a0-2148-4b52-852f-d5c0ea3715a3",
+  "row": "Friction-Reflect",
+  "role": "tackler",
+  "model": "claude-haiku-5-5",
+  "engine": "claude",
+  "input_tokens": 12,
+  "cache_write_tokens": 30611,
+  "cache_read_tokens": 110241,
+  "output_tokens": 4967,
+  "cost_usd": 0.007413485,
+  "started": "2026-11-30T10:28:05Z",
+  "ended": "2026-11-30T10:28:35Z"
+}
