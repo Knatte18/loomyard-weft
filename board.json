@@ -1394,7 +1394,27 @@
       "brief": "Undo one test binary per package (6c5727df0) if gate-cpu-study confirms it slowed the gates",
       "body": "## Seen\n\nCommit `6c5727df0` (2026-11-01) made each package build one test binary holding every tier's tests, the tier chosen at run time through `internal/testkit/tiergate` and `LYM_TEST_TIER`.\nIt was made for OSL-1046, where Cortex XDR holds each new binary about 10 s.\nThe operator does not develop LoomYard on OSL-1046, so that reason is gone (operator, 2026-11-30).\n\nA `Darn-Write` verify pass went from about 2 to about 7 minutes between W44 and W45 (`docs/research/darn-slowdown-study.md`), right after that commit, and the study could not split the jump.\nPossible causes in the commit: tier1 `TestMain` files are untagged and run in every tier, tier0 included;\neach binary links every tier's tests and helpers;\nthe hub's `gate.yaml` dropped `-tags` and the per-tag `go vet` calls by hand after landing.\n`gate-cpu-study` checks this lead and reports found, ruled out or not decidable.\n\n## Idea\n\nIf the study finds the commit is a cause, go back to tier build tags: a `tierN` tag on each test file, one binary per tier, `TestMain` per tier, and the gate's tier commands with `-tags`.\nThe change is mechanical over every test file, so a script makes it, and the guards, `impactset.FileTier`, `tmuxkit`, `cmd/testtiming` and the plan check follow.\nIf the study finds only the shared `TestMain` costs time, the smaller fix is to keep tier1 setup out of tier0 runs and leave the single binary.\n",
       "created": "2026-11-30T17:15:45Z",
-      "revised": "2026-11-30T17:15:46Z"
+      "revised": "2026-11-30T17:16:50Z",
+      "project": "gate-time-down"
+    },
+    {
+      "id": 1978,
+      "handle": "P1",
+      "slug": "gate-time-down",
+      "title": "Cut gate, test and verify time",
+      "kind": "project",
+      "labels": [
+        "enhancement",
+        "gate",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The findings and fixes that bring gate, test and verify time back down",
+      "body": "## Aim\n\nBring the time darn and tapestry runs spend in test gates back down: verify gates in `Darn-Write` and `Code-Burler-Fix`, agents' own gate calls, slot waits and the `Finalize` gate.\n\n## Sources\n\n- `docs/research/darn-slowdown-study.md`: the median darn run went from 29 to 64 minutes from W44 to W48, mostly gate time.\n- `gate-cpu-study`: where gate CPU time goes and ranked ways to cut it, including whether `6c5727df0` (one test binary per package) caused the W44 to W45 jump.\n\nEach finding is its own note in this project; the operator promotes and releases them.\n",
+      "created": "2026-11-30T17:16:49Z",
+      "revised": "2026-11-30T17:16:49Z"
     }
   ],
   "prime_owner": "neve",
