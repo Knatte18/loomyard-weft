@@ -1,0 +1,14 @@
+{
+  "session_id": "b1ecf6a5-acf0-460b-b70b-bb4e94a2777e",
+  "row": "Friction-Reflect",
+  "role": "arbiter",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 14,
+  "cache_write_tokens": 22564,
+  "cache_read_tokens": 147431,
+  "output_tokens": 3463,
+  "cost_usd": 0.21162219999999998,
+  "started": "2026-11-30T15:27:24Z",
+  "ended": "2026-11-30T15:28:04Z"
+}
