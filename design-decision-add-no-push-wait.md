@@ -1,6 +1,6 @@
 # lym loom decision add returns before any push
 
-`decision-add-no-push-wait` · Task · bug, loom, board, fabric · running · Friction-Reflect
+`decision-add-no-push-wait` · Task · bug, loom, board, fabric · done
 
 ## Seen
 
