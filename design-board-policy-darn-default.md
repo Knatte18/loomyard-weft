@@ -1,6 +1,6 @@
 # board-policy skill still says tasks run loom unless the operator names darn
 
-`board-policy-darn-default` · Task · bug, stencil · running · Friction-Reflect
+`board-policy-darn-default` · Task · bug, stencil · done
 
 ## Seen
 
