@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -160,6 +160,52 @@
       "output": "",
       "at": "2026-11-30T11:22:00Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/darn-asks-parent-deferred-428132/_lym/landing/summary.md",
+      "at": "2026-11-30T11:23:17Z",
+      "started_at": "2026-11-30T11:22:00Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T11:22:31.209112842Z",
+          "end": "2026-11-30T11:22:31.209171882Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T11:23:14.912919223Z",
+          "end": "2026-11-30T11:23:14.912970899Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-30T11:22:31.338500532Z",
+          "end": "2026-11-30T11:22:31.338691569Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-11-30T11:22:31.398367894Z",
+          "end": "2026-11-30T11:23:04.408479927Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-11-30T11:23:04.968758087Z",
+          "end": "2026-11-30T11:23:14.035323919Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-30T11:23:15.405483091Z",
+          "end": "2026-11-30T11:23:15.405510642Z"
+        }
+      ]
     }
   ],
   "product": {
