@@ -9,7 +9,7 @@ As read on `neve`.
 
 | Beam | Autonomy | PR setting | Window | Max runs | Hub max runs |
 | --- | --- | --- | --- | --- | --- |
-| P0 | **full** | _off_ (hub-wide) | **next** | **6** | `8` |
+| P0 | **full** | **off** | **next** | **6** | `8` |
 
 Gate slots `3` · Default recipe `darn` · Default profiles: darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid`
 
