@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -225,6 +225,52 @@
       "output": "",
       "at": "2026-11-30T18:33:19Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/finalize-tier0-merged-scope/_lym/landing/summary.md",
+      "at": "2026-11-30T18:35:43Z",
+      "started_at": "2026-11-30T18:33:19Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T18:34:25.351368485Z",
+          "end": "2026-11-30T18:34:25.351437825Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T18:35:42.474608456Z",
+          "end": "2026-11-30T18:35:42.474692824Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-30T18:34:25.409865266Z",
+          "end": "2026-11-30T18:34:25.41003856Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-11-30T18:34:25.432716641Z",
+          "end": "2026-11-30T18:35:32.883968421Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-11-30T18:35:33.301330759Z",
+          "end": "2026-11-30T18:35:42.323382621Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-30T18:35:42.557909794Z",
+          "end": "2026-11-30T18:35:42.557935091Z"
+        }
+      ]
     }
   ],
   "product": {
