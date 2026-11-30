@@ -27,7 +27,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Replace waits in the slow tier2 smoke tests**<br>• Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2 | [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md) | darn · light | Code-Burler-Review | neve | 2h<br>1h | testkit, reed |
-| T13 | **Link each test binary once per gate call**<br>• 24 % of package launches repeat a package another tier of the same call already linked | [`one-link-per-gate-call`](design-one-link-per-gate-call.md) | darn · solid | halted · Darn-Write | neve | 2h<br>1h | gate |
+| T13 | **Link each test binary once per gate call**<br>• 24 % of package launches repeat a package another tier of the same call already linked | [`one-link-per-gate-call`](design-one-link-per-gate-call.md) | darn · solid | Darn-Write | neve | 2h<br>1h | gate |
 
 ### Layer B (1)
 
@@ -45,17 +45,17 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| B14 |  | **The dobby logs a kept landed pair as removed and retries it** | [`teardown-logs-kept-pair-removed`](design-teardown-logs-kept-pair-removed.md) | 29m<br>29m | dobby |
+| B14 |  | **The dobby logs a kept landed pair as removed and retries it** | [`teardown-logs-kept-pair-removed`](design-teardown-logs-kept-pair-removed.md) | 30m<br>30m | dobby |
 
 ### Enhancements (5)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| E9 |  | **Bound the dropped-entry check's walk of the records history** | [`record-history-check-cpu`](design-record-history-check-cpu.md) | 29m<br>29m | loom |
-| E10 |  | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) | 29m<br>29m | batten |
-| E11 |  | **Make a dobby tick judge only the runs that changed** | [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md) | 29m<br>29m | dobby |
-| E12 |  | **List creel's strands without a tmux status per worktree** | [`creel-daemon-idle-cpu`](design-creel-daemon-idle-cpu.md) | 29m<br>29m | creel |
-| E13 |  | **Stop the reed watchdog rereading whole transcripts** | [`watchdog-reads-transcripts`](design-watchdog-reads-transcripts.md) | 29m<br>29m | reed |
+| E9 |  | **Bound the dropped-entry check's walk of the records history** | [`record-history-check-cpu`](design-record-history-check-cpu.md) | 30m<br>30m | loom |
+| E10 |  | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) | 30m<br>30m | batten |
+| E11 |  | **Make a dobby tick judge only the runs that changed** | [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md) | 30m<br>30m | dobby |
+| E12 |  | **List creel's strands without a tmux status per worktree** | [`creel-daemon-idle-cpu`](design-creel-daemon-idle-cpu.md) | 30m<br>30m | creel |
+| E13 |  | **Stop the reed watchdog rereading whole transcripts** | [`watchdog-reads-transcripts`](design-watchdog-reads-transcripts.md) | 30m<br>30m | reed |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
@@ -200,14 +200,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Run watch reports every landing; only land_notice should** | [`run-watch-no-landed-line`](design-run-watch-no-landed-line.md) | darn · speed | landing · Finalize | neve | 42m<br>39m | dobby |
+| T1 | **Run watch reports every landing; only land_notice should** | [`run-watch-no-landed-line`](design-run-watch-no-landed-line.md) | darn · speed | landing · Finalize | neve | 43m<br>40m | dobby |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 12h<br>11h |  |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Dobby sits idle up to 30 s between every two passes of a run** | [`dobby-idle-between-passes`](design-dobby-idle-between-passes.md) | darn · light | T1 |  | 23m<br>19m | dobby |
+| T2 | **Dobby sits idle up to 30 s between every two passes of a run** | [`dobby-idle-between-passes`](design-dobby-idle-between-passes.md) | darn · light | T1 |  | 24m<br>19m | dobby |
 
 ### Research (2)
 

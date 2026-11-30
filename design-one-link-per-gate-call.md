@@ -1,6 +1,6 @@
 # Link each test binary once per gate call
 
-`one-link-per-gate-call` · Task · enhancement, gate · halted · Darn-Write
+`one-link-per-gate-call` · Task · enhancement, gate · running · Darn-Write
 
 ## Seen
 
