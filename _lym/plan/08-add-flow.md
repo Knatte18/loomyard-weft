@@ -1,46 +1,46 @@
 # Card 8 — add-flow
 
 **Create:**
-- `plan:internal/fabriccore#FieldAddBranches` -> `const FieldAddBranches Field = "add_branches"`
-- `plan:internal/fabriccore#FieldAddSource` -> `const FieldAddSource Field = "add_source"`
-- `plan:internal/fabriccore#FieldAddTarget` -> `const FieldAddTarget Field = "add_target"`
-- `plan:internal/fabriccore#FieldAddStores` -> `const FieldAddStores Field = "add_stores"`
-- `plan:internal/fabriccore#FieldAddHead` -> `const FieldAddHead Field = "add_head"`
-- `plan:internal/fabriccore#ActionWorkspaceRegenerate` -> `const ActionWorkspaceRegenerate ActionKind = "workspace_regenerate"`
-- `plan:internal/fabriccore#FieldAddProbes` -> `const FieldAddProbes Field = "add_probes"`
-- `plan:internal/fabriccore#FieldAddOriginRecord` -> `const FieldAddOriginRecord Field = "add_origin_record"`
-- `plan:internal/fabriccore#ActionStoreGCOff` -> `const ActionStoreGCOff ActionKind = "store_gc_off"`
-- `plan:internal/fabriccore#ActionTrackingDrop` -> `const ActionTrackingDrop ActionKind = "tracking_drop"`
-- `plan:internal/fabriccore#ActionBranchFetch` -> `const ActionBranchFetch ActionKind = "branch_fetch"`
-- `plan:internal/fabriccore#ActionStrayPathRemove` -> `const ActionStrayPathRemove ActionKind = "stray_path_remove"`
-- `plan:internal/fabriccore#ActionHookInstall` -> `const ActionHookInstall ActionKind = "hook_install"`
-- `plan:internal/fabriccore#ActionRecordsFastForward` -> `const ActionRecordsFastForward ActionKind = "records_fast_forward"`
-- `plan:internal/fabriccore#ActionRecordsFork` -> `const ActionRecordsFork ActionKind = "records_fork"`
-- `plan:internal/fabriccore#ActionAnchorRecord` -> `const ActionAnchorRecord ActionKind = "anchor_record"`
-- `plan:internal/fabriccore#ActionAnchorMove` -> `const ActionAnchorMove ActionKind = "anchor_move"`
-- `plan:internal/fabriccore#ActionOriginRecordWrite` -> `const ActionOriginRecordWrite ActionKind = "origin_record_write"`
-- `plan:internal/fabriccore#ActionMoveRecordRemove` -> `const ActionMoveRecordRemove ActionKind = "move_record_remove"`
-- `plan:internal/fabriccore#ActionRecordsWorktreeUndo` -> `const ActionRecordsWorktreeUndo ActionKind = "records_worktree_undo"`
-- `plan:internal/fabriccore#ActionJunctionsUnwire` -> `const ActionJunctionsUnwire ActionKind = "junctions_unwire"`
-- `plan:internal/fabriccore#SeamWorktreeMade` -> `const SeamWorktreeMade = "worktree_made"`
-- `plan:internal/fabriccore#AddRefusalKind` -> `type AddRefusalKind string`
-- `plan:internal/fabriccore#AddRefusalBranchExists` -> `const AddRefusalBranchExists AddRefusalKind = "branch_exists"`
-- `plan:internal/fabriccore#AddRefusalSourceDirty` -> `const AddRefusalSourceDirty AddRefusalKind = "source_dirty"`
-- `plan:internal/fabriccore#AddRefusalTaskPathTaken` -> `const AddRefusalTaskPathTaken AddRefusalKind = "task_path_taken"`
-- `plan:internal/fabriccore#AddRefusalRecordsWorktreeNotPair` -> `const AddRefusalRecordsWorktreeNotPair AddRefusalKind = "records_worktree_not_pair"`
-- `plan:internal/fabriccore#AddRefusalAdoptCheckedOut` -> `const AddRefusalAdoptCheckedOut AddRefusalKind = "adopt_checked_out"`
-- `plan:internal/fabriccore#AddRefusalRecordsNotLive` -> `const AddRefusalRecordsNotLive AddRefusalKind = "records_not_live"`
-- `plan:internal/fabriccore#AddRefusalTaskNotLive` -> `const AddRefusalTaskNotLive AddRefusalKind = "task_not_live"`
-- `plan:internal/fabriccore#AddFacts` -> `type AddFacts struct`
-- `plan:internal/fabriccore#AddRule` -> `func AddRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#AddRollback` -> `func AddRollback(snapshot Snapshot) []Action`
-- `plan:internal/fabriccore#AddOutcome` -> `type AddOutcome struct`
-- `plan:internal/fabriccore#AddVerdict` -> `func AddVerdict(snapshot Snapshot) AddOutcome`
-- `plan:internal/fabricengine#addSteps` -> `type addSteps struct`
-- `plan:internal/fabricengine#Topology.runAdd` -> `func (t *Topology) runAdd(rec *Mutations, l *lymcwd.Location, slug string, opts AddOptions) (fabriccore.Snapshot, error)`
-- `plan:internal/fabricengine#AddSnapshotForTest` -> `func AddSnapshotForTest(t *Topology, l *lymcwd.Location, slug string, opts AddOptions) (fabriccore.Snapshot, fabriclayout.AddResult, error)`
-- `plan:internal/fabriccore_test#TestAddFlow` -> `func TestAddFlow(t *testing.T)`
-- `plan:internal/fabriccore_test#TestAddRollback` -> `func TestAddRollback(t *testing.T)`
+- `internal/fabriccore#FieldAddBranches`
+- `internal/fabriccore#FieldAddSource`
+- `internal/fabriccore#FieldAddTarget`
+- `internal/fabriccore#FieldAddStores`
+- `internal/fabriccore#FieldAddHead`
+- `internal/fabriccore#ActionWorkspaceRegenerate`
+- `internal/fabriccore#FieldAddProbes`
+- `internal/fabriccore#FieldAddOriginRecord`
+- `internal/fabriccore#ActionStoreGCOff`
+- `internal/fabriccore#ActionTrackingDrop`
+- `internal/fabriccore#ActionBranchFetch`
+- `internal/fabriccore#ActionStrayPathRemove`
+- `internal/fabriccore#ActionHookInstall`
+- `internal/fabriccore#ActionRecordsFastForward`
+- `internal/fabriccore#ActionRecordsFork`
+- `internal/fabriccore#ActionAnchorRecord`
+- `internal/fabriccore#ActionAnchorMove`
+- `internal/fabriccore#ActionOriginRecordWrite`
+- `internal/fabriccore#ActionMoveRecordRemove`
+- `internal/fabriccore#ActionRecordsWorktreeUndo`
+- `internal/fabriccore#ActionJunctionsUnwire`
+- `internal/fabriccore#SeamWorktreeMade`
+- `internal/fabriccore#AddRefusalKind`
+- `internal/fabriccore#AddRefusalBranchExists`
+- `internal/fabriccore#AddRefusalSourceDirty`
+- `internal/fabriccore#AddRefusalTaskPathTaken`
+- `internal/fabriccore#AddRefusalRecordsWorktreeNotPair`
+- `internal/fabriccore#AddRefusalAdoptCheckedOut`
+- `internal/fabriccore#AddRefusalRecordsNotLive`
+- `internal/fabriccore#AddRefusalTaskNotLive`
+- `internal/fabriccore#AddFacts`
+- `internal/fabriccore#AddRule`
+- `internal/fabriccore#AddRollback`
+- `internal/fabriccore#AddOutcome`
+- `internal/fabriccore#AddVerdict`
+- `internal/fabricengine#addSteps`
+- `internal/fabricengine#Topology.runAdd`
+- `internal/fabricengine#AddSnapshotForTest`
+- `internal/fabriccore_test#TestAddFlow`
+- `internal/fabriccore_test#TestAddRollback`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`
