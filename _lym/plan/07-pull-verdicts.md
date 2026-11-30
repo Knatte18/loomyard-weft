@@ -60,9 +60,9 @@
 - `internal/fabriccore_test#ranActions`
 - `internal/fabricengine#replayWeft`
 - `internal/fabricengine#Fabric.lockWeftForReplay`
-- `plan:internal/fabriccore#EndedSetNext`
-- `plan:internal/fabriccore#FieldEndedTip`
-- `plan:internal/fabriccore#FieldEndedHistory`
+- `internal/fabriccore#EndedSetNext`
+- `internal/fabriccore#FieldEndedTip`
+- `internal/fabriccore#FieldEndedHistory`
 - `internal/fabricengine#classifyRewrite`
 - `internal/fabricengine#reachableAnchor`
 - `internal/fabricengine/doc.go`

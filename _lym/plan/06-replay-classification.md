@@ -62,8 +62,8 @@
 - `internal/fabriccore_test#flowRow`
 - `internal/fabriccore_test#read`
 - `internal/fabriccore_test#ranActions`
-- `plan:internal/fabriccore#FinalizeEnteredByPair`
-- `plan:internal/fabriccore#FinalizeEnteredByPrime`
+- `internal/fabriccore#FinalizeEnteredByPair`
+- `internal/fabriccore#FinalizeEnteredByPrime`
 - `internal/fabricengine#withoutFinalizeEntered`
 - `internal/fabricengine#parentHoldsTaskWork`
 - `internal/fabricengine#cherryPickOnto`

@@ -62,9 +62,9 @@
 - `internal/fabricengine#replayBolt`
 - `internal/fabricengine#localLedgerRuns`
 - `internal/fabricengine#hubLocationOfBolt`
-- `plan:internal/fabriccore#EndedSetNext`
-- `plan:internal/fabriccore#FieldEndedTip`
-- `plan:internal/fabriccore#FieldEndedHistory`
+- `internal/fabriccore#EndedSetNext`
+- `internal/fabriccore#FieldEndedTip`
+- `internal/fabriccore#FieldEndedHistory`
 - `internal/fabricengine#acquirePushAndWriteLocks`
 - `internal/fabricengine/doc.go`
 

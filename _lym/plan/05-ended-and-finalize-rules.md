@@ -1,22 +1,22 @@
 # Card 5 — ended-and-finalize-rules
 
 **Create:**
-- `plan:internal/fabriccore#EndedDone` -> `const EndedDone = "done"`
-- `plan:internal/fabriccore#EndedRemoved` -> `const EndedRemoved = "removed"`
-- `plan:internal/fabriccore#CreatedStampMatches` -> `func CreatedStampMatches(run fabriclayout.LedgerRun, stamp string) bool`
-- `plan:internal/fabriccore#JudgeEndedAtTip` -> `func JudgeEndedAtTip(slugs []string, localCreated map[string]string, tip []fabriclayout.LedgerRun) (ended map[string]string, absent []string)`
-- `plan:internal/fabriccore#JudgeEndedInHistory` -> `func JudgeEndedInHistory(absent []string, localCreated map[string]string, runs []fabriclayout.LedgerRun, ended map[string]string) []string`
-- `plan:internal/fabriccore#EndedSetFacts` -> `type EndedSetFacts struct`
-- `plan:internal/fabriccore#FieldEndedTip` -> `const FieldEndedTip Field = "ended_tip"`
-- `plan:internal/fabriccore#FieldEndedHistory` -> `const FieldEndedHistory Field = "ended_history"`
-- `plan:internal/fabriccore#EndedSetNext` -> `func EndedSetNext(facts EndedSetFacts) (read Field, ended map[string]string, done bool)`
-- `plan:internal/fabriccore#FinalizeEnteredByPair` -> `func FinalizeEnteredByPair(how string, rows fabriclayout.RunStatusRows) (entered, askParent bool)`
-- `plan:internal/fabriccore#FinalizeEnteredByPrime` -> `func FinalizeEnteredByPrime(rows fabriclayout.RunStatusRows) bool`
-- `plan:internal/fabriccore_test#TestEndedRuns` -> `func TestEndedRuns(t *testing.T)`
-- `plan:internal/fabriccore_test#TestFinalizeEntered` -> `func TestFinalizeEntered(t *testing.T)`
-- `plan:internal/boardengine_test#TestEndedSetOnOrigin` -> `func TestEndedSetOnOrigin(t *testing.T)`
-- `plan:internal/shedengine_test#TestReplayFinalizeCheck` -> `func TestReplayFinalizeCheck(t *testing.T)`
-- `plan:internal/shedengine_test#TestReplayRefusesAnUnsuppliedCodec` -> `func TestReplayRefusesAnUnsuppliedCodec(t *testing.T)`
+- `internal/fabriccore#EndedDone`
+- `internal/fabriccore#EndedRemoved`
+- `internal/fabriccore#CreatedStampMatches`
+- `internal/fabriccore#JudgeEndedAtTip`
+- `internal/fabriccore#JudgeEndedInHistory`
+- `internal/fabriccore#EndedSetFacts`
+- `internal/fabriccore#FieldEndedTip`
+- `internal/fabriccore#FieldEndedHistory`
+- `internal/fabriccore#EndedSetNext`
+- `internal/fabriccore#FinalizeEnteredByPair`
+- `internal/fabriccore#FinalizeEnteredByPrime`
+- `internal/fabriccore_test#TestEndedRuns`
+- `internal/fabriccore_test#TestFinalizeEntered`
+- `internal/boardengine_test#TestEndedSetOnOrigin`
+- `internal/shedengine_test#TestReplayFinalizeCheck`
+- `internal/shedengine_test#TestReplayRefusesAnUnsuppliedCodec`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`
