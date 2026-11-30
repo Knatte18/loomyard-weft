@@ -1277,33 +1277,6 @@
       "profile": "light"
     },
     {
-      "id": 1941,
-      "handle": "T4",
-      "slug": "burler-fixer-stencil-fixes",
-      "title": "Burler fixer stencil: no forbidden parent message in a fix key, and changed tests shown red on the defect",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "enhancement",
-        "burler",
-        "stencil"
-      ],
-      "issues": [
-        315,
-        312
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "# Part 1: the reviewer fix key asks for a message the fixer may not send\n\nImported from [issue #315](https://github.com/Knatte18/loomyard/issues/315).\n\n## What happened\n\nIn a Code-Review round, the burler reviewer wrote a finding on a `bug` entry whose `fix` key told the fixer\nto ask the parent, with `lym creel post --parent --expect-reply`, to record a `No test seam` entry.\nThe fixer could not carry that step out:\n`contracts/stencils/burler/burler-template-fixer.md` forbids any message about the review\nexcept the one flag on a mistaken or redundant parent ruling.\n\nThe friction note says:\n\n\u003e F2's `fix` key told the fixer to ask the parent to record a `No test seam` entry with `lym creel post --parent --expect-reply`.\n\u003e The fixer prompt forbids any message about the review except the one flag on a mistaken ruling, so that step could not be carried out.\n\nThe fixer report disposed of the finding as `deferred`:\n\n\u003e the parent's No test seam entry is not recorded and was not asked for: this session may message the parent only to flag a ruling.\n\n## Why it is abnormal\n\nThe reviewer can prescribe a step the fixer is forbidden to take.\nHere a BLOCKING finding was deferred and went on to the arbiter, although its code change had been made;\nonly the record entry was missing.\n\n## What to do\n\nMake the two stencils agree. Either:\n\n- tell the reviewer, in `contracts/stencils/burler/burler-review-format.md`, that a `fix` key never asks the fixer\n  to message anyone, and say how a finding that needs a parent record is classed and routed; or\n- let the fixer send the `No test seam` request when a `fix` key calls for it,\n  as an exception in `burler-template-fixer.md`.\n\n## Provenance\n\nTask `darn-asks-parent-for-test-run`; note `burler-code-r1.md`.\n\n# Part 2: the fixer checks a changed test still fails with the defect in place\n\nImported from [issue #312](https://github.com/Knatte18/loomyard/issues/312).\n\n## What happened\n\nIn a Code-Review fixing round, a finding's `fix` key proposed moving a test's only assertion of a behaviour to a later point in the test.\nAt that point another code path had already produced the asserted effect, so the test no longer failed without the code it was meant to cover.\nThe fixer applied the change as proposed and did not run the test with the defect in place.\nThe fix self-check fork caught the vacuous test.\n\n## Why it is abnormal\n\n`contracts/stencils/burler/burler-step-fix.md` has the fixer weigh each finding's premise and its proposed change,\nbut nothing in it asks the fixer to show that a test it added or changed still fails when the covered code is broken.\nA passing gate cannot tell a vacuous test from a sound one, so only a later reader can catch it.\nA round that names no fix fan has no self-check to do so.\n\n## What to do\n\nAdd a rule to the fix step: after adding or changing a test's assertions, break the covered code, run that one test through `lym gate test`, confirm it fails, and restore the code.\nConsider asking the same of a reviewer whose `fix` key moves or weakens an assertion, or have it name the fact as unverified.\n\nProvenance: task `autonomy-refusal-own-tick`, note `burler-code-r1.md`.\n",
-      "status": "done",
-      "created": "2026-11-30T08:30:06Z",
-      "revised": "2026-11-30T08:31:01Z",
-      "released": "2026-11-30T08:31:29Z",
-      "profile": "solid"
-    },
-    {
       "id": 1942,
       "handle": "T8",
       "slug": "webster-batch-budget-gate-record",
@@ -1370,6 +1343,26 @@
       "body": "## Seen\n\nIn `burler-fixer-stencil-fixes` Code-Review round 1 (F1), a decision-class finding asking for a \"No test seam\" or \"No bug fixed\" record reached the parent through a brief saying `lym loom decision add` refuses once the scope is closed and that every call goes to a board note.\n`lym loom decision add` still takes exactly those two bug entries after the scope closes.\nThe run accepted the gap, since its record limited it to stencil wording.\n\n## Idea\n\n- In the closed-scope branch of `answerRoute` (`internal/shedadapters/bouncerdecision.go`), add that a finding asking only for a bug entry's \"No test seam\" or \"No bug fixed\" record is still recorded with `lym loom decision add \u003cslug\u003e --by parent`; keep the board-note route for every other call.\n- Correct the `scope_closed` comment in `contracts/recipes/jacquard-recipe.yaml` the same way.\n- Add the test row the change needs.\n",
       "created": "2026-11-30T09:33:49Z",
       "revised": "2026-11-30T09:33:49Z"
+    },
+    {
+      "id": 1945,
+      "handle": "E1",
+      "slug": "p0-is-the-hub-beam-value",
+      "title": "P0 holds the hub value of beam settings, no separate hub default",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "config",
+        "reconcile",
+        "board"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe per-task beam keys (`autonomy`, `pull_request`, `land_notice`, `run_watch`, `window_placement`) resolve from the task's own worktree, then each worktree above it up to the prime (P0), then the hub default `_bolt/_lym/config/beam.yaml` (written with `--layer default` from the prime), then the template.\nP0 is always the top beam, so the hub default only decides when P0 leaves a key unset, and it gives the operator two places that both look hub-wide.\nThe Bolt README's Settings table marks a P0 value \"(hub-wide)\".\n\n## Operator decision (2026-11-30)\n\nP0 is the hub value; there is no separate hub-wide beam value.\n\n## Idea\n\n- The beam keys' chain ends at P0, then the template; the hub default `beam.yaml` in Bolt no longer takes part for them.\n- Reconcile moves any value the hub default holds into P0's `beam.yaml` once, where P0 leaves that key unset, and drops the hub default file or those keys from it.\n- `lym config beam --layer default` refuses for these keys and names P0's worktree layer instead.\n- The README's Settings table and docs drop \"hub-wide\" for beam keys; P0's row is the hub's value.\n- Weigh `beam.max_runs`, whose stack also reads the hub default, in the same way.\n",
+      "created": "2026-11-30T09:35:10Z",
+      "revised": "2026-11-30T09:35:10Z"
     }
   ],
   "prime_owner": "neve",
