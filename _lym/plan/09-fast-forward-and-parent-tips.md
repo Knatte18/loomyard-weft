@@ -1,21 +1,21 @@
 # Card 9 — fast-forward-and-parent-tips
 
 **Create:**
-- `plan:internal/fabriccore#FastForwardFacts` -> `type FastForwardFacts struct`
-- `plan:internal/fabriccore#FieldFastForwardRecord` -> `const FieldFastForwardRecord Field = "fast_forward_record"`
-- `plan:internal/fabriccore#FieldFastForwardOrigin` -> `const FieldFastForwardOrigin Field = "fast_forward_origin"`
-- `plan:internal/fabriccore#FastForwardRule` -> `func FastForwardRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#FastForwardVerdict` -> `func FastForwardVerdict(snapshot Snapshot) fabriclayout.FastForwardRefusal`
-- `plan:internal/fabriccore#ParentTipFacts` -> `type ParentTipFacts struct`
-- `plan:internal/fabriccore#FieldParentTips` -> `const FieldParentTips Field = "parent_tips"`
-- `plan:internal/fabriccore#FieldParentTipBehind` -> `const FieldParentTipBehind Field = "parent_tip_behind"`
-- `plan:internal/fabriccore#FieldParentTipAhead` -> `const FieldParentTipAhead Field = "parent_tip_ahead"`
-- `plan:internal/fabriccore#ParentTipsRule` -> `func ParentTipsRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#ParentTipsVerdict` -> `func ParentTipsVerdict(snapshot Snapshot) fabriclayout.ParentRelation`
-- `plan:internal/fabriccore_test#TestFastForwardAndParentTips` -> `func TestFastForwardAndParentTips(t *testing.T)`
-- `plan:internal/fabricengine#Fabric.runFastForward` -> `func (f *Fabric) runFastForward(opts SyncOptions) (fabriccore.Snapshot, fabriclayout.FastForwardResult, error)`
-- `plan:internal/fabricengine#FastForwardPairSnapshotForTest` -> `func FastForwardPairSnapshotForTest(f *Fabric, opts SyncOptions) (fabriccore.Snapshot, fabriclayout.FastForwardResult, error)`
-- `plan:internal/fabricengine#ReadParentTipsSnapshotForTest` -> `func ReadParentTipsSnapshotForTest(f *Fabric, fetch bool) (fabriccore.Snapshot, error)`
+- `internal/fabriccore#FastForwardFacts`
+- `internal/fabriccore#FieldFastForwardRecord`
+- `internal/fabriccore#FieldFastForwardOrigin`
+- `internal/fabriccore#FastForwardRule`
+- `internal/fabriccore#FastForwardVerdict`
+- `internal/fabriccore#ParentTipFacts`
+- `internal/fabriccore#FieldParentTips`
+- `internal/fabriccore#FieldParentTipBehind`
+- `internal/fabriccore#FieldParentTipAhead`
+- `internal/fabriccore#ParentTipsRule`
+- `internal/fabriccore#ParentTipsVerdict`
+- `internal/fabriccore_test#TestFastForwardAndParentTips`
+- `internal/fabricengine#Fabric.runFastForward`
+- `internal/fabricengine#FastForwardPairSnapshotForTest`
+- `internal/fabricengine#ReadParentTipsSnapshotForTest`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`

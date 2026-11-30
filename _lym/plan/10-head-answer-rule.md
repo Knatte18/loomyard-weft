@@ -1,8 +1,8 @@
 # Card 10 — head-answer-rule
 
 **Create:**
-- `plan:internal/fabriccore#HeadAnswerKept` -> `func HeadAnswerKept(keptHead, keptSHA, head, sha string) bool`
-- `plan:internal/fabriccore_test#TestHeadAnswerKept` -> `func TestHeadAnswerKept(t *testing.T)`
+- `internal/fabriccore#HeadAnswerKept`
+- `internal/fabriccore_test#TestHeadAnswerKept`
 
 **Extends:**
 - `internal/fabriccore/doc.go`
