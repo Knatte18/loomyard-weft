@@ -1,0 +1,8 @@
+{
+  "recipe": "tapestry",
+  "driver": "go",
+  "params": {
+    "parent": "weaver-bench-quality-review"
+  },
+  "started_at": "2026-11-30T12:55:52Z"
+}
