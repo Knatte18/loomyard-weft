@@ -1,14 +1,14 @@
 # Card 3 — fabric-test-imports
 
 **Create:**
-- `plan:internal/fabricengine#RunsRootRelForTest` -> `func RunsRootRelForTest() string`
-- `plan:internal/fabriccli_test#TestWorktreeSeam_CloneAndPullVerbs` -> `func TestWorktreeSeam_CloneAndPullVerbs(t *testing.T)`
-- `plan:internal/testkit/fabrickit#WorktreeSeam` -> `type WorktreeSeam interface`
-- `plan:internal/testkit/fabrickit#WorktreeSeamRecorder` -> `type WorktreeSeamRecorder struct`
-- `plan:internal/testkit/fabrickit#RecordedWorktreeEvent` -> `type RecordedWorktreeEvent struct`
-- `plan:internal/testkit/fabrickit#RequireOneWorktreeEvent` -> `func RequireOneWorktreeEvent(t testing.TB, seam *WorktreeSeamRecorder, dir, kind string) RecordedWorktreeEvent`
-- `plan:internal/testkit/fabrickit#RequireCloneMadeWorktreeEvent` -> `func RequireCloneMadeWorktreeEvent(t testing.TB, seam *WorktreeSeamRecorder, dir string) RecordedWorktreeEvent`
-- `plan:internal/testkit/fabrickit#RequireWorktreeSeamWarning` -> `func RequireWorktreeSeamWarning(t testing.TB, label, warning, worktree, heal string)`
+- `internal/fabricengine#RunsRootRelForTest`
+- `internal/fabriccli_test#TestWorktreeSeam_CloneAndPullVerbs`
+- `internal/testkit/fabrickit#WorktreeSeam`
+- `internal/testkit/fabrickit#WorktreeSeamRecorder`
+- `internal/testkit/fabrickit#RecordedWorktreeEvent`
+- `internal/testkit/fabrickit#RequireOneWorktreeEvent`
+- `internal/testkit/fabrickit#RequireCloneMadeWorktreeEvent`
+- `internal/testkit/fabrickit#RequireWorktreeSeamWarning`
 
 **Extends:**
 - `internal/testkit/fabrickit/doc.go`

@@ -1,11 +1,11 @@
 {
   "runGuid": "56cd82b9eebb7584c90bc2ece9d602ad",
-  "planFingerprint": "212af3800aa88d53ac511e2b1bc39a4f579f21c4d47f755a00cc7a2cf07a5cd1",
+  "planFingerprint": "313fb0e6885803421ca5d2f573604e52b66002a28f496458007e89e14cdff23d",
   "planFileHashes": {
     "00-overview.md": "e6fdd73d6992d183360b44cf44ce840f568ce53801f9baf88a29a7bb123dd993",
     "01-hub-workspace-layout.md": "dfa2f780c8660e424dc77af9b20ef6e7191133ab4aeeb93769d1522657a7ce6f",
     "02-workspace-builder-seam.md": "40de7b96a9b172346fdc75bd5220b7470b509012a46a479d4702b710070d2591",
-    "03-fabric-test-imports.md": "b87c8e1c5829083f1974e68a393f258909b4a47cd6b9c6bb4e6fe1d7878c9c25",
+    "03-fabric-test-imports.md": "fb829ee808f0cc985e35e6d55c2f6f859295bdb0d09b7d5c60ff7bd61791a1d8",
     "04-exclude-and-name-rules.md": "b0cba6bd98299a171caa58af7f78612f55fb61cdd120fdd40041af106b7ad016",
     "05-junction-and-scratch-rules.md": "12e944e450b98a63f63ed18e541e163eae4ea88160dad514fb9314604d6cd0f5",
     "06-pair-branch-rules.md": "8f32adb257fb290064628fe31e0e60ac9663937981277ab39b7717dd1b194c0e",
@@ -512,18 +512,41 @@
         "03-fabric-test-imports"
       ],
       "cardHashes": {
-        "03-fabric-test-imports": "b87c8e1c5829083f1974e68a393f258909b4a47cd6b9c6bb4e6fe1d7878c9c25"
+        "03-fabric-test-imports": "fb829ee808f0cc985e35e6d55c2f6f859295bdb0d09b7d5c60ff7bd61791a1d8"
       },
       "startSha": "7f2a9f74fa04b4d17cc0f6a6bb165631279cde3c",
       "kind": "fork",
       "spawnedAt": "2026-11-30T17:45:46Z",
       "sessionId": "03ed7106-b1ff-4379-8d9a-4d6ad1bed7de",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-fabric-test-imports",
+        "status": "done",
+        "head_sha": "75538d10ff89b53de8cf68031c4e7871497c8d04",
+        "deviations": [
+          "internal/fabricengine/add_runrecords_integration_test.go",
+          "internal/fabricengine/clone_singlerepo_integration_test.go",
+          "internal/fabricengine/worktreeseam_integration_test.go",
+          "internal/testkit/fabrickit/worktreeseam.go"
+        ],
+        "batch_gate": {
+          "result": "passed"
+        }
+      },
+      "cardShas": [
+        "75538d10ff89b53de8cf68031c4e7871497c8d04"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-ac7157fabec025f91.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-ac7157fabec025f91.jsonl"
+      ]
     }
   },
-  "currentBatch": 3,
+  "currentBatch": 0,
   "masterStrand": "d9c4e5965dfaa8525c5f5f5cde8429ae",
   "masterSessionId": "03ed7106-b1ff-4379-8d9a-4d6ad1bed7de",
   "masterEngine": "claude",
@@ -533,6 +556,7 @@
   "masterRecordsBase": "d90fad3b46edb46fd93e0b0ae0051eddb603fed9",
   "seenForkTranscripts": [
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-a489a9dd559364f1a.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-ad1e40a64808e1dd4.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-ad1e40a64808e1dd4.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-ac7157fabec025f91.jsonl"
   ]
 }
