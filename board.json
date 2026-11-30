@@ -1443,6 +1443,24 @@
       "created": "2026-11-30T18:40:36Z",
       "revised": "2026-11-30T18:40:37Z",
       "project": "gate-time-down"
+    },
+    {
+      "id": 1987,
+      "handle": "B14",
+      "slug": "run-watch-no-landed-line",
+      "title": "Run watch reports every landing; only land_notice should",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`internal/dobbyengine/runwatch.go` `watchStop` counts `runfsm.Landed` as a stop, so under `beam.run_watch: stops`, the default, dobby mails the orch a `[run watch] \u003cslug\u003e: landed` line for every landing.\n`beam.land_notice` is then redundant: the orch hears of every landing whether or not it asked.\n\n## Operator decision (2026-11-30)\n\nA landing reaches the orch only when `beam.land_notice` is on for that run; that is what the setting is for.\n\n## Idea\n\nDrop `Landed` from the states `watchStop` reports, so a landing sends no run-watch line; keep the land notice as the only landing mail.\nUpdate the orch role's notices section, which says a `landed` run-watch line reports a landing.\n",
+      "created": "2026-11-30T19:01:18Z",
+      "revised": "2026-11-30T19:01:18Z"
     }
   ],
   "prime_owner": "neve",
