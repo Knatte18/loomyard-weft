@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "5bf3483884f0e2af4ee00338fcee520da673eeb4",
+  "added_decisions": [
+    {
+      "title": "The bare 'Not for now' bullet cuts nothing",
+      "digest": "4d008f2e1ca1ad39f991537097eafd377b5b6872223a3522e5d3e65332ceadb1"
+    },
+    {
+      "title": "The entry's 'Not for now' bullet cuts nothing",
+      "digest": "dcea83f619522879bc91170f9c9f5554935e9099e66c414f5989fde3683ed77d"
+    },
+    {
+      "title": "Discussion review accepted at round 3 with F1 to F3 answered in place",
+      "digest": "527b88fc519b8a2e8cdc3b7c459f4f4c2512ef2f7e07cf4c09fe899a0a313f06"
+    }
+  ]
+}
