@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, below the hard cap, with no refusal named and no open BLOCKING ledger entry (F1 is closed by the verifier, commits f218e0f86 and 92bf893b5).
+  The one decision finding, F4, is one the decision record already asks for: D4 says B's plan gate reads a ref as present when a snapshot plan creates it (the unit and member of a Create target, a Rename pair's New side, a created file) and that such a ref passes path-missing and the glyph resolve pass.
+  A Rename pair whose Old side names a member a snapshot plan creates is such a ref, yet the code fails it: planglyph.go runs CanonicalizeHandles (line 331) before the plan.Ahead.Creates exclusion (line 390), and renameDeclSource (handle.go:97) reports blocking rename-old-unresolved when the Old side does not resolve found in quarry.
+  The finding's option (a) would state a gap D4 does not allow, so the record settles it on option (b): derive the new declaration from the snapshot plan's own Create declaration when plan.Ahead.Creates(oldRef) holds.
+  The scope is closed, so no decision is recorded; F4 is ruled in scope on the continue verb, which hands it to round 2's fixer.
+  The judge's own verdict was CONTINUE (F3 still gating), so another round is what the segment needs.
+verbs:
+  - |-
+    lym loom circling continue plan-ahead-plan-inputs --in-scope F4
