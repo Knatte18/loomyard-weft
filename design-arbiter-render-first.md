@@ -1,6 +1,6 @@
 # Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over
 
-`arbiter-render-first` · Task · bug, arbiter, shed · landing · Finalize
+`arbiter-render-first` · Task · bug, arbiter, shed · running · Friction-Reflect
 
 Decision record: [Sketch](decision-arbiter-render-first.md)
 
