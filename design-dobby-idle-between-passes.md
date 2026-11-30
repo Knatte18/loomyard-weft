@@ -1,6 +1,6 @@
-# Run startup spends half its minute idle between rows
+# Dobby sits idle up to 30 s between every two passes of a run
 
-`run-startup-idle-gaps` · Task · enhancement, dobby
+`dobby-idle-between-passes` · Task · enhancement, dobby
 
 Depends on: [`run-watch-no-landed-line`](design-run-watch-no-landed-line.md)
 
