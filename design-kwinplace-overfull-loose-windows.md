@@ -1,6 +1,6 @@
 # Window placement overfills a desktop, leaves windows untiled and skips a desktop with room
 
-`kwinplace-overfull-loose-windows` · Task · bug, desktop, termwindow · landing · Finalize
+`kwinplace-overfull-loose-windows` · Task · bug, desktop, termwindow · running · Friction-Reflect
 
 ## Seen (2026-11-30, Neve, operator)
 
