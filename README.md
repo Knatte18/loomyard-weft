@@ -18,7 +18,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Cut gate, test and verify time](project-gate-time-down.md) (8)
 
-[`gate-time-down`](design-gate-time-down.md) · Age 38m · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 39m · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
@@ -27,7 +27,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Finalize runs tier0 only over the packages the merged diff reaches**<br>• Finalize tier0 runs all 217 packages; run only those the merged change reaches and keep the full set for upkeep | [`finalize-tier0-merged-scope`](design-finalize-tier0-merged-scope.md) | darn · solid | Darn-Write | neve | 18m<br>2m | gate, landing |
-| T2 | **Run more tests of a package at once in tier1 and tier2**<br>• Add -parallel=12 to the tier1 and tier2 commands; it cut a measured tier1 run from 116 to 86 s | [`gate-test-parallel-12`](design-gate-test-parallel-12.md) | darn · light | starting · Seed-Child | neve | 18m<br>0m | gate |
+| T2 | **Run more tests of a package at once in tier1 and tier2**<br>• Add -parallel=12 to the tier1 and tier2 commands; it cut a measured tier1 run from 116 to 86 s | [`gate-test-parallel-12`](design-gate-test-parallel-12.md) | darn · light | starting · Seed-IDE | neve | 18m<br>0m | gate |
 
 ### Ready (2)
 
