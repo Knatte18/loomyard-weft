@@ -192,6 +192,19 @@ Rationale: Under unattended autonomy the parent takes the narrower reading: wide
 
 - WSL2 resolves the caller's host name only through its DNS forwarding to Windows, unverified on Septim; a caller whose address changed while the farm was down, with a host name that does not resolve, stays unreachable until a new pairing.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - candidate-list-persistence-untested (class design, severity MEDIUM, open in rounds 1)
+  - frame-type-numbers-unpinned (class design, severity MEDIUM, open in rounds 1)
+  - listen-accepts-short-token (class design, severity MEDIUM, open in rounds 1)
+  - listener-liveness-trusts-recorded-pid (class design, severity MEDIUM, open in rounds 1)
+  - live-listener-kept-after-token-change (class design, severity MEDIUM, open in rounds 1)
+  - pair-ok-while-listener-start-fails (class design, severity MEDIUM, open in rounds 1)
+  - printed-pair-command-untested (class design, severity MEDIUM, open in rounds 1)
+  - shortcut-target-and-arguments-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1, D3, D5: a `tier1` test starts a real farm server built from `cmd/lymfarm` (new) and `lym gate farm listen` on one machine over loopback; the farm dials, both ends authenticate, a wrong token on either side closes the connection with no other frame exchanged, a reflected challenge fails the proof, and a frame with a bad MAC closes it.
