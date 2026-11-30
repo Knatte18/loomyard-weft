@@ -20,18 +20,26 @@ What autonomy may start is a level of its own, beside how far it settles stops (
 Turning a note or issue into a task is the risky step, since autonomy could start large work the operator would not approve.
 Raddle splits are the example: their first draft is regularly reshaped by the operator, as project `self-healing-autonomy` went from eleven parts to five.
 
+## Operator decision (2026-11-30): a periodic dobby check drives it under `full`
+
+`beam.autonomy: full` is to mean full autonomy, which today it lacks:
+incoming bugs are to be triaged and fixed automatically, and board intake run automatically too.
+The mechanism is a periodic dobby check: dobby looks for what needs doing and sends a creel message to the orch or orchs it concerns, which then act.
+It is lym code in dobby, not an orch procedure; the orch's part is acting on dobby's message.
+
 ## Idea
 
-An autonomy module that owns the second level:
-watch the board for new notes and the hub repository for new issues, import the issues, bundle the work by package,
-chain it against running and waiting tasks, start it as darn light, and report what it started.
-It shares its home with the stop settling that project `self-healing-autonomy` builds.
+Under `full`, a periodic dobby check:
+
+- finds open issues on the hub repository and mails the orch to run intake;
+- finds new bug notes on the board and mails the orch to triage them, bundle them by package, chain them against running and waiting tasks, and start them as darn light;
+- reports what was started.
+
+It shares its home with the stuck-run check of `dobby-stuck-run-sweep` and with the stop settling that project `self-healing-autonomy` builds.
 
 ## Open
 
-- Whether this is lym code (dobby or a new module) or an orch procedure.
-- What the second level never starts on its own; likely raddle splits, projects, features, and darn solid or wide.
-- How the scope levels combine with `beam.autonomy`'s levels `true` and `full`.
-  Under both, the orch role (`contracts/orchrole/role-autonomy.md`) has the orch file no task beyond a merge task:
-  `true` relays a scope change as a severe halt, and `full` files it as a board note.
-  A Sketch a motif run left is still promoted to its raddle run, whose split waits for the operator.
+- What the check never starts on its own; likely raddle splits, projects, features, and darn solid or wide.
+- How the scope levels combine with `beam.autonomy`'s levels `true` and `full`; the 2026-11-30 decision ties the second level to `full`.
+  Under both, the orch role (`contracts/orchrole/role-autonomy.md`) has the orch file no task beyond a merge task;
+  the role must change so that under `full` the orch files and starts bug tasks on dobby's message.
