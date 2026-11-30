@@ -2,7 +2,7 @@
 
 `fabric-pull-replay-test-growth` · Task · enhancement, fabric, testkit
 
-Depends on: [`fabric-core-add-clone`](design-fabric-core-add-clone.md), [`fabric-core-records-guards`](design-fabric-core-records-guards.md)
+Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md)
 
 ## Seen (2026-11-30)
 

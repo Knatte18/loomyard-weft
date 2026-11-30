@@ -1,6 +1,6 @@
-# Cut internal/loomcli tests serial tail in tier2
+# Cut the serial tail of internal/loomcli tests in tier2
 
-`split-loomcli-tests` · Task · enhancement, gate, loom · draft
+`split-loomcli-tests` · Task · enhancement, gate, loom
 
 ## Seen
 

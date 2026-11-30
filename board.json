@@ -288,36 +288,6 @@
       "record_body_sha256": "31929e70a083c50b760a79cee1318f1d06725f66f366008e604df2aa77814ca1"
     },
     {
-      "id": 1714,
-      "handle": "T27",
-      "slug": "fabric-core-add-clone",
-      "title": "Fabric core: add, clone, adopt, junctions, weft wiring and the hub workspace move to the core; the vscode import is cut",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "testkit",
-        "ide",
-        "batten",
-        "heddle",
-        "reconcile",
-        "shed"
-      ],
-      "issues": [],
-      "recipe": "jacquard",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the pull and replay part's tree, with every earlier seam and the installer\nDelivers: the rules of add, addadopt, addadoptonly, addanchor, addparent, clone, checkout, checkoutstate, forkrecords, gitexclude, warpexclude, junction, junctionnames, pairbranch, pairparts, resetsubpathcheck, scratchlink, shortnamebinding, shortnamecommit, unwire, weftwiring and hubworkspace in internal/fabriccore; Add's rollback as the core's inverse action list over executed actions and pre-creation facts, the engine keeping createdToken and createdBranchToken for destroy.go, with a tier1 rollback on a real hub; add's, addanchor's and forkrecords' shedrun uses through the run-path seam; hubworkspace's vscode import cut by the workspace builder seam, installed by cmd/lym/main.go beside InstallPairFolderNamer and replacing InstallWorkspaceContent, called on every exit that regenerates the workspace today, a rollback included, with nil writing no file; the IDE module's builder and its test in internal/ideengine; builder installs in the tests outside fabric that read the hub workspace file, internal/ideengine/spawn_hub_integration_test.go and cmd/lym/prerunseams_test.go among them; internal/beamcli/dobbyleftover_integration_test.go dropping t.Parallel; the cmd/lym test that runs the binary on a hub with every seam installed; the D12 moves of the clone, worktreeseam and add_runrecords tests that drive fabriccli, heddleengine, hubreconcile, boardkit or shedrun. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests, the largest of fabric's, shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: fabricengine's workspace builder seam and its setter\n\nThe part changes these packages:\n\n- internal/fabricengine (about 4100 changed lines)\n- internal/fabriccore (about 2800 changed lines)\n- internal/fabriclayout (about 200 changed lines)\n- internal/testkit/fabrickit (about 150 changed lines)\n- internal/fabriccli (about 300 changed lines)\n- internal/ideengine (about 400 changed lines)\n- cmd/lym (about 150 changed lines)\n- internal/beamcli (about 10 changed lines)\n- internal/heddleengine (about 300 changed lines)\n- internal/hubreconcile (about 150 changed lines)\n- internal/shedrun (about 170 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-26T21:44:40Z",
-      "revised": "2026-11-29T10:26:52Z",
-      "profile": "solid",
-      "project": "fabric-core",
-      "discussed": true,
-      "record_body_sha256": "726408dd83efcc6b981e3c5348b6c3dec2445d4f2bbad0b7a5d20eb574c3fd94"
-    },
-    {
       "id": 1715,
       "handle": "T28",
       "slug": "fabric-core-records-guards",
@@ -332,13 +302,11 @@
       ],
       "issues": [],
       "recipe": "jacquard",
-      "depends_on": [
-        "fabric-core-add-clone"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the add and clone part's tree, every other concern moved\nDelivers: the rules of anchor, anchorchange, anchormarker, anchormove, anchorstop, anchortarget, commit, committedfile, commitweftpaths, index, moverecord, recordsgit, recordslayout, recordsprobe, recordsreads, snapshotuncommitted, trailer and trailercommit in internal/fabriccore, Commit's secret-path refusal as a pre-lock snapshot fact the engine fills from internal/secretpath's matcher; the cross-verb livestate, onerepository_lifecycle and droplocal tests and export_test.go reduced to what no other test guards; the tier0 guard on test imports of the three fabric packages (D12) and the tier0 guard on their production dependency closure (D13); PATTERN-fabric-boundary's rule line and the new PATTERN-fabric-core entry beside the guards they cite; the remeasure doc under docs/research/speed/, measured in one session against a checkout of the commit before the foundation part that the implementer asks its parent for, which also records fabric's test lines before and after. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests and the cross-verb tests shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: the two import guards\n\nThe part changes these packages:\n\n- internal/fabricengine (about 2200 changed lines)\n- internal/fabriccore (about 1800 changed lines)\n- internal/fabriclayout (about 150 changed lines)\n- internal/testkit/fabrickit (about 100 changed lines)\n- pattern (about 100 changed lines)\n- docs/research/speed (about 250 changed lines)\n\n## Added by the parent (2026-11-27)\n\nThe foundation part leaves temporary `testOnlyCodeAllowed` entries for chain functions whose first production caller is a later part (its record entry \"A chain part may leave production code that only a named later part first calls\").\nThis part's PATTERN close-out also states that allowance in `pattern/PATTERN-test-only-code.md` under `## Rule` for as long as such entries exist, or, once every entry is gone, checks that no entry of that kind is left and that the PATTERN text needs none.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Seed-IDE",
       "created": "2026-11-26T21:44:40Z",
       "revised": "2026-11-29T10:26:52Z",
       "released": "2026-11-26T21:44:44Z",
@@ -466,26 +434,24 @@
       "id": 1878,
       "handle": "T10",
       "slug": "split-slow-test-packages",
-      "title": "Gate wall time is one package long: split fabricengine and loomcli tests",
+      "title": "Gate wall time is one package long: cut fabricengine tests serial tail",
       "kind": "task",
       "labels": [
         "enhancement",
         "gate",
-        "fabric",
-        "loom"
+        "fabric"
       ],
       "issues": [],
       "recipe": "darn",
       "depends_on": [
         "fabric-core-records-guards",
-        "fabric-pull-replay-test-growth",
-        "tier2-waiting-smoke-tests"
+        "fabric-pull-replay-test-growth"
       ],
       "isolated": false,
       "brief": "",
-      "body": "## Seen\n\nThe Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tier1 warm in 69 s on all cores and 82 s on four.\n`internal/fabricengine` alone took 65 of those 69 s; the next package took 26 s.\nIn tier2, `internal/loomcli` took 57 of 58 s, and the run averaged 1.3 cores.\nMore cores barely help: the gate waits on one package's serial tail, on Neve as on Septim.\n\nThe bench predates `03ffb8c68` and `07b2df8e6`, which moved fabric's merge, takeover, discard, pull, replay and reconcile rules and many of their tests into `internal/fabriccore`,\nso fabricengine's figure needs a new measurement.\nThe first landing notes that the test code of `fabricengine`, `fabriccore` and `fabriccli` together barely shrank, and asks whether more should go.\nUnder the second it grew by a net 162 lines.\n\n## Tried before\n\n`docs/research/speed/fabricengine-shards-2026-11-09/report.md` sharded fabricengine's tier1 tests into two and four processes on OSL-1046 under load.\nThe wall did not fall: 242 s as one process, 249 s as two shards, 292 s as four.\nThe package used 1.23 cores of 16, and 59.5 percent of its wall was serial top-level tests that are not marked parallel.\nEach git spawn got slower as concurrency rose (6.8 ms to 10.6 ms), so more shards did not finish the same spawns sooner.\nThe report points at fewer git processes in the serial phase and fewer serial top-level tests, not at more shards.\nThat run was on a loaded machine with Cortex XDR scanning every spawn; a quiet machine was not measured.\nThe cuts measured in `docs/research/speed/test-speed-effect-2026-11-28/report.md` show parallel rows over a hub each did help elsewhere:\n`internal/battencli` fell from 44 s to 17 s and `internal/webstercli` from 24 s to 11 s.\n\n## Idea\n\nCut the wall time of those two packages by the levers the shard report names:\nfewer git processes in fabricengine's serial phase, and more of its top-level tests marked parallel where they share no process-wide state (working directory, environment, registered replayers).\nSplitting into packages comes only after those, and only if a measurement on a quiet machine shows it moves the wall.\nThe remaining fabric-core tasks move more of fabricengine's code and tests into `internal/fabriccore`; this work follows them, so it builds on the moved tests.\n\n## Measured since\n\n`docs/research/gate-cpu-study.md` (2026-11-30): `fabricengine` is 80 % of the wall of the median tier1 run that holds it.\nAlone, its median went from 41 to 48 s (11-17, 11-18) to 81 to 93 s (11-28 to 11-30), as its tier1 tests grew from 411 to 464.\n`TestAnchorChange` alone took 44 s in one measured run and 22 s in another, against 9 s for the next slowest test, so it comes first: split it into parallel rows and cut git spawns in the serial tests.\n",
+      "body": "## Seen\n\nThe Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tier1 warm in 69 s on all cores and 82 s on four.\n`internal/fabricengine` alone took 65 of those 69 s; the next package took 26 s.\nMore cores barely help: the gate waits on one package's serial tail, on Neve as on Septim.\n\nThe bench predates `03ffb8c68` and `07b2df8e6`, which moved fabric's merge, takeover, discard, pull, replay and reconcile rules and many of their tests into `internal/fabriccore`,\nso fabricengine's figure needs a new measurement.\nThe first landing notes that the test code of `fabricengine`, `fabriccore` and `fabriccli` together barely shrank, and asks whether more should go.\nUnder the second it grew by a net 162 lines.\n\n## Tried before\n\n`docs/research/speed/fabricengine-shards-2026-11-09/report.md` sharded fabricengine's tier1 tests into two and four processes on OSL-1046 under load.\nThe wall did not fall: 242 s as one process, 249 s as two shards, 292 s as four.\nThe package used 1.23 cores of 16, and 59.5 percent of its wall was serial top-level tests that are not marked parallel.\nEach git spawn got slower as concurrency rose (6.8 ms to 10.6 ms), so more shards did not finish the same spawns sooner.\nThe report points at fewer git processes in the serial phase and fewer serial top-level tests, not at more shards.\nThat run was on a loaded machine with Cortex XDR scanning every spawn; a quiet machine was not measured.\nThe cuts measured in `docs/research/speed/test-speed-effect-2026-11-28/report.md` show parallel rows over a hub each did help elsewhere:\n`internal/battencli` fell from 44 s to 17 s and `internal/webstercli` from 24 s to 11 s.\n\n## Idea\n\nCut fabricengine's wall by the levers the shard report names:\nfewer git processes in its serial phase, and more of its top-level tests marked parallel where they share no process-wide state (working directory, environment, registered replayers).\nSplitting into packages comes only after those, and only if a measurement on a quiet machine shows it moves the wall.\nThe remaining fabric-core tasks move more of fabricengine's code and tests into `internal/fabriccore`; this work follows them, so it builds on the moved tests.\n`internal/loomcli`'s tier2 tail is a task of its own.\n\n## Measured since\n\n`docs/research/gate-cpu-study.md` (2026-11-30): `fabricengine` is 80 % of the wall of the median tier1 run that holds it.\nAlone, its median went from 41 to 48 s (11-17, 11-18) to 81 to 93 s (11-28 to 11-30), as its tier1 tests grew from 411 to 464.\n`TestAnchorChange` alone took 44 s in one measured run and 22 s in another, against 9 s for the next slowest test, so it comes first: split it into parallel rows and cut git spawns in the serial tests.\n",
       "created": "2026-11-29T12:17:54Z",
-      "revised": "2026-11-30T17:55:16Z",
+      "revised": "2026-11-30T20:10:28Z",
       "released": "2026-11-30T17:02:34Z",
       "profile": "light",
       "project": "gate-time-down"
@@ -504,14 +470,15 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "dobby-idle-between-passes"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `pipelined-chain-planning`.\n\nTakes: Every earlier part: the rows end to end, the parked state, the dobby's parked-run handling and the board's ahead_of. It builds D1 and D8 whole, and of D6 the bound on plan-ahead starts: no plan-ahead start while the dobby's counted runs, those whose entry carries ahead_of or whose Pending lists a dependency, number beam.max_runs or more, each admitted start counting before the next is weighed. It carries D6's tier1 criterion as the part that turns plan-ahead on end to end, writing the tier1 tests the earlier parts' code does not already pin.\nDelivers: The plan-ahead readiness check in the dobby's start pass beside the pending check, telling the case by the recipe's rows, a Dependency-Await row and a run needing no Discussion, never the recipe's name; the counts-as-planned rule reading the dependency's recipe through block rows and following on_done from the on_done of the row carrying approve_seam: plan, never an on_stuck ring, refusing an entry with ahead_of; beam.plan_ahead, default true, through dobbyengine's per-task beam lookup (internal/dobbyengine/tasksetting.go); the dobby view's waiting list and heldStart's refusal branch reading the same condition; boardengine.Dependencies.Pending unchanged; the tests the criteria name.\nExports: beam.plan_ahead and the dobby's plan-ahead start.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 450 changed lines)\n- internal/beamcli (about 80 changed lines)\n- internal/shedbuild (about 100 changed lines)\n- internal/battencli (about 250 changed lines)\n",
-      "status": "draft",
       "created": "2026-11-29T13:14:11Z",
-      "revised": "2026-11-29T13:14:11Z",
-      "released": "2026-11-29T13:16:00Z",
+      "revised": "2026-11-30T20:10:38Z",
+      "released": "2026-11-30T20:10:39Z",
       "profile": "light",
       "project": "plan-ahead-chains",
       "discussed": true,
@@ -962,7 +929,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "fabric-core-add-clone",
         "fabric-core-records-guards"
       ],
       "isolated": false,
@@ -1314,30 +1280,6 @@
       "project": "gate-time-down"
     },
     {
-      "id": 1983,
-      "handle": "T12",
-      "slug": "tier2-waiting-smoke-tests",
-      "title": "Replace waits in the slow tier2 smoke tests",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit",
-        "reed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2",
-      "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30): `internal/loomcli` is tier2's wall, 81 s at the median from 11-26.\nIn six recent tier2 runs `TestSmokeStatusStrandAcrossDriverSeeds` took 35 s and `TestSmokeTeardown` 31 s on average.\nThe records hold no CPU time per test, so how much of that is waiting is not measured.\n\n## Idea\n\nFind the sleeps and polling waits in those two tests and replace them with waits on the event they stand for, or split them into parallel rows.\n",
-      "status": "done",
-      "created": "2026-11-30T17:37:16Z",
-      "revised": "2026-11-30T17:55:08Z",
-      "released": "2026-11-26T21:44:42Z",
-      "profile": "light",
-      "project": "gate-time-down"
-    },
-    {
       "id": 1984,
       "handle": "E2",
       "slug": "main-whole-tier0-run",
@@ -1505,7 +1447,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`run-watch-no-landed-line` (2026-11-30, darn speed) took 1m38s from start to Run-Shed.\nIts batten rows, from `lym batten status`:\n\n| Row | Started | Done |\n| --- | --- | --- |\n| Worktree-Create | 19:17:00 | 19:17:36 |\n| Seed-Child | 19:17:59 | 19:17:59 |\n| Open-Window | 19:18:09 | 19:18:10 |\n| Seed-IDE | 19:18:33 | 19:18:33 |\n| Open-IDE | 19:18:38 | 19:18:38 |\n\nThe rows themselves take about 40 s, Worktree-Create almost all of it.\nThe rest, about 55 s, is idle gaps of 10 to 23 s between rows.\n\n## Cause\n\nA batten pass ends after a row, and nothing wakes dobby to give the next one.\n`planPass` in `internal/dobbyengine/passes.go` ignores a status write that is not later than the run's last pass exit,\nso the pass's own writes never trigger the next pass.\nA pass exit is no file event, so the loop in `internal/dobbyengine/loop.go` sleeps until its probe timer:\n`wait = max(wait, d.probe, wakeFloor)`, with `notice_probe_s` defaulting to 30 s.\nEach gap is the rest of that 30 s cycle, on every pass boundary, not only at startup.\n\n## Fix (operator, 2026-11-30)\n\nDobby drives the run step by step with no idle gap:\n\n- When a pass dobby spawned exits, dobby wakes its own loop at once, as a watch event does.\n- That tick reads the exit and plans the run's next pass, so the next row starts at once.\n- The probe timer stays as the fallback for changes dobby did not cause.\n- A test shows that a pass exit starts the next pass without waiting for the probe interval.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-11-30T19:20:14Z",
       "revised": "2026-11-30T19:24:49Z",
       "released": "2026-11-26T21:44:41Z",
@@ -1533,7 +1475,7 @@
       "id": 1998,
       "handle": "T1",
       "slug": "split-loomcli-tests",
-      "title": "Cut internal/loomcli tests serial tail in tier2",
+      "title": "Cut the serial tail of internal/loomcli tests in tier2",
       "kind": "task",
       "labels": [
         "enhancement",
@@ -1546,9 +1488,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tier2 in 58 s, of which `internal/loomcli` alone took 57 s, and the run averaged 1.3 cores.\nMore cores barely help: tier2 waits on one package's serial tail, on Neve as on Septim.\n\n## Tried before\n\n`docs/research/speed/fabricengine-shards-2026-11-09/report.md` found that sharding a package into processes did not cut its wall; serial top-level tests and git spawns did.\n`docs/research/speed/test-speed-effect-2026-11-28/report.md` measured parallel rows over a hub helping elsewhere:\n`internal/battencli` fell from 44 s to 17 s and `internal/webstercli` from 24 s to 11 s.\n\n## Idea\n\nCut `internal/loomcli`'s tier2 wall: measure which tests make up its serial tail, mark top-level tests parallel where they share no process-wide state (working directory, environment, registered replayers), and cut git spawns in the serial ones.\nSplitting into packages comes only after those, and only if a measurement shows it moves the wall.\n`internal/fabricengine`'s tail is its own task, which waits for the fabric-core restructure.\n",
-      "status": "draft",
       "created": "2026-11-30T20:10:12Z",
-      "revised": "2026-11-30T20:10:12Z",
+      "revised": "2026-11-30T20:10:27Z",
+      "released": "2026-11-30T20:10:27Z",
       "profile": "light",
       "project": "gate-time-down"
     }

@@ -1,14 +1,13 @@
-# Gate wall time is one package long: split fabricengine and loomcli tests
+# Gate wall time is one package long: cut fabricengine tests serial tail
 
-`split-slow-test-packages` · Task · enhancement, gate, fabric, loom
+`split-slow-test-packages` · Task · enhancement, gate, fabric
 
-Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md), [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md), [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md)
+Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md), [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md)
 
 ## Seen
 
 The Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tier1 warm in 69 s on all cores and 82 s on four.
 `internal/fabricengine` alone took 65 of those 69 s; the next package took 26 s.
-In tier2, `internal/loomcli` took 57 of 58 s, and the run averaged 1.3 cores.
 More cores barely help: the gate waits on one package's serial tail, on Neve as on Septim.
 
 The bench predates `03ffb8c68` and `07b2df8e6`, which moved fabric's merge, takeover, discard, pull, replay and reconcile rules and many of their tests into `internal/fabriccore`,
@@ -29,10 +28,11 @@ The cuts measured in `docs/research/speed/test-speed-effect-2026-11-28/report.md
 
 ## Idea
 
-Cut the wall time of those two packages by the levers the shard report names:
-fewer git processes in fabricengine's serial phase, and more of its top-level tests marked parallel where they share no process-wide state (working directory, environment, registered replayers).
+Cut fabricengine's wall by the levers the shard report names:
+fewer git processes in its serial phase, and more of its top-level tests marked parallel where they share no process-wide state (working directory, environment, registered replayers).
 Splitting into packages comes only after those, and only if a measurement on a quiet machine shows it moves the wall.
 The remaining fabric-core tasks move more of fabricengine's code and tests into `internal/fabriccore`; this work follows them, so it builds on the moved tests.
+`internal/loomcli`'s tier2 tail is a task of its own.
 
 ## Measured since
 

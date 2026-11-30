@@ -1,10 +1,8 @@
 # Fabric core: anchors, records store, commit, trailers and index move to the core; import guards, PATTERN close-out and remeasure
 
-`fabric-core-records-guards` · Task · enhancement, fabric, testkit, pattern, docs · starting · Seed-Child
+`fabric-core-records-guards` · Task · enhancement, fabric, testkit, pattern, docs · starting · Seed-IDE
 
 Decision record: [Sketch](decision-fabric-core-records-guards.md)
-
-Depends on: [`fabric-core-add-clone`](design-fabric-core-add-clone.md)
 
 Filed from the Sketch `fabric-git-free-core`.
 
