@@ -17,21 +17,23 @@ tiers:
         all_targets: ./...
         env:
             GOFLAGS: -trimpath -p={parallel} -timeout=20m -parallel=12
-            LYM_TEST_TIER: "1"
+            LYM_TEST_TIER: '"0-1"'
             GOMAXPROCS: "4"
         counter: go-json
         parallel: 4
         timeout_min: 30
         prebuilt_lym: true
+        covers: [0]
     tier2:
         about: tmux tests
-        command: go test -json {test_targets} {args}
+        command: go vet {targets} && go test -json {test_targets} {args}
         all_targets: ./...
-        env: {GOFLAGS: '-trimpath -p={parallel} -parallel=12', LYM_TEST_TIER: "2", GOMAXPROCS: "4"}
+        env: {GOFLAGS: '-trimpath -p={parallel} -timeout=20m -parallel=12', LYM_TEST_TIER: '"0-2"', GOMAXPROCS: "4"}
         counter: go-json
         parallel: 4
         timeout_min: 30
         prebuilt_lym: true
+        covers: [0, 1]
     tier3:
         about: llm tests run by hand only
         command: "go test -json {targets} {args}"
