@@ -10,8 +10,12 @@ Depends on: [`full-autonomy-dobby-check`](design-full-autonomy-dobby-check.md)
 Its Discussion spent three rounds and kept finding new defects on one path:
 outsider issue text reaching a note that triage reads as trusted, then a started task or an unattended board write
 (review finding `d13-provenance-rebuilt-from-issue-numbers`).
-The operator took automatic intake out of that task on 2026-11-30, to be designed later in this note.
+The operator took automatic intake and all automatic bug triage, notes filed by runs included, out of that task on 2026-11-30,
+to be designed later in this note.
 Until then, intake runs only on the operator's word.
+
+A draft design is in D10 to D16 of that task's decision record,
+as it stood before the record commit titled "Drop automatic intake and triage (D10-D16)".
 
 ## Idea
 
