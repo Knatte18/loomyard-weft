@@ -2,8 +2,6 @@
 
 `autonomy-level-full` · Task · enhancement, dobby, config, orch, heddle · starting · Seed-IDE
 
-Depends on: [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md)
-
 ## Seen
 
 `beam.autonomy` takes `false`, `true` or `unattended` (`internal/dobbyengine/tasksetting.go`, `internal/hubgeom/beammodes.go`).
