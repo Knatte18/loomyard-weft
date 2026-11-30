@@ -36,6 +36,9 @@ One periodic dobby check under `full`, with three parts.
 
 ### Stuck runs
 
+Already on main from `eba83180a` ("Dobby posts severe halts to Slack and chases unsettled stalls"): a chase of `settle: orch` halts, dead drivers past the respawn cap and unanswered creel questions.
+Build on it, and add only the stalls below that it does not cover.
+
 Sweep every run in flight and mail the run's parent orch for each stall with no settling action under way:
 
 - a halt or `awaiting` state with no arbiter, fork or agent working on it within a short bound;
