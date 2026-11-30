@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,72 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/p0-is-the-hub-beam-value/_lym/reviews/code/round-1-review.md",
+      "at": "2026-11-30T12:41:39Z",
+      "started_at": "2026-11-30T12:18:24Z",
+      "gate_attempts": 2,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T12:31:20.18013586Z",
+          "end": "2026-11-30T12:31:20.193231763Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T12:32:02.344863649Z",
+          "end": "2026-11-30T12:32:02.36160793Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T12:38:21.704749139Z",
+          "end": "2026-11-30T12:38:21.717214501Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T12:31:20.24440943Z",
+          "end": "2026-11-30T12:31:20.52328676Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-11-30T12:31:20.922093786Z",
+          "end": "2026-11-30T12:32:02.070391512Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T12:32:02.415608543Z",
+          "end": "2026-11-30T12:35:37.232530276Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-11-30T12:35:37.722379538Z",
+          "end": "2026-11-30T12:38:21.442255844Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T12:38:21.765611292Z",
+          "end": "2026-11-30T12:41:38.708445107Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-11-30T12:41:38.922478222Z",
+          "end": "2026-11-30T12:41:38.928321084Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
