@@ -204,21 +204,21 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Owner `neve`
 
-### Running (4)
+### Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **Run checklist says waiting on nothing while the run waits on a gate or an agent** | [`checklist-waiting-on-nothing`](design-checklist-waiting-on-nothing.md) | darn · light | starting · Worktree-Create | neve | 1m<br>0m | loom |
 | T11 | **lym loom decision add returns before any push** | [`decision-add-no-push-wait`](design-decision-add-no-push-wait.md) | darn · solid | landing · Finalize | neve | 19h<br>18h | loom, board, fabric |
 | T30 | **Gate tier runs get a low CPUWeight so the desktop wins the CPU across cgroups** | [`gate-runs-low-cpuweight-scope`](design-gate-runs-low-cpuweight-scope.md) | darn · solid | Darn-Write | neve | 17h<br>16h | gate, process, reed |
 | T31 | **darn writer asks its parent to run a reported failure test, which the orch never does** | [`darn-asks-parent-for-test-run`](design-darn-asks-parent-for-test-run.md) | darn · light | landing · Finalize | neve | 17h<br>16h | darn, stencil |
 | T32 | **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | darn · light | Code-Burler-Review | neve | 17h<br>16h | config, dobby |
 
-### Ready (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **README Queue cell holds only a start number; waiting and adopt-held tasks get none** | [`readme-queue-number-only`](design-readme-queue-number-only.md) | darn · light |  | 2 | 16h<br> | board |
-| T4 | **Run checklist says waiting on nothing while the run waits on a gate or an agent** | [`checklist-waiting-on-nothing`](design-checklist-waiting-on-nothing.md) | darn · light |  | 1 | 1m<br>0m | loom |
+| T1 | **README Queue cell holds only a start number; waiting and adopt-held tasks get none** | [`readme-queue-number-only`](design-readme-queue-number-only.md) | darn · light |  | 1 | 16h<br> | board |
 
 ### Layer A (1)
 

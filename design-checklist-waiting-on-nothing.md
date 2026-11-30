@@ -1,6 +1,6 @@
 # Run checklist says waiting on nothing while the run waits on a gate or an agent
 
-`checklist-waiting-on-nothing` · Task · bug, loom
+`checklist-waiting-on-nothing` · Task · bug, loom · starting · Worktree-Create
 
 ## Seen
 
