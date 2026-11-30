@@ -1,0 +1,16 @@
+---
+round: 1
+focus:
+  - "internal/landingshed/finalize_gather.go gatherBatch: the caller's own queue entry is read once before the loop. Settle what happens when another run takes the parent lock during the wait, leads a batch holding the caller's entry, and gives it an outcome or lands it: whether the caller keeps sleeping, what queueHoldsFullBatch counts then, and whether the caller's later locked path and the leader's handling of a still-sleeping member stay correct."
+  - "runsDue and timeToFinalize: settle which runs are waited for that cannot join this batch, or will not within the window. Check a run whose status says running while its process is dead or stuck, a run long past its current row's median (the estimate then stops moving), a run blocked on a pause, gate slot or operator, and a run that lands through GitHub or otherwise writes no queue entry."
+  - "runsDue and the summary's claim that a run at Finalize or past it has either already joined the queue or never joins: check it against Finalize.Call's order, where owner checks, the lock-free merge and conflict resolution come before joinQueue, and judge whether such a sibling is missed contrary to the amended board entry."
+  - "rowVisits, rowMedians and rowEnteredAt: check them against how shedengine writes HistoryEntry (StartedAt, At, LastAt, collapsed or repeated calls) and CurrentProducer. Cover loops back to an earlier row, rows outside the straight path to Finalize, a visit spanning a pause or halt, and a resumed run whose current row has an older last visit."
+  - "internal/loomcli/landinggather.go: check that GatherRun.Slug (seedSlug of the worktree name) matches the queue entry slug and Deps.Slug, that Rows and Current match the row names the recipe and status file use, that ParentBranch compares in the same form as Deps.ParentBranch, and what the per-poll board open and per-task reads cost, lock or fail on."
+  - "gatherBatch's early exits and failure paths: the PauseCovered error and true branches return nil without a log and go on to the lock. Settle what the caller then does under a pause, and whether cancellation and Sleep errors end the call the way the other Finalize waits do."
+  - "The wait inside the Finalize call: check whether anything that watches a run at Finalize (idle lock release, stall or liveness detection, call timeouts, status or progress reporting, the landing estimate shown to the user) treats up to landing.batch_wait_min of lock-free sleeping correctly."
+  - "New key landing.batch_wait_min: check every place the repository registers, documents or constrains config keys and its PATTERN rules and docs, and whether an older binary reading a config that holds the key makes the change description's Merge danger door and blast radius wrong."
+  - "Tests: check the Loosened-Check trailers and the seam-test and envkit changes of commit 3c941c32f against the rubric's Loosened checks bullet, and which added behaviour has no coverage, among them the gatherRuns and readGatherRun reader, the Gather wiring, the front pass that skips the wait and the pause exit."
+---
+
+Seed pass: no round has been reviewed yet.
+The entries come from reading the amended board entry, the change description, the commit log and the diff of the review range.
