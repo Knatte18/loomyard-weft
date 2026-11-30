@@ -1,57 +1,69 @@
 # Board and weft write locks no longer wait on a fetch or a push
 
-A board write, such as storing a run's decision record on its entry, takes the board write lock (`board.lock`).
+A board write, such as `lym loom decision add` storing a run's record on its board entry,
+takes the board write lock (`board.lock`).
 A records commit takes the weft write lock.
-Several fabric paths held one of these locks while they waited on a push lock or ran a fetch.
-Under load, every local write then queued behind other processes' network work:
-one `lym loom decision add` took over 40 seconds, and another hung past a minute.
+Several fabric paths held one of these locks while they waited on a push lock, fetched or pushed,
+so local writes could queue behind other processes' network work.
+At load 16 to 25 on 12 cores, one `decision add` took 43 to 44 seconds and another hung past a minute.
+The lock waits are the cause inferred from reading the code; neither run was timed step by step.
+
+The write locks on these paths now cover local work alone.
 
 ## What changed
 
-All changes are in `internal/fabricengine`.
+The changes are in `internal/fabricengine`, with the merge flow's rule in `internal/fabriccore`.
 
-- **Bolt pulls** (`Bolt.Pull`, `Bolt.PullThenCommitWritten`) used to take the board write lock first.
-  Under it they waited on the board checkout's push lock (`lym-push.lock`) and then fetched.
-  They now fetch holding no lock (`fetchForPull`), take the push lock, and take the board write lock only after that, for the local replay (`pullLocked`).
-  `PullThenCommitWritten` keeps the board write lock across its writes and releases the push lock once the replay is done.
-  A fetch writes only refs and objects, so a board write can run beside it.
-- **The board's rejected-push retry** (`retryBoltPush`) used to try-acquire the board write lock and hold it across the fetch, the wait on the push lock and the second push.
-  It now fetches first and takes the push lock.
-  It then try-acquires the board write lock for the replay alone (`replayBoltOntoUpstream`) and releases it before it pushes.
-- **Weft replays during a pull** (`lockWeftForReplay`) took the weft write lock and then waited on `fabric.push.lock`.
-  They now take the push lock first and then the write lock.
-  That is the order `HoldPairPushLock`'s caller already used when it committed status records under a held push lock,
-  so the two paths can no longer each hold one lock and wait on the other.
-- **The weft's rejected-push retry** (`retryWeftPush`) held the weft write lock across `PushRebaseFree`.
-  Its replay moved into `replayWeftOntoUpstream`, and the write lock is released before the push.
+- **Bolt pulls** (`Bolt.Pull`, `Bolt.PullThenCommitWritten`) took the board write lock first,
+  and under it waited on the board checkout's push lock and then fetched.
+  They now fetch holding no lock (`fetchForPull`) and then take both locks for the local replay (`pullLocked`).
+  `PullThenCommitWritten` releases the push lock after the replay and keeps the board write lock across its writes.
+- **The board's rejected-push retry** (`retryBoltPush`) held the board write lock across the wait on the push lock,
+  the fetch and the second push.
+  It now fetches, takes the push lock, try-acquires the board write lock for the replay alone,
+  and releases it before it pushes.
+- **Weft replays during a pull** (`lockWeftForReplay`) took the weft write lock and then waited on the push lock.
+  They now take the two as board pulls do.
+- **The weft's rejected-push retry** (`retryWeftPush`) now releases the weft write lock before it pushes.
+- **A merge into its target** fetched the code side under the weft write lock.
+  The merge flow now asks for the fetch before the lock (`FieldMergeFetch`),
+  and only classes and fast-forwards the checkout under it.
 
-The package doc states the rule in one place:
-a pull or a rejected push's replay fetches holding no write lock, takes its push lock, and only then its write lock,
-and it releases the write lock before any push.
+The board's retry also behaves differently when another process holds the board write lock.
+It used to defer at once, without touching the push lock.
+It now fetches, then waits without bound for the push lock, and only then tries the write lock and defers.
+So that push can block behind another push, and a failed fetch is returned instead of a deferral.
 
 ## Design decisions
 
-- The lock order is now push lock, then write lock, for the board and for the weft.
-  `tryRecordsLocks` keeps its write-then-push order, because it only try-acquires and holds nothing between tries, so it cannot deadlock against either order.
-- The pause gate still comes before the first network call.
-  A pull or retry is admitted before it fetches, so the fetch passes the gate and a pause still holds the call with both locks free.
-- The pause-gate tests already in place keep pinning that both locks are free whenever a pause holds a pull or a retry.
-- No timings were taken under load, because the load that showed the delay cannot be reproduced on demand.
-  So this description makes no claim about how long the verb takes after the change.
-- Two smaller costs the report found are left as they are:
-  the `git show` per past record version in `checkDarnRecord`,
-  and the one-second backoff in `notifyLiveRuns` when the creel daemon has to start.
-  Neither waits on a lock held across network work.
+- A pull or a weft replay has no fixed order between its push lock and its write lock (`acquirePushAndWriteLocks`).
+  It waits on one and only tries the other;
+  on a miss it releases the first and waits on the one it found held.
+  A process built before this change takes the write lock and then waits on the push lock,
+  so a fixed push-then-write order could deadlock against it.
+  The waits block on the lock itself, with no polling.
+- A pull still replays under the push lock, because a coalesced push rebases the board under that lock alone.
+- A fetch writes only refs and objects, so a board write can run beside it.
+- The pause gate still comes before the first network call, so a paused pull or retry holds neither lock.
 
-## Tests
+## To check by hand
 
-The row of `TestBolt_PullThenCommitWritten` that holds the push lock no longer sleeps for a fixed 300 ms.
-It holds the push lock and starts the pull.
-Then it waits until the board's tracking ref reaches the moved upstream, which proves the fetch ran before the wait on the lock.
-At that point it asserts that the board write lock is free and that HEAD has not moved.
-On the old code the fetch ran only after the push lock was taken, so the tracking ref never moves while the test holds the lock, and the row fails.
-The weft ordering has no signal that would show deterministically when a pull is waiting on the push lock.
-It rests on the existing pull, replay and pause-gate tests.
+- **Lock order against processes built before this change**
+  (`pullLocked` in `internal/fabricengine/bolt.go`, `lockWeftForReplay` in `internal/fabricengine/pull.go`).
+  Such a process waits on the push lock without bound while it holds the write lock,
+  and long-lived ones keep their old binary after a rebuild.
+  A new pull that held the push lock and waited on the write lock would deadlock with it.
+  `acquirePushAndWriteLocks` never waits while holding either lock;
+  no test runs an old binary against a new one.
+- **One older deadlock remains across builds.**
+  `recordHeldLanding` (`internal/loomcli/landingdeps.go`) holds the pair's push lock while its status commit waits on
+  the weft write lock.
+  A weft replay in a process built before this change takes the two in the opposite order and can still deadlock with it,
+  as it could before.
+- **Duration of `lym loom decision add` under load.**
+  The aim is a return in about a second.
+  No before and after timing of its steps under CPU load comes with this change,
+  so time it on a busy hub.
 
 ## Merge danger
 
