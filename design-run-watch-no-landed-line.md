@@ -1,6 +1,6 @@
 # Run watch reports every landing; only land_notice should
 
-`run-watch-no-landed-line` · Task · bug, dobby · draft
+`run-watch-no-landed-line` · Task · bug, dobby
 
 ## Seen
 
