@@ -19,4 +19,11 @@ Seen while updating the opening of `docs/overview.md` and the `lym loom --help` 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - publish-row-comments-left-in-tests (class scope, severity MEDIUM, open in rounds 1)
+  - wiring-comment-omits-parentalign-eager-fabric (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
