@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Code-Review round 1 escalated with cause decision on two findings, F2 and F8. There are no BLOCKING findings, the live gate is not red, and every input was read. The judge returned CONTINUE because design findings F1, F3, F6 and F7 are still open at MEDIUM. The task's scope is closed, so no decision can be recorded.\n\nF8 (desktop.window_command moves a placed run window): the board entry's \"Causes found in code\" lists `desktop.window_command`, run after placement, as a cause that can snap a run window into the active desktop's grid. Its Change section asks that \"A run window always goes to its beam's run desktop\". The record already asks for this, so I ruled F8 in scope with option (a): skip afterPlace for a window the flow put in a grid, and update the window_command comment in internal/desktophook/template.yaml to match.\n\nF2 (only this hub's windows count, so a placement or regrid untiles another hub's windows on a shared desktop): under both of the finding's options, this task leaves the code as it is. Option (a), reading every hub's places file through the hub registry, is new work. The finding itself sends it to a board note for a new task. The board entry's cause line names \"other hubs\" among the windows the old count wrongly took, so the per-hub reading, option (b), is what this task builds. The parent may file option (a), restoring other hubs' zones on a shared desktop, as a board note for a new task. Filing it is not a verb this arbiter has.\n\nRound 1 is below the hard cap, so I recorded continue with F8 in scope. The run's next round re-reviews and gates the fixes.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue kde-desktop-placement --in-scope F8"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/kde-desktop-placement/_lym/shed/kde-desktop-placement/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/kde-desktop-placement/_lym/shed/kde-desktop-placement/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step kde-desktop-placement --until-stop --arbiter-attempt 1"
+}
