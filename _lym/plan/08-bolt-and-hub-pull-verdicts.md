@@ -1,32 +1,32 @@
 # Card 8 — bolt-and-hub-pull-verdicts
 
 **Create:**
-- `plan:internal/fabriccore#BoltPullFacts` -> `type BoltPullFacts struct`
-- `plan:internal/fabriccore#BoltPullOutcome` -> `type BoltPullOutcome struct`
-- `plan:internal/fabriccore#FieldBoltNamespace` -> `const FieldBoltNamespace Field = "bolt_namespace"`
-- `plan:internal/fabriccore#FieldBoltFetch` -> `const FieldBoltFetch Field = "bolt_fetch"`
-- `plan:internal/fabriccore#FieldBoltUpstream` -> `const FieldBoltUpstream Field = "bolt_upstream"`
-- `plan:internal/fabriccore#FieldBoltSides` -> `const FieldBoltSides Field = "bolt_sides"`
-- `plan:internal/fabriccore#FieldBoltEnded` -> `const FieldBoltEnded Field = "bolt_ended"`
-- `plan:internal/fabriccore#FieldBoltHub` -> `const FieldBoltHub Field = "bolt_hub"`
-- `plan:internal/fabriccore#FieldBoltBranch` -> `const FieldBoltBranch Field = "bolt_branch"`
-- `plan:internal/fabriccore#BoltPullRule` -> `func BoltPullRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#BoltPullVerdict` -> `func BoltPullVerdict(snapshot Snapshot) BoltPullOutcome`
-- `plan:internal/fabriccore#BoltFetchFailedDetail` -> `func BoltFetchFailedDetail(remote, path, cause string) string`
-- `plan:internal/fabriccore#BoltDirtyDetail` -> `func BoltDirtyDetail(path, cause string) string`
-- `plan:internal/fabriccore#HubPullFacts` -> `type HubPullFacts struct`
-- `plan:internal/fabriccore#FieldHubBeams` -> `const FieldHubBeams Field = "hub_beams"`
-- `plan:internal/fabriccore#FieldHubBeamUpstream` -> `const FieldHubBeamUpstream Field = "hub_beam_upstream"`
-- `plan:internal/fabriccore#ActionBoardPull` -> `const ActionBoardPull ActionKind = "board_pull"`
-- `plan:internal/fabriccore#ActionPairPull` -> `const ActionPairPull ActionKind = "pair_pull"`
-- `plan:internal/fabriccore#HubPullRule` -> `func HubPullRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#HubPullVerdict` -> `func HubPullVerdict(snapshot Snapshot) []fabriclayout.HubPullSide`
-- `plan:internal/fabriccore_test#TestBoltAndHubPullFlows` -> `func TestBoltAndHubPullFlows(t *testing.T)`
-- `plan:internal/fabricengine#Bolt.runPull` -> `func (b *Bolt) runPull(rec *Mutations, fetchErr error) (fabriccore.Snapshot, *lock.FileLock, fabriclayout.BoltSkip, string, error)`
-- `plan:internal/fabricengine#BoltPullSnapshotForTest` -> `func BoltPullSnapshotForTest(b *Bolt, opts SyncOptions, rec *Mutations) (fabriccore.Snapshot, fabriclayout.BoltSkip, string, error)`
-- `plan:internal/fabricengine#PullHubSnapshotForTest` -> `func PullHubSnapshotForTest(prime *lymcwd.Location, opts SyncOptions, lockPair PairLock) (fabriccore.Snapshot, fabriclayout.HubPullResult, error)`
-- `plan:internal/fabricengine_test#TestBoltPull_ReplaysAMovedBoardAsOneFlow` -> `func TestBoltPull_ReplaysAMovedBoardAsOneFlow(t *testing.T)`
-- `plan:internal/heddleengine_test#TestCloneAndWire_RendersThePrimeThroughTheHeddleSeam` -> `func TestCloneAndWire_RendersThePrimeThroughTheHeddleSeam(t *testing.T)`
+- `internal/fabriccore#BoltPullFacts`
+- `internal/fabriccore#BoltPullOutcome`
+- `internal/fabriccore#FieldBoltNamespace`
+- `internal/fabriccore#FieldBoltFetch`
+- `internal/fabriccore#FieldBoltUpstream`
+- `internal/fabriccore#FieldBoltSides`
+- `internal/fabriccore#FieldBoltEnded`
+- `internal/fabriccore#FieldBoltHub`
+- `internal/fabriccore#FieldBoltBranch`
+- `internal/fabriccore#BoltPullRule`
+- `internal/fabriccore#BoltPullVerdict`
+- `internal/fabriccore#BoltFetchFailedDetail`
+- `internal/fabriccore#BoltDirtyDetail`
+- `internal/fabriccore#HubPullFacts`
+- `internal/fabriccore#FieldHubBeams`
+- `internal/fabriccore#FieldHubBeamUpstream`
+- `internal/fabriccore#ActionBoardPull`
+- `internal/fabriccore#ActionPairPull`
+- `internal/fabriccore#HubPullRule`
+- `internal/fabriccore#HubPullVerdict`
+- `internal/fabriccore_test#TestBoltAndHubPullFlows`
+- `internal/fabricengine#Bolt.runPull`
+- `internal/fabricengine#BoltPullSnapshotForTest`
+- `internal/fabricengine#PullHubSnapshotForTest`
+- `internal/fabricengine_test#TestBoltPull_ReplaysAMovedBoardAsOneFlow`
+- `internal/heddleengine_test#TestCloneAndWire_RendersThePrimeThroughTheHeddleSeam`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`
