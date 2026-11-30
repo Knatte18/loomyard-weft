@@ -1114,7 +1114,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`docs/research/darn-slowdown-study.md` (landed in `ff53b8e22`) found the median landed darn run went from 29 to 64 minutes from 2026-W44 to W48.\nMost of the rise is gate time:\n\n- the verify gates of `Darn-Write` and `Code-Burler-Fix` went from 5.8 to 20.0 minutes per run;\n- `Finalize` went from 6.9 to 13.9 minutes, mostly its full test gate;\n- from W47 to W48 waiting for a gate slot went from 0.7 to 8.3 minutes, starting 2026-11-28 when the hub's slot count dropped to 2;\n- tests ran slower beside other gate runs (14.4 to 25.8 minutes), while the rest of a run stayed near 32 minutes.\n\n## Idea\n\nTwo parts, both measured against the study's figures:\n\n- Find the gate slot count that cuts slot waits without slowing each test run by contention, and set the hub's value to it.\n- Let `Finalize` skip the full test gate, or narrow it, when the run's verify gates already passed on the same tree and the parent did not move.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-30T12:56:34Z",
       "revised": "2026-11-30T12:57:45Z",
       "released": "2026-11-30T12:57:45Z",
