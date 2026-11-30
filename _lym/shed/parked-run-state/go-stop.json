@@ -1,15 +1,13 @@
 {
   "stop": {
-    "id": "20261130T125529.865587002Z-2",
+    "id": "20261130T152601.281480700Z-3",
     "stop_key": {
-      "current_producer": "Code-Bouncer",
-      "history_length": 15,
-      "state": "awaiting"
+      "current_producer": "PR-Review",
+      "history_length": 18,
+      "state": "failed"
     },
-    "history_index": 14,
-    "class": "review-escalation",
     "facts": {}
   },
-  "open": true,
-  "opened": 2
+  "open": false,
+  "opened": 3
 }
