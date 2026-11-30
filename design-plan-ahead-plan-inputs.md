@@ -1,6 +1,6 @@
 # Plan-Write reads the snapshots as design context, and the plan gate admits refs a snapshot plan creates
 
-`plan-ahead-plan-inputs` · Task · feature, loom, parsers, quarry, stencil · running · Code-Bouncer
+`plan-ahead-plan-inputs` · Task · feature, loom, parsers, quarry, stencil · halted · Code-Bouncer
 
 Decision record: [Sketch](decision-plan-ahead-plan-inputs.md)
 
