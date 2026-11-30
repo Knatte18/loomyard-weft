@@ -1,6 +1,6 @@
 # Finalize waits briefly to gather a landing batch
 
-`landing-batch-gather-window` · Task · enhancement, landing, gate · landing · Finalize
+`landing-batch-gather-window` · Task · enhancement, landing, gate · running · Friction-Reflect
 
 ## Seen
 
