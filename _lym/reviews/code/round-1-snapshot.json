@@ -15,5 +15,6 @@
       "title": "The farm test start lives in lymbin, whose os/exec bound widens to lymfarm",
       "digest": "7f58b09ea0d5c98a2a32c88477749a27fff4ca7c7779536b7212ed1799eddb8d"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
