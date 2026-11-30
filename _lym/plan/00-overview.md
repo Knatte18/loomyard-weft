@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -61,7 +61,7 @@ The run files the board note for the Septim trial.
 ### Decision: a lost connection redials within a second
 
 - **Decision:** The server redials after a lost connection at once when 1 s has passed since the previous dial's start, and otherwise once it has;
-  only a pass over every candidate that connects to none waits the 1 s to 30 s backoff.
+  only a pass in which no candidate completes the handshake waits the 1 s to 30 s backoff.
 - **Rationale:** A caller restart is reached within a second, a connection that ends right after its handshake never spins the dial loop faster than once a second (`PATTERN-daemon-wakeups`), and D3's reconnect test waits out no backoff.
 - **Applies to:** cards 11 and 13
 

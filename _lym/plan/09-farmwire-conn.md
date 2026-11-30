@@ -25,6 +25,9 @@
 - `cmd/lym#unboundedWaitFiles`
 - `pattern/PATTERN-daemon-wakeups.md`
 
+**Edit:**
+- `cmd/lym#testOnlyCodeAllowed`
+
 **Intent:** Add the connection D3 and D5 describe to `internal/farmwire`.
 `Handshake` runs before any other frame, with fixed-length raw writes the doc states:
 each end writes its `ChallengeBytes` challenge, reads the peer's, writes its 32-byte `Proof`, reads the peer's proof and checks it against the peer's role.
@@ -43,6 +46,9 @@ The heartbeat and silence wait live in `internal/farmwire/heartbeat.go`, which j
 `Mux` multiplexes runs over one held `Conn` (D3): `Serve` reads frames, hands each `FrameRunData` and `FrameRunEnd` to the delivery its run id registered, and every other frame to `control`;
 a run frame of an unregistered run id goes to `control` too, which decides what to log.
 The 8 MiB per-run buffer is farm-tier-run's.
+No card of this part registers a run, so only `TestMux` calls `Register`:
+`cmd/lym#testOnlyCodeAllowed` gains the entry `internal/farmwire.Mux.Register`, whose reason names farm-tier-run as the part that adds its first production caller and removes the entry.
+The var's comment admits such a temporary entry for a fabric-core chain part only, so that sentence widens to admit it for the farm parts too: farm-core-connect, farm-tier-run and farm-pair-bootstrap.
 The doc gains the handshake's byte layout, the frame layout, the MAC, the cap, the heartbeat and the mux, and states that both layouts never change in a later build.
 
 Tests, all tier0 over `net.Pipe`:
@@ -60,4 +66,4 @@ under short injected timing a silent peer ends the connection and a quiet sender
 `TestMux` rows: two run ids' frames reach their own deliveries, a control frame reaches `control`, and a run frame of an unregistered run id reaches `control`.
 They add about 0.3 s to one tier0 run.
 
-**ImpactSummary:** Adds the connection layer to a new package and one declared-loop entry; no existing code calls it yet.
+**ImpactSummary:** Adds the connection layer to a new package, one declared-loop entry and one temporary dead-code allowlist entry; no existing code calls it yet.
