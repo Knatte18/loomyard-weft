@@ -1041,7 +1041,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe bench of 2026-11-30 (`docs/research/weaver-tuning-bench.md`) ran the tuned Weaver once on one plan, `board-viewer-server`.\nIts result was not reviewed, so it says nothing about quality.\nThree of its four batches peaked over the `dag` profile's 200k budget (up to 295k), though every estimate was under it.\n`05c5135c2` then refitted the `dag` weights to that run's measured peaks; under the new weights all four of its batches estimate over budget and would be split.\nNo run with the new weights has been measured.\n\n## Operator decision (2026-11-30)\n\nRun one more Weaver bench.\nIt also checks the refitted `dag` weights: how many batches the batcher makes, and each batch's estimate against its measured peak and the 200k budget.\n\n## Idea\n\nRun the tuned Weaver with shipped defaults on one other landed plan, one run, and review the result against the landed code.\nReport cost, batches, estimated against peak context per batch, test time, and what the review found.\nCompare the batch count and cost with the earlier tuned run, to show what the refit's smaller batches cost.\nCap: one plan, one Weaver run, one review; no Webster run unless its figures for that plan are not already recorded.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-11-30T10:08:51Z",
       "revised": "2026-11-30T11:53:50Z",
       "released": "2026-11-30T10:20:21Z",
