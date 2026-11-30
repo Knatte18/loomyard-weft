@@ -1,0 +1,3300 @@
+diff --git a/contracts/recipes/jacquard-recipe.yaml b/contracts/recipes/jacquard-recipe.yaml
+index 1375ba37c..feb00d718 100644
+--- a/contracts/recipes/jacquard-recipe.yaml
++++ b/contracts/recipes/jacquard-recipe.yaml
+@@ -9,8 +9,8 @@
+ # The recipe declares contract: loom, so Shed checks the loom contract when it builds it.
+ # Its Record-Seed row stands for the record row, since the recipe writes no record of its own.
+ #
+-# The main line is Preflight, Record-Seed, Ahead-Check, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write, the Plan-Review ring,
+-# Drift-Await, Drift-Expect, Webster, Parent-Align, the Drift-Verify, the Code-Review ring, Drift-Recheck, Describe,
++# The main line is Preflight, Record-Seed, Ahead-Check, Ahead-Await, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write,
++# the Plan-Review ring, Dependency-Await, Drift-Await, Drift-Expect, Webster, Parent-Align, the Drift-Verify, the Code-Review ring, Drift-Recheck, Describe,
+ # PR-Review, Finalize and Friction-Reflect.
+ # Record-Seed writes the board entry's stored decision record when the run has no record,
+ # and writes nothing over a record the run's Discussion approved.
+@@ -32,8 +32,8 @@
+ #
+ # Those are not the whole escalate-to-a-human set, and the difference matters when auditing
+ # routing from this header.
+-# These PRODUCER rows also carry no on_stuck -- Record-Seed, Ahead-Check, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write,
+-# Drift-Await, Drift-Expect, Webster, Drift-Verify, Drift-Recheck, Describe and PR-Review -- and their Stuck halts the whole run just
++# These PRODUCER rows also carry no on_stuck -- Record-Seed, Ahead-Check, Ahead-Await, Drift-Baseline, Parts-Write, Parts-Plan-Write,
++# Plan-Write, Dependency-Await, Drift-Await, Drift-Expect, Webster, Drift-Verify, Drift-Recheck, Describe and PR-Review -- and their Stuck halts the whole run just
+ # as a gate's does.
+ # PR-Review carries no entry_gate either: whether it opens a pull request reads the parent's anchor, a
+ # board field and the origin, which the row decides in its own call.
+@@ -121,12 +121,23 @@ producers:
+   # halts the run, with the ways forward in its reason.
+   - name: Ahead-Check
+     engine: AheadCheck
+-    on_done: Drift-Baseline
++    on_done: Ahead-Await
+     config:
+       model_setting: tapestry.plan_ahead.check_model
+       fallback_model_setting: tapestry.plan.reviewer_model
+       snapshot_wait_setting: tapestry.plan_ahead.snapshot_wait_min
+ 
++  # Ahead-Await parks a run whose verdict is wait, before any plan is written. With no plan-ahead record, the verdict
++  # ahead or a settled record it is Done at once, which it decides in its own call. Otherwise it yields while a
++  # dependency is pending, with its park mark committed in the record, and once none is pending it merges the parent's
++  # upstream tip, with no gate and no fixer, sets the merge record's aligned tip to the merged tip and settles the
++  # record. Its Stuck halts the run, with the ways forward in its reason.
++  - name: Ahead-Await
++    engine: DependencyAwait
++    on_done: Drift-Baseline
++    config:
++      phase: before-plan
++
+   # Drift-Baseline records the task's regression scope from drift.yaml, with no agent, and takes the baseline capture
+   # while the plan is written. Its Stuck halts the run, with the ways forward in its reason.
+   - name: Drift-Baseline
+@@ -183,7 +194,7 @@ producers:
+     engine: Bouncer
+     segment: Plan-Review
+     on_stuck: Plan-Burler-Review
+-    on_done: Drift-Await
++    on_done: Dependency-Await
+     config:
+       run_subdir: plan
+       subject: document
+@@ -312,6 +323,18 @@ producers:
+         # fix-scope: overlay, for the reason the review row gives.
+         fix-scope: overlay
+ 
++  # Dependency-Await parks a run that planned ahead, once its plan is approved, until no dependency is pending, then
++  # merges the parent as Ahead-Await does. With no plan-ahead record or a settled one it clears the board's plan-ahead
++  # mark and is Done at once, which it decides in its own call. Its Stuck halts the run, with the ways forward in its
++  # reason. It declares on_reroute: Plan-Burler-Review, the recipe's amendment_target, for a plan the landed
++  # dependencies reshape; shed's reroute cap bounds that edge.
++  - name: Dependency-Await
++    engine: DependencyAwait
++    on_done: Drift-Await
++    on_reroute: Plan-Burler-Review
++    config:
++      phase: after-plan
++
+   # Drift-Await is mechanical and spawns nothing: it holds the run until the baseline capture passed
+   # on the branch point, or the parent deferred it.
+   - name: Drift-Await
+diff --git a/docs/overview.md b/docs/overview.md
+index 22e83a8ba..cfdaa42bf 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1087,6 +1087,10 @@ User-facing modules each get one `lym <module>` namespace:
+   Jacquard's `Ahead-Check` row, after `Record-Seed`, decides before any plan is written whether the run plans ahead of its unlanded dependencies.
+   It snapshots each dependency's decision record and plan into `_lym/loom/ahead/<slug>/`, has one session judge them,
+   and records the verdict in `_lym/loom/plan-ahead.json` and the board entry's `ahead_of`.
++  On a `wait` verdict, `Ahead-Await` parks the run before it plans; a run that planned ahead parks at `Dependency-Await`,
++  after `Plan-Bouncer`'s approval.
++  Once no dependency is pending, either row merges the parent's upstream tip, with no gate and no fixer,
++  and the drift capture's branch point becomes the merged tip.
+   The packages are `internal/loomcli` + `internal/loomengine` + `internal/loomshed`.
+   Two more packages serve it: `internal/loomrecipe` and `internal/shedverbs`.
+   The verbs are `lym loom start|resume|run|step|status|pause|commit-records|validate-discussion|validate-plan|validate-parts|join-parts|insert-card|remove-card|restore-renumber|validate-description|lint-comments|lint-pattern|lint-tiers|fmt|circling accept|continue|decision add|decision replace|decision store|parent-review answer|parent-review await|peers|peers show|raddle-propose|raddle-approve`.
+diff --git a/internal/battencli/dobbynotice.go b/internal/battencli/dobbynotice.go
+index d0b0fbb38..35a63ec22 100644
+--- a/internal/battencli/dobbynotice.go
++++ b/internal/battencli/dobbynotice.go
+@@ -101,11 +101,11 @@ func readNoticeChild(prime *lymcwd.Location, slug string, locateTask func() (*ly
+ 	if !found {
+ 		return noStatus, false, nil
+ 	}
+-	// An unreadable respawn memory reads as not capped.
++	// An unreadable respawn memory or progress record reads as not capped.
+ 	// The cap only words a driver-dead notice, so it must not hide the run's conditions.
+-	capped, err := battenshed.RespawnCapReached(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed, info.ModTime())
++	capped, err := noticeRespawnCapped(prime, slug, taskLocation, info.ModTime())
+ 	if err != nil {
+-		logger.Debug("battencli: the run's respawn memory is unreadable; the child reads as not capped", "slug", slug, "error", err)
++		logger.Debug("battencli: the run's respawn state is unreadable; the child reads as not capped", "slug", slug, "error", err)
+ 		capped = false
+ 	}
+ 	child := dobbyengine.ChildReading{
+@@ -128,6 +128,33 @@ func readNoticeChild(prime *lymcwd.Location, slug string, locateTask func() (*ly
+ 	return child, true, nil
+ }
+ 
++// noticeRespawnCapped reports whether the child of slug is at the respawn limit.
++// statusModified is the modification time of its status file.
++// A later write to its progress record is progress, as a status write is.
++func noticeRespawnCapped(prime *lymcwd.Location, slug string, taskLocation *lymcwd.Location, statusModified time.Time) (bool, error) {
++	progressModified, err := planAheadModTime(taskLocation)
++	if err != nil {
++		return false, err
++	}
++	if statusModified.After(progressModified) {
++		progressModified = statusModified
++	}
++	return battenshed.RespawnCapReached(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed, progressModified)
++}
++
++// planAheadModTime returns the modification time of the plan-ahead record in the task worktree at taskLocation.
++// An absent record reads as the zero time.
++func planAheadModTime(taskLocation *lymcwd.Location) (time.Time, error) {
++	info, err := os.Stat(loomengine.PlanAheadRecordPath(taskLocation))
++	if os.IsNotExist(err) {
++		return time.Time{}, nil
++	}
++	if err != nil {
++		return time.Time{}, err
++	}
++	return info.ModTime(), nil
++}
++
+ // noticeDriverAlive reports whether the child of slug has a live driver:
+ // a live driver strand, or a held driver, run or bootstrap lock.
+ // A lock that cannot be read reads as held, since a lock read must not make a working driver look dead.
+diff --git a/internal/battencli/dobbynotice_test.go b/internal/battencli/dobbynotice_test.go
+index 37a1f0f3a..504972073 100644
+--- a/internal/battencli/dobbynotice_test.go
++++ b/internal/battencli/dobbynotice_test.go
+@@ -53,6 +53,21 @@ func noticeTaskWorktree(t *testing.T, slug string) *lymcwd.Location {
+ 	return locationkit.Location(hub, "prime", ".")
+ }
+ 
++// writeProgressRecord writes the plan-ahead record of the task worktree at taskLocation with the modification time at.
++func writeProgressRecord(t *testing.T, taskLocation *lymcwd.Location, at time.Time) {
++	t.Helper()
++	path := loomengine.PlanAheadRecordPath(taskLocation)
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, []byte("{}"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Chtimes(path, at, at); err != nil {
++		t.Fatal(err)
++	}
++}
++
+ // TestDobbyRunNotices_NewestAgentEndReadsOnlyTheTaskWorktreesEndedRuns asserts the end-time seam:
+ // it returns the latest end of the ended runs under the slug's task worktree;
+ // it ignores a run still running there and an ended run of a sibling worktree;
+@@ -122,12 +137,15 @@ func TestReadNoticeChild(t *testing.T) {
+ 		// memory writes the memory record into the scratch directory, none when nil.
+ 		memory     func(t *testing.T, scratchDir string)
+ 		wantCapped bool
++		// progressWritten is the progress record's modification time, none written when zero.
++		progressWritten time.Time
+ 		// repeats is the folded repeats of the child status's newest history entry.
+ 		repeats int
+ 	}{
+ 		{name: "ARepeatedNewestHistoryEntryCarriesItsRepeats", repeats: 2},
+ 		{name: "ACappedChildCarriesTheRespawnCap", memory: writeMemory(statusWritten), wantCapped: true},
+ 		{name: "AStatusWriteSinceTheLastRespawnIsNotCapped", memory: writeMemory(statusWritten.Add(-time.Minute))},
++		{name: "AProgressWriteSinceTheLastRespawnIsNotCapped", memory: writeMemory(statusWritten), progressWritten: statusWritten.Add(time.Minute)},
+ 		{name: "AMissingMemoryRecordIsNotCapped"},
+ 		{
+ 			name: "AnUnreadableMemoryRecordIsNotCappedAndStillReadsTheChild",
+@@ -180,6 +198,9 @@ func TestReadNoticeChild(t *testing.T) {
+ 				}
+ 				tt.memory(t, scratchDir)
+ 			}
++			if !tt.progressWritten.IsZero() {
++				writeProgressRecord(t, taskLocation, tt.progressWritten)
++			}
+ 
+ 			child, found, err := readNoticeChild(prime, slug, locateTask)
+ 			if err != nil || !found {
+diff --git a/internal/battencli/overview_test.go b/internal/battencli/overview_test.go
+index f5e7a9b05..4422921e5 100644
+--- a/internal/battencli/overview_test.go
++++ b/internal/battencli/overview_test.go
+@@ -96,7 +96,7 @@ func TestOverviewRunCells(t *testing.T) {
+ 				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(90))}),
+ 				Child:  foundStatus(shedengine.StateRunning, "Plan-Write", shedengine.HistoryEntry{At: stamp(minutesAgo(30))}),
+ 			},
+-			want: RunCells{State: "running", Stage: "6.11 Plan-Write", InStage: "30m"},
++			want: RunCells{State: "running", Stage: "6.12 Plan-Write", InStage: "30m"},
+ 		},
+ 		{
+ 			name: "a child row in a review segment takes its segment's number",
+@@ -105,7 +105,7 @@ func TestOverviewRunCells(t *testing.T) {
+ 				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(90))}),
+ 				Child:  foundStatus(shedengine.StateRunning, "Plan-Burler-Review", shedengine.HistoryEntry{At: stamp(minutesAgo(30))}),
+ 			},
+-			want: RunCells{State: "running", Stage: "6.12 Plan-Burler-Review", InStage: "30m"},
++			want: RunCells{State: "running", Stage: "6.13 Plan-Burler-Review", InStage: "30m"},
+ 		},
+ 		{
+ 			name: "a child row shows alone when the child recipe is unknown",
+@@ -137,7 +137,7 @@ func TestOverviewRunCells(t *testing.T) {
+ 				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(40))}),
+ 				Child:  foundStatus(shedengine.StateRunning, "Plan-Write"),
+ 			},
+-			want: RunCells{State: "running", Stage: "6.11 Plan-Write", InStage: "40m"},
++			want: RunCells{State: "running", Stage: "6.12 Plan-Write", InStage: "40m"},
+ 		},
+ 		{
+ 			name: "a run in Run-Shed whose child status is not found shows batten's producer",
+@@ -386,7 +386,7 @@ func TestDobbyRunCells_ReadsTheRunsFromDisk(t *testing.T) {
+ 	}
+ 
+ 	want := map[string]RunCells{
+-		"run-a":      {State: "running", Stage: "6.11 Plan-Write", InStage: "2h00m", Owes: owesPush},
++		"run-a":      {State: "running", Stage: "6.12 Plan-Write", InStage: "2h00m", Owes: owesPush},
+ 		"run-b":      {State: "running", Stage: "Plan", InStage: "1h00m", Owes: owesTip},
+ 		"future-key": {State: "running", Stage: "Plan", InStage: "-"},
+ 	}
+@@ -538,7 +538,7 @@ func TestDobbyRunCells_ResolvesTheChildPairAgainInEachRunShedSpell(t *testing.T)
+ 	if err := shedrun.WriteSeed(locationkit.Location(hub, slug, "."), shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeTapestry, Driver: shedrun.DriverGo}); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	check("read in the first Run-Shed spell", RunCells{State: "running", Stage: "6.11 Plan-Write", InStage: "2h00m"})
++	check("read in the first Run-Shed spell", RunCells{State: "running", Stage: "6.12 Plan-Write", InStage: "2h00m"})
+ 
+ 	// The run leaves Run-Shed, the pair's anchor moves, and a new run enters Run-Shed again.
+ 	writeOverviewStatus(t, battenStatus, shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Plan"}, minutesAgo(50))
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index b98838ca3..464c692d4 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -1373,6 +1373,20 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				}
+ 				return taskLocation.WorktreePath(), nil
+ 			},
++			// ChildProgress reads the task worktree's plan-ahead record.
++			// Ahead-Check rewrites that record on each yield while it waits on an unapproved snapshot plan.
++			// An absent record or task worktree reads as none.
++			ChildProgress: func() (time.Time, error) {
++				present, err := taskWorktreePresent(location, slug)
++				if err != nil || !present {
++					return time.Time{}, err
++				}
++				taskLocation, err := locateTask()
++				if err != nil {
++					return time.Time{}, err
++				}
++				return planAheadModTime(taskLocation)
++			},
+ 			// DriverAlive resolves the task worktree at each call, never at wiring time.
+ 			// ReadDecision reports no decision: no verb writes an approval or rejection record,
+ 			// so an awaiting child is never resumed on an operator decision.
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 71be47e24..ade6e48a9 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -190,6 +190,12 @@ var intentionallyNil = map[string]string{
+ 	"AheadCheck.SetAheadOf":               "loom-only seam, batten runs no Ahead-Check row",
+ 	"AheadCheck.SnapshotWait":             "loom-only seam, batten runs no Ahead-Check row",
+ 	"AheadCheck.Now":                      "loom-only seam, batten runs no Ahead-Check row",
++	"DependencyAwait.Pending":             "loom-only seam, batten runs no DependencyAwait row",
++	"DependencyAwait.CommittedRecord":     "loom-only seam, batten runs no DependencyAwait row",
++	"DependencyAwait.CommitRecord":        "loom-only seam, batten runs no DependencyAwait row",
++	"DependencyAwait.SetAheadOf":          "loom-only seam, batten runs no DependencyAwait row",
++	"DependencyAwait.MergeParent":         "loom-only seam, batten runs no DependencyAwait row",
++	"DependencyAwait.AlignTip":            "loom-only seam, batten runs no DependencyAwait row",
+ 	"RaddleWrite.Deps.SplitPerch":         "raddle-only seam, batten runs no raddle row",
+ 	"RaddleWrite.Deps.AutoApprove":        "raddle-only seam, batten runs no raddle row",
+ 	"RaddleWrite.Deps.FreshEntry":         "raddle-only seam, batten runs no raddle row",
+@@ -267,6 +273,7 @@ var intentionallyNil = map[string]string{
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
++//lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+@@ -454,6 +461,37 @@ func TestWire_PairDirRefusesAnAbsentTaskWorktreeByName(t *testing.T) {
+ 	}
+ }
+ 
++// TestWire_ChildProgressReadsTheTaskWorktreesPlanAheadRecord asserts the seam returns the record's modification time.
++// It returns the zero time while the task worktree or the record is absent.
++func TestWire_ChildProgressReadsTheTaskWorktreesPlanAheadRecord(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	absent, _ := wiredPrime(t)
++	if at, err := absent.env.InnerRun.ChildProgress(); err != nil || !at.IsZero() {
++		t.Errorf("ChildProgress() with no task worktree = %v, %v; want the zero time", at, err)
++	}
++
++	const slug = "run-a"
++	prime := noticeTaskWorktree(t, slug)
++	c := &battenCLI{}
++	if err := c.wire(prime, slug); err != nil {
++		t.Fatalf("wire() error = %v; want nil", err)
++	}
++	if at, err := c.env.InnerRun.ChildProgress(); err != nil || !at.IsZero() {
++		t.Errorf("ChildProgress() with no record = %v, %v; want the zero time", at, err)
++	}
++	taskLocation, err := taskWorktreeLocator(prime, slug)()
++	if err != nil {
++		t.Fatalf("locate the task worktree: %v", err)
++	}
++	written := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
++	writeProgressRecord(t, taskLocation, written)
++	if at, err := c.env.InnerRun.ChildProgress(); err != nil || !at.Equal(written) {
++		t.Errorf("ChildProgress() = %v, %v; want %v", at, err, written)
++	}
++}
++
+ // TestWire_BattenStatusSeamsReadBattensOwnStatus asserts that the wired status seams agree on one fixture:
+ // the pause seams of Run-Shed and Land report the pause_requested flag and false while the file is absent,
+ // and the row notices' history seam reports the history length and 0 while the file is absent.
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index 58cce08ae..be081b5db 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -243,6 +243,14 @@ type InnerRunDeps struct {
+ 	// It is resolved on Call, never at wiring time, since the task worktree does not exist until WorktreeCreate has run.
+ 	// A nil ChildDriverLockHeld resolves to a function reporting false in NewInnerRun.
+ 	ChildDriverLockHeld func() (bool, error)
++	// ChildProgress reads the modification time of the child's progress record:
++	// a record a row of the child rewrites on each pass that yields while it waits on a bounded condition.
++	// A write to it after the last respawn started is progress, like a write to the child's status file.
++	// Such a row is therefore re-called until its wait ends, however often the respawn cap would otherwise stop it.
++	// The zero time means no record.
++	// It is resolved on Call, never at wiring time, since the task worktree does not exist until WorktreeCreate has run.
++	// A nil ChildProgress resolves to the zero time in NewInnerRun.
++	ChildProgress func() (time.Time, error)
+ 	// TacklerInFlight reads the child's in-flight tackler marker: its deadline, and whether its strand is live.
+ 	// The state-changed notice is held while a live tackler may still settle the child's stop.
+ 	// It is resolved on Call, never at wiring time, since the task worktree does not exist until WorktreeCreate has run.
+diff --git a/internal/battenshed/innerrun.go b/internal/battenshed/innerrun.go
+index 2641522b6..e919b11b9 100644
+--- a/internal/battenshed/innerrun.go
++++ b/internal/battenshed/innerrun.go
+@@ -173,14 +173,15 @@ type innerRunProducer struct {
+ 	// ownerCovered is whether the previous check's pause coverage covered the slug.
+ 	ownerDue     bool
+ 	ownerCovered bool
+-	// respawns is how many times the running child was respawned with no write to its status file between.
+-	// respawnStatusTime is the status file's modification time taken after the last respawn returned.
++	// respawns is how many times the running child was respawned with no write to its status file or progress record between.
++	// respawnStatusTime is the later of two modification times of the last respawn:
++	// the status file's after the spawn returned, and the progress record's before the spawn started.
+ 	respawns          int
+ 	respawnStatusTime time.Time
+ }
+ 
+ // respawnCap is how many times a running child with no driver at work is respawned before the producer leaves it to the operator.
+-// A write to the child's status file, or a change of its state, starts the count again.
++// A write to the child's status file or progress record, or a change of its state, starts the count again.
+ const respawnCap = 3
+ 
+ var _ shedengine.ShedProducer = (*innerRunProducer)(nil)
+@@ -240,6 +241,7 @@ func logAttempt(first bool, msg string, args ...any) {
+ // A nil deps.StopReport resolves to reporting no stop report.
+ // A nil deps.DriverStrand resolves to reporting no driver strand.
+ // A nil deps.ChildRunLockHeld or deps.ChildDriverLockHeld resolves to reporting no held lock.
++// A nil deps.ChildProgress resolves to reporting no progress record.
+ // A nil deps.ReviveStrands resolves to a revive that fails as not wired.
+ // A nil deps.TacklerInFlight resolves to reporting no tackler.
+ // A nil deps.ChildBuildChanged or deps.ChildDirtyPaths switches the binary re-step off.
+@@ -297,6 +299,9 @@ func NewInnerRun(name, slug string, deps InnerRunDeps, pollInterval time.Duratio
+ 	if deps.ChildDriverLockHeld == nil {
+ 		deps.ChildDriverLockHeld = func() (bool, error) { return false, nil }
+ 	}
++	if deps.ChildProgress == nil {
++		deps.ChildProgress = func() (time.Time, error) { return time.Time{}, nil }
++	}
+ 	if deps.TacklerInFlight == nil {
+ 		deps.TacklerInFlight = func(context.Context) (ChildArbiter, bool, error) { return ChildArbiter{}, false, nil }
+ 	}
+@@ -343,8 +348,10 @@ func NewInnerRun(name, slug string, deps InnerRunDeps, pollInterval time.Duratio
+ // Re-spawning a running child with neither is safe, because the bootstrap it runs is idempotent against a live driver.
+ // It never stacks a second driver.
+ // A running child with no driver at work gets at most respawnCap respawns while its status file is unwritten.
++// A write to the child's progress record (deps.ChildProgress) counts as a status write.
++// That holds for a write made while the spawn runs too.
+ // The count lives in the memory record.
+-// After that nothing is spawned until the file is written or the child's state changes.
++// After that nothing is spawned until either is written or the child's state changes.
+ // The dobby's driver-dead notice names the cap.
+ // A halted or done child is never re-spawned, marker or not.
+ // The outer run watches the child's own run and never restarts it.
+@@ -465,12 +472,17 @@ func (p *innerRunProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 			logger.Info("battenshed: adopting the running inner shed run; its driver is already at work", "producer", p.name, "slug", p.slug)
+ 			recordSpawnConfirmed(p.name, p.slug, p.scratchDir, confirmedPath)
+ 		} else {
+-			// A later write to the status file is progress, a live driver strand or a held lock alone is not.
+-			if baseline.After(p.respawnStatusTime) {
++			// A later write to the status file or the progress record is progress.
++			// A live driver strand or a held lock alone is not.
++			progress, err := p.progressTime(baseline)
++			if err != nil {
++				return "", shedengine.OutputPointer{}, err
++			}
++			if progress.After(p.respawnStatusTime) {
+ 				p.respawns = 0
+ 			}
+ 			if p.respawns >= respawnCap {
+-				logger.Debug("battenshed: not respawning the running inner shed run; it was respawned the cap of times with no status write between", "producer", p.name, "slug", p.slug, "respawns", p.respawns)
++				logger.Debug("battenshed: not respawning the running inner shed run; it was respawned the cap of times with no status or progress write between", "producer", p.name, "slug", p.slug, "respawns", p.respawns)
+ 			} else {
+ 				mustSpawn = true
+ 				respawning = true
+@@ -481,6 +493,13 @@ func (p *innerRunProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 		if end := p.holdSpawnWhileCovered(ctx); end != nil {
+ 			return end.results()
+ 		}
++		// Read before the spawn: the child's own writes can land before the spawn returns, and they are progress.
++		var recordBefore time.Time
++		if respawning {
++			if recordBefore, err = p.progressTime(time.Time{}); err != nil {
++				return "", shedengine.OutputPointer{}, err
++			}
++		}
+ 		if err := os.Remove(confirmedPath); err != nil && !os.IsNotExist(err) {
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("battenshed: %s: clear spawn confirmation: %w", p.name, err)
+ 		}
+@@ -505,6 +524,9 @@ func (p *innerRunProducer) Call(ctx context.Context) (shedengine.Outcome, sheden
+ 		if respawning {
+ 			p.respawns++
+ 			p.respawnStatusTime = baseline
++			if recordBefore.After(baseline) {
++				p.respawnStatusTime = recordBefore
++			}
+ 		}
+ 		status, found, err = p.deps.ReadStatus(statusPath, statusLockPath)
+ 		if err != nil {
+@@ -589,6 +611,20 @@ func statusModTime(path string) time.Time {
+ 	return info.ModTime()
+ }
+ 
++// progressTime returns the later of statusTime and the modification time of the child's progress record.
++// A zero statusTime reads the progress record's time alone.
++// A read error of the progress record is returned as a hard error, and the next Call retries.
++func (p *innerRunProducer) progressTime(statusTime time.Time) (time.Time, error) {
++	progress, err := p.deps.ChildProgress()
++	if err != nil {
++		return time.Time{}, fmt.Errorf("battenshed: %s: read the child's progress record: %w", p.name, err)
++	}
++	if progress.After(statusTime) {
++		return progress, nil
++	}
++	return statusTime, nil
++}
++
+ // driverAtWork reports whether the child already has a driver at work:
+ // a live or retiring driver strand, a held child run lock, or a held Go driver lock.
+ // A retiring strand counts as live, since someone already asked to remove it and `lym loom start` replaces it.
+diff --git a/internal/battenshed/innerrun_memory.go b/internal/battenshed/innerrun_memory.go
+index a2b0d7580..ffd4e7e8e 100644
+--- a/internal/battenshed/innerrun_memory.go
++++ b/internal/battenshed/innerrun_memory.go
+@@ -75,8 +75,9 @@ type innerRunMemory struct {
+ 	CoverageWarned string `json:"coverage_warned"`
+ 	// StartFallback is the revive's mark that the halted reason also names `lym loom start`.
+ 	StartFallback bool `json:"start_fallback"`
+-	// Respawns counts the respawns of the running child with no status-file write in between.
+-	// RespawnStatusTime is the status file's modification time after the last respawn.
++	// Respawns counts the respawns of the running child with no write to its status file or progress record in between.
++	// RespawnStatusTime is the later of two modification times of the last respawn.
++	// They are the status file's after it and the progress record's before it.
+ 	Respawns          int       `json:"respawns"`
+ 	RespawnStatusTime time.Time `json:"respawn_status_time"`
+ }
+@@ -198,21 +199,23 @@ func (p *innerRunProducer) saveMemory() {
+ 	}
+ }
+ 
+-// RespawnCap is how many times the row respawns a running child with no write to its status file in between.
+-// Past it the row leaves the child to the operator.
++// RespawnCap is how many times the row respawns a running child with no progress in between.
++// A write to the child's status file or progress record is progress.
++// Past the cap the row leaves the child to the operator.
+ const RespawnCap = respawnCap
+ 
+ // RespawnCapReached reports whether the record under scratchDir shows producer's running child at the respawn limit.
+-// The limit is reached when the child was respawned up to it with no write to its status file in between.
+-// statusModified is the status file's current modification time: a write after the last respawn is progress,
+-// and it reads as not capped.
++// The limit is reached when the child was respawned up to it with no progress in between.
++// A write to the child's status file or progress record is progress.
++// progressModified is the later of those two files' current modification times:
++// a write after the last respawn started, bar that spawn's own status write, is progress and reads as not capped.
+ // It lets a reader outside the row name the limit; a missing record reads as false.
+-func RespawnCapReached(scratchDir, producer string, statusModified time.Time) (bool, error) {
++func RespawnCapReached(scratchDir, producer string, progressModified time.Time) (bool, error) {
+ 	memory, found, err := state.ReadJSON[innerRunMemory](innerRunMemoryFile(scratchDir, producer), innerRunMemoryLockFile(scratchDir, producer))
+ 	if err != nil || !found {
+ 		return false, err
+ 	}
+-	if statusModified.After(memory.RespawnStatusTime) {
++	if progressModified.After(memory.RespawnStatusTime) {
+ 		return false, nil
+ 	}
+ 	return memory.Respawns >= respawnCap, nil
+diff --git a/internal/battenshed/innerrun_respawncap_test.go b/internal/battenshed/innerrun_respawncap_test.go
+index 08407d028..34541e35b 100644
+--- a/internal/battenshed/innerrun_respawncap_test.go
++++ b/internal/battenshed/innerrun_respawncap_test.go
+@@ -1,16 +1,21 @@
+ // innerrun_respawncap_test.go covers the cap on respawning a running child whose driver keeps dying.
+ // The count runs across passes, and a reader outside the row reads the cap from the memory record.
++// A write to the child's progress record counts as progress.
++// A child waiting on a bounded condition is therefore respawned past the cap.
+ 
+ package battenshed
+ 
+ import (
+ 	"context"
+ 	"os"
++	"path/filepath"
+ 	"strconv"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -63,12 +68,41 @@ func (h *respawnHarness) pass() {
+ 	}
+ }
+ 
++// progressModTime returns a ChildProgress seam that reads the modification time of the file at path.
++// The time is zero while the file is absent.
++func progressModTime(path string) func() (time.Time, error) {
++	return func() (time.Time, error) {
++		info, err := os.Stat(path)
++		if os.IsNotExist(err) {
++			return time.Time{}, nil
++		}
++		if err != nil {
++			return time.Time{}, err
++		}
++		return info.ModTime(), nil
++	}
++}
++
++// writeProgress rewrites the file at path and sets its modification time to at.
++// Two writes therefore never share a time, whatever the filesystem's resolution.
++func writeProgress(t *testing.T, path string, at time.Time) {
++	t.Helper()
++	if err := os.WriteFile(path, []byte("{}"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Chtimes(path, at, at); err != nil {
++		t.Fatal(err)
++	}
++}
++
+ // TestInnerRun_RespawnCapStopsWithoutProgress asserts a running child with no driver at work stops at the respawn cap.
+ // The child is respawned respawnCap times with no status write between.
+ // It asserts the pass after spawns nothing and sends no notice.
+ // It asserts RespawnCapReached reads the cap from the memory record.
+ // It asserts a live driver strand between two respawns does not reset the count.
+ // It asserts a rewrite of the status file starts the count again.
++// It asserts a rewrite of the progress record between passes starts the count again, with the status file never written.
++// It asserts a rewrite of the progress record while the spawn runs does the same.
+ func TestInnerRun_RespawnCapStopsWithoutProgress(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -130,4 +164,124 @@ func TestInnerRun_RespawnCapStopsWithoutProgress(t *testing.T) {
+ 			t.Errorf("spawns = %d; want %d: the cap, then one more after the status write", *h.spawns, respawnCap+1)
+ 		}
+ 	})
++
++	t.Run("ARewriteOfTheProgressRecordBetweenPassesKeepsTheChildRespawned", func(t *testing.T) {
++		t.Parallel()
++		h := newRespawnHarness(t)
++		progressPath := filepath.Join(h.scratchDir, "progress.json")
++		h.deps.ChildProgress = progressModTime(progressPath)
++		h.deps.Spawn = func(context.Context) error {
++			*h.spawns++
++			return nil
++		}
++		start := time.Date(2026, 11, 30, 8, 0, 0, 0, time.UTC)
++		passes := respawnCap + 3
++		for pass := 0; pass < passes; pass++ {
++			h.pass()
++			writeProgress(t, progressPath, start.Add(time.Duration(pass)*time.Minute))
++		}
++
++		if *h.spawns != passes {
++			t.Errorf("spawns = %d; want %d: every pass respawns while the progress record is rewritten between passes", *h.spawns, passes)
++		}
++	})
++
++	t.Run("ARewriteOfTheProgressRecordDuringTheSpawnKeepsTheChildRespawned", func(t *testing.T) {
++		t.Parallel()
++		h := newRespawnHarness(t)
++		progressPath := filepath.Join(h.scratchDir, "progress.json")
++		h.deps.ChildProgress = progressModTime(progressPath)
++		start := time.Date(2026, 11, 30, 8, 0, 0, 0, time.UTC)
++		h.deps.Spawn = func(context.Context) error {
++			*h.spawns++
++			writeProgress(t, progressPath, start.Add(time.Duration(*h.spawns)*time.Minute))
++			return nil
++		}
++		passes := respawnCap + 3
++		for pass := 0; pass < passes; pass++ {
++			h.pass()
++		}
++
++		if *h.spawns != passes {
++			t.Errorf("spawns = %d; want %d: every pass respawns while each spawn's child rewrites the progress record", *h.spawns, passes)
++		}
++	})
++}
++
++// aheadPlanUnapproved returns the files of a one-card plan that is not approved.
++func aheadPlanUnapproved() map[string][]byte {
++	return plankit.Render(plankit.Plan{Approved: false, Language: "none", Framing: "Framing.", Cards: []plankit.Card{{
++		Number: 1, Slug: "only", ImpactSummary: "impact", Groups: []plankit.Group{{Label: "Prosa", Targets: []string{"README.md"}}},
++	}}})
++}
++
++// TestInnerRun_RespawnCapPassedUntilAheadCheckGivesItsWaitVerdict covers a real Ahead-Check as the child's row.
++// It asserts the row respawns it past the cap.
++// The check waits on a dependency whose snapshot plan stays unapproved, and each pass rewrites its plan-ahead record.
++// It asserts the spawns outnumber the cap and the check ends with the verdict wait and the reason not approved.
++// Each check pass runs after the spawn that started it returned, as a child's own row runs after its bootstrap.
++func TestInnerRun_RespawnCapPassedUntilAheadCheckGivesItsWaitVerdict(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	h := newRespawnHarness(t)
++	root := t.TempDir()
++	aheadNow := time.Date(2026, 11, 30, 8, 0, 0, 0, time.UTC)
++	checkDeps := loomshed.AheadCheckDeps{
++		RecordPath:     filepath.Join(root, "plan-ahead.json"),
++		RecordLockPath: filepath.Join(root, "locks", "plan-ahead.json.lock"),
++		SnapshotsDir:   filepath.Join(root, "ahead"),
++		VerdictPath:    filepath.Join(root, "ahead-verdict.yaml"),
++		Dependencies: func() ([]loomshed.AheadDependency, error) {
++			return []loomshed.AheadDependency{{Slug: "dep", Planned: true}}, nil
++		},
++		Snapshot: func(string) (loomshed.AheadSnapshot, error) {
++			return loomshed.AheadSnapshot{Tip: "tip", Plan: aheadPlanUnapproved()}, nil
++		},
++		SetAheadOf:   func([]string) error { return nil },
++		SnapshotWait: func() (time.Duration, error) { return 60 * time.Minute, nil },
++		Now:          func() time.Time { return aheadNow },
++	}
++	sessionReached := false
++	session := producerFunc(func(context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++		sessionReached = true
++		return shedengine.Done, shedengine.OutputPointer{}, nil
++	})
++	check := loomshed.NewAheadCheck(loomshed.NameAheadCheck, session, checkDeps)
++
++	h.deps.ChildProgress = progressModTime(checkDeps.RecordPath)
++	h.deps.Spawn = func(context.Context) error {
++		*h.spawns++
++		aheadNow = aheadNow.Add(20 * time.Minute)
++		return nil
++	}
++	maxPasses := respawnCap + 3
++	for pass := 0; pass < maxPasses; pass++ {
++		h.pass()
++		if _, _, err := check.Call(context.Background()); err != nil {
++			t.Fatalf("Ahead-Check Call() error = %v", err)
++		}
++		if err := os.Chtimes(checkDeps.RecordPath, aheadNow, aheadNow); err != nil {
++			t.Fatal(err)
++		}
++		if record, _, err := loomshed.ReadPlanAhead(checkDeps.RecordPath, checkDeps.RecordLockPath); err == nil && record.Verdict != "" {
++			break
++		}
++	}
++
++	if *h.spawns <= respawnCap {
++		t.Errorf("spawns = %d; want more than the cap of %d while the check keeps rewriting its record", *h.spawns, respawnCap)
++	}
++	record, found, err := loomshed.ReadPlanAhead(checkDeps.RecordPath, checkDeps.RecordLockPath)
++	if err != nil || !found {
++		t.Fatalf("ReadPlanAhead() = %v, %v; want the record", found, err)
++	}
++	if record.Verdict != loomshed.AheadVerdictWait {
++		t.Errorf("verdict = %q; want %q", record.Verdict, loomshed.AheadVerdictWait)
++	}
++	if len(record.Dependencies) != 1 || record.Dependencies[0].Reason != loomshed.AheadReasonNotApproved {
++		t.Errorf("dependencies = %+v; want one with the reason %q", record.Dependencies, loomshed.AheadReasonNotApproved)
++	}
++	if sessionReached {
++		t.Error("the check session was reached; want the wait verdict given without it")
++	}
+ }
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index 6f7282c2a..b11ba2fd4 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -83,7 +83,8 @@ type ChildReading struct {
+ 	Modified time.Time
+ 	// PairDir is the task worktree's directory, which every path in a notice is rendered relative to.
+ 	PairDir string
+-	// RespawnCap is the respawn count batten stopped at with no status write between, zero while the child is not capped.
++	// RespawnCap is the respawn count batten stopped at, zero while the child is not capped.
++	// No status or progress-record write came between those respawns.
+ 	RespawnCap int
+ }
+ 
+diff --git a/internal/driftcli/capture_integration_test.go b/internal/driftcli/capture_integration_test.go
+index f78104f74..edd16c54f 100644
+--- a/internal/driftcli/capture_integration_test.go
++++ b/internal/driftcli/capture_integration_test.go
+@@ -2,6 +2,7 @@
+ 
+ // capture_integration_test.go drives the built `lym drift` verbs in a hubforge hub pair.
+ // It covers a detached capture that outlives its caller, and a capture ended by the owned-process end of a teardown.
++// It also covers a capture taken after the parent's upstream tip is merged into the pair.
+ 
+ package driftcli_test
+ 
+@@ -19,7 +20,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/driftengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -114,6 +118,76 @@ func lastLogEnvelope(path string) (envelope.Envelope, bool) {
+ 	return env, err == nil
+ }
+ 
++// writeDriftConfig writes content as the drift config of the hub h.
++func writeDriftConfig(t *testing.T, h *hubforge.Hub, content string) {
++	t.Helper()
++	driftFile := configengine.ConfigFile(h.BoardDir(), "drift")
++	if err := os.MkdirAll(filepath.Dir(driftFile), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(driftFile, []byte(content), 0o644); err != nil {
++		t.Fatal(err)
++	}
++}
++
++// writeRunStatus writes the status of the run at loc, standing at row in status.
++func writeRunStatus(t *testing.T, loc *lymcwd.Location, row string, status shedengine.State) {
++	t.Helper()
++	lockPath := shedrun.StatusLock(loc, shedrun.SelfRunID)
++	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	err := state.WriteJSON(shedrun.StatusFile(loc, shedrun.SelfRunID), lockPath, shedengine.Status{CurrentProducer: row, State: status})
++	if err != nil {
++		t.Fatal(err)
++	}
++}
++
++// TestCapture_AfterTheParentMerge covers a detached capture at a running Drift-Baseline.
++// The pair has merged the parent's upstream tip.
++// The local parent branch stays behind that tip, and the merge record names it.
++func TestCapture_AfterTheParentMerge(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	bin := lymbin.Build(t)
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{pairSlug}})
++	gitkit.Git(t, h.PrimeWorktree(), "push", "-q", "-u", "origin", "HEAD")
++	parent := gitkit.CurrentBranch(t, h.PrimeWorktree())
++	pair := h.PairCodeWorktree(pairSlug)
++	loc, err := lymcwd.Resolve(pair)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	forkPoint := gitkit.RevParse(t, pair, "HEAD")
++	landed := gitkit.CommitOnBare(t, h.CodeBare, parent, "landed.txt", "landed\n", "the dependency landed")
++	gitkit.Git(t, pair, "fetch", "-q", "origin")
++	gitkit.Git(t, pair, "merge", "-q", "--ff-only", landed)
++	if local := gitkit.RevParse(t, h.PrimeWorktree(), "refs/heads/"+parent); local != forkPoint {
++		t.Fatalf("local parent = %s; want it left behind origin at %s", local, forkPoint)
++	}
++	record := landingshed.MergeRecord{ParentBranch: parent, MergedTip: landed}
++	if err := landingshed.WriteMergeRecord(landingshed.MergeRecordPath(loomengine.LoomScratchDir(loc)), record); err != nil {
++		t.Fatal(err)
++	}
++
++	work := t.TempDir()
++	mark, release, pidFile := filepath.Join(work, "mark"), filepath.Join(work, "release"), filepath.Join(work, "pid")
++	touch(t, mark)
++	touch(t, release)
++	writeDriftConfig(t, h, driftYAML(mark, release, pidFile))
++	if err := shedrun.WriteSeed(loc, shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeTapestry, Driver: shedrun.DriverGo}); err != nil {
++		t.Fatal(err)
++	}
++	writeRunStatus(t, loc, "Drift-Baseline", shedengine.StateRunning)
++
++	if env := lymRun(t, bin, pair, "capture"); !env.OK {
++		t.Fatalf("lym drift capture: %s", env.Error)
++	}
++	waitFor(t, "the capture record to read passed", func() bool { return captureState(statusBody(t, bin, pair)) == driftengine.CapturePassed })
++}
++
+ // TestCapture_OutlivesCaller covers a capture that fails and one that passes after its caller exits.
+ // It also covers a capture ended by the owned-process end of a teardown.
+ // The status body must name the compare ignored under the template's lines mode.
+@@ -132,28 +206,11 @@ func TestCapture_OutlivesCaller(t *testing.T) {
+ 
+ 	work := t.TempDir()
+ 	mark, release, pidFile := filepath.Join(work, "mark"), filepath.Join(work, "release"), filepath.Join(work, "pid")
+-	driftFile := configengine.ConfigFile(h.BoardDir(), "drift")
+-	if err := os.MkdirAll(filepath.Dir(driftFile), 0o755); err != nil {
+-		t.Fatal(err)
+-	}
+-	if err := os.WriteFile(driftFile, []byte(driftYAML(mark, release, pidFile)), 0o644); err != nil {
+-		t.Fatal(err)
+-	}
+-	writeStatus := func(row string, status shedengine.State) {
+-		t.Helper()
+-		lockPath := shedrun.StatusLock(loc, shedrun.SelfRunID)
+-		if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+-			t.Fatal(err)
+-		}
+-		err := state.WriteJSON(shedrun.StatusFile(loc, shedrun.SelfRunID), lockPath, shedengine.Status{CurrentProducer: row, State: status})
+-		if err != nil {
+-			t.Fatal(err)
+-		}
+-	}
++	writeDriftConfig(t, h, driftYAML(mark, release, pidFile))
+ 	if err := shedrun.WriteSeed(loc, shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeTapestry, Driver: shedrun.DriverGo}); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	writeStatus("Drift-Await", shedengine.StateBlocked)
++	writeRunStatus(t, loc, "Drift-Await", shedengine.StateBlocked)
+ 
+ 	t.Run("a capture with the marker absent records failed and its child logs the reason", func(t *testing.T) {
+ 		// The command exits non-zero at once, so the record may already read failed when the verb reads it.
+diff --git a/internal/driftcli/wiring.go b/internal/driftcli/wiring.go
+index 7f2742820..845ca15d0 100644
+--- a/internal/driftcli/wiring.go
++++ b/internal/driftcli/wiring.go
+@@ -20,6 +20,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -111,7 +113,8 @@ func (w *worktree) verbStatus() (driftengine.VerbStatus, error) {
+ }
+ 
+ // gitFacts reads HEAD, the branch point and the tracked dirty paths of the code checkout.
+-// The branch point is the merge base of HEAD with the parent branch the pair's origin record names.
++// The branch point is the run's merge record's merged tip when that record names one.
++// Otherwise it is the merge base of HEAD with the parent branch the pair's origin record names.
+ func (w *worktree) gitFacts() (head, branchPoint string, dirty []string, err error) {
+ 	fabric, err := fabricengine.Open(w.location)
+ 	if err != nil {
+@@ -127,7 +130,8 @@ func (w *worktree) gitFacts() (head, branchPoint string, dirty []string, err err
+ 	if !found {
+ 		return "", "", nil, errors.New("drift: this worktree has no origin record, so its branch point is unknown; way forward: lym fabric reconcile")
+ 	}
+-	if branchPoint, err = fabric.MergeBase(origin.ParentBranch); err != nil {
++	mergeBase := func() (string, error) { return fabric.MergeBase(origin.ParentBranch) }
++	if branchPoint, err = landingshed.BranchPoint(landingshed.MergeRecordPath(loomengine.LoomScratchDir(w.location)), mergeBase); err != nil {
+ 		return "", "", nil, fmt.Errorf("drift: find the branch point against %s: %w", origin.ParentBranch, err)
+ 	}
+ 	if _, dirty, err = fabric.CodeDirtyPaths(); err != nil {
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index e8d0ceb58..0f192f9d2 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -193,6 +193,12 @@ type Deps struct {
+ 	//
+ 	// Nil reads as no landing owed and none refused.
+ 	ParentPushState func() (ParentPush, error)
++	// OwedPushWayForward returns the way forward the failed push record of the parent branch's owed push words.
++	// It is empty when no such record stands.
++	// MergeParent names it for an owed landing the task forked from.
++	//
++	// Nil reads as no record.
++	OwedPushWayForward func() (string, error)
+ 
+ 	// LandBlockers reads what still works under the beam the run lands:
+ 	// its open member entries and the local pairs forked from it.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index a5df4f21f..a349ccf46 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -35,6 +35,15 @@
+ // The task worktree must be clean before and after each merge and after the verify;
+ // a dirty tree is Stuck naming the paths, so nothing uncommitted is merged over or reviewed.
+ //
++// MergeParent is Parent-Align's merge step alone.
++// It serves a row that merges the parent into a task holding no work of its own.
++// It takes the parent's upstream tip, never an owed local one.
++// It runs neither the landing gate nor the merge fixer, and it writes the merge record.
++// A task worktree with uncommitted changes before the merge is refused, naming the paths.
++// A task head that is not an ancestor of that tip is refused, naming its commits by kind, each with its way forward.
++// BranchPoint is the one rule a drift capture's branch point is read by:
++// the merge record's merged tip when it names one, and otherwise the merge base with the local parent branch.
++//
+ // Finalize first merges the parent's tip into the task worktree with no parent lock held and runs no gate there.
+ // It runs the owner checks before that lock-free merge, and again under the lock.
+ // The lock-free merge takes the upstream tip.
+diff --git a/internal/landingshed/mergerecord.go b/internal/landingshed/mergerecord.go
+index a9d13cdc6..499bca756 100644
+--- a/internal/landingshed/mergerecord.go
++++ b/internal/landingshed/mergerecord.go
+@@ -31,6 +31,7 @@ type Overlap struct {
+ }
+ 
+ // MergeRecord is one merge of the parent into the task.
++// A record written anew for a merge whose own record was lost holds only the parent branch and the two tips.
+ type MergeRecord struct {
+ 	// ParentBranch is the branch merged in.
+ 	ParentBranch string `yaml:"parent_branch"`
+diff --git a/internal/landingshed/parentmerge.go b/internal/landingshed/parentmerge.go
+new file mode 100644
+index 000000000..1af01472d
+--- /dev/null
++++ b/internal/landingshed/parentmerge.go
+@@ -0,0 +1,202 @@
++// parentmerge.go exports Parent-Align's merge step alone, with neither the landing gate nor the merge fixer.
++// It serves a row outside Parent-Align that merges the parent into a task branch holding no work of its own.
++// It also holds the merge record's aligned-tip write and the branch point rule the drift capture readers share.
++
++package landingshed
++
++import (
++	"context"
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/mergeresolve"
++)
++
++// MergeParent runs Parent-Align's merge step alone for the row producer, over deps.
++// It commits the status file, then takes the parent's upstream tip after a fetch, never an owed local tip.
++// It refuses to merge when the task head is not an ancestor of that tip.
++// The refusal's reason names the commits the head holds and the tip lacks, with one way forward per kind of commit.
++// Otherwise it clears the row's own parked merge-in.
++// It then refuses a task worktree with uncommitted changes, naming the paths.
++// Otherwise it merges the tip in and writes the merge record.
++// That record keeps the earlier record's aligned tip.
++// It returns the tip merged, or the reason it did not merge.
++// That reason is a refusal above, a paused parent lock wait or the merge's Stuck.
++func MergeParent(ctx context.Context, deps Deps, producer string) (mergedTip, stuckReason string, err error) {
++	if deps.CommitStatus != nil {
++		if err := deps.CommitStatus(); err != nil {
++			return "", "", fmt.Errorf("landingshed: %s: commit status file: %w", producer, err)
++		}
++	}
++	tip, lockReason, err := parentMergeTip(ctx, deps, newParentGuard(deps), producer, false, false)
++	if err != nil || lockReason != "" {
++		return "", lockReason, err
++	}
++	head, err := deps.TaskHead()
++	if err != nil {
++		return "", "", fmt.Errorf("landingshed: %s: read the task head: %w", producer, err)
++	}
++	ancestor, err := deps.IsAncestor(head, tip)
++	if err != nil {
++		return "", "", fmt.Errorf("landingshed: %s: test whether the task head %s is an ancestor of %s: %w", producer, head, tip, err)
++	}
++	if !ancestor {
++		reason, err := headAheadReason(deps, producer, tip)
++		return "", reason, err
++	}
++
++	before, err := readMergeBefore(deps, producer)
++	if err != nil {
++		return "", "", err
++	}
++	if reason, err := newPreMerge(deps).clear(producer, deps.ParentBranch); err != nil || reason != "" {
++		return "", reason, err
++	}
++	dirty, err := newVerifyGate(deps).dirtyPaths(producer, "before the merge-in")
++	if err != nil {
++		return "", "", err
++	}
++	if len(dirty) > 0 {
++		// A commit would make the head hold work of its own, which is refused, so the way forward is removal.
++		return "", fmt.Sprintf("the task worktree has uncommitted changes before the merge-in: %s; way forward: remove them from the task worktree, keeping them elsewhere, then run \"lym loom resume\" in the task worktree", listShown(dirty)), nil
++	}
++	res, err := newResolver(deps, producer)
++	if err != nil {
++		return "", "", err
++	}
++	merge, err := res.Resolve(ctx, deps.ParentBranch, tip)
++	if err != nil {
++		return "", "", fmt.Errorf("landingshed: %s: merge-in against parent branch %q: %w", producer, deps.ParentBranch, err)
++	}
++	if merge.Outcome == mergeresolve.OutcomeStuck {
++		return "", merge.Reason, nil
++	}
++	mergeCommit := ""
++	if !merge.AlreadyUpToDate {
++		if mergeCommit, err = deps.TaskHead(); err != nil {
++			return "", "", fmt.Errorf("landingshed: %s: read the merge commit: %w", producer, err)
++		}
++	}
++	record := MergeRecord{
++		ParentBranch: deps.ParentBranch,
++		MergedTip:    tip,
++		AlignedTip:   before.earlier.AlignedTip,
++		TaskBase:     before.taskBase,
++		TaskHead:     before.taskHead,
++		MergeCommit:  mergeCommit,
++		UpToDate:     merge.AlreadyUpToDate,
++	}
++	if err := WriteMergeRecord(deps.MergeRecordPath, record); err != nil {
++		return "", "", fmt.Errorf("landingshed: %s: %w", producer, err)
++	}
++	return tip, "", nil
++}
++
++// headAheadReason words the refusal of a merge whose task head holds commits that tip lacks.
++// It groups those commits by kind, each with its way forward.
++// Commits the local parent lacks are the task branch's own.
++// A commit the local parent holds is an owed landing when two conditions hold.
++// The parent is ahead of its upstream by owed landings alone, and a failed push record words that push's way forward.
++// Any other commit the local parent holds is a kind of its own.
++func headAheadReason(deps Deps, producer, tip string) (string, error) {
++	fabric, err := deps.OpenFabric()
++	if err != nil {
++		return "", fmt.Errorf("landingshed: %s: open pair: %w", producer, err)
++	}
++	commits, err := fabric.CommitLog(tip, "HEAD")
++	if err != nil {
++		return "", fmt.Errorf("landingshed: %s: list the commits the task head holds and %s lacks: %w", producer, tip, err)
++	}
++	owedWayForward, err := owedLandingWayForward(deps, producer)
++	if err != nil {
++		return "", err
++	}
++	parentRef := "refs/heads/" + deps.ParentBranch
++	var own, owed, other []string
++	for _, commit := range commits {
++		sha, _, _ := strings.Cut(commit, " ")
++		inParent, err := deps.IsAncestor(sha, parentRef)
++		if err != nil {
++			return "", fmt.Errorf("landingshed: %s: test whether parent branch %q holds %s: %w", producer, deps.ParentBranch, sha, err)
++		}
++		switch {
++		case !inParent:
++			own = append(own, commit)
++		case owedWayForward != "":
++			owed = append(owed, commit)
++		default:
++			other = append(other, commit)
++		}
++	}
++
++	parts := []string{fmt.Sprintf("the task head is not an ancestor of the parent's upstream tip %s, so the parent cannot be merged in without a merge of the task's own work", tip)}
++	if len(own) > 0 {
++		parts = append(parts, fmt.Sprintf("the task branch %s holds %s, which parent branch %s lacks; way forward: move them off the task branch, keeping them on another branch, then run \"lym loom resume\" in the task worktree",
++			deps.TaskBranch, strings.Join(own, "; "), deps.ParentBranch))
++	}
++	if len(owed) > 0 {
++		parts = append(parts, fmt.Sprintf("the task forked from the owed landing %s, which parent branch %s holds and its upstream lacks; way forward: %s, then run \"lym loom resume\" in the task worktree",
++			strings.Join(owed, "; "), deps.ParentBranch, owedWayForward))
++	}
++	if len(other) > 0 {
++		parts = append(parts, fmt.Sprintf("parent branch %s holds %s, which its upstream lacks; way forward: push those commits of parent branch %s to its upstream, or move them off it, then run \"lym loom resume\" in the task worktree",
++			deps.ParentBranch, strings.Join(other, "; "), deps.ParentBranch))
++	}
++	return strings.Join(parts, "; "), nil
++}
++
++// owedLandingWayForward returns the way forward of the parent's owed landing push, as its failed push record words it.
++// It is empty unless the parent is ahead of its upstream by owed landings alone and such a record stands.
++func owedLandingWayForward(deps Deps, producer string) (string, error) {
++	if deps.ParentAheadByOwed == nil || deps.OwedPushWayForward == nil {
++		return "", nil
++	}
++	owed, err := deps.ParentAheadByOwed()
++	if err != nil {
++		return "", fmt.Errorf("landingshed: %s: read whether parent branch %q is ahead by owed landings alone: %w", producer, deps.ParentBranch, err)
++	}
++	if !owed {
++		return "", nil
++	}
++	wayForward, err := deps.OwedPushWayForward()
++	if err != nil {
++		return "", fmt.Errorf("landingshed: %s: read the failed push record of parent branch %q: %w", producer, deps.ParentBranch, err)
++	}
++	return wayForward, nil
++}
++
++// SetAlignedTip sets the aligned tip of the merge record at path to tip.
++// An absent record is an error.
++func SetAlignedTip(path, tip string) error {
++	record, found, err := ReadMergeRecord(path)
++	if err != nil {
++		return err
++	}
++	if !found {
++		return fmt.Errorf("landingshed: set the aligned tip: no merge record at %s", path)
++	}
++	if record.AlignedTip == tip {
++		return nil
++	}
++	record.AlignedTip = tip
++	return WriteMergeRecord(path, record)
++}
++
++// BranchPoint returns the commit a task's drift capture is taken on.
++// It is the merged tip of the merge record at recordPath when that record names one.
++// Otherwise it is the answer of mergeBase, the merge base of the task with its local parent branch.
++// The merge takes the parent's upstream tip and moves no local parent ref, so that merge base can lag the task's head.
++// An unreadable record is logged and read as absent, so it fails no read of the branch point.
++// The merge base answered then can lag the task's head, as it does for a lost record.
++func BranchPoint(recordPath string, mergeBase func() (string, error)) (string, error) {
++	record, found, err := ReadMergeRecord(recordPath)
++	if err != nil {
++		logger.Warn("landingshed: merge record unreadable, reading it as absent", "record", recordPath, "cause", err)
++		return mergeBase()
++	}
++	if found && record.MergedTip != "" {
++		return record.MergedTip, nil
++	}
++	return mergeBase()
++}
+diff --git a/internal/landingshed/parentmerge_test.go b/internal/landingshed/parentmerge_test.go
+new file mode 100644
+index 000000000..f2cae2635
+--- /dev/null
++++ b/internal/landingshed/parentmerge_test.go
+@@ -0,0 +1,80 @@
++// parentmerge_test.go covers the branch point rule and the aligned-tip write over a merge record in a temp directory.
++
++package landingshed_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestBranchPoint pins that a merge record's merged tip wins over the merge base.
++// It also pins that no record and an undecodable one read the merge base, whose own error is returned.
++func TestBranchPoint(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	errBase := errors.New("no merge base")
++	tests := []struct {
++		name   string
++		record *landingshed.MergeRecord
++		// raw is written as the record's content when set.
++		raw     string
++		base    string
++		baseErr error
++		want    string
++		wantErr error
++	}{
++		{name: "NoRecordReadsTheMergeBase", base: "base", want: "base"},
++		{name: "ARecordWithAMergedTipWins", record: &landingshed.MergeRecord{MergedTip: "tip"}, base: "base", want: "tip"},
++		{name: "ARecordWithNoMergedTipReadsTheMergeBase", record: &landingshed.MergeRecord{}, base: "base", want: "base"},
++		{name: "AnUndecodableRecordReadsTheMergeBase", raw: "merged_tip: [", base: "base", want: "base"},
++		{name: "TheMergeBaseErrorIsReturned", baseErr: errBase, wantErr: errBase},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := filepath.Join(t.TempDir(), "merge-record.yaml")
++			if tt.record != nil {
++				if err := landingshed.WriteMergeRecord(path, *tt.record); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if tt.raw != "" {
++				if err := os.WriteFile(path, []byte(tt.raw), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			got, err := landingshed.BranchPoint(path, func() (string, error) { return tt.base, tt.baseErr })
++			if got != tt.want || !errors.Is(err, tt.wantErr) {
++				t.Errorf("BranchPoint() = %q, %v; want %q, %v", got, err, tt.want, tt.wantErr)
++			}
++		})
++	}
++}
++
++// TestSetAlignedTip pins that the aligned tip is set with every other field kept, and that an absent record is refused.
++func TestSetAlignedTip(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	path := filepath.Join(t.TempDir(), "merge-record.yaml")
++	if err := landingshed.SetAlignedTip(path, "tip"); err == nil {
++		t.Errorf("SetAlignedTip() with no record = nil; want an error")
++	}
++	if err := landingshed.WriteMergeRecord(path, landingshed.MergeRecord{ParentBranch: "main", MergedTip: "tip"}); err != nil {
++		t.Fatal(err)
++	}
++	if err := landingshed.SetAlignedTip(path, "tip"); err != nil {
++		t.Fatalf("SetAlignedTip() = %v; want nil", err)
++	}
++	got, found, err := landingshed.ReadMergeRecord(path)
++	want := landingshed.MergeRecord{ParentBranch: "main", MergedTip: "tip", AlignedTip: "tip"}
++	if err != nil || !found || got.ParentBranch != want.ParentBranch || got.MergedTip != want.MergedTip || got.AlignedTip != want.AlignedTip {
++		t.Errorf("ReadMergeRecord() = %+v, %v, %v; want %+v", got, found, err, want)
++	}
++}
+diff --git a/internal/loomcli/aheadawait_integration_test.go b/internal/loomcli/aheadawait_integration_test.go
+new file mode 100644
+index 000000000..0eddd5b55
+--- /dev/null
++++ b/internal/loomcli/aheadawait_integration_test.go
+@@ -0,0 +1,479 @@
++// aheadawait_integration_test.go drives the Ahead-Await and Dependency-Await rows on a hub with a bare origin.
++// The rows are built by their registry entry over the real wiring, and the hub is forged by hubforge.
++// It covers the park mark in the records checkout and the board's pending dependencies and plan-ahead mark.
++// It covers the parent merge with its merge record, and the branch point a drift capture is admitted on.
++// It also drives the goto guard that refuses Ahead-Check once the code branch holds a commit of its own.
++// This package's own testmain_test.go arms the hermetic git test environment for the whole binary,
++// so this file adds no TestMain.
++
++package loomcli
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/modelspec"
++	"github.com/Knatte18/loomyard/internal/pushledger"
++	"github.com/Knatte18/loomyard/internal/runpusher"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrecipe"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// awaitDependency is the slug of the board entry the run depends on.
++const awaitDependency = "dependency"
++
++// awaitHub is a hub whose prime branch is on origin, with the template pair as the run that depends on awaitDependency.
++type awaitHub struct {
++	t            *testing.T
++	h            *hubforge.Hub
++	location     *lymcwd.Location
++	board        *boardengine.Board
++	parentBranch string
++	taskBranch   string
++}
++
++// newAwaitHub forges the hub, pushes the prime branch to origin and seeds the run's and the dependency's board entries.
++// It also writes and commits the run's status file, which a running run always holds.
++// The dependency's run is past its plan's approval, and the run's entry carries it as its plan-ahead mark.
++func newAwaitHub(t *testing.T) *awaitHub {
++	t.Helper()
++	h := hubforge.CopyHub(t, pairHubShape)
++	gitkit.Git(t, h.PrimeWorktree(), "push", "-q", "-u", "origin", "HEAD")
++	location, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(hubforge.TemplatePairSlug))
++	if err != nil {
++		t.Fatalf("lymcwd.ResolveWorktree() error = %v", err)
++	}
++	boardConfig, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
++	if err != nil {
++		t.Fatalf("load board config: %v", err)
++	}
++	boardConfig.Path = h.BoardDir()
++	board := boardengine.New(boardConfig)
++	for _, entry := range []struct {
++		slug, status string
++		depends      []string
++	}{
++		{awaitDependency, "running · Webster", nil},
++		{hubforge.TemplatePairSlug, "running · Ahead-Await", []string{awaitDependency}},
++	} {
++		payload := map[string]any{"slug": entry.slug, "title": "Title of " + entry.slug, "kind": "task", "labels": []string{"bug"}, "recipe": shedrun.RecipeJacquard}
++		if entry.depends != nil {
++			payload["depends_on"] = entry.depends
++		}
++		if _, err := board.UpsertTask(payload); err != nil {
++			t.Fatalf("seed board task %q: %v", entry.slug, err)
++		}
++		if err := board.SetRunStatus(entry.slug, entry.status); err != nil {
++			t.Fatalf("set run status of %q: %v", entry.slug, err)
++		}
++	}
++	if err := board.SetAheadOf(hubforge.TemplatePairSlug, []string{awaitDependency}); err != nil {
++		t.Fatalf("set the run's plan-ahead mark: %v", err)
++	}
++	status := shedengine.Status{CurrentProducer: loomshed.NameAheadAwait, State: shedengine.StateRunning}
++	if err := state.WriteJSON(shedrun.StatusFile(location, shedrun.SelfRunID), shedrun.StatusLock(location, shedrun.SelfRunID), status); err != nil {
++		t.Fatalf("write the run's status file: %v", err)
++	}
++	if _, _, err := commitRunStatus(location, hubforge.TemplatePairSlug); err != nil {
++		t.Fatalf("commit the run's status file: %v", err)
++	}
++	return &awaitHub{
++		t:            t,
++		h:            h,
++		location:     location,
++		board:        board,
++		parentBranch: gitkit.CurrentBranch(t, h.PrimeWorktree()),
++		taskBranch:   gitkit.CurrentBranch(t, h.PairCodeWorktree(hubforge.TemplatePairSlug)),
++	}
++}
++
++// row builds the named row in phase through the DependencyAwait registry entry, over the run's real deps.
++func (a *awaitHub) row(name, phase string) shedengine.ShedProducer {
++	a.t.Helper()
++	construct, err := shedrecipe.Lookup("DependencyAwait")
++	if err != nil {
++		a.t.Fatalf("shedrecipe.Lookup() error = %v", err)
++	}
++	env := shedrecipe.Env{Landing: a.landing(), DependencyAwait: dependencyAwaitDeps(a.location)}
++	producer, err := construct(shedrecipe.RowIdentity{Name: name}, shedrecipe.Config{"phase": phase}, env)
++	if err != nil {
++		a.t.Fatalf("build %s: %v", name, err)
++	}
++	return producer
++}
++
++// landing returns the run's real landing deps.
++func (a *awaitHub) landing() landingshed.Deps {
++	return landingDeps(a.location, shedrun.RecipeJacquard, hubgeom.WebsterGeometry(a.location), a.taskBranch, a.parentBranch,
++		false, modelspec.Registry{}, &shuttleengine.Runner{}, landingshed.Config{}, "", nil, nil, nil, planVerifySource(a.location),
++		parentLockDeps(a.location, shedrun.SelfRunID, "", ""))
++}
++
++// call runs one pass of producer.
++func (a *awaitHub) call(producer shedengine.ShedProducer) (shedengine.Outcome, shedengine.OutputPointer) {
++	a.t.Helper()
++	outcome, pointer, err := producer.Call(context.Background())
++	if err != nil {
++		a.t.Fatalf("Call() error = %v", err)
++	}
++	return outcome, pointer
++}
++
++// seedRecord writes a plan-ahead record holding verdict over the dependency.
++func (a *awaitHub) seedRecord(verdict string) {
++	a.t.Helper()
++	err := loomshed.UpdatePlanAhead(loomengine.PlanAheadRecordPath(a.location), loomengine.PlanAheadRecordLockPath(a.location), func(loomshed.PlanAheadRecord, bool) (loomshed.PlanAheadRecord, error) {
++		return loomshed.PlanAheadRecord{Verdict: verdict, Dependencies: []loomshed.PlanAheadDependency{{Slug: awaitDependency}}}, nil
++	})
++	if err != nil {
++		a.t.Fatalf("seed the plan-ahead record: %v", err)
++	}
++}
++
++// record reads the working plan-ahead record.
++func (a *awaitHub) record() loomshed.PlanAheadRecord {
++	a.t.Helper()
++	record, _, err := loomshed.ReadPlanAhead(loomengine.PlanAheadRecordPath(a.location), loomengine.PlanAheadRecordLockPath(a.location))
++	if err != nil {
++		a.t.Fatalf("ReadPlanAhead() error = %v", err)
++	}
++	return record
++}
++
++// land marks the dependency done on the board.
++func (a *awaitHub) land() {
++	a.t.Helper()
++	done := boardengine.StatusDone
++	if err := a.board.SetStatus(awaitDependency, &done); err != nil {
++		a.t.Fatalf("land the dependency: %v", err)
++	}
++}
++
++// aheadOf returns the run's board entry's plan-ahead mark.
++func (a *awaitHub) aheadOf() []string {
++	a.t.Helper()
++	task, found, err := a.board.GetTask(hubforge.TemplatePairSlug)
++	if err != nil || !found {
++		a.t.Fatalf("GetTask() = %v, %v", found, err)
++	}
++	return task.AheadOf
++}
++
++// recordsHead returns the head of the run's records checkout.
++func (a *awaitHub) recordsHead() string {
++	a.t.Helper()
++	return gitkit.RevParse(a.t, fabricengine.RecordsWorktree(a.location), "HEAD")
++}
++
++// taskHead returns the head of the run's code checkout.
++func (a *awaitHub) taskHead() string {
++	a.t.Helper()
++	return gitkit.RevParse(a.t, a.h.PairCodeWorktree(hubforge.TemplatePairSlug), "HEAD")
++}
++
++// mergeRecordPath is the run's merge record.
++func (a *awaitHub) mergeRecordPath() string {
++	return landingshed.MergeRecordPath(loomengine.LoomScratchDir(a.location))
++}
++
++// TestAheadAwait_OverRealHub drives the rows on the DependencyAwait engine from a wait verdict to a settled record.
++// A wait verdict parks with its mark committed once.
++// It merges the parent's upstream tip once the dependency lands, with the local parent branch behind origin.
++// The capture's branch point is then the merged tip, which Drift-Baseline's capture check admits.
++// A later Dependency-Await on the settled record merges nothing again.
++// The subtests share one hub in order, so they are not parallel.
++func TestAheadAwait_OverRealHub(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	a := newAwaitHub(t)
++	aheadAwait := a.row(loomshed.NameAheadAwait, loomshed.DependencyAwaitBeforePlan)
++
++	t.Run("no record, then an ahead verdict, is Done at once with nothing committed", func(t *testing.T) {
++		before := a.recordsHead()
++		if outcome, _ := a.call(aheadAwait); outcome != shedengine.Done {
++			t.Errorf("Call() with no record = %v; want Done", outcome)
++		}
++		a.seedRecord(loomshed.AheadVerdictAhead)
++		if outcome, _ := a.call(aheadAwait); outcome != shedengine.Done || a.record().Parked != "" {
++			t.Errorf("Call() on ahead = %v with park mark %q; want Done and no mark", outcome, a.record().Parked)
++		}
++		if after := a.recordsHead(); after != before {
++			t.Errorf("records head = %s; want it still at %s", after, before)
++		}
++	})
++
++	a.seedRecord(loomshed.AheadVerdictWait)
++	var parkCommit string
++	t.Run("a wait verdict parks with its mark committed once", func(t *testing.T) {
++		if outcome, _ := a.call(aheadAwait); outcome != shedengine.Yield {
++			t.Fatalf("Call() = %v; want Yield", outcome)
++		}
++		data, found, err := fabricengine.CommittedAnchoredFile(a.location, loomengine.PlanAheadRecordRel())
++		if err != nil || !found {
++			t.Fatalf("committed record = %v, %v; want one", found, err)
++		}
++		committed, err := loomshed.ParsePlanAhead(data)
++		if err != nil || committed.Parked != loomshed.NameAheadAwait {
++			t.Errorf("committed park mark = %q, %v; want %q", committed.Parked, err, loomshed.NameAheadAwait)
++		}
++		parkCommit = a.recordsHead()
++		if outcome, _ := a.call(aheadAwait); outcome != shedengine.Yield || a.recordsHead() != parkCommit {
++			t.Errorf("second Call() = %v at records head %s; want Yield with no new commit over %s", outcome, a.recordsHead(), parkCommit)
++		}
++	})
++
++	forkPoint := a.taskHead()
++	landed := gitkit.CommitOnBare(t, a.h.CodeBare, a.parentBranch, "landed.txt", "landed\n", "the dependency landed")
++	a.land()
++
++	t.Run("once the dependency lands it merges the upstream tip and settles", func(t *testing.T) {
++		if outcome, pointer := a.call(aheadAwait); outcome != shedengine.Done {
++			t.Fatalf("Call() = %v (%s); want Done", outcome, pointer.Reason)
++		}
++		if head := a.taskHead(); head != landed {
++			t.Errorf("task head = %s; want the upstream tip %s", head, landed)
++		}
++		if local := gitkit.RevParse(t, a.h.PrimeWorktree(), "refs/heads/"+a.parentBranch); local != forkPoint {
++			t.Errorf("local parent = %s; want it left behind origin at %s", local, forkPoint)
++		}
++		record := a.record()
++		if record.Parked != "" || record.MergedTip != landed || !record.Merged || !record.Settled {
++			t.Errorf("plan-ahead record = %+v; want unparked, merged and settled at %s", record, landed)
++		}
++		merge, found, err := landingshed.ReadMergeRecord(a.mergeRecordPath())
++		if err != nil || !found || merge.MergedTip != landed || merge.AlignedTip != landed {
++			t.Errorf("merge record = %+v, %v, %v; want merged and aligned tips %s", merge, found, err, landed)
++		}
++		if merge.ParentBranch != a.parentBranch || merge.TaskBase != forkPoint || merge.TaskHead != forkPoint || merge.MergeCommit != landed || merge.UpToDate {
++			t.Errorf("merge record = %+v; want parent branch %s, task base and head %s, merge commit %s and not up to date", merge, a.parentBranch, forkPoint, landed)
++		}
++		if got := a.aheadOf(); len(got) != 0 {
++			t.Errorf("ahead_of = %v; want it cleared", got)
++		}
++		if _, err := os.Stat(landingshed.FixerAttemptsPath(loomengine.LoomDurableDir(a.location), loomshed.NameAheadAwait)); !os.IsNotExist(err) {
++			t.Errorf("stat the row's fixer attempts = %v; want none, since no fixer runs", err)
++		}
++		subjects := strings.Split(strings.TrimSpace(gitkit.Git(t, fabricengine.RecordsWorktree(a.location), "log", "--format=%s", parkCommit+"..HEAD")), "\n")
++		want := []string{
++			"loom: Ahead-Await settled the plan-ahead record",
++			"loom: Ahead-Await merged the parent at " + landed,
++			"loom: Ahead-Await cleared the park mark",
++		}
++		if len(subjects) < len(want) || !reflect.DeepEqual(subjects[:len(want)], want) {
++			t.Errorf("records commits since the park, newest first = %q; want %q first", subjects, want)
++		}
++	})
++
++	t.Run("the branch point is the merged tip, which the capture check admits", func(t *testing.T) {
++		base, err := pairMergeBase(a.location)()
++		if err != nil || base != landed {
++			t.Fatalf("pairMergeBase() = %s, %v; want the merged tip %s", base, err, landed)
++		}
++		status := shedengine.Status{CurrentProducer: loomshed.NameDriftBaseline, State: shedengine.StateRunning}
++		if err := driftengine.CheckMainCapture(status, a.taskHead(), base, nil); err != nil {
++			t.Errorf("CheckMainCapture() at Drift-Baseline = %v; want nil", err)
++		}
++	})
++
++	t.Run("the goto guard admits Ahead-Check over the merged upstream commits", func(t *testing.T) {
++		refusal, err := aheadCheckGotoGuard(codeBranchHoldsOwnCommit(a.location))(loomshed.NameAheadCheck)
++		if refusal != "" || err != nil {
++			t.Errorf("guard(Ahead-Check) after the merge = %q, %v; want admitted", refusal, err)
++		}
++	})
++
++	t.Run("a later Dependency-Await on the settled record merges nothing again", func(t *testing.T) {
++		before, _, err := landingshed.ReadMergeRecord(a.mergeRecordPath())
++		if err != nil {
++			t.Fatalf("ReadMergeRecord() error = %v", err)
++		}
++		head := a.taskHead()
++		if outcome, _ := a.call(a.row(loomshed.NameDependencyAwait, loomshed.DependencyAwaitAfterPlan)); outcome != shedengine.Done {
++			t.Errorf("Call() = %v; want Done", outcome)
++		}
++		after, _, err := landingshed.ReadMergeRecord(a.mergeRecordPath())
++		if err != nil || !reflect.DeepEqual(after, before) || a.taskHead() != head {
++			t.Errorf("merge record = %+v, %v at head %s; want %+v unchanged at %s", after, err, a.taskHead(), before, head)
++		}
++	})
++}
++
++// TestMergeParent_KeepsTheEarlierAlignedTip drives the merge alone over a merge record that holds an aligned tip.
++func TestMergeParent_KeepsTheEarlierAlignedTip(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	a := newAwaitHub(t)
++	if err := landingshed.WriteMergeRecord(a.mergeRecordPath(), landingshed.MergeRecord{AlignedTip: "earlier"}); err != nil {
++		t.Fatalf("WriteMergeRecord() error = %v", err)
++	}
++	landed := gitkit.CommitOnBare(t, a.h.CodeBare, a.parentBranch, "landed.txt", "landed\n", "the dependency landed")
++
++	tip, reason, err := landingshed.MergeParent(context.Background(), a.landing(), loomshed.NameAheadAwait)
++
++	if tip != landed || reason != "" || err != nil {
++		t.Fatalf("MergeParent() = %q, %q, %v; want the tip %s", tip, reason, err, landed)
++	}
++	record, _, err := landingshed.ReadMergeRecord(a.mergeRecordPath())
++	if err != nil || record.AlignedTip != "earlier" || record.MergedTip != landed {
++		t.Errorf("merge record = %+v, %v; want the earlier aligned tip kept beside the merged tip %s", record, err, landed)
++	}
++}
++
++// TestAheadAwait_RefusesAMergeOfTheTasksOwnWork drives the refusals of a merge of the task's own work.
++// Each is a task head that is not an ancestor of the parent's upstream tip, or a task worktree with uncommitted changes.
++// Each refusal names its kind of work and its way forward.
++// Each refusal leaves the task head, the merge record and the plan-ahead record's merge marks untouched.
++func TestAheadAwait_RefusesAMergeOfTheTasksOwnWork(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// arrange leaves the task holding work of its own.
++		// It returns the substrings of the reason that only the arranged hub gives.
++		arrange func(a *awaitHub) []string
++		want    []string
++	}{
++		{
++			name: "a commit of the task branch",
++			arrange: func(a *awaitHub) []string {
++				gitkit.CommitFile(a.t, a.h.PairCodeWorktree(hubforge.TemplatePairSlug), "own.txt", "own\n", "the task's own work")
++				return nil
++			},
++			want: []string{"which parent branch", "move them off the task branch", "lym loom resume"},
++		},
++		{
++			name: "an owed landing with a failed push record",
++			arrange: func(a *awaitHub) []string {
++				tip := a.forkFromUnpushedParentCommit()
++				now := time.Now()
++				landing := pushledger.Landing{Run: "landed-run", Tip: tip, ParentBranch: a.parentBranch, At: now}
++				if err := runpusher.RecordLanding(runpusher.LandingTarget(a.h.Location), landing, now); err != nil {
++					a.t.Fatalf("record the owed landing: %v", err)
++				}
++				failure := fabriclayout.FailedPush{Repo: fabriclayout.RepoCode, RepoPath: a.h.PrimeWorktree(), Branch: a.parentBranch, Prime: true, Class: fabriclayout.PushFailureTransport}
++				if err := fabricengine.RecordPushFailure(a.h.Path, failure, now); err != nil {
++					a.t.Fatalf("record the failed push: %v", err)
++				}
++				return []string{fabricengine.FailedPushWayForward(failure)}
++			},
++			want: []string{"forked from the owed landing", "lym loom resume"},
++		},
++		{
++			name: "a hand commit of the local parent",
++			arrange: func(a *awaitHub) []string {
++				a.forkFromUnpushedParentCommit()
++				return nil
++			},
++			want: []string{"which its upstream lacks", "push those commits of parent branch", "lym loom resume"},
++		},
++		{
++			name: "a commit of the task branch over a hand commit of the local parent",
++			arrange: func(a *awaitHub) []string {
++				a.forkFromUnpushedParentCommit()
++				gitkit.CommitFile(a.t, a.h.PairCodeWorktree(hubforge.TemplatePairSlug), "own.txt", "own\n", "the task's own work")
++				return nil
++			},
++			want: []string{"move them off the task branch", "which its upstream lacks", "push those commits of parent branch"},
++		},
++		{
++			name: "an uncommitted file in the task worktree",
++			arrange: func(a *awaitHub) []string {
++				path := filepath.Join(a.h.PairCodeWorktree(hubforge.TemplatePairSlug), "dirt.txt")
++				if err := os.WriteFile(path, []byte("dirt\n"), 0o644); err != nil {
++					a.t.Fatalf("write the uncommitted file: %v", err)
++				}
++				return nil
++			},
++			want: []string{"uncommitted changes before the merge-in", "dirt.txt", "remove them from the task worktree", "lym loom resume"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			a := newAwaitHub(t)
++			a.seedRecord(loomshed.AheadVerdictWait)
++			a.land()
++			arranged := tt.arrange(a)
++			gitkit.CommitOnBare(t, a.h.CodeBare, a.parentBranch, "landed.txt", "landed\n", "the dependency landed")
++			head := a.taskHead()
++
++			outcome, pointer := a.call(a.row(loomshed.NameAheadAwait, loomshed.DependencyAwaitBeforePlan))
++
++			if outcome != shedengine.Stuck {
++				t.Fatalf("Call() = %v; want Stuck", outcome)
++			}
++			for _, want := range append(arranged, tt.want...) {
++				if !strings.Contains(pointer.Reason, want) {
++					t.Errorf("Stuck reason = %q; want it to hold %q", pointer.Reason, want)
++				}
++			}
++			if record := a.record(); record.MergedTip != "" || record.Merged || record.Settled || a.taskHead() != head {
++				t.Errorf("plan-ahead record = %+v at task head %s; want no merge marks at %s", record, a.taskHead(), head)
++			}
++			if _, err := os.Stat(a.mergeRecordPath()); !os.IsNotExist(err) {
++				t.Errorf("stat the merge record = %v; want none written", err)
++			}
++		})
++	}
++}
++
++// forkFromUnpushedParentCommit commits on the local parent branch without a push and fast-forwards the task to it.
++// It returns that commit.
++func (a *awaitHub) forkFromUnpushedParentCommit() string {
++	a.t.Helper()
++	tip := gitkit.CommitFile(a.t, a.h.PrimeWorktree(), "unpushed.txt", "unpushed\n", "a commit origin lacks")
++	gitkit.Git(a.t, a.h.PairCodeWorktree(hubforge.TemplatePairSlug), "merge", "-q", "--ff-only", a.parentBranch)
++	return tip
++}
++
++// TestAheadCheckGotoGuard_RefusesOnceTheCodeBranchHoldsItsOwnCommit drives the run's whole goto guard.
++// The guard reads the run's real code branch.
++// A branch with no commit of its own admits a goto to Ahead-Check; one with a commit refuses it, naming the way forward.
++// A goto to any other row is admitted either way.
++func TestAheadCheckGotoGuard_RefusesOnceTheCodeBranchHoldsItsOwnCommit(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	a := newAwaitHub(t)
++	c := &loomCLI{
++		location:       a.location,
++		parentCodeDirt: func() (string, []string, bool, error) { return "", nil, false, nil },
++	}
++	guard := c.settledGuard()
++
++	if refusal, err := guard(loomshed.NameAheadCheck); refusal != "" || err != nil {
++		t.Errorf("guard(Ahead-Check) with no own commit = %q, %v; want admitted", refusal, err)
++	}
++	gitkit.CommitFile(t, a.h.PairCodeWorktree(hubforge.TemplatePairSlug), filepath.Join("own.txt"), "own\n", "the task's own work")
++	refusal, err := guard(loomshed.NameAheadCheck)
++	if err != nil || !strings.Contains(refusal, "lym loom goto --to "+loomshed.NamePlanWrite) || !strings.Contains(refusal, "lym loom resume") {
++		t.Errorf("guard(Ahead-Check) with an own commit = %q, %v; want a refusal naming the goto to %s and the resume", refusal, err, loomshed.NamePlanWrite)
++	}
++	if refusal, err := guard(loomshed.NamePlanWrite); refusal != "" || err != nil {
++		t.Errorf("guard(Plan-Write) = %q, %v; want admitted", refusal, err)
++	}
++}
+diff --git a/internal/loomcli/aheadwiring.go b/internal/loomcli/aheadwiring.go
+index 13639c169..88b1105ad 100644
+--- a/internal/loomcli/aheadwiring.go
++++ b/internal/loomcli/aheadwiring.go
+@@ -1,6 +1,7 @@
+-// aheadwiring.go builds the Ahead-Check row's deps for a worktree.
++// aheadwiring.go builds the deps of the plan-ahead rows for a worktree: Ahead-Check, Ahead-Await and Dependency-Await.
+ // The deps read the run's dependencies from the board and a dependency's snapshot through fabric.
+-// They also write the board's plan-ahead mark.
++// They also write the board's plan-ahead mark and commit the plan-ahead record.
++// It also holds the goto guard that refuses Ahead-Check once the task's code branch holds a commit of its own.
+ 
+ package loomcli
+ 
+@@ -18,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+ 
+ // aheadCheckDeps returns the Ahead-Check row's deps for the worktree at l.
+@@ -30,13 +32,113 @@ func aheadCheckDeps(l *lymcwd.Location) loomshed.AheadCheckDeps {
+ 		VerdictPath:    loomengine.AheadVerdictPath(l),
+ 		Dependencies:   func() ([]loomshed.AheadDependency, error) { return aheadDependencies(l) },
+ 		Snapshot:       func(slug string) (loomshed.AheadSnapshot, error) { return aheadSnapshot(l, slug) },
+-		SetAheadOf: func(slugs []string) error {
+-			board, err := boardengine.OpenHub(l.HubPath)
+-			if err != nil {
+-				return fmt.Errorf("open the board: %w", err)
++		SetAheadOf:     aheadOfSetter(l),
++	}
++}
++
++// dependencyAwaitDeps returns the deps of the Ahead-Await and Dependency-Await rows for the worktree at l.
++// The entry fills the merge and aligned-tip seams from the landing deps.
++// Building it opens nothing: the board and the records checkout are read on each call.
++func dependencyAwaitDeps(l *lymcwd.Location) loomshed.DependencyAwaitDeps {
++	rel := loomengine.PlanAheadRecordRel()
++	return loomshed.DependencyAwaitDeps{
++		RecordPath:     loomengine.PlanAheadRecordPath(l),
++		RecordLockPath: loomengine.PlanAheadRecordLockPath(l),
++		Pending:        func() ([]string, error) { return pendingDependencies(l) },
++		CommittedRecord: func() (loomshed.PlanAheadRecord, bool, error) {
++			data, found, err := fabricengine.CommittedAnchoredFile(l, rel)
++			if err != nil || !found {
++				return loomshed.PlanAheadRecord{}, false, err
+ 			}
+-			return board.SetAheadOf(seedSlug(l.WorktreeName), slugs)
++			record, err := loomshed.ParsePlanAhead(data)
++			return record, err == nil, err
+ 		},
++		CommitRecord: func(message string) error {
++			_, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), l, []string{rel}, message, fabricengine.EnvSyncOptions())
++			return err
++		},
++		SetAheadOf: aheadOfSetter(l),
++	}
++}
++
++// aheadOfSetter returns the seam that writes the plan-ahead mark of the board entry of the run at l; nil clears it.
++// A clear for a run with no board entry writes nothing and is no error.
++func aheadOfSetter(l *lymcwd.Location) func(slugs []string) error {
++	return func(slugs []string) error {
++		board, err := boardengine.OpenHub(l.HubPath)
++		if err != nil {
++			return fmt.Errorf("open the board: %w", err)
++		}
++		slug := seedSlug(l.WorktreeName)
++		if len(slugs) == 0 {
++			// The local mark is not read: the write compares against origin's board, which can hold one this copy lacks.
++			_, found, err := board.GetTask(slug)
++			if err != nil {
++				return fmt.Errorf("read the board entry: %w", err)
++			}
++			if !found {
++				return nil
++			}
++		}
++		return board.SetAheadOf(slug, slugs)
++	}
++}
++
++// pendingDependencies returns the dependencies of the board entry of the run at l that the board counts as pending.
++// It reads the entry's dependencies as they stand now, so one added after the run started is waited on too.
++// A run with no board entry has none.
++func pendingDependencies(l *lymcwd.Location) ([]string, error) {
++	board, err := boardengine.OpenHub(l.HubPath)
++	if err != nil {
++		return nil, fmt.Errorf("open the board: %w", err)
++	}
++	entries, err := board.ListTasksFull()
++	if err != nil {
++		return nil, fmt.Errorf("list the board: %w", err)
++	}
++	for _, entry := range entries {
++		if entry.Slug == seedSlug(l.WorktreeName) {
++			return boardengine.NewDependencies(entries).Pending(entry), nil
++		}
++	}
++	return nil, nil
++}
++
++// aheadCheckGotoGuard refuses a goto onto Ahead-Check while the task's code branch holds a commit of its own.
++// holdsOwnCommit reports whether it does.
++// The refusal stands because the row's merge and capture rest on a branch with none.
++// Every other target is admitted without a read, and a read error is returned, which refuses the move.
++// The guard only decides; it moves no run and writes no file.
++func aheadCheckGotoGuard(holdsOwnCommit func() (bool, error)) shedengine.GotoGuard {
++	return func(target string) (string, error) {
++		if target != loomshed.NameAheadCheck {
++			return "", nil
++		}
++		holds, err := holdsOwnCommit()
++		if err != nil || !holds {
++			return "", err
++		}
++		return fmt.Sprintf("the task's code branch holds a commit of its own, and %s decides on a branch with none; "+
++			"way forward: \"lym loom goto --to %s\", or to a later row, then \"lym loom resume\" in the task worktree",
++			loomshed.NameAheadCheck, loomshed.NamePlanWrite), nil
++	}
++}
++
++// codeBranchHoldsOwnCommit returns a reader for the code HEAD of the worktree at l.
++// The reader reports whether that HEAD holds a commit its branch point lacks.
++// Each call reads the branch point anew by the branch point rule.
++func codeBranchHoldsOwnCommit(l *lymcwd.Location) func() (bool, error) {
++	branchPoint := pairMergeBase(l)
++	return func() (bool, error) {
++		base, err := branchPoint()
++		if err != nil {
++			return false, err
++		}
++		handle, err := fabricengine.Open(l)
++		if err != nil {
++			return false, err
++		}
++		return handle.HeadHoldsCommitsNotIn(base)
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/aheadwiring_integration_test.go b/internal/loomcli/aheadwiring_integration_test.go
+index b985731df..a1cd2e9bb 100644
+--- a/internal/loomcli/aheadwiring_integration_test.go
++++ b/internal/loomcli/aheadwiring_integration_test.go
+@@ -36,6 +36,7 @@ import (
+ // A dependency's snapshot holds the decision record and the plan its records branch committed,
+ // and a slug with no records branch is unreadable.
+ // The mark lands on the run's own board entry in one commit, and setting it again commits nothing.
++// Clearing the mark of a run with no board entry is no error.
+ // The subtests share the one hub's board in order, so they are not parallel.
+ func TestAheadCheckDeps_OverRealHub(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -175,5 +176,9 @@ func TestAheadCheckDeps_OverRealHub(t *testing.T) {
+ 		if after := gitkit.RevParse(t, h.BoardDir(), "HEAD"); after != head {
+ 			t.Errorf("board HEAD = %s after an unchanged mark; want it still at %s", after, head)
+ 		}
++		noEntry := aheadOfSetter(&lymcwd.Location{HubPath: h.Path, WorktreeName: "no-such-entry"})
++		if err := noEntry(nil); err != nil {
++			t.Errorf("clearing the mark of a run with no board entry = %v; want nil", err)
++		}
+ 	})
+ }
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index d8578e9f5..a9a403e02 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hardenshed"
++	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -59,10 +60,23 @@ func darnVerifySource(l *lymcwd.Location, trees func() (map[string]string, error
+ 	}
+ }
+ 
+-// pairMergeBase returns the reader of the task branch's merge base with its recorded parent branch.
++// pairMergeBase returns the reader of the task's branch point, which the drift capture is taken on.
++// It is the run's merge record's merged tip when that record names one.
++// Otherwise it is the task branch's merge base with its recorded parent branch.
++// The record, the fabric and the parent branch are read on each call.
++// A merge made after bootstrap is therefore read as it stands.
++func pairMergeBase(l *lymcwd.Location) func() (string, error) {
++	mergeBase := parentMergeBase(l)
++	recordPath := landingshed.MergeRecordPath(loomengine.LoomScratchDir(l))
++	return func() (string, error) {
++		return landingshed.BranchPoint(recordPath, mergeBase)
++	}
++}
++
++// parentMergeBase returns the reader of the task branch's merge base with its recorded parent branch.
+ // The fabric is opened and the parent branch read on each call,
+ // so a parent that moved after bootstrap is read as it stands.
+-func pairMergeBase(l *lymcwd.Location) func() (string, error) {
++func parentMergeBase(l *lymcwd.Location) func() (string, error) {
+ 	return func() (string, error) {
+ 		parent, err := readRecordedParentBranch(l)
+ 		if err != nil {
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 1fbd2f786..6743e7e46 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -194,6 +194,13 @@ func landingDeps(
+ 		LandLocally:       landLocally(l, seedSlug(l.WorktreeName)),
+ 		ParentAheadByOwed: parentAheadByOwed(l),
+ 		ParentPushState:   parentPushState(l),
++		OwedPushWayForward: func() (string, error) {
++			parent, err := landingParentTarget(l)
++			if err != nil {
++				return "", err
++			}
++			return parentFailedPushWayForward(parent, true)
++		},
+ 		// The pre-merge step probes the pair's merge state.
+ 		// It aborts the row's own parked merge-in and stops the run's conflict sessions first.
+ 		MergeState: func() (fabriclayout.MidMergeState, error) {
+@@ -1203,14 +1210,16 @@ func parentPushState(l *lymcwd.Location) func() (landingshed.ParentPush, error)
+ 		if state.Refused, err = runpusher.TargetRefused(parent); err != nil || !state.Refused {
+ 			return state, err
+ 		}
+-		state.WayForward, err = refusedParentWayForward(parent)
++		state.WayForward, err = parentFailedPushWayForward(parent, false)
+ 		return state, err
+ 	}
+ }
+ 
+-// refusedParentWayForward returns the way forward of the refused-push record that stands for the parent target.
++// parentFailedPushWayForward returns the way forward of a failed-push record that stands for the parent target.
++// With owed set it reads a record of a push still owed, and otherwise one of a refused push.
+ // The prime's target reads its code branch's record alone, and a beam pair's also its records branch's.
+-func refusedParentWayForward(parent runpusher.Target) (string, error) {
++// It is empty when no such record stands.
++func parentFailedPushWayForward(parent runpusher.Target, owed bool) (string, error) {
+ 	codeBranch, err := gitrepo.New(parent.Location.WorktreePath()).CurrentBranch()
+ 	if err != nil {
+ 		return "", fmt.Errorf("read the branch of the parent pair %s: %w", parent.Location.WorktreePath(), err)
+@@ -1228,7 +1237,7 @@ func refusedParentWayForward(parent runpusher.Target) (string, error) {
+ 	for _, record := range records {
+ 		named := record.Repo == fabriclayout.RepoCode && record.Branch == codeBranch ||
+ 			record.Repo == fabriclayout.RepoRecords && record.Branch == recordsBranch
+-		if named && !fabricengine.IsPushOwed(&fabricengine.PushFailedError{Record: record}) {
++		if named && fabricengine.IsPushOwed(&fabricengine.PushFailedError{Record: record}) == owed {
+ 			return fabricengine.FailedPushWayForward(record), nil
+ 		}
+ 	}
+diff --git a/internal/loomcli/settledguard.go b/internal/loomcli/settledguard.go
+index 1bdc7087a..dcec29ff5 100644
+--- a/internal/loomcli/settledguard.go
++++ b/internal/loomcli/settledguard.go
+@@ -16,12 +16,13 @@ import (
+ )
+ 
+ // settledGuard returns the run's goto guard.
+-// It checks the Finalize arm first, then the settled-segment arm over the run's review segments.
++// It checks the Finalize arm first and the Ahead-Check arm second.
++// The settled-segment arm over the run's review segments comes last.
+ // It needs a known location.
+ func (c *loomCLI) settledGuard() shedengine.GotoGuard {
+ 	location := c.location
+ 	readStatus := circlingStatusReader(shedrun.StatusFile(location, c.runID), shedrun.StatusLock(location, c.runID))
+-	return composeGotoGuards(c.finalizeGuard(), settledSegmentGuard(c.routing.Producers, loomengine.LoomReviewsDir(location), func() (loomshed.AmendmentRecord, bool, error) {
++	return composeGotoGuards(c.finalizeGuard(), aheadCheckGotoGuard(codeBranchHoldsOwnCommit(location)), settledSegmentGuard(c.routing.Producers, loomengine.LoomReviewsDir(location), func() (loomshed.AmendmentRecord, bool, error) {
+ 		return loomshed.ReadAmendment(loomengine.LoomAmendmentRecord(location))
+ 	}, func() ([]shedengine.HistoryEntry, error) {
+ 		status, _, err := readStatus()
+diff --git a/internal/loomcli/subjects.go b/internal/loomcli/subjects.go
+index 34394f942..8634ec486 100644
+--- a/internal/loomcli/subjects.go
++++ b/internal/loomcli/subjects.go
+@@ -125,7 +125,7 @@ func writeSubjectPart(digest hash.Hash, name, kind string, content []byte) {
+ // so no reader errors on it and the next Parent-Align or Finalize rewrites it.
+ // The record and the fabric are read on each call, so a merge made after bootstrap is read as it stands.
+ func taskMergeBase(l *lymcwd.Location) func() (string, error) {
+-	fallback := pairMergeBase(l)
++	fallback := parentMergeBase(l)
+ 	recordPath := landingshed.MergeRecordPath(loomengine.LoomScratchDir(l))
+ 	return func() (string, error) {
+ 		record, found, err := landingshed.ReadMergeRecord(recordPath)
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index bab931c7f..bca9b9d0b 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -1087,6 +1087,9 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		// AheadCheck is filled for every recipe: only a recipe with an AheadCheck row reads it,
+ 		// and it opens the board and fabric on a call, never at wire time.
+ 		AheadCheck: aheadCheckDeps(location),
++		// DependencyAwait is filled for every recipe: only a recipe with a DependencyAwait row reads it,
++		// and it opens the board and the records checkout on a call, never at wire time.
++		DependencyAwait: dependencyAwaitDeps(location),
+ 		// RaddleWrite and RaddleFile are filled for every recipe: only a recipe with a raddle row reads them,
+ 		// and every closure reads the board, the status or the setting on a call, never at wire time.
+ 		RaddleWrite: raddleWriteEnv(location, loomCfg, websterGeom.StencilsDir, websterGeom.SpecsDir, registry, seedSlug(location.WorktreeName), c.recipe, settingLookup),
+diff --git a/internal/loomcli/wiring_beam_test.go b/internal/loomcli/wiring_beam_test.go
+index e343df8e7..c5340fd74 100644
+--- a/internal/loomcli/wiring_beam_test.go
++++ b/internal/loomcli/wiring_beam_test.go
+@@ -39,6 +39,7 @@ import (
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
++//lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index 2a9392689..8592bf88e 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -56,6 +56,7 @@ const wantDarnWriteCall = "lym gate test --wait --gate darn-write --stop-on-fail
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
++//lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 00e3c2fd3..bb23d8b0a 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -95,6 +95,7 @@ var intentionallyNil = map[string]string{
+ 	"InnerRun.MarkWatched":                "batten-only seam, filled by battencli",
+ 	"InnerRun.OrchStrandRecorded":         "batten-only seam, filled by battencli",
+ 	"InnerRun.StopReport":                 "batten-only seam, filled by battencli",
++	"InnerRun.ChildProgress":              "batten-only seam, filled by battencli",
+ 	"SeedChild.ReadBoardType":             "batten-only seam, filled by battencli",
+ 	"SeedChild.ChildDriver":               "batten-only seam, filled by battencli",
+ 	"SeedChild.WriteSeed":                 "batten-only seam, filled by battencli",
+@@ -154,6 +155,8 @@ var intentionallyNil = map[string]string{
+ 	"Sampler.Sleep":                       "sampler-only seam, filled by wire for a sampler seed",
+ 	"AheadCheck.SnapshotWait":             "filled by the AheadCheck entry from the setting its row names",
+ 	"AheadCheck.Now":                      "filled by the AheadCheck entry from Env.Now",
++	"DependencyAwait.MergeParent":         "filled by the DependencyAwait entry from Env.Landing",
++	"DependencyAwait.AlignTip":            "filled by the DependencyAwait entry from Env.Landing",
+ }
+ 
+ // TestWire_EverySeamFilled pins that wire fills every shedrecipe.Env seam, VerifyHold among them.
+@@ -176,6 +179,7 @@ var intentionallyNil = map[string]string{
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
++//lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+diff --git a/internal/loomrecipe/blockrecipes_test.go b/internal/loomrecipe/blockrecipes_test.go
+index be30d9836..7ec5f4c3f 100644
+--- a/internal/loomrecipe/blockrecipes_test.go
++++ b/internal/loomrecipe/blockrecipes_test.go
+@@ -27,7 +27,8 @@ var motifRowNames = []string{loomshed.NameDiscussionWrite, loomshed.NameDiscussi
+ // TestTapestryBlocks asserts the expanded tapestry recipe is the Motif block's rows followed by the Jacquard block's.
+ // Each row is as the pre-block recipe held it, config included, but for the edges the blocks add:
+ // Motif enters Discussion-Write and Discussion-Bouncer exits to Jacquard.
+-// Jacquard enters Preflight, whose Done enters Record-Seed, then Ahead-Check ahead of Drift-Baseline.
++// Jacquard enters Preflight, whose Done enters Record-Seed, then Ahead-Check and Ahead-Await ahead of Drift-Baseline.
++// Plan-Bouncer's Done enters Dependency-Await ahead of Drift-Await.
+ // The top-level keys match the pre-block recipe's but for the entry, and jacquard's but for the entry equal tapestry's.
+ func TestTapestryBlocks(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -70,6 +71,15 @@ func TestTapestryBlocks(t *testing.T) {
+ 				want = append(want, row)
+ 			default:
+ 				row.BlockPath = loomshed.NameJacquard
++				if row.Name == loomshed.NamePlanBouncer {
++					row.OnDone = loomshed.NameDependencyAwait
++				}
++				if row.Name == loomshed.NameDriftAwait {
++					jacquardRows = append(jacquardRows, shedbuild.Row{
++						Name: loomshed.NameDependencyAwait, Engine: "DependencyAwait", OnDone: loomshed.NameDriftAwait,
++						OnReroute: loomshed.NamePlanBurlerReview, BlockPath: loomshed.NameJacquard, Config: map[string]any{"phase": "after-plan"},
++					})
++				}
+ 				jacquardRows = append(jacquardRows, row)
+ 			}
+ 		}
+@@ -85,11 +95,14 @@ func TestTapestryBlocks(t *testing.T) {
+ 			},
+ 			preflight,
+ 			shedbuild.Row{Name: loomshed.NameRecordSeed, Engine: shedrecipe.LoomSeedEngine, OnDone: loomshed.NameAheadCheck, BlockPath: loomshed.NameJacquard},
+-			shedbuild.Row{Name: loomshed.NameAheadCheck, Engine: "AheadCheck", OnDone: loomshed.NameDriftBaseline, BlockPath: loomshed.NameJacquard, Config: map[string]any{
++			shedbuild.Row{Name: loomshed.NameAheadCheck, Engine: "AheadCheck", OnDone: loomshed.NameAheadAwait, BlockPath: loomshed.NameJacquard, Config: map[string]any{
+ 				"model_setting":          "tapestry.plan_ahead.check_model",
+ 				"fallback_model_setting": "tapestry.plan.reviewer_model",
+ 				"snapshot_wait_setting":  "tapestry.plan_ahead.snapshot_wait_min",
+ 			}},
++			shedbuild.Row{Name: loomshed.NameAheadAwait, Engine: "DependencyAwait", OnDone: loomshed.NameDriftBaseline, BlockPath: loomshed.NameJacquard, Config: map[string]any{
++				"phase": "before-plan",
++			}},
+ 		)
+ 		want = append(want, jacquardRows...)
+ 
+diff --git a/internal/loomrecipe/progress_test.go b/internal/loomrecipe/progress_test.go
+index f2c371c7c..74ca0260b 100644
+--- a/internal/loomrecipe/progress_test.go
++++ b/internal/loomrecipe/progress_test.go
+@@ -102,7 +102,7 @@ func TestRouting_ProgressAt(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("Motif, Discussion-Write, Discussion-Review, Jacquard, Preflight and Ahead-Check come before Drift-Baseline", func(t *testing.T) {
++	t.Run("Motif, Discussion-Write, Discussion-Review, Jacquard, Preflight, Ahead-Check and Ahead-Await come before Drift-Baseline", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, want := range []struct {
+ 			row  string
+@@ -117,7 +117,8 @@ func TestRouting_ProgressAt(t *testing.T) {
+ 			{loomshed.NameJacquard, 4, loomshed.NameJacquard},
+ 			{loomshed.NamePreflight, 5, loomshed.NamePreflight},
+ 			{loomshed.NameAheadCheck, 7, loomshed.NameAheadCheck},
+-			{loomshed.NameDriftBaseline, 8, loomshed.NameDriftBaseline},
++			{loomshed.NameAheadAwait, 8, loomshed.NameAheadAwait},
++			{loomshed.NameDriftBaseline, 9, loomshed.NameDriftBaseline},
+ 		} {
+ 			if got := routing.ProgressAt(want.row); got.Step != want.step || got.Name != want.name {
+ 				t.Errorf("ProgressAt(%q) = step %d %q; want step %d %q", want.row, got.Step, got.Name, want.step, want.name)
+diff --git a/internal/loomrecipe/recipe_test.go b/internal/loomrecipe/recipe_test.go
+index 32a9dc30d..de3511a7f 100644
+--- a/internal/loomrecipe/recipe_test.go
++++ b/internal/loomrecipe/recipe_test.go
+@@ -309,6 +309,8 @@ func TestPastPlanApproval(t *testing.T) {
+ 	}{
+ 		{shedrun.RecipeJacquard, loomshed.NameWebster, true},
+ 		{shedrun.RecipeJacquard, loomshed.NameDriftAwait, true},
++		{shedrun.RecipeJacquard, loomshed.NameDependencyAwait, true},
++		{shedrun.RecipeJacquard, loomshed.NameAheadAwait, false},
+ 		{shedrun.RecipeJacquard, loomshed.NameFinalize, true},
+ 		{shedrun.RecipeTapestry, loomshed.NameWebster, true},
+ 		{shedrun.RecipeJacquard, loomshed.NameCodeBurlerReview, true},
+@@ -383,16 +385,17 @@ func TestEntryNumbers(t *testing.T) {
+ 		{"loom", shedrun.RecipeTapestry, map[string]int{
+ 			"Motif": 1, "Discussion-Write": 2,
+ 			"Discussion-Bouncer": 3, "Discussion-Burler-Review": 3, "Discussion-Burler-Fix": 3,
+-			"Jacquard": 4, "Preflight": 5, "Record-Seed": 6, "Ahead-Check": 7,
+-			"Drift-Baseline": 8,
+-			"Parts-Write":    9, "Parts-Plan-Write": 10,
+-			"Plan-Write":   11,
+-			"Plan-Bouncer": 12, "Plan-Burler-Review": 12, "Plan-Burler-Fix": 12,
+-			"Drift-Await": 13, "Drift-Expect": 14,
+-			"Webster": 15, "Parent-Align": 16,
+-			"Drift-Verify": 17,
+-			"Code-Bouncer": 18, "Code-Burler-Review": 18, "Code-Burler-Fix": 18,
+-			"Drift-Recheck": 19, "Describe": 20, "PR-Review": 21, "Finalize": 22, "Friction-Reflect": 23,
++			"Jacquard": 4, "Preflight": 5, "Record-Seed": 6, "Ahead-Check": 7, "Ahead-Await": 8,
++			"Drift-Baseline": 9,
++			"Parts-Write":    10, "Parts-Plan-Write": 11,
++			"Plan-Write":   12,
++			"Plan-Bouncer": 13, "Plan-Burler-Review": 13, "Plan-Burler-Fix": 13,
++			"Dependency-Await": 14,
++			"Drift-Await":      15, "Drift-Expect": 16,
++			"Webster": 17, "Parent-Align": 18,
++			"Drift-Verify": 19,
++			"Code-Bouncer": 20, "Code-Burler-Review": 20, "Code-Burler-Fix": 20,
++			"Drift-Recheck": 21, "Describe": 22, "PR-Review": 23, "Finalize": 24, "Friction-Reflect": 25,
+ 		}},
+ 		{"motif", shedrun.RecipeMotif, map[string]int{
+ 			"Discussion-Write": 1, "Discussion-Bouncer": 2, "Discussion-Burler-Review": 2, "Discussion-Burler-Fix": 2,
+diff --git a/internal/loomrecipe/sequence_test.go b/internal/loomrecipe/sequence_test.go
+index b9d8d4d88..1892e1a8b 100644
+--- a/internal/loomrecipe/sequence_test.go
++++ b/internal/loomrecipe/sequence_test.go
+@@ -89,7 +89,8 @@ func deriveSequenceOrder() []wantSequenceEntry {
+ 
+ // TestSequence_FullRunBlocksAtMergeIn runs the built row list of an undiscussed entry from Motif through Webster.
+ // The run walks Motif, the Discussion rows, Jacquard and Preflight.
+-// It then walks Record-Seed, which writes nothing, Ahead-Check, which finds no dependency, and Drift-Baseline.
++// It then walks Record-Seed, Ahead-Check, Ahead-Await and Drift-Baseline.
++// Record-Seed writes nothing, Ahead-Check finds no dependency, and Ahead-Await finds no plan-ahead record.
+ // It checks that the run blocks on Merge-In's Stuck verdict, never reaching the Code-Review perch.
+ // It also checks that the plan is left approved after the run.
+ // The fake writer seeds and rewrites the plan unapproved.
+diff --git a/internal/loomrecipe/shape_test.go b/internal/loomrecipe/shape_test.go
+index 2a6a9012f..22fe64c7c 100644
+--- a/internal/loomrecipe/shape_test.go
++++ b/internal/loomrecipe/shape_test.go
+@@ -57,6 +57,8 @@ var (
+ 	driftAwaitType    = reflect.TypeOf(&driftengine.DriftAwait{})
+ 	driftExpectType   = reflect.TypeOf(&driftengine.DriftExpect{})
+ 	driftVerifyType   = reflect.TypeOf(&driftengine.DriftVerify{})
++
++	dependencyAwaitType = reflect.TypeOf(loomshed.NewDependencyAwait("", "", loomshed.DependencyAwaitDeps{}))
+ )
+ 
+ // blockProducerType returns the concrete type of the Block engine's producer for the Motif and Jacquard rows.
+@@ -92,6 +94,7 @@ var wantProducerTable = []wantProducerRow{
+ 	{loomshed.NamePreflight, "Preflight", reflect.TypeOf(preflightshed.NewPreflightWithChecks("", "", preflightshed.Checks{}))},
+ 	{loomshed.NameRecordSeed, shedrecipe.LoomSeedEngine, reflect.TypeOf(loomshed.NewRecordSeed("", loomshed.RecordSeedDeps{}))},
+ 	{loomshed.NameAheadCheck, "AheadCheck", reflect.TypeOf(loomshed.NewAheadCheck("", nil, loomshed.AheadCheckDeps{}))},
++	{loomshed.NameAheadAwait, "DependencyAwait", dependencyAwaitType},
+ 	{loomshed.NameDriftBaseline, "DriftBaseline", driftBaselineType},
+ 	{loomshed.NamePartsWrite, "PartsWrite", reflect.TypeOf(loomshed.NewPlanWrite("", nil, nil))},
+ 	{loomshed.NamePartsPlanWrite, "PartsPlanWrite", reflect.TypeOf(loomshed.NewPlanWrite("", nil, nil))},
+@@ -99,6 +102,7 @@ var wantProducerTable = []wantProducerRow{
+ 	{loomshed.NamePlanBouncer, "Bouncer", bouncerType},
+ 	{loomshed.NamePlanBurlerReview, "BurlerReview", burlerReviewType},
+ 	{loomshed.NamePlanBurlerFix, "BurlerFix", burlerFixType},
++	{loomshed.NameDependencyAwait, "DependencyAwait", dependencyAwaitType},
+ 	{loomshed.NameDriftAwait, "DriftAwait", driftAwaitType},
+ 	{loomshed.NameDriftExpect, "DriftExpect", driftExpectType},
+ 	{loomshed.NameWebster, "Implementer", reflect.TypeOf(loomshed.NewWebsterProducer("", configengine.Dirs{}, nil, websterengine.RunDeps{}, nil, weaverengine.ActiveDeps{}))},
+diff --git a/internal/loomshed/aheadcheck.go b/internal/loomshed/aheadcheck.go
+index f8723ce48..91cbf7fd9 100644
+--- a/internal/loomshed/aheadcheck.go
++++ b/internal/loomshed/aheadcheck.go
+@@ -58,8 +58,11 @@ type PlanAheadRecord struct {
+ 	Verdict string `json:"verdict,omitempty"`
+ 	// FirstYield is when the check first waited on an unapproved snapshot plan; zero when it never waited.
+ 	FirstYield time.Time `json:"first_yield,omitzero"`
+-	// Parked marks a run that parked on a pending dependency.
+-	Parked bool `json:"parked,omitempty"`
++	// LastYield is when the check last waited on an unapproved snapshot plan.
++	// Each such wait rewrites it, so the record's modification time shows the run is still being called.
++	LastYield time.Time `json:"last_yield,omitzero"`
++	// Parked is the park mark: the row a run parked at on a pending dependency, empty when it is not parked.
++	Parked string `json:"parked,omitempty"`
+ 	// MergedTip is the parent's tip the run merged once its dependencies landed.
+ 	MergedTip string `json:"merged_tip,omitempty"`
+ 	// Realigned marks a plan re-aligned onto the landed dependencies.
+@@ -418,27 +421,35 @@ func writeSnapshot(dir string, snapshot AheadSnapshot) (approved bool, parseErr,
+ }
+ 
+ // awaitApproval yields on unapproved snapshot plans until the snapshot wait has passed since the first yield.
+-// The record keeps that yield's time.
++// The record keeps that yield's time, and each yield rewrites the record with its own time.
+ // Once the wait has passed, it gives the verdict wait.
+ func (p *aheadCheck) awaitApproval(record PlanAheadRecord, dependencies []AheadDependency, tips map[string]string, unapproved map[string]error) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	now := p.now()
+-	if record.FirstYield.IsZero() {
+-		err := UpdatePlanAhead(p.deps.RecordPath, p.deps.RecordLockPath, func(current PlanAheadRecord, _ bool) (PlanAheadRecord, error) {
+-			current.FirstYield = now
+-			return current, nil
+-		})
++	if !record.FirstYield.IsZero() {
++		wait, err := p.deps.SnapshotWait()
+ 		if err != nil {
+-			return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: record the first yield: %w", p.name, err)
++			return "", shedengine.OutputPointer{}, err
++		}
++		if now.Sub(record.FirstYield) >= wait {
++			return p.notApproved(dependencies, tips, unapproved)
+ 		}
+-		return shedengine.Yield, shedengine.OutputPointer{}, nil
+ 	}
+-	wait, err := p.deps.SnapshotWait()
++	err := UpdatePlanAhead(p.deps.RecordPath, p.deps.RecordLockPath, func(current PlanAheadRecord, _ bool) (PlanAheadRecord, error) {
++		if current.FirstYield.IsZero() {
++			current.FirstYield = now
++		}
++		current.LastYield = now
++		return current, nil
++	})
+ 	if err != nil {
+-		return "", shedengine.OutputPointer{}, err
+-	}
+-	if now.Sub(record.FirstYield) < wait {
+-		return shedengine.Yield, shedengine.OutputPointer{}, nil
++		return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: record the yield: %w", p.name, err)
+ 	}
++	return shedengine.Yield, shedengine.OutputPointer{}, nil
++}
++
++// notApproved gives the verdict wait once the snapshot wait has passed on unapproved snapshot plans.
++// Each unapproved dependency's reason says its plan is not approved, or does not parse; any other is not judged.
++func (p *aheadCheck) notApproved(dependencies []AheadDependency, tips map[string]string, unapproved map[string]error) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	reasons := make(map[string]string, len(dependencies))
+ 	for _, dependency := range dependencies {
+ 		reasons[dependency.Slug] = aheadReasonNotJudged
+diff --git a/internal/loomshed/aheadcheck_test.go b/internal/loomshed/aheadcheck_test.go
+index 901a63111..c86ef4e31 100644
+--- a/internal/loomshed/aheadcheck_test.go
++++ b/internal/loomshed/aheadcheck_test.go
+@@ -236,13 +236,18 @@ func TestAheadCheck_Call(t *testing.T) {
+ 		if outcome, _ := f.call(t); outcome != shedengine.Yield {
+ 			t.Fatalf("first Call() = %v; want Yield", outcome)
+ 		}
+-		f.now = aheadStart.Add(59 * time.Minute)
++		record, _ := f.record(t)
++		if !record.FirstYield.Equal(aheadStart) || !record.LastYield.Equal(aheadStart) {
++			t.Errorf("record after the first yield = %+v; want FirstYield and LastYield both %v", record, aheadStart)
++		}
++		later := aheadStart.Add(59 * time.Minute)
++		f.now = later
+ 		if outcome, _ := f.call(t); outcome != shedengine.Yield {
+ 			t.Fatalf("Call() before the wait passed = %v; want Yield", outcome)
+ 		}
+-		record, _ := f.record(t)
+-		if !record.FirstYield.Equal(aheadStart) || record.Verdict != "" || len(f.marks) != 0 {
+-			t.Errorf("record after the yields = %+v, marks %v; want only the first yield's time and no mark", record, f.marks)
++		record, _ = f.record(t)
++		if !record.FirstYield.Equal(aheadStart) || !record.LastYield.Equal(later) || record.Verdict != "" || len(f.marks) != 0 {
++			t.Errorf("record after the yields = %+v, marks %v; want FirstYield %v, LastYield %v and no mark", record, f.marks, aheadStart, later)
+ 		}
+ 
+ 		f.now = aheadStart.Add(time.Hour)
+diff --git a/internal/loomshed/dependencyawait.go b/internal/loomshed/dependencyawait.go
+new file mode 100644
+index 000000000..a43f3cf29
+--- /dev/null
++++ b/internal/loomshed/dependencyawait.go
+@@ -0,0 +1,184 @@
++// dependencyawait.go implements the DependencyAwait producer, the engine of the Ahead-Await and Dependency-Await rows.
++// A row on it parks a run planning ahead while a dependency is pending.
++// It merges the parent once none is, and it records each step's mark in the plan-ahead record.
++
++package loomshed
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// The phases a DependencyAwait row runs in, which decide what it acts on.
++const (
++	// DependencyAwaitBeforePlan is the phase of a row before any plan is written: it acts on a wait verdict alone.
++	DependencyAwaitBeforePlan = "before-plan"
++	// DependencyAwaitAfterPlan is the phase of a row after the plan's approval: it acts on any verdict.
++	DependencyAwaitAfterPlan = "after-plan"
++)
++
++// ParsePlanAhead parses the bytes of a plan-ahead record, as a commit stores it.
++// A key the type does not declare is accepted.
++func ParsePlanAhead(data []byte) (PlanAheadRecord, error) {
++	var record PlanAheadRecord
++	if err := json.Unmarshal(data, &record); err != nil {
++		return PlanAheadRecord{}, fmt.Errorf("loomshed: decode the plan-ahead record: %w", err)
++	}
++	return record, nil
++}
++
++// DependencyAwaitDeps are the told paths and seams of a DependencyAwait producer.
++type DependencyAwaitDeps struct {
++	// RecordPath and RecordLockPath are the plan-ahead record and its lock.
++	RecordPath     string
++	RecordLockPath string
++	// Pending returns the slugs of the dependencies of the run's board entry, as it stands now, that are still pending.
++	Pending func() ([]string, error)
++	// CommittedRecord reads the plan-ahead record at the committed HEAD of the run's records checkout.
++	// found is false when that commit holds none.
++	CommittedRecord func() (record PlanAheadRecord, found bool, err error)
++	// CommitRecord commits the plan-ahead record alone with message; a record with no change commits nothing.
++	CommitRecord func(message string) error
++	// SetAheadOf writes the run's board entry's plan-ahead mark; nil clears it.
++	SetAheadOf func(slugs []string) error
++	// MergeParent merges the parent's upstream tip into the run's code branch and writes the merge record.
++	// It returns the tip merged, or the reason it did not merge, which names the way forward.
++	MergeParent func(ctx context.Context) (mergedTip, stuckReason string, err error)
++	// AlignTip sets the merge record's aligned tip to tip.
++	AlignTip func(tip string) error
++}
++
++// dependencyAwait is the DependencyAwait producer.
++type dependencyAwait struct {
++	name  string
++	phase string
++	deps  DependencyAwaitDeps
++}
++
++// NewDependencyAwait returns the producer of a DependencyAwait row, identified as name and running in phase.
++// It is Done at once with no plan-ahead record, or one marked settled.
++// In the after-plan phase it clears the plan-ahead mark first in both cases.
++// In the before-plan phase it is also Done at once on any verdict but wait.
++// Otherwise, while a dependency is pending, it yields.
++// Before its first such yield it commits the park mark, which names the row.
++// It skips that commit when the records checkout's committed record already holds the mark.
++// Once none is pending, it clears the park mark and commits that clear alone.
++// It then merges the parent and commits the merged tip mark.
++// A merge that does not run is Stuck, with its reason.
++// It then sets the merge record's aligned tip to the merged tip and clears the plan-ahead mark.
++// Last, it marks the record merged and settled and is Done.
++// A re-entry skips each step whose mark the record holds.
++func NewDependencyAwait(name, phase string, deps DependencyAwaitDeps) shedengine.ShedProducer {
++	return &dependencyAwait{name: name, phase: phase, deps: deps}
++}
++
++// Call runs one pass of the row; see NewDependencyAwait.
++func (p *dependencyAwait) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	if err := entryErr(ctx, p.name); err != nil {
++		return "", shedengine.OutputPointer{}, err
++	}
++	record, found, err := ReadPlanAhead(p.deps.RecordPath, p.deps.RecordLockPath)
++	if err != nil {
++		return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: read the plan-ahead record: %w", p.name, err)
++	}
++	if !found || record.Settled {
++		if p.phase == DependencyAwaitAfterPlan {
++			if err := p.deps.SetAheadOf(nil); err != nil {
++				return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: clear the plan-ahead mark: %w", p.name, err)
++			}
++		}
++		return shedengine.Done, shedengine.OutputPointer{}, nil
++	}
++	if p.phase == DependencyAwaitBeforePlan && record.Verdict != AheadVerdictWait {
++		return shedengine.Done, shedengine.OutputPointer{}, nil
++	}
++
++	if record.MergedTip == "" {
++		pending, err := p.deps.Pending()
++		if err != nil {
++			return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: read the pending dependencies: %w", p.name, err)
++		}
++		if len(pending) > 0 {
++			return p.park(pending)
++		}
++		if err := p.unpark(record); err != nil {
++			return "", shedengine.OutputPointer{}, err
++		}
++		tip, reason, err := p.deps.MergeParent(ctx)
++		if err != nil {
++			return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: merge the parent: %w", p.name, err)
++		}
++		if reason != "" {
++			if err := cancelErr(ctx, p.name); err != nil {
++				return "", shedengine.OutputPointer{}, err
++			}
++			return shedengine.Stuck, shedengine.OutputPointer{Reason: reason}, nil
++		}
++		if err := p.mark(fmt.Sprintf("loom: %s merged the parent at %s", p.name, tip), func(current *PlanAheadRecord) { current.MergedTip = tip }); err != nil {
++			return "", shedengine.OutputPointer{}, err
++		}
++		record.MergedTip = tip
++	}
++
++	if err := p.deps.AlignTip(record.MergedTip); err != nil {
++		return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: set the aligned tip: %w", p.name, err)
++	}
++	if err := p.deps.SetAheadOf(nil); err != nil {
++		return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: clear the plan-ahead mark: %w", p.name, err)
++	}
++	if err := p.mark(fmt.Sprintf("loom: %s settled the plan-ahead record", p.name), func(current *PlanAheadRecord) {
++		current.Merged, current.Settled = true, true
++	}); err != nil {
++		return "", shedengine.OutputPointer{}, err
++	}
++	return shedengine.Done, shedengine.OutputPointer{Path: p.deps.RecordPath}, nil
++}
++
++// park yields on the pending dependencies.
++// Before it does, it writes and commits the park mark naming this row, unless the committed record already holds it.
++func (p *dependencyAwait) park(pending []string) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	committed, found, err := p.deps.CommittedRecord()
++	if err != nil {
++		return "", shedengine.OutputPointer{}, fmt.Errorf("loomshed: %s: read the committed plan-ahead record: %w", p.name, err)
++	}
++	if !found || committed.Parked != p.name {
++		message := fmt.Sprintf("loom: %s parked on %s", p.name, strings.Join(pending, ", "))
++		if err := p.mark(message, func(current *PlanAheadRecord) { current.Parked = p.name }); err != nil {
++			return "", shedengine.OutputPointer{}, err
++		}
++	}
++	return shedengine.Yield, shedengine.OutputPointer{}, nil
++}
++
++// unpark clears the park mark and commits the clear on its own.
++// It commits when the working record or the committed one still holds the mark.
++// A clear that a crash left uncommitted is therefore committed.
++func (p *dependencyAwait) unpark(record PlanAheadRecord) error {
++	committed, found, err := p.deps.CommittedRecord()
++	if err != nil {
++		return fmt.Errorf("loomshed: %s: read the committed plan-ahead record: %w", p.name, err)
++	}
++	if record.Parked == "" && (!found || committed.Parked == "") {
++		return nil
++	}
++	return p.mark(fmt.Sprintf("loom: %s cleared the park mark", p.name), func(current *PlanAheadRecord) { current.Parked = "" })
++}
++
++// mark rewrites the plan-ahead record through change and commits it alone with message.
++func (p *dependencyAwait) mark(message string, change func(current *PlanAheadRecord)) error {
++	err := UpdatePlanAhead(p.deps.RecordPath, p.deps.RecordLockPath, func(current PlanAheadRecord, _ bool) (PlanAheadRecord, error) {
++		change(&current)
++		return current, nil
++	})
++	if err != nil {
++		return fmt.Errorf("loomshed: %s: write the plan-ahead record: %w", p.name, err)
++	}
++	if err := p.deps.CommitRecord(message); err != nil {
++		return fmt.Errorf("loomshed: %s: commit the plan-ahead record: %w", p.name, err)
++	}
++	return nil
++}
+diff --git a/internal/loomshed/dependencyawait_test.go b/internal/loomshed/dependencyawait_test.go
+new file mode 100644
+index 000000000..e32cd562d
+--- /dev/null
++++ b/internal/loomshed/dependencyawait_test.go
+@@ -0,0 +1,360 @@
++// dependencyawait_test.go covers the DependencyAwait producer over a temp directory and fake seams.
++// It also covers the plan-ahead record's parser.
++
++package loomshed
++
++import (
++	"context"
++	"errors"
++	"path/filepath"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// awaitCommit is what the CommitRecord fake saw at one call.
++// The record fields are the working record's at that moment; the counts are the other seams' calls made so far.
++type awaitCommit struct {
++	message         string
++	parked          string
++	mergedTip       string
++	merged          bool
++	settled         bool
++	mergeCalls      int
++	setAheadOfCalls int
++}
++
++// awaitFixture is a DependencyAwait producer's deps over a temp directory, with settable seam answers.
++// Its seams record their calls.
++type awaitFixture struct {
++	deps        DependencyAwaitDeps
++	pending     []string
++	committed   *PlanAheadRecord
++	mergeTip    string
++	mergeReason string
++	mergeErr    error
++	commits     []awaitCommit
++	setAheadOf  [][]string
++	mergeCalls  int
++	alignedTips []string
++}
++
++// newAwaitFixture returns a fixture with nothing pending, no committed record and a merge that lands at the tip "abc".
++func newAwaitFixture(t *testing.T) *awaitFixture {
++	t.Helper()
++	root := t.TempDir()
++	fixture := &awaitFixture{mergeTip: "abc"}
++	fixture.deps = DependencyAwaitDeps{
++		RecordPath:     filepath.Join(root, "loom", "plan-ahead.json"),
++		RecordLockPath: filepath.Join(root, "locks", "plan-ahead.json.lock"),
++		Pending:        func() ([]string, error) { return fixture.pending, nil },
++		CommittedRecord: func() (PlanAheadRecord, bool, error) {
++			if fixture.committed == nil {
++				return PlanAheadRecord{}, false, nil
++			}
++			return *fixture.committed, true, nil
++		},
++		CommitRecord: func(message string) error {
++			record, _, err := ReadPlanAhead(fixture.deps.RecordPath, fixture.deps.RecordLockPath)
++			if err != nil {
++				return err
++			}
++			fixture.commits = append(fixture.commits, awaitCommit{
++				message: message, parked: record.Parked, mergedTip: record.MergedTip, merged: record.Merged, settled: record.Settled,
++				mergeCalls: fixture.mergeCalls, setAheadOfCalls: len(fixture.setAheadOf),
++			})
++			fixture.committed = &record
++			return nil
++		},
++		SetAheadOf: func(slugs []string) error {
++			fixture.setAheadOf = append(fixture.setAheadOf, slugs)
++			return nil
++		},
++		MergeParent: func(context.Context) (string, string, error) {
++			fixture.mergeCalls++
++			return fixture.mergeTip, fixture.mergeReason, fixture.mergeErr
++		},
++		AlignTip: func(tip string) error {
++			fixture.alignedTips = append(fixture.alignedTips, tip)
++			return nil
++		},
++	}
++	return fixture
++}
++
++// seed writes record as the working plan-ahead record.
++func (f *awaitFixture) seed(t *testing.T, record PlanAheadRecord) {
++	t.Helper()
++	err := UpdatePlanAhead(f.deps.RecordPath, f.deps.RecordLockPath, func(PlanAheadRecord, bool) (PlanAheadRecord, error) {
++		return record, nil
++	})
++	if err != nil {
++		t.Fatalf("seed the record: %v", err)
++	}
++}
++
++// call runs one pass of the row named name in phase.
++func (f *awaitFixture) call(t *testing.T, name, phase string) (shedengine.Outcome, shedengine.OutputPointer) {
++	t.Helper()
++	outcome, pointer, err := NewDependencyAwait(name, phase, f.deps).Call(context.Background())
++	if err != nil {
++		t.Fatalf("Call() error = %v", err)
++	}
++	return outcome, pointer
++}
++
++// record reads the working plan-ahead record, failing the test on a read error.
++func (f *awaitFixture) record(t *testing.T) PlanAheadRecord {
++	t.Helper()
++	record, _, err := ReadPlanAhead(f.deps.RecordPath, f.deps.RecordLockPath)
++	if err != nil {
++		t.Fatalf("ReadPlanAhead() error = %v", err)
++	}
++	return record
++}
++
++// TestDependencyAwait_Call_IsDoneAtOnce covers the passes that end Done with no merge and no commit.
++func TestDependencyAwait_Call_IsDoneAtOnce(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, tt := range []struct {
++		name           string
++		phase          string
++		record         *PlanAheadRecord
++		wantSetAheadOf [][]string
++	}{
++		{name: "no record before the plan", phase: DependencyAwaitBeforePlan},
++		{name: "no record after the plan clears the mark once", phase: DependencyAwaitAfterPlan, wantSetAheadOf: [][]string{nil}},
++		{name: "verdict ahead before the plan", phase: DependencyAwaitBeforePlan, record: &PlanAheadRecord{Verdict: AheadVerdictAhead}},
++		{name: "a settled record before the plan leaves the mark", phase: DependencyAwaitBeforePlan, record: &PlanAheadRecord{Verdict: AheadVerdictWait, Settled: true}},
++		{name: "a settled record after the plan clears the mark once", phase: DependencyAwaitAfterPlan, record: &PlanAheadRecord{Verdict: AheadVerdictWait, Settled: true}, wantSetAheadOf: [][]string{nil}},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			f := newAwaitFixture(t)
++			f.pending = []string{"dep"}
++			if tt.record != nil {
++				f.seed(t, *tt.record)
++			}
++
++			outcome, pointer := f.call(t, NameAheadAwait, tt.phase)
++
++			if outcome != shedengine.Done || !reflect.DeepEqual(pointer, shedengine.OutputPointer{}) {
++				t.Errorf("Call() = %v, %+v; want Done and no pointer", outcome, pointer)
++			}
++			if !reflect.DeepEqual(f.setAheadOf, tt.wantSetAheadOf) || f.mergeCalls != 0 || len(f.commits) != 0 {
++				t.Errorf("SetAheadOf calls %v, merge calls %d, commits %+v; want SetAheadOf %v, no merge and no commit",
++					f.setAheadOf, f.mergeCalls, f.commits, tt.wantSetAheadOf)
++			}
++		})
++	}
++}
++
++// TestDependencyAwait_Call_ParksOnAPendingDependency covers the park mark's write and its single commit.
++// It also covers the mark's re-commit for another row.
++func TestDependencyAwait_Call_ParksOnAPendingDependency(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	parkCommit := awaitCommit{message: "loom: " + NameAheadAwait + " parked on dep", parked: NameAheadAwait}
++
++	t.Run("a pending dependency yields after committing the mark with the record already holding it", func(t *testing.T) {
++		t.Parallel()
++		f := newAwaitFixture(t)
++		f.pending = []string{"dep"}
++		f.seed(t, PlanAheadRecord{Verdict: AheadVerdictWait})
++
++		outcome, pointer := f.call(t, NameAheadAwait, DependencyAwaitBeforePlan)
++
++		if outcome != shedengine.Yield || !reflect.DeepEqual(pointer, shedengine.OutputPointer{}) {
++			t.Errorf("Call() = %v, %+v; want Yield and no pointer", outcome, pointer)
++		}
++		if got := f.record(t).Parked; got != NameAheadAwait {
++			t.Errorf("record Parked = %q; want %q", got, NameAheadAwait)
++		}
++		if !reflect.DeepEqual(f.commits, []awaitCommit{parkCommit}) || f.mergeCalls != 0 {
++			t.Errorf("commits %+v, merge calls %d; want the one park commit and no merge", f.commits, f.mergeCalls)
++		}
++	})
++
++	t.Run("a second call on the same pending dependencies yields with no further commit", func(t *testing.T) {
++		t.Parallel()
++		f := newAwaitFixture(t)
++		f.pending = []string{"dep"}
++		f.seed(t, PlanAheadRecord{Verdict: AheadVerdictWait})
++		f.call(t, NameAheadAwait, DependencyAwaitBeforePlan)
++
++		outcome, _ := f.call(t, NameAheadAwait, DependencyAwaitBeforePlan)
++
++		if outcome != shedengine.Yield || !reflect.DeepEqual(f.commits, []awaitCommit{parkCommit}) {
++			t.Errorf("second Call() = %v, commits %+v; want Yield and still the one park commit", outcome, f.commits)
++		}
++	})
++
++	t.Run("a committed mark of another row is written and committed again for this row", func(t *testing.T) {
++		t.Parallel()
++		f := newAwaitFixture(t)
++		f.pending = []string{"dep"}
++		f.seed(t, PlanAheadRecord{Verdict: AheadVerdictWait, Parked: NameDependencyAwait})
++		f.committed = &PlanAheadRecord{Verdict: AheadVerdictWait, Parked: NameDependencyAwait}
++
++		outcome, _ := f.call(t, NameAheadAwait, DependencyAwaitBeforePlan)
++
++		if outcome != shedengine.Yield || !reflect.DeepEqual(f.commits, []awaitCommit{parkCommit}) || f.record(t).Parked != NameAheadAwait {
++			t.Errorf("Call() = %v, commits %+v, Parked %q; want Yield and one park commit naming %q",
++				outcome, f.commits, f.record(t).Parked, NameAheadAwait)
++		}
++	})
++}
++
++// TestDependencyAwait_Call_MergesOnceNothingIsPending covers the commits of the merge path, in order.
++// It checks each seam's call count at each commit.
++func TestDependencyAwait_Call_MergesOnceNothingIsPending(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	clearCommit := awaitCommit{message: "loom: " + NameAheadAwait + " cleared the park mark"}
++	mergeCommit := awaitCommit{message: "loom: " + NameAheadAwait + " merged the parent at abc", mergedTip: "abc", mergeCalls: 1}
++	settleCommit := awaitCommit{
++		message: "loom: " + NameAheadAwait + " settled the plan-ahead record", mergedTip: "abc",
++		merged: true, settled: true, mergeCalls: 1, setAheadOfCalls: 1,
++	}
++	for _, tt := range []struct {
++		name        string
++		phase       string
++		record      PlanAheadRecord
++		committed   *PlanAheadRecord
++		wantCommits []awaitCommit
++	}{
++		{
++			name: "a parked wait before the plan clears the mark alone before it merges", phase: DependencyAwaitBeforePlan,
++			record:      PlanAheadRecord{Verdict: AheadVerdictWait, Parked: NameAheadAwait},
++			committed:   &PlanAheadRecord{Verdict: AheadVerdictWait, Parked: NameAheadAwait},
++			wantCommits: []awaitCommit{clearCommit, mergeCommit, settleCommit},
++		},
++		{
++			name: "verdict ahead after the plan with no mark anywhere commits no clear", phase: DependencyAwaitAfterPlan,
++			record:      PlanAheadRecord{Verdict: AheadVerdictAhead},
++			committed:   &PlanAheadRecord{Verdict: AheadVerdictAhead},
++			wantCommits: []awaitCommit{mergeCommit, settleCommit},
++		},
++		{
++			name: "verdict ahead after the plan with no committed record commits no clear", phase: DependencyAwaitAfterPlan,
++			record:      PlanAheadRecord{Verdict: AheadVerdictAhead},
++			wantCommits: []awaitCommit{mergeCommit, settleCommit},
++		},
++		{
++			name: "a mark only the committed record holds is cleared and committed", phase: DependencyAwaitAfterPlan,
++			record:      PlanAheadRecord{Verdict: AheadVerdictAhead},
++			committed:   &PlanAheadRecord{Verdict: AheadVerdictAhead, Parked: NameAheadAwait},
++			wantCommits: []awaitCommit{clearCommit, mergeCommit, settleCommit},
++		},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			f := newAwaitFixture(t)
++			f.seed(t, tt.record)
++			f.committed = tt.committed
++
++			outcome, pointer := f.call(t, NameAheadAwait, tt.phase)
++
++			if outcome != shedengine.Done || pointer.Path != f.deps.RecordPath {
++				t.Errorf("Call() = %v, %q; want Done at the record", outcome, pointer.Path)
++			}
++			if !reflect.DeepEqual(f.commits, tt.wantCommits) {
++				t.Errorf("commits = %+v; want %+v", f.commits, tt.wantCommits)
++			}
++			if f.mergeCalls != 1 || !reflect.DeepEqual(f.alignedTips, []string{"abc"}) || !reflect.DeepEqual(f.setAheadOf, [][]string{nil}) {
++				t.Errorf("merge calls %d, aligned tips %v, SetAheadOf calls %v; want one merge, the tip abc and one clear",
++					f.mergeCalls, f.alignedTips, f.setAheadOf)
++			}
++		})
++	}
++}
++
++// TestDependencyAwait_Call_ResumesAfterTheMerge covers a re-entry over a record that already holds the merged tip.
++func TestDependencyAwait_Call_ResumesAfterTheMerge(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	f := newAwaitFixture(t)
++	f.pending = []string{"dep"}
++	f.seed(t, PlanAheadRecord{Verdict: AheadVerdictWait, MergedTip: "abc"})
++
++	outcome, _ := f.call(t, NameAheadAwait, DependencyAwaitBeforePlan)
++
++	wantCommits := []awaitCommit{{
++		message: "loom: " + NameAheadAwait + " settled the plan-ahead record", mergedTip: "abc",
++		merged: true, settled: true, setAheadOfCalls: 1,
++	}}
++	if outcome != shedengine.Done || f.mergeCalls != 0 || !reflect.DeepEqual(f.alignedTips, []string{"abc"}) {
++		t.Errorf("Call() = %v, merge calls %d, aligned tips %v; want Done, no merge and the tip abc", outcome, f.mergeCalls, f.alignedTips)
++	}
++	if !reflect.DeepEqual(f.commits, wantCommits) || !f.record(t).Settled {
++		t.Errorf("commits = %+v; want only the settle commit, with the record settled", f.commits)
++	}
++}
++
++// TestDependencyAwait_Call_MergeThatDoesNotRun covers a merge that gives a reason and one that fails.
++func TestDependencyAwait_Call_MergeThatDoesNotRun(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("a reason is Stuck with that reason and leaves the record unsettled", func(t *testing.T) {
++		t.Parallel()
++		f := newAwaitFixture(t)
++		f.mergeReason = "the reason; way forward: x"
++		f.seed(t, PlanAheadRecord{Verdict: AheadVerdictWait})
++
++		outcome, pointer := f.call(t, NameAheadAwait, DependencyAwaitBeforePlan)
++
++		if outcome != shedengine.Stuck || pointer.Reason != "the reason; way forward: x" {
++			t.Errorf("Call() = %v, %q; want Stuck with the merge's reason", outcome, pointer.Reason)
++		}
++		if record := f.record(t); record.MergedTip != "" || record.Settled {
++			t.Errorf("record = %+v; want no merged tip and not settled", record)
++		}
++		if len(f.alignedTips) != 0 || len(f.setAheadOf) != 0 || len(f.commits) != 0 {
++			t.Errorf("aligned tips %v, SetAheadOf calls %v, commits %+v; want none", f.alignedTips, f.setAheadOf, f.commits)
++		}
++	})
++
++	t.Run("an error is the call's error", func(t *testing.T) {
++		t.Parallel()
++		f := newAwaitFixture(t)
++		f.mergeErr = errors.New("git is gone")
++		f.seed(t, PlanAheadRecord{Verdict: AheadVerdictWait})
++
++		_, _, err := NewDependencyAwait(NameAheadAwait, DependencyAwaitBeforePlan, f.deps).Call(context.Background())
++
++		if !errors.Is(err, f.mergeErr) {
++			t.Errorf("Call() error = %v; want it to wrap the merge's error", err)
++		}
++	})
++}
++
++// TestParsePlanAhead covers the record's known keys, an unknown key and invalid JSON.
++func TestParsePlanAhead(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, tt := range []struct {
++		name    string
++		data    string
++		want    PlanAheadRecord
++		wantErr bool
++	}{
++		{
++			name: "known keys are decoded and an unknown key is accepted",
++			data: `{"verdict":"wait","parked":"Ahead-Await","merged_tip":"abc","settled":true,"later_mark":{"by":"a newer binary"}}`,
++			want: PlanAheadRecord{Verdict: AheadVerdictWait, Parked: "Ahead-Await", MergedTip: "abc", Settled: true},
++		},
++		{name: "invalid JSON is an error", data: `{"verdict":`, wantErr: true},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := ParsePlanAhead([]byte(tt.data))
++			if (err != nil) != tt.wantErr || !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("ParsePlanAhead() = %+v, %v; want %+v, error %v", got, err, tt.want, tt.wantErr)
++			}
++		})
++	}
++}
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index b5f2298f1..6de961e3c 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -132,6 +132,7 @@
+ // It decides whether a run plans ahead of its unlanded dependencies or waits for them.
+ // Its record is PlanAheadRecord, read and rewritten only through ReadPlanAhead and UpdatePlanAhead,
+ // so a key it does not declare survives a rewrite.
++// ParsePlanAhead reads the record's bytes as a commit stores them.
+ // On entry a record holding a verdict is removed with the snapshots and the verdict file,
+ // and the board's mark is cleared.
+ // A record holding only the first yield's time is a re-call after a yield and is kept.
+@@ -139,10 +140,21 @@
+ // Each other unlanded dependency's decision record and plan are snapshotted from its records branch.
+ // A tip that cannot be read is Stuck, and its way forward is a pull from the hub's prime worktree, then a resume.
+ // An unapproved snapshot plan yields until the snapshot wait has passed since the first yield.
++// Each such yield rewrites the record, so the record's modification time shows the run is still being called.
+ // It then gives the verdict wait.
+ // Otherwise one check session judges the snapshots and writes the verdict file, which ParseAheadVerdict reads strictly.
+ // Every verdict sets the board's mark to the unlanded dependencies.
+ //
++// The Ahead-Await and Dependency-Await rows share one producer (NewDependencyAwait), told the phase it runs in.
++// Ahead-Await, before any plan, acts on a wait verdict alone; Dependency-Await, after the plan's approval, acts on any.
++// While a dependency of the run's board entry is pending, the row yields, and its park mark in the record says so.
++// The mark names the row.
++// It is committed before the first such yield, since a yield persists nothing of its own.
++// Once none is pending, the row commits the mark's clear alone and merges the parent through its told seam.
++// It then sets the merge record's aligned tip to the merged tip and clears the board's mark.
++// Last, it marks the record merged and settled.
++// Each mark is committed with its step, and a re-entry skips each step whose mark the record holds.
++//
+ // A raddle run's state is RaddleState, the run's `state.json`.
+ // It is read and updated through internal/state under one lock, so a key it does not declare survives a rewrite.
+ // CheckRaddleProposal is the one D6 check of a proposal on disk, and RecheckRaddleBoard is the one D8 re-check.
+diff --git a/internal/loomshed/interruptpolicy.go b/internal/loomshed/interruptpolicy.go
+index e13509d2b..0dc8f8fca 100644
+--- a/internal/loomshed/interruptpolicy.go
++++ b/internal/loomshed/interruptpolicy.go
+@@ -63,6 +63,9 @@ var InterruptPolicies = map[string]string{
+ 
+ 	// Ahead-Check takes its snapshots afresh on every call and probes for a live check session before it spawns one.
+ 	NameAheadCheck: shedverbs.InterruptPolicyReinvoke,
++	// Ahead-Await and Dependency-Await spawn nothing and skip each step whose mark the plan-ahead record holds.
++	NameAheadAwait:      shedverbs.InterruptPolicyReinvoke,
++	NameDependencyAwait: shedverbs.InterruptPolicyReinvoke,
+ 
+ 	// Agent-spawning Drift rows probe for a live chair and reattach to it; Drift-Await and Drift-Recheck spawn nothing.
+ 	NameDriftBaseline: shedverbs.InterruptPolicyReinvoke,
+diff --git a/internal/loomshed/loomshed.go b/internal/loomshed/loomshed.go
+index 9487b5c53..ec40dc976 100644
+--- a/internal/loomshed/loomshed.go
++++ b/internal/loomshed/loomshed.go
+@@ -32,6 +32,8 @@ const (
+ 	NameRecordWrite       = "Record-Write"
+ 	NameRecordSeed        = "Record-Seed"
+ 	NameAheadCheck        = "Ahead-Check"
++	NameAheadAwait        = "Ahead-Await"
++	NameDependencyAwait   = "Dependency-Await"
+ 	NameFinalize          = "Finalize"
+ 	NameFrictionReflect   = "Friction-Reflect"
+ 
+diff --git a/internal/reportengine/timingspans.go b/internal/reportengine/timingspans.go
+index fc61853a7..f2ab5225e 100644
+--- a/internal/reportengine/timingspans.go
++++ b/internal/reportengine/timingspans.go
+@@ -64,6 +64,8 @@ func loomPhases() map[string]string {
+ 		loomshed.NameJacquard:        PhaseSetup,
+ 		loomshed.NameRecordSeed:      PhaseSetup,
+ 		loomshed.NameAheadCheck:      PhasePlan,
++		loomshed.NameAheadAwait:      PhasePlan,
++		loomshed.NameDependencyAwait: PhasePlan,
+ 		loomshed.NameDescribe:        PhaseWebster,
+ 		loomshed.NameDriftBaseline:   PhasePlan,
+ 		loomshed.NamePartsWrite:      PhasePlan,
+diff --git a/internal/shedbuild/build_engines_test.go b/internal/shedbuild/build_engines_test.go
+index a7f4f2f5f..9ee0d1afa 100644
+--- a/internal/shedbuild/build_engines_test.go
++++ b/internal/shedbuild/build_engines_test.go
+@@ -30,6 +30,9 @@ func engineMinimalConfig(advisorStencilName, leadStencilName, rubricStencilName
+ 			"fallback_model_setting": "tapestry.plan.reviewer_model",
+ 			"snapshot_wait_setting":  "tapestry.plan_ahead.snapshot_wait_min",
+ 		},
++		"DependencyAwait": {
++			"phase": "after-plan",
++		},
+ 		"Bouncer": {
+ 			"run_subdir":     "review-segment",
+ 			"artifact_paths": []string{"out/artifact.md"},
+diff --git a/internal/shedrecipe/conformance_test.go b/internal/shedrecipe/conformance_test.go
+index 265f7d54a..2fe35ecb2 100644
+--- a/internal/shedrecipe/conformance_test.go
++++ b/internal/shedrecipe/conformance_test.go
+@@ -32,6 +32,7 @@ func minimalEntries() map[string]minimalEntry {
+ 		"RecordWrite":     {newTestEnv, emptyConfig},
+ 		"RecordSeed":      {newTestEnv, emptyConfig},
+ 		"AheadCheck":      {aheadCheckTestEnv, func(*testing.T, Env) Config { return aheadCheckTestConfig() }},
++		"DependencyAwait": {withLanding, func(*testing.T, Env) Config { return Config{"phase": "after-plan"} }},
+ 		"RaddleWrite":     {newTestEnv, func(*testing.T, Env) Config { return gatesCfg("raddle", 3) }},
+ 		"RaddleFile":      {newTestEnv, emptyConfig},
+ 		"Finalize":        {withLanding, emptyConfig},
+diff --git a/internal/shedrecipe/doc.go b/internal/shedrecipe/doc.go
+index 978e62658..f6c9ef10d 100644
+--- a/internal/shedrecipe/doc.go
++++ b/internal/shedrecipe/doc.go
+@@ -58,6 +58,9 @@
+ // They name the check session's model-spec, the setting whose value or first entry serves when it is empty,
+ // and the snapshot wait in minutes, which is refused below 1.
+ //
++// The DependencyAwait entry builds the Ahead-Await and Dependency-Await rows, each naming its phase.
++// It merges the parent through Parent-Align's merge step alone, over Env.Landing, with no gate and no fixer.
++//
+ // # The Drift rows
+ //
+ // The DriftBaseline, DriftAwait, DriftExpect and DriftVerify entries build regression rows over Env.Drift.
+diff --git a/internal/shedrecipe/entries_dependencyawait.go b/internal/shedrecipe/entries_dependencyawait.go
+new file mode 100644
+index 000000000..cee128b0e
+--- /dev/null
++++ b/internal/shedrecipe/entries_dependencyawait.go
+@@ -0,0 +1,75 @@
++// entries_dependencyawait.go implements dependencyAwaitEntry, the Constructor for the "DependencyAwait" registry row.
++
++package shedrecipe
++
++import (
++	"context"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// dependencyAwaitPhaseKey is the Config key naming the phase a DependencyAwait row runs in.
++const dependencyAwaitPhaseKey = "phase"
++
++// dependencyAwaitEntry is the Constructor for the "DependencyAwait" registry row.
++// Its required "phase" key is loomshed.DependencyAwaitBeforePlan or loomshed.DependencyAwaitAfterPlan.
++// The record and its lock must be absolute.
++// The Pending, CommittedRecord, CommitRecord and SetAheadOf seams of Env.DependencyAwait must be non-nil.
++// The row merges the parent through landingshed.MergeParent over Env.Landing, with the row's name as the producer.
++// It sets the aligned tip in Env.Landing's merge record, writing that record anew when none is readable.
++// It returns loomshed.NewDependencyAwait over those deps.
++func dependencyAwaitEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
++	const entry = "DependencyAwait"
++	if err := configRejectUnknown(cfg, dependencyAwaitPhaseKey); err != nil {
++		return nil, err
++	}
++	phase, err := configString(cfg, dependencyAwaitPhaseKey, true)
++	if err != nil {
++		return nil, fmt.Errorf("shedrecipe: %s: row %q: %w", entry, row.Name, err)
++	}
++	if phase != loomshed.DependencyAwaitBeforePlan && phase != loomshed.DependencyAwaitAfterPlan {
++		return nil, fmt.Errorf("shedrecipe: %s: row %q: config key %q is %q; way forward: set it to %q or %q",
++			entry, row.Name, dependencyAwaitPhaseKey, phase, loomshed.DependencyAwaitBeforePlan, loomshed.DependencyAwaitAfterPlan)
++	}
++	deps := env.DependencyAwait
++	for _, path := range []struct{ field, value string }{
++		{"DependencyAwait.RecordPath", deps.RecordPath},
++		{"DependencyAwait.RecordLockPath", deps.RecordLockPath},
++		{"Landing.MergeRecordPath", env.Landing.MergeRecordPath},
++	} {
++		if err := requireAbsRoot(entry, path.field, path.value); err != nil {
++			return nil, err
++		}
++	}
++	for _, seam := range []struct {
++		field string
++		value any
++	}{
++		{"DependencyAwait.Pending", deps.Pending},
++		{"DependencyAwait.CommittedRecord", deps.CommittedRecord},
++		{"DependencyAwait.CommitRecord", deps.CommitRecord},
++		{"DependencyAwait.SetAheadOf", deps.SetAheadOf},
++	} {
++		if err := requireSeam(entry, seam.field, seam.value); err != nil {
++			return nil, err
++		}
++	}
++
++	landing := env.Landing
++	deps.MergeParent = func(ctx context.Context) (string, string, error) {
++		return landingshed.MergeParent(ctx, landing, row.Name)
++	}
++	deps.AlignTip = func(tip string) error {
++		// The merged-tip mark is committed and the merge record is not, so the record can be lost under the mark.
++		// An unreadable record is replaced as a lost one is, since no later pass could read it either.
++		_, found, err := landingshed.ReadMergeRecord(landing.MergeRecordPath)
++		if err != nil || !found {
++			return landingshed.WriteMergeRecord(landing.MergeRecordPath, landingshed.MergeRecord{ParentBranch: landing.ParentBranch, MergedTip: tip, AlignedTip: tip})
++		}
++		return landingshed.SetAlignedTip(landing.MergeRecordPath, tip)
++	}
++	return loomshed.NewDependencyAwait(row.Name, phase, deps), nil
++}
+diff --git a/internal/shedrecipe/entries_dependencyawait_test.go b/internal/shedrecipe/entries_dependencyawait_test.go
+new file mode 100644
+index 000000000..c7f997199
+--- /dev/null
++++ b/internal/shedrecipe/entries_dependencyawait_test.go
+@@ -0,0 +1,94 @@
++// entries_dependencyawait_test.go covers how dependencyAwaitEntry refuses a phase when built.
++// It also covers the aligned-tip seam it wires, over a merge record that is no longer readable.
++
++package shedrecipe
++
++import (
++	"context"
++	"os"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// dependencyAwaitTestEnv returns a filled Env with a landing env.
++func dependencyAwaitTestEnv(t *testing.T) Env {
++	t.Helper()
++	env := newTestEnv(t)
++	env.Landing = validLandingDeps(t)
++	return env
++}
++
++// TestDependencyAwaitEntry covers the refusal of an unknown and of a missing phase.
++func TestDependencyAwaitEntry(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	for _, tt := range []struct {
++		name string
++		cfg  Config
++		want []string
++	}{
++		{"UnknownPhase", Config{"phase": "during-plan"}, []string{"way forward: set it to", `"before-plan"`, `"after-plan"`}},
++		{"MissingPhase", Config{}, []string{`config key "phase" is required`}},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			_, err := dependencyAwaitEntry(RowIdentity{Name: "Dependency-Await"}, tt.cfg, dependencyAwaitTestEnv(t))
++			for _, want := range tt.want {
++				assertErrContains(t, err, want)
++			}
++		})
++	}
++}
++
++// TestDependencyAwaitEntry_WritesTheMergeRecordAnew covers a row re-entered after its merged-tip mark.
++// A merge record that is gone or does not decode is written anew, and the row settles.
++func TestDependencyAwaitEntry_WritesTheMergeRecordAnew(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	for _, tt := range []struct {
++		name string
++		// damaged is the content of the merge record, which is absent when empty.
++		damaged string
++	}{
++		{name: "AbsentRecord"},
++		{name: "UndecodableRecord", damaged: "merged_tip: ["},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			env := dependencyAwaitTestEnv(t)
++			if tt.damaged != "" {
++				if err := os.WriteFile(env.Landing.MergeRecordPath, []byte(tt.damaged), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			err := loomshed.UpdatePlanAhead(env.DependencyAwait.RecordPath, env.DependencyAwait.RecordLockPath, func(loomshed.PlanAheadRecord, bool) (loomshed.PlanAheadRecord, error) {
++				return loomshed.PlanAheadRecord{Verdict: loomshed.AheadVerdictWait, MergedTip: "tip"}, nil
++			})
++			if err != nil {
++				t.Fatalf("seed the plan-ahead record: %v", err)
++			}
++			producer, err := dependencyAwaitEntry(RowIdentity{Name: "Dependency-Await"}, Config{"phase": "after-plan"}, env)
++			if err != nil {
++				t.Fatalf("dependencyAwaitEntry() error = %v", err)
++			}
++
++			outcome, _, err := producer.Call(context.Background())
++
++			if err != nil || outcome != shedengine.Done {
++				t.Fatalf("Call() = %v, %v; want Done", outcome, err)
++			}
++			got, found, err := landingshed.ReadMergeRecord(env.Landing.MergeRecordPath)
++			want := landingshed.MergeRecord{ParentBranch: "fixture-parent", MergedTip: "tip", AlignedTip: "tip"}
++			if err != nil || !found || !reflect.DeepEqual(got, want) {
++				t.Errorf("ReadMergeRecord() = %+v, %v, %v; want %+v", got, found, err, want)
++			}
++		})
++	}
++}
+diff --git a/internal/shedrecipe/fixture_test.go b/internal/shedrecipe/fixture_test.go
+index 15fbaf31e..a9dac62a0 100644
+--- a/internal/shedrecipe/fixture_test.go
++++ b/internal/shedrecipe/fixture_test.go
+@@ -371,6 +371,14 @@ func newTestEnv(t *testing.T) Env {
+ 			Snapshot:       func(string) (loomshed.AheadSnapshot, error) { return loomshed.AheadSnapshot{}, nil },
+ 			SetAheadOf:     func([]string) error { return nil },
+ 		},
++		DependencyAwait: loomshed.DependencyAwaitDeps{
++			RecordPath:      filepath.Join(dir, "plan-ahead.json"),
++			RecordLockPath:  filepath.Join(dir, "plan-ahead.json.lock"),
++			Pending:         func() ([]string, error) { return nil, nil },
++			CommittedRecord: func() (loomshed.PlanAheadRecord, bool, error) { return loomshed.PlanAheadRecord{}, false, nil },
++			CommitRecord:    func(string) error { return nil },
++			SetAheadOf:      func([]string) error { return nil },
++		},
+ 		RaddleWrite: validRaddleWriteEnv(dir),
+ 		RaddleFile:  validRaddleFileDeps(dir),
+ 		Slug:        "test-slug",
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index 9f10c6436..2cf1b21c6 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -361,6 +361,9 @@ type Env struct {
+ 	// AheadCheck is a whole-struct passthrough to loomshed.NewAheadCheck, read by the AheadCheck entry only.
+ 	// The entry fills its SnapshotWait from the row's setting and its Now from Env.Now.
+ 	AheadCheck loomshed.AheadCheckDeps
++	// DependencyAwait is a passthrough to loomshed.NewDependencyAwait, read by the DependencyAwait entry only.
++	// The entry fills its MergeParent and AlignTip from Landing.
++	DependencyAwait loomshed.DependencyAwaitDeps
+ 	// RaddleWrite is a whole-struct passthrough to the Raddle-Write producer and its gate.
+ 	// Only the RaddleWrite entry reads it.
+ 	RaddleWrite RaddleWriteEnv
+diff --git a/internal/shedrecipe/registry.go b/internal/shedrecipe/registry.go
+index 6a6d84b31..1c5915d46 100644
+--- a/internal/shedrecipe/registry.go
++++ b/internal/shedrecipe/registry.go
+@@ -28,6 +28,7 @@ var registry = map[string]Constructor{
+ 	LoomRecordWriteEngine: recordWriteEntry,
+ 	LoomSeedEngine:        recordSeedEntry,
+ 	"AheadCheck":          aheadCheckEntry,
++	"DependencyAwait":     dependencyAwaitEntry,
+ 	"Finalize":            finalizeEntry,
+ 	"FrictionReflect":     frictionReflectEntry,
+ 	"Implementer":         implementerEntry,
+diff --git a/internal/shedrecipe/registry_test.go b/internal/shedrecipe/registry_test.go
+index c2b83c775..e2a60510d 100644
+--- a/internal/shedrecipe/registry_test.go
++++ b/internal/shedrecipe/registry_test.go
+@@ -96,6 +96,7 @@ func TestNames(t *testing.T) {
+ 			"BurlerReview",
+ 			"Command",
+ 			"DarnWrite",
++			"DependencyAwait",
+ 			"Describe",
+ 			"DiscussionWrite",
+ 			"DriftAwait",
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 6b759064c..36f615cb9 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -100,6 +100,7 @@ var nilLegal = map[string]bool{
+ 	"Landing.LandLocally":          true,
+ 	"Landing.ParentAheadByOwed":    true,
+ 	"Landing.ParentPushState":      true,
++	"Landing.OwedPushWayForward":   true,
+ 	"Landing.RemoveLeftovers":      true,
+ 	"InnerRun.OwnerCheck":          true,
+ 	"InnerRun.ParentHoldsTaskWork": true,
+@@ -678,6 +679,16 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 			SnapshotWait:   func() (time.Duration, error) { return time.Hour, nil },
+ 			Now:            time.Now,
+ 		},
++		DependencyAwait: loomshed.DependencyAwaitDeps{
++			RecordPath:      filepath.Join(dir, "loom", "plan-ahead.json"),
++			RecordLockPath:  filepath.Join(dir, "locks", "plan-ahead.json.lock"),
++			Pending:         func() ([]string, error) { return nil, nil },
++			CommittedRecord: func() (loomshed.PlanAheadRecord, bool, error) { return loomshed.PlanAheadRecord{}, false, nil },
++			CommitRecord:    func(string) error { return nil },
++			SetAheadOf:      func([]string) error { return nil },
++			MergeParent:     func(context.Context) (string, string, error) { return "", "", nil },
++			AlignTip:        func(string) error { return nil },
++		},
+ 		RaddleWrite: raddleWriteEnv(dir),
+ 		RaddleFile:  raddleFileDeps(dir),
+ 		Harden:      hardenCampaign(dir),
+@@ -706,6 +717,7 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 				return battenshed.ChildDriverNone, nil
+ 			},
+ 			ChildRunLockHeld: func() (bool, error) { return false, nil },
++			ChildProgress:    func() (time.Time, error) { return time.Time{}, nil },
+ 			ReviveStrands:    func(context.Context) error { return nil },
+ 			ArbiterInFlight: func(context.Context) (battenshed.ChildArbiter, bool, error) {
+ 				return battenshed.ChildArbiter{}, false, nil
+diff --git a/internal/testkit/envkit/envkit_test.go b/internal/testkit/envkit/envkit_test.go
+index 82c544e67..37e6d6f7d 100644
+--- a/internal/testkit/envkit/envkit_test.go
++++ b/internal/testkit/envkit/envkit_test.go
+@@ -39,6 +39,7 @@ import (
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
++//lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+@@ -122,6 +123,7 @@ func TestFullEnv_FillsEverySeam(t *testing.T) {
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
++//lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+@@ -178,6 +180,7 @@ func TestNilSeams_ReportsExactPaths(t *testing.T) {
+ //lym:seam internal/landingshed#ParentLockDeps
+ //lym:seam internal/landingshed#PullRequestDeps
+ //lym:seam internal/loomshed#AheadCheckDeps
++//lym:seam internal/loomshed#DependencyAwaitDeps
+ //lym:seam internal/loomshed#DarnDeps
+ //lym:seam internal/loomshed#RaddleCheck
+ //lym:seam internal/loomshed#RaddleFileDeps
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index e97b7d9f0..4138582fc 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -109,6 +109,7 @@ It reads the `outcome` key alone, in the format `contracts/specs/twill-lens-repo
+ 
+ `ReadPlanAhead` and `UpdatePlanAhead` are the only reader and rewriter of `_lym/loom/plan-ahead.json`.
+ Both go through `internal/state`, so a key the record's type does not declare survives a rewrite.
++`ParsePlanAhead` is the only reader of the record's bytes as a commit stores them, such as the committed park mark.
+ `ParseAheadVerdict` is the only reader of the Ahead-Check session's verdict file.
+ The verdict file is agent-written, so its parser is strict and refuses an unknown key.
+ 
