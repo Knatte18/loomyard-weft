@@ -1,28 +1,28 @@
 # Card 5 — junction-and-scratch-rules
 
 **Create:**
-- `plan:internal/fabriccore#JunctionFacts` -> `type JunctionFacts struct`
-- `plan:internal/fabriccore#JunctionStep` -> `type JunctionStep string`
-- `plan:internal/fabriccore#JunctionKeep` -> `const JunctionKeep JunctionStep = "keep"`
-- `plan:internal/fabriccore#JunctionCreate` -> `const JunctionCreate JunctionStep = "create"`
-- `plan:internal/fabriccore#JunctionRepoint` -> `const JunctionRepoint JunctionStep = "repoint"`
-- `plan:internal/fabriccore#JunctionAdopt` -> `const JunctionAdopt JunctionStep = "adopt"`
-- `plan:internal/fabriccore#JunctionRemove` -> `const JunctionRemove JunctionStep = "remove"`
-- `plan:internal/fabriccore#JudgeJunction` -> `func JudgeJunction(facts JunctionFacts) (step JunctionStep, stop string)`
-- `plan:internal/fabriccore#JudgeJunctionRemoval` -> `func JudgeJunctionRemoval(facts JunctionFacts) (step JunctionStep, stop string)`
-- `plan:internal/fabriccore#ScratchFacts` -> `type ScratchFacts struct`
-- `plan:internal/fabriccore#ScratchStep` -> `type ScratchStep string`
-- `plan:internal/fabriccore#ScratchNone` -> `const ScratchNone ScratchStep = "none"`
-- `plan:internal/fabriccore#ScratchLink` -> `const ScratchLink ScratchStep = "link"`
-- `plan:internal/fabriccore#ScratchRestoreTarget` -> `const ScratchRestoreTarget ScratchStep = "restore_target"`
-- `plan:internal/fabriccore#ScratchAdoptDirectory` -> `const ScratchAdoptDirectory ScratchStep = "adopt_directory"`
-- `plan:internal/fabriccore#ScratchLeave` -> `const ScratchLeave ScratchStep = "leave"`
-- `plan:internal/fabriccore#JudgeScratchLink` -> `func JudgeScratchLink(facts ScratchFacts) (ScratchStep, string)`
-- `plan:internal/fabriccore#ScratchLeaveText` -> `func ScratchLeaveText(link, target, shape string) string`
-- `plan:internal/fabriccore#ScratchFailureText` -> `func ScratchFailureText(link, target, failedPath, detail string) string`
-- `plan:internal/fabriccore#UnwireFacts` -> `type UnwireFacts struct`
-- `plan:internal/fabriccore#UnwireVerdict` -> `func UnwireVerdict(facts UnwireFacts) fabriclayout.UnwireVerbResult`
-- `plan:internal/fabriccore_test#TestJunctionRules` -> `func TestJunctionRules(t *testing.T)`
+- `internal/fabriccore#JunctionFacts`
+- `internal/fabriccore#JunctionStep`
+- `internal/fabriccore#JunctionKeep`
+- `internal/fabriccore#JunctionCreate`
+- `internal/fabriccore#JunctionRepoint`
+- `internal/fabriccore#JunctionAdopt`
+- `internal/fabriccore#JunctionRemove`
+- `internal/fabriccore#JudgeJunction`
+- `internal/fabriccore#JudgeJunctionRemoval`
+- `internal/fabriccore#ScratchFacts`
+- `internal/fabriccore#ScratchStep`
+- `internal/fabriccore#ScratchNone`
+- `internal/fabriccore#ScratchLink`
+- `internal/fabriccore#ScratchRestoreTarget`
+- `internal/fabriccore#ScratchAdoptDirectory`
+- `internal/fabriccore#ScratchLeave`
+- `internal/fabriccore#JudgeScratchLink`
+- `internal/fabriccore#ScratchLeaveText`
+- `internal/fabriccore#ScratchFailureText`
+- `internal/fabriccore#UnwireFacts`
+- `internal/fabriccore#UnwireVerdict`
+- `internal/fabriccore_test#TestJunctionRules`
 
 **Extends:**
 - `internal/fabriccore/doc.go`
