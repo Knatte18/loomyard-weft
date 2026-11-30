@@ -18,6 +18,12 @@ and make the checklist line name that wait, from the same source `lym loom statu
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-30): Name the unrecorded Finalize waits
+
+Decision: The observed sighting is not traceable, so the fix targets the waits that write no record: the task-branch push riding out a busy push lock writes a wait record the Waiting hook reads, shown as 'Finalize: waiting for the push lock <elapsed>' in both lym loom status and the checklist; and the checklist names the driver's network re-step wait from its DriveWait record instead of 'waiting on a resume'. GitHub merge retries stay out unless they fit the same record with no new mechanism.
+
+Rationale: The checklist and status share one hook, so a 'waiting on nothing' line comes from a wait that records nothing; these are the waits found that do so, and the sighting itself predates cb55e0aa3 and left no trace.
+
 ## Constraints
 
 ## Auto-mode assumptions
