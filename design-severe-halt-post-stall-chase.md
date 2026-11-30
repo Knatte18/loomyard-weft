@@ -1,6 +1,6 @@
 # Lym posts settle-operator halts to Slack and chases stalled runs
 
-`severe-halt-post-stall-chase` · Task · feature, dobby, slack, orch · running · Code-Burler-Review
+`severe-halt-post-stall-chase` · Task · feature, dobby, slack, orch · running · Code-Burler-Fix
 
 ## Seen
 
