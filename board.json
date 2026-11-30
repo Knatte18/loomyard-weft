@@ -1294,7 +1294,7 @@
     {
       "id": 1977,
       "handle": "E2",
-      "slug": "tier-build-tags-back",
+      "slug": "tier-result-cache-back",
       "title": "Bring back per-tier test binaries through build tags",
       "kind": "note",
       "labels": [

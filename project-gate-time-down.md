@@ -3,7 +3,7 @@
 Rendered 2026-11-30 17:36 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-time-down`](design-gate-time-down.md) · Age 19m · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 20m · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
@@ -37,4 +37,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Bring back per-tier test binaries through build tags**<br>• Undo one test binary per package (6c5727df0) if gate-cpu-study confirms it slowed the gates | [`tier-build-tags-back`](design-tier-build-tags-back.md) | 20m<br>19m | gate, testkit |
+| E2 |  | **Bring back per-tier test binaries through build tags**<br>• Undo one test binary per package (6c5727df0) if gate-cpu-study confirms it slowed the gates | [`tier-result-cache-back`](design-tier-result-cache-back.md) | 21m<br>20m | gate, testkit |
