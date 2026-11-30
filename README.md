@@ -232,7 +232,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Profiles carry review bounds for pawl, which has no review round** | [`pawl-profiles-inert`](design-pawl-profiles-inert.md) | 6m<br>6m | profiles, pawl, board |
-| B2 |  | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | 22m<br>22m |  |
+| B2 |  | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | 23m<br>23m |  |
 
 ### Enhancements (5)
 

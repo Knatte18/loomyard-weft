@@ -7,6 +7,11 @@ Under: [Board](README.md).
 
 Groups the entries filed from the Sketch `recorded-llm-session-standin`: llmrec-kit-seams, llmrec-landing-scenarios, queue-rows-on-llmrec, llmrec-docs-patterns.
 
+## Operator decision (2026-11-30)
+
+Only `llmrec-kit-seams` runs now. `llmrec-landing-scenarios`, `queue-rows-on-llmrec` and `llmrec-docs-patterns` stay draft
+until the operator has seen what the kit and its mergeresolve recording give, and decides whether the rest is worth its cost.
+
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 

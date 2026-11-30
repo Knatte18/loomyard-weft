@@ -900,9 +900,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Groups the entries filed from the Sketch `recorded-llm-session-standin`: llmrec-kit-seams, llmrec-landing-scenarios, queue-rows-on-llmrec, llmrec-docs-patterns.\n",
+      "body": "Groups the entries filed from the Sketch `recorded-llm-session-standin`: llmrec-kit-seams, llmrec-landing-scenarios, queue-rows-on-llmrec, llmrec-docs-patterns.\n\n## Operator decision (2026-11-30)\n\nOnly `llmrec-kit-seams` runs now. `llmrec-landing-scenarios`, `queue-rows-on-llmrec` and `llmrec-docs-patterns` stay draft\nuntil the operator has seen what the kit and its mergeresolve recording give, and decides whether the rest is worth its cost.\n",
       "created": "2026-11-29T14:05:53Z",
-      "revised": "2026-11-29T14:05:53Z",
+      "revised": "2026-11-30T07:10:10Z",
       "discussed": true,
       "record_body_sha256": "a0ebfb47c882cd6b77da65dac0463d3469df6d743740389e134445e86bb4a16a"
     },
