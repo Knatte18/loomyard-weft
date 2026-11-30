@@ -319,6 +319,12 @@ Decision: Every part shrinks the fabric test code it touches, with no fixed targ
 
 Rationale: The operator has asked several times to cut fabric's test suite, and agents have always answered that every test is needed. Fabric's tests are 1.6 times its production code, and their size is what makes the gates slow.
 
+### Added after Discussion (parent, 2026-11-30): Prime settings failure keeps its order and text
+
+Decision: Card 2 keeps today's order and message for an unreadable prime settings file: the builder seam gains a check function fabric calls before lockHubWorkspace (such as Check func(primeAnchor string) error), which returns today's 'read prime settings: %w', so the failure comes before the lock file is recorded and without a 'build workspace:' prefix.
+
+Rationale: Review finding F8, plan round 1. D5 binds the printed text; the narrower reading keeps current behaviour rather than widening the cut D13 makes.
+
 ## Constraints
 
 - `PATTERN-fabric-boundary`: only `internal/fabricengine` runs git on warp or weft; destructive primitives only in `internal/fabricengine/destroy.go`; store gc only in `housekeeping.go`; the bare-side vocabulary owner set gains the new packages.
