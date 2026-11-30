@@ -145,3 +145,25 @@ Reads:
 - `internal/gatecli/executor.go`: the executor seam and localExecutor
 - `internal/gateslot/farmlease.go`: RequestFarmLease, FarmLease.Run, Answer, Release and FarmRefusal
 - `internal/gatecli/cli.go` lines 40-70: the production defaults, defaultFarmGrace and defaultFarmSetup included
+
+## Batch 12-gatecli-farm-routing, attempt 1
+
+Farm routing is internal/gatecli/farmroute.go (farmRoute, farmLeaser seam, ensureFarmListener, acquireFarm, runFarm,
+rerunAfterFarm); the drain wait is awaitListenerDrain in pair.go. No renames.
+rerunAfterFarm repeats retryTier's rerun marks (tierrun.go was not a target): change both together.
+A test hub that needs the listener socket must be copied into a short directory (newShortHub in
+farmrun_integration_linux_test.go); a hub under t.TempDir of a long test name passes the 108-byte socket limit.
+Run the farm tests with `lym gate test --tier 1 ./internal/gatecli -- -run 'TestFarmRun|TestFarmListenerStarts'`.
+Not covered by a test: startFarmListener's wait for a replaced listener's drain. That wait does not end on a signal
+inside a `lym gate test` call, which catches signals.
+A listener a gate call starts has that call's worktree anchor as its cwd, a task worktree included; not checked what
+happens to it when that pair is torn down.
+The rerun's record carries no local slot wait, since report() resets a rerun's wait.
+Still open from card 8: `lym gate status` shows neither Refused, Queue, Draining nor ActiveRuns.
+Besides the card gate: all of tier1 ./internal/gatecli and ./cmd/lym, and tier0 of both, passed.
+
+Reads:
+- `internal/gatecli/farmroute.go`: when a tier goes to the farm, the listener start, the lease, fallback and the one local rerun
+- `internal/gatecli/run.go` lines 640-760: runListed and runGreenAware with the farm branch
+- `internal/gatecli/pair.go` lines 320-420: startFarmListener with the start lock, and awaitListenerDrain
+- `internal/gatecli/farmrun_integration_linux_test.go` lines 40-300: the farmRig that pairs a hub, starts a farm server with -test-root and runs gate calls against it

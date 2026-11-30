@@ -1,0 +1,28 @@
+status: OK
+head_sha: 8f8cb07668cebee4b4a69be331c629fcb5376732
+journal: |
+  Farm routing is internal/gatecli/farmroute.go (farmRoute, farmLeaser seam, ensureFarmListener, acquireFarm, runFarm,
+  rerunAfterFarm); the drain wait is awaitListenerDrain in pair.go. No renames.
+  rerunAfterFarm repeats retryTier's rerun marks (tierrun.go was not a target): change both together.
+  A test hub that needs the listener socket must be copied into a short directory (newShortHub in
+  farmrun_integration_linux_test.go); a hub under t.TempDir of a long test name passes the 108-byte socket limit.
+  Run the farm tests with `lym gate test --tier 1 ./internal/gatecli -- -run 'TestFarmRun|TestFarmListenerStarts'`.
+  Not covered by a test: startFarmListener's wait for a replaced listener's drain. That wait does not end on a signal
+  inside a `lym gate test` call, which catches signals.
+  A listener a gate call starts has that call's worktree anchor as its cwd, a task worktree included; not checked what
+  happens to it when that pair is torn down.
+  The rerun's record carries no local slot wait, since report() resets a rerun's wait.
+  Still open from card 8: `lym gate status` shows neither Refused, Queue, Draining nor ActiveRuns.
+  Besides the card gate: all of tier1 ./internal/gatecli and ./cmd/lym, and tier0 of both, passed.
+reads:
+  - path: internal/gatecli/farmroute.go
+    holds: when a tier goes to the farm, the listener start, the lease, fallback and the one local rerun
+  - path: internal/gatecli/run.go
+    lines: 640-760
+    holds: runListed and runGreenAware with the farm branch
+  - path: internal/gatecli/pair.go
+    lines: 320-420
+    holds: startFarmListener with the start lock, and awaitListenerDrain
+  - path: internal/gatecli/farmrun_integration_linux_test.go
+    lines: 40-300
+    holds: the farmRig that pairs a hub, starts a farm server with -test-root and runs gate calls against it

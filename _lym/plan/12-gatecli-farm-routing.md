@@ -1,12 +1,12 @@
 # Card 12 — gatecli-farm-routing
 
 **Create:**
-- `plan:internal/lymdirs#FarmListenerStartLockName` -> `const FarmListenerStartLockName = "listener-start.lock"`
-- `plan:internal/gatecli#farmRoute` -> `func farmRoute(cfg gateslot.Config, run tierRun, e *execution) bool`
-- `plan:internal/gatecli#ensureFarmListener` -> `func ensureFarmListener(location *lymcwd.Location) error`
-- `plan:internal/gatecli#execution.acquireFarm` -> `func (e *execution) acquireFarm(run tierRun) (farmLease, string)`
-- `plan:internal/gatecli#execution.runFarm` -> `func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait) runEnd`
-- `plan:internal/gatecli#TestRunFarmFallsBackAndRerunsLocally` -> `func TestRunFarmFallsBackAndRerunsLocally(t *testing.T)`
+- `internal/lymdirs#FarmListenerStartLockName`
+- `internal/gatecli#farmRoute`
+- `internal/gatecli#ensureFarmListener`
+- `internal/gatecli#execution.acquireFarm`
+- `internal/gatecli#execution.runFarm`
+- `internal/gatecli#TestRunFarmFallsBackAndRerunsLocally`
 - `internal/gatecli/farmrun_integration_linux_test.go`
 
 **Edit:**
