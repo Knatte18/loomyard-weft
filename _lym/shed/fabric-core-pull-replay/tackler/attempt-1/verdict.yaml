@@ -1,0 +1,17 @@
+verdict: resume
+reason: >-
+  The bootstrap stop was a race on the local remote-tracking ref, not a
+  persistent fault. The reconcile's fetch expected refs/remotes/origin/main to
+  be at 7e640973a, but git refused with "incorrect old value provided" because
+  the ref had already moved. Read-only checks now show the cause has cleared:
+  `git ls-remote origin refs/heads/main` and `git rev-parse
+  refs/remotes/origin/main` both give 42dbd22ee6018b107339fca2881c9ffb8da5d901,
+  and no refs/remotes/origin/main.lock exists. So the stale expected value no
+  longer applies, and a plain re-launch of `lym batten run
+  fabric-core-pull-replay` should reconcile cleanly. Caveat: at the time of
+  checking, other concurrent `git fetch --prune ... +refs/heads/*` processes
+  (pids 3028934, 3028954, 3028958) and a `git checkout -q main` (pid 3028860)
+  were running on this machine. They are the likely source of the race, so the
+  re-launch may hit it again. This is the first stop of this kind and it has
+  not been resumed before, so resume is the right first step. If it stops
+  again with the same error, hand back rather than resume a second time.
