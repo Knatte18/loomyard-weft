@@ -184,32 +184,6 @@
       "record_body_sha256": "890b9991ba34031d7a62370abbe7b3a948d7ac0ad0edc2b3da903bc5f1b1e6ea"
     },
     {
-      "id": 1681,
-      "handle": "T15",
-      "slug": "area-apparmor-barrier",
-      "title": "The closed area's AppArmor fallback barrier, built only when the OSL-1046 probe fails",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "process"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "area-seccomp-core"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `sandbox-closed-area-build`.\n\nTakes: the core part's supervisor, launcher, attach client, area file with its barrier key, and the start check's barrier hook; the OSL-1046 probe result of D14 step 1\nDelivers: lym area profile rendering the hub's profile from the area file's lists and the Landlock paths, with other hubs' creel sockets as one creel-*.sock pattern and the name a hash of the text, and naming the root load command; the launcher and attach client entering it through aa-exec, each still installing a filter with D4's foreign-ABI, io_uring_setup and clone3 rules, no connect rule, no listener, and TSYNC with TSYNC_ESRCH (Added after Discussion); the start refusing while no loaded profile carries the rendered name; the inside test's apparmor label branch exercised end to end\nExports: areaengine's apparmor barrier and its profile renderer\n\nThe part changes these packages:\n\n- internal/areaengine (about 350 changed lines)\n- internal/areacli (about 100 changed lines)\n",
-      "status": "draft",
-      "created": "2026-11-26T11:58:18Z",
-      "revised": "2026-11-26T11:58:18Z",
-      "profile": "solid",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "e2c72469d2cf1b8c70eecd5c81f03208281b3b11967f10c3f191cccad4f316c2"
-    },
-    {
       "id": 1682,
       "handle": "T16",
       "slug": "area-host-exits",
