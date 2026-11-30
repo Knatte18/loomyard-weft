@@ -10,7 +10,7 @@ A plain `continue` right after was refused with "a decision is already recorded 
 `_lym/reviews/code/round-1-circling-decision.md` held `decision: continue` with `in_scope: [F4]`, committed at 13:31:08.
 The orch had ruled F4 out of scope and filed it as a note, yet the round-2 reviewer and fixer took F4 as "ruled in scope by the parent".
 The orch then had to message the fixer to drop F4.
-What recorded F4 is not established: the refused verb itself, or some other step.
+What recorded F4 is not established: the refused verb itself, or the arbiter, which at the same kind of stop on `p0-is-the-hub-beam-value` the same day tried its own `circling continue` while the orch settled the round.
 
 ## Idea
 
