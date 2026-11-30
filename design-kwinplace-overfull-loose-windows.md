@@ -1,6 +1,6 @@
 # Window placement overfills a desktop, leaves windows untiled and skips a desktop with room
 
-`kwinplace-overfull-loose-windows` · Task · bug, desktop, termwindow · starting · Seed-Child
+`kwinplace-overfull-loose-windows` · Task · bug, desktop, termwindow · starting · Seed-IDE
 
 ## Seen (2026-11-30, Neve, operator)
 
