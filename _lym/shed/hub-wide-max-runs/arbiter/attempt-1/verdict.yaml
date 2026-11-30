@@ -1,0 +1,9 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, below the hard cap; no refusal is named, no BLOCKING ledger entry is open (F1 is resolved: the verifier confirmed beam.hub_max_runs is CategoryMachine), the live gate is not red and every input read. The task's scope is closed, so lym loom decision add refuses and each decision finding is ruled through the circling verb.
+  F10 (hub cap placement): the board entry's design asks that "The README's Settings table shows the hub cap beside each beam's". The diff puts Hub max runs on the hub line under the table instead (internal/boardengine/beammodes.go hubSettingsLine). The board entry asks for this, so F10 is ruled in scope: the next round's fixer adds a Hub max runs cell beside the Max runs cell of each Settings table row (boardengine settingLabels/settingCells and their tests).
+  F11 (front-task exemption): the board entry's design has every dobby check the hub cap "beside its own beam.max_runs", and the code in place already settles this, so no change is needed. A front task is the adopt check lym files (internal/fronttask). While it is open, no other task of the worktree starts, and the worktree's taken-over runs are held until it lands. Those held runs count toward the hub cap just as they count toward beam.max_runs. Without the exemption the front task could be blocked behind the runs that wait on it, the same deadlock the existing beam.max_runs exemption avoids. Keeping the exemption is the same check placed beside beam.max_runs, and it lets through at most one start per worktree. No code change follows from F11. The ruling cannot enter the record since the scope is closed; a later round that raises it again should be ruled the same way.
+  A continue also gives the fixer's round-1 changes (F2, F3, F5, F7, F8, F9, several done differently than proposed) a fresh review.
+verbs:
+  - |-
+    lym loom circling continue hub-wide-max-runs --in-scope F10
