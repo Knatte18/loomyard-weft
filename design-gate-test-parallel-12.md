@@ -1,6 +1,6 @@
 # Run more tests of a package at once in tier1 and tier2
 
-`gate-test-parallel-12` · Task · enhancement, gate · running · Friction-Reflect
+`gate-test-parallel-12` · Task · enhancement, gate · done
 
 ## Seen
 
