@@ -318,6 +318,12 @@ Decision: Every part shrinks the fabric test code it touches, with no fixed targ
 
 Rationale: The operator has asked several times to cut fabric's test suite, and agents have always answered that every test is needed. Fabric's tests are 1.6 times its production code, and their size is what makes the gates slow.
 
+### Added after Discussion (parent, 2026-11-30): Plan keeps D2 and D3 rule shape for every verb
+
+Decision: F1 of Plan-Review round 1 takes option (b): D2, D3 and D6 stand as written. Cards 5 to 8 and 11 recast each verb as a rule run by runRule, with phase requests for the reads (D2's further phases cover the read-only-when-asked case), action kinds for the effects (tag, reset, cherry-pick replay, by-entry apply, fast-forward, junction removal), a checkFlow table per verb and one tier1 seam test per flow shape. No verb keeps its reads and effects in the engine with core judges.
+
+Rationale: Under unattended autonomy the parent takes the reading that stays within the approved decision record; option (a) would loosen D2, D3 and three acceptance criteria after Discussion.
+
 ## Constraints
 
 - `PATTERN-fabric-boundary`: only `internal/fabricengine` runs git on warp or weft; destructive primitives only in `internal/fabricengine/destroy.go`; store gc only in `housekeeping.go`; the bare-side vocabulary owner set gains the new packages.
