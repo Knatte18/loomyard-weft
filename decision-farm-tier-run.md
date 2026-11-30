@@ -160,6 +160,12 @@ Decision: Septim's WSL2 distribution is Ubuntu 26.04.1 LTS (resolute) from 2026-
 
 Rationale: The operator upgraded Septim from 24.04.5 after the earlier recordings; the kernel is unchanged, so the seccomp and mount recordings stand.
 
+### Added after Discussion (parent, 2026-11-30): A nested gate call on the farm runs unslotted
+
+Decision: F15, option (a): card 6 keeps the one-slot pool, states that a nested lym gate test on the farm runs unslotted from the tree's own gate config, which the farm run's own slot bounds, and drops the claim that it inherits a slot as it does locally. No runner change makes the farm tree resolve as a hub.
+
+Rationale: Parent decision, 2026-11-30, the narrower reading: option (b) needs a decision-record change outside D10, and the farm run already holds one slot, so a nested call cannot add load beyond it.
+
 ## Constraints
 
 - Every Go gate build on the farm keeps `-trimpath`, so worktrees at different paths share the farm's build cache, and the hub's tier env (`-p=4`, `GOMAXPROCS=4`) applies unchanged.
