@@ -16,18 +16,6 @@ Gate slots `3` · Default recipe `darn` · Default profiles: darn `light`, jacqu
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 A recorded LLM-session stand-in, llmrec, and the landing queue's session rows on it](project-llm-session-standin.md) (3)
-
-[`llm-session-standin`](design-llm-session-standin.md) · Age 17h · Owner `neve`
-
-### Draft (3)
-
-| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **The fixer-fixed, fixer-spent and fix-review-rejected scenarios, recorded and replayed in landingshed** | [`llmrec-landing-scenarios`](design-llmrec-landing-scenarios.md)<br>[Sketch](decision-llmrec-landing-scenarios.md) | darn · light |  |  | 17h<br>0m | testkit, landing |
-| T5 | `draft` **The landing queue's session-turn rows drive the real resolver and seats over llmrec worlds** | [`queue-rows-on-llmrec`](design-queue-rows-on-llmrec.md)<br>[Sketch](decision-queue-rows-on-llmrec.md) | darn · light | T3 |  | 17h<br>17h | loom |
-| T10 | `draft` **The inventory docs and three PATTERN backgrounds name llmrec; a board note lists the session fakes left** | [`llmrec-docs-patterns`](design-llmrec-docs-patterns.md)<br>[Sketch](decision-llmrec-docs-patterns.md) | darn · docs |  |  | 17h<br>0m | docs, pattern |
-
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
 [`borrowed-orchestrator-ideas`](design-borrowed-orchestrator-ideas.md) · Age 12d · Owner `neve`
