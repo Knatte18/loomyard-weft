@@ -1,6 +1,6 @@
 # A hub-wide cap on runs in flight across the prime and every beam
 
-`hub-wide-max-runs` · Task · enhancement, dobby, config · running · Code-Burler-Fix
+`hub-wide-max-runs` · Task · enhancement, dobby, config · running · Code-Bouncer
 
 ## Seen (operator, 2026-11-30)
 
