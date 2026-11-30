@@ -1138,7 +1138,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #316](https://github.com/Knatte18/loomyard/issues/316).\n\nSeen: after a hard crash, the task branch tip commit and four other loose objects in the prime's .git were empty files. lym batten run \u003cslug\u003e answered 'origin is unreachable, so the catch-up acted on no run' on every try, though every remote answered git ls-remote in about one second. lym beam status showed the real cause: runpusher's git rev-list failed with 'object file ... is empty'. Workaround: move the task branch to the last intact commit with git update-ref, delete the empty objects, git reset to rebuild the index, then lym batten run. Expected: batten reports the git error it hit (corrupt object, bad revision) instead of naming origin, and points at the corrupt ref.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-11-30T08:30:24Z",
       "revised": "2026-11-30T08:31:20Z",
       "released": "2026-11-30T08:31:34Z",
