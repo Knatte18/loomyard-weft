@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "Error type reaching the driver: trace each production arbiter and tackler Judge seam from the stencil render to goDriver.arbitrate and goDriver.tackle (internal/sheddriver/drive.go and its wiring). Does every render path, fragment stencils included, keep stencilstore.NewerBoardCopyError reachable by errors.As, including across any process or string boundary?"
+  - "Successor behaviour after the new hand-over: for each route into the failing call (arbiter directly at a review escalation, arbiter after a tackler escalate or ErrTacklerResumeReturned, tackler at a blocked stop), what does the successor driver find in the settle records, attempt records, case brief and relay state? Does it reach a verdict at the same stop, or lose or repeat something the old driver held?"
+  - "handOverOnNewerBoardCopy against handOver (internal/sheddriver/drive.go): check the order of the on-disk build read, running-build comparison, handedOver check and holdPause when a pause holds for a long time. Can any of those answers be stale when the hand-over is recorded, and does that matter against D3's bounds?"
+  - "Stop tracking: check that retracking as stale-build and restoring the untracked class when AppendSettleRecord fails leave the right class and halt count, both for a stop already tracked under a review or budget escalation class and for one not yet tracked. Read trackStop, loadStops and ensureTracked."
+  - "Bounds of D3: can one stop hand over repeatedly (stop key changing across drivers, build label comparison with dirty or unlabelled builds)? Which of the hand-back conditions D3 names has no test, and does each test row fail for the reason its name states?"
+  - "Render-first order (internal/shedarbiter/call.go, internal/sheddriver/tackler.go): does anything the render or its inputs read depend on the attempt directory or record already existing? Can another failure between the budget check and the record behave differently now?"
+  - "The changed amendment-target row in TestCall_SpawnPath (internal/shedarbiter/call_test.go): compare what it asserted at the review base with what it asserts now, and judge it under the rubric's Loosened checks bullet, including the commit trailers of the range."
+  - "Claims in text: check _lym/landing/summary.md (including its Merge danger door and one-word blast radius, given the diff touches more than one package), the new package-doc and function comments, and the Root-Cause trailers against the code."
+---
