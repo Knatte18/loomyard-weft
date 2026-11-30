@@ -1,10 +1,10 @@
 # Card 10 — selfexec-farm-binary
 
 **Create:**
-- `plan:internal/selfexec#FarmBinaryName` -> `const FarmBinaryName = "lymfarm"`
-- `plan:internal/selfexec#FarmBinary` -> `func FarmBinary() (string, error)`
-- `plan:internal/selfexec#ResolveFarmBinary` -> `func ResolveFarmBinary(executable func() (string, error)) (string, error)`
-- `plan:internal/selfexec_test#TestResolveFarmBinary` -> `func TestResolveFarmBinary(t *testing.T)`
+- `internal/selfexec#FarmBinaryName`
+- `internal/selfexec#FarmBinary`
+- `internal/selfexec#ResolveFarmBinary`
+- `internal/selfexec_test#TestResolveFarmBinary`
 
 **Extends:**
 - `internal/selfexec/doc.go`

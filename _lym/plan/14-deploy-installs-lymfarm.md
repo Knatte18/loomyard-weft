@@ -1,12 +1,12 @@
 # Card 14 — deploy-installs-lymfarm
 
 **Create:**
-- `plan:tools/deploy#buildProgram` -> `type buildProgram struct`
-- `plan:tools/deploy#programs` -> `func programs() []buildProgram`
-- `plan:tools/deploy#buildCommand` -> `func buildCommand(root, out, ldflags string, program buildProgram) *exec.Cmd`
-- `plan:tools/deploy#installPrograms` -> `func installPrograms(destDir string, progs []buildProgram, build func(program buildProgram, out string) error) error`
-- `plan:tools/deploy#TestInstallPrograms_WritesTheFarmFirstAndStopsOnAFailedBuild` -> `func TestInstallPrograms_WritesTheFarmFirstAndStopsOnAFailedBuild(t *testing.T)`
-- `plan:tools/deploy#TestBuildCommand_FarmIsStatic` -> `func TestBuildCommand_FarmIsStatic(t *testing.T)`
+- `tools/deploy#buildProgram`
+- `tools/deploy#programs`
+- `tools/deploy#buildCommand`
+- `tools/deploy#installPrograms`
+- `tools/deploy#TestInstallPrograms_WritesTheFarmFirstAndStopsOnAFailedBuild`
+- `tools/deploy#TestBuildCommand_FarmIsStatic`
 
 **Edit:**
 - `tools/deploy/main.go`

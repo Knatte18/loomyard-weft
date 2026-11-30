@@ -2,9 +2,9 @@
 
 **Create:**
 - `cmd/lymfarm/main.go`
-- `plan:internal/testkit/lymbin#BuildFarm` -> `func BuildFarm(tb testing.TB) string`
-- `plan:internal/testkit/lymbin#InstallFarm` -> `func InstallFarm(tb testing.TB, bin string) string`
-- `plan:internal/testkit/lymbin#StartFarm` -> `func StartFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd`
+- `internal/testkit/lymbin#BuildFarm`
+- `internal/testkit/lymbin#InstallFarm`
+- `internal/testkit/lymbin#StartFarm`
 
 **Edit:**
 - `internal/testkit/lymbin/lymbin.go`

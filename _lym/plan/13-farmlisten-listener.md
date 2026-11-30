@@ -3,16 +3,16 @@
 **Create:**
 - `internal/farmlisten/doc.go`
 - `internal/farmlisten/testmain_test.go`
-- `plan:internal/farmlisten#Paths` -> `type Paths struct`
-- `plan:internal/farmlisten#NewPaths` -> `func NewPaths(hubScratchDir string) Paths`
-- `plan:internal/farmlisten#State` -> `type State struct`
-- `plan:internal/farmlisten#Farm` -> `type Farm struct`
-- `plan:internal/farmlisten#ReadState` -> `func ReadState(paths Paths) (State, bool, error)`
-- `plan:internal/farmlisten#Options` -> `type Options struct`
-- `plan:internal/farmlisten#ErrRunning` -> `var ErrRunning error`
-- `plan:internal/farmlisten#Run` -> `func Run(ctx context.Context, opts Options) error`
-- `plan:internal/farmlisten#TestRun` -> `func TestRun(t *testing.T)`
-- `plan:internal/farmlisten#TestServerDialsTheNextCandidateAndFollowsAMovedListener` -> `func TestServerDialsTheNextCandidateAndFollowsAMovedListener(t *testing.T)`
+- `internal/farmlisten#Paths`
+- `internal/farmlisten#NewPaths`
+- `internal/farmlisten#State`
+- `internal/farmlisten#Farm`
+- `internal/farmlisten#ReadState`
+- `internal/farmlisten#Options`
+- `internal/farmlisten#ErrRunning`
+- `internal/farmlisten#Run`
+- `internal/farmlisten_test#TestRun`
+- `internal/farmlisten_test#TestServerDialsTheNextCandidateAndFollowsAMovedListener`
 
 **Extends:**
 - `cmd/lym#unboundedWaitFiles`

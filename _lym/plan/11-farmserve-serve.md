@@ -3,15 +3,15 @@
 **Create:**
 - `internal/farmserve/doc.go`
 - `internal/farmserve/testmain_test.go`
-- `plan:internal/farmserve#Options` -> `type Options struct`
-- `plan:internal/farmserve#Backoff` -> `type Backoff struct`
-- `plan:internal/farmserve#DefaultBackoff` -> `func DefaultBackoff() Backoff`
-- `plan:internal/farmserve#DefaultSlots` -> `func DefaultSlots(threads int) int`
-- `plan:internal/farmserve#BuildID` -> `func BuildID(path string) (string, error)`
-- `plan:internal/farmserve#ErrRunning` -> `var ErrRunning error`
-- `plan:internal/farmserve#Run` -> `func Run(ctx context.Context, opts Options) error`
-- `plan:internal/farmserve#TestRun` -> `func TestRun(t *testing.T)`
-- `plan:internal/farmserve#TestDefaultSlots` -> `func TestDefaultSlots(t *testing.T)`
+- `internal/farmserve#Options`
+- `internal/farmserve#Backoff`
+- `internal/farmserve#DefaultBackoff`
+- `internal/farmserve#DefaultSlots`
+- `internal/farmserve#BuildID`
+- `internal/farmserve#ErrRunning`
+- `internal/farmserve#Run`
+- `internal/farmserve_test#TestRun`
+- `internal/farmserve_test#TestDefaultSlots`
 
 **Extends:**
 - `cmd/lym#unboundedWaitFiles`
