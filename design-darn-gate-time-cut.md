@@ -1,6 +1,6 @@
 # Cut darn gate time: gate slot count and the Finalize full gate
 
-`darn-gate-time-cut` · Task · enhancement, gate, darn · running · Friction-Reflect
+`darn-gate-time-cut` · Task · enhancement, gate, darn · done
 
 ## Seen
 
