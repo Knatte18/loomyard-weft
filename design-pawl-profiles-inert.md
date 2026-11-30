@@ -1,6 +1,6 @@
 # Profiles carry review bounds for pawl, which has no review round
 
-`pawl-profiles-inert` · Task · bug, profiles, pawl, board · running · Describe
+`pawl-profiles-inert` · Task · bug, profiles, pawl, board · running · PR-Review
 
 ## Seen (operator, 2026-11-30)
 
