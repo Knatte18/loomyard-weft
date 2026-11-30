@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "The round-1 escalation has cause decision and one decision finding, F6 (LOW): docs/research/bolt-readme-settings-study.md:57 and docs/research/orch-unattended-rules.md still name the beam.autonomy level `unattended`. The board entry's dated operator decision (2026-11-28) renames the level `unattended` to `full` \"everywhere\", and it names the docs. It makes no exception for dated research documents, so the record already asks for this fix. I ruled F6 in scope so the next round's fixer renames the level-sense lines and leaves the plain \"no operator present\" uses of \"unattended\" in docs/research/ alone. The escalation brief names no refusal and lists no BLOCKING finding. The judge's verdict is CONTINUE because two MEDIUM design findings (F1 and F2) are still open. Round 1 is below the hard cap, so a continue gives the fixer those findings and F6. The scope is closed, so I recorded no decision.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue autonomy-level-full --in-scope F6"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/autonomy-level-full/_lym/shed/autonomy-level-full/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/autonomy-level-full/_lym/shed/autonomy-level-full/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step autonomy-level-full --until-stop --arbiter-attempt 1"
+}
