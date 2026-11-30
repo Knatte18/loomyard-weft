@@ -1,24 +1,24 @@
 # Card 1 — farmwire-run-protocol
 
 **Create:**
-- `plan:internal/farmwire#FrameLeaseRequest` -> `const FrameLeaseRequest FrameType = 8`
-- `plan:internal/farmwire#FrameLeaseAnswer` -> `const FrameLeaseAnswer FrameType = 9`
-- `plan:internal/farmwire#FrameRunCancel` -> `const FrameRunCancel FrameType = 10`
-- `plan:internal/farmwire#FrameQueueReport` -> `const FrameQueueReport FrameType = 11`
-- `plan:internal/farmwire#FrameRunStart` -> `const FrameRunStart FrameType = 12`
-- `plan:internal/farmwire#RunBufferBytes` -> `const RunBufferBytes = 8 << 20`
-- `plan:internal/farmwire#LeaseRequest` -> `type LeaseRequest struct`
-- `plan:internal/farmwire#LeaseAnswer` -> `type LeaseAnswer struct`
-- `plan:internal/farmwire#TierCommand` -> `type TierCommand struct`
-- `plan:internal/farmwire#RunRequest` -> `type RunRequest struct`
-- `plan:internal/farmwire#GuardKill` -> `type GuardKill struct`
-- `plan:internal/farmwire#RunResult` -> `type RunResult struct`
-- `plan:internal/farmwire#QueueHolder` -> `type QueueHolder struct`
-- `plan:internal/farmwire#QueueReport` -> `type QueueReport struct`
-- `plan:internal/farmwire#SocketMessage` -> `type SocketMessage struct`
-- `plan:internal/farmwire#NewRunWriter` -> `func NewRunWriter(conn *Conn, runID uint32) io.Writer`
-- `plan:internal/farmwire#Mux.Unregister` -> `func (m *Mux) Unregister(runID uint32)`
-- `plan:internal/farmwire_test#TestRunWriter` -> `func TestRunWriter(t *testing.T)`
+- `internal/farmwire#FrameLeaseRequest`
+- `internal/farmwire#FrameLeaseAnswer`
+- `internal/farmwire#FrameRunCancel`
+- `internal/farmwire#FrameQueueReport`
+- `internal/farmwire#FrameRunStart`
+- `internal/farmwire#RunBufferBytes`
+- `internal/farmwire#LeaseRequest`
+- `internal/farmwire#LeaseAnswer`
+- `internal/farmwire#TierCommand`
+- `internal/farmwire#RunRequest`
+- `internal/farmwire#GuardKill`
+- `internal/farmwire#RunResult`
+- `internal/farmwire#QueueHolder`
+- `internal/farmwire#QueueReport`
+- `internal/farmwire#SocketMessage`
+- `internal/farmwire#NewRunWriter`
+- `internal/farmwire#Mux.Unregister`
+- `internal/farmwire_test#TestRunWriter`
 
 **Edit:**
 - `internal/farmwire#ProtocolVersion`

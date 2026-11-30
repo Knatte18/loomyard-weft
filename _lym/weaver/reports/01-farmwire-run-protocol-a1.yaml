@@ -1,0 +1,24 @@
+status: OK
+head_sha: c17a0bb512cdec9a502258e953be9b1e683fb7a9
+journal: |
+  New run messages are in internal/farmwire/runmessages.go; NewRunWriter is in runwriter.go.
+  SocketMessage.Kind is a FrameType (no separate kind constants); its payload fields are the pointers LeaseRequest,
+  LeaseAnswer, RunRequest, RunResult, QueueReport, plus Data for raw output or tree bytes.
+  RunRequest carries the guard settings as flat fields; SamplePeriod and PipeWaitDelay are time.Duration,
+  BusyQuitSeconds, TimeoutSeconds and GraceSeconds are ints, MemoryQuitBytes is int64, InfoExclude and ExcludesFile are []string.
+  LeaseAnswer.Refusal for short free space is free text saying busy; no constant exists for it.
+  farmwire has its own GuardKill (stdlib-only package), so convert from gaterun.GuardKill.
+  A new field on any farmwire message must be added to TestDecodePairing's FieldNames rows.
+reads:
+  - path: internal/farmwire/runmessages.go
+    holds: LeaseRequest, LeaseAnswer, TierCommand, RunRequest, GuardKill, RunResult, QueueHolder, QueueReport, SocketMessage
+  - path: internal/farmwire/messages.go
+    holds: ProtocolVersion, frame type constants 1-12, frozen messages
+  - path: internal/farmwire/mux.go
+    holds: RunBufferBytes and Mux Register, Unregister, Serve
+  - path: internal/gaterun/command.go
+    lines: 14-75
+    holds: gaterun's Command, Guards and Outcome types
+  - path: internal/gaterun/stops.go
+    lines: 12-50
+    holds: Stops and its guard-stop helpers
