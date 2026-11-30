@@ -442,6 +442,22 @@
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-a254eebef302d2c7c.jsonl"
       ]
     },
+    "11": {
+      "slug": "reconcile-verdicts",
+      "cards": [
+        "11-reconcile-verdicts"
+      ],
+      "cardHashes": {
+        "11-reconcile-verdicts": "723346047ee95e2dcebaae2af66a068be1dd6be11372e7b8e4d9be9e184b213b"
+      },
+      "startSha": "3ad719ac9336c4035f7ad6f3b35d6b5dfead86d8",
+      "kind": "fork",
+      "spawnedAt": "2026-11-30T10:21:24Z",
+      "sessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
+    },
     "3": {
       "slug": "run-record-seams",
       "cards": [
@@ -662,7 +678,7 @@
       ]
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 11,
   "masterStrand": "ab1201ec9ff6d7ba1b5e2ad932e97cd8",
   "masterSessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
   "masterEngine": "claude",
