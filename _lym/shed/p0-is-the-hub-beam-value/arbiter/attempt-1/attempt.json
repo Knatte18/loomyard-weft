@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-30T13:42:14.435496214+01:00",
+  "deadline": "2026-11-30T14:12:14.435496214+01:00",
+  "strand_guid": "96f8a15b69a513b0e344a6b2945858fe",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/p0-is-the-hub-beam-value/_lym/shed/p0-is-the-hub-beam-value/drive-reports/drive-envelope-20261130-134214-0ae0.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/p0-is-the-hub-beam-value/_lym/shed/p0-is-the-hub-beam-value/drive-reports/drive-report-20261130-134214-909c.md",
+  "snapshot": {
+    "head": "db4330fa266f246012035054135580fa3d984036",
+    "branch": "p0-is-the-hub-beam-value",
+    "dirty": {}
+  }
+}
