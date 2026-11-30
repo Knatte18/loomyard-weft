@@ -1,6 +1,6 @@
 # The fixer-fixed, fixer-spent and fix-review-rejected scenarios, recorded and replayed in landingshed
 
-`llmrec-landing-scenarios` · Task · enhancement, testkit, landing
+`llmrec-landing-scenarios` · Task · enhancement, testkit, landing · draft
 
 Decision record: [Sketch](decision-llmrec-landing-scenarios.md)
 
