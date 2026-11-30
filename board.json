@@ -1164,7 +1164,7 @@
       "isolated": false,
       "brief": "",
       "body": "# Part 1: batch estimates under the budget, peaks above it\n\n## Seen\n\n`docs/research/weaver-tuning-bench.md` (`83db39c3c`): three of the bench run's four batches peaked above the profile's 200k context budget,\nalthough every batch's estimate was under it.\n\n## Idea\n\nFind what the batch estimate leaves out, such as the master's carried context, the files the implementer reads or the gate output it takes in,\nand calibrate the estimate against the bench's measured peaks.\n\n# Part 2: a batch gate red on an unrelated failure leaves no record\n\nImported from [issue #314](https://github.com/Knatte18/loomyard/issues/314).\n\n## What happened\n\nA webster batch fork ran its batch gate once, got exit 1 on a tier0 failure it judged unrelated to its cards, and did not rerun it.\nThe batch report read `status: OK` and the batch was recorded `done`.\nThe run summary says all execution batches recorded `done` and carries nothing about the red gate; the fact survived only in the Webster master's friction note.\n\n## Why it is abnormal\n\nThe batch prompt allows `OK` when a batch gate step fails only on failures the cards did not cause, and leaves them to the `webster` gate.\nThe recorded outcome then cannot be told apart from a batch whose gate passed.\nA misjudged or intermittent failure that the `webster` gate does not reproduce leaves no trace in the run's records.\n\n## What to do\n\nHave the batch report carry the batch gate's result, naming each failure judged unrelated, and show it in the batch digest and run summary.\n\nProvenance: task slug `fabric-core-merge-landing`, note `webster-master.md`.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-11-30T08:15:05Z",
       "revised": "2026-11-30T08:31:14Z",
       "released": "2026-11-30T08:31:30Z",
@@ -1377,6 +1377,25 @@
       "body": "The trial of the gate farm on Septim, which only the operator can start (D21 of the farm's design).\n\nIt measures:\n\n- The pairing from a fresh base distro, including that `sha256sum` is present in it.\n- The start probes on a Septim set up as D19 says.\n- Two concurrent runs, with their peak memory beside a full RAM root.\n- A night idle and a wake from sleep.\n- Verdict parity with Neve on one tree.\n- A listing of what changed on WSL2's disk across a run.\n- Whether `/mnt/wslg` is still mounted once `guiApplications=false` is set.\n- A comparison of a real `apt-get update` and install run as root, a held-lock answer included, with their recordings.\n",
       "created": "2026-11-30T10:18:06Z",
       "revised": "2026-11-30T10:18:06Z"
+    },
+    {
+      "id": 1955,
+      "handle": "B3",
+      "slug": "landing-commit-reset-off-main",
+      "title": "A landing commit was reset off main 18 s after it was made",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "fabric",
+        "batten"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-11-30)\n\nRun `webster-batch-budget-gate-record` landed `05c5135c2` on the prime's `main` at 12:28:37 (+01:00), on top of `7efadd1be`.\nAt 12:28:55 the prime's reflog shows `reset: moving to 7efadd1be`, which removed it.\nFabric then mailed the orch that the push of `main` failed (held_back) because the landing commit was removed from the parent, while the run went on to Friction-Reflect as if it had landed.\nOther runs were at Finalize then (`tmuxrec-leftover-reedcli-procs`, `darn-asks-parent-deferred-428132`); which process ran the reset is not established.\nThe orch restored it by hand: `git merge --ff-only 05c5135c2` in the prime and `git push origin main`.\n\n## Idea\n\nFind which landing or reconcile step resets the parent branch while another run's landing commit sits on it unpushed, and make it keep commits it did not make.\nUntil then a run can report landed while its commit is gone from `main`.\n",
+      "created": "2026-11-30T11:29:37Z",
+      "revised": "2026-11-30T11:29:37Z"
     }
   ],
   "prime_owner": "neve",
