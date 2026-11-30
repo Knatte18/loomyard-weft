@@ -1,43 +1,47 @@
-# Dobby gives a run its next pass as soon as a pass moves it on
+# Dobby gives a run its next pass as soon as one moves it on
 
-A batten pass ends after each row.
-The dobby's planner ignores the pass's own status writes, and a pass exit is no file event,
-so the loop in `internal/dobbyengine/loop.go` slept until its probe timer before giving the run another pass.
-With `notice_probe_s` at its 30 s default, a run sat idle for the rest of that cycle at every pass boundary:
-one run spent about 55 s of its 1m38s from start to Run-Shed in gaps of 10 to 23 s between rows.
+A batten pass ends after a row, and nothing woke dobby's loop when it did.
+A pass exit is no file event, and `planPass` ignores the status writes the pass itself made,
+so the next pass waited for the probe timer.
+A run could therefore sit idle for up to `notice_probe_s` (30 s by default) between two rows.
 
-## What changes
-
-- The loop's wait wakes on the exit of a pass the dobby spawned, as it does on a watch event,
-  under the same one-second floor.
-  The wait selects over the exit channels of the passes in flight and keeps a received exit in its flight,
-  so the tick it wakes reads that exit; no goroutine is added per pass.
-- That tick gives the run its next pass when the exited pass moved the run on:
-  it exited 0 and the run's producer or history length differs from when the pass was spawned.
-  A refused continue pass also counts, so its owed full pass starts at once.
-- The probe timer stays the fallback for changes the dobby did not cause.
+The loop now also wakes when a pass dobby spawned exits, as it does on a watch event,
+and that tick starts the next pass if the run is due one.
+The probe timer remains the fallback for changes dobby did not cause.
 
 ## Design decisions
 
-- A pass that yielded where the run stood starts no new pass.
-  A run waiting at a row yields on every pass with exit 0,
-  so giving a pass on every exit would spawn one about every second for the whole wait.
-  Comparing the run's producer and history length with their values at spawn time tells a row that finished from a yield.
-- A failed pass still waits for the probe tick before its retry,
-  so a pass that keeps failing is not respawned every second.
-- The exit is received inside the loop's own wait rather than by a forwarding goroutine.
-  A forwarder would hand the exit on asynchronously,
-  so a tick could miss an exit already delivered and tests that drive ticks directly would turn nondeterministic.
+- **Only some exits give a pass.**
+  The exit counts when the pass exited 0 and the run's producer or history length differs from what it was at spawn,
+  or when the pass refused to continue the run.
+  A pass that yielded where the run stood gives none, so a run waiting at a row is not passed on every wake.
+  A failed pass gives none either, even if it moved the run.
+  The exit does not override the other conditions in `planPass`.
+- **First passes and resumes of parked runs count too.**
+  A resume is compared with the run as it was when resumed.
+  A first pass has no earlier run to compare with, so it is compared with an empty producer and a zero history length.
+- **Wakes keep the one-second floor.**
+  An exit that arrives sooner waits out the rest of the second.
+  Unlike a watch event received meanwhile, it is not dropped.
+  An exit also resets the idle backoff of the timer, as an event does.
+- **An exit read is kept until it is planned**, so a tick that fails in between leaves it for the next one.
+- **The wait uses `reflect.Select`**, because the set of exit channels in flight varies from tick to tick.
 
-## Tests
+`TestRun_PassExitWakesTheLoop` runs the loop with a probe timer that never fires,
+so the next pass can only come from the exit.
+`TestDrivePasses_PauseLiftResumesTheHandBack` now expects a continue pass on the tick that reads the exit of the lift's
+full pass, and another on the following probe tick.
+`pattern/PATTERN-daemon-wakeups.md` and the package doc describe the new wake.
 
-- `TestRun_PassExitWakesTheLoop` runs the loop with a probe timer that never fires.
-  A pass that moves the run on gives three passes over three ticks, none of them a probe tick.
-  A pass that yields where the run stood wakes one tick and starts no further pass.
-- `TestPlanPass` gains rows for the new trigger: a continue pass at Run-Shed, a full pass at another producer,
-  and none for every verdict that does not act or a cancel under way.
+## To check by hand
 
-The package doc of `internal/dobbyengine` and the dobby entry of `pattern/PATTERN-daemon-wakeups.md` now name the pass-exit wake.
+- No real run was timed with this change, so check the gaps between the rows in `lym batten status`.
+- Test coverage of the exit-code arms of the condition that sets `passTrigger.Advanced`, in `triggerFor`
+  (`internal/dobbyengine/passes.go`).
+  `TestRun_PassExitWakesTheLoop` has cases for a refused continue, exit 0 with and without movement, and a failed pass;
+  check that they pin each arm.
+- The `Root-Cause:` commit trailer of this bug fix, in the branch's commit messages.
+  Check that it names the defect the diff removes: no wake on the exit of a pass dobby spawned.
 
 ## Merge danger
 
