@@ -462,9 +462,25 @@
       "bracketTranscripts": [
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-farm-core-connect/36d8db4c-4429-4f08-b4b7-dac9efa6ff34/subagents/agent-a36dea5b0b915babf.jsonl"
       ]
+    },
+    "5": {
+      "slug": "gaterun-guards",
+      "cards": [
+        "05-gaterun-guards"
+      ],
+      "cardHashes": {
+        "05-gaterun-guards": "a414d1095956c3002d01ed9c63afda20a7d6bc7caef78d63454aab29930f232c"
+      },
+      "startSha": "d34a7741e10670135d37a8a52e47441c3d300547",
+      "kind": "fork",
+      "spawnedAt": "2026-11-30T09:19:28Z",
+      "sessionId": "36d8db4c-4429-4f08-b4b7-dac9efa6ff34",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 5,
   "masterStrand": "f035dc5ea590bd00b44af3ea39575468",
   "masterSessionId": "36d8db4c-4429-4f08-b4b7-dac9efa6ff34",
   "masterEngine": "claude",
