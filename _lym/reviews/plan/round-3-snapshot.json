@@ -33,5 +33,6 @@
       "title": "Workspace file assertions live in ideengine tests",
       "digest": "428bff8bd5344bd0234890e67b01ed89a39298b0b62c721765c3bb239f6a5fd9"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
