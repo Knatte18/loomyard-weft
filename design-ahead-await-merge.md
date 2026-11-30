@@ -1,6 +1,6 @@
 # Ahead-Await and the DependencyAwait engine: park on a pending dependency, then merge the parent and set the aligned tip
 
-`ahead-await-merge` · Task · feature, loom, shed, landing, drift, batten, report · landing · Finalize
+`ahead-await-merge` · Task · feature, loom, shed, landing, drift, batten, report · running · Friction-Reflect
 
 Decision record: [Sketch](decision-ahead-await-merge.md)
 
