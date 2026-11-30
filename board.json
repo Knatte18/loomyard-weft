@@ -1275,6 +1275,44 @@
       "revised": "2026-11-30T07:42:36Z",
       "released": "2026-11-30T07:42:36Z",
       "profile": "solid"
+    },
+    {
+      "id": 1933,
+      "handle": "B1",
+      "slug": "waiting-on-nothing-cause",
+      "title": "Trace why a running run shows waiting on nothing while nothing happens",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "cli"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe operator saw runs, such as T11 at Finalize on 2026-11-30, show \"waiting on nothing\" while nothing visibly happened, and often.\n`checklist-waiting-on-nothing` (`cb55e0aa3`) reworded the fallback lines of `checklistWaitLine` in `internal/loomcli/checklist.go`,\nbut its landing says the cause of the observed case was not traced and the case is not shown fixed.\nIts record asked for the line to show what `lym loom status` shows under `waiting`.\n\n## Idea\n\nTrace which state leaves `waitNote` empty for a running run that is waiting, such as a Finalize waiting on the parent lock or a gate slot,\nand make the checklist line name that wait, from the same source `lym loom status` reads.\n",
+      "created": "2026-11-30T08:15:04Z",
+      "revised": "2026-11-30T08:15:04Z"
+    },
+    {
+      "id": 1934,
+      "handle": "B3",
+      "slug": "weaver-batch-budget-overrun",
+      "title": "Weaver batches peak above the context budget their estimates stay under",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "weaver",
+        "webster"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`docs/research/weaver-tuning-bench.md` (`83db39c3c`): three of the bench run's four batches peaked above the profile's 200k context budget,\nalthough every batch's estimate was under it.\n\n## Idea\n\nFind what the batch estimate leaves out, such as the master's carried context, the files the implementer reads or the gate output it takes in,\nand calibrate the estimate against the bench's measured peaks.\n",
+      "created": "2026-11-30T08:15:05Z",
+      "revised": "2026-11-30T08:15:05Z"
     }
   ],
   "prime_owner": "neve",
