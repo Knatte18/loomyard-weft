@@ -1,6 +1,6 @@
 # KDE desktops: beams keep their desktop across restarts, runs land on the run desktop, and it retiles itself
 
-`kde-desktop-placement` · Task · bug, enhancement, desktop, termwindow · running · Friction-Reflect
+`kde-desktop-placement` · Task · bug, enhancement, desktop, termwindow · done
 
 ## Seen (operator, 2026-11-30)
 
