@@ -1,6 +1,6 @@
 # P1 Cut gate, test and verify time
 
-Rendered 2026-11-30 20:09 UTC; every age below is as of then.
+Rendered 2026-11-30 20:10 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-time-down`](design-gate-time-down.md) · Age 2h · Owner `neve`
@@ -38,6 +38,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T28<br>T8 |  | 1d<br>2h | gate, fabric, loom |
+
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `draft` **Cut internal/loomcli tests serial tail in tier2** | [`split-loomcli-tests`](design-split-loomcli-tests.md) | darn · light |  |  | 0m<br>0m | gate, loom |
 
 ## Bugs (1)
 
