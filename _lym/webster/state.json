@@ -466,9 +466,25 @@
       "bracketTranscripts": [
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-a489a9dd559364f1a.jsonl"
       ]
+    },
+    "2": {
+      "slug": "workspace-builder-seam",
+      "cards": [
+        "02-workspace-builder-seam"
+      ],
+      "cardHashes": {
+        "02-workspace-builder-seam": "31bbbc37036a9dd5c432a5d3c8c8e2614cda01c1f09530c6c1ead50ca3c52138"
+      },
+      "startSha": "ea6119320154214e077df5c046771ee9ec5205aa",
+      "kind": "fork",
+      "spawnedAt": "2026-11-30T17:32:11Z",
+      "sessionId": "03ed7106-b1ff-4379-8d9a-4d6ad1bed7de",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 2,
   "masterStrand": "d9c4e5965dfaa8525c5f5f5cde8429ae",
   "masterSessionId": "03ed7106-b1ff-4379-8d9a-4d6ad1bed7de",
   "masterEngine": "claude",
