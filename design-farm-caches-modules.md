@@ -1,6 +1,6 @@
 # The farm's build and module caches stay in RAM under one bound, and the caller sends the modules a run needs
 
-`farm-caches-modules` · Task · feature, gate · draft
+`farm-caches-modules` · Task · feature, gate
 
 Decision record: [Sketch](decision-farm-caches-modules.md)
 

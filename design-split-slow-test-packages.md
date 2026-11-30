@@ -1,6 +1,6 @@
 # Gate wall time is one package long: split fabricengine and loomcli tests
 
-`split-slow-test-packages` · Note · enhancement, gate, fabric, loom
+`split-slow-test-packages` · Task · enhancement, gate, fabric, loom
 
 Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md)
 

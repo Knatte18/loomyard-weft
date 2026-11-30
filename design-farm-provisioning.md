@@ -1,6 +1,6 @@
 # The caller provisions the farm: its Go distribution and the OS packages a tier run needs
 
-`farm-provisioning` · Task · feature, gate · draft
+`farm-provisioning` · Task · feature, gate
 
 Decision record: [Sketch](decision-farm-provisioning.md)
 
