@@ -978,7 +978,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nUnder `beam.autonomy: full`, work still waits for the operator.\n\n- Runs stall without the orch or parent being told.\n  On 2026-11-30 two Code-Bouncer escalations waited on arbiters that never started, and the operator found them stuck before the orch did.\n  Each arbiter attempt directory held only `attempt.json`, with an empty `strand_guid` and no `prompt.md`, envelope or verdict:\n  `hub-wide-max-runs` attempt-2 and `landing-batch-gather-window` attempt-1.\n  An arbiter spawned minutes later for `burler-fixer-stencil-fixes` did run.\n  The cause of the failed spawn is not traced (GitHub issue #319).\n- A darn writer at `ahead-await-merge` sat idle 30 minutes, which dobby reported only as an idle notice.\n- Runs file findings as GitHub issues on the hub repository, and runs and agents file notes on the board, such as bugs.\n  Nobody takes either in unless the operator acts; the orch runs intake only when the operator asks (operator, 2026-11-28).\n\n## Operator decisions\n\n- 2026-11-28: autonomy comes in levels of scope.\n  The first level acts only on tasks already released: it settles their stops and lands them.\n  The next level also picks up notes and incoming issues, decides what to do with each, and may turn them into tasks and start them.\n  Turning a note or issue into a task is the risky step, since autonomy could start large work the operator would not approve;\n  raddle splits are the example, as their first draft is regularly reshaped by the operator.\n- 2026-11-30: `beam.autonomy: full` is to mean full autonomy.\n  Nothing may stall silently; incoming bugs are triaged and fixed automatically, and board intake runs automatically.\n- 2026-11-30: the mechanism is a periodic dobby check in lym code, not an orch procedure.\n  When something needs an orch, dobby sends a creel message to the orch or orchs it concerns; the orch's part is acting on that message.\n- 2026-11-30: dobby, not the orch, runs intake.\n  Dobby checks for open issues itself at no model cost and, when there are any, spawns its own intake agent, so the orch never runs intake.\n\n## Idea\n\nOne periodic dobby check under `full`, with three parts.\n\n### Stuck runs\n\nAlready on main from `eba83180a` (\"Dobby posts severe halts to Slack and chases unsettled stalls\"): a chase of `settle: orch` halts, dead drivers past the respawn cap and unanswered creel questions.\nBuild on it, and add only the stalls below that it does not cover.\n\nSweep every run in flight and mail the run's parent orch for each stall with no settling action under way:\n\n- a halt or `awaiting` state with no arbiter, fork or agent working on it within a short bound;\n- an arbiter attempt whose strand has not started within a few minutes of `spawned_at`, or whose deadline passed;\n  the mail says the arbiter is missing and the halt is the parent's to settle, instead of leaving it to the attempt's deadline;\n- a run whose agents are idle and whose state records no wait;\n- a gate or verify past its budget;\n- a run whose status has not changed for longer than its row's usual time.\n\nEach mail names the run, what is stuck, since when, and the action the orch can take.\n\n### Arbiter spawn failure\n\nTrace and fix why the arbiter did not spawn (issue #319).\n\n### Intake and triage\n\n- Check the hub repository for open issues, as `lym board intake list` does.\n- When the list is non-empty, spawn an intake agent bound to the intake rules the orch role gives its intake fork today\n  (note, fold, close as noise or as already fixed).\n- When that agent ends, mail the orch one line naming the notes it filed and the issues it closed.\n- Find new bug notes on the board and mail the orch to triage them:\n  bundle them by package, chain them against running and waiting tasks, and start them as darn light.\n- Report what was started.\n\n## Open\n\n- What the check never starts on its own; likely raddle splits, projects, features, and darn solid or wide.\n- How the scope levels combine with `beam.autonomy`'s levels `true` and `full`; the 2026-11-30 decisions tie the second level to `full`.\n  Under both, the orch role (`contracts/orchrole/role-autonomy.md`) has the orch file no task beyond a merge task;\n  the role must change so that under `full` the orch files and starts bug tasks on dobby's message.\n- The check's period and bounds, and how it shares a home with the stop settling project `self-healing-autonomy` builds.\n",
-      "status": "running · Raddle-Write",
+      "status": "done",
       "created": "2026-11-27T21:40:50Z",
       "revised": "2026-11-30T16:31:17Z",
       "released": "2026-11-30T16:31:17Z",
@@ -1247,13 +1247,13 @@
       ],
       "issues": [],
       "depends_on": [
-        "full-autonomy-dobby-check"
+        "chase-precedence-ladder"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`full-autonomy-dobby-check` set out to make dobby take in the hub's GitHub issues and triage new bug notes on its own under `beam.autonomy: full`.\nIts Discussion spent three rounds and kept finding new defects on one path:\noutsider issue text reaching a note that triage reads as trusted, then a started task or an unattended board write\n(review finding `d13-provenance-rebuilt-from-issue-numbers`).\nThe operator took automatic intake and all automatic bug triage, notes filed by runs included, out of that task on 2026-11-30,\nto be designed later in this note.\nUntil then, intake runs only on the operator's word.\n\nA draft design is in D10 to D16 of that task's decision record,\nas it stood before the record commit titled \"Drop automatic intake and triage (D10-D16)\".\n\n## Idea\n\nUnder `full`, dobby checks for open issues at no model cost and spawns an intake agent when there are any;\nnew bug notes are bundled by package, chained against running and waiting tasks, and started as darn light.\n\nThe design must settle first:\n\n- How provenance survives from an issue to a note, so triage can tell outsider text from text the hub wrote.\n- What outsider text may cause on its own: likely a note at most, never a started task without a trusted step between.\n- What the check never starts on its own, such as raddle splits, projects, features, and darn solid or wide.\n",
       "created": "2026-11-30T16:00:03Z",
-      "revised": "2026-11-30T16:40:36Z",
+      "revised": "2026-11-30T16:41:51Z",
       "project": "self-healing-autonomy"
     },
     {
@@ -1295,6 +1295,121 @@
       "body": "## Seen\n\nTapestry is motif followed by jacquard, but its config is not split that way (operator, 2026-11-30):\n\n- `tapestry.yaml` (`internal/loomengine/tapestry.yaml`) holds `plan`, `plan_ahead`, `implementer` and `parts`.\n  Every one of them governs a row after Discussion, so all of it is jacquard's config,\n  and a jacquard run reads its implementer from `tapestry.implementer`.\n- Discussion's settings, motif's part, live in `loom.yaml` under `discussion:` (`internal/loomengine/template.yaml`).\n\n## Idea\n\nConfig follows the recipes:\n\n- `tapestry.yaml` becomes `jacquard.yaml`, with its keys unchanged under the new module name.\n- `loom.discussion` becomes `motif` config.\n- Tapestry gets no config of its own: it runs motif's settings, then jacquard's.\n\nThe hub value set on 2026-11-30, `implementer: weaver` in the prime's `tapestry.yaml`, moves with it.\nA hub that still holds the old file or keys is migrated, or refused with a way forward naming the new ones.\n\nThe change is a mechanical rename with nothing else in it.\nThe operator decided on 2026-11-30 that it does not run alone, since the queue is long:\nit runs beside other runs, chained only against tasks that change the same config files or keys.\n",
       "created": "2026-11-30T16:32:15Z",
       "revised": "2026-11-30T16:34:31Z"
+    },
+    {
+      "id": 1970,
+      "handle": "T2",
+      "slug": "arbiter-render-first",
+      "title": "Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "arbiter",
+        "shed"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-dobby-check`.\n\nTakes: Main as it stands; no other part and no running task changes internal/shedarbiter or internal/sheddriver.\nDelivers: D2 whole: shedarbiter.Call's settleFresh (internal/shedarbiter/call.go) and sheddriver.TacklerCall's settleFresh (internal/sheddriver/tackler.go) render the prompt before the attempt record, then attempt record, prompt file, spawn and strand as today, so a render failure writes no attempt and spends no spawn. D3 whole: the drive's arbiter and tackler judge errors (internal/sheddriver/drive.go) that wrap stencilstore.NewerBoardCopyError retrack the stop with stopclass.ClassStaleBuild and hand over through the existing handOver; the drive hands back as today when the HandOver seam is unwired (batten's driver), the on-disk build is unreadable or is the running build, or handedOver finds a hand-over at the same stop key under the on-disk build's label; every other judge error hands back. The tier0 tests the D2 and D3 criteria name.\nExports: No new symbol: the render-first call order and the driver's hand-over on a newer stencil board copy, whose hand-backs and stamped hand-overs chase-arbiter-unsettled-halt reads.\n\nThe part changes these packages:\n\n- internal/shedarbiter (about 50 changed lines)\n- internal/sheddriver (about 250 changed lines)\n",
+      "status": "draft",
+      "created": "2026-11-30T16:41:51Z",
+      "revised": "2026-11-30T16:41:51Z",
+      "profile": "light",
+      "project": "self-healing-autonomy",
+      "discussed": true,
+      "record_body_sha256": "3d43980dbe5850df1128ac7082a7941a518a80c400b3db0ccfd32f4ea9b3ad68"
+    },
+    {
+      "id": 1971,
+      "handle": "T3",
+      "slug": "chase-arbiter-unsettled-halt",
+      "title": "The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "dobby",
+        "shuttle",
+        "batten"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "arbiter-render-first",
+        "dobby-parked-runs",
+        "plan-ahead-start"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-dobby-check`.\n\nTakes: arbiter-render-first's render-first attempt order and newer-copy hand-over, whose stamped hand-overs and fallback hand-backs D5 tells apart; dobby-parked-runs' and plan-ahead-start's internal/dobbyengine, internal/beamcli and internal/battencli.\nDelivers: D4 whole and D5's stall, batten read and severe-post widening: a shuttle lookup of a run's live strands by run and role (filtering the live reed strand names parsed through agentname for loomengine.ArbiterRole), wired as a dobby seam in internal/beamcli/dobbydeps.go; an arbiter attempt reader (envelope, strand_guid, deadline) for the pair's and the batten run's own arbiter directory; the arbiter stall opening after driverStartGrace of awake time and chased at once; the unsettled-halt stall for an unstamped halt chased after beam.halt_chase_min; the chase and severe post reading runs whose batten status is blocked, failed or awaiting from the prime's stop record and driver lock, as childHalt in internal/battencli/dobbynotice.go reads the pair's. Of D1 it builds the two kinds' stall records in the dobby state record under true and full; of D9 it builds the two kinds' chase line with the first action bullet's text, their awake-time intervals and their severe post under full one beam.halt_chase_min interval after the chase. D5's declared-wait readers are chase-idle-gate-overrun's, since only D6 and D8 honour them. The tier0 tests the D4 and D5 criteria name.\nExports: The shuttle live-strand lookup by run and role, the arbiter attempt reader and the batten-run halt view the later chase parts read.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 600 changed lines)\n- internal/beamcli (about 170 changed lines)\n- internal/battencli (about 170 changed lines)\n- internal/shuttleengine (about 110 changed lines)\n",
+      "status": "draft",
+      "created": "2026-11-30T16:41:51Z",
+      "revised": "2026-11-30T16:41:51Z",
+      "profile": "light",
+      "project": "self-healing-autonomy",
+      "discussed": true,
+      "record_body_sha256": "152583cab6c63ee035ebdc0895d6fbe3c64e2c489eaa72e8de160c6f58375edd"
+    },
+    {
+      "id": 1972,
+      "handle": "T4",
+      "slug": "chase-idle-gate-overrun",
+      "title": "The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "dobby",
+        "batten"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "chase-arbiter-unsettled-halt",
+        "darn-gate-time-cut",
+        "dependency-await-realign",
+        "dobby-parked-runs",
+        "plan-ahead-start"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-dobby-check`.\n\nTakes: chase-arbiter-unsettled-halt's new kinds, run view and stall records; darn-gate-time-cut's verify marker (internal/verifytree/marker.go, Started) and gate slots; dependency-await-realign's plan-ahead parked mark (internal/loomshed/dependencyawait.go).\nDelivers: D5's declared-wait readers, as D6 and D8 honour them: a wait-reminder row while running there, Beam-Await while running, the raddle split approval in interactive mode (proposed_session equal to session, no approval record), the plan-ahead record's parked mark while running, and runfsm's Parked state. D6 whole: the idle notice's condition opening a stall after the quiet window, chased beam.halt_chase_min of awake time later, a zero quiet window sending none, the notice unchanged. D7 whole: the gate-hold stall past the gate-hold factor times the largest tier timeout and the running verify marker's stall past beam.gate_hold_min of awake time, chased on the tick they open, the tick running the chase before the gate-hold notice, and the chase replacing the notice for autonomy true or full unless held by a pause or its send fails. D8 whole: the row-overrun bound from reportengine.ComputeTiming's TimingReport.Phases over a 30-day window through a seam wired in internal/beamcli, since internal/dobbyengine's seam allowlist keeps reportengine out, with the medians and their time in the state record, the named constants, the 60-minute floor and the 180-minute fallback. Of D1 it builds the three kinds' stall records under true and full; of D9 it builds their chase lines with the action bullets' text, their awake-time intervals and D7's severe post under full one beam.halt_chase_min interval after its chase, D6 and D8 never posted. The tier0 tests the D6, D7 and D8 criteria name.\nExports: The dobby's timing-medians seam and the declared-wait reading every chase kind can call.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 780 changed lines)\n- internal/beamcli (about 170 changed lines)\n- internal/battencli (about 50 changed lines)\n",
+      "status": "draft",
+      "created": "2026-11-30T16:41:51Z",
+      "revised": "2026-11-30T16:41:51Z",
+      "profile": "light",
+      "project": "self-healing-autonomy",
+      "discussed": true,
+      "record_body_sha256": "8b37651928aae039ccb0210ab2e07c5b9be4fde6fd75faf8ae0de675c240a76c"
+    },
+    {
+      "id": 1973,
+      "handle": "T5",
+      "slug": "chase-precedence-ladder",
+      "title": "The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "dobby",
+        "orch"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "chase-idle-gate-overrun",
+        "dobby-parked-runs",
+        "plan-ahead-start"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `full-autonomy-dobby-check`.\n\nTakes: Every new stall kind from chase-arbiter-unsettled-halt (D4, D5) and chase-idle-gate-overrun (D6, D7, D8), with their stall records, chase lines, awake-time intervals and severe posts.\nDelivers: D1's remaining steps: every new kind running on the dobby's probe tick under true and full and, across a dobby restart, never repeating a chase or a severe post. D9's remaining steps: each chase line naming the run, what is stuck, since when and its kind's action; the severe kinds (the three existing kinds, D4, D5, D7) and the slow kinds (D6, D8); a chase of a severe kind at a stop key, or at a row for a running run, covering every later stall at that key while it stands, and a slow kind's chase covering only slow kinds; covered stalls chased on their own interval once the cover ends; a covering stall held by a pause covering nothing once the pause lifts, with each never-chased covered stall chased from the lift as liftStall treats an unchased stall; a chased stall leaving the severe memory when it ends; the three existing kinds kept on wall-clock intervals; contracts/orchrole/role-autonomy.md's Chases section naming each new kind with its action. The tier0 test the D1, D9 criterion names.\nExports: No new symbol: the severe memory's kind class and cover rules over every stall kind.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 470 changed lines)\n- contracts/orchrole (about 30 changed lines)\n",
+      "status": "draft",
+      "created": "2026-11-30T16:41:51Z",
+      "revised": "2026-11-30T16:41:51Z",
+      "profile": "solid",
+      "project": "self-healing-autonomy",
+      "discussed": true,
+      "record_body_sha256": "80839ac5d106a25693c060d871ab4fe0356fa04872d9ee2f9028021aa7d78c38"
     }
   ],
   "prime_owner": "neve",

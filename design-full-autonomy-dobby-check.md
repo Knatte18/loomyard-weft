@@ -1,6 +1,6 @@
 # Full autonomy: a periodic dobby check finds stuck runs, takes in issues and triages bugs
 
-`full-autonomy-dobby-check` · Task · sketch, dobby, board, orch, creel, arbiter, shed · running · Raddle-Write
+`full-autonomy-dobby-check` · Task · sketch, dobby, board, orch, creel, arbiter, shed · done
 
 Decision record: [Sketch](decision-full-autonomy-dobby-check.md)
 

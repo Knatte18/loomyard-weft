@@ -2,7 +2,7 @@
 
 `intake-under-full-autonomy` · Note · feature, dobby, board, orch
 
-Depends on: [`full-autonomy-dobby-check`](design-full-autonomy-dobby-check.md)
+Depends on: [`chase-precedence-ladder`](design-chase-precedence-ladder.md)
 
 ## Seen
 
