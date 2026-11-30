@@ -15,7 +15,7 @@ tiers:
         command: go vet {targets} && go test -json {test_targets} {args}
         all_targets: ./...
         env:
-            GOFLAGS: "-trimpath -p={parallel} -timeout=20m"
+            GOFLAGS: -trimpath -p={parallel} -timeout=20m -parallel=12
             LYM_TEST_TIER: "1"
             GOMAXPROCS: "4"
         counter: go-json
