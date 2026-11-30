@@ -175,7 +175,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Run watch flags an arbiter that never started** | [`arbiter-spawn-watch`](design-arbiter-spawn-watch.md) | 32m<br>32m | arbiter, dobby, shed |
-| B2 |  | **Closed-scope review brief names the bug-entry decision exception** | [`closed-scope-brief-bug-entries`](design-closed-scope-brief-bug-entries.md) | 23m<br>23m | shed, stencil |
+| B2 |  | **Closed-scope review brief names the bug-entry decision exception** | [`closed-scope-brief-bug-entries`](design-closed-scope-brief-bug-entries.md) | 24m<br>24m | shed, stencil |
 | B3 |  | **Dobby sweeps for stuck runs and mails the orch** | [`dobby-stuck-run-sweep`](design-dobby-stuck-run-sweep.md) | 3m<br>3m | dobby, creel |
 
 ### Enhancements (4)
