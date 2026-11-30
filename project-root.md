@@ -32,6 +32,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | R1 |  | **Bench the Weaver tuning: start context, re-read tokens and test time per batch** | [`weaver-tuning-bench`](design-weaver-tuning-bench.md) | 17h<br>16h | weaver |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) | 12d<br>12d | shuttle |
 
+## Bugs (1)
+
+| # | Prio | Note | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| B1 |  | **README Queue cell repeats After for a waiting task; it should hold only a start number** | [`readme-queue-number-only`](design-readme-queue-number-only.md) | 0m<br>0m | board |
+
 ## Enhancements (5)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
