@@ -1,6 +1,6 @@
 # Dobby sits idle up to 30 s between every two passes of a run
 
-`dobby-idle-between-passes` · Task · enhancement, dobby
+`dobby-idle-between-passes` · Task · enhancement, dobby · starting · Worktree-Create
 
 Depends on: [`run-watch-no-landed-line`](design-run-watch-no-landed-line.md)
 
