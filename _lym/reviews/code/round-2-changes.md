@@ -1,0 +1,10 @@
+internal/gatecli/cli.go
+internal/gatecli/doc.go
+internal/gatecli/run.go
+internal/gatecli/test_integration_test.go
+internal/gatecli/tierrun.go
+internal/gateslot/doc.go
+internal/gateslot/pool.go
+internal/gateslot/pool_test.go
+internal/gateslot/template.yaml
+internal/gateslot/tiers.go
