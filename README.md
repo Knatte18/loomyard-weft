@@ -139,7 +139,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **P0 holds the hub value of beam settings, no separate hub default** | [`p0-is-the-hub-beam-value`](design-p0-is-the-hub-beam-value.md) | darn · solid | Code-Burler-Fix | neve | 2h<br>1h | config, reconcile, board |
-| T6 | **Why darn runs take longer week by week** | [`darn-slowdown-study`](design-darn-slowdown-study.md) | darn · docs | Drift-Recheck | neve | 23m<br>23m | darn, gate |
+| T6 | **Why darn runs take longer week by week** | [`darn-slowdown-study`](design-darn-slowdown-study.md) | darn · docs | landing · Finalize | neve | 23m<br>23m | darn, gate |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 5h<br>4h |  |
 
 ### Ready (3)
@@ -165,7 +165,7 @@ Owner `neve`
 | B2 |  | **Closed-scope review brief names the bug-entry decision exception** | [`closed-scope-brief-bug-entries`](design-closed-scope-brief-bug-entries.md) |  | 2h<br>2h | shed, stencil |
 | B3 |  | **A landing commit was reset off main 18 s after it was made** | [`landing-commit-reset-off-main`](design-landing-commit-reset-off-main.md) |  | 1h<br>1h | fabric, batten |
 | B4 |  | **Hard-cap budget escalation asks the orch to accept, but accept is refused under full autonomy** | [`hardcap-accept-refused-full`](design-hardcap-accept-refused-full.md) |  | 11m<br>11m | loom |
-| B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | T18 | 2m<br>2m | loom |
+| B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | T18 | 3m<br>3m | loom |
 
 ### Enhancements (6)
 

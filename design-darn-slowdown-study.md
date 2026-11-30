@@ -1,6 +1,6 @@
 # Why darn runs take longer week by week
 
-`darn-slowdown-study` · Task · research, darn, gate · running · Drift-Recheck
+`darn-slowdown-study` · Task · research, darn, gate · landing · Finalize
 
 ## Seen (2026-11-30)
 
