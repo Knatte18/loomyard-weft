@@ -37,8 +37,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B8 |  | **Parked goto with an undecodable plan-ahead record names a way forward that fails** | [`parked-goto-undecodable-record`](design-parked-goto-undecodable-record.md) | 2h<br>2h | loom |
 | B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 2h<br>2h | config |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 1h<br>1h | shuttle, pattern |
-| B11 |  | **A parked run holds no hub slot, and its resume takes one under both caps** | [`parked-run-hub-slot`](design-parked-run-hub-slot.md) | 54m<br>54m | dobby, batten |
-| B12 |  | **A paused parked run can be resumed** | [`paused-parked-run-resume`](design-paused-parked-run-resume.md) | 54m<br>54m | dobby, tender |
+| B11 |  | **A parked run holds no hub slot, and its resume takes one under both caps** | [`parked-run-hub-slot`](design-parked-run-hub-slot.md) | 55m<br>55m | dobby, batten |
+| B12 |  | **A paused parked run can be resumed** | [`paused-parked-run-resume`](design-paused-parked-run-resume.md) | 55m<br>55m | dobby, tender |
 
 ## Enhancements (5)
 
@@ -54,4 +54,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 2d<br>14m | shed, weaver |
+| F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 2d<br>15m | shed, weaver |
