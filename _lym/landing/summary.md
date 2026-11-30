@@ -1,84 +1,60 @@
-# Park a run on a pending dependency, then merge the parent
+# loom: park on pending dependencies, then merge the parent
 
-Jacquard gains two rows, both on a new `DependencyAwait` engine:
-`Ahead-Await` right after `Ahead-Check`, and `Dependency-Await` between `Plan-Bouncer`'s Done and `Drift-Await`.
-They let a run that waits on, or plans ahead of, an unlanded dependency hold until the dependency lands,
-then take the landed code in before it goes on.
+A run with unlanded dependencies could get an Ahead-Check verdict, but no row acted on it.
+This adds two jacquard rows on one new `DependencyAwait` engine, which park the run and later bring the landed code into it:
 
-## What the rows do
+- `Ahead-Await`, between `Ahead-Check` and `Drift-Baseline`, acts on a `wait` verdict, before any plan is written.
+- `Dependency-Await`, between `Plan-Bouncer` and `Drift-Await`, acts on a run that planned ahead, once its plan is approved.
 
-- Each decides in its own call whether it has anything to do, so neither carries an entry gate.
-  - With no plan-ahead record, or a settled one, both are Done at once.
-  - `Dependency-Await` also clears the board entry's `ahead_of` when the record is settled.
-  - `Ahead-Await` acts on a `wait` verdict alone and is Done at once on `ahead`.
-  - `Dependency-Await` acts on any unsettled record.
-- While a dependency in the board entry's current `depends_on` is pending, the row yields.
-  Before its first such yield it writes a park mark naming the row into `_lym/loom/plan-ahead.json` and commits it,
-  unless the committed record already holds it.
-  A yield persists nothing of its own, so the committed mark is the fact that the run is parked.
-- Once none is pending, the row:
-  1. commits the mark's clear alone, so a later Stuck leaves a run with no park mark;
-  2. merges the parent;
-  3. commits the merged tip mark;
-  4. sets the merge record's aligned tip to the merged tip;
-  5. clears `ahead_of`;
-  6. marks the record merged and settled, and is Done.
+While a dependency in the board entry's current `depends_on` is pending, the row yields.
+Once none is, it merges the parent's upstream tip into the code branch, writes the merge record,
+sets its aligned tip to the merged tip, clears `ahead_of` and marks the plan-ahead record merged and settled.
 
-  A re-entry skips each step whose mark the record holds.
-- `Plan-Bouncer`'s `on_done` is now `Dependency-Await`, which declares `on_reroute: Plan-Burler-Review`.
-
-## The merge step
-
-`landingshed.MergeParent` is Parent-Align's merge step alone, for a task holding no work of its own.
-It runs neither the landing gate nor the merge fixer.
-It fetches and takes the parent's upstream tip, never an owed local tip, so it moves no local parent ref.
-A task head that is not an ancestor of that tip is refused, naming the commits by kind, each with its own way forward:
-
-- commits the local parent lacks are the task branch's own: move them to another branch;
-- an owed landing the task forked from, with a failed push record: that record's way forward;
-- any other commit the local parent holds and its upstream lacks: push it or move it off the parent.
-
-Otherwise the head fast-forwards to the tip and the merge record is written.
-
-## The branch point rule
-
-A drift capture is admitted only with HEAD at the branch point.
-After this merge, the merge base with the local parent can lag HEAD.
-`landingshed.BranchPoint` is now the one rule for the branch point:
-the merge record's merged tip when one exists, and otherwise the merge base with the local parent.
-`pairMergeBase` in `internal/loomcli` and the drift verbs' `gitFacts` in `internal/driftcli` both read it.
-`taskMergeBase` keeps its own fallback to the raw merge base.
-
-## Other changes
-
-- A goto to `Ahead-Check` is refused once the code branch holds a commit its branch point lacks.
-  The way forward is a goto to `Plan-Write` or a later row.
-- Ahead-Check rewrites the plan-ahead record (`last_yield`) on each yield on an unapproved snapshot plan.
-  Run-Shed gains `InnerRunDeps.ChildProgress`, and batten wires it to that record.
-  A write after the last respawn resets the respawn count, as a status write does.
-  So a driverless run waiting out `tapestry.plan_ahead.snapshot_wait_min` is re-called past `respawnCap` until its verdict.
-- `PlanAheadRecord.Parked` is now the row name, not a boolean; nothing wrote it before.
-  `ParsePlanAhead` reads the committed bytes.
+A plan written ahead is **not** yet re-aligned onto the landed dependencies:
+`Dependency-Await` goes straight on to `Drift-Await` after the merge.
+It declares `on_reroute: Plan-Burler-Review`, but nothing takes that edge yet.
 
 ## Design decisions
 
-- One producer serves both rows, told its phase (`before-plan` or `after-plan`) by a recipe config key.
-  The re-align steps that follow the merge can then extend the after-plan phase alone.
-- Until those re-align steps land, `Dependency-Await` ends right after the merge, as `Ahead-Await` does.
-  Its `on_reroute` edge is declared but never taken yet.
-  Step 1's branch for a settled record with a plan amendment record also comes with that routing.
-- The row orders its last writes so that a crash leaves a settled record only after `ahead_of` is cleared.
-  The order is: aligned tip, then `ahead_of`, then the settle.
-- The Ahead-Check goto guard judges own commits against the branch point, not the local parent.
-  After the merge the task holds upstream commits the local parent may lack.
+- **Park mark.** A yield persists nothing, so before its first yield the row writes `parked: <row name>`
+  into `_lym/loom/plan-ahead.json` and commits it.
+  The mark is cleared in a commit of its own before the merge.
+  `PlanAheadRecord.Parked` changes from a bool to that string.
+- **Merge step.** `landingshed.MergeParent` is Parent-Align's merge step alone, with no landing gate and no merge fixer.
+  It takes the upstream tip, never an owed local one.
+  It refuses a dirty worktree, and a code HEAD that is not an ancestor of the tip.
+  The latter refusal sorts the extra commits into the task's own, an owed landing and other local-parent commits,
+  each with its way forward.
+- **Branch point.** The drift capture's branch point (`landingshed.BranchPoint`, used by `internal/loomcli`
+  and `internal/driftcli`) is the merge record's merged tip when there is one,
+  otherwise the merge base with the local parent.
+  The merge moves no local parent ref, so the merge base alone could lag HEAD.
+- **Lost merge record.** The merged-tip mark is committed and the merge record is not.
+  When the record is missing or unreadable at the aligned-tip step, a minimal one is written.
+- **Goto guard.** A goto to `Ahead-Check` is refused once the code branch holds a commit of its own.
+  The way forward is a goto to `Plan-Write` or a later row.
+- **Respawn cap.** A run waiting on an unapproved snapshot plan now rewrites the plan-ahead record
+  (new `last_yield` key) on each yield.
+  Batten's `Run-Shed` and the dobby's driver-dead notice count a write to that record as progress, like a status write,
+  so the snapshot wait can run out past the respawn cap.
 
-## Not covered here
+## Tests
 
-- The `Parked` run state, the goto admission of a parked running run, the dobby's resume pass and slot rules.
-- Steps 4 to 8 of the re-align: re-capture, plan gate, re-align fixer and reroute.
-- No test runs the detached `lym drift capture-child`.
-  Its `gitFacts` reads the same `landingshed.BranchPoint`, which a unit test pins.
-  The in-process admission is driven over a forged hub.
+- `internal/loomcli/aheadawait_integration_test.go`: park, merge with the local parent behind origin, settle,
+  a later `Dependency-Await` merging nothing, the merge refusals and the goto guard.
+- `TestCapture_AfterTheParentMerge` in `internal/driftcli`: the detached capture after the parent merge.
+- `TestInnerRun_RespawnCapPassedUntilAheadCheckGivesItsWaitVerdict` in `internal/battenshed`:
+  the `wait` verdict is reached past the respawn cap.
+
+## To check
+
+- **A parked run and the respawn cap.** A park yield writes nothing after the first, so it is not progress.
+  By the `Run-Shed` code, a driverless parked run stops being respawned after the cap.
+  Once its dependency lands, it then needs a hand `lym loom start` in the task worktree;
+  `lym loom resume` starts no driver for a running run.
+  Parking also adds no run state of its own and no slot exemption.
+- **No live run by hand.** Parking on a real dependency, landing it and watching the run merge and capture
+  has not been done on a live hub.
 
 ## Merge danger
 
