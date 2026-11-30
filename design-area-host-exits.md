@@ -4,26 +4,41 @@
 
 Decision record: [Sketch](decision-area-host-exits.md)
 
-Depends on: [`area-apparmor-barrier`](design-area-apparmor-barrier.md)
+Depends on: [`area-seccomp-core`](design-area-seccomp-core.md)
 
-Filed from the Sketch `sandbox-closed-area-build`.
+Builds Stage 2 of P7's decision record: D13.
+It starts only after the operator's stop of D14 step 3, at which the operator decides whether the Stage 1 area works well enough to go on.
+Until it lands, the operator opens windows, hibernates and deploys by hand from a host shell (D14 step 4).
 
-Takes: the core part's supervisor verb protocol and attach client; termwindow's Launcher.OpenAttach, hibernatecli's request and its systemctl spawn, battenshed's LandDeps.RunDeploy and its wiring, idecli; the operator's stop of D14 step 3
-Delivers: the supervisor's window verb (direct child of the hub root, title built from the directory name, Konsole running the host's lym reed attach with no shell after it) with lym reed window routed to it inside an area; the hibernate verb running systemctl hibernate alone; the deploy verb recording a pending deploy from Batten's Land row with a notice; lym area deploy cloning https://github.com/<repository>.git into the area state directory, fetching the area file's deploy_branch, checking the commit is on it and running the area file's deploy command with the host's toolchain and caches, refusing with the way forward when repository, deploy or deploy_branch is missing, and lym area init writing deploy_branch as main (Added after Discussion, with its acceptance criterion that a rewritten origin and a hub record naming another branch change neither); lym ide refusing inside an area
-Exports: the window, hibernate and deploy verbs and their clients
+## Builds
 
-The part changes these packages:
+- D13 `window`: takes the name of a worktree that is a direct child of the hub root, opened with `openat2`,
+  `RESOLVE_NO_SYMLINKS` and `RESOLVE_BENEATH`, and builds the title from the name.
+  It runs Konsole with `--separate` and the host's `lym reed attach`, given the hub root, the hub key and the worktree's name, and no shell after it;
+  that attach takes the hub from its arguments and `fchdir`s into the worktree.
+  The placement child `lym area place-window` places the window with lym's built-in desktop defaults, its cwd the area state directory.
+  `lym reed window` routes to the verb inside an area.
+- D13 `hibernate`: `lym hibernate request` pauses every session as today, then asks the verb, which runs `systemctl hibernate` alone.
+- D13 `deploy`: Batten's Land row records a pending deploy through the verb, with a notice naming `lym area deploy`.
+  `lym area deploy` clones `https://github.com/<repository>.git` into the area state directory and fetches the area file's `deploy_branch`;
+  it refuses a commit not on that branch, naming the wait for the landing's push and `lym area deploy --drop`;
+  with no last deployed commit recorded it refuses, naming `lym area deploy --since <commit>`.
+  It shows the commits and diff stat from its clone, asks for confirmation,
+  and only then runs the area file's `deploy` command with the host's toolchain and Go caches.
+  It takes neither the URL nor the branch from any hub record.
+- D13: `lym ide` refuses inside an area, naming the reason.
 
-- internal/areaengine (about 300 changed lines)
-- internal/areacli (about 200 changed lines)
-- internal/termwindow (about 50 changed lines)
-- internal/reedcli (about 40 changed lines)
-- internal/hibernatecli (about 40 changed lines)
-- internal/battenshed (about 60 changed lines)
-- internal/battencli (about 40 changed lines)
-- internal/idecli (about 20 changed lines)
+## Takes
 
-## Window placement through the window verb
+The core part's supervisor verb protocol and attach client, and the area file loader with its `repository`, `deploy` and `deploy_branch` keys (D2).
 
-Since `kde-window-placement-build` landed (0b6531658), `lym reed window` starts Konsole with `--separate` and a detached, hidden `lym reed place-window` child that takes the window over and places it on KDE Plasma 6.
-The supervisor's window verb must carry that: the placement process id and the detached `place-window` child cross the verb, so a window opened from inside an area is placed as one opened on the host.
+## Packages
+
+- internal/areaengine
+- internal/areacli
+- internal/termwindow
+- internal/reedcli
+- internal/hibernatecli
+- internal/battenshed
+- internal/battencli
+- internal/idecli
