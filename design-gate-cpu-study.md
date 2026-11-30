@@ -1,6 +1,6 @@
 # Study what uses the CPU in gate runs and how to cut test time
 
-`gate-cpu-study` · Task · research, gate, testkit · draft
+`gate-cpu-study` · Task · research, gate, testkit
 
 ## Seen
 
