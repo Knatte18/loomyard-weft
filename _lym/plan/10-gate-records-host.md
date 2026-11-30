@@ -12,6 +12,7 @@
 - `internal/gatecli#runReportVerb`
 - `internal/gatecli#reportCmd`
 - `internal/gatecli#TestGateReport`
+- `internal/gatecli/doc.go`
 
 **Extends:**
 - `internal/gateslot/doc.go`
@@ -27,7 +28,10 @@ Both records stay tolerant: no reader refuses an unknown key (`PATTERN-tolerant-
 
 `runReport` takes the caller's machine name, which `runReportVerb` reads through `machinename.Name()`, and groups by slug, gate key and `HostOr(caller)`; rows gain `host` and sort by slug, key, then host.
 A no-verdict record counts in a new `no_verdict_runs` and adds nothing to `tier_runs` or `wall_seconds`, so a farm attempt that judged no code never inflates a host's figures.
-`reportCmd`'s Long says the split and the new count.
+`reportCmd`'s Long says the split and the new count, and the Report section of `internal/gatecli/doc.go` is rewritten to the host split and `no_verdict_runs`.
+
+`longWait` and `ranEveryListedTier` keep today's reading: a call whose tier ran on the farm counts with its no-verdict attempt and its local rerun, and its wall time spans both, which is the wait the call's front sees.
+Bound: farm and local calls mix in that estimate, and `chooseCap`'s existing bound holds, a mis-picked cap costs cache money only, never a verdict.
 
 `TestWriteRunRecord` gains a row: a record with `Host` and `TransferSec` reads back with both, a record with neither has no `host` key in its file and `HostOr("neve")` gives `neve`.
 `TestGateReport` passes a caller name and gains rows: two records of one slug and key, one without `Host` and one on `septim`, give two rows, the first with the caller as host; a no-verdict record counts in `no_verdict_runs` alone.

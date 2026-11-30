@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -9,7 +9,7 @@ language: go
 farm-core-connect gave a hub a listener and a farm server holding an authenticated connection, with no run sent over it.
 This plan sends a `go-json` tier run of an opted-in hub to the farm: the protocol's run messages, the worktree as a tar into a RAM root with an empty repository, the farm's lease queue, the runner that runs the caller's rendered commands under gaterun's guards, the listener's relay and unix socket with its drain, and the gate call's farm path with its fallback and one local rerun.
 Records carry the host, `lym gate report` splits by it and `lym gate status` shows the farm.
-The PID-namespace end of a runner, D11's environment, D13's trims and D7's build match belong to later parts; until the first lands the runner's process group is the bound.
+The PID-namespace end of a runner, D11's environment, D13's trims and D7's build match belong to later parts; until the first lands the runner's process group and the run's environment entry are the bound.
 
 ## Card Index
 
@@ -32,7 +32,7 @@ The PID-namespace end of a runner, D11's environment, D13's trims and D7's build
 - The listener's socket carries `farmwire.SocketMessage` JSON, and the farm connection carries the new frame types 8 to 12; frame types 1 to 7 and every frozen message keep their shape.
 - The caller renders and narrows; the farm runs; the caller's counter reads the farm's raw output, so a farm run's record, failure report and rerun decisions come from the same code as a local run's.
 - A farm attempt holds no local lease; its rerun takes a local lease of its own (D17, `PATTERN-gate-slot`).
-- Tests start a farm server only through `lymbin.StartFarm` with `-test-root`, in an unprivileged user and mount namespace (`PATTERN-test-isolation`).
+- Tests start a farm server only through `lymbin.StartFarm` with `-test-root`, in an unprivileged user and mount namespace (`PATTERN-test-isolation`); a farmserve test may start the runner mode `lymfarm run` itself or through the run session under test (card 6).
 - D4's "unix socket under the hub's gate directory" is read as `lymdirs.FarmListenerSocketName` in the hub's farm directory, the path farm-core-connect declared for this socket beside the listener's lock and state record.
 - Every failure on the farm side before a verdict (unpack, `git init`, runner start, a runner refusal such as a prebuild the farm cannot run) ends the run with no verdict, so the caller reruns the tier once locally, where a genuine fault of the code shows as it does today (D17).
 - The lease request's expected run time is D15's, which farm-chooser computes; this part sends 0 in its place.

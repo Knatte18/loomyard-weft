@@ -25,8 +25,10 @@ An `id` with an empty revision returns only `-buildvcs=false`.
 `Running` passes the identity the two variables hold, `stampedModified == "true"` giving Modified; `OfFile` passes the zero identity, since another binary's linked variables cannot be read from its build info.
 
 `TestIdentityOf` takes the stamp as a column, existing rows passing the zero identity, and gains two rows: no vcs keys with a stamp returns the stamp, and vcs keys beside a stamp keep the vcs keys.
-`TestStampFlags` is tier0, in package `buildvcs`, with two rows: a modified identity gives `-buildvcs=false` and the one `-ldflags` argument naming both variables and `true`, and an identity with an empty revision gives `-buildvcs=false` alone.
+`TestStampFlags` is tier0, in package `buildvcs`, with two rows: a modified identity gives `-buildvcs=false` and the one `-ldflags` argument naming both variables under the package's literal import path and `true`, and an identity with an empty revision gives `-buildvcs=false` alone.
 Together they add under 0.01 s to one tier0 run.
-That the stamp reaches a built binary end to end is pinned by card 12's tier1 parity test, which reads the farm-built prebuilt `lym`'s identity.
+`TestStampFlags` pins the `-X` arguments and the import path, and `TestIdentityOf` pins that a build with no vcs settings reads the stamp.
+Card 12's `TestFarmRunMatchesLocal` runs a farm-prebuilt binary that prints `Running()`'s identity, so the stamp is checked end to end; build info alone cannot show it, since Go records no `-ldflags` setting for a `-trimpath` build.
+The package keeps importing the standard library only, which that test's fixture relies on.
 
 **ImpactSummary:** `identityOf` gains a parameter and its two callers in the package pass it; `Running` changes only for a build with no vcs settings, which no local build is.

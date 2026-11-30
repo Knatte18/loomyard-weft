@@ -16,6 +16,7 @@
 - `internal/farmlisten#State`
 - `internal/farmlisten/doc.go`
 - `internal/farmlisten_test#TestRun`
+- `internal/gatecli/doc.go`
 
 **Uses:**
 - `internal/farmlisten_test#connectFarm`
@@ -36,9 +37,11 @@ A farm that lost its connection is dropped once its Receive fails, at most the s
 Otherwise it picks a run id unused on the connection, registers a `runRelay` for it, sends the `FrameLeaseRequest` and waits for the answer, `ctx`'s end or the farm's drop.
 An ended `ctx` sends `FrameRunCancel` and returns its error; a farm dropped while the lease waits returns an error naming the lost connection, so a request queued on the farm never outlives its connection.
 `runRelay.start` sends `FrameRunStart` with the request, the tree through `farmwire.NewRunWriter`, and an empty `FrameRunEnd`.
+When `tree` fails it sends `FrameRunCancel` in place of the end, unregisters the run and returns the error, so the farm frees the run's slots and directory.
 The relay's Mux receiver never blocks: it appends each run frame's body to the run's buffer and a goroutine of the relay drains the buffer into `client`.
 A buffer holding more than `farmwire.RunBufferBytes` cancels the run: the relay sends `FrameRunCancel`, unregisters the run and ends it for the client, so one stalled gate client never stalls the connection (D3).
 The farm's `FrameRunEnd` ends the relay with its result once the buffer before it drained; `runRelay.cancel` sends `FrameRunCancel`; a lost connection ends every relay with no result (D14).
+The listen paragraph of `internal/gatecli/doc.go` is rewritten to match: the listener holds one farm at a time and refuses a second.
 
 `TestRun`'s subtest `ASecondConnectionOfAMachineReplacesTheFirst` is rewritten to the new rule: a second farm connecting while one is held, of the same or another machine, is closed, the state lists the first alone and `Refused` names the second.
 `TestRun` gains a row: a queue report the farm sends shows in the state record, and is gone after the farm disconnects.
@@ -47,6 +50,7 @@ Rows:
 - a run whose client is a pipe the test never reads, sent 9 MiB of data frames, makes the farm end receive `FrameRunCancel` for its run id, while a second run's data and end frames still reach its client whole;
 - a lease the farm never answers returns the lost-connection error once the test closes the farm end;
 - a lease whose `ctx` the test cancels makes the farm end receive `FrameRunCancel` for its run id;
+- a `start` whose `tree` function fails returns its error, and the farm end receives `FrameRunCancel` for its run id and no `FrameRunEnd`;
 - a held farm whose Hello says protocol 1 gets a lease refused naming versions 1 and 2, and the farm end receives no frame.
 They add about 0.5 s to one tier0 run.
 

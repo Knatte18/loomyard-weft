@@ -42,10 +42,10 @@ A lease request, answer, cancel and run start are control frames, which `Mux.Ser
 Messages, as JSON with fixed field names:
 - `LeaseRequest`: run id, slot count (0 for every slot), priority as the caller's `gateslot.Priority` number, the expected run seconds (0 when the caller knows none), and the caller's worktree and tier label for the farm's queue report.
 - `LeaseAnswer`: run id, whether it is granted, the granted slots, the farm's machine name, the absolute path of the run's `tree` directory on the farm (D10: the slot grant returns it), and the reason of a refusal; a refusal for short free space says busy.
-- `TierCommand`: one rendered shell line, its directory and its environment entries.
+- `TierCommand`: one rendered shell line, its directory and its environment entries; a tier with a `memory_mb` cap stays local (card 12), so no memory cap travels to the farm.
 - `RunRequest`: the tier label, the commands in order, the guard settings (`gate.busy_quit_sec` as seconds, `gate.memory_quit_mb` as bytes, the sample period, watching and memory-guarding flags, the pipe wait delay), the timeout and the grace in seconds, the prebuild settings (whether to prebuild, the `-p` parallel, the caller's revision and modified flag), and the worktree's `info/exclude` and `core.excludesFile` patterns.
 - `GuardKill`: one memory guard kill line and its slice-pressure flag.
-- `RunResult`: whether the commands started, the exit code, the guard kills, the process-cap line, the memory-cap line, whether the runner's timeout fired, the stray-file line, the low-free-space flag (D12's 256 MB), a refusal for a run that could not start, and timings (unpack, prebuild and command seconds).
+- `RunResult`: whether the commands started, the exit code, the guard kills, the process-cap line, the memory-cap line of a kill at the runner's own carried cap, whether the runner's timeout fired, the stray-file line, the low-free-space flag (D12's 256 MB), a refusal for a run that could not start, and timings (unpack, prebuild and command seconds).
 - `QueueHolder` and `QueueReport`: the farm's slot count, and per holder or queued request its run id, worktree, tier, priority, start or arrival time, slots and expected seconds; this is the queue report farm-chooser reads.
 - `SocketMessage`: the envelope of the listener's unix socket, a kind plus one optional payload of the messages above, raw output or tree bytes, and the protocol version, which every message a gate call sends carries.
 
