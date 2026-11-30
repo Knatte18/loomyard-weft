@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-30 15:33 UTC; every age below is as of then.
+Rendered 2026-11-30 15:35 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -34,7 +34,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Full autonomy: a periodic dobby check finds stuck runs, takes in issues and triages bugs** | [`full-autonomy-dobby-check`](design-full-autonomy-dobby-check.md) | motif | Discussion-Burler-Review | neve | 2d<br>3h | dobby, board, orch, creel, arbiter, shed |
+| T3 | **Full autonomy: a periodic dobby check finds stuck runs, takes in issues and triages bugs** | [`full-autonomy-dobby-check`](design-full-autonomy-dobby-check.md) | motif | Discussion-Burler-Fix | neve | 2d<br>3h | dobby, board, orch, creel, arbiter, shed |
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (3)
 
@@ -160,7 +160,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) | 5h<br>3h | testkit |
-| B2 |  | **Closed-scope review brief names the bug-entry decision exception** | [`closed-scope-brief-bug-entries`](design-closed-scope-brief-bug-entries.md) | 5h<br>5h | shed, stencil |
+| B2 |  | **Closed-scope review brief names the bug-entry decision exception** | [`closed-scope-brief-bug-entries`](design-closed-scope-brief-bug-entries.md) | 6h<br>6h | shed, stencil |
 | B3 |  | **A landing commit was reset off main 18 s after it was made** | [`landing-commit-reset-off-main`](design-landing-commit-reset-off-main.md) | 4h<br>4h | fabric, batten |
 | B4 |  | **Hard-cap budget escalation asks the orch to accept, but accept is refused under full autonomy** | [`hardcap-accept-refused-full`](design-hardcap-accept-refused-full.md) | 3h<br>3h | loom |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | 3h<br>3h | loom |
