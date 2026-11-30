@@ -1,6 +1,6 @@
 # batten run reports origin unreachable when the task branch tip is a corrupt git object
 
-`batten-corrupt-object-error` · Task · bug, batten, git · running · Friction-Reflect
+`batten-corrupt-object-error` · Task · bug, batten, git · done
 
 Imported from [issue #316](https://github.com/Knatte18/loomyard/issues/316).
 
