@@ -1,6 +1,6 @@
 # Stale text left in the overview, lym help and Publish comments
 
-`stale-overview-help-leftovers` · Task · enhancement, docs · running · Code-Burler-Fix
+`stale-overview-help-leftovers` · Task · enhancement, docs · running · Code-Bouncer
 
 Seen while updating the opening of `docs/overview.md` and the `lym loom --help` text, and left as they are:
 
