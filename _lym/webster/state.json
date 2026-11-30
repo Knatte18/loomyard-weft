@@ -590,9 +590,25 @@
       "bracketTranscripts": [
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-pull-replay/cd58bfda-a7b3-4781-a808-6c2830ed5916/subagents/agent-a0de4e811081a331a.jsonl"
       ]
+    },
+    "8": {
+      "slug": "bolt-and-hub-pull-verdicts",
+      "cards": [
+        "08-bolt-and-hub-pull-verdicts"
+      ],
+      "cardHashes": {
+        "08-bolt-and-hub-pull-verdicts": "f49f467e3efbdae1a9c358e0d8aca38b7daaaa6dd78180459e4c320d38861db4"
+      },
+      "startSha": "6bbdb7b6fdfd12282c1bdae26d64ea8da2e1afd4",
+      "kind": "fork",
+      "spawnedAt": "2026-11-30T09:48:33Z",
+      "sessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 8,
   "masterStrand": "ab1201ec9ff6d7ba1b5e2ad932e97cd8",
   "masterSessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
   "masterEngine": "claude",
