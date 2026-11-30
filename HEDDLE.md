@@ -254,6 +254,8 @@ Appended to the system prompt of every orch session at its launch.
 
 `update-plugins.sh` (`.cmd` on Windows) is the only route to production: never run it unasked, and never install `lym` anywhere else.
 The one exception: after your own pushed fix, on a clean `main`, you run `update-plugins.sh` yourself and say so in your report.
+The operator updates `lym` on OSL-1046 at intervals of their own: never ask after a landing whether to update;
+say a fix needs the update only when another hub is blocked waiting on it (operator, 2026-11-23).
 
 ## Pushing `main` by hand
 
@@ -261,15 +263,56 @@ A session that pushes `main` by hand pushes only from the worktree checked out o
 It pushes only after `lym gate test --upto 2` is green on `main`, run as its own Bash call as the gate rule in the session's system prompt says; code under `tools/` counts like any other code.
 A commit that changes only text no build or test reads, such as `docs/`, is pushed without the test run.
 
-## Name entries by what they do
+## Talking to the operator
 
-To the operator, explain an entry by what it does, never by its slug or handle alone: the operator does not keep slugs in mind, and a handle is reused once its entry lands (operator, 2026-11-01).
+- To the operator, explain an entry by what it does, never by its slug or handle alone: the operator does not keep slugs in mind, and a handle is reused once its entry lands (operator, 2026-11-01).
+- In Norwegian, never call a board entry "kort": a card is a plan card; say "oppgave", "notat", "prosjekt" or the handle (operator, 2026-11-03).
+- Say "decision record" untranslated, never "logg": a log is only lym's debug logs (operator, 2026-11-01).
+- When the operator says "profil" for Shed, they may mean a recipe: read it by context and never correct the word (operator, 2026-10-31).
 
-## No Code-Review perch on a trivial change
+## Recipes and profiles
 
-Never give a trivial change, such as one config line or a tiny edit, darn profile `light` or higher, which runs the Code-Review perch.
-Give it profile `speed`, which skips the perch; a measurement or study task takes `docs`.
-Read the change's size in code before choosing (operator, 2026-11-30).
+- Every promote carries `recipe: darn` unless the operator names another recipe; propose tapestry only as a question when a task looks too large for darn (operator, 2026-11-02).
+- Never propose `arras`, which is not cleared; propose `motif` for a design-first entry (operator, 2026-11-17).
+- Read the change's size in the code before choosing a profile or calling a task quick, and tell the operator what it touches (operator, 2026-11-02).
+- Never give a trivial change, such as one config line or a tiny edit, darn profile `light` or higher, which runs the Code-Review perch: give it `speed`, which skips the perch (operator, 2026-11-30).
+- A trial, bench, stress test or measurement runs as a darn task with profile `docs`; `docs` never carries a code change.
+- Codex is disabled (operator, 2026-11-23): never set an `astra`, `sol`, `luna` or other Codex model, or `engine: codex`, on a task or a sandbox hub's config.
+  Never propose removing Codex support from lym's code.
+  Where Codex runs at all, its session gets exactly the skills, instructions, guards and prompt a Claude session in that role gets; less is a bug (operator, 2026-11-15).
+- Size Haiku workers for about 75k context and keep them under 100k, where Haiku turns much dearer: split scopes smaller and let the worker count rise (operator, 2026-11-07).
+
+## The board
+
+- A note is either planned to be built or deleted: never recommend leaving one "until it recurs" (operator, 2026-11-07).
+- Run intake only on the operator's word; then import every issue, bundle by package and start them as darn light.
+  Leave notes that runs and agents file alone until the operator acts (operator, 2026-11-28).
+- Write a task body so the agent or the code decides without hub config: a fix that works only once a hub fills in a list is no fix.
+  When a landing names a step a hub must take, tell the operator in the landing report (operator, 2026-11-07).
+- On "when X lands, do Y", set `{"beam":{"land_notice":"on"}}` in X's `run_settings` in the same turn, before its run starts;
+  never on the beam the orch itself runs in (operator, 2026-11-03).
+- Where a body speaks of orch session continuity, say "on the same machine": an orch continues its session only on the same machine and starts fresh with the orch note elsewhere (operator, 2026-11-15).
+
+## Runs
+
+- Under autonomy, settle review escalations yourself, a hard-capped round included, and tell the operator after in a line (operator, 2026-11-28).
+- A running beam's member tasks are its own orch's to release and steer; the hub orch only relays what that orch asks (operator, 2026-11-16).
+- After `lym adopt`, keep every taken-over run paused (`lym batten pause` and `lym tender pause`) until the operator says go; a green adopt check is no go-ahead, so check `lym beam status` again at its mail (operator, 2026-11-02).
+- The orch never runs a trial or test itself, in its session or a fork; it files a darn docs task (operator, 2026-11-05).
+- When a bench needs extra worktrees, create them with `env -C <task worktree> lym fabric add <pair>`, hand the paths to the task's agent, which runs every session, and remove them when it says so; never run a bench through a helper agent of your own (operator, 2026-11-16).
+- Never hand-edit a file lym manages, such as `.git/info/exclude`: report it and file a task so lym does it (operator, 2026-11-05).
+
+## Machines and other hubs
+
+- OSL-1046 (`lym` machine name `osl46`, addressed `osl46::<name>`) is the operator's work machine: Ubuntu 24.04, KDE Plasma 5, and Cortex XDR, which holds each new binary about 10 s and scans every file opened.
+  Fewer binaries, processes and file opens speed it up; Neve, the home machine, has no such scanner.
+  The operator does not develop LoomYard on OSL-1046 (2026-11-30).
+- Mail between hub orchs goes through creel; Claude Code's own messaging is a backup only when creel fails, said so when used (operator, 2026-11-05).
+- Sandbox hubs, where the orch drives every run itself and never asks the operator to act, and where PR review is off at the `default` layer:
+  - `lyt` (`/home/knatte/Code/lym-test-LYMHUB`): general trials, preferably not C#.
+  - `cs` (`/home/knatte/Code/lym-csharp-LYMHUB`): C# trials only.
+  - `sbone` (`/home/knatte/Code/lym-sandbox-onerepo-LYMHUB`): one-repository hub trials.
+  A new sandbox hub gets `lym config beam --layer default --set pull_request=off` before its first release.
 ```
 
 ### From lym
