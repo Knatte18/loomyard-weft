@@ -1,7 +1,7 @@
 {
   "runGuid": "f1a806d193493969ed5c6c9d8b03e0cf",
   "planRecordsCommit": "d450d40fbe492eba7dda15b1eb13a092befc71e3",
-  "planFingerprint": "49cb2d045e9f0fab841a67d92488fb363c678943ed1108de8048cdb91965b956",
+  "planFingerprint": "3d2b93a9a33a40b4d316e147766bda82596d91ae6a920a0ed7bf1d4c9b2a6f00",
   "planFileHashes": {
     "00-overview.md": "f9c6cb1e647efb24d5db9103eaabdbc1bd5b2aca6302de029ea7632896077d2c",
     "01-farmwire-run-protocol.md": "129b7fb5417fc1478dcc936f248fb9eab1f0ec3cf91010718d9c486b577ec247",
@@ -12,7 +12,7 @@
     "06-lymfarm-runner-mode.md": "f6a3db203b21e6057cffcfec81350a68106332aed1840e3348708c0aee308c07",
     "07-farmserve-runs.md": "87feaac859e50d52e9c9bb25ac61563c31b46b60ce42634c183dfa23b4f29662",
     "08-farmlisten-run-relay.md": "99424f09b54b1c7028a9709e663909f1f151536a1123571cff3baf292a91fdcd",
-    "09-farm-lease-socket.md": "2abdcf8e7d4148eb610084735d06fee68c2af5f6dc6940b19b8979e051ba7373",
+    "09-farm-lease-socket.md": "101a307ae03d4a11ab64a88257cad63c1742f6c59f1d69c3b399ca1541e4c886",
     "10-gate-records-host.md": "baf56a06341f0d9b491d6d62a9a30e9158b08c588b1cba445ea3a7627ac1782e",
     "11-gatecli-farm-attempt.md": "0937cfa40be65f4928118c9c305e36a10c4e45a6092b73c522aac54a0d70e7b1",
     "12-gatecli-farm-routing.md": "1bc2fbc1d3c11dff303d36d081d4cb3fe34d179aead679c15fd304e477573c4d",
@@ -272,7 +272,7 @@
         "09-farm-lease-socket"
       ],
       "profile": "dag",
-      "estimate": 200378,
+      "estimate": 200390,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -288,7 +288,7 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 34952,
+        "read_union": 34964,
         "cards": [
           {
             "card": 9,
@@ -297,7 +297,7 @@
               "file:internal/farmlisten/doc.go": 336,
               "file:internal/gatecli/doc.go": 9660,
               "file:internal/gateslot/doc.go": 1764,
-              "file:pattern/PATTERN-daemon-wakeups.md": 2064,
+              "file:pattern/PATTERN-daemon-wakeups.md": 2076,
               "package:cmd/lym": 2000,
               "package:internal/farmlisten": 2000,
               "package:internal/gatecli": 2000,
@@ -371,7 +371,7 @@
         "12-gatecli-farm-routing"
       ],
       "profile": "dag",
-      "estimate": 160744,
+      "estimate": 160756,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -387,7 +387,7 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 28972,
+        "read_union": 28984,
         "cards": [
           {
             "card": 12,
@@ -395,7 +395,7 @@
             "reads": {
               "file:internal/gatecli/doc.go": 9660,
               "file:internal/lymdirs/doc.go": 240,
-              "file:pattern/PATTERN-daemon-wakeups.md": 2064,
+              "file:pattern/PATTERN-daemon-wakeups.md": 2076,
               "package:cmd/lym": 2000,
               "package:internal/gatecli": 2000,
               "package:internal/lymdirs": 2000,
@@ -606,6 +606,38 @@
       "cardShas": [
         "e9ee8703786da52ee97ba2481b7ddbe5bb9c1028"
       ]
+    },
+    "9": {
+      "slug": "farm-lease-socket",
+      "cards": [
+        "09-farm-lease-socket"
+      ],
+      "cardHashes": {
+        "09-farm-lease-socket": "101a307ae03d4a11ab64a88257cad63c1742f6c59f1d69c3b399ca1541e4c886"
+      },
+      "startSha": "e9ee8703786da52ee97ba2481b7ddbe5bb9c1028",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T19:41:33Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-farm-lease-socket",
+        "status": "done",
+        "head_sha": "74b11c8aeb9e39cf8f5203cda73ae7885c2470aa",
+        "deviations": [
+          "internal/farmlisten/accept.go",
+          "internal/farmlisten/drain.go",
+          "internal/farmlisten/socket.go",
+          "internal/farmlisten/socket_test.go",
+          "internal/gatecli/farm.go",
+          "internal/gatecli/farm_test.go",
+          "internal/gatecli/status.go",
+          "internal/gateslot/farmlease.go"
+        ]
+      },
+      "cardShas": [
+        "74b11c8aeb9e39cf8f5203cda73ae7885c2470aa"
+      ]
     }
   },
   "attempts": [
@@ -658,6 +690,16 @@
       "strandName": "ly:farm-tier-run:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T19:20:57Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/weaver/reports/09-farm-lease-socket-a1.yaml",
+      "strandGuid": "8940729efa7128570d616bfaa8c2a230",
+      "strandName": "ly:farm-tier-run:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T19:41:33Z"
     }
   ],
   "batchEnds": {
@@ -665,7 +707,8 @@
     "2": "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7",
     "5": "3156742d6faf92cdf26bbe9425f852efcb68e207",
     "6": "9918133194427eea005e5ea7beb2e3f58050449e",
-    "7": "e9ee8703786da52ee97ba2481b7ddbe5bb9c1028"
+    "7": "e9ee8703786da52ee97ba2481b7ddbe5bb9c1028",
+    "9": "74b11c8aeb9e39cf8f5203cda73ae7885c2470aa"
   },
-  "lastEnd": "e9ee8703786da52ee97ba2481b7ddbe5bb9c1028"
+  "lastEnd": "74b11c8aeb9e39cf8f5203cda73ae7885c2470aa"
 }

@@ -97,3 +97,26 @@ Reads:
 - `internal/farmserve/runsession.go`: runSession.run, the unpack and InitEmpty step, the runner start, and the end and kill sequence
 - `internal/farmserve/scheduler.go`: lease order, slot clamp, busy and no-root refusals, and report()
 - `internal/farmserve/runsession_integration_linux_test.go` lines 380-500: a dialer served over net.Pipe with a scripted caller end that leases, starts and cancels runs
+
+## Batch 09-farm-lease-socket, attempt 1
+
+Farm lease client is internal/gateslot/farmlease.go: RequestFarmLease(ctx, farmPaths(location).Socket, request),
+then Answer, Run and Release. A *FarmRefusal comes from RequestFarmLease or from Run (withdrawn before the run started).
+Run returns (result, true, nil), (zero, false, nil) for no verdict, or the tree func's own error. The lease is over once Run returns.
+Socket protocol: FrameLeaseRequest/Answer, FrameRunStart, FrameRunData, FrameRunEnd (with RunResult from the listener);
+the listener sends FrameRunCancel for "ended with no result" and a not-granted LeaseAnswer for a refusal.
+Listener server side is farmlisten/socket.go, drain and ActiveRuns counting farmlisten/drain.go.
+farmlisten tests needing a socket must use paths under lymtemp.MkdirTemp (socketPaths in socket_test.go).
+Beyond the card's targets: farmStatus and status.go's help now carry socket_cause, with an assertion in
+TestFarmStatusReadsALiveListenerByItsLock. `lym gate status` still shows neither Refused, Queue, Draining nor ActiveRuns.
+Not covered by a test: the drain's fswatch wake and runFarmListen's Draining closure.
+Checked besides the card gate: tier0 ./cmd/lym, tier1 farm tests of farmlisten, farmserve and gatecli, and farmlisten under -race.
+
+Reads:
+- `internal/gateslot/farmlease.go`: FarmRefusal, FarmLease, RequestFarmLease, Run, Answer, Release
+- `internal/farmlisten/socket.go`: serveSocket, serveClient and the socket message exchange
+- `internal/farmlisten/drain.go`: drainWhen, startDrain and the active-run counting
+- `internal/farmlisten/run.go`: Options with Draining, DrainFiles and DrainAfter, and Run
+- `internal/farmlisten/state.go` lines 20-70: Paths.Socket and State with SocketCause, ActiveRuns, Draining and DrainCause
+- `internal/gatecli/farm.go`: runFarmListen, listenerDrainCause, farmPaths, farmTokenPath and farmStatus
+- `internal/farmlisten/socket_test.go` lines 25-190: helpers for a listener with a scripted farm and for leasing and running over the socket

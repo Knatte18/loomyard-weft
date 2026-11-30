@@ -1,18 +1,18 @@
 # Card 9 — farm-lease-socket
 
 **Create:**
-- `plan:internal/farmlisten#hub.serveSocket` -> `func (h *hub) serveSocket(ctx context.Context, listener net.Listener) error`
-- `plan:internal/farmlisten#hub.serveClient` -> `func (h *hub) serveClient(ctx context.Context, conn net.Conn)`
-- `plan:internal/farmlisten#hub.drainWhen` -> `func (h *hub) drainWhen(ctx context.Context, draining func() (bool, string), stop context.CancelFunc)`
-- `plan:internal/gateslot#FarmLease` -> `type FarmLease struct`
-- `plan:internal/gateslot#FarmRefusal` -> `type FarmRefusal struct`
-- `plan:internal/gateslot#RequestFarmLease` -> `func RequestFarmLease(ctx context.Context, socket string, request farmwire.LeaseRequest) (*FarmLease, error)`
-- `plan:internal/gateslot#FarmLease.Run` -> `func (l *FarmLease) Run(ctx context.Context, request farmwire.RunRequest, tree func(io.Writer) error, output io.Writer) (farmwire.RunResult, bool, error)`
-- `plan:internal/gateslot#FarmLease.Answer` -> `func (l *FarmLease) Answer() farmwire.LeaseAnswer`
-- `plan:internal/gateslot#FarmLease.Release` -> `func (l *FarmLease) Release() error`
-- `plan:internal/gatecli#listenerDrainCause` -> `func listenerDrainCause(replaced bool, cfg gateslot.Config, bound string, boundTokenDigest string, tokenDigest string) (bool, string)`
-- `plan:internal/farmlisten_test#TestSocket` -> `func TestSocket(t *testing.T)`
-- `plan:internal/gatecli#TestListenerDrainCause` -> `func TestListenerDrainCause(t *testing.T)`
+- `internal/farmlisten#hub.serveSocket`
+- `internal/farmlisten#hub.serveClient`
+- `internal/farmlisten#hub.drainWhen`
+- `internal/gateslot#FarmLease`
+- `internal/gateslot#FarmRefusal`
+- `internal/gateslot#RequestFarmLease`
+- `internal/gateslot#FarmLease.Run`
+- `internal/gateslot#FarmLease.Answer`
+- `internal/gateslot#FarmLease.Release`
+- `internal/gatecli#listenerDrainCause`
+- `internal/farmlisten_test#TestSocket`
+- `internal/gatecli#TestListenerDrainCause`
 
 **Edit:**
 - `internal/farmlisten#Paths`

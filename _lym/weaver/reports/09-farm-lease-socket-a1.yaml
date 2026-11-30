@@ -1,0 +1,31 @@
+status: OK
+head_sha: 74b11c8aeb9e39cf8f5203cda73ae7885c2470aa
+journal: |
+  Farm lease client is internal/gateslot/farmlease.go: RequestFarmLease(ctx, farmPaths(location).Socket, request),
+  then Answer, Run and Release. A *FarmRefusal comes from RequestFarmLease or from Run (withdrawn before the run started).
+  Run returns (result, true, nil), (zero, false, nil) for no verdict, or the tree func's own error. The lease is over once Run returns.
+  Socket protocol: FrameLeaseRequest/Answer, FrameRunStart, FrameRunData, FrameRunEnd (with RunResult from the listener);
+  the listener sends FrameRunCancel for "ended with no result" and a not-granted LeaseAnswer for a refusal.
+  Listener server side is farmlisten/socket.go, drain and ActiveRuns counting farmlisten/drain.go.
+  farmlisten tests needing a socket must use paths under lymtemp.MkdirTemp (socketPaths in socket_test.go).
+  Beyond the card's targets: farmStatus and status.go's help now carry socket_cause, with an assertion in
+  TestFarmStatusReadsALiveListenerByItsLock. `lym gate status` still shows neither Refused, Queue, Draining nor ActiveRuns.
+  Not covered by a test: the drain's fswatch wake and runFarmListen's Draining closure.
+  Checked besides the card gate: tier0 ./cmd/lym, tier1 farm tests of farmlisten, farmserve and gatecli, and farmlisten under -race.
+reads:
+  - path: internal/gateslot/farmlease.go
+    holds: FarmRefusal, FarmLease, RequestFarmLease, Run, Answer, Release
+  - path: internal/farmlisten/socket.go
+    holds: serveSocket, serveClient and the socket message exchange
+  - path: internal/farmlisten/drain.go
+    holds: drainWhen, startDrain and the active-run counting
+  - path: internal/farmlisten/run.go
+    holds: Options with Draining, DrainFiles and DrainAfter, and Run
+  - path: internal/farmlisten/state.go
+    lines: 20-70
+    holds: Paths.Socket and State with SocketCause, ActiveRuns, Draining and DrainCause
+  - path: internal/gatecli/farm.go
+    holds: runFarmListen, listenerDrainCause, farmPaths, farmTokenPath and farmStatus
+  - path: internal/farmlisten/socket_test.go
+    lines: 25-190
+    holds: helpers for a listener with a scripted farm and for leasing and running over the socket
