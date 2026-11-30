@@ -52,9 +52,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T28<br>T8<br>T12 |  | 1d<br>37m | gate, fabric, loom |
-
-## Done (1)
-
-| # | Entry | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- |
-| T2 | **Run more tests of a package at once in tier1 and tier2**<br>• Add -parallel=12 to the tier1 and tier2 commands; it cut a measured tier1 run from 116 to 86 s | [`gate-test-parallel-12`](design-gate-test-parallel-12.md) | 55m<br>37m | gate |

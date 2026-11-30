@@ -1282,9 +1282,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "gate-test-parallel-12"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Each tier gets its own go test arguments and tier0 drops -count=1, so unchanged packages stop relinking and rerunning",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30):\n\n- On 10-31, 72 to 92 % of a tier's package results were cached, and a tier0 run of about 120 packages took 10 s at the median.\n  One of 214 packages with no other run beside it now takes 43 s.\n- Since `89b5434fc` (11-08) every tier runs with `-count=1`, so no result is cached and every package in scope is linked and run again.\n  It was turned off because the logs of hub-building tests grew the cache to about 750 GB.\n- Since `6c5727df0` (11-01) the tiers share one test binary per package and `LYM_TEST_TIER` picks the tier.\n  Go keys a cached result's list of read files and environment variables by binary and arguments alone,\n  so tier0 and tier2, which pass the same arguments, overwrite each other's entry and the next lookup misses.\n  tier1 kept its cache because its own `-timeout=20m` gives it its own entry.\n- Go skips linking a binary whose cached result still holds, so a lost result also costs the link.\n- The study ruled out the shared `TestMain` (about 3 s of wall) and the `gate.yaml` edit as large causes,\n  so going back to per-tier build tags is not the fix.\n\n## Idea\n\n- Give each tier its own `go test` arguments, so tiers stop overwriting each other's cache entry.\n- Let a tier opt out of `-count=1` in its config, and turn it off for tier0 first.\n- tier0 tests build few hubs, so their logs should stay small: measure the cache growth over some days before keeping it, beside the one-day trim `lym cleanup` got in `d6bf845b0`.\n",
@@ -1312,29 +1310,6 @@
       "body": "## Aim\n\nBring the time darn and tapestry runs spend in test gates back down: verify gates in `Darn-Write` and `Code-Burler-Fix`, agents' own gate calls, slot waits and the `Finalize` gate.\n\n## Sources\n\n- `docs/research/darn-slowdown-study.md`: the median darn run went from 29 to 64 minutes from W44 to W48, mostly gate time.\n- `gate-cpu-study`: where gate CPU time goes and ranked ways to cut it, including whether `6c5727df0` (one test binary per package) caused the W44 to W45 jump.\n\nEach finding is its own note in this project; the operator promotes and releases them.\n",
       "created": "2026-11-30T17:16:49Z",
       "revised": "2026-11-30T17:16:49Z"
-    },
-    {
-      "id": 1979,
-      "handle": "T2",
-      "slug": "gate-test-parallel-12",
-      "title": "Run more tests of a package at once in tier1 and tier2",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Add -parallel=12 to the tier1 and tier2 commands; it cut a measured tier1 run from 116 to 86 s",
-      "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30) ran one tier1 package set (`fabricengine`, `loomcli`, `reedcli`, `webstercli`, `pairteardown`) six times.\nWith `-parallel=12` both runs (74 and 98 s) beat both runs without it (121 and 112 s), about a 26 % cut; the spread within each pair is large.\n`GOMAXPROCS=4` since 11-29 also caps how many tests of a package run at once, since `-parallel` defaults to it.\nApplied to the 54 slot-hours of tier1 runs holding `fabricengine` over 11-26 to 11-30, that is up to about 14 slot-hours.\n\n## Idea\n\nAdd `-parallel=12` to the tier1 and tier2 commands in the hub's gate config.\nCheck first: flaky tests under more parallelism, tier2 on its own, and the effect on gate runs beside it, since total CPU per run was not measured.\n",
-      "status": "done",
-      "created": "2026-11-30T17:37:14Z",
-      "revised": "2026-11-30T17:55:06Z",
-      "released": "2026-11-26T21:44:39Z",
-      "profile": "light",
-      "project": "gate-time-down"
     },
     {
       "id": 1980,
