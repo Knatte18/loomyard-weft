@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-dobby-parked-runs.md)
 
-Depends on: [`parked-run-state`](design-parked-run-state.md), [`severe-halt-post-stall-chase`](design-severe-halt-post-stall-chase.md)
+Depends on: [`parked-run-state`](design-parked-run-state.md)
 
 Filed from the Sketch `pipelined-chain-planning`.
 

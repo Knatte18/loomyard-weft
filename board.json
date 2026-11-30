@@ -514,31 +514,6 @@
       "revised": "2026-11-29T14:40:06Z"
     },
     {
-      "id": 1877,
-      "handle": "T5",
-      "slug": "severe-halt-post-stall-chase",
-      "title": "Lym posts settle-operator halts to Slack and chases stalled runs",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "dobby",
-        "slack",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`severe-halt-slack-post` and `dobby-stall-chase` were merged into `dobby-pause-lift-resume` on 2026-11-28 (board `4b78a492fb`; the merged body is in Bolt history before `cb2ca43c0f`).\nIts landing, `5297d4604`, built only the pause lift and the tender holds.\nNot built: the Slack post of a `settle: operator` halt, the stall posts with `beam.halt_chase_min`, reminders of an open severe post, and the D12 warning when the Slack button is off.\nThe orch role therefore has the orch relay every severe halt itself (`46a868442`, `contracts/orchrole/role-autonomy.md`),\nso a slow or stopped orch leaves a halt unreported.\n`docs/research/orch-unattended-rules.md` lists what is missing.\n\n## Idea\n\nBuild the unbuilt parts from the merged body: lym posts each `settle: operator` halt to the orch's Slack channel keyed by `halt:`, the dobby chases a run stalled past `beam.halt_chase_min` with a post, and lym warns when a severe halt arrives with the orch's Slack button off.\nThen change the orch role texts as that research note's \"Rules to change when they are built\" says:\n\n- the orch relays only the severe halts it classifies itself, never one whose notice reads `settle: operator`;\n- while the orch's Slack button is off, it relays such a halt, and each severe stall post, in its pane;\n- under `unattended` it leaves a halt with no settling action open to the stall post.\n",
-      "status": "done",
-      "created": "2026-11-29T12:12:17Z",
-      "revised": "2026-11-30T07:30:12Z",
-      "released": "2026-11-30T07:30:13Z",
-      "profile": "solid",
-      "project": "self-healing-autonomy"
-    },
-    {
       "id": 1878,
       "handle": "E14",
       "slug": "split-slow-test-packages",
@@ -695,8 +670,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "parked-run-state",
-        "severe-halt-post-stall-chase"
+        "parked-run-state"
       ],
       "isolated": false,
       "brief": "",
@@ -1092,7 +1066,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Status after the landing (`41c7557e0`)\n\nF2's change is on main: the constants `gatedReportedFailureRun` and `gatedReportedFailureAsk` and their assertions are gone, so nothing named below is left to delete.\nThe landed change description says no test covers the new wording.\nNot done: no `No test seam` entry was recorded for the run.\nStill to judge: the `gatedNoGateStep` match in `internal/darnengine/spec_test.go` and `internal/loomcli/wiring_darn_test.go`, which the landing only shortened.\nThe landing's \"To check by hand\" asks whether that remaining match is acceptable.\n\n## As filed\n\nRun darn-asks-parent-for-test-run accepted round 1 at Code-Bouncer past its spent review budget with BLOCKING findings open.\nThe round's fixer deferred them, and the task's scope was closed, so they are filed here for a new task.\n\nOpen BLOCKING ledger entries: spec-test-pins-gated-fragment-prose.\n\nDeferred findings:\n\n- F2: The new constants gatedReportedFailureRun and gatedReportedFailureAsk, and their uses in TestDarnSpec's gate-fixed row, pin the gated fragment's static prose, which PATTERN-test-speed's test economy forbids; gatedNoGateStep already shows Go chose the gated fragment. Deferred because: The two assertions and their constants are deleted and the change description says No test seam, but the parent's No test seam entry is not recorded and was not asked for: this session may message the parent only to flag a ruling.\n",
-      "status": "starting · Seed-Child",
+      "status": "running · Darn-Write",
       "created": "2026-11-30T06:47:09Z",
       "revised": "2026-11-30T08:31:22Z",
       "released": "2026-11-30T08:31:35Z",
