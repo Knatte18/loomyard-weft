@@ -1,6 +1,6 @@
 # Cut the serial tail of internal/loomcli tests in tier2
 
-`split-loomcli-tests` · Task · enhancement, gate, loom · starting · Worktree-Create
+`split-loomcli-tests` · Task · enhancement, gate, loom · starting · Open-IDE
 
 ## Seen
 
