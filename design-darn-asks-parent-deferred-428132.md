@@ -1,6 +1,6 @@
 # darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1
 
-`darn-asks-parent-deferred-428132` · Task · bug · running · Code-Bouncer
+`darn-asks-parent-deferred-428132` · Task · bug · running · Code-Burler-Review
 
 ## Status after the landing (`41c7557e0`)
 
