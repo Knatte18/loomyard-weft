@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Cause budget, round 1, every input read, live gate green, accept open, autonomy level true (not unattended).
+  The one open BLOCKING ledger entry, spec-test-pins-gated-fragment-prose, tracks review finding F2, which the budget facts list as deferred by the round's fixer report.
+  F2's code fix is in place: gatedReportedFailureRun and gatedReportedFailureAsk are gone from internal/darnengine/spec_test.go, gatedNoGateStep is the stable prefix in spec_test.go:83 and wiring_darn_test.go:306, and the change description's Tests section says No test seam.
+  The deferral's only reason was the missing No test seam record entry, which I recorded as the bug entry the closed scope still takes.
+  F1, the design finding, the verifier closed. The other open entries are LOW or NIT.
+  Under the budget rule, every open BLOCKING entry is deferred and the accept is open, so I accepted the round.
+verbs:
+  - |-
+    lym loom decision add darn-asks-parent-for-test-run --by arbiter --title "No test seam" --decision "The darn writer's reported-failure run, and its tier3 exception, have no test: TestDarnSpec and TestWire_DarnRecipe only tell the gated Step 4 list from the ungated one, by the prefix of its no-gate item." --rationale "The fix changes only a stencil's static prose, which PATTERN-test-speed says no test pins; the task is labelled bug and no other test can reach a stencil wording change."
+  - |-
+    lym loom circling accept darn-asks-parent-for-test-run
