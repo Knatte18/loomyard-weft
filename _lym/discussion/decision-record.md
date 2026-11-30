@@ -71,6 +71,12 @@ Provenance: task `autonomy-refusal-own-tick`, note `burler-code-r1.md`.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-30): No test seam
+
+Decision: The fix adds no test: it changes only prompt wording in contracts/stencils/burler/burler-review-format.md and burler-step-fix.md, with no Go code change.
+
+Rationale: The bug is an agent obeying stencil text. A test could only assert that a sentence exists in a stencil, which the repository's testing rules forbid (no wording or snapshot tests for text only an agent reads) and which pins no behaviour.
+
 ## Constraints
 
 ## Auto-mode assumptions
