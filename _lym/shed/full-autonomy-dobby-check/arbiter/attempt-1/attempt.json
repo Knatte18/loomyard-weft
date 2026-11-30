@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Discussion-Bouncer",
+    "history_length": 8,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-30T13:56:48.152697909+01:00",
+  "deadline": "2026-11-30T14:26:48.152697909+01:00",
+  "strand_guid": "7c8f7340908ad34eba84e117eddf0c52",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/full-autonomy-dobby-check/_lym/shed/full-autonomy-dobby-check/drive-reports/drive-envelope-20261130-135647-dd95.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/full-autonomy-dobby-check/_lym/shed/full-autonomy-dobby-check/drive-reports/drive-report-20261130-135647-7e22.md",
+  "snapshot": {
+    "head": "8cc33e0e457fc619f2d93417af4b156e615ccbdd",
+    "branch": "full-autonomy-dobby-check",
+    "dirty": {}
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause budget at round 2. Every input read and the live gate is green. The one open BLOCKING ledger entry, d15-intake-fold-carries-outsider-text (review F3, an intake fold carrying outsider text into a task or a mailed bug note), is not deferred: the round-2 fixer report's Deferred section reads None. So the accept is closed. The continue is open and the segment's one continue past a spent budget is not spent, so by the budget rules I continued for one more round, which lets the round-3 review check the D13/D14/D15 fix the round-2 fixer made for F3. The verb accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue full-autonomy-dobby-check"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/full-autonomy-dobby-check/_lym/shed/full-autonomy-dobby-check/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/full-autonomy-dobby-check/_lym/shed/full-autonomy-dobby-check/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step full-autonomy-dobby-check --until-stop --arbiter-attempt 1"
+}
