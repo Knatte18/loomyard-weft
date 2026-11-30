@@ -1,0 +1,14 @@
+internal/agentconfig/config.go
+internal/agentconfig/template.yaml
+internal/boardengine/board_test.go
+internal/boardengine/raddlefile.go
+internal/fabricengine/recordsreads.go
+internal/fabricengine/recordsreads_integration_test.go
+internal/loomcli/aheadwiring.go
+internal/loomcli/aheadwiring_integration_test.go
+internal/loomrecipe/names.go
+internal/loomrecipe/recipe_test.go
+internal/loomshed/aheadcheck.go
+internal/loomshed/aheadcheck_test.go
+internal/shedrecipe/entries_aheadcheck.go
+internal/shedrecipe/seam_enforcement_test.go
