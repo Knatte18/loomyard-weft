@@ -2,8 +2,6 @@
 
 `verify-gate-keeps-test-cache` · Note · enhancement, gate
 
-Depends on: [`tier-result-cache-back`](design-tier-result-cache-back.md)
-
 ## Seen
 
 Code review of `tier-result-cache-back` (finding F3): a gate run started by a card's Verify line or a drift step inherits the slot holder's `GOFLAGS` from `HolderEnv` (`internal/gateslot/pool.go`), which opens with `-count=1`.
