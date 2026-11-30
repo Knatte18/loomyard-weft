@@ -1,39 +1,48 @@
-# Keep review fix keys in the fixer's reach; red-check tests a fix changes
+# Keep burler fix keys from asking for messages; red-check changed tests
 
-Two gaps between the review half and the fix half of a review round:
+This changes the wording of two burler stencils, `burler-review-format.md` and `burler-step-fix.md`, to fix two defects.
+There is no Go change.
 
-- A reviewer could write a `fix` key that told the fixer to message the parent to record an entry, such as `No test seam`.
-  The fixer may send no message about the review except its one flag on a mistaken or redundant parent ruling, so it deferred the whole finding.
-  The finding's code change had already been made, but it still went on to arbitration.
-- A fixer could apply a `fix` key that moved a test's only assertion to a point where another code path already produced the asserted effect.
-  The test then passed whether or not the code it covered worked, and the gate could not tell.
+**A reviewer could prescribe a step the fixer may not take.**
+A `fix` key could tell the fixer to message the session that spawned the run, to have a `No test seam` entry recorded,
+while the fixer template forbids that message.
+A `BLOCKING` finding could then end up deferred although its code change had been made.
 
-## What changes
+- A `fix` key names a change to the target, and never asks the fixer to message a session or to have one record anything.
+- A finding that needs such a record is raised as class `decision`;
+  its `fix` names the record and why the target needs it.
+  A change to the target that the same defect needs is a separate finding.
+- A fixer that still meets such a request drops that part and weighs the rest as usual.
+  The finding is `fixed-differently` when the remaining change is made, and may still be disputed or deferred.
+  With no change left it is `deferred`, unless disputed.
 
-`contracts/stencils/burler/burler-review-format.md`:
+**A fixer could leave a test that asserts nothing.**
+A passing test run does not show that a test fails without the code it covers.
 
-- A `fix` names a change to the target and never asks the fixer to message a session or to have one record anything.
-  A finding that needs a record the run's parent makes, such as a `No test seam` or `No bug fixed` entry, is raised as class `decision`, with a `fix` naming the record and why it is needed.
-  Decision-class findings already go to the parent rather than the fixer, so the request reaches the one session that can act on it.
-  A change to the target that the same defect also needs is a separate finding of its own class, which the fixer fixes.
-- A `fix` that moves, widens or drops a test's assertion names as unverified that the test still fails once its covered code is broken.
-  The fix step already makes the fixer check an unverified fact in the code before it applies the change.
+- The fix step gains a red-check rule: after adding a test, or adding, changing or moving its assertions,
+  the fixer breaks the covered code, runs that one test, confirms that it ran and failed, and restores the code.
+  The fixer report names each test checked and how it failed, or says that it could not be run.
+- A reviewer's `fix` that moves, widens or drops an assertion names as unverified that the test still fails
+  once the covered code is broken.
 
-`contracts/stencils/burler/burler-step-fix.md`:
+The fixer template keeps its ban on messages: widening what the fixer may send was the alternative, and was not taken.
+No test is added.
+The behaviour is an agent following stencil text, and a test could only assert that the wording exists.
 
-- A `fix` key that still asks for a message gets that part deferred with the reason, and the fixer makes the rest of the change.
-- A new red-check rule covers each test the fixer adds, and each test whose assertions it adds, changes or moves.
-  The fixer breaks the covered code, runs that one test through `lym gate test` and confirms it fails, then restores the code before committing.
-  It names each test checked in the fixer-report.
-  A test that still passes with its code broken gets its assertions changed until it fails.
-  When the round has no gate, the fixer names the test as not red-checked.
+Root-Cause: the review format let a reviewer's `fix` key prescribe a message the fixer may not send,
+and the fix step never required a test the fixer added or changed to be shown failing with its covered code broken.
 
-## Design decisions
+Closes #315
+Closes #312
 
-- The review format's rule was chosen over an exception in the fixer seat for the parent request.
-  The fixer seat keeps its single message channel.
-  The existing routing of decision-class findings to the parent delivers the record request without a new message path.
-- The red-check sits in the fix step rather than in the self-check, since a round that names no fixer fan has no self-check.
+## To check by hand
+
+- No review or fix round has been run to see an agent follow the new wording.
+- Open: `answerRoute` in `internal/shedadapters/bouncerdecision.go`, on a segment whose scope is closed
+  (Code-Review is one), says that `lym loom decision add` refuses and sends the call to a board note.
+  `decision add` still takes a bug's `No test seam` or `No bug fixed` entry that changes nothing else.
+  A `decision` finding asking for that record therefore arrives with directions that point away from it.
+  Fixing this needs a Go change, which is outside this one.
 
 ## Merge danger
 
