@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T1 | **Finalize waits briefly to gather a landing batch** | [`landing-batch-gather-window`](design-landing-batch-gather-window.md) | darn · solid | Code-Burler-Fix | neve | 1h<br>1h | landing, gate |
 | T3 | **A hub-wide cap on runs in flight across the prime and every beam** | [`hub-wide-max-runs`](design-hub-wide-max-runs.md) | darn · light | landing · Finalize | neve | 2h<br>2h | dobby, config |
 | T8 | **Webster batches: estimates that match peak context, and a record of a batch gate red on an unrelated failure** | [`webster-batch-budget-gate-record`](design-webster-batch-budget-gate-record.md) | darn · solid | Darn-Write | neve | 1h<br>1h | weaver, webster, report |
-| T10 | **Trace why a running run shows waiting on nothing while nothing happens** | [`waiting-on-nothing-cause`](design-waiting-on-nothing-cause.md) | darn · light | starting · Open-IDE | neve | 1h<br>1h | loom, cli |
+| T10 | **Trace why a running run shows waiting on nothing while nothing happens** | [`waiting-on-nothing-cause`](design-waiting-on-nothing-cause.md) | darn · light | Drift-Baseline | neve | 1h<br>1h | loom, cli |
 
 ## Ready (5)
 
@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Run watch flags an arbiter that never started** | [`arbiter-spawn-watch`](design-arbiter-spawn-watch.md) | 9m<br>9m | arbiter, dobby, shed |
+| B1 |  | **Run watch flags an arbiter that never started** | [`arbiter-spawn-watch`](design-arbiter-spawn-watch.md) | 10m<br>10m | arbiter, dobby, shed |
 | B2 |  | **Closed-scope review brief names the bug-entry decision exception** | [`closed-scope-brief-bug-entries`](design-closed-scope-brief-bug-entries.md) | 1m<br>1m | shed, stencil |
 
 ## Enhancements (4)

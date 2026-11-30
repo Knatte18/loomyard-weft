@@ -1180,7 +1180,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe operator saw runs, such as T11 at Finalize on 2026-11-30, show \"waiting on nothing\" while nothing visibly happened, and often.\n`checklist-waiting-on-nothing` (`cb55e0aa3`) reworded the fallback lines of `checklistWaitLine` in `internal/loomcli/checklist.go`,\nbut its landing says the cause of the observed case was not traced and the case is not shown fixed.\nIts record asked for the line to show what `lym loom status` shows under `waiting`.\n\n## Idea\n\nTrace which state leaves `waitNote` empty for a running run that is waiting, such as a Finalize waiting on the parent lock or a gate slot,\nand make the checklist line name that wait, from the same source `lym loom status` reads.\n",
-      "status": "starting · Open-IDE",
+      "status": "running · Drift-Baseline",
       "created": "2026-11-30T08:15:04Z",
       "revised": "2026-11-30T08:31:24Z",
       "released": "2026-11-30T08:31:31Z",
