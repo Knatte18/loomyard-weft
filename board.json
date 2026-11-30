@@ -1298,7 +1298,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-11-30 an orch on OSL-1046 set `recipe: tapestry` on tasks, which is too expensive, because `plugins/ly/skills/board-policy/SKILL.md` says:\n\n- \"Every task runs through loom, bug fixes included. Never set `recipe: darn` on a board entry yourself; a task runs darn only when the operator names darn for that task.\"\n- \"Never propose one note alone as a loom task ... propose darn for a small change and let the operator name darn.\"\n\nThat text predates darn as the default recipe.\n`plugins/ly/skills/board/SKILL.md` says an empty `recipe` means the hub's `default_recipe`, which is `darn`.\nThe operator's standing rule is darn by default: `solid` for data risk, a wide change, a bundle or several bugs, else `light`; `docs` for docs, benches, studies and trials.\nTapestry-sized work goes as a `motif` task, never tapestry straight from the board.\n\n## Idea\n\nRewrite the Tasks section of board-policy so it agrees with ly:board and the operator's rule:\nleave `recipe` empty, so the task takes the hub's `default_recipe` (darn); pick the darn profile by the rule above;\npropose `motif` for tapestry-sized work; never set `recipe: tapestry` on an entry.\nDrop the \"loom task\" versus darn wording and the rule that darn needs the operator's word.\nCheck the orch role files and other shipped skills for the same stale wording.\n",
-      "status": "running · Drift-Recheck",
+      "status": "landing · Finalize",
       "created": "2026-11-30T12:51:43Z",
       "revised": "2026-11-30T12:52:11Z",
       "released": "2026-11-30T12:52:12Z",
