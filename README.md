@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-11-30 17:35 UTC; every age below is as of then.
+Rendered 2026-11-30 17:36 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -36,9 +36,9 @@ The findings and fixes that bring gate, test and verify time back down
 
 ### Enhancements (1)
 
-| # | Prio | Note | Slug | After | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Bring back per-tier test binaries through build tags**<br>• Undo one test binary per package (6c5727df0) if gate-cpu-study confirms it slowed the gates | [`tier-build-tags-back`](design-tier-build-tags-back.md) | T1 | 20m<br>19m | gate, testkit |
+| # | Prio | Note | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| E2 |  | **Bring back per-tier test binaries through build tags**<br>• Undo one test binary per package (6c5727df0) if gate-cpu-study confirms it slowed the gates | [`tier-build-tags-back`](design-tier-build-tags-back.md) | 20m<br>19m | gate, testkit |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
@@ -136,7 +136,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records** | [`farm-tier-run`](design-farm-tier-run.md)<br>[Sketch](decision-farm-tier-run.md) | jacquard · solid | starting · Worktree-Create | neve | 1d<br>1d | gate, git, reconcile |
+| T9 | **A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records** | [`farm-tier-run`](design-farm-tier-run.md)<br>[Sketch](decision-farm-tier-run.md) | jacquard · solid | starting · Seed-Child | neve | 1d<br>1d | gate, git, reconcile |
 
 ### Layer A (2)
 
@@ -187,15 +187,14 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T40 | **The operator's Septim setup doc, the overview's farm keys and the glossary's farm line** | [`farm-docs-glossary`](design-farm-docs-glossary.md)<br>[Sketch](decision-farm-docs-glossary.md) | darn · docs | T39<br>T35 |  | 1d<br>1d | docs, heddle, gate |
 
-## [P0 Root: entries under no project](project-root.md) (23)
+## [P0 Root: entries under no project](project-root.md) (22)
 
 Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Study what uses the CPU in gate runs and how to cut test time** | [`gate-cpu-study`](design-gate-cpu-study.md) | darn · docs | Friction-Reflect | neve | 43m<br>43m | gate, testkit |
 | T6 | **Cut darn gate time: gate slot count and the Finalize full gate** | [`darn-gate-time-cut`](design-darn-gate-time-cut.md) | darn · solid | Code-Burler-Review | neve | 4h<br>4h | gate, darn |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 10h<br>9h |  |
 
@@ -238,3 +237,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 2d<br>1h | shed, weaver |
+
+### Done (1)
+
+| # | Entry | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- |
+| T1 | **Study what uses the CPU in gate runs and how to cut test time** | [`gate-cpu-study`](design-gate-cpu-study.md) | 43m<br>43m | gate, testkit |
