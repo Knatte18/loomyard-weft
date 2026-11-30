@@ -1,6 +1,6 @@
 # Finalize waits briefly to gather a landing batch
 
-`landing-batch-gather-window` · Task · enhancement, landing, gate · starting · Worktree-Create
+`landing-batch-gather-window` · Task · enhancement, landing, gate · starting · Seed-Child
 
 ## Seen
 
