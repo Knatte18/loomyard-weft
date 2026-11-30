@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Code-Review round 2 escalated with cause decision on one decision finding, F1. There are no BLOCKING findings, the live gate is not red, no input was unreadable, and no refusal is named. The task's scope is closed, so no decision can be recorded.\n\nF1 (carried from round 1's F2: only this hub's places entries count, so a placement or regrid by one hub untiles another hub's windows on a shared desktop) is answered by the board entry. Its \"Causes found in code\" line for B4 lists \"other hubs\" among the windows the old count wrongly took toward a desktop's capacity, so the per-hub reading, option (b), is what this task builds, and the code stays as it is. Option (a), reading every hub's places file through the hub registry, needs a reader kwinplace does not have. That widens the task's scope, so it is not ruled in scope. Arbiter attempt 1 ruled F1 the same way in round 1. The parent may file option (a) as a board note for a new task; filing one is not a verb this arbiter has.\n\nThe judge returned CONTINUE on F2 (design, MEDIUM: Flow.Place ran desktop.window_command after a window it put in a grid). The round 2 review ran at 09:26, before the round 2 fixer's commits c4ff202d7, 1381cf2ee and 975a3deb4 (09:29 to 09:38). Those commits skip the command for a window the apply moved into a grid, gated on a new flowRun.applied, and update the docs and TestFlow_Place. No review has seen that fix yet, so I recorded continue with no in-scope ruling, below the hard cap; the verb accepted it. Round 3's focus already covers checking the F2 fix.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue kde-desktop-placement"
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/kde-desktop-placement/_lym/shed/kde-desktop-placement/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/kde-desktop-placement/_lym/shed/kde-desktop-placement/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step kde-desktop-placement --until-stop --arbiter-attempt 2"
+}
