@@ -1279,13 +1279,15 @@
         "testkit"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "Each tier gets its own go test arguments and tier0 drops -count=1, so unchanged packages stop relinking and rerunning",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30):\n\n- On 10-31, 72 to 92 % of a tier's package results were cached, and a tier0 run of about 120 packages took 10 s at the median.\n  One of 214 packages with no other run beside it now takes 43 s.\n- Since `89b5434fc` (11-08) every tier runs with `-count=1`, so no result is cached and every package in scope is linked and run again.\n  It was turned off because the logs of hub-building tests grew the cache to about 750 GB.\n- Since `6c5727df0` (11-01) the tiers share one test binary per package and `LYM_TEST_TIER` picks the tier.\n  Go keys a cached result's list of read files and environment variables by binary and arguments alone,\n  so tier0 and tier2, which pass the same arguments, overwrite each other's entry and the next lookup misses.\n  tier1 kept its cache because its own `-timeout=20m` gives it its own entry.\n- Go skips linking a binary whose cached result still holds, so a lost result also costs the link.\n- The study ruled out the shared `TestMain` (about 3 s of wall) and the `gate.yaml` edit as large causes,\n  so going back to per-tier build tags is not the fix.\n\n## Idea\n\n- Give each tier its own `go test` arguments, so tiers stop overwriting each other's cache entry.\n- Let a tier opt out of `-count=1` in its config, and turn it off for tier0 first.\n- tier0 tests build few hubs, so their logs should stay small: measure the cache growth over some days before keeping it, beside the one-day trim `lym cleanup` got in `d6bf845b0`.\n",
       "status": "draft",
       "created": "2026-11-30T17:15:45Z",
-      "revised": "2026-11-30T17:36:55Z",
+      "revised": "2026-11-30T17:55:07Z",
+      "profile": "solid",
       "project": "gate-time-down"
     },
     {
@@ -1318,13 +1320,15 @@
         "gate"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "Add -parallel=12 to the tier1 and tier2 commands; it cut a measured tier1 run from 116 to 86 s",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30) ran one tier1 package set (`fabricengine`, `loomcli`, `reedcli`, `webstercli`, `pairteardown`) six times.\nWith `-parallel=12` both runs (74 and 98 s) beat both runs without it (121 and 112 s), about a 26 % cut; the spread within each pair is large.\n`GOMAXPROCS=4` since 11-29 also caps how many tests of a package run at once, since `-parallel` defaults to it.\nApplied to the 54 slot-hours of tier1 runs holding `fabricengine` over 11-26 to 11-30, that is up to about 14 slot-hours.\n\n## Idea\n\nAdd `-parallel=12` to the tier1 and tier2 commands in the hub's gate config.\nCheck first: flaky tests under more parallelism, tier2 on its own, and the effect on gate runs beside it, since total CPU per run was not measured.\n",
       "status": "draft",
       "created": "2026-11-30T17:37:14Z",
-      "revised": "2026-11-30T17:37:14Z",
+      "revised": "2026-11-30T17:55:06Z",
+      "profile": "light",
       "project": "gate-time-down"
     },
     {
@@ -1353,10 +1357,10 @@
     },
     {
       "id": 1981,
-      "handle": "R2",
+      "handle": "T11",
       "slug": "hub-services-cpu-profile",
       "title": "Profile the CPU the hub services use",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "research",
         "loom",
@@ -1364,20 +1368,23 @@
         "creel"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "The hub services took 12 % of busy CPU; lym loom step ran at a full CPU for 50 s",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30), from single five-minute windows:\nthe hub's tmux server and the services under it took 12 % of busy CPU.\n`lym` outside test binaries took 210 CPU-seconds in 280 s: `loom step` 77, `beam dobby` 40, `batten overview` 34, `creel daemon` 16.\nOne `lym loom step` process ran at 100 to 126 % of a CPU for about 50 s.\nA third of all CPU time is kernel time, with about 1 200 processes and threads created per second while gates run.\n\n## Idea\n\nA darn docs run profiles what `lym loom step` computes at a full CPU, and what `beam dobby`, `batten overview` and `creel daemon` spend while idle, with CPU profiles over two windows of at most 10 minutes each.\nIt proposes fixes as notes in this project.\n",
+      "status": "draft",
       "created": "2026-11-30T17:37:15Z",
-      "revised": "2026-11-30T17:37:15Z",
+      "revised": "2026-11-30T17:55:07Z",
+      "profile": "docs",
       "project": "gate-time-down"
     },
     {
       "id": 1982,
-      "handle": "E9",
+      "handle": "T13",
       "slug": "one-link-per-gate-call",
       "title": "Link each test binary once per gate call",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "gate"
@@ -1387,16 +1394,17 @@
       "isolated": false,
       "brief": "24 % of package launches repeat a package another tier of the same call already linked",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30): from 11-26 to 11-30, 218 000 packages were launched, 24 % of them repeats of a package another tier of the same call had launched.\nA test binary is never cached, so each tier run links it again, at 0.2 to 1.2 CPU-seconds a link: about 3 to 18 CPU-hours in five days, an estimate.\n\n## Idea\n\nRun a call's tiers in one `go test`, since `LYM_TEST_TIER` accepts a range, or build each binary once per call and run it per tier.\nIt changes how tiers are timed, capped and reported, so it is large; weigh it after `tier-result-cache-back`, which also saves links.\n",
+      "status": "draft",
       "created": "2026-11-30T17:37:15Z",
       "revised": "2026-11-30T17:37:15Z",
       "project": "gate-time-down"
     },
     {
       "id": 1983,
-      "handle": "E10",
+      "handle": "T12",
       "slug": "tier2-waiting-smoke-tests",
       "title": "Replace waits in the slow tier2 smoke tests",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "testkit",
@@ -1407,6 +1415,7 @@
       "isolated": false,
       "brief": "Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30): `internal/loomcli` is tier2's wall, 81 s at the median from 11-26.\nIn six recent tier2 runs `TestSmokeStatusStrandAcrossDriverSeeds` took 35 s and `TestSmokeTeardown` 31 s on average.\nThe records hold no CPU time per test, so how much of that is waiting is not measured.\n\n## Idea\n\nFind the sleeps and polling waits in those two tests and replace them with waits on the event they stand for, or split them into parallel rows.\n",
+      "status": "draft",
       "created": "2026-11-30T17:37:16Z",
       "revised": "2026-11-30T17:37:16Z",
       "project": "gate-time-down"

@@ -1,6 +1,6 @@
 # Replace waits in the slow tier2 smoke tests
 
-`tier2-waiting-smoke-tests` · Note · enhancement, testkit, reed
+`tier2-waiting-smoke-tests` · Task · enhancement, testkit, reed · draft
 
 ## Seen
 
