@@ -1,6 +1,6 @@
 # Link each test binary once per gate call
 
-`one-link-per-gate-call` · Task · enhancement, gate · draft
+`one-link-per-gate-call` · Task · enhancement, gate
 
 Depends on: [`tier-result-cache-back`](design-tier-result-cache-back.md)
 

@@ -1,6 +1,6 @@
 # Give tier0 its test result cache back
 
-`tier-result-cache-back` · Task · enhancement, gate, testkit · draft
+`tier-result-cache-back` · Task · enhancement, gate, testkit
 
 Depends on: [`gate-test-parallel-12`](design-gate-test-parallel-12.md)
 

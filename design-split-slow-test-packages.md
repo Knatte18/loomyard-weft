@@ -2,7 +2,7 @@
 
 `split-slow-test-packages` · Task · enhancement, gate, fabric, loom
 
-Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md), [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md)
+Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md), [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md), [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md)
 
 ## Seen
 

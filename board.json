@@ -340,6 +340,7 @@
       "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the add and clone part's tree, every other concern moved\nDelivers: the rules of anchor, anchorchange, anchormarker, anchormove, anchorstop, anchortarget, commit, committedfile, commitweftpaths, index, moverecord, recordsgit, recordslayout, recordsprobe, recordsreads, snapshotuncommitted, trailer and trailercommit in internal/fabriccore, Commit's secret-path refusal as a pre-lock snapshot fact the engine fills from internal/secretpath's matcher; the cross-verb livestate, onerepository_lifecycle and droplocal tests and export_test.go reduced to what no other test guards; the tier0 guard on test imports of the three fabric packages (D12) and the tier0 guard on their production dependency closure (D13); PATTERN-fabric-boundary's rule line and the new PATTERN-fabric-core entry beside the guards they cite; the remeasure doc under docs/research/speed/, measured in one session against a checkout of the commit before the foundation part that the implementer asks its parent for, which also records fabric's test lines before and after. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests and the cross-verb tests shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: the two import guards\n\nThe part changes these packages:\n\n- internal/fabricengine (about 2200 changed lines)\n- internal/fabriccore (about 1800 changed lines)\n- internal/fabriclayout (about 150 changed lines)\n- internal/testkit/fabrickit (about 100 changed lines)\n- pattern (about 100 changed lines)\n- docs/research/speed (about 250 changed lines)\n\n## Added by the parent (2026-11-27)\n\nThe foundation part leaves temporary `testOnlyCodeAllowed` entries for chain functions whose first production caller is a later part (its record entry \"A chain part may leave production code that only a named later part first calls\").\nThis part's PATTERN close-out also states that allowance in `pattern/PATTERN-test-only-code.md` under `## Rule` for as long as such entries exist, or, once every entry is gone, checks that no entry of that kind is left and that the PATTERN text needs none.\n",
       "created": "2026-11-26T21:44:40Z",
       "revised": "2026-11-29T10:26:52Z",
+      "released": "2026-11-26T21:44:44Z",
       "profile": "solid",
       "project": "fabric-core",
       "discussed": true,
@@ -476,13 +477,14 @@
       "recipe": "darn",
       "depends_on": [
         "fabric-core-records-guards",
-        "fabric-pull-replay-test-growth"
+        "fabric-pull-replay-test-growth",
+        "tier2-waiting-smoke-tests"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tier1 warm in 69 s on all cores and 82 s on four.\n`internal/fabricengine` alone took 65 of those 69 s; the next package took 26 s.\nIn tier2, `internal/loomcli` took 57 of 58 s, and the run averaged 1.3 cores.\nMore cores barely help: the gate waits on one package's serial tail, on Neve as on Septim.\n\nThe bench predates `03ffb8c68` and `07b2df8e6`, which moved fabric's merge, takeover, discard, pull, replay and reconcile rules and many of their tests into `internal/fabriccore`,\nso fabricengine's figure needs a new measurement.\nThe first landing notes that the test code of `fabricengine`, `fabriccore` and `fabriccli` together barely shrank, and asks whether more should go.\nUnder the second it grew by a net 162 lines.\n\n## Tried before\n\n`docs/research/speed/fabricengine-shards-2026-11-09/report.md` sharded fabricengine's tier1 tests into two and four processes on OSL-1046 under load.\nThe wall did not fall: 242 s as one process, 249 s as two shards, 292 s as four.\nThe package used 1.23 cores of 16, and 59.5 percent of its wall was serial top-level tests that are not marked parallel.\nEach git spawn got slower as concurrency rose (6.8 ms to 10.6 ms), so more shards did not finish the same spawns sooner.\nThe report points at fewer git processes in the serial phase and fewer serial top-level tests, not at more shards.\nThat run was on a loaded machine with Cortex XDR scanning every spawn; a quiet machine was not measured.\nThe cuts measured in `docs/research/speed/test-speed-effect-2026-11-28/report.md` show parallel rows over a hub each did help elsewhere:\n`internal/battencli` fell from 44 s to 17 s and `internal/webstercli` from 24 s to 11 s.\n\n## Idea\n\nCut the wall time of those two packages by the levers the shard report names:\nfewer git processes in fabricengine's serial phase, and more of its top-level tests marked parallel where they share no process-wide state (working directory, environment, registered replayers).\nSplitting into packages comes only after those, and only if a measurement on a quiet machine shows it moves the wall.\nThe remaining fabric-core tasks move more of fabricengine's code and tests into `internal/fabriccore`; this work follows them, so it builds on the moved tests.\n\n## Measured since\n\n`docs/research/gate-cpu-study.md` (2026-11-30): `fabricengine` is 80 % of the wall of the median tier1 run that holds it.\nAlone, its median went from 41 to 48 s (11-17, 11-18) to 81 to 93 s (11-28 to 11-30), as its tier1 tests grew from 411 to 464.\n`TestAnchorChange` alone took 44 s in one measured run and 22 s in another, against 9 s for the next slowest test, so it comes first: split it into parallel rows and cut git spawns in the serial tests.\n",
       "created": "2026-11-29T12:17:54Z",
-      "revised": "2026-11-30T17:37:22Z",
+      "revised": "2026-11-30T17:55:16Z",
       "released": "2026-11-30T17:02:34Z",
       "profile": "light",
       "project": "gate-time-down"
@@ -1286,9 +1288,9 @@
       "isolated": false,
       "brief": "Each tier gets its own go test arguments and tier0 drops -count=1, so unchanged packages stop relinking and rerunning",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30):\n\n- On 10-31, 72 to 92 % of a tier's package results were cached, and a tier0 run of about 120 packages took 10 s at the median.\n  One of 214 packages with no other run beside it now takes 43 s.\n- Since `89b5434fc` (11-08) every tier runs with `-count=1`, so no result is cached and every package in scope is linked and run again.\n  It was turned off because the logs of hub-building tests grew the cache to about 750 GB.\n- Since `6c5727df0` (11-01) the tiers share one test binary per package and `LYM_TEST_TIER` picks the tier.\n  Go keys a cached result's list of read files and environment variables by binary and arguments alone,\n  so tier0 and tier2, which pass the same arguments, overwrite each other's entry and the next lookup misses.\n  tier1 kept its cache because its own `-timeout=20m` gives it its own entry.\n- Go skips linking a binary whose cached result still holds, so a lost result also costs the link.\n- The study ruled out the shared `TestMain` (about 3 s of wall) and the `gate.yaml` edit as large causes,\n  so going back to per-tier build tags is not the fix.\n\n## Idea\n\n- Give each tier its own `go test` arguments, so tiers stop overwriting each other's cache entry.\n- Let a tier opt out of `-count=1` in its config, and turn it off for tier0 first.\n- tier0 tests build few hubs, so their logs should stay small: measure the cache growth over some days before keeping it, beside the one-day trim `lym cleanup` got in `d6bf845b0`.\n",
-      "status": "draft",
       "created": "2026-11-30T17:15:45Z",
       "revised": "2026-11-30T17:55:15Z",
+      "released": "2026-11-26T21:44:40Z",
       "profile": "solid",
       "project": "gate-time-down"
     },
@@ -1327,9 +1329,9 @@
       "isolated": false,
       "brief": "Add -parallel=12 to the tier1 and tier2 commands; it cut a measured tier1 run from 116 to 86 s",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30) ran one tier1 package set (`fabricengine`, `loomcli`, `reedcli`, `webstercli`, `pairteardown`) six times.\nWith `-parallel=12` both runs (74 and 98 s) beat both runs without it (121 and 112 s), about a 26 % cut; the spread within each pair is large.\n`GOMAXPROCS=4` since 11-29 also caps how many tests of a package run at once, since `-parallel` defaults to it.\nApplied to the 54 slot-hours of tier1 runs holding `fabricengine` over 11-26 to 11-30, that is up to about 14 slot-hours.\n\n## Idea\n\nAdd `-parallel=12` to the tier1 and tier2 commands in the hub's gate config.\nCheck first: flaky tests under more parallelism, tier2 on its own, and the effect on gate runs beside it, since total CPU per run was not measured.\n",
-      "status": "draft",
       "created": "2026-11-30T17:37:14Z",
       "revised": "2026-11-30T17:55:06Z",
+      "released": "2026-11-26T21:44:39Z",
       "profile": "light",
       "project": "gate-time-down"
     },
@@ -1375,9 +1377,9 @@
       "isolated": false,
       "brief": "The hub services took 12 % of busy CPU; lym loom step ran at a full CPU for 50 s",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30), from single five-minute windows:\nthe hub's tmux server and the services under it took 12 % of busy CPU.\n`lym` outside test binaries took 210 CPU-seconds in 280 s: `loom step` 77, `beam dobby` 40, `batten overview` 34, `creel daemon` 16.\nOne `lym loom step` process ran at 100 to 126 % of a CPU for about 50 s.\nA third of all CPU time is kernel time, with about 1 200 processes and threads created per second while gates run.\n\n## Idea\n\nA darn docs run profiles what `lym loom step` computes at a full CPU, and what `beam dobby`, `batten overview` and `creel daemon` spend while idle, with CPU profiles over two windows of at most 10 minutes each.\nIt proposes fixes as notes in this project.\n",
-      "status": "draft",
       "created": "2026-11-30T17:37:15Z",
       "revised": "2026-11-30T17:55:07Z",
+      "released": "2026-11-26T21:44:41Z",
       "profile": "docs",
       "project": "gate-time-down"
     },
@@ -1399,9 +1401,9 @@
       "isolated": false,
       "brief": "24 % of package launches repeat a package another tier of the same call already linked",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30): from 11-26 to 11-30, 218 000 packages were launched, 24 % of them repeats of a package another tier of the same call had launched.\nA test binary is never cached, so each tier run links it again, at 0.2 to 1.2 CPU-seconds a link: about 3 to 18 CPU-hours in five days, an estimate.\n\n## Idea\n\nRun a call's tiers in one `go test`, since `LYM_TEST_TIER` accepts a range, or build each binary once per call and run it per tier.\nIt changes how tiers are timed, capped and reported, so it is large; weigh it after `tier-result-cache-back`, which also saves links.\n",
-      "status": "draft",
       "created": "2026-11-30T17:37:15Z",
       "revised": "2026-11-30T17:55:15Z",
+      "released": "2026-11-26T21:44:43Z",
       "profile": "solid",
       "project": "gate-time-down"
     },
@@ -1422,9 +1424,9 @@
       "isolated": false,
       "brief": "Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30): `internal/loomcli` is tier2's wall, 81 s at the median from 11-26.\nIn six recent tier2 runs `TestSmokeStatusStrandAcrossDriverSeeds` took 35 s and `TestSmokeTeardown` 31 s on average.\nThe records hold no CPU time per test, so how much of that is waiting is not measured.\n\n## Idea\n\nFind the sleeps and polling waits in those two tests and replace them with waits on the event they stand for, or split them into parallel rows.\n",
-      "status": "draft",
       "created": "2026-11-30T17:37:16Z",
       "revised": "2026-11-30T17:55:08Z",
+      "released": "2026-11-26T21:44:42Z",
       "profile": "light",
       "project": "gate-time-down"
     }
