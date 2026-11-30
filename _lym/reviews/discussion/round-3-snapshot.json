@@ -1,0 +1,14 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "f4d877480f4cd64d9d6a77b9dd7a9d03e599183174e21e9e914d745dfe908e1c",
+  "added_decisions": [
+    {
+      "title": "Intake folds never reach a task",
+      "digest": "5c513ab9cb8371d730fa6b77ec3128004f434d094e51f2554fcb632ec19edb84"
+    }
+  ]
+}
