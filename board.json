@@ -1330,7 +1330,7 @@
       "isolated": false,
       "brief": "The hub services took 12 % of busy CPU; lym loom step ran at a full CPU for 50 s",
       "body": "## Seen\n\n`docs/research/gate-cpu-study.md` (2026-11-30), from single five-minute windows:\nthe hub's tmux server and the services under it took 12 % of busy CPU.\n`lym` outside test binaries took 210 CPU-seconds in 280 s: `loom step` 77, `beam dobby` 40, `batten overview` 34, `creel daemon` 16.\nOne `lym loom step` process ran at 100 to 126 % of a CPU for about 50 s.\nA third of all CPU time is kernel time, with about 1 200 processes and threads created per second while gates run.\n\n## Idea\n\nA darn docs run profiles what `lym loom step` computes at a full CPU, and what `beam dobby`, `batten overview` and `creel daemon` spend while idle, with CPU profiles over two windows of at most 10 minutes each.\nIt proposes fixes as notes in this project.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-11-30T17:37:15Z",
       "revised": "2026-11-30T17:55:07Z",
       "released": "2026-11-26T21:44:41Z",
