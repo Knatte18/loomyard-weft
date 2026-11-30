@@ -19,3 +19,29 @@ Reads:
 - `internal/boardengine/board.go` lines 17-215: Board, New, boardCriticalSection, migrateLoaded, UpsertTask, SetStatus
 - `internal/boardengine/board.html`: the viewer page, its route constants, request and write bodies
 - `internal/boardengine/project_test.go` lines 19-45: newProjectBoard and seedBoardJSON test helpers
+
+## Batch 04-board-server-routes, attempt 1
+
+For the verbs that run the server (internal/boardserve):
+- Run(ctx, Options) returns ErrRunning when the lock is held. Options.Watch is
+  func(dir string, names ...string) (<-chan fswatch.Event, func() error, error), so production wraps fswatch.Watch
+  (return w.Events(), w.Close). Register is func() error. All of Paths, Board, BoardPath, LockWait (5s),
+  IdleBound (30m), PollBound (50s), Log, Register, Replaced, Watch, Now and After must be set; none has a default,
+  and the package declares no constants for the production values.
+- Run truncates Paths.Log itself and then writes its pid line to Options.Log, so whoever redirects stderr to the
+  log must open it with O_APPEND. Run creates Paths.Dir (0700); an opener creating the log first must create it too.
+- Client side: Paths(fabricengine.HubScratchDir(hub)), Live, ReadState, Probe(ctx, port, token),
+  PageAddress(port), WriteLauncher(paths, port, token).
+One departure from card 4's wording: create has no view pre-check for an existing slug, because the
+"already exists" StaleEntryError cannot be built outside boardengine; the write section refuses it with the same
+409 and fresh entry. A removed entry on release/draft/undraft gets its wording from a write expecting a revision
+no entry has, which writes nothing.
+A cmd/lym guard refuses json Decoder.DisallowUnknownFields; write.go checks the request's keys itself. The guard
+is not in card 4's gate, so it failed only at card 5's, and the fix is its own "(fix)" commit.
+The Windows files were only vetted with GOOS=windows, never run. The viewer page has still never run in a browser.
+
+Reads:
+- `internal/boardserve/run.go`: Options, ErrRunning, Run and the watch loop
+- `internal/boardserve/statefile.go`: StatePaths, Paths, State, ReadState, Live, PageAddress, WriteLauncher, Probe
+- `internal/boardengine/expected.go`: Board.Expecting, StaleEntryError and the check run under the write lock
+- `internal/boardcli/cli.go` lines 180-240: the promote verb; the upsert and set-status RunE bodies are at 585-680 and 752-797

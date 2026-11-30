@@ -141,7 +141,7 @@
         "07-vscode-tasks-and-keys"
       ],
       "profile": "dag",
-      "estimate": 192880,
+      "estimate": 193534,
       "breakdown": {
         "weights": {
           "orientation": 25000,
@@ -157,14 +157,14 @@
         },
         "position": 3,
         "startup": 26200,
-        "read_union": 65232,
+        "read_union": 65436,
         "cards": [
           {
             "card": 6,
             "card_text": 1464,
             "reads": {
               "file:internal/boardcli/doc.go": 2448,
-              "file:internal/boardengine/doc.go": 10308,
+              "file:internal/boardengine/doc.go": 10512,
               "file:internal/runproc/doc.go": 852,
               "package:internal/boardcli": 2000,
               "package:internal/boardengine": 2000,
@@ -173,8 +173,8 @@
               "tests:internal/boardengine": 2000,
               "tests:internal/runproc": 2000
             },
-            "messages": 207,
-            "written": 63564
+            "messages": 208.5,
+            "written": 64014
           },
           {
             "card": 7,
@@ -283,6 +283,36 @@
       "cardShas": [
         "8aa73fa092104566ce8bd52c7901d55116161513"
       ]
+    },
+    "4": {
+      "slug": "board-server-routes",
+      "cards": [
+        "04-board-server-routes",
+        "05-board-server-lifecycle"
+      ],
+      "cardHashes": {
+        "04-board-server-routes": "6fd1cf3643508e9ad5719a79706e2677db4ad2e6a400ad0711d6c4c66aa07493",
+        "05-board-server-lifecycle": "fcd79135eea48fddeae7d518df2cb54d281e36804fd61f0fa87878efdcadc430"
+      },
+      "startSha": "8aa73fa092104566ce8bd52c7901d55116161513",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T07:11:36Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-board-server-routes",
+        "status": "done",
+        "head_sha": "16d5b1d330c78113ac907deb8eaf6d02385926a9",
+        "deviations": [
+          "internal/boardserve/run.go",
+          "internal/boardserve/server.go",
+          "internal/boardserve/statefile.go",
+          "internal/boardserve/write.go"
+        ]
+      },
+      "cardShas": [
+        "16d5b1d330c78113ac907deb8eaf6d02385926a9"
+      ]
     }
   },
   "attempts": [
@@ -295,10 +325,21 @@
       "strandName": "ly:weaver-bench-tuned:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T06:55:21Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-tuned/_lym/weaver/reports/04-board-server-routes-a1.yaml",
+      "strandGuid": "eae2cdd9173db8e470ac2b170764a5f7",
+      "strandName": "ly:weaver-bench-tuned:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T07:11:36Z"
     }
   ],
   "batchEnds": {
-    "1": "8aa73fa092104566ce8bd52c7901d55116161513"
+    "1": "8aa73fa092104566ce8bd52c7901d55116161513",
+    "4": "16d5b1d330c78113ac907deb8eaf6d02385926a9"
   },
-  "lastEnd": "8aa73fa092104566ce8bd52c7901d55116161513"
+  "lastEnd": "16d5b1d330c78113ac907deb8eaf6d02385926a9"
 }
