@@ -1,40 +1,43 @@
-# Stop the two slowest tmux smoke tests from waiting in series
+# Parallelize two slow smoke tests and shorten the force-kill wait
 
-`TestSmokeStatusStrandAcrossDriverSeeds` (`internal/loomcli`) and `TestSmokeTeardown` (`internal/reedcli`) ran their independent scenarios one after another.
-One teardown step also waited out reed's 15 s production reap timeout.
+`TestSmokeStatusStrandAcrossDriverSeeds` and `TestSmokeTeardown` are slow tests.
+`internal/loomcli`, which holds the first, sets the wall time of the whole `tier2` run.
+This change runs the two tests' independent parts in parallel and takes the force-kill claim off the production reap timeout.
+No after timings were measured, so no speedup figure is claimed.
 
 ## What changes
 
-- **reed's reap timeout is an engine field.**
-  `reedengine.Engine` gains `reapTimeout`, which `New` sets to `reapExitTimeout` (15 s, unchanged).
-  Every engine teardown that reaps pane children or the server reads the field instead of the constant:
-  `Down`, the server-gone wait, the socket reap, `RemoveStrand`, `ReplaceStrand`, `EndStrandProcess` and the dead-name reclaim.
-  Production behaviour is unchanged.
-- **The force-kill check moves into reedengine.**
-  The `DownForceKillsSighupImmunePaneChildren` step of `TestSmokeTeardown` checked that `reed down` force-kills a pane child that survives the hangup.
-  Driven through the CLI, it could only wait out the full 15 s before the force-kill.
-  It is now `TestDown_ForceKillsHangupImmunePaneChildren` in `internal/reedengine/downforcekill_integration_test.go`,
-  which builds the engine directly and gives `Down` a 3 s reap timeout.
-  The assertions are the same: every snapshotted pane descendant and the late session member are gone when `Down` returns.
-  The payload used to fork its late child after a fixed `sleep 5`.
-  It now forks it in its SIGHUP handler, which runs only after `Down` has taken its snapshot,
-  so the late child no longer depends on a sleep fitting inside the reap window.
-  One run of the new test passed in 3.5 s, which is the 3 s window and the force-kill: the immune child survived the hangup.
-- **`TestSmokeTeardown`'s remaining steps run in parallel.**
-  Each step now copies its own hub, so it has its own tmux server, and calls `t.Parallel`.
-  The steps used to share one hub and ran in series, chained on each other's success.
-  The steps, their cycles and their assertions are otherwise unchanged.
-- **`TestSmokeStatusStrandAcrossDriverSeeds` runs its scenarios in parallel.**
-  Its four scenarios already each built their own hub and pair.
-  The test and each scenario now call `t.Parallel`; the steps inside one pair still run in order, since they share its reed session.
-  `TestRecordSeedStuck_ResumeRunsDiscussion` already runs these same fixtures in parallel subtests.
+- The scenarios of `TestSmokeStatusStrandAcrossDriverSeeds` run in parallel, as does the test itself.
+  Each scenario already had a hub and pair of its own.
+  The steps within one scenario still run in order.
+- Each step of `TestSmokeTeardown` now copies a hub of its own, with that hub's own tmux server, and runs in parallel.
+  A failing step no longer stops the steps after it.
+- The `DownForceKillsSighupImmunePaneChildren` step moves from `reedcli` to `reedengine`,
+  as `TestDown_ForceKillsHangupImmunePaneChildren`.
+  It calls `Engine.Down` directly with a 3 s reap timeout.
+- The engine's teardowns read their reap timeout from a new unexported field, `Engine.reapTimeout`.
+  `NewOver` sets it to `reapExitTimeout` (15 s), so production behaviour is unchanged.
 
-## Design decisions
+## Design notes
 
-- The reap timeout is an unexported field rather than a config key, since only a test needs another value.
-  A test reaches it from inside `reedengine`, so the force-kill check moved there rather than to a new reed setting.
-- `assertSiblingStaysLive`'s 2 s window in the sibling-worktree step stays.
-  It checks that nothing happens to the sibling, so it has no event to wait on.
+- The field exists so the force-kill test does not wait out the production timeout.
+  `ReapSession` does not read the field: its reap takes its own `timeout` argument, where zero selects `reapExitTimeout`.
+- The test payload forks its late child from its SIGHUP handler instead of after a fixed `sleep 5`.
+  The child therefore starts after `Down` has taken its snapshot, whatever the machine's load.
+- The test asserts that no late child exists before `Down`.
+  After `Down`, the hangup-immune shell, every pid in the engine's pane subtree snapshot and the late child must be gone.
+- The new test file is excluded from Windows builds, because the payload needs a shell-level SIGHUP trap.
+
+## To check by hand
+
+- `internal/reedengine/downforcekill_integration_test.go`: the pids checked after `Down` come from
+  `paneProcessTreePIDsLocked`, the same snapshot code `Down` uses.
+  A snapshot that missed the immune shell would miss it in both places.
+  The test now also checks the pid the shell records itself; confirm that this independent check is enough.
+- The same file: confirm that the check that no late child has forked before `Down`,
+  carried over from the removed `reedcli` step, is present and sufficient.
+- Time `TestSmokeStatusStrandAcrossDriverSeeds` and `TestSmokeTeardown` to see what the change saves.
+- Both tests now start more tmux servers or sessions at once; watch for flakiness on a loaded machine.
 
 ## Merge danger
 
