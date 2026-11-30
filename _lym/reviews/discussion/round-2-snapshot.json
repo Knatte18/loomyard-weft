@@ -1,0 +1,14 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "d0bc860e1997ec61e4645ee40382c4f3d4a9d70fec1652a52a25c7a843bf994c",
+  "added_decisions": [
+    {
+      "title": "The Sketch on T2 is the rewrite of P7's records",
+      "digest": "de1875bd85cf2309be18a02adb8dcad8a6b96323a812987029140344a7489853"
+    }
+  ]
+}
