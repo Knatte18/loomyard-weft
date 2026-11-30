@@ -1,6 +1,6 @@
 # Stop the reed watchdog rereading whole transcripts
 
-`watchdog-reads-transcripts` · Note · enhancement, reed
+`watchdog-reads-transcripts` · Task · enhancement, reed · draft
 
 The reed watchdog's name repair reads each live strand's whole transcript every 10 to 60 s (`internal/shuttleengine/claudeengine/sessionname.go`).
 With a 194 MB orch transcript it read 1.2 to 1.8 GB per ten minutes, at up to 141 % of a CPU in bursts.
