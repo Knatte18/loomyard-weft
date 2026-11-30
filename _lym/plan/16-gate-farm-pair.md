@@ -1,23 +1,23 @@
 # Card 16 — gate-farm-pair
 
 **Create:**
-- `plan:internal/gatecli#farmPairCmd` -> `func farmPairCmd() *cobra.Command`
-- `plan:internal/gatecli#runFarmPair` -> `func runFarmPair(ctx context.Context, out io.Writer, seams pairSeams) int`
-- `plan:internal/gatecli#pairSeams` -> `type pairSeams struct`
-- `plan:internal/gatecli#ensureFarmToken` -> `func ensureFarmToken(path string, random io.Reader) ([]byte, error)`
-- `plan:internal/gatecli#keepFarmServer` -> `func keepFarmServer(farmBinary, binDir string) (string, error)`
-- `plan:internal/gatecli#pickListenAddress` -> `func pickListenAddress(written string, held bool, bind func(address string) (net.Listener, error)) (address string, changed bool, err error)`
-- `plan:internal/gatecli#writeListenAddress` -> `func writeListenAddress(dirs configengine.Dirs, address string) error`
-- `plan:internal/gatecli#startFarmListener` -> `func startFarmListener(location *lymcwd.Location) error`
-- `plan:internal/gatecli#renderStartScript` -> `func renderStartScript(pairing farmwire.Pairing) string`
-- `plan:internal/gatecli#renderInstallProgram` -> `func renderInstallProgram(pairing farmwire.Pairing) string`
-- `plan:internal/gatecli#renderPairCommand` -> `func renderPairCommand(pairing farmwire.Pairing) string`
-- `plan:internal/gatecli#TestEnsureFarmToken` -> `func TestEnsureFarmToken(t *testing.T)`
-- `plan:internal/gatecli#TestPickListenAddress` -> `func TestPickListenAddress(t *testing.T)`
-- `plan:internal/gatecli#TestWriteListenAddress` -> `func TestWriteListenAddress(t *testing.T)`
-- `plan:internal/gatecli#TestRenderPairCommand` -> `func TestRenderPairCommand(t *testing.T)`
-- `plan:internal/gatecli#TestStartScriptInstallsAndStartsTheServer` -> `func TestStartScriptInstallsAndStartsTheServer(t *testing.T)`
-- `plan:internal/gatecli#TestFarmPair` -> `func TestFarmPair(t *testing.T)`
+- `internal/gatecli#farmPairCmd`
+- `internal/gatecli#runFarmPair`
+- `internal/gatecli#pairSeams`
+- `internal/gatecli#ensureFarmToken`
+- `internal/gatecli#keepFarmServer`
+- `internal/gatecli#pickListenAddress`
+- `internal/gatecli#writeListenAddress`
+- `internal/gatecli#startFarmListener`
+- `internal/gatecli#renderStartScript`
+- `internal/gatecli#renderInstallProgram`
+- `internal/gatecli#renderPairCommand`
+- `internal/gatecli#TestEnsureFarmToken`
+- `internal/gatecli#TestPickListenAddress`
+- `internal/gatecli#TestWriteListenAddress`
+- `internal/gatecli#TestRenderPairCommand`
+- `internal/gatecli#TestStartScriptInstallsAndStartsTheServer`
+- `internal/gatecli#TestFarmPair`
 
 **Edit:**
 - `internal/gatecli#farmCmd`

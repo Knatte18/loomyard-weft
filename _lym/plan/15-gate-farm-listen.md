@@ -1,16 +1,16 @@
 # Card 15 — gate-farm-listen
 
 **Create:**
-- `plan:internal/gatecli#farmCmd` -> `func farmCmd() *cobra.Command`
-- `plan:internal/gatecli#farmListenCmd` -> `func farmListenCmd() *cobra.Command`
-- `plan:internal/gatecli#runFarmListen` -> `func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int`
-- `plan:internal/gatecli#farmCandidates` -> `func farmCandidates(port int, hostname func() (string, error), addrs func() ([]net.Addr, error)) ([]string, error)`
-- `plan:internal/gatecli#farmPaths` -> `func farmPaths(location *lymcwd.Location) farmlisten.Paths`
-- `plan:internal/gatecli#farmTokenPath` -> `func farmTokenPath(location *lymcwd.Location) string`
-- `plan:internal/gatecli#TestFarmCandidates` -> `func TestFarmCandidates(t *testing.T)`
-- `plan:internal/gatecli#TestFarmListenAuthenticatesTheFarm` -> `func TestFarmListenAuthenticatesTheFarm(t *testing.T)`
-- `plan:internal/gatecli#reflectingClient` -> `func reflectingClient(t *testing.T, address string) error`
-- `plan:internal/gatecli#flipConn` -> `type flipConn struct`
+- `internal/gatecli#farmCmd`
+- `internal/gatecli#farmListenCmd`
+- `internal/gatecli#runFarmListen`
+- `internal/gatecli#farmCandidates`
+- `internal/gatecli#farmPaths`
+- `internal/gatecli#farmTokenPath`
+- `internal/gatecli#TestFarmCandidates`
+- `internal/gatecli#TestFarmListenAuthenticatesTheFarm`
+- `internal/gatecli#reflectingClient`
+- `internal/gatecli#flipConn`
 
 **Edit:**
 - `internal/gatecli#newCommand`
