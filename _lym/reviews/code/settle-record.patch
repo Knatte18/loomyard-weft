@@ -1,0 +1,627 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 886ddd3f5..c650bd46b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -501,8 +501,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The README's Settings section shows, as read on the machine it names, the settings an operator acts on:
+   the root's and each open beam's autonomy, pull-request setting, window mode and max runs,
+   and the hub's gate slots, default recipe and default run profiles.
+-  A released task's Queue cell numbers it in start order unless a dependency or an open front task holds it,
+-  and names what holds it otherwise.
++  A released task's Queue cell holds its start number and nothing else,
++  and is empty while a dependency, an adopt hold or an open front task holds it.
+   A project file shows its project and the projects under it.
+   An entry may carry a priority, `high` or `low`, absent meaning normal.
+   The priority orders the entry first or last within its section.
+diff --git a/internal/boardengine/beammodes_test.go b/internal/boardengine/beammodes_test.go
+index fcd3e69b1..541321b21 100644
+--- a/internal/boardengine/beammodes_test.go
++++ b/internal/boardengine/beammodes_test.go
+@@ -45,7 +45,7 @@ func TestRenderToDisk_ReadsTheInstalledBeamModes(t *testing.T) {
+ 
+ 			dir := t.TempDir()
+ 			out := boardengine.Config{Readme: "README.md", DesignPrefix: "proposal-"}.Outputs()
+-			if err := boardengine.RenderToDisk(dir, tasks, "", out, renderTime); err != nil {
++			if err := boardengine.RenderToDisk(dir, tasks, "", nil, out, renderTime); err != nil {
+ 				t.Fatalf("RenderToDisk() = %v; want nil", err)
+ 			}
+ 			if want := []string{"beam-a", "beam-b"}; !slices.Equal(gotBeams, want) {
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index a6d658440..15b81eccb 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -214,7 +214,7 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 
+ 	recordErr := followDecisionRecords(b.boardPath, loaded, store.Tasks(), renamedFrom, renamedTo)
+ 
+-	if err := RenderToDisk(b.boardPath, store.Tasks(), store.primeOwner, b.out, now); err != nil {
++	if err := RenderToDisk(b.boardPath, store.Tasks(), store.primeOwner, store.holds, b.out, now); err != nil {
+ 		return nil, rolledBack(fmt.Errorf("render: %w", err))
+ 	}
+ 
+@@ -263,7 +263,7 @@ func (b *Board) SetStatusPushed(slug string, status *string) error {
+ 		if err := store.Save(); err != nil {
+ 			return nil, fmt.Errorf("save store: %w", err)
+ 		}
+-		rendered, err := renderOwnerWrite(b.boardPath, store.Tasks(), store.primeOwner)
++		rendered, err := renderOwnerWrite(b.boardPath, store)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+diff --git a/internal/boardengine/boardtest/bench_test.go b/internal/boardengine/boardtest/bench_test.go
+index 3b05b67fc..ed30d2bba 100644
+--- a/internal/boardengine/boardtest/bench_test.go
++++ b/internal/boardengine/boardtest/bench_test.go
+@@ -45,7 +45,7 @@ func BenchmarkRender(b *testing.B) {
+ 			b.ReportAllocs()
+ 			b.ResetTimer()
+ 			for i := 0; i < b.N; i++ {
+-				if _, err := boardengine.Render(tasks, "", boardengine.Outputs{Readme: "Home.md", DesignPrefix: "proposal-"}, time.Now()); err != nil {
++				if _, err := boardengine.Render(tasks, "", nil, boardengine.Outputs{Readme: "Home.md", DesignPrefix: "proposal-"}, time.Now()); err != nil {
+ 					b.Fatal(err)
+ 				}
+ 			}
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 1bf51d227..dd1cd9b23 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -252,11 +252,13 @@
+ // Only the operator, or the orch on the operator's word, orders the queue.
+ // A stamp is no scope, so a move revises no entry, and a payload naming `released` is refused as an unknown field.
+ // QueuePositions gives each queued task's place, which `lym board list` and the view show.
+-// The board files' Queue cell numbers queued tasks in start order within each parent.
++// The board files' Queue cell holds a queued task's start number within its parent, and nothing else.
+ // It leaves out a task a pending dependency holds, where a dependency the board no longer holds is met.
+ // The After cell still lists such a dependency by its slug.
+-// It also leaves out a task its parent's open front task holds, which one that is running or itself held does.
+-// A task left out shows `after` and the handles that hold it, and its release place stays out of sight.
++// It also leaves out a task an adopt hold holds (Owners.HoldOf).
++// A task its parent's open front task holds is left out too; a front task that is running or itself held does so.
++// A pause entry and another machine's ownership do not take a number away, since the render reads neither.
++// A task left out has an empty Queue cell, and its release place stays out of sight.
+ //
+ // # Run agents file notes, never tasks
+ //
+diff --git a/internal/boardengine/export_test.go b/internal/boardengine/export_test.go
+index 4daa198cb..c99517ca4 100644
+--- a/internal/boardengine/export_test.go
++++ b/internal/boardengine/export_test.go
+@@ -1,11 +1,24 @@
+ // export_test.go exposes the run-lock judgment to the external tests, for the changes no board write can reach.
++// It also exposes the start places the board files number, so a test reads them without reading a file's layout.
+ // It also holds the promote entry points that take no recipe, which the tests use to make a task.
+ 
+ package boardengine
+ 
++import "time"
++
+ // CheckRunLocks judges the net change from loaded to after as a board write does.
+ var CheckRunLocks = checkRunLocks
+ 
++// StartPlaces returns the start place of each task the board files number, by slug, under the adopt holds given.
++// It panics when tasks have no render order.
++func StartPlaces(tasks []Task, holds []Hold) map[string]int {
++	ordered, err := RenderOrder(tasks)
++	if err != nil {
++		panic(err)
++	}
++	return newBoardView(ordered, "", Outputs{}, time.Time{}).startOrder(tasks, holds)
++}
++
+ // Promote makes the entry identified by idOrSlug a task under the write lock, with no recipe and no depends_on.
+ // An entry that is already a task is returned unchanged without a write.
+ func (b *Board) Promote(idOrSlug any) (Task, error) {
+diff --git a/internal/boardengine/holdwrite.go b/internal/boardengine/holdwrite.go
+index 58193463e..2bff6d02a 100644
+--- a/internal/boardengine/holdwrite.go
++++ b/internal/boardengine/holdwrite.go
+@@ -91,7 +91,7 @@ func saveAndRenderOwnerWrite(boardDir string, store *Store) ([]string, error) {
+ 	if err := store.Save(); err != nil {
+ 		return nil, fmt.Errorf("save store: %w", err)
+ 	}
+-	rendered, err := renderOwnerWrite(boardDir, store.Tasks(), store.primeOwner)
++	rendered, err := renderOwnerWrite(boardDir, store)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index 8c19140f7..4abc00024 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -321,29 +321,30 @@ func writeOwners(boardDir string, req OwnerRequest, lost map[string]string) (wri
+ 	if err := store.Save(); err != nil {
+ 		return nil, nil, fmt.Errorf("save store: %w", err)
+ 	}
+-	rendered, err := renderOwnerWrite(boardDir, store.Tasks(), store.primeOwner)
++	rendered, err := renderOwnerWrite(boardDir, store)
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+ 	return written, append([]string{boardFile}, rendered...), nil
+ }
+ 
+-// renderOwnerWrite renders the board's output files when its config loads.
++// renderOwnerWrite renders the board's output files from store when its config loads.
+ // It returns the paths the render wrote or removed.
+ // A board whose config does not load is left unrendered, and the next write renders it.
+-func renderOwnerWrite(boardDir string, tasks []Task, primeOwner string) ([]string, error) {
++func renderOwnerWrite(boardDir string, store *Store) ([]string, error) {
++	tasks, primeOwner, holds := store.Tasks(), store.primeOwner, store.holds
+ 	cfg, err := LoadConfig(configengine.Dirs{Board: boardDir}, "board")
+ 	if err != nil {
+ 		logger.Warn("boardengine: the owner write is not rendered, since the board config did not load", "path", boardDir, "error", err)
+ 		return nil, nil
+ 	}
+ 	now := time.Now()
+-	files, err := Render(tasks, primeOwner, cfg.Outputs(), now)
++	files, err := Render(tasks, primeOwner, holds, cfg.Outputs(), now)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("render: %w", err)
+ 	}
+ 	previous := readRenderManifest(boardDir)
+-	if err := RenderToDisk(boardDir, tasks, primeOwner, cfg.Outputs(), now); err != nil {
++	if err := RenderToDisk(boardDir, tasks, primeOwner, holds, cfg.Outputs(), now); err != nil {
+ 		return nil, fmt.Errorf("render: %w", err)
+ 	}
+ 	var paths []string
+diff --git a/internal/boardengine/registrysetter.go b/internal/boardengine/registrysetter.go
+index 9061cdb26..7fd007950 100644
+--- a/internal/boardengine/registrysetter.go
++++ b/internal/boardengine/registrysetter.go
+@@ -146,7 +146,7 @@ func RegisterMachine(boardDir string, reg Registration) (bool, error) {
+ 		if err := store.Save(); err != nil {
+ 			return nil, fmt.Errorf("save store: %w", err)
+ 		}
+-		rendered, err := renderOwnerWrite(boardDir, store.Tasks(), store.primeOwner)
++		rendered, err := renderOwnerWrite(boardDir, store)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 6797d63c0..476730525 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -31,9 +31,10 @@ const renderManifestFile = fabriclayout.BoardRenderManifestFile
+ // An entry flagged discussed whose decision record file is missing from boardPath renders as undiscussed,
+ // so no board file links a missing record.
+ // The board files carry the beam modes out's reader reads for the hub of boardPath, and none when it has no reader.
+-func RenderToDisk(boardPath string, tasks []Task, primeOwner string, out Outputs, now time.Time) error {
++// holds are the board's adopt holds, and a task one of them holds gets no start number in the board files.
++func RenderToDisk(boardPath string, tasks []Task, primeOwner string, holds []Hold, out Outputs, now time.Time) error {
+ 	modes := readBeamModes(boardPath, tasks, out)
+-	files, err := renderFiles(tasks, withMissingRecordsUndiscussed(boardPath, tasks), primeOwner, out, now, modes)
++	files, err := renderFiles(tasks, withMissingRecordsUndiscussed(boardPath, tasks), primeOwner, holds, out, now, modes)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -107,25 +108,28 @@ func writeRenderManifest(boardPath string, files map[string]string) {
+ 
+ // Render produces the board output files from the entries, measuring every age as of now.
+ // primeOwner is the machine that owns the hub's prime, or "" when none is recorded.
++// holds are the board's adopt holds, and a task one of them holds gets no start number in the board files.
+ // Every project, open or done, gets a file named by projectFileName, and the root project gets rootProjectFile.
+ // Every entry flagged discussed is linked to its decision record, which Render takes to exist.
+ // BoardDataFile holds the board's view projection beside the README, and BoardPageFile the viewer page.
+ // The files carry no beam mode line, since Render reads no hub.
+-func Render(tasks []Task, primeOwner string, out Outputs, now time.Time) (map[string]string, error) {
+-	return renderFiles(tasks, tasks, primeOwner, out, now, nil)
++func Render(tasks []Task, primeOwner string, holds []Hold, out Outputs, now time.Time) (map[string]string, error) {
++	return renderFiles(tasks, tasks, primeOwner, holds, out, now, nil)
+ }
+ 
+ // renderFiles renders every board file from rendered, and the view projection's revisions from stored.
+ // The two differ only where RenderToDisk clears the discussed flag of an entry whose decision record is missing,
+ // so an entry's revision covers its stored copy while its files follow the copy rendered.
++// holds are the board's adopt holds, which the start order counts.
+ // modes are the beam modes the files show, nil for none.
+-func renderFiles(stored, rendered []Task, primeOwner string, out Outputs, now time.Time, modes *BeamModes) (map[string]string, error) {
++func renderFiles(stored, rendered []Task, primeOwner string, holds []Hold, out Outputs, now time.Time, modes *BeamModes) (map[string]string, error) {
+ 	ordered, err := RenderOrder(rendered)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
+ 	board := newBoardView(ordered, primeOwner, out, now)
++	board.startPlaces = board.startOrder(rendered, holds)
+ 	board.modes = modes
+ 	result := map[string]string{
+ 		out.Readme:      board.renderReadme(),
+@@ -364,17 +368,14 @@ type boardView struct {
+ 	dependencies Dependencies
+ 	// queue is each released task's place in its parent's release queue, by slug.
+ 	queue map[string]int
+-	// startPlaces is, by slug, a released task's place in start order.
+-	// The order counts its parent's released tasks that neither a dependency nor an open front task holds.
+-	// A task either one holds has no place.
++	// startPlaces is, by slug, a released task's place in start order, set only for the board files.
++	// The order counts its parent's released tasks that no dependency, adopt hold or open front task holds.
++	// A task one of them holds has no place.
+ 	startPlaces map[string]int
+-	// startHolds is, by slug, what holds a released task with no place:
+-	// its pending dependencies, or else its parent's open front task.
+-	startHolds map[string][]string
+-	primeOwner string
+-	ownerOf    func(slug string) string
+-	out        Outputs
+-	now        time.Time
++	primeOwner  string
++	ownerOf     func(slug string) string
++	out         Outputs
++	now         time.Time
+ 	// modes are the beam modes the board files show, nil for none.
+ 	modes *BeamModes
+ }
+@@ -397,17 +398,18 @@ func newBoardView(ordered []TaskWithLayer, primeOwner string, out Outputs, now t
+ 		out:          out,
+ 		now:          now,
+ 	}
+-	board.startPlaces, board.startHolds = board.startOrder(entries)
+ 	return board
+ }
+ 
+ // startOrder judges each released task of entries as its parent's next start would.
+-// places holds, by slug, the 1-based start place of each task nothing here holds.
++// It returns, by slug, the 1-based start place of each released task nothing here holds.
+ // The places run in release-queue order and are counted within each parent, the beam ParentBeam names or the prime.
+-// holds names, by slug, what holds each other released task:
+-// its pending dependencies, or else the open front task of its parent.
++// A task has no place while a pending dependency or one of the adopt holds holds it.
++// It has none either while the open front task of its parent holds it.
+ // An open front task, released or running, holds its parent's other tasks while it has no place itself.
+-func (b boardView) startOrder(entries []Task) (places map[string]int, holds map[string][]string) {
++// A pause entry and another machine's ownership are not read here, so they take no place away.
++func (b boardView) startOrder(entries []Task, holds []Hold) map[string]int {
++	adoptHolds := Owners{Holds: holds}
+ 	ordered := QueueOrder(entries)
+ 	// fronts is, by the project a front task is filed in, the first open one in queue order.
+ 	fronts := map[string]string{}
+@@ -417,25 +419,26 @@ func (b boardView) startOrder(entries []Task) (places map[string]int, holds map[
+ 			fronts[t.Project] = t.Slug
+ 		}
+ 	}
+-	places, holds = map[string]int{}, map[string][]string{}
++	places := map[string]int{}
+ 	counted := map[string]int{}
+ 	for _, t := range ordered {
+ 		if !Queued(t) {
+ 			break
+ 		}
+-		if pending := b.dependencies.Pending(t); len(pending) > 0 {
+-			holds[t.Slug] = pending
++		if len(b.dependencies.Pending(t)) > 0 {
++			continue
++		}
++		if _, held := adoptHolds.HoldOf(t.Slug); held {
+ 			continue
+ 		}
+ 		parent := ParentBeam(entries, t.Slug)
+ 		if front, open := fronts[parent]; open && front != t.Slug && places[front] == 0 {
+-			holds[t.Slug] = []string{front}
+ 			continue
+ 		}
+ 		counted[parent]++
+ 		places[t.Slug] = counted[parent]
+ 	}
+-	return places, holds
++	return places
+ }
+ 
+ // upLink is a markdown link to the board file that project's file links up to.
+@@ -837,21 +840,15 @@ func (b boardView) afterCell(t Task) string {
+ 	return strings.Join(b.handlesOf(b.unmetDependencies(t)), cellBreak)
+ }
+ 
+-// queueAfterPrefix opens the Queue cell of a held released task, ahead of the handles of what holds it.
+-const queueAfterPrefix = "after "
+-
+-// queueCell returns the Queue cell of t.
+-// A released task with a start place shows it.
+-// A held one shows what holds it instead, since its release place would read as if it starts next.
+-// The cell is empty for a task that is not released.
++// queueCell returns the Queue cell of t: its start place, and nothing else.
++// The cell is empty for a task with no start place: one that is not released, or one that something holds.
++// A held task's release place would read as if it starts next.
+ func (b boardView) queueCell(t Task) string {
+-	if place, startable := b.startPlaces[t.Slug]; startable {
+-		return strconv.Itoa(place)
+-	}
+-	if holds, held := b.startHolds[t.Slug]; held {
+-		return queueAfterPrefix + strings.Join(b.handlesOf(holds), ", ")
++	place, startable := b.startPlaces[t.Slug]
++	if !startable {
++		return ""
+ 	}
+-	return ""
++	return strconv.Itoa(place)
+ }
+ 
+ // primeOwnerText is a board file's statement of the prime owner: the machine in a code span, or none recorded.
+diff --git a/internal/boardengine/render_test.go b/internal/boardengine/render_test.go
+index 606b70507..39478f0af 100644
+--- a/internal/boardengine/render_test.go
++++ b/internal/boardengine/render_test.go
+@@ -1,5 +1,6 @@
+-// render_test.go unit-tests what RenderToDisk does on disk and the age format the board files share.
+-// It covers rewriting a file in place, the output paths it accepts and refuses,
++// render_test.go unit-tests what RenderToDisk does on disk, the age format the board files share,
++// and the start places they number.
++// For the disk it covers rewriting a file in place, the output paths accepted and refused,
+ // and the manifest-based cleanup of outputs a render no longer produces.
+ 
+ package boardengine_test
+@@ -8,6 +9,7 @@ import (
+ 	"encoding/json"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -40,7 +42,7 @@ func TestRenderToDiskRewritesAnExistingFileInPlace(t *testing.T) {
+ 	dir := t.TempDir()
+ 	out := boardengine.Outputs{Readme: "Home.md", DesignPrefix: "proposal-"}
+ 	task := boardengine.Task{ID: 0, Slug: "a", Title: "A", Kind: boardengine.KindTask, Labels: []string{"enhancement"}, Body: "first body"}
+-	if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", out, renderTime); err != nil {
++	if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", nil, out, renderTime); err != nil {
+ 		t.Fatalf("first RenderToDisk: %v", err)
+ 	}
+ 	designPath := filepath.Join(dir, "proposal-a.md")
+@@ -50,7 +52,7 @@ func TestRenderToDiskRewritesAnExistingFileInPlace(t *testing.T) {
+ 	}
+ 
+ 	task.Body = "second body"
+-	if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", out, renderTime); err != nil {
++	if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", nil, out, renderTime); err != nil {
+ 		t.Fatalf("second RenderToDisk: %v", err)
+ 	}
+ 	after, err := os.Stat(designPath)
+@@ -75,7 +77,7 @@ func TestRenderToDiskOutputPaths(t *testing.T) {
+ 		t.Parallel()
+ 		dir := t.TempDir()
+ 		out := boardengine.Outputs{Readme: "views/Home.md", DesignPrefix: "proposal-"}
+-		if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", out, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", nil, out, renderTime); err != nil {
+ 			t.Fatalf("RenderToDisk: %v", err)
+ 		}
+ 		if _, err := os.Stat(filepath.Join(dir, "views", "Home.md")); err != nil {
+@@ -86,7 +88,7 @@ func TestRenderToDiskOutputPaths(t *testing.T) {
+ 		t.Parallel()
+ 		dir := t.TempDir()
+ 		out := boardengine.Outputs{Readme: "../outside.md", DesignPrefix: "proposal-"}
+-		if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", out, renderTime); err == nil {
++		if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", nil, out, renderTime); err == nil {
+ 			t.Errorf("RenderToDisk with readme %q succeeded; want an error", out.Readme)
+ 		}
+ 		if _, err := os.Stat(filepath.Join(filepath.Dir(dir), "outside.md")); !os.IsNotExist(err) {
+@@ -117,7 +119,7 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 		}
+ 		seedManifest(t, dir, []string{"prop-ghost.md"})
+ 
+-		if err := boardengine.RenderToDisk(dir, tasks, "", boardengine.Outputs{Readme: "Home.md", DesignPrefix: "prop-"}, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, tasks, "", nil, boardengine.Outputs{Readme: "Home.md", DesignPrefix: "prop-"}, renderTime); err != nil {
+ 			t.Fatalf("RenderToDisk: %v", err)
+ 		}
+ 
+@@ -153,14 +155,14 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 
+ 		// First render produces Home.md and seeds the manifest with it.
+ 		out1 := boardengine.Outputs{Readme: "Home.md", DesignPrefix: "proposal-"}
+-		if err := boardengine.RenderToDisk(dir, tasks, "", out1, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, tasks, "", nil, out1, renderTime); err != nil {
+ 			t.Fatalf("first RenderToDisk: %v", err)
+ 		}
+ 
+ 		// Second render uses Index.md; the manifest from the first render lists Home.md,
+ 		// so it is removed because the new output set does not contain it.
+ 		out2 := boardengine.Outputs{Readme: "Index.md", DesignPrefix: "proposal-"}
+-		if err := boardengine.RenderToDisk(dir, tasks, "", out2, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, tasks, "", nil, out2, renderTime); err != nil {
+ 			t.Fatalf("second RenderToDisk: %v", err)
+ 		}
+ 		if _, err := os.Stat(filepath.Join(dir, "Index.md")); err != nil {
+@@ -177,7 +179,7 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 
+ 		// First render with prefix "proposal-" produces proposal-a.md.
+ 		out1 := boardengine.Outputs{Readme: "Home.md", DesignPrefix: "proposal-"}
+-		if err := boardengine.RenderToDisk(dir, tasks, "", out1, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, tasks, "", nil, out1, renderTime); err != nil {
+ 			t.Fatalf("first RenderToDisk: %v", err)
+ 		}
+ 		if _, err := os.Stat(filepath.Join(dir, "proposal-a.md")); err != nil {
+@@ -187,7 +189,7 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 		// Second render with prefix "task-" produces task-a.md; manifest cleanup
+ 		// removes proposal-a.md because it is no longer in the output set.
+ 		out2 := boardengine.Outputs{Readme: "Home.md", DesignPrefix: "task-"}
+-		if err := boardengine.RenderToDisk(dir, tasks, "", out2, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, tasks, "", nil, out2, renderTime); err != nil {
+ 			t.Fatalf("second RenderToDisk: %v", err)
+ 		}
+ 		if _, err := os.Stat(filepath.Join(dir, "task-a.md")); err != nil {
+@@ -204,7 +206,7 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 		out := boardengine.Outputs{Readme: "Home.md", DesignPrefix: "proposal-"}
+ 
+ 		// First render: task has a body → proposal-a.md is produced and recorded in the manifest.
+-		if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", out, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", nil, out, renderTime); err != nil {
+ 			t.Fatalf("first RenderToDisk: %v", err)
+ 		}
+ 		if _, err := os.Stat(filepath.Join(dir, "proposal-a.md")); err != nil {
+@@ -214,7 +216,7 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 		// Second render: task loses its body → proposal-a.md is absent from the new
+ 		// output set but present in the manifest, so the manifest cleanup removes it.
+ 		task.Body = ""
+-		if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", out, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, []boardengine.Task{task}, "", nil, out, renderTime); err != nil {
+ 			t.Fatalf("second RenderToDisk: %v", err)
+ 		}
+ 		if _, err := os.Stat(filepath.Join(dir, "proposal-a.md")); !os.IsNotExist(err) {
+@@ -228,7 +230,7 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 		out := boardengine.Outputs{Readme: "Home.md", DesignPrefix: "proposal-"}
+ 
+ 		// First render: the project gets its own board file, recorded in the manifest.
+-		if err := boardengine.RenderToDisk(dir, []boardengine.Task{project}, "", out, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, []boardengine.Task{project}, "", nil, out, renderTime); err != nil {
+ 			t.Fatalf("first RenderToDisk: %v", err)
+ 		}
+ 		if _, err := os.Stat(filepath.Join(dir, "project-group.md")); err != nil {
+@@ -236,7 +238,7 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 		}
+ 
+ 		// Second render: the project is gone, so the manifest cleanup removes its file.
+-		if err := boardengine.RenderToDisk(dir, nil, "", out, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, nil, "", nil, out, renderTime); err != nil {
+ 			t.Fatalf("second RenderToDisk: %v", err)
+ 		}
+ 		if _, err := os.Stat(filepath.Join(dir, "project-group.md")); !os.IsNotExist(err) {
+@@ -256,11 +258,11 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 
+ 		out := boardengine.Outputs{Readme: "Home.md", DesignPrefix: "proposal-"}
+ 		// First render seeds the manifest with the rendered files (not NOTES.md).
+-		if err := boardengine.RenderToDisk(dir, tasks, "", out, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, tasks, "", nil, out, renderTime); err != nil {
+ 			t.Fatalf("first RenderToDisk: %v", err)
+ 		}
+ 		// Second render triggers cleanup; NOTES.md was never in the manifest so it is untouched.
+-		if err := boardengine.RenderToDisk(dir, tasks, "", out, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, tasks, "", nil, out, renderTime); err != nil {
+ 			t.Fatalf("second RenderToDisk: %v", err)
+ 		}
+ 		if _, err := os.Stat(readme); err != nil {
+@@ -282,7 +284,7 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 
+ 		// First render with no prior manifest: nothing is removed (graceful degradation),
+ 		// and the manifest is seeded with the current output set.
+-		if err := boardengine.RenderToDisk(dir, tasks, "", out, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, tasks, "", nil, out, renderTime); err != nil {
+ 			t.Fatalf("RenderToDisk should not fail when no manifest exists: %v", err)
+ 		}
+ 		if _, err := os.Stat(stale); err != nil {
+@@ -304,7 +306,7 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 		}
+ 
+ 		out := boardengine.Outputs{Readme: "Home.md", DesignPrefix: "proposal-"}
+-		if err := boardengine.RenderToDisk(dir, tasks, "", out, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, tasks, "", nil, out, renderTime); err != nil {
+ 			t.Errorf("RenderToDisk should not fail with a corrupt manifest: %v", err)
+ 		}
+ 		if _, err := os.Stat(filepath.Join(dir, "Home.md")); err != nil {
+@@ -313,6 +315,66 @@ func TestRenderToDiskManifestCleanup(t *testing.T) {
+ 	})
+ }
+ 
++// TestStartPlaces pins which released tasks get a start number, that a task behind a held one moves up,
++// and that the adopt holds given to a render reach the files it writes.
++func TestStartPlaces(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	released := func(slug string, hoursAgo int, dependsOn ...string) boardengine.Task {
++		stamp := renderTime.Add(-time.Duration(hoursAgo) * time.Hour)
++		return boardengine.Task{Slug: slug, Title: slug, Kind: boardengine.KindTask, Released: stamp, DependsOn: dependsOn}
++	}
++	three := []boardengine.Task{released("a", 3), released("b", 2), released("c", 1)}
++	tests := []struct {
++		name  string
++		tasks []boardengine.Task
++		holds []boardengine.Hold
++		want  map[string]int
++	}{
++		{"NoHolds", three, nil, map[string]int{"a": 1, "b": 2, "c": 3}},
++		{"AdoptHold", three, []boardengine.Hold{{Kind: boardengine.HoldKindAdopt}}, map[string]int{}},
++		{
++			"AdoptFixHold_SparesItsFixTask",
++			three,
++			[]boardengine.Hold{{Kind: boardengine.HoldKindAdoptFix, FixTask: "b"}},
++			map[string]int{"b": 1},
++		},
++		{
++			"PendingDependency",
++			[]boardengine.Task{released("a", 2, "b"), released("b", 1)},
++			nil,
++			map[string]int{"b": 1},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := boardengine.StartPlaces(tt.tasks, tt.holds); !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("StartPlaces() = %v; want %v", got, tt.want)
++			}
++		})
++	}
++	t.Run("RenderToDiskHandsTheHoldsOn", func(t *testing.T) {
++		t.Parallel()
++		out := boardengine.Outputs{Readme: "Home.md", DesignPrefix: "proposal-"}
++		readme := func(holds []boardengine.Hold) string {
++			dir := t.TempDir()
++			if err := boardengine.RenderToDisk(dir, three, "", holds, out, renderTime); err != nil {
++				t.Fatalf("RenderToDisk: %v", err)
++			}
++			content, err := os.ReadFile(filepath.Join(dir, out.Readme))
++			if err != nil {
++				t.Fatalf("read the README: %v", err)
++			}
++			return string(content)
++		}
++		// Only the difference is asserted, so the README's layout stays free to change.
++		if readme(nil) == readme([]boardengine.Hold{{Kind: boardengine.HoldKindAdopt}}) {
++			t.Errorf("RenderToDisk wrote the same README with and without an adopt hold; want them to differ")
++		}
++	})
++}
++
+ // TestFormatAge pins the unit boundaries, the unknown-date blank and the clamp of a future date.
+ func TestFormatAge(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index d36df5add..c07cabd89 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -587,7 +587,7 @@ func (FabricReplay) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayRe
+ 			return fabriclayout.ReplayResult{}, fmt.Errorf("save store: %w", err)
+ 		}
+ 	}
+-	if err := RenderToDisk(req.Dir, store.Tasks(), store.primeOwner, cfg.Outputs(), time.Now()); err != nil {
++	if err := RenderToDisk(req.Dir, store.Tasks(), store.primeOwner, store.holds, cfg.Outputs(), time.Now()); err != nil {
+ 		return fabriclayout.ReplayResult{}, fmt.Errorf("render: %w", err)
+ 	}
+ 	return run.result, nil
+diff --git a/internal/boardengine/view_test.go b/internal/boardengine/view_test.go
+index 410ed3f93..f5c66473f 100644
+--- a/internal/boardengine/view_test.go
++++ b/internal/boardengine/view_test.go
+@@ -91,7 +91,7 @@ func TestRenderBoardData(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tasks := viewFixture()
+-	files, err := boardengine.Render(tasks, viewPrimeOwner, viewOutputs, renderTime)
++	files, err := boardengine.Render(tasks, viewPrimeOwner, nil, viewOutputs, renderTime)
+ 	if err != nil {
+ 		t.Fatalf("Render: %v", err)
+ 	}
+@@ -225,7 +225,7 @@ func TestRenderBoardData(t *testing.T) {
+ 		dir := t.TempDir()
+ 		discussed := stored["decided"]
+ 		given := []boardengine.Task{discussed}
+-		if err := boardengine.RenderToDisk(dir, given, viewPrimeOwner, viewOutputs, renderTime); err != nil {
++		if err := boardengine.RenderToDisk(dir, given, viewPrimeOwner, nil, viewOutputs, renderTime); err != nil {
+ 			t.Fatalf("RenderToDisk: %v", err)
+ 		}
+ 		if !given[0].Discussed {
+diff --git a/internal/boardengine/viewer_test.go b/internal/boardengine/viewer_test.go
+index 018a17943..f60d062f1 100644
+--- a/internal/boardengine/viewer_test.go
++++ b/internal/boardengine/viewer_test.go
+@@ -20,11 +20,11 @@ func TestViewerPage(t *testing.T) {
+ 	t.Parallel()
+ 	page := string(boardengine.ViewerPage())
+ 
+-	empty, err := boardengine.Render(nil, "", viewOutputs, renderTime)
++	empty, err := boardengine.Render(nil, "", nil, viewOutputs, renderTime)
+ 	if err != nil {
+ 		t.Fatalf("Render: %v", err)
+ 	}
+-	changed, err := boardengine.Render(viewFixture(), viewPrimeOwner, viewOutputs, renderTime)
++	changed, err := boardengine.Render(viewFixture(), viewPrimeOwner, nil, viewOutputs, renderTime)
+ 	if err != nil {
+ 		t.Fatalf("Render: %v", err)
+ 	}
