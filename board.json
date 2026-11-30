@@ -1350,10 +1350,10 @@
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "Once Finalize narrows tier0 on a moved parent, nothing runs tier0 whole on main on a schedule",
-      "body": "## Seen\n\n`finalize-tier0-merged-scope` narrows `Finalize`'s tier0 to the packages the merged change reaches when the parent moved, and `d193c1ae0` narrows it on an unmoved parent.\nA narrowed landing can miss a test the import graph cannot reach from the change, such as one that reads another package's files.\nAfter both, tier0 runs whole only at an adopt gate and at a `Finalize` with an unmoved parent and no other pass.\nThis hub's `gate.gates` holds no upkeep key, and the template's upkeep key has scope `marked`, so it runs only `//lym:only upkeep` tests.\n\n## Idea\n\nRun tier0 whole on main at a bounded rate, such as with the board tidy after landings or once a day, and report a red run to the orch with the landings since the last green one.\n",
+      "brief": "Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule",
+      "body": "## Seen\n\n`4dc99a25d` (`finalize-tier0-merged-scope`) narrows `Finalize`'s tier0 to the packages the merged change reaches when the parent moved, and `d193c1ae0` narrows its gate on an unmoved parent.\nA narrowed landing can miss a test the import graph cannot reach from the change, such as one that reads another package's files.\nAfter both, tier0 runs whole only at an adopt gate and at a `Finalize` with an unmoved parent and no other pass.\nThis hub's `gate.gates` holds no upkeep key, and the template's upkeep key has scope `marked`, so it runs only `//lym:only upkeep` tests.\n\n## Idea\n\nRun tier0 whole on main at a bounded rate, such as with the board tidy after landings or once a day, and report a red run to the orch with the landings since the last green one.\n",
       "created": "2026-11-30T17:58:03Z",
-      "revised": "2026-11-30T17:58:04Z"
+      "revised": "2026-11-30T19:40:58Z"
     },
     {
       "id": 1985,
@@ -1532,6 +1532,24 @@
       "revised": "2026-11-30T19:24:49Z",
       "released": "2026-11-26T21:44:41Z",
       "profile": "light"
+    },
+    {
+      "id": 1997,
+      "handle": "B15",
+      "slug": "gate-with-test-cache-off-dead",
+      "title": "Remove the unreached gateslot.WithTestCacheOff",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) fails on `c8da29a65`:\n`internal/gateslot.WithTestCacheOff` (`internal/gateslot/pool.go`) is reached by no `main` package.\n\n`tier-result-cache-back` moved the tier run to `gateslot.TierEnv`; by a grep, only `internal/gateslot/pool_test.go` still calls the function.\n\nRemove the function and the test rows that test only it, or give it its first caller.\n",
+      "created": "2026-11-30T19:40:57Z",
+      "revised": "2026-11-30T19:40:57Z"
     }
   ],
   "prime_owner": "neve",

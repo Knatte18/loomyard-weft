@@ -4,7 +4,7 @@
 
 ## Seen
 
-`finalize-tier0-merged-scope` narrows `Finalize`'s tier0 to the packages the merged change reaches when the parent moved, and `d193c1ae0` narrows it on an unmoved parent.
+`4dc99a25d` (`finalize-tier0-merged-scope`) narrows `Finalize`'s tier0 to the packages the merged change reaches when the parent moved, and `d193c1ae0` narrows its gate on an unmoved parent.
 A narrowed landing can miss a test the import graph cannot reach from the change, such as one that reads another package's files.
 After both, tier0 runs whole only at an adopt gate and at a `Finalize` with an unmoved parent and no other pass.
 This hub's `gate.gates` holds no upkeep key, and the template's upkeep key has scope `marked`, so it runs only `//lym:only upkeep` tests.
