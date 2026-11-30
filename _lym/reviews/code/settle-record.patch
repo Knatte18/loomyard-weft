@@ -1,0 +1,419 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index c650bd46b..ba8823b1a 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -552,7 +552,8 @@ User-facing modules each get one `lym <module>` namespace:
+   Seed-Child writes the profile's block for the task's recipe under the task's `run_settings`.
+   A task naming no profile takes its recipe's default profile.
+   The starting profiles are the ladder `speed`, `light`, `solid` and `wide`, plus the darn-only `docs`.
+-  No starting profile or default covers `arras`, a recipe kept in code but not offered.
++  No starting profile or default covers `arras`, a recipe kept in code but not offered,
++  or `pawl`, a beam's run, whose rows hold no review perch a block could tune.
+   `lym config profiles --set <name>='<json object>'` adds or replaces one whole profile,
+   and a dotted key such as `docs.darn.loom.code.max_bounces=0` sets one value inside it.
+   See [internal/runprofile](../internal/runprofile/doc.go). ✅ Implemented.
+diff --git a/internal/boardcli/verbs_test.go b/internal/boardcli/verbs_test.go
+index 8cb43f7e9..3e635cc42 100644
+--- a/internal/boardcli/verbs_test.go
++++ b/internal/boardcli/verbs_test.go
+@@ -1129,7 +1129,7 @@ func stepProfiles(t *testing.T, f *cliFixture) {
+ 	if want := []string{"docs", "light", "solid", "speed", "wide"}; !slices.Equal(names, want) {
+ 		t.Errorf("profile names = %v, want %v", names, want)
+ 	}
+-	if want := map[string]any{"tapestry": "solid", "motif": "solid", "jacquard": "solid", "darn": "light", "pawl": "light", "raddle": "light"}; !reflect.DeepEqual(result["defaults"], want) {
++	if want := map[string]any{"tapestry": "solid", "motif": "solid", "jacquard": "solid", "darn": "light", "raddle": "light"}; !reflect.DeepEqual(result["defaults"], want) {
+ 		t.Errorf("defaults = %v, want %v", result["defaults"], want)
+ 	}
+ 
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index fb70d801b..91e48ef92 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -168,7 +168,7 @@ func Modules() []Module {
+ 		{Name: "loom", Template: loomengine.ConfigTemplate, OpenMaps: loomengine.ConfigOpenMaps(), CheckValues: loomengine.ValidateLocalValues, CheckLoad: checkLoadNamed(loomengine.LoadConfig, "loom"), Reinterpretations: []Reinterpretation{{ID: loomengine.CodeAutoAcceptBlockingReinterpretationID, Rewrite: loomengine.FlagCodeAutoAccept, RunsWithoutFile: true}}, Spec: loomengine.ConfigSpec},
+ 		{Name: "models", Template: modelspec.ConfigTemplate, SeedOnly: true, CheckLoad: checkLoad(modelspec.LoadRegistry), Spec: modelspec.ConfigSpec},
+ 		{Name: "orch", Template: orchengine.ConfigTemplate, CheckLoad: checkLoadNamed(orchengine.LoadConfig, "orch"), Reinterpretations: []Reinterpretation{{ID: orchengine.RemoteControlOffReinterpretationID, Rewrite: orchengine.FlagRemoteControlDefault}}, Spec: orchengine.ConfigSpec},
+-		{Name: runprofile.ModuleName, Template: runprofile.ConfigTemplate, HubWide: true, SeedOnly: true, RunSettingsBlocks: true, CheckLoad: checkProfiles, Reinterpretations: []Reinterpretation{{ID: dobbyengine.ProfilePullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretProfilePullRequestModes}, {ID: runprofile.ArrasDefaultReinterpretationID, Rewrite: runprofile.ReinterpretArrasDefault}, {ID: runprofile.JacquardBlocksReinterpretationID, Rewrite: runprofile.ReinterpretJacquardBlocks}}, Spec: runprofile.ConfigSpec},
++		{Name: runprofile.ModuleName, Template: runprofile.ConfigTemplate, HubWide: true, SeedOnly: true, RunSettingsBlocks: true, CheckLoad: checkProfiles, Reinterpretations: []Reinterpretation{{ID: dobbyengine.ProfilePullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretProfilePullRequestModes}, {ID: runprofile.ArrasDefaultReinterpretationID, Rewrite: runprofile.ReinterpretArrasDefault}, {ID: runprofile.PawlDefaultReinterpretationID, Rewrite: runprofile.ReinterpretPawlDefault}, {ID: runprofile.JacquardBlocksReinterpretationID, Rewrite: runprofile.ReinterpretJacquardBlocks}}, Spec: runprofile.ConfigSpec},
+ 		{Name: "reed", Template: reedengine.ConfigTemplate, OpenMaps: reedengine.ConfigOpenMaps(), CheckLoad: checkLoadNamed(reedengine.LoadConfig, "reed"), Spec: reedengine.ConfigSpec},
+ 		{Name: "report", Template: reportconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(reportconfig.LoadConfig), Spec: reportconfig.ConfigSpec},
+ 		{Name: "sampler", Template: samplerengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoadNamed(samplerengine.LoadConfig, "sampler"), Spec: samplerengine.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 1ec8e5532..43fb33edd 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -72,12 +72,12 @@ func TestLookup_BatcherRetiresActiveAndChecksEveryProfile(t *testing.T) {
+ 	}
+ }
+ 
+-// TestLookup_ProfilesCarriesTheJacquardBlocksReinterpretationAfterTheArrasOne pins the profiles reinterpretations.
+-// The jacquard blocks' carry runs last, so it judges the defaults the arras drop left.
++// TestLookup_ProfilesCarriesTheJacquardBlocksReinterpretationLast pins the profiles reinterpretations.
++// The jacquard blocks' carry runs last, so it judges the defaults the arras and pawl drops left.
+ // Dropping it gives a tuned profile's jacquard runs the template's values instead of the hub's tapestry ones.
+ //
+ //testtiming:keep pins the order of the profiles module's Reinterpretations entries, which no walk test reads
+-func TestLookup_ProfilesCarriesTheJacquardBlocksReinterpretationAfterTheArrasOne(t *testing.T) {
++func TestLookup_ProfilesCarriesTheJacquardBlocksReinterpretationLast(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	module, ok := Lookup("profiles")
+@@ -91,7 +91,7 @@ func TestLookup_ProfilesCarriesTheJacquardBlocksReinterpretationAfterTheArrasOne
+ 			t.Errorf("reinterpretation %q has no Rewrite; want one", change.ID)
+ 		}
+ 	}
+-	want := []string{"profiles-pull-request-modes", "profiles-arras-default-dropped", "profiles-jacquard-blocks"}
++	want := []string{"profiles-pull-request-modes", "profiles-arras-default-dropped", "profiles-pawl-default-dropped", "profiles-jacquard-blocks"}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(profiles).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+diff --git a/internal/configsync/configsync_test.go b/internal/configsync/configsync_test.go
+index 4d3e1b050..b69814417 100644
+--- a/internal/configsync/configsync_test.go
++++ b/internal/configsync/configsync_test.go
+@@ -1140,50 +1140,79 @@ func TestReconcileHubWideAt_SeedOnlyFileFollowsItsTemplate(t *testing.T) {
+ 	}
+ }
+ 
+-// TestReconcileHubWideAt_ProfilesStillLoadAfterTheArrasBlocksDrop pins a hub's upgrade past the arras blocks.
+-// Its profiles.yaml and template base hold the template that still covered arras, with an operator's defaults.arras.
++// TestReconcileHubWideAt_ProfilesStillLoadAfterARecipesBlocksDrop pins a hub's upgrade past the arras or pawl blocks.
++// Its profiles.yaml and template base hold a template that still covered the recipe, with an operator's default for it.
+ // The follow and then the module's registered reinterpretations leave a file that loads.
+-// The default stays only while the profile it names keeps an arras block.
+-func TestReconcileHubWideAt_ProfilesStillLoadAfterTheArrasBlocksDrop(t *testing.T) {
++// The default stays only while the profile it names keeps a block for the recipe.
++func TestReconcileHubWideAt_ProfilesStillLoadAfterARecipesBlocksDrop(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	const (
+-		raddleBlock = "  raddle:\n    loom: {raddle: {auto_approve: false}}\n"
+-		arrasBlock  = "  arras:\n    loom: {split: {max_bounces: 1, hard_max_bounces: 2}}\n"
+-		ownBlock    = "  arras:\n    loom: {split: {max_bounces: 4, hard_max_bounces: 5}}\n"
++		raddleBlock   = "  raddle:\n    loom: {raddle: {auto_approve: false}}\n"
++		arrasBlock    = "  arras:\n    loom: {split: {max_bounces: 1, hard_max_bounces: 2}}\n"
++		ownArrasBlock = "  arras:\n    loom: {split: {max_bounces: 4, hard_max_bounces: 5}}\n"
++		pawlBlock     = "  pawl:\n    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}\n"
++		ownPawlBlock  = "  pawl:\n    loom: {code: {max_bounces: 4, hard_max_bounces: 5}}\n"
+ 	)
+-	withBlocks := strings.ReplaceAll(runprofile.ConfigTemplate(), raddleBlock, raddleBlock+arrasBlock)
+-	older := strings.Replace(withBlocks, "  raddle: light\n", "  raddle: light\n  arras: solid\n", 1)
+-	repointed := strings.Replace(older, "  arras: solid\n", "  arras: light\n", 1)
+ 	m, ok := configreg.Lookup(runprofile.ModuleName)
+ 	if !ok {
+ 		t.Fatalf("module %q is not registered", runprofile.ModuleName)
+ 	}
+ 
+ 	tests := []struct {
+-		name    string
+-		hubFile string
+-		// wantDefault is the arras default the loaded file holds, empty for none.
++		name   string
++		recipe string
++		// block is the recipe's block in every starting profile of the older template;
++		// ownBlock replaces it in the light profile when edited is set.
++		block, ownBlock string
++		edited          bool
++		// wantDefault is the recipe's default the loaded file holds, empty for none.
+ 		wantDefault string
+ 		// wantLines holds the opening of each rewrote or flagged line, in order.
+ 		wantLines []string
+ 	}{
+ 		{
+-			name:      "a default repointed at a profile left as shipped is dropped",
+-			hubFile:   repointed,
++			name:      "an arras default repointed at a profile left as shipped is dropped",
++			recipe:    "arras",
++			block:     arrasBlock,
++			ownBlock:  ownArrasBlock,
+ 			wantLines: []string{"defaults.arras: light is dropped"},
+ 		},
+ 		{
+-			name:        "a default naming a profile whose arras block the operator edited stays",
+-			hubFile:     strings.Replace(repointed, raddleBlock+arrasBlock+"solid:", raddleBlock+ownBlock+"solid:", 1),
++			name:        "an arras default naming a profile whose arras block the operator edited stays",
++			recipe:      "arras",
++			block:       arrasBlock,
++			ownBlock:    ownArrasBlock,
++			edited:      true,
++			wantDefault: "light",
++		},
++		{
++			name:      "a pawl default repointed at a profile left as shipped is dropped",
++			recipe:    "pawl",
++			block:     pawlBlock,
++			ownBlock:  ownPawlBlock,
++			wantLines: []string{"defaults.pawl: light is dropped"},
++		},
++		{
++			name:        "a pawl default naming a profile whose pawl block the operator edited stays",
++			recipe:      "pawl",
++			block:       pawlBlock,
++			ownBlock:    ownPawlBlock,
++			edited:      true,
+ 			wantDefault: "light",
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
++			withBlocks := strings.ReplaceAll(runprofile.ConfigTemplate(), raddleBlock, raddleBlock+tt.block)
++			older := strings.Replace(withBlocks, "  raddle: light\n", "  raddle: light\n  "+tt.recipe+": solid\n", 1)
++			hubFile := strings.Replace(older, "  "+tt.recipe+": solid\n", "  "+tt.recipe+": light\n", 1)
++			if tt.edited {
++				hubFile = strings.Replace(hubFile, raddleBlock+tt.block+"solid:", raddleBlock+tt.ownBlock+"solid:", 1)
++			}
+ 			boardDir := t.TempDir()
+-			writeModuleFile(t, boardDir, runprofile.ModuleName, tt.hubFile)
++			writeModuleFile(t, boardDir, runprofile.ModuleName, hubFile)
+ 			if err := os.WriteFile(configengine.TemplateBaseFile(boardDir, runprofile.ModuleName), []byte(older), 0o644); err != nil {
+ 				t.Fatalf("write the template base: %v", err)
+ 			}
+@@ -1211,8 +1240,8 @@ func TestReconcileHubWideAt_ProfilesStillLoadAfterTheArrasBlocksDrop(t *testing.
+ 			if err != nil {
+ 				t.Fatalf("Load() after the upgrade: %v; file:\n%s", err, hub)
+ 			}
+-			if got := profiles.Defaults["arras"]; got != tt.wantDefault {
+-				t.Errorf("Load() defaults.arras = %q; want %q", got, tt.wantDefault)
++			if got := profiles.Defaults[tt.recipe]; got != tt.wantDefault {
++				t.Errorf("Load() defaults.%s = %q; want %q", tt.recipe, got, tt.wantDefault)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/runprofile/doc.go b/internal/runprofile/doc.go
+index 08096a813..609116714 100644
+--- a/internal/runprofile/doc.go
++++ b/internal/runprofile/doc.go
+@@ -4,7 +4,7 @@
+ // A profile maps a recipe name, such as `tapestry` or `darn`, to that recipe's settings.
+ // The settings take the shape of a board task's `run_settings`: module name to that module's config keys.
+ // One profile name serves every recipe, and each recipe's block may set the same key to its own value:
+-// darn's and pawl's Code-Review perch read the `loom.code` area,
++// tapestry's and darn's Code-Review perches read the `loom.code` area,
+ // so each recipe's block sets `loom.code.max_bounces` for its own runs.
+ // The reserved top-level `defaults` entry maps a recipe name to the profile a task of that recipe takes.
+ // A task takes it when it names no profile.
+@@ -18,11 +18,13 @@
+ // The template's starting profiles are a ladder of review rounds per perch, `speed`, `light`, `solid` and `wide`.
+ // Each perch's hard cap is its rounds plus one.
+ // `docs` is a darn-only profile for prose and config value edits.
+-// No starting profile or default covers the `arras` recipe, which is kept in code but not offered,
+-// so an arras run naming no profile runs on the hub's own config.
+-// The reconcile drops a starting profile's arras block that the hub left as shipped.
+-// A `defaults.arras` naming a profile left with no arras block would then keep the file from loading.
+-// A one-time reinterpretation drops that default.
++// No starting profile or default covers the `arras` or `pawl` recipe.
++// The `arras` recipe is kept in code but not offered.
++// The `pawl` recipe is a beam's run, whose rows hold no review perch a block could tune.
++// An arras or pawl run naming no profile runs on the hub's own config.
++// The reconcile drops a starting profile's arras or pawl block that the hub left as shipped.
++// A default for either recipe naming a profile left with no block for it would then keep the file from loading.
++// A one-time reinterpretation per recipe drops that default.
+ // Each profile holding a `tapestry` block also holds a `jacquard` block.
+ // The two hold the same settings, except that the jacquard block holds no `loom.discussion`.
+ // The reason is that a jacquard run holds tapestry's rows after Discussion.
+diff --git a/internal/runprofile/reinterpret.go b/internal/runprofile/reinterpret.go
+index 55646eb29..c3448c941 100644
+--- a/internal/runprofile/reinterpret.go
++++ b/internal/runprofile/reinterpret.go
+@@ -1,5 +1,5 @@
+ // reinterpret.go carries a hub's profiles.yaml across template changes the reconcile's follow alone gets wrong:
+-// the drop of the starting profiles' arras blocks,
++// the drop of the starting profiles' arras blocks and then their pawl blocks,
+ // and the jacquard blocks the profiles gained beside their tapestry blocks.
+ 
+ package runprofile
+@@ -20,6 +20,10 @@ import (
+ // ArrasDefaultReinterpretationID names the change that stopped the starting profiles covering the arras recipe.
+ const ArrasDefaultReinterpretationID = "profiles-arras-default-dropped"
+ 
++// PawlDefaultReinterpretationID names the change that stopped the starting profiles covering the pawl recipe.
++// That recipe's rows hold no review perch a block could tune.
++const PawlDefaultReinterpretationID = "profiles-pawl-default-dropped"
++
+ // JacquardBlocksReinterpretationID names the change that gave each profile holding a tapestry block a jacquard block.
+ const JacquardBlocksReinterpretationID = "profiles-jacquard-blocks"
+ 
+@@ -36,11 +40,30 @@ const (
+ // ReinterpretArrasDefault repairs the bytes of a hub profiles.yaml that its arras default keeps from loading.
+ // It drops defaults.arras when the profile it names holds no arras block.
+ // It keeps comments and every other key.
+-// The drop does not keep what the default meant, so it is reported as one flagged line with a way forward.
++// It reports the drop as one flagged line with a way forward.
+ // A default written through an alias or a merge key is flagged for a hand edit, and the file is left as it is.
+-// A file with no such default is returned unchanged, with no line.
+ // The worktrees argument is unused, as the rewrite judges the file alone.
+ func ReinterpretArrasDefault(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	return dropUncoveredDefault(existing, shedrun.RecipeArras)
++}
++
++// ReinterpretPawlDefault repairs the bytes of a hub profiles.yaml that its pawl default keeps from loading.
++// It drops defaults.pawl when the profile it names holds no pawl block.
++// It keeps comments and every other key.
++// It reports the drop as one flagged line with a way forward.
++// A default written through an alias or a merge key is flagged for a hand edit, and the file is left as it is.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func ReinterpretPawlDefault(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	return dropUncoveredDefault(existing, shedrun.RecipePawl)
++}
++
++// dropUncoveredDefault drops recipe's default from the profiles file existing.
++// It does so only when the profile that default names holds no block for recipe.
++// It keeps comments and every other key.
++// The drop does not keep what the default meant, so it is reported as one flagged line with a way forward.
++// A default written through an alias or a merge key is flagged for a hand edit, and the file is left as it is.
++// A file with no such default is returned unchanged, with no line.
++func dropUncoveredDefault(existing []byte, recipe string) (rewritten []byte, rewrote, flagged []string, err error) {
+ 	var document yaml.Node
+ 	if err := yaml.Unmarshal(existing, &document); err != nil {
+ 		return nil, nil, nil, fmt.Errorf("parse the profiles config: %w", err)
+@@ -54,18 +77,18 @@ func ReinterpretArrasDefault(existing []byte, _ []configengine.HubWorktree) (rew
+ 		return nil, nil, nil, fmt.Errorf("decode the profiles config: %w", err)
+ 	}
+ 	defaults, _ := entries[DefaultsEntry].(map[string]any)
+-	name, named := defaults[shedrun.RecipeArras].(string)
++	name, named := defaults[recipe].(string)
+ 	if !named {
+ 		return existing, nil, nil, nil
+ 	}
+ 	profile, _ := entries[name].(map[string]any)
+-	if _, covered := profile[shedrun.RecipeArras]; covered {
++	if _, covered := profile[recipe]; covered {
+ 		return existing, nil, nil, nil
+ 	}
+ 	defaultsNode := mappingValue(document.Content[0], DefaultsEntry)
+-	if defaultsNode == nil || holdsBesideOwnKey(defaultsNode, shedrun.RecipeArras) || !removeMappingKey(defaultsNode, shedrun.RecipeArras) {
++	if defaultsNode == nil || holdsBesideOwnKey(defaultsNode, recipe) || !removeMappingKey(defaultsNode, recipe) {
+ 		line := fmt.Sprintf("%s.%s: %s names a profile with no %s block, so the file does not load, and it is written through an alias or a merge key; "+
+-			"way forward: remove that default by hand with `lym config profiles`", DefaultsEntry, shedrun.RecipeArras, name, shedrun.RecipeArras)
++			"way forward: remove that default by hand with `lym config profiles`", DefaultsEntry, recipe, name, recipe)
+ 		return existing, nil, []string{line}, nil
+ 	}
+ 	rewritten, err = encodeDocument(&document)
+@@ -75,7 +98,7 @@ func ReinterpretArrasDefault(existing []byte, _ []configengine.HubWorktree) (rew
+ 	line := fmt.Sprintf("%s.%s: %s is dropped, even where another notice lists it as kept, since profile %s holds no %s block, "+
+ 		"so such a task naming no profile now runs on the hub's own config; "+
+ 		"way forward: to keep a default, add the block with `lym config profiles --set %s.%s='<json object>'`, then set the default again",
+-		DefaultsEntry, shedrun.RecipeArras, name, name, shedrun.RecipeArras, name, shedrun.RecipeArras)
++		DefaultsEntry, recipe, name, name, recipe, name, recipe)
+ 	return rewritten, nil, []string{line}, nil
+ }
+ 
+diff --git a/internal/runprofile/runprofile_test.go b/internal/runprofile/runprofile_test.go
+index 27470e44d..f04403ec2 100644
+--- a/internal/runprofile/runprofile_test.go
++++ b/internal/runprofile/runprofile_test.go
+@@ -45,7 +45,7 @@ func TestLoad(t *testing.T) {
+ 		{
+ 			name:         "no file reads the template's ladder, docs and defaults",
+ 			wantNames:    []string{"docs", "light", "solid", "speed", "wide"},
+-			wantDefaults: map[string]string{"tapestry": "solid", "motif": "solid", "jacquard": "solid", "darn": "light", "pawl": "light", "raddle": "light"},
++			wantDefaults: map[string]string{"tapestry": "solid", "motif": "solid", "jacquard": "solid", "darn": "light", "raddle": "light"},
+ 		},
+ 		{
+ 			name:         "a removed starting profile stays removed",
+@@ -101,7 +101,8 @@ func TestLoad(t *testing.T) {
+ // Only the darn block sets the Code-Review reviewer, to opus[medium].
+ // Each profile's motif block holds its tapestry block's Discussion perch and nothing else.
+ // Each profile's jacquard block holds its tapestry block's Plan and Code perches and no Discussion perch.
+-// No profile holds an arras block, since the arras recipe is not offered.
++// No profile holds an arras block, since the arras recipe is not offered,
++// and no profile or default covers pawl, whose rows hold no review perch.
+ //
+ //testtiming:keep pins the template's per-block loom.code.reviewer_model values, which the lookup tests over a fixture file cannot see
+ func TestTemplateLadder(t *testing.T) {
+@@ -114,8 +115,8 @@ func TestTemplateLadder(t *testing.T) {
+ 	perch := func(rounds int) map[string]int {
+ 		return map[string]int{"max": rounds, "hard": rounds + 1}
+ 	}
+-	if got, err := profiles.Default("pawl"); got != "light" || err != nil {
+-		t.Errorf("Default(pawl) = %q, %v; want light", got, err)
++	if got, err := profiles.Default("pawl"); got != "" || err != nil {
++		t.Errorf("Default(pawl) = %q, %v; want none, so a pawl run naming no profile runs on the hub's config", got, err)
+ 	}
+ 	if got, err := profiles.Default("motif"); got != "solid" || err != nil {
+ 		t.Errorf("Default(motif) = %q, %v; want solid", got, err)
+@@ -156,13 +157,6 @@ func TestTemplateLadder(t *testing.T) {
+ 			}
+ 			darnKeys := darn["loom"].(map[string]any)
+ 			got["darn code"] = areaRounds(darnKeys, "code")
+-			pawl, err := profiles.Settings(tt.profile, "pawl")
+-			if err != nil {
+-				t.Fatal(err)
+-			}
+-			pawlKeys := pawl["loom"].(map[string]any)
+-			got["pawl code"] = areaRounds(pawlKeys, "code")
+-			want["pawl code"] = perch(tt.darnCode)
+ 			sampler, err := profiles.Settings(tt.profile, "sampler")
+ 			if err != nil {
+ 				t.Fatal(err)
+@@ -196,8 +190,10 @@ func TestTemplateLadder(t *testing.T) {
+ 			if !reflect.DeepEqual(motif, wantMotif) {
+ 				t.Errorf("Settings(%s, motif) = %v; want %v", tt.profile, motif, wantMotif)
+ 			}
+-			if arras, err := profiles.Settings(tt.profile, "arras"); err == nil {
+-				t.Errorf("Settings(%s, arras) = %v, nil; want the refusal for a profile holding no arras block", tt.profile, arras)
++			for _, uncovered := range []string{"arras", "pawl"} {
++				if block, err := profiles.Settings(tt.profile, uncovered); err == nil {
++					t.Errorf("Settings(%s, %s) = %v, nil; want the refusal for a profile holding no %s block", tt.profile, uncovered, block, uncovered)
++				}
+ 			}
+ 			wantReview := tt.profile != "speed"
+ 			samplerKeys, _ := sampler["sampler"].(map[string]any)
+@@ -207,7 +203,7 @@ func TestTemplateLadder(t *testing.T) {
+ 			if !wantReview && sampler["sampler"] != nil {
+ 				t.Errorf("Settings(%s, sampler) sampler = %v; want no sampler key, leaving code_review false", tt.profile, sampler["sampler"])
+ 			}
+-			blockKeys := map[string]map[string]any{"tapestry": tapestry["loom"].(map[string]any), "jacquard": jacquardLoom, "darn": darnKeys, "pawl": pawlKeys, "sampler": samplerLoom}
++			blockKeys := map[string]map[string]any{"tapestry": tapestry["loom"].(map[string]any), "jacquard": jacquardLoom, "darn": darnKeys, "sampler": samplerLoom}
+ 			for block, keys := range blockKeys {
+ 				code := keys["code"].(map[string]any)
+ 				fan, present := code["reviewer_fan"]
+diff --git a/internal/runprofile/template.yaml b/internal/runprofile/template.yaml
+index cf63e2d16..31d71a51b 100644
+--- a/internal/runprofile/template.yaml
++++ b/internal/runprofile/template.yaml
+@@ -22,7 +22,6 @@ defaults:
+   motif: solid
+   jacquard: solid
+   darn: light
+-  pawl: light
+   raddle: light
+ speed:
+   tapestry:
+@@ -35,8 +34,6 @@ speed:
+     loom: {discussion: {max_bounces: 0, hard_max_bounces: 1}}
+   darn:
+     loom: {code: {max_bounces: 0, hard_max_bounces: 1, reviewer_model: "opus[medium]"}}
+-  pawl:
+-    loom: {code: {max_bounces: 0, hard_max_bounces: 1}}
+   sampler:
+     loom: {code: {max_bounces: 0, hard_max_bounces: 1}}
+   raddle:
+@@ -52,8 +49,6 @@ light:
+     loom: {discussion: {max_bounces: 1, hard_max_bounces: 2}}
+   darn:
+     loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_model: "opus[medium]"}}
+-  pawl:
+-    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+   sampler:
+     loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+     sampler: {code_review: true}
+@@ -70,8 +65,6 @@ solid:
+     loom: {discussion: {max_bounces: 2, hard_max_bounces: 3}}
+   darn:
+     loom: {code: {max_bounces: 2, hard_max_bounces: 3, reviewer_model: "opus[medium]"}}
+-  pawl:
+-    loom: {code: {max_bounces: 2, hard_max_bounces: 3}}
+   sampler:
+     loom: {code: {max_bounces: 2, hard_max_bounces: 3}}
+     sampler: {code_review: true}
+@@ -88,8 +81,6 @@ wide:
+     loom: {discussion: {max_bounces: 3, hard_max_bounces: 4}}
+   darn:
+     loom: {code: {max_bounces: 3, hard_max_bounces: 4, reviewer_model: "opus[medium]"}}
+-  pawl:
+-    loom: {code: {max_bounces: 3, hard_max_bounces: 4}}
+   sampler:
+     loom: {code: {max_bounces: 3, hard_max_bounces: 4}}
+     sampler: {code_review: true}
