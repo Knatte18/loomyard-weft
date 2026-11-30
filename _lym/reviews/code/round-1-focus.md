@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "Gate coverage: trace every check a Plan row's gate runs over a plan (ValidatePlan's plan context and PATTERN checks, planglyph.ValidateFormat's resolvePass, handle canonicalization and re-signing, planGatePass, informational passes). Does any of them still report a ref a snapshot plan creates as absent, or fail on it, while the record is unmerged? Cover Uses entries, Edit/Extends/Delete/Move targets, a Rename Old side, member glyphs and path self glyphs."
+  - "Split plans: internal/loomshed/partcheck.go and the Parts-Plan-Write prompt, which the change description says do not read the snapshots. Does D4, in the Goal and the Decisions, license leaving them out, and what happens to a plan-ahead run whose plan is split into parts?"
+  - "Scope bound: AheadCreates adds the unit of each created Go member, and each path a glyph maps to, into AheadScope.Paths, and Creates admits a self glyph of any of them. Does this admit refs no snapshot plan creates, against D4's bound (Create target unit and member, Rename New side, created file)?"
+  - "Ref matching: AheadScope.Creates and CreatesPath compare strings. Do spellings agree between a snapshot plan (its own alphabet, language and plan root, `plan:` handles, file-rename pairs, non-Go and `language: none` plans) and the refs the current plan carries before and after canonicalization?"
+  - "Exemption lifetime and callers: for each caller of ValidatePlan (gates.go, loomcli/validate.go) and each other path that validates or dispatches a plan (rework gate, webster validate, per-batch checks), settle whether it needs the exemption while the record is unmerged, and whether SkipAheadSnapshots delivers the switch the Goal's Exports line names. ValidatePlan also assigns plan.Ahead on the caller's plan: check what a skip call leaves on a plan whose field was already set."
+  - "Snapshot reading failures: aheadScope and AheadSnapshotDirs with a missing snapshots directory, an absent or empty snapshot plan, a partially written one, or an unreadable record. Is anything skipped silently that should stop the gate or the prompt build? Does the named way forward (goto Ahead-Check, then resume) get admitted at every point the error can surface, and does a test reach it (PATTERN-refusal-way-forward)?"
+  - "Prompts and docs: do loom-fragment-plan-ahead, the Plan-Review rubric paragraph and the other Plan-row sessions that read or edit the plan (review rounds, gate fixers) learn of the snapshots as D4 asks? Do loom-plan-checks-spec.md, package docs and PATTERN-sole-parsers / PATTERN-fabric-boundary hold for the new snapshot read?"
+  - "Change description and tests: check the claims in _lym/landing/summary.md against the diff, including the list of paths that run after the merge and the Merge danger lines. Check that the D4 acceptance criterion (member glyph through the plan gate, before and after the merged mark) is covered by a test at the gate level."
+---
+
+Seed focus for round 1, drawn from the decision record, the commit log, the non-test diff and the change description.
+The entries are questions to settle, not findings.
