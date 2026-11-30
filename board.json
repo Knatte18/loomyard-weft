@@ -1140,9 +1140,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (2026-11-30)\n\nThe decision record of the fabric restructure has every part shrink the fabric test code it touches (added entry \"The restructure cuts fabric's test code, it does not only move it\").\nPart `fabric-core-pull-replay` grew it instead: over its review range the test files of the three fabric packages add 1928 lines and delete 1604, a net of +324, mostly `internal/fabriccore/pull_test.go`.\nIts round-1 cut of duplicate Bolt pull cases did not change the sign.\nThe orch accepted round 2 at the perch's hard cap with this BLOCKING finding (`fabric-test-code-net-growth`) open, since an accept was the only outcome left.\n\n## Idea\n\nCut the pull, hubpull, replay, bolt, reconcile and related tests in `internal/fabricengine` and `internal/fabriccore` until that part's net is negative,\nby the record's rule: keep a test only where it alone guards a rule at the lowest tier that can check it, and delete duplicates and the same rule tested at several tiers.\n",
+      "body": "## Seen (2026-11-30)\n\nThe decision record of the fabric restructure has every part shrink the fabric test code it touches (added entry \"The restructure cuts fabric's test code, it does not only move it\").\nPart `fabric-core-pull-replay` grew it instead: over its review range the test files of the three fabric packages add 1928 lines and delete 1604, a net of +324, mostly `internal/fabriccore/pull_test.go`.\nIts round-1 cut of duplicate Bolt pull cases did not change the sign.\nThe orch accepted round 2 at the perch's hard cap with this BLOCKING finding (`fabric-test-code-net-growth`) open, since an accept was the only outcome left.\n\nThe part landed as `07b2df8e6`.\nIts change description gives a net of +162 lines: `internal/fabricengine` -1221, `internal/fabriccore` +1315 and `internal/fabriccli` +68.\nIt also says the engine's reconcile test files have not been checked whole for duplicates.\n\n## Idea\n\nCut the pull, hubpull, replay, bolt, reconcile and related tests in `internal/fabricengine` and `internal/fabriccore` until that part's net is negative,\nby the record's rule: keep a test only where it alone guards a rule at the lowest tier that can check it, and delete duplicates and the same rule tested at several tiers.\n",
       "created": "2026-11-30T12:11:46Z",
-      "revised": "2026-11-30T12:11:46Z"
+      "revised": "2026-11-30T15:42:17Z"
     },
     {
       "id": 1959,
@@ -1216,28 +1216,6 @@
       "body": "## Seen\n\nCode-Review round 1 of `p0-is-the-hub-beam-value` raised F3 (MEDIUM).\nThe walk that moves beam keys from the board into the prime's `beam.yaml` drops them from the board and commits the prime in two detached pushes, in no set order.\nA machine that pulls the board before its prime holds the move commit resolves every moved key from the template until its prime pulls that commit, with an older build and with the new one.\nThe run accepted the window under full autonomy.\n\n## Idea\n\nIn the walk that commits the move, drop from the board only the keys the prime already sets (`PrimeSets`).\nDrop a moved key on a later walk, once the prime's upstream branch holds a `beam.yaml` that sets it.\nThat keeps an older build's fallback until the prime commit is on origin; it needs a fabricengine call that reads a file at the prime's upstream ref.\n",
       "created": "2026-11-30T12:42:32Z",
       "revised": "2026-11-30T12:42:32Z"
-    },
-    {
-      "id": 1963,
-      "handle": "T8",
-      "slug": "board-policy-darn-default",
-      "title": "board-policy skill still says tasks run loom unless the operator names darn",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nOn 2026-11-30 an orch on OSL-1046 set `recipe: tapestry` on tasks, which is too expensive, because `plugins/ly/skills/board-policy/SKILL.md` says:\n\n- \"Every task runs through loom, bug fixes included. Never set `recipe: darn` on a board entry yourself; a task runs darn only when the operator names darn for that task.\"\n- \"Never propose one note alone as a loom task ... propose darn for a small change and let the operator name darn.\"\n\nThat text predates darn as the default recipe.\n`plugins/ly/skills/board/SKILL.md` says an empty `recipe` means the hub's `default_recipe`, which is `darn`.\nThe operator's standing rule is darn by default: `solid` for data risk, a wide change, a bundle or several bugs, else `light`; `docs` for docs, benches, studies and trials.\nTapestry-sized work goes as a `motif` task, never tapestry straight from the board.\n\n## Idea\n\nRewrite the Tasks section of board-policy so it agrees with ly:board and the operator's rule:\nleave `recipe` empty, so the task takes the hub's `default_recipe` (darn); pick the darn profile by the rule above;\npropose `motif` for tapestry-sized work; never set `recipe: tapestry` on an entry.\nDrop the \"loom task\" versus darn wording and the rule that darn needs the operator's word.\nCheck the orch role files and other shipped skills for the same stale wording.\n",
-      "status": "done",
-      "created": "2026-11-30T12:51:43Z",
-      "revised": "2026-11-30T12:52:11Z",
-      "released": "2026-11-30T12:52:12Z",
-      "profile": "docs"
     },
     {
       "id": 1964,

@@ -9,6 +9,10 @@ Part `fabric-core-pull-replay` grew it instead: over its review range the test f
 Its round-1 cut of duplicate Bolt pull cases did not change the sign.
 The orch accepted round 2 at the perch's hard cap with this BLOCKING finding (`fabric-test-code-net-growth`) open, since an accept was the only outcome left.
 
+The part landed as `07b2df8e6`.
+Its change description gives a net of +162 lines: `internal/fabricengine` -1221, `internal/fabriccore` +1315 and `internal/fabriccli` +68.
+It also says the engine's reconcile test files have not been checked whole for duplicates.
+
 ## Idea
 
 Cut the pull, hubpull, replay, bolt, reconcile and related tests in `internal/fabricengine` and `internal/fabriccore` until that part's net is negative,
