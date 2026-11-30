@@ -1179,20 +1179,23 @@
     },
     {
       "id": 1923,
-      "handle": "B2",
+      "handle": "T32",
       "slug": "darn-asks-parent-deferred-428132",
       "title": "darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Status after the landing (`41c7557e0`)\n\nF2's change is on main: the constants `gatedReportedFailureRun` and `gatedReportedFailureAsk` and their assertions are gone, so nothing named below is left to delete.\nThe landed change description says no test covers the new wording.\nNot done: no `No test seam` entry was recorded for the run.\nStill to judge: the `gatedNoGateStep` match in `internal/darnengine/spec_test.go` and `internal/loomcli/wiring_darn_test.go`, which the landing only shortened.\nThe landing's \"To check by hand\" asks whether that remaining match is acceptable.\n\n## As filed\n\nRun darn-asks-parent-for-test-run accepted round 1 at Code-Bouncer past its spent review budget with BLOCKING findings open.\nThe round's fixer deferred them, and the task's scope was closed, so they are filed here for a new task.\n\nOpen BLOCKING ledger entries: spec-test-pins-gated-fragment-prose.\n\nDeferred findings:\n\n- F2: The new constants gatedReportedFailureRun and gatedReportedFailureAsk, and their uses in TestDarnSpec's gate-fixed row, pin the gated fragment's static prose, which PATTERN-test-speed's test economy forbids; gatedNoGateStep already shows Go chose the gated fragment. Deferred because: The two assertions and their constants are deleted and the change description says No test seam, but the parent's No test seam entry is not recorded and was not asked for: this session may message the parent only to flag a ruling.\n",
+      "status": "draft",
       "created": "2026-11-30T06:47:09Z",
-      "revised": "2026-11-30T07:10:56Z"
+      "revised": "2026-11-30T08:31:22Z",
+      "profile": "light"
     },
     {
       "id": 1929,
@@ -1277,13 +1280,15 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "stale-overview-help-leftovers"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe operator saw runs, such as T11 at Finalize on 2026-11-30, show \"waiting on nothing\" while nothing visibly happened, and often.\n`checklist-waiting-on-nothing` (`cb55e0aa3`) reworded the fallback lines of `checklistWaitLine` in `internal/loomcli/checklist.go`,\nbut its landing says the cause of the observed case was not traced and the case is not shown fixed.\nIts record asked for the line to show what `lym loom status` shows under `waiting`.\n\n## Idea\n\nTrace which state leaves `waitNote` empty for a running run that is waiting, such as a Finalize waiting on the parent lock or a gate slot,\nand make the checklist line name that wait, from the same source `lym loom status` reads.\n",
       "status": "draft",
       "created": "2026-11-30T08:15:04Z",
-      "revised": "2026-11-30T08:31:15Z",
+      "revised": "2026-11-30T08:31:24Z",
       "profile": "light"
     },
     {
@@ -1309,23 +1314,26 @@
     },
     {
       "id": 1936,
-      "handle": "B5",
+      "handle": "T33",
       "slug": "kwinplace-shared-desktop-hubs",
       "title": "Window placement keeps other hubs lym windows tiled on a shared desktop",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "desktop"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "kde-desktop-placement"
       ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nCode-Review finding F2 of `kde-desktop-placement`, round 1:\nonly windows of this hub's places entries count, and `apply.js` unmanages every window on the target desktop before it tiles its zones.\nSo a placement or regrid by one hub untiles another hub's lym windows on a shared desktop.\nThe run built the per-hub reading; the cross-hub case was left for a new task.\n\n## Idea\n\nCount every hub's lym windows on this machine as lym's own:\n`hubWindowsOn` in `planner.go` and `hubWindowIDs` in `retile.go` also match the entries of the other hubs' places files,\nread through the machine's hub registry.\nNo such reader exists in `kwinplace` today, and which registry call lists the hubs' Bolt dirs is unverified.\n",
+      "status": "draft",
       "created": "2026-11-30T08:27:22Z",
-      "revised": "2026-11-30T08:27:23Z"
+      "revised": "2026-11-30T08:31:24Z",
+      "profile": "light"
     },
     {
       "id": 1939,
@@ -1353,10 +1361,10 @@
     },
     {
       "id": 1940,
-      "handle": "B8",
+      "handle": "T31",
       "slug": "batten-corrupt-object-error",
       "title": "batten run reports origin unreachable when the task branch tip is a corrupt git object",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "batten",
@@ -1365,12 +1373,15 @@
       "issues": [
         316
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #316](https://github.com/Knatte18/loomyard/issues/316).\n\nSeen: after a hard crash, the task branch tip commit and four other loose objects in the prime's .git were empty files. lym batten run \u003cslug\u003e answered 'origin is unreachable, so the catch-up acted on no run' on every try, though every remote answered git ls-remote in about one second. lym beam status showed the real cause: runpusher's git rev-list failed with 'object file ... is empty'. Workaround: move the task branch to the last intact commit with git update-ref, delete the empty objects, git reset to rebuild the index, then lym batten run. Expected: batten reports the git error it hit (corrupt object, bad revision) instead of naming origin, and points at the corrupt ref.",
+      "status": "draft",
       "created": "2026-11-30T08:30:24Z",
-      "revised": "2026-11-30T08:30:24Z"
+      "revised": "2026-11-30T08:31:20Z",
+      "profile": "light"
     },
     {
       "id": 1941,

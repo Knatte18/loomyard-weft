@@ -1,6 +1,6 @@
 # Window placement keeps other hubs lym windows tiled on a shared desktop
 
-`kwinplace-shared-desktop-hubs` · Note · bug, desktop
+`kwinplace-shared-desktop-hubs` · Task · bug, desktop · draft
 
 Depends on: [`kde-desktop-placement`](design-kde-desktop-placement.md)
 

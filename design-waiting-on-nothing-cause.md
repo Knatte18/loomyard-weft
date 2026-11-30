@@ -2,6 +2,8 @@
 
 `waiting-on-nothing-cause` · Task · bug, loom, cli · draft
 
+Depends on: [`stale-overview-help-leftovers`](design-stale-overview-help-leftovers.md)
+
 ## Seen
 
 The operator saw runs, such as T11 at Finalize on 2026-11-30, show "waiting on nothing" while nothing visibly happened, and often.
