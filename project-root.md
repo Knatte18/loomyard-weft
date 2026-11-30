@@ -10,7 +10,7 @@ Autonomy **full** · PR setting _off_ (hub-wide) · Window **next** · Max runs 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (4)
+## Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,16 +18,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T29 | **A githubclient test failed once in a plan verify and passed on rerun** | [`githubclient-flaky-test`](design-githubclient-flaky-test.md) | darn · light | landing · Finalize | neve | 2h<br>2h | testkit |
 | T30 | **Batch gate fails in testkit/tmuxrec on leftover processes named after reedcli tests** | [`tmuxrec-leftover-reedcli-procs`](design-tmuxrec-leftover-reedcli-procs.md) | darn · light | Code-Burler-Fix | neve | 2h<br>2h | testkit, reed |
 | T31 | **batten run reports origin unreachable when the task branch tip is a corrupt git object** | [`batten-corrupt-object-error`](design-batten-corrupt-object-error.md) | darn · light | Code-Burler-Fix | neve | 2h<br>2h | batten, git |
+| T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | starting · Worktree-Create | neve | 4h<br>2h |  |
 
-## Ready (5)
+## Ready (4)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **P0 holds the hub value of beam settings, no separate hub default** | [`p0-is-the-hub-beam-value`](design-p0-is-the-hub-beam-value.md) | darn · solid |  | 3 | 1h<br>1h | config, reconcile, board |
-| T4 | **The tapestry implementer comment still names webster as the only value** | [`weaver-selectable-implementer`](design-weaver-selectable-implementer.md) | darn · speed |  | 5 | 1h<br>51m | weaver, loom, config |
-| T11 | **Bench the tuned Weaver again, with a review of the result** | [`weaver-bench-quality-review`](design-weaver-bench-quality-review.md) | darn · docs |  | 6 | 1h<br>51m | weaver, report |
-| T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light |  | 1 | 4h<br>2h |  |
-| T33 | **Window placement keeps other hubs lym windows tiled on a shared desktop** | [`kwinplace-shared-desktop-hubs`](design-kwinplace-shared-desktop-hubs.md) | darn · light |  | 2 | 2h<br>2h | desktop |
+| T1 | **P0 holds the hub value of beam settings, no separate hub default** | [`p0-is-the-hub-beam-value`](design-p0-is-the-hub-beam-value.md) | darn · solid |  | 2 | 1h<br>1h | config, reconcile, board |
+| T4 | **The tapestry implementer comment still names webster as the only value** | [`weaver-selectable-implementer`](design-weaver-selectable-implementer.md) | darn · speed |  | 4 | 1h<br>51m | weaver, loom, config |
+| T11 | **Bench the tuned Weaver again, with a review of the result** | [`weaver-bench-quality-review`](design-weaver-bench-quality-review.md) | darn · docs |  | 5 | 1h<br>51m | weaver, report |
+| T33 | **Window placement keeps other hubs lym windows tiled on a shared desktop** | [`kwinplace-shared-desktop-hubs`](design-kwinplace-shared-desktop-hubs.md) | darn · light |  | 1 | 2h<br>2h | desktop |
 
 ## Research (2)
 
