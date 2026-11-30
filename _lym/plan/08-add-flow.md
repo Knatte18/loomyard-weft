@@ -69,9 +69,9 @@
 
 **Uses:**
 - `internal/fabricengine#refuseUnsuppliedSeams`
-- `plan:internal/fabriccore#RefuseAddParent`
-- `plan:internal/fabriccore#FindAdoptCheckedOut`
-- `plan:internal/fabriccore#NewPairAnchor`
+- `internal/fabriccore#RefuseAddParent`
+- `internal/fabriccore#FindAdoptCheckedOut`
+- `internal/fabriccore#NewPairAnchor`
 - `internal/fabriccore#JudgeWeftLeftover`
 - `internal/fabriccore#JudgeWarpLeftover`
 - `internal/fabriccore_test#checkFlow`

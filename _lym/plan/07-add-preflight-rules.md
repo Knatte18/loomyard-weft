@@ -1,12 +1,12 @@
 # Card 7 — add-preflight-rules
 
 **Create:**
-- `plan:internal/fabriccore#AddParentFacts` -> `type AddParentFacts struct`
-- `plan:internal/fabriccore#RefuseAddParent` -> `func RefuseAddParent(facts AddParentFacts) *Refusal`
-- `plan:internal/fabriccore#AdoptCheckedOut` -> `type AdoptCheckedOut struct`
-- `plan:internal/fabriccore#FindAdoptCheckedOut` -> `func FindAdoptCheckedOut(codeEntries, recordsEntries []fabriclayout.WorktreeEntry, codeBranch, recordsBranch string) *AdoptCheckedOut`
-- `plan:internal/fabriccore#NewPairAnchor` -> `func NewPairAnchor(requested, forkAnchor string) string`
-- `plan:internal/fabriccore_test#TestAddPreflightRules` -> `func TestAddPreflightRules(t *testing.T)`
+- `internal/fabriccore#AddParentFacts`
+- `internal/fabriccore#RefuseAddParent`
+- `internal/fabriccore#AdoptCheckedOut`
+- `internal/fabriccore#FindAdoptCheckedOut`
+- `internal/fabriccore#NewPairAnchor`
+- `internal/fabriccore_test#TestAddPreflightRules`
 
 **Extends:**
 - `internal/fabriccore/doc.go`

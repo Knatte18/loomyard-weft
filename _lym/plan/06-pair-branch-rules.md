@@ -1,26 +1,26 @@
 # Card 6 — pair-branch-rules
 
 **Create:**
-- `plan:internal/fabriccore#PairBranchNames` -> `func PairBranchNames(prefix, slug string) []string`
-- `plan:internal/fabriccore#SlugOfBranch` -> `func SlugOfBranch(prefix, branch string) string`
-- `plan:internal/fabriccore#TaskBranchSlugs` -> `func TaskBranchSlugs(prefix, slugPrefix string, branches []string) []string`
-- `plan:internal/fabriccore#PairBranchMode` -> `type PairBranchMode string`
-- `plan:internal/fabriccore#PairBranchLocal` -> `const PairBranchLocal PairBranchMode = "local"`
-- `plan:internal/fabriccore#PairBranchOrOrigin` -> `const PairBranchOrOrigin PairBranchMode = "or_origin"`
-- `plan:internal/fabriccore#PairBranchTaskOnOrigin` -> `const PairBranchTaskOnOrigin PairBranchMode = "task_on_origin"`
-- `plan:internal/fabriccore#PairBranchOriginOnly` -> `const PairBranchOriginOnly PairBranchMode = "origin_only"`
-- `plan:internal/fabriccore#FieldPairTaskWorktree` -> `const FieldPairTaskWorktree Field = "pair_task_worktree"`
-- `plan:internal/fabriccore#FieldPairRecordsWorktree` -> `const FieldPairRecordsWorktree Field = "pair_records_worktree"`
-- `plan:internal/fabriccore#FieldPairLocalBranches` -> `const FieldPairLocalBranches Field = "pair_local_branches"`
-- `plan:internal/fabriccore#FieldPairOriginTask` -> `const FieldPairOriginTask Field = "pair_origin_task"`
-- `plan:internal/fabriccore#FieldPairOriginRecords` -> `const FieldPairOriginRecords Field = "pair_origin_records"`
-- `plan:internal/fabriccore#FieldPairOtherPrefix` -> `const FieldPairOtherPrefix Field = "pair_other_prefix"`
-- `plan:internal/fabriccore#PairBranchFacts` -> `type PairBranchFacts struct`
-- `plan:internal/fabriccore#PairBranchRule` -> `func PairBranchRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#PairBranchVerdict` -> `func PairBranchVerdict(snapshot Snapshot) (branch string, found bool, ambiguous []string)`
-- `plan:internal/fabricengine#Topology.runPairBranch` -> `func (t *Topology) runPairBranch(l *lymcwd.Location, slug string, mode fabriccore.PairBranchMode) (fabriccore.Snapshot, error)`
-- `plan:internal/fabricengine#PairBranchSnapshotForTest` -> `func PairBranchSnapshotForTest(t *Topology, l *lymcwd.Location, slug string) (fabriccore.Snapshot, error)`
-- `plan:internal/fabriccore_test#TestPairBranchFlow` -> `func TestPairBranchFlow(t *testing.T)`
+- `internal/fabriccore#PairBranchNames`
+- `internal/fabriccore#SlugOfBranch`
+- `internal/fabriccore#TaskBranchSlugs`
+- `internal/fabriccore#PairBranchMode`
+- `internal/fabriccore#PairBranchLocal`
+- `internal/fabriccore#PairBranchOrOrigin`
+- `internal/fabriccore#PairBranchTaskOnOrigin`
+- `internal/fabriccore#PairBranchOriginOnly`
+- `internal/fabriccore#FieldPairTaskWorktree`
+- `internal/fabriccore#FieldPairRecordsWorktree`
+- `internal/fabriccore#FieldPairLocalBranches`
+- `internal/fabriccore#FieldPairOriginTask`
+- `internal/fabriccore#FieldPairOriginRecords`
+- `internal/fabriccore#FieldPairOtherPrefix`
+- `internal/fabriccore#PairBranchFacts`
+- `internal/fabriccore#PairBranchRule`
+- `internal/fabriccore#PairBranchVerdict`
+- `internal/fabricengine#Topology.runPairBranch`
+- `internal/fabricengine#PairBranchSnapshotForTest`
+- `internal/fabriccore_test#TestPairBranchFlow`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`

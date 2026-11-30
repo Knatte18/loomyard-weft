@@ -1,6 +1,6 @@
 {
   "runGuid": "56cd82b9eebb7584c90bc2ece9d602ad",
-  "planFingerprint": "0c0342ae9165da6b8ae405c11f67cc077731d542fc1fb8b73d368e296d5bb436",
+  "planFingerprint": "db6be77f18df6f8d135c5fd25abaf20b5562f7eb0696c7ad543161722ed81cc5",
   "planFileHashes": {
     "00-overview.md": "e6fdd73d6992d183360b44cf44ce840f568ce53801f9baf88a29a7bb123dd993",
     "01-hub-workspace-layout.md": "dfa2f780c8660e424dc77af9b20ef6e7191133ab4aeeb93769d1522657a7ce6f",
@@ -8,9 +8,9 @@
     "03-fabric-test-imports.md": "fb829ee808f0cc985e35e6d55c2f6f859295bdb0d09b7d5c60ff7bd61791a1d8",
     "04-exclude-and-name-rules.md": "08448e224a5bc33b021b1a15a1627a6e99a3d32bf7a6963fe6b8e7efee50c618",
     "05-junction-and-scratch-rules.md": "a475075977c8637ea4df33d89813b7d6f0ee75ca51a6844a01cafca6cac67ad9",
-    "06-pair-branch-rules.md": "8f32adb257fb290064628fe31e0e60ac9663937981277ab39b7717dd1b194c0e",
-    "07-add-preflight-rules.md": "06f0d78edaea0e819b3197bed7714ea2160d8d8f91e6246851003898a6d533da",
-    "08-add-flow.md": "906ca89e5aed25989a7bee3d0a5ef25f35bb32c2f54acc9538d5a13bbef887c5",
+    "06-pair-branch-rules.md": "fefd4a3275e6ebd534132da87c37dd0b209bde909045889a7213c7fba34411a4",
+    "07-add-preflight-rules.md": "54e7bc9e081966c2a62197bdfebabaf655c23ac56a45d76680b5f66e7eb27c7c",
+    "08-add-flow.md": "040728b08b1cf319ee58ca2ae2e9d5cade61c45d70b0789e31bfe59209c1acb6",
     "09-checkout-flow.md": "814f7ca5283db0e23930a22725e734c2ca5e66af0133258b8df7a8852d2bd6e2",
     "10-clone-rules.md": "615fbe14868134ede74f30e509c9663a9d83ed6cb3fe5e587b2559a4a25cd7c8",
     "11-clone-flow.md": "713fa4f92709d51d29dc3e2e79baaa5b100c2176226249fbd38f42fa8e8b2c16",
@@ -627,19 +627,39 @@
         "07-add-preflight-rules"
       ],
       "cardHashes": {
-        "06-pair-branch-rules": "8f32adb257fb290064628fe31e0e60ac9663937981277ab39b7717dd1b194c0e",
-        "07-add-preflight-rules": "06f0d78edaea0e819b3197bed7714ea2160d8d8f91e6246851003898a6d533da"
+        "06-pair-branch-rules": "fefd4a3275e6ebd534132da87c37dd0b209bde909045889a7213c7fba34411a4",
+        "07-add-preflight-rules": "54e7bc9e081966c2a62197bdfebabaf655c23ac56a45d76680b5f66e7eb27c7c"
       },
       "startSha": "e7e73fad0ab7f2033427ceb04bf2ca177a373de3",
       "kind": "fork",
       "spawnedAt": "2026-11-30T18:11:55Z",
       "sessionId": "03ed7106-b1ff-4379-8d9a-4d6ad1bed7de",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-pair-branch-rules",
+        "status": "done",
+        "head_sha": "df5dd1c6beff79db3a94eb3b125679f8ff0d689d",
+        "deviations": [
+          "internal/fabricengine/pairbranch.go"
+        ],
+        "batch_gate": {
+          "result": "passed"
+        }
+      },
+      "cardShas": [
+        "df5dd1c6beff79db3a94eb3b125679f8ff0d689d"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-aca5b98fa81a3cec9.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-aca5b98fa81a3cec9.jsonl"
+      ]
     }
   },
-  "currentBatch": 6,
+  "currentBatch": 0,
   "masterStrand": "d9c4e5965dfaa8525c5f5f5cde8429ae",
   "masterSessionId": "03ed7106-b1ff-4379-8d9a-4d6ad1bed7de",
   "masterEngine": "claude",
@@ -652,6 +672,7 @@
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-ad1e40a64808e1dd4.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-ac7157fabec025f91.jsonl",
     "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-abc5d9dca48b0fc65.jsonl",
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-a4fed476590addbd7.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-a4fed476590addbd7.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-fabric-core-add-clone/03ed7106-b1ff-4379-8d9a-4d6ad1bed7de/subagents/agent-aca5b98fa81a3cec9.jsonl"
   ]
 }
