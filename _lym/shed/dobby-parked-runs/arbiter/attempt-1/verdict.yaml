@@ -1,0 +1,27 @@
+verdict: hand-on
+reason: |-
+  Cause `decision` at Code-Review round 1. The scope closed when that round began, so `lym loom decision add` takes no ruling here. The only verb left to settle the segment is a single `lym loom circling continue`, with an `--in-scope` flag for each finding ruled in.
+
+  F9 (the tier2 criterion "a resume reopens the session" has no test) is settled. The record's D6 Tier2 acceptance criteria ask for exactly that test, so F9 belongs in scope. The review's other option, a `No test seam` entry, is not available. The verb takes that entry only on a task labelled bug, and this entry is labelled `feature`; `internal/loomcli/decisionreplace_test.go` has the row NoTestSeamOnAnEntryThatIsNoBug for this case. A seam also exists. The reopen happens in `lym batten run` (battenPreRun), which the `--resume-parked` pass calls without `--no-reopen` (see `internal/beamcli/dobbydeps.go` passArgs/ResumePass). `internal/battencli/reopen_window_test.go` and `continue_pass_test.go` already exercise that reopen.
+
+  F5 is not settled. The board entry's two orch corrections, "Hub cap" and "Paused parked runs" (both dated 2026-11-30), were added after the decision record and are not in it. The record's D6 says only `beam.max_runs`, and says a run a pause covers is skipped "as PauseCovers does". The "Paused parked runs" correction also leaves a design choice open: either the resume pass lifts the pause, or the refusal names a way that works. My rules let me rule a finding in scope only when both the board entry and the record ask for it. Deciding whether these corrections bind this run changes the task's scope, so the call is the parent's.
+
+  I ran no verb. The continue is the segment's single outcome. Running it now with only `--in-scope F9` would stop the parent from ruling F5 in on the same continue.
+
+  Accept is closed anyway. Under autonomy `full`, the accept verb refuses this round because the ledger holds the open BLOCKING entries F1 and F2. The round-1 fixer reports both fixed, along with F3, F4, F6 to F8 and F10 to F14, so round 2 has to re-review them.
+verbs: []
+question: |-
+  Code-Review round 1 of `dobby-parked-runs` escalated with cause `decision`. Decide F5; F9 is settled.
+
+  F5: the board entry's orch corrections "Hub cap" and "Paused parked runs" (2026-11-30) are not in the decision record, and the diff builds neither.
+  - "Hub cap": a parked run holds no slot under `beam.hub_max_runs` (`battencli.HubSlots` leaves it out), and a resume takes a slot under both caps. `hub-wide-max-runs` (1e68c514c) is already on this branch, so this can be built here.
+  - "Paused parked runs": today a pause-intent parked run reads Paused, and the dobby skips it (the record's D6 says "as PauseCovers does"). `lym tender resume` refuses it as parked. The correction says either the resume pass lifts the pause or the refusal names a way that works; it does not say which.
+
+  Do these corrections bind this run?
+  - If yes, rule F5 in: `lym loom circling continue dobby-parked-runs --in-scope F9 --in-scope F5`. Also name the choice for "Paused parked runs" (lift the pause in the resume pass, or change the refusal's way forward), since the entry leaves it open.
+  - If no, file F5 as a board note for a new task, then run `lym loom circling continue dobby-parked-runs --in-scope F9`.
+  Then run `lym loom resume` in the task worktree.
+
+  F9 is settled as in scope. The record's D6 Tier2 criterion asks for a test that a resume reopens the session. A `No test seam` entry is refused because the task is labelled `feature`, not `bug`.
+
+  Accept is closed: under autonomy `full` the verb refuses while the BLOCKING ledger entries F1 and F2 are open. The round-1 fixer reports them fixed, so round 2 re-reviews them.
