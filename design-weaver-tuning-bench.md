@@ -1,6 +1,6 @@
 # Bench the Weaver tuning: start context, re-read tokens and test time per batch
 
-`weaver-tuning-bench` · Task · research, weaver · running · Friction-Reflect
+`weaver-tuning-bench` · Task · research, weaver · done
 
 ## Seen
 
