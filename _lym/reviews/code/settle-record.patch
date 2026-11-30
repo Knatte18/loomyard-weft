@@ -1,0 +1,1162 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index c650bd46b..e5f342894 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -500,7 +500,8 @@ User-facing modules each get one `lym <module>` namespace:
+   A beam project's heading ends in `BEAM`.
+   The README's Settings section shows, as read on the machine it names, the settings an operator acts on:
+   the root's and each open beam's autonomy, pull-request setting, window mode and max runs,
+-  and the hub's gate slots, default recipe and default run profiles.
++  beside each the hub's max runs across the prime and every beam on that machine,
++  and under them the hub's gate slots, default recipe and default run profiles.
+   A released task's Queue cell holds its start number and nothing else,
+   and is empty while a dependency, an adopt hold or an open front task holds it.
+   A project file shows its project and the projects under it.
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 68df61ad8..52b63b8cb 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -56,8 +56,9 @@
+ // each run shows once, in the dobby section.
+ // The dobby section lists the dobby's lines for the worktree the pane runs in (overviewdobby.go).
+ // `DobbyLines` renders them from the `dobbyengine.View` that a `DobbyViewReader` reads.
+-// Its first line is a header that says whether the dobby is alive, with its `beam.max_runs`;
+-// or, when it is not running, `lym beam start` as the way forward.
++// Its first line is a header.
++// For a live dobby, the header says it is alive and gives its `beam.max_runs` and any `beam.hub_max_runs` the view read.
++// For a dobby that is not running, it gives `lym beam start` as the way forward.
+ // It then has one line per run it drives that is not done, in slug order.
+ // Each run line carries the run's cells that `DobbyRunCells` reads, then its pass cell.
+ // The pass cell is a pass in flight while the driver lock is held, else the minutes since the last pass exited.
+@@ -66,7 +67,8 @@
+ // That line reads `ready to start`, with the last refused start's text when one is recorded;
+ // or it reads `waits on`, followed by each of these:
+ // open dependencies; another machine's ownership; a pause; a start batten refuses, with its text;
+-// a refused start, with its text and the minutes to its retry; and `beam.max_runs`.
++// a refused start, with its text and the minutes to its retry; `beam.max_runs`;
++// and `beam.hub_max_runs`, reached or unread.
+ // A run that asks for a landing notice ends its line with `beam.land_notice`.
+ // A dobby view that does not read shows `dobby <label>: unreadable`.
+ // A run's cells are batten's state, the stage and the time in that stage.
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 5d87e2934..14f3dd48e 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -71,12 +71,17 @@ type dobbyRun struct {
+ 	status shedengine.Status
+ }
+ 
+-// dobbyParentRuns lists the batten runs of the prime whose parent worktree is geom's.
++// dobbyParentRuns lists the batten runs of the prime whose parent worktree is geom's, whatever each run's state.
++func dobbyParentRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents) ([]dobbyRun, error) {
++	return battenRunsWhere(prime, parents, func(parent string) bool { return parent == geom.Slug })
++}
++
++// battenRunsWhere lists the batten runs of the prime whose parent worktree's slug keep accepts, "" for the prime.
+ // It reads them from the prime's local status files, whatever each run's state.
+ // A run whose seed or parent cannot be read is left out with one Warn, so one broken run never stops the rest.
+ // An invalid anchor marker in a run's pair is not skipped like a read failure:
+ // the call returns an error naming the pair and wrapping lymcwd.ErrInvalidAnchor.
+-func dobbyParentRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents) ([]dobbyRun, error) {
++func battenRunsWhere(prime *lymcwd.Location, parents *DobbyParents, keep func(parent string) bool) ([]dobbyRun, error) {
+ 	slugs, err := shedrun.List(prime)
+ 	if err != nil {
+ 		return nil, err
+@@ -99,7 +104,7 @@ func dobbyParentRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents
+ 			logger.Warn("battencli: a run's parent is unreadable and the run is left out", "slug", slug, "error", err)
+ 			continue
+ 		}
+-		if parent != geom.Slug {
++		if !keep(parent) {
+ 			continue
+ 		}
+ 		status, found, err := readDobbyRunStatus(shedrun.StatusFile(prime, slug))
+@@ -114,6 +119,70 @@ func dobbyParentRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents
+ 	return runs, nil
+ }
+ 
++// HubSlots reads beam.hub_max_runs through the prime's config stack.
++// It also counts the runs the hub's other dobbies drive here.
++// A counted run is a batten run of the prime whose parent worktree is not geom's and that takes a slot:
++// its entry on the local board at geom.BoardDir is neither done nor gone, it is no pawl run without its landing hold,
++// and the board reads no other machine as its owner.
++// A run in state done takes a slot only while its driver lock is held.
++// A run whose seed, parent, status, owner or driver lock does not read is left out, with one Warn.
++// An invalid anchor marker in a pair fails the whole read instead, wrapping lymcwd.ErrInvalidAnchor.
++func HubSlots(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents) (dobbyengine.HubSlots, error) {
++	cfg, err := dobbyengine.LoadConfig(fabricengine.ConfigDirs(prime))
++	if err != nil {
++		return dobbyengine.HubSlots{}, fmt.Errorf("load the prime's beam.yaml: %w", err)
++	}
++	runs, err := battenRunsWhere(prime, parents, func(parent string) bool { return parent != geom.Slug })
++	if err != nil {
++		return dobbyengine.HubSlots{}, err
++	}
++	entries, err := boardengine.ReadTasks(geom.BoardDir)
++	if err != nil {
++		return dobbyengine.HubSlots{}, fmt.Errorf("read the board: %w", err)
++	}
++	entryOf := make(map[string]boardengine.Task, len(entries))
++	for _, entry := range entries {
++		entryOf[entry.Slug] = entry
++	}
++	owners, err := boardengine.ReadOwners(geom.BoardDir)
++	if err != nil {
++		return dobbyengine.HubSlots{}, err
++	}
++	here, err := machinename.ReadIdentity()
++	if err != nil {
++		return dobbyengine.HubSlots{}, err
++	}
++	others := 0
++	for _, run := range runs {
++		entry, onBoard := entryOf[run.slug]
++		if entryEnded(entry, onBoard) || runTakesNoSlot(entry) {
++			continue
++		}
++		if run.status.State == shedengine.StateDone {
++			held, err := lockHeld(shedrun.DriverLock(prime, run.slug))
++			if err != nil {
++				logger.Warn("battencli: a done run's driver lock is unreadable and the run is left out of the hub count", "slug", run.slug, "error", err)
++				continue
++			}
++			if !held {
++				continue
++			}
++		}
++		owner, err := owners.Effective(run.slug, parents.Of)
++		if errors.Is(err, lymcwd.ErrInvalidAnchor) {
++			return dobbyengine.HubSlots{}, err
++		}
++		if err != nil {
++			logger.Warn("battencli: a run's owner is unreadable and the run is left out of the hub count", "slug", run.slug, "error", err)
++			continue
++		}
++		if !boardengine.OwnedElsewhere(owner, owners.Registry, here) {
++			others++
++		}
++	}
++	return dobbyengine.HubSlots{MaxRuns: cfg.HubMaxRuns, OtherRuns: others}, nil
++}
++
+ // readDobbyRunStatus reads the status file at path, reporting false when it does not exist.
+ func readDobbyRunStatus(path string) (shedengine.Status, bool, error) {
+ 	data, err := os.ReadFile(path)
+@@ -577,6 +646,8 @@ func (r *DobbyViewReader) Label() string {
+ }
+ 
+ // Read builds the dobby's View at now from its liveness, state record, beam.yaml, runs, board and pause record.
++// The view also carries beam.hub_max_runs and counts it against the runs the hub's other dobbies drive.
++// When those do not read, the view omits the hub cap and shows each task awaiting a turn as held on it, with one Warn.
+ // It writes nothing; it takes the dobby's lock and each driver lock for an instant to learn whether it is held.
+ func (r *DobbyViewReader) Read(now time.Time) (dobbyengine.View, error) {
+ 	alive, err := dobbyengine.Live(r.geom)
+@@ -603,15 +674,24 @@ func (r *DobbyViewReader) Read(now time.Time) (dobbyengine.View, error) {
+ 	if err != nil {
+ 		return dobbyengine.View{}, fmt.Errorf("read the pause record: %w", err)
+ 	}
++	var hubCap *dobbyengine.HubSlots
++	hub, hubErr := HubSlots(r.prime, r.geom, r.parents)
++	if hubErr != nil {
++		logger.Warn("battencli: the runs in flight across the hub are unreadable and the view omits the hub cap", "dobby", r.Label(), "error", hubErr)
++	} else {
++		hubCap = &hub
++	}
+ 	return dobbyengine.BuildView(dobbyengine.ViewInput{
+-		Worktree: r.geom.WorktreeName,
+-		Project:  r.geom.Slug,
+-		Alive:    alive,
+-		Config:   cfg,
+-		Record:   record,
+-		Runs:     runs,
+-		Tasks:    tasks,
+-		Covers:   func(slug string) bool { return pauses.CoverageOf(slug, now).Covered },
+-		Now:      now,
++		Worktree:  r.geom.WorktreeName,
++		Project:   r.geom.Slug,
++		Alive:     alive,
++		Config:    cfg,
++		Hub:       hubCap,
++		HubUnread: hubErr != nil,
++		Record:    record,
++		Runs:      runs,
++		Tasks:     tasks,
++		Covers:    func(slug string) bool { return pauses.CoverageOf(slug, now).Covered },
++		Now:       now,
+ 	}), nil
+ }
+diff --git a/internal/battencli/hubslots_integration_test.go b/internal/battencli/hubslots_integration_test.go
+new file mode 100644
+index 000000000..787dd4ed6
+--- /dev/null
++++ b/internal/battencli/hubslots_integration_test.go
+@@ -0,0 +1,113 @@
++// hubslots_integration_test.go pins HubSlots: the hub's cap from the prime's stack and the other dobbies' runs it counts.
++
++package battencli
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestHubSlots(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const ownedByRegisteredMachine = `"prime_owner":"other-machine","machines":{"0123456789abcdef0123456789abcdef":{"name":"other-machine"}},`
++	tests := []struct {
++		name string
++		// dobby is the slug of the dobby that asks, "" for the prime's; the run's parent is the prime.
++		dobby string
++		// entries are the board's entries, members the board's owner keys.
++		entries string
++		members string
++		// primeLayer, when set, is the prime's own beam.yaml.
++		primeLayer string
++		// done puts the run in state done, and driverHeld holds its driver lock.
++		done, driverHeld bool
++		want             dobbyengine.HubSlots
++	}{
++		{name: "AnotherDobbysRunCounts", dobby: "a-beam",
++			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
++			want:    dobbyengine.HubSlots{MaxRuns: 8, OtherRuns: 1}},
++		{name: "TheAskingDobbysOwnRunIsLeftOut", dobby: "",
++			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
++			want:    dobbyengine.HubSlots{MaxRuns: 8}},
++		{name: "ARunWhoseEntryIsDoneIsLeftOut", dobby: "a-beam",
++			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"done"}`,
++			want:    dobbyengine.HubSlots{MaxRuns: 8}},
++		{name: "ARunWhoseEntryIsGoneIsLeftOut", dobby: "a-beam",
++			want: dobbyengine.HubSlots{MaxRuns: 8}},
++		{name: "ARunAnotherMachineOwnsIsLeftOut", dobby: "a-beam", members: ownedByRegisteredMachine,
++			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
++			want:    dobbyengine.HubSlots{MaxRuns: 8}},
++		{name: "ThePrimesOwnLayerSetsTheCap", dobby: "a-beam", primeLayer: "hub_max_runs: 5\n",
++			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
++			want:    dobbyengine.HubSlots{MaxRuns: 5, OtherRuns: 1}},
++		{name: "APawlRunWithoutItsLandingHoldIsLeftOut", dobby: "a-beam",
++			entries: `{"id":0,"slug":"subject","title":"S","kind":"project","beam":true,"status":"running · Beam-Await"}`,
++			want:    dobbyengine.HubSlots{MaxRuns: 8}},
++		{name: "ADoneRunWithNoHeldDriverLockIsLeftOut", dobby: "a-beam", done: true,
++			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
++			want:    dobbyengine.HubSlots{MaxRuns: 8}},
++		{name: "ADoneRunHoldingItsDriverLockCounts", dobby: "a-beam", done: true, driverHeld: true,
++			entries: `{"id":0,"slug":"subject","title":"S","kind":"task","status":"draft"}`,
++			want:    dobbyengine.HubSlots{MaxRuns: 8, OtherRuns: 1}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			hubforge.AddPair(t, h, "subject")
++			files := map[string]string{
++				shedrun.SeedFile(h.Location, "subject"):   `{"recipe":"batten","driver":"go"}`,
++				shedrun.StatusFile(h.Location, "subject"): `{"state":"running","current_producer":"Run-Shed"}`,
++			}
++			if tt.done {
++				files[shedrun.StatusFile(h.Location, "subject")] = `{"state":"done","current_producer":"Land"}`
++			}
++			if tt.primeLayer != "" {
++				files[configengine.ConfigFile(h.Location.AnchorPath(), "beam")] = tt.primeLayer
++			}
++			for path, content := range files {
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatalf("create %s: %v", filepath.Dir(path), err)
++				}
++				if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++					t.Fatalf("write %s: %v", path, err)
++				}
++			}
++			writeHubBoard(t, h, `{"version":1,`+tt.members+`"entries":[`+tt.entries+`]}`)
++			if tt.driverHeld {
++				path := shedrun.DriverLock(h.Location, "subject")
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatalf("create the directory of %s: %v", path, err)
++				}
++				held, err := lock.AcquireWriteLock(path)
++				if err != nil {
++					t.Fatalf("hold %s: %v", path, err)
++				}
++				t.Cleanup(func() {
++					if err := held.Release(); err != nil {
++						t.Errorf("release %s: %v", path, err)
++					}
++				})
++			}
++
++			got, err := HubSlots(h.Location, dobbyengine.Geometry{BoardDir: h.BoardDir(), Slug: tt.dobby}, NewDobbyParents(h.Location))
++
++			if err != nil {
++				t.Fatalf("HubSlots() error = %v; want nil", err)
++			}
++			if got != tt.want {
++				t.Errorf("HubSlots() = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/battencli/keynames.go b/internal/battencli/keynames.go
+index 16f1b4663..7f835dd84 100644
+--- a/internal/battencli/keynames.go
++++ b/internal/battencli/keynames.go
+@@ -5,6 +5,7 @@ package battencli
+ import (
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ )
+ 
+ // maxRunsName returns the full name of the beam key bounding the runs a dobby drives at once.
+@@ -12,6 +13,11 @@ func maxRunsName() string {
+ 	return configengine.KeyName(beamsetting.Module, "max_runs")
+ }
+ 
++// hubMaxRunsName returns the full name of the beam key bounding the runs every dobby of the hub drives at once.
++func hubMaxRunsName() string {
++	return configengine.KeyName(beamsetting.Module, dobbyengine.HubMaxRunsKey)
++}
++
+ // battenKeyName returns the full name of the batten.yaml key at path.
+ func battenKeyName(path string) string {
+ 	return configengine.KeyName("batten", path)
+diff --git a/internal/battencli/overviewdobby.go b/internal/battencli/overviewdobby.go
+index ce6e62f15..8825a10d2 100644
+--- a/internal/battencli/overviewdobby.go
++++ b/internal/battencli/overviewdobby.go
+@@ -29,7 +29,8 @@ var dobbyLandNotice = configengine.KeyName(beamsetting.Module, dobbyengine.LandN
+ 
+ // DobbyLines renders the dobby labeled label as lines at now.
+ // It takes the dobby's state from view and the cells of its runs from runCells.
+-// The header gives beam.max_runs while the dobby is alive, else says it is not running and how to start it.
++// The header gives beam.max_runs, and beam.hub_max_runs when the view carries it, while the dobby is alive.
++// Otherwise it says the dobby is not running and how to start it.
+ // Each run it drives takes one line, with its cells and its last pass.
+ // What a run's cells say it owes ends its pass cell.
+ // Each released task it has not started takes one line, naming everything that holds it back.
+@@ -39,6 +40,9 @@ var dobbyLandNotice = configengine.KeyName(beamsetting.Module, dobbyengine.LandN
+ // A duration still growing renders in whole minutes, so the lines change at most once a minute.
+ func DobbyLines(label string, view dobbyengine.View, runCells map[string]RunCells, now time.Time) []string {
+ 	header := fmt.Sprintf("dobby %s: alive, %s %d", label, maxRunsName(), view.MaxRuns)
++	if view.HubMaxRuns != nil {
++		header += fmt.Sprintf(", %s %d", hubMaxRunsName(), *view.HubMaxRuns)
++	}
+ 	if !view.Alive {
+ 		header = fmt.Sprintf("dobby %s: not running; way forward: lym beam start", label)
+ 	}
+@@ -84,7 +88,7 @@ func DobbyLines(label string, view dobbyengine.View, runCells map[string]RunCell
+ 		lines = append(lines, dobbyIndent+strings.Join(drawn, overviewColumnGap))
+ 	}
+ 	for _, task := range view.Waiting {
+-		lines = append(lines, dobbyIndent+padRight(task.Slug, slugWidth)+overviewColumnGap+dobbyTaskWait(task, view.MaxRuns, now))
++		lines = append(lines, dobbyIndent+padRight(task.Slug, slugWidth)+overviewColumnGap+dobbyTaskWait(task, view.MaxRuns, view.HubMaxRuns, now))
+ 	}
+ 	for _, kept := range view.Kept {
+ 		age := "kept pair, age unknown"
+@@ -135,7 +139,8 @@ func dobbyRunPass(run dobbyengine.ViewRun, now time.Time) string {
+ 
+ // dobbyTaskWait renders what a released task waits on, or that nothing holds it back.
+ // The last refused start is shown when one is recorded.
+-func dobbyTaskWait(task dobbyengine.WaitingTask, maxRuns int, now time.Time) string {
++// hubMaxRuns is beam.hub_max_runs, nil when the view carries none.
++func dobbyTaskWait(task dobbyengine.WaitingTask, maxRuns int, hubMaxRuns *int, now time.Time) string {
+ 	if task.Ready() {
+ 		if task.Refusal != "" {
+ 			return "ready to start, last refused start: " + firstLine(task.Refusal)
+@@ -167,6 +172,12 @@ func dobbyTaskWait(task dobbyengine.WaitingTask, maxRuns int, now time.Time) str
+ 	if task.AtMaxRuns {
+ 		reasons = append(reasons, fmt.Sprintf("%s %d", maxRunsName(), maxRuns))
+ 	}
++	if task.AtHubMaxRuns && hubMaxRuns != nil {
++		reasons = append(reasons, fmt.Sprintf("%s %d", hubMaxRunsName(), *hubMaxRuns))
++	}
++	if task.HubUnread {
++		reasons = append(reasons, "an unread "+hubMaxRunsName())
++	}
+ 	return "waits on " + strings.Join(reasons, "; ")
+ }
+ 
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 223ed285b..4d4db3bf5 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -337,11 +337,11 @@ func statusCmd() *cobra.Command {
+ 		Short:       "show the dobby and the orch of the prime and of every local beam",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Prints, once, what a beam's window draws for a dobby, for the hub's prime and
+-for every local beam: whether the dobby is alive with its ` + maxRunsName() + `, each run it
++for every local beam: whether the dobby is alive with its ` + maxRunsName() + ` and ` + hubMaxRunsName() + `, each run it
+ drives with its state, stage, time in the stage, last pass and whether it owes a
+ landing notice, and each released task it has not
+ started with what the task waits on -- open dependencies, another machine's
+-ownership, a pause, a start batten refuses, a refused start and its retry, or ` + maxRunsName() + `.
++ownership, a pause, a start batten refuses, a refused start and its retry, ` + maxRunsName() + ` or ` + hubMaxRunsName() + `.
+ A ready task shows its last refused start when one is recorded. Each entry
+ carries the structured view and its rendered lines, and the beam's orch: whether its
+ strand is live, whether its watcher is live and the session id it recorded.
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 296b74d2a..6c7c634a4 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -465,6 +465,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		},
+ 		Tasks:      func() ([]dobbyengine.TaskView, error) { return battencli.DobbyTasks(prime, boardDir, parents) },
+ 		LoadConfig: func() (dobbyengine.Config, error) { return dobbyengine.LoadConfig(dirs) },
++		HubSlots:   func() (dobbyengine.HubSlots, error) { return battencli.HubSlots(prime, geom, parents) },
+ 		TaskLimit:  proc.ReadTaskLimit,
+ 		StatusExists: func(slug string) (bool, error) {
+ 			return fileExists(shedrun.StatusFile(prime, slug))
+diff --git a/internal/beamcli/keynames.go b/internal/beamcli/keynames.go
+index ad0fdd96e..359c2358e 100644
+--- a/internal/beamcli/keynames.go
++++ b/internal/beamcli/keynames.go
+@@ -5,6 +5,7 @@ package beamcli
+ import (
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ )
+ 
+ // pullRequestName returns the full name of the beam key that decides how a landing goes.
+@@ -21,3 +22,8 @@ func autonomyName() string {
+ func maxRunsName() string {
+ 	return configengine.KeyName(beamsetting.Module, "max_runs")
+ }
++
++// hubMaxRunsName returns the full name of the beam key bounding the runs every dobby of the hub drives at once.
++func hubMaxRunsName() string {
++	return configengine.KeyName(beamsetting.Module, dobbyengine.HubMaxRunsKey)
++}
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index 8028230c2..a1dbaf570 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -58,6 +58,8 @@ func (m BeamMode) settings() []SettingValue {
+ type HubSettings struct {
+ 	// GateSlots is gate.slots, how many gate runs the hub executes at once, this machine's override included.
+ 	GateSlots SettingValue
++	// MaxRuns is beam.hub_max_runs, the most runs the dobbies of the prime and every beam drive at once on this machine.
++	MaxRuns SettingValue
+ 	// DefaultProfiles maps each recipe to the run profile a task of it takes when it names none.
+ 	DefaultProfiles map[string]string
+ 	// DefaultProfilesUnread reports that the run profiles did not read.
+@@ -130,6 +132,7 @@ const (
+ 	parentBranchLabel    = "Parent branch"
+ 	beamPRLabel          = "Beam PR"
+ 	gateSlotsLabel       = "Gate slots"
++	hubMaxRunsLabel      = "Hub max runs"
+ 	defaultRecipeLabel   = "Default recipe"
+ 	defaultProfilesLabel = "Default profiles"
+ )
+@@ -155,7 +158,7 @@ const (
+ const (
+ 	// unreadText stands in a cell or after a label whose value did not read.
+ 	unreadText = "not read"
+-	// unreadBeamText stands in each Settings cell of an open beam whose settings were not read.
++	// unreadBeamText stands in each Settings cell holding an open beam's own setting when its settings were not read.
+ 	// A beam whose worktree is on another machine is one such beam.
+ 	unreadBeamText = "not read on this machine"
+ 	// unreadModesText is the mode line of an open beam's board file when its settings were not read.
+@@ -169,16 +172,22 @@ const (
+ // settingsSection is the README's Settings section and the blank line after it, empty when the render has no modes.
+ // It names the machine the settings were read on, since a machine's own layers decide some of them.
+ // Its table holds a row for each open beam and for the root, in the order their README sections stand.
+-// The line under it holds the settings the hub holds once.
++// Each row ends in the hub's max runs, the same in every row, a beam not read on this machine included.
++// The line under the table holds the other settings the hub holds once.
+ func (b boardView) settingsSection() []string {
+ 	if b.modes == nil {
+ 		return nil
+ 	}
+ 	lines := []string{heading(readmeSectionLevel, settingsHeading), "", "As read on " + b.machineText() + ".", ""}
+-	header := append([]string{columnBeam}, settingLabels...)
++	header := append(append([]string{columnBeam}, settingLabels...), hubMaxRunsLabel)
+ 	lines = append(lines, tableRow(header), tableRow(slices.Repeat([]string{"---"}, len(header))))
++	hubMaxRuns := unreadText
++	if !b.modes.Hub.MaxRuns.Unread {
++		hubMaxRuns = codeSpan(b.modes.Hub.MaxRuns.Value)
++	}
+ 	for _, project := range append(b.openBeams(rootProject), rootProject) {
+-		lines = append(lines, tableRow(append([]string{cellText(project.Handle)}, b.settingCells(project)...)))
++		row := append([]string{cellText(project.Handle)}, b.settingCells(project)...)
++		lines = append(lines, tableRow(append(row, hubMaxRuns)))
+ 	}
+ 	return append(lines, "", b.hubSettingsLine(), "")
+ }
+@@ -226,8 +235,8 @@ func (b boardView) settingCells(project Task) []string {
+ 	return cells
+ }
+ 
+-// hubSettingsLine is the line naming the settings the hub holds once.
+-// These are the gate slots, the default recipe and each recipe's default run profile, by recipe name.
++// hubSettingsLine is the line under the Settings table.
++// It names the gate slots, the default recipe and each recipe's default run profile, by recipe name.
+ func (b boardView) hubSettingsLine() string {
+ 	hub := b.modes.Hub
+ 	slots := unreadText
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index dd1cd9b23..5cc5f9f26 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -156,15 +156,17 @@
+ // the lym root installs it, and a test binary installs none.
+ // With modes, the README's header carries a Settings section naming the machine the settings were read on.
+ // Its table has a row for each open beam and for the root.
+-// A row shows autonomy, the pull-request setting, the window mode in force and max runs.
++// A row shows autonomy, the pull-request setting, the window mode in force, max runs and the hub's max runs.
+ // A line under it names the gate slots, the default recipe and each recipe's default run profile.
+-// A value that did not read costs its own cell.
+-// An open beam the reader leaves out reads as not read on this machine, and a beam whose worktree is elsewhere is one.
++// The hub's max runs is the same in every row, as a code span with no source.
++// A value that did not read costs its own cell, and an unread hub's max runs costs that cell in every row.
++// The own settings of an open beam the reader leaves out read as not read on this machine,
++// and a beam whose worktree is elsewhere is one such beam.
+ // An open beam's section in any board file carries a mode line naming its parent branch.
+ // The line also links the beam's recorded pull request.
+ // The link is the one the landing record names, so GitHub may already have closed or merged that pull request.
+ // The file header of the root and of each open beam carries that mode line led by the project's own settings.
+-// A setting is bold when the project sets it itself.
++// A BeamMode setting is bold when the project sets it itself.
+ // Otherwise it is italic with the place it inherits from: a project, the hub-wide default or this machine's config.
+ // A failed read renders the board with no Settings section and no mode line, and logs a warning.
+ // board-data.js is the board's view projection as `window.BOARD = <JSON>;`.
+diff --git a/internal/configcli/boardrefresh_integration_test.go b/internal/configcli/boardrefresh_integration_test.go
+index f1ab6efec..61bc0c260 100644
+--- a/internal/configcli/boardrefresh_integration_test.go
++++ b/internal/configcli/boardrefresh_integration_test.go
+@@ -62,6 +62,11 @@ func TestConfigWriteRerendersTheBoard(t *testing.T) {
+ 			args:       []string{"beam", "--layer", "local", "--set", "max_runs=2"},
+ 			wantRender: true,
+ 		},
++		{
++			name:       "a write of the hub's max runs re-renders the board",
++			args:       []string{"beam", "--layer", "machine", "--set", "hub_max_runs=2"},
++			wantRender: true,
++		},
+ 		{
+ 			name: "a write of a beam key the board does not show leaves it unrendered",
+ 			args: []string{"beam", "--layer", "local", "--set", "board_tidy_every=5"},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 1ec8e5532..112db9416 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -224,6 +224,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 	}
+ 	wantLocalDenied := map[string][]string{
+ 		"batten":   {"open_ide_command", "open_window_command", "seed_ide_command"},
++		"beam":     {"hub_max_runs"},
+ 		"claude":   {"account_pins", "accounts", "binary", "deny_ask_user_question"},
+ 		"codex":    {"binary", "sandbox_mode", "writable_roots"},
+ 		"reed":     {"buttons", "debug_log", "mouse", "shell", "tmux", "tmux_conf"},
+@@ -262,6 +263,9 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 				t.Errorf("%s LocalKeys = %v, LocalDenied = %v; want only the list of its own kind", m.Name, m.LocalKeys, m.LocalDenied)
+ 			}
+ 			wantMachineKeys := []string{}
++			if m.Name == "beam" {
++				wantMachineKeys = []string{"hub_max_runs"}
++			}
+ 			if m.Name == "gate" {
+ 				wantMachineKeys = []string{"slots", "tier_parallel"}
+ 			}
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index 578319799..bbd00177f 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -96,6 +96,10 @@ const WindowPlacementKey = beamsetting.WindowPlacementKey
+ // MaxRunsKey is the worktree-wide key capping how many runs dobby drives at once.
+ const MaxRunsKey = "max_runs"
+ 
++// HubMaxRunsKey is the key capping how many runs the dobbies of the prime and every beam drive at once on one machine.
++// Only the value the prime's config stack resolves applies.
++const HubMaxRunsKey = "hub_max_runs"
++
+ // Config is the resolved beam.yaml's worktree-wide keys.
+ // The per-task keys are beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch and beam.window_placement.
+ // LookupPullRequest, LookupLandNotice, LookupAutonomy, LookupRunWatch and LookupWindowPlacement each read one of them.
+@@ -103,6 +107,9 @@ const MaxRunsKey = "max_runs"
+ type Config struct {
+ 	// MaxRuns is the most runs dobby drives at once; 0 starts none.
+ 	MaxRuns int `yaml:"max_runs"`
++	// HubMaxRuns is the most runs the dobbies of the whole hub drive at once on this machine; 0 starts none.
++	// Only the prime's resolved value applies, so a beam's own layers never change the cap.
++	HubMaxRuns int `yaml:"hub_max_runs"`
+ 	// BoardTidyEvery is the landings between board tidies; 0 never tidies.
+ 	BoardTidyEvery int `yaml:"board_tidy_every"`
+ 	// BoardTidyTimeoutMin is the minutes the board-tidy agent may run.
+@@ -118,7 +125,9 @@ type Config struct {
+ 	GateHoldMin int `yaml:"gate_hold_min"`
+ }
+ 
+-// ConfigSpec returns beam's layered-load spec: a per-worktree module whose keys are all open to every layer.
++// ConfigSpec returns beam's layered-load spec: a per-worktree module.
++// Every key but beam.hub_max_runs is open to the local layer.
++// That key bounds what the hub's worktrees share on one machine, so it takes a machine override instead.
+ // beam.pull_request decides how a task lands, never what lands,
+ // so a task's run settings may set it like beam.land_notice.
+ // test_map_upkeep, test_map_every and test_map_batch are retired: a layer that still holds one loads as if it did not,
+@@ -129,6 +138,7 @@ func ConfigSpec() configengine.Spec {
+ 		Template: []byte(ConfigTemplate()),
+ 		Categories: map[string]configengine.Category{
+ 			MaxRunsKey:               configengine.CategoryNone,
++			HubMaxRunsKey:            configengine.CategoryMachine,
+ 			"board_tidy_every":       configengine.CategoryNone,
+ 			"board_tidy_timeout_min": configengine.CategoryNone,
+ 			"task_headroom":          configengine.CategoryNone,
+@@ -171,6 +181,7 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 		value int
+ 	}{
+ 		{MaxRunsKey, cfg.MaxRuns},
++		{HubMaxRunsKey, cfg.HubMaxRuns},
+ 		{"board_tidy_every", cfg.BoardTidyEvery},
+ 		{"board_tidy_timeout_min", cfg.BoardTidyTimeoutMin},
+ 		{"task_headroom", cfg.TaskHeadroom},
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index 354b31a3a..f72a935a3 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -30,7 +30,7 @@ func writeBeamLayer(t *testing.T, baseDir, document string) {
+ // defaultsWith returns the template's resolved defaults with change applied.
+ func defaultsWith(change func(*Config)) Config {
+ 	cfg := Config{
+-		MaxRuns: 3, BoardTidyEvery: 5, BoardTidyTimeoutMin: 30,
++		MaxRuns: 3, HubMaxRuns: 8, BoardTidyEvery: 5, BoardTidyTimeoutMin: 30,
+ 		TaskHeadroom: 500, AdoptFixTries: 3,
+ 		GateHoldFactor: 1.5, GateHoldMin: 90,
+ 	}
+@@ -63,6 +63,7 @@ func TestLoadConfig(t *testing.T) {
+ 		{name: "an unknown pull_request is refused naming the key and the way forward", worktree: "pull_request: maybe\n", wantErr: []string{"pull_request", "maybe", "lym config beam --set pull_request="}},
+ 		{name: "a retired land_notice of all is refused naming the key and the way forward", worktree: "land_notice: all\n", wantErr: []string{"land_notice", "all", "lym config beam --set land_notice="}},
+ 		{name: "a retired land_notice of per-task is refused naming the key and the way forward", local: "land_notice: per-task\n", wantErr: []string{"land_notice", "per-task", "lym config beam --set land_notice="}},
++		{name: "a negative hub_max_runs is refused naming the key", worktree: "hub_max_runs: -1\n", wantErr: []string{"hub_max_runs", "lym config beam --set"}},
+ 		{name: "a negative board_tidy_every is refused naming the key", worktree: "board_tidy_every: -1\n", wantErr: []string{"board_tidy_every", "lym config beam --set"}},
+ 		{name: "a negative task_headroom is refused naming the key", worktree: "task_headroom: -1\n", wantErr: []string{"task_headroom", "lym config beam --set"}},
+ 		{name: "a worktree layer's adopt_fix_tries resolves as set", worktree: "adopt_fix_tries: 1\n", want: defaultsWith(func(c *Config) { c.AdoptFixTries = 1 })},
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 898507dcc..517e5845f 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -79,6 +79,15 @@
+ //     A task starts only when its dependencies are done, its parent is this dobby's worktree,
+ //     no other machine owns it, no refusal awaits every start of its slug and no pause covers the hub or the slug.
+ //     Starts stop while `beam.max_runs` runs the dobby drives are in flight; `beam.max_runs: 0` starts nothing.
++//   - Starts also stop while the runs in flight on this machine across the hub fill `beam.hub_max_runs`,
++//     whose value only the prime's config stack decides; `beam.hub_max_runs: 0` starts nothing in any worktree.
++//     The count adds this dobby's own runs in flight to the runs the hub's other dobbies drive, read by Deps.HubSlots,
++//     under the same slot rule.
++//     A dobby reads the hub once per tick and may start up to the slots that read left free.
++//     Its first pass is invisible to another dobby until the pass leaves a status file,
++//     so dobbies that start before then can together pass the cap by up to the free slots each of them saw.
++//     A hub read that fails holds the tick's starts and is logged once per episode.
++//     The first start held in an episode logs the count, and the first let through after it logs the resume.
+ //   - Ready tasks start in the order Deps.Tasks gives, the board's release queue: oldest release first.
+ //     A held task keeps its place, so once nothing holds it, it starts ahead of every task released after it.
+ //   - While fewer than `beam.task_headroom` cgroup tasks are free, the tick starts no task.
+@@ -322,7 +331,9 @@
+ //
+ // The view:
+ //
+-//   - BuildView carries `beam.max_runs` and the tasks waiting with the reason each waits.
++//   - BuildView carries `beam.max_runs`, `beam.hub_max_runs` when it is given the hub's slots,
++//     and the tasks waiting with the reason each waits.
++//     When the hub's slots did not read, each task awaiting a turn waits on that.
+ //     It also carries the kept pairs of cancelled runs and the listed runs that are not done.
+ //     Each listed run says whether it asks for a landing notice.
+ //   - The view does not read the task-limit hold, and the dobby log records it.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 8eba93d57..275cd61a2 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -134,6 +134,9 @@ type Deps struct {
+ 	Tasks func() ([]TaskView, error)
+ 	// LoadConfig loads beam.yaml over the dobby's worktree layer stack.
+ 	LoadConfig func() (Config, error)
++	// HubSlots reads beam.hub_max_runs from the prime's stack and the runs in flight the hub's other dobbies drive here.
++	// It is read only when a start is about to go ahead; a nil HubSlots caps nothing beyond beam.max_runs.
++	HubSlots func() (HubSlots, error)
+ 	// TaskLimit reads the cgroup task limit the dobby sits under, `proc.ReadTaskLimit` in production;
+ 	// found is false where none reads; a nil TaskLimit holds no start.
+ 	TaskLimit func() (limit proc.TaskLimit, found bool)
+@@ -346,6 +349,10 @@ type daemon struct {
+ 	ownerUnreadable bool
+ 	// taskLimitHeld reports whether the cgroup task limit held the last start the start step tried.
+ 	taskLimitHeld bool
++	// hubCapHeld reports whether beam.hub_max_runs held the last start the start step tried.
++	hubCapHeld bool
++	// hubRead is the failure episode of the start step's read of the hub's runs in flight.
++	hubRead logger.Episode
+ 	// adoptHolds reports whether the last probe tick read the beam owned elsewhere under an adopt in flight here.
+ 	adoptHolds bool
+ 	// lastBoltPull is when the probe last pulled Bolt, and boltPull is the failure episode of those pulls.
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index acb725c37..cdae91c50 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -18,6 +18,14 @@ import (
+ // startBackoffCeiling is the longest wait between two attempts to start a refused task.
+ const startBackoffCeiling = time.Hour
+ 
++// HubSlots is the hub-wide cap on runs in flight on this machine and what fills it beside one dobby's own runs.
++type HubSlots struct {
++	// MaxRuns is beam.hub_max_runs as the prime's config stack resolves it.
++	MaxRuns int
++	// OtherRuns counts the runs that the hub's other dobbies drive on this machine and that take a slot.
++	OtherRuns int
++}
++
+ // TaskView is what dobby reads of one board entry.
+ type TaskView struct {
+ 	// Slug and Kind identify the entry; only a task starts.
+@@ -88,8 +96,12 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ // It adds first passes that have not yet left a status file.
+ // A task whose backoff has not run out waits, unless its entry changed since the refusal.
+ // While the cgroup task limit leaves fewer than beam.task_headroom tasks free, the step starts no task.
++// Nor does it while its own runs and those of the hub's other dobbies fill beam.hub_max_runs.
++// Deps.HubSlots reads that cap and the other dobbies' runs once per tick, only when a start is about to go ahead.
++// A read that fails holds the tick's starts, is logged once per episode and is no error of the step.
+ // While an open front task of the worktree stands, the step starts no other task.
+-// It starts the front task itself once it is released, even when the runs in flight fill beam.max_runs.
++// It starts the front task itself once it is released.
++// Runs in flight that fill beam.max_runs or beam.hub_max_runs do not hold that start.
+ // While the beam is flagged ready, the step starts no task at all.
+ // Nor does it while the catch-up from origin is owed, which a first pass read earlier in the tick can owe.
+ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+@@ -120,6 +132,7 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 	if front, open := openFront(tasks, d.geom.Slug); open {
+ 		candidates, pastMaxRuns = []TaskView{front}, true
+ 	}
++	var hub *HubSlots
+ 	for _, task := range candidates {
+ 		if running >= cfg.MaxRuns && !pastMaxRuns {
+ 			break
+@@ -151,6 +164,20 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 		if d.taskLimitHolds(cfg.TaskHeadroom, now) {
+ 			break
+ 		}
++		if !pastMaxRuns && d.deps.HubSlots != nil {
++			if hub == nil {
++				read, err := d.deps.HubSlots()
++				if err != nil {
++					d.hubRead.Fail("dobbyengine: the runs in flight across the hub are unreadable; the dobby starts no task", "worktree", d.geom.WorktreeName, "error", err)
++					break
++				}
++				d.hubRead.Recover("dobbyengine: the runs in flight across the hub read again", "worktree", d.geom.WorktreeName)
++				hub = &read
++			}
++			if d.hubCapHolds(*hub, running, now) {
++				break
++			}
++		}
+ 		running++
+ 		d.startFirstPass(task, now)
+ 	}
+@@ -300,6 +327,22 @@ func (d *daemon) taskLimitHolds(headroom int, now time.Time) bool {
+ 	return held
+ }
+ 
++// hubCapHolds reports whether beam.hub_max_runs holds a start:
++// running, this dobby's own runs in flight, and the runs of the hub's other dobbies fill it.
++// The first held start of an episode logs the count, and the first start let through after it logs the resume.
++func (d *daemon) hubCapHolds(hub HubSlots, running int, now time.Time) bool {
++	inFlight := hub.OtherRuns + running
++	held := inFlight >= hub.MaxRuns
++	switch {
++	case held && !d.hubCapHeld:
++		d.logLine(now, fmt.Sprintf("hold starts: %d runs in flight across the hub, at %s %d", inFlight, keyName(HubMaxRunsKey), hub.MaxRuns))
++	case !held && d.hubCapHeld:
++		d.logLine(now, fmt.Sprintf("starts resume: %d runs in flight across the hub, under %s %d", inFlight, keyName(HubMaxRunsKey), hub.MaxRuns))
++	}
++	d.hubCapHeld = held
++	return held
++}
++
+ // runsInFlight counts the runs this dobby drives that take a slot.
+ // These are the listed runs slotsTaken counts, plus first passes that left no run yet.
+ func (d *daemon) runsInFlight(current State) int {
+diff --git a/internal/dobbyengine/starts_test.go b/internal/dobbyengine/starts_test.go
+index 515ec6b01..02eac12cf 100644
+--- a/internal/dobbyengine/starts_test.go
++++ b/internal/dobbyengine/starts_test.go
+@@ -79,6 +79,104 @@ func readyTask(slug string) TaskView {
+ 	return TaskView{Slug: slug, Kind: "task", Status: &empty, Parent: "prime", Fingerprint: slug + "-v1"}
+ }
+ 
++func TestStartReady_HubMaxRuns(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	front := readyTask("fix")
++	front.Front = true
++
++	tests := []struct {
++		name  string
++		hub   HubSlots
++		runs  []RunView
++		tasks []TaskView
++		// hubErr fails the hub read.
++		hubErr error
++		// wantStarted are the tasks whose first pass the tick spawns.
++		wantStarted []string
++		// wantReads is the number of hub reads the tick makes.
++		wantReads int
++		// wantLog, when set, is a line the tick must log.
++		wantLog string
++	}{
++		{
++			name: "TheHubsOtherRunsLeaveRoomForFewerStartsThanMaxRuns", hub: HubSlots{MaxRuns: 4, OtherRuns: 2},
++			tasks: []TaskView{readyTask("a"), readyTask("b"), readyTask("c")}, wantStarted: []string{"a", "b"},
++			wantReads: 1, wantLog: "hold starts: 4 runs in flight across the hub, at beam.hub_max_runs 4",
++		},
++		{
++			name: "TheDobbysOwnRunsCountTowardTheHubCap", hub: HubSlots{MaxRuns: 3, OtherRuns: 1}, runs: []RunView{runningRun("r")},
++			tasks: []TaskView{readyTask("a"), readyTask("b")}, wantStarted: []string{"a"}, wantReads: 1,
++		},
++		{
++			name: "AHubFullOfOtherRunsStartsNothing", hub: HubSlots{MaxRuns: 2, OtherRuns: 2},
++			tasks: []TaskView{readyTask("a")}, wantReads: 1,
++		},
++		{
++			name: "AHubMaxRunsOfZeroStartsNothing", hub: HubSlots{MaxRuns: 0},
++			tasks: []TaskView{readyTask("a")}, wantReads: 1,
++		},
++		{
++			name: "AnOpenFrontTaskStartsPastAFullHub", hub: HubSlots{MaxRuns: 1, OtherRuns: 1},
++			tasks: []TaskView{front, readyTask("a")}, wantStarted: []string{"fix"},
++		},
++		{name: "ATickWithNoReadyTaskNeverReadsTheHub", hub: HubSlots{MaxRuns: 4}},
++		{
++			name: "AFailedHubReadStartsNothingAndFailsNoTick", hubErr: errors.New("beam.yaml unreadable"),
++			tasks: []TaskView{readyTask("a"), readyTask("b")}, wantReads: 1,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newPassHarness(t, tt.runs...)
++			lines := h.recordLog()
++			h.fake.tasks = tt.tasks
++			reads := 0
++			h.d.deps.HubSlots = func() (HubSlots, error) {
++				reads++
++				return tt.hub, tt.hubErr
++			}
++
++			h.tick(true)
++
++			if reads != tt.wantReads {
++				t.Errorf("hub reads = %d; want %d", reads, tt.wantReads)
++			}
++			var started []string
++			for _, task := range tt.tasks {
++				if len(h.fake.spawnsOf(task.Slug)) > 0 {
++					started = append(started, task.Slug)
++				}
++			}
++			if !slices.Equal(started, tt.wantStarted) {
++				t.Errorf("tasks started = %q; want %q", started, tt.wantStarted)
++			}
++			if tt.wantLog != "" && !slices.Contains(*lines, tt.wantLog) {
++				t.Errorf("log lines = %q; want them to hold %q", *lines, tt.wantLog)
++			}
++		})
++	}
++
++	t.Run("AHubThatFreesUpLogsTheResume", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t)
++		lines := h.recordLog()
++		h.fake.tasks = []TaskView{readyTask("a")}
++		hub := HubSlots{MaxRuns: 4, OtherRuns: 4}
++		h.d.deps.HubSlots = func() (HubSlots, error) { return hub, nil }
++		h.tick(true)
++
++		hub.OtherRuns = 2
++		h.tick(true)
++
++		const resume = "starts resume: 2 runs in flight across the hub, under beam.hub_max_runs 4"
++		if !slices.Contains(*lines, resume) {
++			t.Errorf("log lines = %q; want them to hold %q", *lines, resume)
++		}
++	})
++}
++
+ func TestStartReady_RefusalsAndBackoff(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 74e01d391..f1b04c20d 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -1,4 +1,5 @@
+ max_runs: 3  # the most runs of this beam's tasks dobby drives at once; 0 starts none
++hub_max_runs: 8  # the most runs the dobbies of the prime and every beam drive at once on this machine, counted together and checked beside each beam.max_runs; only the prime's value applies, so set it at the prime, at the hub or in this machine's override, never in a beam; 0 starts none
+ board_tidy_every: 5  # dobby starts the board-tidy agent after this many landings; 0 never tidies
+ board_tidy_timeout_min: 30  # the minutes the board-tidy agent may run before dobby gives up on it
+ task_headroom: 500  # the fewest free tasks under the cgroup task limit (pids.max) for dobby to start a run; 0 never holds a start
+diff --git a/internal/dobbyengine/view.go b/internal/dobbyengine/view.go
+index b1c8aca4e..93c7fd064 100644
+--- a/internal/dobbyengine/view.go
++++ b/internal/dobbyengine/view.go
+@@ -9,7 +9,7 @@ import (
+ 	"time"
+ )
+ 
+-// View is one reading of a dobby: whether it is alive and its beam.max_runs.
++// View is one reading of a dobby: whether it is alive, its beam.max_runs and, when read, beam.hub_max_runs.
+ // It also lists the runs it drives and the released tasks it has not started.
+ // Each run says whether it asks for a landing notice.
+ type View struct {
+@@ -17,6 +17,8 @@ type View struct {
+ 	Alive bool `json:"alive"`
+ 	// MaxRuns is beam.max_runs, the cap on the runs in flight.
+ 	MaxRuns int `json:"max_runs"`
++	// HubMaxRuns is beam.hub_max_runs, the cap on the runs in flight across the hub; nil when the view read no hub cap.
++	HubMaxRuns *int `json:"hub_max_runs,omitempty"`
+ 	// Runs are the runs the dobby drives that are not done, by slug.
+ 	Runs []ViewRun `json:"runs"`
+ 	// Waiting are the released tasks not yet started, in board order.
+@@ -70,6 +72,10 @@ type WaitingTask struct {
+ 	NextTry time.Time `json:"next_try,omitzero"`
+ 	// AtMaxRuns reports whether the runs in flight fill beam.max_runs before this task's turn.
+ 	AtMaxRuns bool `json:"at_max_runs,omitempty"`
++	// AtHubMaxRuns reports whether the runs in flight across the hub fill beam.hub_max_runs before this task's turn.
++	AtHubMaxRuns bool `json:"at_hub_max_runs,omitempty"`
++	// HubUnread reports whether the runs in flight across the hub did not read, which holds this task's turn back.
++	HubUnread bool `json:"hub_unread,omitempty"`
+ 	// FrontFirst is the slug of the worktree's open front task; while it stands, no other task starts.
+ 	FrontFirst string `json:"front_first,omitempty"`
+ 	// ReadyHold reports whether the beam is flagged ready, which holds every start of the worktree back.
+@@ -78,7 +84,7 @@ type WaitingTask struct {
+ 
+ // Ready reports whether nothing holds the task back, so the dobby starts it on its next tick.
+ func (w WaitingTask) Ready() bool {
+-	return len(w.Dependencies) == 0 && !w.OwnedElsewhere && !w.Paused && w.HeldBy == "" && w.StartRefusal == "" && w.NextTry.IsZero() && !w.AtMaxRuns && w.FrontFirst == "" && !w.ReadyHold
++	return len(w.Dependencies) == 0 && !w.OwnedElsewhere && !w.Paused && w.HeldBy == "" && w.StartRefusal == "" && w.NextTry.IsZero() && !w.AtMaxRuns && !w.AtHubMaxRuns && !w.HubUnread && w.FrontFirst == "" && !w.ReadyHold
+ }
+ 
+ // ViewInput is everything one view is built from.
+@@ -89,9 +95,13 @@ type ViewInput struct {
+ 	Project string
+ 	Alive   bool
+ 	Config  Config
+-	Record  State
+-	Runs    []RunView
+-	Tasks   []TaskView
++	// Hub is the hub-wide cap and the runs the hub's other dobbies drive; nil reads no hub cap.
++	Hub *HubSlots
++	// HubUnread reports that the hub's slots were asked for and did not read; Hub is then nil.
++	HubUnread bool
++	Record    State
++	Runs      []RunView
++	Tasks     []TaskView
+ 	// Covers reports whether a live pause entry covers the hub or slug.
+ 	Covers func(slug string) bool
+ 	Now    time.Time
+@@ -102,7 +112,9 @@ type ViewInput struct {
+ // The kept pairs are those of the listed cancelled runs whose cancel kept a pair that still stands.
+ // A task waits while it is released to the worktree and not started.
+ // Its reasons are the conditions the dobby's start step checks, in the start step's own order for beam.max_runs.
+-// An open front task of the worktree holds every other waiting task back and takes no slot under beam.max_runs.
++// With a Hub, beam.hub_max_runs holds back the tasks past the slots the hub's other dobbies and this one leave free.
++// With HubUnread, every task that would take a slot is held back.
++// An open front task of the worktree holds every other waiting task back and takes no slot under either cap.
+ // While the record carries the ready hold, every waiting task is held and none takes a slot.
+ func BuildView(in ViewInput) View {
+ 	view := View{Alive: in.Alive, MaxRuns: in.Config.MaxRuns, Runs: []ViewRun{}, Waiting: []WaitingTask{}, CatchUp: in.Record.CatchUp}
+@@ -125,7 +137,13 @@ func BuildView(in ViewInput) View {
+ 		}
+ 	}
+ 
+-	slots := in.Config.MaxRuns - slotsTaken(slotRuns, in.Record)
++	taken := slotsTaken(slotRuns, in.Record)
++	slots := in.Config.MaxRuns - taken
++	hubSlots := 0
++	if in.Hub != nil {
++		view.HubMaxRuns = new(in.Hub.MaxRuns)
++		hubSlots = in.Hub.MaxRuns - in.Hub.OtherRuns - taken
++	}
+ 	front, frontOpen := openFront(in.Tasks, in.Project)
+ 	for _, task := range in.Tasks {
+ 		if !released(task, in.Worktree) {
+@@ -145,7 +163,10 @@ func BuildView(in ViewInput) View {
+ 		isFront := frontOpen && task.Slug == front.Slug
+ 		if !heldByEntry(task, covered) && waiting.NextTry.IsZero() && waiting.FrontFirst == "" && !isFront && !waiting.ReadyHold {
+ 			waiting.AtMaxRuns = slots <= 0
++			waiting.AtHubMaxRuns = in.Hub != nil && hubSlots <= 0
++			waiting.HubUnread = in.HubUnread
+ 			slots--
++			hubSlots--
+ 		}
+ 		view.Waiting = append(view.Waiting, waiting)
+ 	}
+diff --git a/internal/dobbyengine/view_test.go b/internal/dobbyengine/view_test.go
+index 652db51b0..a6402bcda 100644
+--- a/internal/dobbyengine/view_test.go
++++ b/internal/dobbyengine/view_test.go
+@@ -142,6 +142,27 @@ func TestBuildView(t *testing.T) {
+ 				{Slug: "waiting", State: runStateRunning, Producer: producerRunShed},
+ 			}, Waiting: []WaitingTask{{Slug: "first"}, {Slug: "second", AtMaxRuns: true}}},
+ 		},
++		{
++			name: "TheHubCapHoldsBackTheTasksPastTheSlotsTheHubLeavesFree",
++			mutate: func(in *ViewInput) {
++				in.Config.MaxRuns = 4
++				in.Hub = &HubSlots{MaxRuns: 3, OtherRuns: 1}
++				in.Runs = []RunView{runningRun("r")}
++				in.Tasks = []TaskView{readyTask("first"), readyTask("second")}
++			},
++			want: View{Alive: true, MaxRuns: 4, HubMaxRuns: new(3), Runs: []ViewRun{{Slug: "r", State: runStateRunning, Producer: producerRunShed}}, Waiting: []WaitingTask{
++				{Slug: "first"},
++				{Slug: "second", AtHubMaxRuns: true},
++			}},
++		},
++		{
++			name: "AnUnreadHubHoldsBackEveryTaskAwaitingATurn",
++			mutate: func(in *ViewInput) {
++				in.HubUnread = true
++				in.Tasks = []TaskView{readyTask("a")}
++			},
++			want: View{Alive: true, MaxRuns: 2, Runs: []ViewRun{}, Waiting: []WaitingTask{{Slug: "a", HubUnread: true}}},
++		},
+ 		{
+ 			name: "OnlyTasksReleasedToThisWorktreeWait",
+ 			mutate: func(in *ViewInput) {
+@@ -220,9 +241,15 @@ func TestBuildView(t *testing.T) {
+ 				Covers: func(string) bool { return false }, Now: now,
+ 			}
+ 			tt.mutate(&in)
+-			if diff := cmp.Diff(tt.want, BuildView(in)); diff != "" {
++			got := BuildView(in)
++			if diff := cmp.Diff(tt.want, got); diff != "" {
+ 				t.Errorf("BuildView() mismatch (-want +got):\n%s", diff)
+ 			}
++			for _, waiting := range got.Waiting {
++				if (waiting.AtHubMaxRuns || waiting.HubUnread) && waiting.Ready() {
++					t.Errorf("Ready() of %q = true; want false while the hub holds it", waiting.Slug)
++				}
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index 0200aa0c1..8e50597fc 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -42,6 +42,7 @@ func BoardSettingKeys() map[string][]string {
+ 	return map[string][]string{
+ 		dobbyengine.ConfigSpec().Name: {
+ 			dobbyengine.AutonomyKey, dobbyengine.PullRequestKey, dobbyengine.WindowPlacementKey, dobbyengine.MaxRunsKey,
++			dobbyengine.HubMaxRunsKey,
+ 		},
+ 		desktophook.ConfigSpec().Name: {desktophook.WindowPlacementKey},
+ 		gateslot.ConfigSpec().Name:    {gateslot.SlotsKey},
+@@ -237,7 +238,7 @@ func readDesktopPlacement(dirs configengine.Dirs) boardengine.SettingValue {
+ 	return boardengine.SettingValue{Value: cfg.WindowPlacement, SetBy: boardengine.MachineSubject}
+ }
+ 
+-// readHubSettings reads the gate slots and the default run profiles through the prime's stack dirs.
++// readHubSettings reads the gate slots, beam.hub_max_runs and the default run profiles through the prime's stack dirs.
+ // Each that does not read is marked unread with a warning.
+ func readHubSettings(dirs configengine.Dirs) boardengine.HubSettings {
+ 	var hub boardengine.HubSettings
+@@ -247,6 +248,12 @@ func readHubSettings(dirs configengine.Dirs) boardengine.HubSettings {
+ 	} else {
+ 		hub.GateSlots.Value = strconv.Itoa(cfg.Slots)
+ 	}
++	if cfg, err := dobbyengine.LoadConfig(dirs); err != nil {
++		logger.Warn("hubgeom: "+configengine.KeyName(dobbyengine.ConfigSpec().Name, dobbyengine.HubMaxRunsKey)+" did not read, the board files show it as not read", "error", err)
++		hub.MaxRuns.Unread = true
++	} else {
++		hub.MaxRuns.Value = strconv.Itoa(cfg.HubMaxRuns)
++	}
+ 	if profiles, err := runprofile.Load(dirs); err != nil {
+ 		logger.Warn("hubgeom: the default run profiles did not read, the board files show them as not read", "error", err)
+ 		hub.DefaultProfilesUnread = true
+diff --git a/internal/hubgeom/beammodes_integration_test.go b/internal/hubgeom/beammodes_integration_test.go
+index 69d951464..d4459aa92 100644
+--- a/internal/hubgeom/beammodes_integration_test.go
++++ b/internal/hubgeom/beammodes_integration_test.go
+@@ -59,7 +59,7 @@ func writeMachineFile(t *testing.T, l *lymcwd.Location, spec configengine.Spec,
+ // A window placement of "" takes this machine's desktop placement, set by the machine.
+ // beam.max_runs reads through the worktree's own stack, never its parent's.
+ // The beam also gets its parent branch from its origin record and its pull request from its landing record.
+-// The hub's gate slots, with this machine's override, and its default run profiles are read once.
++// The hub's gate slots, with this machine's override, its beam.hub_max_runs and its default run profiles are read once.
+ // A beam named with no worktree on this machine is left out.
+ func TestBeamModes(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -73,9 +73,9 @@ func TestBeamModes(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("lymcwd.Resolve(beam pair): %v", err)
+ 	}
+-	writeBeamFile(t, h.BoardDir(), "autonomy: false\npull_request: \"off\"\nmax_runs: 5\n")
++	writeBeamFile(t, h.BoardDir(), "autonomy: false\npull_request: \"off\"\nmax_runs: 5\nhub_max_runs: 6\n")
+ 	writeBeamFile(t, l.AnchorPath(), "autonomy: true\nwindow_placement: same\n")
+-	writeBeamFile(t, beamLocation.AnchorPath(), "autonomy: unattended\npull_request: \"trail\"\nwindow_placement: \"\"\nmax_runs: 2\n")
++	writeBeamFile(t, beamLocation.AnchorPath(), "autonomy: unattended\npull_request: \"trail\"\nwindow_placement: \"\"\nmax_runs: 2\nhub_max_runs: 1\n")
+ 	writeMachineFile(t, l, desktophook.ConfigSpec(), "window_placement: next\n")
+ 	writeMachineFile(t, l, gateslot.ConfigSpec(), "slots: 4\n")
+ 	writeFile(t, configengine.ConfigFile(h.BoardDir(), runprofile.ModuleName),
+@@ -117,6 +117,7 @@ func TestBeamModes(t *testing.T) {
+ 		}},
+ 		Hub: boardengine.HubSettings{
+ 			GateSlots:       boardengine.SettingValue{Value: "4"},
++			MaxRuns:         boardengine.SettingValue{Value: "6"},
+ 			DefaultProfiles: map[string]string{"darn": "lean"},
+ 		},
+ 	}
+@@ -125,6 +126,25 @@ func TestBeamModes(t *testing.T) {
+ 	}
+ }
+ 
++// TestBeamModes_ARefusedHubCapIsNotRead pins that a refused beam.hub_max_runs marks the hub's cap unread.
++// The root's own max runs loads the same files, so it is unread too.
++func TestBeamModes_ARefusedHubCapIsNotRead(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	writeBeamFile(t, h.BoardDir(), "hub_max_runs: -1\n")
++
++	got, err := hubgeom.BeamModes(h.BoardDir(), nil)
++	if err != nil {
++		t.Fatalf("BeamModes() error = %v; want nil", err)
++	}
++	unread := boardengine.SettingValue{Unread: true}
++	if got.Hub.MaxRuns != unread || got.Root.MaxRuns != unread {
++		t.Errorf("BeamModes() hub and root max runs = %+v, %+v; want both unread", got.Hub.MaxRuns, got.Root.MaxRuns)
++	}
++}
++
+ // TestBeamModes_AFailedReadCostsItsOwnValue breaks several of the board reader's sources on one hub.
+ // Each marks unread, or leaves empty, only what it feeds, and the beam stays among the beams.
+ // The beam's autonomy value is refused by its beam.yaml, which also fails that worktree's own beam.max_runs read.
+@@ -173,7 +193,7 @@ func TestBeamModes_AFailedReadCostsItsOwnValue(t *testing.T) {
+ 			MaxRuns:         unread,
+ 			ParentBranch:    primeBranch,
+ 		}},
+-		Hub: boardengine.HubSettings{GateSlots: unread, DefaultProfilesUnread: true},
++		Hub: boardengine.HubSettings{GateSlots: unread, MaxRuns: boardengine.SettingValue{Value: "8"}, DefaultProfilesUnread: true},
+ 	}
+ 	if diff := cmp.Diff(want, got); diff != "" {
+ 		t.Errorf("BeamModes() mismatch (-want +got):\n%s", diff)
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 76796cebc..27ef1a14a 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -71,7 +71,8 @@
+ // A window placement of "" reads as this machine's desktop.window_placement.
+ // beam.max_runs is read through each worktree's own config stack.
+ // It adds a beam's parent branch from its origin record and its pull request from its landing record.
+-// It reads the hub's gate.slots and default run profiles once, through the prime's stack, and this machine's name.
++// It reads the hub's gate.slots, beam.hub_max_runs and default run profiles once, through the prime's stack,
++// and this machine's name.
+ // A setting that does not read is marked unread, so it costs only its own cell.
+ // The one wider cost is beam.max_runs, read by loading the worktree's whole beam.yaml as its runs do:
+ // a value that load refuses marks it unread too.
