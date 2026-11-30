@@ -1340,6 +1340,24 @@
       "body": "## Seen\n\nCode-Review round 1 of `plan-ahead-plan-inputs` raised F4 (MEDIUM).\nA Rename pair whose Old side names a member a dependency's snapshot plan creates still fails the glyph resolve pass with blocking `rename-old-unresolved`.\n`CanonicalizeHandles` derives the new declaration from the Old side's found answer before the ahead exclusion runs.\nThat run's decision record covers only a Create target, a Rename pair's New side and a created file, so the Old side stayed out of its closed scope.\n\n## Idea\n\nWhen `plan.Ahead.Creates(oldRef)` holds, `renameDeclSource` derives the new declaration from the snapshot plan's own Create declaration for that member instead of from quarry.\nThat needs the snapshot plans' declarations carried in `planparser.AheadScope`.\nFailing that, state the gap in `contracts/specs/loom-plan-checks-spec.md` and `contracts/stencils/loom/loom-fragment-plan-ahead.md`:\na card renames such a symbol only after the dependency merges.\n",
       "created": "2026-11-30T12:30:42Z",
       "revised": "2026-11-30T12:30:42Z"
+    },
+    {
+      "id": 1961,
+      "handle": "B6",
+      "slug": "inscope-refusal-still-records",
+      "title": "circling continue --in-scope records a continue with another finding in scope after refusing",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nOn 2026-11-30, the orch ran `lym loom circling continue plan-ahead-plan-inputs --in-scope F1` at a Code-Bouncer `decision` escalation, round 1.\nThe verb exited 1: F1 was a BLOCKING finding, not decision-class, and the round's only decision-class finding was F4.\nA plain `continue` right after was refused with \"a decision is already recorded for the escalated round\".\n`_lym/reviews/code/round-1-circling-decision.md` held `decision: continue` with `in_scope: [F4]`, committed at 13:31:08.\nThe orch had ruled F4 out of scope and filed it as a note, yet the round-2 reviewer and fixer took F4 as \"ruled in scope by the parent\".\nThe orch then had to message the fixer to drop F4.\nWhat recorded F4 is not established: the refused verb itself, or some other step.\n\n## Idea\n\nA refused `--in-scope` writes no circling decision.\nNo step puts a finding in scope that the caller did not name.\n",
+      "created": "2026-11-30T12:40:35Z",
+      "revised": "2026-11-30T12:40:35Z"
     }
   ],
   "prime_owner": "neve",
