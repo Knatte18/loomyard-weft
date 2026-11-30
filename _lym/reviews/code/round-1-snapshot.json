@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "29039faafc3d1ab4c4a46d1ebe615d4799643872",
+  "added_decisions": [
+    {
+      "title": "No bug fixed",
+      "digest": "0823216302fa5c11efbc7e38925979a2a235da4910173aa552a775220b469f4e"
+    }
+  ]
+}
