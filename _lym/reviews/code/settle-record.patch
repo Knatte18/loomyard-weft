@@ -1,0 +1,1369 @@
+diff --git a/contracts/specs/loom-plan-checks-spec.md b/contracts/specs/loom-plan-checks-spec.md
+index 5f70a179d..22f17e45f 100644
+--- a/contracts/specs/loom-plan-checks-spec.md
++++ b/contracts/specs/loom-plan-checks-spec.md
+@@ -87,6 +87,8 @@ Under `language: none` the glyph checks are skipped:
+ - `prosa-symbol-target` — a `Prosa` group target that is no self glyph; under `none`, a symbol-shaped one.
+ - `path-missing` — a path or self glyph absent from disk and not created by a card:
+   a card creates one through a `Create` target or a `Rename` `New` side.
++  While the run's plan-ahead record exists and is not marked merged,
++  a path a dependency's snapshot plan creates is present too.
+   It reads every `Uses:` entry and a `Rename` pair's `Old` side.
+   It reads the targets of `Edit`, `Extends`, `Delete`, `Move` and `Prosa` groups.
+   `Custom` targets and member glyphs are exempt.
+@@ -97,6 +99,8 @@ Under `language: none` the glyph checks are skipped:
+ - `glyph-not-found`, `glyph-ambiguous`, `glyph-rejected` *(planglyph)* — a glyph target that fails to resolve:
+   it matches nothing, matches several declarations, or is rejected by quarry's grammar.
+   A `Create` target and a `Rename` `New` side are not resolved.
++  Under that unmerged plan-ahead record, neither is a glyph a dependency's snapshot plan creates,
++  nor a self glyph of a path it creates.
+   A target spelling the member a `Create` handle names passes on the creating card and every card after it;
+   on an earlier card its finding names the creating card.
+   A missing member of a unit that exists says no card creates it and lists the members declared beside it.
+diff --git a/contracts/stencils/loom/loom-fragment-plan-ahead.md b/contracts/stencils/loom/loom-fragment-plan-ahead.md
+new file mode 100644
+index 000000000..6a5471a61
+--- /dev/null
++++ b/contracts/stencils/loom/loom-fragment-plan-ahead.md
+@@ -0,0 +1,17 @@
++<!-- This is the Plan-Write prompt's paragraph on the snapshots of the dependencies a run plans ahead of.
++     internal/loomengine's PlanTable fills it into loom-template-plan's ahead_snapshots marker
++     while the run's plan-ahead record exists and is not marked merged; otherwise that marker renders as nothing.
++     snapshot_dirs is the list of snapshot directories, one bullet each. -->
++
++This run plans ahead of dependencies that have not landed yet.
++Each directory below is one dependency's snapshot:
++its decision record and its approved plan, as its records branch held them.
++
++{{.snapshot_dirs}}
++
++Read each snapshot as design context your plan builds on, never as scope.
++The decision record stays your only source of scope and of the decisions your plan carries out,
++and no card carries work a snapshot plan holds.
++A snapshot plan creates symbols and files the tree does not hold yet, and the plan gate reads each of them as present.
++Name such a symbol by its plain glyph or path, never by the dependency's `plan:` handle:
++write `<unit>#<Member>` for the dependency's `plan:<unit>#<Member>`.
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index e5e914d3e..42ff77df5 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -109,6 +109,10 @@ Do not flag any of the following as a finding:
+   it licenses a card's scope unless it overturns a Decision of the decision record, and a card carrying a finding that overturns a Decision with no `Added after Discussion` entry recording it is a finding.
+   The live generation's round is, among `_lym/loom/rework/round-<N>/` directories, the highest `N` whose `record.json` carries a `class` and whose `first_card` equals the `first_card` in `_lym/plan/00-overview.md`'s frontmatter (absent means `1`).
+   With no such round (generation 0, or a fresh Plan-Write plan after an operator `goto Plan-Write`), the decision record alone is the answer key.
++  While `_lym/loom/plan-ahead.json` exists and does not record `merged: true`,
++  each directory under `_lym/loom/ahead/` is the snapshot of a dependency the run plans ahead of.
++  A snapshot's decision record and plan are context, never the answer key, and they license no card's scope.
++  A card naming what a snapshot plan creates by its plain glyph or path is no finding for naming what the tree lacks.
+   The round's `prior-generation/` archive is context only, and a finding raised against anything inside it is never legitimate.
+ - **A card that carries a research step.**
+   A card that leaves a fact the design depends on to be found out while it runs, or carries a rule to halt when its work discovers such a fact, is a finding.
+diff --git a/contracts/stencils/loom/loom-template-plan.md b/contracts/stencils/loom/loom-template-plan.md
+index 5852d312c..cd9405b1e 100644
+--- a/contracts/stencils/loom/loom-template-plan.md
++++ b/contracts/stencils/loom/loom-template-plan.md
+@@ -15,6 +15,8 @@
+      parent_directive is an optional marker, rendered by internal/parentdirective.
+      twill_directive is an optional marker, rendered by internal/twilldirective through internal/loomengine;
+      it sits on the line that would otherwise be blank, so an empty value leaves the blank line and the prompt's bytes unchanged.
++     ahead_snapshots is an optional marker on such a line too.
++     internal/loomengine's PlanTable fills it from loom-fragment-plan-ahead while the run plans ahead of unlanded dependencies.
+      edit_directive is a required marker, rendered unconditionally by internal/editdirective.
+      self_check is a required marker, the body of Step 5, filled by internal/loomengine's PlanTable.
+      It carries the fragment that has the writer run the validator or, when the row's gate has a cold fixer, the one that has it run none.
+@@ -38,7 +40,7 @@ If the file is missing or empty, STOP and report that rather than inventing scop
+ Then read `{{.relevant_path}}` if it exists.
+ It lists the files and members the Discussion read and found relevant, as a head start for Step 2: it never adds scope, and `{{.specs_dir}}/loom/loom-discussion-spec.md` defines its format.
+ A missing list is not an error; explore as Step 2 says.
+-
++{{.ahead_snapshots}}
+ An entry between `<!-- lym:carry-over … -->` marker lines in `## Open risks` lists review findings the closing round's fixer fixed or disputed, unseen by a fresh reviewer; the entry's fixer report says which.
+ Check each one against the code while you explore, and never plan an entry as scope.
+ 
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index 867233540..70405cf1b 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -63,6 +63,7 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		{"twill-writer-fork-gated", TwillWriterForkGated, []string{"disposition_place", "explore_step", "files_dir", "format_step", "input_record", "last_file", "reviewed_files"}},
+ 		{"loom-fragment-self-check-plan", LoomFragmentSelfCheckPlan, nil},
+ 		{"loom-fragment-self-check-plan-gated", LoomFragmentSelfCheckPlanGated, nil},
++		{"loom-fragment-plan-ahead", LoomFragmentPlanAhead, []string{"snapshot_dirs"}},
+ 		{"loom-fragment-self-check-discussion", LoomFragmentSelfCheckDiscussion, nil},
+ 		{"loom-fragment-self-check-discussion-gated", LoomFragmentSelfCheckDiscussionGated, nil},
+ 		{"darn-fragment-make-change", DarnFragmentMakeChange, nil},
+@@ -150,6 +151,7 @@ func TestStencils_MarkerPositions(t *testing.T) {
+ 		want    string
+ 	}{
+ 		{"plan twill directive", "loom-template-plan", "## Step 2 — Explore the codebase", "{{.twill_directive}}"},
++		{"plan ahead snapshots", "loom-template-plan", "## Step 1 — Read the decision record", "{{.ahead_snapshots}}"},
+ 		{"discussion twill directive", "loom-template-discussion", "## Step 4 — How to get answers", "{{.twill_directive}}"},
+ 		{"darn make change", "darn-template-write", "## Step 4 — Make the change", "{{.make_change}}"},
+ 		{"plan self check", "loom-template-plan", "## Step 5 — Self-check before ending your turn", "{{.self_check}}"},
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index c9bdfacdc..dc078665d 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -183,6 +183,13 @@ var LoomFragmentSelfCheckPlan []byte
+ //go:embed loom/loom-fragment-self-check-plan-gated.md
+ var LoomFragmentSelfCheckPlanGated []byte
+ 
++// LoomFragmentPlanAhead is the Plan-Write prompt's paragraph on the dependencies a run plans ahead of.
++// It names their snapshot directories as design context.
++// It is filled in while the run's plan-ahead record exists and is not marked merged.
++//
++//go:embed loom/loom-fragment-plan-ahead.md
++var LoomFragmentPlanAhead []byte
++
+ // LoomFragmentSelfCheckDiscussion is the self-check step body of the Discussion-Write prompt.
+ // It has the writer run the discussion validator, and it is filled in when the discussion gate has no cold fixer.
+ //
+@@ -985,6 +992,7 @@ var entries = []registryEntry{
+ 	{"loom-fragment-parts-medium", &LoomFragmentPartsMedium},
+ 	{"loom-fragment-self-check-plan", &LoomFragmentSelfCheckPlan},
+ 	{"loom-fragment-self-check-plan-gated", &LoomFragmentSelfCheckPlanGated},
++	{"loom-fragment-plan-ahead", &LoomFragmentPlanAhead},
+ 	{"loom-fragment-self-check-discussion", &LoomFragmentSelfCheckDiscussion},
+ 	{"loom-fragment-self-check-discussion-gated", &LoomFragmentSelfCheckDiscussionGated},
+ 	{"loom-template-part-writer", &LoomTemplatePartWriter},
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index c95d3dc20..d2e9d0398 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -1154,7 +1154,11 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 			if err != nil {
+ 				return seatengine.Table{}, err
+ 			}
+-			return loomengine.PlanTable(location, fabricengine.ConfigDirs(location), websterGeom.StencilsDir, websterGeom.SpecsDir, loomCfg, registry, gateTiers, fixerOn)
++			aheadSnapshots, err := loomshed.AheadSnapshotDirs(location.AnchorPath())
++			if err != nil {
++				return seatengine.Table{}, err
++			}
++			return loomengine.PlanTable(location, fabricengine.ConfigDirs(location), websterGeom.StencilsDir, websterGeom.SpecsDir, loomCfg, registry, gateTiers, fixerOn, aheadSnapshots)
+ 		},
+ 		// CommitPlan keeps the working tree clean for the rows that follow.
+ 		// It makes the artifact durable across a crash or a resume.
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index 4355081a1..0d8099c75 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -644,6 +644,49 @@ func TestWire_DefaultConfig(t *testing.T) {
+ 	})
+ }
+ 
++// TestWire_PlanTableNamesTheAheadSnapshots asserts the wired Plan-Write lead prompt names the snapshot directory.
++// The run's plan-ahead record stands unmerged.
++func TestWire_PlanTableNamesTheAheadSnapshots(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	loc := hubLocation(t, "pair", ".")
++	c := &loomCLI{runID: shedrun.SelfRunID}
++	if err := c.wire(loc, loc.AnchorPath()); err != nil {
++		t.Fatalf("wire() = %v; want nil", err)
++	}
++	snapshotDir := loomengine.AheadSnapshotDir(loomengine.AheadSnapshotsDir(loc), "dependency")
++	if err := os.MkdirAll(snapshotDir, 0o755); err != nil {
++		t.Fatalf("MkdirAll(%q) = %v; want nil", snapshotDir, err)
++	}
++	err := loomshed.UpdatePlanAhead(loomengine.PlanAheadRecordPath(loc), loomengine.PlanAheadRecordLockPath(loc), func(loomshed.PlanAheadRecord, bool) (loomshed.PlanAheadRecord, error) {
++		return loomshed.PlanAheadRecord{Verdict: loomshed.AheadVerdictAhead}, nil
++	})
++	if err != nil {
++		t.Fatalf("UpdatePlanAhead() = %v; want nil", err)
++	}
++
++	table, err := c.env.PlanTable()
++	if err != nil {
++		t.Fatalf("c.env.PlanTable() = %v; want nil", err)
++	}
++	prompts, err := seatengine.Prompts(seatengine.Geometry{
++		WorktreeRoot:  loc.WorktreePath(),
++		AnchorPath:    loc.AnchorPath(),
++		StencilsDir:   fabriclayout.StencilsDir(loc.HubPath),
++		DefaultEngine: "claude",
++		ParentName:    "hub:orch",
++		Shortname:     "hub",
++		Slug:          "pair",
++	}, table)
++	if err != nil {
++		t.Fatalf("seatengine.Prompts() = %v; want nil", err)
++	}
++	if want := "- `" + snapshotDir + "`"; !strings.Contains(prompts[""], want) {
++		t.Errorf("lead prompt lacks the snapshot directory bullet %q", want)
++	}
++}
++
+ // TestWire_DiscussionTableEvaluatesToExpectedShape evaluates c.env.DiscussionTable().
+ // It runs for both loom.discussion.interactive values.
+ // It asserts the table's settings and the lead's seat.
+diff --git a/internal/loomengine/discussion_test.go b/internal/loomengine/discussion_test.go
+index adebd8ffb..79ea4b768 100644
+--- a/internal/loomengine/discussion_test.go
++++ b/internal/loomengine/discussion_test.go
+@@ -97,7 +97,7 @@ func TestProducerSpecs_SkillsAndParentDirective(t *testing.T) {
+ 		"discussion-autonomous":  func(parent string) (seatengine.Seat, string, error) { return leadOf(false, parent) },
+ 		"plan": func(parent string) (seatengine.Seat, string, error) {
+ 			return leadOfTable(func(stencilsDir string) (seatengine.Table, error) {
+-				return PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), cfg, reg, "none", false)
++				return PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), cfg, reg, "none", false, nil)
+ 			}, parent)
+ 		},
+ 	}
+diff --git a/internal/loomengine/plan.go b/internal/loomengine/plan.go
+index 5641c1a7b..4438d109d 100644
+--- a/internal/loomengine/plan.go
++++ b/internal/loomengine/plan.go
+@@ -4,6 +4,7 @@
+ // The decision record, `_lym/discussion/decision-record.md` (see layout.DiscussionDecisionRecord), is its design input;
+ // `_lym/discussion/relevant.md` is its head start on the code when present, never scope.
+ // It reads nothing else from `_lym/discussion/`, never the support log, and never reads the board.
++// While the run plans ahead of unlanded dependencies, their snapshot directories join as design context, never scope.
+ // Its output is a plan-format flat-card plan written into `_lym/plan/`:
+ // one `NN-<card-slug>.md` per card plus `00-overview.md`, written last as the run's done-sentinel.
+ // The format is in contracts/specs/loom-plan-spec.md.
+@@ -37,6 +38,7 @@ package loomengine
+ 
+ import (
+ 	"fmt"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+@@ -51,6 +53,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/stencil"
++	"github.com/Knatte18/loomyard/internal/stencilstore"
+ 	"github.com/Knatte18/loomyard/internal/twilldirective"
+ )
+ 
+@@ -67,6 +71,9 @@ const (
+ 	planSelfCheckGatedStencil = "loom-fragment-self-check-plan-gated"
+ )
+ 
++// planAheadStencil is the fragment that names the snapshot directories in the plan template's ahead_snapshots marker.
++const planAheadStencil = "loom-fragment-plan-ahead"
++
+ // PlanTable builds the seatengine.Table of one Plan-Write run.
+ // The lead writes the plan directory's cards and, last, its overview.
+ // When cfg.Plan.Lenses is set, only the lead is authorized to spawn fork subagents,
+@@ -84,7 +91,9 @@ const (
+ // fixerOn reports that a cold fixer clears the row's plan gate,
+ // so the prompt tells the writer to run no validator and the twill directive asks for none;
+ // false keeps the writer's own validator run.
+-func PlanTable(layout *lymcwd.Location, dirs configengine.Dirs, stencilsDir, specsDir string, cfg Config, reg modelspec.Registry, gateTiers string, fixerOn bool) (seatengine.Table, error) {
++// aheadSnapshots are the snapshot directories of the dependencies the run plans ahead of:
++// the prompt names them as design context, never scope, and none renders nothing.
++func PlanTable(layout *lymcwd.Location, dirs configengine.Dirs, stencilsDir, specsDir string, cfg Config, reg modelspec.Registry, gateTiers string, fixerOn bool, aheadSnapshots []string) (seatengine.Table, error) {
+ 	choice, err := resolveModelChoice(cfg.Plan.Model, reg)
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("loom: PlanTable: plan role model-spec: %w", err)
+@@ -114,6 +123,10 @@ func PlanTable(layout *lymcwd.Location, dirs configengine.Dirs, stencilsDir, spe
+ 	if err != nil {
+ 		return seatengine.Table{}, fmt.Errorf("loom: PlanTable: self-check step: %w", err)
+ 	}
++	aheadBlock, err := aheadSnapshotsBlock(stencilsDir, aheadSnapshots)
++	if err != nil {
++		return seatengine.Table{}, fmt.Errorf("loom: PlanTable: snapshot paragraph: %w", err)
++	}
+ 	forks := cfg.Plan.Lenses != ""
+ 	leadValues := map[string]string{"self_check": selfCheck}
+ 	if forks {
+@@ -153,8 +166,30 @@ func PlanTable(layout *lymcwd.Location, dirs configengine.Dirs, stencilsDir, spe
+ 			subagentModelKey:       cfg.SubagentModel,
+ 			"pattern_directive":    patternDirective,
+ 			friction.MarkerName:    frictionDirective,
++			"ahead_snapshots":      aheadBlock,
+ 		},
+-		Optional: []string{"pattern_directive", friction.MarkerName, twilldirective.MarkerName},
++		Optional: []string{"pattern_directive", friction.MarkerName, twilldirective.MarkerName, "ahead_snapshots"},
+ 		Seats:    []seatengine.Seat{lead},
+ 	}, nil
+ }
++
++// aheadSnapshotsBlock renders the paragraph that names snapshotDirs as design context, set off on its own.
++// No directory renders nothing.
++func aheadSnapshotsBlock(stencilsDir string, snapshotDirs []string) (string, error) {
++	if len(snapshotDirs) == 0 {
++		return "", nil
++	}
++	content, err := stencilstore.Read(stencilsDir, planAheadStencil)
++	if err != nil {
++		return "", err
++	}
++	list := make([]string, len(snapshotDirs))
++	for i, dir := range snapshotDirs {
++		list[i] = "- `" + dir + "`"
++	}
++	rendered, err := stencil.Fill([]byte(stencil.StripLeadingComment(string(content))), map[string]string{"snapshot_dirs": strings.Join(list, "\n")})
++	if err != nil {
++		return "", err
++	}
++	return setOffParagraph(strings.TrimSpace(string(rendered))), nil
++}
+diff --git a/internal/loomengine/plan_test.go b/internal/loomengine/plan_test.go
+index 62250f5b4..689d09c83 100644
+--- a/internal/loomengine/plan_test.go
++++ b/internal/loomengine/plan_test.go
+@@ -87,7 +87,7 @@ func TestPlanTable(t *testing.T) {
+ 			cfg := planTableConfig(tt.lenses)
+ 			dirs := configengine.Dirs{Anchor: layout.AnchorPath()}
+ 
+-			table, err := PlanTable(layout, dirs, stencilsDir, specsDir, cfg, reg, "none", false)
++			table, err := PlanTable(layout, dirs, stencilsDir, specsDir, cfg, reg, "none", false, nil)
+ 			if err != nil {
+ 				t.Fatalf("PlanTable(...) = _, %v; want nil error", err)
+ 			}
+@@ -189,7 +189,7 @@ func TestPlanTable(t *testing.T) {
+ 				}
+ 				stencilsDir := newTestStencilsDir(t)
+ 
+-				table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), planTableConfig(""), reg, "none", false)
++				table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), planTableConfig(""), reg, "none", false, nil)
+ 				if err != nil {
+ 					t.Fatalf("PlanTable(...) = _, %v; want nil error", err)
+ 				}
+@@ -230,7 +230,7 @@ func TestPlanTable(t *testing.T) {
+ 			}
+ 			writeDeclaredPatternRecord(t, layout, body)
+ 
+-			table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, newTestStencilsDir(t), newTestSpecsDir(t), planTableConfig(""), reg, "none", false)
++			table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, newTestStencilsDir(t), newTestSpecsDir(t), planTableConfig(""), reg, "none", false, nil)
+ 			if malformed {
+ 				if err == nil || !strings.Contains(err.Error(), "lym loom validate-discussion") {
+ 					t.Errorf("PlanTable(malformed section) = _, %v; want an error naming lym loom validate-discussion", err)
+@@ -259,7 +259,7 @@ func TestPlanTable(t *testing.T) {
+ 			if enabled {
+ 				cfg.Friction.Model = "sonnet[medium]"
+ 			}
+-			table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), cfg, reg, "none", false)
++			table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), cfg, reg, "none", false, nil)
+ 			if err != nil {
+ 				t.Fatalf("PlanTable(friction=%v) = _, %v; want nil error", enabled, err)
+ 			}
+@@ -283,7 +283,7 @@ func TestPlanTable(t *testing.T) {
+ 		cfg := planTableConfig("")
+ 		cfg.Friction.Model = "sonnet[medium]"
+ 
+-		table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), cfg, reg, "none", false)
++		table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), cfg, reg, "none", false, nil)
+ 		if err != nil {
+ 			t.Fatalf("PlanTable(...) = _, %v; want nil error", err)
+ 		}
+@@ -304,7 +304,7 @@ func TestPlanTable(t *testing.T) {
+ 				layout := planTableLayout(t, "")
+ 				stencilsDir := newTestStencilsDir(t)
+ 
+-				table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), planTableConfig(templatePlanFan), reg, "none", fixerOn)
++				table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), planTableConfig(templatePlanFan), reg, "none", fixerOn, nil)
+ 				if err != nil {
+ 					t.Fatalf("PlanTable(fixerOn=%v) = _, %v; want nil error", fixerOn, err)
+ 				}
+@@ -329,6 +329,31 @@ func TestPlanTable(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("the snapshot directories reach the lead prompt as design context, and none render nothing", func(t *testing.T) {
++		t.Parallel()
++		layout := planTableLayout(t, "")
++		stencilsDir := newTestStencilsDir(t)
++		snapshotDir := AheadSnapshotDir(AheadSnapshotsDir(layout), "dependency")
++		for _, snapshots := range [][]string{{snapshotDir}, nil} {
++			table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), planTableConfig(""), reg, "none", false, snapshots)
++			if err != nil {
++				t.Fatalf("PlanTable(snapshots %v) = _, %v; want nil error", snapshots, err)
++			}
++			prompts, err := seatengine.Prompts(discussionTableGeometry(layout, stencilsDir), table)
++			if err != nil {
++				t.Fatalf("seatengine.Prompts(snapshots %v) = _, %v; want nil error", snapshots, err)
++			}
++			prompt := prompts[""]
++			bullet := "- `" + snapshotDir + "`"
++			if has := strings.Contains(prompt, bullet); has != (snapshots != nil) {
++				t.Errorf("lead prompt with snapshots %v carries %q = %v; want %v", snapshots, bullet, has, snapshots != nil)
++			}
++			if strings.Contains(prompt, "{{") {
++				t.Errorf("lead prompt with snapshots %v holds a leftover \"{{\" marker; want every marker filled", snapshots)
++			}
++		}
++	})
++
+ 	t.Run("lens review", func(t *testing.T) {
+ 		t.Parallel()
+ 		lensesConfig, err := lenses.Load(configengine.Dirs{Anchor: t.TempDir()})
+@@ -357,7 +382,7 @@ func TestPlanTable(t *testing.T) {
+ 				stencilsDir := newTestStencilsDir(t)
+ 				specsDir := newTestSpecsDir(t)
+ 
+-				table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, specsDir, planTableConfig(templatePlanFan), reg, "none", false)
++				table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, specsDir, planTableConfig(templatePlanFan), reg, "none", false, nil)
+ 				if err != nil {
+ 					t.Fatalf("PlanTable(twill) = _, %v; want nil error", err)
+ 				}
+@@ -432,7 +457,7 @@ func TestPlanTable(t *testing.T) {
+ 		cfg := planTableConfig(templatePlanFan)
+ 		cfg.Plan.Model = "sol"
+ 
+-		table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), cfg, reg, "none", false)
++		table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), cfg, reg, "none", false, nil)
+ 		if err != nil {
+ 			t.Fatalf("PlanTable(Plan.Model=%q) = _, %v; want nil error", cfg.Plan.Model, err)
+ 		}
+@@ -461,7 +486,7 @@ func TestPlanTable(t *testing.T) {
+ 				layout := planTableLayout(t, "")
+ 				stencilsDir := newTestStencilsDir(t)
+ 
+-				table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), planTableConfig(""), reg, tt.tiers, false)
++				table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), planTableConfig(""), reg, tt.tiers, false, nil)
+ 				if err != nil {
+ 					t.Fatalf("PlanTable(...) = _, %v; want nil error", err)
+ 				}
+@@ -521,7 +546,7 @@ func TestPlanTable(t *testing.T) {
+ 				cfg.Plan.Model = tt.plan
+ 
+ 				// A missing stencil is the seat engine's refusal: the table builder reads none, and Validate reads every seat's.
+-				table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), cfg, reg, "none", false)
++				table, err := PlanTable(layout, configengine.Dirs{Anchor: layout.AnchorPath()}, stencilsDir, newTestSpecsDir(t), cfg, reg, "none", false, nil)
+ 				if err == nil {
+ 					err = table.Validate(stencilsDir, "")
+ 				}
+diff --git a/internal/loomengine/planaheadpaths.go b/internal/loomengine/planaheadpaths.go
+index 809556f2f..f084e7a1c 100644
+--- a/internal/loomengine/planaheadpaths.go
++++ b/internal/loomengine/planaheadpaths.go
+@@ -28,13 +28,23 @@ func PlanAheadRecordRel() string {
+ // PlanAheadRecordPath returns the path of the plan-ahead record in the worktree at l.
+ // The record says whether the run plans ahead of its unlanded dependencies.
+ func PlanAheadRecordPath(l *lymcwd.Location) string {
+-	return filepath.Join(l.AnchorPath(), PlanAheadRecordRel())
++	return PlanAheadRecordAt(l.AnchorPath())
++}
++
++// PlanAheadRecordAt returns the path of the plan-ahead record in the worktree whose anchor is anchorPath.
++func PlanAheadRecordAt(anchorPath string) string {
++	return filepath.Join(anchorPath, PlanAheadRecordRel())
+ }
+ 
+ // PlanAheadRecordLockPath returns the path of the lock that guards the plan-ahead record of the worktree at l.
+ // The lock sits in the never-tracked lock directory, mirroring the record's path.
+ func PlanAheadRecordLockPath(l *lymcwd.Location) string {
+-	return lock.TrackedFileLockPath(PlanAheadRecordPath(l), planAheadLockSuffix)
++	return PlanAheadRecordLockAt(l.AnchorPath())
++}
++
++// PlanAheadRecordLockAt returns the plan-ahead record's lock path in the worktree whose anchor is anchorPath.
++func PlanAheadRecordLockAt(anchorPath string) string {
++	return lock.TrackedFileLockPath(PlanAheadRecordAt(anchorPath), planAheadLockSuffix)
+ }
+ 
+ // AheadSnapshotsRel returns the worktree-anchor-relative path of the directory holding the dependencies' snapshots.
+@@ -44,7 +54,12 @@ func AheadSnapshotsRel() string {
+ 
+ // AheadSnapshotsDir returns the directory holding one snapshot directory per dependency, in the worktree at l.
+ func AheadSnapshotsDir(l *lymcwd.Location) string {
+-	return filepath.Join(l.AnchorPath(), AheadSnapshotsRel())
++	return AheadSnapshotsAt(l.AnchorPath())
++}
++
++// AheadSnapshotsAt returns the directory of the per-dependency snapshots in the worktree whose anchor is anchorPath.
++func AheadSnapshotsAt(anchorPath string) string {
++	return filepath.Join(anchorPath, AheadSnapshotsRel())
+ }
+ 
+ // AheadSnapshotDir returns the snapshot directory of the dependency slug within snapshotsDir.
+diff --git a/internal/loomshed/aheadscope.go b/internal/loomshed/aheadscope.go
+new file mode 100644
+index 000000000..82e800f02
+--- /dev/null
++++ b/internal/loomshed/aheadscope.go
+@@ -0,0 +1,89 @@
++// aheadscope.go reads the snapshots of the dependencies a run plans ahead of, for its Plan rows.
++// Plan-Write reads the snapshot directories as design context,
++// and the plan checks read what the snapshot plans create as present.
++
++package loomshed
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// retakeSnapshots is the way-forward step that has the run take its dependency snapshots again.
++const retakeSnapshots = `run "lym loom goto --to ` + NameAheadCheck + `" to take the snapshots again, then "lym loom resume"`
++
++// AheadSnapshotDirs returns the snapshot directories under anchorPath in slug order.
++// There is one per dependency the run plans ahead of.
++// It returns none when no plan-ahead record exists there or the record is marked merged:
++// the dependencies' work is then in the tree, and the plan reads it there.
++// A record or snapshot directory that cannot be read is an error naming the way forward.
++func AheadSnapshotDirs(anchorPath string) ([]string, error) {
++	recordPath := loomengine.PlanAheadRecordAt(anchorPath)
++	record, found, err := ReadPlanAhead(recordPath, loomengine.PlanAheadRecordLockAt(anchorPath))
++	if err != nil {
++		// The move back reads the record too, so the record is restored first.
++		// A status commit may already hold the unreadable bytes, so HEAD alone is not enough.
++		dir, name := filepath.Dir(recordPath), filepath.Base(recordPath)
++		return nil, fmt.Errorf("loomshed: read the plan-ahead record %s: %w; way forward: restore it with `git -C %s checkout HEAD -- %s`; "+
++			"when HEAD holds the unreadable bytes too, pick an earlier commit from `git -C %s log -- %s` and run `git -C %s checkout <commit> -- %s`; then %s",
++			recordPath, err, dir, name, dir, name, dir, name, retakeSnapshots)
++	}
++	if !found || record.Merged {
++		return nil, nil
++	}
++	snapshotsDir := loomengine.AheadSnapshotsAt(anchorPath)
++	slugs, err := snapshotSlugs(snapshotsDir)
++	if err != nil {
++		return nil, fmt.Errorf("loomshed: %w; way forward: %s", err, retakeSnapshots)
++	}
++	dirs := make([]string, len(slugs))
++	for i, slug := range slugs {
++		dirs[i] = loomengine.AheadSnapshotDir(snapshotsDir, slug)
++	}
++	return dirs, nil
++}
++
++// setAheadScope sets plan.Ahead to what the snapshot plans under anchorPath create.
++// With skip set, or no snapshot to read, it sets nil, so a scope an earlier check left never carries over.
++func setAheadScope(plan *planparser.Plan, anchorPath string, skip bool) error {
++	plan.Ahead = nil
++	if skip {
++		return nil
++	}
++	scope, err := aheadScope(anchorPath)
++	plan.Ahead = scope
++	return err
++}
++
++// aheadScope returns what the snapshot plans under anchorPath create, nil when AheadSnapshotDirs returns none.
++// A snapshot holding no plan file adds nothing.
++// A snapshot plan that cannot be listed or parsed is an error whose way forward takes the snapshots again.
++func aheadScope(anchorPath string) (*planparser.AheadScope, error) {
++	dirs, err := AheadSnapshotDirs(anchorPath)
++	if err != nil || len(dirs) == 0 {
++		return nil, err
++	}
++	var plans []*planparser.Plan
++	for _, dir := range dirs {
++		planDir := loomengine.AheadSnapshotPlanDir(dir)
++		entries, err := os.ReadDir(planDir)
++		if errors.Is(err, fs.ErrNotExist) || (err == nil && len(entries) == 0) {
++			continue
++		}
++		if err != nil {
++			return nil, fmt.Errorf("loomshed: list the snapshot plan in %s: %w; way forward: %s", planDir, err, retakeSnapshots)
++		}
++		plan, err := planparser.ParsePlan(planDir)
++		if err != nil {
++			return nil, fmt.Errorf("loomshed: the snapshot plan in %s does not parse: %w; way forward: %s", planDir, err, retakeSnapshots)
++		}
++		plans = append(plans, plan)
++	}
++	return planparser.AheadCreates(plans), nil
++}
+diff --git a/internal/loomshed/aheadscope_test.go b/internal/loomshed/aheadscope_test.go
+new file mode 100644
+index 000000000..9bf9fab88
+--- /dev/null
++++ b/internal/loomshed/aheadscope_test.go
+@@ -0,0 +1,318 @@
++// aheadscope_test.go covers the plan checks' reading of the snapshots of the dependencies a run plans ahead of.
++
++package loomshed
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/planglyph"
++	"github.com/Knatte18/loomyard/internal/planindex"
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// aheadCreated is the file the dependency's snapshot plan creates and the run's plan edits.
++const aheadCreated = "internal/dep/new.go"
++
++// oneGroupPlan describes a one-card plan in the none language whose sole group, labelled label, targets target.
++func oneGroupPlan(label, target string) plankit.Plan {
++	return plankit.Plan{Language: "none", Framing: "Framing.", Cards: []plankit.Card{{
++		Number: 1, Slug: "only", Summary: "the only card", Intent: "the only card.",
++		Groups: []plankit.Group{{Label: label, Targets: []string{target}}},
++	}}}
++}
++
++// seedAheadRun writes a plan whose card edits aheadCreated under anchorPath.
++// It also creates the snapshot directory of the dependency "dep" there.
++// With record set it also writes a plan-ahead record, marked merged when merged is set.
++// It returns the snapshot directory.
++func seedAheadRun(t *testing.T, anchorPath string, record, merged bool) string {
++	t.Helper()
++	plankit.Write(t, planparser.PlanDir(anchorPath), oneGroupPlan("Edit", aheadCreated))
++	snapshotDir := loomengine.AheadSnapshotDir(loomengine.AheadSnapshotsAt(anchorPath), "dep")
++	if err := os.MkdirAll(loomengine.AheadSnapshotPlanDir(snapshotDir), 0o755); err != nil {
++		t.Fatalf("create the snapshot plan directory: %v", err)
++	}
++	if !record {
++		return snapshotDir
++	}
++	err := UpdatePlanAhead(loomengine.PlanAheadRecordAt(anchorPath), loomengine.PlanAheadRecordLockAt(anchorPath), func(PlanAheadRecord, bool) (PlanAheadRecord, error) {
++		return PlanAheadRecord{Verdict: AheadVerdictAhead, Dependencies: []PlanAheadDependency{{Slug: "dep"}}, Merged: merged}, nil
++	})
++	if err != nil {
++		t.Fatalf("write the plan-ahead record: %v", err)
++	}
++	return snapshotDir
++}
++
++// validateAheadPlan parses the plan under anchorPath and checks it with ValidatePlan over pc.
++func validateAheadPlan(t *testing.T, anchorPath, worktreeRoot string, pc PlanContext) ([]planindex.Finding, error) {
++	t.Helper()
++	plan, err := planparser.ParsePlan(planparser.PlanDir(anchorPath))
++	if err != nil {
++		t.Fatalf("ParsePlan() = _, %v; want nil error", err)
++	}
++	return ValidatePlan(plan, anchorPath, worktreeRoot, planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), nil, "", nil), pc)
++}
++
++// TestValidatePlan_AheadSnapshots pins the plan gate's exemption for a file a dependency's snapshot plan creates.
++// It holds while the plan-ahead record exists and is not marked merged, unless the plan context sets it aside;
++// otherwise the card's ref is checked against the tree alone.
++// AheadSnapshotDirs names the snapshot exactly while the exemption could hold.
++func TestValidatePlan_AheadSnapshots(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	for _, tt := range []struct {
++		name        string
++		record      bool
++		merged      bool
++		inTree      bool
++		skip        bool
++		wantMissing bool
++		wantDirs    bool
++	}{
++		{name: "an unmerged record admits the file the tree lacks", record: true, wantDirs: true},
++		{name: "a merged record checks the tree that lacks the file", record: true, merged: true, wantMissing: true},
++		{name: "a merged record passes the file the tree has", record: true, merged: true, inTree: true},
++		{name: "the context sets the exemption aside", record: true, skip: true, wantMissing: true, wantDirs: true},
++		{name: "no record checks the tree", wantMissing: true},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchorPath, worktreeRoot := t.TempDir(), t.TempDir()
++			snapshotDir := seedAheadRun(t, anchorPath, tt.record, tt.merged)
++			plankit.Write(t, loomengine.AheadSnapshotPlanDir(snapshotDir), oneGroupPlan("Create", aheadCreated))
++			if tt.inTree {
++				plankit.WriteTree(t, worktreeRoot, map[string]string{aheadCreated: "package dep\n"})
++			}
++
++			findings, err := validateAheadPlan(t, anchorPath, worktreeRoot, PlanContext{SkipAheadSnapshots: tt.skip})
++			if err != nil {
++				t.Fatalf("ValidatePlan() = _, %v; want nil error", err)
++			}
++			missing := slices.ContainsFunc(findings, func(f planindex.Finding) bool { return f.Check == "path-missing" && f.Ref == aheadCreated })
++			if missing != tt.wantMissing {
++				t.Errorf("ValidatePlan() reports path-missing for %s = %v; want %v (findings %+v)", aheadCreated, missing, tt.wantMissing, findings)
++			}
++
++			dirs, err := AheadSnapshotDirs(anchorPath)
++			if err != nil {
++				t.Fatalf("AheadSnapshotDirs() = _, %v; want nil error", err)
++			}
++			var want []string
++			if tt.wantDirs {
++				want = []string{snapshotDir}
++			}
++			if !slices.Equal(dirs, want) {
++				t.Errorf("AheadSnapshotDirs() = %v; want %v", dirs, want)
++			}
++		})
++	}
++}
++
++// TestValidatePlan_AheadSkipDropsScope pins that the skip sets aside a scope an earlier check left on the same plan.
++func TestValidatePlan_AheadSkipDropsScope(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	anchorPath, worktreeRoot := t.TempDir(), t.TempDir()
++	snapshotDir := seedAheadRun(t, anchorPath, true, false)
++	plankit.Write(t, loomengine.AheadSnapshotPlanDir(snapshotDir), oneGroupPlan("Create", aheadCreated))
++	plan, err := planparser.ParsePlan(planparser.PlanDir(anchorPath))
++	if err != nil {
++		t.Fatalf("ParsePlan() = _, %v; want nil error", err)
++	}
++	index := planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), nil, "", nil)
++
++	for _, skip := range []bool{false, true} {
++		findings, err := ValidatePlan(plan, anchorPath, worktreeRoot, index, PlanContext{SkipAheadSnapshots: skip})
++		if err != nil {
++			t.Fatalf("ValidatePlan(skip %v) = _, %v; want nil error", skip, err)
++		}
++		missing := slices.ContainsFunc(findings, func(f planindex.Finding) bool { return f.Check == "path-missing" && f.Ref == aheadCreated })
++		if missing != skip {
++			t.Errorf("ValidatePlan(skip %v) reports path-missing = %v; want %v (findings %+v)", skip, missing, skip, findings)
++		}
++	}
++}
++
++// TestValidatePlan_AheadMemberGlyph pins the plan gate's exemption for a Go member a snapshot plan creates.
++// The snapshot plan names the member by its `plan:` handle.
++func TestValidatePlan_AheadMemberGlyph(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	onePlan := func(label, target string) plankit.Plan {
++		return plankit.Plan{Language: "go", Framing: "Framing.", Cards: []plankit.Card{splitCard(1, "only", label, target)}}
++	}
++	for _, tt := range []struct {
++		name         string
++		merged       bool
++		declared     bool
++		wantNotFound bool
++	}{
++		{name: "an unmerged record admits the member the tree lacks"},
++		{name: "a merged record checks the tree that lacks the member", merged: true, wantNotFound: true},
++		{name: "a merged record passes the member the tree declares", merged: true, declared: true},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchorPath := t.TempDir()
++			source := "package sub\n\nfunc Foo() {}\n"
++			if tt.declared {
++				source += "\nfunc Gadget() {}\n"
++			}
++			worktreeRoot := plankit.Repo(t, map[string]string{"sub/a.go": source})
++			snapshotDir := seedAheadRun(t, anchorPath, true, tt.merged)
++			plankit.Write(t, planparser.PlanDir(anchorPath), onePlan("Edit", "sub#Gadget"))
++			plankit.Write(t, loomengine.AheadSnapshotPlanDir(snapshotDir), onePlan("Create", "plan:sub#Gadget` -> `func Gadget()"))
++
++			findings, err := validateAheadPlan(t, anchorPath, worktreeRoot, PlanContext{})
++			if err != nil {
++				t.Fatalf("ValidatePlan() = _, %v; want nil error", err)
++			}
++			notFound := slices.ContainsFunc(findings, func(f planindex.Finding) bool { return f.Check == "glyph-not-found" })
++			if notFound != tt.wantNotFound {
++				t.Errorf("ValidatePlan() reports glyph-not-found = %v; want %v (findings %+v)", notFound, tt.wantNotFound, findings)
++			}
++		})
++	}
++}
++
++// TestValidatePart_AheadSnapshots pins that the part check shares the plan gate's exemption.
++func TestValidatePart_AheadSnapshots(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	for _, tt := range []struct {
++		name        string
++		merged      bool
++		skip        bool
++		wantMissing bool
++	}{
++		{name: "an unmerged record admits the file the tree lacks"},
++		{name: "a merged record checks the tree", merged: true, wantMissing: true},
++		{name: "the context sets the exemption aside", skip: true, wantMissing: true},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchorPath := t.TempDir()
++			snapshotDir := seedAheadRun(t, anchorPath, true, tt.merged)
++			plankit.Write(t, loomengine.AheadSnapshotPlanDir(snapshotDir), oneGroupPlan("Create", aheadCreated))
++			writeSplit(t, anchorPath, splitPartsFile())
++			writeSplitPart(t, anchorPath, "wiring", splitCard(1, "wire", "Edit", aheadCreated))
++			index := planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), nil, "", nil)
++
++			findings, err := ValidatePart(anchorPath, splitWorktree(t), "wiring", index, PlanContext{SkipAheadSnapshots: tt.skip})
++			if err != nil {
++				t.Fatalf("ValidatePart() = _, %v; want nil error", err)
++			}
++			// A go plan reads the file as its self glyph, so both checks of the tree are asserted.
++			for _, check := range []string{"path-missing", "glyph-not-found"} {
++				has := slices.ContainsFunc(findings, func(f planindex.Finding) bool { return f.Check == check })
++				if has != tt.wantMissing {
++					t.Errorf("ValidatePart() reports %s = %v; want %v (findings %+v)", check, has, tt.wantMissing, findings)
++				}
++			}
++		})
++	}
++}
++
++// TestValidatePlan_AheadSnapshotRead pins how the plan gate reads the record and the snapshots.
++// A snapshot holding no plan file or no plan directory adds nothing.
++// A record or snapshot that cannot be read fails the check with the way forward.
++func TestValidatePlan_AheadSnapshotRead(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	// replaceWithFile puts a regular file holding data where path stands.
++	replaceWithFile := func(t *testing.T, path, data string) {
++		t.Helper()
++		if err := os.RemoveAll(path); err != nil {
++			t.Fatalf("remove %s: %v", path, err)
++		}
++		if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
++			t.Fatalf("write %s: %v", path, err)
++		}
++	}
++	const goTo = `lym loom goto --to Ahead-Check`
++	for _, tt := range []struct {
++		name    string
++		corrupt func(t *testing.T, anchorPath, snapshotDir string)
++		// wantErr are the texts the error carries; none means the check passes and admits nothing.
++		wantErr []string
++	}{
++		{name: "a snapshot with no plan file admits nothing", corrupt: func(*testing.T, string, string) {}},
++		{
++			name: "a snapshot with no plan directory admits nothing",
++			corrupt: func(t *testing.T, _, snapshotDir string) {
++				if err := os.Remove(loomengine.AheadSnapshotPlanDir(snapshotDir)); err != nil {
++					t.Fatalf("remove the snapshot plan directory: %v", err)
++				}
++			},
++		},
++		{
++			name: "a snapshot plan that does not parse",
++			corrupt: func(t *testing.T, _, snapshotDir string) {
++				overview := filepath.Join(loomengine.AheadSnapshotPlanDir(snapshotDir), "00-overview.md")
++				replaceWithFile(t, overview, "---\nformat: [not, valid\n---\n")
++			},
++			wantErr: []string{"does not parse", "way forward: ", goTo},
++		},
++		{
++			name: "a record that does not decode",
++			corrupt: func(t *testing.T, anchorPath, _ string) {
++				replaceWithFile(t, loomengine.PlanAheadRecordAt(anchorPath), "{")
++			},
++			wantErr: []string{"read the plan-ahead record", "way forward: restore it with `git -C ", " checkout HEAD -- plan-ahead.json`", " log -- plan-ahead.json`", " checkout <commit> -- plan-ahead.json`", goTo},
++		},
++		{
++			name: "a snapshots directory that cannot be listed",
++			corrupt: func(t *testing.T, anchorPath, _ string) {
++				replaceWithFile(t, loomengine.AheadSnapshotsAt(anchorPath), "")
++			},
++			wantErr: []string{"list the snapshots in ", "way forward: ", goTo},
++		},
++		{
++			name: "a snapshot plan directory that cannot be listed",
++			corrupt: func(t *testing.T, _, snapshotDir string) {
++				replaceWithFile(t, loomengine.AheadSnapshotPlanDir(snapshotDir), "")
++			},
++			wantErr: []string{"list the snapshot plan in ", "way forward: ", goTo},
++		},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchorPath := t.TempDir()
++			snapshotDir := seedAheadRun(t, anchorPath, true, false)
++			tt.corrupt(t, anchorPath, snapshotDir)
++
++			findings, err := validateAheadPlan(t, anchorPath, t.TempDir(), PlanContext{})
++			if len(tt.wantErr) == 0 {
++				if err != nil {
++					t.Fatalf("ValidatePlan() = _, %v; want nil error", err)
++				}
++				if !slices.ContainsFunc(findings, func(f planindex.Finding) bool { return f.Check == "path-missing" && f.Ref == aheadCreated }) {
++					t.Errorf("ValidatePlan() findings = %+v; want path-missing for %s", findings, aheadCreated)
++				}
++				return
++			}
++			if err == nil {
++				t.Fatalf("ValidatePlan() error = nil; want one carrying %q", tt.wantErr)
++			}
++			for _, want := range tt.wantErr {
++				if !strings.Contains(err.Error(), want) {
++					t.Errorf("ValidatePlan() error = %v; want it to carry %q", err, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 6de961e3c..a54c989db 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -38,6 +38,12 @@
+ // PlanContext.Progress, when set, is told the name of each stage of the checks as it starts.
+ // A worktree with no `PATTERN.md`, or a nil PatternBase, runs no PATTERN check and reads no base.
+ //
++// ValidatePlan and the part check read what the dependencies' snapshot plans create as present.
++// They read it through planparser's ahead scope.
++// They do so while the run's plan-ahead record exists and is not marked merged.
++// PlanContext.SkipAheadSnapshots sets that aside.
++// AheadSnapshotDirs names the snapshot directories, which Plan-Write reads as design context.
++//
+ // A plan gate that passes on informational findings alone writes them to a file under the run's told scratch directory.
+ // The file is `<gate>-informational-findings.txt`.
+ // The gate keeps them inline in the log line when it has no such directory or cannot write.
+diff --git a/internal/loomshed/gates.go b/internal/loomshed/gates.go
+index 1ff25449a..562ff9cf3 100644
+--- a/internal/loomshed/gates.go
++++ b/internal/loomshed/gates.go
+@@ -263,7 +263,15 @@ func NewPlanGate(anchorPath, worktreeRoot, scratchDir string, index planindex.In
+ //
+ // The findings of the plan context checks over pc follow.
+ // They cover only the cards not recorded done, since a done card's rename already ran.
++//
++// A ref a dependency's snapshot plan creates counts as present: it passes path-missing and the glyph resolve pass.
++// This holds while the plan-ahead record under anchorPath exists and is not marked merged.
++// pc.SkipAheadSnapshots sets that aside.
++// An unreadable record or snapshot is a returned error naming the way forward.
+ func ValidatePlan(plan *planparser.Plan, anchorPath, worktreeRoot string, index planindex.Index, pc PlanContext) ([]planindex.Finding, error) {
++	if err := setAheadScope(plan, anchorPath, pc.SkipAheadSnapshots); err != nil {
++		return nil, err
++	}
+ 	pc.Progress.Report(runRecordStage)
+ 	impl, st, err := weaverengine.Active(weaverengine.ActiveDeps{AnchorRoot: anchorPath})
+ 	if err != nil {
+diff --git a/internal/loomshed/partcheck.go b/internal/loomshed/partcheck.go
+index 4f734bdd7..062627eab 100644
+--- a/internal/loomshed/partcheck.go
++++ b/internal/loomshed/partcheck.go
+@@ -102,8 +102,14 @@ func partScope(parts *partsparser.Parts, part string) *planparser.PartScope {
+ // The decision record is left out:
+ // pattern-changes-mismatch and pattern-line-unprescribed rest on the joined overview, which the part lacks;
+ // the joined plan's gate runs them.
+-func checkPartPlan(plan *planparser.Plan, parts *partsparser.Parts, contract partsparser.Part, worktreeRoot string, index planindex.Index, pc PlanContext) ([]planindex.Finding, error) {
++// A ref a dependency's snapshot plan creates counts as present.
++// This holds while the plan-ahead record under anchorPath exists and is not marked merged.
++// pc.SkipAheadSnapshots sets that aside.
++func checkPartPlan(plan *planparser.Plan, parts *partsparser.Parts, contract partsparser.Part, anchorPath, worktreeRoot string, index planindex.Index, pc PlanContext) ([]planindex.Finding, error) {
+ 	plan.Part = partScope(parts, contract.Name)
++	if err := setAheadScope(plan, anchorPath, pc.SkipAheadSnapshots); err != nil {
++		return nil, err
++	}
+ 	findings, err := index.ValidateFormat(plan, worktreeRoot, nil)
+ 	if err != nil {
+ 		return nil, err
+@@ -134,8 +140,11 @@ func checkPartPlan(plan *planparser.Plan, parts *partsparser.Parts, contract par
+ // the format check over worktreeRoot;
+ // the context checks without the decision record;
+ // and a blocking part-export-missing finding for each contract export that no card creates.
++// A ref a dependency's snapshot plan creates counts as present.
++// This holds while the plan-ahead record under anchorPath exists and is not marked merged.
++// pc.SkipAheadSnapshots sets that aside.
+ // An absent or malformed parts file is an error, and so is a part the file does not hold, which wraps ErrPartUnknown.
+-// A part directory that does not parse as a plan is an error too.
++// A part directory that does not parse as a plan is an error too, and so is an unreadable record or snapshot.
+ // Each error names its way forward.
+ func ValidatePart(anchorPath, worktreeRoot, part string, index planindex.Index, pc PlanContext) ([]planindex.Finding, error) {
+ 	parts, err := readParts(anchorPath)
+@@ -151,13 +160,13 @@ func ValidatePart(anchorPath, worktreeRoot, part string, index planindex.Index,
+ 	if err != nil {
+ 		return nil, fmt.Errorf("part %q: its plan in %s does not parse: %w; way forward: fix the part's plan files", part, dir, err)
+ 	}
+-	return checkPartPlan(plan, parts, contract, worktreeRoot, index, pc)
++	return checkPartPlan(plan, parts, contract, anchorPath, worktreeRoot, index, pc)
+ }
+ 
+ // NewPartPlanGate returns the `plan-part` gate closure of a part writer's seat.
+ // The gate checks the part's plan directory and reports the findings as its result.
+ // A part directory that cannot be parsed is a finding the writer can fix.
+-// An index error stays a returned error.
++// An index error stays a returned error, and so does an unreadable plan-ahead record or snapshot.
+ func NewPartPlanGate(anchorPath, worktreeRoot, scratchDir, part string, index planindex.Index, pc PlanContext) shuttleengine.Gate {
+ 	return planGate("Plan-Part-Gate", partsparser.PartDir(anchorPath, part), scratchDir, func(plan *planparser.Plan) ([]planindex.Finding, error) {
+ 		parts, err := readParts(anchorPath)
+@@ -168,7 +177,7 @@ func NewPartPlanGate(anchorPath, worktreeRoot, scratchDir, part string, index pl
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		return checkPartPlan(plan, parts, contract, worktreeRoot, index, pc)
++		return checkPartPlan(plan, parts, contract, anchorPath, worktreeRoot, index, pc)
+ 	})
+ }
+ 
+diff --git a/internal/loomshed/plancontext.go b/internal/loomshed/plancontext.go
+index 8807086d4..bfd214790 100644
+--- a/internal/loomshed/plancontext.go
++++ b/internal/loomshed/plancontext.go
+@@ -57,6 +57,9 @@ type PlanContext struct {
+ 	// its merge base with the parent, or at HEAD when no parent is recorded; nil bytes mean the file is absent there.
+ 	// Nil skips the PATTERN checks.
+ 	PatternBase func() ([]byte, error)
++	// SkipAheadSnapshots sets aside the exemption for what the dependencies' snapshot plans create,
++	// so the plan is checked against the tree alone while the plan-ahead record still stands unmerged.
++	SkipAheadSnapshots bool
+ 	// Progress receives the name of each stage of the plan checks as it starts; nil drops them.
+ 	Progress planindex.Progress
+ }
+diff --git a/internal/planglyph/doc.go b/internal/planglyph/doc.go
+index b244a28cd..5b06c6bbc 100644
+--- a/internal/planglyph/doc.go
++++ b/internal/planglyph/doc.go
+@@ -29,6 +29,7 @@
+ //
+ //   - glyph-not-found, glyph-ambiguous, glyph-rejected: the resolve status policy, blocking,
+ //     over every glyph target that neither a Create group owns nor a Rename pair names as its New side.
++//     A glyph or file the plan's ahead scope creates is not resolved either.
+ //     glyph-rejected is also the fail-closed arm for an answer no policy understands.
+ //     A target spelling the member an earlier card's Create handle names resolves for every card from that one on.
+ //     A glyph-not-found member of a unit that exists lists the members declared beside it.
+diff --git a/internal/planglyph/planglyph.go b/internal/planglyph/planglyph.go
+index 08446d98b..bfa35c9f1 100644
+--- a/internal/planglyph/planglyph.go
++++ b/internal/planglyph/planglyph.go
+@@ -299,6 +299,9 @@ func convertAll(errs []planparser.ValidationError) []Finding {
+ // Such a target passes for every card at or after the earliest card creating that member,
+ // and a forthcoming card creates before every pending card.
+ // A missing member of a unit that exists costs one more quarry query, which lists the members beside it in its finding.
++//
++// A ref plan.Ahead creates is kept out of the status check like a Create target.
++// A dependency the plan is written ahead of creates it.
+ func resolvePass(plan *planparser.Plan, worktreeRoot string, done, forthcoming map[string]bool) ([]Finding, error) {
+ 	if !plan.GlyphLanguage() {
+ 		return nil, nil
+@@ -383,6 +386,10 @@ func resolvePass(plan *planparser.Plan, worktreeRoot string, done, forthcoming m
+ 		if entryPath, ok := planparser.PathEntryPath(r.Target); ok && plan.Part != nil && slices.Contains(plan.Part.Paths, entryPath) {
+ 			continue
+ 		}
++		// What a dependency's plan creates is forthcoming for a plan written ahead of that dependency.
++		if plan.Ahead.Creates(r.Target) {
++			continue
++		}
+ 		nonCreateResults = append(nonCreateResults, r)
+ 	}
+ 
+diff --git a/internal/planglyph/planglyph_test.go b/internal/planglyph/planglyph_test.go
+index d79f25ac0..e73fc05da 100644
+--- a/internal/planglyph/planglyph_test.go
++++ b/internal/planglyph/planglyph_test.go
+@@ -536,6 +536,38 @@ func TestValidateFormat_PartScope(t *testing.T) {
+ 	}
+ }
+ 
++// TestValidateFormat_AheadScope asserts the plan-gate form reads a member and a file the ahead scope creates as present.
++// Without the scope, the same refs are reported as glyph-not-found and path-missing.
++func TestValidateFormat_AheadScope(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	root := writeFixtureRepo(t, map[string]string{"sub/a.go": resolveFixture})
++	card := "**Edit:**\n- `sub#Foo`\n\n**Uses:**\n- `sub#Gadget`\n- `sub/gadget.go#`\n\n**Intent:** use what a dependency creates\n"
++	scope := &planparser.AheadScope{Refs: []string{"sub#Gadget", "sub/gadget.go#"}, Paths: []string{"sub", "sub/gadget.go"}}
++
++	for _, tt := range []struct {
++		name  string
++		ahead *planparser.AheadScope
++		want  bool
++	}{
++		{"scope creates the refs", scope, false},
++		{"no scope", nil, true},
++	} {
++		_, plan := writePlanFixture(t, map[int]string{1: card})
++		plan.Ahead = tt.ahead
++		got, err := ValidateFormat(plan, root)
++		if err != nil {
++			t.Fatalf("%s: ValidateFormat(...) returned error: %v", tt.name, err)
++		}
++		for _, check := range []string{"glyph-not-found", "path-missing"} {
++			if hasCheck(got, check) != tt.want {
++				t.Errorf("%s: findings = %+v; want %s = %v", tt.name, got, check, tt.want)
++			}
++		}
++	}
++}
++
+ // TestResolvePass_ForthcomingRenameNewSideExcludedFromStatus asserts the status check excludes a Rename New side.
+ // A pending card's Uses of the New side are excluded only when the completed card declaring it is forthcoming.
+ func TestResolvePass_ForthcomingRenameNewSideExcludedFromStatus(t *testing.T) {
+diff --git a/internal/planparser/ahead.go b/internal/planparser/ahead.go
+new file mode 100644
+index 000000000..92cb25d09
+--- /dev/null
++++ b/internal/planparser/ahead.go
+@@ -0,0 +1,76 @@
++// ahead.go holds the ahead scope: what the plans of a run's unlanded dependencies create.
++// The checks of a plan written ahead of those dependencies read it as present.
++
++package planparser
++
++import (
++	"maps"
++	"slices"
++)
++
++// AheadScope is what the plans of unlanded dependencies create, for a plan written ahead of them.
++// A nil scope creates nothing.
++type AheadScope struct {
++	// Refs are the glyphs the plans create: each glyph-shaped Create target and Rename pair's New side.
++	// A `plan:` handle is read as the glyph it names.
++	Refs []string
++	// Paths are the worktree-relative paths the plans create: each created file, and the unit of each created Go member.
++	Paths []string
++}
++
++// AheadCreates returns the scope of what plans create, each ref read in its own plan's alphabet.
++// It reads each Create target and each Rename pair's New side, and nothing a plan only edits or uses.
++func AheadCreates(plans []*Plan) *AheadScope {
++	refs := make(map[string]bool)
++	paths := make(map[string]bool)
++	for _, plan := range plans {
++		add := func(raw string) {
++			if body, ok := HandleBody(raw); ok {
++				raw = body
++			}
++			if mapped, ok := diskPathForRef(plan, raw); ok {
++				paths[mapped] = true
++			}
++			parsed, err := ParseRef(plan, raw)
++			if err != nil {
++				return
++			}
++			refs[raw] = true
++			if unit, ok := parsed.UnitPath(); ok {
++				paths[unit] = true
++			}
++		}
++		for _, c := range plan.Cards {
++			for _, g := range c.TargetGroups {
++				switch g.Type {
++				case CardTypeCreate:
++					for _, ref := range g.Refs {
++						add(ref)
++					}
++				case CardTypeRename:
++					for _, pair := range g.Pairs {
++						add(pair.New)
++					}
++				}
++			}
++		}
++	}
++	return &AheadScope{Refs: slices.Sorted(maps.Keys(refs)), Paths: slices.Sorted(maps.Keys(paths))}
++}
++
++// CreatesPath reports whether the scope creates the worktree-relative path p.
++func (s *AheadScope) CreatesPath(p string) bool {
++	return s != nil && slices.Contains(s.Paths, p)
++}
++
++// Creates reports whether the scope creates what ref names: one of its glyphs, or one of its paths named by a self glyph.
++func (s *AheadScope) Creates(ref string) bool {
++	if s == nil {
++		return false
++	}
++	if slices.Contains(s.Refs, ref) {
++		return true
++	}
++	entryPath, ok := PathEntryPath(ref)
++	return ok && slices.Contains(s.Paths, entryPath)
++}
+diff --git a/internal/planparser/ahead_test.go b/internal/planparser/ahead_test.go
+new file mode 100644
+index 000000000..0456f3653
+--- /dev/null
++++ b/internal/planparser/ahead_test.go
+@@ -0,0 +1,107 @@
++// ahead_test.go covers the ahead scope.
++// It tests what AheadCreates reads from the dependencies' plans.
++// It also tests that path-missing reads a path the scope creates as present.
++
++package planparser_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/plankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestAheadCreates asserts the scope holds each created glyph, file and Go unit.
++// It holds nothing a plan only edits or renames away.
++func TestAheadCreates(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	create := cardOfType(1, "create", planparser.CardTypeCreate, []string{"plan:internal/dep#Widget", "internal/dep/new.go#", "internal/dep#Helper"})
++	rename := cardOfType(2, "rename", planparser.CardTypeRename, nil)
++	rename.TargetGroups[0].Pairs = []planparser.MovePair{{Old: "internal/dep#Old", New: "plan:internal/dep#Renamed"}}
++	edit := cardOfType(3, "edit", planparser.CardTypeEdit, []string{"internal/other#Edited"})
++	files := cardOfType(1, "files", planparser.CardTypeCreate, []string{"docs/new.md"})
++	scope := planparser.AheadCreates([]*planparser.Plan{
++		{Format: 5, Language: "go", Cards: []planparser.Card{create, rename, edit}},
++		{Format: 5, Language: "none", Cards: []planparser.Card{files}},
++	})
++
++	if want := []string{"internal/dep#Helper", "internal/dep#Renamed", "internal/dep#Widget", "internal/dep/new.go#"}; !slices.Equal(scope.Refs, want) {
++		t.Errorf("AheadCreates().Refs = %v; want %v", scope.Refs, want)
++	}
++	if want := []string{"docs/new.md", "internal/dep", "internal/dep/new.go"}; !slices.Equal(scope.Paths, want) {
++		t.Errorf("AheadCreates().Paths = %v; want %v", scope.Paths, want)
++	}
++
++	var none *planparser.AheadScope
++	for _, tt := range []struct {
++		scope *planparser.AheadScope
++		ref   string
++		want  bool
++	}{
++		{scope, "internal/dep#Widget", true},
++		{scope, "internal/dep/new.go#", true},
++		{scope, "docs/new.md#", true},
++		{scope, "internal/other#Edited", false},
++		{scope, "internal/dep#Old", false},
++		{none, "internal/dep#Widget", false},
++	} {
++		if got := tt.scope.Creates(tt.ref); got != tt.want {
++			t.Errorf("Creates(%q) on scope %v = %v; want %v", tt.ref, tt.scope, got, tt.want)
++		}
++	}
++	if none.CreatesPath("internal/dep/new.go") {
++		t.Error("CreatesPath on a nil scope = true; want false")
++	}
++}
++
++// TestValidate_AheadScope asserts path-missing reads a path the ahead scope creates as present,
++// and a reparse keeps the scope.
++func TestValidate_AheadScope(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const created = "internal/dep/new.go"
++	scope := &planparser.AheadScope{Paths: []string{created}}
++
++	t.Run("a path the scope creates is present, and absent without the scope", func(t *testing.T) {
++		t.Parallel()
++		for _, tt := range []struct {
++			name  string
++			ahead *planparser.AheadScope
++			want  int
++		}{
++			{"scope creates the path", scope, 0},
++			{"no scope", nil, 1},
++		} {
++			user := cardOfType(1, "user", planparser.CardTypeEdit, []string{created})
++			plan := &planparser.Plan{Format: 5, Approved: true, Ahead: tt.ahead, Cards: []planparser.Card{user}}
++			if got := countFor(planparser.Validate(plan, t.TempDir()), "path-missing"); got != tt.want {
++				t.Errorf("%s: countFor(findings, path-missing) = %d; want %d", tt.name, got, tt.want)
++			}
++		}
++	})
++
++	t.Run("a reparsed plan keeps the scope", func(t *testing.T) {
++		t.Parallel()
++		dir := t.TempDir()
++		plankit.Write(t, dir, plankit.Plan{Cards: []plankit.Card{{
++			Number: 1, Slug: "a", Groups: []plankit.Group{{Label: "Edit", Targets: []string{"pkg/a.go"}}}, ImpactSummary: "none",
++		}}})
++		plan, err := planparser.ParsePlan(dir)
++		if err != nil {
++			t.Fatalf("ParsePlan() = _, %v; want nil error", err)
++		}
++		plan.Ahead = scope
++		reparsed, err := plan.Reparse()
++		if err != nil {
++			t.Fatalf("Reparse() = _, %v; want nil error", err)
++		}
++		if reparsed.Ahead != scope {
++			t.Errorf("Reparse().Ahead = %v; want the receiver's scope %v", reparsed.Ahead, scope)
++		}
++	})
++}
+diff --git a/internal/planparser/doc.go b/internal/planparser/doc.go
+index 2a8646884..571266493 100644
+--- a/internal/planparser/doc.go
++++ b/internal/planparser/doc.go
+@@ -86,6 +86,14 @@
+ // It is nil for an ordinary plan, whose findings it never changes.
+ // Plan.Reparse keeps the scope.
+ //
++// # Ahead scope
++//
++// Plan.Ahead, an *AheadScope, holds what the plans of a run's unlanded dependencies create.
++// A caller sets it after parsing.
++// AheadCreates builds it from those plans: each Create target and Rename New side, and the paths and units they name.
++// path-missing reads a path the scope creates as present.
++// It is nil for a plan written ahead of nothing, and Plan.Reparse keeps it.
++//
+ // # Entry-line cap
+ //
+ // pattern-entry-line-cap fails a card whose fenced code block holds a PATTERN.md-style entry line:
+diff --git a/internal/planparser/overlay.go b/internal/planparser/overlay.go
+index 7da6d4068..d139de15a 100644
+--- a/internal/planparser/overlay.go
++++ b/internal/planparser/overlay.go
+@@ -82,7 +82,7 @@ func (p *Plan) RewriteRefs(subs map[string]string) error {
+ }
+ 
+ // Reparse parses the plan again from its source: the Overlay when the plan was parsed through one, and Dir on disk otherwise.
+-// The returned plan keeps the receiver's Part scope.
++// The returned plan keeps the receiver's Part and Ahead scopes.
+ func (p *Plan) Reparse() (*Plan, error) {
+ 	var reparsed *Plan
+ 	var err error
+@@ -95,6 +95,7 @@ func (p *Plan) Reparse() (*Plan, error) {
+ 		return nil, err
+ 	}
+ 	reparsed.Part = p.Part
++	reparsed.Ahead = p.Ahead
+ 	return reparsed, nil
+ }
+ 
+diff --git a/internal/planparser/plan.go b/internal/planparser/plan.go
+index 79496189f..1b5e26f68 100644
+--- a/internal/planparser/plan.go
++++ b/internal/planparser/plan.go
+@@ -107,6 +107,10 @@ type Plan struct {
+ 	// A caller sets it after parsing a part directory; the checks that read it do so only when it is non-nil.
+ 	Part *PartScope
+ 
++	// Ahead is what the plans of the run's unlanded dependencies create, for a plan written ahead of them; nil otherwise.
++	// A caller sets it after parsing, and the checks that read it count a ref it creates as present.
++	Ahead *AheadScope
++
+ 	// overlay is the in-memory plan source the plan was parsed through, nil for a plan ParsePlan or ParsePlanFrom built.
+ 	overlay *Overlay
+ }
+diff --git a/internal/planparser/validate.go b/internal/planparser/validate.go
+index 362f1c1c9..82087fdee 100644
+--- a/internal/planparser/validate.go
++++ b/internal/planparser/validate.go
+@@ -1255,7 +1255,8 @@ func renameTargetsUnion(plan *Plan) map[string]bool {
+ // checkPathMissing reports each path that a card names and that is missing on disk.
+ // Every card's Uses entries are checked, as are the refs of its Edit, Extends, Delete, Move and Prosa groups.
+ // The Old side of each pair in a Rename group is checked too; Create and Custom refs are not.
+-// A path is also satisfied by a Create target or Rename destination of any card, or by one the part scope lists.
++// A path is also satisfied by a Create target or Rename destination of any card.
++// So is a path the part scope lists or the ahead scope creates.
+ // A ref that resolves to no disk path is skipped.
+ func checkPathMissing(plan *Plan, worktreeRoot string) []ValidationError {
+ 	var findings []ValidationError
+@@ -1264,7 +1265,7 @@ func checkPathMissing(plan *Plan, worktreeRoot string) []ValidationError {
+ 	renames := renameTargetsUnion(plan)
+ 
+ 	satisfied := func(p string) bool {
+-		return pathExistsOnDisk(worktreeRoot, p) || creates[p] || renames[p] || (plan.Part != nil && slices.Contains(plan.Part.Paths, p))
++		return pathExistsOnDisk(worktreeRoot, p) || creates[p] || renames[p] || (plan.Part != nil && slices.Contains(plan.Part.Paths, p)) || plan.Ahead.CreatesPath(p)
+ 	}
+ 
+ 	checkRef := func(c Card, raw string) {
+diff --git a/internal/shuttleparity/seats.go b/internal/shuttleparity/seats.go
+index 682ad5327..15cd16783 100644
+--- a/internal/shuttleparity/seats.go
++++ b/internal/shuttleparity/seats.go
+@@ -378,7 +378,7 @@ func buildPlan(env SeatEnv) ([]seatengine.Table, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	table, err := loomengine.PlanTable(location, env.Dirs, env.StencilsDir, env.SpecsDir, cfg, env.Registry, gateTiersStandIn, false)
++	table, err := loomengine.PlanTable(location, env.Dirs, env.StencilsDir, env.SpecsDir, cfg, env.Registry, gateTiersStandIn, false, nil)
+ 	return []seatengine.Table{table}, err
+ }
+ 
