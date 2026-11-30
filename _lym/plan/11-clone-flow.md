@@ -1,33 +1,33 @@
 # Card 11 — clone-flow
 
 **Create:**
-- `plan:internal/fabriccore#FieldCloneArgs` -> `const FieldCloneArgs Field = "clone_args"`
-- `plan:internal/fabriccore#FieldCloneLayout` -> `const FieldCloneLayout Field = "clone_layout"`
-- `plan:internal/fabriccore#FieldCloneHub` -> `const FieldCloneHub Field = "clone_hub"`
-- `plan:internal/fabriccore#FieldCloneProbe` -> `const FieldCloneProbe Field = "clone_probe"`
-- `plan:internal/fabriccore#FieldCloneSubpath` -> `const FieldCloneSubpath Field = "clone_subpath"`
-- `plan:internal/fabriccore#FieldCloneCode` -> `const FieldCloneCode Field = "clone_code"`
-- `plan:internal/fabriccore#FieldCloneBoardRecords` -> `const FieldCloneBoardRecords Field = "clone_board_records"`
-- `plan:internal/fabriccore#FieldCloneAnchor` -> `const FieldCloneAnchor Field = "clone_anchor"`
-- `plan:internal/fabriccore#FieldClonePrime` -> `const FieldClonePrime Field = "clone_prime"`
-- `plan:internal/fabriccore#ActionHubReset` -> `const ActionHubReset ActionKind = "hub_reset"`
-- `plan:internal/fabriccore#ActionHubCreate` -> `const ActionHubCreate ActionKind = "hub_create"`
-- `plan:internal/fabriccore#ActionRepoClone` -> `const ActionRepoClone ActionKind = "repo_clone"`
-- `plan:internal/fabriccore#ActionRecordsStoreInit` -> `const ActionRecordsStoreInit ActionKind = "records_store_init"`
-- `plan:internal/fabriccore#ActionRecordsPrimary` -> `const ActionRecordsPrimary ActionKind = "records_primary"`
-- `plan:internal/fabriccore#ActionBoardWorktree` -> `const ActionBoardWorktree ActionKind = "board_worktree"`
-- `plan:internal/fabriccore#ActionScratchDir` -> `const ActionScratchDir ActionKind = "scratch_dir"`
-- `plan:internal/fabriccore#ActionBindingWrite` -> `const ActionBindingWrite ActionKind = "binding_write"`
-- `plan:internal/fabriccore#ActionShortnameWrite` -> `const ActionShortnameWrite ActionKind = "shortname_write"`
-- `plan:internal/fabriccore#ActionHubTeardown` -> `const ActionHubTeardown ActionKind = "hub_teardown"`
-- `plan:internal/fabriccore#CloneFacts` -> `type CloneFacts struct`
-- `plan:internal/fabriccore#CloneRule` -> `func CloneRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#CloneOutcome` -> `type CloneOutcome struct`
-- `plan:internal/fabriccore#CloneVerdict` -> `func CloneVerdict(snapshot Snapshot) CloneOutcome`
-- `plan:internal/fabricengine#cloneSteps` -> `type cloneSteps struct`
-- `plan:internal/fabricengine#runClone` -> `func runClone(cwd string, opts fabriclayout.CloneOptions) (fabriccore.Snapshot, *Mutations, error)`
-- `plan:internal/fabricengine#CloneSnapshotForTest` -> `func CloneSnapshotForTest(cwd string, opts fabriclayout.CloneOptions) (fabriccore.Snapshot, CloneResult, error)`
-- `plan:internal/fabriccore_test#TestCloneFlow` -> `func TestCloneFlow(t *testing.T)`
+- `internal/fabriccore#FieldCloneArgs`
+- `internal/fabriccore#FieldCloneLayout`
+- `internal/fabriccore#FieldCloneHub`
+- `internal/fabriccore#FieldCloneProbe`
+- `internal/fabriccore#FieldCloneSubpath`
+- `internal/fabriccore#FieldCloneCode`
+- `internal/fabriccore#FieldCloneBoardRecords`
+- `internal/fabriccore#FieldCloneAnchor`
+- `internal/fabriccore#FieldClonePrime`
+- `internal/fabriccore#ActionHubReset`
+- `internal/fabriccore#ActionHubCreate`
+- `internal/fabriccore#ActionRepoClone`
+- `internal/fabriccore#ActionRecordsStoreInit`
+- `internal/fabriccore#ActionRecordsPrimary`
+- `internal/fabriccore#ActionBoardWorktree`
+- `internal/fabriccore#ActionScratchDir`
+- `internal/fabriccore#ActionBindingWrite`
+- `internal/fabriccore#ActionShortnameWrite`
+- `internal/fabriccore#ActionHubTeardown`
+- `internal/fabriccore#CloneFacts`
+- `internal/fabriccore#CloneRule`
+- `internal/fabriccore#CloneOutcome`
+- `internal/fabriccore#CloneVerdict`
+- `internal/fabricengine#cloneSteps`
+- `internal/fabricengine#runClone`
+- `internal/fabricengine#CloneSnapshotForTest`
+- `internal/fabriccore_test#TestCloneFlow`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`

@@ -1,7 +1,7 @@
 # Card 12 — binary-seams-test
 
 **Create:**
-- `plan:cmd/lym#TestBinary_RunsFabricVerbsWithTheSeamsInstalled` -> `func TestBinary_RunsFabricVerbsWithTheSeamsInstalled(t *testing.T)`
+- `cmd/lym#TestBinary_RunsFabricVerbsWithTheSeamsInstalled`
 
 **Uses:**
 - `cmd/lym#TestInstallPauseGate_HoldsOnlyARunsOwnVerbs`
