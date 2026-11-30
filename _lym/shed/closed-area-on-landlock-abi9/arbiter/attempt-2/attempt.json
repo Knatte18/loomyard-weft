@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Discussion-Bouncer",
+    "history_length": 9,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-30T17:24:26.801336283+01:00",
+  "deadline": "2026-11-30T17:54:26.801336283+01:00",
+  "strand_guid": "f157f43ccd710640811ae3cbf611b953",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/closed-area-on-landlock-abi9/_lym/shed/closed-area-on-landlock-abi9/drive-reports/drive-envelope-20261130-172426-1cdd.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/closed-area-on-landlock-abi9/_lym/shed/closed-area-on-landlock-abi9/drive-reports/drive-report-20261130-172426-4321.md",
+  "snapshot": {
+    "head": "0ea9c2bf6506ee912304b0d5b64ef88d2f2a7425",
+    "branch": "closed-area-on-landlock-abi9",
+    "dirty": {}
+  }
+}

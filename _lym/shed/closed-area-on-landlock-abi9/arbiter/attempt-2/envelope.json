@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause circling at round 2, raised because design-wrong findings returned after the round-1 continue: F20 carries F1 (area-start-over-live-hub) and F22 carries F8 (host-side-input-write-grants). Neither returned finding is wrong. Each named a real gap the round-1 fix left: renamed-binary and unregistered reed-watchdog host processes, and other hubs' roots missing from the host-side inputs. So accept on the ground of a wrong finding is not open. The fix is converging. Round 1 held 19 findings (2 BLOCKING) and round 2 held 5 (2 BLOCKING, 1 MEDIUM, 2 LOW). The round-2 verification closed both BLOCKING entries (F20, F21), and the ledger now holds no open BLOCKING entry. The fixer addressed F22, F23 and F24 and the ordered Open-risks bullet replacement, and the record shows each of them: D2 line 65, D3 lines 99 and 127, D6 lines 272-273, and the Constraints at lines 602-613. These fixes still need a review round, though. F22 is still open in the ledger, and the F23 fix changed D6's design: the attach now refuses unless legacy_tiocsti reads 0. Round 2 is below the hard cap, and the continue verb accepted it. So the segment continues to round 3, whose focus file already covers these points. No decision was recorded, since the board entry and the record settle nothing beyond what the fixer already wrote.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue closed-area-on-landlock-abi9"
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/closed-area-on-landlock-abi9/_lym/shed/closed-area-on-landlock-abi9/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/closed-area-on-landlock-abi9/_lym/shed/closed-area-on-landlock-abi9/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step closed-area-on-landlock-abi9 --until-stop --arbiter-attempt 2"
+}
