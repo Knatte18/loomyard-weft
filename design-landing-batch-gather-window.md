@@ -1,6 +1,6 @@
 # Finalize waits briefly to gather a landing batch
 
-`landing-batch-gather-window` · Task · enhancement, landing, gate · starting · Seed-IDE
+`landing-batch-gather-window` · Task · enhancement, landing, gate · running · Darn-Write
 
 ## Seen
 
