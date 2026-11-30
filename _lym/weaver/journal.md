@@ -64,3 +64,16 @@ Reads:
 - `internal/boardcli/cli.go`: Command, with the serve and open verbs and the PersistentPreRunE that fills location and config
 - `internal/boardcli/open.go`: refuseRunAgent, openDeps, runOpen and spawnServer
 - `internal/ideengine/spawn_clean_integration_test.go`: readTasks and assertWorktreeTasks
+
+## Batch 08-workspace-content-seam, attempt 1
+
+Cards 8 and 9 are committed; the batch gate (tier0) passed, and tier1 of internal/fabricengine and internal/ideengine
+was also run through the gate and passed. cmd/lym's whole package was not run beyond what card 9's gate covers.
+vscode.BuildWorkspace now takes a members map. When the spliced settings end in a line comment, it writes the first
+member's comma on a new line, so the comment does not swallow it.
+Gate calls leave comment-lint fixes made by a cold fixer in the tree.
+
+Reads:
+- `internal/fabricengine/hubworkspace.go`: WorkspaceContent, InstallWorkspaceContent, workspaceMembers and regenerateHubWorkspace (build all files, then write)
+- `internal/ideengine/workspacecontent.go`: the installed hook writing the beam start task
+- `internal/vscode/config.go` lines 170-260: task labels, WorkspaceTasks and writeWorktreeTasks

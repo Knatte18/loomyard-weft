@@ -200,7 +200,7 @@
         "09-beam-start-workspace-task"
       ],
       "profile": "dag",
-      "estimate": 189696,
+      "estimate": 189708,
       "breakdown": {
         "weights": {
           "orientation": 25000,
@@ -216,7 +216,7 @@
         },
         "position": 4,
         "startup": 26200,
-        "read_union": 78320,
+        "read_union": 78332,
         "cards": [
           {
             "card": 8,
@@ -235,7 +235,7 @@
             "card": 9,
             "card_text": 576,
             "reads": {
-              "file:docs/overview.md": 25488,
+              "file:docs/overview.md": 25500,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
               "package:internal/ideengine": 2000,
@@ -346,6 +346,37 @@
       "cardShas": [
         "6dc40984563ed4cfdf7b3d480048d977c1d7a59c"
       ]
+    },
+    "8": {
+      "slug": "workspace-content-seam",
+      "cards": [
+        "08-workspace-content-seam",
+        "09-beam-start-workspace-task"
+      ],
+      "cardHashes": {
+        "08-workspace-content-seam": "549c51698866b1778cfa47003e12c6aa9cffc9ad424ea272354e72bcf89b3de8",
+        "09-beam-start-workspace-task": "076aa1ed6e8d6d4ecb1ce3b3cbe92533c669bce7939b1a3f22ac70a721f850a2"
+      },
+      "startSha": "6dc40984563ed4cfdf7b3d480048d977c1d7a59c",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T07:42:44Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-workspace-content-seam",
+        "status": "done",
+        "head_sha": "e86daae3bb6b8c02ec44298d29c05f3417479c00",
+        "deviations": [
+          "internal/fabricengine/hubworkspace.go",
+          "internal/fabricengine/hubworkspace_integration_test.go",
+          "internal/ideengine/spawn_hub_integration_test.go",
+          "internal/ideengine/workspacecontent_test.go",
+          "internal/vscode/config.go"
+        ]
+      },
+      "cardShas": [
+        "e86daae3bb6b8c02ec44298d29c05f3417479c00"
+      ]
     }
   },
   "attempts": [
@@ -378,12 +409,23 @@
       "strandName": "ly:weaver-bench-tuned:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T07:21:14Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-tuned/_lym/weaver/reports/08-workspace-content-seam-a1.yaml",
+      "strandGuid": "e377b00e7c48948aa6ddded8bb39868e",
+      "strandName": "ly:weaver-bench-tuned:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T07:42:44Z"
     }
   ],
   "batchEnds": {
     "1": "8aa73fa092104566ce8bd52c7901d55116161513",
     "4": "16d5b1d330c78113ac907deb8eaf6d02385926a9",
-    "6": "6dc40984563ed4cfdf7b3d480048d977c1d7a59c"
+    "6": "6dc40984563ed4cfdf7b3d480048d977c1d7a59c",
+    "8": "e86daae3bb6b8c02ec44298d29c05f3417479c00"
   },
-  "lastEnd": "6dc40984563ed4cfdf7b3d480048d977c1d7a59c"
+  "lastEnd": "e86daae3bb6b8c02ec44298d29c05f3417479c00"
 }

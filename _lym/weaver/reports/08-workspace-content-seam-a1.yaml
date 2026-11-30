@@ -1,0 +1,16 @@
+status: OK
+head_sha: e86daae3bb6b8c02ec44298d29c05f3417479c00
+journal: |
+  Cards 8 and 9 are committed; the batch gate (tier0) passed, and tier1 of internal/fabricengine and internal/ideengine
+  was also run through the gate and passed. cmd/lym's whole package was not run beyond what card 9's gate covers.
+  vscode.BuildWorkspace now takes a members map. When the spliced settings end in a line comment, it writes the first
+  member's comma on a new line, so the comment does not swallow it.
+  Gate calls leave comment-lint fixes made by a cold fixer in the tree.
+reads:
+  - path: internal/fabricengine/hubworkspace.go
+    holds: WorkspaceContent, InstallWorkspaceContent, workspaceMembers and regenerateHubWorkspace (build all files, then write)
+  - path: internal/ideengine/workspacecontent.go
+    holds: the installed hook writing the beam start task
+  - path: internal/vscode/config.go
+    lines: 170-260
+    holds: task labels, WorkspaceTasks and writeWorktreeTasks
