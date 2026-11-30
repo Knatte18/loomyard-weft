@@ -1,6 +1,20 @@
-# Batch recorded done leaves no record of a batch gate that exited 1 on an unrelated failure
+# Webster batches: estimates that match peak context, and a record of a batch gate red on an unrelated failure
 
-`batch-report-unrelated-gate-fail` · Note · enhancement, webster, report
+`webster-batch-budget-gate-record` · Task · bug, enhancement, weaver, webster, report · draft
+
+# Part 1: batch estimates under the budget, peaks above it
+
+## Seen
+
+`docs/research/weaver-tuning-bench.md` (`83db39c3c`): three of the bench run's four batches peaked above the profile's 200k context budget,
+although every batch's estimate was under it.
+
+## Idea
+
+Find what the batch estimate leaves out, such as the master's carried context, the files the implementer reads or the gate output it takes in,
+and calibrate the estimate against the bench's measured peaks.
+
+# Part 2: a batch gate red on an unrelated failure leaves no record
 
 Imported from [issue #314](https://github.com/Knatte18/loomyard/issues/314).
 

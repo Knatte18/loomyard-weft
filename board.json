@@ -1266,10 +1266,10 @@
     },
     {
       "id": 1933,
-      "handle": "B1",
+      "handle": "T10",
       "slug": "waiting-on-nothing-cause",
       "title": "Trace why a running run shows waiting on nothing while nothing happens",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "loom",
@@ -1280,27 +1280,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe operator saw runs, such as T11 at Finalize on 2026-11-30, show \"waiting on nothing\" while nothing visibly happened, and often.\n`checklist-waiting-on-nothing` (`cb55e0aa3`) reworded the fallback lines of `checklistWaitLine` in `internal/loomcli/checklist.go`,\nbut its landing says the cause of the observed case was not traced and the case is not shown fixed.\nIts record asked for the line to show what `lym loom status` shows under `waiting`.\n\n## Idea\n\nTrace which state leaves `waitNote` empty for a running run that is waiting, such as a Finalize waiting on the parent lock or a gate slot,\nand make the checklist line name that wait, from the same source `lym loom status` reads.\n",
+      "status": "draft",
       "created": "2026-11-30T08:15:04Z",
       "revised": "2026-11-30T08:15:04Z"
-    },
-    {
-      "id": 1934,
-      "handle": "B3",
-      "slug": "weaver-batch-budget-overrun",
-      "title": "Weaver batches peak above the context budget their estimates stay under",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "weaver",
-        "webster"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`docs/research/weaver-tuning-bench.md` (`83db39c3c`): three of the bench run's four batches peaked above the profile's 200k context budget,\nalthough every batch's estimate was under it.\n\n## Idea\n\nFind what the batch estimate leaves out, such as the master's carried context, the files the implementer reads or the gate output it takes in,\nand calibrate the estimate against the bench's measured peaks.\n",
-      "created": "2026-11-30T08:15:05Z",
-      "revised": "2026-11-30T08:15:05Z"
     },
     {
       "id": 1935,
@@ -1339,27 +1321,6 @@
       "body": "## Seen\n\nCode-Review finding F2 of `kde-desktop-placement`, round 1:\nonly windows of this hub's places entries count, and `apply.js` unmanages every window on the target desktop before it tiles its zones.\nSo a placement or regrid by one hub untiles another hub's lym windows on a shared desktop.\nThe run built the per-hub reading; the cross-hub case was left for a new task.\n\n## Idea\n\nCount every hub's lym windows on this machine as lym's own:\n`hubWindowsOn` in `planner.go` and `hubWindowIDs` in `retile.go` also match the entries of the other hubs' places files,\nread through the machine's hub registry.\nNo such reader exists in `kwinplace` today, and which registry call lists the hubs' Bolt dirs is unverified.\n",
       "created": "2026-11-30T08:27:22Z",
       "revised": "2026-11-30T08:27:23Z"
-    },
-    {
-      "id": 1938,
-      "handle": "E1",
-      "slug": "batch-report-unrelated-gate-fail",
-      "title": "Batch recorded done leaves no record of a batch gate that exited 1 on an unrelated failure",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "webster",
-        "report"
-      ],
-      "issues": [
-        314
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #314](https://github.com/Knatte18/loomyard/issues/314).\n\n## What happened\n\nA webster batch fork ran its batch gate once, got exit 1 on a tier0 failure it judged unrelated to its cards, and did not rerun it.\nThe batch report read `status: OK` and the batch was recorded `done`.\nThe run summary says all execution batches recorded `done` and carries nothing about the red gate; the fact survived only in the Webster master's friction note.\n\n## Why it is abnormal\n\nThe batch prompt allows `OK` when a batch gate step fails only on failures the cards did not cause, and leaves them to the `webster` gate.\nThe recorded outcome then cannot be told apart from a batch whose gate passed.\nA misjudged or intermittent failure that the `webster` gate does not reproduce leaves no trace in the run's records.\n\n## What to do\n\nHave the batch report carry the batch gate's result, naming each failure judged unrelated, and show it in the batch digest and run summary.\n\nProvenance: task slug `fabric-core-merge-landing`, note `webster-master.md`.\n",
-      "created": "2026-11-30T08:30:11Z",
-      "revised": "2026-11-30T08:30:11Z"
     },
     {
       "id": 1939,
@@ -1427,6 +1388,32 @@
       "status": "draft",
       "created": "2026-11-30T08:30:06Z",
       "revised": "2026-11-30T08:31:01Z",
+      "profile": "solid"
+    },
+    {
+      "id": 1942,
+      "handle": "T8",
+      "slug": "webster-batch-budget-gate-record",
+      "title": "Webster batches: estimates that match peak context, and a record of a batch gate red on an unrelated failure",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "enhancement",
+        "weaver",
+        "webster",
+        "report"
+      ],
+      "issues": [
+        314
+      ],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "# Part 1: batch estimates under the budget, peaks above it\n\n## Seen\n\n`docs/research/weaver-tuning-bench.md` (`83db39c3c`): three of the bench run's four batches peaked above the profile's 200k context budget,\nalthough every batch's estimate was under it.\n\n## Idea\n\nFind what the batch estimate leaves out, such as the master's carried context, the files the implementer reads or the gate output it takes in,\nand calibrate the estimate against the bench's measured peaks.\n\n# Part 2: a batch gate red on an unrelated failure leaves no record\n\nImported from [issue #314](https://github.com/Knatte18/loomyard/issues/314).\n\n## What happened\n\nA webster batch fork ran its batch gate once, got exit 1 on a tier0 failure it judged unrelated to its cards, and did not rerun it.\nThe batch report read `status: OK` and the batch was recorded `done`.\nThe run summary says all execution batches recorded `done` and carries nothing about the red gate; the fact survived only in the Webster master's friction note.\n\n## Why it is abnormal\n\nThe batch prompt allows `OK` when a batch gate step fails only on failures the cards did not cause, and leaves them to the `webster` gate.\nThe recorded outcome then cannot be told apart from a batch whose gate passed.\nA misjudged or intermittent failure that the `webster` gate does not reproduce leaves no trace in the run's records.\n\n## What to do\n\nHave the batch report carry the batch gate's result, naming each failure judged unrelated, and show it in the batch digest and run summary.\n\nProvenance: task slug `fabric-core-merge-landing`, note `webster-master.md`.\n",
+      "status": "draft",
+      "created": "2026-11-30T08:15:05Z",
+      "revised": "2026-11-30T08:31:14Z",
       "profile": "solid"
     }
   ],
