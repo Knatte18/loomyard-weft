@@ -1,6 +1,6 @@
 # Stale text left in the overview, lym help and Publish comments
 
-`stale-overview-help-leftovers` · Task · enhancement, docs · starting · Worktree-Create
+`stale-overview-help-leftovers` · Task · enhancement, docs · starting · Seed-Child
 
 Seen while updating the opening of `docs/overview.md` and the `lym loom --help` text, and left as they are:
 
