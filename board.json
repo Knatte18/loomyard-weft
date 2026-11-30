@@ -1370,12 +1370,14 @@
         "batten"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "dobby-parked-runs"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`battencli.HubSlots` counts a parked run against `beam.hub_max_runs`, so a run waiting on a dependency blocks a start across the hub.\nThe dobby's resume of a parked run (`resumeParkedRuns`) checks `beam.max_runs` but not the hub cap.\n`dobby-parked-runs` left both as they were (its Code-Review round 1, finding F5); the orch added the rule to its entry after its Discussion, so its decision record lacks it.\n\n## Idea\n\nA parked run holds no slot under `beam.hub_max_runs`, as it holds none under `beam.max_runs`.\nA resume of a parked run takes a slot under both caps, and waits when either is full.\n",
       "created": "2026-11-30T16:58:16Z",
-      "revised": "2026-11-30T16:58:16Z"
+      "revised": "2026-11-30T16:58:17Z"
     },
     {
       "id": 1976,
@@ -1389,12 +1391,14 @@
         "tender"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "dobby-parked-runs"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nA parked run with a pause intent reads Paused above Parked.\nThe dobby's resume pass skips it, and `lym tender resume` refuses it as parked, so its way forward names a wait for a dobby that will not resume it.\n`dobby-parked-runs` left this as it was (its Code-Review round 1, finding F5).\n\n## Idea\n\n`lym tender resume` on a paused parked run lifts the pause and leaves the run parked, so the dobby's resume pass takes it when its dependencies land.\n",
       "created": "2026-11-30T16:58:16Z",
-      "revised": "2026-11-30T16:58:16Z"
+      "revised": "2026-11-30T16:58:18Z"
     }
   ],
   "prime_owner": "neve",
