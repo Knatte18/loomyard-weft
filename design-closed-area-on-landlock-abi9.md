@@ -1,6 +1,8 @@
 # Rewrite the closed area records for Landlock ABI 9
 
-`closed-area-on-landlock-abi9` · Task · enhancement, docs · running · Discussion-Bouncer
+`closed-area-on-landlock-abi9` · Note · sketch, docs
+
+Decision record: [Sketch](decision-closed-area-on-landlock-abi9.md)
 
 ## Operator decision (2026-11-30)
 
