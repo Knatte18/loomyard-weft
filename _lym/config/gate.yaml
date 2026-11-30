@@ -10,6 +10,7 @@ tiers:
         counter: go-json
         parallel: 4
         timeout_min: 10
+        test_cache: true
     tier1:
         about: integration tests with build and vet first
         command: go vet {targets} && go test -json {test_targets} {args}
