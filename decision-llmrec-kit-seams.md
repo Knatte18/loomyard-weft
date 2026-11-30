@@ -298,6 +298,12 @@ Decision: In the Constraints' secret sentence, the recorder matches each string 
 
 Rationale: Settles Discussion round-2 finding F5 (carries F4): a whole-file raw match misses a token quoted inside a JSON transcript line or payload.
 
+### Added after Discussion (parent, 2026-11-30): Hook replay runs every declared command of an event, with no matcher filter
+
+Decision: Card 5's ReplayHookCommands runs every command the run's settings.json declares for an event, save creel's separate entries, as D2 states. Drop the tool-matcher filter and its Read-payload row.
+
+Rationale: F6 of Plan-Review round 1: the matcher filter rests on an unresearched claim about how Claude Code reads matchers and goes beyond D2; dropping it keeps the plan on the record.
+
 ## Constraints
 
 - `PATTERN-test-stand-ins`: what a replay answers is recorded from a real session, never written by hand;
