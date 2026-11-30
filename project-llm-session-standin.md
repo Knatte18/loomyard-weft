@@ -1,6 +1,6 @@
 # P1 A recorded LLM-session stand-in, llmrec, and the landing queue's session rows on it
 
-Rendered 2026-11-30 07:11 UTC; every age below is as of then.
+Rendered 2026-11-30 07:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`llm-session-standin`](design-llm-session-standin.md) · Age 17h · Owner `neve`
