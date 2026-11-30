@@ -34,7 +34,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over** | [`arbiter-render-first`](design-arbiter-render-first.md)<br>[Sketch](decision-arbiter-render-first.md) | darn · light | Code-Bouncer | neve | 20m<br>20m | arbiter, shed |
+| T2 | **Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over** | [`arbiter-render-first`](design-arbiter-render-first.md)<br>[Sketch](decision-arbiter-render-first.md) | darn · light | Code-Burler-Review | neve | 20m<br>20m | arbiter, shed |
 
 ### Layer B (1)
 
