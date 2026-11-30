@@ -1,47 +1,40 @@
-# githubclient: pin held-call deadlines without a race against load
+# githubclient: remove the load race from the held-deadline test
 
-`TestAuthRT_HeldCallGetsItsFullDeadlineAfterRelease` failed once in a full verify run and passed on rerun.
-Its last subtest reported `context deadline exceeded, hits = 0`: the request never reached the test server.
+`TestAuthRT_HeldCallGetsItsFullDeadlineAfterRelease` failed once with `context deadline exceeded` and `hits = 0`,
+then passed on rerun.
+The fault was in the test: a held request had a 50 ms caller deadline and client timeout
+in which to reach a loopback server after the pause lifted, and a loaded machine could spend that before it got there.
+Only the test file changes; the transport's production code is the same.
 
-## Cause
+The test now checks the deadline each request goes out under, instead of inferring it from which short timeout fires:
 
-Each subtest that held a request at the pause gate gave it 50 ms after the release to reach a loopback `httptest` server.
-That window was both the caller's deadline, moved later by the hold, and the transport's client timeout, which runs from the release.
-On a machine busy with a parallel verify run, dialing and scheduling took longer than that, so the request expired before it was sent.
-The transport itself behaves as documented, so production code does not change.
-
-## What changes
-
-The test now checks the deadline each request goes out under, not whether the request beats that deadline.
-
-- A recording inner transport reads the deadline from the context of each request it receives,
-  then passes the request on to the real loopback server.
-- The pause gate's `Now` clock seam reports every hold as exactly one minute, and the client timeout is one hour.
-  A held request then has a minute after the release to reach the server, and the expected deadline is an exact value.
-- The hold seam waits for the caller's context to end before it releases, so "the deadline passed during the hold" is a fact the test sets up, not one it relies on timing for.
-- No real `time.Sleep` remains in the test.
-
-Subtests after the change:
-
-| Subtest | Asserts |
-|---|---|
-| a call whose deadline passed during the hold goes out with it moved by the hold | success, one hit, sent deadline = caller deadline + one minute |
-| a held call's client timeout runs from the release | success, sent deadline no earlier than release + one hour |
-| an unheld call keeps its deadline | success, no hold, sent deadline = caller deadline |
-| a call admitted before the pause is neither held nor extended | success, no hold, sent deadline = caller deadline |
-| cancelled during the hold sends nothing | `context.Canceled`, no hit |
-| cancelled after release ends the call | `context.Canceled` |
+- A recording inner transport captures the request's deadline, and the subtests that check a deadline assert on it.
+  The `testing/synctest` subtest below checks when the call ends instead.
+- The pause gate's `Now` seam reports a hold as one minute, and the client timeout is one hour,
+  so a held request has a minute after the release to reach the server.
+- The test no longer sleeps in real time.
 
 ## Design decisions
 
-- The old subtest "cancelled after its own deadline passed during the hold waits for the moved deadline" is folded into the first row.
-  Once a context's deadline has passed, a later cancel leaves its error as `DeadlineExceeded`.
-  So the old subtest pinned the same rule as the first row: a request whose caller deadline passed during the hold still goes out.
-  The first row checks the moved deadline as an exact value, so the test no longer waits it out.
-- "Client timeout runs from the release" is now its own row.
-  The old first subtest checked it only implicitly, through a 50 ms timeout shorter than the hold.
-- A test that fails before the fix and passes after it cannot be written:
-  the defect was the old test's 50 ms window racing machine load, and production code did not change.
+- The rule that a caller deadline passing during the hold does not cancel the held call has its own subtest,
+  "a held call whose caller deadline passed during the hold is ended only by the moved deadline".
+  It runs under `testing/synctest` and reaches no server.
+  It requires the call to end with `context.DeadlineExceeded` exactly at the moved deadline,
+  so a cancellation set off by the passed deadline runs first and fails it.
+- That subtest replaces "cancelled after its own deadline passed during the hold waits for the moved deadline",
+  which needed a window short enough to wait out in real time.
+- The client timeout running from the release is now a subtest of its own, bounded from both sides:
+  no earlier than the release plus the timeout, and no later than the call's return plus the timeout.
+- The unheld call and the call admitted before the pause now succeed and must go out under exactly the caller's deadline,
+  where they used to wait for a deadline error.
+
+## To check by hand
+
+- In `internal/githubclient/githubclient_test.go`, the rule that a caller deadline passing does not cancel a held call
+  must not rest on a race alone.
+  The `testing/synctest` subtest above is meant to settle this;
+  check it against the `context.AfterFunc` filter in `requestContext` in `internal/githubclient/transport.go`.
+- No test fails deterministically on the old code, since the failure depended on machine load.
 
 ## Merge danger
 
