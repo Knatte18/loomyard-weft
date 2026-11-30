@@ -513,6 +513,28 @@
         "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-farm-core-connect/36d8db4c-4429-4f08-b4b7-dac9efa6ff34/subagents/agent-afab985efc6d5045e.jsonl"
       ]
     },
+    "15": {
+      "slug": "gate-farm-listen",
+      "cards": [
+        "15-gate-farm-listen",
+        "16-gate-farm-pair",
+        "17-pattern-cli-cobra",
+        "18-septim-trial-note"
+      ],
+      "cardHashes": {
+        "15-gate-farm-listen": "38cc47c051d7d8e6944ed797e565ed7746ee4ed7cd086e75a358a439d1c01c53",
+        "16-gate-farm-pair": "11c9a1bc66fd44f1f981aa6b50c3be83b70a47085c5294b381fadee32b33ddda",
+        "17-pattern-cli-cobra": "649e42f19560bf5a558e018175ddaf5cabbbb736e1a1552184b73f3b42c81140",
+        "18-septim-trial-note": "ae309d75165614ca5b93a5c12f87659d59ae725230103e3df752d2a7e74261de"
+      },
+      "startSha": "305a525e733d6434b9025792ec71f940ca4fea23",
+      "kind": "fork",
+      "spawnedAt": "2026-11-30T10:02:07Z",
+      "sessionId": "36d8db4c-4429-4f08-b4b7-dac9efa6ff34",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
+    },
     "5": {
       "slug": "gaterun-guards",
       "cards": [
@@ -597,7 +619,7 @@
       ]
     }
   },
-  "currentBatch": 0,
+  "currentBatch": 15,
   "masterStrand": "f035dc5ea590bd00b44af3ea39575468",
   "masterSessionId": "36d8db4c-4429-4f08-b4b7-dac9efa6ff34",
   "masterEngine": "claude",
