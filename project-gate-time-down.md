@@ -3,7 +3,7 @@
 Rendered 2026-11-30 18:10 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-time-down`](design-gate-time-down.md) · Age 53m · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 54m · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Give tier0 its test result cache back**<br>• Each tier gets its own go test arguments and tier0 drops -count=1, so unchanged packages stop relinking and rerunning | [`tier-result-cache-back`](design-tier-result-cache-back.md) | darn · solid | T2 |  | 54m<br>15m | gate, testkit |
+| T6 | **Give tier0 its test result cache back**<br>• Each tier gets its own go test arguments and tier0 drops -count=1, so unchanged packages stop relinking and rerunning | [`tier-result-cache-back`](design-tier-result-cache-back.md) | darn · solid | T2 |  | 55m<br>15m | gate, testkit |
 
 ## Layer B (2)
 
