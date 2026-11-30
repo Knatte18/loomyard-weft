@@ -1,37 +1,37 @@
 # Card 6 — replay-classification
 
 **Create:**
-- `plan:internal/fabriccore#IsSeedCommit` -> `func IsSeedCommit(message string, paths []string) bool`
-- `plan:internal/fabriccore#EndedRunSlug` -> `func EndedRunSlug(paths []string, runDirs map[string]string) (string, bool)`
-- `plan:internal/fabriccore#RunsAllEnded` -> `func RunsAllEnded(runs []string, ended map[string]string) bool`
-- `plan:internal/fabriccore#ClaimedAsideSlug` -> `func ClaimedAsideSlug(ledgerName, replayerName, entry string) string`
-- `plan:internal/fabriccore#ReplayCommit` -> `type ReplayCommit struct`
-- `plan:internal/fabriccore#ReplayFacts` -> `type ReplayFacts struct`
-- `plan:internal/fabriccore#ReplayResult` -> `type ReplayResult struct`
-- `plan:internal/fabriccore#FieldReplayAhead` -> `const FieldReplayAhead Field = "replay_ahead"`
-- `plan:internal/fabriccore#FieldFinalizePair` -> `const FieldFinalizePair Field = "finalize_pair"`
-- `plan:internal/fabriccore#FieldFinalizeParent` -> `const FieldFinalizeParent Field = "finalize_parent"`
-- `plan:internal/fabriccore#FieldFinalizePrime` -> `const FieldFinalizePrime Field = "finalize_prime"`
-- `plan:internal/fabriccore#FieldReplayCommits` -> `const FieldReplayCommits Field = "replay_commits"`
-- `plan:internal/fabriccore#FieldReplayBaseline` -> `const FieldReplayBaseline Field = "replay_baseline"`
-- `plan:internal/fabriccore#FieldReplayEnd` -> `const FieldReplayEnd Field = "replay_end"`
-- `plan:internal/fabriccore#ActionSetAsideTag` -> `const ActionSetAsideTag ActionKind = "set_aside_tag"`
-- `plan:internal/fabriccore#ActionReplayPick` -> `const ActionReplayPick ActionKind = "replay_pick"`
-- `plan:internal/fabriccore#ActionByEntryApply` -> `const ActionByEntryApply ActionKind = "by_entry_apply"`
-- `plan:internal/fabriccore#ActionByEntryCommit` -> `const ActionByEntryCommit ActionKind = "by_entry_commit"`
-- `plan:internal/fabriccore#ActionReplayRestore` -> `const ActionReplayRestore ActionKind = "replay_restore"`
-- `plan:internal/fabriccore#OutcomeReplayDirty` -> `const OutcomeReplayDirty OutcomeClass = "replay_dirty"`
-- `plan:internal/fabriccore#ReplayRule` -> `func ReplayRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#ReplayVerdict` -> `func ReplayVerdict(snapshot Snapshot) ReplayResult`
-- `plan:internal/fabriccore_test#TestReplayClassification` -> `func TestReplayClassification(t *testing.T)`
-- `plan:internal/fabriccore_test#TestReplayFlow` -> `func TestReplayFlow(t *testing.T)`
-- `plan:internal/fabricengine#runReplay` -> `func runReplay(rec *Mutations, l *lymcwd.Location, dir, upstream string, ended EndedSet, store fabriccore.Store) (fabriccore.Snapshot, ReplayOutcome, error)`
-- `plan:internal/fabricengine#ReplaySnapshotForTest` -> `func ReplaySnapshotForTest(l *lymcwd.Location, dir, upstream string, ended EndedSet, store fabriccore.Store) (fabriccore.Snapshot, ReplayOutcome, error)`
-- `plan:internal/fabricengine#RunDirForTest` -> `func RunDirForTest(l *lymcwd.Location, slug string) string`
-- `plan:internal/fabricengine_test#fakeRunLedger` -> `type fakeRunLedger struct`
-- `plan:internal/fabricengine#TreeStatusRelForTest` -> `func TreeStatusRelForTest(runID string) (string, error)`
-- `plan:internal/boardengine_test#TestBoltReplayByEntry` -> `func TestBoltReplayByEntry(t *testing.T)`
-- `plan:internal/heddleengine_test#TestBoltReplayOfHeddleEntries` -> `func TestBoltReplayOfHeddleEntries(t *testing.T)`
+- `internal/fabriccore#IsSeedCommit`
+- `internal/fabriccore#EndedRunSlug`
+- `internal/fabriccore#RunsAllEnded`
+- `internal/fabriccore#ClaimedAsideSlug`
+- `internal/fabriccore#ReplayCommit`
+- `internal/fabriccore#ReplayFacts`
+- `internal/fabriccore#ReplayResult`
+- `internal/fabriccore#FieldReplayAhead`
+- `internal/fabriccore#FieldFinalizePair`
+- `internal/fabriccore#FieldFinalizeParent`
+- `internal/fabriccore#FieldFinalizePrime`
+- `internal/fabriccore#FieldReplayCommits`
+- `internal/fabriccore#FieldReplayBaseline`
+- `internal/fabriccore#FieldReplayEnd`
+- `internal/fabriccore#ActionSetAsideTag`
+- `internal/fabriccore#ActionReplayPick`
+- `internal/fabriccore#ActionByEntryApply`
+- `internal/fabriccore#ActionByEntryCommit`
+- `internal/fabriccore#ActionReplayRestore`
+- `internal/fabriccore#OutcomeReplayDirty`
+- `internal/fabriccore#ReplayRule`
+- `internal/fabriccore#ReplayVerdict`
+- `internal/fabriccore_test#TestReplayClassification`
+- `internal/fabriccore_test#TestReplayFlow`
+- `internal/fabricengine#runReplay`
+- `internal/fabricengine#ReplaySnapshotForTest`
+- `internal/fabricengine#RunDirForTest`
+- `internal/fabricengine_test#fakeRunLedger`
+- `internal/fabricengine#TreeStatusRelForTest`
+- `internal/boardengine_test#TestBoltReplayByEntry`
+- `internal/heddleengine_test#TestBoltReplayOfHeddleEntries`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`

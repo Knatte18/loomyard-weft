@@ -46,7 +46,7 @@
 - `internal/fabricengine_test#TestBolt_PushRecorded_DropsSeedCommitsOnRebaseConflict`
 - `internal/fabricengine_test#TestPullHub_MovesEverySideOriginMovedThenReportsUpToDate`
 - `internal/fabricengine_test#TestWorktreeSeam_Events`
-- `plan:internal/boardengine_test#TestBoltReplayByEntry`
+- `internal/boardengine_test#TestBoltReplayByEntry`
 
 **Delete:**
 - `internal/fabricengine#Bolt.pullFetched`
