@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,40 @@
       "output": "",
       "at": "2026-11-30T09:06:12Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/burler-fixer-stencil-fixes/_lym/landing/summary.md",
+      "at": "2026-11-30T09:14:14Z",
+      "started_at": "2026-11-30T09:06:12Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T09:07:48.550084004Z",
+          "end": "2026-11-30T09:07:48.566743916Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T09:07:48.676970545Z",
+          "end": "2026-11-30T09:11:19.938032431Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-11-30T09:11:19.987749268Z",
+          "end": "2026-11-30T09:11:20.03969475Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "held",
+          "start": "2026-11-30T09:11:20.206583289Z",
+          "end": "2026-11-30T09:12:41.221305811Z"
+        }
+      ]
     }
   ],
   "product": {
