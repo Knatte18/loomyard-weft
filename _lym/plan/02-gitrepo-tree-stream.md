@@ -1,9 +1,9 @@
 # Card 2 — gitrepo-tree-stream
 
 **Create:**
-- `plan:internal/gitrepo#Repo.WriteWorktreeTar` -> `func (r *Repo) WriteWorktreeTar(w io.Writer) error`
-- `plan:internal/gitrepo#Repo.ExcludePatterns` -> `func (r *Repo) ExcludePatterns() (info, global []string, err error)`
-- `plan:internal/gitrepo#Repo.InitEmpty` -> `func (r *Repo) InitEmpty(excludes []string) error`
+- `internal/gitrepo#Repo.WriteWorktreeTar`
+- `internal/gitrepo#Repo.ExcludePatterns`
+- `internal/gitrepo#Repo.InitEmpty`
 - `internal/gitrepo/treestream_integration_test.go`
 
 **Edit:**

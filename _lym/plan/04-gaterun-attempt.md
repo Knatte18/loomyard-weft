@@ -1,9 +1,9 @@
 # Card 4 — gaterun-attempt
 
 **Create:**
-- `plan:internal/gaterun#Attempt` -> `type Attempt struct`
-- `plan:internal/gaterun#AttemptResult` -> `type AttemptResult struct`
-- `plan:internal/gaterun#RunAttempt` -> `func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptResult`
+- `internal/gaterun#Attempt`
+- `internal/gaterun#AttemptResult`
+- `internal/gaterun#RunAttempt`
 - `internal/gaterun/attempt_integration_test.go`
 
 **Edit:**

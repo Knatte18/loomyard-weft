@@ -1,13 +1,13 @@
 {
   "runGuid": "f1a806d193493969ed5c6c9d8b03e0cf",
   "planRecordsCommit": "d450d40fbe492eba7dda15b1eb13a092befc71e3",
-  "planFingerprint": "8c82f1a1fef2d86627ff8f0863be30184c984c628b8e36f5fe9439c67b56cdd2",
+  "planFingerprint": "257f308342223478e38e40285d5ef1ce8224b4c5bd6d4e8eada808d71ceb520a",
   "planFileHashes": {
     "00-overview.md": "f9c6cb1e647efb24d5db9103eaabdbc1bd5b2aca6302de029ea7632896077d2c",
     "01-farmwire-run-protocol.md": "129b7fb5417fc1478dcc936f248fb9eab1f0ec3cf91010718d9c486b577ec247",
-    "02-gitrepo-tree-stream.md": "d1bbcb32cf982718223f369f12238e8632cb2bef90c77ac79fbf38a669e7ea2a",
-    "03-buildvcs-stamp.md": "1a223fafc458218286d7014ab917ccdd575bab1f31619db9d0e8dd132b7d4055",
-    "04-gaterun-attempt.md": "9d4e3101983449d28f3c1c527f2f691d0653bee5dc3cf08ae9b934fb723c49c6",
+    "02-gitrepo-tree-stream.md": "7d1d8cf62794802fca7f32c7101296b9b0f6d7f4159f89dd492d25f4d2a6c586",
+    "03-buildvcs-stamp.md": "605a7a9e5651c16b6664435dfbfb8d74f411728dab768dda8761d7c2042bc654",
+    "04-gaterun-attempt.md": "dc2acac05a8d9692b477e0b3327284df1944e0db3d99b22a82cb12530c5fe2b7",
     "05-farmserve-ram-root.md": "311a99f68dd5292c5459c460b2e3296be315c80899d096103d682c96ab52a2e9",
     "06-lymfarm-runner-mode.md": "7fb56ce3265f00f2f5fdb5c873774a05e46838253ee9117fbdcfc5c0b245a085",
     "07-farmserve-runs.md": "9a543fe614853d8f22227c0a389d9cec10e182e52ea5ac7053eba6bd8026b28d",
@@ -478,6 +478,37 @@
       "cardShas": [
         "c17a0bb512cdec9a502258e953be9b1e683fb7a9"
       ]
+    },
+    "2": {
+      "slug": "gitrepo-tree-stream",
+      "cards": [
+        "02-gitrepo-tree-stream",
+        "03-buildvcs-stamp",
+        "04-gaterun-attempt"
+      ],
+      "cardHashes": {
+        "02-gitrepo-tree-stream": "7d1d8cf62794802fca7f32c7101296b9b0f6d7f4159f89dd492d25f4d2a6c586",
+        "03-buildvcs-stamp": "605a7a9e5651c16b6664435dfbfb8d74f411728dab768dda8761d7c2042bc654",
+        "04-gaterun-attempt": "dc2acac05a8d9692b477e0b3327284df1944e0db3d99b22a82cb12530c5fe2b7"
+      },
+      "startSha": "c17a0bb512cdec9a502258e953be9b1e683fb7a9",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T19:02:03Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-gitrepo-tree-stream",
+        "status": "done",
+        "head_sha": "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7",
+        "deviations": [
+          "internal/buildvcs/buildvcs.go",
+          "internal/gaterun/attempt.go",
+          "internal/gitrepo/treestream.go"
+        ]
+      },
+      "cardShas": [
+        "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7"
+      ]
     }
   },
   "attempts": [
@@ -490,10 +521,21 @@
       "strandName": "ly:farm-tier-run:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T18:58:51Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/weaver/reports/02-gitrepo-tree-stream-a1.yaml",
+      "strandGuid": "8182ebe2dfbbec16e662110b252248e8",
+      "strandName": "ly:farm-tier-run:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T19:02:03Z"
     }
   ],
   "batchEnds": {
-    "1": "c17a0bb512cdec9a502258e953be9b1e683fb7a9"
+    "1": "c17a0bb512cdec9a502258e953be9b1e683fb7a9",
+    "2": "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7"
   },
-  "lastEnd": "c17a0bb512cdec9a502258e953be9b1e683fb7a9"
+  "lastEnd": "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7"
 }

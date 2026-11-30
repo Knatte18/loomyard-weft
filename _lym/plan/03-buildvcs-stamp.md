@@ -1,10 +1,10 @@
 # Card 3 — buildvcs-stamp
 
 **Create:**
-- `plan:internal/buildvcs#stampedRevision` -> `var stampedRevision string`
-- `plan:internal/buildvcs#stampedModified` -> `var stampedModified string`
-- `plan:internal/buildvcs#StampFlags` -> `func StampFlags(id Identity) []string`
-- `plan:internal/buildvcs#TestStampFlags` -> `func TestStampFlags(t *testing.T)`
+- `internal/buildvcs#stampedRevision`
+- `internal/buildvcs#stampedModified`
+- `internal/buildvcs#StampFlags`
+- `internal/buildvcs#TestStampFlags`
 
 **Edit:**
 - `internal/buildvcs#identityOf` -> `func identityOf(settings []debug.BuildSetting, stamped Identity) Identity`
