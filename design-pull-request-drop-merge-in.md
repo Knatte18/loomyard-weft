@@ -1,6 +1,6 @@
 # Drop merge-in from the settable beam.pull_request values
 
-`pull-request-drop-merge-in` · Task · enhancement, config, landing
+`pull-request-drop-merge-in` · Note · enhancement, config, landing
 
 ## Seen
 
