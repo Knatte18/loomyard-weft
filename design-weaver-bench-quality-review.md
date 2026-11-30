@@ -1,6 +1,6 @@
 # Bench the tuned Weaver again, with a review of the result
 
-`weaver-bench-quality-review` · Task · enhancement, weaver, report · running · Code-Bouncer
+`weaver-bench-quality-review` · Task · enhancement, weaver, report · landing · Finalize
 
 ## Seen
 
