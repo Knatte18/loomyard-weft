@@ -1,2 +1,3 @@
 max_runs: 8
 window_placement: next
+autonomy: unattended
