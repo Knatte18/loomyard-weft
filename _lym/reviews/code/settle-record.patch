@@ -1,0 +1,1537 @@
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index ee6f51346..1385f4b6e 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -37,13 +37,23 @@
+ // The grid holds as many zones as they are, so a placement keeps another hub's windows on a shared desktop tiled.
+ // The zones are spread over the fewest rows, and no zone is smaller than the smallest tile.
+ // A desktop whose next window would need a smaller zone is full and never a target.
+-// Only the target desktop's windows are rearranged.
++// A placement rearranges the target desktop's windows,
++// and those of the desktops it moves windows past capacity to or from.
++//
++// Windows can reach a desktop with no placement, and put more on it than its grid takes.
++// The hub's windows past a desktop's capacity are moved to the first later desktops with room.
++// Desktops are created after the last one when none has room.
++// A placement that put its window in a grid makes that move once the window is placed.
++// A retile and a watch's regrid make it before they build their own grids.
++// A window moved so keeps its home and order key.
++// Another hub's windows, and those whose placement runs or whose worktree's mode is off or cannot be read, never move.
+ //
+ // A placement records its window, waits for it to appear, and then waits for its parent window's place.
+ // A parent with no entry in the places file is waited for only briefly.
+ // A parent whose window was never placed never gets one.
+ // A parent wait that gives up logs why, and the window is then counted from a stand-in anchor:
+ // the desktop KWin shows the parent's window on, else the parent's home, else the current desktop.
++// A parent with no entry is known by the title its window opens with, when exactly one Konsole window bears it.
+ // It then takes the placement lock, kwinplace.lock beside the script lock.
+ // Under that lock it queries, plans, applies and records.
+ // A placement that fails because the window did not appear or a lock stayed taken is tried again a few times.
+@@ -68,9 +78,11 @@
+ // The other windows on that desktop that the hub or another hub of the machine remembers follow as they stand,
+ // and a window no hub remembers takes no zone.
+ // A desktop whose grid already stands so is left untouched.
+-// It leaves a window where it is while its placement runs or when its worktree's mode is off or cannot be read.
+-// It also leaves a window that is minimized, has no home that is still a desktop, or whose home has no zone left for it.
++// It does not take a window home while its placement runs or when its worktree's mode is off or cannot be read.
++// Nor does it take one that is minimized, has no home that is still a desktop, or whose home has no zone left for it.
++// Such a window stays where it is unless it is moved off a desktop over its capacity.
+ // A window that did not get to its home may still sit on a desktop whose grid was built.
+ // It is put back into that grid while the grid has a zone for it.
+-// It changes no home and no order key, so a window moved by hand that a later placement rehomed stays where it was moved.
++// It changes no home and no order key.
++// So it does not take back a window moved by hand that a later placement rehomed.
+ package kwinplace
+diff --git a/internal/kwinplace/flow.go b/internal/kwinplace/flow.go
+index cf323f687..373146284 100644
+--- a/internal/kwinplace/flow.go
++++ b/internal/kwinplace/flow.go
+@@ -50,8 +50,14 @@ type Request struct {
+ 	Prime bool
+ 	// Parent is the name of the worktree whose window this one is placed from, "" only for the prime's own window.
+ 	Parent string
++	// ParentTitle is the title the parent's window opens with, "" when it is not known.
++	// It finds the parent's window while the places file holds no entry of the parent.
++	ParentTitle string
+ 	// Mode is the window placement mode in force: off, same or next.
+ 	Mode string
++	// ModeOf returns the window placement mode in force for the window of any worktree of the hub.
++	// A window of another worktree moves off a desktop over its capacity only while its mode is not off.
++	ModeOf func(worktree string) (string, error)
+ 	// MinTileWidth and MinTileHeight are the smallest zone a grid may have, both positive.
+ 	MinTileWidth  int
+ 	MinTileHeight int
+@@ -323,7 +329,7 @@ func (f Flow) placeLocked(ctx context.Context, run *flowRun, needsAnchor *bool)
+ 		case !known && (run.parentDeadline.IsZero() || f.now().Before(run.parentDeadline)):
+ 			return true, nil
+ 		default:
+-			anchor, fallback = StandInAnchor(snap, places, req.Parent), true
++			anchor, fallback = StandInAnchor(snap, places, req.Parent, req.ParentTitle), true
+ 		}
+ 	}
+ 
+@@ -372,9 +378,33 @@ func (f Flow) placeLocked(ctx context.Context, run *flowRun, needsAnchor *bool)
+ 		return false, err
+ 	}
+ 	run.placedOn = plan.Target
++	// Windows past a desktop's capacity move on only now, so none takes the room the placed window was planned into.
++	f.spillAfterPlacement(ctx, run.tilingOutput, snap, RetileRequest{
++		BoltDir:       req.BoltDir,
++		OtherBoltDirs: req.OtherBoltDirs,
++		MinTileWidth:  req.MinTileWidth,
++		MinTileHeight: req.MinTileHeight,
++		Mode:          req.ModeOf,
++	})
+ 	return false, nil
+ }
+ 
++// spillAfterPlacement moves windows past a desktop's capacity on, for a placement that has recorded its window.
++// before is the snapshot the placement was planned from.
++// The windows are read again only when it shows one to move.
++// A failure is logged, since the placement itself has succeeded.
++func (f Flow) spillAfterPlacement(ctx context.Context, tilingOutput string, before Snapshot, req RetileRequest) {
++	if !overCapacity(before, tilingOutput, req) {
++		return
++	}
++	snap, _, err := f.Query(ctx, tilingOutput, f.now(), defaultScriptLockWait)
++	if err != nil {
++		logger.Warn("kwinplace: windows past a desktop's capacity not moved", "error", err)
++		return
++	}
++	f.spill(ctx, tilingOutput, snap, req, nil)
++}
++
+ func (r *flowRun) see(snap Snapshot) {
+ 	window, _ := windowIn(snap, r.req.PID, r.req.Title)
+ 	r.seenOn = desktopOf(window)
+diff --git a/internal/kwinplace/flow_test.go b/internal/kwinplace/flow_test.go
+index 4e7f7b820..eb1cd4b0b 100644
+--- a/internal/kwinplace/flow_test.go
++++ b/internal/kwinplace/flow_test.go
+@@ -160,6 +160,7 @@ func newFlowHarness(t *testing.T) *flowHarness {
+ 			PID:           1,
+ 			Parent:        parentName,
+ 			Mode:          "same",
++			ModeOf:        offFor(),
+ 			MinTileWidth:  500,
+ 			MinTileHeight: 600,
+ 		},
+@@ -306,6 +307,16 @@ func (h *flowHarness) wantTarget(desktop string) {
+ 	}
+ }
+ 
++// landing answers an apply as movedReport does, and later queries show the moved windows on its desktop.
++func (h *flowHarness) landing(order ApplyOrder) (ApplyReport, error) {
++	for i, window := range h.windows {
++		if slices.Contains(order.Moved, window.InternalID) {
++			h.windows[i].Desktops = []string{order.Desktop}
++		}
++	}
++	return movedReport(order)
++}
++
+ // underAPanel answers an apply on a screen with a panel:
+ // every zone runs under the panel, and each window stays in its tile, its frame ending above it.
+ func underAPanel(order ApplyOrder) (ApplyReport, error) {
+@@ -1011,6 +1022,49 @@ func TestFlow_Place(t *testing.T) {
+ 		}
+ 	})
+ 
++	// The operator views d2, where two windows of the hub sit loose, while the parent's window, with no entry, is on d1.
++	run("NextFromAParentWithNoEntryCountsFromItsTitledWindow", func(t *testing.T, h *flowHarness) {
++		h.req.Mode = "next"
++		h.req.ParentTitle = "ORCH [ly:P0] root"
++		h.current = "d2"
++		parent := planWindow(9, "d1")
++		parent.Caption = "ORCH [ly:P0] root — Konsole"
++		h.windows = []Window{planWindow(1, "d3"), planWindow(2, "d2"), planWindow(3, "d2"), parent}
++		for n := 2; n <= 3; n++ {
++			h.seed(Entry{Worktree: "t" + strconv.Itoa(n), PID: n, Title: "T" + strconv.Itoa(n) + "!", SettledBy: n, LastDesktop: "d2"})
++		}
++		if err := h.place(); err != nil {
++			t.Fatalf("Place() error = %v", err)
++		}
++		h.wantTarget("d2")
++		if got, want := h.applies[0].Zones, []string{"w2", "w3", "w1"}; !slices.Equal(got, want) {
++			t.Errorf("zones = %q; want %q, every window of the hub on d2 in a zone", got, want)
++		}
++	})
++
++	// The screen takes three zones, and d2 holds four windows of the hub beside the placed one, which just opened there.
++	run("WindowsPastADesktopsCapacityMoveOnAfterThePlacement", func(t *testing.T, h *flowHarness) {
++		h.req.Mode = "next"
++		h.parentOn("d1")
++		h.windows = []Window{planWindow(1, "d2"), planWindow(2, "d2"), planWindow(3, "d2"), planWindow(4, "d2"), planWindow(5, "d2")}
++		for n := 2; n <= 5; n++ {
++			h.seedSitting(n, n)
++		}
++		h.worktrees = append(h.worktrees, "t5")
++		h.report = h.landing
++		if err := h.place(); err != nil {
++			t.Fatalf("Place() error = %v", err)
++		}
++		h.wantApplies([]ApplyOrder{
++			{TilingOutput: "DP", Desktop: "d3", Rows: 1, Cols: 1, Zones: []string{"w1"}, Moved: []string{"w1"}},
++			{TilingOutput: "DP", Desktop: "d3", Rows: 1, Cols: 2, Zones: []string{"w5", "w1"}, Moved: []string{"w5"}},
++			{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 3, Zones: []string{"w2", "w3", "w4"}, Moved: []string{}},
++		})
++		if entry := ReadPlaces(h.path)["t5"]; entry.Home != "d2" || entry.LastDesktop != "d3" {
++			t.Errorf("entry of the moved window = %+v; want it homed on d2 and last seen on d3", entry)
++		}
++	})
++
+ 	run("WhenPlacedRunsForAPlacedWindowOnly", func(t *testing.T, h *flowHarness) {
+ 		h.parentOn("d2")
+ 		h.req.WhenPlaced = func(desktop string) { h.events = append(h.events, "placed on "+desktop) }
+diff --git a/internal/kwinplace/places.go b/internal/kwinplace/places.go
+index 1906d2b04..fb56b436d 100644
+--- a/internal/kwinplace/places.go
++++ b/internal/kwinplace/places.go
+@@ -170,7 +170,7 @@ type ReportUpdate struct {
+ 	Landed string
+ 	// Overflowed reports that the window landed off its home because the home was full.
+ 	Overflowed bool
+-	// Fallback reports that the window was anchored on the current desktop for want of a parent's place.
++	// Fallback reports that the window was anchored on a stand-in for its parent's unknown place.
+ 	Fallback bool
+ 	// HomeGone reports that the window's remembered home is no longer a desktop.
+ 	HomeGone bool
+diff --git a/internal/kwinplace/planner.go b/internal/kwinplace/planner.go
+index c6bfbb0ff..7cedbc62e 100644
+--- a/internal/kwinplace/planner.go
++++ b/internal/kwinplace/planner.go
+@@ -8,6 +8,7 @@ import (
+ 	"maps"
+ 	"math"
+ 	"slices"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ )
+@@ -57,18 +58,41 @@ func Anchor(snap Snapshot, places Places, parent string) (string, bool) {
+ 
+ // StandInAnchor returns the desktop a window counts from while its parent's place is not known:
+ // the one desktop the parent's window sits on when KWin shows it, else the parent's home, else the current desktop.
+-func StandInAnchor(snap Snapshot, places Places, parent string) string {
+-	if entry, found := places[parent]; found {
+-		if window, open := windowIn(snap, entry.PID, entry.Title); open && desktopOf(window) != "" {
++// parentTitle is the title the parent's window opened with.
++// While places hold no entry of the parent, its window is the one Konsole window whose caption holds that title.
++// The current desktop stands in when no such window, or more than one, is shown.
++func StandInAnchor(snap Snapshot, places Places, parent, parentTitle string) string {
++	entry, found := places[parent]
++	if !found {
++		if window, titled := onlyWindowTitled(snap, parentTitle); titled && desktopOf(window) != "" {
+ 			return desktopOf(window)
+ 		}
+-		if home := snap.homeOf(entry); home != "" {
+-			return home
+-		}
++		return snap.CurrentDesktop
++	}
++	if window, open := windowIn(snap, entry.PID, entry.Title); open && desktopOf(window) != "" {
++		return desktopOf(window)
++	}
++	if home := snap.homeOf(entry); home != "" {
++		return home
+ 	}
+ 	return snap.CurrentDesktop
+ }
+ 
++// onlyWindowTitled returns the one Konsole window whose caption holds title, and whether exactly one does.
++// An empty title names no window.
++func onlyWindowTitled(snap Snapshot, title string) (Window, bool) {
++	if title == "" {
++		return Window{}, false
++	}
++	titled := slices.DeleteFunc(slices.Clone(snap.Windows), func(w Window) bool {
++		return w.ResourceClass != konsoleResourceClass || !strings.Contains(w.Caption, title)
++	})
++	if len(titled) != 1 {
++		return Window{}, false
++	}
++	return titled[0], true
++}
++
+ // CurrentOrder returns the ids of the windows sitting on one desktop in the order they stand in its zones.
+ // A window counts in the zone that holds it, and an untiled one in the zone whose inset corner its frame starts at.
+ // Windows in no zone come last, and windows sharing a place keep their stacking order.
+@@ -163,7 +187,7 @@ func Plan(in PlanInput) Placement {
+ 	}
+ 	capacity := Capacity(in.Snapshot.Outputs[screen].Geometry, in.MinTileWidth, in.MinTileHeight)
+ 
+-	desktops := slices.SortedFunc(slices.Values(in.Snapshot.Desktops), func(a, b Desktop) int { return cmp.Compare(a.Order, b.Order) })
++	desktops := in.Snapshot.orderedDesktops()
+ 	indexOf := func(id string) int {
+ 		return slices.IndexFunc(desktops, func(d Desktop) bool { return d.ID == id })
+ 	}
+@@ -272,6 +296,12 @@ func targetOrder(in PlanInput, target string, entry Entry, placed Window, window
+ 	if in.Snapshot.homeOf(entry) == target {
+ 		keys[placed.InternalID] = entry.OrderKey
+ 	}
++	sortHomedFirst(ids, keys)
++	return ids
++}
++
++// sortHomedFirst puts the ids that keys holds first, in key order, and keeps the rest after them as they stand.
++func sortHomedFirst(ids []string, keys map[string]int) {
+ 	slices.SortStableFunc(ids, func(a, b string) int {
+ 		keyA, homedA := keys[a]
+ 		keyB, homedB := keys[b]
+@@ -285,5 +315,4 @@ func targetOrder(in PlanInput, target string, entry Entry, placed Window, window
+ 		}
+ 		return 0
+ 	})
+-	return ids
+ }
+diff --git a/internal/kwinplace/planner_test.go b/internal/kwinplace/planner_test.go
+index 253048e0c..7e16c311f 100644
+--- a/internal/kwinplace/planner_test.go
++++ b/internal/kwinplace/planner_test.go
+@@ -95,6 +95,13 @@ func TestStandInAnchor(t *testing.T) {
+ 	onEvery.Desktops = []string{"d1", "d2", "d3"}
+ 	homeless := unsettled
+ 	homeless.Home = ""
++	orch := Window{PID: 77, ResourceClass: konsoleResourceClass, Caption: "ORCH [ly:P0] root — Konsole", Desktops: []string{"d3"}}
++	orchAgain := orch
++	orchAgain.PID = 78
++	orchOnEvery := orch
++	orchOnEvery.Desktops = []string{"d1", "d2", "d3"}
++	notKonsole := orch
++	notKonsole.ResourceClass = "com.microsoft.VSCode"
+ 	tests := []struct {
+ 		name    string
+ 		windows []Window
+@@ -105,7 +112,11 @@ func TestStandInAnchor(t *testing.T) {
+ 		{"TheParentsHomeWhileItsWindowIsNotShown", nil, Places{"parent": unsettled}, "d3"},
+ 		{"TheParentsHomeWhileItsWindowIsOnEveryDesktop", []Window{onEvery}, Places{"parent": unsettled}, "d3"},
+ 		{"TheCurrentDesktopWithNeither", nil, Places{"parent": homeless}, "d1"},
+-		{"TheCurrentDesktopWithNoEntry", []Window{live}, Places{}, "d1"},
++		{"TheParentsTitledWindowWithNoEntry", []Window{live, orch}, Places{}, "d3"},
++		{"TheCurrentDesktopWithNoEntryAndNoTitledWindow", []Window{live}, Places{}, "d1"},
++		{"TheCurrentDesktopWithNoEntryAndTwoTitledWindows", []Window{orch, orchAgain}, Places{}, "d1"},
++		{"TheCurrentDesktopWithNoEntryAndTheTitledWindowOnEveryDesktop", []Window{orchOnEvery}, Places{}, "d1"},
++		{"TheCurrentDesktopWithNoEntryAndOnlyANonKonsoleWindowTitled", []Window{notKonsole}, Places{}, "d1"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -115,7 +126,7 @@ func TestStandInAnchor(t *testing.T) {
+ 				Desktops:       []Desktop{{ID: "d1", Order: 0}, {ID: "d2", Order: 1}, {ID: "d3", Order: 2}},
+ 				Windows:        tt.windows,
+ 			}
+-			if got := StandInAnchor(snap, tt.places, "parent"); got != tt.want {
++			if got := StandInAnchor(snap, tt.places, "parent", "ORCH [ly:P0] root"); got != tt.want {
+ 				t.Errorf("StandInAnchor() = %q; want %q", got, tt.want)
+ 			}
+ 		})
+diff --git a/internal/kwinplace/recordings_test.go b/internal/kwinplace/recordings_test.go
+index 587353768..af489ee7e 100644
+--- a/internal/kwinplace/recordings_test.go
++++ b/internal/kwinplace/recordings_test.go
+@@ -1,8 +1,10 @@
+ // recordings_test.go runs the readers over every recording of KWin and kscreen-doctor.
++// It also plans placements and runs a retile over the recordings of a desktop over its capacity.
+ 
+ package kwinplace
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"os"
+@@ -10,8 +12,10 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/google/go-cmp/cmp"
+ )
+ 
+ const recordingsDir = "testdata/recordings"
+@@ -73,6 +77,178 @@ func requireTiledUnderPanel(t *testing.T, report ApplyReport, windowID string, z
+ 	}
+ }
+ 
++// TestRecordings_PlanPassesADesktopOverCapacity plans two placements over recorded states of desktop B3.
++// B3 holds more of the hub's windows than its screen's grid takes in both states.
++// It holds three tiled and two loose windows in the first, and six windows in the second.
++// No window titled as the prime's is shown in either state.
++// The places entries are not recorded.
++// Their titles are taken from the recorded captions, and their homes and order keys list the windows homed on B3.
++func TestRecordings_PlanPassesADesktopOverCapacity(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const (
++		b2 = "d96ae0ca-6369-4493-9eff-ad0f7743711b"
++		b3 = "5d6bb87b-8f11-4cb4-b721-297136f4e2c2"
++		b4 = "c8e70f97-16dc-4fa1-b81b-e261929eb8f7"
++	)
++	homedOnB3 := func(worktree string, pid int, title string, key int) Entry {
++		return Entry{Worktree: worktree, PID: pid, Title: title, SettledBy: pid, Home: b3, OrderKey: key}
++	}
++	five := []Entry{
++		homedOnB3("fabric-core-pull-replay", 2926639, "T26 [ly:P4] fabric-core-pull-replay", 0),
++		homedOnB3("farm-core-connect", 10058, "T6 [ly:P8] farm-core-connect", 1),
++		homedOnB3("ahead-await-merge", 3208202, "T13 [ly:P5] ahead-await-merge", 2),
++		homedOnB3("tmuxrec-leftover-reedcli-procs", 3223390, "T30 [ly:P0] tmuxrec-leftover-reedcli-procs", 3),
++		homedOnB3("batten-corrupt-object-error", 3323195, "T31 [ly:P0] batten-corrupt-object-error", 4),
++	}
++	six := append(slices.Clone(five),
++		homedOnB3("kwinplace-shared-desktop-hubs", 1497621, "T33 [ly:P0] kwinplace-shared-desktop-hubs", 5))
++
++	tests := []struct {
++		name     string
++		runID    string
++		onB3     []Entry
++		worktree string
++		pid      int
++		title    string
++		placed   string
++	}{
++		{
++			"FiveWindows", "488818c1ef66", five,
++			"kwinplace-shared-desktop-hubs", 1497621, "T33 [ly:P0] kwinplace-shared-desktop-hubs",
++			"{f485327c-de7e-4910-b038-470f594f95e0}",
++		},
++		{
++			"SixWindows", "f62ded807de3", six,
++			"p0-is-the-hub-beam-value", 1883804, "T1 [ly:P0] p0-is-the-hub-beam-value",
++			"{ee5ff5f5-c30d-4407-bd41-fc9bea0860bf}",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			lines, ended := ReportLines(readRecording(t, "neve-query-over-capacity/journal.txt"), tt.runID)
++			if !ended {
++				t.Fatalf("ReportLines(%s) did not end", tt.runID)
++			}
++			snap, err := ParseQueryReport(lines)
++			if err != nil {
++				t.Fatalf("ParseQueryReport() error = %v", err)
++			}
++			places := Places{}
++			for _, entry := range tt.onB3 {
++				places[entry.Worktree] = entry
++				if window, open := windowIn(snap, entry.PID, entry.Title); !open || !sitsOn(window, b3, "DP-2") {
++					t.Errorf("window of %s on B3 under its title = %+v, %v; want it there", entry.Worktree, window, open)
++				}
++			}
++			if got, want := Capacity(snap.Outputs[0].Geometry, 500, 600), (Grid{Rows: 1, Cols: 4}); got != want {
++				t.Errorf("Capacity(%+v) = %+v; want %+v", snap.Outputs[0].Geometry, got, want)
++			}
++			anchor := StandInAnchor(snap, places, "loomyard", "ORCH [ly:P0] root")
++			if anchor != b2 {
++				t.Errorf("StandInAnchor() = %q; want the current desktop %q", anchor, b2)
++			}
++
++			got := Plan(PlanInput{
++				Snapshot:       snap,
++				Places:         places,
++				Mode:           "next",
++				MinTileWidth:   500,
++				MinTileHeight:  600,
++				TilingOutput:   "DP-2",
++				Worktree:       tt.worktree,
++				PID:            tt.pid,
++				Title:          tt.title,
++				Anchor:         anchor,
++				AnchorFallback: true,
++			})
++
++			want := Placement{Target: b4, Placed: tt.placed, Grid: Grid{Rows: 1, Cols: 1}, Zones: []string{tt.placed}, Homeless: true}
++			if diff := cmp.Diff(want, got); diff != "" {
++				t.Errorf("Plan() mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
++
++// TestRecordings_RetileLeavesNoDesktopOverCapacity retiles a recorded state of desktop B3.
++// B3 holds seven of the hub's windows there, on a screen whose grid takes four.
++// The places entries are not recorded.
++// Their titles are taken from the recorded captions.
++// Five of them are homed on B3, and the last two have no home.
++func TestRecordings_RetileLeavesNoDesktopOverCapacity(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const (
++		b3 = "5d6bb87b-8f11-4cb4-b721-297136f4e2c2"
++		b4 = "c8e70f97-16dc-4fa1-b81b-e261929eb8f7"
++	)
++	lines, ended := ReportLines(readRecording(t, "neve-query-over-capacity/journal.txt"), "fdba7f37b488")
++	if !ended {
++		t.Fatal("ReportLines() did not end")
++	}
++	snap, err := ParseQueryReport(lines)
++	if err != nil {
++		t.Fatalf("ParseQueryReport() error = %v", err)
++	}
++
++	h := newFlowHarness(t)
++	h.req.MinTileWidth, h.req.MinTileHeight = 500, 600
++	for key, window := range []struct {
++		worktree string
++		pid      int
++		title    string
++		home     string
++	}{
++		{"fabric-core-pull-replay", 2926639, "T26 [ly:P4] fabric-core-pull-replay", b3},
++		{"farm-core-connect", 10058, "T6 [ly:P8] farm-core-connect", b3},
++		{"ahead-await-merge", 3208202, "T13 [ly:P5] ahead-await-merge", b3},
++		{"tmuxrec-leftover-reedcli-procs", 3223390, "T30 [ly:P0] tmuxrec-leftover-reedcli-procs", b3},
++		{"batten-corrupt-object-error", 3323195, "T31 [ly:P0] batten-corrupt-object-error", b3},
++		{"webster-batch-budget-gate-record", 3803180, "T8 [ly:P0] webster-batch-budget-gate-record", ""},
++		{"darn-asks-parent-deferred-428132", 3539230, "T32 [ly:P0] darn-asks-parent-deferred-428132", ""},
++	} {
++		h.seed(Entry{Worktree: window.worktree, PID: window.pid, Title: window.title, SettledBy: window.pid, Home: window.home, OrderKey: key})
++	}
++	h.flow.ReadTilingOutput = func(context.Context) (string, error) { return "DP-2", nil }
++	h.flow.Query = func(context.Context, string, time.Time, time.Duration) (Snapshot, time.Time, error) {
++		shown := snap
++		shown.Windows = slices.Clone(snap.Windows)
++		return shown, h.now, nil
++	}
++	// zones holds the windows of the last grid built on each desktop.
++	zones := map[string][]string{}
++	h.report = func(order ApplyOrder) (ApplyReport, error) {
++		zones[order.Desktop] = order.Zones
++		for i, window := range snap.Windows {
++			if slices.Contains(order.Moved, window.InternalID) {
++				snap.Windows[i].Desktops = []string{order.Desktop}
++			}
++		}
++		return movedReport(order)
++	}
++
++	if _, err := h.retile(nil); err != nil {
++		t.Fatalf("Retile() error = %v", err)
++	}
++	want := map[string][]string{
++		b3: {
++			"{1253cbe5-5e2b-4a1b-8875-4b1a09a5e549}", "{606ad68b-f214-42e0-8582-c5ea6de119ea}",
++			"{1539c39c-befc-48a7-bf63-969018a6d131}", "{009bd3c7-4da5-43cf-a0b5-51c1d1730db8}",
++		},
++		b4: {
++			"{a00b4684-2d2b-40aa-9003-c245cf22a323}", "{a85834a2-64a8-444b-b22b-c95c74189476}",
++			"{10c0eee5-1345-4fcc-80d1-f71c63da5deb}",
++		},
++	}
++	if diff := cmp.Diff(want, zones); diff != "" {
++		t.Errorf("Retile() zones mismatch (-want +got):\n%s", diff)
++	}
++}
++
+ func TestRecordings_EveryRecordingReads(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/kwinplace/retile.go b/internal/kwinplace/retile.go
+index c98f97073..03e9a9057 100644
+--- a/internal/kwinplace/retile.go
++++ b/internal/kwinplace/retile.go
+@@ -40,10 +40,11 @@ type RetileRequest struct {
+ 	Mode func(worktree string) (string, error)
+ }
+ 
+-// RetiledWindow is a window of the hub that sits in its zone on its home desktop.
++// RetiledWindow is a window of the hub and the desktop a retile put it on or found it in its zone on.
+ type RetiledWindow struct {
+ 	Worktree string `json:"worktree"`
+-	// Desktop is the name of the window's home desktop.
++	// Desktop is the name of that desktop:
++	// the window's home, or for a window moved off a desktop over its capacity the one it went to.
+ 	Desktop string `json:"desktop"`
+ }
+ 
+@@ -56,6 +57,9 @@ type UnplacedWindow struct {
+ // RetileReport is what a retile did with each open window of the hub.
+ // A window whose worktree has an entry in the places file but whose window is not open is in none of the lists.
+ type RetileReport struct {
++	// Overflowed holds the windows moved off a desktop over its capacity, each with the desktop it went to.
++	// A retile that runs to its end names such a window in one of the other lists too.
++	Overflowed []RetiledWindow `json:"overflowed"`
+ 	// Retiled holds the windows put in their zones on desktops whose grid was built anew.
+ 	Retiled []RetiledWindow `json:"retiled"`
+ 	// InPlace holds the windows of desktops whose grid already stood as the retile would build it.
+@@ -120,15 +124,18 @@ func (f Flow) queryTiling(ctx context.Context, tilingOutput string, minTileWidth
+ 
+ // Retile puts each open window of the hub back on its home desktop, tiled in its zone in order-key order.
+ // It holds the placement lock throughout, so no placement runs between its query and its applies.
++// It first moves the hub's windows past a desktop's capacity on to later desktops, keeping their homes.
++// A window it is about to take home is not moved so, and room is left for it there.
+ // Each home desktop's grid holds the hub's windows homed there first.
+ // The other windows there that the hub or another hub of the machine remembers follow them, as they stand.
+ // A window no hub remembers takes no zone, and only the hub's own windows are moved off their desktop.
+ // A desktop whose grid already holds its windows so is left untouched.
+-// A window is left where it is when its placement is still running or its worktree's mode is off or cannot be read.
+-// It is also left when it is minimized, has no home that is still a desktop, or has a home with no zone left for it.
++// A window is not taken home when its placement is still running or its worktree's mode is off or cannot be read.
++// Nor is one that is minimized, has no home that is still a desktop, or has a home with no zone left for it.
++// Such a window stays where it is unless it is moved off a desktop over its capacity.
+ // A window already on its home keeps its zone there over one coming from another desktop.
+-// An error from the screen, the lock or the query means no window was placed.
+-// A ctx that ends during the applies is returned with the report of what was done until then.
++// An error from the screen, the lock or a query means no window was placed on its home.
++// Such an error, and a ctx that ends during the applies, is returned with the report of what was done until then.
+ // An apply that fails leaves that desktop's windows unplaced, naming the failure,
+ // and the other desktops are still retiled.
+ // A window that did not get to its home may still sit on a desktop whose grid was built.
+@@ -151,11 +158,28 @@ func (f Flow) Retile(ctx context.Context, req RetileRequest) (RetileReport, erro
+ 		return RetileReport{}, err
+ 	}
+ 
++	report := RetileReport{Overflowed: []RetiledWindow{}, Retiled: []RetiledWindow{}, InPlace: []RetiledWindow{}, NotPlaced: []UnplacedWindow{}}
+ 	path := PlacesPath(req.BoltDir)
+ 	places := ReadPlaces(path)
++	before, _, _ := planRetile(snap, places, tilingOutput, capacity, hubWindowIDs(snap, places, readOtherPlaces(req.OtherBoltDirs)), req.Mode)
++	// A move that finds the script lock taken is left for the next run, as the report lists no failed move.
++	moved, changed, _ := f.spill(ctx, tilingOutput, snap, req, homingWindows(before, tilingOutput))
++	for _, move := range moved {
++		report.Overflowed = append(report.Overflowed, RetiledWindow{Worktree: move.worktree, Desktop: move.to.Name})
++	}
++	if err := ctx.Err(); err != nil {
++		return report, err
++	}
++	if changed {
++		if snap, capacity, err = f.queryTiling(ctx, tilingOutput, req.MinTileWidth, req.MinTileHeight); err != nil {
++			return report, err
++		}
++	}
++
++	places = ReadPlaces(path)
+ 	hub := hubWindowIDs(snap, places, readOtherPlaces(req.OtherBoltDirs))
+ 	grids, moving, unplaced := planRetile(snap, places, tilingOutput, capacity, hub, req.Mode)
+-	report := RetileReport{Retiled: []RetiledWindow{}, InPlace: []RetiledWindow{}, NotPlaced: unplaced}
++	report.NotPlaced = unplaced
+ 	var landed []homedWindow
+ 	// Deferred after the lock's release, so it runs before it, however the applies end.
+ 	defer func() {
+@@ -203,6 +227,19 @@ func (f Flow) Retile(ctx context.Context, req RetileRequest) (RetileReport, erro
+ 	return report, nil
+ }
+ 
++// homingWindows returns, by internal id, the desktop of each window grids bring to a desktop it does not sit on.
++func homingWindows(grids []homeGrid, tilingOutput string) map[string]string {
++	homing := map[string]string{}
++	for _, grid := range grids {
++		for _, member := range grid.members {
++			if !sitsOn(member.window, grid.desktop.ID, tilingOutput) {
++				homing[member.window.InternalID] = grid.desktop.ID
++			}
++		}
++	}
++	return homing
++}
++
+ // putBack builds again each applied grid whose desktop a stranded window still sits on, with that window in it.
+ // It adds to the window's reason in unplaced when the window gets no zone back.
+ // The only error it returns is that of an ended ctx.
+@@ -300,7 +337,7 @@ func planRetile(snap Snapshot, places Places, tilingOutput string, capacity Grid
+ 	byHome := map[string][]homedWindow{}
+ 	// moving holds the internal id of every window of the hub that a grid holds.
+ 	moving := map[string]bool{}
+-	desktops := slices.SortedFunc(slices.Values(snap.Desktops), func(a, b Desktop) int { return cmp.Compare(a.Order, b.Order) })
++	desktops := snap.orderedDesktops()
+ 	for _, worktree := range slices.Sorted(maps.Keys(places)) {
+ 		entry := places[worktree]
+ 		window, open := windowIn(snap, entry.PID, entry.Title)
+diff --git a/internal/kwinplace/retile_test.go b/internal/kwinplace/retile_test.go
+index a1ddbc5d1..e1c75bf24 100644
+--- a/internal/kwinplace/retile_test.go
++++ b/internal/kwinplace/retile_test.go
+@@ -6,6 +6,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"reflect"
+ 	"slices"
+ 	"testing"
+ 	"time"
+@@ -43,7 +44,7 @@ func (h *flowHarness) wantReport(got RetileReport, err error, want RetileReport,
+ 	if err != nil {
+ 		h.t.Fatalf("Retile() error = %v", err)
+ 	}
+-	for _, list := range []*[]RetiledWindow{&want.Retiled, &want.InPlace} {
++	for _, list := range []*[]RetiledWindow{&want.Overflowed, &want.Retiled, &want.InPlace} {
+ 		if *list == nil {
+ 			*list = []RetiledWindow{}
+ 		}
+@@ -135,7 +136,7 @@ func TestFlow_Retile(t *testing.T) {
+ 	run("WindowsLeftWhereTheyAreAreNamed", func(t *testing.T, h *flowHarness) {
+ 		minimized := planWindow(3, "d1")
+ 		minimized.Minimized = true
+-		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d1"), minimized, planWindow(4, "d1"), planWindow(5, "d1"), planWindow(6, "d1")}
++		h.windows = []Window{planWindow(1, "d1"), planWindow(2, "d1"), minimized, planWindow(4, "d1"), planWindow(5, "d1"), planWindow(6, "d3")}
+ 		h.seed(Entry{Worktree: "t1", PID: 1, Title: "T1!", Home: "d2"})
+ 		h.seed(homed(2, "d2", 0))
+ 		h.seed(homed(3, "d2", 1))
+@@ -415,7 +416,7 @@ func TestFlow_Retile(t *testing.T) {
+ 		if !errors.Is(err, context.Canceled) {
+ 			t.Errorf("Retile() error = %v; want %v", err, context.Canceled)
+ 		}
+-		want := RetileReport{Retiled: []RetiledWindow{{"t1", "B1"}}, InPlace: []RetiledWindow{}, NotPlaced: []UnplacedWindow{}}
++		want := RetileReport{Overflowed: []RetiledWindow{}, Retiled: []RetiledWindow{{"t1", "B1"}}, InPlace: []RetiledWindow{}, NotPlaced: []UnplacedWindow{}}
+ 		if diff := cmp.Diff(want, got); diff != "" {
+ 			t.Errorf("Retile() report mismatch (-want +got):\n%s", diff)
+ 		}
+@@ -468,6 +469,97 @@ func TestFlow_Retile(t *testing.T) {
+ 		}
+ 	})
+ 
++	// The screen takes three zones, d1 holds four windows of the hub and d2 is full, so one of d1's goes to d3.
++	// Window 4 comes last on d1 and its mode is off, so window 3 goes in its place.
++	run("AWindowPastADesktopsCapacityGoesToTheNextWithRoom", func(t *testing.T, h *flowHarness) {
++		h.windows, h.tiles = nil, map[string][]Tile{}
++		for n := 1; n <= 7; n++ {
++			desktop, key := "d1", n
++			if n > 4 {
++				desktop = "d2"
++			}
++			h.windows = append(h.windows, planWindow(n, desktop))
++			h.seed(homed(n, desktop, key))
++			if n != 3 {
++				h.tiles[desktop] = append(h.tiles[desktop], Tile{Windows: []string{h.windows[n-1].InternalID}})
++			}
++		}
++		h.report = h.landing
++		got, err := h.retile(offFor("t4"))
++		h.wantReport(got, err,
++			RetileReport{
++				Overflowed: []RetiledWindow{{"t3", "B2"}},
++				InPlace:    []RetiledWindow{{"t1", "B0"}, {"t2", "B0"}, {"t5", "B1"}, {"t6", "B1"}, {"t7", "B1"}},
++				NotPlaced:  []UnplacedWindow{{"t4", reasonOff}, {"t3", reasonFull}},
++			},
++			[]ApplyOrder{
++				{TilingOutput: "DP", Desktop: "d3", Rows: 1, Cols: 1, Zones: []string{"w3"}, Moved: []string{"w3"}},
++				{TilingOutput: "DP", Desktop: "d1", Rows: 1, Cols: 3, Zones: []string{"w1", "w2", "w4"}, Moved: []string{}},
++			})
++	})
++
++	run("AWindowPastTheLastDesktopsCapacityGetsANewDesktop", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(1, "d3"), planWindow(2, "d3"), planWindow(3, "d3"), planWindow(4, "d3")}
++		for n := 1; n <= 4; n++ {
++			h.seed(homed(n, "", 0))
++		}
++		h.report = h.landing
++		got, err := h.retile(nil)
++		h.wantReport(got, err,
++			RetileReport{
++				Overflowed: []RetiledWindow{{"t4", ""}},
++				NotPlaced:  []UnplacedWindow{{"t1", reasonNoHome}, {"t2", reasonNoHome}, {"t3", reasonNoHome}, {"t4", reasonNoHome}},
++			},
++			[]ApplyOrder{
++				{TilingOutput: "DP", Desktop: "new3", Rows: 1, Cols: 1, Zones: []string{"w4"}, Moved: []string{"w4"}},
++				{TilingOutput: "DP", Desktop: "d3", Rows: 1, Cols: 3, Zones: []string{"w1", "w2", "w3"}, Moved: []string{}},
++			})
++		if want := [][]NewDesktop{{{Position: 3}}}; !reflect.DeepEqual(h.creates, want) {
++			t.Errorf("created desktops = %+v; want %+v", h.creates, want)
++		}
++	})
++
++	// d1 holds one window too many, and window 7 is on its way home to d2, which fills it.
++	run("RoomIsLeftForAWindowOnItsWayHome", func(t *testing.T, h *flowHarness) {
++		h.windows = nil
++		for n, desktop := range []string{"d1", "d1", "d1", "d1", "d2", "d2", "d3"} {
++			h.windows = append(h.windows, planWindow(n+1, desktop))
++		}
++		for n := 1; n <= 3; n++ {
++			h.seed(homed(n, "d1", n))
++		}
++		h.seed(homed(4, "", 0))
++		for n := 5; n <= 7; n++ {
++			h.seed(homed(n, "d2", n))
++		}
++		h.report = h.landing
++		got, err := h.retile(nil)
++		if err != nil {
++			t.Fatalf("Retile() error = %v", err)
++		}
++		if diff := cmp.Diff([]RetiledWindow{{"t4", "B2"}}, got.Overflowed); diff != "" {
++			t.Errorf("Retile() overflowed mismatch (-want +got):\n%s", diff)
++		}
++		if diff := cmp.Diff([]UnplacedWindow{{"t4", reasonNoHome}}, got.NotPlaced); diff != "" {
++			t.Errorf("Retile() not placed mismatch (-want +got):\n%s", diff)
++		}
++	})
++
++	run("AWindowOnItsWayHomeIsNotMovedOn", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(1, "d3"), planWindow(2, "d3"), planWindow(3, "d3"), planWindow(4, "d3")}
++		for n, home := range []string{"d1", "d1", "d2", "d2"} {
++			h.seed(homed(n+1, home, n))
++		}
++		h.report = h.landing
++		got, err := h.retile(nil)
++		if err != nil {
++			t.Fatalf("Retile() error = %v", err)
++		}
++		if len(got.Overflowed) != 0 || len(h.creates) != 0 {
++			t.Errorf("overflowed, created desktops = %+v, %+v; want none", got.Overflowed, h.creates)
++		}
++	})
++
+ 	run("AHeldLockMovesNothing", func(t *testing.T, h *flowHarness) {
+ 		h.seed(homed(1, "d2", 0))
+ 		holder, err := lock.AcquireWriteLock(h.flow.lockPath)
+diff --git a/internal/kwinplace/snapshot.go b/internal/kwinplace/snapshot.go
+index 783f76a5f..fb78cff3d 100644
+--- a/internal/kwinplace/snapshot.go
++++ b/internal/kwinplace/snapshot.go
+@@ -3,6 +3,7 @@
+ package kwinplace
+ 
+ import (
++	"cmp"
+ 	"slices"
+ 	"strings"
+ )
+@@ -75,6 +76,11 @@ type Snapshot struct {
+ 	Tiles            map[string][]Tile `json:"tiles"`
+ }
+ 
++// orderedDesktops returns the snapshot's desktops in position order.
++func (s Snapshot) orderedDesktops() []Desktop {
++	return slices.SortedFunc(slices.Values(s.Desktops), func(a, b Desktop) int { return cmp.Compare(a.Order, b.Order) })
++}
++
+ func (s Snapshot) hasDesktop(id string) bool {
+ 	return slices.ContainsFunc(s.Desktops, func(d Desktop) bool { return d.ID == id })
+ }
+diff --git a/internal/kwinplace/spill.go b/internal/kwinplace/spill.go
+new file mode 100644
+index 000000000..a7facd942
+--- /dev/null
++++ b/internal/kwinplace/spill.go
+@@ -0,0 +1,251 @@
++// spill.go moves the windows past a desktop's capacity on to later desktops, so each window there gets a zone.
++
++package kwinplace
++
++import (
++	"context"
++	"errors"
++	"maps"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// spillMove is a window of the hub that leaves a desktop over its capacity for a later one.
++type spillMove struct {
++	// worktree, pid and id name the window.
++	worktree string
++	pid      int
++	id       string
++	from     string
++	to       Desktop
++}
++
++// settledPlaces returns the entries of places whose placement has finished.
++func settledPlaces(places Places) Places {
++	settled := maps.Clone(places)
++	maps.DeleteFunc(settled, func(_ string, entry Entry) bool { return !entry.Settled() })
++	return settled
++}
++
++// settledHubWindowIDs returns the internal ids of the open windows that a settled entry of places or of others names.
++// A window whose placement still runs sits wherever it opened, so it takes no room yet.
++func settledHubWindowIDs(snap Snapshot, places Places, others []Places) map[string]bool {
++	settled := make([]Places, 0, len(others))
++	for _, other := range others {
++		settled = append(settled, settledPlaces(other))
++	}
++	return hubWindowIDs(snap, settledPlaces(places), settled)
++}
++
++// planSpill returns the moves that leave no desktop with more windows than capacity takes.
++// It counts the windows the hub of places or another hub of others remembers.
++// Only a window of places whose mode is read and is not off moves, to the first later desktop with room.
++// A desktop keeps the windows homed on it first, in order-key order, then the others as they stand.
++// homing names, by internal id, the desktop each window is about to be brought to by the caller.
++// Such a window takes room there and none where it sits, and is not moved.
++// short counts the windows that are to move and that no later desktop has room for.
++func planSpill(snap Snapshot, places Places, others []Places, tilingOutput string, capacity Grid, mode func(string) (string, error), homing map[string]string) (moves []spillMove, short int) {
++	hub := settledHubWindowIDs(snap, places, others)
++	own := map[string]string{}
++	for worktree, entry := range settledPlaces(places) {
++		if window, open := windowIn(snap, entry.PID, entry.Title); open {
++			own[window.InternalID] = worktree
++		}
++	}
++	movable := func(id string) bool {
++		worktree, found := own[id]
++		if !found {
++			return false
++		}
++		inForce, err := mode(worktree)
++		return err == nil && inForce != beamsetting.WindowPlacementOff
++	}
++
++	leavingForHome := map[string]bool{}
++	arrivals := map[string]int{}
++	for id, desktop := range homing {
++		leavingForHome[id] = true
++		arrivals[desktop]++
++	}
++	desktops := snap.orderedDesktops()
++	held := make([][]Window, len(desktops))
++	count := make([]int, len(desktops))
++	for i, desktop := range desktops {
++		held[i] = otherWindows(snap, desktop.ID, tilingOutput, leavingForHome, hub)
++		count[i] = len(held[i]) + arrivals[desktop.ID]
++	}
++	size := capacity.Rows * capacity.Cols
++	for i, desktop := range desktops {
++		over := len(held[i]) - size
++		if over <= 0 {
++			continue
++		}
++		ids := CurrentOrder(snap.Tiles[desktop.ID], held[i])
++		keys := map[string]int{}
++		for _, id := range ids {
++			if entry, found := places[own[id]]; found && snap.homeOf(entry) == desktop.ID {
++				keys[id] = entry.OrderKey
++			}
++		}
++		sortHomedFirst(ids, keys)
++		var leaving []string
++		for _, id := range slices.Backward(ids) {
++			if len(leaving) < over && movable(id) {
++				leaving = append(leaving, id)
++			}
++		}
++		slices.Reverse(leaving)
++
++		next := i + 1
++		for _, id := range leaving {
++			for next < len(desktops) && count[next] >= size {
++				next++
++			}
++			if next == len(desktops) {
++				short++
++				continue
++			}
++			count[next]++
++			worktree := own[id]
++			moves = append(moves, spillMove{worktree: worktree, pid: places[worktree].PID, id: id, from: desktop.ID, to: desktops[next]})
++		}
++	}
++	return moves, short
++}
++
++// overCapacity reports whether snap shows a window of the hub that is to move off a desktop over its capacity.
++func overCapacity(snap Snapshot, tilingOutput string, req RetileRequest) bool {
++	screen := slices.IndexFunc(snap.Outputs, func(o Output) bool { return o.Name == tilingOutput })
++	if screen < 0 {
++		return false
++	}
++	capacity := Capacity(snap.Outputs[screen].Geometry, req.MinTileWidth, req.MinTileHeight)
++	moves, short := planSpill(snap, ReadPlaces(PlacesPath(req.BoltDir)), readOtherPlaces(req.OtherBoltDirs), tilingOutput, capacity, req.Mode, nil)
++	return len(moves)+short > 0
++}
++
++// spill moves the hub's windows past a desktop's capacity on to later desktops, for a caller holding the placement lock.
++// It creates desktops after the last one when the later ones have no room.
++// It builds the grid of each desktop it moves windows to or from.
++// It records where the moved windows are now.
++// No home and no order key changes.
++// A window whose placement still runs takes no room, but keeps a zone after the others in a grid that has one.
++// snap is a query made under the lock, and homing is as planSpill takes it.
++// It returns the windows KWin put on their new desktop, and whether it changed anything snap shows.
++// Whatever fails is logged, and the windows it keeps from moving stay where they are.
++// busy is the failure of an apply that found the script lock taken, which a later run may not meet.
++// A caller checks ctx afterwards.
++func (f Flow) spill(ctx context.Context, tilingOutput string, snap Snapshot, req RetileRequest, homing map[string]string) (moved []spillMove, changed bool, busy error) {
++	screen := slices.IndexFunc(snap.Outputs, func(o Output) bool { return o.Name == tilingOutput })
++	if screen < 0 {
++		return nil, false, nil
++	}
++	capacity := Capacity(snap.Outputs[screen].Geometry, req.MinTileWidth, req.MinTileHeight)
++	path := PlacesPath(req.BoltDir)
++	places := ReadPlaces(path)
++	others := readOtherPlaces(req.OtherBoltDirs)
++
++	moves, short := planSpill(snap, places, others, tilingOutput, capacity, req.Mode, homing)
++	if short > 0 {
++		size := capacity.Rows * capacity.Cols
++		count := len(snap.Desktops)
++		create := missingDesktops(count, count+(short-1)/size, places)
++		logger.Info("kwinplace: creating desktops for the windows past a desktop's capacity", "desktops", create)
++		if err := f.CreateDesktops(ctx, create); err != nil {
++			logger.Warn("kwinplace: desktops not created, so some windows stay past their desktop's capacity", "error", err)
++		} else {
++			changed = true
++			fresh, _, err := f.Query(ctx, tilingOutput, f.now(), defaultScriptLockWait)
++			if err != nil {
++				logger.Warn("kwinplace: windows not read again after creating desktops", "error", err)
++				return nil, changed, nil
++			}
++			snap = fresh
++			moves, _ = planSpill(snap, places, others, tilingOutput, capacity, req.Mode, homing)
++		}
++	}
++	if len(moves) == 0 {
++		return nil, changed, nil
++	}
++
++	hub := hubWindowIDs(snap, places, others)
++	settled := settledHubWindowIDs(snap, places, others)
++	placing := map[string]bool{}
++	for id := range hub {
++		if !settled[id] {
++			placing[id] = true
++		}
++	}
++	build := func(desktop string, arriving []string, moving map[string]bool) (ApplyReport, bool) {
++		changed = true
++		report, err := f.Apply(ctx, gridOrder(snap, desktop, tilingOutput, capacity, arriving, moving, placing, hub))
++		if errors.Is(err, errScriptLockBusy) {
++			busy = err
++		}
++		if err != nil {
++			logger.Warn("kwinplace: grid not built while moving windows past a desktop's capacity", "desktop", desktop, "error", err)
++			return ApplyReport{}, false
++		}
++		return report, true
++	}
++	// The destinations are built first, so a window leaves its desktop's grid only once KWin has moved it.
++	gone := map[string]map[string]bool{}
++	for _, desktop := range snap.orderedDesktops() {
++		var arriving []string
++		moving := map[string]bool{}
++		for _, move := range moves {
++			if move.to.ID == desktop.ID {
++				arriving = append(arriving, move.id)
++				moving[move.id] = true
++			}
++		}
++		if len(arriving) == 0 || ctx.Err() != nil {
++			continue
++		}
++		report, built := build(desktop.ID, arriving, moving)
++		if !built {
++			continue
++		}
++		for _, move := range moves {
++			if move.to.ID == desktop.ID && landedOn(report, move.id, desktop.ID) {
++				moved = append(moved, move)
++				if gone[move.from] == nil {
++					gone[move.from] = map[string]bool{}
++				}
++				gone[move.from][move.id] = true
++			}
++		}
++	}
++	for _, desktop := range snap.orderedDesktops() {
++		if gone[desktop.ID] != nil && ctx.Err() == nil {
++			// Never nil: the apply script reads a list.
++			build(desktop.ID, []string{}, gone[desktop.ID])
++		}
++	}
++	if err := recordSpilled(path, moved, tilingOutput); err != nil {
++		logger.Warn("kwinplace: moved windows not recorded", "error", err)
++	}
++	return moved, changed, busy
++}
++
++// recordSpilled records each moved window as last seen on its new desktop,
++// so a later report does not take it for one moved by hand and rehome it.
++// An entry that has since taken a newer window is left unchanged.
++func recordSpilled(path string, moved []spillMove, tilingOutput string) error {
++	if len(moved) == 0 {
++		return nil
++	}
++	return writePlaces(path, func(places Places) Places {
++		for _, move := range moved {
++			entry, found := places[move.worktree]
++			if !found || entry.PID != move.pid {
++				continue
++			}
++			entry.LastDesktop, entry.Output = move.to.ID, tilingOutput
++			places[move.worktree] = entry
++		}
++		return places
++	})
++}
+diff --git a/internal/kwinplace/testdata/recordings/neve-apply-over-capacity/journal.txt b/internal/kwinplace/testdata/recordings/neve-apply-over-capacity/journal.txt
+new file mode 100644
+index 000000000..0e780f7de
+--- /dev/null
++++ b/internal/kwinplace/testdata/recordings/neve-apply-over-capacity/journal.txt
+@@ -0,0 +1,15 @@
++js: lym-kwinplace 702b70de123c area {"x":0,"y":0,"width":2293.3333333333335,"height":888}
++js: lym-kwinplace 702b70de123c tiles {"desktop":"5d6bb87b-8f11-4cb4-b721-297136f4e2c2","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":["{1253cbe5-5e2b-4a1b-8875-4b1a09a5e549}"]},{"absoluteGeometry":{"x":573,"y":0,"width":573,"height":960},"padding":4,"windows":["{606ad68b-f214-42e0-8582-c5ea6de119ea}"]},{"absoluteGeometry":{"x":1147,"y":0,"width":573,"height":960},"padding":4,"windows":["{1539c39c-befc-48a7-bf63-969018a6d131}"]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":["{a85834a2-64a8-444b-b22b-c95c74189476}"]}]}
++js: lym-kwinplace 702b70de123c window {"internalId":"{fbe3d455-0cee-43e8-a7d0-da6a7a3cb197}","desktops":["df845716-4ee2-4cf3-882d-1052b45e85c8"],"zone":-1,"tiled":false,"frameGeometry":{"x":1151,"y":0,"width":1139.333333333333,"height":888}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{7d04dcae-5acd-45e8-984c-f703fac6c488}","desktops":["a9206ebd-e700-45cc-b03e-d8df3f2b4d77"],"zone":-1,"tiled":false,"frameGeometry":{"x":1013,"y":0,"width":1280,"height":888}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{8716dc64-1ad1-4ffe-8412-899b1b03895e}","desktops":["df845716-4ee2-4cf3-882d-1052b45e85c8"],"zone":-1,"tiled":false,"frameGeometry":{"x":0,"y":0,"width":2293.3333333333335,"height":888}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{d03c7d2d-58f5-49a3-8043-734639df435d}","desktops":["d96ae0ca-6369-4493-9eff-ad0f7743711b"],"zone":-1,"tiled":false,"frameGeometry":{"x":4,"y":4,"width":1139.3333333333333,"height":880}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{1253cbe5-5e2b-4a1b-8875-4b1a09a5e549}","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"zone":0,"tiled":true,"frameGeometry":{"x":4,"y":4,"width":453.3333333333333,"height":474}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{606ad68b-f214-42e0-8582-c5ea6de119ea}","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"zone":1,"tiled":true,"frameGeometry":{"x":461,"y":4,"width":455.33333333333326,"height":474}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{1539c39c-befc-48a7-bf63-969018a6d131}","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"zone":2,"tiled":true,"frameGeometry":{"x":919,"y":4,"width":455.33333333333326,"height":474}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{a85834a2-64a8-444b-b22b-c95c74189476}","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"zone":3,"tiled":true,"frameGeometry":{"x":1378,"y":4,"width":455.33333333333326,"height":474}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{009bd3c7-4da5-43cf-a0b5-51c1d1730db8}","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"zone":-1,"tiled":false,"frameGeometry":{"x":4,"y":484,"width":451.3333333333333,"height":400}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{a00b4684-2d2b-40aa-9003-c245cf22a323}","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"zone":-1,"tiled":false,"frameGeometry":{"x":463,"y":484,"width":451.33333333333326,"height":400}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{b91a40b5-bb9f-4e94-bdc4-866c2647095f}","desktops":["d96ae0ca-6369-4493-9eff-ad0f7743711b"],"zone":-1,"tiled":false,"frameGeometry":{"x":1151,"y":4,"width":1139.333333333333,"height":880}}
++js: lym-kwinplace 702b70de123c window {"internalId":"{10c0eee5-1345-4fcc-80d1-f71c63da5deb}","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"zone":-1,"tiled":false,"frameGeometry":{"x":921,"y":484,"width":451.33333333333326,"height":400}}
++js: lym-kwinplace 702b70de123c end {}
+diff --git a/internal/kwinplace/testdata/recordings/neve-apply-over-capacity/source.yaml b/internal/kwinplace/testdata/recordings/neve-apply-over-capacity/source.yaml
+new file mode 100644
+index 000000000..2ef6b28da
+--- /dev/null
++++ b/internal/kwinplace/testdata/recordings/neve-apply-over-capacity/source.yaml
+@@ -0,0 +1,5 @@
++command: "apply.js (run id 702b70de123c, tilingOutput DP-2, rows 1, cols 4) via qdbus6 on a desktop holding seven of the hub's windows; journalctl --user -u plasma-kwin_wayland.service --since @1796037630 -o cat, that run's lines kept"
++date: 2026-11-30
++machine: Neve
++plasma: "6.6.6"
++kwin: "6.6.6"
+diff --git a/internal/kwinplace/testdata/recordings/neve-query-over-capacity/journal.txt b/internal/kwinplace/testdata/recordings/neve-query-over-capacity/journal.txt
+new file mode 100644
+index 000000000..0a6a87368
+--- /dev/null
++++ b/internal/kwinplace/testdata/recordings/neve-query-over-capacity/journal.txt
+@@ -0,0 +1,107 @@
++js: lym-kwinplace fdba7f37b488 current {"id":"d96ae0ca-6369-4493-9eff-ad0f7743711b"}
++js: lym-kwinplace fdba7f37b488 desktop {"id":"df845716-4ee2-4cf3-882d-1052b45e85c8","name":"B0","order":0}
++js: lym-kwinplace fdba7f37b488 desktop {"id":"7d6d010f-94b7-4f9e-96e0-5f87e7e2b5d2","name":"B1","order":1}
++js: lym-kwinplace fdba7f37b488 desktop {"id":"d96ae0ca-6369-4493-9eff-ad0f7743711b","name":"B2","order":2}
++js: lym-kwinplace fdba7f37b488 desktop {"id":"5d6bb87b-8f11-4cb4-b721-297136f4e2c2","name":"B3","order":3}
++js: lym-kwinplace fdba7f37b488 desktop {"id":"c8e70f97-16dc-4fa1-b81b-e261929eb8f7","name":"B4","order":4}
++js: lym-kwinplace fdba7f37b488 desktop {"id":"a9206ebd-e700-45cc-b03e-d8df3f2b4d77","name":"B5","order":5}
++js: lym-kwinplace fdba7f37b488 desktop {"id":"05809654-96f3-4a37-84e5-5b2731352a1e","name":"B6","order":6}
++js: lym-kwinplace fdba7f37b488 desktop {"id":"a32f97c8-2ca8-45e8-a2ec-017c7ec169ce","name":"B7","order":7}
++js: lym-kwinplace fdba7f37b488 desktop {"id":"9699a963-ea31-46d5-8c52-1434782bc0f8","name":"B8","order":8}
++js: lym-kwinplace fdba7f37b488 desktop {"id":"7b983778-8af8-41db-a0ab-6188d4c654dd","name":"B9","order":9}
++js: lym-kwinplace fdba7f37b488 output {"name":"DP-2","geometry":{"x":0,"y":0,"width":2293,"height":960}}
++js: lym-kwinplace fdba7f37b488 tiling {"perDesktop":true}
++js: lym-kwinplace fdba7f37b488 tiles {"desktop":"df845716-4ee2-4cf3-882d-1052b45e85c8","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace fdba7f37b488 tiles {"desktop":"7d6d010f-94b7-4f9e-96e0-5f87e7e2b5d2","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace fdba7f37b488 tiles {"desktop":"d96ae0ca-6369-4493-9eff-ad0f7743711b","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace fdba7f37b488 tiles {"desktop":"5d6bb87b-8f11-4cb4-b721-297136f4e2c2","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":459,"height":480},"padding":4,"windows":["{1253cbe5-5e2b-4a1b-8875-4b1a09a5e549}"]},{"absoluteGeometry":{"x":459,"y":0,"width":459,"height":480},"padding":4,"windows":["{606ad68b-f214-42e0-8582-c5ea6de119ea}"]},{"absoluteGeometry":{"x":917,"y":0,"width":459,"height":480},"padding":4,"windows":["{1539c39c-befc-48a7-bf63-969018a6d131}"]},{"absoluteGeometry":{"x":1376,"y":0,"width":459,"height":480},"padding":4,"windows":["{a85834a2-64a8-444b-b22b-c95c74189476}"]},{"absoluteGeometry":{"x":1835,"y":0,"width":459,"height":480},"padding":4,"windows":[]},{"absoluteGeometry":{"x":0,"y":480,"width":459,"height":480},"padding":4,"windows":[]},{"absoluteGeometry":{"x":459,"y":480,"width":459,"height":480},"padding":4,"windows":[]},{"absoluteGeometry":{"x":917,"y":480,"width":459,"height":480},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1376,"y":480,"width":459,"height":480},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1835,"y":480,"width":459,"height":480},"padding":4,"windows":[]}]}
++js: lym-kwinplace fdba7f37b488 tiles {"desktop":"c8e70f97-16dc-4fa1-b81b-e261929eb8f7","tiles":[]}
++js: lym-kwinplace fdba7f37b488 tiles {"desktop":"a9206ebd-e700-45cc-b03e-d8df3f2b4d77","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":["{1539c39c-befc-48a7-bf63-969018a6d131}"]}]}
++js: lym-kwinplace fdba7f37b488 tiles {"desktop":"05809654-96f3-4a37-84e5-5b2731352a1e","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":573,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace fdba7f37b488 tiles {"desktop":"a32f97c8-2ca8-45e8-a2ec-017c7ec169ce","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":573,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace fdba7f37b488 tiles {"desktop":"9699a963-ea31-46d5-8c52-1434782bc0f8","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":573,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace fdba7f37b488 tiles {"desktop":"7b983778-8af8-41db-a0ab-6188d4c654dd","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{fbe3d455-0cee-43e8-a7d0-da6a7a3cb197}","pid":1776925,"resourceClass":"org.kde.konsole","caption":"~ : claude — Konsole","desktops":["df845716-4ee2-4cf3-882d-1052b45e85c8"],"output":"DP-2","minimized":false,"stacking":2,"frameGeometry":{"x":1151,"y":0,"width":1139.333333333333,"height":888}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{7d04dcae-5acd-45e8-984c-f703fac6c488}","pid":3246592,"resourceClass":"org.kde.dolphin","caption":"scratch — Dolphin","desktops":["a9206ebd-e700-45cc-b03e-d8df3f2b4d77"],"output":"DP-2","minimized":true,"stacking":1,"frameGeometry":{"x":1013,"y":0,"width":1280,"height":888}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{8716dc64-1ad1-4ffe-8412-899b1b03895e}","pid":2679755,"resourceClass":"google-chrome","caption":"Issues · Knatte18/loomyard - Google Chrome","desktops":["df845716-4ee2-4cf3-882d-1052b45e85c8"],"output":"DP-2","minimized":false,"stacking":10,"frameGeometry":{"x":0,"y":0,"width":2293.3333333333335,"height":888}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{d03c7d2d-58f5-49a3-8043-734639df435d}","pid":1747236,"resourceClass":"com.microsoft.VSCode","caption":"[ly] loomyard workspace","desktops":["d96ae0ca-6369-4493-9eff-ad0f7743711b"],"output":"DP-2","minimized":false,"stacking":11,"frameGeometry":{"x":4,"y":4,"width":1139.3333333333333,"height":880}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{1253cbe5-5e2b-4a1b-8875-4b1a09a5e549}","pid":2926639,"resourceClass":"org.kde.konsole","caption":"T26 [ly:P4] fabric-core-pull-replay — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":3,"frameGeometry":{"x":4,"y":4,"width":453.3333333333333,"height":474}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{606ad68b-f214-42e0-8582-c5ea6de119ea}","pid":10058,"resourceClass":"org.kde.konsole","caption":"T6 [ly:P8] farm-core-connect — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":4,"frameGeometry":{"x":461,"y":4,"width":455.33333333333326,"height":474}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{1539c39c-befc-48a7-bf63-969018a6d131}","pid":3208202,"resourceClass":"org.kde.konsole","caption":"T13 [ly:P5] ahead-await-merge — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":5,"frameGeometry":{"x":919,"y":4,"width":455.33333333333326,"height":474}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{a85834a2-64a8-444b-b22b-c95c74189476}","pid":3803180,"resourceClass":"org.kde.konsole","caption":"T8 [ly:P0] webster-batch-budget-gate-record — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":6,"frameGeometry":{"x":1378,"y":4,"width":455.33333333333326,"height":474}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{009bd3c7-4da5-43cf-a0b5-51c1d1730db8}","pid":3223390,"resourceClass":"org.kde.konsole","caption":"T30 [ly:P0] tmuxrec-leftover-reedcli-procs — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":8,"frameGeometry":{"x":4,"y":484,"width":451.3333333333333,"height":400}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{a00b4684-2d2b-40aa-9003-c245cf22a323}","pid":3323195,"resourceClass":"org.kde.konsole","caption":"T31 [ly:P0] batten-corrupt-object-error — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":7,"frameGeometry":{"x":463,"y":484,"width":451.33333333333326,"height":400}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{b91a40b5-bb9f-4e94-bdc4-866c2647095f}","pid":3500502,"resourceClass":"org.kde.konsole","caption":"loomyard : tmux: client — Konsole","desktops":["d96ae0ca-6369-4493-9eff-ad0f7743711b"],"output":"DP-2","minimized":false,"stacking":12,"frameGeometry":{"x":1151,"y":4,"width":1139.333333333333,"height":880}}
++js: lym-kwinplace fdba7f37b488 window {"internalId":"{10c0eee5-1345-4fcc-80d1-f71c63da5deb}","pid":3539230,"resourceClass":"org.kde.konsole","caption":"T32 [ly:P0] darn-asks-parent-deferred-428132 — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":9,"frameGeometry":{"x":921,"y":484,"width":451.33333333333326,"height":400}}
++js: lym-kwinplace fdba7f37b488 end {}
++js: lym-kwinplace 488818c1ef66 current {"id":"d96ae0ca-6369-4493-9eff-ad0f7743711b"}
++js: lym-kwinplace 488818c1ef66 desktop {"id":"df845716-4ee2-4cf3-882d-1052b45e85c8","name":"B0","order":0}
++js: lym-kwinplace 488818c1ef66 desktop {"id":"7d6d010f-94b7-4f9e-96e0-5f87e7e2b5d2","name":"B1","order":1}
++js: lym-kwinplace 488818c1ef66 desktop {"id":"d96ae0ca-6369-4493-9eff-ad0f7743711b","name":"B2","order":2}
++js: lym-kwinplace 488818c1ef66 desktop {"id":"5d6bb87b-8f11-4cb4-b721-297136f4e2c2","name":"B3","order":3}
++js: lym-kwinplace 488818c1ef66 desktop {"id":"c8e70f97-16dc-4fa1-b81b-e261929eb8f7","name":"B4","order":4}
++js: lym-kwinplace 488818c1ef66 desktop {"id":"a9206ebd-e700-45cc-b03e-d8df3f2b4d77","name":"B5","order":5}
++js: lym-kwinplace 488818c1ef66 desktop {"id":"05809654-96f3-4a37-84e5-5b2731352a1e","name":"B6","order":6}
++js: lym-kwinplace 488818c1ef66 desktop {"id":"a32f97c8-2ca8-45e8-a2ec-017c7ec169ce","name":"B7","order":7}
++js: lym-kwinplace 488818c1ef66 desktop {"id":"9699a963-ea31-46d5-8c52-1434782bc0f8","name":"B8","order":8}
++js: lym-kwinplace 488818c1ef66 desktop {"id":"7b983778-8af8-41db-a0ab-6188d4c654dd","name":"B9","order":9}
++js: lym-kwinplace 488818c1ef66 output {"name":"DP-2","geometry":{"x":0,"y":0,"width":2293,"height":960}}
++js: lym-kwinplace 488818c1ef66 tiling {"perDesktop":true}
++js: lym-kwinplace 488818c1ef66 tiles {"desktop":"df845716-4ee2-4cf3-882d-1052b45e85c8","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace 488818c1ef66 tiles {"desktop":"7d6d010f-94b7-4f9e-96e0-5f87e7e2b5d2","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace 488818c1ef66 tiles {"desktop":"d96ae0ca-6369-4493-9eff-ad0f7743711b","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace 488818c1ef66 tiles {"desktop":"5d6bb87b-8f11-4cb4-b721-297136f4e2c2","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":["{1253cbe5-5e2b-4a1b-8875-4b1a09a5e549}"]},{"absoluteGeometry":{"x":573,"y":0,"width":573,"height":960},"padding":4,"windows":["{606ad68b-f214-42e0-8582-c5ea6de119ea}"]},{"absoluteGeometry":{"x":1147,"y":0,"width":573,"height":960},"padding":4,"windows":["{1539c39c-befc-48a7-bf63-969018a6d131}"]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace 488818c1ef66 tiles {"desktop":"c8e70f97-16dc-4fa1-b81b-e261929eb8f7","tiles":[]}
++js: lym-kwinplace 488818c1ef66 tiles {"desktop":"a9206ebd-e700-45cc-b03e-d8df3f2b4d77","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":["{1539c39c-befc-48a7-bf63-969018a6d131}"]}]}
++js: lym-kwinplace 488818c1ef66 tiles {"desktop":"05809654-96f3-4a37-84e5-5b2731352a1e","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":573,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace 488818c1ef66 tiles {"desktop":"a32f97c8-2ca8-45e8-a2ec-017c7ec169ce","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":573,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace 488818c1ef66 tiles {"desktop":"9699a963-ea31-46d5-8c52-1434782bc0f8","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":573,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace 488818c1ef66 tiles {"desktop":"7b983778-8af8-41db-a0ab-6188d4c654dd","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{fbe3d455-0cee-43e8-a7d0-da6a7a3cb197}","pid":1776925,"resourceClass":"org.kde.konsole","caption":"~ : claude — Konsole","desktops":["df845716-4ee2-4cf3-882d-1052b45e85c8"],"output":"DP-2","minimized":false,"stacking":2,"frameGeometry":{"x":1151,"y":0,"width":1139.333333333333,"height":888}}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{7d04dcae-5acd-45e8-984c-f703fac6c488}","pid":3246592,"resourceClass":"org.kde.dolphin","caption":"scratch — Dolphin","desktops":["a9206ebd-e700-45cc-b03e-d8df3f2b4d77"],"output":"DP-2","minimized":true,"stacking":1,"frameGeometry":{"x":1013,"y":0,"width":1280,"height":888}}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{8716dc64-1ad1-4ffe-8412-899b1b03895e}","pid":2679755,"resourceClass":"google-chrome","caption":"Issues · Knatte18/loomyard - Google Chrome","desktops":["df845716-4ee2-4cf3-882d-1052b45e85c8"],"output":"DP-2","minimized":false,"stacking":8,"frameGeometry":{"x":0,"y":0,"width":2293.3333333333335,"height":888}}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{d03c7d2d-58f5-49a3-8043-734639df435d}","pid":1747236,"resourceClass":"com.microsoft.VSCode","caption":"[ly] loomyard workspace","desktops":["d96ae0ca-6369-4493-9eff-ad0f7743711b"],"output":"DP-2","minimized":false,"stacking":9,"frameGeometry":{"x":4,"y":4,"width":1139.3333333333333,"height":880}}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{1253cbe5-5e2b-4a1b-8875-4b1a09a5e549}","pid":2926639,"resourceClass":"org.kde.konsole","caption":"T26 [ly:P4] fabric-core-pull-replay — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":3,"frameGeometry":{"x":4,"y":4,"width":453.3333333333333,"height":474}}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{606ad68b-f214-42e0-8582-c5ea6de119ea}","pid":10058,"resourceClass":"org.kde.konsole","caption":"T6 [ly:P8] farm-core-connect — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":4,"frameGeometry":{"x":577,"y":4,"width":455.33333333333326,"height":474}}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{1539c39c-befc-48a7-bf63-969018a6d131}","pid":3208202,"resourceClass":"org.kde.konsole","caption":"T13 [ly:P5] ahead-await-merge — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":5,"frameGeometry":{"x":1724,"y":4,"width":455.33333333333303,"height":474}}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{009bd3c7-4da5-43cf-a0b5-51c1d1730db8}","pid":3223390,"resourceClass":"org.kde.konsole","caption":"T30 [ly:P0] tmuxrec-leftover-reedcli-procs — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":7,"frameGeometry":{"x":4,"y":484,"width":451.3333333333333,"height":400}}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{a00b4684-2d2b-40aa-9003-c245cf22a323}","pid":3323195,"resourceClass":"org.kde.konsole","caption":"T31 [ly:P0] batten-corrupt-object-error — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":6,"frameGeometry":{"x":463,"y":484,"width":451.33333333333326,"height":400}}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{b91a40b5-bb9f-4e94-bdc4-866c2647095f}","pid":3500502,"resourceClass":"org.kde.konsole","caption":"loomyard : tmux: client — Konsole","desktops":["d96ae0ca-6369-4493-9eff-ad0f7743711b"],"output":"DP-2","minimized":false,"stacking":10,"frameGeometry":{"x":1151,"y":4,"width":1139.333333333333,"height":880}}
++js: lym-kwinplace 488818c1ef66 window {"internalId":"{f485327c-de7e-4910-b038-470f594f95e0}","pid":1497621,"resourceClass":"org.kde.konsole","caption":"T33 [ly:P0] kwinplace-shared-desktop-hubs — Konsole","desktops":["d96ae0ca-6369-4493-9eff-ad0f7743711b"],"output":"DP-2","minimized":false,"stacking":11,"frameGeometry":{"x":864,"y":4,"width":565.3333333333335,"height":880}}
++js: lym-kwinplace 488818c1ef66 end {}
++js: lym-kwinplace f62ded807de3 current {"id":"d96ae0ca-6369-4493-9eff-ad0f7743711b"}
++js: lym-kwinplace f62ded807de3 desktop {"id":"df845716-4ee2-4cf3-882d-1052b45e85c8","name":"B0","order":0}
++js: lym-kwinplace f62ded807de3 desktop {"id":"7d6d010f-94b7-4f9e-96e0-5f87e7e2b5d2","name":"B1","order":1}
++js: lym-kwinplace f62ded807de3 desktop {"id":"d96ae0ca-6369-4493-9eff-ad0f7743711b","name":"B2","order":2}
++js: lym-kwinplace f62ded807de3 desktop {"id":"5d6bb87b-8f11-4cb4-b721-297136f4e2c2","name":"B3","order":3}
++js: lym-kwinplace f62ded807de3 desktop {"id":"c8e70f97-16dc-4fa1-b81b-e261929eb8f7","name":"B4","order":4}
++js: lym-kwinplace f62ded807de3 desktop {"id":"a9206ebd-e700-45cc-b03e-d8df3f2b4d77","name":"B5","order":5}
++js: lym-kwinplace f62ded807de3 desktop {"id":"05809654-96f3-4a37-84e5-5b2731352a1e","name":"B6","order":6}
++js: lym-kwinplace f62ded807de3 desktop {"id":"a32f97c8-2ca8-45e8-a2ec-017c7ec169ce","name":"B7","order":7}
++js: lym-kwinplace f62ded807de3 desktop {"id":"9699a963-ea31-46d5-8c52-1434782bc0f8","name":"B8","order":8}
++js: lym-kwinplace f62ded807de3 desktop {"id":"7b983778-8af8-41db-a0ab-6188d4c654dd","name":"B9","order":9}
++js: lym-kwinplace f62ded807de3 output {"name":"DP-2","geometry":{"x":0,"y":0,"width":2293,"height":960}}
++js: lym-kwinplace f62ded807de3 tiling {"perDesktop":true}
++js: lym-kwinplace f62ded807de3 tiles {"desktop":"df845716-4ee2-4cf3-882d-1052b45e85c8","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace f62ded807de3 tiles {"desktop":"7d6d010f-94b7-4f9e-96e0-5f87e7e2b5d2","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace f62ded807de3 tiles {"desktop":"d96ae0ca-6369-4493-9eff-ad0f7743711b","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace f62ded807de3 tiles {"desktop":"5d6bb87b-8f11-4cb4-b721-297136f4e2c2","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":480},"padding":4,"windows":["{1253cbe5-5e2b-4a1b-8875-4b1a09a5e549}"]},{"absoluteGeometry":{"x":573,"y":0,"width":573,"height":480},"padding":4,"windows":["{606ad68b-f214-42e0-8582-c5ea6de119ea}"]},{"absoluteGeometry":{"x":1147,"y":0,"width":573,"height":480},"padding":4,"windows":["{1539c39c-befc-48a7-bf63-969018a6d131}"]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":480},"padding":4,"windows":["{009bd3c7-4da5-43cf-a0b5-51c1d1730db8}"]},{"absoluteGeometry":{"x":0,"y":480,"width":573,"height":480},"padding":4,"windows":[]},{"absoluteGeometry":{"x":573,"y":480,"width":573,"height":480},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":480,"width":573,"height":480},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1720,"y":480,"width":573,"height":480},"padding":4,"windows":[]}]}
++js: lym-kwinplace f62ded807de3 tiles {"desktop":"c8e70f97-16dc-4fa1-b81b-e261929eb8f7","tiles":[]}
++js: lym-kwinplace f62ded807de3 tiles {"desktop":"a9206ebd-e700-45cc-b03e-d8df3f2b4d77","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":["{1539c39c-befc-48a7-bf63-969018a6d131}"]}]}
++js: lym-kwinplace f62ded807de3 tiles {"desktop":"05809654-96f3-4a37-84e5-5b2731352a1e","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":573,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace f62ded807de3 tiles {"desktop":"a32f97c8-2ca8-45e8-a2ec-017c7ec169ce","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":573,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace f62ded807de3 tiles {"desktop":"9699a963-ea31-46d5-8c52-1434782bc0f8","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":573,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":573,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1720,"y":0,"width":573,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace f62ded807de3 tiles {"desktop":"7b983778-8af8-41db-a0ab-6188d4c654dd","tiles":[{"absoluteGeometry":{"x":0,"y":0,"width":1147,"height":960},"padding":4,"windows":[]},{"absoluteGeometry":{"x":1147,"y":0,"width":1147,"height":960},"padding":4,"windows":[]}]}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{fbe3d455-0cee-43e8-a7d0-da6a7a3cb197}","pid":1776925,"resourceClass":"org.kde.konsole","caption":"~ : claude — Konsole","desktops":["df845716-4ee2-4cf3-882d-1052b45e85c8"],"output":"DP-2","minimized":false,"stacking":2,"frameGeometry":{"x":1151,"y":0,"width":1139.333333333333,"height":888}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{7d04dcae-5acd-45e8-984c-f703fac6c488}","pid":3246592,"resourceClass":"org.kde.dolphin","caption":"scratch — Dolphin","desktops":["a9206ebd-e700-45cc-b03e-d8df3f2b4d77"],"output":"DP-2","minimized":true,"stacking":1,"frameGeometry":{"x":1013,"y":0,"width":1280,"height":888}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{8716dc64-1ad1-4ffe-8412-899b1b03895e}","pid":2679755,"resourceClass":"google-chrome","caption":"Issues · Knatte18/loomyard - Google Chrome","desktops":["df845716-4ee2-4cf3-882d-1052b45e85c8"],"output":"DP-2","minimized":false,"stacking":8,"frameGeometry":{"x":0,"y":0,"width":2293.3333333333335,"height":888}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{d03c7d2d-58f5-49a3-8043-734639df435d}","pid":1747236,"resourceClass":"com.microsoft.VSCode","caption":"[ly] loomyard workspace","desktops":["d96ae0ca-6369-4493-9eff-ad0f7743711b"],"output":"DP-2","minimized":false,"stacking":9,"frameGeometry":{"x":4,"y":4,"width":1139.3333333333333,"height":880}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{1253cbe5-5e2b-4a1b-8875-4b1a09a5e549}","pid":2926639,"resourceClass":"org.kde.konsole","caption":"T26 [ly:P4] fabric-core-pull-replay — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":3,"frameGeometry":{"x":4,"y":4,"width":567.3333333333334,"height":474}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{606ad68b-f214-42e0-8582-c5ea6de119ea}","pid":10058,"resourceClass":"org.kde.konsole","caption":"T6 [ly:P8] farm-core-connect — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":4,"frameGeometry":{"x":575,"y":4,"width":569.3333333333335,"height":474}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{1539c39c-befc-48a7-bf63-969018a6d131}","pid":3208202,"resourceClass":"org.kde.konsole","caption":"T13 [ly:P5] ahead-await-merge — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":5,"frameGeometry":{"x":1149,"y":4,"width":569.3333333333335,"height":474}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{009bd3c7-4da5-43cf-a0b5-51c1d1730db8}","pid":3223390,"resourceClass":"org.kde.konsole","caption":"T30 [ly:P0] tmuxrec-leftover-reedcli-procs — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":7,"frameGeometry":{"x":1722,"y":4,"width":567.3333333333335,"height":474}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{a00b4684-2d2b-40aa-9003-c245cf22a323}","pid":3323195,"resourceClass":"org.kde.konsole","caption":"T31 [ly:P0] batten-corrupt-object-error — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":6,"frameGeometry":{"x":4,"y":484,"width":565.3333333333334,"height":400}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{b91a40b5-bb9f-4e94-bdc4-866c2647095f}","pid":3500502,"resourceClass":"org.kde.konsole","caption":"loomyard : tmux: client — Konsole","desktops":["d96ae0ca-6369-4493-9eff-ad0f7743711b"],"output":"DP-2","minimized":false,"stacking":12,"frameGeometry":{"x":1151,"y":4,"width":1139.333333333333,"height":880}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{f485327c-de7e-4910-b038-470f594f95e0}","pid":1497621,"resourceClass":"org.kde.konsole","caption":"T33 [ly:P0] kwinplace-shared-desktop-hubs — Konsole","desktops":["5d6bb87b-8f11-4cb4-b721-297136f4e2c2"],"output":"DP-2","minimized":false,"stacking":10,"frameGeometry":{"x":577,"y":484,"width":565.3333333333335,"height":400}}
++js: lym-kwinplace f62ded807de3 window {"internalId":"{ee5ff5f5-c30d-4407-bd41-fc9bea0860bf}","pid":1883804,"resourceClass":"org.kde.konsole","caption":"T1 [ly:P0] p0-is-the-hub-beam-value — Konsole","desktops":["d96ae0ca-6369-4493-9eff-ad0f7743711b"],"output":"DP-2","minimized":false,"stacking":11,"frameGeometry":{"x":864,"y":207,"width":565.3333333333335,"height":474}}
++js: lym-kwinplace f62ded807de3 end {}
+diff --git a/internal/kwinplace/testdata/recordings/neve-query-over-capacity/source.yaml b/internal/kwinplace/testdata/recordings/neve-query-over-capacity/source.yaml
+new file mode 100644
+index 000000000..310f2abf2
+--- /dev/null
++++ b/internal/kwinplace/testdata/recordings/neve-query-over-capacity/source.yaml
+@@ -0,0 +1,5 @@
++command: "query.js (run ids fdba7f37b488, 488818c1ef66 and f62ded807de3, tilingOutput DP-2) via qdbus6 as placements and grid builds ran it; journalctl --user -u plasma-kwin_wayland.service --since @1796037630 -o cat, those runs' lines kept"
++date: 2026-11-30
++machine: Neve
++plasma: "6.6.6"
++kwin: "6.6.6"
+diff --git a/internal/kwinplace/watch.go b/internal/kwinplace/watch.go
+index 147e56cbd..38893bb52 100644
+--- a/internal/kwinplace/watch.go
++++ b/internal/kwinplace/watch.go
+@@ -1,4 +1,5 @@
+ // watch.go waits for a placed window to close, then builds again the grid of the desktop it left.
++// That regrid also moves windows past any desktop's capacity on.
+ 
+ package kwinplace
+ 
+@@ -21,7 +22,8 @@ const (
+ )
+ 
+ // RegridAfterClose waits until the window process pid ends.
+-// It then builds again the grid of the desktop that process's window was last on, as the worktree's entry records it.
++// It then moves the windows past any desktop's capacity on.
++// It builds again the grid of the desktop that process's window was last on, as the worktree's entry records it.
+ // worktree names the window's worktree in the hub of req.
+ // landed is the desktop the window was placed on.
+ // Its grid is the one built when the entry has since taken a newer window or names no desktop.
+@@ -52,14 +54,16 @@ func (f Flow) RegridAfterClose(ctx context.Context, req RetileRequest, worktree
+ }
+ 
+ // Regrid builds again, under the placement lock, the grid of desktop.
++// It first moves the hub's windows past any desktop's capacity on to later desktops, keeping their homes.
+ // The grid holds the hub's windows on desktop and the other windows there that any hub of the machine remembers.
+ // It takes as many zones as those windows and no more than the screen takes.
+ // The windows homed on desktop come first in order-key order, then the hub's other windows there as they stand.
+ // A window whose placement still runs, or whose worktree's mode is off or cannot be read, keeps its zone after them.
+ // So does a window another hub of the machine remembers.
+ // A minimized window and a window no hub remembers get none.
+-// A desktop that no longer exists or holds no window of the hub to grid is left untouched.
+-// A desktop whose grid already stands so is also left untouched.
++// The grid of a desktop that no longer exists or holds no window of the hub to grid is not built.
++// Nor is one that already stands so.
++// A move that finds the script lock taken ends the regrid with that failure.
+ func (f Flow) Regrid(ctx context.Context, req RetileRequest, desktop string) error {
+ 	tilingOutput, err := f.ReadTilingOutput(ctx)
+ 	if err != nil {
+@@ -75,6 +79,15 @@ func (f Flow) Regrid(ctx context.Context, req RetileRequest, desktop string) err
+ 	if err != nil {
+ 		return err
+ 	}
++	_, changed, busy := f.spill(ctx, tilingOutput, snap, req, nil)
++	if err := cmp.Or(ctx.Err(), busy); err != nil {
++		return err
++	}
++	if changed {
++		if snap, capacity, err = f.queryTiling(ctx, tilingOutput, req.MinTileWidth, req.MinTileHeight); err != nil {
++			return err
++		}
++	}
+ 	if !snap.hasDesktop(desktop) {
+ 		return nil
+ 	}
+diff --git a/internal/kwinplace/watch_test.go b/internal/kwinplace/watch_test.go
+index c9c7789d4..77b105f2f 100644
+--- a/internal/kwinplace/watch_test.go
++++ b/internal/kwinplace/watch_test.go
+@@ -174,6 +174,45 @@ func TestFlow_Regrid(t *testing.T) {
+ 		h.wantApplies([]ApplyOrder{{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 3, Zones: []string{"w2", "w3", "w4"}, Moved: []string{"w2", "w3"}}})
+ 	})
+ 
++	run("WindowsPastADesktopsCapacityMoveOnBeforeTheRegrid", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(2, "d2"), planWindow(3, "d2"), planWindow(4, "d2"), planWindow(5, "d2")}
++		for n := 2; n <= 5; n++ {
++			h.seed(homed(n, "d2", n))
++		}
++		// Window 6, still being placed, sits on the desktop window 5 goes to.
++		h.windows = append(h.windows, planWindow(6, "d3"))
++		placing := homed(6, "d3", 0)
++		placing.SettledBy = 0
++		h.seed(placing)
++		h.report = h.landing
++		if err := regrid(h, "d2", offFor()); err != nil {
++			t.Fatalf("Regrid() error = %v", err)
++		}
++		ids := []string{"w2", "w3", "w4"}
++		h.wantApplies([]ApplyOrder{
++			{TilingOutput: "DP", Desktop: "d3", Rows: 1, Cols: 2, Zones: []string{"w5", "w6"}, Moved: []string{"w5"}},
++			{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 3, Zones: ids, Moved: []string{}},
++			{TilingOutput: "DP", Desktop: "d2", Rows: 1, Cols: 3, Zones: ids, Moved: ids},
++		})
++	})
++
++	run("AMoveThatFindsTheScriptLockTakenFailsTheRegrid", func(t *testing.T, h *flowHarness) {
++		h.windows = []Window{planWindow(2, "d2"), planWindow(3, "d2"), planWindow(4, "d2"), planWindow(5, "d2")}
++		for n := 2; n <= 5; n++ {
++			h.seed(homed(n, "d2", n))
++		}
++		// Only the move's apply finds the lock taken.
++		h.report = func(order ApplyOrder) (ApplyReport, error) {
++			if len(h.applies) == 1 {
++				return ApplyReport{}, errScriptLockBusy
++			}
++			return movedReport(order)
++		}
++		if err := regrid(h, "d2", offFor()); !errors.Is(err, errScriptLockBusy) {
++			t.Errorf("Regrid() error = %v; want %v", err, errScriptLockBusy)
++		}
++	})
++
+ 	run("AStandingGridIsLeftUntouched", func(t *testing.T, h *flowHarness) {
+ 		h.windows = []Window{planWindow(2, "d2"), planWindow(3, "d2")}
+ 		h.tiles = map[string][]Tile{"d2": {{Windows: []string{"w3"}}, {Windows: []string{"w2"}}}}
+diff --git a/internal/reedcli/placewindowchild.go b/internal/reedcli/placewindowchild.go
+index 53e80936c..f5f0049c3 100644
+--- a/internal/reedcli/placewindowchild.go
++++ b/internal/reedcli/placewindowchild.go
+@@ -17,6 +17,7 @@ import (
+ 	"syscall"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/desktophook"
+@@ -168,7 +169,7 @@ func placementRequest(location *lymcwd.Location, dirs configengine.Dirs, window
+ 	}
+ 
+ 	// The prime's own window has no parent, and an empty slug names the prime to the settings chain.
+-	slug, parent := "", ""
++	slug, parent, parentTitle := "", "", ""
+ 	if !window.prime {
+ 		slug = window.worktree
+ 		parent, err = hubgeom.ParentOf(prime, window.worktree)
+@@ -178,6 +179,7 @@ func placementRequest(location *lymcwd.Location, dirs configengine.Dirs, window
+ 		if parent == "" {
+ 			parent = primeName
+ 		}
++		parentTitle = boardengine.ConsoleWindowTitle(window.hubPath, primeName, parent)
+ 	}
+ 
+ 	// The load's refusals of a desktop key name the command that sets it.
+@@ -198,7 +200,9 @@ func placementRequest(location *lymcwd.Location, dirs configengine.Dirs, window
+ 		PID:           window.pid,
+ 		Prime:         window.prime,
+ 		Parent:        parent,
++		ParentTitle:   parentTitle,
+ 		Mode:          mode,
++		ModeOf:        retileWindowMode(prime, primeName, desktop.WindowPlacement),
+ 		MinTileWidth:  desktop.Tiling.MinTileWidth,
+ 		MinTileHeight: desktop.Tiling.MinTileHeight,
+ 		Worktrees:     func() ([]string, error) { return hubWorktreeNames(location.AnchorPath()) },
+diff --git a/internal/reedcli/placewindowchild_integration_test.go b/internal/reedcli/placewindowchild_integration_test.go
+index 85c0598ef..72d51ee95 100644
+--- a/internal/reedcli/placewindowchild_integration_test.go
++++ b/internal/reedcli/placewindowchild_integration_test.go
+@@ -22,6 +22,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/desktophook"
+@@ -33,10 +34,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/kwinplace"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/kdekit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+@@ -255,13 +258,36 @@ func TestRetileFlow_TellsTheOtherHubs(t *testing.T) {
+ 	}
+ }
+ 
+-// TestPlacementRequest resolves the prime's window and a task's under it, over one hub.
++// TestPlacementRequest resolves the prime's window, a task's under it and a task's under a beam, over one hub.
+ func TestPlacementRequest(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
++	boardkit.InstallReplay(t)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	hubforge.AddPair(t, h, "task")
++	hubforge.AddPairWith(t, h, "b", fabricengine.AddOptions{SkipPush: true, Beam: true})
++	hubforge.AddPairWith(t, h, "member", fabricengine.AddOptions{SkipPush: true, Parent: "b"})
++	boardConfig, err := boardengine.LoadConfig(configengine.Dirs{Board: h.BoardDir()}, "board")
++	if err != nil {
++		t.Fatalf("load board config: %v", err)
++	}
++	boardConfig.Path, boardConfig.SkipGit = h.BoardDir(), true
++	beam, err := boardengine.New(boardConfig).UpsertTask(map[string]any{"slug": "b", "kind": "project", "title": "b", "labels": []string{"bug"}})
++	if err != nil {
++		t.Fatalf("seed the beam's board entry: %v", err)
++	}
++	machine, err := machinename.Name()
++	if err != nil {
++		t.Fatalf("machine name: %v", err)
++	}
++	if _, err := boardengine.SetOwners(h.BoardDir(), boardengine.OwnerRequest{Machine: machine, Slugs: []string{"b"}, Beam: true}); err != nil {
++		t.Fatalf("flag b as a beam: %v", err)
++	}
++	shortname, found := fabricengine.ReadShortname(fabriclayout.BoltDir(h.Location.HubPath))
++	if !found {
++		t.Fatal("the hub records no shortname")
++	}
+ 	setMachineDesktop(t, h,
+ 		yamlengine.KV{Key: "window_placement", Value: "same"},
+ 		yamlengine.KV{Key: "tiling.min_tile_width", Value: "400"},
+@@ -272,7 +298,7 @@ func TestPlacementRequest(t *testing.T) {
+ 		t.Fatalf("set the task's beam key: %v", err)
+ 	}
+ 	primeName := h.Location.WorktreeName
+-	wantWorktrees := []string{primeName, "task"}
++	wantWorktrees := []string{primeName, "task", "b", "member"}
+ 	slices.Sort(wantWorktrees)
+ 	otherBoltDir := fabriclayout.BoltDir(recordMachineHub(t))
+ 
+@@ -281,10 +307,15 @@ func TestPlacementRequest(t *testing.T) {
+ 		worktree   string
+ 		prime      bool
+ 		wantParent string
+-		wantMode   string
++		// wantParentTitle is the title the parent's window opens with.
++		wantParentTitle string
++		wantMode        string
+ 	}{
+ 		{name: "PrimeTakesTheMachinesMode", worktree: primeName, prime: true, wantMode: "same"},
+-		{name: "TaskTakesItsOwnModeUnderThePrime", worktree: "task", wantParent: primeName, wantMode: "next"},
++		{name: "TaskTakesItsOwnModeUnderThePrime", worktree: "task", wantParent: primeName,
++			wantParentTitle: "ORCH [" + shortname + ":P0] root", wantMode: "next"},
++		{name: "TaskUnderABeamIsTitledByTheBeam", worktree: "member", wantParent: "b",
++			wantParentTitle: "ORCH [" + shortname + ":" + beam.Handle + "] b", wantMode: "same"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -303,6 +334,12 @@ func TestPlacementRequest(t *testing.T) {
+ 				t.Errorf("placementRequest() = parent %q, mode %q, tile %dx%d; want %q, %q, 400x300",
+ 					got.Parent, got.Mode, got.MinTileWidth, got.MinTileHeight, tt.wantParent, tt.wantMode)
+ 			}
++			if mode, err := got.ModeOf("task"); err != nil || mode != "next" {
++				t.Errorf("ModeOf(task) = %q, %v; want next", mode, err)
++			}
++			if got.ParentTitle != tt.wantParentTitle {
++				t.Errorf("placementRequest() parent title = %q; want %q", got.ParentTitle, tt.wantParentTitle)
++			}
+ 			// The record is shared by the package's tests, so it may hold further hubs.
+ 			if !slices.Contains(got.OtherBoltDirs, otherBoltDir) {
+ 				t.Errorf("placementRequest() other Bolt checkouts = %q; want them to hold %q", got.OtherBoltDirs, otherBoltDir)
+diff --git a/internal/reedcli/retile.go b/internal/reedcli/retile.go
+index fc5d979a2..3b1b68c39 100644
+--- a/internal/reedcli/retile.go
++++ b/internal/reedcli/retile.go
+@@ -125,7 +125,12 @@ func (c *reedCLI) retileCmd() *cobra.Command {
+ remembers back on its home desktop, tiled in its zone, and returns once
+ KWin has been told. It takes the lock window placement takes, so it waits
+ for a placement that is under way, and no window opens into the grid it
+-builds. Each home desktop's grid holds the hub's windows homed there in
++builds. A desktop holding more of these windows than its grid takes first
++gives this hub's windows past that number to later desktops with room,
++creating desktops when none has; they keep their homes. A window whose
++placement runs or whose mode is off or cannot be read, another hub's
++window, and a window the retile is taking home are not moved so.
++Each home desktop's grid holds the hub's windows homed there in
+ their remembered order, then the other windows there that this hub or
+ another hub on the machine placed, as they stand, one zone each, spread
+ over the fewest rows; a window that belongs to no hub takes no zone and
+@@ -133,15 +138,17 @@ is never moved off its desktop. A desktop whose
+ grid already stands so is left untouched. A home is found by its
+ desktop's name, or else its position, once its desktop's id is gone.
+ 
+-A window is left where it is while its placement still runs, when window
++A window is not taken home while its placement still runs, when window
+ placement is off for its worktree, when it is minimized, when it has no
+ home desktop or its home is no longer a desktop, and when its home has no
+-zone left for it. A window moved by hand to another desktop takes that
++zone left for it; it stays where it is unless its desktop is over
++capacity. A window moved by hand to another desktop takes that
+ desktop as its home once another window is placed, and retile then leaves
+ it there.
+ 
+ The envelope lists the windows "retiled", the windows "in_place" and the
+-windows "not_placed" with the reason for each. It runs only from a
++windows "not_placed" with the reason for each, and under "overflowed" the
++windows moved off a desktop over its capacity. It runs only from a
+ terminal of the KDE Plasma 6 Wayland session the windows are on.
+ 
+ Example:
+@@ -166,13 +173,14 @@ Example:
+ 			}
+ 			report, err := retileHubWindows(ctx, location)
+ 			fields := map[string]any{
++				"overflowed": report.Overflowed,
+ 				"retiled":    report.Retiled,
+ 				"in_place":   report.InPlace,
+ 				"not_placed": report.NotPlaced,
+ 			}
+ 			if err != nil {
+ 				// A retile cut short has moved windows, so its error envelope keeps the lists.
+-				if len(report.Retiled)+len(report.InPlace)+len(report.NotPlaced) == 0 {
++				if len(report.Overflowed)+len(report.Retiled)+len(report.InPlace)+len(report.NotPlaced) == 0 {
+ 					fields = nil
+ 				}
+ 				clihelp.SetExit(ctx, output.ErrFields(out, fmt.Sprintf("%s: %v", retileVerbName, err), fields))
+diff --git a/internal/reedcli/watchwindowchild.go b/internal/reedcli/watchwindowchild.go
+index 8e0ebd531..2851c068f 100644
+--- a/internal/reedcli/watchwindowchild.go
++++ b/internal/reedcli/watchwindowchild.go
+@@ -1,6 +1,7 @@
+ // watchwindowchild.go implements the hidden `watch-window` reed verb.
+ // The verb is the detached process that waits for a placed terminal window to close.
+ // It then builds again, through internal/kwinplace, the grid of the desktop the window left.
++// That regrid also moves windows past any desktop's capacity on.
+ // Told --fork, it is instead the intermediate that starts that process and exits.
+ 
+ package reedcli
+@@ -83,6 +84,7 @@ func (c *reedCLI) watchWindowCmd() *cobra.Command {
+ 
+ // regridAfterWindowCloses waits for the window of watch to close.
+ // It then retiles the desktop the window left, under the desktop config of the hub's prime worktree.
++// That retile first moves the windows past any desktop's capacity on.
+ func regridAfterWindowCloses(ctx context.Context, watch kwinplace.WindowWatch) error {
+ 	prime, err := lymcwd.NamedWorktree(watch.HubPath, watch.PrimeWorktree)
+ 	if err != nil {
