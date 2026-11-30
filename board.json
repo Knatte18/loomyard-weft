@@ -1239,7 +1239,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe run checklist's last line often reads \"waiting on nothing\" while the run is busy, so the run looks stuck (operator, 2026-11-30).\nExample: `decision-add-no-push-wait` in Finalize showed \"waiting on nothing\" while `lym loom status` gave\n`waiting: \"Finalize: verify running 30s (lym gate test --wait --gate finalize)\"`.\n\n`checklistWaitLine` in `internal/loomcli/checklist.go` returns `checklistWaitNothing` for a running run whose `waitNote` is empty,\nand for every state but running, awaiting, blocked and failed.\nThe `waitNote` it reads for a running run is not the `waiting` text `lym loom status` prints, though its doc comment says it is.\n\n## Operator decision (2026-11-30)\n\nThe line must never say \"waiting on nothing\" while the run waits on something; it is misleading.\n\n## Idea\n\n- For a running run, show what `lym loom status` shows under `waiting`: the gate and how long it has run, the agent the row waits on, and so on.\n- Say \"waiting on nothing\" only when the run is truly idle; else name the current row and what it does.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Describe",
       "created": "2026-11-30T06:47:56Z",
       "revised": "2026-11-30T06:49:33Z",
       "released": "2026-11-30T06:49:33Z",
