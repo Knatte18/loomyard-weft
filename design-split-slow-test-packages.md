@@ -11,9 +11,10 @@ The Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tie
 In tier2, `internal/loomcli` took 57 of 58 s, and the run averaged 1.3 cores.
 More cores barely help: the gate waits on one package's serial tail, on Neve as on Septim.
 
-The bench predates `03ffb8c68`, which moved fabric's merge, takeover and discard rules and many of their tests into `internal/fabriccore`,
+The bench predates `03ffb8c68` and `07b2df8e6`, which moved fabric's merge, takeover, discard, pull, replay and reconcile rules and many of their tests into `internal/fabriccore`,
 so fabricengine's figure needs a new measurement.
-That landing notes that the test code of `fabricengine`, `fabriccore` and `fabriccli` together barely shrank, and asks whether more should go.
+The first landing notes that the test code of `fabricengine`, `fabriccore` and `fabriccli` together barely shrank, and asks whether more should go.
+Under the second it grew by a net 162 lines.
 
 ## Tried before
 

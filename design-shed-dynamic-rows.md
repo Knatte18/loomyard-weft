@@ -9,8 +9,8 @@ a recipe is a fixed file of rows and edges, and a producer's `Yield` ends the dr
 About 15–20% of Weaver's production code, its stop and re-entry glue, part of its resume and its run lock, therefore repeats in concept what Shed does.
 Review rounds are a loop too.
 The plan-ahead waits do not need such a row: they are fixed rows that park by `Yield`.
-`bd11a1bb1` built those rows, `Ahead-Await` and `Dependency-Await`;
-the tasks `parked-run-state` and `dependency-await-realign`, filed from the Sketch `pipelined-chain-planning`, build the rest.
+`bd11a1bb1` built those rows, `Ahead-Await` and `Dependency-Await`, and `1aa403c9f` added the parked run state.
+The tasks `dependency-await-realign` and `dobby-parked-runs`, filed from the Sketch `pipelined-chain-planning`, build the rest of the waits.
 
 ## Idea
 
