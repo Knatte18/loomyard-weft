@@ -18,7 +18,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Cut gate, test and verify time](project-gate-time-down.md) (3)
 
-[`gate-time-down`](design-gate-time-down.md) · Age 18m · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 19m · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
@@ -38,7 +38,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Bring back per-tier test binaries through build tags**<br>• Undo one test binary per package (6c5727df0) if gate-cpu-study confirms it slowed the gates | [`tier-build-tags-back`](design-tier-build-tags-back.md) | T1 | 19m<br>18m | gate, testkit |
+| E2 |  | **Bring back per-tier test binaries through build tags**<br>• Undo one test binary per package (6c5727df0) if gate-cpu-study confirms it slowed the gates | [`tier-build-tags-back`](design-tier-build-tags-back.md) | T1 | 20m<br>19m | gate, testkit |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
@@ -58,21 +58,21 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light | T25 |  | 53m<br>53m | dobby, shuttle, batten |
-| T4 | `draft` **The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time** | [`chase-idle-gate-overrun`](design-chase-idle-gate-overrun.md)<br>[Sketch](decision-chase-idle-gate-overrun.md) | darn · light | T3<br>T6<br>T25 |  | 53m<br>53m | dobby, batten |
-| T5 | `draft` **The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section** | [`chase-precedence-ladder`](design-chase-precedence-ladder.md)<br>[Sketch](decision-chase-precedence-ladder.md) | darn · solid | T4<br>T25 |  | 53m<br>53m | dobby, orch |
+| T3 | `draft` **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light | T25 |  | 54m<br>54m | dobby, shuttle, batten |
+| T4 | `draft` **The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time** | [`chase-idle-gate-overrun`](design-chase-idle-gate-overrun.md)<br>[Sketch](decision-chase-idle-gate-overrun.md) | darn · light | T3<br>T6<br>T25 |  | 54m<br>54m | dobby, batten |
+| T5 | `draft` **The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section** | [`chase-precedence-ladder`](design-chase-precedence-ladder.md)<br>[Sketch](decision-chase-precedence-ladder.md) | darn · solid | T4<br>T25 |  | 54m<br>54m | dobby, orch |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Automatic intake and bug triage under full autonomy** | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md) | T5 | 1h<br>53m | dobby, board, orch |
+| F1 |  | **Automatic intake and bug triage under full autonomy** | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md) | T5 | 1h<br>54m | dobby, board, orch |
 
 ### Done (1)
 
 | # | Entry | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- |
-| T2 | **Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over** | [`arbiter-render-first`](design-arbiter-render-first.md)<br>[Sketch](decision-arbiter-render-first.md) | 53m<br>53m | arbiter, shed |
+| T2 | **Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over** | [`arbiter-render-first`](design-arbiter-render-first.md)<br>[Sketch](decision-arbiter-render-first.md) | 54m<br>54m | arbiter, shed |
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (2)
 
@@ -126,17 +126,17 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | `draft` **creel across an area: the creel root, the inside test, the area registry and the hub directory** | [`area-creel-identity`](design-area-creel-identity.md)<br>[Sketch](decision-area-creel-identity.md) | darn · solid |  |  | 4d<br>49m | creel, cwd, pattern |
 | T14 | `draft` **Stage 1 of the closed area: supervisor, Landlock ABI 9 ruleset and socket grants, attach client and the in-area engines, token and relay** | [`area-seccomp-core`](design-area-seccomp-core.md)<br>[Sketch](decision-area-seccomp-core.md) | tapestry · solid | T7 |  | 4d<br>49m | reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten |
-| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T14 |  | 4d<br>48m | termwindow, hibernate, batten, ide, deploy, reed |
+| T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T14 |  | 4d<br>49m | termwindow, hibernate, batten, ide, deploy, reed |
 
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (10)
 
 [`gate-farm`](design-gate-farm.md) · Age 1d · Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records** | [`farm-tier-run`](design-farm-tier-run.md)<br>[Sketch](decision-farm-tier-run.md) | jacquard · solid |  | 1 | 1d<br>1d | gate, git, reconcile |
+| T9 | **A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records** | [`farm-tier-run`](design-farm-tier-run.md)<br>[Sketch](decision-farm-tier-run.md) | jacquard · solid | starting · Worktree-Create | neve | 1d<br>1d | gate, git, reconcile |
 
 ### Layer A (2)
 
@@ -195,7 +195,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Study what uses the CPU in gate runs and how to cut test time** | [`gate-cpu-study`](design-gate-cpu-study.md) | darn · docs | landing · Finalize | neve | 42m<br>42m | gate, testkit |
+| T1 | **Study what uses the CPU in gate runs and how to cut test time** | [`gate-cpu-study`](design-gate-cpu-study.md) | darn · docs | Friction-Reflect | neve | 43m<br>43m | gate, testkit |
 | T6 | **Cut darn gate time: gate slot count and the Finalize full gate** | [`darn-gate-time-cut`](design-darn-gate-time-cut.md) | darn · solid | Code-Burler-Review | neve | 4h<br>4h | gate, darn |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 10h<br>9h |  |
 
