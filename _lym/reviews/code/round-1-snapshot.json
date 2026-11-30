@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "29039faafc3d1ab4c4a46d1ebe615d4799643872",
+  "post_fix_target_id": "29039faafc3d1ab4c4a46d1ebe615d4799643872",
   "added_decisions": [
     {
       "title": "No bug fixed",
