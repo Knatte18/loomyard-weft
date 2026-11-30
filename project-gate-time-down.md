@@ -37,4 +37,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Bring back per-tier test binaries through build tags**<br>• Undo one test binary per package (6c5727df0) if gate-cpu-study confirms it slowed the gates | [`tier-build-tags-back`](design-tier-build-tags-back.md) | T1 | 14m<br>13m | gate, testkit |
+| E2 |  | **Bring back per-tier test binaries through build tags**<br>• Undo one test binary per package (6c5727df0) if gate-cpu-study confirms it slowed the gates | [`tier-build-tags-back`](design-tier-build-tags-back.md) | T1 | 15m<br>13m | gate, testkit |
