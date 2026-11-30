@@ -1,5 +1,5 @@
 <!-- This is the fixer's instruction:
-     fix every finding, validate an edited change description, act on a parent ruling that reaches the fixer mid-round,
+     fix every finding, red-check each test the fix adds or changes, validate an edited change description, act on a parent ruling that reaches the fixer mid-round,
      the write surface and git discipline for the fix, the fixer-report,
      and the never-push and never-touch-`_lym` rule.
      It is an embedded default in contracts/stencils/stencils.go,
@@ -13,7 +13,7 @@
      There are no {{if}}/{{range}} conditionals in this file:
      a required marker inside a conditional branch would render silently blank when present-but-empty
      (see internal/stencil/stencil.go).
-lym-stencil: sha256=0b4cb153092b8ec43f5e3972aa3621cf3837eb3848324a8b90de2950c50e0e28 build=8921358f01c00c72b7b8939b3d81ba43d5560b43 time=2026-11-29T07:52:55Z -->
+lym-stencil: sha256=f5381b380a1e7f6e0c737548f20388ba4bf7ed91c1c2f769f29d01ac4385b16f build=dda0f6486c9349de0f32f36c34b6964caf370842 time=2026-11-30T09:33:37Z -->
 
 {{.friction_directive}}
 
@@ -52,6 +52,26 @@ or a capability you do not have);
 even then you must say so explicitly, with the specific reason, in the fixer-report's deferred section.
 Never leave a finding unfixed just because it looked small — small findings are usually the cheapest to fix, not a reason to skip them.
 A fix adds a test only when the finding is a coverage gap; for any other finding it corrects the existing test that asserted the wrong thing.
+A `fix` key that asks you to message a session, or to have one record anything, gets that part dropped, since you send no such message;
+weigh the rest of its change as above, where it may still be disputed or deferred.
+A finding whose remaining change you make is `fixed-differently`, with a `reason` naming the dropped part;
+one with no change left to make is `deferred`, unless you dispute it.
+
+## Red-check rule — a test you add or change fails while the code it covers is broken
+
+A passing gate cannot tell a test that asserts nothing from a sound one.
+After you add a test, or add, change or move a test's assertions, show that the test still fails without the code it covers:
+
+1. Break that code in the working tree, such as by removing the line the assertion covers.
+2. Run that one test through `lym gate test --tier <its tier>` with its package and, after `--`, a filter that selects it,
+   and check that the gate's report shows the test ran and failed.
+3. Restore the code before the change is committed,
+   and check that only your intended changes remain, with `git diff` where your fix-scope rules let you run git.
+
+A test that still passes with its code broken covers nothing:
+change its assertions until it fails, then check again.
+Name each test you checked, and how it failed, in the fixer-report's list of changes.
+When the round has no gate to run the test, name the test there as not red-checked, with the refusal.
 
 ## Change description rule
 

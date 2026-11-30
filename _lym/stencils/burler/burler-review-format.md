@@ -5,7 +5,7 @@
      They render it unchanged into each half's instruction directory.
      The reviewer step names its path as the format it writes; the fixer seat names its path as the format it reads.
      It carries no marker, so it names no path of either half.
-lym-stencil: sha256=fe374e7ec390dde35279fb6820a7f72e660a904c6cb4fc23ce9570c668e48a0f build=1ae03e17f62aa83fbd81bfa9dbadabad3645366e time=2026-11-28T11:31:35Z -->
+lym-stencil: sha256=a8c0c30fa47738f1cab6b6e6fc53353696fdc5d96738a389fa55b57733c28f57 build=dda0f6486c9349de0f32f36c34b6964caf370842 time=2026-11-30T09:33:37Z -->
 
 ## Review-file format
 
@@ -43,6 +43,12 @@ Frontmatter rules, all strict:
 - The one exception is a `fix` that carries another reviewer's change you may not reject, such as a kept parent finding's:
   it keeps that change and the finding's class,
   and appends the fact the code disproves, or the fact left unverified, naming the code read.
+- A `fix` that moves, widens or drops a test's assertion names as unverified that the test still fails once the code it covers is broken.
+- A `fix` names a change to the target and never asks the fixer to message any session or to have one record anything:
+  the fixer sends no such message.
+  A finding that needs a record the run's parent makes, such as a `No test seam` or `No bug fixed` entry, is raised as class `decision`,
+  with a `fix` that names the record and why the target needs it, so the finding reaches the parent.
+  A change to the target that the same defect also needs is a separate finding of its own class.
 - `severity` is exactly one of `BLOCKING`, `MEDIUM`, `LOW`, `NIT`.
 - `class` is exactly one of `design`, `scope`, `decision`, `consistency`, lowercase.
   - `design`: the design itself is wrong, or a decision is missing or rests on a false premise.
