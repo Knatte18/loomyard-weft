@@ -259,7 +259,7 @@
         "08-shuttle-manifest-verb"
       ],
       "profile": "dag",
-      "estimate": 190144,
+      "estimate": 190528,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -275,7 +275,7 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 42676,
+        "read_union": 43060,
         "cards": [
           {
             "card": 7,
@@ -292,6 +292,7 @@
             "card_text": 948,
             "reads": {
               "file:docs/overview.md": 24876,
+              "file:internal/shuttleparity/doc.go": 384,
               "package:cmd/lym": 2000,
               "package:docs": 2000,
               "package:internal/shuttlecli": 2000,
@@ -449,6 +450,49 @@
       "cardShas": [
         "d308755f24a919f820ffe462fec93ad63ec726f0"
       ]
+    },
+    "7": {
+      "slug": "producer-table",
+      "cards": [
+        "07-producer-table",
+        "08-shuttle-manifest-verb"
+      ],
+      "cardHashes": {
+        "07-producer-table": "295d2a25ef35b675625bfe2954d374996e11d86d17299b65649e97e369110fb1",
+        "08-shuttle-manifest-verb": "a42c2533ee13fd9cd480be8138920c208fa85d6ee2abdd05ad01f28151fa8315"
+      },
+      "startSha": "d308755f24a919f820ffe462fec93ad63ec726f0",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T15:50:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-producer-table",
+        "status": "done",
+        "head_sha": "031d1c50d08ebe0acdb123031294fef798711fef",
+        "deviations": [
+          "contracts/stencils/shed/shed-template-driver-notify-watched.md",
+          "contracts/stencils/shed/shed-template-driver-notify.md",
+          "contracts/stencils/shed/shed-template-driver.md",
+          "internal/loomcli/battenwatch.go",
+          "internal/loomcli/battenwatch_test.go",
+          "internal/loomcli/driverprompt.go",
+          "internal/loomcli/driverprompt_test.go",
+          "internal/loomcli/driverresumeline.go",
+          "internal/loomcli/start.go",
+          "internal/loomengine/driverprompt.go",
+          "internal/loomengine/driverprompt_test.go",
+          "internal/shuttlecli/manifest.go",
+          "internal/shuttleparity/fixture_test.go",
+          "internal/shuttleparity/producers_test.go",
+          "internal/shuttleparity/scan_test.go",
+          "internal/shuttleparity/seats_test.go",
+          "pattern/PATTERN-engine-parity.md"
+        ]
+      },
+      "cardShas": [
+        "031d1c50d08ebe0acdb123031294fef798711fef"
+      ]
     }
   },
   "attempts": [
@@ -501,6 +545,16 @@
       "strandName": "ly:weaver-bench-quality-b1:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T15:41:46Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-quality-b1/_lym/weaver/reports/07-producer-table-a1.yaml",
+      "strandGuid": "f1f78c3e5440d919309999bbc501305b",
+      "strandName": "ly:weaver-bench-quality-b1:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T15:50:17Z"
     }
   ],
   "batchEnds": {
@@ -508,7 +562,8 @@
     "2": "1d5a2ae5be06b9793089c03c84516f697e08494f",
     "3": "10a8a2daf52f82c8c62af008de1d3f58e54024c9",
     "5": "df0e5b1fac22dab5fc611dc9c92b66ee51885c28",
-    "6": "d308755f24a919f820ffe462fec93ad63ec726f0"
+    "6": "d308755f24a919f820ffe462fec93ad63ec726f0",
+    "7": "031d1c50d08ebe0acdb123031294fef798711fef"
   },
-  "lastEnd": "d308755f24a919f820ffe462fec93ad63ec726f0"
+  "lastEnd": "031d1c50d08ebe0acdb123031294fef798711fef"
 }

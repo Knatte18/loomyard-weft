@@ -1,0 +1,24 @@
+status: OK
+head_sha: 031d1c50d08ebe0acdb123031294fef798711fef
+journal: |
+  The parent decided (creel #4145) to move RenderDriverPrompt and its stencil names and command helpers from
+  internal/loomcli to internal/loomengine, since the parity test binary may not link go-tree-sitter (PATTERN-test-speed).
+  loomcli's batten-marker reading is now in battenwatch.go; driverSpec stays in loomcli.
+  The producer table also carries each literal's Interactive and DenyPublish, so spec-level denies are compared.
+  The launch-spec scan sees package-qualified literals only (elided slice and map elements included).
+  The missing-item way forward is the test const missingItemWayForward in internal/shuttleparity/fixture_test.go.
+  PATTERN-engine-parity's `lym shuttle manifest` section was corrected: a report that cannot be built also exits non-zero.
+  `lym shuttle manifest` was not run against a real hub; its production closure (currentWorktreeReport) has no test.
+  Tier1 ran only for the cmd/lym test-only-code and tree-sitter-link guards; other guards, dependent packages,
+  tier1 and tier2 did not.
+reads:
+  - path: internal/shuttleparity/report.go
+    holds: ManifestReport, Report, report and LookupSeat
+  - path: internal/shuttleparity/producers_test.go
+    holds: the producer table and TestProducers_CodexManifestHoldsClaudes
+  - path: internal/shuttleparity/scan_test.go
+    holds: unlistedLiterals, listedFunctions and TestLaunchSpecLiterals_AreListed
+  - path: internal/shuttlecli/manifest.go
+    holds: currentWorktreeReport and the manifest verb's output and exit codes
+  - path: internal/loomengine/driverprompt.go
+    holds: RenderDriverPrompt and the driver's park, arbiter and teardown commands

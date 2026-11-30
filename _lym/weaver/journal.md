@@ -88,3 +88,23 @@ Reads:
 - `internal/seatengine/prompt.go`: Prompts, Specs, seatSpec
 - `cmd/lym/testonlycode_linux_test.go` lines 41-70: testOnlyCodeAllowed with the interim entries
 - `internal/shuttleengines/shuttleengines.go` lines 17-30: LaunchSeams, which NewWithSeams takes
+
+## Batch 07-producer-table, attempt 1
+
+The parent decided (creel #4145) to move RenderDriverPrompt and its stencil names and command helpers from
+internal/loomcli to internal/loomengine, since the parity test binary may not link go-tree-sitter (PATTERN-test-speed).
+loomcli's batten-marker reading is now in battenwatch.go; driverSpec stays in loomcli.
+The producer table also carries each literal's Interactive and DenyPublish, so spec-level denies are compared.
+The launch-spec scan sees package-qualified literals only (elided slice and map elements included).
+The missing-item way forward is the test const missingItemWayForward in internal/shuttleparity/fixture_test.go.
+PATTERN-engine-parity's `lym shuttle manifest` section was corrected: a report that cannot be built also exits non-zero.
+`lym shuttle manifest` was not run against a real hub; its production closure (currentWorktreeReport) has no test.
+Tier1 ran only for the cmd/lym test-only-code and tree-sitter-link guards; other guards, dependent packages,
+tier1 and tier2 did not.
+
+Reads:
+- `internal/shuttleparity/report.go`: ManifestReport, Report, report and LookupSeat
+- `internal/shuttleparity/producers_test.go`: the producer table and TestProducers_CodexManifestHoldsClaudes
+- `internal/shuttleparity/scan_test.go`: unlistedLiterals, listedFunctions and TestLaunchSpecLiterals_AreListed
+- `internal/shuttlecli/manifest.go`: currentWorktreeReport and the manifest verb's output and exit codes
+- `internal/loomengine/driverprompt.go`: RenderDriverPrompt and the driver's park, arbiter and teardown commands
