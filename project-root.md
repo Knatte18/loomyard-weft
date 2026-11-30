@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-11-30 09:43 UTC; every age below is as of then.
+Rendered 2026-11-30 09:44 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T1 | **Finalize waits briefly to gather a landing batch** | [`landing-batch-gather-window`](design-landing-batch-gather-window.md) | darn · solid | landing · Finalize | neve | 2h<br>2h | landing, gate |
 | T8 | **Webster batches: estimates that match peak context, and a record of a batch gate red on an unrelated failure** | [`webster-batch-budget-gate-record`](design-webster-batch-budget-gate-record.md) | darn · solid | Darn-Write | neve | 1h<br>1h | weaver, webster, report |
 | T10 | **Trace why a running run shows waiting on nothing while nothing happens** | [`waiting-on-nothing-cause`](design-waiting-on-nothing-cause.md) | darn · light | Darn-Write | neve | 1h<br>1h | loom, cli |
-| T29 | **A githubclient test failed once in a plan verify and passed on rerun** | [`githubclient-flaky-test`](design-githubclient-flaky-test.md) | darn · light | starting · Worktree-Create | neve | 1h<br>1h | testkit |
+| T29 | **A githubclient test failed once in a plan verify and passed on rerun** | [`githubclient-flaky-test`](design-githubclient-flaky-test.md) | darn · light | starting · Seed-Child | neve | 1h<br>1h | testkit |
 
 ## Ready (4)
 
