@@ -3,7 +3,7 @@
 Rendered 2026-11-30 19:16 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-time-down`](design-gate-time-down.md) · Age 1h · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 2h · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
@@ -32,7 +32,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Replace waits in the slow tier2 smoke tests**<br>• Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2 | [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md) | darn · light |  | 2 | 1h<br>1h | testkit, reed |
+| T12 | **Replace waits in the slow tier2 smoke tests**<br>• Two loomcli smoke tests take 31 to 35 s each and loomcli is the wall of tier2 | [`tier2-waiting-smoke-tests`](design-tier2-waiting-smoke-tests.md) | darn · light |  | 1 | 1h<br>1h | testkit, reed |
 
 ## Layer A (1)
 
@@ -56,17 +56,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| B14 |  | **The dobby logs a kept landed pair as removed and retries it** | [`teardown-logs-kept-pair-removed`](design-teardown-logs-kept-pair-removed.md) | 1m<br>1m | dobby |
+| B14 |  | **The dobby logs a kept landed pair as removed and retries it** | [`teardown-logs-kept-pair-removed`](design-teardown-logs-kept-pair-removed.md) | 2m<br>2m | dobby |
 
 ## Enhancements (8)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E6 |  | **Turn tier0 test cache on and watch the build cache grow** | [`tier0-cache-on-and-measure`](design-tier0-cache-on-and-measure.md) | T6 | 35m<br>35m | gate |
-| E8 |  | **Gate runs inside card Verify and drift steps keep no test cache** | [`verify-gate-keeps-test-cache`](design-verify-gate-keeps-test-cache.md) | T6 | 9m<br>9m | gate |
-| E9 |  | **Bound the dropped-entry check's walk of the records history** | [`record-history-check-cpu`](design-record-history-check-cpu.md) |  | 1m<br>1m | loom |
-| E10 |  | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) |  | 1m<br>1m | batten |
-| E11 |  | **Make a dobby tick judge only the runs that changed** | [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md) |  | 1m<br>1m | dobby |
-| E12 |  | **List creel's strands without a tmux status per worktree** | [`creel-daemon-idle-cpu`](design-creel-daemon-idle-cpu.md) |  | 1m<br>1m | creel |
-| E13 |  | **Stop the reed watchdog rereading whole transcripts** | [`watchdog-reads-transcripts`](design-watchdog-reads-transcripts.md) |  | 1m<br>1m | reed |
-| E14 |  | **Add a CPU profile hook to lym** | [`pprof-hook`](design-pprof-hook.md) |  | 1m<br>1m | loom |
+| E6 |  | **Turn tier0 test cache on and watch the build cache grow** | [`tier0-cache-on-and-measure`](design-tier0-cache-on-and-measure.md) | T6 | 36m<br>36m | gate |
+| E8 |  | **Gate runs inside card Verify and drift steps keep no test cache** | [`verify-gate-keeps-test-cache`](design-verify-gate-keeps-test-cache.md) | T6 | 10m<br>10m | gate |
+| E9 |  | **Bound the dropped-entry check's walk of the records history** | [`record-history-check-cpu`](design-record-history-check-cpu.md) |  | 2m<br>2m | loom |
+| E10 |  | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) |  | 2m<br>2m | batten |
+| E11 |  | **Make a dobby tick judge only the runs that changed** | [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md) |  | 2m<br>2m | dobby |
+| E12 |  | **List creel's strands without a tmux status per worktree** | [`creel-daemon-idle-cpu`](design-creel-daemon-idle-cpu.md) |  | 2m<br>2m | creel |
+| E13 |  | **Stop the reed watchdog rereading whole transcripts** | [`watchdog-reads-transcripts`](design-watchdog-reads-transcripts.md) |  | 2m<br>2m | reed |
+| E14 |  | **Add a CPU profile hook to lym** | [`pprof-hook`](design-pprof-hook.md) |  | 2m<br>2m | loom |
