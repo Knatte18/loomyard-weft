@@ -325,6 +325,12 @@ Decision: Card 2 keeps today's order and message for an unreadable prime setting
 
 Rationale: Review finding F8, plan round 1. D5 binds the printed text; the narrower reading keeps current behaviour rather than widening the cut D13 makes.
 
+### Added after Discussion (parent, 2026-11-30): Workspace file assertions live in ideengine tests
+
+Decision: No exception to PATTERN-test-stand-ins: card 2 moves every assertion on a written, removed or recorded workspace file, and on a failing builder, to internal/ideengine tests that drive the real ideengine.Workspace and provoke failures through the settings files it reads. Fabric's own tests keep HubWorkspaceFilesForTest and the nil-builder case.
+
+Rationale: Review finding F24, plan round 2. The narrower reading keeps the patterns as written instead of recording a new exception; D12 and D13 still hold, since fabric tests set no hand-written builder.
+
 ## Constraints
 
 - `PATTERN-fabric-boundary`: only `internal/fabricengine` runs git on warp or weft; destructive primitives only in `internal/fabricengine/destroy.go`; store gc only in `housekeeping.go`; the bare-side vocabulary owner set gains the new packages.
