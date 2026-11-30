@@ -26,6 +26,12 @@ Cap: one plan, one Weaver run, one review; no Webster run unless its figures for
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-30): Bench pair made by the parent
+
+Decision: The parent creates the bench pair weaver-bench-quality-b1 from this task's worktree; the task agent runs the Weaver run and the review in it on plan launch-manifest-parity, and the parent removes the pair when told.
+
+Rationale: A task session cannot run lym fabric add; the operator's standing rule is that bench pairs are made from the task's worktree and the task agent runs them.
+
 ## Constraints
 
 ## Auto-mode assumptions
