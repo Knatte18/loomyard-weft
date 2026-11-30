@@ -1,0 +1,1261 @@
+diff --git a/contracts/stencils/webster/webster-body-implementer.md b/contracts/stencils/webster/webster-body-implementer.md
+index cb0f974ec..a5de420c2 100644
+--- a/contracts/stencils/webster/webster-body-implementer.md
++++ b/contracts/stencils/webster/webster-body-implementer.md
+@@ -22,6 +22,7 @@ This is the immediately preceding batch's own persisted digest, rendered as a fi
+ It is Go-rendered from the persisted record, never something you need to go derive yourself.
+ The line's `scope-guard deviations` are the files record-batch's scope guard found changed outside that batch's targets.
+ The line's `pattern departures` are the preceding batch's `Pattern-Departure:` trailers.
++The line's `batch gate` entry, present when the preceding batch reported OK over a failed batch gate, names after `unrelated=` each failure that batch judged its cards did not cause.
+ 
+ ## Where and how you run commands
+ 
+@@ -149,6 +150,7 @@ The card caused a failure when either holds:
+ You fix such a failure under the same `{{.self_fix_cap}}`-attempt bound as any gate failure, and report `status: FAILED` when the bound runs out.
+ A failure the card did not cause is never yours to fix, bar the last batch's added packages named above, and it is left to the plan-level `webster` gate.
+ That gate runs after every batch and catches what the card gates do not, so a batch gate step that fails only on failures the batch's cards did not cause, by the two-pronged test above, does not make the report `FAILED`, except a failure in the packages the last batch's `--main-packages` call adds.
++The report names each such failure under `batch_gate`, as its section below says.
+ A misjudged failure passes the batch and is caught by the `webster` gate, which spawns a fixer when it fails.
+ 
+ ## A step only your parent can take
+@@ -173,8 +175,17 @@ renames:
+   - old: <the glyph a card gave the symbol>
+     new: <the glyph you gave it instead>
+     reason: <one line: the symbol the planned name collides with, or the language or lint rule it breaks>
++batch_gate:
++  result: passed | failed
++  unrelated:
++    - <one line: a failing test or step, and why your cards did not cause it>
+ ```
+ 
++`batch_gate` gives the result of your last batch gate run: `passed`, or `failed`.
++Under a `failed` gate, `unrelated` names each failure in that run that your cards did not cause, by the two-pronged test of the bounded self-fix section, and a `passed` gate lists none.
++An `OK` report whose batch gate failed must list every such failure: the report is refused without them.
++Omit `batch_gate` only when you stopped before running the batch gate.
++
+ `renames` lists every rename the plan does not declare, and is omitted when you made none.
+ Each `old` and `new` is the glyph a card would name the symbol by, such as `internal/gatecli#runGuardStep`.
+ Record-batch rewrites every later card that still names an `old` glyph to its `new` one, so list a rename even when you also changed the symbol's body or signature.
+@@ -186,7 +197,7 @@ For each named symbol, either restore its name in a new commit, when the plan di
+ Then rewrite the report at the same path with `head_sha` read again by `git rev-parse HEAD`, and end your turn.
+ Change nothing else.
+ 
+-`status` is `OK` when every card above is committed and every gate it ran, the batch gate included, passed;
++`status` is `OK` when every card above is committed and every gate it ran passed, bar a batch gate that failed only on failures the batch's cards did not cause, each named under `batch_gate`;
+ `FAILED` when you stopped after exhausting the self-fix bound on some card or on the batch gate, whether its gate failed or a test the card broke did;
+ `NEEDS_PARENT` when you stopped on a step only your parent can take, which `need` names.
+ `head_sha` is your worktree's current HEAD commit SHA — capture it with `git rev-parse HEAD` as your very last read before writing the report, so it reflects every commit you made.
+diff --git a/contracts/stencils/webster/webster-template-master.md b/contracts/stencils/webster/webster-template-master.md
+index ccbcd8883..f52dbcc9b 100644
+--- a/contracts/stencils/webster/webster-template-master.md
++++ b/contracts/stencils/webster/webster-template-master.md
+@@ -67,10 +67,11 @@ and no batch is ever skipped or reordered because it "looks independent."
+ Every batch named in "Still to run" must be begun, run and recorded before the run can end `done`; `none` there means every batch already has a terminal record.
+ `none` under the progress trail means this is a fresh run.
+ Any other value lists one `NN-slug: <status>` line per already-reported batch.
+-Under a terminal batch's line, unless it is `failed`, indented lines carry its recorded digest's `scope guard deviations`, `pattern departures` and `renames`, each `none` when the digest lists none:
++Under a terminal batch's line, unless it is `failed`, indented lines carry its recorded digest's `scope guard deviations`, `pattern departures`, `renames` and `batch gate`, each list `none` when the digest lists none and the batch gate `not reported` when the batch reported none:
+ they are read from the run state for your summary, so a batch whose line has them needs no digest of yours.
+ The deviations and departures are the batch's last recorded attempt's;
+ the renames are every rename its attempts recorded, an old glyph two attempts renamed listed once, as the later one renamed it.
++An `earlier attempt's batch gate` line, one per such attempt, names the unrelated failures of a batch gate that failed in an attempt before the last one.
+ Read the trail by status — a resumed session thus picks up exactly where the last one left off:
+ 
+ - `done` → skip that batch;
+@@ -122,6 +123,7 @@ and you read ONLY these fields:
+ - `deviations`
+ - `departures`
+ - `renames`
++- `batch_gate`
+ - `dead_reason`
+ - `last_message`
+ - `need`
+@@ -130,6 +132,8 @@ and you read ONLY these fields:
+ `deviations` is the list of files record-batch's glyph scope guard found changed outside the batch's own targets, ALWAYS informational and never a reason a batch is `stuck` on its own.
+ `departures` lists the batch's `Pattern-Departure:` commit trailers, informational like `deviations`.
+ `renames` lists the renames off the plan the batch reported, each with its reason, and on a terminal `recover-batch` digest every earlier attempt's renames too, an old glyph two attempts renamed listed once; record-batch has already rewritten the later cards to the new names, so it is informational too.
++`batch_gate` is the batch gate result the batch reported, absent when it reported none: its `result` is `passed` or `failed`, and under `unrelated` it names each failure the batch judged its cards did not cause.
++A `done` batch whose batch gate failed left those failures to the plan-level gate; it is informational too.
+ You never read raw fork output beyond its own turn, and you never open a file to double-check the digest — this, and the indented digest lines under your Progress section, is the only implementer output you ever see, by design.
+ 
+ ## The failure ladder
+@@ -352,8 +356,8 @@ batches_done: <int>
+ and a single line naming the batch and the blocker for `stuck`. `batches_done` counts every batch in your batch list whose status is `done` when you write this file — including batches your Progress section already listed as `done` before a resume, so the count always describes the whole plan's progress, never just this session's own share of it.
+ 
+ `{{.summary_path}}` is a prose narrative built strictly from the minimal reports and digests you actually read — never a fork's own success narrative (forks never write prose narratives;
+-their whole report is `status`/`head_sha`/`renames`);
+-first line `# <title>`, then a narrative of what was actually built, naming each batch's deviations, departures and renames from the digest's lists, the scope guard's result — required whenever `outcome: done`.
++their whole report is `status`/`head_sha`/`renames`/`batch_gate`);
++first line `# <title>`, then a narrative of what was actually built, naming each batch's deviations, departures and renames from the digest's lists, the scope guard's result, and each batch whose batch gate failed with the failures it judged unrelated — required whenever `outcome: done`.
+ A batch this session recorded takes its lists from the digest you read; a batch an earlier session recorded takes them from the indented lines under its Progress line, when it has them.
+ 
+ ## Tuning knobs
+diff --git a/docs/research/README.md b/docs/research/README.md
+index e5baa9e41..11afc60c0 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -249,6 +249,7 @@ A study's script finds the repository root with `git rev-parse --show-toplevel`,
+ - [bench-2026-11-27](weaver/bench-2026-11-27/report.md) — Weaver against Webster on three landed plans: time, cost and quality, and what Weaver needs before it replaces Webster.
+ - [bench-2026-11-28](weaver/bench-2026-11-28/report.md) — the same comparison again on one of those plans, with Weaver's cache reads per batch against Webster's per fork.
+ - [weaver-tuning-bench](weaver-tuning-bench.md) — start context, re-read tokens and test time per batch after Weaver's tuning change, against one-card batches.
++- [dag-estimate-calibration-2026-11-30](weaver/dag-estimate-calibration-2026-11-30.md) — what the `dag` profile's batch estimate left out against that run's measured peaks, and the refitted coefficients.
+ 
+ ## webster — implementation batches
+ 
+diff --git a/docs/research/weaver/dag-estimate-calibration-2026-11-30.md b/docs/research/weaver/dag-estimate-calibration-2026-11-30.md
+new file mode 100644
+index 000000000..4a4ce639c
+--- /dev/null
++++ b/docs/research/weaver/dag-estimate-calibration-2026-11-30.md
+@@ -0,0 +1,64 @@
++# The dag profile's estimate against measured batch peaks
++
++2026-11-30.
++The figures record one run and are not claiming to stay true.
++The run is the Weaver run of [weaver-tuning-bench](../weaver-tuning-bench.md), branch `weaver-bench-tuned`.
++Its state records each batch's estimate and the components behind it;
++the measured peaks, starts, calls and output are that report's.
++
++## Result
++
++| Batch | Cards | Measured peak | Estimate before | Error before | Estimate after | Error after |
++|---|---|---|---|---|---|---|
++| 1 | 1–3 | 295k | 147k | −148k | 247k | −48k |
++| 2 | 4–5 | 266k | 173k | −93k | 284k | +18k |
++| 3 | 6–7 | 287k | 194k | −93k | 299k | +12k |
++| 4 | 8–9 | 181k | 190k | +9k | 221k | +40k |
++
++"Before" is the estimate the run recorded.
++"After" applies the refitted `dag` coefficients to the components the run recorded:
++the read set, the card texts and the cards' target counts.
++Every after estimate is over the profile's 200k budget, so the batcher would split each of these four batches.
++
++## What the estimate left out
++
++| Batch | Targets | Uses | Calls | Measured start | Read set | Card text | Output |
++|---|---|---|---|---|---|---|---|
++| 1 | 40 | 17 | 24 | 53k | 17.0k | 2.7k | 70k |
++| 2 | 41 | 19 | 21 | 53k | 49.8k | 2.5k | 68k |
++| 3 | 41 | 25 | 23 | 53k | 65.4k | 2.1k | 53k |
++| 4 | 17 | 8 | 19 | 47k | 78.3k | 1.2k | 26k |
++
++- **The start.**
++  The estimate started a batch at 26.2k: 25k of orientation and four startup messages at 300.
++  A session measured 47k to 53k once its skills (10k) and its prompt, plan and run records (21k to 28k) were in.
++- **The calls.**
++  The estimate counted 280 to 339 messages a batch, against 19 to 24 calls made.
++  Most came from 0.5 messages per test file in a target directory:
++  `internal/boardengine`'s 43 test files gave each of batch 1's cards 21.5 messages.
++- **What a call adds.**
++  The estimate priced a message at 300 tokens.
++  A call added 6.9k on the mean: its tool output, and the session's own output, which stays in context.
++- **The code read.**
++  A member target names no file, so the read set held only the docs and `doc.go` files a card names.
++  The code a session read arrives through its calls.
++
++## The fit
++
++- `batcher.profiles.dag.weights.orientation` is 51k, the report's mean of start, skills and plan records per session.
++- `batcher.profiles.dag.weights.message_context` is 6.9k:
++  each batch's measured peak less its measured start, read set and card text, summed over the batches (604k),
++  over the calls summed (87).
++- `batcher.profiles.dag.weights.fork_messages` stays 4.
++- `batcher.profiles.dag.weights.target_messages` is 0.54:
++  the same remainder less the four startup calls at 6.9k, fitted to the batches' target counts through zero,
++  gives 3.69k per target, 0.54 calls.
++- `batcher.profiles.dag.weights.test_file_messages` and `batcher.profiles.dag.weights.uses_messages` are 0.
++  The calls did not follow the test files, and a fit over targets and Uses together gave Uses a negative coefficient.
++
++## Limits
++
++- Four batches of one plan from one run.
++- Batch 1, three cards in one package, stays 48k under its peak.
++- The `wide` and `cautious` profiles keep their coefficients:
++  a Webster fork inherits its Master's context, and no Webster fork was measured here.
+diff --git a/internal/batcher/doc.go b/internal/batcher/doc.go
+index d41850b66..a82bb77d8 100644
+--- a/internal/batcher/doc.go
++++ b/internal/batcher/doc.go
+@@ -99,7 +99,13 @@
+ // No card lands in an earlier batch than a card it depends on, and plan order holds inside a batch.
+ // A batch of two or more cards keeps to MaxCards and Budget, priced at its own position,
+ // and a card over Budget runs alone.
+-// Its profile's start coefficients are not measured, since each batch is a cold session that inherits no context.
++// Each batch is a cold session that inherits no context, so its profile's start does not grow with position.
++// The profile's coefficients are fitted to the peaks one Weaver run's batches measured.
++// The coefficient batcher.profiles.dag.weights.orientation is a cold session's start as measured.
++// That start includes the session's skills and the plan and run records it reads.
++// The coefficient batcher.profiles.dag.weights.message_context is the measured mean context a model call adds.
++// That mean includes the session's own output.
++// A batch's calls follow its cards' targets, not their test files or Uses entries.
+ //
+ // A card that renames or deletes what an earlier, distinct card targets starts a new batch (boundary.go),
+ // so a batch's done-check and card gates read a tree that still holds each card's targets.
+diff --git a/internal/batcher/estimate.go b/internal/batcher/estimate.go
+index 932035f84..7357502e6 100644
+--- a/internal/batcher/estimate.go
++++ b/internal/batcher/estimate.go
+@@ -102,10 +102,11 @@ type Weights struct {
+ 	// ForkMessages is the messages spent starting a fork, before any card.
+ 	ForkMessages float64 `json:"fork_messages"`
+ 
+-	// MessageContext is the context one message adds: its tool call and the tool's output.
++	// MessageContext is the context one model call adds:
++	// its tool call and the tool's output, and the session's own output that stays in context.
+ 	MessageContext float64 `json:"message_context"`
+ 
+-	// TargetMessages is the messages per target a card edits.
++	// TargetMessages is the model calls per target a card names.
+ 	TargetMessages float64 `json:"target_messages"`
+ 
+ 	// TestFileMessages is the messages per test file in a card's target directories.
+diff --git a/internal/batcher/template.yaml b/internal/batcher/template.yaml
+index cd510da81..2a4cd5371 100644
+--- a/internal/batcher/template.yaml
++++ b/internal/batcher/template.yaml
+@@ -9,8 +9,8 @@ profiles:   # named batchifier settings; each implementer names the one it batch
+       orientation: 31400   # context Merriam gains between loading its start base and spawning its first fork; the start base itself is computed from what Merriam loads
+       batch_growth: 7000   # context Merriam gains per finished batch, so a fork at position k starts at the start base + batcher.profiles.wide.weights.orientation + (k-1) * batcher.profiles.wide.weights.batch_growth
+       fork_messages: 4   # messages a fork spends before its first card
+-      message_context: 300   # context one message adds: its tool call and output
+-      target_messages: 6   # messages per target a card edits
++      message_context: 300   # context one model call adds
++      target_messages: 6   # model calls per target a card names
+       test_file_messages: 0.5   # messages per test file in a card's target directories
+       uses_messages: 2   # messages per Uses entry
+       context_per_line: 12   # context a read file adds per line
+@@ -35,14 +35,14 @@ profiles:   # named batchifier settings; each implementer names the one it batch
+     batchifier: dag
+     max_cards: 6
+     budget: 200000
+-    weights:   # the wide profile's in-session coefficients; the start coefficients are not measured
+-      orientation: 25000   # start context of a cold session; not measured
+-      batch_growth: 0   # a cold session inherits nothing, so its start does not grow with position; not measured
++    weights:   # fitted to the peak context one measured Weaver run's batches reached
++      orientation: 51000   # measured start context of a cold session: its system prompt, skills, batch prompt and the plan and run records it reads
++      batch_growth: 0   # a cold session inherits nothing, so its start does not grow with position
+       fork_messages: 4
+-      message_context: 300
+-      target_messages: 6
+-      test_file_messages: 0.5
+-      uses_messages: 2
++      message_context: 6900   # measured mean context one model call adds: its tool output and the session's own output, which stays in context
++      target_messages: 0.54   # model calls per target a card names, fitted
++      test_file_messages: 0   # a batch's calls did not grow with the test files in its target directories
++      uses_messages: 0   # nor with its cards' Uses entries
+       context_per_line: 12
+       package_context: 2000
+       write_per_card_line: 12
+diff --git a/internal/runplan/digest.go b/internal/runplan/digest.go
+index f1f23996f..98cc9adf1 100644
+--- a/internal/runplan/digest.go
++++ b/internal/runplan/digest.go
+@@ -42,6 +42,9 @@ type Digest struct {
+ 	// Renames are the glyph renames the batch's report lists; the post-batch pass applies them to the cards not yet begun.
+ 	// A recovery's done, stuck or dead digest also lists those of the batch's earlier attempts.
+ 	Renames []ReportRename `json:"renames,omitempty"`
++	// BatchGate is the batch gate result the batch's report gave, nil when it gave none.
++	// A failed gate lists the failures the batch judged its cards did not cause; informational only, never affects Status.
++	BatchGate *ReportBatchGate `json:"batch_gate,omitempty"`
+ 	// DeadReason is set only when Status is Dead.
+ 	DeadReason string `json:"dead_reason,omitempty"`
+ 	// LastMessage is the final message, on one line, of a strand that ended its turn without a report.
+@@ -76,15 +79,15 @@ func BatchDepartures(geom Geometry, startSHA, headSHA string) ([]string, error)
+ 
+ // Distill computes the digest for a batch report.
+ // An OK report maps to Done, a FAILED report to Stuck, and a NEEDS_PARENT report to Waiting with its Need.
+-// HeadSHA and Renames carry through.
++// HeadSHA, Renames and BatchGate carry through.
+ // The caller sets Batch, and the scope guard fills Deviations afterwards.
+ func Distill(r *Report) Digest {
+ 	switch r.Status {
+ 	case ReportStatusOK:
+-		return Digest{Status: DigestStatusDone, HeadSHA: r.HeadSHA, Renames: r.Renames}
++		return Digest{Status: DigestStatusDone, HeadSHA: r.HeadSHA, Renames: r.Renames, BatchGate: r.BatchGate}
+ 	case ReportStatusNeedsParent:
+-		return Digest{Status: DigestStatusWaiting, HeadSHA: r.HeadSHA, Renames: r.Renames, Need: r.Need}
++		return Digest{Status: DigestStatusWaiting, HeadSHA: r.HeadSHA, Renames: r.Renames, BatchGate: r.BatchGate, Need: r.Need}
+ 	default:
+-		return Digest{Status: DigestStatusStuck, HeadSHA: r.HeadSHA, Renames: r.Renames}
++		return Digest{Status: DigestStatusStuck, HeadSHA: r.HeadSHA, Renames: r.Renames, BatchGate: r.BatchGate}
+ 	}
+ }
+diff --git a/internal/runplan/report.go b/internal/runplan/report.go
+index 65d638c1f..a88438901 100644
+--- a/internal/runplan/report.go
++++ b/internal/runplan/report.go
+@@ -1,9 +1,9 @@
+ // report.go defines the batch report contract: the minimal YAML a batch's attempt writes as its final action.
+ // It also holds the strict parser that reads a report back.
+ // A report holds the attempt's status, its head SHA and its glyph renames.
+-// It also holds any step it needs its parent to take.
++// It also holds any step it needs its parent to take, and the result of its batch gate.
+ // It may hold a journal of what the batch did and a list of the files and spans its cards needed.
+-// ParseReport fails only on shape violations of Status, HeadSHA, Need and Renames,
++// ParseReport fails only on shape violations of Status, HeadSHA, Need, Renames and BatchGate,
+ // and it drops an incomplete Reads entry.
+ 
+ package runplan
+@@ -27,6 +27,12 @@ const (
+ 	ReportStatusNeedsParent = "NEEDS_PARENT"
+ )
+ 
++// The two legal ReportBatchGate.Result values.
++const (
++	BatchGateResultPassed = "passed"
++	BatchGateResultFailed = "failed"
++)
++
+ // Report is a batch's return contract.
+ // It is the in-memory form of the per-batch report YAML file the batch's attempt writes as its final action.
+ type Report struct {
+@@ -38,6 +44,9 @@ type Report struct {
+ 	Need string `yaml:"need,omitempty"`
+ 	// Renames lists every glyph the batch renamed, so a later card still naming the old glyph is rewritten to the new one.
+ 	Renames []ReportRename `yaml:"renames,omitempty"`
++	// BatchGate is the result of the batch gate the attempt ran after its last card;
++	// nil when the attempt reports none, as one that stopped before the gate does.
++	BatchGate *ReportBatchGate `yaml:"batch_gate,omitempty"`
+ 	// Journal is the attempt's own account of what the batch did, for the run's journal.
+ 	// It is optional: an implementer that keeps no journal leaves it empty.
+ 	Journal string `yaml:"journal,omitempty"`
+@@ -56,6 +65,22 @@ type ReportRead struct {
+ 	Holds string `yaml:"holds" json:"holds"`
+ }
+ 
++// ReportBatchGate is the result of a batch's own gate run.
++// A batch may report OK over a failed gate when it judged that its cards caused none of the failures,
++// so the failures it judged so are named here, and the run's records keep that batch apart from one whose gate passed.
++type ReportBatchGate struct {
++	// Result is BatchGateResultPassed or BatchGateResultFailed.
++	Result string `yaml:"result" json:"result"`
++	// Unrelated names, one line each, every failure of a failed gate that the attempt judged its cards did not cause.
++	Unrelated []string `yaml:"unrelated,omitempty" json:"unrelated,omitempty"`
++}
++
++// RedOnUnrelated reports whether the gate failed on failures the batch judged its cards did not cause.
++// A nil gate did not.
++func (g *ReportBatchGate) RedOnUnrelated() bool {
++	return g != nil && g.Result == BatchGateResultFailed && len(g.Unrelated) > 0
++}
++
+ // ReportRename is one glyph rename a batch reports.
+ // It names the glyph before the batch, the glyph that replaced it, and why the attempt could not keep the plan's name.
+ type ReportRename struct {
+@@ -73,6 +98,8 @@ func ReportFileName(number int, slug string) string {
+ // Status must be one of the three legal values; head_sha must be non-empty.
+ // need must be non-empty exactly when status is ReportStatusNeedsParent.
+ // Each renames entry must name two different, non-empty glyphs.
++// A batch_gate's result must be passed or failed, and each of its unrelated entries non-empty.
++// Only a failed gate lists unrelated failures, and an OK report with a failed gate must list at least one.
+ // Each violation is returned as its own distinct wrapped error.
+ // A reads entry without a non-empty path and holds is dropped from the result.
+ // The list is only advice, so such an entry does not fail the report.
+@@ -99,7 +126,7 @@ func ParseReport(path string) (*Report, error) {
+ 	return &r, nil
+ }
+ 
+-// validateReportFields checks the status, head_sha, need and renames fields of a decoded report.
++// validateReportFields checks the status, head_sha, need, renames and batch_gate fields of a decoded report.
+ func validateReportFields(path string, r Report) error {
+ 	switch r.Status {
+ 	case ReportStatusOK, ReportStatusFailed, ReportStatusNeedsParent:
+@@ -128,6 +155,32 @@ func validateReportFields(path string, r Report) error {
+ 		}
+ 	}
+ 
++	if r.BatchGate != nil {
++		return validateBatchGate(path, r.Status, *r.BatchGate)
++	}
++	return nil
++}
++
++// validateBatchGate checks a report's batch_gate against the report's status.
++// An OK report whose gate failed must name the failures its cards did not cause:
++// those are the only failures a batch may report OK over.
++func validateBatchGate(path, status string, gate ReportBatchGate) error {
++	switch gate.Result {
++	case BatchGateResultPassed, BatchGateResultFailed:
++	default:
++		return fmt.Errorf("runplan: report %s: unrecognized %s %q; want %q or %q", path, "batch_gate.result", gate.Result, BatchGateResultPassed, BatchGateResultFailed)
++	}
++	for i, failure := range gate.Unrelated {
++		if strings.TrimSpace(failure) == "" {
++			return fmt.Errorf("runplan: report %s: %s entry %d is empty", path, "batch_gate.unrelated", i+1)
++		}
++	}
++	if gate.Result == BatchGateResultPassed && len(gate.Unrelated) > 0 {
++		return fmt.Errorf("runplan: report %s: %q is allowed only with a %q batch gate", path, "batch_gate.unrelated", BatchGateResultFailed)
++	}
++	if status == ReportStatusOK && gate.Result == BatchGateResultFailed && len(gate.Unrelated) == 0 {
++		return fmt.Errorf("runplan: report %s: status %q with a %q batch gate requires %q naming each failure the batch's cards did not cause", path, status, BatchGateResultFailed, "batch_gate.unrelated")
++	}
+ 	return nil
+ }
+ 
+diff --git a/internal/runplan/state.go b/internal/runplan/state.go
+index 3d95ecb94..9a3cfa95e 100644
+--- a/internal/runplan/state.go
++++ b/internal/runplan/state.go
+@@ -170,6 +170,10 @@ type BatchState struct {
+ 	// The post-batch pass has already applied each to the later cards.
+ 	// A recovery carries them onto its fresh record, and its done, stuck or dead digest lists them beside its own.
+ 	EarlierRenames []ReportRename `json:"earlierRenames,omitempty"`
++	// EarlierBatchGates lists, oldest first, each earlier attempt's batch gate that was red on unrelated failures.
++	// Only an implementer that names them in its run summary fills it.
++	// Such an implementer carries them onto each record that replaces the batch's.
++	EarlierBatchGates []ReportBatchGate `json:"earlierBatchGates,omitempty"`
+ 	// CardSHAs is the ordered per-card commit SHA trail for this batch.
+ 	// The resume trail and the verify gate's card-hint trail both use it.
+ 	CardSHAs []string `json:"cardShas,omitempty"`
+diff --git a/internal/websterengine/batchfail.go b/internal/websterengine/batchfail.go
+index 1fbfb3da5..e8560894b 100644
+--- a/internal/websterengine/batchfail.go
++++ b/internal/websterengine/batchfail.go
+@@ -7,6 +7,7 @@ package websterengine
+ import (
+ 	"errors"
+ 	"fmt"
++	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 	"time"
+@@ -92,8 +93,9 @@ type failBatchInput struct {
+ // failBatch archives the batch's report, records it terminal failed with its reasons, and clears State.CurrentBatch.
+ // Every amendment not yet rendered into a recovery prompt adds its own reason and sets CardAmended on the error,
+ // so the failure carries it whatever else failed; it is never recorded as uncheckable.
+-// A batch failed again after it was recorded terminal keeps the renames its recorded digest lists.
+-// The post-batch pass applied them when the batch was recorded.
++// The failed digest keeps the batch gate the archived report gave; an absent or malformed report gives none.
++// A batch failed again after it was recorded terminal keeps the renames and the batch gate its recorded digest lists.
++// The post-batch pass applied those renames when the batch was recorded.
+ // The returned error is an I/O failure of the blob probes or of the archive;
+ // both run before any mutation, so a failure leaves State untouched.
+ func failBatch(in failBatchInput) (*BatchFailedError, error) {
+@@ -101,6 +103,11 @@ func failBatch(in failBatchInput) (*BatchFailedError, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// Read ahead of the archive, which moves the report.
++	var batchGate *ReportBatchGate
++	if report, perr := ParseReport(filepath.Join(in.ReportsDir, ReportFileName(in.Number, in.Slug))); perr == nil {
++		batchGate = report.BatchGate
++	}
+ 	archived, err := archiveStaleReport(in.ReportsDir, in.Number, in.Slug, in.Now)
+ 	if err != nil {
+ 		return nil, err
+@@ -144,15 +151,17 @@ func failBatch(in failBatchInput) (*BatchFailedError, error) {
+ 	renames := in.Renames
+ 	if in.Batch.Terminal && in.Batch.Digest != nil {
+ 		renames = in.Batch.Digest.Renames
++		batchGate = in.Batch.Digest.BatchGate
+ 	}
+ 	in.Batch.Terminal = true
+ 	in.Batch.Status = DigestStatusFailed
+ 	in.Batch.Digest = &Digest{
+-		Batch:   batchName,
+-		Status:  DigestStatusFailed,
+-		HeadSHA: in.HeadSHA,
+-		Reasons: reasons,
+-		Renames: renames,
++		Batch:     batchName,
++		Status:    DigestStatusFailed,
++		HeadSHA:   in.HeadSHA,
++		Reasons:   reasons,
++		Renames:   renames,
++		BatchGate: batchGate,
+ 	}
+ 	in.State.CurrentBatch = 0
+ 
+diff --git a/internal/websterengine/beginbatch.go b/internal/websterengine/beginbatch.go
+index f178f183c..f388550d3 100644
+--- a/internal/websterengine/beginbatch.go
++++ b/internal/websterengine/beginbatch.go
+@@ -174,6 +174,9 @@ func digestSummaryLine(d *Digest) string {
+ 	if len(d.Departures) > 0 {
+ 		line += fmt.Sprintf(" pattern departures=%s", strings.Join(d.Departures, "; "))
+ 	}
++	if d.BatchGate.RedOnUnrelated() {
++		line += " batch gate=failed unrelated=" + unrelatedFailuresText(d.BatchGate.Unrelated)
++	}
+ 	return line
+ }
+ 
+@@ -403,6 +406,7 @@ func BeginBatch(deps BeginDeps, batchNumber int) (*BeginResult, error) {
+ 	// The recovery count and its start commit carry over as well,
+ 	// so a re-begin does not hand a batch a fresh pair of recoveries.
+ 	// The parent's answers carry over, so a later recovery still renders them.
++	// Batch gates red on unrelated failures carry over, so the run summary still names them.
+ 	var priorWarnings []AuditWarning
+ 	var priorTranscripts []string
+ 	var priorRecoveries int
+@@ -421,19 +425,20 @@ func BeginBatch(deps BeginDeps, batchNumber int) (*BeginResult, error) {
+ 	}
+ 
+ 	deps.State.Batches[number] = &BatchState{
+-		Slug:             slug,
+-		Cards:            runplan.BatchCardIDs(batch),
+-		CardHashes:       cardHashes,
+-		StartSHA:         startSHA,
+-		Kind:             "fork",
+-		AuditWarnings:    priorWarnings,
+-		ForkTranscripts:  priorTranscripts,
+-		Recoveries:       priorRecoveries,
+-		RecoverySessions: priorRecoverySessions,
+-		RecoveryEngines:  priorRecoveryEngines,
+-		RecoveryStartSHA: priorRecoveryStart,
+-		ParentAnswers:    priorAnswers,
+-		SpawnedAt:        time.Now().UTC().Format(time.RFC3339),
++		Slug:              slug,
++		Cards:             runplan.BatchCardIDs(batch),
++		CardHashes:        cardHashes,
++		StartSHA:          startSHA,
++		Kind:              "fork",
++		AuditWarnings:     priorWarnings,
++		ForkTranscripts:   priorTranscripts,
++		Recoveries:        priorRecoveries,
++		RecoverySessions:  priorRecoverySessions,
++		RecoveryEngines:   priorRecoveryEngines,
++		RecoveryStartSHA:  priorRecoveryStart,
++		ParentAnswers:     priorAnswers,
++		EarlierBatchGates: recordedBatchGates(prior),
++		SpawnedAt:         time.Now().UTC().Format(time.RFC3339),
+ 		// Stamp the opening Master session.
+ 		// The run-exit audit cross-check scopes its begun-batch count to that session;
+ 		// the whole-session audit covers that session's forks.
+diff --git a/internal/websterengine/beginbatch_test.go b/internal/websterengine/beginbatch_test.go
+index c72878cb7..800fe5cd6 100644
+--- a/internal/websterengine/beginbatch_test.go
++++ b/internal/websterengine/beginbatch_test.go
+@@ -381,6 +381,38 @@ func TestBeginBatch_PromptFile(t *testing.T) {
+ 			number: 2,
+ 			want:   []string{"pattern departures=1: json-flag: kept a legacy name; 1: json-flag: skipped a scan"},
+ 		},
++		{
++			name: "the predecessor digest names a red batch gate's unrelated failures",
++			prepare: func(t *testing.T, fx *beginFixture) {
++				d := done(1, "json-flag", "deadbeef")
++				d.Digest.BatchGate = &websterengine.ReportBatchGate{Result: websterengine.BatchGateResultFailed, Unrelated: []string{"internal/gitkit TestClone: a clone timeout", "cmd/lym TestPins: a pin no card moved"}}
++				fx.Deps.State.Batches = map[int]*websterengine.BatchState{1: d}
++			},
++			number: 2,
++			want:   []string{"batch gate=failed unrelated=internal/gitkit TestClone: a clone timeout; cmd/lym TestPins: a pin no card moved"},
++		},
++		{
++			name: "a passed batch gate adds nothing to the predecessor digest",
++			prepare: func(t *testing.T, fx *beginFixture) {
++				d := done(1, "json-flag", "deadbeef")
++				d.Digest.BatchGate = &websterengine.ReportBatchGate{Result: websterengine.BatchGateResultPassed}
++				fx.Deps.State.Batches = map[int]*websterengine.BatchState{1: d}
++			},
++			number:  2,
++			want:    []string{"head_sha=deadbeef"},
++			wantNot: []string{"batch gate="},
++		},
++		{
++			name: "a failed batch gate naming no unrelated failure adds nothing to the predecessor digest",
++			prepare: func(t *testing.T, fx *beginFixture) {
++				d := done(1, "json-flag", "deadbeef")
++				d.Digest.BatchGate = &websterengine.ReportBatchGate{Result: websterengine.BatchGateResultFailed}
++				fx.Deps.State.Batches = map[int]*websterengine.BatchState{1: d}
++			},
++			number:  2,
++			want:    []string{"head_sha=deadbeef"},
++			wantNot: []string{"batch gate="},
++		},
+ 		{
+ 			name: "reordered execution: the predecessor is the batch that ran before it",
+ 			prepare: func(t *testing.T, fx *beginFixture) {
+@@ -560,6 +592,17 @@ func TestBeginBatch_Record(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "a re-begin carries the waiting attempt's red batch gate",
++			prior: &websterengine.BatchState{Slug: "json-flag", Kind: "fork", StartSHA: recordedStart, Status: websterengine.DigestStatusWaiting,
++				Digest: &websterengine.Digest{Status: websterengine.DigestStatusWaiting, BatchGate: &websterengine.ReportBatchGate{Result: websterengine.BatchGateResultFailed, Unrelated: []string{"pkg TestX: a timeout"}}}},
++			wantStart: func(*beginFixture) string { return recordedStart },
++			check: func(t *testing.T, fx *beginFixture, bs *websterengine.BatchState) {
++				if len(bs.EarlierBatchGates) != 1 || !slices.Equal(bs.EarlierBatchGates[0].Unrelated, []string{"pkg TestX: a timeout"}) {
++					t.Errorf("Batches[1].EarlierBatchGates = %+v; want the waiting attempt's gate", bs.EarlierBatchGates)
++				}
++			},
++		},
+ 		{
+ 			name:      "a re-begin over a record without a StartSHA records the head",
+ 			prior:     &websterengine.BatchState{Slug: "json-flag", Kind: "fork"},
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index 92f69ad40..1085f1f13 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -45,6 +45,13 @@
+ // Its `departures` list holds `Pattern-Departure:` trailers.
+ // Both are informational, never a failure condition.
+ // A fork returns FAILED on a failed card gate, card `**Verify:**` or batch gate, never on deviation alone.
++// It may return OK over a failed batch gate whose failures it judged its cards did not cause;
++// its report's `batch_gate` then names each such failure,
++// and the parser refuses an OK report over a failed gate without them.
++// The digest carries the batch gate result into the next fork's prompt and Master's progress trail,
++// and the run's summary gains a section naming every batch gate that failed that way.
++// A failed digest keeps the batch gate its attempt reported,
++// and a record that replaces a batch's record carries each such red gate in BatchState.EarlierBatchGates.
+ // Each card lands as its own commit, and BatchState.CardSHAs records the trail.
+ //
+ // record-batch and recover-batch cross-check the report's `head_sha` against the worktree's HEAD.
+diff --git a/internal/websterengine/recordbatch_test.go b/internal/websterengine/recordbatch_test.go
+index acdf174af..fac870616 100644
+--- a/internal/websterengine/recordbatch_test.go
++++ b/internal/websterengine/recordbatch_test.go
+@@ -1242,7 +1242,7 @@ func TestRecordBatch_NamedSpawnWarnsOnceAcrossBatches(t *testing.T) {
+ 
+ // TestRecordBatch_ForgedTerminalRecordFails proves a fork's own state.json write is audited before the refusal:
+ // the batch fails with its reasons naming fork-state-write.
+-// The failed digest keeps the renames the replaced done digest listed.
++// The failed digest keeps the renames and the batch gate the replaced done digest listed.
+ // A terminal batch with no new transcript still refuses untouched.
+ func TestRecordBatch_ForgedTerminalRecordFails(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -1252,7 +1252,8 @@ func TestRecordBatch_ForgedTerminalRecordFails(t *testing.T) {
+ 	fx.Deps.State.Batches[1].Terminal = true
+ 	fx.Deps.State.Batches[1].Status = websterengine.DigestStatusDone
+ 	applied := []websterengine.ReportRename{{Old: "internal/foo#Emit", New: "internal/foo#EmitJSON", Reason: "Emit is taken"}}
+-	fx.Deps.State.Batches[1].Digest = &websterengine.Digest{Batch: "01-json-flag", Status: websterengine.DigestStatusDone, HeadSHA: fx.HeadSHA, Renames: applied}
++	gate := &websterengine.ReportBatchGate{Result: websterengine.BatchGateResultFailed, Unrelated: []string{"pkg TestX: a timeout"}}
++	fx.Deps.State.Batches[1].Digest = &websterengine.Digest{Batch: "01-json-flag", Status: websterengine.DigestStatusDone, HeadSHA: fx.HeadSHA, Renames: applied, BatchGate: gate}
+ 
+ 	// No new transcript: the refusal stands and nothing moves.
+ 	fx.Deps.State.SeenForkTranscripts = []string{"subagents/f1.jsonl"}
+@@ -1295,6 +1296,9 @@ func TestRecordBatch_ForgedTerminalRecordFails(t *testing.T) {
+ 	if !slices.Equal(result.Digest.Renames, applied) {
+ 		t.Errorf("Digest.Renames = %+v; want %+v", result.Digest.Renames, applied)
+ 	}
++	if result.Digest.BatchGate != gate {
++		t.Errorf("Digest.BatchGate = %+v; want %+v", result.Digest.BatchGate, gate)
++	}
+ }
+ 
+ // TestRecordBatch_TerminalAuditSkipsAnotherForksTranscript proves a done batch never takes another fork's transcript.
+diff --git a/internal/websterengine/recoverbatch.go b/internal/websterengine/recoverbatch.go
+index 9b641d078..e816a8629 100644
+--- a/internal/websterengine/recoverbatch.go
++++ b/internal/websterengine/recoverbatch.go
+@@ -271,6 +271,7 @@ func rendersNewAmendment(prior *BatchState) bool {
+ // The record counts the spawn in Recoveries unless a new amendment is rendered or prior waits on its parent.
+ // The record carries HEAD at the spawn as RecoveryStartSHA.
+ // It carries every rename the prior record's attempts recorded as EarlierRenames.
++// It carries their batch gates red on unrelated failures as EarlierBatchGates.
+ // HEAD is read before anything is stopped or started, so a failed read starts nothing and counts nothing.
+ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prevDigest string, clk Clock) (*BatchState, error) {
+ 	number, slug := runplan.BatchIdentity(batch)
+@@ -422,29 +423,43 @@ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prev
+ 	recoveryEngines[runState.SessionID] = runState.Engine
+ 
+ 	return &BatchState{
+-		Slug:             slug,
+-		Cards:            runplan.BatchCardIDs(batch),
+-		CardHashes:       cardHashes,
+-		AmendedCards:     amended,
+-		ParentAnswers:    answers,
+-		StartSHA:         start,
+-		AuditWarnings:    priorWarnings,
+-		SuspectPaths:     priorSuspects,
+-		ForkTranscripts:  priorTranscripts,
+-		Kind:             "recovery",
+-		SpawnedAt:        clk.Now().UTC().Format(time.RFC3339),
+-		StrandGUID:       run.StrandGUID(),
+-		ShuttleRunDir:    runDir,
+-		EventsPath:       runState.EventsPath,
+-		EventsOffset:     runState.PromptOffset,
+-		Recoveries:       recoveries,
+-		RecoverySessions: recoverySessions,
+-		RecoveryEngines:  recoveryEngines,
+-		RecoveryStartSHA: head,
+-		EarlierRenames:   recordedRenames(prior),
++		Slug:              slug,
++		Cards:             runplan.BatchCardIDs(batch),
++		CardHashes:        cardHashes,
++		AmendedCards:      amended,
++		ParentAnswers:     answers,
++		StartSHA:          start,
++		AuditWarnings:     priorWarnings,
++		SuspectPaths:      priorSuspects,
++		ForkTranscripts:   priorTranscripts,
++		Kind:              "recovery",
++		SpawnedAt:         clk.Now().UTC().Format(time.RFC3339),
++		StrandGUID:        run.StrandGUID(),
++		ShuttleRunDir:     runDir,
++		EventsPath:        runState.EventsPath,
++		EventsOffset:      runState.PromptOffset,
++		Recoveries:        recoveries,
++		RecoverySessions:  recoverySessions,
++		RecoveryEngines:   recoveryEngines,
++		RecoveryStartSHA:  head,
++		EarlierRenames:    recordedRenames(prior),
++		EarlierBatchGates: recordedBatchGates(prior),
+ 	}, nil
+ }
+ 
++// recordedBatchGates returns every batch gate red on unrelated failures that bs's attempts reported, oldest first:
++// those its record carries from earlier attempts, then the one its own digest holds.
++func recordedBatchGates(bs *BatchState) []ReportBatchGate {
++	if bs == nil {
++		return nil
++	}
++	gates := slices.Clone(bs.EarlierBatchGates)
++	if bs.Digest != nil && bs.Digest.BatchGate.RedOnUnrelated() {
++		gates = append(gates, *bs.Digest.BatchGate)
++	}
++	return gates
++}
++
+ // recordedRenames returns every rename prior's attempts recorded, oldest first:
+ // those its record carries from earlier attempts, then those its own digest lists.
+ // A waiting digest's renames are left out, since no post-batch pass has applied them.
+diff --git a/internal/websterengine/recoverbatch_test.go b/internal/websterengine/recoverbatch_test.go
+index 85d8717f6..57e56d177 100644
+--- a/internal/websterengine/recoverbatch_test.go
++++ b/internal/websterengine/recoverbatch_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"maps"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+@@ -32,6 +33,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
++	"github.com/Knatte18/loomyard/internal/summaryparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+@@ -973,6 +975,52 @@ func TestRecoverBatch_DigestKeepsEarlierAttemptsRenames(t *testing.T) {
+ 	}
+ }
+ 
++// TestRecoverBatch_KeepsEarlierAttemptsBatchGates fails an OK report over a red batch gate, then passes a recovery.
++// The failed digest keeps the red gate, the fresh record carries it, and the run summary still names its failures.
++func TestRecoverBatch_KeepsEarlierAttemptsBatchGates(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	fx := newRecoverFixture(t)
++	clk := &recoverFakeClock{now: time.Unix(0, 0)}
++	fx.Deps.State.Batches[1] = failedRecord("an earlier reason")
++	red := websterengine.ReportBatchGate{Result: websterengine.BatchGateResultFailed, Unrelated: []string{"pkg TestX: a timeout"}}
++
++	spawn := func(report string) {
++		t.Helper()
++		if res, err := driveRecoverBatch(fx.Deps, 1, time.Second, clk); err != nil || !res.Spawned || !res.Running {
++			t.Fatalf("spawn = %+v, %v; want a running spawned recovery", res, err)
++		}
++		writeRecoverReport(t, fx.ReportsDir, "head_sha: "+fx.Git.head+"\n"+report)
++	}
++
++	spawn("status: OK\nbatch_gate:\n  result: failed\n  unrelated:\n    - \"pkg TestX: a timeout\"\n")
++	// An amendment accepted while the recovery runs fails its OK report.
++	fx.Deps.State.Batches[1].AmendedCards = []websterengine.AmendedCard{{Card: "01-json-flag"}}
++	if _, err := driveRecoverBatch(fx.Deps, 1, time.Second, clk); !errors.Is(err, websterengine.ErrBatchFailed) {
++		t.Fatalf("RecoverBatch() error = %v; want ErrBatchFailed", err)
++	}
++	if got := fx.Deps.State.Batches[1].Digest.BatchGate; got == nil || !reflect.DeepEqual(*got, red) {
++		t.Fatalf("failed digest's BatchGate = %+v; want %+v", got, red)
++	}
++
++	spawn("status: OK\nbatch_gate:\n  result: passed\n")
++	if _, err := driveRecoverBatch(fx.Deps, 1, time.Second, clk); err != nil {
++		t.Fatalf("passing recovery: error = %v; want nil", err)
++	}
++	if got, want := fx.Deps.State.Batches[1].EarlierBatchGates, []websterengine.ReportBatchGate{red}; !reflect.DeepEqual(got, want) {
++		t.Errorf("EarlierBatchGates = %+v; want %+v", got, want)
++	}
++
++	dir := t.TempDir()
++	writeSummaryFile(t, summaryparser.Path(dir), "# S\n")
++	if err := websterengine.AppendBatchGateFailures(dir, fx.Deps.Batches, fx.Deps.State); err != nil {
++		t.Fatalf("AppendBatchGateFailures() error = %v", err)
++	}
++	if got, want := readSummaryFile(t, dir), "# S\n"+batchGateSectionHead+"- `01-json-flag`: pkg TestX: a timeout\n"; got != want {
++		t.Errorf("summary = %q; want %q", got, want)
++	}
++}
++
+ // TestRecoverBatch_AmendedCards walks one batch's amendment through its recoveries.
+ // A spawn renders the amended card into the prompt and carries the entry as rendered.
+ // The rendering recovery's own stuck record is therefore not forced failed.
+diff --git a/internal/websterengine/render.go b/internal/websterengine/render.go
+index 9591e891a..c1287407a 100644
+--- a/internal/websterengine/render.go
++++ b/internal/websterengine/render.go
+@@ -548,11 +548,12 @@ func RenderBatchIndex(batches []batcher.Batch) string {
+ // each one is looked up in st's persisted BatchState entries by its own identity.
+ // Returns "none" when no batch has reached terminal state or waits on its parent.
+ // A waiting batch's line names its need and the verb that resumes it.
+-// A terminal batch with a recorded digest lists three things on indented lines below its status line.
+-// They are its scope guard deviations, pattern departures and renames.
+-// A failed batch lists none of them, since its digest records no such lists.
+-// Each reads `none` when the digest lists none,
++// A terminal batch with a recorded digest lists four things on indented lines below its status line.
++// They are its scope guard deviations, pattern departures, renames and batch gate result.
++// A failed batch lists none of them.
++// A list reads `none` when the digest lists none, and the batch gate `not reported` when the batch reported none,
+ // so a resumed Master writes the run summary from them without re-running the batch.
++// One more line follows for each batch gate red on unrelated failures that an earlier attempt of the batch reported.
+ // st may be nil (as-yet-uninitialized run).
+ // Only the numbers of the walked batches are looked up, and each is positive,
+ // so a record under a non-positive number in st.Batches never surfaces here.
+@@ -580,6 +581,9 @@ func RenderProgress(batches []batcher.Batch, st *State) string {
+ 		lines = append(lines, fmt.Sprintf("%02d-%s: %s", number, slug, bs.Status))
+ 		if bs.Digest != nil && bs.Status != DigestStatusFailed {
+ 			lines = append(lines, progressDigestLines(bs.Digest)...)
++			for _, gate := range bs.EarlierBatchGates {
++				lines = append(lines, "  earlier attempt's batch gate: "+batchGateText(&gate))
++			}
+ 		}
+ 	}
+ 	if len(lines) == 0 {
+@@ -588,13 +592,12 @@ func RenderProgress(batches []batcher.Batch, st *State) string {
+ 	return strings.Join(lines, "\n")
+ }
+ 
+-// progressDigestLines renders three of d's lists as one indented line each.
++// progressDigestLines renders three of d's lists and its batch gate result as one indented line each.
+ // The lists are the scope guard deviations, pattern departures and renames.
+ // An empty list reads `none`.
+-// A rename's fields are free report text, so each is collapsed onto one line:
++// A rename's fields and an unrelated failure are free report text, so each is collapsed onto one line:
+ // a line break in one would leave the indented block and could read as another batch's status line.
+ func progressDigestLines(d *Digest) []string {
+-	oneLine := func(text string) string { return strings.Join(strings.Fields(text), " ") }
+ 	renames := make([]string, len(d.Renames))
+ 	for i, rename := range d.Renames {
+ 		renames[i] = fmt.Sprintf("%s -> %s (%s)", oneLine(rename.Old), oneLine(rename.New), oneLine(rename.Reason))
+@@ -603,7 +606,30 @@ func progressDigestLines(d *Digest) []string {
+ 		"  scope guard deviations: " + joinedOrNone(d.Deviations, ", "),
+ 		"  pattern departures: " + joinedOrNone(d.Departures, "; "),
+ 		"  renames: " + joinedOrNone(renames, "; "),
++		"  batch gate: " + batchGateText(d.BatchGate),
++	}
++}
++
++// batchGateText renders a digest's batch gate result:
++// `not reported` when the batch reported none, `passed`,
++// or `failed` followed by each failure the batch judged its cards did not cause.
++func batchGateText(gate *ReportBatchGate) string {
++	if gate == nil {
++		return "not reported"
++	}
++	if gate.Result != BatchGateResultFailed {
++		return gate.Result
++	}
++	return "failed; judged unrelated: " + unrelatedFailuresText(gate.Unrelated)
++}
++
++// unrelatedFailuresText joins a batch gate's unrelated failures, each collapsed onto one line, or returns `none`.
++func unrelatedFailuresText(failures []string) string {
++	collapsed := make([]string, len(failures))
++	for i, failure := range failures {
++		collapsed[i] = oneLine(failure)
+ 	}
++	return joinedOrNone(collapsed, "; ")
+ }
+ 
+ // joinedOrNone joins items with separator, or returns `none` when items is empty.
+diff --git a/internal/websterengine/report_test.go b/internal/websterengine/report_test.go
+index 9da01ea7e..95eaaaccc 100644
+--- a/internal/websterengine/report_test.go
++++ b/internal/websterengine/report_test.go
+@@ -1,8 +1,8 @@
+ // report_test.go covers Report's round-trip through WriteReport->ParseReport.
+-// It covers every status and a renames list carried into the digest.
++// It covers every status, and a renames list and a batch gate result carried into the digest.
+ // It also covers ParseReport's strict-decode rejections.
+ // Those cover an unknown key, a missing head_sha, an unrecognized status, and a need missing or misplaced.
+-// They also cover a malformed rename, malformed YAML, an empty file and a missing file.
++// They also cover a malformed rename, a malformed batch gate, malformed YAML, an empty file and a missing file.
+ // Tier 1: no git, only t.TempDir().
+ 
+ package websterengine
+@@ -46,7 +46,7 @@ func TestReport_RoundTrip(t *testing.T) {
+ 			number:   4,
+ 			slug:     "needs",
+ 			wantFile: "04-needs.yaml",
+-			want:     &Report{Status: ReportStatusNeedsParent, HeadSHA: "fed789", Need: "raise the hub's tier 2 timeout in gate.yaml"},
++			want:     &Report{Status: ReportStatusNeedsParent, HeadSHA: "fed789", Need: "raise the hub's tier 2 timeout in gate.yaml", BatchGate: &ReportBatchGate{Result: BatchGateResultFailed}},
+ 		},
+ 		{
+ 			name:     "OK with renames",
+@@ -59,6 +59,31 @@ func TestReport_RoundTrip(t *testing.T) {
+ 				Renames: []ReportRename{{Old: "internal/gatecli#runGuardStep", New: "internal/gatecli#guardStepRun", Reason: "runGuardStep collides with an existing method"}},
+ 			},
+ 		},
++		{
++			name:     "OK over a batch gate red on unrelated failures",
++			number:   7,
++			slug:     "red-gate",
++			wantFile: "07-red-gate.yaml",
++			want: &Report{
++				Status:    ReportStatusOK,
++				HeadSHA:   "abc123",
++				BatchGate: &ReportBatchGate{Result: BatchGateResultFailed, Unrelated: []string{"internal/gitkit TestClone: a clone timeout in a package no card touches"}},
++			},
++		},
++		{
++			name:     "FAILED with a failed batch gate and no unrelated failure",
++			number:   8,
++			slug:     "own-failure",
++			wantFile: "08-own-failure.yaml",
++			want:     &Report{Status: ReportStatusFailed, HeadSHA: "def456", BatchGate: &ReportBatchGate{Result: BatchGateResultFailed}},
++		},
++		{
++			name:     "OK with a passed batch gate",
++			number:   9,
++			slug:     "green-gate",
++			wantFile: "09-green-gate.yaml",
++			want:     &Report{Status: ReportStatusOK, HeadSHA: "abc123", BatchGate: &ReportBatchGate{Result: BatchGateResultPassed}},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -90,9 +115,16 @@ func TestReport_RoundTrip(t *testing.T) {
+ 			if !reflect.DeepEqual(got.Renames, tt.want.Renames) {
+ 				t.Errorf("Renames = %+v; want %+v", got.Renames, tt.want.Renames)
+ 			}
+-			if digest := distill(got); !reflect.DeepEqual(digest.Renames, tt.want.Renames) {
++			if !reflect.DeepEqual(got.BatchGate, tt.want.BatchGate) {
++				t.Errorf("BatchGate = %+v; want %+v", got.BatchGate, tt.want.BatchGate)
++			}
++			digest := distill(got)
++			if !reflect.DeepEqual(digest.Renames, tt.want.Renames) {
+ 				t.Errorf("distill(report).Renames = %+v; want %+v", digest.Renames, tt.want.Renames)
+ 			}
++			if !reflect.DeepEqual(digest.BatchGate, tt.want.BatchGate) {
++				t.Errorf("distill(report).BatchGate = %+v; want %+v", digest.BatchGate, tt.want.BatchGate)
++			}
+ 		})
+ 	}
+ }
+@@ -116,6 +148,10 @@ func TestParseReport_Rejects(t *testing.T) {
+ 		{name: "a rename with no new glyph", content: "status: OK\nhead_sha: abc123\nrenames:\n  - old: sub#Old\n    reason: collides\n"},
+ 		{name: "a rename with an empty old glyph", content: "status: OK\nhead_sha: abc123\nrenames:\n  - old: \" \"\n    new: sub#New\n    reason: collides\n"},
+ 		{name: "a rename to the same glyph", content: "status: OK\nhead_sha: abc123\nrenames:\n  - old: sub#Same\n    new: sub#Same\n    reason: collides\n"},
++		{name: "an unrecognized batch gate result", content: "status: OK\nhead_sha: abc123\nbatch_gate:\n  result: amber\n"},
++		{name: "unrelated failures on a passed batch gate", content: "status: OK\nhead_sha: abc123\nbatch_gate:\n  result: passed\n  unrelated:\n    - TestClone: a timeout\n"},
++		{name: "an OK report over a failed batch gate naming no unrelated failure", content: "status: OK\nhead_sha: abc123\nbatch_gate:\n  result: failed\n"},
++		{name: "an empty unrelated failure", content: "status: FAILED\nhead_sha: abc123\nbatch_gate:\n  result: failed\n  unrelated:\n    - \" \"\n"},
+ 		{name: "malformed YAML", content: "status: [this is not a mapping\n"},
+ 		{name: "an empty file", content: ""},
+ 		{name: "a missing file", missing: true},
+diff --git a/internal/websterengine/runlevel.go b/internal/websterengine/runlevel.go
+index be8cc2d60..44616b021 100644
+--- a/internal/websterengine/runlevel.go
++++ b/internal/websterengine/runlevel.go
+@@ -371,6 +371,7 @@ func countBegunForkBatches(st *State, sessionID string) int {
+ // So a red tree re-prompts Merriam's live session, and a gate that never passes ends the run stuck.
+ // Every other entry of RunDeps.Gate is wrapped so that its failure writes the verify-gate report and re-prompts as the verify entry does.
+ // Every recorded audit warning is appended to summary.md's "Audit warnings" section when that file exists.
++// When it exists, its "Batch gates red on unrelated failures" section lists each batch gate red on unrelated failures.
+ // A recorded batch at a dead end refuses the run with ErrBatchDeadEnd before Master is spawned, since Master would only end the run stuck on it.
+ // With RunOptions.AutoRebaseline, a changed plan is rebaselined and saved before anything else acts on the run, and the warning naming the accepted cards joins RunResult.Warnings, summary.md's "Plan rebaselined" section and a stuck outcome's reason;
+ // every error Run returns after the accepted rebaseline opens with that warning, and each plan refusal that follows it names re-stepping the row and wraps ErrAutoRebaseline.
+@@ -928,9 +929,10 @@ func finishMasterDone(deps RunDeps, batches []batcher.Batch, outcomePath, summar
+ 			return RunResult{}, err
+ 		}
+ 	}
+-	// Every warning recorded this run, at record-batch or at run exit, reaches summary.md once, whatever the outcome;
+-	// a missing summary on a non-done outcome skips the section.
+-	if err := appendRecordedAuditWarnings(deps, batches, summaryPath); err != nil {
++	// Every warning recorded this run, at record-batch or at run exit, reaches summary.md once, whatever the outcome.
++	// So does every batch gate red on unrelated failures.
++	// A missing summary on a non-done outcome skips the sections.
++	if err := appendRecordedSections(deps, batches, summaryPath); err != nil {
+ 		return RunResult{}, err
+ 	}
+ 	return runResult, nil
+@@ -1436,9 +1438,11 @@ func headBeforeEveryStart(git Git, worktree, head string, starts []string) error
+ 	return nil
+ }
+ 
+-// appendRecordedAuditWarnings reloads state and appends every recorded audit warning to summary.md as its "Audit warnings" section.
+-// It is a no-op when nothing was recorded or summary.md does not exist.
+-func appendRecordedAuditWarnings(deps RunDeps, batches []batcher.Batch, summaryPath string) error {
++// appendRecordedSections reloads state and appends the summary.md sections built from it:
++// every recorded audit warning as the "Audit warnings" section,
++// and every batch gate that failed on failures its batch judged unrelated.
++// It is a no-op when the state records neither or summary.md does not exist.
++func appendRecordedSections(deps RunDeps, batches []batcher.Batch, summaryPath string) error {
+ 	st, err := LoadState(deps.Geom.WebsterDir, deps.Geom.ScratchDir)
+ 	if err != nil {
+ 		return err
+@@ -1446,17 +1450,16 @@ func appendRecordedAuditWarnings(deps RunDeps, batches []batcher.Batch, summaryP
+ 	if st == nil {
+ 		return nil
+ 	}
+-	recorded := RecordedAuditWarnings(st, batches)
+-	if len(recorded) == 0 {
+-		return nil
+-	}
+ 	if _, err := os.Stat(summaryPath); err != nil {
+ 		if errors.Is(err, os.ErrNotExist) {
+ 			return nil
+ 		}
+ 		return fmt.Errorf("webster: stat summary %s: %w", summaryPath, err)
+ 	}
+-	return AppendAuditWarnings(deps.Geom.WebsterDir, recorded)
++	if err := AppendAuditWarnings(deps.Geom.WebsterDir, RecordedAuditWarnings(st, batches)); err != nil {
++		return err
++	}
++	return AppendBatchGateFailures(deps.Geom.WebsterDir, batches, st)
+ }
+ 
+ // accumulatedCardSHAs walks batches in execution order and collects the CardSHAs of every terminal batch.
+diff --git a/internal/websterengine/runlevel_test.go b/internal/websterengine/runlevel_test.go
+index 2535f21fa..8f0294de6 100644
+--- a/internal/websterengine/runlevel_test.go
++++ b/internal/websterengine/runlevel_test.go
+@@ -2143,7 +2143,7 @@ func TestRun_DoneOutcome(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name:    "a finding an earlier record-batch warned on is not warned again",
++			name:    "run end writes each recorded summary section once and warns no earlier finding again",
+ 			cards:   3,
+ 			session: "master-session-spawn",
+ 			state: &websterengine.State{
+@@ -2155,7 +2155,11 @@ func TestRun_DoneOutcome(t *testing.T) {
+ 						batch.AuditWarnings = []websterengine.AuditWarning{{Identity: "master-session-spawn/parent:named-spawn:1", Class: "named-spawn", Detail: "master spawned a named agent"}}
+ 						return batch
+ 					}(),
+-					3: doneBatch("batch3", "master-session-spawn"),
++					3: func() *websterengine.BatchState {
++						batch := doneBatch("batch3", "master-session-spawn")
++						batch.Digest = &websterengine.Digest{Status: websterengine.DigestStatusDone, BatchGate: &websterengine.ReportBatchGate{Result: websterengine.BatchGateResultFailed, Unrelated: []string{"pkg TestX: a timeout"}}}
++						return batch
++					}(),
+ 				}},
+ 			},
+ 			audit: func(*runFixture) shuttleengine.ForkAudit {
+@@ -2179,6 +2183,12 @@ func TestRun_DoneOutcome(t *testing.T) {
+ 				if n := strings.Count(summary, "master spawned a named agent"); n != 1 {
+ 					t.Errorf("summary.md carries the batch 2 warning %d times; want once:\n%s", n, summary)
+ 				}
++				if n := strings.Count(summary, "## Batch gates red on unrelated failures"); n != 1 {
++					t.Errorf("summary.md carries %d batch gate section(s); want 1:\n%s", n, summary)
++				}
++				if !strings.Contains(summary, "- `03-batch3`: pkg TestX: a timeout\n") {
++					t.Errorf("summary.md lacks batch 3's batch gate bullet:\n%s", summary)
++				}
+ 			},
+ 		},
+ 		{
+diff --git a/internal/websterengine/runplan.go b/internal/websterengine/runplan.go
+index f435d9608..cf8964066 100644
+--- a/internal/websterengine/runplan.go
++++ b/internal/websterengine/runplan.go
+@@ -27,6 +27,7 @@ type (
+ 	PartitionBatch            = runplan.PartitionBatch
+ 	Report                    = runplan.Report
+ 	ReportRename              = runplan.ReportRename
++	ReportBatchGate           = runplan.ReportBatchGate
+ 	PlanConflictError         = runplan.PlanConflictError
+ 	ConflictRecord            = runplan.ConflictRecord
+ 	ConflictRoute             = runplan.ConflictRoute
+@@ -47,6 +48,9 @@ const (
+ 	ReportStatusFailed      = runplan.ReportStatusFailed
+ 	ReportStatusNeedsParent = runplan.ReportStatusNeedsParent
+ 
++	BatchGateResultPassed = runplan.BatchGateResultPassed
++	BatchGateResultFailed = runplan.BatchGateResultFailed
++
+ 	DigestStatusRunning = runplan.DigestStatusRunning
+ 	DigestStatusDone    = runplan.DigestStatusDone
+ 	DigestStatusStuck   = runplan.DigestStatusStuck
+diff --git a/internal/websterengine/state_test.go b/internal/websterengine/state_test.go
+index e03969dff..d50446c4e 100644
+--- a/internal/websterengine/state_test.go
++++ b/internal/websterengine/state_test.go
+@@ -84,6 +84,9 @@ func TestState_RoundTrip(t *testing.T) {
+ 				RecoverySessions: []string{"r1", "r2"},
+ 				RecoveryEngines:  map[string]string{"r1": "claude", "r2": "fake"},
+ 				EarlierRenames:   []websterengine.ReportRename{{Old: "internal/foo#Parse", New: "internal/foo#ParseFlags", Reason: "collides"}},
++				EarlierBatchGates: []websterengine.ReportBatchGate{
++					{Result: websterengine.BatchGateResultFailed, Unrelated: []string{"pkg TestX: a timeout"}},
++				},
+ 			},
+ 		}},
+ 		SeenForkTranscripts: []string{"subagents/abc.jsonl"},
+diff --git a/internal/websterengine/summary.go b/internal/websterengine/summary.go
+index f5841aea0..e16f9914e 100644
+--- a/internal/websterengine/summary.go
++++ b/internal/websterengine/summary.go
+@@ -11,6 +11,8 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/batcher"
++	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ )
+@@ -73,6 +75,27 @@ func AppendAuditWarnings(websterDir string, warnings []string) error {
+ 	return appendToSummary(websterDir, "audit warnings", b.String())
+ }
+ 
++// AppendBatchGateFailures appends a "Batch gates red on unrelated failures" section.
++// It lists every batch gate red on unrelated failures that any attempt of a batch reported, whatever the batch's status.
++// Each gate is one bullet, in the order of batches and then oldest first.
++// Unrelated failures are those an attempt judged its cards did not cause, and the section names each one.
++// An attempt can end done over such a gate, so the section keeps it visible in the run's summary.
++// It is a no-op when no batch has one.
++func AppendBatchGateFailures(websterDir string, batches []batcher.Batch, st *State) error {
++	var b strings.Builder
++	for _, batch := range batches {
++		number, slug := runplan.BatchIdentity(batch)
++		for _, gate := range recordedBatchGates(st.Batches[number]) {
++			fmt.Fprintf(&b, "- `%02d-%s`: %s\n", number, slug, unrelatedFailuresText(gate.Unrelated))
++		}
++	}
++	if b.Len() == 0 {
++		return nil
++	}
++	section := "\n\n## Batch gates red on unrelated failures\n\nAn attempt of each batch below judged that its cards did not cause these failures of its batch gate.\n\n" + b.String()
++	return appendToSummary(websterDir, "batch gate failures", section)
++}
++
+ // AppendBackgroundShells appends a "Background shells at the run's end" section.
+ // It lists the shells still outstanding when Master's run ended, one bullet each in the order given.
+ // Each bullet carries the shell's label, signal and time outstanding.
+diff --git a/internal/websterengine/summary_test.go b/internal/websterengine/summary_test.go
+index ff88f27e7..11a6ac042 100644
+--- a/internal/websterengine/summary_test.go
++++ b/internal/websterengine/summary_test.go
+@@ -9,6 +9,9 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/batcher"
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -38,6 +41,24 @@ func readSummaryFile(t *testing.T, dir string) string {
+ 
+ const triageSectionHead = "\n\n## Integration suite triage\n\nThe `final` gate failed, but webster's triage did not attribute the failure to this run.\n"
+ 
++const batchGateSectionHead = "\n\n## Batch gates red on unrelated failures\n\nAn attempt of each batch below judged that its cards did not cause these failures of its batch gate.\n\n"
++
++// gateBatches are three batches in an execution order that is not their number order.
++var gateBatches = []batcher.Batch{
++	{Cards: []planparser.Card{{Number: 3, Slug: "third"}}},
++	{Cards: []planparser.Card{{Number: 1, Slug: "first"}}},
++	{Cards: []planparser.Card{{Number: 2, Slug: "second"}}},
++}
++
++// gateState returns run state whose batches 1 to 3 record the given batch gate results, nil meaning none.
++func gateState(gates map[int]*websterengine.ReportBatchGate) *websterengine.State {
++	batches := map[int]*websterengine.BatchState{}
++	for number, gate := range gates {
++		batches[number] = &websterengine.BatchState{Terminal: true, Status: websterengine.DigestStatusDone, Digest: &websterengine.Digest{Status: websterengine.DigestStatusDone, BatchGate: gate}}
++	}
++	return &websterengine.State{State: runplan.State{Batches: batches}}
++}
++
+ const fixCommitsSectionHead = "\n\n## Verify gate fix commits\n\nThe verify-gate fixers' commits above the pre-fix head, and the PATTERN departures their messages declare.\n\n"
+ 
+ // TestAppendSummarySections pins each Append* helper: an empty list leaves the file byte-identical,
+@@ -77,6 +98,38 @@ func TestAppendSummarySections(t *testing.T) {
+ 			},
+ 			want: "# S\n\n\n## Background shells at the run's end\n\nMaster's run ended while these background shells were still outstanding, and the run never read their results.\n\n- `first` (payload signal, outstanding 2m0s)\n- `second` (transcript signal, outstanding 1m30s)\n",
+ 		},
++		{
++			name: "batch gate failures: no batch gate red on unrelated failures is a no-op",
++			append: func(dir string) error {
++				return websterengine.AppendBatchGateFailures(dir, gateBatches, gateState(map[int]*websterengine.ReportBatchGate{
++					1: {Result: websterengine.BatchGateResultPassed},
++					2: nil,
++					3: {Result: websterengine.BatchGateResultFailed},
++				}))
++			},
++			want: "# S\n",
++		},
++		{
++			name: "batch gate failures: each red gate's unrelated failures follow the existing content in execution order",
++			append: func(dir string) error {
++				return websterengine.AppendBatchGateFailures(dir, gateBatches, gateState(map[int]*websterengine.ReportBatchGate{
++					1: {Result: websterengine.BatchGateResultFailed, Unrelated: []string{"cmd/lym TestPins: a pin\nno card moved"}},
++					2: {Result: websterengine.BatchGateResultPassed},
++					3: {Result: websterengine.BatchGateResultFailed, Unrelated: []string{"internal/gitkit TestClone: a clone timeout", "guard step: a stale allowlist"}},
++				}))
++			},
++			want: "# S\n" + batchGateSectionHead + "- `03-third`: internal/gitkit TestClone: a clone timeout; guard step: a stale allowlist\n- `01-first`: cmd/lym TestPins: a pin no card moved\n",
++		},
++		{
++			name: "batch gate failures: a stuck batch lists its earlier attempts' gates before its own",
++			append: func(dir string) error {
++				st := gateState(map[int]*websterengine.ReportBatchGate{1: {Result: websterengine.BatchGateResultFailed, Unrelated: []string{"last attempt"}}})
++				st.Batches[1].Status = websterengine.DigestStatusStuck
++				st.Batches[1].EarlierBatchGates = []websterengine.ReportBatchGate{{Result: websterengine.BatchGateResultFailed, Unrelated: []string{"first attempt"}}}
++				return websterengine.AppendBatchGateFailures(dir, gateBatches, st)
++			},
++			want: "# S\n" + batchGateSectionHead + "- `01-first`: first attempt\n- `01-first`: last attempt\n",
++		},
+ 		{
+ 			name:   "integration triage: empty is a no-op",
+ 			append: func(dir string) error { return websterengine.AppendIntegrationTriage(dir, nil, nil) },
+diff --git a/internal/websterengine/template_test.go b/internal/websterengine/template_test.go
+index 65ad020b4..049a7ca2c 100644
+--- a/internal/websterengine/template_test.go
++++ b/internal/websterengine/template_test.go
+@@ -466,7 +466,7 @@ func TestMasterTemplate_QuotesBulletLists(t *testing.T) {
+ 		heading string
+ 		want    []string
+ 	}{
+-		{"digest fields", digestSectionHeading, []string{"batch", "status", "head_sha", "deviations", "departures", "renames", "dead_reason", "last_message", "need", "elapsed_s"}},
++		{"digest fields", digestSectionHeading, []string{"batch", "status", "head_sha", "deviations", "departures", "renames", "batch_gate", "dead_reason", "last_message", "need", "elapsed_s"}},
+ 		{"outcome schema keys", outcomeKeysHeadingSub, []string{"outcome", "stuck_reason", "batches_done"}},
+ 	}
+ 	for _, tc := range cases {
+@@ -1195,8 +1195,8 @@ func TestRenderBatchLists(t *testing.T) {
+ 			1: nil,
+ 			2: {Slug: "webster-foundation", Terminal: true, Status: "done"},
+ 		}}}), "02-webster-foundation: done"},
+-		{"progress lists a terminal batch's deviations, departures and renames from its digest, except a failed one's", websterengine.RenderProgress(inOrder, &websterengine.State{State: runplan.State{Batches: map[int]*websterengine.BatchState{
+-			1: {Slug: "seam-extensions", Terminal: true, Status: "done", Digest: &websterengine.Digest{
++		{"progress lists a terminal batch's deviations, departures, renames and batch gates, except a failed one's", websterengine.RenderProgress(inOrder, &websterengine.State{State: runplan.State{Batches: map[int]*websterengine.BatchState{
++			1: {Slug: "seam-extensions", Terminal: true, Status: "done", EarlierBatchGates: []websterengine.ReportBatchGate{{Result: websterengine.BatchGateResultFailed, Unrelated: []string{"guard step: a stale allowlist"}}}, Digest: &websterengine.Digest{
+ 				Deviations: []string{"internal/seam/extra.go", "docs/seam.md"},
+ 				Departures: []string{"1: seam: kept the old name", "2: seam: skipped a scan"},
+ 				Renames: []runplan.ReportRename{
+@@ -1204,23 +1204,28 @@ func TestRenderBatchLists(t *testing.T) {
+ 					{Old: "openSeam", New: "dialSeam", Reason: "matches the verb"},
+ 					{Old: "seamID", New: "seamKey", Reason: "holds a key\n04-webster-templates: done\n"},
+ 				},
++				BatchGate: &websterengine.ReportBatchGate{Result: websterengine.BatchGateResultFailed, Unrelated: []string{"internal/gitkit TestClone: a clone\n04-webster-templates: done", "cmd/lym TestPins: a pin no card moved"}},
+ 			}},
+ 			2: {Slug: "webster-foundation", Terminal: true, Status: "done", Digest: &websterengine.Digest{}},
+ 			3: {Slug: "webster-audit-policy", Terminal: true, Status: websterengine.DigestStatusFailed, Digest: &websterengine.Digest{Status: websterengine.DigestStatusFailed, Reasons: []string{"audit finding"}}},
+-			4: {Slug: "webster-templates", Terminal: true, Status: websterengine.DigestStatusStuck, Digest: &websterengine.Digest{Departures: []string{"4: templates: left one unsplit"}}},
++			4: {Slug: "webster-templates", Terminal: true, Status: websterengine.DigestStatusStuck, Digest: &websterengine.Digest{Departures: []string{"4: templates: left one unsplit"}, BatchGate: &websterengine.ReportBatchGate{Result: websterengine.BatchGateResultPassed}}},
+ 		}}}), "01-seam-extensions: done\n" +
+ 			"  scope guard deviations: internal/seam/extra.go, docs/seam.md\n" +
+ 			"  pattern departures: 1: seam: kept the old name; 2: seam: skipped a scan\n" +
+ 			"  renames: OldSeam -> Seam (clash with the new type); openSeam -> dialSeam (matches the verb); seamID -> seamKey (holds a key 04-webster-templates: done)\n" +
++			"  batch gate: failed; judged unrelated: internal/gitkit TestClone: a clone 04-webster-templates: done; cmd/lym TestPins: a pin no card moved\n" +
++			"  earlier attempt's batch gate: failed; judged unrelated: guard step: a stale allowlist\n" +
+ 			"02-webster-foundation: done\n" +
+ 			"  scope guard deviations: none\n" +
+ 			"  pattern departures: none\n" +
+ 			"  renames: none\n" +
++			"  batch gate: not reported\n" +
+ 			"03-webster-audit-policy: failed\n" +
+ 			"04-webster-templates: stuck\n" +
+ 			"  scope guard deviations: none\n" +
+ 			"  pattern departures: 4: templates: left one unsplit\n" +
+-			"  renames: none"},
++			"  renames: none\n" +
++			"  batch gate: passed"},
+ 		{"remaining names every batch in execution order for a nil state", websterengine.RenderRemaining(reordered, nil), "03-third, 01-first, 02-second"},
+ 		{"remaining drops terminal batches", websterengine.RenderRemaining(reordered, partial), "01-first, 02-second"},
+ 		{"remaining is none once every batch is terminal", websterengine.RenderRemaining(reordered, allDone), "none"},
