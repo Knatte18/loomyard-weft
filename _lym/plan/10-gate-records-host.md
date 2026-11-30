@@ -1,7 +1,7 @@
 # Card 10 — gate-records-host
 
 **Create:**
-- `plan:internal/gateslot#RunRecord.HostOr` -> `func (r RunRecord) HostOr(caller string) string`
+- `internal/gateslot#RunRecord.HostOr`
 
 **Edit:**
 - `internal/gateslot#RunRecord`

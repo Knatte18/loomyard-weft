@@ -1,15 +1,15 @@
 # Card 11 — gatecli-farm-attempt
 
 **Create:**
-- `plan:internal/gatecli#farmLease` -> `type farmLease interface`
-- `plan:internal/gatecli#farmTree` -> `type farmTree interface`
-- `plan:internal/gatecli#worktreeTree` -> `type worktreeTree struct`
-- `plan:internal/gatecli#farmRunRequest` -> `func farmRunRequest(ctx context.Context, run tierRun, env []string, request testRequest, treeDir string, identity buildvcs.Identity) (farmwire.RunRequest, []string, string)`
-- `plan:internal/gatecli#runFarmAttempt` -> `func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest, lease farmLease, tree farmTree) tierResult`
-- `plan:internal/gatecli#finishTierRun` -> `func finishTierRun(run tierRun, request testRequest, counter counter, end tierEnd, logBuffer *bytes.Buffer) tierResult`
-- `plan:internal/gatecli#tierEnd` -> `type tierEnd struct`
-- `plan:internal/gatecli#TestFarmRunRequest` -> `func TestFarmRunRequest(t *testing.T)`
-- `plan:internal/gatecli#TestRunFarmAttempt` -> `func TestRunFarmAttempt(t *testing.T)`
+- `internal/gatecli#farmLease`
+- `internal/gatecli#farmTree`
+- `internal/gatecli#worktreeTree`
+- `internal/gatecli#farmRunRequest`
+- `internal/gatecli#runFarmAttempt`
+- `internal/gatecli#finishTierRun`
+- `internal/gatecli#tierEnd`
+- `internal/gatecli#TestFarmRunRequest`
+- `internal/gatecli#TestRunFarmAttempt`
 
 **Edit:**
 - `internal/gatecli#tierResult`

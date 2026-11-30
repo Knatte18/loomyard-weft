@@ -1,7 +1,7 @@
 {
   "runGuid": "f1a806d193493969ed5c6c9d8b03e0cf",
   "planRecordsCommit": "d450d40fbe492eba7dda15b1eb13a092befc71e3",
-  "planFingerprint": "3d2b93a9a33a40b4d316e147766bda82596d91ae6a920a0ed7bf1d4c9b2a6f00",
+  "planFingerprint": "486741f582e5e37c4d3936d04052549344cbd30e62828ca5705b0ef680c11361",
   "planFileHashes": {
     "00-overview.md": "f9c6cb1e647efb24d5db9103eaabdbc1bd5b2aca6302de029ea7632896077d2c",
     "01-farmwire-run-protocol.md": "129b7fb5417fc1478dcc936f248fb9eab1f0ec3cf91010718d9c486b577ec247",
@@ -13,8 +13,8 @@
     "07-farmserve-runs.md": "87feaac859e50d52e9c9bb25ac61563c31b46b60ce42634c183dfa23b4f29662",
     "08-farmlisten-run-relay.md": "99424f09b54b1c7028a9709e663909f1f151536a1123571cff3baf292a91fdcd",
     "09-farm-lease-socket.md": "101a307ae03d4a11ab64a88257cad63c1742f6c59f1d69c3b399ca1541e4c886",
-    "10-gate-records-host.md": "baf56a06341f0d9b491d6d62a9a30e9158b08c588b1cba445ea3a7627ac1782e",
-    "11-gatecli-farm-attempt.md": "0937cfa40be65f4928118c9c305e36a10c4e45a6092b73c522aac54a0d70e7b1",
+    "10-gate-records-host.md": "f2ab4602db3080163d0355af61ddf7da9daf4e839b83c1018b4b07fe3b68f2e3",
+    "11-gatecli-farm-attempt.md": "639cbfc9ae60ac6d8f9fc4805f07815ae16d9993270772e4d4d1205d6803530a",
     "12-gatecli-farm-routing.md": "1bc2fbc1d3c11dff303d36d081d4cb3fe34d179aead679c15fd304e477573c4d",
     "13-gate-status-farm.md": "790e051218d91ca4f07ccc7e3a63c3ba26ee400f6883d6af39db4f1e663799e4"
   },
@@ -321,7 +321,7 @@
         "11-gatecli-farm-attempt"
       ],
       "profile": "dag",
-      "estimate": 186434,
+      "estimate": 186602,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -337,14 +337,14 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 20780,
+        "read_union": 20948,
         "cards": [
           {
             "card": 10,
             "card_text": 480,
             "reads": {
-              "file:internal/gatecli/doc.go": 9660,
-              "file:internal/gateslot/doc.go": 1764,
+              "file:internal/gatecli/doc.go": 9720,
+              "file:internal/gateslot/doc.go": 1872,
               "package:internal/gatecli": 2000,
               "package:internal/gateslot": 2000,
               "tests:internal/gatecli": 2000,
@@ -371,7 +371,7 @@
         "12-gatecli-farm-routing"
       ],
       "profile": "dag",
-      "estimate": 160756,
+      "estimate": 160876,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -387,15 +387,15 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 28984,
+        "read_union": 29104,
         "cards": [
           {
             "card": 12,
             "card_text": 1008,
             "reads": {
-              "file:internal/gatecli/doc.go": 9660,
+              "file:internal/gatecli/doc.go": 9720,
               "file:internal/lymdirs/doc.go": 240,
-              "file:pattern/PATTERN-daemon-wakeups.md": 2076,
+              "file:pattern/PATTERN-daemon-wakeups.md": 2136,
               "package:cmd/lym": 2000,
               "package:internal/gatecli": 2000,
               "package:internal/lymdirs": 2000,
@@ -416,7 +416,7 @@
         "13-gate-status-farm"
       ],
       "profile": "dag",
-      "estimate": 153560,
+      "estimate": 153620,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -432,14 +432,14 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 44684,
+        "read_union": 44744,
         "cards": [
           {
             "card": 13,
             "card_text": 468,
             "reads": {
               "file:docs/overview.md": 26556,
-              "file:internal/gatecli/doc.go": 9660,
+              "file:internal/gatecli/doc.go": 9720,
               "package:docs": 2000,
               "package:internal/gatecli": 2000,
               "tests:docs": 2000,
@@ -477,6 +477,38 @@
       },
       "cardShas": [
         "c17a0bb512cdec9a502258e953be9b1e683fb7a9"
+      ]
+    },
+    "10": {
+      "slug": "gate-records-host",
+      "cards": [
+        "10-gate-records-host",
+        "11-gatecli-farm-attempt"
+      ],
+      "cardHashes": {
+        "10-gate-records-host": "f2ab4602db3080163d0355af61ddf7da9daf4e839b83c1018b4b07fe3b68f2e3",
+        "11-gatecli-farm-attempt": "639cbfc9ae60ac6d8f9fc4805f07815ae16d9993270772e4d4d1205d6803530a"
+      },
+      "startSha": "74b11c8aeb9e39cf8f5203cda73ae7885c2470aa",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T19:51:19Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-gate-records-host",
+        "status": "done",
+        "head_sha": "15ca1c28918b2f7035c5a5382f38e2db49635ac5",
+        "deviations": [
+          "internal/gatecli/cli.go",
+          "internal/gatecli/farmattempt.go",
+          "internal/gatecli/farmattempt_test.go",
+          "internal/gatecli/redfirst.go",
+          "internal/gatecli/rungate.go",
+          "internal/gateslot/runlog.go"
+        ]
+      },
+      "cardShas": [
+        "15ca1c28918b2f7035c5a5382f38e2db49635ac5"
       ]
     },
     "2": {
@@ -700,15 +732,26 @@
       "strandName": "ly:farm-tier-run:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T19:41:33Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/weaver/reports/10-gate-records-host-a1.yaml",
+      "strandGuid": "02d8341a1dc8945b614aec2a48c78ac4",
+      "strandName": "ly:farm-tier-run:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T19:51:19Z"
     }
   ],
   "batchEnds": {
     "1": "c17a0bb512cdec9a502258e953be9b1e683fb7a9",
+    "10": "15ca1c28918b2f7035c5a5382f38e2db49635ac5",
     "2": "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7",
     "5": "3156742d6faf92cdf26bbe9425f852efcb68e207",
     "6": "9918133194427eea005e5ea7beb2e3f58050449e",
     "7": "e9ee8703786da52ee97ba2481b7ddbe5bb9c1028",
     "9": "74b11c8aeb9e39cf8f5203cda73ae7885c2470aa"
   },
-  "lastEnd": "74b11c8aeb9e39cf8f5203cda73ae7885c2470aa"
+  "lastEnd": "15ca1c28918b2f7035c5a5382f38e2db49635ac5"
 }

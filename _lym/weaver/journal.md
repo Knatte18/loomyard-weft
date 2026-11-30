@@ -120,3 +120,28 @@ Reads:
 - `internal/farmlisten/state.go` lines 20-70: Paths.Socket and State with SocketCause, ActiveRuns, Draining and DrainCause
 - `internal/gatecli/farm.go`: runFarmListen, listenerDrainCause, farmPaths, farmTokenPath and farmStatus
 - `internal/farmlisten/socket_test.go` lines 25-190: helpers for a listener with a scripted farm and for leasing and running over the socket
+
+## Batch 10-gate-records-host, attempt 1
+
+The farm attempt is internal/gatecli/farmattempt.go: runFarmAttempt(ctx, out, run, env, request, lease, tree),
+with *gateslot.FarmLease as the farmLease and worktreeTree{root: request.root} as the production farmTree.
+It never releases the lease: the caller releases it, before a local rerun too.
+`fallback` carries only the bare cause (no record, no "gate test:" prefix), so the caller prints its own line.
+`noVerdict` is the whole printed line; its record has outcome gateslot.OutcomeNoVerdict (added beside RunRecord, not in
+the plan), ExitCode 1, no counts and no failures. The record's wait fields are left for the caller, as for a local run.
+A tree send that fails after the env-override line was printed falls back, so the local run prints that line again.
+testRequest.farmGrace and farmSetup are filled in cli.go, rungate.go and redfirst.go; red-first builds a testRequest
+too, so the farm route must decide whether its overlay runs (an -overlay file outside the worktree) stay local.
+runFarmAttempt and farmRunRequest repeat runInvocations' "holds no tier test" line and runTierChecked's stray-line
+handling, since neither function was a card target; change both together.
+RunRecord.Host is set only on farm attempts; gateslot.Wait.Host has no writer yet.
+cmd/lym's tier-purity guard rejects time.Sleep on a non-constant duration in a tier0 test file, and the card gate
+does not run it: check with `lym gate test --tier 0 ./cmd/lym`.
+
+Reads:
+- `internal/gatecli/farmattempt.go`: farmLease, farmTree, worktreeTree, farmRunRequest, runFarmAttempt and noVerdictResult
+- `internal/gatecli/tierrun.go` lines 40-80: tierResult with noVerdict and fallback
+- `internal/gatecli/run.go` lines 640-860: runListed, runGreenAware (executor and retryTier), runWithSlots, report and writeRecord
+- `internal/gatecli/executor.go`: the executor seam and localExecutor
+- `internal/gateslot/farmlease.go`: RequestFarmLease, FarmLease.Run, Answer, Release and FarmRefusal
+- `internal/gatecli/cli.go` lines 40-70: the production defaults, defaultFarmGrace and defaultFarmSetup included
