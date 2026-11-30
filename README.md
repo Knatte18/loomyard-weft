@@ -59,7 +59,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E6 |  | **Turn tier0 test cache on and watch the build cache grow** | [`tier0-cache-on-and-measure`](design-tier0-cache-on-and-measure.md) | T6 | 45m<br>45m | gate |
-| E8 |  | **Gate runs inside card Verify and drift steps keep no test cache** | [`verify-gate-keeps-test-cache`](design-verify-gate-keeps-test-cache.md) | T6 | 18m<br>18m | gate |
+| E8 |  | **Gate runs inside card Verify and drift steps keep no test cache** | [`verify-gate-keeps-test-cache`](design-verify-gate-keeps-test-cache.md) | T6 | 19m<br>19m | gate |
 | E9 |  | **Bound the dropped-entry check's walk of the records history** | [`record-history-check-cpu`](design-record-history-check-cpu.md) |  | 11m<br>11m | loom |
 | E10 |  | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) |  | 11m<br>11m | batten |
 | E11 |  | **Make a dobby tick judge only the runs that changed** | [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md) |  | 11m<br>11m | dobby |
@@ -217,7 +217,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Dobby sits idle up to 30 s between every two passes of a run** | [`dobby-idle-between-passes`](design-dobby-idle-between-passes.md) | darn · light | T1 |  | 5m<br>0m | dobby |
+| T2 | **Dobby sits idle up to 30 s between every two passes of a run** | [`dobby-idle-between-passes`](design-dobby-idle-between-passes.md) | darn · light | T1 |  | 5m<br>1m | dobby |
 
 ### Research (2)
 
@@ -248,7 +248,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Drop merge-in from the settable beam.pull_request values** | [`pull-request-drop-merge-in`](design-pull-request-drop-merge-in.md) |  | 9h<br>27m | config, landing |
+| E1 |  | **Drop merge-in from the settable beam.pull_request values** | [`pull-request-drop-merge-in`](design-pull-request-drop-merge-in.md) |  | 9h<br>28m | config, landing |
 | E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Once Finalize narrows tier0 on a moved parent, nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 1h<br>1h | gate, landing |
 | E3 |  | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 1d<br>1d | weaver |
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  | 2h<br>2h | config, loom, weaver, webster |
