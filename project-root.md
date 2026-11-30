@@ -41,7 +41,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B11 |  | **A parked run holds no hub slot, and its resume takes one under both caps** | [`parked-run-hub-slot`](design-parked-run-hub-slot.md) | 3h<br>3h | dobby, batten |
 | B12 |  | **A paused parked run can be resumed** | [`paused-parked-run-resume`](design-paused-parked-run-resume.md) | 3h<br>3h | dobby, tender |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 1h<br>1h | desktop, termwindow |
-| B15 |  | **Remove the unreached gateslot.WithTestCacheOff** | [`gate-with-test-cache-off-dead`](design-gate-with-test-cache-off-dead.md) | 37m<br>37m | gate |
+| B15 |  | **Remove the unreached gateslot.WithTestCacheOff** | [`gate-with-test-cache-off-dead`](design-gate-with-test-cache-off-dead.md) | 38m<br>38m | gate |
 
 ## Enhancements (6)
 

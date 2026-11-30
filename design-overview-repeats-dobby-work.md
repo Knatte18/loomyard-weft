@@ -1,6 +1,6 @@
 # Draw the overview without judging the runs a second time
 
-`overview-repeats-dobby-work` · Note · enhancement, batten
+`overview-repeats-dobby-work` · Task · enhancement, batten
 
 Depends on: [`plan-ahead-start`](design-plan-ahead-start.md), [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md)
 
