@@ -1,6 +1,6 @@
 # README Queue cell holds only a start number; waiting and adopt-held tasks get none
 
-`readme-queue-number-only` · Task · bug, board · starting · Open-IDE
+`readme-queue-number-only` · Task · bug, board · running · Record-Write
 
 ## Seen
 
