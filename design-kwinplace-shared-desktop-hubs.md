@@ -1,6 +1,6 @@
 # Window placement keeps other hubs lym windows tiled on a shared desktop
 
-`kwinplace-shared-desktop-hubs` · Task · bug, desktop · landing · Finalize
+`kwinplace-shared-desktop-hubs` · Task · bug, desktop · running · Friction-Reflect
 
 ## Seen
 
