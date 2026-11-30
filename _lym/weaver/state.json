@@ -417,6 +417,38 @@
       "cardShas": [
         "df0e5b1fac22dab5fc611dc9c92b66ee51885c28"
       ]
+    },
+    "6": {
+      "slug": "seat-parity",
+      "cards": [
+        "06-seat-parity"
+      ],
+      "cardHashes": {
+        "06-seat-parity": "3c4ec35d21a92fb1e8b9161763ba2406764aa0947ef554753cab6ca9e6e7d40f"
+      },
+      "startSha": "df0e5b1fac22dab5fc611dc9c92b66ee51885c28",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T15:41:46Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-seat-parity",
+        "status": "done",
+        "head_sha": "d308755f24a919f820ffe462fec93ad63ec726f0",
+        "deviations": [
+          "internal/shuttleparity/fixture_test.go",
+          "internal/shuttleparity/parity.go",
+          "internal/shuttleparity/parity_test.go",
+          "internal/shuttleparity/seats.go",
+          "internal/shuttleparity/seattables.go"
+        ],
+        "departures": [
+          "6: Compare each seat's Codex manifest against Claude's: PATTERN-code-conventions — internal/shuttleparity names the claude and codex engines as constants, because the parity comparison is between two named engines by definition."
+        ]
+      },
+      "cardShas": [
+        "d308755f24a919f820ffe462fec93ad63ec726f0"
+      ]
     }
   },
   "attempts": [
@@ -459,13 +491,24 @@
       "strandName": "ly:weaver-bench-quality-b1:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T15:38:14Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-quality-b1/_lym/weaver/reports/06-seat-parity-a1.yaml",
+      "strandGuid": "ce43b98e2571a69db08b891e3e7a11c0",
+      "strandName": "ly:weaver-bench-quality-b1:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T15:41:46Z"
     }
   ],
   "batchEnds": {
     "1": "22d58418bce59ab0bee97eabe90218b0c70bc68a",
     "2": "1d5a2ae5be06b9793089c03c84516f697e08494f",
     "3": "10a8a2daf52f82c8c62af008de1d3f58e54024c9",
-    "5": "df0e5b1fac22dab5fc611dc9c92b66ee51885c28"
+    "5": "df0e5b1fac22dab5fc611dc9c92b66ee51885c28",
+    "6": "d308755f24a919f820ffe462fec93ad63ec726f0"
   },
-  "lastEnd": "df0e5b1fac22dab5fc611dc9c92b66ee51885c28"
+  "lastEnd": "d308755f24a919f820ffe462fec93ad63ec726f0"
 }

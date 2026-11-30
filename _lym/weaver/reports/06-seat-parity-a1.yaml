@@ -1,0 +1,36 @@
+status: OK
+head_sha: d308755f24a919f820ffe462fec93ad63ec726f0
+journal: |
+  internal/shuttleparity exists: ReferenceEngine, ComparedEngine, UnrunHooks, ConfiguredSandbox, PromptItems, Unmet,
+  PrepareEach(engines, specs by engine name, cfg, stencilsDir, dir), Compare(engines, manifests), SeatEnv,
+  Seat{Name, Builder, Specs}, seatsOf(env, tables), seatTable{Builder, Holders, Build} and seatTables (seattables.go).
+  seatengine.Specs, landingshed.FixReviewSeatTable(stencilsDir, cfg, reg, languageSkills) and
+  burlerengine.(*Engine).SeatTables(p, opts) []seatengine.Table (no error) are new, each with a testOnlyCodeAllowed entry for card 8 to delete.
+  Card 7's literal scan: FixReviewSeatTable holds no literal; the holders are listed per entry in seattables.go.
+  buildPartsPlanTables alone runs over a location under env.Dir, since PartsPlanTable reads the parts file at its location;
+  every other builder gets env.Location. The part writer's seat name is parts-plan-standin.
+  SeatEnv.Dir need not exist: only stand-ins a builder reads are written under it.
+  The fixture (fixture_test.go, newParityFixture) needs sparse board config files for darn, drift, landing, loom and tapestry,
+  and claude.yaml session_scope disabled; reuse it for the producer parity test.
+  The card gate's comment lint rejects over-long lines and mid-phrase wraps; gofmt is checked there too.
+  Only the card packages' tier0 tests ran; the cmd/lym test-only-code guard (tier1), dependent packages, tier1 and tier2 did not.
+reads:
+  - path: internal/shuttleparity/parity.go
+    holds: engine name constants, the shared seams, PromptItems, Unmet, PrepareEach and Compare
+  - path: internal/shuttleparity/seats.go
+    holds: SeatEnv, Seat, seatTable, seatsOf and the per-engine seat spec
+  - path: internal/shuttleparity/seattables.go
+    holds: the seat catalog and each builder's stand-in inputs and config loaders
+  - path: internal/shuttleparity/fixture_test.go
+    holds: parityFixture, newParityFixture, addSkills and writeFiles
+  - path: internal/shuttleparity/parity_test.go
+    lines: 25-50
+    holds: manifestEngine and fakeSet
+  - path: internal/seatengine/prompt.go
+    holds: Prompts, Specs, seatSpec
+  - path: cmd/lym/testonlycode_linux_test.go
+    lines: 41-70
+    holds: testOnlyCodeAllowed with the interim entries
+  - path: internal/shuttleengines/shuttleengines.go
+    lines: 17-30
+    holds: LaunchSeams, which NewWithSeams takes

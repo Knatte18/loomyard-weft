@@ -62,3 +62,29 @@ Reads:
 - `internal/shuttleengines/codexlaunch_test.go` lines 16-116: writeFixtureFiles, newCodexLaunchFixture and the seamed Codex launch test
 - `internal/shuttleengine/codexengine/codexengine.go` lines 53-86: codexengine.Seams and NewFromConfig
 - `cmd/lym/testonlycode_linux_test.go` lines 41-64: testOnlyCodeAllowed
+
+## Batch 06-seat-parity, attempt 1
+
+internal/shuttleparity exists: ReferenceEngine, ComparedEngine, UnrunHooks, ConfiguredSandbox, PromptItems, Unmet,
+PrepareEach(engines, specs by engine name, cfg, stencilsDir, dir), Compare(engines, manifests), SeatEnv,
+Seat{Name, Builder, Specs}, seatsOf(env, tables), seatTable{Builder, Holders, Build} and seatTables (seattables.go).
+seatengine.Specs, landingshed.FixReviewSeatTable(stencilsDir, cfg, reg, languageSkills) and
+burlerengine.(*Engine).SeatTables(p, opts) []seatengine.Table (no error) are new, each with a testOnlyCodeAllowed entry for card 8 to delete.
+Card 7's literal scan: FixReviewSeatTable holds no literal; the holders are listed per entry in seattables.go.
+buildPartsPlanTables alone runs over a location under env.Dir, since PartsPlanTable reads the parts file at its location;
+every other builder gets env.Location. The part writer's seat name is parts-plan-standin.
+SeatEnv.Dir need not exist: only stand-ins a builder reads are written under it.
+The fixture (fixture_test.go, newParityFixture) needs sparse board config files for darn, drift, landing, loom and tapestry,
+and claude.yaml session_scope disabled; reuse it for the producer parity test.
+The card gate's comment lint rejects over-long lines and mid-phrase wraps; gofmt is checked there too.
+Only the card packages' tier0 tests ran; the cmd/lym test-only-code guard (tier1), dependent packages, tier1 and tier2 did not.
+
+Reads:
+- `internal/shuttleparity/parity.go`: engine name constants, the shared seams, PromptItems, Unmet, PrepareEach and Compare
+- `internal/shuttleparity/seats.go`: SeatEnv, Seat, seatTable, seatsOf and the per-engine seat spec
+- `internal/shuttleparity/seattables.go`: the seat catalog and each builder's stand-in inputs and config loaders
+- `internal/shuttleparity/fixture_test.go`: parityFixture, newParityFixture, addSkills and writeFiles
+- `internal/shuttleparity/parity_test.go` lines 25-50: manifestEngine and fakeSet
+- `internal/seatengine/prompt.go`: Prompts, Specs, seatSpec
+- `cmd/lym/testonlycode_linux_test.go` lines 41-70: testOnlyCodeAllowed with the interim entries
+- `internal/shuttleengines/shuttleengines.go` lines 17-30: LaunchSeams, which NewWithSeams takes
