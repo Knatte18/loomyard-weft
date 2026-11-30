@@ -1,6 +1,6 @@
 # A hub-wide cap on runs in flight across the prime and every beam
 
-`hub-wide-max-runs` · Note · enhancement, dobby, config
+`hub-wide-max-runs` · Task · enhancement, dobby, config
 
 ## Seen (operator, 2026-11-30)
 
