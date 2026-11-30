@@ -11,7 +11,9 @@ In the bench of 2026-11-30 (`docs/research/weaver-tuning-bench.md`) that cut nin
 That count was made with the `dag` weights of the time.
 `05c5135c2` has since refitted them to the bench run's measured peaks, and under the new weights all four batches are over budget,
 so the batcher would split each (`docs/research/weaver/dag-estimate-calibration-2026-11-30.md`).
-No run with the new weights has been measured.
+One run with the new weights is measured, on another plan (`710f6612d`, `docs/research/weaver-bench-quality-review.md`):
+nine cards made six batches, where the old weights make four by computation,
+and three of the six still peaked over the 200k budget, at 308k to 446k against estimates of 181k to 209k.
 
 ## Operator view (2026-11-30)
 
