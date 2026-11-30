@@ -12,10 +12,11 @@ Gate slots are the hub's bottleneck.
 
 ## Idea
 
-A run reaching Finalize while another run of the same parent is close behind waits a bounded time for it,
-so they land as one batch and share one Finalize gate.
-A new key, such as `landing.batch_wait_min`, bounds the wait; 0 keeps today's behaviour.
-"Close behind" needs a definition the Discussion settles, such as a sibling at Describe or past its last Code-Review round.
+A run reaching Finalize estimates when each other run of the same parent will reach Finalize too.
+It waits only for a sibling whose estimate falls within the window, so they land as one batch and share one Finalize gate;
+when every estimate is past the window, it lands at once without waiting (operator, 2026-11-30).
+A new key, such as `landing.batch_wait_min`, sets the window; 0 keeps today's behaviour.
+How the estimate is made, such as from the sibling's current row and past row durations, is for the Discussion to settle.
 
 ## Trade-offs to weigh
 
