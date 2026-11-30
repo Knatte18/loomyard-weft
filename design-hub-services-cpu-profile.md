@@ -1,6 +1,6 @@
 # Profile the CPU the hub services use
 
-`hub-services-cpu-profile` · Task · research, loom, dobby, creel · running · Drift-Recheck
+`hub-services-cpu-profile` · Task · research, loom, dobby, creel · landing · Finalize
 
 ## Seen
 
