@@ -1,6 +1,6 @@
 # Burler fixer stencil: no forbidden parent message in a fix key, and changed tests shown red on the defect
 
-`burler-fixer-stencil-fixes` · Task · bug, enhancement, burler, stencil · halted · Code-Bouncer
+`burler-fixer-stencil-fixes` · Task · bug, enhancement, burler, stencil · running · Drift-Recheck
 
 # Part 1: the reviewer fix key asks for a message the fixer may not send
 
