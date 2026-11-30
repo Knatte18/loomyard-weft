@@ -3,33 +3,33 @@
 **Create:**
 - `internal/farmwire/doc.go`
 - `internal/farmwire/testmain_test.go`
-- `plan:internal/farmwire#Role` -> `type Role string`
-- `plan:internal/farmwire#RoleFarm` -> `const RoleFarm Role = "farm"`
-- `plan:internal/farmwire#RoleCaller` -> `const RoleCaller Role = "caller"`
-- `plan:internal/farmwire#ProtocolVersion` -> `const ProtocolVersion = 1`
-- `plan:internal/farmwire#HandshakeVersion` -> `const HandshakeVersion = 1`
-- `plan:internal/farmwire#MaxChunkBytes` -> `const MaxChunkBytes = 32 << 10`
-- `plan:internal/farmwire#ChallengeBytes` -> `const ChallengeBytes = 32`
-- `plan:internal/farmwire#NewChallenge` -> `func NewChallenge(random io.Reader) ([]byte, error)`
-- `plan:internal/farmwire#Proof` -> `func Proof(token []byte, role Role, farmChallenge, callerChallenge []byte) []byte`
-- `plan:internal/farmwire#SessionKeys` -> `func SessionKeys(token, farmChallenge, callerChallenge []byte) (farmToCaller, callerToFarm []byte)`
-- `plan:internal/farmwire#FrameType` -> `type FrameType byte`
-- `plan:internal/farmwire#FrameHello` -> `const FrameHello FrameType = 1`
-- `plan:internal/farmwire#FrameCandidates` -> `const FrameCandidates FrameType = 2`
-- `plan:internal/farmwire#FrameHeartbeat` -> `const FrameHeartbeat FrameType = 3`
-- `plan:internal/farmwire#FrameUpdateRequest` -> `const FrameUpdateRequest FrameType = 4`
-- `plan:internal/farmwire#FrameUpdateChunk` -> `const FrameUpdateChunk FrameType = 5`
-- `plan:internal/farmwire#FrameRunData` -> `const FrameRunData FrameType = 6`
-- `plan:internal/farmwire#FrameRunEnd` -> `const FrameRunEnd FrameType = 7`
-- `plan:internal/farmwire#Hello` -> `type Hello struct`
-- `plan:internal/farmwire#Candidates` -> `type Candidates struct`
-- `plan:internal/farmwire#UpdateRequest` -> `type UpdateRequest struct`
-- `plan:internal/farmwire#UpdateChunk` -> `type UpdateChunk struct`
-- `plan:internal/farmwire#Pairing` -> `type Pairing struct`
-- `plan:internal/farmwire#DecodePairing` -> `func DecodePairing(r io.Reader) (Pairing, error)`
-- `plan:internal/farmwire#Handoff` -> `type Handoff struct`
-- `plan:internal/farmwire#TestProof` -> `func TestProof(t *testing.T)`
-- `plan:internal/farmwire#TestDecodePairing` -> `func TestDecodePairing(t *testing.T)`
+- `internal/farmwire#Role`
+- `internal/farmwire#RoleFarm`
+- `internal/farmwire#RoleCaller`
+- `internal/farmwire#ProtocolVersion`
+- `internal/farmwire#HandshakeVersion`
+- `internal/farmwire#MaxChunkBytes`
+- `internal/farmwire#ChallengeBytes`
+- `internal/farmwire#NewChallenge`
+- `internal/farmwire#Proof`
+- `internal/farmwire#SessionKeys`
+- `internal/farmwire#FrameType`
+- `internal/farmwire#FrameHello`
+- `internal/farmwire#FrameCandidates`
+- `internal/farmwire#FrameHeartbeat`
+- `internal/farmwire#FrameUpdateRequest`
+- `internal/farmwire#FrameUpdateChunk`
+- `internal/farmwire#FrameRunData`
+- `internal/farmwire#FrameRunEnd`
+- `internal/farmwire#Hello`
+- `internal/farmwire#Candidates`
+- `internal/farmwire#UpdateRequest`
+- `internal/farmwire#UpdateChunk`
+- `internal/farmwire#Pairing`
+- `internal/farmwire#DecodePairing`
+- `internal/farmwire#Handoff`
+- `internal/farmwire_test#TestProof`
+- `internal/farmwire_test#TestDecodePairing`
 
 **Intent:** Create `internal/farmwire` (new), standard library only (D1), with the frozen part of D7's handshake and D5's proofs.
 `Proof` is HMAC-SHA256 under the token over the prover's role label followed by the farm's challenge and the caller's challenge, so a reflected challenge yields a proof of the wrong role (D5).

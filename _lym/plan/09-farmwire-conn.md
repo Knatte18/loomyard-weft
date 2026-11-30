@@ -1,24 +1,24 @@
 # Card 9 — farmwire-conn
 
 **Create:**
-- `plan:internal/farmwire#MaxFrameBytes` -> `const MaxFrameBytes = 64 << 10`
-- `plan:internal/farmwire#Frame` -> `type Frame struct`
-- `plan:internal/farmwire#Timing` -> `type Timing struct`
-- `plan:internal/farmwire#DefaultTiming` -> `func DefaultTiming() Timing`
-- `plan:internal/farmwire#ErrProof` -> `var ErrProof error`
-- `plan:internal/farmwire#ErrBadMAC` -> `var ErrBadMAC error`
-- `plan:internal/farmwire#Conn` -> `type Conn struct`
-- `plan:internal/farmwire#Handshake` -> `func Handshake(ctx context.Context, conn net.Conn, role Role, token []byte, random io.Reader, timing Timing) (*Conn, error)`
-- `plan:internal/farmwire#Conn.Send` -> `func (c *Conn) Send(frame Frame) error`
-- `plan:internal/farmwire#Conn.Receive` -> `func (c *Conn) Receive() (Frame, error)`
-- `plan:internal/farmwire#Conn.Close` -> `func (c *Conn) Close() error`
-- `plan:internal/farmwire#Mux` -> `type Mux struct`
-- `plan:internal/farmwire#NewMux` -> `func NewMux(conn *Conn) *Mux`
-- `plan:internal/farmwire#Mux.Register` -> `func (m *Mux) Register(runID uint32, deliver func(Frame))`
-- `plan:internal/farmwire#Mux.Serve` -> `func (m *Mux) Serve(control func(Frame)) error`
-- `plan:internal/farmwire#TestHandshake` -> `func TestHandshake(t *testing.T)`
-- `plan:internal/farmwire#TestConn` -> `func TestConn(t *testing.T)`
-- `plan:internal/farmwire#TestMux` -> `func TestMux(t *testing.T)`
+- `internal/farmwire#MaxFrameBytes`
+- `internal/farmwire#Frame`
+- `internal/farmwire#Timing`
+- `internal/farmwire#DefaultTiming`
+- `internal/farmwire#ErrProof`
+- `internal/farmwire#ErrBadMAC`
+- `internal/farmwire#Conn`
+- `internal/farmwire#Handshake`
+- `internal/farmwire#Conn.Send`
+- `internal/farmwire#Conn.Receive`
+- `internal/farmwire#Conn.Close`
+- `internal/farmwire#Mux`
+- `internal/farmwire#NewMux`
+- `internal/farmwire#Mux.Register`
+- `internal/farmwire#Mux.Serve`
+- `internal/farmwire_test#TestHandshake`
+- `internal/farmwire_test#TestConn`
+- `internal/farmwire_test#TestMux`
 
 **Extends:**
 - `internal/farmwire/doc.go`

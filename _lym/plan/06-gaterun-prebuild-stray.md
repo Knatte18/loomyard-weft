@@ -6,11 +6,11 @@
 - `internal/gatecli/strayfiles.go` -> `internal/gaterun/strayfiles.go`
 
 **Create:**
-- `plan:internal/gaterun#PrebuildLym` -> `func PrebuildLym(ctx context.Context, goBinary, root string, parallel int, storeDir string, pipeWait time.Duration, env []string) (bin string, cleanup func(), err error)`
-- `plan:internal/gaterun#FileSHA256` -> `func FileSHA256(path string) (string, error)`
-- `plan:internal/gaterun#UntrackedFiles` -> `func UntrackedFiles(root string) (map[string]bool, bool)`
-- `plan:internal/gaterun#StrayLine` -> `func StrayLine(before map[string]bool, root, tier string) string`
-- `plan:internal/gaterun#TestStrayLine` -> `func TestStrayLine(t *testing.T)`
+- `internal/gaterun#PrebuildLym`
+- `internal/gaterun#FileSHA256`
+- `internal/gaterun#UntrackedFiles`
+- `internal/gaterun#StrayLine`
+- `internal/gaterun#TestStrayLine`
 
 **Delete:**
 - `internal/gatecli#TestStrayFilesLine`

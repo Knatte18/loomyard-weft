@@ -1,10 +1,10 @@
 # Card 7 — gatecli-executor-seam
 
 **Create:**
-- `plan:internal/gatecli#executor` -> `type executor interface`
-- `plan:internal/gatecli#localExecutor` -> `type localExecutor struct`
-- `plan:internal/gatecli#localExecutor.attempt` -> `func (localExecutor) attempt(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest, before map[string]bool, listed bool) tierResult`
-- `plan:internal/gatecli#TestExecutionRunsTheAttemptThroughTheExecutor` -> `func TestExecutionRunsTheAttemptThroughTheExecutor(t *testing.T)`
+- `internal/gatecli#executor`
+- `internal/gatecli#localExecutor`
+- `internal/gatecli#localExecutor.attempt`
+- `internal/gatecli#TestExecutionRunsTheAttemptThroughTheExecutor`
 
 **Edit:**
 - `internal/gatecli#execution`
