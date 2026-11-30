@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-llmrec-landing-scenarios.md)
 
-Depends on: [`llmrec-kit-seams`](design-llmrec-kit-seams.md)
-
 Filed from the Sketch `recorded-llm-session-standin`.
 
 Takes: llmrec-kit-seams' kit, world and scenario-definition API, and its recorded conflict-resolved scenario as the model of a scenario

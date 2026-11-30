@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-llmrec-docs-patterns.md)
 
-Depends on: [`llmrec-kit-seams`](design-llmrec-kit-seams.md)
-
 Filed from the Sketch `recorded-llm-session-standin`.
 
 Takes: llmrec-kit-seams' kit, its testkit os/exec exemption and its internal/shuttleengines caller-seam entry point, which the docs and backgrounds name
