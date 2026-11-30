@@ -1056,7 +1056,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nCode-Review finding F2 of `kde-desktop-placement`, round 1:\nonly windows of this hub's places entries count, and `apply.js` unmanages every window on the target desktop before it tiles its zones.\nSo a placement or regrid by one hub untiles another hub's lym windows on a shared desktop.\nThe run built the per-hub reading; the cross-hub case was left for a new task.\n\n## Idea\n\nCount every hub's lym windows on this machine as lym's own:\n`hubWindowsOn` in `planner.go` and `hubWindowIDs` in `retile.go` also match the entries of the other hubs' places files,\nread through the machine's hub registry.\nNo such reader exists in `kwinplace` today, and which registry call lists the hubs' Bolt dirs is unverified.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-11-30T08:27:22Z",
       "revised": "2026-11-30T08:31:24Z",
       "released": "2026-11-30T08:31:35Z",
