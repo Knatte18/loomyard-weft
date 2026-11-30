@@ -1,6 +1,6 @@
 # Bench the tuned Weaver again, with a review of the result
 
-`weaver-bench-quality-review` · Task · enhancement, weaver, report · running · Friction-Reflect
+`weaver-bench-quality-review` · Task · enhancement, weaver, report · done
 
 ## Seen
 
