@@ -1521,10 +1521,10 @@
     },
     {
       "id": 1999,
-      "handle": "B14",
+      "handle": "T22",
       "slug": "fabric-core-net-code-growth",
       "title": "The fabric restructure grew fabric code instead of moving it",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "fabric",
@@ -1540,6 +1540,7 @@
       "body": "## Seen (2026-11-30)\n\nLine counts of the Go files in the fabric packages, from the commit before `3fbf277ca` (the foundation part) to `c600b32ab` (six of seven parts landed):\n\n| Package | Test lines | Production lines |\n|---|---|---|\n| `internal/fabricengine` | 58 594 → 50 123 | 35 871 → 36 105 |\n| `internal/fabriccore` (new) | 0 → 7 918 | 0 → 10 391 |\n| `internal/fabriclayout` (new) | 0 → 728 | 0 → 2 297 |\n| `internal/fabriccli` | 6 774 → 7 841 | 4 571 → 4 930 |\n| Sum | 65 368 → 66 610 | 40 442 → 53 723 |\n\nFabric's test code grew by about 1 200 lines, against the restructure's added entry \"The restructure cuts fabric's test code, it does not only move it\".\nIts production code grew by about 13 300 lines: `fabricengine` kept its size while `fabriccore` and `fabriclayout` were added beside it,\nso the rules the parts moved into the core appear to still stand in the engine, or the engine gained an executor layer as large as what it gave up.\nThe operator holds this growth wrong: a move into the core must shrink the engine by about what the core gains.\n\n## Idea\n\nAfter the last part and the test cut land, find what in `internal/fabricengine` the core now duplicates:\nrule code the core decides that the engine still decides, adapters and seams that only translate between the two, and dead paths no `main` reaches.\nDelete it, so fabric's total production and test code ends below its size before the restructure, and state the before and after counts in the change description.\n",
       "created": "2026-11-30T20:24:51Z",
       "revised": "2026-11-30T20:24:51Z",
+      "released": "2026-11-30T20:25:53Z",
       "project": "fabric-core"
     }
   ],

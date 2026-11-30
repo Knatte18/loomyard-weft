@@ -1,6 +1,6 @@
 # The fabric restructure grew fabric code instead of moving it
 
-`fabric-core-net-code-growth` · Note · bug, fabric, testkit
+`fabric-core-net-code-growth` · Task · bug, fabric, testkit
 
 Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md), [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md)
 
