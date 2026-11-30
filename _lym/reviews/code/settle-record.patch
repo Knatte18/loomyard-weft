@@ -1,0 +1,406 @@
+diff --git a/internal/testkit/tmuxkit/proc.go b/internal/testkit/tmuxkit/proc.go
+index 9cc59cece..77c92b4fc 100644
+--- a/internal/testkit/tmuxkit/proc.go
++++ b/internal/testkit/tmuxkit/proc.go
+@@ -84,6 +84,20 @@ func procSession(pid int) (int, bool) {
+ 	return session, true
+ }
+ 
++// procStartTicks reads pid's start time in clock ticks since boot, field 22 of /proc/<pid>/stat.
++// The bool is false when the process is gone or its stat cannot be parsed.
++func procStartTicks(pid int) (uint64, bool) {
++	fields, ok := procStatFields(pid)
++	if !ok || len(fields) < 20 {
++		return 0, false
++	}
++	ticks, err := strconv.ParseUint(fields[19], 10, 64)
++	if err != nil {
++		return 0, false
++	}
++	return ticks, true
++}
++
+ // ProcPPID reads pid's parent pid, field 4 of /proc/<pid>/stat.
+ // The bool is false when the process is gone or its stat cannot be parsed.
+ func ProcPPID(pid int) (int, bool) {
+diff --git a/internal/testkit/tmuxkit/tmuxkit.go b/internal/testkit/tmuxkit/tmuxkit.go
+index 91befd1e7..d04cf41b8 100644
+--- a/internal/testkit/tmuxkit/tmuxkit.go
++++ b/internal/testkit/tmuxkit/tmuxkit.go
+@@ -31,6 +31,10 @@
+ // After the run it sweeps the servers, killing every process their panes' sessions still hold.
+ // On Linux it scans `/proc` for any process whose cwd, executable or argv references the directory;
+ // it kills it and fails the package.
++// A process that started before the test binary is the exception: it is killed and reported as a machine finding.
++// A descendant that the scan finds through an unbroken chain of found parents is treated the same way.
++// Such a process belongs to an earlier binary whose run directory had the same name.
++// That binary was killed before its own sweep, and a later start's sweep removed its directory.
+ // On every platform it then removes the directory, Windows included.
+ // A removal that fails is reported without changing the exit code,
+ // and a binary killed before it removes its directory leaves it for the next start's sweep.
+@@ -79,6 +83,7 @@ import (
+ 	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 	"sync"
+@@ -130,11 +135,12 @@ func Main(m *testing.M) int {
+ 	}
+ 
+ 	shared := sharedTempDirs(dir)
++	runStart, _ = procStartTicks(os.Getpid())
+ 
+ 	if runtime.GOOS == "windows" {
+ 		setTempEnv(dir)
+ 		code := runCheckingGitEntries(os.Stderr, shared, snapshotProcesses, m.Run)
+-		return afterRun(os.Stderr, dir, code, leftoverGrace, func() {}, lymtemp.Remove)
++		return afterRun(os.Stderr, dir, code, runStart, leftoverGrace, func() {}, lymtemp.Remove)
+ 	}
+ 
+ 	if err := checkSocketPath(dir, os.Getuid()); err != nil {
+@@ -146,17 +152,22 @@ func Main(m *testing.M) int {
+ 
+ 	code := runCheckingGitEntries(os.Stderr, shared, snapshotProcesses, m.Run)
+ 
+-	return afterRun(os.Stderr, dir, code, leftoverGrace, func() { sweep(dir, os.Getuid()) }, lymtemp.Remove)
++	return afterRun(os.Stderr, dir, code, runStart, leftoverGrace, func() { sweep(dir, os.Getuid()) }, lymtemp.Remove)
+ }
+ 
+ // afterRun finishes a package's run: it checks the sockets under dir, then sweeps the servers.
+-// On Linux it kills every process still referencing dir;
+-// it fails the run for each one that is not a reed watchdog daemon, then calls remove to delete dir.
++// On Linux it kills every process still referencing dir.
++// It fails the run for each one that is neither a reed watchdog daemon nor an earlier run's.
++// Last it calls remove to delete dir.
++// runStart is the test binary's start in clock ticks since boot.
++// A process started before it belongs to an earlier run whose directory had the same path.
++// So does a child of such a process that references dir.
++// Each of these is named on w as a machine finding and fails nothing.
+ // The socket check runs before the sweep, because the sweep removes the socket files the check reads.
+-// A process that outlives its sweep gets up to grace to exit on its own first.
++// A process of this run that outlives its sweep gets up to grace to exit on its own first.
+ // It returns code unless a socket finding or a leftover forces 1, and names each on w.
+ // A failed remove is named on w and leaves the code unchanged, since the next start's sweep removes the directory.
+-func afterRun(w io.Writer, dir string, code int, grace time.Duration, sweep func(), remove func() error) int {
++func afterRun(w io.Writer, dir string, code int, runStart uint64, grace time.Duration, sweep func(), remove func() error) int {
+ 	if findings := checkSockets(dir, tmuxAllowed()); len(findings) > 0 {
+ 		for _, finding := range findings {
+ 			fmt.Fprintln(w, finding)
+@@ -166,19 +177,23 @@ func afterRun(w io.Writer, dir string, code int, grace time.Duration, sweep func
+ 	sweep()
+ 	if runtime.GOOS == "linux" {
+ 		var left []leftover
++		ofThisRun := func(l leftover) bool { return !l.earlier }
+ 		for deadline := time.Now().Add(grace); ; time.Sleep(leftoverPoll) {
+-			left = leftovers(dir)
+-			if len(left) == 0 || time.Now().After(deadline) {
++			left = leftovers(dir, runStart)
++			if !slices.ContainsFunc(left, ofThisRun) || time.Now().After(deadline) {
+ 				break
+ 			}
+ 		}
+ 		for _, l := range left {
+ 			_ = proc.KillPID(l.pid)
+-			if IsWatchdog(l.argv) {
+-				continue
++			switch {
++			case l.earlier:
++				fmt.Fprintf(w, "tmuxkit: machine finding, this package is not failed for it: process %d in %s belongs to a process tree older than this test binary, so an earlier run whose directory had this path left it; it is killed: %q\n", l.pid, l.cwd, l.argv)
++			case IsWatchdog(l.argv):
++			default:
++				fmt.Fprintf(w, "tmuxkit: process %d left running by the package in %s: %q\n", l.pid, l.cwd, l.argv)
++				code = 1
+ 			}
+-			fmt.Fprintf(w, "tmuxkit: process %d left running by the package in %s: %q\n", l.pid, l.cwd, l.argv)
+-			code = 1
+ 		}
+ 	}
+ 	if err := remove(); err != nil {
+@@ -226,10 +241,15 @@ type leftover struct {
+ 	pid  int
+ 	cwd  string
+ 	argv []string
++	// earlier marks a process that no test of this run can have started:
++	// one started before the test binary, or descending from such a process.
++	earlier bool
+ }
+ 
+ // leftovers returns every process other than the caller whose cwd or executable lies under dir or whose argv carries dir.
+-func leftovers(dir string) []leftover {
++// It marks earlier each one whose start, in clock ticks since boot, precedes runStart,
++// and each one whose parent is a returned process marked earlier.
++func leftovers(dir string, runStart uint64) []leftover {
+ 	var found []leftover
+ 	for _, pid := range Pids() {
+ 		if pid == os.Getpid() {
+@@ -241,11 +261,35 @@ func leftovers(dir string) []leftover {
+ 		if !argvOK || !referencesDir(dir, cwd, exe, argv) {
+ 			continue
+ 		}
+-		found = append(found, leftover{pid: pid, cwd: cwd, argv: argv})
++		started, startOK := procStartTicks(pid)
++		found = append(found, leftover{pid: pid, cwd: cwd, argv: argv, earlier: startOK && started < runStart})
+ 	}
++	markDescendantsOfEarlier(found)
+ 	return found
+ }
+ 
++// markDescendantsOfEarlier marks earlier every process of found whose parent is a process of found marked earlier.
++// It repeats until no mark changes.
++// A process of this run descends from the test binary, which found never holds, so it never inherits the mark.
++func markDescendantsOfEarlier(found []leftover) {
++	earlier := make(map[int]bool, len(found))
++	for _, l := range found {
++		earlier[l.pid] = l.earlier
++	}
++	for changed := true; changed; {
++		changed = false
++		for i := range found {
++			if found[i].earlier {
++				continue
++			}
++			if ppid, ok := ProcPPID(found[i].pid); ok && earlier[ppid] {
++				found[i].earlier, earlier[found[i].pid] = true, true
++				changed = true
++			}
++		}
++	}
++}
++
+ // referencesDir reports whether cwd or exe lies under dir or any argv element contains dir.
+ func referencesDir(dir, cwd, exe string, argv []string) bool {
+ 	if underDir(dir, cwd) || underDir(dir, exe) {
+@@ -399,6 +443,9 @@ var (
+ 	configOnce sync.Once
+ 	configPath string
+ 	configErr  error
++
++	// runStart is the test binary's own start in clock ticks since boot, set by Main before any test runs.
++	runStart uint64
+ )
+ 
+ // registerKey records key as one a test of this package may start a server on.
+diff --git a/internal/testkit/tmuxkit/tmuxkit_integration_linux_test.go b/internal/testkit/tmuxkit/tmuxkit_integration_linux_test.go
+index d7ba70135..ebc6da628 100644
+--- a/internal/testkit/tmuxkit/tmuxkit_integration_linux_test.go
++++ b/internal/testkit/tmuxkit/tmuxkit_integration_linux_test.go
+@@ -120,7 +120,7 @@ func TestAfterRun_LeftoverProcesses(t *testing.T) {
+ 	watchdog := start(watchdogCmd)
+ 
+ 	var out strings.Builder
+-	code := afterRun(&out, dir, 0, 100*time.Millisecond, func() {}, func() error { return os.RemoveAll(dir) })
++	code := afterRun(&out, dir, 0, 0, 100*time.Millisecond, func() {}, func() error { return os.RemoveAll(dir) })
+ 
+ 	if code != 1 {
+ 		t.Errorf("afterRun code = %d; want 1 for a stray process", code)
+@@ -163,3 +163,163 @@ func TestAfterRun_LeftoverProcesses(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// TestAfterRun_ProcessOfAnEarlierRun pins which processes count as an earlier run's.
++// One started before the run, and a child it forks later, are killed and named as machine findings.
++// Neither fails the run, and the run does not wait for them to exit.
++// One started in the run's own first tick fails the run.
++func TestAfterRun_ProcessOfAnEarlierRun(t *testing.T) {
++	tiergate.Require(t, 2)
++	t.Parallel()
++
++	const (
++		earlierFinding = "tmuxkit: machine finding, this package is not failed for it: process %d in %s belongs to a process tree older than this test binary, so an earlier run whose directory had this path left it; it is killed: %q\n"
++		leftFinding    = "tmuxkit: process %d left running by the package in %s: %q\n"
++		// A wait on an earlier run's process lasts until that process exits by itself.
++		// The output then leaves it unnamed.
++		longGrace = 2 * time.Minute
++	)
++	sleeper := []string{"sleep", "60"}
++	// The shell forks its lasting child several clock ticks after its own start,
++	// and it blocks on a pipe the test holds open if that child is killed first.
++	forker := []string{"sh", "-c", "sleep 0.1; sleep 60 & wait; read -r line"}
++
++	tests := []struct {
++		name string
++		argv []string
++		// forksSleeper makes the case wait for the sleeper child of argv's process.
++		forksSleeper bool
++		// ticksAfterStart is the run's start, counted from the start of argv's process.
++		ticksAfterStart uint64
++		grace           time.Duration
++		wantCode        int
++		wantFinding     string
++	}{
++		{"StartedBeforeTheRun", sleeper, false, 1, longGrace, 0, earlierFinding},
++		{"ChildForkedAfterTheRunStarted", forker, true, 1, longGrace, 0, earlierFinding},
++		{"StartedInTheRunStartTick", sleeper, false, 0, 100 * time.Millisecond, 1, leftFinding},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir, err := lymtemp.MkdirTemp(dirPrefix)
++			if err != nil {
++				t.Fatal(err)
++			}
++			t.Cleanup(func() { os.RemoveAll(dir) })
++
++			cmd := exec.Command(tt.argv[0], tt.argv[1:]...)
++			cmd.Dir = dir
++			hold, err := cmd.StdinPipe()
++			if err != nil {
++				t.Fatal(err)
++			}
++			t.Cleanup(func() { _ = hold.Close() })
++			if err := cmd.Start(); err != nil {
++				t.Fatalf("start %v: %v", cmd.Args, err)
++			}
++			t.Cleanup(func() { _ = cmd.Process.Kill() })
++			started, ok := procStartTicks(cmd.Process.Pid)
++			if !ok {
++				t.Fatalf("procStartTicks(%d) found no start time", cmd.Process.Pid)
++			}
++			want := []string{fmt.Sprintf(tt.wantFinding, cmd.Process.Pid, dir, tt.argv)}
++
++			child := 0
++			if tt.forksSleeper {
++				for deadline := time.Now().Add(10 * time.Second); child == 0; time.Sleep(10 * time.Millisecond) {
++					if time.Now().After(deadline) {
++						t.Fatalf("%v never forked %v", tt.argv, sleeper)
++					}
++					for _, pid := range Pids() {
++						ppid, _ := ProcPPID(pid)
++						if argv, _ := ProcArgv(pid); ppid == cmd.Process.Pid && slices.Equal(argv, sleeper) {
++							child = pid
++							t.Cleanup(func() { _ = proc.KillPID(pid) })
++						}
++					}
++				}
++				want = append(want, fmt.Sprintf(tt.wantFinding, child, dir, sleeper))
++			}
++
++			var out strings.Builder
++			code := afterRun(&out, dir, 0, started+tt.ticksAfterStart, tt.grace, func() {}, func() error { return os.RemoveAll(dir) })
++
++			if code != tt.wantCode {
++				t.Errorf("afterRun code = %d; want %d", code, tt.wantCode)
++			}
++			// The scan lists processes in no order a test can rely on, so the lines are compared sorted.
++			got := slices.Sorted(strings.Lines(out.String()))
++			slices.Sort(want)
++			if !slices.Equal(got, want) {
++				t.Errorf("afterRun output lines = %q; want %q", got, want)
++			}
++			done := make(chan error, 1)
++			go func() { done <- cmd.Wait() }()
++			select {
++			case err := <-done:
++				if err == nil {
++					t.Errorf("%v exited cleanly; want it killed by afterRun", tt.argv)
++				}
++			case <-time.After(10 * time.Second):
++				t.Errorf("%v still running after afterRun", tt.argv)
++			}
++			if child == 0 {
++				return
++			}
++			// A killed process stays a zombie until its new parent reaps it.
++			for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(10 * time.Millisecond) {
++				if state, ok := ProcState(child); !ok || state == "Z" {
++					break
++				}
++				if time.Now().After(deadline) {
++					t.Errorf("child %d of %v still running after afterRun", child, tt.argv)
++					break
++				}
++			}
++		})
++	}
++}
++
++// TestProcStartTicks_FollowsTheUptimeClock pins the start time read against /proc/uptime:
++// the test binary started before now, and a child started now reads a start time within the read around its launch.
++// Linux counts both in 1/100 s since boot.
++// It also pins that Main kept the binary's own start time as the run's start.
++func TestProcStartTicks_FollowsTheUptimeClock(t *testing.T) {
++	tiergate.Require(t, 2)
++	t.Parallel()
++	uptimeTicks := func() uint64 {
++		raw, err := os.ReadFile("/proc/uptime")
++		if err != nil {
++			t.Fatal(err)
++		}
++		// The first field is seconds with two decimals, so dropping the point gives hundredths.
++		seconds, _, _ := strings.Cut(string(raw), " ")
++		ticks, err := strconv.ParseUint(strings.Replace(seconds, ".", "", 1), 10, 64)
++		if err != nil {
++			t.Fatalf("parse /proc/uptime %q: %v", raw, err)
++		}
++		return ticks
++	}
++
++	own, ok := procStartTicks(os.Getpid())
++	before := uptimeTicks()
++	if !ok || own == 0 || own > before {
++		t.Errorf("procStartTicks(own pid) = %d, %v; want a nonzero start no later than %d", own, ok, before)
++	}
++	if runStart != own {
++		t.Errorf("run start Main kept = %d; want the binary's own start %d", runStart, own)
++	}
++	child := exec.Command("sleep", "60")
++	if err := child.Start(); err != nil {
++		t.Fatalf("start %v: %v", child.Args, err)
++	}
++	t.Cleanup(func() {
++		_ = child.Process.Kill()
++		_ = child.Wait()
++	})
++	got, ok := procStartTicks(child.Process.Pid)
++	if after := uptimeTicks(); !ok || got < before || got > after {
++		t.Errorf("procStartTicks(child) = %d, %v; want a start from %d to %d", got, ok, before, after)
++	}
++}
+diff --git a/internal/testkit/tmuxkit/tmuxkit_test.go b/internal/testkit/tmuxkit/tmuxkit_test.go
+index 7b7890ef2..bf74204d6 100644
+--- a/internal/testkit/tmuxkit/tmuxkit_test.go
++++ b/internal/testkit/tmuxkit/tmuxkit_test.go
+@@ -106,7 +106,7 @@ func TestAfterRun_ReportsFailedRemovalKeepingTheCode(t *testing.T) {
+ 		removeErr := errors.New("directory in use")
+ 
+ 		var out bytes.Buffer
+-		got := afterRun(&out, dir, code, 100*time.Millisecond, func() {}, func() error { return removeErr })
++		got := afterRun(&out, dir, code, 0, 100*time.Millisecond, func() {}, func() error { return removeErr })
+ 
+ 		if got != code {
+ 			t.Errorf("afterRun code = %d, want the input code %d unchanged", got, code)
+diff --git a/internal/testkit/tmuxkit/tmuxkit_unix_test.go b/internal/testkit/tmuxkit/tmuxkit_unix_test.go
+index be16eb293..a31814599 100644
+--- a/internal/testkit/tmuxkit/tmuxkit_unix_test.go
++++ b/internal/testkit/tmuxkit/tmuxkit_unix_test.go
+@@ -182,7 +182,7 @@ func TestCheckSockets(t *testing.T) {
+ 		}
+ 
+ 		var out bytes.Buffer
+-		code := afterRun(&out, dir, 0, 100*time.Millisecond, removeAll, func() error { return os.RemoveAll(dir) })
++		code := afterRun(&out, dir, 0, 0, 100*time.Millisecond, removeAll, func() error { return os.RemoveAll(dir) })
+ 
+ 		if code != 1 {
+ 			t.Errorf("afterRun code = %d; want 1 for an unregistered socket the sweep removed", code)
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index 05e63fb06..25b854964 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -92,9 +92,13 @@ A test package never reaches the operator's global gitconfig or default tmux soc
+   which registers the restore that lets the test's temp tree be removed.
+ - After the run `Main` sweeps the servers.
+   On Linux it then scans `/proc` for any process whose cwd, executable or an argv element references that directory.
+-  It waits up to two seconds for such a process to exit on its own.
++  It waits up to two seconds for such a process of this run to exit on its own.
+   A leftover is killed and fails the package with exit 1, naming its pid, cwd and argv on stderr;
+   a `lym reed watchdog` daemon is killed without failing the package, because it idles out on its own schedule.
++  A process that started before the test binary is killed and reported as a machine finding without failing the package,
++  and so is a descendant of it that the scan finds through an unbroken chain of found parents:
++  an earlier binary whose run directory had the same name left it, killed before its own sweep,
++  and a later start's sweep of `internal/lymtemp` removed that directory.
+   Off Linux the scan is skipped.
+ - The probes behind the scan are kit exports: `Pids`, `ProcArgv`, `ProcCwd`, `ProcExe` and `IsWatchdog`.
+   They read files only and start nothing.
