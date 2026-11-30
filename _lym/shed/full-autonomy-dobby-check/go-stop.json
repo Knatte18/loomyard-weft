@@ -8,7 +8,12 @@
     },
     "history_index": 11,
     "class": "budget-escalation",
-    "facts": {}
+    "facts": {
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Discussion-Bouncer/20261130T154607.884712818Z-2"
+    }
   },
   "open": true,
   "opened": 2
