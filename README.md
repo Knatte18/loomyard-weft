@@ -26,7 +26,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- |
 | F17 |  | **Remaining leads from the survey of comparable agent orchestrators (Oct 2026)** | [`orchestrator-survey-ideas`](design-orchestrator-survey-ideas.md) | 6w<br>3d | burler, shed, orch, quarry, report |
 
-## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (1)
+## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (4)
 
 [`self-healing-autonomy`](design-self-healing-autonomy.md) · Age 2d · Owner `neve`
 
@@ -35,6 +35,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Lym posts settle-operator halts to Slack and chases stalled runs** | [`severe-halt-post-stall-chase`](design-severe-halt-post-stall-chase.md) | darn · solid | Code-Burler-Fix | neve | 21h<br>2h | dobby, slack, orch |
+
+### Bugs (2)
+
+| # | Prio | Note | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| B1 |  | **Run watch flags an arbiter that never started** | [`arbiter-spawn-watch`](design-arbiter-spawn-watch.md) | 33m<br>0m | arbiter, dobby, shed |
+| B3 |  | **Dobby sweeps for stuck runs and mails the orch** | [`dobby-stuck-run-sweep`](design-dobby-stuck-run-sweep.md) | 4m<br>0m | dobby, creel |
+
+### Features (1)
+
+| # | Prio | Note | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| F1 |  | **Autonomy takes in new GitHub issues and runs them, so findings do not wait for the operator** | [`autonomy-intake-runs`](design-autonomy-intake-runs.md) | 2d<br>0m | board, orch, dobby |
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (3)
 
@@ -115,7 +128,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Rewrite the closed area records for Landlock ABI 9** | [`closed-area-on-landlock-abi9`](design-closed-area-on-landlock-abi9.md) | T2 | 7m<br>7m | docs |
+| E2 |  | **Rewrite the closed area records for Landlock ABI 9** | [`closed-area-on-landlock-abi9`](design-closed-area-on-landlock-abi9.md) | T2 | 8m<br>8m | docs |
 
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (11)
 
@@ -142,7 +155,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T39 | `draft` **The caller brings the farm server up to its own build** | [`farm-self-update`](design-farm-self-update.md)<br>[Sketch](decision-farm-self-update.md) | darn · light | T38 |  | 18h<br>18h | gate |
 | T40 | `draft` **The operator's Septim setup doc, the overview's farm keys and the glossary's farm line** | [`farm-docs-glossary`](design-farm-docs-glossary.md)<br>[Sketch](decision-farm-docs-glossary.md) | darn · docs | T39<br>T35 |  | 18h<br>18h | docs, heddle, gate |
 
-## [P0 Root: entries under no project](project-root.md) (18)
+## [P0 Root: entries under no project](project-root.md) (15)
 
 Owner `neve`
 
@@ -159,7 +172,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **P0 holds the hub value of beam settings, no separate hub default** | [`p0-is-the-hub-beam-value`](design-p0-is-the-hub-beam-value.md) | darn · solid |  | 5 | 22m<br>0m | config, reconcile, board |
+| T1 | **P0 holds the hub value of beam settings, no separate hub default** | [`p0-is-the-hub-beam-value`](design-p0-is-the-hub-beam-value.md) | darn · solid |  | 5 | 23m<br>0m | config, reconcile, board |
 | T30 | **Batch gate fails in testkit/tmuxrec on leftover processes named after reedcli tests** | [`tmuxrec-leftover-reedcli-procs`](design-tmuxrec-leftover-reedcli-procs.md) | darn · light |  | 1 | 1h<br>1h | testkit, reed |
 | T31 | **batten run reports origin unreachable when the task branch tip is a corrupt git object** | [`batten-corrupt-object-error`](design-batten-corrupt-object-error.md) | darn · light |  | 2 | 1h<br>1h | batten, git |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light |  | 3 | 3h<br>1h |  |
@@ -171,13 +184,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) | 12d<br>12d | shuttle |
 
-### Bugs (3)
+### Bugs (1)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Run watch flags an arbiter that never started** | [`arbiter-spawn-watch`](design-arbiter-spawn-watch.md) | 32m<br>32m | arbiter, dobby, shed |
 | B2 |  | **Closed-scope review brief names the bug-entry decision exception** | [`closed-scope-brief-bug-entries`](design-closed-scope-brief-bug-entries.md) | 24m<br>24m | shed, stencil |
-| B3 |  | **Dobby sweeps for stuck runs and mails the orch** | [`dobby-stuck-run-sweep`](design-dobby-stuck-run-sweep.md) | 3m<br>3m | dobby, creel |
 
 ### Enhancements (3)
 
@@ -187,9 +198,8 @@ Owner `neve`
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 1d<br>1d | weaver, shed |
 | E14 |  | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | T28 | 21h<br>20h | gate, fabric, loom |
 
-### Features (2)
+### Features (1)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Autonomy takes in new GitHub issues and runs them, so findings do not wait for the operator** | [`autonomy-intake-runs`](design-autonomy-intake-runs.md) | 2d<br>0m | board, orch, dobby |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 1d<br>20h | shed, weaver |
