@@ -1,6 +1,6 @@
 # batten run reports origin unreachable when the task branch tip is a corrupt git object
 
-`batten-corrupt-object-error` · Task · bug, batten, git · running · Code-Bouncer
+`batten-corrupt-object-error` · Task · bug, batten, git · running · Code-Burler-Review
 
 Imported from [issue #316](https://github.com/Knatte18/loomyard/issues/316).
 
