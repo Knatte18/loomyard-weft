@@ -13,8 +13,9 @@ This change brings them in line; no behavior changes.
   matching the overview's opening.
 - `lym loom run --help` listed the rows that spawn an agent and left out `Webster`.
   It now names `Webster` among them and presents the list as examples rather than the full set.
-- Comments in `internal/loomcli` (`roundgate.go`, `wiring.go`) and `internal/shedrecipe/recipe.go` named the removed `Publish` row and `landingshed.NewPublish`.
-  They now refer to the landing rows, or to `NewFinalize` where the remark is about eager fabric opening, which only it does.
+- Comments in `internal/loomcli` and `internal/shedrecipe`, test files included, named the removed `Publish` row or `landingshed.NewPublish`.
+  They now name what exists:
+  the landing rows or their constructors, with `NewParentAlign` and `NewFinalize` as the ones that open their fabric pair eagerly.
 
 ## Design decisions
 
