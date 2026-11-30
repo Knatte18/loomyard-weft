@@ -1,13 +1,13 @@
 {
   "runGuid": "347f95b3ae27da6bd8899153621114d9",
-  "planFingerprint": "9b335fd49cc2745f18acd1426d6d796fcf0ecd1f4379d31d9c50a8687962a099",
+  "planFingerprint": "14422102502fd93a12e40b0f0228c38e2d134d5d77629cfd5dd88aa39787cac9",
   "planFileHashes": {
     "00-overview.md": "60a66a76f29cc52a6ca0dff7c24c46e871ace867a6c3e4e8466f6d1a20cd3fa1",
     "01-lymdirs-farm-paths.md": "0086474acc9283993369db8e20afeadab8dab20e99e94c04c6565a39cc9b0221",
     "02-runproc-listener-role.md": "6f047d6927f04a9b1ec52b379d949415553892839a692c81f1dd053d1707a33c",
     "03-gate-farm-keys.md": "9b995b14b5adf9e3e03116dde0e91e7f3e05d3c613cda5ae6db8cea7f1891de8",
     "04-gaterun-child.md": "3c01b4585de1af0cd9fbf327320fd5ed6ffdb62d8f13dae5696b30eda0bb4504",
-    "05-gaterun-guards.md": "a414d1095956c3002d01ed9c63afda20a7d6bc7caef78d63454aab29930f232c",
+    "05-gaterun-guards.md": "de0fa56d4e813d0b0248680b665e2626562937f7046f4d2edd1fcaf9ed15ff9b",
     "06-gaterun-prebuild-stray.md": "6648059324568e93ed6f9f89c7b9d473c42963d15c2db8db8134ba355bbb6858",
     "07-gatecli-executor-seam.md": "54d69984fb3c05b9c828cb2f8cb10e028e836ee83e5260977d06a4bb3a2c3e9a",
     "08-farmwire-messages.md": "8e6a5d608b468d2c4990f34515ec0459f5f8a7e2ceb465e3ff0c1cf5dbda7fcc",
@@ -469,18 +469,36 @@
         "05-gaterun-guards"
       ],
       "cardHashes": {
-        "05-gaterun-guards": "a414d1095956c3002d01ed9c63afda20a7d6bc7caef78d63454aab29930f232c"
+        "05-gaterun-guards": "de0fa56d4e813d0b0248680b665e2626562937f7046f4d2edd1fcaf9ed15ff9b"
       },
       "startSha": "d34a7741e10670135d37a8a52e47441c3d300547",
       "kind": "fork",
       "spawnedAt": "2026-11-30T09:19:28Z",
       "sessionId": "36d8db4c-4429-4f08-b4b7-dac9efa6ff34",
       "engine": "claude",
-      "terminal": false,
-      "status": ""
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-gaterun-guards",
+        "status": "done",
+        "head_sha": "0b372b2d126ad374f41a6fc54bb0f34806ece8be",
+        "deviations": [
+          "internal/gatecli/cli.go",
+          "internal/gaterun/stops.go"
+        ]
+      },
+      "cardShas": [
+        "0b372b2d126ad374f41a6fc54bb0f34806ece8be"
+      ],
+      "forkTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-farm-core-connect/36d8db4c-4429-4f08-b4b7-dac9efa6ff34/subagents/agent-a7162e745107d6374.jsonl"
+      ],
+      "bracketTranscripts": [
+        "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-farm-core-connect/36d8db4c-4429-4f08-b4b7-dac9efa6ff34/subagents/agent-a7162e745107d6374.jsonl"
+      ]
     }
   },
-  "currentBatch": 5,
+  "currentBatch": 0,
   "masterStrand": "f035dc5ea590bd00b44af3ea39575468",
   "masterSessionId": "36d8db4c-4429-4f08-b4b7-dac9efa6ff34",
   "masterEngine": "claude",
@@ -489,6 +507,7 @@
   ],
   "masterRecordsBase": "cd5a8abd5579859254af45de4ace17eca9710931",
   "seenForkTranscripts": [
-    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-farm-core-connect/36d8db4c-4429-4f08-b4b7-dac9efa6ff34/subagents/agent-a36dea5b0b915babf.jsonl"
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-farm-core-connect/36d8db4c-4429-4f08-b4b7-dac9efa6ff34/subagents/agent-a36dea5b0b915babf.jsonl",
+    "/home/knatte/.claude/projects/-home-knatte-Code-loomyard-LYMHUB-farm-core-connect/36d8db4c-4429-4f08-b4b7-dac9efa6ff34/subagents/agent-a7162e745107d6374.jsonl"
   ]
 }

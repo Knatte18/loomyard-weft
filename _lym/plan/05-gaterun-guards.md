@@ -10,31 +10,31 @@
 
 **Create:**
 - `internal/gaterun/testmain_test.go`
-- `plan:internal/gaterun#Command` -> `type Command struct`
-- `plan:internal/gaterun#Guards` -> `type Guards struct`
-- `plan:internal/gaterun#Outcome` -> `type Outcome struct`
-- `plan:internal/gaterun#Stops` -> `type Stops struct`
-- `plan:internal/gaterun#GuardKill` -> `type GuardKill struct`
-- `plan:internal/gaterun#RunCommand` -> `func RunCommand(ctx context.Context, command Command, guards Guards) Outcome`
-- `plan:internal/gaterun#WatchdogApplies` -> `func WatchdogApplies(window time.Duration, flags []string, enclosing string, isAncestor func(pid int) bool) (bool, string)`
-- `plan:internal/gaterun#MemoryGuardApplies` -> `func MemoryGuardApplies(limit int64, enclosing string, isAncestor func(pid int) bool) (bool, string)`
-- `plan:internal/gaterun#TierMemoryCapLine` -> `func TierMemoryCapLine(tier string, memoryMB int) string`
-- `plan:internal/gaterun#CarriedCapKillLine` -> `func CarriedCapKillLine(what, ownCapKey, sessionCapKey string) string`
-- `plan:internal/gaterun#TierMemoryCapRefusal` -> `func TierMemoryCapRefusal(tier string, memoryMB int, dir string, err error) string`
-- `plan:internal/gaterun#ScopeStartRefusal` -> `func ScopeStartRefusal(what, dir string, err error) string`
-- `plan:internal/gaterun#EnclosingGateEnv` -> `const EnclosingGateEnv = "LYM_GATE_TEST_PID"`
-- `plan:internal/gaterun#DefaultSamplePeriod` -> `const DefaultSamplePeriod = 5 * time.Second`
-- `plan:internal/gaterun#ConfigModule` -> `const ConfigModule = "gate"`
-- `plan:internal/gaterun#BusyQuitSecKey` -> `const BusyQuitSecKey = "busy_quit_sec"`
-- `plan:internal/gaterun#MemoryQuitMBKey` -> `const MemoryQuitMBKey = "memory_quit_mb"`
-- `plan:internal/gaterun#TiersKey` -> `const TiersKey = "tiers"`
-- `plan:internal/gaterun#TierMemoryMBLeaf` -> `const TierMemoryMBLeaf = "memory_mb"`
-- `plan:internal/gaterun#keyName` -> `func keyName(path string) string`
-- `plan:internal/gaterun#tierKeyName` -> `func tierKeyName(tier, leaf string) string`
-- `plan:internal/gaterun#printLine` -> `func printLine(w io.Writer, line string)`
-- `plan:internal/gateslot#RoleClause` -> `const RoleClause = "; a session that is not the prime takes none of these steps; it reports status: FAILED and the orch runs them"`
-- `plan:internal/gaterun#TestStops` -> `func TestStops(t *testing.T)`
-- `plan:internal/gaterun#TestMemoryCapLines` -> `func TestMemoryCapLines(t *testing.T)`
+- `internal/gaterun#Command`
+- `internal/gaterun#Guards`
+- `internal/gaterun#Outcome`
+- `internal/gaterun#Stops`
+- `internal/gaterun#GuardKill`
+- `internal/gaterun#RunCommand`
+- `internal/gaterun#WatchdogApplies`
+- `internal/gaterun#MemoryGuardApplies`
+- `internal/gaterun#TierMemoryCapLine`
+- `internal/gaterun#CarriedCapKillLine`
+- `internal/gaterun#TierMemoryCapRefusal`
+- `internal/gaterun#ScopeStartRefusal`
+- `internal/gaterun#EnclosingGateEnv`
+- `internal/gaterun#DefaultSamplePeriod`
+- `internal/gaterun#ConfigModule`
+- `internal/gaterun#BusyQuitSecKey`
+- `internal/gaterun#MemoryQuitMBKey`
+- `internal/gaterun#TiersKey`
+- `internal/gaterun#TierMemoryMBLeaf`
+- `internal/gaterun#keyName`
+- `internal/gaterun#tierKeyName`
+- `internal/gaterun#printLine`
+- `internal/gateslot#RoleClause`
+- `internal/gaterun#TestStops`
+- `internal/gaterun#TestMemoryCapLines`
 
 **Delete:**
 - `internal/gatecli#runStops`
