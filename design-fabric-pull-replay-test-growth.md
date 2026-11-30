@@ -17,3 +17,5 @@ It also says the engine's reconcile test files have not been checked whole for d
 
 Cut the pull, hubpull, replay, bolt, reconcile and related tests in `internal/fabricengine` and `internal/fabriccore` until that part's net is negative,
 by the record's rule: keep a test only where it alone guards a rule at the lowest tier that can check it, and delete duplicates and the same rule tested at several tiers.
+
+The change description of `07b2df8e6` lists under "To check by hand" the engine and real-hub assertions given up with deleted tests. The cut checks each one: it keeps a guard at the lowest tier that can hold it, or the drop stays stated in the cut's own change description.

@@ -22,3 +22,8 @@ The part changes these packages:
 ## Hub cap (orch, 2026-11-30, after `hub-wide-max-runs` landed `1e68c514c`)
 
 A parked run also holds no slot under `beam.hub_max_runs`: the hub-wide count (`battencli.HubSlots`) leaves out a run the dobby treats as parked, the same way the `beam.max_runs` count does, and a resume takes a slot under both caps.
+
+## Paused parked runs (orch, 2026-11-30, after `parked-run-state` landed `1aa403c9f`)
+
+`lym tender resume` of a parked run that a pause intent holds sets the pause aside, reads Parked and refuses with the parked way forward, so the pause cannot be lifted while the run is parked.
+The dobby's resume pass lifts such a pause or the refusal names a way that works: a paused parked run never waits on a resume that cannot come.
