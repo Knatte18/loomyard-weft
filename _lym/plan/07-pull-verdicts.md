@@ -1,36 +1,36 @@
 # Card 7 — pull-verdicts
 
 **Create:**
-- `plan:internal/fabriccore#PullFacts` -> `type PullFacts struct`
-- `plan:internal/fabriccore#PullOutcome` -> `type PullOutcome struct`
-- `plan:internal/fabriccore#FieldPullOpening` -> `const FieldPullOpening Field = "pull_opening"`
-- `plan:internal/fabriccore#FieldWeftUpstream` -> `const FieldWeftUpstream Field = "weft_upstream"`
-- `plan:internal/fabriccore#FieldWeftStops` -> `const FieldWeftStops Field = "weft_stops"`
-- `plan:internal/fabriccore#FieldWeftFetch` -> `const FieldWeftFetch Field = "weft_fetch"`
-- `plan:internal/fabriccore#FieldWeftSides` -> `const FieldWeftSides Field = "weft_sides"`
-- `plan:internal/fabriccore#FieldWeftBranch` -> `const FieldWeftBranch Field = "weft_branch"`
-- `plan:internal/fabriccore#FieldWeftDirty` -> `const FieldWeftDirty Field = "weft_dirty"`
-- `plan:internal/fabriccore#FieldWeftEnded` -> `const FieldWeftEnded Field = "weft_ended"`
-- `plan:internal/fabriccore#FieldWarpFetch` -> `const FieldWarpFetch Field = "warp_fetch"`
-- `plan:internal/fabriccore#FieldWarpOwed` -> `const FieldWarpOwed Field = "warp_owed"`
-- `plan:internal/fabriccore#FieldWarpDirty` -> `const FieldWarpDirty Field = "warp_dirty"`
-- `plan:internal/fabriccore#FieldWarpFastForward` -> `const FieldWarpFastForward Field = "warp_fast_forward"`
-- `plan:internal/fabriccore#FieldWarpRewrite` -> `const FieldWarpRewrite Field = "warp_rewrite"`
-- `plan:internal/fabriccore#FieldWarpPrime` -> `const FieldWarpPrime Field = "warp_prime"`
-- `plan:internal/fabriccore#FieldWarpBranch` -> `const FieldWarpBranch Field = "warp_branch"`
-- `plan:internal/fabriccore#FieldWarpUnreached` -> `const FieldWarpUnreached Field = "warp_unreached"`
-- `plan:internal/fabriccore#FieldWarpIndex` -> `const FieldWarpIndex Field = "warp_index"`
-- `plan:internal/fabriccore#FieldWarpAnchor` -> `const FieldWarpAnchor Field = "warp_anchor"`
-- `plan:internal/fabriccore#ActionWeftPull` -> `const ActionWeftPull ActionKind = "weft_pull"`
-- `plan:internal/fabriccore#ActionRecordsReplay` -> `const ActionRecordsReplay ActionKind = "records_replay"`
-- `plan:internal/fabriccore#ActionResetHard` -> `const ActionResetHard ActionKind = "reset_hard"`
-- `plan:internal/fabriccore#ActionIndexRebuild` -> `const ActionIndexRebuild ActionKind = "index_rebuild"`
-- `plan:internal/fabriccore#ActionReanchorCommit` -> `const ActionReanchorCommit ActionKind = "reanchor_commit"`
-- `plan:internal/fabriccore#PullRule` -> `func PullRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#PullVerdict` -> `func PullVerdict(snapshot Snapshot) PullOutcome`
-- `plan:internal/fabriccore_test#TestPullFlow` -> `func TestPullFlow(t *testing.T)`
-- `plan:internal/fabricengine#Fabric.runPull` -> `func (f *Fabric) runPull(rec *Mutations, opts SyncOptions) (fabriccore.Snapshot, fabriclayout.PullResult, error)`
-- `plan:internal/fabricengine#PullSnapshotForTest` -> `func PullSnapshotForTest(f *Fabric, opts SyncOptions) (fabriccore.Snapshot, fabriclayout.PullResult, error)`
+- `internal/fabriccore#PullFacts`
+- `internal/fabriccore#PullOutcome`
+- `internal/fabriccore#FieldPullOpening`
+- `internal/fabriccore#FieldWeftUpstream`
+- `internal/fabriccore#FieldWeftStops`
+- `internal/fabriccore#FieldWeftFetch`
+- `internal/fabriccore#FieldWeftSides`
+- `internal/fabriccore#FieldWeftBranch`
+- `internal/fabriccore#FieldWeftDirty`
+- `internal/fabriccore#FieldWeftEnded`
+- `internal/fabriccore#FieldWarpFetch`
+- `internal/fabriccore#FieldWarpOwed`
+- `internal/fabriccore#FieldWarpDirty`
+- `internal/fabriccore#FieldWarpFastForward`
+- `internal/fabriccore#FieldWarpRewrite`
+- `internal/fabriccore#FieldWarpPrime`
+- `internal/fabriccore#FieldWarpBranch`
+- `internal/fabriccore#FieldWarpUnreached`
+- `internal/fabriccore#FieldWarpIndex`
+- `internal/fabriccore#FieldWarpAnchor`
+- `internal/fabriccore#ActionWeftPull`
+- `internal/fabriccore#ActionRecordsReplay`
+- `internal/fabriccore#ActionResetHard`
+- `internal/fabriccore#ActionIndexRebuild`
+- `internal/fabriccore#ActionReanchorCommit`
+- `internal/fabriccore#PullRule`
+- `internal/fabriccore#PullVerdict`
+- `internal/fabriccore_test#TestPullFlow`
+- `internal/fabricengine#Fabric.runPull`
+- `internal/fabricengine#PullSnapshotForTest`
 
 **Extends:**
 - `internal/fabriccore#Snapshot`

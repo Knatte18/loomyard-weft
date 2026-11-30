@@ -58,7 +58,7 @@
 - `internal/fabriccore_test#read`
 - `internal/fabriccore_test#ranActions`
 - `internal/fabriccore#ActionUpstreamFastForward`
-- `plan:internal/fabriccore#ActionRecordsReplay`
+- `internal/fabriccore#ActionRecordsReplay`
 - `internal/fabricengine#replayBolt`
 - `internal/fabricengine#localLedgerRuns`
 - `internal/fabricengine#hubLocationOfBolt`

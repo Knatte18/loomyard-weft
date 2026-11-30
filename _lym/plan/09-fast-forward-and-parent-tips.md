@@ -29,8 +29,8 @@
 - `internal/fabricengine_test#TestFastForwardPair_MovesBehindPairToUpstream`
 
 **Uses:**
-- `plan:internal/fabriccore#ActionWeftPull`
-- `plan:internal/fabriccore#ActionResetHard`
+- `internal/fabriccore#ActionWeftPull`
+- `internal/fabriccore#ActionResetHard`
 - `internal/fabriccore_test#checkFlow`
 - `internal/fabriccore_test#flowRow`
 - `internal/fabriccore_test#read`
