@@ -1427,6 +1427,25 @@
       "body": "## Seen\n\n`finalize-tier0-merged-scope` narrows `Finalize`'s tier0 to the packages the merged change reaches when the parent moved, and `d193c1ae0` narrows it on an unmoved parent.\nA narrowed landing can miss a test the import graph cannot reach from the change, such as one that reads another package's files.\nAfter both, tier0 runs whole only at an adopt gate and at a `Finalize` with an unmoved parent and no other pass.\nThis hub's `gate.gates` holds no upkeep key, and the template's upkeep key has scope `marked`, so it runs only `//lym:only upkeep` tests.\n\n## Idea\n\nRun tier0 whole on main at a bounded rate, such as with the board tidy after landings or once a day, and report a red run to the orch with the landings since the last green one.\n",
       "created": "2026-11-30T17:58:03Z",
       "revised": "2026-11-30T17:58:04Z"
+    },
+    {
+      "id": 1985,
+      "handle": "B13",
+      "slug": "window-wrong-desktop",
+      "title": "A run window opened on desktop B4 while B3 had room",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "desktop",
+        "termwindow"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nOn Neve, 2026-11-30 at about 19:36, `tier-result-cache-back` started and its Open-Window row opened the run's terminal window on virtual desktop B4, although B3 had plenty of free room (operator).\nThe run's trace logs in its task worktree carry no line on which desktop was chosen or why.\n\n## Idea\n\nFind why the placement skipped B3: the desktop choice in `internal/kwinplace` (planner, spill) and `internal/termwindow`.\nFill the first desktop with room before spilling to the next, and log the placement's choice and its reason in the run's trace.\n",
+      "created": "2026-11-30T18:38:06Z",
+      "revised": "2026-11-30T18:38:06Z"
     }
   ],
   "prime_owner": "neve",
