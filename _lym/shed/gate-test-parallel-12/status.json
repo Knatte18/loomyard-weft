@@ -159,7 +159,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/gate-test-parallel-12/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-11-30T18:20:07Z",
-      "started_at": "2026-11-30T18:19:40Z"
+      "started_at": "2026-11-30T18:19:40Z",
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261130T182008.017563525Z-1"
     }
   ],
   "product": {

@@ -1,0 +1,31 @@
+verdict: hand-on
+reason: |-
+  Cause is budget at round 1. Every input was read and the live gate is green.
+  The one open BLOCKING ledger entry, tier2-flag-withheld-against-decision, tracks review finding F1,
+  which the round's fixer report lists as deferred. The accept is closed under autonomy full
+  ("autonomy level full accepts no round past a spent budget"), so the budget rule hands on, naming the finding.
+  A continue would not help either: F1's remaining fix is a hub-wide config write
+  (`lym config gate --set 'tiers.tier2.env.GOFLAGS=-trimpath -p={parallel} -parallel=12'`),
+  which a task session is refused ("a hub-wide config write is refused from the task session ...;
+  way forward: the operator or the hub orch runs the write from the prime worktree").
+  No run agent can make it, and the arbiter's edit rules do not reach the hub config.
+  The decision record's parent decision of 2026-11-30 settles what is right: no measured call failed,
+  so -parallel=12 goes to both tiers. `lym config gate --print` still shows tier2 GOFLAGS as `-trimpath -p={parallel}`,
+  while tier1 already has `-trimpath -p={parallel} -timeout=20m -parallel=12`.
+  The task's scope closed at its first Code-Review round, so no decision was recorded. No commit was made.
+  The MEDIUM and LOW findings F2 to F7 are fixed or fixed differently, as commits 9e2ebf813, 1cdb21202 and bd16d4614 show.
+verbs:
+  - |-
+    lym config gate --print
+question: |-
+  Run gate-test-parallel-12 stopped at Code-Review round 1 (cause budget). Its one open BLOCKING finding is F1
+  (ledger key tier2-flag-withheld-against-decision): the 2026-11-30 parent decision in the decision record applies
+  -parallel=12 to both tier1 and tier2 GOFLAGS when no measured call fails. None failed, but tier2 is still
+  `-trimpath -p={parallel}` in the hub gate config. The fixer deferred F1 because a task session is refused
+  the hub-wide config write. Under autonomy full the accept is closed; the continue is open but cannot fix F1 by itself.
+  Will you (or the hub orch) run, from the prime worktree,
+  `lym config gate --set 'tiers.tier2.env.GOFLAGS=-trimpath -p={parallel} -parallel=12'`
+  and confirm it with `lym config gate --print`? Then either run `lym loom circling continue gate-test-parallel-12`
+  so a second round brings the report's and `_lym/landing/summary.md`'s "tier2 not set yet" wording up to date,
+  or accept the round yourself. Or do you rule that tier2 keeps its current flags,
+  which goes against the recorded decision?
