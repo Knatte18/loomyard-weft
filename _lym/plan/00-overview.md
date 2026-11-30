@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -38,7 +38,9 @@ Each card shrinks the fabric tests it touches, and card 3 ends this concern's te
   Rules that sit inside an engine primitive, the layout, exclude, name-set, junction, scratch, pre-flight and clone rules of cards 1, 4, 5, 7 and 10, are pure functions the engine calls with what it read; the primitive keeps its reads, locks and effects.
 - **Rollback is the inverse action list.**
   Add's and checkout's rollback and the clone's teardown are core functions over the executed actions and the snapshot's pre-creation facts (D4).
-  The inverse of every action that ran is listed, the failed one included, since it may have left part of its effect.
+  The inverse of every action that ran is listed, the failed one included, since it may have left part of its effect, as checkout's switch back is;
+  the one exception is a failed action whose runner recorded that it made nothing, such as add's code worktree add (card 8), which gets no inverse.
+  Each flow's steps keep the error of the first action that failed, which no inverse action or regeneration overwrites, and the verb returns that error as today.
   A failed inverse action ends its list and the rule answers the rest, so a failure stops no other inverse step, as today.
   The engine keeps each creation's ownership token, `createdToken` or `createdBranchToken`, in the runner of the creating action, for the inverse to present to `destroy.go`.
 - **Locks stay where they are.**
@@ -51,7 +53,8 @@ Each card shrinks the fabric tests it touches, and card 3 ends this concern's te
 - **The workspace builder seam.**
   It is the one optional seam this part adds (D13).
   Fabric describes each file in its own vocabulary, `fabriclayout.WorkspaceFile`, and writes the bytes the builder returns through the hub `os.Root`; with no builder a regeneration writes and removes no workspace file.
-  Fabric's tests read what fabric would hand the builder through `HubWorkspaceFilesForTest`, and a test that asserts a write installs a builder that hands fabric's own request back as JSON, which is fabric's state and no other module's output (D12).
+  Fabric's tests install no builder and read what fabric would hand one through `HubWorkspaceFilesForTest`;
+  every assertion on a written, removed or recorded workspace file, and on a failing builder, lives in `internal/ideengine`'s tests over the real builder (the parent's added entry "Workspace file assertions live in ideengine tests").
   The IDE module's real builder is tested in `internal/ideengine` (D13).
 - **Required seams.**
   Add now takes the run-records root through `RunRecordPaths.RunsRootRel` and refuses a process that has not supplied it, through `fabriccore.RefuseUnsupplied`, as the earlier parts' verbs do (D13); `TestRunRecordVerbs_RefuseAnUnsuppliedSeam` gains its row.
