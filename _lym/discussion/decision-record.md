@@ -18,6 +18,12 @@ Check first: flaky tests under more parallelism, tier2 on its own, and the effec
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-30): Measurement calls and who applies the config
+
+Decision: The run may make the 7 measurement calls it proposed, one at a time in the foreground, and no more: tier1 over internal/fabricengine, internal/loomcli, internal/reedcli, internal/webstercli and internal/pairteardown with -- -parallel=12, three times; tier2 over every package with tier2 tests, twice with -- -parallel=12 and twice without. It records slot wait, wall, per-package time and any failure of each call. If no call shows a failure that the flag causes, the run applies -parallel=12 to tiers.tier1.env.GOFLAGS and tiers.tier2.env.GOFLAGS itself with lym config gate --set, keeping the existing flags, and names the change in its change description. If a call shows such a failure, it applies nothing to that tier and names the failing tests. The branch lands the measurements as a report under docs/research/speed/. Total CPU per run is left out and stated as an open risk.
+
+Rationale: Parent decision, 2026-11-30: the operator set cutting gate cost as the goal and released this task; the config verb is the only route to the tier flags, and applying it only after clean runs keeps a flaky flag off every other run.
+
 ## Constraints
 
 ## Auto-mode assumptions
