@@ -1,6 +1,6 @@
 # The unattended autonomy level is renamed full, and the glossary admits auto and full auto
 
-`autonomy-level-full` · Task · enhancement, dobby, config, orch, heddle · running · Describe
+`autonomy-level-full` · Task · enhancement, dobby, config, orch, heddle · landing · Finalize
 
 ## Seen
 
