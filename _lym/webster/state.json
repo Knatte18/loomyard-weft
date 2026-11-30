@@ -1,0 +1,432 @@
+{
+  "runGuid": "8ce9c92816e1b6f31616e0738031fd3e",
+  "planFingerprint": "22ac3cb913589d9a873218c1455be67a54f77188aae4929cb52bdf16678eca34",
+  "planFileHashes": {
+    "00-overview.md": "cd0e9af98cd4e3a11d2874c6d881f0280fa4f8d822b84875aa77061295b49c44",
+    "01-shed-status-bytes-test.md": "de6f4f2c10d8c7e1433dd6a07267028f27a488bf80f37674a8b0f0e7255c4855",
+    "02-stencil-source.md": "6e948f2f85c63b33acf7b75ada8069fd12f8d6f854a55be2905796387f766e6d",
+    "03-run-record-seams.md": "c2a669c54c857bd52e5af819bbb490148250e324364a83c8a60c4147fef8c364",
+    "04-code-tip-settle-core.md": "8785bb45a80ceb0de9394d51e7534eaa0f43602bca58ccf4b8077fc7518ca7d1",
+    "05-ended-and-finalize-rules.md": "40e0d98dd1f3f404d972242595c8d14455878627f184c39f676f0373450b34ee",
+    "06-replay-classification.md": "57c7e71ef7e20f16ee93073e29042c67880d80c5671c7a532cdfbbc2bd161a48",
+    "07-pull-verdicts.md": "b2b563004f426437ba18384bf9e07a3d818a945d3165255feff28247d7d85924",
+    "08-bolt-and-hub-pull-verdicts.md": "abb38f99078b76484b861953b172992813666bfe66adcd299182d2174e0c3a3c",
+    "09-fast-forward-and-parent-tips.md": "5724e4a7014c547f0c3d42daf006631d0116722f6cef00f7a4b46e1ddae9bac1",
+    "10-head-answer-rule.md": "eb8b8fcad56da7a28da069843a013ac73050c5d4011a548b7642b950e44f639e",
+    "11-reconcile-verdicts.md": "723346047ee95e2dcebaae2af66a068be1dd6be11372e7b8e4d9be9e184b213b"
+  },
+  "planOverviewFrameHash": "89ae40117b5f06cd0b99863de44b59fd3a05d9e55edeea23adc1bd6d117791e0",
+  "partition": [
+    {
+      "cards": [
+        "01-shed-status-bytes-test",
+        "02-stencil-source"
+      ],
+      "profile": "wide",
+      "estimate": 177546,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 55000,
+        "read_union": 32264,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 384,
+            "reads": {
+              "package:internal/shedengine": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 33,
+            "written": 10284
+          },
+          {
+            "card": 2,
+            "card_text": 948,
+            "reads": {
+              "file:internal/fabricengine/doc.go": 8856,
+              "file:internal/fabricengine/stencilhistory.go": 612,
+              "file:internal/fabricengine/stencilhistory_integration_test.go": 1464,
+              "package:cmd/lym": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/stencilcli": 2000,
+              "package:internal/stencilsource": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/stencilcli": 2000,
+              "tests:internal/stencilsource": 2000
+            },
+            "messages": 263.5,
+            "written": 79998
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-run-record-seams",
+        "04-code-tip-settle-core"
+      ],
+      "profile": "wide",
+      "estimate": 241990,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 62000,
+        "read_union": 34424,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 732,
+            "reads": {
+              "file:internal/fabriccli/doc.go": 2148,
+              "file:internal/fabricengine/doc.go": 8856,
+              "file:internal/fabriclayout/doc.go": 144,
+              "package:internal/fabriccli": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/fabriclayout": 2000,
+              "tests:internal/fabriccli": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/fabriclayout": 2000
+            },
+            "messages": 195,
+            "written": 59232
+          },
+          {
+            "card": 4,
+            "card_text": 1284,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 1260,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/shedengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 283.5,
+            "written": 86334
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-ended-and-finalize-rules"
+      ],
+      "profile": "wide",
+      "estimate": 229060,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 69000,
+        "read_union": 27688,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 1572,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 1260,
+              "file:internal/fabricengine/doc.go": 8856,
+              "package:internal/boardengine": 2000,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/shedengine": 2000,
+              "tests:internal/boardengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 436,
+            "written": 132372
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-replay-classification"
+      ],
+      "profile": "wide",
+      "estimate": 251270,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 76000,
+        "read_union": 29260,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 2460,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 1260,
+              "file:internal/fabricengine/doc.go": 8856,
+              "file:internal/fabricengine/seedsignature_test.go": 684,
+              "package:internal/boardengine": 2000,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/heddleengine": 2000,
+              "tests:internal/boardengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/heddleengine": 2000
+            },
+            "messages": 478.5,
+            "written": 146010
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-pull-verdicts"
+      ],
+      "profile": "wide",
+      "estimate": 230794,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 83000,
+        "read_union": 19880,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 1764,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 1260,
+              "file:internal/fabricengine/doc.go": 8856,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 420.5,
+            "written": 127914
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-bolt-and-hub-pull-verdicts"
+      ],
+      "profile": "wide",
+      "estimate": 255946,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 90000,
+        "read_union": 28156,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 2040,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 1260,
+              "file:internal/fabricengine/doc.go": 8856,
+              "package:internal/boardengine": 2000,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/heddleengine": 2000,
+              "tests:internal/boardengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/heddleengine": 2000
+            },
+            "messages": 452.5,
+            "written": 137790
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-fast-forward-and-parent-tips",
+        "10-head-answer-rule"
+      ],
+      "profile": "wide",
+      "estimate": 247536,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 97000,
+        "read_union": 19376,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 924,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 1260,
+              "file:internal/fabricengine/doc.go": 8856,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 276.5,
+            "written": 83874
+          },
+          {
+            "card": 10,
+            "card_text": 336,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 1260,
+              "file:internal/fabricengine/doc.go": 8856,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 156.5,
+            "written": 47286
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "11-reconcile-verdicts"
+      ],
+      "profile": "wide",
+      "estimate": 252106,
+      "breakdown": {
+        "weights": {
+          "orientation": 31400,
+          "batch_growth": 7000,
+          "fork_messages": 4,
+          "message_context": 300,
+          "target_messages": 6,
+          "test_file_messages": 0.5,
+          "uses_messages": 2,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 104000,
+        "read_union": 19736,
+        "cards": [
+          {
+            "card": 11,
+            "card_text": 1620,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 1260,
+              "file:internal/fabricengine/doc.go": 8856,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 422.5,
+            "written": 128370
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "shed-status-bytes-test",
+      "cards": [
+        "01-shed-status-bytes-test",
+        "02-stencil-source"
+      ],
+      "cardHashes": {
+        "01-shed-status-bytes-test": "de6f4f2c10d8c7e1433dd6a07267028f27a488bf80f37674a8b0f0e7255c4855",
+        "02-stencil-source": "6e948f2f85c63b33acf7b75ada8069fd12f8d6f854a55be2905796387f766e6d"
+      },
+      "startSha": "aca70e66d7af457cb1818aa8b38d7ad78cf7f8f2",
+      "kind": "fork",
+      "spawnedAt": "2026-11-30T08:21:00Z",
+      "sessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
+      "engine": "claude",
+      "terminal": false,
+      "status": ""
+    }
+  },
+  "currentBatch": 1,
+  "masterStrand": "ab1201ec9ff6d7ba1b5e2ad932e97cd8",
+  "masterSessionId": "cd58bfda-a7b3-4781-a808-6c2830ed5916",
+  "masterEngine": "claude",
+  "masterNotePaths": [
+    "/home/knatte/Code/loomyard-LYMHUB/fabric-core-pull-replay/_lym/loom/friction/webster-master.md"
+  ],
+  "masterRecordsBase": "4a07f34fb968114d022c28b296c1321a0c35a68e"
+}
