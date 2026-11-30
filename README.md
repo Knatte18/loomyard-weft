@@ -152,7 +152,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Study: which kernel brings Landlock ABI 9 and how Neve gets it** | [`landlock-abi9-kernel-study`](design-landlock-abi9-kernel-study.md) | darn · docs | Darn-Write | neve | 7m<br>7m | docs |
 | T8 | **Webster batches: estimates that match peak context, and a record of a batch gate red on an unrelated failure** | [`webster-batch-budget-gate-record`](design-webster-batch-budget-gate-record.md) | darn · solid | Code-Burler-Fix | neve | 1h<br>1h | weaver, webster, report |
-| T10 | **Trace why a running run shows waiting on nothing while nothing happens** | [`waiting-on-nothing-cause`](design-waiting-on-nothing-cause.md) | darn · light | Code-Burler-Review | neve | 1h<br>1h | loom, cli |
+| T10 | **Trace why a running run shows waiting on nothing while nothing happens** | [`waiting-on-nothing-cause`](design-waiting-on-nothing-cause.md) | darn · light | Code-Burler-Fix | neve | 1h<br>1h | loom, cli |
 | T29 | **A githubclient test failed once in a plan verify and passed on rerun** | [`githubclient-flaky-test`](design-githubclient-flaky-test.md) | darn · light | Darn-Write | neve | 1h<br>1h | testkit |
 
 ### Ready (4)
