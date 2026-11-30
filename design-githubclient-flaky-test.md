@@ -1,6 +1,6 @@
 # A githubclient test failed once in a plan verify and passed on rerun
 
-`githubclient-flaky-test` · Task · bug, testkit · running · Code-Burler-Review
+`githubclient-flaky-test` · Task · bug, testkit · running · Code-Burler-Fix
 
 ## Seen
 
