@@ -1,0 +1,453 @@
+diff --git a/internal/battencli/catchup.go b/internal/battencli/catchup.go
+index 33a786e26..75cee0c56 100644
+--- a/internal/battencli/catchup.go
++++ b/internal/battencli/catchup.go
+@@ -226,9 +226,9 @@ func catchUpPair(prime *lymcwd.Location, slug string) (*lymcwd.Location, bool, e
+ }
+ 
+ // fetchRunForCatchUp fetches the branches of the run of slug from origin.
+-// A fetch that fails reads as an unreachable origin.
++// A fetch that fails in the local repository is returned as is, naming the local refs whose tips do not read.
+ // A records layout the fetch cannot read is returned as is, with the refspecs that restore it.
+-// A fetch folds git's exit into its message and names no transport failure.
++// Any other failed fetch reads as an unreachable origin.
+ func fetchRunForCatchUp(prime *lymcwd.Location, slug string) error {
+ 	pair, stands, err := catchUpPair(prime, slug)
+ 	if err != nil {
+@@ -239,7 +239,7 @@ func fetchRunForCatchUp(prime *lymcwd.Location, slug string) error {
+ 	} else {
+ 		err = fabricengine.FetchRecords(prime)
+ 	}
+-	if errors.Is(err, fabricengine.ErrRecordsLayout) {
++	if errors.Is(err, fabricengine.ErrRecordsLayout) || errors.Is(err, fabricengine.ErrFetchFailedLocally) {
+ 		return err
+ 	}
+ 	if err != nil {
+diff --git a/internal/battencli/catchup_integration_test.go b/internal/battencli/catchup_integration_test.go
+index a3de6314c..066d578f2 100644
+--- a/internal/battencli/catchup_integration_test.go
++++ b/internal/battencli/catchup_integration_test.go
+@@ -111,6 +111,85 @@ func TestHubCatchUp(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("A_task_branch_tip_whose_object_is_empty_returns_an_error_naming_the_branch_not_ErrOriginUnreachable", func(t *testing.T) {
++		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		alpha := hubforge.AddPair(t, h, "alpha")
++		code := h.PairCodeWorktree("alpha")
++		tip := gitkit.CommitFile(t, code, "alpha.txt", "alpha\n", "alpha code")
++		emptyLooseObject(t, code, tip)
++
++		_, err := catchUpOver(h, "alpha")
++
++		if errors.Is(err, dobbyengine.ErrOriginUnreachable) {
++			t.Errorf("CatchUp() error = %v; want no ErrOriginUnreachable, since origin answers", err)
++		}
++		if !errors.Is(err, fabricengine.ErrFetchFailedLocally) {
++			t.Errorf("CatchUp() error = %v; want it to wrap ErrFetchFailedLocally", err)
++		}
++		if wantRef := "refs/heads/" + alpha.Branch; err == nil || !strings.Contains(err.Error(), wantRef) {
++			t.Errorf("CatchUp() error = %v; want one naming %s, whose tip does not read", err, wantRef)
++		}
++	})
++
++	// corrupt breaks the pair's repository and returns what the catch-up's error must hold.
++	localFetchFailures := []struct {
++		name    string
++		corrupt func(t *testing.T, h *hubforge.Hub, branch string) (wantErrorHas string)
++	}{
++		{"A_records_branch_tip_whose_object_is_empty_returns_ErrFetchFailedLocally_naming_the_branch",
++			func(t *testing.T, h *hubforge.Hub, branch string) string {
++				records := h.PairRecordsSibling("alpha")
++				emptyLooseObject(t, records, gitkit.CommitFile(t, records, "alpha.txt", "alpha\n", "alpha transition"))
++				return "refs/heads/" + fabriclayout.RecordsBranchName(branch)
++			}},
++		{"A_tracking_ref_whose_object_is_empty_returns_ErrFetchFailedLocally_naming_the_ref",
++			func(t *testing.T, h *hubforge.Hub, _ string) string {
++				records := h.PairRecordsSibling("alpha")
++				tip := gitkit.CommitFile(t, records, "alpha.txt", "alpha\n", "alpha transition")
++				gitkit.Git(t, records, "push", "origin", "HEAD")
++				gitkit.Git(t, records, "reset", "--hard", "HEAD~1")
++				ref := gitkit.Git(t, records, "for-each-ref", "--points-at", tip, "--format=%(refname)", "refs/remotes")
++				emptyLooseObject(t, records, tip)
++				return "the tip of " + ref
++			}},
++		{"A_fetch_that_fails_locally_with_every_tip_readable_returns_ErrFetchFailedLocally_pointing_at_fsck",
++			func(t *testing.T, h *hubforge.Hub, branch string) string {
++				// A held lock on a tracking ref the fetch must write fails the fetch and leaves every object intact.
++				code := h.PairCodeWorktree("alpha")
++				ref := "refs/remotes/origin/" + branch
++				gitkit.Git(t, code, "update-ref", "-d", ref)
++				lockPath := gitkit.Git(t, code, "rev-parse", "--path-format=absolute", "--git-path", ref+".lock")
++				if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
++					t.Fatalf("MkdirAll(%s) = %v; want nil", filepath.Dir(lockPath), err)
++				}
++				if err := os.WriteFile(lockPath, nil, 0o644); err != nil {
++					t.Fatalf("WriteFile(%s) = %v; want nil", lockPath, err)
++				}
++				return "fsck` to find the cause"
++			}},
++	}
++	for _, tt := range localFetchFailures {
++		t.Run(tt.name, func(t *testing.T) {
++			// The Bolt checkout shares the records store, so its pull would meet a corrupt records object before the run fetch.
++			t.Setenv("BOARD_SKIP_GIT", "1")
++			h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++			alpha := hubforge.AddPair(t, h, "alpha")
++			wantErrorHas := tt.corrupt(t, h, alpha.Branch)
++
++			_, err := catchUpOver(h, "alpha")
++
++			if errors.Is(err, dobbyengine.ErrOriginUnreachable) {
++				t.Errorf("CatchUp() error = %v; want no ErrOriginUnreachable, since origin answers", err)
++			}
++			if !errors.Is(err, fabricengine.ErrFetchFailedLocally) {
++				t.Fatalf("CatchUp() error = %v; want it to wrap ErrFetchFailedLocally", err)
++			}
++			if !strings.Contains(err.Error(), wantErrorHas) {
++				t.Errorf("CatchUp() error = %v; want one holding %q", err, wantErrorHas)
++			}
++		})
++	}
++
+ 	t.Run("A_records_store_that_lost_its_fetch_refspecs_returns_its_layout_error_not_ErrOriginUnreachable", func(t *testing.T) {
+ 		// The records store's config is shared by the Bolt checkout, whose pull would fail first on the lost refspecs.
+ 		t.Setenv("BOARD_SKIP_GIT", "1")
+@@ -196,6 +275,20 @@ func TestHubCatchUp(t *testing.T) {
+ 	})
+ }
+ 
++// emptyLooseObject replaces the loose object file of sha in the repository holding dir with an empty file.
++// A hard crash can leave an object file like that.
++func emptyLooseObject(t *testing.T, dir, sha string) {
++	t.Helper()
++	objects := gitkit.Git(t, dir, "rev-parse", "--path-format=absolute", "--git-path", "objects")
++	path := filepath.Join(objects, sha[:2], sha[2:])
++	if err := os.Remove(path); err != nil {
++		t.Fatalf("Remove(%s) = %v; want nil", path, err)
++	}
++	if err := os.WriteFile(path, nil, 0o444); err != nil {
++		t.Fatalf("WriteFile(%s) = %v; want nil", path, err)
++	}
++}
++
+ // plantBattenRun writes the seed and a running status of a batten run named slug under the hub's prime.
+ func plantBattenRun(t *testing.T, h *hubforge.Hub, slug string) {
+ 	t.Helper()
+diff --git a/internal/dobbyengine/catchupwait.go b/internal/dobbyengine/catchupwait.go
+index 8c3d5fb47..8ddb1bbd2 100644
+--- a/internal/dobbyengine/catchupwait.go
++++ b/internal/dobbyengine/catchupwait.go
+@@ -20,7 +20,8 @@ const (
+ 	CatchUpWaitOrigin = "origin"
+ 	// CatchUpWaitRefused means this machine's registration was refused.
+ 	CatchUpWaitRefused = "refused"
+-	// CatchUpWaitFailed means any other failure: a Bolt pull skipped, or a run's push or hand-over failed.
++	// CatchUpWaitFailed means any other failure.
++	// Examples are a skipped Bolt pull, a run fetch that failed in the local repository, and a failed push or hand-over.
+ 	CatchUpWaitFailed = "failed"
+ )
+ 
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index 5f594f067..8501dfba2 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -274,6 +274,7 @@ func (b *Bolt) Pull(opts SyncOptions, rec *Mutations) (fabriclayout.BoltSkip, st
+ // fetchForPull fetches origin into the Bolt's checkout for a pull, holding no lock.
+ // A fetch writes only refs and objects, never the worktree or the index, so a board write can run beside it.
+ // fetchErr is a failed fetch, which the pull judges once it holds its locks.
++// One that failed in the local repository wraps ErrFetchFailedLocally.
+ // err is a records store whose origin layout cannot be read, naming the refspecs to restore, with nothing fetched.
+ func (b *Bolt) fetchForPull() (fetchErr, err error) {
+ 	// A one-repository store that lost its fetch refspecs fetches nothing and still exits clean,
+@@ -281,7 +282,12 @@ func (b *Bolt) fetchForPull() (fetchErr, err error) {
+ 	if _, err := originNamespaceAt(b.path); err != nil {
+ 		return nil, err
+ 	}
+-	return gitrepo.New(b.path).Fetch(), nil
++	fetchErr = gitrepo.New(b.path).Fetch()
++	if fetchErr != nil {
++		// A failed fetch is classed here, since asking origin under the pull's locks would make board writes wait on it.
++		fetchErr = fetchFailure(b.path, fetchErr)
++	}
++	return fetchErr, nil
+ }
+ 
+ // pullLocked brings Bolt up to date with the upstream fetchForPull fetched.
+@@ -293,7 +299,8 @@ func (b *Bolt) fetchForPull() (fetchErr, err error) {
+ // An error releases both and returns no lock.
+ // The caller has passed the process's pause gate before the fetch, so a pause never holds this call.
+ //
+-// fetchErr is the fetch's failure: it skips as fetch_failed, or does nothing when Bolt has no upstream.
++// fetchErr is the fetch's failure, and it does nothing when Bolt has no upstream.
++// Otherwise it skips as fetch_failed_locally when it wraps ErrFetchFailedLocally, and as fetch_failed when not.
+ // A Bolt with no upstream is left alone.
+ // Commits ahead of a moved upstream are replayed onto it by entry;
+ // commits of an entry that origin has ended are set aside, and seed commits are dropped;
+@@ -331,6 +338,9 @@ func (b *Bolt) pullFetched(repo *gitrepo.Repo, fetchErr error, rec *Mutations) (
+ 		if _, upstreamErr := repo.UpstreamSHA(); errors.Is(upstreamErr, gitrepo.ErrNoUpstream) {
+ 			return "", "", nil
+ 		}
++		if errors.Is(fetchErr, ErrFetchFailedLocally) {
++			return b.skip(fabriclayout.BoltSkipFetchFailedLocally, fetchErr.Error())
++		}
+ 		return b.skip(fabriclayout.BoltSkipFetchFailed, fmt.Sprintf("fetching %s for the board at %s failed (%v); re-run the command once the remote is reachable", originRemoteName, b.path, fetchErr))
+ 	}
+ 	upstream, err := repo.UpstreamSHA()
+diff --git a/internal/fabricengine/codetipsettle.go b/internal/fabricengine/codetipsettle.go
+index 6db706981..f6037dd40 100644
+--- a/internal/fabricengine/codetipsettle.go
++++ b/internal/fabricengine/codetipsettle.go
+@@ -1,15 +1,19 @@
+ // codetipsettle.go holds the owner's side of a code tip origin lacks.
+ // It fetches a pair's tips or a worktree's records.
++// It classes a failed fetch as local or as origin's.
+ // It also returns a run to its previous transition when the tip is given up.
+ 
+ package fabricengine
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"path"
+ 	"path/filepath"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -17,15 +21,20 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
++// ErrFetchFailedLocally marks a fetch that failed while origin answered, so its cause lies in the local repository.
++var ErrFetchFailedLocally = errors.New("origin answers, so the fetch failed in the local repository")
++
+ // FetchPairTips fetches the code branch and the records branch of the pair at pair from origin.
+ // A reader of origin's fetched refs, such as OriginCodeTip, then sees what origin holds now.
+ // A records store whose origin layout cannot be read is an error naming the refspecs to restore, with nothing fetched.
++// A fetch that fails while origin answers, other than on its transport, is an error wrapping ErrFetchFailedLocally.
++// That error names each local ref whose tip does not read.
+ func FetchPairTips(pair *lymcwd.Location) error {
+ 	if err := FetchRecords(pair); err != nil {
+ 		return err
+ 	}
+ 	if err := gitrepo.New(pair.WorktreePath()).Fetch(); err != nil {
+-		return fmt.Errorf("fetch the code branch of the pair at %s: %w", pair.WorktreePath(), err)
++		return fmt.Errorf("fetch the code branch of the pair at %s: %w", pair.WorktreePath(), fetchFailure(pair.WorktreePath(), err))
+ 	}
+ 	return nil
+ }
+@@ -33,17 +42,69 @@ func FetchPairTips(pair *lymcwd.Location) error {
+ // FetchRecords fetches the records store of the worktree at l from origin, the prime's own when l is the prime.
+ // A records store whose origin layout cannot be read is an error naming the refspecs to restore, with nothing fetched;
+ // a raw fetch there would fetch nothing and succeed.
++// A fetch that fails while origin answers, other than on its transport, is an error wrapping ErrFetchFailedLocally.
++// That error names each local ref whose tip does not read.
+ func FetchRecords(l *lymcwd.Location) error {
+ 	recordsDir := RecordsWorktree(l)
+ 	if _, err := originNamespaceAt(recordsDir); err != nil {
+ 		return err
+ 	}
+ 	if err := gitrepo.New(recordsDir).Fetch(); err != nil {
+-		return fmt.Errorf("fetch the records branch of the worktree at %s: %w", l.WorktreePath(), err)
++		return fmt.Errorf("fetch the records branch of the worktree at %s: %w", l.WorktreePath(), fetchFailure(recordsDir, err))
+ 	}
+ 	return nil
+ }
+ 
++// fetchFailure returns the error of a fetch in dir that failed with fetchErr.
++// A fetch that failed on its transport, as one that timed out, stalled or lost its connection, is returned as it is.
++// Any other fetch folds git's exit into its message and names no cause.
++// Origin is therefore asked once more, to tell a local cause from an unreachable origin.
++// When origin answers, the error wraps ErrFetchFailedLocally and names each local ref whose tip commit does not read.
++// A hard crash can leave such a ref, its object file empty.
++// An origin that does not answer leaves fetchErr as it is.
++func fetchFailure(dir string, fetchErr error) error {
++	if gitexec.IsTransportFailure(fetchErr) || errors.Is(fetchErr, gitrepo.ErrFetchTransport) {
++		return fetchErr
++	}
++	if _, err := gitexec.Run([]string{"ls-remote", originRemoteName, "HEAD"}, dir); err != nil {
++		return fetchErr
++	}
++	unreadable, err := unreadableTips(dir)
++	if err != nil {
++		return fmt.Errorf("%w: %w; the local refs could not be read: %v; run `git -C %s fsck` to find the cause", ErrFetchFailedLocally, fetchErr, err, dir)
++	}
++	if len(unreadable) == 0 {
++		return fmt.Errorf("%w: %w; run `git -C %s fsck` to find the cause", ErrFetchFailedLocally, fetchErr, dir)
++	}
++	return fmt.Errorf("%w: %w; %s; move each such ref to its last intact commit with `git -C %s update-ref <ref> <commit>`, and `git -C %s fsck` names every corrupt object",
++		ErrFetchFailedLocally, fetchErr, strings.Join(unreadable, "; "), dir, dir)
++}
++
++// unreadableTips names each local branch and remote-tracking ref in dir whose tip commit does not read, with git's error.
++func unreadableTips(dir string) ([]string, error) {
++	out, err := gitexec.Run([]string{"for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/remotes"}, dir)
++	if err != nil {
++		return nil, err
++	}
++	readErrs := map[string]error{}
++	var unreadable []string
++	for line := range strings.Lines(out) {
++		sha, ref, ok := strings.Cut(strings.TrimSpace(line), " ")
++		if !ok {
++			continue
++		}
++		readErr, read := readErrs[sha]
++		if !read {
++			_, readErr = gitexec.Run([]string{"cat-file", "commit", sha}, dir)
++			readErrs[sha] = readErr
++		}
++		if readErr != nil {
++			unreadable = append(unreadable, fmt.Sprintf("the tip of %s, %s, does not read: %v", ref, sha, readErr))
++		}
++	}
++	return unreadable, nil
++}
++
+ // ReturnToPreviousTransition gives up the code tip the last transition of slug names.
+ // It fetches the pair's records branch.
+ // On origin's ref it finds the newest commit whose Run-Transition names slug, and the previous such commit.
+diff --git a/internal/fabricengine/pull.go b/internal/fabricengine/pull.go
+index 81ee2b877..9fe484d0d 100644
+--- a/internal/fabricengine/pull.go
++++ b/internal/fabricengine/pull.go
+@@ -653,7 +653,7 @@ func (f *Fabric) pullWarpArm(rec *Mutations, result *fabriclayout.PullResult) er
+ }
+ 
+ // withTransportCause returns fetchErr joined with the transport failure that asking origin for the warp branch meets.
+-// A fetch folds git's exit into its message and names no transport failure of its own.
++// A fetch folds git's exit into its message, so its error holds no failure gitexec.IsTransportFailure reports.
+ // An origin that answers the question leaves fetchErr as it is.
+ func (f *Fabric) withTransportCause(fetchErr error) error {
+ 	branch, err := f.code.CurrentBranch()
+diff --git a/internal/fabriclayout/verbresults.go b/internal/fabriclayout/verbresults.go
+index 2fbaa606d..c30eb2915 100644
+--- a/internal/fabriclayout/verbresults.go
++++ b/internal/fabriclayout/verbresults.go
+@@ -16,8 +16,10 @@ type AddResult struct {
+ type BoltSkip string
+ 
+ const (
+-	// BoltSkipFetchFailed means the fetch from the remote failed.
++	// BoltSkipFetchFailed means the fetch from the remote failed on its transport, or while the remote did not answer.
+ 	BoltSkipFetchFailed BoltSkip = "fetch_failed"
++	// BoltSkipFetchFailedLocally means the fetch failed while the remote answered, so its cause lies in the local repository.
++	BoltSkipFetchFailedLocally BoltSkip = "fetch_failed_locally"
+ 	// BoltSkipDiverged means Bolt holds commits the moved upstream lacks and they could not be replayed onto it.
+ 	BoltSkipDiverged BoltSkip = "diverged"
+ 	// BoltSkipDirty means an uncommitted change in Bolt blocked bringing it up to date.
+diff --git a/internal/gitrepo/fetch_integration_test.go b/internal/gitrepo/fetch_integration_test.go
+index fc3f68629..07e119720 100644
+--- a/internal/gitrepo/fetch_integration_test.go
++++ b/internal/gitrepo/fetch_integration_test.go
+@@ -163,6 +163,7 @@ func TestFetch_RecordsRefspecs_PrunesTrackingRefsButKeepsLocalTags(t *testing.T)
+ // Bare `git fetch` with no remote configured exits 0 having done nothing, because it never needs a merge target.
+ // Fetch's error path is exercised with a remote whose URL cannot be reached.
+ // Each error must name the repo path and must never leak git's raw "fatal:"-prefixed stderr.
++// Only a failure in transit wraps ErrFetchTransport.
+ func TestRemoteFailurePaths(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -170,9 +171,10 @@ func TestRemoteFailurePaths(t *testing.T) {
+ 	tests := []struct {
+ 		name string
+ 		// setup receives the repo directory after its first commit.
+-		setup   func(t *testing.T, dir string)
+-		call    func(repo *gitrepo.Repo) error
+-		wantErr bool
++		setup         func(t *testing.T, dir string)
++		call          func(repo *gitrepo.Repo) error
++		wantErr       bool
++		wantInTransit bool
+ 	}{
+ 		{
+ 			name:    "Fetch with no remote configured is a no-op",
+@@ -184,6 +186,15 @@ func TestRemoteFailurePaths(t *testing.T) {
+ 			setup: func(t *testing.T, dir string) {
+ 				gitkit.MustRun(t, dir, "git", "remote", "add", "origin", filepath.Join(dir, "does-not-exist.git"))
+ 			},
++			call:          (*gitrepo.Repo).Fetch,
++			wantErr:       true,
++			wantInTransit: true,
++		},
++		{
++			name: "Fetch against a path that holds no repository is refused",
++			setup: func(t *testing.T, dir string) {
++				gitkit.MustRun(t, dir, "git", "remote", "add", "origin", t.TempDir())
++			},
+ 			call:    (*gitrepo.Repo).Fetch,
+ 			wantErr: true,
+ 		},
+@@ -220,6 +231,9 @@ func TestRemoteFailurePaths(t *testing.T) {
+ 			if strings.Contains(err.Error(), "fatal:") {
+ 				t.Errorf("error = %q; must not leak raw git stderr", err)
+ 			}
++			if got := errors.Is(err, gitrepo.ErrFetchTransport); got != tt.wantInTransit {
++				t.Errorf("errors.Is(%q, ErrFetchTransport) = %t; want %t", err, got, tt.wantInTransit)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gitrepo/pull.go b/internal/gitrepo/pull.go
+index fb90818fc..b9117e7e7 100644
+--- a/internal/gitrepo/pull.go
++++ b/internal/gitrepo/pull.go
+@@ -13,8 +13,15 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ )
+ 
++// ErrFetchTransport marks a Fetch that git ended over a failure in transit, so running it again can plausibly succeed.
++// A fetch killed for outliving its deadline or stalling does not carry it.
++// That one holds a *gitexec.GitError whose Timeout is set.
++var ErrFetchTransport = errors.New("the fetch failed in transit")
++
+ // fetchRemote is the remote whose fetch refspecs Fetch reads to prune.
+ // A checkout with no remote of this name is fetched but never pruned.
+ const fetchRemote = "origin"
+@@ -49,14 +56,15 @@ func (r *Repo) Pull() error {
+ // so a local tag is never pruned, even one a configured refspec fetches into refs/tags/.
+ // Errors name the repo path and git's exit code, and give the command that reproduces git's own diagnosis.
+ // Raw stderr stays out of the error.
++// An exit whose stderr names a failure in transit also wraps ErrFetchTransport.
+ func (r *Repo) Fetch() error {
+ 	var code int
+-	var failedCommand string
++	var stderr, failedCommand string
+ 	err := r.withRemoteRefs(func() error {
+ 		var runErr error
+ 		failedCommand = "fetch"
+ 		//gitexec:raw — a non-zero exit here IS a failure, but folding git's stderr into the message would break fetch_integration_test.go's test-enforced no-`fatal:`-leak surface; the reproduction pointer stands in for the stderr.
+-		_, _, code, runErr = r.run("fetch")
++		_, stderr, code, runErr = r.run("fetch")
+ 		if runErr != nil || code != 0 {
+ 			return runErr
+ 		}
+@@ -78,14 +86,18 @@ func (r *Repo) Fetch() error {
+ 		}
+ 		failedCommand = strings.Join(append([]string{"fetch", "--prune", "--no-tags", fetchRemote}, quoted...), " ")
+ 		//gitexec:raw — same justification as the plain fetch above.
+-		_, _, code, runErr = r.run(args...)
++		_, stderr, code, runErr = r.run(args...)
+ 		return runErr
+ 	})
+ 	if err != nil {
+ 		return fmt.Errorf("gitrepo: fetch in %s: %w", r.path, err)
+ 	}
+ 	if code != 0 {
+-		return fmt.Errorf("gitrepo: fetch in %s: git exited %d (run `git -C %s %s` for git's own diagnosis)", r.path, code, r.path, failedCommand)
++		failure := fmt.Errorf("gitrepo: fetch in %s: git exited %d (run `git -C %s %s` for git's own diagnosis)", r.path, code, r.path, failedCommand)
++		if gitexec.IsTransportFailure(&gitexec.GitError{Args: []string{"fetch"}, Stderr: stderr, Dir: r.path}) {
++			return fmt.Errorf("%w; %w", failure, ErrFetchTransport)
++		}
++		return failure
+ 	}
+ 	return nil
+ }
