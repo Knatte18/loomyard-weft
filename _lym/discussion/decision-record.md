@@ -25,6 +25,12 @@ Deferred findings:
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-30): No bug fixed
+
+Decision: No bug fixed: the gatedNoGateStep match pins the fragment Go chooses, which PATTERN-test-speed allows; F2 landed in 41c7557e0. The run lands with no code commit, and its change description records the ruling.
+
+Rationale: The match is the shortest line unique to the gated fragment, and PATTERN-test-speed lets a stencil test pin a fragment Go chooses.
+
 ## Constraints
 
 ## Auto-mode assumptions
