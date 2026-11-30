@@ -167,3 +167,21 @@ Reads:
 - `internal/gatecli/run.go` lines 640-760: runListed and runGreenAware with the farm branch
 - `internal/gatecli/pair.go` lines 320-420: startFarmListener with the start lock, and awaitListenerDrain
 - `internal/gatecli/farmrun_integration_linux_test.go` lines 40-300: the farmRig that pairs a hub, starts a farm server with -test-root and runs gate calls against it
+
+## Batch 13-gate-status-farm, attempt 1
+
+`lym gate status` now shows host, waits and the farm's up, reason, slots, holders, queue and refused, which closes the
+card 8 and 12 gap on Refused, Queue and Draining; ActiveRuns is still not shown (card 13 did not ask).
+Open gap: a held farm with another protocol version gets no lease but status reports it up, since the card's down
+reasons do not list that case.
+TestFarmRunMatchesLocal/PrebuiltCarriesTheCallersIdentity (card 12) failed once in two full tier1 ./internal/gatecli
+runs: tier6 ran locally (record Host empty) instead of on the farm. It passed alone and in the second full run;
+the cause is not known, since the assertion does not print the gate output that names the fallback.
+The card gate's cold fixer edited two comments for comment lint; they are in commit 13.
+Besides the card gate: tier0 ./cmd/lym passed, and the new tier1 test passed.
+
+Reads:
+- `internal/gatecli/farm.go` lines 232-340: farmPaths, farmStatus, farmDownReason and liveListener
+- `internal/gatecli/status.go`: statusCmd and runStatus with the held, waits and farm keys
+- `internal/gatecli/farmroute.go` lines 36-126: listenerLeaser.Machine, readListener, and acquireFarm's wait record with the farm host
+- `internal/farmlisten/state.go` lines 42-82: State, RefusedFarm and Farm

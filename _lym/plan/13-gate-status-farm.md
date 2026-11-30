@@ -1,7 +1,7 @@
 # Card 13 — gate-status-farm
 
 **Create:**
-- `plan:internal/gatecli#TestFarmStatusShowsHostsAndDownReason` -> `func TestFarmStatusShowsHostsAndDownReason(t *testing.T)`
+- `internal/gatecli#TestFarmStatusShowsHostsAndDownReason`
 
 **Edit:**
 - `internal/gatecli#farmStatus`

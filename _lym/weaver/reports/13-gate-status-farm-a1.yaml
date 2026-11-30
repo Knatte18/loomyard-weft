@@ -1,0 +1,24 @@
+status: OK
+head_sha: 95b856bf22cc618aac9a65cf466f1678fe0d27b1
+journal: |
+  `lym gate status` now shows host, waits and the farm's up, reason, slots, holders, queue and refused, which closes the
+  card 8 and 12 gap on Refused, Queue and Draining; ActiveRuns is still not shown (card 13 did not ask).
+  Open gap: a held farm with another protocol version gets no lease but status reports it up, since the card's down
+  reasons do not list that case.
+  TestFarmRunMatchesLocal/PrebuiltCarriesTheCallersIdentity (card 12) failed once in two full tier1 ./internal/gatecli
+  runs: tier6 ran locally (record Host empty) instead of on the farm. It passed alone and in the second full run;
+  the cause is not known, since the assertion does not print the gate output that names the fallback.
+  The card gate's cold fixer edited two comments for comment lint; they are in commit 13.
+  Besides the card gate: tier0 ./cmd/lym passed, and the new tier1 test passed.
+reads:
+  - path: internal/gatecli/farm.go
+    lines: 232-340
+    holds: farmPaths, farmStatus, farmDownReason and liveListener
+  - path: internal/gatecli/status.go
+    holds: statusCmd and runStatus with the held, waits and farm keys
+  - path: internal/gatecli/farmroute.go
+    lines: 36-126
+    holds: listenerLeaser.Machine, readListener, and acquireFarm's wait record with the farm host
+  - path: internal/farmlisten/state.go
+    lines: 42-82
+    holds: State, RefusedFarm and Farm
