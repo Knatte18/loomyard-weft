@@ -17,5 +17,6 @@
       "title": "A nested gate call on the farm runs unslotted",
       "digest": "a39617d98ea8a6dee61b091604d415e02ec9d26e1aaef9cc484020e57096bff2"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
