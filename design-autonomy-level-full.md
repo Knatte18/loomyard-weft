@@ -1,6 +1,6 @@
 # The unattended autonomy level is renamed full, and the glossary admits auto and full auto
 
-`autonomy-level-full` · Task · enhancement, dobby, config, orch, heddle · starting · Worktree-Create
+`autonomy-level-full` · Task · enhancement, dobby, config, orch, heddle · starting · Open-Window
 
 Depends on: [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md)
 
