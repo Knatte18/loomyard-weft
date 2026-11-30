@@ -1,0 +1,14 @@
+contracts/orchrole/orch-role.md
+contracts/orchrole/role-autonomy.md
+internal/dobbyengine/config.go
+internal/dobbyengine/config_test.go
+internal/dobbyengine/doc.go
+internal/dobbyengine/reinterpret.go
+internal/dobbyengine/reinterpret_test.go
+internal/dobbyengine/tasksetting.go
+internal/dobbyengine/tasksetting_test.go
+internal/hubreconcile/carry_test.go
+internal/hubreconcile/doc.go
+internal/hubreconcile/ensure_integration_test.go
+internal/hubreconcile/reinterpret.go
+internal/hubreconcile/walk.go
