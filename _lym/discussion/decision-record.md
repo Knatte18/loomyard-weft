@@ -31,4 +31,17 @@ P0 is the hub value; there is no separate hub-wide beam value.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F3 (class decision, severity MEDIUM, open in rounds 1)
+  - config-layers-rule-line-contradicts-carve-out (class consistency, severity MEDIUM, open in rounds 1)
+  - default-denied-pass-branches-untested (class design, severity MEDIUM, open in rounds 1)
+  - merge-danger-older-build-claim (class consistency, severity MEDIUM, open in rounds 1)
+  - move-commit-takes-uncommitted-prime-edits (class design, severity MEDIUM, open in rounds 1)
+  - move-skip-and-failure-paths-untested (class design, severity MEDIUM, open in rounds 1)
+  - moved-value-reencoding-changes-meaning (class design, severity MEDIUM, open in rounds 1)
+  - unordered-pushes-lose-value-on-other-machines (class decision, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
