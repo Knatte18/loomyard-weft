@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Write",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Write",
-    "last": "Parts-Plan-Write → skipped",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,22 @@
       "output": "",
       "at": "2026-11-29T15:10:26Z",
       "reason": "tapestry.plan.split = false"
+    },
+    {
+      "producer": "Plan-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/llmrec-kit-seams/_lym/plan/00-overview.md",
+      "at": "2026-11-30T06:51:15Z",
+      "started_at": "2026-11-29T15:10:26Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-11-30T06:49:47.928441747Z",
+          "end": "2026-11-30T06:51:14.064442608Z"
+        }
+      ]
     }
   ],
   "product": {
