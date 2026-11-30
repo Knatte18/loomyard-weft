@@ -1,77 +1,61 @@
-# Dependency-Await re-aligns a plan written ahead onto landed dependencies
+# loom: re-align a plan written ahead once its dependencies land
 
-A run that planned ahead of unlanded dependencies merged the parent at `Dependency-Await` once they landed,
-then went straight on to `Drift-Await` with a plan still written against the dependencies' snapshots
-and a drift baseline captured before the merge.
-After the merge the row now re-aligns the plan:
+In a run that planned ahead of unlanded dependencies, `Dependency-Await` merged the parent and was Done.
+The run went on with an approved plan that was never checked against what the dependencies landed.
+`Dependency-Await` now does that check and sends the run back through plan review when the plan has to change.
+`Ahead-Await` behaves as before.
 
-1. It takes the drift baseline capture again on the merged tree (`driftengine.Recapture`).
-   A scope of off or deferred skips it.
-   It waits on a capture that holds the capture lock, and starts none when a passed capture on the merged tip exists.
-   Otherwise it starts the capture as `Drift-Baseline` does, detached or in this process, and waits for it to end.
-   `CheckMainCapture` admits a main capture at a running `Dependency-Await` and at its capture halt,
-   and `lym drift defer` is admitted at that halt too.
-2. It runs the plan gate over the merged tree with the snapshot exemption set aside (`loomshed.PlanGateFindings`).
-3. It runs the new `ahead-align` fixer mode (`landingshed.RunAheadAlign`): one cold session that changes no file.
-   The session writes a re-align report of proposed decision entries, each naming the cards it changes and the gate findings it covers.
-   Go parses the report (`ParseRealignReport`, which refuses no unknown key) and checks that every finding is covered.
-   It then counts the cards against the new `tapestry.plan_ahead.realign_cap` (default 8; below 1 is refused naming the key).
-   At or under the cap, each entry is recorded with `--amends-plan` through the `decision add` verb's own code, under the label `ahead-align`.
-   The realigned mark and the entry titles land in the plan-ahead record in the same commit.
-   Over the cap, no entry is recorded.
-4. It sets the merge record's aligned tip to the merged tip and marks the plan-ahead record merged.
-5. It routes:
-   - with a plan amendment record, it marks the record settled and returns a `Reroute` Stuck to `Plan-Burler-Review`, keeping `ahead_of`;
-   - with a clean gate, it settles, clears `ahead_of` and is Done;
-   - with findings and no amending entry, it is Stuck for the parent.
+## What happens after the merge
 
-A re-entry skips each step whose mark the record holds.
-A settled record with the amendment record still present routes to the plan review again.
-Every new Stuck names its way forward: the cap, gate findings with no amendment, a refused re-capture,
-a fixer report that never passes Go's check, and a recording the decision verb refuses.
+1. **Drift re-capture.**
+   With drift on, the baseline is captured again on the merged tip, so `Drift-Await` finds a capture matching HEAD.
+   No recorded scope, or a scope of off or deferred, skips it, as does a passed capture already on that tip.
+   `lym drift capture` and `lym drift defer` are admitted at a `Dependency-Await` capture halt.
+2. **Plan gate** over the merged tree, with the snapshot exemption set aside.
+3. **Ahead-align fixer.**
+   One cold session reads what the merge brought in, the dependency snapshots, the task's record and plan, and the gate findings.
+   It edits nothing and writes a report of proposed decision entries.
+   Go parses the report and requires every gate finding to be covered by some entry.
+   A report that fails is sent back to the session with what is wrong, within a bounded number of turns.
+   If none passes, the run stops: `lym loom resume` runs the fixer again, or a goto to `Plan-Write` plans anew.
+4. **Recording within a cap.**
+   The new setting `tapestry.plan_ahead.realign_cap` (default 8, at least 1) bounds the plan cards the entries change,
+   an entry naming no card counting as one.
+   At or under it, every entry is recorded as a plan amendment under the label `ahead-align`.
+   Over it, nothing is recorded and the run stops, naming the report.
+5. **Routing.**
+   - With a plan amendment record, the row reroutes through `on_reroute` to `Plan-Burler-Review`.
+   - With a clean gate and no amendment, the row is Done.
+   - With findings and no amendment, the run stops for its parent.
 
 ## Design decisions
 
-- **The ahead-align label is in-process only.**
-  `decisionInput.aheadAlign` carries the row's entries.
-  `decisionVerb` admits `by: ahead-align` only with them, so `--by ahead-align` on the command line is refused.
-  The call is made as no strand, as the operator's own shell is.
-  `newDecisionDeps` now builds the verb's side effects for both the command and this call.
-- **Step 8's Stuck on findings with no amending entry names no goto to Plan-Burler-Review.**
-  `settledSegmentGuard` refuses that goto while Plan-Bouncer's settle is live and no newer amendment exists.
-  So the ways forward are `lym loom decision add --amends-plan` then `lym loom resume`, or a goto to `Plan-Write`.
-- **The recorded decision text names its cards.**
-  Go appends `Cards: <slugs>.`, or `Cards: none named; some card of the plan must carry this entry.`, to each entry's decision.
-  The plan review then finds the cards in the record itself.
-- **Fixer turns.** One session gets three turns, charged in `Dependency-Await`'s own attempt record, never Parent-Align's.
-  A call that finds every turn spent starts a fresh session, since the failure's way forward is a resume that runs the fixer again.
-- **The re-align seams check their inputs when called.**
-  The entry fills them for the after-plan row, and the before-plan row reads none of them.
-  So a row that never re-aligns builds without a plan index or drift wiring.
-  `realign_cap_setting` is read at call time; a row that names no setting is refused then, with its way forward.
-- **Landing commits.** `Fabric.LandingCommitsBetween` names each dependency's landing commits in the merged range for the fixer's prompt.
-  The range runs from the merge record's task base to the merged tip.
-- **Test tier.** The row, the fixer loop, the parser, the re-capture and the cap tests drive fake seams, so they run at tier 0.
-  That is the lowest tier that fits, although the acceptance criteria named tier 1.
-  The new fabric read is pinned at tier 1 over a real repository.
+- **The fixer proposes and Go records.**
+  Entries go through the same checks, commit and notices as `lym loom decision add`.
+  `--by ahead-align` is refused on the command line; only the row's in-process call may use it.
+- **Its attempts are its own.**
+  The fixer's turns are keyed on `Dependency-Await`, so it never spends `Parent-Align`'s.
+- **The reroute skips `Plan-Write`.**
+  The existing plan review carries the amendment into the cards.
+  The board's plan-ahead mark stays set until the row's Done on re-entry, so no dependent snapshots the plan before it is re-approved.
+- **The realigned mark is trusted only when borne out.**
+  It must be in the committed plan-ahead record, and the amendment record must hold every title it names.
+  Otherwise the fixer runs again.
+- **The over-cap stop survives a crash.**
+  The status is written after the row returns, so the record keeps the reason and the Stuck count the history should reach.
+  The row returns the same Stuck until the history holds it.
+  A resume after that, with no decision recorded, drops the report's proposals.
+- **The stop on gate findings with no plan amendment does not offer a direct goto to `Plan-Burler-Review`.**
+  That goto is refused until a newer amendment exists.
+  The ways forward are to record decisions and resume, or to go to `Plan-Write`.
 
-## Tests
+## To check by hand
 
-- `TestDependencyAwait_Call_ReAligns` (`internal/loomshed`): the clean route, entries under the cap with the mark in their commit and a reroute keeping `ahead_of`, re-entries over settled, realigned and merged records.
-- `TestDependencyAwait_Call_Stucks`: one table reaching each Stuck and its way forward: the cap, gate findings, a refused re-capture, a failing fixer report, a refused recording.
-  It also drives the merge's three refusal kinds at both `Ahead-Await` and `Dependency-Await`.
-  The cap row then records a hand amendment and resumes to a reroute with no second fixer.
-- `TestRecapture`, `TestCheckMainCapture` and `TestDefer` rows (`internal/driftengine`): the skips, the wait on a held lock, a child or in-process capture, each capture halt, and `lym drift defer` admitted there.
-- `TestParseRealignReport`, `TestCheckRealignReport`, `TestAheadAlignTable` and `TestRunAheadAlign` (`internal/landingshed`).
-- `TestDecisionVerb_AheadAlignLabel` (`internal/loomcli`): headings read `(ahead-align, <date>)` with each title in the amendment record, and the flag form is refused.
-- `TestDependencyAwaitEntry_RealignCap` and `TestRenderLandingCommits` (`internal/shedrecipe`), the `realign_cap` default and zero rows of the tapestry config test, and `TestLandingCommitsBetween_KeysTheRangesLandingsByRun` (`internal/fabricengine`).
-
-## To check
-
-- No test drives the whole re-align over a real hub: the detached re-capture with the local parent behind origin,
-  the in-process recording's commit, and the reroute through the Plan-Review ring back into `Dependency-Await`.
-- The ahead-align fixer's stencil has not been run against a live session.
-- The unreadable-snapshot Stuck belongs to `Ahead-Check` and keeps its existing tests; this change adds no row for it.
+- The over-cap Stuck being lost when a crash falls between the plan-ahead record's commit and the status write,
+  in `showOverCap` and `realign` (`internal/loomshed/dependencyawait.go`) with the `StuckCount` seam (`internal/loomcli/aheadwiring.go`).
+  Check that the count comparison closes that window, including when the history folds repeated Stucks.
+- The fixer's prompt, `contracts/stencils/landing/landing-template-ahead-align.md`:
+  the tests drive the session with a stand-in, so read the instructions as an agent would.
 
 ## Merge danger
 
