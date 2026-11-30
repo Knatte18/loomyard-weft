@@ -16,7 +16,7 @@ Gate slots `2` · Default recipe `darn` · Default profiles: darn `light`, jacqu
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 Cut gate, test and verify time](project-gate-time-down.md) (7)
+## [P1 Cut gate, test and verify time](project-gate-time-down.md) (8)
 
 [`gate-time-down`](design-gate-time-down.md) · Age 1h · Owner `neve`
 
@@ -53,11 +53,12 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T28<br>T8<br>T12 |  | 1d<br>1h | gate, fabric, loom |
 
-### Enhancements (1)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E6 |  | **Turn tier0 test cache on and watch the build cache grow** | [`tier0-cache-on-and-measure`](design-tier0-cache-on-and-measure.md) | T6 | 26m<br>26m | gate |
+| E8 |  | **Gate runs inside card Verify and drift steps keep no test cache** | [`verify-gate-keeps-test-cache`](design-verify-gate-keeps-test-cache.md) | T6 | 0m<br>0m | gate |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
