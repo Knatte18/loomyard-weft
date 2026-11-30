@@ -1314,30 +1314,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen\n\nTapestry is motif followed by jacquard, but its config is not split that way (operator, 2026-11-30):\n\n- `tapestry.yaml` (`internal/loomengine/tapestry.yaml`) holds `plan`, `plan_ahead`, `implementer` and `parts`.\n  Every one of them governs a row after Discussion, so all of it is jacquard's config,\n  and a jacquard run reads its implementer from `tapestry.implementer`.\n- Discussion's settings, motif's part, live in `loom.yaml` under `discussion:` (`internal/loomengine/template.yaml`).\n\n## Idea\n\nConfig follows the recipes:\n\n- `tapestry.yaml` becomes `jacquard.yaml`, with its keys unchanged under the new module name.\n- `loom.discussion` becomes `motif` config.\n- Tapestry gets no config of its own: it runs motif's settings, then jacquard's.\n\nThe hub value set on 2026-11-30, `implementer: weaver` in the prime's `tapestry.yaml`, moves with it.\nA hub that still holds the old file or keys is migrated, or refused with a way forward naming the new ones.\n\nThis is a rename: mechanical, done by script, with nothing else in it, and it runs with no other run in flight.\n",
-      "created": "2026-11-30T16:32:15Z",
-      "revised": "2026-11-30T16:33:54Z"
-    },
-    {
-      "id": 1970,
-      "handle": "E6",
-      "slug": "implementer-key-to-jacquard",
-      "title": "Name recipe config files after motif and jacquard",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "config",
-        "loom",
-        "weaver",
-        "webster"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
       "body": "## Seen\n\nTapestry is motif followed by jacquard, but its config is not split that way (operator, 2026-11-30):\n\n- `tapestry.yaml` (`internal/loomengine/tapestry.yaml`) holds `plan`, `plan_ahead`, `implementer` and `parts`.\n  Every one of them governs a row after Discussion, so all of it is jacquard's config,\n  and a jacquard run reads its implementer from `tapestry.implementer`.\n- Discussion's settings, motif's part, live in `loom.yaml` under `discussion:` (`internal/loomengine/template.yaml`).\n\n## Idea\n\nConfig follows the recipes:\n\n- `tapestry.yaml` becomes `jacquard.yaml`, with its keys unchanged under the new module name.\n- `loom.discussion` becomes `motif` config.\n- Tapestry gets no config of its own: it runs motif's settings, then jacquard's.\n\nThe hub value set on 2026-11-30, `implementer: weaver` in the prime's `tapestry.yaml`, moves with it.\nA hub that still holds the old file or keys is migrated, or refused with a way forward naming the new ones.\n\nThe change is a mechanical rename with nothing else in it.\nThe operator decided on 2026-11-30 that it does not run alone, since the queue is long:\nit runs beside other runs, chained only against tasks that change the same config files or keys.\n",
-      "created": "2026-11-30T16:34:24Z",
-      "revised": "2026-11-30T16:34:24Z"
+      "created": "2026-11-30T16:32:15Z",
+      "revised": "2026-11-30T16:34:31Z"
     }
   ],
   "prime_owner": "neve",

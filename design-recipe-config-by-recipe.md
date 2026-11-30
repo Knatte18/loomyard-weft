@@ -22,4 +22,6 @@ Config follows the recipes:
 The hub value set on 2026-11-30, `implementer: weaver` in the prime's `tapestry.yaml`, moves with it.
 A hub that still holds the old file or keys is migrated, or refused with a way forward naming the new ones.
 
-This is a rename: mechanical, done by script, with nothing else in it, and it runs with no other run in flight.
+The change is a mechanical rename with nothing else in it.
+The operator decided on 2026-11-30 that it does not run alone, since the queue is long:
+it runs beside other runs, chained only against tasks that change the same config files or keys.
