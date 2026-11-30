@@ -1,0 +1,1111 @@
+diff --git a/cmd/lym/crosscompile_test.go b/cmd/lym/crosscompile_test.go
+index 09531ac08..b2467eace 100644
+--- a/cmd/lym/crosscompile_test.go
++++ b/cmd/lym/crosscompile_test.go
+@@ -24,10 +24,11 @@ import (
+ // TestCrossCompileLinux cross-compiles the entire module for GOOS=linux.
+ // It fails on any non-zero exit and surfaces the compiler's combined output.
+ // It builds every package together, so a Linux-tagged file in any package fails it.
+-// Only the parent-align and finalize gate keys run it, each over the whole tree.
++// Only the parent-align and finalize gate keys run it, and a call of theirs over the whole tree always does.
+ // A narrowed call that names one of them runs it only when a file a native Windows build leaves out changes.
+ //
+ //lym:watch *_linux.go *_unix.go
++//lym:guard
+ //lym:only parent-align finalize
+ func TestCrossCompileLinux(t *testing.T) {
+ 	tiergate.Require(t, 1)
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 066e283d5..3919eab0e 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -194,6 +194,7 @@ A study's script finds the repository root with `git rev-parse --show-toplevel`,
+ - [test-time-measure-2026-11-27](speed/test-time-measure-2026-11-27/report.md) — test and wall time of every package's tier0 and tier1 tests, the packages worth a cut and where build dominates.
+ - [gate-fixed-cost-2026-11-27](speed/gate-fixed-cost-2026-11-27/report.md) — what each fixed step of a tier1 gate call costs, and one recommended change per step.
+ - [test-speed-effect-2026-11-28](speed/test-speed-effect-2026-11-28/report.md) — wall and test time of the packages the test-speed cuts changed, before and after under the same load.
++- [gate-slot-count-2026-11-30](speed/gate-slot-count-2026-11-30/report.md) — the hub's gate slot count read from the gate run records: tier1 throughput by runs side by side, and wait and run time per slot period.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/gate-slot-count-2026-11-30/curve.awk b/docs/research/speed/gate-slot-count-2026-11-30/curve.awk
+new file mode 100644
+index 000000000..497a91570
+--- /dev/null
++++ b/docs/research/speed/gate-slot-count-2026-11-30/curve.awk
+@@ -0,0 +1,30 @@
++# curve.awk reads the rows of overlap.awk.
++# For tier1 runs of darn-write and finalize that are no guard or build run and ran at least 10 s,
++# started in [FROM, TO), it prints per key the median wall by the mean count of other runs beside it,
++# and the throughput k / median(k) of k runs side by side, k = 1 + others rounded.
++# The 10 s floor leaves out runs whose scope held no test, which end at once whatever runs beside them.
++BEGIN { FS = OFS = "\t" }
++$1 >= FROM && $1 < TO && $3 == 1 && $11 == 0 && $12 == 0 && $6 >= 10 && ($4 == "darn-write" || $4 == "finalize") {
++	b = int($8 + 0.5); if (b > 3) b = 3
++	k = $4 SUBSEP b
++	n[k]++; w[k, n[k]] = $6 + 0
++}
++function median(k,    i, j, m, t, a) {
++	m = n[k]
++	for (i = 1; i <= m; i++) a[i] = w[k, i]
++	for (i = 2; i <= m; i++) { t = a[i]; for (j = i - 1; j >= 1 && a[j] > t; j--) a[j + 1] = a[j]; a[j + 1] = t }
++	return m ? a[int((m + 1) / 2)] : 0
++}
++END {
++	print "key", "runs_side_by_side", "median_wall_s", "n", "throughput_per_hour", "vs_alone"
++	split("darn-write finalize", keys, " ")
++	for (x = 1; x <= 2; x++) {
++		alone = median(keys[x] SUBSEP 0)
++		for (b = 0; b <= 3; b++) {
++			k = keys[x] SUBSEP b
++			if (n[k] < 5) continue
++			m = median(k)
++			printf "%s\t%s\t%.0f\t%d\t%.1f\t%.2f\n", keys[x], b + 1, m, n[k], 3600 * (b + 1) / m, alone ? (b + 1) * alone / m : 0
++		}
++	}
++}
+diff --git a/docs/research/speed/gate-slot-count-2026-11-30/every_run.awk b/docs/research/speed/gate-slot-count-2026-11-30/every_run.awk
+new file mode 100644
+index 000000000..2f75032c4
+--- /dev/null
++++ b/docs/research/speed/gate-slot-count-2026-11-30/every_run.awk
+@@ -0,0 +1,19 @@
++# every_run.awk reads the rows of overlap.awk.
++# Per slot period, for every run that carries a wait, it prints the runs, the mean wait
++# and the share of runs that waited over 30 s.
++BEGIN { FS = OFS = "\t" }
++function label(t) {
++	if (t < 1795760814) return "3 slots, to 11-27 06:26 UTC"
++	if (t < 1795874893) return "4 slots, to 11-28 14:08 UTC"
++	if (t < 1795947607) return "2 slots, 11-28 14:08 to 11-29 10:20 UTC"
++	return "3 slots, from 11-29 10:20 UTC"
++}
++$7 >= 0 {
++	p = label($1)
++	n[p]++; ws[p] += $7
++	if ($7 > 30) over[p]++
++}
++END {
++	print "period", "runs", "mean_wait_s", "waited_over_30_s_percent"
++	for (p in n) printf "%s\t%d\t%.0f\t%.0f\n", p, n[p], ws[p] / n[p], 100 * over[p] / n[p]
++}
+diff --git a/docs/research/speed/gate-slot-count-2026-11-30/extract.jq b/docs/research/speed/gate-slot-count-2026-11-30/extract.jq
+new file mode 100644
+index 000000000..b721d4be4
+--- /dev/null
++++ b/docs/research/speed/gate-slot-count-2026-11-30/extract.jq
+@@ -0,0 +1,9 @@
++# extract.jq turns one gate run record into a tab-separated row:
++# wait_start hold start end tier key slots wall carried discovered slug guard build abandoned scope
++# Times become UTC epoch seconds; a time a record lacks stays empty.
++def ts: if . == null or . == "" then null else
++  (.[0:19] + "Z" | fromdateiso8601) as $base
++  | (capture("(?<frac>\\.[0-9]+)?(?<sign>[+-])(?<h>[0-9]{2}):(?<m>[0-9]{2})$") // {frac:null,sign:"+",h:"00",m:"00"}) as $c
++  | $base + (if $c.frac then ($c.frac|tonumber) else 0 end)
++    - (if $c.sign == "+" then 1 else -1 end) * (($c.h|tonumber)*3600 + ($c.m|tonumber)*60) end;
++[ (.wait_start|ts), (.slots_held|ts), (.start|ts), (.end|ts), .tier, (.gate_key // "-"), (.slots // 1), (.wall_seconds // 0), (if .carried then 1 else 0 end), (.discovered // 0), (.slug // "-"), (if .guard_step then 1 else 0 end), (if .build then 1 else 0 end), (if .abandoned then 1 else 0 end), (.scope_form // "-") ] | @tsv
+diff --git a/docs/research/speed/gate-slot-count-2026-11-30/latency.awk b/docs/research/speed/gate-slot-count-2026-11-30/latency.awk
+new file mode 100644
+index 000000000..f4a34450b
+--- /dev/null
++++ b/docs/research/speed/gate-slot-count-2026-11-30/latency.awk
+@@ -0,0 +1,27 @@
++# latency.awk reads the rows of overlap.awk.
++# Per slot period, for tier1 runs of darn-write and finalize that are no guard or build run, ran at least 10 s
++# and carry a wait, it prints the runs, the mean wait, the median wall, the median of wait and wall together,
++# and the mean count of other runs beside them.
++BEGIN { FS = OFS = "\t" }
++function label(t) {
++	if (t < 1795392000) return ""
++	if (t < 1795760814) return "3 slots, 11-23 00:00 to 11-27 06:26 UTC"
++	if (t < 1795874893) return "4 slots, to 11-28 14:08 UTC"
++	if (t < 1795947607) return "2 slots, 11-28 14:08 to 11-29 10:20 UTC"
++	return "3 slots, from 11-29 10:20 UTC"
++}
++$3 == 1 && $11 == 0 && $12 == 0 && $6 >= 10 && ($4 == "darn-write" || $4 == "finalize") && $7 >= 0 {
++	p = label($1); if (p == "") next
++	n[p]++; ws[p] += $7; os[p] += $8
++	wall[p, n[p]] = $6 + 0; tot[p, n[p]] = $6 + $7
++	labels[p] = 1
++}
++function median(arr, p, m,    i, j, t, a) {
++	for (i = 1; i <= m; i++) a[i] = arr[p, i]
++	for (i = 2; i <= m; i++) { t = a[i]; for (j = i - 1; j >= 1 && a[j] > t; j--) a[j + 1] = a[j]; a[j + 1] = t }
++	return a[int((m + 1) / 2)]
++}
++END {
++	print "period", "runs", "mean_wait_s", "median_wall_s", "median_wait_plus_wall_s", "mean_others"
++	for (p in labels) printf "%s\t%d\t%.0f\t%.0f\t%.0f\t%.2f\n", p, n[p], ws[p] / n[p], median(wall, p, n[p]), median(tot, p, n[p]), os[p] / n[p]
++}
+diff --git a/docs/research/speed/gate-slot-count-2026-11-30/overlap.awk b/docs/research/speed/gate-slot-count-2026-11-30/overlap.awk
+new file mode 100644
+index 000000000..8fd155999
+--- /dev/null
++++ b/docs/research/speed/gate-slot-count-2026-11-30/overlap.awk
+@@ -0,0 +1,29 @@
++# overlap.awk reads the rows of extract.jq twice, as pass=1 runs.tsv pass=2 runs.tsv, and writes one row per run
++# that held a slot: hold_start end tier key slots wall wait others period scope guard build.
++# others is the time-weighted mean count of other runs holding a slot beside it, from 5-second bins.
++# wait is the slot hold less the wait start, -1 for a record that lacks either.
++# period is the hub's slot count when the run took its slot; 5 marks the 3-slot period from 11-29 10:20 UTC.
++BEGIN { FS = OFS = "\t"; BIN = 5 }
++function period(t) {
++	# Commit times of the hub's gate.yaml, UTC epoch seconds.
++	if (t < 1795760814) return 3
++	if (t < 1795762364) return 4
++	if (t < 1795762631) return 2
++	if (t < 1795874893) return 4
++	if (t < 1795947607) return 2
++	return 5
++}
++pass == 1 {
++	if ($9 == 1 || $14 == 1 || $8 <= 0 || $4 == "") next
++	hs = ($2 != "" ? $2 : $3); e = $4
++	for (b = int(hs / BIN); b <= int(e / BIN); b++) count[b]++
++	next
++}
++pass == 2 {
++	if ($9 == 1 || $14 == 1 || $8 <= 0 || $4 == "") next
++	hs = ($2 != "" ? $2 : $3); e = $4
++	n = 0; s = 0
++	for (b = int(hs / BIN); b <= int(e / BIN); b++) { s += count[b] - 1; n++ }
++	wait = ($2 != "" && $1 != "") ? $2 - $1 : -1
++	print hs, e, $5, $6, $7, $8, wait, (n ? s / n : 0), period(hs), $15, $12, $13
++}
+diff --git a/docs/research/speed/gate-slot-count-2026-11-30/report.md b/docs/research/speed/gate-slot-count-2026-11-30/report.md
+new file mode 100644
+index 000000000..3d82c24e0
+--- /dev/null
++++ b/docs/research/speed/gate-slot-count-2026-11-30/report.md
+@@ -0,0 +1,113 @@
++# The gate slot count for this hub, 2026-11-30
++
++A measurement report: it records one analysis on 2026-11-30 and is not kept current.
++Clock times are UTC.
++It follows [darn-slowdown-study](../../darn-slowdown-study.md), which found slot waits and slower test runs behind most of the W48 rise in darn run time.
++
++## Result
++
++Set the hub's `gate.slots` to 2; it stands at 3.
++
++- With 2 slots, a tier1 run of `darn-write` or `finalize` took 172 s at the median from the start of its slot wait to its end.
++  It took 242 s with 3 slots and 341 s with 4.
++- A third slot cut the waiting of some runs.
++  With 3 slots the tier1 runs of `darn-write` and `finalize` waited 12 s on average, against 49 s with 2,
++  and fewer tier runs waited over 30 s, 14 % against 22 %.
++  The mean wait over every tier run still rose from 53 s to 59 s.
++  The case for 2 slots rests on the shorter median of wait and run together, 172 s against 242 s.
++- Tier1 runs complete about as fast with 2 side by side as with 3, and slower with 4.
++  A third run beside two others adds no throughput and makes each run take longer.
++
++## Throughput by runs side by side
++
++Median wall seconds of a tier1 run, by how many tier runs ran side by side with it, it included.
++Throughput is that count divided by the median wall, in runs per hour.
++The last column is that throughput over the throughput of a run alone.
++A row of 4 or more counts its runs as 4.
++
++From 11-23 to 11-28 14:08, with 3 and then 4 slots and no `GOMAXPROCS` set per tier, the largest sample:
++
++| Key | Side by side | Median wall, s | Runs | Throughput per hour | Against alone |
++| --- | --- | --- | --- | --- | --- |
++| `darn-write` | 1 | 95 | 41 | 37.9 | 1.00 |
++| `darn-write` | 2 | 120 | 64 | 60.1 | 1.58 |
++| `darn-write` | 3 | 188 | 81 | 57.4 | 1.51 |
++| `darn-write` | 4 or more | 325 | 68 | 44.3 | 1.17 |
++| `finalize` | 1 | 103 | 31 | 35.0 | 1.00 |
++| `finalize` | 2 | 151 | 37 | 47.8 | 1.37 |
++| `finalize` | 3 | 232 | 37 | 46.5 | 1.33 |
++| `finalize` | 4 or more | 372 | 67 | 38.7 | 1.11 |
++
++From 11-29 10:20, with 3 slots and `GOMAXPROCS` 4 per tier, the current settings:
++
++| Key | Side by side | Median wall, s | Runs | Throughput per hour | Against alone |
++| --- | --- | --- | --- | --- | --- |
++| `darn-write` | 1 | 103 | 6 | 34.9 | 1.00 |
++| `darn-write` | 2 | 188 | 18 | 38.4 | 1.10 |
++| `darn-write` | 3 | 261 | 64 | 41.4 | 1.19 |
++| `finalize` | 1 | 143 | 5 | 25.2 | 1.00 |
++| `finalize` | 2 | 169 | 10 | 42.7 | 1.69 |
++| `finalize` | 3 | 274 | 38 | 39.4 | 1.57 |
++
++In the larger sample, two runs side by side do 1.58 and 1.37 times the work of one alone, and three do no more.
++Each of three runs takes 57 and 54 percent longer than each of two.
++Under the current settings the curve is flatter and its first rows hold few runs;
++2 and 3 again come out within a tenth of each other.
++
++## Per slot period
++
++Records hold the slot wait from 11-28 00:00 on, so the periods start there.
++The rows are tier1 runs of `darn-write` and `finalize` of at least 10 s.
++
++| Slots | From | To | Runs | Mean wait, s | Median wall, s | Median wait and wall, s | Other runs beside, mean |
++| --- | --- | --- | --- | --- | --- | --- | --- |
++| 4 | 11-28 00:00 | 11-28 14:08 | 80 | 12 | 336 | 341 | 2.85 |
++| 2 | 11-28 14:08 | 11-29 10:20 | 118 | 49 | 165 | 172 | 0.98 |
++| 3 | 11-29 10:20 | 11-30 16:30 | 142 | 12 | 239 | 242 | 1.71 |
++
++Every tier run of every key in the same periods:
++
++| Slots | Tier runs | Mean wait, s | Waited over 30 s |
++| --- | --- | --- | --- |
++| 4 | 592 | 45 | 18 % |
++| 2 | 1666 | 53 | 22 % |
++| 3 | 1577 | 59 | 14 % |
++
++With 2 slots a tier1 run waited 37 s longer than with 3 and ran 74 s shorter, 70 s less at the median of the two together.
++
++## Limits
++
++- The periods differ in more than the slot count.
++  `GOMAXPROCS` per tier was unset until 11-28 17:34, 6 until 11-29 10:20 and 4 after.
++  The machine's load was highest on 11-28, in the 4-slot and 2-slot periods, as the study's load table shows.
++  The records do not separate these shares.
++- The 2-slot period is 20 hours long.
++- A run beside others counts every tier run holding a slot, nested ones included,
++  so the count can pass the slot count: a verify command's own gate call runs inside its caller's slot.
++- The rows for 1 and 2 runs side by side under the current settings hold under 20 runs each.
++- No trial was run; the figures come from the gate run records alone.
++
++## Method
++
++- Records: the gate run records in `_bolt/.lym/gate/runs/` on 11-30 at 16:30, 14 608 of them.
++  `extract.jq` turns each into one tab-separated row.
++- `overlap.awk` reads those rows twice.
++  It leaves out carried, abandoned and zero-wall runs.
++  It counts the runs holding a slot in each 5-second bin, from the slot hold, or the start for a record without one, to the end.
++  It writes each run with the mean count of other runs in its bins and its wait, the slot hold less the wait start.
++- `curve.awk` gives the throughput tables over a time window.
++  It takes tier1 runs of `darn-write` and `finalize`, no guard or build run, of at least 10 s;
++  the floor leaves out runs whose scope held no test.
++  It groups them by the mean count of other runs, rounded.
++- `latency.awk` gives the tier1 period table.
++- `every_run.awk` gives the every-run table, over every row with a wait.
++- Slot counts and `GOMAXPROCS`: the git history of `_bolt/_lym/config/gate.yaml`.
++
++```sh
++ls <runs dir>/*.json | xargs jq -r -f extract.jq > runs.tsv
++awk -f overlap.awk pass=1 runs.tsv pass=2 runs.tsv > overlap.tsv
++awk -v FROM=1795392000 -v TO=1795874893 -f curve.awk overlap.tsv
++awk -v FROM=1795947607 -v TO=9999999999 -f curve.awk overlap.tsv
++awk -f latency.awk overlap.tsv
++awk -f every_run.awk overlap.tsv
++```
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 99166a255..40fd4369a 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -97,6 +97,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.BaseCommand":                 "loom-only seam, batten lands no branch",
+ 	"Landing.VerifyHold":                  "loom-only seam, batten lands no branch",
+ 	"Landing.GateTiers":                   "loom-only seam, batten lands no branch",
++	"Landing.GateRunsWhole":               "loom-only seam, batten lands no branch",
+ 	"Landing.OpenFabric":                  "loom-only seam, batten lands no branch",
+ 	"Landing.OpenParentFabric":            "loom-only seam, batten lands no branch",
+ 	"Landing.TaskHead":                    "loom-only seam, batten lands no branch",
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index c4a89fc10..f7fbf0eb2 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -75,14 +75,14 @@ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, reru
+ 	var tiers []int
+ 	var upto, copies int
+ 	var cards []string
+-	var all, guards, wait, mainPackages, stopOnFail, noCarry bool
++	var all, guards, wait, mainPackages, stopOnFail, noCarry, diff bool
+ 	testCmd := &cobra.Command{
+ 		Use:         "test [<targets>...]",
+ 		Short:       "run the hub's test tiers once their gate slots are free",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `test runs the tiers of gate.tiers, in ascending tier number, going on past a failed one unless --stop-on-fail ends the call there.
+ --gate K runs the tiers and the scope that key K of ` + keyName(gatesKey) + ` names, and goes with none of --tier, --upto, --all and --base.
+-A key of scope card needs --card <id> per card, scope all runs every tier whole, and scope diff takes the default diff scope.
++A key of scope card needs --card <id> per card, scope all runs every tier whole bar --diff, scope diff the default diff scope.
+ Scope marked runs only the key's //lym:only tests.
+ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:only tests.
+ <targets> beside --gate replace the scope, or narrow scope marked.
+@@ -114,7 +114,7 @@ Examples:
+ 			request := testRequest{
+ 				goBinary: goBinary, samplePeriod: samplePeriod, preTierCeiling: preTierCeiling, timeoutUnit: timeoutUnit, rerunDelay: rerunDelay, pipeWaitDelay: pipeWaitDelay,
+ 				stderr: cmd.ErrOrStderr(), dir: dir, tags: tags, gate: gate, tiers: tiers, cards: cards, mainPackages: mainPackages, base: base, all: all, guards: guards, targets: args,
+-				upto: upto, uptoGiven: cmd.Flags().Changed("upto"), stopOnFail: stopOnFail, copies: copies, noCarry: noCarry,
++				upto: upto, uptoGiven: cmd.Flags().Changed("upto"), stopOnFail: stopOnFail, copies: copies, noCarry: noCarry, diff: diff,
+ 				phase: phaseFrom(cmd.Context()), runAgent: os.Getenv(agentname.StrandNameEnv) != "",
+ 			}
+ 			if dash := cmd.ArgsLenAtDash(); dash >= 0 {
+@@ -140,6 +140,7 @@ Examples:
+ 	testCmd.Flags().BoolVar(&guards, "guards", false, "after the listed tiers, run every //lym:guard test of the module under the tier its file belongs to")
+ 	testCmd.Flags().BoolVar(&stopOnFail, gateslot.StopOnFailFlag, false, "end the call at its first failed run, so no later tier, vet or guard run starts")
+ 	testCmd.Flags().BoolVar(&noCarry, gateslot.NoCarryFlag, false, "run every tier of the call even where its last green run covers the unchanged tree")
++	testCmd.Flags().BoolVar(&diff, gateslot.DiffFlag, false, "with --gate naming a key of scope all, run its tiers over the diff from the merge base with the parent branch instead of the whole tree")
+ 	testCmd.Flags().IntVar(&copies, "copies", 0, "with --gate and explicit targets, run this many copies of the key's one tier side by side inside one slot lease; 0 is off")
+ 	testCmd.Flags().BoolVar(&wait, "wait", false, "run the tiers in this process and block until they end, instead of in the detached runner an agent call starts or joins")
+ 	cmd.AddCommand(testCmd)
+@@ -198,6 +199,8 @@ type testRequest struct {
+ 	stopOnFail bool
+ 	// noCarry is the --no-carry flag: every tier of the call runs as a carry: false tier does, so no green record is carried.
+ 	noCarry bool
++	// diff is the --diff flag: a --gate key of scope all runs its tiers over the computed scope instead of the whole tree.
++	diff bool
+ 	// copies is the --copies value: how many copies of the gate key's one tier run side by side; 0 is off.
+ 	copies int
+ 	// copiesRun is how many copies the tier run in progress runs; 0 runs the tier once.
+diff --git a/internal/gatecli/cli_test.go b/internal/gatecli/cli_test.go
+index 57e1e713d..88c1c330f 100644
+--- a/internal/gatecli/cli_test.go
++++ b/internal/gatecli/cli_test.go
+@@ -77,6 +77,7 @@ func TestGateTest_RefusesBeforeResolvingTheHub(t *testing.T) {
+ 		{name: "a negative --copies names no count", args: []string{"test", "--copies=-1"}, wantError: "--copies -1 names no count"},
+ 		{name: "--copies without --gate names --gate", args: []string{"test", "--copies", "2", "./pkg"}, wantError: "name the gate key with --gate"},
+ 		{name: "--copies without targets names the targets", args: []string{"test", "--copies", "2", "--gate", "live"}, wantError: "name the packages to run as targets"},
++		{name: "--diff without --gate names a key of scope all", args: []string{"test", "--diff"}, wantError: "name a key of scope all with --gate"},
+ 	}
+ 	for _, tc := range tests {
+ 		t.Run(tc.name, func(t *testing.T) {
+diff --git a/internal/gatecli/detachfront.go b/internal/gatecli/detachfront.go
+index 53848951b..f1e04f6fb 100644
+--- a/internal/gatecli/detachfront.go
++++ b/internal/gatecli/detachfront.go
+@@ -374,6 +374,9 @@ func (r testRequest) words() []string {
+ 	if r.noCarry {
+ 		words = append(words, "--"+gateslot.NoCarryFlag)
+ 	}
++	if r.diff {
++		words = append(words, "--"+gateslot.DiffFlag)
++	}
+ 	if r.copies > 0 {
+ 		add("copies", strconv.Itoa(r.copies))
+ 	}
+diff --git a/internal/gatecli/detachfront_test.go b/internal/gatecli/detachfront_test.go
+index 1f7a4b0eb..66be74d51 100644
+--- a/internal/gatecli/detachfront_test.go
++++ b/internal/gatecli/detachfront_test.go
+@@ -431,6 +431,13 @@ func TestCallKeyDir(t *testing.T) {
+ 		seen[got] = strand
+ 	}
+ 
++	keyDirOf := func(request testRequest) string {
++		return detachKeyDir(location.AnchorPath(), verbTest, location.WorktreePath(), request.words())
++	}
++	if whole := keyDirOf(testRequest{gate: "finalize"}); keyDirOf(testRequest{gate: "finalize", diff: true}) == whole {
++		t.Errorf("the --diff call's key directory = %q, the whole call's", whole)
++	}
++
+ 	roles := []struct {
+ 		strand string
+ 		want   string
+@@ -461,6 +468,7 @@ func TestTestRequestWords_MainPackages(t *testing.T) {
+ 		{"TargetsOnly", testRequest{targets: []string{"./pkg"}}, []string{"./pkg"}},
+ 		{"Copies", testRequest{gate: "live", targets: []string{"./pkg"}, copies: 2}, []string{"--gate=live", "--copies=2", "./pkg"}},
+ 		{"CopiesUnset", testRequest{gate: "live", targets: []string{"./pkg"}}, []string{"--gate=live", "./pkg"}},
++		{"Diff", testRequest{gate: "finalize", diff: true}, []string{"--gate=finalize", "--diff"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index e86d38d62..aba36fcb2 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -10,7 +10,7 @@
+ //
+ // # Verb
+ //
+-// The form is `lym gate test [-C <dir>] [--gate <key>] [--tier N]... [--upto N] [--card <id>]... [--main-packages] [--base <rev>] [--all] [--guards] [--stop-on-fail] [--no-carry] [--copies N] [--wait] [<targets>...] [-- <args>]`.
++// The form is `lym gate test [-C <dir>] [--gate <key> [--diff]] [--tier N]... [--upto N] [--card <id>]... [--main-packages] [--base <rev>] [--all] [--guards] [--stop-on-fail] [--no-carry] [--copies N] [--wait] [<targets>...] [-- <args>]`.
+ // It runs the tiers the hub declares in gate.yaml in ascending tier number.
+ // It then runs the vet step and the guard step below when they are planned.
+ // A run that fails does not stop the call: every later tier, vet and guard run still runs,
+@@ -36,6 +36,9 @@
+ // In a hub that declares no tier at all, a `--gate` call runs the key's lints and no tier.
+ // A key of scope `card` takes the `--card` ids and is refused without one.
+ // A key of scope `all` is the `--all` form, and `diff` is the computed form.
++// `--diff` beside a key of scope `all` runs the computed form instead.
++// A landing gate takes it when its merge-in brought no parent commits and another verify passed the same tree.
++// `--diff` with no `--gate`, or beside a key of another scope, is refused.
+ // A key of scope `marked` runs only the tests marked for it, as Held tests below says.
+ // Explicit `<targets>` beside `--gate` replace the key's scope, bar a key of scope `marked`, whose call they narrow.
+ // Each run record carries the key as `gate_key`.
+@@ -166,7 +169,7 @@
+ // each other listed tier passes with zero discovered and takes no slot, and only the guard step runs.
+ // A tier with `carry: false` runs whole over its `all_targets` under every scope form but explicit targets.
+ // The import graph cannot see everything a narrower run skips, such as `go build ./...`;
+-// the whole runs at `final` and `landing` cover that.
++// the whole runs at `final` and `landing` cover that, bar a landing gate a `--diff` call narrows.
+ //
+ // Under the `dotnet` scoper the forms are derived through `dotnetimpact` over test projects and their classes.
+ // A narrowed share runs each selected test project once in the tier's `dir`.
+@@ -181,6 +184,7 @@
+ // A narrowed project invocation is partial and writes no green entry.
+ // The class closure misses only references that never spell a changed type's name;
+ // the gates that run whole, such as `parent-align` and `finalize`, catch those.
++// A landing gate a `--diff` call narrows is not one of them.
+ //
+ // Once the config is loaded, planning refuses these before any slot, naming `lym config gate`:
+ // words after `--` for a tier whose command lacks `{args}`;
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 65d104e5a..48c8caa69 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -410,6 +410,9 @@ func flagShapeRefusal(request testRequest) string {
+ 	if request.copies > 0 && len(request.targets) == 0 {
+ 		return "gate test: --copies runs the same explicit targets in every copy; way forward: name the packages to run as targets, then re-run the same command"
+ 	}
++	if request.diff && request.gate == "" {
++		return fmt.Sprintf("gate test: --%s runs a --gate key of scope all over the diff scope, and the call names no key; way forward: name a key of scope all with --gate, or drop --%s, then re-run the same command", gateslot.DiffFlag, gateslot.DiffFlag)
++	}
+ 	if request.tags != "" {
+ 		return fmt.Sprintf("gate test: --tags %q is refused, since a tier's own command sets its build tags; way forward: name the tier that compiles them with --tier, for example --tier 1, and re-run the same command", request.tags)
+ 	}
+@@ -473,6 +476,9 @@ func gateKeyRefusal(cfg gateslot.Config, request testRequest) string {
+ 	if key.Scope == scopeCard && len(request.cards) == 0 && len(request.targets) == 0 {
+ 		return fmt.Sprintf("gate test: --gate %q has scope card, which runs the packages of the cards named; way forward: pass --card <id> once per card, then re-run the same command", request.gate)
+ 	}
++	if request.diff && key.Scope != scopeAll {
++		return fmt.Sprintf("gate test: --%s runs a key of scope all over the diff scope, and --gate %q has scope %s; way forward: drop --%s, or name a key of scope all, then re-run the same command", gateslot.DiffFlag, request.gate, key.Scope, gateslot.DiffFlag)
++	}
+ 	if request.copies > 0 && key.Scope == gateslot.ScopeMarked {
+ 		return fmt.Sprintf("gate test: --copies runs copies of a listed tier's run, and --gate %q has scope marked, whose tests run only in the guard step, which runs no copies; way forward: drop --copies, or name a key of scope diff or all, then re-run the same command", request.gate)
+ 	}
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index fa568644f..25af9426b 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -107,7 +107,7 @@ func (s scope) forTier(number int) scope {
+ }
+ 
+ // withGateScope returns request with the scope form its --gate key names in place of the scope flags.
+-// A key of scope all is the --all form, and a key of scope diff is the computed form.
++// A key of scope all is the --all form, or the computed form under --diff, and a key of scope diff is the computed form.
+ // A key of scope card keeps the --card ids; the other scopes drop them.
+ // Explicit targets replace the key's scope, bar scope marked, and a call with no key is returned unchanged.
+ func withGateScope(cfg gateslot.Config, request testRequest) testRequest {
+@@ -116,7 +116,7 @@ func withGateScope(cfg gateslot.Config, request testRequest) testRequest {
+ 	}
+ 	switch cfg.Gates[request.gate].Scope {
+ 	case "all":
+-		request.all = true
++		request.all = !request.diff
+ 		request.cards = nil
+ 	case "diff", gateslot.ScopeMarked:
+ 		request.cards = nil
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index c6d94c2a9..bcf624a5b 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -461,6 +461,19 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("--diff runs a key of scope all over the diff from the merge base and is refused beside a key of scope diff", func(t *testing.T) {
++		t.Parallel()
++		f := newScopesHub(t)
++		f.edit(t, "lib/lib.go", "package lib\n\nfunc One() int { return 2 }\n")
++		g := f.gate(t, f.pair, nil, "--gate", "finalize", "--diff")
++		f.wantArgs(t, g, []string{"./lib", "./user"}, guardInvocation)
++		f.wantDerivation(t, g, f.mergeBase, "tier0")
++		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "computed" || run.GateKey != "finalize" {
++			t.Errorf("tier0 run record = %+v; want the computed scope of the finalize key", run)
++		}
++		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "darn-write", "--diff"), `--gate "darn-write" has scope diff`, "way forward")
++	})
++
+ 	t.Run("a computed scope skips a //lym:watch test of an impacted package when the diff touches no file its pattern names, and runs it when the diff adds one", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScopesHub(t)
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 6aae322d0..8e0f8b163 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -15,7 +15,7 @@ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may ad
+ tiers: {}
+ 
+ # gate.gates maps a gate key to the tiers that site runs and the scope it runs them over, written {tiers: [<n>...], scope: card|diff|all|marked}.
+-# The keys lym reads: card and batch (scope card: card runs the cards' packages alone and no guard step; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, parent-align, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it), webster-fix, darn-write, code-burler-fix, harden-burler-fix, harden-live and pr-review (scope diff, the diff from the merge base), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
++# The keys lym reads: card and batch (scope card: card runs the cards' packages alone and no guard step; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, parent-align, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --diff takes the diff from the merge base), webster-fix, darn-write, code-burler-fix, harden-burler-fix, harden-live and pr-review (scope diff, the diff from the merge base), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
+ # Under the go scoper a Go test marked //lym:only <key>... runs only in a --gate call whose key the marker names, and a call without --gate; every other key's call skips it.
+ # Scope marked runs only the tests marked for the key, each under its file's tier whatever tiers the key lists, so gate.gates.upkeep needs no tier1 to run marked tier1 tests; a manual tier's marked tests run only when the key lists that tier or one that covers it; a marked test of a manual tier the key names in neither way or of a tier the hub does not declare, and a key no test is marked for, refuse the call.
+ # The two harden keys name tier 0, the tier a key may name before the hub declares more, so a hardener run needs no gate write; a hub whose live tests sit in a higher tier may point harden-live at one tier below tier3, since the run's concurrent copies call runs that same key.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index dcc2a3887..5c581e697 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -132,6 +132,11 @@ func (k GateKey) Reuses() bool {
+ 	return k.Reuse == nil || *k.Reuse
+ }
+ 
++// RunsWhole reports whether the key has scope all, whose call runs every tier over the whole tree.
++func (k GateKey) RunsWhole() bool {
++	return k.Scope == scopeAll
++}
++
+ // CardGateKey is the name of the gate.yaml key that runs a card's gate, the one key whose agent call may hold a fixer.
+ const CardGateKey = "card"
+ 
+@@ -520,6 +525,15 @@ func (c Config) AgentGateCallWithMainPackages(key string, cards ...string) (stri
+ // A call with it runs its tests even over an unchanged tree.
+ const NoCarryFlag = "no-carry"
+ 
++// DiffFlag is the `lym gate test` flag, without its dashes, that runs a `--gate` key of scope all over the diff scope.
++const DiffFlag = "diff"
++
++// DiffCall returns call, a `lym gate test --gate` call of a key of scope all with no `--`, and DiffFlag added last.
++// The call then runs the key's tiers over the diff from the merge base with the parent branch, not the whole tree.
++func DiffCall(call string) string {
++	return call + " --" + DiffFlag
++}
++
+ // StopOnFailFlag is the `lym gate test` flag, without its dashes, that ends a call at its first failed run.
+ const StopOnFailFlag = "stop-on-fail"
+ 
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index fe244e9a3..01d9e2b3a 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -364,6 +364,11 @@ type Deps struct {
+ 	// Told, and required wherever a failure record is written:
+ 	// a nil lookup would panic on a failing log with no tier summary line.
+ 	GateTiers func(gate string) ([]int, error)
++	// GateRunsWhole reports whether the named gate key has scope all, the one scope whose call may be narrowed to the diff.
++	// It is read at each narrowing decision.
++	// Nil, or an error, keeps the gate's call as it is.
++	// `internal/loomcli`'s `landingDeps` fills it.
++	GateRunsWhole func(gate string) (bool, error)
+ 	// VerifyWaitMark sets or clears the pane mark of the run's driver strand around the post-merge verify.
+ 	// It lets the wait show on screen.
+ 	// The gate clears the mark before each verify.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 4ee6b6bd4..d166e4530 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -75,6 +75,13 @@
+ // A failed run merges, gates and lands alone under the lock, with its own fixer.
+ // A run with a conflict frees the lock and merges unlocked before it lands alone.
+ // A run that lands alone merges the parent again and gates the merged tree under the lock.
++// That gate runs its key over the diff from the merge base, through `gateslot.DiffCall`, when three things hold:
++// the merge brought no parent commits, the key has scope all, and another verify of the run passed the same tree.
++// Otherwise it runs the key's call as it is.
++// Bound: no such landing runs a test the import graph cannot reach from the change.
++// A test reading another package's files is one example.
++// Bound: such a landing trusts the parent's tip as it stands, however that tip was made.
++// A whole gate, a narrowed one or a commit outside Finalize may have made it.
+ // Finalize holds the lock until every way out of its locked pass.
+ // It re-reads the lock record before each landing attempt.
+ // A record that does not name the run, or an unreadable one, is Stuck with Halt.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 22d661468..7529f8084 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -94,6 +94,8 @@ type Finalize struct {
+ 	// It is the base of the landed diff.
+ 	// It is empty when this process read none, as in a Finalize resumed past the merge.
+ 	parentHeadMerged string
++	// mergedUpToDate reports that the latest merge-in of this process found the task already holding the parent's tip.
++	mergedUpToDate bool
+ 	// flaky holds each gate failure of this process that passed when run once more on the same head.
+ 	flaky []flakyPass
+ 	// configBeforeMerge is the read of the task's config changes made before the current call's first merge of the parent.
+@@ -1251,6 +1253,13 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // gateAndFix runs the `landing` gate over the merged tree and, on a failure, the merge fixer in finalize mode.
+ // The gate skips a tree it already verified,
+ // so a run that went right holds the lock for one merge, a skipped gate and the landing.
++// The gate runs its key over the diff from the merge base when three things hold.
++// The merge-in found the task already holding the parent's tip.
++// The row's gate key has scope all.
++// The verified-tree record holds another call's pass of the merged tree, such as the writer row's verify.
++// Narrowing then trusts the parent's tip as it stands.
++// That includes a tip that another narrowed landing or a commit outside Finalize made.
++// Any other pass runs the key's call as it is.
+ // A passing gate removes the landing failure record and a failing one writes it.
+ // The fixer and the fix review run with the parent lock freed.
+ //
+@@ -1297,7 +1306,12 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+ 
+-	gateReason, unjudged, err := fz.gate.check(ctx, finalizeName, fz.deps.ParentBranch)
++	gate := fz.gate
++	gate.overDiff = fz.mergedUpToDate && gate.keyRunsWhole(finalizeName) && gate.passedByAnotherCall(finalizeName)
++	if gate.overDiff {
++		logger.Info("landingshed: the merge-in brought no parent commits onto a tree another verify passed, so the gate runs over the diff", "producer", finalizeName)
++	}
++	gateReason, unjudged, err := gate.check(ctx, finalizeName, fz.deps.ParentBranch)
+ 	if err != nil {
+ 		return fail(ctx, finalizeName, err)
+ 	}
+@@ -1568,6 +1582,7 @@ func (fz *Finalize) mergeParent(ctx context.Context, tip string) *ending {
+ 	if merge.Outcome == mergeresolve.OutcomeStuck {
+ 		return stuck(ctx, finalizeName, merge.Reason)
+ 	}
++	fz.mergedUpToDate = merge.AlreadyUpToDate
+ 	if end := fz.removeLeftovers(ctx); end != nil {
+ 		return end
+ 	}
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index 0e73a9f44..0433483fb 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -47,6 +47,12 @@ type verifyGate struct {
+ 	// onFlakyPass, when set, makes check run a failure of test runs once more on the same head before judging it.
+ 	// It gets each failure that rerun did not repeat; nil runs no rerun.
+ 	onFlakyPass func(flakyPass)
++	// overDiff makes the gate run its key's call over the diff from the merge base, through gateslot.DiffCall.
++	overDiff bool
++	// treePasses returns the commands whose pass the verified-tree record holds for HEAD's tree; nil reads none.
++	treePasses func() ([]string, error)
++	// runsWhole reports whether the named gate key has scope all; nil reports no key as such.
++	runsWhole func(gateKey string) (bool, error)
+ }
+ 
+ // flakyPass is a failed verify that passed when run once more on the same head.
+@@ -154,6 +160,7 @@ func newBatchGate(deps Deps) verifyGate {
+ 
+ // newVerifyGate copies the gate's told values from deps and wires the real verifytree functions.
+ func newVerifyGate(deps Deps) verifyGate {
++	paths := verifytree.NewPaths(deps.WorktreeRoot, deps.VerifyDir)
+ 	return verifyGate{
+ 		key:         deps.GateKey,
+ 		command:     deps.VerifyCommand,
+@@ -161,13 +168,63 @@ func newVerifyGate(deps Deps) verifyGate {
+ 		tiers:       deps.GateTiers,
+ 		waitMark:    deps.VerifyWaitMark,
+ 		hold:        deps.VerifyHold,
+-		paths:       verifytree.NewPaths(deps.WorktreeRoot, deps.VerifyDir),
++		paths:       paths,
+ 		dirty:       verifytree.DirtyPaths,
+ 		now:         time.Now,
+ 		verify: func(ctx context.Context, p verifytree.Paths, site verifytree.Site, command string) (verifytree.Result, error) {
+ 			return verifytree.Verify(ctx, p, site, command)
+ 		},
++		treePasses: func() ([]string, error) {
++			tree, err := verifytree.HeadTree(deps.WorktreeRoot)
++			if err != nil {
++				return nil, err
++			}
++			return verifytree.PassesOnTree(paths, tree), nil
++		},
++		runsWhole: deps.GateRunsWhole,
++	}
++}
++
++// keyRunsWhole reports whether the gate's own key has scope all, the one scope the diff form narrows.
++// A gate told no lookup reports false, and so does a lookup that fails, which it logs for producer.
++func (g verifyGate) keyRunsWhole(producer string) bool {
++	if g.runsWhole == nil {
++		return false
++	}
++	whole, err := g.runsWhole(g.key)
++	if err != nil {
++		logger.Warn("landingshed: could not read the gate key's scope, so the gate runs its call as it is", "producer", producer, "gate", g.key, "cause", err)
++		return false
++	}
++	if !whole {
++		logger.Info("landingshed: the gate key's scope is not all, so the gate runs its call as it is", "producer", producer, "gate", g.key)
++	}
++	return whole
++}
++
++// passedByAnotherCall reports whether the verified-tree record holds another command's pass of HEAD's tree.
++// The call of the gate's own key does not count, whether it ran whole or over the diff.
++// Neither does a call that carries `--` arguments or `--card` ids, which runs a selection of tests, nor a red-first call.
++// A gate told no command or no record read reports false, and so does a read that fails, which it logs for producer.
++func (g verifyGate) passedByAnotherCall(producer string) bool {
++	if g.command == nil || g.treePasses == nil {
++		return false
++	}
++	own, err := g.command(g.key)
++	if err != nil {
++		logger.Warn("landingshed: could not read the gate command, so the gate runs whole", "producer", producer, "cause", err)
++		return false
+ 	}
++	passes, err := g.treePasses()
++	if err != nil {
++		logger.Warn("landingshed: could not read which verifies passed the tree, so the gate runs whole", "producer", producer, "cause", err)
++		return false
++	}
++	return slices.ContainsFunc(passes, func(command string) bool {
++		return command != own && command != gateslot.DiffCall(own) &&
++			!strings.Contains(command, " -- ") && !strings.Contains(command, " --card ") &&
++			!strings.HasPrefix(command, gateslot.RedFirstCall(""))
++	})
+ }
+ 
+ // markWait sets the driver strand's pane mark to label, started now, and clears it when label is empty.
+@@ -231,7 +288,8 @@ func listShown(items []string) string {
+ 	return list
+ }
+ 
+-// gateCall reads the call of the row's gate key for producer, and the verify site it runs at.
++// gateCall reads the call of the row's gate key for producer, over the diff when the gate is told overDiff,
++// and the verify site it runs at.
+ // The site's base command, when the gate is told one, is the command whose record entry every pass keeps.
+ // ok is false when no command is wired, and when the source carries none for the key;
+ // the latter logs skipped as a warning, with the producer and fields.
+@@ -246,6 +304,9 @@ func (g verifyGate) gateCall(producer, skipped string, fields ...any) (command s
+ 		logger.Warn(skipped, append([]any{"producer", producer}, fields...)...)
+ 		return "", verifytree.Site{}, false, nil
+ 	}
++	if g.overDiff {
++		command = gateslot.DiffCall(command)
++	}
+ 	site = verifytree.Site{Label: producer, Hold: g.hold}
+ 	if g.baseCommand != nil {
+ 		if site.BaseCommand, err = g.baseCommand(); err != nil {
+diff --git a/internal/landingshed/verifygate_integration_test.go b/internal/landingshed/verifygate_integration_test.go
+index 922c109cd..6231e4521 100644
+--- a/internal/landingshed/verifygate_integration_test.go
++++ b/internal/landingshed/verifygate_integration_test.go
+@@ -2,6 +2,7 @@
+ // It runs them with real shell commands, and pins the record-keyed behaviour the unit tests fake.
+ // The log holds the command's output on a pass and a fail.
+ // A verify interrupted before the record write runs again, and a no-op merge onto a verified tree skips it.
++// It also drives Finalize's narrowing of its gate over a real record and gate config.
+ 
+ package landingshed
+ 
+@@ -13,10 +14,110 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
++// gateRunsWholeOver returns a scope lookup over a real gate config whose `finalize` key has scope.
++// An empty scope writes no config, so every lookup fails.
++func gateRunsWholeOver(t *testing.T, scope string) func(string) (bool, error) {
++	t.Helper()
++	dir := t.TempDir()
++	if err := os.MkdirAll(filepath.Join(dir, lymdirs.LymDirName), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	dirs := configengine.Dirs{Anchor: dir, Board: dir}
++	if scope != "" {
++		key := []yamlengine.KV{{Key: "gates.finalize", Value: "{tiers: [0], scope: " + scope + "}"}}
++		if _, err := configengine.Set(dirs, gateslot.ConfigSpec(), configengine.LayerDefault, key); err != nil {
++			t.Fatalf("configengine.Set() error = %v", err)
++		}
++	}
++	return func(gate string) (bool, error) {
++		cfg, err := gateslot.LoadConfig(dirs)
++		if err != nil {
++			return false, err
++		}
++		key, err := cfg.Gate(gate)
++		return key.RunsWhole(), err
++	}
++}
++
++// TestFinalize_NarrowsTheGateToTheDiff pins when Finalize's gate runs its key over the diff from the merge base.
++// It runs over a real verified-tree record of a scratch repo, and the key's scope comes from a real gate config.
++// A fixer's change after a failed narrowed gate is gated by the key's own call.
++func TestFinalize_NarrowsTheGateToTheDiff(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	// own is the call of the row's gate key and other another verify's, each a command every shell passes.
++	const own, other = "echo finalize", "echo darn-write"
++	narrowed := gateslot.DiffCall(own)
++	tests := []struct {
++		name     string
++		upToDate bool
++		scope    string
++		// passes are the commands that pass the tree before Finalize is called.
++		passes []string
++		// noRepo makes the record read run over a directory that is no git repository.
++		noRepo bool
++		// gateFails fails the first gate, so the fixer commits a change.
++		gateFails bool
++		want      string
++	}{
++		{name: "an unmoved parent and another call's pass of the tree", upToDate: true, scope: "all", passes: []string{other, own}, want: narrowed},
++		{name: "an unmoved parent and only the key's own passes", upToDate: true, scope: "all", passes: []string{own, narrowed}, want: own},
++		{name: "only the pass of a few named tests", upToDate: true, scope: "all", passes: []string{other + " -- -run TestA"}, want: own},
++		{name: "only the pass of a card's call", upToDate: true, scope: "all", passes: []string{other + " --card 1"}, want: own},
++		{name: "a merge that brought parent commits", scope: "all", passes: []string{other}, want: own},
++		{name: "a record that cannot be read", upToDate: true, scope: "all", passes: []string{other}, noRepo: true, want: own},
++		{name: "a key of scope diff", upToDate: true, scope: "diff", passes: []string{other}, want: own},
++		{name: "a gate config that cannot be read", upToDate: true, passes: []string{other}, want: own},
++		{name: "a failed narrowed gate", upToDate: true, scope: "all", passes: []string{other}, gateFails: true, want: narrowed + "," + own},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			deps, _ := newGateScratch(t)
++			paths := verifytree.NewPaths(deps.WorktreeRoot, deps.VerifyDir)
++			for _, command := range tt.passes {
++				result, err := verifytree.Verify(context.Background(), paths, verifytree.Site{Label: "earlier"}, command)
++				if err != nil || result.Status != verifytree.StatusPassed {
++					t.Fatalf("Verify(%q) = (%+v, %v); want a pass", command, result, err)
++				}
++			}
++			if tt.noRepo {
++				deps.WorktreeRoot = t.TempDir()
++			}
++			deps.GateRunsWhole = gateRunsWholeOver(t, tt.scope)
++			wired := newVerifyGate(deps)
++
++			fx := newFinalizeGateFixture(t)
++			fx.fz.resolver = &countingResolver{onMerge: func(int) bool { return tt.upToDate }}
++			fx.fz.gate.command = func(string) (string, error) { return own, nil }
++			fx.fz.gate.treePasses, fx.fz.gate.runsWhole = wired.treePasses, wired.runsWhole
++			if tt.gateFails {
++				fx.lineChange = fabriclayout.LineChange{Lines: 3, Paths: []string{"a/a.go"}}
++				fx.scriptGate(verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}, verifytree.Result{Status: verifytree.StatusPassed})
++				fx.seats.turns = []func(){fx.turn(t, fixedReport, "f1")}
++			}
++
++			outcome, ptr := fx.call(t)
++
++			fx.requireLanded(t, outcome, ptr)
++			if got := strings.Join(fx.gate.fake.commands, ","); got != tt.want {
++				t.Errorf("verify commands = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
++
+ // newGateScratch returns a Deps over a fresh one-commit repo.
+ // Its verify directory and counter file lie outside the worktree.
+ // The verify command appends one line to the counter file, so a test counts how often it ran.
+diff --git a/internal/loomcli/arm.go b/internal/loomcli/arm.go
+index 39abd5698..7761dc627 100644
+--- a/internal/loomcli/arm.go
++++ b/internal/loomcli/arm.go
+@@ -387,7 +387,7 @@ func recipeIsLoom(recipe string) bool {
+ // verifySource returns the verify source of the run's recipe:
+ // darn.yaml's for a recipe whose verify_source is tree_scope, and the hub's gate-call source otherwise.
+ // A pawl run sets verify_source to plan and reads no plan,
+-// so its Finalize runs the `finalize` gate key over the whole merged tree.
++// so its Finalize runs the `finalize` gate key over the merged tree, whole unless it narrows the call with `--diff`.
+ // A recipe that selects no embedded recipe reads as the tapestry recipe.
+ func (c *loomCLI) verifySource() verifySource {
+ 	source, err := loomrecipe.VerifySource(c.recipe)
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index a9a403e02..dea1f052b 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -55,8 +55,9 @@ func darnVerifySource(l *lymcwd.Location, trees func() (map[string]string, error
+ 			}
+ 			return call(gateKey)
+ 		},
+-		baseCommand: func() (string, error) { return call("code-burler-fix") },
+-		gateTiers:   gateTiersLookup(dirs),
++		baseCommand:   func() (string, error) { return call("code-burler-fix") },
++		gateTiers:     gateTiersLookup(dirs),
++		gateRunsWhole: gateRunsWholeLookup(dirs),
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index ee1586ce2..ff8de6061 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -313,6 +313,7 @@ func landingDeps(
+ 		VerifyCommand:  verify.command,
+ 		BaseCommand:    verify.baseCommand,
+ 		GateTiers:      verify.gateTiers,
++		GateRunsWhole:  verify.gateRunsWhole,
+ 		FailingTests:   failingTestsOf,
+ 		TraceFailure:   traceFailure,
+ 		VerifyDir:      verifytree.Dir(l.AnchorPath()),
+@@ -900,6 +901,8 @@ type verifySource struct {
+ 	baseCommand func() (string, error)
+ 	// gateTiers lists the tier numbers of a named gate, read from the hub's gate config at each call.
+ 	gateTiers func(gate string) ([]int, error)
++	// gateRunsWhole reports whether a named gate has scope all, read from the hub's gate config at each call.
++	gateRunsWhole func(gate string) (bool, error)
+ }
+ 
+ // planVerifySource returns loom's verify source.
+@@ -911,9 +914,10 @@ func planVerifySource(l *lymcwd.Location) verifySource {
+ 	dirs := fabricengine.ConfigDirs(l)
+ 	call := gateCallSource(dirs)
+ 	return verifySource{
+-		command:     call,
+-		baseCommand: func() (string, error) { return call("code-burler-fix") },
+-		gateTiers:   gateTiersLookup(dirs),
++		command:       call,
++		baseCommand:   func() (string, error) { return call("code-burler-fix") },
++		gateTiers:     gateTiersLookup(dirs),
++		gateRunsWhole: gateRunsWholeLookup(dirs),
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/landingdeps_verify_test.go b/internal/loomcli/landingdeps_verify_test.go
+index c140c9294..1e252a8c9 100644
+--- a/internal/loomcli/landingdeps_verify_test.go
++++ b/internal/loomcli/landingdeps_verify_test.go
+@@ -76,6 +76,11 @@ func TestLandingDeps_VerifyCommandReadsPlanAtCallTime(t *testing.T) {
+ 	if got, err := deps.GateTiers("finalize"); err != nil || !slices.Equal(got, []int{0, 1}) {
+ 		t.Errorf("GateTiers(finalize) = (%v, %v), want ([0 1], nil)", got, err)
+ 	}
++	for gate, want := range map[string]bool{"finalize": true, "code-burler-fix": false} {
++		if got, err := deps.GateRunsWhole(gate); err != nil || got != want {
++			t.Errorf("GateRunsWhole(%s) = (%t, %v), want (%t, nil)", gate, got, err, want)
++		}
++	}
+ 
+ 	// An edit between two calls is seen: the finalize key names a tier the hub does not declare.
+ 	edited := strings.NewReplacer("  finalize: {tiers: [0, 1]", "  finalize: {tiers: [0, 7]").Replace(gateConfigWithTwoTiers())
+diff --git a/internal/loomcli/roundgate.go b/internal/loomcli/roundgate.go
+index 3a83729d8..2f26f7c52 100644
+--- a/internal/loomcli/roundgate.go
++++ b/internal/loomcli/roundgate.go
+@@ -21,6 +21,19 @@ func gateCallSource(dirs configengine.Dirs) func(key string) (string, error) {
+ 	}
+ }
+ 
++// gateRunsWholeLookup returns a lookup of whether a named gate has scope all.
++// The lookup loads the config over dirs at each call.
++func gateRunsWholeLookup(dirs configengine.Dirs) func(gate string) (bool, error) {
++	return func(gate string) (bool, error) {
++		cfg, err := gateslot.LoadConfig(dirs)
++		if err != nil {
++			return false, err
++		}
++		key, err := cfg.Gate(gate)
++		return key.RunsWhole(), err
++	}
++}
++
+ // gateTiersLookup returns a lookup of a named gate's tier list that loads the config over dirs at each call.
+ func gateTiersLookup(dirs configengine.Dirs) func(gate string) ([]int, error) {
+ 	return func(gate string) ([]int, error) {
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index b817a5ade..6f44e949c 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -15,6 +15,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.BaseCommand":                 "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.VerifyHold":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.GateTiers":                   "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.GateRunsWhole":               "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.OpenFabric":                  "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.OpenParentFabric":            "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.TaskHead":                    "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 8dbd6c53c..65ef60de7 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -228,6 +228,7 @@ func LandingDeps(t testing.TB, dir string) landingshed.Deps {
+ 		TaskHead:         func() (string, error) { return "head", nil },
+ 		BaseCommand:      func() (string, error) { return "lym gate test --wait --tier 0 --all", nil },
+ 		GateTiers:        fixedGateTiers,
++		GateRunsWhole:    func(string) (bool, error) { return true, nil },
+ 		VerifyHold:       verifytree.NewPauseHold(pauserecord.Geometry{}, nil),
+ 		Lock: landingshed.ParentLockDeps{
+ 			Store:          &parentlock.Store{Dir: filepath.Join(dir, "parent-lock")},
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index 8df96d479..444664d80 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -7,6 +7,7 @@
+ // A record in an older format, or a malformed one, reads as no record.
+ // A caller's own cancel is a returned error and no record.
+ // Every site of one worktree shares one directory, Dir(anchorRoot), so a pass at one site lets the next site skip.
++// PassesOnTree names the commands whose pass the record holds for a tree, so a site can see which other sites passed it.
+ //
+ // Verify takes no gate slot and applies no timeout.
+ // Each command is one `lym gate test --wait` call, or such calls joined by `&&`, bounded by the gate.
+diff --git a/internal/verifytree/verify.go b/internal/verifytree/verify.go
+index 9950cbea1..2aed68d64 100644
+--- a/internal/verifytree/verify.go
++++ b/internal/verifytree/verify.go
+@@ -184,6 +184,18 @@ func LatestPass(p Paths, command string) (Pass, bool) {
+ 	return Pass{Tree: e.Tree, Commit: e.Commit, VerifiedAt: e.VerifiedAt}, true
+ }
+ 
++// PassesOnTree returns the commands whose recorded pass names tree, in record order.
++// A record in an older format, or a malformed one, holds none.
++func PassesOnTree(p Paths, tree string) []string {
++	var commands []string
++	for _, e := range readRecord(p.Record).Entries {
++		if e.Tree == tree {
++			commands = append(commands, e.Command)
++		}
++	}
++	return commands
++}
++
+ // Dir returns the verify directory under anchorRoot.
+ // Every teller calls it rather than joining its own, so the Lymdirs Single-Declarer Invariant holds.
+ func Dir(anchorRoot string) string {
+diff --git a/internal/verifytree/verify_integration_test.go b/internal/verifytree/verify_integration_test.go
+index edd9cf29b..f1e59daa5 100644
+--- a/internal/verifytree/verify_integration_test.go
++++ b/internal/verifytree/verify_integration_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 	"sync/atomic"
+@@ -49,7 +50,7 @@ func fileExists(path string) bool {
+ // TestVerify_PerCommandRecord covers the per-command record.
+ // A round command's pass leaves the plan-verify entry in place and skips on a repeat.
+ // A write drops another command's entry naming a different tree, keeps the base command's entry, and replaces its own.
+-// LatestPass returns the pass's commit.
++// LatestPass returns the pass's commit, and PassesOnTree names the commands whose pass a tree holds.
+ // An old-format record reads as none.
+ // The steps share one repo and run in order, so the test is parallel as a whole and no step is.
+ func TestVerify_PerCommandRecord(t *testing.T) {
+@@ -110,6 +111,13 @@ func TestVerify_PerCommandRecord(t *testing.T) {
+ 		if pass, ok := LatestPass(p, roundB); !ok || pass.Commit != head() {
+ 			t.Errorf("LatestPass(round b) = (%+v, %v); want commit %s", pass, ok, head())
+ 		}
++		tree, err := HeadTree(p.Worktree)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if got := PassesOnTree(p, tree); !slices.Equal(got, []string{roundB}) {
++			t.Errorf("PassesOnTree(HEAD's tree) = %q; want only %q, the base entry naming an older tree", got, roundB)
++		}
+ 	}) {
+ 		return
+ 	}
+@@ -133,6 +141,9 @@ func TestVerify_PerCommandRecord(t *testing.T) {
+ 		if pass, ok := LatestPass(p, plan); ok {
+ 			t.Errorf("LatestPass on an old-format record = (%+v, true); want none", pass)
+ 		}
++		if got := PassesOnTree(p, "abc"); len(got) != 0 {
++			t.Errorf("PassesOnTree on an old-format record = %q; want none", got)
++		}
+ 	})
+ }
+ 
+diff --git a/pattern/PATTERN-gate-slot.md b/pattern/PATTERN-gate-slot.md
+index 512ccd6af..99dc4efb8 100644
+--- a/pattern/PATTERN-gate-slot.md
++++ b/pattern/PATTERN-gate-slot.md
+@@ -122,6 +122,8 @@ the `landing` gate's at Parent-Align, Finalize, Code-Burler-Fix and Darn-Write.
+   The base command is the `final` call in a tapestry run and the `landing` call in a darn run,
+   so a landing-list pass keeps the entry the next round diffs from.
+   A darn Finalize runs its `finalize` key's call over the touched trees' targets instead, for a tree-scoped diff.
++  Finalize runs its call with `--diff`, through `gateslot.DiffCall`, when its merge-in under the lock brought no parent commits,
++  the key has scope `all` and the verified-tree record holds another call's pass of the merged tree.
+   The call is resolved each time it runs and is one `lym gate test --wait` call;
+   an empty one, rendered when no touched tree contributes a target, runs nothing.
+   A Finalize gate failure whose report lists tier and guard runs alone reruns once on the same head before any fixer,
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 686167fa4..925b9586e 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -154,8 +154,9 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+   A call without `--gate` runs it, so a hand run reaches every test.
+ - A whole-repository guard of `cmd/lym`, one that carries no `//lym:watch`, names `parent-align finalize`.
+   So do the tree-sitter link check and the Linux cross-compile.
+-  Each catches a break, runs once at landing over the whole tree, and leaves the task gates,
+-  where `cmd/lym`'s test binary would otherwise run it on nearly every change.
++  Each catches a break and leaves the task gates, where `cmd/lym`'s test binary would otherwise run it on nearly every change.
++  It runs once at landing over the whole tree or, at a landing `--diff` narrows, through the guard step,
++  which runs a watched one only on a change it watches.
+   Naming both landing keys lets Finalize carry Parent-Align's pass over an unchanged tree.
+ - A landing guard whose rule holds file by file can also run as a gate key's lint step over the files a change touches.
+   The step runs in-process and builds no test binary, so the `card` key catches a card's own break before its commit;
