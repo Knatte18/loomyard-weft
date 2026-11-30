@@ -1,0 +1,1777 @@
+diff --git a/internal/battencli/arm.go b/internal/battencli/arm.go
+index 4b5493df0..e83285837 100644
+--- a/internal/battencli/arm.go
++++ b/internal/battencli/arm.go
+@@ -461,6 +461,10 @@ func (c *battenCLI) specFor(verb string) shedverbs.Spec {
+ 	spec.Hooks.ConsumeAttempt = c.battenConsumeAttempt
+ 	if c.location != nil {
+ 		spec.Loop = battenLoopSpec(c.location, c.slug)
++		// Each row runs in a step process of its own, which must set the park aside as the pass does.
++		if c.resumeParked {
++			spec.Loop.ChildFlags = []string{"--" + shedrun.ResumeParkedFlag}
++		}
+ 	}
+ 
+ 	return spec
+@@ -999,6 +1003,7 @@ func doneSlugRefusal(location *lymcwd.Location, slug string) error {
+ // battenPreStep implements the PreStep hook for batten's spec.
+ // It probes the run lock first, then asks the act rule, then decodes the status:
+ // a done slug is refused, a known state other than done resumes silently, and an absent status is seeded.
++// Under --resume-parked it refuses a run the parent's dobby does not drive before the act rule answers.
+ //
+ // Without this hook, stepLocked's read gate would hit an absent status and hard-error.
+ // shedverbs/step.go reports that as kind: "producer", the one kind the loom driver retries,
+@@ -1038,6 +1043,11 @@ func (c *battenCLI) battenPreStepUnmarked(ctx context.Context) (string, error) {
+ 		return shedverbs.KindBusy, fmt.Errorf("battencli: another batten run already holds the run lock %q", c.shedPaths.LockPath)
+ 	}
+ 
++	if c.resumeParked {
++		if err := c.refuseResumeParked(); err != nil {
++			return shedverbs.KindBootstrap, err
++		}
++	}
+ 	if err := c.refuseByAct(); err != nil {
+ 		return shedverbs.KindBootstrap, err
+ 	}
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 76df2fd1c..b524b077c 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -283,7 +283,7 @@ type battenCLI struct {
+ 	continuePass bool
+ 	// noReopen carries "run"'s hidden --no-reopen value, which skips only the Open-Window re-run.
+ 	noReopen bool
+-	// resumeParked carries "run"'s hidden --resume-parked value: the dobby's resume pass of a parked run.
++	// resumeParked carries the hidden --resume-parked value of "run" and "step": the dobby's resume pass of a parked run.
+ 	// It sets the park aside in the act check, and the pass hands it to Run-Shed and the child's start.
+ 	resumeParked bool
+ 	// owner carries the seams of the owner checks.
+@@ -538,6 +538,8 @@ Example:
+ 	runVerb.RunE = func(cmd *cobra.Command, args []string) error { return c.driveRun(cmd) }
+ 	stepVerb.Flags().StringVar(&c.driverFlag, "driver", shedrun.DriverGo, "the run's own driver (batten has no bootstrap verb, so \"llm\" is refused)")
+ 	stepVerb.Flags().StringVar(&c.childDriverFlag, "child-driver", "", "the driver the task worktree's own inner run uses; unset, "+childDriverFallback())
++	stepVerb.Flags().BoolVar(&c.resumeParked, shedrun.ResumeParkedFlag, false, "run one step of the dobby's resume pass of a parked run, as run's flag does for the whole pass")
++	_ = stepVerb.Flags().MarkHidden(shedrun.ResumeParkedFlag)
+ 
+ 	parent.AddCommand(runVerb, stepVerb, statusVerb, pauseVerb, gotoVerb, lockCommand(), c.cleanupCmd(), c.cancelCmd(), c.overviewCmd())
+ 
+diff --git a/internal/battencli/continue_pass_test.go b/internal/battencli/continue_pass_test.go
+index 8703d5935..2bc5c5d6b 100644
+--- a/internal/battencli/continue_pass_test.go
++++ b/internal/battencli/continue_pass_test.go
+@@ -169,6 +169,7 @@ func TestBattenPreRun_ContinuePass(t *testing.T) {
+ // A run the parent's dobby state names reads an empty UndrivenReason and passes.
+ // A run it does not name, or has no state record for, reads the undriven reason,
+ // and the pre-run refuses with the parked refusal before any catch-up.
++// The pre-step of such a run refuses with the same text.
+ func TestBattenPreRun_ResumeParked(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -235,6 +236,9 @@ func TestBattenPreRun_ResumeParked(t *testing.T) {
+ 			if err == nil || err.Error() != wantRefusal {
+ 				t.Errorf("battenPreRun() = %v; want %q", err, wantRefusal)
+ 			}
++			if _, stepErr := c.battenPreStep(context.Background()); stepErr == nil || stepErr.Error() != wantRefusal {
++				t.Errorf("battenPreStep() = %v; want %q", stepErr, wantRefusal)
++			}
+ 			if catchUps != 0 {
+ 				t.Errorf("a refused --resume-parked pass ran the catch-up %d times; want none", catchUps)
+ 			}
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 14f3dd48e..159aa2d87 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -269,6 +269,9 @@ func readDriverWait(view *dobbyengine.RunView, l *lymcwd.Location, runID string)
+ // Whether its child ran the motif recipe is read from the run's child-recipe record.
+ // Whether the run takes no slot is judged from its board entry on the local board at geom.BoardDir.
+ // Whether that entry ended, done or gone from the board, is judged from the same board.
++// Whether a dependency of it is pending is judged there too, over its current depends_on.
++// A parked run with a dependency pending takes no slot.
++// A parked run also carries whether its child's driver lock is held.
+ // Whether its pair is present is read from its task worktree's path.
+ // It also carries whether a cancel kept its pair and when that cancel finished.
+ // It carries whether the registry reads its owner as another machine and whether a Bolt hold holds it.
+@@ -295,6 +298,7 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ 	for _, entry := range entries {
+ 		entryOf[entry.Slug] = entry
+ 	}
++	dependencies := boardengine.NewDependencies(entries)
+ 	now := time.Now()
+ 	codeTip := hubCodeTipDeps(prime)
+ 	views := make([]dobbyengine.RunView, 0, len(runs))
+@@ -329,6 +333,12 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ 		unreadableRunRecords.Recover(slug, "battencli: a run's records and act inputs read again", "slug", slug)
+ 		reading, verdict := runfsm.Judge(records, inputs, runfsm.Aside{})
+ 		view.Run, view.Verdict = reading.State, verdict
++		if onBoard {
++			view.DependencyPending = len(dependencies.Pending(entry)) > 0
++		}
++		if view.Run == runfsm.Parked && view.DependencyPending {
++			view.NoSlot = true
++		}
+ 		view.PairKept, view.KeptSince = reading.PairKept, keptSince(reading, records.Batten)
+ 		view.OwnedElsewhere, view.BoltHeld = inputs.OwnedElsewhere, inputs.Held
+ 		pair, err := lymcwd.NamedWorktree(prime.HubPath, slug)
+@@ -347,6 +357,13 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ 				return err
+ 			},
+ 			func() (err error) { view.DriverLockHeld, err = lockHeld(shedrun.DriverLock(prime, slug)); return },
++			func() (err error) {
++				if view.Run != runfsm.Parked {
++					return nil
++				}
++				view.ChildDriverLockHeld, err = lockHeld(shedrun.DriverLock(pair, shedrun.SelfRunID))
++				return
++			},
+ 			func() error {
+ 				recipe, err := shedrun.ReadChildRecipe(prime, slug)
+ 				view.Motif = recipe == shedrun.RecipeMotif
+diff --git a/internal/battencli/dobbyruns_integration_test.go b/internal/battencli/dobbyruns_integration_test.go
+index 2fad3f04c..925dfaf51 100644
+--- a/internal/battencli/dobbyruns_integration_test.go
++++ b/internal/battencli/dobbyruns_integration_test.go
+@@ -1,10 +1,11 @@
+ // dobbyruns_integration_test.go pins what DobbyRuns reads of a run:
+-// its history, reason, kept cancel, hand-over mark, owner, Bolt hold, pause hold and network wait.
+-// Each row runs one status, one board and one pause record over its own hubforge hub.
++// its history, reason, kept cancel, hand-over mark, owner, Bolt hold, pause hold, network wait and park.
++// Each case runs its statuses and board over its own hubforge hub.
+ 
+ package battencli
+ 
+ import (
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -15,8 +16,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -199,6 +203,90 @@ func TestDobbyRuns_ReadsTheKeptCancelTheHandOverMarkTheOwnerAndTheBoltHold(t *te
+ 	}
+ }
+ 
++// TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn reads a pending dependency off the entry's current depends_on.
++// It reads no slot for a parked run that waits on one.
++// It reads the child driver lock of a parked run only.
++func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	type reading struct {
++		parked, dependencyPending, noSlot, childDriverLockHeld bool
++	}
++	runs := []struct {
++		slug            string
++		parked          bool
++		childDriverHeld bool
++	}{
++		{slug: "waiting", parked: true, childDriverHeld: true},
++		{slug: "ready", parked: true},
++		{slug: "working", childDriverHeld: true},
++	}
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	// The board holds the dependency as the entry's current depends_on, which the run's own records do not name.
++	writeHubBoard(t, h, `{"version":1,"entries":[`+
++		`{"id":0,"slug":"dep","title":"D","kind":"task","labels":["bug"],"status":"draft"},`+
++		`{"id":1,"slug":"waiting","title":"W","kind":"task","labels":["bug"],"status":"running · Ahead-Await","depends_on":["dep"]},`+
++		`{"id":2,"slug":"ready","title":"R","kind":"task","labels":["bug"],"status":"running · Ahead-Await"},`+
++		`{"id":3,"slug":"working","title":"K","kind":"task","labels":["bug"],"status":"running · Webster"}]}`)
++	for _, run := range runs {
++		hubforge.AddPair(t, h, run.slug)
++		pair, err := lymcwd.NamedWorktree(h.Path, run.slug)
++		if err != nil {
++			t.Fatalf("resolve the pair: %v", err)
++		}
++		for path, content := range map[string]string{
++			shedrun.SeedFile(h.Location, run.slug):      `{"recipe":"batten","driver":"go"}`,
++			shedrun.StatusFile(h.Location, run.slug):    `{"state":"running","current_producer":"Run-Shed"}`,
++			shedrun.StatusFile(pair, shedrun.SelfRunID): `{"state":"running","current_producer":"Ahead-Await"}`,
++		} {
++			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++				t.Fatalf("create %s: %v", filepath.Dir(path), err)
++			}
++			if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++				t.Fatalf("write %s: %v", path, err)
++			}
++		}
++		if run.childDriverHeld {
++			holdLock(t, shedrun.DriverLock(pair, shedrun.SelfRunID))
++		}
++		if !run.parked {
++			continue
++		}
++		err = loomshed.UpdatePlanAhead(loomengine.PlanAheadRecordPath(pair), loomengine.PlanAheadRecordLockPath(pair),
++			func(record loomshed.PlanAheadRecord, _ bool) (loomshed.PlanAheadRecord, error) {
++				record.Parked = loomshed.NameAheadAwait
++				return record, nil
++			})
++		if err != nil {
++			t.Fatalf("write the park mark: %v", err)
++		}
++		rel := loomengine.PlanAheadRecordRel()
++		if _, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), pair, []string{rel}, "test: park the run", fabricengine.EnvSyncOptions()); err != nil {
++			t.Fatalf("commit the park mark: %v", err)
++		}
++	}
++	noPusher := func(runpusher.Target) (bool, error) { return false, nil }
++
++	views, err := DobbyRuns(h.Location, dobbyengine.Geometry{BoardDir: h.BoardDir()}, NewDobbyParents(h.Location), filepath.Join(t.TempDir(), "pause.json"), noPusher)
++
++	if err != nil {
++		t.Fatalf("DobbyRuns() error = %v; want nil", err)
++	}
++	got := map[string]reading{}
++	for _, view := range views {
++		got[view.Slug] = reading{view.Run == runfsm.Parked, view.DependencyPending, view.NoSlot, view.ChildDriverLockHeld}
++	}
++	want := map[string]reading{
++		"waiting": {parked: true, dependencyPending: true, noSlot: true, childDriverLockHeld: true},
++		"ready":   {parked: true},
++		"working": {},
++	}
++	if !maps.Equal(got, want) {
++		t.Errorf("DobbyRuns() readings = %+v; want %+v", got, want)
++	}
++}
++
+ // TestDobbyRuns_StartsThePusherOfOnlyAPairThisMachineOwns asks for the pusher of an owned run's pair and of no other.
+ func TestDobbyRuns_StartsThePusherOfOnlyAPairThisMachineOwns(t *testing.T) {
+ 	tiergate.Require(t, 1)
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index 00db24b14..691d171c7 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -147,7 +147,8 @@ type ChildArbiterStop struct {
+ // A test replaces the sleep seam to keep the spawn hold's poll interval out of real time.
+ type InnerRunDeps struct {
+ 	// ResumeParked marks the dobby's resume pass of a parked run.
+-	// The row's first Call in the process then resets the respawn count.
++	// The row's first Call in each process then resets the respawn count,
++	// so a pass that runs each step in a process of its own resets it in each of them.
+ 	// A driverless running child is therefore spawned whatever the count says:
+ 	// a park writes no status file, so a run resumed after several parks would otherwise get no spawn.
+ 	ResumeParked bool
+diff --git a/internal/battenshed/innerrun.go b/internal/battenshed/innerrun.go
+index 39da53706..a439f3a47 100644
+--- a/internal/battenshed/innerrun.go
++++ b/internal/battenshed/innerrun.go
+@@ -354,7 +354,7 @@ func NewInnerRun(name, slug string, deps InnerRunDeps, pollInterval time.Duratio
+ // That holds for a write made while the spawn runs too.
+ // The count lives in the memory record.
+ // After that nothing is spawned until either is written or the child's state changes.
+-// The dobby's resume pass of a parked run, deps.ResumeParked, resets the count once in the process.
++// The dobby's resume pass of a parked run, deps.ResumeParked, resets the count once in each process of the pass.
+ // That pass therefore spawns whatever the count said.
+ // The dobby's driver-dead notice names the cap.
+ // A halted or done child is never re-spawned, marker or not.
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index ddebdc3b6..7c91d7761 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+ 	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/battenshed"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+@@ -51,6 +52,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
++	"github.com/Knatte18/loomyard/internal/reedcli"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+@@ -451,7 +453,19 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		},
+ 		ClearDoneRun: func(slug string) (bool, error) { return battencli.ClearDoneRun(prime, slug) },
+ 		SpawnPass: func(slug string, continuePass, noReopen bool) (<-chan dobbyengine.PassExit, error) {
+-			return spawnPass(geom, slug, continuePass, noReopen)
++			return spawnPass(geom, passArgs(slug, continuePass, noReopen, false))
++		},
++		ResumePass: func(slug string) (<-chan dobbyengine.PassExit, error) {
++			return spawnPass(geom, passArgs(slug, false, false, true))
++		},
++		ParkResumeCap: battenshed.RespawnCap,
++		CloseParked: func(ctx context.Context, slug string) error {
++			pair, err := pairLocation(prime, slug)
++			if err != nil {
++				return err
++			}
++			_, err = reedcli.DownWorktree(ctx, pair)
++			return err
+ 		},
+ 		TearDownLeftovers: func(pairs []dobbyengine.LeftoverPair) <-chan map[string]error {
+ 			return tearDownLeftovers(prime, pairs, fabricengine.RunStartReconcileOptions())
+@@ -1258,13 +1272,9 @@ func pairLocation(prime *lymcwd.Location, slug string) (*lymcwd.Location, error)
+ 	return pair, nil
+ }
+ 
+-// spawnPass starts `<lym> batten run <slug>` for geom as its own process, in the prime's anchor.
+-// It delivers the process's exit once, which reaps it.
+-// The pass registers itself in the run-process registry as the run's batten, so dobby registers nothing.
+-func spawnPass(geom dobbyengine.Geometry, slug string, continuePass, noReopen bool) (<-chan dobbyengine.PassExit, error) {
+-	if testing.Testing() {
+-		return nil, dobbyengine.ErrSpawnUnderTest
+-	}
++// passArgs returns the arguments of a `lym batten run <slug>` pass with the hidden flags asked for.
++// resumeParked marks the dobby's resume pass of a parked run, which sets the park aside.
++func passArgs(slug string, continuePass, noReopen, resumeParked bool) []string {
+ 	args := []string{"batten", "run", slug}
+ 	if continuePass {
+ 		args = append(args, "--continue-pass")
+@@ -1272,6 +1282,19 @@ func spawnPass(geom dobbyengine.Geometry, slug string, continuePass, noReopen bo
+ 	if noReopen {
+ 		args = append(args, "--no-reopen")
+ 	}
++	if resumeParked {
++		args = append(args, "--"+shedrun.ResumeParkedFlag)
++	}
++	return args
++}
++
++// spawnPass starts `<lym>` with args, a batten pass passArgs built, for geom as its own process, in the prime's anchor.
++// It delivers the process's exit once, which reaps it.
++// The pass registers itself in the run-process registry as the run's batten, so dobby registers nothing.
++func spawnPass(geom dobbyengine.Geometry, args []string) (<-chan dobbyengine.PassExit, error) {
++	if testing.Testing() {
++		return nil, dobbyengine.ErrSpawnUnderTest
++	}
+ 	output := &tailBuffer{limit: passErrorTailBytes}
+ 	cmd := exec.Command(geom.LymExecutable, args...)
+ 	cmd.Dir = geom.PrimeAnchor
+diff --git a/internal/beamcli/dobbydeps_test.go b/internal/beamcli/dobbydeps_test.go
+index 004cffd13..9e8bf6eee 100644
+--- a/internal/beamcli/dobbydeps_test.go
++++ b/internal/beamcli/dobbydeps_test.go
+@@ -1,6 +1,7 @@
+ // dobbydeps_test.go pins how the dobby reads a hub reconcile's report on the ended runs it asked to tear down.
+ // It also pins the gate the describer agent's run carries over its draft, and the findings read of a description.
+ // It also pins what the severe posts read of a run's decision record, the Slack reach and the open questions.
++// It also pins the arguments of the batten passes the dobby spawns.
+ 
+ package beamcli
+ 
+@@ -371,3 +372,27 @@ func TestEndedTeardownResults(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestPassArgs pins the batten pass arguments: a resume of a parked run reopens the window and sets the park aside.
++func TestPassArgs(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name                                 string
++		continuePass, noReopen, resumeParked bool
++		want                                 []string
++	}{
++		{"FullPass", false, false, false, []string{"batten", "run", "task"}},
++		{"ContinuePass", true, false, false, []string{"batten", "run", "task", "--continue-pass"}},
++		{"NoReopen", false, true, false, []string{"batten", "run", "task", "--no-reopen"}},
++		{"ResumeOfAParkedRunReopens", false, false, true, []string{"batten", "run", "task", "--resume-parked"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := passArgs("task", tt.continuePass, tt.noReopen, tt.resumeParked); !slices.Equal(got, tt.want) {
++				t.Errorf("passArgs(task, %v, %v, %v) = %q; want %q", tt.continuePass, tt.noReopen, tt.resumeParked, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index c390bc8bf..949abb177 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -110,8 +110,35 @@
+ // The slot rule:
+ //
+ //   - A run whose RunView carries NoSlot takes no slot under `beam.max_runs`.
+-//     NoSlot marks a pawl run whose landing hold does not stand, while it only waits on its members.
++//     NoSlot marks a pawl run whose landing hold does not stand, while it only waits on its members,
++//     and a parked run with a dependency pending.
+ //   - A run whose RunView carries EntryEnded takes no slot either, whatever batten's state says.
++//   - A parked run with no dependency pending takes a slot only while a resume of it is in flight
++//     or its batten or child driver lock is held.
++//
++// The parked runs:
++//
++//   - A parked run is one runfsm judges Parked from its committed park mark.
++//     Its verdict waits, so the pass planning gives it no pass at a start, a lift or a probe tick,
++//     and the dobby's start after a hub start, a beam start or a hibernate wake leaves its session and window closed.
++//     The run notices and the stall chase skip it, so it is never reported as a dead driver,
++//     but for the resume cap's notice below.
++//     Its pair stays local and is no leftover.
++//   - While Pending lists a dependency of its entry, the dobby ends its processes, its reed session and with it its window,
++//     once per park, through Deps.CloseParked, which reads the committed park mark itself.
++//     It closes none with a pass in flight, a held batten or child driver lock or a cancel under way,
++//     and a failed close is retried.
++//   - Once nothing is pending, the dobby resumes it before the start step starts any task.
++//     The resume counts under the same beam.max_runs.
++//     It skips a run whose resume is in flight or whose batten or child driver lock is held,
++//     one whose verdict waits on anything but the park, one a cancel is under way for, and one a pause or hold covers.
++//     Each resume spawns the run's pass through Deps.ResumePass and takes a slot before the next is weighed,
++//     so a parked run that finds no free slot is first in line for the next one.
++//     A spawn that fails takes no slot and is a failing pass of the run.
++//   - RunState.Park counts the spawned resumes, and the count resets once the run reads unparked or a dependency pending.
++//     After Deps.ParkResumeCap resumes with the mark still committed the dobby resumes it no more,
++//     and posts one dead-driver notice naming the cap.
++//     Its way forward is `lym loom goto --to <row>` to the run's own row in the task worktree, then `lym loom resume`.
+ //
+ // The leftover pairs:
+ //
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index fdc9e196c..bdc146b71 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -110,6 +110,17 @@ type Deps struct {
+ 	// It runs in its own process group with the prime's anchor as its working directory, and the spawn is logged at Info.
+ 	// The pass registers itself in `internal/runproc`, so dobby registers nothing; the channel delivers the exit once.
+ 	SpawnPass func(slug string, continuePass, noReopen bool) (<-chan PassExit, error)
++	// ResumePass starts the resume pass of the parked run slug.
++	// That is a full pass that reopens the run's window, with the hidden flag that sets the park aside.
++	// It runs and delivers its exit as SpawnPass does.
++	// A nil ResumePass resumes no parked run.
++	ResumePass func(slug string) (<-chan PassExit, error)
++	// ParkResumeCap caps the resumes of a parked run whose park mark stays committed.
++	// At the cap the dobby leaves the run to the orch.
++	ParkResumeCap int
++	// CloseParked ends the processes, the reed session and with it the terminal window of the parked run slug.
++	// It acts only on a run whose committed park mark it reads; a nil CloseParked closes nothing.
++	CloseParked func(ctx context.Context, slug string) error
+ 	// TearDownLeftovers starts the teardown of the leftover pairs, each by the kind that decides how it goes.
+ 	// The channel delivers once, mapping each slug to nil when its pair was removed and to the reason otherwise.
+ 	// A nil TearDownLeftovers tears nothing down.
+@@ -422,6 +433,10 @@ type daemon struct {
+ 	landed []string
+ 	// doneRunClears guards each failing clear of a done run by its slug.
+ 	doneRunClears logger.EpisodeSet
++	// parkCloses guards each failing close of a parked run by its slug.
++	parkCloses logger.EpisodeSet
++	// parkCapNotices guards each failing post or record of a parked run's resume-cap notice by its slug.
++	parkCapNotices logger.EpisodeSet
+ 
+ 	// tickCtx is the context of the tick in flight, for the seams a pass exit reaches.
+ 	tickCtx context.Context
+@@ -769,6 +784,12 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 		d.runWatch(ctx, now)
+ 		d.gateHolds(ctx, now)
+ 		d.settleFronts(ctx)
++		if err := d.settleParkedRuns(ctx, now); err != nil {
++			return err
++		}
++		if err := d.resumeParkedRuns(ctx, now); err != nil {
++			return err
++		}
+ 		if err := d.startReady(ctx, now); err != nil {
+ 			return err
+ 		}
+diff --git a/internal/dobbyengine/parked.go b/internal/dobbyengine/parked.go
+new file mode 100644
+index 000000000..51cf332a0
+--- /dev/null
++++ b/internal/dobbyengine/parked.go
+@@ -0,0 +1,193 @@
++// parked.go handles the runs the dobby drives that are parked at a dependency wait row.
++// It closes a parked run's processes, session and window while a dependency is pending,
++// and it resumes the run, ahead of any new start, once none is.
++
++package dobbyengine
++
++import (
++	"context"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/runfsm"
++)
++
++// ParkState is the dobby's memory of one parked run, kept in the run's entry of the state record.
++// A run that no longer reads parked drops it.
++type ParkState struct {
++	// Closed reports whether the run's processes, session and window were ended in its current park.
++	Closed bool `json:"closed,omitempty"`
++	// Resumes counts the resume passes spawned since the run last read unparked or with a dependency pending.
++	Resumes int `json:"resumes,omitempty"`
++	// CapNoticed reports whether the notice of Resumes reaching the cap went out.
++	CapNoticed bool `json:"cap_noticed,omitempty"`
++}
++
++// parked reports whether run is judged parked: its committed plan-ahead record holds a park mark.
++func parked(run RunView) bool {
++	return run.Run == runfsm.Parked
++}
++
++// resuming reports whether a run is between a resume and the committed clear of its park mark:
++// a pass this dobby spawned is in flight, or the run's batten or child driver lock is held.
++func resuming(run RunView, inFlight bool) bool {
++	return inFlight || run.DriverLockHeld || run.ChildDriverLockHeld
++}
++
++// awaitingResume reports whether run is parked with no dependency pending and nothing resuming it.
++// Such a run takes no slot under beam.max_runs until a resume gives it one.
++func awaitingResume(run RunView, inFlight bool) bool {
++	return parked(run) && !run.DependencyPending && !resuming(run, inFlight)
++}
++
++// settleParkedRuns keeps the park memory of each listed run and closes the parked runs that wait on a dependency.
++// A run that no longer reads parked drops its memory, so its next park is closed and counted afresh.
++// A parked run with a dependency pending has its resume count reset.
++// Its processes, session and window are also ended once per park through Deps.CloseParked.
++// None is closed while a pass of it is in flight, its batten or child driver lock is held or a cancel is under way.
++// A failed close is logged once per episode and tried again on the next tick.
++// A nil CloseParked closes nothing.
++func (d *daemon) settleParkedRuns(ctx context.Context, now time.Time) error {
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		return err
++	}
++	for _, run := range d.runs {
++		park := current.Runs[run.Slug].Park
++		next := park
++		switch {
++		case !parked(run):
++			next = ParkState{}
++		case run.DependencyPending:
++			next.Resumes, next.CapNoticed = 0, false
++			_, inFlight := d.flights[run.Slug]
++			if !park.Closed && d.deps.CloseParked != nil && !resuming(run, inFlight) && !run.CancelMarker {
++				next.Closed = d.closeParked(ctx, now, run.Slug)
++			}
++		}
++		if next.Resumes == 0 {
++			// No cap notice is owed, so a later failure to post one is a new episode.
++			d.parkCapNotices.Recover(run.Slug, "dobbyengine: the parked run's resume-cap notice is no longer owed", "slug", run.Slug)
++		}
++		if next == park {
++			continue
++		}
++		if err := d.updatePark(run.Slug, func(p *ParkState) { *p = next }); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// closeParked ends the processes, session and window of the parked run slug through Deps.CloseParked.
++// It reports whether the close succeeded.
++func (d *daemon) closeParked(ctx context.Context, now time.Time, slug string) bool {
++	if err := d.deps.CloseParked(ctx, slug); err != nil {
++		d.parkCloses.Fail(slug, "dobbyengine: a parked run's session could not be closed; the next tick tries again", "slug", slug, "error", err)
++		return false
++	}
++	d.parkCloses.Recover(slug, "dobbyengine: a parked run's session closes again", "slug", slug)
++	d.logLine(now, "close parked "+slug)
++	return true
++}
++
++// resumeParkedRuns resumes each listed parked run that nothing holds, before the start step starts any task.
++// A resume needs no pending dependency over the run's current depends_on and nothing resuming the run already.
++// It also needs a verdict that waits on the park alone, no cancel under way and no pause or hold covering the run.
++// Each resume spawns the run's pass through Deps.ResumePass.
++// A spawned pass counts toward the resume cap and takes a slot under beam.max_runs before the next run is weighed.
++// So with more runs ready than free slots, only as many as are free resume, and the rest stay first in line.
++// A spawn that fails neither counts nor takes a slot, and is a failing pass of the run.
++// A run resumed Deps.ParkResumeCap times with its park mark still committed is resumed no more.
++// One dead-driver notice then names the cap and the way forward.
++// A nil ResumePass resumes nothing, and so does a step while the catch-up from origin is owed.
++func (d *daemon) resumeParkedRuns(ctx context.Context, now time.Time) error {
++	if d.catchUpOwed || d.deps.ResumePass == nil {
++		return nil
++	}
++	cfg, err := d.deps.LoadConfig()
++	if err != nil {
++		return fmt.Errorf("load beam.yaml: %w", err)
++	}
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		return err
++	}
++	running := d.runsInFlight(current)
++	for _, run := range d.runs {
++		_, inFlight := d.flights[run.Slug]
++		rs := current.Runs[run.Slug]
++		if !awaitingResume(run, inFlight) || run.CancelMarker || run.Verdict.Reason != runfsm.ReasonParked || rs.OwnedElsewhere {
++			continue
++		}
++		covered, err := d.deps.PauseCovers(run.Slug)
++		if err != nil {
++			return fmt.Errorf("read the pause record: %w", err)
++		}
++		if covered {
++			continue
++		}
++		if rs.Park.Resumes >= d.deps.ParkResumeCap {
++			if !rs.Park.CapNoticed {
++				d.noticeParkResumeCap(ctx, run, rs.Park.Resumes)
++			}
++			continue
++		}
++		if running >= cfg.MaxRuns {
++			break
++		}
++		exit, err := d.deps.ResumePass(run.Slug)
++		if err != nil {
++			d.passExited(run.Slug, true, 1, err.Error(), now)
++			continue
++		}
++		running++
++		d.busy = true
++		d.logLine(now, "resume parked "+run.Slug)
++		d.flights[run.Slug] = flight{exit: exit, full: true}
++		if err := d.updatePark(run.Slug, func(p *ParkState) { p.Resumes, p.Closed = p.Resumes+1, false }); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// noticeParkResumeCap posts the dead-driver notice of a run still parked after the given number of resumes.
++// It goes through the run notices' Post seam, else through Deps.Notice, and is recorded once it went out.
++func (d *daemon) noticeParkResumeCap(ctx context.Context, run RunView, resumes int) {
++	row := run.Verdict.ParkedAt
++	line := fmt.Sprintf("%s %s: parked at %s; driver dead: resumed %d times, the cap of %d, with the park mark still committed; "+
++		"way forward: run `lym loom goto --to %s` in the task worktree, which clears the park mark and leaves the run paused, then `lym loom resume`",
++		runNoticePrefix, run.Slug, row, resumes, d.deps.ParkResumeCap, row)
++	var err error
++	switch {
++	case d.deps.RunNotices.Post != nil:
++		err = d.deps.RunNotices.Post(ctx, run.Slug, line)
++	case d.deps.Notice != nil:
++		err = d.deps.Notice(ctx, line)
++	default:
++		return
++	}
++	if err != nil {
++		d.parkCapNotices.Fail(run.Slug, "dobbyengine: the parked run's resume-cap notice did not go out; the next tick tries again", "slug", run.Slug, "error", err)
++		return
++	}
++	if err := d.updatePark(run.Slug, func(p *ParkState) { p.CapNoticed = true }); err != nil {
++		d.parkCapNotices.Fail(run.Slug, "dobbyengine: the parked run's noticed resume cap could not be recorded; the next tick posts it again", "slug", run.Slug, "error", err)
++		return
++	}
++	d.parkCapNotices.Recover(run.Slug, "dobbyengine: the parked run's resume-cap notice went out and is recorded", "slug", run.Slug)
++}
++
++// updatePark applies mutate to the park memory of slug's run entry in the state record.
++func (d *daemon) updatePark(slug string, mutate func(*ParkState)) error {
++	return UpdateState(d.geom.StatePath, func(s *State) error {
++		if s.Runs == nil {
++			s.Runs = map[string]RunState{}
++		}
++		rs := s.Runs[slug]
++		mutate(&rs.Park)
++		s.Runs[slug] = rs
++		return nil
++	})
++}
+diff --git a/internal/dobbyengine/parked_test.go b/internal/dobbyengine/parked_test.go
+new file mode 100644
+index 000000000..3c5386d60
+--- /dev/null
++++ b/internal/dobbyengine/parked_test.go
+@@ -0,0 +1,313 @@
++// parked_test.go pins the dobby's handling of a parked run:
++// its slot, its close while a dependency is pending, its resume ahead of new starts and the resume cap.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// parkRow is the row the parked runs of these tests wait at.
++const parkRow = "Dependency-Await"
++
++// parkedRun is a run judged parked at parkRow, whose verdict waits on the park alone.
++// pending says whether a dependency of its entry is pending, which the run listing also marks as NoSlot.
++func parkedRun(slug string, pending bool) RunView {
++	return RunView{
++		Slug: slug, State: runStateRunning, Run: runfsm.Parked, Producer: producerRunShed,
++		Verdict:           runfsm.Verdict{Answer: runfsm.AnswerWait, Reason: runfsm.ReasonParked, State: runfsm.Parked, ParkedAt: parkRow},
++		DependencyPending: pending, NoSlot: pending,
++	}
++}
++
++// parkFake records the parked-run seams the harness's daemon calls.
++type parkFake struct {
++	// resumed holds the slug of each resume pass spawned, in order; hold keeps those passes in flight.
++	resumed []string
++	hold    bool
++	open    map[string]chan PassExit
++	// closed holds the slug of each close, in order; closeErrs answers the closes in turn.
++	closed    []string
++	closeErrs []error
++	// posted holds each run notice posted, a failed post included; postErrs answers the posts in turn.
++	posted   []string
++	postErrs []error
++	// childReads holds each slug the run notices read.
++	childReads []string
++}
++
++// withParkSeams wires the parked-run seams of h's daemon to a fresh parkFake under a resume cap of 3.
++func withParkSeams(h *passHarness) *parkFake {
++	fake := &parkFake{open: map[string]chan PassExit{}}
++	h.d.deps.ParkResumeCap = 3
++	h.d.deps.ResumePass = func(slug string) (<-chan PassExit, error) {
++		fake.resumed = append(fake.resumed, slug)
++		exit := make(chan PassExit, 1)
++		if fake.hold {
++			fake.open[slug] = exit
++			return exit, nil
++		}
++		exit <- PassExit{}
++		return exit, nil
++	}
++	h.d.deps.CloseParked = func(_ context.Context, slug string) error {
++		fake.closed = append(fake.closed, slug)
++		if len(fake.closeErrs) == 0 {
++			return nil
++		}
++		err := fake.closeErrs[0]
++		fake.closeErrs = fake.closeErrs[1:]
++		return err
++	}
++	h.d.deps.RunNotices.Post = func(_ context.Context, _, line string) error {
++		fake.posted = append(fake.posted, line)
++		return failNext(&fake.postErrs)
++	}
++	h.d.deps.RunNotices.ReadChild = func(slug string) (ChildReading, bool, error) {
++		fake.childReads = append(fake.childReads, slug)
++		return ChildReading{}, false, nil
++	}
++	return fake
++}
++
++func TestParkedRuns(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("a parked run with a dependency pending takes no slot, gets no pass or notice and is closed once", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, parkedRun("p", true))
++		park := withParkSeams(h)
++		h.fake.maxRuns = 1
++		h.fake.tasks = []TaskView{readyTask("a")}
++		// The released task's first pass stays in flight, so the second tick does not start it again.
++		h.fake.hold = true
++		h.d.owesAll = true
++
++		h.tick(true)
++		h.tick(true)
++
++		if got := h.fake.spawnsOf("p"); len(got) != 0 {
++			t.Errorf("passes of the parked run = %+v; want none", got)
++		}
++		if got := h.fake.spawnsOf("a"); len(got) != 1 {
++			t.Errorf("first passes of the released task = %d; want 1, since the parked run takes no slot", len(got))
++		}
++		if !slices.Equal(park.closed, []string{"p"}) || len(park.resumed) != 0 {
++			t.Errorf("closes %q, resumes %q; want the one close and no resume", park.closed, park.resumed)
++		}
++		if slices.Contains(park.childReads, "p") || len(park.posted) != 0 {
++			t.Errorf("run notice reads %q, posts %q; want the parked run read for no notice", park.childReads, park.posted)
++		}
++		if got := h.stateOf("p").Park; got != (ParkState{Closed: true}) {
++			t.Errorf("park memory = %+v; want the close recorded", got)
++		}
++	})
++
++	t.Run("a parked run read unparked before its mark's commit is driven and never closed", func(t *testing.T) {
++		t.Parallel()
++		run := runningRun("p")
++		run.DependencyPending = true
++		h := newPassHarness(t, run)
++		park := withParkSeams(h)
++
++		h.tick(true)
++
++		if len(h.fake.spawnsOf("p")) != 1 || len(park.closed) != 0 || len(park.resumed) != 0 {
++			t.Errorf("passes %+v, closes %q, resumes %q; want the run driven and no close or resume", h.fake.spawned, park.closed, park.resumed)
++		}
++	})
++
++	t.Run("no close goes while a driver lock of the run is held, and a failed close is tried again", func(t *testing.T) {
++		t.Parallel()
++		locked := parkedRun("p", true)
++		locked.DriverLockHeld = true
++		h := newPassHarness(t, locked)
++		park := withParkSeams(h)
++		park.closeErrs = []error{errors.New("tmux refused")}
++
++		h.tick(true)
++		if len(park.closed) != 0 {
++			t.Fatalf("closes with the driver lock held = %q; want none", park.closed)
++		}
++		h.fake.runs[0].DriverLockHeld, h.fake.runs[0].ChildDriverLockHeld = false, true
++		h.tick(true)
++		if len(park.closed) != 0 {
++			t.Fatalf("closes with the child driver lock held = %q; want none", park.closed)
++		}
++		h.fake.runs[0].ChildDriverLockHeld = false
++		h.tick(true)
++		h.tick(true)
++		h.tick(true)
++		if !slices.Equal(park.closed, []string{"p", "p"}) || !h.stateOf("p").Park.Closed {
++			t.Errorf("closes = %q, park memory %+v; want the failed close and its retry, then none", park.closed, h.stateOf("p").Park)
++		}
++	})
++
++	t.Run("no close goes while a resume pass of the run is in flight or a cancel is under way", func(t *testing.T) {
++		t.Parallel()
++		cancelling := parkedRun("c", true)
++		cancelling.CancelMarker = true
++		h := newPassHarness(t, parkedRun("p", false), cancelling)
++		park := withParkSeams(h)
++		park.hold = true
++
++		h.tick(true)
++		h.fake.runs[0] = parkedRun("p", true)
++		h.tick(true)
++
++		if !slices.Equal(park.resumed, []string{"p"}) || len(park.closed) != 0 {
++			t.Errorf("resumes %q, closes %q; want the one resume and no close", park.resumed, park.closed)
++		}
++	})
++
++	t.Run("a run read unparked again drops its park memory", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, parkedRun("p", true))
++		withParkSeams(h)
++		h.tick(true)
++
++		h.fake.runs[0] = runningRun("p")
++		h.tick(true)
++
++		if got := h.stateOf("p").Park; got != (ParkState{}) {
++			t.Errorf("park memory = %+v; want none", got)
++		}
++	})
++
++	t.Run("a resume pass that fails to spawn is a failing pass and does not count toward the cap", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, parkedRun("p", false))
++		withParkSeams(h)
++		h.d.deps.ResumePass = func(string) (<-chan PassExit, error) { return nil, errors.New("spawn refused") }
++
++		h.tick(true)
++
++		if got := h.stateOf("p"); got.FailingPassCount != 1 || got.Park != (ParkState{}) {
++			t.Errorf("failing passes %d, park memory %+v; want one failing pass and no resume counted", got.FailingPassCount, got.Park)
++		}
++	})
++
++	t.Run("a parked run with nothing pending resumes before a released task starts", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, parkedRun("p", false))
++		park := withParkSeams(h)
++		park.hold = true
++		h.fake.maxRuns = 1
++		h.fake.tasks = []TaskView{readyTask("a")}
++
++		h.tick(true)
++
++		if !slices.Equal(park.resumed, []string{"p"}) || len(h.fake.spawnsOf("a")) != 0 || len(park.closed) != 0 {
++			t.Errorf("resumes %q, first passes of the task %d, closes %q; want the resume alone", park.resumed, len(h.fake.spawnsOf("a")), park.closed)
++		}
++	})
++
++	t.Run("a parked run is not resumed while anything but the park holds it or the catch-up is owed", func(t *testing.T) {
++		t.Parallel()
++		heldElsewhere := parkedRun("held", false)
++		heldElsewhere.Verdict.Reason = runfsm.ReasonHeld
++		cancelling := parkedRun("cancelling", false)
++		cancelling.CancelMarker = true
++		h := newPassHarness(t, parkedRun("pending", true), parkedRun("paused", false), heldElsewhere, cancelling, parkedRun("away", false))
++		park := withParkSeams(h)
++		h.fake.covers["paused"] = true
++		if err := UpdateState(h.d.geom.StatePath, func(s *State) error {
++			s.Runs = map[string]RunState{"away": {OwnedElsewhere: true}}
++			return nil
++		}); err != nil {
++			t.Fatalf("UpdateState() = %v; want nil", err)
++		}
++
++		h.tick(true)
++		// A pass exit earlier in a tick can leave the catch-up owed by the time the resume step runs.
++		h.d.catchUpOwed = true
++		h.d.runs = []RunView{parkedRun("free", false)}
++		if err := h.d.resumeParkedRuns(context.Background(), h.clock.now()); err != nil {
++			t.Fatalf("resumeParkedRuns() = %v; want nil", err)
++		}
++
++		if len(park.resumed) != 0 {
++			t.Errorf("resumes = %q; want none", park.resumed)
++		}
++	})
++
++	t.Run("a tick between a resume and the clear of the mark ends nothing, counts the run and resumes it once", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, parkedRun("p", false))
++		park := withParkSeams(h)
++		park.hold = true
++		h.fake.maxRuns = 1
++		h.fake.tasks = []TaskView{readyTask("a")}
++
++		h.tick(true)
++		h.tick(true)
++		park.open["p"] <- PassExit{}
++		h.fake.runs[0].ChildDriverLockHeld = true
++		h.tick(true)
++
++		if !slices.Equal(park.resumed, []string{"p"}) || len(park.closed) != 0 || len(h.fake.spawnsOf("a")) != 0 {
++			t.Errorf("resumes %q, closes %q, first passes of the task %d; want the one resume, no close and the slot kept",
++				park.resumed, park.closed, len(h.fake.spawnsOf("a")))
++		}
++	})
++
++	t.Run("with more parked runs ready than free slots only as many as are free resume", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, parkedRun("a", false), parkedRun("b", false), parkedRun("c", false))
++		park := withParkSeams(h)
++		park.hold = true
++		h.fake.maxRuns = 2
++
++		h.tick(true)
++
++		if !slices.Equal(park.resumed, []string{"a", "b"}) {
++			t.Errorf("resumes = %q; want the first two", park.resumed)
++		}
++	})
++
++	t.Run("after the cap's resumes with the mark committed it resumes no more and notices until one post goes out", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, parkedRun("p", false))
++		park := withParkSeams(h)
++		park.postErrs = []error{errors.New("creel down")}
++
++		for range 4 {
++			h.tick(true)
++		}
++		if h.stateOf("p").Park.CapNoticed {
++			t.Fatalf("park memory after the failed post = %+v; want the notice still owed", h.stateOf("p").Park)
++		}
++		for range 3 {
++			h.tick(true)
++		}
++
++		const notice = "[dobby notice] p: parked at Dependency-Await; driver dead: resumed 3 times, the cap of 3, with the park mark still committed; " +
++			"way forward: run `lym loom goto --to Dependency-Await` in the task worktree, which clears the park mark and leaves the run paused, then `lym loom resume`"
++		if len(park.resumed) != 3 || !slices.Equal(park.posted, []string{notice, notice}) || !h.stateOf("p").Park.CapNoticed {
++			t.Errorf("resumes %q, posts %q, park memory %+v; want three resumes, the failed post and its retry of %q, then none",
++				park.resumed, park.posted, h.stateOf("p").Park, notice)
++		}
++	})
++
++	t.Run("a pending dependency resets the resume count", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, parkedRun("p", false))
++		park := withParkSeams(h)
++		h.tick(true)
++		h.tick(true)
++
++		h.fake.runs[0] = parkedRun("p", true)
++		h.tick(true)
++
++		if got := h.stateOf("p").Park; got.Resumes != 0 || len(park.resumed) != 2 {
++			t.Errorf("park memory %+v after %d resumes; want the count reset", got, len(park.resumed))
++		}
++	})
++}
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 4ed5b19aa..4cc6973ba 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -57,6 +57,11 @@ type RunView struct {
+ 	Verdict runfsm.Verdict
+ 	// DriverLockHeld reports whether the run's driver lock is held, which a pass in flight does.
+ 	DriverLockHeld bool
++	// ChildDriverLockHeld reports whether the driver lock of the run's child in its task worktree is held.
++	// It is read for a parked run only.
++	ChildDriverLockHeld bool
++	// DependencyPending reports whether the board lists a pending dependency in the run entry's current depends_on.
++	DependencyPending bool
+ 	// Waiting reports that a live driver of the run, the child's or batten's own, is waiting out a network failure.
+ 	// WaitDied reports that such a driver died while it waited, so the run is stopped.
+ 	Waiting  bool
+@@ -82,7 +87,8 @@ type RunView struct {
+ 	// It carries pauserecord.BoltHoldCaller, and the dobby lifts it itself when it has no hold reason.
+ 	// One carrying a hold reason becomes a hold that only `lym tender resume <slug>` lifts.
+ 	Held bool
+-	// NoSlot reports whether the run takes no slot under beam.max_runs: a pawl run whose landing hold does not stand.
++	// NoSlot reports whether the run takes no slot under beam.max_runs:
++	// a pawl run whose landing hold does not stand, or a parked run whose entry has a dependency pending.
+ 	NoSlot bool
+ 	// EntryEnded reports whether the run's board entry is done or gone from the board, whatever batten's state says.
+ 	// Such a run takes no slot under beam.max_runs.
+diff --git a/internal/dobbyengine/runnotice.go b/internal/dobbyengine/runnotice.go
+index 9f385caec..1b7e6439d 100644
+--- a/internal/dobbyengine/runnotice.go
++++ b/internal/dobbyengine/runnotice.go
+@@ -176,8 +176,9 @@ type activityStamp struct {
+ 	usageLimited bool
+ }
+ 
+-// runNotices runs the run notices of every listed run in the running state with no cancel under way.
++// runNotices runs the run notices of every listed run in the running state with no cancel under way that is not parked.
+ // A cancel under way is an unfinished cancel intent, or a cancel lock another process holds.
++// A parked run has no driver at work by design, so it is never noticed as a dead driver here.
+ // It runs on a probe tick only.
+ // A failure is logged once per episode and never fails the tick.
+ func (d *daemon) runNotices(ctx context.Context, now time.Time) {
+@@ -192,7 +193,7 @@ func (d *daemon) runNotices(ctx context.Context, now time.Time) {
+ 	d.noticeFailures.Recover("state", "dobbyengine: the state record reads again for the run notices")
+ 	listed := map[string]bool{}
+ 	for _, run := range d.runs {
+-		if run.State != runStateRunning || run.CancelMarker {
++		if run.State != runStateRunning || run.CancelMarker || parked(run) {
+ 			continue
+ 		}
+ 		listed[run.Slug] = true
+diff --git a/internal/dobbyengine/severe.go b/internal/dobbyengine/severe.go
+index ddb30a106..c77381a2c 100644
+--- a/internal/dobbyengine/severe.go
++++ b/internal/dobbyengine/severe.go
+@@ -179,7 +179,8 @@ func (d *daemon) severeHalts(ctx context.Context, now time.Time) {
+ 	for _, run := range d.runs {
+ 		recorded := current.Runs[run.Slug].Severe
+ 		next := recorded
+-		driven := run.State == runStateRunning && !run.CancelMarker
++		// A parked run has no driver at work by design, so its dead driver is no stall.
++		driven := run.State == runStateRunning && !run.CancelMarker && !parked(run)
+ 		level, err := seams.Level(run.Slug)
+ 		if err != nil {
+ 			d.severeFailures.Fail(run.Slug+"|level", "dobbyengine: the run's autonomy level is unreadable; no severe post or chase", "slug", run.Slug, "error", err)
+diff --git a/internal/dobbyengine/severe_test.go b/internal/dobbyengine/severe_test.go
+index 9b3c15371..8b0cb993a 100644
+--- a/internal/dobbyengine/severe_test.go
++++ b/internal/dobbyengine/severe_test.go
+@@ -398,6 +398,16 @@ func TestSevereHalts_StallChase(t *testing.T) {
+ 				h.probeAfter(30 * time.Minute)
+ 			},
+ 		},
++		{
++			name: "AParkedRunIsNeverChased",
++			setup: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.fake.runs = []RunView{parkedRun("task", true)}
++			},
++			act: func(h *passHarness, _ *noticeFake, _ *severeFake) {
++				h.probeAfter(11 * time.Minute)
++				h.probeAfter(time.Hour)
++			},
++		},
+ 		{
+ 			name:  "APausedRunIsNeverChased",
+ 			setup: func(_ *passHarness, f *noticeFake, _ *severeFake) { f.pause.Covered = true },
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index cdae91c50..76b9073c0 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -93,6 +93,7 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ // It leaves out runs recorded as owned elsewhere.
+ // It leaves out pawl runs without their landing hold.
+ // It leaves out runs whose board entry is done or gone.
++// It leaves out parked runs with a dependency pending, and parked runs that await their resume.
+ // It adds first passes that have not yet left a status file.
+ // A task whose backoff has not run out waits, unless its entry changed since the refusal.
+ // While the cgroup task limit leaves fewer than beam.task_headroom tasks free, the step starts no task.
+@@ -350,7 +351,10 @@ func (d *daemon) runsInFlight(current State) int {
+ 	for _, run := range d.runs {
+ 		listed[run.Slug] = true
+ 	}
+-	count := slotsTaken(d.runs, current)
++	count := slotsTaken(d.runs, current, func(slug string) bool {
++		_, inFlight := d.flights[slug]
++		return inFlight
++	})
+ 	for slug, f := range d.flights {
+ 		if f.first && !listed[slug] {
+ 			count++
+@@ -359,14 +363,15 @@ func (d *daemon) runsInFlight(current State) int {
+ 	return count
+ }
+ 
+-// slotsTaken counts the runs that take a slot under beam.max_runs:
+-// a run takes one unless the record marks it owned elsewhere, it is a pawl run without its landing hold,
+-// or its board entry is done or gone.
++// slotsTaken counts the runs that take a slot under beam.max_runs.
++// A run takes none when the record marks it owned elsewhere or its RunView carries NoSlot.
++// Nor does one whose board entry is done or gone, or one that is parked and awaits its resume.
+ // A run whose entry ended has nothing left to start, so batten stopping it short of its teardown holds no slot.
+-func slotsTaken(runs []RunView, record State) int {
++// inFlight reports whether a pass the dobby spawned for a slug is in flight.
++func slotsTaken(runs []RunView, record State, inFlight func(slug string) bool) int {
+ 	count := 0
+ 	for _, run := range runs {
+-		if !record.Runs[run.Slug].OwnedElsewhere && !run.NoSlot && !run.EntryEnded {
++		if !record.Runs[run.Slug].OwnedElsewhere && !run.NoSlot && !run.EntryEnded && !awaitingResume(run, inFlight(run.Slug)) {
+ 			count++
+ 		}
+ 	}
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 385d577a4..21e2f65f2 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -108,6 +108,8 @@ type RunState struct {
+ 	// Severe is what the dobby posted to Slack and chased about the run under autonomy.
+ 	// It also records when a pause last covered and left the run.
+ 	Severe SevereState `json:"severe,omitzero"`
++	// Park is the memory of the run's park: its close and its resumes, zero while the run is not parked.
++	Park ParkState `json:"park,omitzero"`
+ }
+ 
+ // StartState is dobby's record of one task it tries to start.
+diff --git a/internal/dobbyengine/view.go b/internal/dobbyengine/view.go
+index 93c7fd064..510ced45d 100644
+--- a/internal/dobbyengine/view.go
++++ b/internal/dobbyengine/view.go
+@@ -137,7 +137,8 @@ func BuildView(in ViewInput) View {
+ 		}
+ 	}
+ 
+-	taken := slotsTaken(slotRuns, in.Record)
++	// The driver locks the run views carry stand in for the dobby's own passes in flight, which no reader outside it sees.
++	taken := slotsTaken(slotRuns, in.Record, func(string) bool { return false })
+ 	slots := in.Config.MaxRuns - taken
+ 	hubSlots := 0
+ 	if in.Hub != nil {
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index 67f9da80b..5657cdfff 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -35,3 +35,4 @@ A term settled that this list lacks is added here, in lym's repository at `inter
+ - **pair**: a task's code worktree together with its records worktree.
+ - **pusher**: the background process that brings one worktree's run commits to origin in order.
+ - **move note**: what a cancelled run learned, written for the fresh run that replaces it. Never: hand-back, handoff.
++- **parked run**: a run held at a dependency wait row until its dependencies land, holding no run place, session or window; a halted run whose live driver waits for the resume line has a parked driver and is not a parked run. Never: sleeping run, suspended run, parked run for a halted run.
+diff --git a/internal/loomcli/integration_parkedreeddown_test.go b/internal/loomcli/integration_parkedreeddown_test.go
+new file mode 100644
+index 000000000..9c71b943d
+--- /dev/null
++++ b/internal/loomcli/integration_parkedreeddown_test.go
+@@ -0,0 +1,90 @@
++// integration_parkedreeddown_test.go pins the reed down that closes a parked run's session, against a real tmux server.
++// The down a dobby takes meets a run whose batten state reads running, under the dobby's own live record.
++// It lets that run through only once its park mark is committed.
++
++package loomcli
++
++import (
++	"context"
++	"errors"
++	"os/exec"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/reedcli"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++// TestIntegrationParkedReedDown_ClosesTheSessionOnlyOnceTheMarkIsCommitted brings up the parked run's reed session.
++// The run's batten state reads running and a live dobby record stands under its parent.
++// With the park mark written but not committed, the down refuses the run as running and the session stays.
++// Once the mark is committed, the same down ends the session.
++func TestIntegrationParkedReedDown_ClosesTheSessionOnlyOnceTheMarkIsCommitted(t *testing.T) {
++	tiergate.Require(t, 2)
++	t.Parallel()
++	tmuxPath := tmuxBinaryPath(t)
++	a := newAwaitHub(t)
++	hubforge.SeedConfig(t, a.h, map[string]string{"reed": reedengine.ConfigTemplate()})
++
++	cfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(a.location), "reed")
++	if err != nil {
++		t.Fatalf("reedengine.LoadConfig() error = %v", err)
++	}
++	geom, err := hubgeom.ReedGeometry(a.location)
++	if err != nil {
++		t.Fatalf("hubgeom.ReedGeometry() error = %v", err)
++	}
++	tmuxkit.KillOnCleanup(t, tmuxPath, geom.SocketKey)
++	eng := reedengine.New(cfg, geom, shuttleengines.EnvScrub())
++	if _, err := eng.Up(); err != nil {
++		t.Fatalf("reed Up() error = %v", err)
++	}
++	t.Cleanup(func() { _, _ = eng.Down() })
++	sessionLive := func() bool {
++		return exec.Command(tmuxPath, "-L", geom.SocketKey, "has-session", "-t", "="+eng.SessionName()).Run() == nil
++	}
++
++	a.seedRunningBattenRun()
++	// This process stands in for the dobby, which is the caller of the down and is spared by it.
++	if err := runproc.Register(fabriclayout.RunProcDir(a.h.Path), runproc.HubOwner, runproc.SelfRecord(runproc.RoleDobby)); err != nil {
++		t.Fatalf("register the dobby: %v", err)
++	}
++
++	a.seedRecord(loomshed.AheadVerdictWait)
++	err = loomshed.UpdatePlanAhead(loomengine.PlanAheadRecordPath(a.location), loomengine.PlanAheadRecordLockPath(a.location),
++		func(record loomshed.PlanAheadRecord, _ bool) (loomshed.PlanAheadRecord, error) {
++			record.Parked = loomshed.NameAheadAwait
++			return record, nil
++		})
++	if err != nil {
++		t.Fatalf("write the park mark: %v", err)
++	}
++
++	if _, err := reedcli.DownWorktree(context.Background(), a.location); !errors.Is(err, pairteardown.ErrRunRunning) {
++		t.Fatalf("DownWorktree() with the mark uncommitted error = %v; want one wrapping ErrRunRunning", err)
++	}
++	if !sessionLive() {
++		t.Fatalf("the session is gone after the refused down; want it live")
++	}
++
++	rel := loomengine.PlanAheadRecordRel()
++	if _, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), a.location, []string{rel}, "test: park the run", fabricengine.EnvSyncOptions()); err != nil {
++		t.Fatalf("commit the park mark: %v", err)
++	}
++	if _, err := reedcli.DownWorktree(context.Background(), a.location); err != nil {
++		t.Fatalf("DownWorktree() with the mark committed error = %v; want none", err)
++	}
++	if sessionLive() {
++		t.Errorf("the session is live after the down of the parked run; want it ended")
++	}
++}
+diff --git a/internal/loomcli/integration_parkedresume_test.go b/internal/loomcli/integration_parkedresume_test.go
+new file mode 100644
+index 000000000..3ca909161
+--- /dev/null
++++ b/internal/loomcli/integration_parkedresume_test.go
+@@ -0,0 +1,108 @@
++// integration_parkedresume_test.go pins the resume pass of a parked run, against a real tmux server.
++// The built lym runs `batten run --resume-parked` in the prime, which spawns the child's own start in the pair.
++// That start brings up the reed session the parked run no longer has.
++
++package loomcli
++
++import (
++	"os"
++	"os/exec"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/websterengine"
++)
++
++// TestIntegrationParkedResume_ReopensTheSession runs the resume pass over a run parked at Ahead-Await with no session.
++// The dependency stays pending, so the resumed driver parks again without starting an agent.
++// The pass must leave the pair's reed session live.
++func TestIntegrationParkedResume_ReopensTheSession(t *testing.T) {
++	tiergate.Require(t, 2)
++	t.Parallel()
++	tmuxPath := tmuxBinaryPath(t)
++	exe := lymbin.Build(t)
++	a := newAwaitHub(t)
++	hubforge.SeedConfig(t, a.h, map[string]string{
++		"claude":  claudeConfigWithBinary(providerlessBinary),
++		"loom":    fastDeadlineLoomConfig(),
++		"reed":    reedengine.ConfigTemplate(),
++		"shuttle": providerlessShuttleConfig(),
++		"webster": websterengine.ConfigTemplate(),
++	})
++	worktree := a.h.PairCodeWorktree(hubforge.TemplatePairSlug)
++	registerBootstrapTeardown(t, a.location, worktree)
++
++	recorded, found, err := fabricengine.ReadOrigin(a.location)
++	if err != nil || !found {
++		t.Fatalf("ReadOrigin() = found %v, error %v; want the pair's origin record", found, err)
++	}
++	childSeed := shedrun.Seed{Recipe: shedrun.RecipeJacquard, Driver: shedrun.DriverGo, Params: map[string]string{"parent": recorded.ParentBranch}}
++	if err := shedrun.WriteSeed(a.location, shedrun.SelfRunID, childSeed); err != nil {
++		t.Fatalf("WriteSeed() error = %v", err)
++	}
++	a.parkAtAheadAwait()
++
++	prime := a.prime()
++	slug := hubforge.TemplatePairSlug
++	a.seedRunningBattenRun()
++	geometry, err := hubgeom.DobbyGeometry(prime, prime.WorktreeName)
++	if err != nil {
++		t.Fatalf("hubgeom.DobbyGeometry() error = %v", err)
++	}
++	if err := dobbyengine.UpdateState(geometry.StatePath, func(dobby *dobbyengine.State) error {
++		dobby.Runs = map[string]dobbyengine.RunState{slug: {}}
++		return nil
++	}); err != nil {
++		t.Fatalf("dobbyengine.UpdateState() error = %v", err)
++	}
++	// The held lock reads as a live dobby, so the pass starts none that could close the session again.
++	a.holdLock(geometry.LockPath)
++
++	engine := probeReedEngine(t, a.location)
++	reedGeometry, err := hubgeom.ReedGeometry(a.location)
++	if err != nil {
++		t.Fatalf("hubgeom.ReedGeometry() error = %v", err)
++	}
++	sessionLive := func() bool {
++		return exec.Command(tmuxPath, "-L", reedGeometry.SocketKey, "has-session", "-t", "="+engine.SessionName()).Run() == nil
++	}
++	if sessionLive() {
++		t.Fatalf("the session is live before the resume pass; want none")
++	}
++
++	output, code, err := lymbin.RunWithEnv(exe, filepath.Join(prime.WorktreePath(), prime.AnchorRel), skipWalkPush, 2*time.Minute,
++		"batten", "run", slug, "--"+shedrun.ResumeParkedFlag)
++	if err != nil || code != 0 {
++		t.Fatalf("batten run --resume-parked = exit %d, error %v; output: %s", code, err, output)
++	}
++
++	if !sessionLive() {
++		t.Errorf("the session is not live after the resume pass; want it reopened; output: %s", output)
++	}
++}
++
++// seedRunningBattenRun writes batten's seed and a status running at Run-Shed for the pair's run, in the prime.
++func (a *awaitHub) seedRunningBattenRun() {
++	a.t.Helper()
++	prime := a.prime()
++	for path, content := range map[string]string{
++		shedrun.SeedFile(prime, hubforge.TemplatePairSlug):   `{"recipe":"batten","driver":"go"}`,
++		shedrun.StatusFile(prime, hubforge.TemplatePairSlug): `{"state":"running","current_producer":"Run-Shed"}`,
++	} {
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			a.t.Fatalf("create %s: %v", filepath.Dir(path), err)
++		}
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			a.t.Fatalf("write %s: %v", path, err)
++		}
++	}
++}
+diff --git a/internal/pairteardown/doc.go b/internal/pairteardown/doc.go
+index c6f6e5d29..ec974d808 100644
+--- a/internal/pairteardown/doc.go
++++ b/internal/pairteardown/doc.go
+@@ -225,7 +225,13 @@
+ //
+ // EndBeforeSessionDown serves `lym reed down`, which ends a session with no teardown.
+ // It reads only local state and makes no network call.
+-// A run with a live pause entry, a done board entry, a Finalize Done with no live batten, or not running passes.
++// A run passes when it is not running or has a live pause entry or a done board entry.
++// So does a run with a Finalize Done and no live batten.
++// A run judged parked from its committed park mark is not held by a dobby between passes:
++// It passes when all of these hold.
++// No batten process is registered.
++// No Go-driver lock is held and the loop lock is free.
++// No driver strand without a park marker is live.
+ // It then ends the slug's registered processes, sparing the dobby, the orch and teardown children.
+ // The dobby is spared because a beam's dobby serves its member runs.
+ // A running, unpaused run is refused with an error wrapping ErrRunRunning and nothing ended.
+diff --git a/internal/pairteardown/parkmark.go b/internal/pairteardown/parkmark.go
+index 6b17e57ca..ea451ae19 100644
+--- a/internal/pairteardown/parkmark.go
++++ b/internal/pairteardown/parkmark.go
+@@ -1,20 +1,54 @@
+ // parkmark.go reads and clears a run's park mark, which its plan-ahead record holds.
++// It also judges from the mark whether the run of a present pair is parked.
+ // The mark is the row a run waiting on a pending dependency parked at.
+ 
+ package pairteardown
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fsx"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
++// judgedParked reports whether slug's run is judged parked from the park mark committed in its present task worktree.
++// The run's other records are read only when the committed record holds a mark,
++// so a failure of those reads never reaches a run that holds none.
++// A worktree with no records checkout holds no mark,
++// and a record that does not decode reads as holding none, with a warning.
++func (t *Teardown) judgedParked(slug string) (bool, error) {
++	task, err := t.taskLocation(slug)
++	if err != nil {
++		return false, err
++	}
++	if _, err := os.Stat(fabricengine.RecordsWorktree(task)); os.IsNotExist(err) {
++		return false, nil
++	}
++	mark, err := CommittedParkMark(task)
++	if errors.Is(err, state.ErrDecode) {
++		logger.Warn("pairteardown: the plan-ahead record does not decode, so the run is read with no park mark", "slug", slug, "error", err)
++		return false, nil
++	}
++	if err != nil || mark == "" {
++		return false, err
++	}
++	records, inputs, err := ReadRun(t.prime, slug)
++	if err != nil {
++		return false, err
++	}
++	reading, _ := runfsm.Judge(records, inputs, runfsm.Aside{})
++	return reading.State == runfsm.Parked, nil
++}
++
+ // CommittedParkMark reads the park mark of the committed plan-ahead record.
+ // It reads at HEAD of the task worktree's records checkout.
+ // It returns the row the run parked at, empty when the run is not parked or HEAD holds no record.
+diff --git a/internal/pairteardown/sessiondown_test.go b/internal/pairteardown/sessiondown_test.go
+index 1fd61870a..d50d7d999 100644
+--- a/internal/pairteardown/sessiondown_test.go
++++ b/internal/pairteardown/sessiondown_test.go
+@@ -58,21 +58,56 @@ func TestEndBeforeSessionDown(t *testing.T) {
+ 		{
+ 			name:      "FinalizeDoneWithNoLiveBattenWaitsThenEnds",
+ 			f:         fakeSubstrates{childLanded: true, endedProcs: ended},
+-			wantCalls: "readClaim,landed,awaitOrPass,endOwned",
++			wantCalls: "readClaim,landed,parked,awaitOrPass,endOwned",
+ 			wantAwait: awaitCall{retry: "`lym reed down`"},
+ 			wantEnded: ended,
+ 		},
+ 		{
+ 			name:      "NotRunningWaitsThenEnds",
+ 			f:         fakeSubstrates{quiets: []quietState{{quiet: true}}, endedProcs: ended},
+-			wantCalls: "readClaim,landed,quiet,awaitOrPass,endOwned",
++			wantCalls: "readClaim,landed,parked,quiet,awaitOrPass,endOwned",
+ 			wantAwait: awaitCall{retry: "`lym reed down`"},
+ 			wantEnded: ended,
+ 		},
++		{
++			name:      "ParkedRunWithAnUnparkedDriverStrandRefuses",
++			f:         fakeSubstrates{parked: true, quiets: []quietState{{driver: "tst:slug:driver"}}},
++			wantCalls: "readClaim,landed,parked,quiet",
++			wantErr:   true,
++			wantErrIs: ErrRunRunning,
++		},
++		{
++			name:      "ParkedRunReadAliveOnlyBetweenPassesWaitsThenEnds",
++			f:         fakeSubstrates{parked: true, battenAlive: true, quiets: []quietState{{quiet: true}}, endedProcs: ended},
++			wantCalls: "readClaim,landed,parked,quiet,awaitOrPass,endOwned",
++			wantAwait: awaitCall{retry: "`lym reed down`"},
++			wantEnded: ended,
++		},
++		{
++			name:      "ParkedRunWithARegisteredBattenRefuses",
++			f:         fakeSubstrates{parked: true, owned: []runproc.Record{{PID: 7, Role: runproc.RoleBatten}}},
++			wantCalls: "readClaim,landed,parked",
++			wantErr:   true,
++			wantErrIs: ErrRunRunning,
++		},
++		{
++			name:      "ParkedRunWithAHeldDriverLockRefuses",
++			f:         fakeSubstrates{parked: true, quiets: []quietState{{goDriver: true}}},
++			wantCalls: "readClaim,landed,parked,quiet",
++			wantErr:   true,
++			wantErrIs: ErrRunRunning,
++		},
++		{
++			name:      "ParkedRunWithALiveLoopRefuses",
++			f:         fakeSubstrates{parked: true, quiets: []quietState{{loop: true}}},
++			wantCalls: "readClaim,landed,parked,quiet",
++			wantErr:   true,
++			wantErrIs: ErrRunRunning,
++		},
+ 		{
+ 			name:         "FinalizeDoneWithALiveBattenRefuses",
+ 			f:            fakeSubstrates{childLanded: true, battenAlive: true},
+-			wantCalls:    "readClaim,landed",
++			wantCalls:    "readClaim,landed,parked",
+ 			wantErr:      true,
+ 			wantErrIs:    ErrRunRunning,
+ 			wantContains: []string{"lym tender pause slug", "lym reed down"},
+@@ -80,7 +115,7 @@ func TestEndBeforeSessionDown(t *testing.T) {
+ 		{
+ 			name:         "LiveDriverStrandRefuses",
+ 			f:            fakeSubstrates{quiets: []quietState{{driver: "tst:slug:driver"}}},
+-			wantCalls:    "readClaim,landed,quiet",
++			wantCalls:    "readClaim,landed,parked,quiet",
+ 			wantErr:      true,
+ 			wantErrIs:    ErrRunRunning,
+ 			wantContains: []string{"lym tender pause slug"},
+@@ -88,14 +123,14 @@ func TestEndBeforeSessionDown(t *testing.T) {
+ 		{
+ 			name:      "LiveLoopRefuses",
+ 			f:         fakeSubstrates{quiets: []quietState{{loop: true}}},
+-			wantCalls: "readClaim,landed,quiet",
++			wantCalls: "readClaim,landed,parked,quiet",
+ 			wantErr:   true,
+ 			wantErrIs: ErrRunRunning,
+ 		},
+ 		{
+ 			name:      "HeldDriverLockRefuses",
+ 			f:         fakeSubstrates{quiets: []quietState{{goDriver: true}}},
+-			wantCalls: "readClaim,landed,quiet",
++			wantCalls: "readClaim,landed,parked,quiet",
+ 			wantErr:   true,
+ 			wantErrIs: ErrRunRunning,
+ 		},
+diff --git a/internal/pairteardown/skip.go b/internal/pairteardown/skip.go
+index ebdca0f87..78b35d6e4 100644
+--- a/internal/pairteardown/skip.go
++++ b/internal/pairteardown/skip.go
+@@ -66,7 +66,9 @@ var ErrRunRunning = errors.New("the run is running and unpaused")
+ // the slug's board entry reads done;
+ // the status history holds a Finalize Done with no registered batten alive;
+ // or the run is not running:
+-// no Go-driver lock is held, the loop lock is free, no live driver strand exists, and no registered batten is alive.
++// no Go-driver lock is held, the loop lock is free, no live unparked driver strand exists,
++// and no registered batten is alive.
++// For a run judged parked from its committed park mark, only a registered batten process counts as a batten alive.
+ // It then waits for the run lock and ends the registered processes;
+ // a holder that a pause or a network-gate wait leaves behind passes the wait.
+ // A run that is running and unpaused is refused with an error that wraps ErrRunRunning, and nothing is ended.
+@@ -105,7 +107,10 @@ func (t *Teardown) EndBeforeSessionDown(ctx context.Context, slug string) ([]run
+ // settledForSessionDown reports whether the run has nothing left to do without a pause.
+ // It is settled when its board entry reads done;
+ // when it finished a Finalize with no registered batten alive;
+-// or when it is not running.
++// or when it is not running, a parked run included.
++// A parked run's batten state still reads running between the passes of a live dobby.
++// For a parked run, only a registered batten process therefore counts as a batten alive.
++// A driver strand that wrote its park marker is not live work; one without the marker is.
+ func (t *Teardown) settledForSessionDown(slug string) (bool, error) {
+ 	status, found, err := t.readClaim(slug)
+ 	if err != nil {
+@@ -118,15 +123,26 @@ func (t *Teardown) settledForSessionDown(slug string) (bool, error) {
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	alive, err := t.battenAlive(slug)
++	parked, err := t.parked(slug)
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	if alive {
+-		return false, nil
+-	}
+-	if landed {
+-		return true, nil
++	if parked {
++		records, err := t.ownedProcesses(slug)
++		if err != nil || hasRole(records, runproc.RoleBatten) {
++			return false, err
++		}
++	} else {
++		alive, err := t.battenAlive(slug)
++		if err != nil {
++			return false, err
++		}
++		if alive {
++			return false, nil
++		}
++		if landed {
++			return true, nil
++		}
+ 	}
+ 	state, err := t.quiet(slug)
+ 	if err != nil {
+diff --git a/internal/pairteardown/teardown.go b/internal/pairteardown/teardown.go
+index bae5b20e5..0e58510f5 100644
+--- a/internal/pairteardown/teardown.go
++++ b/internal/pairteardown/teardown.go
+@@ -173,6 +173,8 @@ type Teardown struct {
+ 
+ 	// landed reports whether the present task worktree's run finished a Finalize.
+ 	landed func(slug string) (bool, error)
++	// parked reports whether the slug's run is judged parked from its committed park mark.
++	parked func(slug string) (bool, error)
+ 	// battenRun reports whether batten seeded a run for the slug on the prime, and that run's state.
+ 	battenRun func(slug string) (seeded bool, state string, err error)
+ 	// readClaim reads the status of the slug's board entry; found is false when the board holds no such entry.
+@@ -251,6 +253,7 @@ func New(prime *lymcwd.Location) (*Teardown, error) {
+ 		return LandingStands(prime.HubPath, slug, pair)
+ 	}
+ 	t.landed = t.childLanded
++	t.parked = t.judgedParked
+ 	t.battenRun = t.battenRunState
+ 	t.readClaim = t.readBoardClaim
+ 	t.writeClaim = t.writeBoardClaim
+diff --git a/internal/pairteardown/teardown_test.go b/internal/pairteardown/teardown_test.go
+index a72ddb3f7..d949e27ff 100644
+--- a/internal/pairteardown/teardown_test.go
++++ b/internal/pairteardown/teardown_test.go
+@@ -81,6 +81,8 @@ type fakeSubstrates struct {
+ 	driverLockHeld bool
+ 	// battenAlive is whether a registered batten process reads alive.
+ 	battenAlive bool
++	// parked is whether the run reads parked from its committed park mark.
++	parked bool
+ 	// driverPID is the pid of the registered driver, when driverFound.
+ 	driverPID   int
+ 	driverFound bool
+@@ -157,8 +159,12 @@ func (f *fakeSubstrates) teardown() *Teardown {
+ 			return f.strands, nil
+ 		},
+ 		battenAlive: func(string) (bool, error) { return f.battenAlive, nil },
+-		driverPID:   func(string) (int, bool) { return f.driverPID, f.driverFound },
+-		paused:      func(string) (bool, bool, error) { return f.paused, f.hubEntry, f.pausedErr },
++		parked: func(string) (bool, error) {
++			f.calls = append(f.calls, "parked")
++			return f.parked, nil
++		},
++		driverPID: func(string) (int, bool) { return f.driverPID, f.driverFound },
++		paused:    func(string) (bool, bool, error) { return f.paused, f.hubEntry, f.pausedErr },
+ 		awaitOrPass: func(_ context.Context, _ string, paused, hubEntry bool, retry string) error {
+ 			f.calls = append(f.calls, "awaitOrPass")
+ 			f.awaitSeen = awaitCall{paused: paused, hubEntry: hubEntry, retry: retry}
+diff --git a/internal/reedcli/doc.go b/internal/reedcli/doc.go
+index c0a1c4c00..f52e7f3aa 100644
+--- a/internal/reedcli/doc.go
++++ b/internal/reedcli/doc.go
+@@ -11,7 +11,8 @@
+ //
+ // In a task pair, `down` first calls `pairteardown.Teardown.EndBeforeSessionDown`, then kills the session.
+ // The pre-step reads local state only and never waits at the network gate.
+-// A run that is running and unpaused is refused.
++// A run that is running and unpaused is refused, unless it is parked and nothing works on it.
++// Parked is read from the committed park mark.
+ // The way forward is `lym tender pause <slug>`, then `lym reed down` again.
+ // The session stays live in each refusal.
+ // The envelope carries `ended_processes`, the `{pid, role}` of each process ended.
+diff --git a/internal/reedcli/up.go b/internal/reedcli/up.go
+index ef147de38..d53633f84 100644
+--- a/internal/reedcli/up.go
++++ b/internal/reedcli/up.go
+@@ -188,10 +188,13 @@ In a task pair, down first ends the pair's registered processes, its loom
+ driver, step loop and batten among them, and lists each {pid, role} in
+ ended_processes. It reads local state only and makes no network call. It does
+ so when a pause covers the pair, when its board entry reads done, when it
+-finished its Finalize and batten is no longer running, or when the run is not
+-running. A run that is running and not paused is refused with the way forward
+-"lym tender pause <slug>", then "lym reed down" again, and its session is left
+-alone. The prime is no pair and is brought down as before.
++finished its Finalize and batten is no longer running, when the run is not
++running, or when it is parked at a dependency wait row. Parked is read from the
++committed park mark, and then no batten process, Go driver, step loop or
++unparked loom driver of the pair may be live. A run that is running and not
++paused is refused with the way forward "lym tender pause <slug>", then "lym
++reed down" again, and its session is left alone. The prime is no pair and is
++brought down as before.
+ 
+ When this worktree's state was recorded against a DIFFERENT session that is
+ still running on the hub's server — after the worktree directory was renamed,
+diff --git a/internal/shedverbs/loop.go b/internal/shedverbs/loop.go
+index e0c906393..b1333dd6c 100644
+--- a/internal/shedverbs/loop.go
++++ b/internal/shedverbs/loop.go
+@@ -72,6 +72,9 @@ type LoopSpec struct {
+ 	ReadStatus func(statusPath, statusLockPath string) (shedengine.Status, bool, error)
+ 	// Executable is the program a child runs, and the program the loop's keeper and the loop process itself are.
+ 	Executable string
++	// ChildFlags are the step flags every child of the loop carries.
++	// The keeper and the loop process carry them too, so each arms from the same flags.
++	ChildFlags []string
+ 	// Now is the loop's clock; nil selects time.Now.
+ 	Now func() time.Time
+ 	// IdleTimeout is the window after which a child showing no activity is killed; zero disarms the watchdog.
+diff --git a/internal/shedverbs/loop_test.go b/internal/shedverbs/loop_test.go
+index 8d80a45c8..68bc00a66 100644
+--- a/internal/shedverbs/loop_test.go
++++ b/internal/shedverbs/loop_test.go
+@@ -1219,11 +1219,13 @@ func TestLoop_RefusalsBeforeAnyStep(t *testing.T) {
+ }
+ 
+ // TestLoop_ArbiterAttemptConsumedByTheWaiter pins the one path no refusal covers: a ConsumeAttempt returning nil runs once with the flag's value before the loop is spawned or any child started, and neither the loop nor its children carry the attempt.
++// The loop and its children do carry the armed child flags.
+ func TestLoop_ArbiterAttemptConsumedByTheWaiter(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	w := newWaitWorld(t, halting(shedengine.StateAwaiting, "", 1))
+ 	w.setStatus("A", shedengine.StateBlocked, 0)
+ 	w.spec.Caller = "orch"
++	w.spec.Loop.ChildFlags = []string{"--full"}
+ 	var consumed []string
+ 	var spawnedBeforeHook, childrenBeforeHook int
+ 	w.spec.Hooks.ConsumeAttempt = func(_ context.Context, attempt string) error {
+@@ -1256,6 +1258,9 @@ func TestLoop_ArbiterAttemptConsumedByTheWaiter(t *testing.T) {
+ 		if slices.ContainsFunc(argv, func(arg string) bool { return strings.Contains(arg, ArbiterAttemptFlag) }) {
+ 			t.Errorf("argv %v carries the arbiter attempt; want it dropped", argv)
+ 		}
++		if !slices.Contains(argv, "--full") {
++			t.Errorf("argv %v lacks the armed child flag --full", argv)
++		}
+ 	}
+ 
+ 	t.Run("UndecodableStatusStillSpawnsTheLoop", func(t *testing.T) {
+diff --git a/internal/shedverbs/step.go b/internal/shedverbs/step.go
+index faf055f39..cfd160a3b 100644
+--- a/internal/shedverbs/step.go
++++ b/internal/shedverbs/step.go
+@@ -304,7 +304,7 @@ func RunUntilStop(ctx context.Context, spec *Spec, argv []string, attempt, by st
+ 	if err := shedengine.RecordResumer(spec.StatusPath, spec.StatusLockPath, by); err != nil {
+ 		logger.Warn("shed: caller label not recorded", "error", err.Error())
+ 	}
+-	return runUntilStop(ctx, spec, argv, out)
++	return runUntilStop(ctx, spec, append(slices.Clone(argv), spec.Loop.ChildFlags...), out)
+ }
+ 
+ // DetachedLoopID returns the loop id that cmd's hidden flags carry in the loop's keeper or in the loop process itself.
+@@ -353,6 +353,7 @@ func stepCmd(texts VerbTexts, spec *Spec) *cobra.Command {
+ 						clihelp.SetExit(ctx, output.Err(cmd.OutOrStdout(), "shedverbs: --"+LoopKeeperFlag+" and --"+LoopDetachedFlag+" take the loop id its waiter minted; way forward: run the step with --"+UntilStopFlag+" alone"))
+ 						return nil
+ 					}
++					argv = append(argv, spec.Loop.ChildFlags...)
+ 					if keeper, _ := cmd.Flags().GetString(LoopKeeperFlag); keeper != "" {
+ 						loopArgv := append(slices.Clone(argv), "--"+UntilStopFlag, "--"+LoopDetachedFlag+"="+loopID)
+ 						clihelp.SetExit(ctx, keepLoop(spec, loopID, loopArgv, cmd.OutOrStdout()))
+diff --git a/internal/testkit/lymbin/lymbin.go b/internal/testkit/lymbin/lymbin.go
+index c6bc83fe5..6f64d428a 100644
+--- a/internal/testkit/lymbin/lymbin.go
++++ b/internal/testkit/lymbin/lymbin.go
+@@ -19,6 +19,7 @@ import (
+ 	"path/filepath"
+ 	"runtime"
+ 	"sync"
++	"syscall"
+ 	"testing"
+ 	"time"
+ 
+@@ -262,7 +263,12 @@ func InstallFarm(tb testing.TB, bin string) string {
+ 		tb.Fatal(err)
+ 	}
+ 	installed := filepath.Join(tb.TempDir(), filepath.Base(bin))
+-	if err := os.WriteFile(installed, data, 0o755); err != nil {
++	// No process forks while the file is open for writing:
++	// a child forked then holds the write until it execs, and a start of the installed file fails with "text file busy".
++	syscall.ForkLock.RLock()
++	err = os.WriteFile(installed, data, 0o755)
++	syscall.ForkLock.RUnlock()
++	if err != nil {
+ 		tb.Fatal(err)
+ 	}
+ 	return installed
