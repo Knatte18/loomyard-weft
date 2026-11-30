@@ -629,10 +629,10 @@
     },
     {
       "id": 1889,
-      "handle": "R1",
+      "handle": "T8",
       "slug": "weaver-tuning-bench",
       "title": "Bench the Weaver tuning: start context, re-read tokens and test time per batch",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "research",
         "weaver"
@@ -643,6 +643,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe Weaver tuning change (Sonnet-first ladder, dag batching, slim batch prompts, journal reads, own-package batch gate) landed without its measurements.\nIts decision record asked for three before-and-after figures on one bench run:\nthe start-of-batch context, the re-read tokens, and the test time per batch.\n\n## Parent decision (2026-11-29)\n\nThe orch, as the run's parent, moved these measurements out of `weaver-tuning` into this note:\n`weaver-tuning` lands without them, and its reviewers do not raise them again.\n\n## Idea\n\nOne Weaver bench run of the landed change on the same bench plan as `docs/research/weaver-bench-revised.md`,\ncompared with that document's `sonnet[medium]` Weaver row as the before figures.\nReport the three figures per batch and in total, with the batch count and the dollars, in a results document beside the bench.\n",
+      "status": "draft",
       "created": "2026-11-29T13:04:48Z",
       "revised": "2026-11-29T14:09:30Z"
     },
