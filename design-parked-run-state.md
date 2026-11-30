@@ -1,6 +1,6 @@
 # A parked run: runfsm's Parked state, its reads, the goto admission and the --resume-parked pass
 
-`parked-run-state` · Task · feature, shed, landing, fabric, loom, batten · running · Friction-Reflect
+`parked-run-state` · Task · feature, shed, landing, fabric, loom, batten · done
 
 Decision record: [Sketch](decision-parked-run-state.md)
 
