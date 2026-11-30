@@ -1,6 +1,6 @@
 # Why darn runs take longer week by week
 
-`darn-slowdown-study` · Task · research, darn, gate · starting · Seed-Child
+`darn-slowdown-study` · Task · research, darn, gate · starting · Open-Window
 
 ## Seen (2026-11-30)
 
