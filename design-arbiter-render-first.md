@@ -1,6 +1,6 @@
 # Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over
 
-`arbiter-render-first` · Task · bug, arbiter, shed · running · Code-Bouncer
+`arbiter-render-first` · Task · bug, arbiter, shed · running · Describe
 
 Decision record: [Sketch](decision-arbiter-render-first.md)
 
