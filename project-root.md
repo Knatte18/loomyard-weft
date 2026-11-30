@@ -37,7 +37,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B6 |  | **Orch and arbiter both decide the same review escalation** | [`inscope-refusal-still-records`](design-inscope-refusal-still-records.md) | 3h<br>3h | loom |
 | B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) | 3h<br>3h | config, board |
 | B8 |  | **Parked goto with an undecodable plan-ahead record names a way forward that fails** | [`parked-goto-undecodable-record`](design-parked-goto-undecodable-record.md) | 48m<br>48m | loom |
-| B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 47m<br>47m | config |
+| B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 48m<br>48m | config |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 2m<br>2m | shuttle, pattern |
 
 ## Enhancements (6)
@@ -49,7 +49,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E3 |  | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 1d<br>1d | weaver |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 2d<br>2d | weaver, shed |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 6h<br>4h | webster |
-| E14 |  | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | T28 | 1d<br>48m | gate, fabric, loom |
+| E14 |  | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | T28 | 1d<br>49m | gate, fabric, loom |
 
 ## Features (1)
 
