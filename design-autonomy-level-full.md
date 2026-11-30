@@ -1,6 +1,6 @@
 # The unattended autonomy level is renamed full, and the glossary admits auto and full auto
 
-`autonomy-level-full` · Task · enhancement, dobby, config, orch, heddle · running · Code-Bouncer
+`autonomy-level-full` · Task · enhancement, dobby, config, orch, heddle · halted · Code-Bouncer
 
 ## Seen
 
