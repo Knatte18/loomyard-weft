@@ -1079,24 +1079,6 @@
       "revised": "2026-11-29T14:13:58Z"
     },
     {
-      "id": 1909,
-      "handle": "E2",
-      "slug": "readme-queue-adopt-hold",
-      "title": "Board README drops the queue number of a task an adopt hold holds",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "board"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-11-29, board-readme-views Code-Review round 1, F7)\n\nThe README shows a queue number only on a startable task, but counts only dependencies.\nA released task an adopt hold holds keeps its number, though the dobby treats it as held (`heldByEntry`, `internal/dobbyengine/starts.go`).\nThe parent took the dependency-only reading for that run.\n\n## Idea\n\nTreat a released task with an adopt hold as held in `startPlacesOf`, reading the hold through boardengine's `Owners.HoldOf` over the owners the render already loads in `readmeOwners`,\nso its queue cell shows `held by \u003cmachine\u003e`.\nA pause entry and another machine's ownership stay outside the render.\n",
-      "created": "2026-11-29T14:29:09Z",
-      "revised": "2026-11-29T14:29:09Z"
-    },
-    {
       "id": 1910,
       "handle": "P8",
       "slug": "gate-farm",
@@ -1429,24 +1411,6 @@
       "record_body_sha256": "6fa4a705cb3b4275d31270596a6323087dce9649619833951028845bddd44cf5"
     },
     {
-      "id": 1922,
-      "handle": "B1",
-      "slug": "readme-queue-number-only",
-      "title": "README Queue cell repeats After for a waiting task; it should hold only a start number",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "board"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe README's task tables, from `board-readme-views`, have both an After column and a Queue column.\nFor a task waiting on open dependencies, Queue reads `after T18, T22`, the same entries After already lists (operator, 2026-11-30).\n\n## Operator decision (2026-11-30)\n\nA queue position is a number. The Queue cell holds the task's start number and nothing else.\n\n## Idea\n\n- A released task the dobby would start next gets its number in start order.\n- A task waiting on dependencies, or held, gets an empty Queue cell; After already says what it waits for.\n",
-      "created": "2026-11-30T06:45:55Z",
-      "revised": "2026-11-30T06:45:55Z"
-    },
-    {
       "id": 1923,
       "handle": "B2",
       "slug": "darn-asks-parent-deferred-428132",
@@ -1465,10 +1429,10 @@
     },
     {
       "id": 1924,
-      "handle": "B3",
+      "handle": "T4",
       "slug": "checklist-waiting-on-nothing",
       "title": "Run checklist says waiting on nothing while the run waits on a gate or an agent",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "loom"
@@ -1478,8 +1442,29 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe run checklist's last line often reads \"waiting on nothing\" while the run is busy, so the run looks stuck (operator, 2026-11-30).\nExample: `decision-add-no-push-wait` in Finalize showed \"waiting on nothing\" while `lym loom status` gave\n`waiting: \"Finalize: verify running 30s (lym gate test --wait --gate finalize)\"`.\n\n`checklistWaitLine` in `internal/loomcli/checklist.go` returns `checklistWaitNothing` for a running run whose `waitNote` is empty,\nand for every state but running, awaiting, blocked and failed.\nThe `waitNote` it reads for a running run is not the `waiting` text `lym loom status` prints, though its doc comment says it is.\n\n## Operator decision (2026-11-30)\n\nThe line must never say \"waiting on nothing\" while the run waits on something; it is misleading.\n\n## Idea\n\n- For a running run, show what `lym loom status` shows under `waiting`: the gate and how long it has run, the agent the row waits on, and so on.\n- Say \"waiting on nothing\" only when the run is truly idle; else name the current row and what it does.\n",
+      "status": "draft",
       "created": "2026-11-30T06:47:56Z",
       "revised": "2026-11-30T06:47:56Z"
+    },
+    {
+      "id": 1925,
+      "handle": "T1",
+      "slug": "readme-queue-number-only",
+      "title": "README Queue cell holds only a start number; waiting and adopt-held tasks get none",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "board"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe README's task tables, from `board-readme-views` (`62f846495`), have both an After column and a Queue column.\nFor a task waiting on open dependencies, Queue reads `after T18, T22`, the same entries After already lists (operator, 2026-11-30).\nThe queue number counts only dependencies: a released task an adopt hold holds keeps its number,\nthough the dobby treats it as held (`heldByEntry`, `internal/dobbyengine/starts.go`).\n\n## Operator decision (2026-11-30)\n\nA queue position is a number. The Queue cell holds the task's start number and nothing else.\n\n## Change\n\n- A released task the dobby would start gets its number in start order.\n- A task waiting on dependencies, or held, gets an empty Queue cell; After already says what it waits for.\n- A released task with an adopt hold counts as held in the start-order count (`startOrder`, `internal/boardengine/render.go`),\n  read through boardengine's `Owners.HoldOf` over the owners the render already loads, so it gets no number.\n  A pause entry and another machine's ownership stay outside the render.\n",
+      "status": "draft",
+      "created": "2026-11-29T14:29:09Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
