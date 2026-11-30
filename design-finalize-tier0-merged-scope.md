@@ -1,6 +1,6 @@
 # Finalize runs tier0 only over the packages the merged diff reaches
 
-`finalize-tier0-merged-scope` · Task · enhancement, gate, landing · running · Describe
+`finalize-tier0-merged-scope` · Task · enhancement, gate, landing · running · PR-Review
 
 ## Seen
 
