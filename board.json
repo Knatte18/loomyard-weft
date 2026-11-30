@@ -839,30 +839,6 @@
       "record_body_sha256": "f1d9b09269b5cb9063a2726ad75680a9c4a807f8d4d514bd62a4f12a06361c2c"
     },
     {
-      "id": 1899,
-      "handle": "T30",
-      "slug": "gate-runs-low-cpuweight-scope",
-      "title": "Gate tier runs get a low CPUWeight so the desktop wins the CPU across cgroups",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "process",
-        "reed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-11-29)\n\n`gate-run-hygiene` runs gate tier and build shells at nice 10, and its code review found (F1, accepted as unconverged by the arbiter) that this does not reach the operator's desktop:\na nice value orders processes only inside one cgroup, and the gate tree, Chrome, kwin and `xremap` sit in sibling scopes under a cpu-controlled `app.slice`, where only `cpu.weight` divides the CPU.\nSo the typing lag on Neve under gate load stays.\nThe fixer deferred the fix because a CPU-only scope would move an uncapped tier out of its pane scope's memory cap (`reed.pane_memory_max_mib`).\n\n## Idea\n\nStart each tier and build shell in its own `systemd-run --user --scope` with a low `CPUWeight` (such as 1, or `idle`) and the same `MemoryMax` as the pane scope it leaves, so the memory cap still holds;\nkeep the nice value as the fallback where no scope starter is found.\nAgent sessions and lym daemons keep normal weight.\nCheck by hand under gate load that typing in Chrome no longer lags.\n",
-      "status": "done",
-      "created": "2026-11-29T13:09:54Z",
-      "revised": "2026-11-29T14:10:51Z",
-      "released": "2026-11-29T14:11:06Z",
-      "profile": "solid"
-    },
-    {
       "id": 1907,
       "handle": "E1",
       "slug": "stale-overview-help-leftovers",
@@ -924,9 +900,7 @@
       ],
       "issues": [],
       "recipe": "jacquard",
-      "depends_on": [
-        "gate-runs-low-cpuweight-scope"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: The record, plus D7's frozen-handshake clause, which this part fixes for good: the token proof and a hello naming the server's build id (the SHA-256 of its own lymfarm binary) and protocol version, and the shape of the update frames and of D2's handoff message, frozen so no later build changes them; the provisioning facts of D8 travel after the frozen part. Of D1 it builds every clause: the gaterun move (child, watchdog, memory guard, process cap, tier memory cap lines, stray-file check, prebuilt lym and the run of rendered commands, moved whole by rename from internal/gatecli), the executor seam under the tier attempt with its local form, cmd/lymfarm with CGO_ENABLED=0 and its serve mode, the lym gate farm subtree with pair and listen, and the install step in tools/deploy writing lymfarm before lym (lym itself keeps CGO_ENABLED=1 for quarry). Of D2: pair's refusal while gate.farm.enabled is false, the token file, the kept lymfarm under its SHA-256 in the hub's farm directory, the candidate seam, the pasted PowerShell command with the shortcut and a start script that writes the pairing and execs the installed server, and the server's exclusive lock in the install directory, taken before anything else (a start finding it held exits naming the running server until farm-pair-bootstrap adds the handoff). Of D3: dialling every candidate in turn with name resolution at each dial, the 1 s to 30 s redial backoff, one held connection per caller, run-id multiplexing, the 64 KiB frame cap and the 5 s heartbeat with its 15 s silence; the 8 MiB per-run buffer is farm-tier-run's. D5 whole. Of D6: both keys in the gate module's ConfigSpec, pair writing 0.0.0.0 and a free port, the listener's bind-failure cause naming pair, pair picking a new port when the written one is held, and the farm slot count in the hello. The listener registers in internal/runproc under the hub's owner with a new role, as the Constraints ask; the rest of D4 is farm-tier-run's. Every path the Constraints list is named in internal/lymdirs here. D21: the run files the board note for the Septim trial.\nDelivers: lymfarm built and installed beside lym; lym gate farm listen holding one authenticated, heartbeated connection with a farm that dials it over loopback, closing on a wrong token, a reflected challenge or a bad MAC; lym gate farm pair printing the command and writing gate.farm.listen; gatecli's tier attempt running through internal/gaterun behind the executor seam's local form, with no change in behaviour; PATTERN-cli-cobra naming cmd/lymfarm; the D21 board note.\nExports: internal/farmwire's frames, proofs, session keys and connection mux (the frozen handshake); internal/gaterun's attempt API, which the farm runner calls in farm-tier-run; the executor seam interface in internal/gatecli; the gate.farm.enabled and gate.farm.listen keys; the internal/lymdirs farm paths; the runproc listener role.\n\nThe part changes these packages:\n\n- internal/gaterun (about 700 changed lines)\n- internal/gatecli (about 900 changed lines)\n- internal/gateslot (about 120 changed lines)\n- internal/farmwire (about 1200 changed lines)\n- internal/farmserve (about 700 changed lines)\n- internal/farmlisten (about 700 changed lines)\n- cmd/lymfarm (about 100 changed lines)\n- internal/lymdirs (about 120 changed lines)\n- internal/runproc (about 20 changed lines)\n- tools/deploy (about 80 changed lines)\n",
@@ -1229,28 +1203,6 @@
       "body": "## Status after the landing (`41c7557e0`)\n\nF2's change is on main: the constants `gatedReportedFailureRun` and `gatedReportedFailureAsk` and their assertions are gone, so nothing named below is left to delete.\nThe landed change description says no test covers the new wording.\nNot done: no `No test seam` entry was recorded for the run.\nStill to judge: the `gatedNoGateStep` match in `internal/darnengine/spec_test.go` and `internal/loomcli/wiring_darn_test.go`, which the landing only shortened.\nThe landing's \"To check by hand\" asks whether that remaining match is acceptable.\n\n## As filed\n\nRun darn-asks-parent-for-test-run accepted round 1 at Code-Bouncer past its spent review budget with BLOCKING findings open.\nThe round's fixer deferred them, and the task's scope was closed, so they are filed here for a new task.\n\nOpen BLOCKING ledger entries: spec-test-pins-gated-fragment-prose.\n\nDeferred findings:\n\n- F2: The new constants gatedReportedFailureRun and gatedReportedFailureAsk, and their uses in TestDarnSpec's gate-fixed row, pin the gated fragment's static prose, which PATTERN-test-speed's test economy forbids; gatedNoGateStep already shows Go chose the gated fragment. Deferred because: The two assertions and their constants are deleted and the change description says No test seam, but the parent's No test seam entry is not recorded and was not asked for: this session may message the parent only to flag a ruling.\n",
       "created": "2026-11-30T06:47:09Z",
       "revised": "2026-11-30T07:10:56Z"
-    },
-    {
-      "id": 1924,
-      "handle": "T4",
-      "slug": "checklist-waiting-on-nothing",
-      "title": "Run checklist says waiting on nothing while the run waits on a gate or an agent",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe run checklist's last line often reads \"waiting on nothing\" while the run is busy, so the run looks stuck (operator, 2026-11-30).\nExample: `decision-add-no-push-wait` in Finalize showed \"waiting on nothing\" while `lym loom status` gave\n`waiting: \"Finalize: verify running 30s (lym gate test --wait --gate finalize)\"`.\n\n`checklistWaitLine` in `internal/loomcli/checklist.go` returns `checklistWaitNothing` for a running run whose `waitNote` is empty,\nand for every state but running, awaiting, blocked and failed.\nThe `waitNote` it reads for a running run is not the `waiting` text `lym loom status` prints, though its doc comment says it is.\n\n## Operator decision (2026-11-30)\n\nThe line must never say \"waiting on nothing\" while the run waits on something; it is misleading.\n\n## Idea\n\n- For a running run, show what `lym loom status` shows under `waiting`: the gate and how long it has run, the agent the row waits on, and so on.\n- Say \"waiting on nothing\" only when the run is truly idle; else name the current row and what it does.\n",
-      "status": "done",
-      "created": "2026-11-30T06:47:56Z",
-      "revised": "2026-11-30T06:49:33Z",
-      "released": "2026-11-30T06:49:33Z",
-      "profile": "light"
     },
     {
       "id": 1929,
