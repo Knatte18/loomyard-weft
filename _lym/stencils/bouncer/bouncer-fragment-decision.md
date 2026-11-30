@@ -1,7 +1,7 @@
 <!-- This is the decision detail of the Bouncer's escalation brief for cause `decision`: the questions the review cannot settle itself, the BLOCKING findings the round's review holds, the refusal the recorded answer would meet, and the verbs that record it.
      renderDecisionDetail fills it and passes the result as the brief's cause_detail marker, after the cause list.
      Every marker below is a top-level {{.X}} substitution: decision_findings, blocking_findings, refusal, answer_route and decide_verbs, each Go-filled and non-empty.
-lym-stencil: sha256=e98ec7b9847b7b8cbc0e1b0f64b00ef04f3600ca9a552baff5045c71871fc85a build=51f7afe852861036776839cc3c3bbcec37f35240 time=2026-11-29T12:07:23Z -->
+lym-stencil: sha256=dc29ef31b59582d5b412b9db4864aa6397ef566a2e24eb5d445341c31a8bb319 build=bc7ba275d3c8f69b5057620005dfe5b67e60329f time=2026-11-30T08:55:15Z -->
 
 ### Decision findings
 
@@ -21,7 +21,7 @@ Settle each remaining finding yourself when it is a run-level call, and put it t
 
 When a refusal is named, the round is re-judged before the recorded answer acts while budget is left.
 An `accept` passes the round over every BLOCKING finding listed once a judgment is admitted, except that over a CONTINUE or CIRCLING verdict an open BLOCKING ledger entry of another class holds it: the round then runs another round, or inside the soft-cap window escalates again with cause budget, which no automatic accept passes. An `accept` at or past the hard cap halts the run if the refusal still holds at the budget.
-While the task's `beam.autonomy` is `unattended`, or cannot be read, the accept verb refuses a round that holds an open BLOCKING ledger entry of any class, a red live gate or an input that could not be read.
+While the task's `beam.autonomy` is `full`, or cannot be read, the accept verb refuses a round that holds an open BLOCKING ledger entry of any class, a red live gate or an input that could not be read.
 A `continue` runs another round whose fresh reviewers re-review the artifact, so a listed BLOCKING finding reaches that round's fixer only if they raise it again.
 
 ### Way forward
