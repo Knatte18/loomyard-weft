@@ -1370,6 +1370,24 @@
       "body": "## Seen\n\n`beam.pull_request` accepts `merge-in` as a settable value (`internal/beamsetting/beamsetting.go`, `PullRequestValues()`), beside `review`, `off` and `trail`.\nIt lands without squash.\n\n## Operator decision (2026-11-30)\n\n`merge-in` was never approved and goes as a setting:\n\n- LoomYard never merges without squash, and the operator never asked for it.\n- It cannot be set together with `trail`, so it clashes with the values that are kept.\n\n## Idea\n\nRemove `merge-in` from the values a user can set in any config layer, and refuse it with a message naming the kept values.\nKeep the true merge internal, for the merge task of `lym beam merge-parent` only, where dropping it would make the beam's pull request conflict again.\nA config that holds `merge-in` today is reported by `lym config reconcile`.\n",
       "created": "2026-11-30T10:05:46Z",
       "revised": "2026-11-30T10:05:46Z"
+    },
+    {
+      "id": 1950,
+      "handle": "B1",
+      "slug": "smoke-bootstrap-index-lock-flake",
+      "title": "A loomcli smoke test failed once on a git index.lock left in its rig",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nOn 2026-11-30, a tier 2 gate run in the `githubclient-flaky-test` darn run failed once in `internal/loomcli`:\n`TestSmokeBootstrapLifecycle/malformed_status_proceeds_to_the_success_envelope_and_logs_why` (`smoke_test.go:780`).\nThe rig's records commit failed on `index.lock`: `File exists`.\nThe branch changed only `internal/githubclient/githubclient_test.go`, and the test passed when run alone.\n\n## Idea\n\nFind what else writes the rig's records repository while the subtest commits, such as a background process left from an earlier subtest or a parallel subtest on the same directory.\nMake the test wait for it or give each subtest its own repository.\n",
+      "created": "2026-11-30T10:07:11Z",
+      "revised": "2026-11-30T10:07:11Z"
     }
   ],
   "prime_owner": "neve",
