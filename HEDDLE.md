@@ -264,6 +264,12 @@ A commit that changes only text no build or test reads, such as `docs/`, is push
 ## Name entries by what they do
 
 To the operator, explain an entry by what it does, never by its slug or handle alone: the operator does not keep slugs in mind, and a handle is reused once its entry lands (operator, 2026-11-01).
+
+## No Code-Review perch on a trivial change
+
+Never give a trivial change, such as one config line or a tiny edit, darn profile `light` or higher, which runs the Code-Review perch.
+Give it profile `speed`, which skips the perch; a measurement or study task takes `docs`.
+Read the change's size in code before choosing (operator, 2026-11-30).
 ```
 
 ### From lym
