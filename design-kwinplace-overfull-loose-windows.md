@@ -1,6 +1,6 @@
 # Window placement overfills a desktop, leaves windows untiled and skips a desktop with room
 
-`kwinplace-overfull-loose-windows` · Note · bug, desktop, termwindow
+`kwinplace-overfull-loose-windows` · Task · bug, desktop, termwindow · draft
 
 Depends on: [`kwinplace-shared-desktop-hubs`](design-kwinplace-shared-desktop-hubs.md)
 
