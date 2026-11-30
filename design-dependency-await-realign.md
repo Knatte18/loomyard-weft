@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-dependency-await-realign.md)
 
-Depends on: [`plan-ahead-plan-inputs`](design-plan-ahead-plan-inputs.md), [`parked-run-state`](design-parked-run-state.md)
+Depends on: [`parked-run-state`](design-parked-run-state.md)
 
 Filed from the Sketch `pipelined-chain-planning`.
 

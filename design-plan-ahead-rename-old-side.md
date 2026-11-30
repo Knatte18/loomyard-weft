@@ -2,8 +2,6 @@
 
 `plan-ahead-rename-old-side` · Note · bug, loom
 
-Depends on: [`plan-ahead-plan-inputs`](design-plan-ahead-plan-inputs.md)
-
 ## Seen
 
 Code-Review round 1 of `plan-ahead-plan-inputs` raised F4 (MEDIUM).
