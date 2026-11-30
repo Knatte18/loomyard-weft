@@ -805,7 +805,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen while updating the opening of `docs/overview.md` and the `lym loom --help` text, and left as they are:\n\n- The execution-stack section of `docs/overview.md` says shuttle runs Claude and that another engine is no priority, while Codex is a registered engine.\n- `lym loom run --help` lists the rows that spawn an agent and leaves out `Webster`.\n- `lym --help` calls `lym` the CLI for a task tracker.\n- Comments in `internal/loomcli` and `internal/shedrecipe` still name a `Publish` row.\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-11-29T14:13:58Z",
       "revised": "2026-11-30T08:29:48Z",
       "released": "2026-11-30T08:29:48Z",
