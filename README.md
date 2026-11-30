@@ -177,16 +177,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | `draft` **A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records** | [`farm-tier-run`](design-farm-tier-run.md)<br>[Sketch](decision-farm-tier-run.md) | jacquard · solid | T6 |  | 16h<br>16h | gate, git, reconcile |
 
-## [P0 Root: entries under no project](project-root.md) (16)
+## [P0 Root: entries under no project](project-root.md) (15)
 
 Owner `neve`
 
-### Running (6)
+### Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **README Queue cell holds only a start number; waiting and adopt-held tasks get none** | [`readme-queue-number-only`](design-readme-queue-number-only.md) | darn · light | Friction-Reflect | neve | 17h<br> | board |
-| T4 | **Run checklist says waiting on nothing while the run waits on a gate or an agent** | [`checklist-waiting-on-nothing`](design-checklist-waiting-on-nothing.md) | darn · light | landing · Finalize | neve | 49m<br>47m | loom |
+| T4 | **Run checklist says waiting on nothing while the run waits on a gate or an agent** | [`checklist-waiting-on-nothing`](design-checklist-waiting-on-nothing.md) | darn · light | landing · Finalize | neve | 49m<br>48m | loom |
 | T8 | **Bench the Weaver tuning: start context, re-read tokens and test time per batch** | [`weaver-tuning-bench`](design-weaver-tuning-bench.md) | darn · docs | Darn-Write | neve | 18h<br>17h | weaver |
 | T11 | **KDE desktops: beams keep their desktop across restarts, runs land on the run desktop, and it retiles itself** | [`kde-desktop-placement`](design-kde-desktop-placement.md) | darn · solid | Darn-Write | neve | 35m<br>34m | desktop, termwindow |
 | T21 | **The unattended autonomy level is renamed full, and the glossary admits auto and full auto** | [`autonomy-level-full`](design-autonomy-level-full.md) | darn · light | Darn-Write | neve | 1d<br>17h | dobby, config, orch, heddle |
@@ -196,8 +195,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Profiles carry review bounds for pawl, which has no review round** | [`pawl-profiles-inert`](design-pawl-profiles-inert.md) | darn · light |  | 1 | 33m<br>20m | profiles, pawl, board |
-| T3 | **A hub-wide cap on runs in flight across the prime and every beam** | [`hub-wide-max-runs`](design-hub-wide-max-runs.md) | darn · light |  | 2 | 34m<br>20m | dobby, config |
+| T2 | **Profiles carry review bounds for pawl, which has no review round** | [`pawl-profiles-inert`](design-pawl-profiles-inert.md) | darn · light |  | 1 | 33m<br>21m | profiles, pawl, board |
+| T3 | **A hub-wide cap on runs in flight across the prime and every beam** | [`hub-wide-max-runs`](design-hub-wide-max-runs.md) | darn · light |  | 2 | 34m<br>21m | dobby, config |
 
 ### Research (1)
 
@@ -226,3 +225,9 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Autonomy takes in new GitHub issues and runs them, so findings do not wait for the operator** | [`autonomy-intake-runs`](design-autonomy-intake-runs.md) | 2d<br>18h | board, orch, dobby |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 1d<br>17h | shed, weaver |
+
+### Done (1)
+
+| # | Entry | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- |
+| T1 | **README Queue cell holds only a start number; waiting and adopt-held tasks get none** | [`readme-queue-number-only`](design-readme-queue-number-only.md) | 17h<br> | board |

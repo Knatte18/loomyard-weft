@@ -1,6 +1,6 @@
 # README Queue cell holds only a start number; waiting and adopt-held tasks get none
 
-`readme-queue-number-only` · Task · bug, board · running · Friction-Reflect
+`readme-queue-number-only` · Task · bug, board · done
 
 ## Seen
 
