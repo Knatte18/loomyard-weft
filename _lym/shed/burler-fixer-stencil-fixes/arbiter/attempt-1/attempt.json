@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-30T10:23:06.95906029+01:00",
+  "deadline": "2026-11-30T10:53:06.95906029+01:00",
+  "strand_guid": "1b9cde19af08c4f7ac24608580cade3e",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/burler-fixer-stencil-fixes/_lym/shed/burler-fixer-stencil-fixes/drive-reports/drive-envelope-20261130-102306-7ee2.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/burler-fixer-stencil-fixes/_lym/shed/burler-fixer-stencil-fixes/drive-reports/drive-report-20261130-102306-a715.md",
+  "snapshot": {
+    "head": "6943cba2f2acfb537d810bf13ba8a4c64929db90",
+    "branch": "burler-fixer-stencil-fixes",
+    "dirty": {}
+  }
+}

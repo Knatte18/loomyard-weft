@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  Cause `decision`, round 1, refusal none, no BLOCKING finding, live gate not red, every input read.
+  The one decision finding, F1 (MEDIUM), asks the parent to choose between accepting a gap and a Go change to
+  answerRoute in internal/shedadapters/bouncerdecision.go, plus a jacquard-recipe comment and a test row.
+  The decision record settles that choice: its added entry "No test seam" limits this task to prompt wording in
+  burler-review-format.md and burler-step-fix.md with no Go code change, so the Go change would widen the task's scope
+  and the gap is accepted.
+  The gap is small: the closed-scope brief does not name the bug-entry exception, but `lym loom decision add --help`
+  (internal/loomcli/decision.go) and the parent's own instructions both name it, and the finding still reaches the parent,
+  as the review itself notes ("the summary's routing claim holds in reach").
+  F2, F3 and F4 are not gating; the round-1 fixer report shows them fixed (commits 7195d92cc and 6943cba2f), and the
+  judge's verdict is CONVERGED. So I accepted; a further round would only re-review fixes that are not gating.
+  Follow-up the parent may file as a board note for a new task (not a verb this arbiter may run): have answerRoute's
+  closed-scope text name the "No test seam" / "No bug fixed" bug-entry exception to `lym loom decision add`, correct
+  the scope_closed comment at contracts/recipes/jacquard-recipe.yaml:409-411 to match, and add the test row it needs.
+  No commit was made.
+verbs:
+  - |-
+    lym loom circling accept burler-fixer-stencil-fixes

@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause `decision`, round 1, refusal none, no BLOCKING finding, live gate not red, every input read.\nThe one decision finding, F1 (MEDIUM), asks the parent to choose between accepting a gap and a Go change to\nanswerRoute in internal/shedadapters/bouncerdecision.go, plus a jacquard-recipe comment and a test row.\nThe decision record settles that choice: its added entry \"No test seam\" limits this task to prompt wording in\nburler-review-format.md and burler-step-fix.md with no Go code change, so the Go change would widen the task's scope\nand the gap is accepted.\nThe gap is small: the closed-scope brief does not name the bug-entry exception, but `lym loom decision add --help`\n(internal/loomcli/decision.go) and the parent's own instructions both name it, and the finding still reaches the parent,\nas the review itself notes (\"the summary's routing claim holds in reach\").\nF2, F3 and F4 are not gating; the round-1 fixer report shows them fixed (commits 7195d92cc and 6943cba2f), and the\njudge's verdict is CONVERGED. So I accepted; a further round would only re-review fixes that are not gating.\nFollow-up the parent may file as a board note for a new task (not a verb this arbiter may run): have answerRoute's\nclosed-scope text name the \"No test seam\" / \"No bug fixed\" bug-entry exception to `lym loom decision add`, correct\nthe scope_closed comment at contracts/recipes/jacquard-recipe.yaml:409-411 to match, and add the test row it needs.\nNo commit was made.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept burler-fixer-stencil-fixes"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/burler-fixer-stencil-fixes/_lym/shed/burler-fixer-stencil-fixes/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/burler-fixer-stencil-fixes/_lym/shed/burler-fixer-stencil-fixes/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step burler-fixer-stencil-fixes --until-stop --arbiter-attempt 1"
+}
