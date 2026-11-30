@@ -1,6 +1,6 @@
 # P0 holds the hub value of beam settings, no separate hub default
 
-`p0-is-the-hub-beam-value` · Task · enhancement, config, reconcile, board
+`p0-is-the-hub-beam-value` · Task · enhancement, config, reconcile, board · starting · Worktree-Create
 
 ## Seen
 
