@@ -1,6 +1,6 @@
 # Burler fixer stencil: no forbidden parent message in a fix key, and changed tests shown red on the defect
 
-`burler-fixer-stencil-fixes` · Task · bug, enhancement, burler, stencil · starting · Worktree-Create
+`burler-fixer-stencil-fixes` · Task · bug, enhancement, burler, stencil · starting · Seed-Child
 
 # Part 1: the reviewer fix key asks for a message the fixer may not send
 
