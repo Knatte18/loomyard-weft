@@ -9,7 +9,7 @@ As read on `neve`.
 
 | Beam | Autonomy | PR setting | Window | Max runs | Hub max runs |
 | --- | --- | --- | --- | --- | --- |
-| P0 | **full** | **off** | **next** | **6** | `8` |
+| P0 | **full** | **off** | **next** | **4** | `8` |
 
 Gate slots `2` · Default recipe `darn` · Default profiles: darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid`
 
@@ -36,23 +36,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over** | [`arbiter-render-first`](design-arbiter-render-first.md)<br>[Sketch](decision-arbiter-render-first.md) | darn · light | Code-Burler-Review | neve | 20m<br>20m | arbiter, shed |
 
-### Layer A (1)
-
-| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time** | [`chase-idle-gate-overrun`](design-chase-idle-gate-overrun.md)<br>[Sketch](decision-chase-idle-gate-overrun.md) | darn · light | T3<br>T6<br>T23<br>T24<br>T25 |  | 20m<br>20m | dobby, batten |
-
-### Layer B (1)
-
-| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section** | [`chase-precedence-ladder`](design-chase-precedence-ladder.md)<br>[Sketch](decision-chase-precedence-ladder.md) | darn · solid | T4<br>T24<br>T25 |  | 20m<br>20m | dobby, orch |
-
-### Draft (1)
+### Draft (3)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | `draft` **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light | T2<br>T24<br>T25 |  | 20m<br>20m | dobby, shuttle, batten |
+| T4 | `draft` **The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time** | [`chase-idle-gate-overrun`](design-chase-idle-gate-overrun.md)<br>[Sketch](decision-chase-idle-gate-overrun.md) | darn · light | T3<br>T6<br>T23<br>T24<br>T25 |  | 20m<br>20m | dobby, batten |
+| T5 | `draft` **The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section** | [`chase-precedence-ladder`](design-chase-precedence-ladder.md)<br>[Sketch](decision-chase-precedence-ladder.md) | darn · solid | T4<br>T24<br>T25 |  | 20m<br>20m | dobby, orch |
 
 ### Features (1)
 
@@ -97,11 +87,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 `intake-motifs` · Age 4d · Owner `neve`
 
-### Layer B (1)
+### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Keep each landed run's findings, asks and fixer reports in its archive tag, with an index row and lym report landed** | [`keep-landed-run-records`](design-keep-landed-run-records.md)<br>[Sketch](decision-keep-landed-run-records.md) | jacquard · solid | T28 |  | 4d<br>1d | landing, fabric, report, loom, burler, shed, cwd, git, testkit, pattern |
+| T17 | `draft` **Keep each landed run's findings, asks and fixer reports in its archive tag, with an index row and lym report landed** | [`keep-landed-run-records`](design-keep-landed-run-records.md)<br>[Sketch](decision-keep-landed-run-records.md) | jacquard · solid | T28 |  | 4d<br>1d | landing, fabric, report, loom, burler, shed, cwd, git, testkit, pattern |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
@@ -146,11 +136,11 @@ Owner `neve`
 | T6 | **Cut darn gate time: gate slot count and the Finalize full gate** | [`darn-gate-time-cut`](design-darn-gate-time-cut.md) | darn · solid | Code-Burler-Fix | neve | 4h<br>4h | gate, darn |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 10h<br>8h |  |
 
-### Layer C (1)
+### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Cut the fabric test code that fabric-core-pull-replay grew** | [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md) | darn · light | T27<br>T28<br>T17 |  | 4h<br>3m | fabric, testkit |
+| T8 | **Cut the fabric test code that fabric-core-pull-replay grew** | [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md) | darn · light | T27<br>T28 |  | 4h<br>0m | fabric, testkit |
 
 ### Research (2)
 
