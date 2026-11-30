@@ -8,6 +8,10 @@ Webster's `wide` profile uses the `cost` batchifier, which forms only contiguous
 Weaver's `dag` batchifier (`internal/batcher/dag.go`) takes cards out of plan order when no dependency forbids it,
 and fills a batch with the cards that share the most files and directories with it.
 In the bench of 2026-11-30 (`docs/research/weaver-tuning-bench.md`) that cut nine batches to four.
+That count was made with the `dag` weights of the time.
+`05c5135c2` has since refitted them to the bench run's measured peaks, and under the new weights all four batches are over budget,
+so the batcher would split each (`docs/research/weaver/dag-estimate-calibration-2026-11-30.md`).
+No run with the new weights has been measured.
 
 ## Operator view (2026-11-30)
 
