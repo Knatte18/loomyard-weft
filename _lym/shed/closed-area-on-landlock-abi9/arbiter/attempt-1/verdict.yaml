@@ -1,0 +1,8 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, no refusal named. The one decision finding, F14 (does the Sketch on T2 meet "rewrite the P7 records"), is settled by the board entry: its Idea asks for the P7 records rewritten with P7 kept parked, and a motif run stores its record on its own entry, so this record is that rewrite and the fold into P7 (re-filing the parts, removing area-apparmor-barrier) is the parent's board step after approval. Option b, the run writing other board entries, would widen the task and is not taken. The ruling is recorded as an arbiter decision naming the Open risks bullet and its exact replacement. The round still holds open BLOCKING findings F1 (area start over a live hub) and F2 (window verb path swap) and further MEDIUM design findings, so under autonomy full accept is barred; round 1 is below the hard cap, so the segment continues for the fixer to address them in round 2.
+verbs:
+  - |-
+    lym loom decision add closed-area-on-landlock-abi9 --by arbiter --title "The Sketch on T2 is the rewrite of P7's records" --decision "…" --rationale "…"
+  - |-
+    lym loom circling continue closed-area-on-landlock-abi9
