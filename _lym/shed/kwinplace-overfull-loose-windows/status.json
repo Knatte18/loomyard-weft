@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,54 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/kwinplace-overfull-loose-windows/_lym/reviews/code/round-1-review.md",
+      "at": "2026-11-30T15:57:28Z",
+      "started_at": "2026-11-30T15:49:04Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T15:56:46.581353745Z",
+          "end": "2026-11-30T15:56:46.59523504Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-11-30T15:57:06.660256053Z",
+          "end": "2026-11-30T15:57:06.673511568Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T15:56:46.650275436Z",
+          "end": "2026-11-30T15:56:46.839484273Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-11-30T15:56:47.271850572Z",
+          "end": "2026-11-30T15:57:06.33251207Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-11-30T15:57:06.733671597Z",
+          "end": "2026-11-30T15:57:27.404388749Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-11-30T15:57:27.544943963Z",
+          "end": "2026-11-30T15:57:27.545613224Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
