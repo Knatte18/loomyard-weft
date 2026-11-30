@@ -1,62 +1,63 @@
-# Narrow the landing gate on an unmoved parent; measure the slot count
+# Narrow Finalize's gate on an unmoved parent, and measure gate slots
 
-Darn runs got slower mostly in their test gates (`docs/research/darn-slowdown-study.md`).
-This change cuts one of those gates and measures the setting behind another.
+`docs/research/darn-slowdown-study.md` found that the median landed darn run rose from 29 to 64 minutes,
+mostly through gate time.
+This change addresses two of its causes: Finalize's full test run, and the choice of gate slot count.
 
-## Finalize gates the diff when nothing moved
+## Finalize's gate over the diff
 
-Finalize ran its gate key over the whole tree on every landing.
-That happened even when the writer row's verify gate had already passed the same tree over the change's impact set.
-Now, when Finalize's merge-in under the lock finds the task already holding the parent's tip,
-and the verified-tree record holds a pass of that exact tree by another gate call,
-the landing gate runs its key over the diff from the merge base instead.
-The parent's tip passed the landing gate when it landed, so only the packages the change reaches need running.
-The finalize key reuses only passes of the exact tree, so the earlier verify passes carry,
-and the gate runs only the tiers or packages they did not cover.
-Every other case gates the whole tree as before:
-a merge that brought parent commits, a tree only Finalize's own calls passed, the tree after a fixer's commits,
-a batch of several runs, and a record or HEAD that cannot be read.
+Finalize now runs its gate key's call with a new `lym gate test --diff` flag when all of these hold:
 
-- `lym gate test --diff` runs a `--gate` key of scope `all` over the computed scope.
-  It is refused without `--gate` and beside a key of another scope, each refusal naming its way forward.
-  `gateslot.DiffFlag` and `gateslot.DiffCall` render it.
-- `verifytree.PassesOnTree` names the commands whose pass the verified-tree record holds for a tree.
-- `landingshed`'s verify gate gains `overDiff` and a `treePasses` seam, and Finalize records whether its last merge-in was up to date.
-- The package docs of `gatecli`, `landingshed` and `verifytree` state the new behavior and its bound.
+- its merge-in under the parent lock brought no parent commits;
+- the gate key has scope `all`;
+- the verified-tree record holds another command's pass of the merged tree.
 
-## The gate slot count
+The tests then run over the diff from the merge base with the parent branch, not the whole tree.
+A tree-scoped darn Finalize is an exception: its call already names the touched trees' targets,
+which replace the scope, so `--diff` changes nothing there.
+In every other case the call is unchanged, including when the gate config or the record cannot be read.
+`--diff` is refused without `--gate`, and with a key of another scope.
 
-`docs/research/speed/gate-slot-count-2026-11-30/` reads the hub's gate run records to find the slot count.
-It holds the report and the scripts behind it.
+Design points:
 
-| Slots | Tier1 runs | Mean wait, s | Median wall, s | Median wait and wall, s |
-| --- | --- | --- | --- | --- |
-| 4 | 80 | 12 | 336 | 341 |
-| 2 | 118 | 49 | 165 | 172 |
-| 3 | 142 | 12 | 239 | 242 |
+- Not every recorded pass counts.
+  The key's own call, whole or narrowed, a call with `--` arguments or `--card` ids, and a red-first call are ignored.
+- After a failed narrowed gate, a fixer's commit changes the tree, which no other command has passed,
+  so the next gate runs whole.
+- `TestCrossCompileLinux` is now marked `//lym:guard`, so a narrowed landing still reaches it through the guard step,
+  which runs it when the change touches a file it watches.
 
-Mean slot wait over every tier run was 53 s with 2 slots and 59 s with 3.
-Two tier1 runs side by side complete as many runs per hour as three, and four complete fewer.
-The report names 2 slots, down from the hub's 3, with its limits:
-the periods also differ in `GOMAXPROCS` and machine load, and the 2-slot period is 20 hours.
+Two bounds are accepted:
 
-## Design decisions
+- a narrowed landing can miss a test the import graph cannot reach from the change,
+  such as a test that reads another package's files,
+  unless it is a `//lym:guard` test or sits in a `carry: false` tier
+  (the `internal/landingshed` package doc states this bound without those exceptions);
+- it trusts the parent's tip as it stands, including a tip made by an earlier narrowed landing
+  or by a commit outside Finalize.
 
-- Narrowing needs both an up-to-date merge-in and another call's pass of the same tree.
-  Together they mean the parent did not move since that verify ran, so the diff from the merge base is the change under test.
-- Finalize's own whole and narrowed calls do not count as another call's pass, so a fixer's commits land only behind a whole gate.
-- A failure to read the record or HEAD logs and gates the whole tree, since the narrowing only saves time.
-- The hub's `gate.slots` value is a hub config write, so this change leaves it as it stands; the report names the value to set.
-- The slot count comes from the existing records alone, with no new trial runs.
+No timing of a narrowed landing was measured.
 
-## Tests
+## Gate slot count
 
-- `TestFinalize_GateAndFixer` gains a table: an unmoved parent with another call's pass gates `<call> --diff`.
-  Only the key's own passes, a merge that brought parent commits, and an unreadable record each gate the whole call.
-- `TestGateTest_Scopes` runs `--gate finalize --diff` over a hub and checks the computed scope from the merge base and its guard step.
-  It also checks the refusal beside a key of scope `diff`.
-- `TestGateTest_RefusesBeforeResolvingTheHub` covers `--diff` with no `--gate`.
-- `TestVerify_PerCommandRecord` checks `PassesOnTree` against the record's entries and an old-format record.
+`docs/research/speed/gate-slot-count-2026-11-30/report.md` reads the gate run records and ships its scripts.
+It recommends `gate.slots: 2` for this hub, which stood at 3 when measured.
+A tier1 run of `darn-write` or `finalize` took this long at the median, slot wait included:
+
+| Slots | Median wait and run |
+| --- | --- |
+| 2 | 172 s |
+| 3 | 242 s |
+| 4 | 341 s |
+
+The recommendation has a cost: the mean wait of those runs was 49 s with 2 slots against 12 s with 3.
+The periods compared also differ in `GOMAXPROCS` per tier and in machine load, and no controlled trial was run.
+
+## To check by hand
+
+- Set the hub's `gate.slots` to 2 if you accept the report.
+  This diff does not change the setting.
+- After some landings, check how often Finalize logs that its gate runs over the diff, and what that does to its run time.
 
 ## Merge danger
 
