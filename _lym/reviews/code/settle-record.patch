@@ -1,0 +1,1132 @@
+diff --git a/cmd/lym/spawnobservability_test.go b/cmd/lym/spawnobservability_test.go
+index e32c6ecda..8e14a60ee 100644
+--- a/cmd/lym/spawnobservability_test.go
++++ b/cmd/lym/spawnobservability_test.go
+@@ -64,8 +64,9 @@ var spawnObservabilityAllowedSpawners = []scankit.Entry{
+ 	{
+ 		Key: "internal/proc/memorycap_linux.go",
+ 		Why: "structurally barred: internal/logger imports internal/proc, so importing logger here would " +
+-			"close an import cycle; the callers of RunMemoryCapped log the command and its end, " +
+-			"and the one-time probe's systemd-run spawn goes unlogged, since a caller sees only its outcome",
++			"close an import cycle; the callers of RunMemoryCapped and RunScopedVia log the command and its end, " +
++			"and the systemd-run spawns of the one-time probe and of the scope check ahead of an uncapped command go unlogged, " +
++			"since a caller sees only their outcome",
+ 	},
+ 	{
+ 		Key: "internal/proc/processscope_linux.go",
+diff --git a/internal/gatecli/build.go b/internal/gatecli/build.go
+index b9e30e7e2..55604d199 100644
+--- a/internal/gatecli/build.go
++++ b/internal/gatecli/build.go
+@@ -16,6 +16,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+ // scopeBuild labels the run record of the build step.
+@@ -26,6 +27,7 @@ const scopeBuild = "build"
+ // Its output passes to the call's stdout and into its log,
+ // and the build is bounded by its own gate.build.timeout_min counted from now.
+ // It writes the build's run record, scope form build, for the tier it precedes, and prints its summary line.
++// A kernel kill at the session's memory cap adds a line to stderr and the log, and leaves the exit code to decide.
+ // It marks the build started, so no later tier runs it again.
+ // ok is false when the tier must not run its command.
+ // The result then holds a refusal when the shell could not start.
+@@ -47,13 +49,23 @@ func (e *execution) runBuild(run tierRun, env []string) (result tierResult, ok b
+ 	cmd.Stdout = io.MultiWriter(e.out, &logBuffer)
+ 	cmd.Stderr = io.MultiWriter(e.out, &logBuffer)
+ 	logger.Info("gate test: spawning the build", "before", tierName(run.number), "dir", dir, "command", step.Command)
+-	_, runErr := runTiedChild(cmd, e.request.pipeWaitDelay, e.request.niceness, 0, nil)
++	_, carriedCapKilled, runErr := runTiedChild(cmd, e.request.pipeWaitDelay, e.request.niceness, 0, nil)
+ 	exit := exitCodeOf(runErr)
+ 	logger.Info("gate test: the build ended", "before", tierName(run.number), "exit", exit, "error", runErr)
++	if errors.Is(runErr, proc.ErrMemoryCap) && e.ctx.Err() == nil {
++		return tierResult{refusal: scopeStartRefusal("the build", dir, runErr)}, false
++	}
+ 	if cmd.Process == nil && e.ctx.Err() == nil {
+ 		return tierResult{refusal: fmt.Sprintf("gate test: could not start the shell for the build in %s: %v; way forward: make build.dir an existing directory and put the platform shell on PATH, then re-run the same command", dir, runErr)}, false
+ 	}
+ 
++	if carriedCapKilled {
++		line := carriedCapKillLine("the build", "")
++		logger.Warn("gate test: the kernel killed a process of the build at the session's memory cap", "before", tierName(run.number), "exit", exit)
++		logBuffer.WriteString(line + "\n")
++		printLine(e.request.stderr, line)
++	}
++
+ 	timedOut := e.ctx.Err() == nil && errors.Is(context.Cause(buildCtx), errTimeoutMinPassed) && exit != 0
+ 	if timedOut {
+ 		exit = 1
+diff --git a/internal/gatecli/child.go b/internal/gatecli/child.go
+index 0e7fcd9bb..4c6f5d14d 100644
+--- a/internal/gatecli/child.go
++++ b/internal/gatecli/child.go
+@@ -1,4 +1,5 @@
+-// child.go runs a tier's or the build's shell as a child tied to this process, and a `go` command at low CPU priority.
++// child.go runs a tier's or the build's shell as a child tied to this process, in a low-CPU-weight scope.
++// It runs a `go` command at low CPU priority.
+ // It ends what a shell leaves behind and names the signals that end the verb early.
+ 
+ package gatecli
+@@ -47,9 +48,14 @@ var terminatingSignalSet = []os.Signal{syscall.SIGINT, syscall.SIGTERM, syscall.
+ // That reaches a process of the tree that left the group, such as a test host in a session of its own.
+ // Once the child runs, lowerGroupPriority lowers the CPU priority of its process group to niceness, 0 for the default.
+ // A non-nil started is called with the child's pid once it is running, before the wait.
+-// A memoryLimit above 0 caps the memory of the child's tree at that many bytes through `proc.RunMemoryCappedVia`.
+-// capKilled reports that the kernel killed a process of the tree at the cap.
+-func runTiedChild(cmd *exec.Cmd, pipeWaitDelay time.Duration, niceness int, memoryLimit int64, started func(pid int)) (capKilled bool, err error) {
++// The child runs through `proc.RunScopedVia`, in a scope of its own at a low CPU weight where the host can start one,
++// so a program of another cgroup wins the CPU over it, which no nice value achieves.
++// A memoryLimit above 0 caps the memory of the child's tree at that many bytes,
++// and a memoryLimit of 0 keeps the memory cap of the cgroup this process runs in.
++// capKilled reports that the kernel killed a process of the tree at a memoryLimit above 0.
++// carriedCapKilled reports that it killed one at the cap a memoryLimit of 0 kept.
++// An error wrapping `proc.ErrMemoryCap` reports a scope or cap that could not be set, in which the child never ran.
++func runTiedChild(cmd *exec.Cmd, pipeWaitDelay time.Duration, niceness int, memoryLimit int64, started func(pid int)) (capKilled, carriedCapKilled bool, err error) {
+ 	cmd.WaitDelay = pipeWaitDelay
+ 	env := cmd.Env
+ 	if env == nil {
+@@ -84,14 +90,9 @@ func runTiedChild(cmd *exec.Cmd, pipeWaitDelay time.Duration, niceness int, memo
+ 		}
+ 		return handle.Wait, nil
+ 	}
+-	var waitErr error
+-	if memoryLimit > 0 {
+-		capKilled, waitErr = proc.RunMemoryCappedVia(cmd, memoryLimit, start)
+-	} else if wait, startErr := start(cmd); startErr != nil {
+-		waitErr = startErr
+-	} else {
+-		waitErr = wait()
+-	}
++	treeKilled, waitErr := proc.RunScopedVia(cmd, memoryLimit, start)
++	capKilled = treeKilled && memoryLimit > 0
++	carriedCapKilled = treeKilled && memoryLimit == 0
+ 	if handle := tied.Load(); handle != nil {
+ 		killLeftovers(handle.Record())
+ 	}
+@@ -99,9 +100,9 @@ func runTiedChild(cmd *exec.Cmd, pipeWaitDelay time.Duration, niceness int, memo
+ 	if errors.Is(waitErr, exec.ErrWaitDelay) && cmd.ProcessState != nil {
+ 		// Wait reports the delay only after a zero exit: a failing exit's own error wins over it.
+ 		logger.Warn("gate test: a process the shell left behind held its output past the wait delay", "pid", cmd.Process.Pid, "delay", pipeWaitDelay)
+-		return capKilled, nil
++		return capKilled, carriedCapKilled, nil
+ 	}
+-	return capKilled, waitErr
++	return capKilled, carriedCapKilled, waitErr
+ }
+ 
+ // runAtLowPriority runs cmd as cmd.Run does, at the low CPU priority.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 6f84735e0..6534bacdb 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -576,11 +576,21 @@
+ // and every process it starts inherits it; a group already at a higher nice value keeps it.
+ // On Windows each starts in the below-normal priority class.
+ // The verb itself keeps its own priority.
+-// Bound: on Linux the nice value orders these processes only against the others of their own cgroup.
+-// For a run with no memory cap that cgroup also holds the session that started the verb.
+-// A capped tier's command runs in a scope of its own where the host can cap one.
+-// Sibling cgroups share the CPU by their `cpu.weight` whatever the nice values inside them.
+-// A program in another cgroup, such as a desktop application, therefore gains no priority over the run.
++// A nice value orders processes only against the others of their own cgroup.
++// Sibling cgroups share a busy CPU by their `cpu.weight`, whatever the nice values inside them.
++// So on Linux a tier's or the build's shell also runs in a transient scope of its own, through `proc.RunScopedVia`.
++// The scope's `cpu.weight` is 1 against the default of 100.
++// A program in another cgroup, such as a desktop application, then wins the CPU over the run.
++// The build's shell has no cap of its own, and neither has a tier's shell with no `gate.tiers.<tier>.memory_mb`.
++// Such a shell's scope takes the `memory.max` and `memory.swap.max` of the cgroup the verb runs in.
++// A cap on the session that started the verb therefore still holds the shell.
++// A kernel kill at that carried cap prints a line naming the shell and the session's cap.
++// It fails the tier, which is never rerun; the build's exit code alone still decides the build.
++// A shell that does not start in its scope is a refusal naming the scope and its way forward.
++// The shell runs in the verb's cgroup, at the nice value alone, where the user manager cannot cap a scope's memory.
++// It does so too when the shell's environment names neither `DBUS_SESSION_BUS_ADDRESS` nor `XDG_RUNTIME_DIR`.
++// So it does when the verb's cgroup sets no `memory.max` and no scope starts with the shell's environment.
++// Bound: the `go build` of a prebuilt `lym` and the `go list` that expands a tier's pattern stay in the verb's cgroup.
+ // Bound: the other `go list` runs of a call, such as those that derive its scope, keep the verb's priority.
+ // On Unix every shell command opens with `ulimit -c 0`, so no process such a shell starts writes a core dump.
+ // This includes a child that a test ends with SIGABRT or SIGSEGV on purpose.
+@@ -614,10 +624,11 @@
+ // the tier's log and failure report carry it.
+ // A tier whose only stops were slice-pressure kills, and that failed nothing else, is rerun once;
+ // after any other guard kill the tier is never rerun.
++// Bound: a tier's command in a scope of its own counts toward the verb's limit only at the cgroup levels both share.
+ // The guard is off when `gate.memory_quit_mb` is 0 or when `LYM_GATE_TEST_PID` names a live ancestor.
+ // It is also off where `proc.TreeSample` is unsupported.
+ //
+-// A tier's `memory_mb` runs its command under `proc.RunMemoryCappedVia`.
++// A tier's `gate.tiers.<tier>.memory_mb` is the memory limit of its command's scope.
+ // One cap holds its builds and test binaries together.
+ // A kill at that cap fails the run with a line naming the tier and its cap, and the tier is never rerun.
+ // On a host whose user manager cannot cap a scope, the cap limits each process's data segment instead,
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 534b2d481..3de734067 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -26,11 +26,13 @@ import (
+ 	"unicode"
+ 	"unicode/utf8"
+ 
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/reedengine"
+ )
+ 
+ // tierResult is how one tier run ended.
+@@ -51,7 +53,7 @@ type tierResult struct {
+ 	crash string
+ 	// processCapped is set when the process cap killed the run's processes; such a run is never rerun.
+ 	processCapped bool
+-	// memoryStopped is set when the memory guard or the tier's memory cap killed a process of the run;
++	// memoryStopped is set when the memory guard or a memory cap of the command's scope killed a process of the run;
+ 	// such a run is never rerun, bar one whose stops were all slice-pressure kills.
+ 	memoryStopped bool
+ 	// slicePressure is set when other load filled the memory limit, so the run judged no code and is rerun once.
+@@ -183,7 +185,7 @@ func runTierCommands(ctx context.Context, out io.Writer, run tierRun, env []stri
+ 		printLine(request.stderr, stops.processCap)
+ 		causes = append(causes, stops.processCap)
+ 	}
+-	// The memory guard printed each kill's line as it happened; the tier's cap line is printed here.
++	// The memory guard printed each kill's line as it happened; the cap line is printed here.
+ 	if stops.memoryCap != "" {
+ 		printLine(request.stderr, stops.memoryCap)
+ 	}
+@@ -325,11 +327,11 @@ type runStops struct {
+ 	processCap string
+ 	// guardKills holds the memory guard's kill of each test binary it killed.
+ 	guardKills []guardKill
+-	// memoryCap is the line of a kill at the tier's memory cap, empty otherwise.
++	// memoryCap is the line of a kill at the memory cap of a command's scope, empty otherwise.
+ 	memoryCap string
+ }
+ 
+-// memoryLines returns the memory guard's lines followed by the tier's memory cap line, when there is one.
++// memoryLines returns the memory guard's lines followed by the memory cap line, when there is one.
+ func (s runStops) memoryLines() []string {
+ 	var lines []string
+ 	for _, kill := range s.guardKills {
+@@ -376,6 +378,19 @@ func tierMemoryCapLine(tier string, memoryMB int) string {
+ 		"or raise %s with \"lym config gate\" from the prime%s", tier, capKey, memoryMB, capKey, roleClause)
+ }
+ 
++// carriedCapKillLine is the line of a shell, named by what, that had a process killed at the session's memory cap.
++// ownCapKey is the config key that gives the shell a cap of its own, "" for a shell that has no such key.
++func carriedCapKillLine(what, ownCapKey string) string {
++	ownCap := ""
++	if ownCapKey != "" {
++		ownCap = fmt.Sprintf(", or set %s with \"lym config gate\" from the prime", ownCapKey)
++	}
++	return fmt.Sprintf("gate test: %s had a process killed by the kernel at the memory cap of the session the verb runs in, "+
++		"which its scope carries; way forward: find what holds memory without bound and fix it, then re-run the same command%s, "+
++		"or raise that session's cap and re-run from a session started under it, for an agent pane one launched after an edit of %s%s",
++		what, ownCap, configengine.KeyName(reedengine.ConfigSpec().Name, reedengine.PaneMemoryMaxKey), roleClause)
++}
++
+ // unfinishedTestsShown caps the tests the line of unfinished tests names per package.
+ const unfinishedTestsShown = 10
+ 
+@@ -408,6 +423,14 @@ func tierMemoryCapRefusal(tier string, memoryMB int, dir string, err error) stri
+ 		"or remove %s with \"lym config gate\" from the prime, then re-run the same command%s", tier, dir, capKey, memoryMB, err, capKey, roleClause)
+ }
+ 
++// scopeStartRefusal returns the refusal of a shell, named by what, that did not start in dir in its low-CPU-weight scope.
++// Such a scope keeps any memory cap of the session that started the run, so a shell it failed is not run outside it.
++func scopeStartRefusal(what, dir string, err error) string {
++	return fmt.Sprintf("gate test: %s in %s did not start in a scope of its own: %v; "+
++		"way forward: run from a session that reaches the systemd user manager, which must hand the memory controller to its scopes, "+
++		"then re-run the same command", what, dir, err)
++}
++
+ // testFailures returns the failed tests of failures as the run record carries them.
+ // Each keeps its first line; package failures are left out.
+ func testFailures(failures []runFailure) []gateslot.TestFailure {
+@@ -546,6 +569,7 @@ func retryTier(ctx context.Context, stderr io.Writer, tier string, delay time.Du
+ // While a command runs, the process cap watches every process carrying env's run marker, when env sets one,
+ // and the memory guard watches its test binaries, when the request turns it on.
+ // A tier with memory_mb runs each command under that cap, and a command that cannot be started under it is a refusal.
++// A kill at that cap, or at the session's cap a tier without one keeps, is among the stops.
+ // A tier with `results: trx` opens each invocation's {args} with vstestResultsArgs over a fresh temp directory.
+ // It refuses a call whose own args hold a results directory or a trx logger, since the gate owns those words.
+ // Once the command ends, the counter reads its whole output.
+@@ -623,7 +647,7 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 		logger.Info("gate test: spawning tier command", "tier", tierName(run.number), "dir", dir, "command", command)
+ 		watchCtx, stopWatching := context.WithCancel(ctx)
+ 		var watchdogDone sync.WaitGroup
+-		capKilled, runErr := runTiedChild(cmd, request.pipeWaitDelay, request.niceness, run.tier.MemoryLimit(), func(pid int) {
++		capKilled, carriedCapKilled, runErr := runTiedChild(cmd, request.pipeWaitDelay, request.niceness, run.tier.MemoryLimit(), func(pid int) {
+ 			if marker != "" && request.samplePeriod > 0 {
+ 				watchdogDone.Add(1)
+ 				go func() {
+@@ -652,8 +676,11 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 		if capKilled {
+ 			stops.memoryCap = tierMemoryCapLine(tierName(run.number), run.tier.MemoryMB)
+ 		}
++		if carriedCapKilled {
++			stops.memoryCap = carriedCapKillLine(tierName(run.number), tierKeyName(tierName(run.number), tierMemoryMBLeaf))
++		}
+ 		exit = tierExitCodeOf(runErr)
+-		logger.Info("gate test: tier command ended", "tier", tierName(run.number), "exit", exit, "error", runErr, "memory_cap_kill", capKilled)
++		logger.Info("gate test: tier command ended", "tier", tierName(run.number), "exit", exit, "error", runErr, "memory_cap_kill", capKilled, "session_cap_kill", carriedCapKilled)
+ 		if resultsDir != "" {
+ 			// A last console line without a newline is still pending, and would count on top of the file's results.
+ 			if err := counter.Flush(); err != nil {
+@@ -665,6 +692,9 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 			removeResultsDir(resultsDir)
+ 		}
+ 		if errors.Is(runErr, proc.ErrMemoryCap) && ctx.Err() == nil {
++			if run.tier.MemoryMB == 0 {
++				return 0, commands, runStops{}, scopeStartRefusal("the command of "+tierName(run.number), dir, runErr)
++			}
+ 			return 0, commands, runStops{}, tierMemoryCapRefusal(tierName(run.number), run.tier.MemoryMB, dir, runErr)
+ 		}
+ 		if cmd.Process == nil && ctx.Err() == nil {
+diff --git a/internal/gatecli/tierrun_memorycap_linux_test.go b/internal/gatecli/tierrun_memorycap_linux_test.go
+index d44297b37..14e35cb4a 100644
+--- a/internal/gatecli/tierrun_memorycap_linux_test.go
++++ b/internal/gatecli/tierrun_memorycap_linux_test.go
+@@ -1,5 +1,7 @@
+ // tierrun_memorycap_linux_test.go covers a tier run under its memory_mb where the user manager caps a scope's memory.
+ // The kernel kills the runaway command, and the tier reports a kill at its cap.
++// It also covers the low-CPU-weight scope of a tier's and the build's shell with no cap of its own:
++// the cap it keeps, a kill at that cap and a scope that cannot start.
+ 
+ package gatecli
+ 
+@@ -8,6 +10,9 @@ import (
+ 	"context"
+ 	"io"
+ 	"os"
++	"os/exec"
++	"path/filepath"
++	"regexp"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -43,6 +48,217 @@ func TestRunTierMemoryCapThatCannotBeSetRefusesWithItsWayForward(t *testing.T) {
+ 	}
+ }
+ 
++// TestUncappedTierAndBuildShellsRunInALowCPUWeightScopeThatKeepsTheSessionsCap pins where such a shell runs.
++// It runs in a scope of its own, not in this process's cgroup,
++// and that scope holds this process's cgroup's memory.max and a cpu.weight of 1.
++func TestUncappedTierAndBuildShellsRunInALowCPUWeightScopeThatKeepsTheSessionsCap(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if !proc.MemoryCapCoversTree() {
++		t.Skip("this host has no systemd user manager that caps a scope's memory")
++	}
++
++	own := cgroupFileLines(t, "/proc/self/cgroup")
++	ownMax := cgroupFileLines(t, "/sys/fs/cgroup"+own[0]+"/memory.max")
++	tests := []struct {
++		name string
++		run  shellRunner
++	}{
++		{"ATiersShell", runTierShell},
++		{"TheBuildsShell", runBuildShell},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			cgroupFile := filepath.Join(dir, "cgroup")
++			// The shell writes its cgroup, that cgroup's memory.max and, where the cpu controller reaches it, its cpu.weight.
++			command := `while IFS= read -r l; do case $l in 0::*) c=${l#0::};; esac; done < /proc/self/cgroup; ` +
++				`{ echo "$c"; cat "/sys/fs/cgroup$c/memory.max"; cat "/sys/fs/cgroup$c/cpu.weight" 2>/dev/null || echo none; } > "` + cgroupFile + `"`
++
++			// The scope starts through the user manager's bus, which the whole environment names.
++			if result, passed := tt.run(t, dir, command, os.Environ(), io.Discard); !passed {
++				t.Fatalf("the shell = refusal %q, log %q; want it to pass", result.refusal, result.log)
++			}
++
++			got := cgroupFileLines(t, cgroupFile)
++			if len(got) != 3 {
++				t.Fatalf("the shell wrote %q; want its cgroup, memory.max and cpu.weight", got)
++			}
++			if got[0] == own[0] {
++				t.Errorf("the shell's cgroup = %q; want a scope of its own, not this process's", got[0])
++			}
++			if got[1] != ownMax[0] {
++				t.Errorf("the shell's scope holds memory.max %q; want this process's cgroup's %q", got[1], ownMax[0])
++			}
++			if got[2] == "none" {
++				t.Skip("this user manager does not hand the cpu controller to its scopes")
++			}
++			if got[2] != "1" {
++				t.Errorf("the shell's scope holds cpu.weight %q; want 1", got[2])
++			}
++		})
++	}
++}
++
++func TestAKillAtTheCarriedSessionCapFailsTheShellAndIsReported(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if !proc.MemoryCapCoversTree() {
++		t.Skip("this host has no systemd user manager that caps a scope's memory")
++	}
++
++	tests := []struct {
++		name     string
++		run      shellRunner
++		wantLine []string
++		// wantStopped is set for a shell whose result marks the run as stopped, so it is never rerun.
++		wantStopped bool
++	}{
++		{"ATiersShell", runTierShell, []string{"gate test: tier1 had a process killed by the kernel at the memory cap of the session", "set gate.tiers.tier1.memory_mb"}, true},
++		{"TheBuildsShell", runBuildShell, []string{"gate test: the build had a process killed by the kernel at the memory cap of the session"}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if !inScope(t, "256M") {
++				return
++			}
++			var stderr bytes.Buffer
++
++			// head stops at 512 MB, so a cap that does not hold fails the test and never the machine.
++			result, passed := tt.run(t, t.TempDir(), "head -c 536870912 /dev/zero | tail", os.Environ(), &stderr)
++
++			if passed || result.refusal != "" {
++				t.Errorf("the shell = passed %v, refusal %q; want a failed run and no refusal", passed, result.refusal)
++			}
++			for _, want := range tt.wantLine {
++				if !strings.Contains(stderr.String(), want) {
++					t.Errorf("stderr = %q; want it to hold %q", stderr.String(), want)
++				}
++			}
++			if strings.Contains(stderr.String(), "held more than its") {
++				t.Errorf("stderr = %q; want no line of a kill at a tier's own cap", stderr.String())
++			}
++			if result.memoryStopped != tt.wantStopped {
++				t.Errorf("memoryStopped = %v; want %v", result.memoryStopped, tt.wantStopped)
++			}
++		})
++	}
++}
++
++func TestAShellWhoseScopeCannotStartIsRefusedOnlyUnderACarriedCap(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if !proc.MemoryCapCoversTree() {
++		t.Skip("this host has no systemd user manager that caps a scope's memory")
++	}
++
++	tests := []struct {
++		name string
++		run  shellRunner
++		// sessionCap is the memory limit of the scope the verb runs in, "" for none.
++		sessionCap  string
++		wantRefused bool
++	}{
++		{"ATiersShellUnderACap", runTierShell, "256M", true},
++		{"TheBuildsShellUnderACap", runBuildShell, "256M", true},
++		{"ATiersShellWithNoCap", runTierShell, "", false},
++		{"TheBuildsShellWithNoCap", runBuildShell, "", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if !inScope(t, tt.sessionCap) {
++				return
++			}
++			// The environment names a user bus that systemd-run cannot reach.
++			env := []string{"PATH=" + os.Getenv("PATH"), "DBUS_SESSION_BUS_ADDRESS=unix:path=" + filepath.Join(t.TempDir(), "no-bus")}
++
++			result, passed := tt.run(t, t.TempDir(), "true", env, io.Discard)
++
++			if !tt.wantRefused {
++				if !passed {
++					t.Errorf("the shell = refusal %q, log %q; want it to run in place and pass", result.refusal, result.log)
++				}
++				return
++			}
++			for _, want := range []string{"did not start in a scope of its own", "way forward:"} {
++				if !strings.Contains(result.refusal, want) {
++					t.Errorf("refusal = %q; want it to hold %q", result.refusal, want)
++				}
++			}
++		})
++	}
++}
++
++// shellRunner runs command in dir as a tier's or the build's shell with no cap of its own.
++// passed reports a shell that ran and exited 0.
++type shellRunner func(t *testing.T, dir, command string, env []string, stderr io.Writer) (result tierResult, passed bool)
++
++// runTierShell runs command as the shell of a tier with no `gate.tiers.<tier>.memory_mb`.
++func runTierShell(t *testing.T, dir, command string, env []string, stderr io.Writer) (tierResult, bool) {
++	t.Helper()
++	request := testRequest{root: dir, stderr: stderr, timeoutUnit: 30 * time.Second, pipeWaitDelay: defaultPipeWaitDelay}
++	run := tierRun{number: 1, tier: gateslot.Tier{Command: command, Counter: counterGoJSON, TimeoutMin: 1}, invocations: []invocation{{dir: dir}}}
++	result := runTier(context.Background(), io.Discard, run, env, request)
++	return result, result.refusal == "" && result.record.ExitCode == 0
++}
++
++// runBuildShell runs command as the shell of the hub's build step.
++func runBuildShell(t *testing.T, dir, command string, env []string, stderr io.Writer) (tierResult, bool) {
++	t.Helper()
++	e := &execution{
++		ctx:       context.Background(),
++		out:       io.Discard,
++		request:   testRequest{root: dir, stderr: stderr, timeoutUnit: 30 * time.Second, pipeWaitDelay: defaultPipeWaitDelay},
++		cfg:       gateslot.Config{Build: gateslot.BuildStep{Command: command, Dir: dir, TimeoutMin: 1}},
++		runLogDir: t.TempDir(),
++	}
++	return e.runBuild(tierRun{number: 0}, env)
++}
++
++// inScopeEnv names, in a test process inScope started, the test it was started for.
++const inScopeEnv = "GATECLI_TEST_IN_SCOPE"
++
++// inScope reports whether this process runs the calling test inside a scope inScope started for it.
++// Elsewhere it runs the test again in such a scope, fails the test unless that run passed, and reports false.
++// The scope holds memoryMax, a MemoryMax value, with no swap; "" sets no memory limit.
++func inScope(t *testing.T, memoryMax string) bool {
++	t.Helper()
++	if os.Getenv(inScopeEnv) == t.Name() {
++		return true
++	}
++	args := []string{"--user", "--scope", "--quiet", "--collect", "-p", "OOMPolicy=continue"}
++	if memoryMax != "" {
++		args = append(args, "-p", "MemoryMax="+memoryMax, "-p", "MemorySwapMax=0")
++	}
++	parts := strings.Split(t.Name(), "/")
++	for i, part := range parts {
++		parts[i] = "^" + regexp.QuoteMeta(part) + "$"
++	}
++	cmd := exec.Command("systemd-run", append(args, "--", os.Args[0], "-test.run="+strings.Join(parts, "/"), "-test.v")...)
++	cmd.Env = append(os.Environ(), inScopeEnv+"="+t.Name())
++	if out, err := cmd.CombinedOutput(); err != nil || !strings.Contains(string(out), "--- PASS: "+t.Name()) {
++		t.Fatalf("the test's run in a scope of its own = %v, output:\n%s", err, out)
++	}
++	return false
++}
++
++// cgroupFileLines returns the lines of the file at path, with a cgroup listing's `0::` prefix cut from each.
++func cgroupFileLines(t *testing.T, path string) []string {
++	t.Helper()
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	lines := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
++	for i, line := range lines {
++		lines[i] = strings.TrimPrefix(line, "0::")
++	}
++	return lines
++}
++
+ func TestRunTierMemoryCapKillsARunawayCommandAndNamesTheCap(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 6cbcbd903..81f007ee9 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -278,7 +278,7 @@ func TestLoadConfig(t *testing.T) {
+ 		{"busy_quit_sec zero turns the watchdog off", "slots: 2\nbusy_quit_sec: 0\n", hubWith(func(c *Config) { c.BusyQuitSec = 0 }), ""},
+ 		{"memory_quit_mb zero turns the memory guard off", "slots: 2\nmemory_quit_mb: 0\n", hubWith(func(c *Config) { c.MemoryQuitMB = 0 }), ""},
+ 		{"negative memory_quit_mb", baseKeys + "memory_quit_mb: -1\n", Config{}, `config key "gate.memory_quit_mb": -1; want at least 0` + fixIt},
+-		{"tier with memory_mb 0", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: vstest, memory_mb: 0}}`, Config{}, `config key "gate.tiers.tier0.memory_mb": 0; want at least 1, or no memory_mb for an uncapped tier` + fixIt},
++		{"tier with memory_mb 0", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: vstest, memory_mb: 0}}`, Config{}, `config key "gate.tiers.tier0.memory_mb": 0; want at least 1, or no memory_mb for a tier with no cap of its own` + fixIt},
+ 		{
+ 			"a tier in flow form reads parallel and slots as 1", baseKeys + tier0Flow,
+ 			hubWith(func(c *Config) {
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index cb3dfae60..9a1fba1ad 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -8,7 +8,7 @@ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may ad
+ # A tier is written whole with one flow mapping: lym config gate --set 'tiers.tier0={command: "go test -json {targets} {args}", all_targets: ./..., timeout_min: 60, counter: go-json}'
+ # A gate.tiers.<tier> entry holds command (with {targets}, {test_targets}, {parallel}, {args} and {test_timeout} placeholders; {test_targets} is {targets} narrowed to the packages holding a test of the tier, for go test), timeout_min (at least 1) and counter (go-json or vstest), and all_targets when the command holds {targets} or {test_targets}.
+ # It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers its command runs anyway), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+-# Five more keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20) and memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default uncapped; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints).
++# Five more keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20) and memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints).
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # Inside the mapping a value holding a brace, comma or bracket is a double-quoted string.
+ # One key of a declared tier is set alone with its dotted path: lym config gate --set tiers.tier0.env.LYM_TEST_TIER=0
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 7e4ab1ba6..dcc2a3887 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -56,11 +56,12 @@ type Tier struct {
+ 	SharedBuild bool
+ 	// NoCarry keeps a green run from being carried over an unchanged tree; the zero value carries.
+ 	NoCarry bool
+-	// MemoryMB caps, in megabytes, the memory the tier's command holds with every process it starts; 0 leaves it uncapped.
++	// MemoryMB caps, in megabytes, the memory the tier's command holds with every process it starts.
++	// 0 sets no cap of the tier's own, so the command keeps the cap of the session that runs it.
+ 	MemoryMB int
+ }
+ 
+-// MemoryLimit returns the tier's memory cap in bytes, 0 for an uncapped tier.
++// MemoryLimit returns the tier's memory cap in bytes, 0 for a tier with no cap of its own.
+ func (t Tier) MemoryLimit() int64 {
+ 	return int64(t.MemoryMB) << 20
+ }
+@@ -268,7 +269,7 @@ func decodeTier(key string, number int, file tierFile) (Tier, error) {
+ 	}
+ 	if file.MemoryMB != nil {
+ 		if *file.MemoryMB < 1 {
+-			return Tier{}, refuse("memory_mb", fmt.Sprintf("%d; want at least 1, or no memory_mb for an uncapped tier", *file.MemoryMB))
++			return Tier{}, refuse("memory_mb", fmt.Sprintf("%d; want at least 1, or no memory_mb for a tier with no cap of its own", *file.MemoryMB))
+ 		}
+ 		tier.MemoryMB = *file.MemoryMB
+ 	}
+diff --git a/internal/proc/doc.go b/internal/proc/doc.go
+index f482f833e..867f67118 100644
+--- a/internal/proc/doc.go
++++ b/internal/proc/doc.go
+@@ -52,13 +52,21 @@
+ // An allocation past that limit fails in the process, and the call reports no kill.
+ // On Windows the command runs in a kill-on-close job object with a job memory limit.
+ // That limit fails an allocation the same way.
+-// RunMemoryCappedVia runs a command under the same cap through a caller's own start and wait.
++// RunScopedVia runs a command in such a scope through a caller's own start and wait, with a cap or with none of its own.
++// The scope's `CPUWeight` is 1, against the default of 100.
++// Sibling cgroups share a busy CPU by their weights whatever the nice values inside them,
++// so a program of another cgroup, such as a desktop application, wins the CPU over the command.
++// With no cap of its own, the scope keeps the `memory.max` and `memory.swap.max` of the caller's own cgroup.
++// So a cap on the session the command leaves still holds.
++// It starts the command in place, with neither a scope nor a weight, where no scope can be started or reached.
++// With no cap to keep, it learns that from a scope it starts ahead of the command.
+ // A cap that could not be set returns an error wrapping `ErrMemoryCap`.
+ // So does a scope that never ran the command, or one whose `memory.max` is not the cap.
+ // MemoryCapCoversTree reports whether the cap bounds a command's whole tree as one.
+ // Only the data segment limit does not.
+ // proc cannot log, so the caller logs the command it hands over and its end.
+ // The one-time probe's `systemd-run` spawn goes unlogged; a caller sees only its outcome, through MemoryCapCoversTree.
++// So does the scope started ahead of a command with no cap to keep, whose outcome is where the command runs.
+ //
+ // CapProcessMemory moves a process that is already running into a new transient scope with a memory cap and no swap.
+ // It asks the systemd user manager over D-Bus through `busctl`.
+diff --git a/internal/proc/export_linux_test.go b/internal/proc/export_linux_test.go
+index 22294d003..d15f66cf3 100644
+--- a/internal/proc/export_linux_test.go
++++ b/internal/proc/export_linux_test.go
+@@ -15,7 +15,7 @@ const CgroupMount = cgroupMount
+ 
+ // RunMemoryCappedWithStarter runs cmd capped at limit bytes in a scope that starter, standing in for systemd-run, starts.
+ func RunMemoryCappedWithStarter(cmd *exec.Cmd, limit int64, starter string) (killed bool, err error) {
+-	killed, _, err = runMemoryCapped(cmd, limit, memoryScope{starter: starter}, startDirect)
++	killed, _, err = runMemoryCapped(cmd, cappedWithoutSwap(limit), memoryScope{starter: starter}, startDirect)
+ 	return killed, err
+ }
+ 
+@@ -57,6 +57,6 @@ func ScopeStateEnded(answer string) (state string, ended bool) {
+ 
+ // RunMemoryCappedWithoutScope runs cmd capped at limit bytes as a host whose user manager cannot cap a scope does.
+ func RunMemoryCappedWithoutScope(cmd *exec.Cmd, limit int64) (killed bool, err error) {
+-	killed, _, err = runMemoryCapped(cmd, limit, memoryScope{}, startDirect)
++	killed, _, err = runMemoryCapped(cmd, cappedWithoutSwap(limit), memoryScope{}, startDirect)
+ 	return killed, err
+ }
+diff --git a/internal/proc/memorycap.go b/internal/proc/memorycap.go
+index 8f85bb039..c2613547e 100644
+--- a/internal/proc/memorycap.go
++++ b/internal/proc/memorycap.go
+@@ -16,7 +16,8 @@ var ErrMemoryCap = errors.New("the memory cap could not be set")
+ 
+ // RunMemoryCapped runs cmd as cmd.Run does, with a cap of limit bytes on the memory cmd and the processes it starts hold.
+ // It exists so a runaway command is ended alone, before it takes the memory of everything beside it.
+-// On Linux, cmd runs in a transient scope of the systemd user manager whose memory limit is limit, with no swap.
++// On Linux, cmd runs in a transient scope of the systemd user manager.
++// The scope's memory limit is limit, with no swap.
+ // The kernel kills a command that passes the limit, and killed reports that kill.
+ // After a SIGKILL of cmd or a kill at the cap, every process left in the scope is killed too,
+ // and the kill raises no desktop low-memory notice.
+@@ -32,14 +33,26 @@ func RunMemoryCapped(cmd *exec.Cmd, limit int64) (killed bool, err error) {
+ 	return killed, err
+ }
+ 
+-// RunMemoryCappedVia runs cmd under the cap RunMemoryCapped sets, starting it through start and waiting through its wait.
+-// It lets a caller that ties its children to its own life, or watches them once started, keep doing so under the cap.
+-// treeKilled reports that the kernel killed a process of cmd's tree at the cap, cmd itself or one it started.
++// RunScopedVia runs cmd in a scope of its own at a low CPU weight.
++// It starts cmd through start and waits through the wait start returns.
++// It exists so a heavy command, such as a test run, yields the CPU to other cgroups' programs, a desktop's included.
++// It lets a caller that ties its children to its own life, or watches them once started, keep doing so in the scope.
++// A limit above 0 caps the memory of cmd's tree at limit bytes, by the means RunMemoryCapped uses.
++// A limit of 0 keeps the cap of the cgroup cmd leaves:
++// on Linux the scope's memory limit is the `memory.max` of the calling process's own cgroup, or none when that is max.
++// Beside such a limit the scope's swap limit is that cgroup's `memory.swap.max`.
++// A limit of 0 starts cmd in place, outside any scope, on Windows.
++// It does so too on a Linux host whose user manager cannot cap a scope's memory.
++// It also does so when cmd's environment names neither `DBUS_SESSION_BUS_ADDRESS` nor `XDG_RUNTIME_DIR`.
++// systemd-run reaches the user manager through those.
++// So it does when there is no cap to keep and no scope starts with cmd's environment.
++// treeKilled reports that the kernel killed a process of cmd's tree at the scope's memory limit.
++// That process may be cmd itself or one it started.
+ // It stays false where the cap fails an allocation instead of killing.
+-// The error is the wait's, or wraps ErrMemoryCap for a cap that could not be set, a scope that never ran cmd included.
+-func RunMemoryCappedVia(cmd *exec.Cmd, limit int64, start StartFunc) (treeKilled bool, err error) {
+-	_, treeKilled, err = runMemoryCappedPlatform(cmd, limit, start)
+-	return treeKilled, err
++// The error is the wait's, or wraps ErrMemoryCap for a scope or cap that could not be set.
++// A scope that never ran cmd is one such case.
++func RunScopedVia(cmd *exec.Cmd, limit int64, start StartFunc) (treeKilled bool, err error) {
++	return runScopedPlatform(cmd, limit, start)
+ }
+ 
+ // startDirect starts cmd with cmd.Start and returns cmd.Wait.
+@@ -50,6 +63,15 @@ func startDirect(cmd *exec.Cmd) (func() error, error) {
+ 	return cmd.Wait, nil
+ }
+ 
++// startAndWait starts cmd through start and returns the error of the wait start returned.
++func startAndWait(cmd *exec.Cmd, start StartFunc) error {
++	wait, err := start(cmd)
++	if err != nil {
++		return err
++	}
++	return wait()
++}
++
+ // MemoryCapCoversTree reports whether a memory cap bounds a command's whole process tree as one.
+ // It is false where the cap limits each process alone.
+ // The processes of one command can then hold the limit several times over, so a caller runs one capped command at a time.
+diff --git a/internal/proc/memorycap_linux.go b/internal/proc/memorycap_linux.go
+index e368d7317..058e1230b 100644
+--- a/internal/proc/memorycap_linux.go
++++ b/internal/proc/memorycap_linux.go
+@@ -1,4 +1,5 @@
+ // memorycap_linux.go caps a command's memory with a transient scope of the systemd user manager.
++// It also runs a command in such a scope at a low CPU weight.
+ // It ends what is left in the scope once the kernel kills a process in it at the cap.
+ // On a host whose user manager cannot cap a scope's memory, it limits the data segment of each process instead.
+ 
+@@ -31,6 +32,35 @@ const systemdRun = "systemd-run"
+ // memoryController is the cgroup controller a scope's memory limit needs.
+ const memoryController = "memory"
+ 
++// scopeCPUWeight is the CPUWeight of a scope that yields the CPU, against the default of 100.
++// Sibling cgroups share a busy CPU in proportion to their weights, whatever the nice values inside them.
++// So the processes of another cgroup, such as a desktop application, take nearly all of it before the scope's.
++const scopeCPUWeight = "1"
++
++// noMemoryMax is what a cgroup's memory.max holds when it sets no limit.
++const noMemoryMax = "max"
++
++// cgroupSwapMaxFile names the cgroup v2 file that holds the most swap the cgroup may use.
++const cgroupSwapMaxFile = "memory.swap.max"
++
++// scopeProperties is what a scope sets on the processes it holds; its zero value sets nothing.
++type scopeProperties struct {
++	// memoryMax is the scope's memory limit in bytes, 0 for none.
++	memoryMax int64
++	// memorySwapMax is the scope's MemorySwapMax beside a memoryMax above 0, "" to set none.
++	memorySwapMax string
++	// lowCPUWeight gives the scope scopeCPUWeight.
++	lowCPUWeight bool
++}
++
++// cappedWithoutSwap returns the properties of a scope capped at limit bytes of memory with no swap.
++func cappedWithoutSwap(limit int64) scopeProperties {
++	return scopeProperties{memoryMax: limit, memorySwapMax: "0"}
++}
++
++// userBusEnvPrefixes open the environment entries through which systemd-run reaches the user manager.
++var userBusEnvPrefixes = []string{"DBUS_SESSION_BUS_ADDRESS=", "XDG_RUNTIME_DIR="}
++
+ // probeMemoryCap is the memory limit of the scope the probe starts.
+ const probeMemoryCap = 64 << 20
+ 
+@@ -91,7 +121,7 @@ func probeMemoryScope() memoryScope {
+ 	}
+ 	bounded, cancel := context.WithTimeout(context.Background(), probeTimeout)
+ 	defer cancel()
+-	probe := exec.CommandContext(bounded, starter, memoryScopeArgs(probeMemoryCap, "cat", selfCgroupFile)...)
++	probe := exec.CommandContext(bounded, starter, scopeArgs(cappedWithoutSwap(probeMemoryCap), "cat", selfCgroupFile)...)
+ 	probe.WaitDelay = probeWaitDelay
+ 	listing, err := probe.Output()
+ 	if err != nil {
+@@ -108,21 +138,96 @@ func probeMemoryScope() memoryScope {
+ 	return memoryScope{starter: starter}
+ }
+ 
+-// memoryScopeArgs returns systemd-run's arguments for running command in a scope capped at limit bytes with no swap.
++// scopeArgs returns systemd-run's arguments for running command in a scope of its own that holds properties.
+ // The scope is collected once it ends, whatever ended it.
+ // Its OOM policy is continue, so a kill at the cap never fails the scope with the result oom-kill.
+ // A desktop's out-of-memory notifier reports each unit that ends with that result as a host low on memory,
+ // and a kill at a test's own cap says nothing about the host.
+-func memoryScopeArgs(limit int64, command ...string) []string {
+-	return append([]string{
+-		"--user", "--scope", "--quiet", "--collect",
+-		"-p", "MemoryMax=" + strconv.FormatInt(limit, 10), "-p", "MemorySwapMax=0", "-p", "OOMPolicy=continue", "--",
+-	}, command...)
++func scopeArgs(properties scopeProperties, command ...string) []string {
++	args := []string{"--user", "--scope", "--quiet", "--collect", "-p", "OOMPolicy=continue"}
++	if properties.lowCPUWeight {
++		args = append(args, "-p", "CPUWeight="+scopeCPUWeight)
++	}
++	if properties.memoryMax > 0 {
++		args = append(args, "-p", "MemoryMax="+strconv.FormatInt(properties.memoryMax, 10))
++		if properties.memorySwapMax != "" {
++			args = append(args, "-p", "MemorySwapMax="+properties.memorySwapMax)
++		}
++	}
++	return append(append(args, "--"), command...)
+ }
+ 
+ // runMemoryCappedPlatform runs cmd capped at limit bytes by the means the probe found, starting it through start.
+ func runMemoryCappedPlatform(cmd *exec.Cmd, limit int64, start StartFunc) (killed, treeKilled bool, err error) {
+-	return runMemoryCapped(cmd, limit, hostMemoryScope(), start)
++	return runMemoryCapped(cmd, cappedWithoutSwap(limit), hostMemoryScope(), start)
++}
++
++// runScopedPlatform runs cmd in a scope of its own at scopeCPUWeight, starting it through start.
++// A limit above 0 caps the scope's memory as runMemoryCappedPlatform does.
++// A limit of 0 gives the scope the memory limits of the calling process's own cgroup.
++// The cap cmd leaves therefore still holds it.
++// It starts cmd in place instead where the probe found no scope that caps memory.
++// It does so too where cmd's environment names no user bus, since systemd-run could then not reach the user manager.
++// So it does where there is no cap to keep and no scope starts with cmd's environment.
++func runScopedPlatform(cmd *exec.Cmd, limit int64, start StartFunc) (treeKilled bool, err error) {
++	scope := hostMemoryScope()
++	properties := cappedWithoutSwap(limit)
++	if limit == 0 {
++		if scope.starter == "" || !namesUserBus(cmd.Env) {
++			return false, startAndWait(cmd, start)
++		}
++		properties = ownMemoryLimits()
++		// With no cap to keep, the scope only lowers the CPU weight, so one that cannot start is no reason to fail cmd.
++		// The check runs ahead of cmd, since an exec.Cmd cannot be started a second time.
++		if properties.memoryMax == 0 && !scopeStarts(scope, cmd.Env) {
++			return false, startAndWait(cmd, start)
++		}
++	}
++	properties.lowCPUWeight = true
++	_, treeKilled, err = runMemoryCapped(cmd, properties, scope, start)
++	return treeKilled, err
++}
++
++// scopeStarts reports whether systemd-run, run with the environment env, starts a scope within probeTimeout.
++func scopeStarts(scope memoryScope, env []string) bool {
++	bounded, cancel := context.WithTimeout(context.Background(), probeTimeout)
++	defer cancel()
++	check := exec.CommandContext(bounded, scope.starter, scopeArgs(scopeProperties{lowCPUWeight: true}, "/bin/sh", "-c", ":")...)
++	check.Env = env
++	check.WaitDelay = probeWaitDelay
++	return check.Run() == nil
++}
++
++// namesUserBus reports whether env, a command's environment with nil for this process's own, names the user bus.
++func namesUserBus(env []string) bool {
++	if env == nil {
++		env = os.Environ()
++	}
++	return slices.ContainsFunc(env, func(entry string) bool {
++		return slices.ContainsFunc(userBusEnvPrefixes, func(prefix string) bool {
++			return strings.HasPrefix(entry, prefix) && len(entry) > len(prefix)
++		})
++	})
++}
++
++// ownMemoryLimits returns the memory and swap limits of the calling process's own cgroup, as a scope that keeps them.
++// It returns the zero value when that cgroup sets no memory limit or its memory.max is unreadable.
++// A swap limit it does not set, or that is unreadable, is left out.
++func ownMemoryLimits() scopeProperties {
++	cgroup, ok := readCgroupV2Path(selfCgroupFile)
++	if !ok {
++		return scopeProperties{}
++	}
++	dir := filepath.Join(cgroupMount, filepath.FromSlash(cgroup))
++	limit, ok := readIntFile(filepath.Join(dir, cgroupMemoryMaxFile))
++	if !ok {
++		return scopeProperties{}
++	}
++	properties := scopeProperties{memoryMax: int64(limit)}
++	if swap, ok := readIntFile(filepath.Join(dir, cgroupSwapMaxFile)); ok {
++		properties.memorySwapMax = strconv.Itoa(swap)
++	}
++	return properties
+ }
+ 
+ // memoryCapCoversTreePlatform reports whether the host caps a command in a scope, which holds its whole tree.
+@@ -130,7 +235,9 @@ func memoryCapCoversTreePlatform() bool {
+ 	return hostMemoryScope().starter != ""
+ }
+ 
+-// runMemoryCapped runs cmd capped at limit bytes: in a scope when scope can start one, else under a data segment limit.
++// runMemoryCapped runs cmd in a scope holding properties when scope can start one, else under a data segment limit.
++// The limit is properties.memoryMax bytes.
++// A limit of 0 runs cmd in a scope with no memory limit, so it needs a scope that can start one.
+ // It starts cmd through start and waits through the wait start returns.
+ // In a scope, killed reports a command the kernel ended with SIGKILL when no cancel of cmd sent one.
+ // treeKilled reports that the kernel killed a process in the scope at the scope's own limit.
+@@ -140,10 +247,11 @@ func memoryCapCoversTreePlatform() bool {
+ // Neither is a kill at the limit of a cgroup that encloses the scope.
+ // After any SIGKILL of the command or kill at the cap, every process left in the scope is killed too.
+ // A cap that could not be set returns an error wrapping ErrMemoryCap.
+-// So does a scope that never ran the command, or whose memory.max is not limit rounded down to a whole page.
++// So does a scope that never ran the command, or whose memory.max is not the limit rounded down to a whole page.
+ // That error is never an *exec.ExitError, so it never reads as a failing command.
+ // The scope path uses cmd.ExtraFiles, so cmd must carry none.
+-func runMemoryCapped(cmd *exec.Cmd, limit int64, scope memoryScope, start StartFunc) (killed, treeKilled bool, err error) {
++func runMemoryCapped(cmd *exec.Cmd, properties scopeProperties, scope memoryScope, start StartFunc) (killed, treeKilled bool, err error) {
++	limit := properties.memoryMax
+ 	if scope.starter == "" {
+ 		return false, false, runDataLimited(cmd, limit, start)
+ 	}
+@@ -159,12 +267,15 @@ func runMemoryCapped(cmd *exec.Cmd, limit int64, scope memoryScope, start StartF
+ 	}
+ 	// Closing release ends the holder, after the scope's events are read and on every return.
+ 	defer release.Close()
+-	// The kernel rounds a cgroup's memory.max down to a whole page.
+-	wantMax := limit &^ int64(unix.Getpagesize()-1)
++	wantMax := noMemoryMax
++	if limit > 0 {
++		// The kernel rounds a cgroup's memory.max down to a whole page.
++		wantMax = strconv.FormatInt(limit&^int64(unix.Getpagesize()-1), 10)
++	}
+ 	// systemd-run moves itself into the scope and then becomes the shell, which becomes the command,
+ 	// so the pid and process group stay cmd's own.
+-	shell := []string{"/bin/sh", "-c", scopeStartScript, "sh", strconv.FormatInt(wantMax, 10), cmd.Path}
+-	cmd.Args = append([]string{systemdRun}, memoryScopeArgs(limit, append(shell, cmd.Args[1:]...)...)...)
++	shell := []string{"/bin/sh", "-c", scopeStartScript, "sh", wantMax, cmd.Path}
++	cmd.Args = append([]string{systemdRun}, scopeArgs(properties, append(shell, cmd.Args[1:]...)...)...)
+ 	cmd.Path = scope.starter
+ 	cmd.ExtraFiles = []*os.File{marker, holderEnd}
+ 	var cancelled atomic.Bool
+@@ -187,7 +298,7 @@ func runMemoryCapped(cmd *exec.Cmd, limit int64, scope memoryScope, start StartF
+ 		return false, false, err
+ 	}
+ 	if !ranUnderCap {
+-		return false, false, fmt.Errorf("%w: the scope did not run the command under a %s of %d bytes, and %s ended with: %v", ErrMemoryCap, cgroupMemoryMaxFile, wantMax, systemdRun, err)
++		return false, false, fmt.Errorf("%w: the scope did not run the command under a %s of %s, and %s ended with: %v", ErrMemoryCap, cgroupMemoryMaxFile, wantMax, systemdRun, err)
+ 	}
+ 	status, ok := cmd.ProcessState.Sys().(syscall.WaitStatus)
+ 	killed = ok && status.Signaled() && status.Signal() == syscall.SIGKILL
+diff --git a/internal/proc/memorycap_linux_test.go b/internal/proc/memorycap_linux_test.go
+index fa571a642..980d71eef 100644
+--- a/internal/proc/memorycap_linux_test.go
++++ b/internal/proc/memorycap_linux_test.go
+@@ -4,6 +4,7 @@
+ // The holder that keeps the scope ends with the run and is never a child of the command.
+ // A scope that never starts, ignores the cap or lacks setsid is an error,
+ // and a cancel still ends a capped run through its process group.
++// A scoped run's scope holds the low CPU weight, and one with no cap of its own keeps its caller's.
+ 
+ package proc_test
+ 
+@@ -106,7 +107,100 @@ func TestRunMemoryCapped_AKillOfAChildLeavesTheCommandRunningAndEndsItsScope(t *
+ 	requireProcessGone(t, pid)
+ }
+ 
+-func TestRunMemoryCappedVia_StartsThroughItsStartAndReportsAChildKilledAtTheCap(t *testing.T) {
++func TestRunScopedVia_TheScopeHoldsALowCPUWeightAndItsMemoryLimit(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if !proc.MemoryCapCoversTree() {
++		t.Skip("this host has no systemd user manager that caps a scope's memory")
++	}
++
++	ownMax, err := os.ReadFile(filepath.Join(proc.CgroupMount, cgroupOf(t, proc.SelfCgroupFile), "memory.max"))
++	if err != nil {
++		t.Fatalf("read this process's memory.max: %v", err)
++	}
++	// A host that does not account swap has no memory.swap.max to read.
++	ownSwap := "none"
++	if data, err := os.ReadFile(filepath.Join(proc.CgroupMount, cgroupOf(t, proc.SelfCgroupFile), "memory.swap.max")); err == nil {
++		ownSwap = strings.TrimSpace(string(data))
++	}
++	cappedSwap := "0"
++	if ownSwap == "none" {
++		cappedSwap = "none"
++	}
++	// A caller with no memory limit has none to keep, so its scope sets no swap limit either.
++	keptSwap := ownSwap
++	if strings.TrimSpace(string(ownMax)) == "max" && ownSwap != "none" {
++		keptSwap = "max"
++	}
++	tests := []struct {
++		name  string
++		limit int64
++		// wantMax and wantSwap are the memory.max and memory.swap.max the scope holds.
++		wantMax  string
++		wantSwap string
++	}{
++		{"ACappedRunHoldsItsCap", testMemoryCap, strconv.Itoa(testMemoryCap), cappedSwap},
++		{"ARunWithNoCapKeepsTheCallersCgroupLimit", 0, strings.TrimSpace(string(ownMax)), keptSwap},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			// The shell prints its cgroup and that cgroup's memory.max and memory.swap.max.
++			// It then prints the cgroup's cpu.weight, or none where the cpu controller does not reach it.
++			script := `while IFS= read -r l; do case $l in 0::*) c=${l#0::};; esac; done < ` + proc.SelfCgroupFile + `; ` +
++				`d=` + proc.CgroupMount + `$c; echo "$c"; cat "$d/memory.max"; cat "$d/memory.swap.max" 2>/dev/null || echo none; ` +
++				`cat "$d/cpu.weight" 2>/dev/null || echo none`
++			cmd := exec.Command("sh", "-c", script)
++			var out bytes.Buffer
++			cmd.Stdout = &out
++			if _, err := proc.RunScopedVia(cmd, tt.limit, func(cmd *exec.Cmd) (func() error, error) {
++				if err := cmd.Start(); err != nil {
++					return nil, err
++				}
++				return cmd.Wait, nil
++			}); err != nil {
++				t.Fatalf("RunScopedVia(limit %d) = %v, output %q; want no error", tt.limit, err, out.String())
++			}
++			lines := strings.Split(strings.TrimSuffix(out.String(), "\n"), "\n")
++			if len(lines) != 4 {
++				t.Fatalf("the scoped shell printed %q; want its cgroup, memory.max, memory.swap.max and cpu.weight", out.String())
++			}
++			if own := cgroupOf(t, proc.SelfCgroupFile); lines[0] == own {
++				t.Errorf("the scoped shell's cgroup = %q; want a scope of its own, not this process's", lines[0])
++			}
++			if lines[1] != tt.wantMax {
++				t.Errorf("the scope's memory.max = %q; want %q", lines[1], tt.wantMax)
++			}
++			if lines[2] != tt.wantSwap {
++				t.Errorf("the scope's memory.swap.max = %q; want %q", lines[2], tt.wantSwap)
++			}
++			if lines[3] == "none" {
++				t.Skip("this user manager does not hand the cpu controller to its scopes")
++			}
++			if lines[3] != "1" {
++				t.Errorf("the scope's cpu.weight = %q; want 1", lines[3])
++			}
++		})
++	}
++}
++
++// cgroupOf returns the cgroup v2 path the cgroup file at path names.
++func cgroupOf(t *testing.T, path string) string {
++	t.Helper()
++	listing, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatalf("read %s: %v", path, err)
++	}
++	for _, line := range strings.Split(string(listing), "\n") {
++		if cgroup, found := strings.CutPrefix(line, "0::"); found {
++			return cgroup
++		}
++	}
++	t.Fatalf("%s holds no cgroup v2 path: %q", path, listing)
++	return ""
++}
++
++func TestRunScopedVia_StartsThroughItsStartAndReportsAChildKilledAtTheCap(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	if !proc.MemoryCapCoversTree() {
+@@ -143,18 +237,18 @@ func TestRunMemoryCappedVia_StartsThroughItsStartAndReportsAChildKilledAtTheCap(
+ 			var out bytes.Buffer
+ 			cmd.Stdout = &out
+ 			starts := 0
+-			treeKilled, err := proc.RunMemoryCappedVia(cmd, testMemoryCap, func(cmd *exec.Cmd) (func() error, error) {
++			treeKilled, err := proc.RunScopedVia(cmd, testMemoryCap, func(cmd *exec.Cmd) (func() error, error) {
+ 				starts++
+ 				return tt.start(cmd)
+ 			})
+ 			if !treeKilled || err != nil || starts != 1 || out.String() != "survived\n" {
+-				t.Errorf("RunMemoryCappedVia of a shell whose child keeps %d MB under %d = tree killed %v, %v, %d starts, output %q; want a tree kill, no error, one start and survived", hogOverCap, testMemoryCap, treeKilled, err, starts, out.String())
++				t.Errorf("RunScopedVia of a shell whose child keeps %d MB under %d = tree killed %v, %v, %d starts, output %q; want a tree kill, no error, one start and survived", hogOverCap, testMemoryCap, treeKilled, err, starts, out.String())
+ 			}
+ 		})
+ 	}
+ }
+ 
+-func TestRunMemoryCappedVia_ASigkillFromOutsideIsNoKillAtTheCap(t *testing.T) {
++func TestRunScopedVia_ASigkillFromOutsideIsNoKillAtTheCap(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	if !proc.MemoryCapCoversTree() {
+@@ -163,7 +257,7 @@ func TestRunMemoryCappedVia_ASigkillFromOutsideIsNoKillAtTheCap(t *testing.T) {
+ 
+ 	// The shell kills itself with SIGKILL, as a process cap or an operator does, so the kernel's cap kills nothing.
+ 	cmd := exec.Command("sh", "-c", "kill -9 $$")
+-	treeKilled, err := proc.RunMemoryCappedVia(cmd, testMemoryCap, func(cmd *exec.Cmd) (func() error, error) {
++	treeKilled, err := proc.RunScopedVia(cmd, testMemoryCap, func(cmd *exec.Cmd) (func() error, error) {
+ 		if err := cmd.Start(); err != nil {
+ 			return nil, err
+ 		}
+@@ -171,7 +265,7 @@ func TestRunMemoryCappedVia_ASigkillFromOutsideIsNoKillAtTheCap(t *testing.T) {
+ 	})
+ 	var exitErr *exec.ExitError
+ 	if treeKilled || !errors.As(err, &exitErr) {
+-		t.Errorf("RunMemoryCappedVia of a shell that kills itself = tree killed %v, %v; want no tree kill and the shell's *exec.ExitError", treeKilled, err)
++		t.Errorf("RunScopedVia of a shell that kills itself = tree killed %v, %v; want no tree kill and the shell's *exec.ExitError", treeKilled, err)
+ 	}
+ }
+ 
+diff --git a/internal/proc/memorycap_windows.go b/internal/proc/memorycap_windows.go
+index 86350dfc7..c78a730b3 100644
+--- a/internal/proc/memorycap_windows.go
++++ b/internal/proc/memorycap_windows.go
+@@ -37,6 +37,16 @@ func runMemoryCappedPlatform(cmd *exec.Cmd, limit int64, start StartFunc) (kille
+ 	return false, false, wait()
+ }
+ 
++// runScopedPlatform runs cmd in a job object capped at a limit above 0, starting it through start.
++// Windows has no scope to carry a cap or a CPU weight into, so a limit of 0 starts cmd in place through start.
++func runScopedPlatform(cmd *exec.Cmd, limit int64, start StartFunc) (treeKilled bool, err error) {
++	if limit == 0 {
++		return false, startAndWait(cmd, start)
++	}
++	_, treeKilled, err = runMemoryCappedPlatform(cmd, limit, start)
++	return treeKilled, err
++}
++
+ // memoryCapCoversTreePlatform is always true: a job object holds every process its command starts.
+ func memoryCapCoversTreePlatform() bool {
+ 	return true
+diff --git a/internal/reedengine/config.go b/internal/reedengine/config.go
+index aead76dd5..fbdd9f80a 100644
+--- a/internal/reedengine/config.go
++++ b/internal/reedengine/config.go
+@@ -12,6 +12,9 @@ import (
+ 	"gopkg.in/yaml.v3"
+ )
+ 
++// PaneMemoryMaxKey is the reed.yaml key of the memory cap, in MiB, of the scope each strand pane runs in.
++const PaneMemoryMaxKey = "pane_memory_max_mib"
++
+ // Config represents the resolved reed.yaml configuration.
+ type Config struct {
+ 	Tmux   string `yaml:"tmux"`
+@@ -61,20 +64,20 @@ func ConfigSpec() configengine.Spec {
+ 		Name:     "reed",
+ 		Template: []byte(ConfigTemplate()),
+ 		Categories: map[string]configengine.Category{
+-			"tmux":                configengine.CategoryExecutable,
+-			"shell":               configengine.CategoryExecutable,
+-			"width":               configengine.CategoryNone,
+-			"height":              configengine.CategoryNone,
+-			"debug_log":           configengine.CategoryCrossPair,
+-			"mouse":               configengine.CategoryCrossPair,
+-			"watchdog":            configengine.CategoryNone,
+-			"operator_quiet_s":    configengine.CategoryNone,
+-			"window_share_max":    configengine.CategoryNone,
+-			"window_split":        configengine.CategoryNone,
+-			"pane_memory_max_mib": configengine.CategoryNone,
+-			"tmux_conf":           configengine.CategorySourcedFile,
+-			"segment_colors":      configengine.CategoryNone,
+-			"buttons":             configengine.CategoryExecutable,
++			"tmux":             configengine.CategoryExecutable,
++			"shell":            configengine.CategoryExecutable,
++			"width":            configengine.CategoryNone,
++			"height":           configengine.CategoryNone,
++			"debug_log":        configengine.CategoryCrossPair,
++			"mouse":            configengine.CategoryCrossPair,
++			"watchdog":         configengine.CategoryNone,
++			"operator_quiet_s": configengine.CategoryNone,
++			"window_share_max": configengine.CategoryNone,
++			"window_split":     configengine.CategoryNone,
++			PaneMemoryMaxKey:   configengine.CategoryNone,
++			"tmux_conf":        configengine.CategorySourcedFile,
++			"segment_colors":   configengine.CategoryNone,
++			"buttons":          configengine.CategoryExecutable,
+ 		},
+ 		OpenMaps: ConfigOpenMaps(),
+ 		RetiredKeys: map[string]configengine.Category{
