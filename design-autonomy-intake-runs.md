@@ -31,7 +31,9 @@ It is lym code in dobby, not an orch procedure; the orch's part is acting on dob
 
 Under `full`, a periodic dobby check:
 
-- checks the hub repository for open issues itself, as `lym board intake list` does, at no model cost, and mails the orch to run intake only when the list is non-empty; today the orch spends a model turn on each such check (operator, 2026-11-30);
+- checks the hub repository for open issues itself, as `lym board intake list` does, at no model cost;
+- when the list is non-empty, spawns an intake agent of its own, bound to the intake rules the orch role gives its intake fork today (note, fold, close as noise or as already fixed), so the orch never runs intake (operator, 2026-11-30);
+- when that agent ends, mails the orch one line naming the notes it filed and the issues it closed, since the orch does not watch the board by itself;
 - finds new bug notes on the board and mails the orch to triage them, bundle them by package, chain them against running and waiting tasks, and start them as darn light;
 - reports what was started.
 
