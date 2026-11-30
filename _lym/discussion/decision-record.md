@@ -46,6 +46,12 @@
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-30): When a desktop is full, and how the grid is sized
+
+Decision: Operator decision (2026-11-30), relayed by the orch: (1) Only lym's own windows count toward a desktop's capacity. (2) The grid fits the number of windows on the desktop: two windows take half the screen each, not two of ten tiles. (3) The hard-coded caps of 5 columns and 2 rows go; the only bound is the smallest tile, set per machine by the existing desktop.tiling.min_tile_width and min_tile_height (defaults 500 and 600 logical pixels stay). A desktop is full when one more window would need a tile smaller than that. (4) When the run desktop is full, the next run window goes on to the next desktop, as today.
+
+Rationale: The operator asked what full means and wanted it set by numbers; agreed to the orch's proposal on 2026-11-30.
+
 ## Constraints
 
 ## Auto-mode assumptions
