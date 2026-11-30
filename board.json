@@ -709,40 +709,6 @@
       "record_body_sha256": "8143b16a029730c923519a6737a654e590130d2b4586b8f59507eff205737814"
     },
     {
-      "id": 1911,
-      "handle": "T6",
-      "slug": "farm-core-connect",
-      "title": "Farm core: lymfarm, the farmwire protocol, the farm dialling a hub listener, pairing's command and the gaterun move",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate",
-        "process",
-        "cwd",
-        "deploy",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "jacquard",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: The record, plus D7's frozen-handshake clause, which this part fixes for good: the token proof and a hello naming the server's build id (the SHA-256 of its own lymfarm binary) and protocol version, and the shape of the update frames and of D2's handoff message, frozen so no later build changes them; the provisioning facts of D8 travel after the frozen part. Of D1 it builds every clause: the gaterun move (child, watchdog, memory guard, process cap, tier memory cap lines, stray-file check, prebuilt lym and the run of rendered commands, moved whole by rename from internal/gatecli), the executor seam under the tier attempt with its local form, cmd/lymfarm with CGO_ENABLED=0 and its serve mode, the lym gate farm subtree with pair and listen, and the install step in tools/deploy writing lymfarm before lym (lym itself keeps CGO_ENABLED=1 for quarry). Of D2: pair's refusal while gate.farm.enabled is false, the token file, the kept lymfarm under its SHA-256 in the hub's farm directory, the candidate seam, the pasted PowerShell command with the shortcut and a start script that writes the pairing and execs the installed server, and the server's exclusive lock in the install directory, taken before anything else (a start finding it held exits naming the running server until farm-pair-bootstrap adds the handoff). Of D3: dialling every candidate in turn with name resolution at each dial, the 1 s to 30 s redial backoff, one held connection per caller, run-id multiplexing, the 64 KiB frame cap and the 5 s heartbeat with its 15 s silence; the 8 MiB per-run buffer is farm-tier-run's. D5 whole. Of D6: both keys in the gate module's ConfigSpec, pair writing 0.0.0.0 and a free port, the listener's bind-failure cause naming pair, pair picking a new port when the written one is held, and the farm slot count in the hello. The listener registers in internal/runproc under the hub's owner with a new role, as the Constraints ask; the rest of D4 is farm-tier-run's. Every path the Constraints list is named in internal/lymdirs here. D21: the run files the board note for the Septim trial.\nDelivers: lymfarm built and installed beside lym; lym gate farm listen holding one authenticated, heartbeated connection with a farm that dials it over loopback, closing on a wrong token, a reflected challenge or a bad MAC; lym gate farm pair printing the command and writing gate.farm.listen; gatecli's tier attempt running through internal/gaterun behind the executor seam's local form, with no change in behaviour; PATTERN-cli-cobra naming cmd/lymfarm; the D21 board note.\nExports: internal/farmwire's frames, proofs, session keys and connection mux (the frozen handshake); internal/gaterun's attempt API, which the farm runner calls in farm-tier-run; the executor seam interface in internal/gatecli; the gate.farm.enabled and gate.farm.listen keys; the internal/lymdirs farm paths; the runproc listener role.\n\nThe part changes these packages:\n\n- internal/gaterun (about 700 changed lines)\n- internal/gatecli (about 900 changed lines)\n- internal/gateslot (about 120 changed lines)\n- internal/farmwire (about 1200 changed lines)\n- internal/farmserve (about 700 changed lines)\n- internal/farmlisten (about 700 changed lines)\n- cmd/lymfarm (about 100 changed lines)\n- internal/lymdirs (about 120 changed lines)\n- internal/runproc (about 20 changed lines)\n- tools/deploy (about 80 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-29T15:02:54Z",
-      "revised": "2026-11-29T15:02:54Z",
-      "released": "2026-11-29T15:04:33Z",
-      "run_settings": {
-        "beam": {
-          "land_notice": "on"
-        }
-      },
-      "profile": "solid",
-      "project": "gate-farm",
-      "discussed": true,
-      "record_body_sha256": "44afbde96c6054fee46faaf2441b44f89565fc0e4e023fc4330a92e37a4edddd"
-    },
-    {
       "id": 1912,
       "handle": "T9",
       "slug": "farm-tier-run",
@@ -756,9 +722,7 @@
       ],
       "issues": [],
       "recipe": "jacquard",
-      "depends_on": [
-        "farm-core-connect"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-core-connect's farmwire mux and frozen handshake, its listener and server connection, the executor seam and internal/gaterun's attempt API. Of D3 it builds the 8 MiB per-run buffer and the cancel of a run whose client does not drain it. D4 whole but the runproc registration: the unix socket under the hub's gate directory carrying the farmwire protocol version, one authenticated farm at a time, the single-instance start by a gate call, the drain on a replaced binary or a key turned off, and the bind failure shown in lym gate status. Of D6: a tier run goes to the farm only when both keys are set and the listener reports a farm up. Of D10 every clause but D13's trim before the free-space answer: the RAM root tmpfs at /srv/lf with size=16g, its reuse with a remount, the run directory with tree and its siblings, the lymtemp root in tmp, the internal/gitrepo tar stream of tracked and untracked unignored files with both exclude sets, git init with no commit, deletion after the run, the sweep once the lock is held, and the 4096 MB check answering busy. D12 whole but the PID-namespace kill, which farm-runner-namespaces builds; until then the runner ends its process tree through gaterun's process group. The test-only non-root mode and its user and mount namespace helper of the Constraints start here, since the server now mounts the RAM root. The runner sets HOME and TMPDIR from the run's siblings per D10; D11's full environment is farm-runner-seccomp-env's. D14 whole but the end of a runner through its PID namespace. D16, D17 and D18 whole. A tier shell's systemd scope from gate-runs-low-cpuweight-scope finds no scope starter inside the runner and keeps its nice fallback.\nDelivers: A go-json tier run of an opted-in hub goes to the farm when a farm is up, runs its rendered commands there under gaterun's guards on a RAM copy of the worktree, and streams output and one result message back to the caller's counter; any pre-run failure runs it locally, a no-verdict or retried attempt reruns once locally under a local lease; the record carries Host and transfer seconds, lym gate status shows the farm and each holder's host, and lym gate report splits by host.\nExports: the farm lease in internal/gateslot and its request over the listener socket; the farm queue report (holders' starts, expected run times, holds) that farm-chooser reads; gateslot.RunRecord.Host; the run request and result frames; the runner mode of lymfarm; the gaterun runner entry that farm-runner-seccomp-env gives its override set.\n\nThe part changes these packages:\n\n- internal/gatecli (about 1300 changed lines)\n- internal/gateslot (about 400 changed lines)\n- internal/farmlisten (about 900 changed lines)\n- internal/farmserve (about 1200 changed lines)\n- internal/farmwire (about 250 changed lines)\n- cmd/lymfarm (about 150 changed lines)\n- internal/gaterun (about 200 changed lines)\n- internal/gitrepo (about 200 changed lines)\n- internal/buildvcs (about 60 changed lines)\n",
