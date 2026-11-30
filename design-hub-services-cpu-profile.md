@@ -1,6 +1,6 @@
 # Profile the CPU the hub services use
 
-`hub-services-cpu-profile` · Task · research, loom, dobby, creel · starting · Seed-Child
+`hub-services-cpu-profile` · Task · research, loom, dobby, creel · starting · Open-Window
 
 ## Seen
 
