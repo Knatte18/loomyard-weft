@@ -1,0 +1,144 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 68f4f215e..25af6f7c4 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -139,7 +139,8 @@ func newRoot() *cobra.Command {
+ 	root := &cobra.Command{
+ 		Use:   "lym",
+ 		Short: "drive the loomyard task board, worktrees, agents and runs",
+-		Long: `lym is the CLI for the Loomyard task tracker.
++		Long: `lym is the CLI of Loomyard, a multi-agent orchestration system that takes a
++task from a written request to a reviewed change merged into the project.
+ 
+ It assembles every module's cobra command tree under a single root so that
+ all modules are discoverable via "lym --help" and every subcommand carries
+diff --git a/docs/overview.md b/docs/overview.md
+index ba8823b1a..b8fd6ec1b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2058,10 +2058,10 @@ See [PATTERN-cwd-resolution](../pattern/PATTERN-cwd-resolution.md) for the rule.
+   every spawned role's opening stencil renders the parent directive,
+   so a role escalates to its parent rather than the operator.
+   See [PATTERN-stencil-ownership](../PATTERN.md).
+-- **provider-invariant** — `shuttle` runs Claude today through an **engine**;
++- **provider-invariant** — `shuttle` runs each agent through an **engine** from its registry,
++  picked by `shuttle.engine` or per run by a model-spec naming one;
+   the verdict/output contract is provider-invariant,
+-  so a different model can be swapped in without touching the review machinery.
+-  Non-Claude is not a current priority.
++  so the review machinery runs unchanged over any registered engine.
+ - **the bootstrap** — `lym loom start` brings up the worktree's tmux session.
+   It also spawns the per-hub watchdog daemon (best-effort).
+   On either driver it keeps or adds the `lym loom checklist` status strand.
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 579fc360d..b5a20d27a 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -378,9 +378,10 @@ var loomVerbTexts = shedverbs.VerbTexts{
+ 		Long: `run runs loom's phase machine in the foreground: no status strand and
+ no detached driver. It is the escape hatch for debugging and CI.
+ 
+-run is NOT tmux-free. Every LLM row underneath it -- Discussion-Write,
+-Plan-Write, Describe, and all three review segments -- spawns its agent through
+-shuttle into a reed pane, so a live tmux session is required. run
++run is NOT tmux-free. Every LLM row underneath it -- among them
++Discussion-Write, Plan-Write, Webster, Describe and the review segments --
++spawns its agent through shuttle into a reed pane, so a live tmux session is
++required. run
+ ensures that session itself, exactly as "lym loom start" does, rather than
+ failing several producers deep once a row first tries to add a strand.
+ What run does not do is add the status strand or spawn a detached driver.
+diff --git a/internal/loomcli/roundgate.go b/internal/loomcli/roundgate.go
+index dc022dd93..3a83729d8 100644
+--- a/internal/loomcli/roundgate.go
++++ b/internal/loomcli/roundgate.go
+@@ -1,5 +1,5 @@
+ // roundgate.go builds the told sources of the hub's gate keys.
+-// The loom and darn wiring hands them to the verify gate, the landing producers and the Publish failure note.
++// The loom and darn wiring hands them to the verify gate and the landing producers.
+ 
+ package loomcli
+ 
+diff --git a/internal/loomcli/rownotice_test.go b/internal/loomcli/rownotice_test.go
+index 3ec862f95..97b4371e1 100644
+--- a/internal/loomcli/rownotice_test.go
++++ b/internal/loomcli/rownotice_test.go
+@@ -186,7 +186,7 @@ func TestNewShed_WrapsTheRowsNotifyParentOnNames(t *testing.T) {
+ 			if err := c.wire(loc, loc.AnchorPath()); err != nil {
+ 				t.Fatalf("wire() = %v; want nil", err)
+ 			}
+-			// The landing deps are filled at arm time, after wire(); the Publish and Finalize rows refuse to build without them.
++			// The landing deps are filled at arm time, after wire(); the ParentAlign and Finalize rows refuse to build without them.
+ 			c.env.Landing = envkit.LandingDeps(t, t.TempDir())
+ 			plain, err := c.newShed()
+ 			if err != nil {
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index fc09ef477..ebbec20c3 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -657,7 +657,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	// landing is hub-wide: Publish and Finalize read the hub's file, never a pair's copy.
++	// landing is hub-wide: the landing rows read the hub's file, never a pair's copy.
+ 	// A pair's local override applies only to the keys that meet no category.
+ 	landingCfg, err := landingshed.LoadConfig(fabricengine.ConfigDirs(location), "landing")
+ 	if err != nil {
+@@ -1292,7 +1292,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		},
+ 
+ 		// Landing is left unfilled here: wireLanding fills Env.Landing separately.
+-		// NewPublish and NewFinalize open their fabric pair eagerly at construction.
++		// NewParentAlign and NewFinalize open their fabric pair eagerly at construction.
+ 		// wire() runs for every verb, status and pause included, so that open must not happen here.
+ 	}
+ 
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index e4c60acae..48d33bc5d 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -598,7 +598,7 @@ func TestWire_DefaultConfig(t *testing.T) {
+ 			t.Errorf("Routing.Bounces(%q, history) budget = %d; want the configured %d", row, wantBudget, c.cfg.Review.MaxBounces)
+ 		}
+ 
+-		// The landing deps are filled at arm time, after wire(); the Publish and Finalize rows refuse to build without them.
++		// The landing deps are filled at arm time, after wire(); the ParentAlign and Finalize rows refuse to build without them.
+ 		c.env.Landing = envkit.LandingDeps(t, t.TempDir())
+ 		shed, err := loomrecipe.New(c.recipe, c.env, c.shedPaths)
+ 		if err != nil {
+diff --git a/internal/shedrecipe/entries_simple_test.go b/internal/shedrecipe/entries_simple_test.go
+index dbe8f70a8..76906af40 100644
+--- a/internal/shedrecipe/entries_simple_test.go
++++ b/internal/shedrecipe/entries_simple_test.go
+@@ -24,7 +24,7 @@ import (
+ )
+ 
+ // nilFabricOpener is a landingshed pair-opener closure fake. It returns a typed-nil
+-// *fabricengine.Fabric and a nil error, which legally satisfies NewPublish/NewFinalize -- both
++// *fabricengine.Fabric and a nil error, which legally satisfies NewParentAlign/NewFinalize -- both
+ // construct their resolver from the interface value the fabric handle is stored behind, and a nil
+ // check on an interface holding a typed-nil pointer still passes -- without ever dereferencing the
+ // handle.
+@@ -166,7 +166,7 @@ type simpleEntryCase struct {
+ 	registryKey string
+ 	// entry is the Constructor under test.
+ 	entry Constructor
+-	// buildEnv returns a fully valid Env for this entry. It defaults to newTestEnv(t); Publish and
++	// buildEnv returns a fully valid Env for this entry. It defaults to newTestEnv(t); ParentAlign and
+ 	// Finalize override it because newTestEnv(t) leaves Env.Landing zero, which their underlying
+ 	// constructors reject.
+ 	buildEnv func(t *testing.T) Env
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index d28a9935b..757f76e51 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -242,7 +242,7 @@ type Env struct {
+ 	// ImplementerSeam is the active-implementer seam's deps, handed to the implementer rows' guard.
+ 	// The guard refuses a zero AnchorRoot when the row runs.
+ 	ImplementerSeam weaverengine.ActiveDeps
+-	// Landing is a whole-struct passthrough handed unchanged to landingshed.NewPublish and NewFinalize.
++	// Landing is the landing rows' whole-struct passthrough: each row's entry hands a copy to its landingshed constructor.
+ 	// It is not flattened into fields, since landingshed.Deps is one value the caller fills as a unit.
+ 	// The caller of the registry fills it;
+ 	// no field of it is read here.
