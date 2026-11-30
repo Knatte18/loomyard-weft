@@ -1,0 +1,334 @@
+diff --git a/internal/configcli/configcli_test.go b/internal/configcli/configcli_test.go
+index 36c8f87a8..b60402f72 100644
+--- a/internal/configcli/configcli_test.go
++++ b/internal/configcli/configcli_test.go
+@@ -21,6 +21,8 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"gopkg.in/yaml.v3"
++
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -508,12 +510,16 @@ func TestPrint(t *testing.T) {
+ // --set keeps an orphan key of a sparse worktree file and omits the "preserved" field.
+ // It refuses an unknown key, a --print/--set pair, a missing module, and a value without '='.
+ // --unset is refused beside --set or --print.
++// A text value set on a key whose template value is a boolean lands as text that the module's loader takes.
++// A fraction set on an integer key is refused.
+ func TestDispatchSet(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+ 		name string
+-		// seed is the loom.yaml content; empty seeds nothing.
++		// module is the module written and named in the success envelope; empty means loom.
++		module string
++		// seed is the module's file content; empty seeds nothing.
+ 		seed       string
+ 		args       []string
+ 		printOnly  bool
+@@ -527,7 +533,27 @@ func TestDispatchSet(t *testing.T) {
+ 		wantPreserved []string
+ 		// wantGone is a key the loom.yaml must no longer hold after a successful write.
+ 		wantGone string
++		// wantValues are top-level keys the module's file must decode to after a successful write.
++		wantValues map[string]any
+ 	}{
++		{
++			name:       "a text level set on a boolean template key lands and reads back",
++			module:     "beam",
++			seed:       "pull_request: review\n",
++			args:       []string{"beam"},
++			setFlags:   []string{"autonomy=unattended"},
++			wantSyncs:  1,
++			wantValues: map[string]any{"autonomy": "unattended"},
++		},
++		{
++			name:     "a fraction set on an integer key is refused",
++			module:   "beam",
++			seed:     "pull_request: review\n",
++			args:     []string{"beam"},
++			setFlags: []string{"max_runs=1.5"},
++			wantCode: 1,
++			wantErr:  "would not load after this write",
++		},
+ 		{
+ 			name:      "set on a clean file syncs once and reports nothing preserved",
+ 			seed:      "discussion:\n  timeout_min: 480\n",
+@@ -637,8 +663,12 @@ func TestDispatchSet(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			baseDir := t.TempDir()
++			module := tt.module
++			if module == "" {
++				module = "loom"
++			}
+ 			if tt.seed != "" {
+-				seedModuleConfig(t, baseDir, "loom", tt.seed)
++				seedModuleConfig(t, baseDir, module, tt.seed)
+ 			}
+ 
+ 			// A board dir marks the worktree as a hub, and a hub keeps its fabric sync.
+@@ -670,7 +700,22 @@ func TestDispatchSet(t *testing.T) {
+ 				assertJSONErrContains(t, out.String(), tt.wantErr)
+ 				return
+ 			}
+-			assertJSONOkContains(t, out.String(), map[string]any{"module": "loom"})
++			assertJSONOkContains(t, out.String(), map[string]any{"module": module})
++			if tt.wantValues != nil {
++				data, err := os.ReadFile(configengine.ConfigFile(baseDir, module))
++				if err != nil {
++					t.Fatalf("read %s.yaml: %v", module, err)
++				}
++				var got map[string]any
++				if err := yaml.Unmarshal(data, &got); err != nil {
++					t.Fatalf("decode %s.yaml %q: %v", module, data, err)
++				}
++				for key, want := range tt.wantValues {
++					if !reflect.DeepEqual(got[key], want) {
++						t.Errorf("%s.yaml %s = %#v; want %#v; file %q", module, key, got[key], want, data)
++					}
++				}
++			}
+ 			if tt.wantGone != "" {
+ 				data, err := os.ReadFile(configengine.ConfigFile(baseDir, "loom"))
+ 				if err != nil && !os.IsNotExist(err) {
+diff --git a/internal/yamlengine/doc.go b/internal/yamlengine/doc.go
+index 4940feaf1..f6c4ba432 100644
+--- a/internal/yamlengine/doc.go
++++ b/internal/yamlengine/doc.go
+@@ -85,7 +85,8 @@
+ //     a YAML flow list under a mapping of lists; and a YAML flow mapping under a mapping of mappings.
+ //     Under a mapping of mappings they also know P.<name>.<rest> for any name.
+ //     Here rest is a scalar or list path some template entry holds.
+-//     They set that one key under that entry's tag, creating the name's mapping.
++//     They set that one key, creating the name's mapping when absent.
++//     The key is written under the tag a set over that entry's leaf takes, or as a flow list.
+ //     SetValues also carries every name the file holds under P and the template lacks,
+ //     and leaves out every name holding the template's value once the pairs apply, as Reconcile does.
+ //     A pair under a P that holds neither a mapping nor null is refused with the same way forward.
+diff --git a/internal/yamlengine/layers.go b/internal/yamlengine/layers.go
+index 26fe1643b..373da4aff 100644
+--- a/internal/yamlengine/layers.go
++++ b/internal/yamlengine/layers.go
+@@ -169,8 +169,10 @@ func (rule unitRule) stripMapping(lower, upper *yaml.Node, path string, topLevel
+ // Known is the sorted known set.
+ // Merged is nil when Unknown is non-empty.
+ // A scalar leaf outside a scalar-or-list open-map path takes its template leaf's tag.
+-// The exception is a value spelling a null (`~`, `null`, `Null`, `NULL`), or a template leaf holding a null:
+-// the leaf takes the tag its own text resolves to.
++// A value spelling a null (`~`, `null`, `Null`, `NULL`) takes the tag its own text resolves to.
++// So does a value on a template leaf holding a null.
++// A value that tag cannot decode is written as text, unless it resolves to another scalar type, when it keeps the tag.
++// A YAML 1.1 boolean spelling such as `yes` or `off` over a boolean tag keeps the tag too.
+ // An open map that shapes maps to a shape takes a key at any path the shape reaches.
+ // A path the shape does not reach is an error naming the key.
+ // A whole-map value holding a mapping or list where the shape takes a string is an error naming the key.
+@@ -184,7 +186,8 @@ func (rule unitRule) stripMapping(lower, upper *yaml.Node, path string, topLevel
+ // under a mapping of mappings it is a YAML flow mapping.
+ // A per-name map of mappings also knows P.<name>.<rest> for any name.
+ // Here rest is a scalar or list path that some template entry holds:
+-// the pair writes that key into the mapping at P.<name>, creating it under the template entry's tag or as a flow list.
++// the pair writes that key into the mapping at P.<name>, creating the mapping when absent.
++// The key is written under the tag a set over the template entry's leaf takes, or as a flow list.
+ // A value at P that is neither a mapping nor null is an error naming P and its shape, and nothing is written.
+ func SetSparse(template, existing []byte, pairs []KV, perNameMaps []string, shapes map[string]*Shape, openMaps ...string) (SetResult, error) {
+ 	var templateNode yaml.Node
+diff --git a/internal/yamlengine/layers_test.go b/internal/yamlengine/layers_test.go
+index 63c9b6a68..b2b985893 100644
+--- a/internal/yamlengine/layers_test.go
++++ b/internal/yamlengine/layers_test.go
+@@ -99,13 +99,14 @@ func TestStrip(t *testing.T) {
+ 	}
+ }
+ 
+-const sparseTemplate = "name: tmpl\nport: 80\nnested:\n    deep: 1\nlabels: {}\nlist: [a]\nplan_max_bounces: ~\nrounds: \"\"\nnames:\n    a: default a\nlists:\n    l: [x]\nprofiles:\n    plain:\n        kind: identity\n    costed:\n        kind: cost\n        budget: 200\ntiers: {}\nspec:\n    vars: {}\n"
++const sparseTemplate = "name: tmpl\nport: 80\nsquash: false\nnested:\n    deep: 1\nlabels: {}\nlist: [a]\nplan_max_bounces: ~\nrounds: \"\"\nnames:\n    a: default a\nlists:\n    l: [x]\nprofiles:\n    plain:\n        kind: identity\n    costed:\n        kind: cost\n        budget: 200\ntiers: {}\nspec:\n    vars: {}\n"
+ 
+ // TestSetSparse pins that SetSparse writes only the set keys.
+ // It covers writes into empty bytes, beside an existing key, and through intermediate mappings.
+ // It covers writes as an open-map entry, as a whole open map, and as one key of a shaped open-map entry.
+ // It also covers writes as a per-name entry, as one key of a per-name mapping entry, and as a flow list.
+-// A template tag is kept, and an unknown or misshapen request is refused.
++// A template tag is kept except under text it cannot decode, YAML 1.1 boolean spellings on a boolean aside.
++// An unknown or misshapen request is refused.
+ func TestSetSparse(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -131,6 +132,9 @@ func TestSetSparse(t *testing.T) {
+ 		{name: "set creates the intermediate mapping", pairs: []KV{{Key: "nested.deep", Value: "5"}}, want: "nested:\n    deep: 5\n"},
+ 		{name: "int tag is kept from the template", pairs: []KV{{Key: "port", Value: "81"}}, want: "port: 81\n"},
+ 		{name: "string tag quotes a number-like value", pairs: []KV{{Key: "name", Value: "81"}}, want: "name: \"81\"\n"},
++		{name: "text set on a boolean template leaf is written as text", pairs: []KV{{Key: "squash", Value: "unattended"}}, want: "squash: unattended\n"},
++		{name: "a YAML 1.1 boolean spelling set on a boolean template leaf keeps the bool tag", pairs: []KV{{Key: "squash", Value: "yes"}}, want: "squash: !!bool yes\n"},
++		{name: "text set on an int template leaf is written as text", pairs: []KV{{Key: "port", Value: "abc"}}, want: "port: abc\n"},
+ 		{name: "open-map entry", pairs: []KV{{Key: "labels.bug", Value: "desc"}}, want: "labels:\n    bug: desc\n"},
+ 		{name: "open-map entry beside another", existing: "labels:\n    a: x\n", pairs: []KV{{Key: "labels.bug", Value: "desc"}}, want: "labels:\n    a: x\n    bug: desc\n"},
+ 		{name: "open-map flow mapping entry keeps its scalar tags", pairs: []KV{{Key: "labels.t0", Value: "{timeout_min: 60, counter: go-json}"}}, want: "labels:\n    t0:\n        timeout_min: 60\n        counter: go-json\n"},
+diff --git a/internal/yamlengine/set.go b/internal/yamlengine/set.go
+index 092fcb460..d7ab50a8e 100644
+--- a/internal/yamlengine/set.go
++++ b/internal/yamlengine/set.go
+@@ -109,9 +109,14 @@ func shapeOfType(t reflect.Type) *Shape {
+ // a list key's value replaces its list whole, and a value that is not a YAML list is an error.
+ // Otherwise every pair is applied to the working tree, a later pair for a repeated key winning,
+ // and the mutated tree is marshalled into SetResult.Merged.
+-// A scalar leaf outside a scalar-or-list open-map path keeps its tag, except one that is a null.
+-// A value spelling `~`, `null`, `Null` or `NULL`, or a leaf holding a null;
+-// the scalar then takes the tag its own text resolves to.
++// A set scalar leaf outside a scalar-or-list open-map path keeps its tag, existing's where existing holds the key.
++// A leaf holding text takes its template leaf's tag instead, so a key an earlier set wrote text on can be set back;
++// under a name the template lacks that is the template entry's tag.
++// A template node that is null or a list gives no such tag.
++// A value spelling `~`, `null`, `Null` or `NULL` takes the tag its own text resolves to.
++// So does a value over a null tag.
++// A value the tag cannot decode is written as text, unless it resolves to another scalar type, when it keeps the tag.
++// A YAML 1.1 boolean spelling such as `yes` or `off` over a boolean tag keeps the tag too.
+ //
+ // Each openMaps entry is a dotted key path whose value is an open map.
+ // Any key P.<name> is known;
+@@ -149,7 +154,8 @@ func shapeOfType(t reflect.Type) *Shape {
+ // under a mapping of mappings it is a YAML flow mapping, and a value that is no flow mapping is an error.
+ // A per-name map of mappings also knows P.<name>.<rest> for any name;
+ // where rest is a scalar or list path some template entry holds:
+-// the pair sets that one key in the name's mapping, creating it, under the template entry's tag or as a flow list.
++// the pair sets that one key in the name's mapping, creating the mapping when absent.
++// The key is written under the tag a set over the template entry's leaf takes, or as a flow list.
+ // A pair under P whose existing value at P is neither a mapping nor null is an error naming P and its shape.
+ func SetValues(template, existing []byte, pairs []KV, perNameMaps []string, shapes map[string]*Shape, openMaps ...string) (SetResult, error) {
+ 	// Parse the template into the tree we will mutate and ultimately marshal.
+@@ -179,6 +185,8 @@ func SetValues(template, existing []byte, pairs []KV, perNameMaps []string, shap
+ 
+ 	templateLeaves := make(map[string]*yaml.Node)
+ 	collectLeafPaths(&templateNode, templateLeaves)
++	pristineLeaves := make(map[string]*yaml.Node)
++	collectLeafPaths(&pristine, pristineLeaves)
+ 
+ 	templateSequences := make(map[string]*yaml.Node)
+ 	collectSequencePaths(&templateNode, "", templateSequences)
+@@ -274,7 +282,19 @@ func SetValues(template, existing []byte, pairs []KV, perNameMaps []string, shap
+ 			continue
+ 		}
+ 		leaf := templateLeaves[pair.Key]
+-		if tag := scalarSetTag(leaf.Tag, pair.Value); tag != leaf.Tag {
++		leafTag := leaf.Tag
++		// Text may be what an earlier set wrote over a boolean or number, so the template's tag decides again.
++		// Any other tag stays: a key the template spells as an integer may hold a fraction in existing.
++		if leafTag == "!!str" {
++			declared := pristineLeaves[pair.Key]
++			if declared == nil {
++				_, declared, _ = splitPerNameEntryKey(pair.Key, perNameMaps, entryLeaves)
++			}
++			if declared != nil && declared.Kind == yaml.ScalarNode && declared.Tag != "!!null" {
++				leafTag = declared.Tag
++			}
++		}
++		if tag := scalarSetTag(leafTag, pair.Value); tag != leaf.Tag {
+ 			leaf.Tag, leaf.Style = tag, 0
+ 		}
+ 		leaf.Value = pair.Value
+@@ -293,22 +313,45 @@ func SetValues(template, existing []byte, pairs []KV, perNameMaps []string, shap
+ 
+ // scalarSetTag returns the tag a scalar holding value is written under when a set lands on a leaf tagged leafTag.
+ // A value that spells a null (`~`, `null`, `Null`, `NULL`) takes the tag `!!null`.
+-// A value on a leaf tagged `!!null`, other than an empty value, takes the tag its own text resolves to,
+-// so a set to or over a null leaf reads back as written.
+-// Every other set keeps leafTag, and an empty value is not a spelled null.
++// An empty value keeps leafTag, since it is not a spelled null.
++// Any other value keeps leafTag when leafTag decodes it, so a number set on a string leaf stays a string.
++// A value on a leaf tagged `!!null` takes the tag its own text resolves to.
++// A set over a null leaf therefore reads back as written.
++// A value leafTag cannot decode takes `!!str` unless it resolves to another scalar type.
++// Text set over a boolean or numeric leaf therefore reads back as written.
++// A value of another scalar type keeps leafTag, so a load refuses it instead of reading a fraction as another number.
++// A YAML 1.1 boolean spelling such as `yes` or `off` keeps a `!!bool` leafTag, so a load refuses it too.
+ func scalarSetTag(leafTag, value string) string {
+ 	switch value {
+ 	case "~", "null", "Null", "NULL":
+ 		return "!!null"
+ 	}
+-	if leafTag != "!!null" || value == "" {
++	if value == "" || (leafTag != "!!null" && decodesUnderTag(leafTag, value)) {
+ 		return leafTag
+ 	}
++	// As text, a decode into a Go bool reads these as true or false while a decode into any reads a string,
++	// so the readers of one file would disagree.
++	if leafTag == "!!bool" {
++		switch value {
++		case "y", "Y", "yes", "Yes", "YES", "on", "On", "ON", "n", "N", "no", "No", "NO", "off", "Off", "OFF":
++			return leafTag
++		}
++	}
+ 	var parsed yaml.Node
+ 	if err := yaml.Unmarshal([]byte(value), &parsed); err != nil || len(parsed.Content) != 1 || parsed.Content[0].Kind != yaml.ScalarNode {
+ 		return "!!str"
+ 	}
+-	return parsed.Content[0].ShortTag()
++	tag := parsed.Content[0].ShortTag()
++	if leafTag != "!!null" && tag != "!!str" {
++		return leafTag
++	}
++	return tag
++}
++
++// decodesUnderTag reports whether a scalar holding value decodes under tag.
++func decodesUnderTag(tag, value string) bool {
++	var decoded any
++	return (&yaml.Node{Kind: yaml.ScalarNode, Tag: tag, Value: value}).Decode(&decoded) == nil
+ }
+ 
+ // splitOpenMapKey splits key into a declared open-map path and the entry name under it.
+diff --git a/internal/yamlengine/set_test.go b/internal/yamlengine/set_test.go
+index 585a40e94..29ff45486 100644
+--- a/internal/yamlengine/set_test.go
++++ b/internal/yamlengine/set_test.go
+@@ -285,6 +285,47 @@ func TestSetValues(t *testing.T) {
+ 			notContains: []string{"!!int"},
+ 			wantInts:    map[string]*int{"plan_max_bounces": nil},
+ 		},
++		{
++			name:        "text set over a boolean leaf is written as text",
++			template:    listKeyTemplate,
++			pairs:       []KV{{Key: "squash", Value: "unattended"}},
++			contains:    []string{"squash: unattended"},
++			notContains: []string{"!!bool"},
++		},
++		{
++			name:        "a boolean set over text on a boolean template leaf is written as a boolean",
++			template:    listKeyTemplate,
++			existing:    "squash: unattended\n",
++			pairs:       []KV{{Key: "squash", Value: "false"}},
++			contains:    []string{"squash: false"},
++			notContains: []string{`"false"`},
++		},
++		{
++			name:        "a number set over text under a name the template lacks takes the template entry's tag",
++			template:    perNameMappingTemplate,
++			existing:    "profiles:\n  wide:\n    budget: lots\n",
++			pairs:       []KV{{Key: "profiles.wide.budget", Value: "300"}},
++			perNameMaps: perNameMappingMaps,
++			contains:    []string{"budget: 300"},
++			notContains: []string{`"300"`},
++		},
++		{
++			name:        "a fraction set over a fraction the file holds on an integer template leaf keeps the float",
++			template:    "budget: 200\n",
++			existing:    "budget: 4.5\n",
++			pairs:       []KV{{Key: "budget", Value: "5.5"}},
++			contains:    []string{"budget: 5.5"},
++			notContains: []string{"!!int"},
++		},
++		{
++			name:        "a number set over text on a list key under a name the template lacks takes no list tag",
++			template:    perNameMappingTemplate,
++			existing:    "profiles:\n  wide:\n    tags: oops\n",
++			pairs:       []KV{{Key: "profiles.wide.tags", Value: "5"}},
++			perNameMaps: perNameMappingMaps,
++			contains:    []string{`tags: "5"`},
++			notContains: []string{"!!seq"},
++		},
+ 		{
+ 			name:        "per-name maps append a string name and a list name",
+ 			template:    perNameSetTemplate,
