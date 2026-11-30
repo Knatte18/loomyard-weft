@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision, no refusal named, below the hard cap. The task's scope is closed, so no decision can be recorded.
+  The BLOCKING F1 (cancelAside omits Park) is still open in the ledger. Under full autonomy the accept verb refuses a round that holds an open BLOCKING entry, so the segment continues. The fixer already fixed F1: internal/battencli/cancelcmd.go:510 now sets Park, and TestCancelVerdict/ParkedRunActs pins it. The next round re-reviews that fix and the other dispositions.
+  The two decision findings are not ruled in scope, because the record asks for neither change:
+  - F2 (tender resume cannot lift a pause on a parked run). D6 names exactly which verbs set Park aside: lym loom goto, lym batten cancel, the discard and the dobby's resume pass. Tender resume is not among them, and adding it would widen D6's list and touch internal/tendercli, which is outside the scope's packages. So within this task the code stays as D6 states it. A paused parked run is still reachable through D6's goto or cancel way forward, either of which clears the mark. The parent may file the tender-resume lift as a board note for a new task.
+  - F8 (the way forward for an undecodable working record). D6 states the clear failure's way forward as "the same goto again", and the code follows it. The alternative needs a repair verb that does not exist, which would widen the scope. So the record's text stands.
+verbs:
+  - |-
+    lym loom circling continue parked-run-state
