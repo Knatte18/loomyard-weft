@@ -1,36 +1,29 @@
-# Drop the pawl blocks and default from the starting run profiles
+# Drop the inert pawl blocks and default from the starting run profiles
 
-A pawl run's rows are Preflight, Record-Write, Beam-Up, Beam-Await, Finalize and Beam-Down, with no review round.
-The `loom.code` bounds that every starting profile set for pawl were never read,
-yet the board README's Settings line and `lym board profiles` listed pawl as a recipe a profile acts on.
+A pawl run's rows hold no review perch, so nothing read the `loom.code` bounds that the starting profiles set for it.
+The default profiles line and `lym board profiles` still showed pawl as a recipe a profile tunes.
 
-## What changes
+`internal/runprofile/template.yaml` no longer holds a `pawl` block in any profile, nor `defaults.pawl`.
+A pawl run naming no profile now runs on the hub's own config.
 
-- `internal/runprofile/template.yaml` loses `defaults.pawl` and the `pawl` block of `speed`, `light`, `solid` and `wide`.
-  A freshly seeded hub, and the defaults line rendered from it, no longer name pawl.
-- On an existing hub the reconcile drops each pawl block a profile still holds as shipped, as it did for arras.
-  A hub that tuned its `defaults` entry would keep `defaults.pawl: light` while `light` loses its pawl block,
-  and the file would then refuse to load.
-  A new one-time reinterpretation, `profiles-pawl-default-dropped`, drops that default and reports it as one flagged line with a way forward.
-  It shares its rewrite with the arras default's, now `dropUncoveredDefault`, taking the recipe as an argument;
-  the arras rewrite's behavior and messages are unchanged.
-  It is registered after the arras one and before the jacquard blocks' carry, so that carry still runs last.
-- A pawl block or default the hub set itself stays, as every operator value does.
+## Existing hubs
 
-## Design decisions
+With a `profiles.template-base` beside `profiles.yaml`, the reconcile judges each value separately:
 
-- Only the default is rewritten, never a pawl block.
-  A block the operator wrote may hold keys of other modules that a beam's pair reads after Seed-Child, so dropping it could change a run.
-- A beam project entry naming a profile in its own `profile` field now fails at Seed-Child when that profile holds no pawl block,
-  with the existing refusal that names the ways forward: another profile, or adding the block.
-  An entry naming no profile runs on the hub's own config, which is what the dropped block amounted to.
+- It removes the `pawl` values left as shipped and keeps those the hub edited, so a partly edited block loses the rest.
+- It removes a `defaults.pawl: light` left as shipped, even when the hub edited `light`'s `pawl` block.
+  A pawl run naming no profile then stops taking those edited values.
+- A default the hub repointed stays while the profile it names keeps a `pawl` block.
+- A repointed default naming a profile with no `pawl` block would keep the file from loading.
+  The new one-time reinterpretation `profiles-pawl-default-dropped` drops it and flags the drop with a way forward.
+  A default written through an alias or a merge key is flagged for a hand edit instead.
 
-## Tests
+Without a base, the reconcile removes nothing.
 
-- `TestTemplateLadder` pins that no starting profile holds a pawl block and that pawl has no default.
-- `TestReconcileHubWideAt_ProfilesStillLoadAfterARecipesBlocksDrop` gains pawl rows beside the arras ones:
-  a repointed default at a profile left as shipped is dropped, and one naming a profile whose pawl block the operator edited stays.
-- The registry order test and the `TestLoad` and `lym board profiles` default expectations drop pawl.
+## Design
+
+- The arras and pawl default drops share one rewrite, `dropUncoveredDefault`, parameterized by recipe.
+- The pawl reinterpretation is registered before `profiles-jacquard-blocks`, which stays last.
 
 ## Merge danger
 
