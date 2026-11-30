@@ -1328,6 +1328,28 @@
       "revised": "2026-11-30T08:31:14Z",
       "released": "2026-11-30T08:31:30Z",
       "profile": "solid"
+    },
+    {
+      "id": 1943,
+      "handle": "B1",
+      "slug": "arbiter-spawn-watch",
+      "title": "Run watch flags an arbiter that never started",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "arbiter",
+        "dobby",
+        "shed"
+      ],
+      "issues": [
+        319
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nOn 2026-11-30, after the `bc7ba275d` autonomy rename deployed, two Code-Bouncer decision escalations got an arbiter attempt directory holding only `attempt.json`, with an empty `strand_guid` and no `prompt.md`, envelope or verdict:\n`hub-wide-max-runs` attempt-2 (spawned 09:59 local, deadline 10:29) and `landing-batch-gather-window` attempt-1 (10:19).\nAn arbiter spawned at 10:23 for `burler-fixer-stencil-fixes` did run.\nThe runs sat halted with no notice that the arbiter had not started; the operator saw them stuck, and the orch settled both by hand.\nThe cause of the failed spawn is not traced (GitHub issue #319).\n\n## Idea\n\n- Trace and fix why the arbiter did not spawn.\n- Under autonomy, the run watch checks each open arbiter attempt: when no arbiter strand has started within a short bound (a few minutes) of `spawned_at`, it tells the parent at once that the arbiter is missing and the halt is the parent's to settle, instead of leaving it to the attempt's deadline.\n",
+      "created": "2026-11-30T09:25:17Z",
+      "revised": "2026-11-30T09:25:17Z"
     }
   ],
   "prime_owner": "neve",
