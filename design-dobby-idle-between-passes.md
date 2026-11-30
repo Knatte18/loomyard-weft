@@ -1,6 +1,6 @@
 # Dobby sits idle up to 30 s between every two passes of a run
 
-`dobby-idle-between-passes` · Task · enhancement, dobby · running · Friction-Reflect
+`dobby-idle-between-passes` · Task · enhancement, dobby · done
 
 ## Seen
 
