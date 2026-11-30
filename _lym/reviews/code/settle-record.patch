@@ -1,0 +1,715 @@
+diff --git a/internal/shedarbiter/call.go b/internal/shedarbiter/call.go
+index 2a4a31c89..e9dbafd87 100644
+--- a/internal/shedarbiter/call.go
++++ b/internal/shedarbiter/call.go
+@@ -192,6 +192,8 @@ func (c *Call) attachAndConclude(attempt loomengine.ArbiterAttempt, guid string,
+ }
+ 
+ // settleFresh spawns a new arbiter for the stop, after the eligibility and budget checks.
++// It renders the prompt before it records the attempt,
++// so a render failure leaves no attempt for a later call to attach to and spends none of the spawn budget.
+ func (c *Call) settleFresh(attempts []loomengine.ArbiterAttempt) (loomengine.ArbiterEnvelope, error) {
+ 	stop, briefPath, err := arbiterstop.CheckStop(c.status, c.stop.Kind, c.stop.Transient, c.deps.Stop)
+ 	if err != nil {
+@@ -225,24 +227,6 @@ func (c *Call) settleFresh(attempts []loomengine.ArbiterAttempt) (loomengine.Arb
+ 		number = attempts[len(attempts)-1].Number + 1
+ 	}
+ 	dir := c.deps.AttemptDir(number)
+-	now := c.deps.Now()
+-	attempt := loomengine.ArbiterAttempt{
+-		Number:        number,
+-		StopKey:       c.key,
+-		PauseBefore:   c.status.PauseBefore,
+-		PauseAfter:    c.status.PauseAfter,
+-		SpawnedAt:     now,
+-		Deadline:      now.Add(settings.Timeout),
+-		EnvelopePath:  c.in.EnvelopePath,
+-		ReportPath:    c.in.ReportPath,
+-		CaseBriefPath: c.in.CaseBriefPath,
+-		Snapshot:      snapshot,
+-		Changes:       changes,
+-		Dir:           dir,
+-	}
+-	if err := loomengine.WriteArbiterAttempt(dir, attempt); err != nil {
+-		return loomengine.ArbiterEnvelope{}, err
+-	}
+ 
+ 	promptInput := c.deps.Prompt
+ 	promptInput.RunID = c.in.RunID
+@@ -262,6 +246,25 @@ func (c *Call) settleFresh(attempts []loomengine.ArbiterAttempt) (loomengine.Arb
+ 	if err != nil {
+ 		return loomengine.ArbiterEnvelope{}, err
+ 	}
++
++	now := c.deps.Now()
++	attempt := loomengine.ArbiterAttempt{
++		Number:        number,
++		StopKey:       c.key,
++		PauseBefore:   c.status.PauseBefore,
++		PauseAfter:    c.status.PauseAfter,
++		SpawnedAt:     now,
++		Deadline:      now.Add(settings.Timeout),
++		EnvelopePath:  c.in.EnvelopePath,
++		ReportPath:    c.in.ReportPath,
++		CaseBriefPath: c.in.CaseBriefPath,
++		Snapshot:      snapshot,
++		Changes:       changes,
++		Dir:           dir,
++	}
++	if err := loomengine.WriteArbiterAttempt(dir, attempt); err != nil {
++		return loomengine.ArbiterEnvelope{}, err
++	}
+ 	if err := os.WriteFile(loomengine.ArbiterPromptPath(dir), []byte(prompt), 0o644); err != nil {
+ 		return loomengine.ArbiterEnvelope{}, fmt.Errorf("arbiter: write the attempt's prompt: %w", err)
+ 	}
+diff --git a/internal/shedarbiter/call_test.go b/internal/shedarbiter/call_test.go
+index 685322c52..5a15ab126 100644
+--- a/internal/shedarbiter/call_test.go
++++ b/internal/shedarbiter/call_test.go
+@@ -149,6 +149,8 @@ type callFixture struct {
+ 	wayForward       string
+ 	// worktree, when set, is the worktree seam the call reads; nil leaves Deps.Worktree unset.
+ 	worktree *fakeWorktree
++	// stencilsDir, when set, is where the call reads its stencils; empty reads a seeded copy.
++	stencilsDir string
+ }
+ 
+ // fakeWorktree is a scripted worktree seam over one current snapshot and changed-path list.
+@@ -163,14 +165,19 @@ type fakeWorktree struct {
+ 	logErr      error
+ 	descends    bool
+ 	commits     []string
++	// snapshots counts the Snapshot reads.
++	snapshots int
+ 	// ancestorArgs and logArgs are the (sha, ref) and (from, to) pairs the last IsAncestor and CommitLog reads received.
+ 	ancestorArgs, logArgs [2]string
+ }
+ 
+ func (w *fakeWorktree) seam() *WorktreeSeam {
+ 	return &WorktreeSeam{
+-		Snapshot: func() (sheddriver.WorktreeSnapshot, error) { return w.current, w.snapshotErr },
+-		Changes:  func() (map[string]string, error) { return w.changes, w.changesErr },
++		Snapshot: func() (sheddriver.WorktreeSnapshot, error) {
++			w.snapshots++
++			return w.current, w.snapshotErr
++		},
++		Changes: func() (map[string]string, error) { return w.changes, w.changesErr },
+ 		IsAncestor: func(sha, ref string) (bool, error) {
+ 			w.ancestorArgs = [2]string{sha, ref}
+ 			return w.descends, w.ancestorErr
+@@ -246,6 +253,10 @@ func (f *callFixture) deps() Deps {
+ 	if f.slug != "" {
+ 		prompt.Slug = f.slug
+ 	}
++	stencilsDir := f.stencilsDir
++	if stencilsDir == "" {
++		stencilsDir = seededStencils(f.t)
++	}
+ 	return Deps{
+ 		Worktree: worktree,
+ 		ReadStatus: func() (shedengine.Status, bool, error) {
+@@ -286,7 +297,7 @@ func (f *callFixture) deps() Deps {
+ 		},
+ 		ScopeClosed:        func(string) (bool, error) { return f.scopeClosed, nil },
+ 		Prompt:             prompt,
+-		StencilsDir:        seededStencils(f.t),
++		StencilsDir:        stencilsDir,
+ 		AmendmentTarget:    amendmentTarget,
+ 		Shuttle:            f.fake,
+ 		Now:                func() time.Time { return f.now },
+@@ -403,12 +414,12 @@ func TestCall_SpawnPath(t *testing.T) {
+ 			setup: func(f *callFixture) { f.settings.ModelChoice.Engine = "codex" },
+ 		},
+ 		{
+-			// The target answers only once the attempt record exists, so a prompt naming it pins the read at the spawn.
+-			// settleFresh writes that record first.
+-			name: "amendment target read at the spawn", producer: "Plan-Write", state: shedengine.StateBlocked,
++			name: "the amendment target is read at the spawn and named in the prompt", producer: "Plan-Write", state: shedengine.StateBlocked,
+ 			setup: func(f *callFixture) {
++				f.worktree = &fakeWorktree{current: sheddriver.WorktreeSnapshot{Head: "aaa", Branch: "task"}}
++				// The spawn reads the worktree before it renders the prompt, and building the call reads none.
+ 				f.amendmentTarget = func() string {
+-					if _, err := loomengine.ReadArbiterAttempt(f.attemptDir(1)); err != nil {
++					if f.worktree.snapshots == 0 {
+ 						return AbsentPath
+ 					}
+ 					return "Plan-Burler-Review"
+@@ -621,6 +632,9 @@ func TestCall_SpawnPath(t *testing.T) {
+ 				Number: 1, StopKey: sheddriver.StopKeyOf(f.status), SpawnedAt: f.now, Deadline: f.now.Add(30 * time.Minute),
+ 				StrandGUID: "guid-1", EnvelopePath: f.envelopePath, ReportPath: f.reportPath, CaseBriefPath: f.caseBriefPath, Dir: f.attemptDir(1),
+ 			}
++			if f.worktree != nil {
++				wantAttempt.Snapshot = &f.worktree.current
++			}
+ 			if !reflect.DeepEqual(captured.attempt, wantAttempt) {
+ 				t.Errorf("attempt.json = %+v; want %+v", captured.attempt, wantAttempt)
+ 			}
+@@ -634,6 +648,36 @@ func TestCall_SpawnPath(t *testing.T) {
+ 	}
+ }
+ 
++// TestCall_RenderFailureSpendsNoSpawn covers a call whose prompt does not render:
++// it records no attempt, so the next call at the same stop spawns a fresh arbiter within a budget of one.
++func TestCall_RenderFailureSpendsNoSpawn(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	f := newCallFixture(t, "Plan-Write", shedengine.StateBlocked)
++	f.settings.MaxSpawns = 1
++	f.stencilsDir = t.TempDir()
++
++	if _, err := f.run(); err == nil {
++		t.Fatal("Settle() over an empty stencils directory error = nil; want the render's error")
++	}
++
++	if _, err := os.Stat(f.attemptDir(1)); !errors.Is(err, os.ErrNotExist) {
++		t.Fatalf("attempt directory after the render failure: stat error %v; want none", err)
++	}
++	if len(f.fake.starts) != 0 {
++		t.Errorf("starts after the render failure = %d; want none", len(f.fake.starts))
++	}
++	f.stencilsDir = ""
++	f.fake.onWait = func(shuttleengine.Spec) { writeVerdictFile(t, f.attemptDir(1), handOnVerdict) }
++	envelope, err := f.run()
++	if err != nil {
++		t.Fatalf("second Settle() error = %v; want nil", err)
++	}
++	if len(f.fake.starts) != 1 || envelope.Attempt != 1 {
++		t.Errorf("second call starts, attempt = %d, %d; want one fresh spawn as attempt 1", len(f.fake.starts), envelope.Attempt)
++	}
++}
++
+ // TestCall_Rerun covers the call for a stop an attempt already arbitrated:
+ // it spawns nothing and returns or awaits that attempt's verdict.
+ func TestCall_Rerun(t *testing.T) {
+diff --git a/internal/shedarbiter/doc.go b/internal/shedarbiter/doc.go
+index 293caf8a6..ce897a227 100644
+--- a/internal/shedarbiter/doc.go
++++ b/internal/shedarbiter/doc.go
+@@ -12,6 +12,8 @@
+ //
+ // A call spawns at most Settings.MaxSpawns agents per run.
+ // The count comes from the attempt records on disk, so no restart resets it.
++// A call renders the arbiter's prompt before it records the attempt,
++// so a render failure records no attempt and spends no spawn.
+ // A call moves no run itself.
+ // A call for a stop an earlier attempt already arbitrated spawns nothing:
+ // it returns that attempt's verdict, or waits on the attempt's live arbiter.
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index 5d908faea..399703c64 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -72,6 +72,15 @@
+ // Its settle record carries the class, which the next count at the row reads as one of lym's settles.
+ // A stop past the bound is handed back with the table's verdict.
+ //
++// A tackler or arbiter prompt can refuse a stencil board copy a newer build wrote.
++// The call's error is then a `stencilstore.NewerBoardCopyError`.
++// On it the driver hands the run over to a fresh driver of the on-disk build, at any stop.
++// It hands back instead when `HandOver` is unwired.
++// It also hands back when the on-disk build is unreadable or is the running build.
++// It also hands back when the settle records cannot be read, or the hand-over cannot be recorded.
++// So does a stop whose key already has a recorded hand-over under that build.
++// Every other error of those calls hands back.
++//
+ // The settle records at `shedrun.SettleRecords` hold one line per action taken at a stop.
+ // The repair cap, the one hand-over per build and the open tackler attempt are counted from them,
+ // so a restarted driver keeps every cap.
+@@ -128,6 +137,8 @@
+ //
+ // The tackler is a cold agent, spawned through shuttle for one stop from the shed stencil `shed-template-tackler`.
+ // Each spawn is counted against the spawn budget before the agent starts.
++// The call renders the tackler's prompt before it records the attempt,
++// so a render failure records no attempt and spends no spawn.
+ // Its verdict is `resume`, `hand-back` or `escalate`; a resume is checked against the status and the goto rules.
+ // The stop is handed back with the cause when the agent timed out, died, or left no verdict or an unreadable one.
+ // A tackler switched off, or a spawn budget spent, hands the stop back without a spawn.
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index f1a409a74..b10beb442 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -29,6 +29,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/stencilstore"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+@@ -524,28 +525,90 @@ func handedOver(records []SettleRecord, key StopKey, build string) bool {
+ // It hands over whatever the tree holds.
+ // A step of the old build can fail midway, as on a board stencil installed after it started.
+ // Such a step leaves its producer's output uncommitted, and only the on-disk build can re-step it.
+-// It records the hand-over and leaves the stop report, the park and the unwatched parent's notice.
+-// It then releases the driver lock and spawns the successor.
+-// A failed spawn leaves the run parked with its report for the parent;
+-// a watching batten re-steps it only over a tree with no uncommitted paths outside the run's records.
++// An on-disk build that cannot be read hands the run back.
+ // The seam must be set: the rule table reaches a hand-over only over facts that seam reads.
+ func (d *goDriver) handOver(ctx context.Context, stop Stop) error {
+-	seam := d.deps.HandOver
+ 	if err := d.holdPause(ctx); err != nil {
+ 		return err
+ 	}
+-	onDisk, err := seam.OnDiskBuild()
++	// A stop not handed over loses the hand-over's class and counts as a halt.
++	untracked := classOf(stop, driveDecision{}, driveFacts{})
++	onDisk, err := d.deps.HandOver.OnDiskBuild()
+ 	if err != nil {
+-		// The run is not handed over, so the stop loses the hand-over's class and counts as a halt.
+-		d.trackStop(stop, classOf(stop, driveDecision{}, driveFacts{}))
++		d.trackStop(stop, untracked)
+ 		return d.handBackAs(stop, driveHandBack{Rules: []string{"reading the on-disk build: " + err.Error()}}, "the on-disk build could not be read")
+ 	}
++	return d.handOverTo(stop, onDisk, untracked)
++}
++
++// handOverOnNewerBoardCopy hands the run over to a fresh driver of the on-disk build on a newer board copy refusal.
++// The refusal is a judgeErr that wraps a stencilstore.NewerBoardCopyError.
++// The tackler's or the arbiter's call returned it at stop.
++// The running build refuses to render a stencil a newer build wrote, and the on-disk build may render it.
++// agent names the agent whose call failed, for the rule the stop report quotes.
++// On such a refusal, with the hand-over seam wired, it holds any pause before it reads the on-disk build.
++// A build deployed during the pause is therefore the one read.
++// Before the hand-over it retracks the stop under the stale-build class.
++// The hand-over therefore counts as no halt.
++// settled is false, and nothing is handed over, for any other error.
++// It is also false when the hand-over seam is unwired.
++// The same holds for an on-disk build that cannot be read or is the running build.
++// It is also false when the settle records cannot be read.
++// It holds too when the settle records already have a hand-over at the stop's key under the on-disk build.
++// The caller hands the run back whenever settled is false.
++// While settled is true, err is the hold's or the hand-over's own error.
++func (d *goDriver) handOverOnNewerBoardCopy(ctx context.Context, stop Stop, agent string, judgeErr error) (settled bool, err error) {
++	var newer *stencilstore.NewerBoardCopyError
++	seam := d.deps.HandOver
++	if !errors.As(judgeErr, &newer) || seam == nil {
++		return false, nil
++	}
++	if err := d.holdPause(ctx); err != nil {
++		return true, err
++	}
++	onDisk, err := seam.OnDiskBuild()
++	if err != nil {
++		logger.Warn("sheddriver: drive: the on-disk build is unreadable; handing back the newer board copy refusal", "run", d.deps.RunID, "error", err)
++		return false, nil
++	}
++	build := onDisk.Label()
++	if build == buildvcs.Running().Label() {
++		logger.Warn("sheddriver: drive: the on-disk build is the running build; handing back the newer board copy refusal", "run", d.deps.RunID, "build", build)
++		return false, nil
++	}
++	records, err := ReadSettleRecords(d.deps.SettlePath)
++	if err != nil {
++		logger.Warn("sheddriver: drive: the settle records are unreadable; handing back the newer board copy refusal", "run", d.deps.RunID, "error", err)
++		return false, nil
++	}
++	if handedOver(records, stop.Key(), build) {
++		return false, nil
++	}
++
++	d.rules = append(d.rules, fmt.Sprintf("the %s's prompt refused a stencil board copy a newer build wrote: hand over to a fresh driver of the on-disk build", agent))
++	d.loadStops()
++	untracked := classOf(stop, driveDecision{}, driveFacts{})
++	if d.stops.Open && d.stops.Stop.StopKey == stop.Key() {
++		untracked = stopclass.Class(d.stops.Stop.Class)
++	}
++	d.trackStop(stop, stopclass.ClassStaleBuild)
++	return true, d.handOverTo(stop, onDisk, untracked)
++}
+ 
++// handOverTo hands the run at stop to a fresh driver of the build onDisk.
++// It records the hand-over and leaves the stop report, the park and the unwatched parent's notice.
++// It then releases the driver lock and spawns the successor.
++// A hand-over that cannot be recorded hands back.
++// Before that hand-back it retracks the stop under untracked, the class the stop holds when not handed over.
++// A failed spawn leaves the run parked with its report for the parent;
++// a watching batten re-steps it only over a tree with no uncommitted paths outside the run's records.
++func (d *goDriver) handOverTo(stop Stop, onDisk buildvcs.Identity, untracked stopclass.Class) error {
++	seam := d.deps.HandOver
+ 	build := onDisk.Label()
+ 	d.ensureTracked(stop)
+ 	record := SettleRecord{StopKey: stop.Key(), Settler: shedrun.SettlerGoRule, Action: shedrun.SettleHandOver, Outcome: "handed over to a fresh driver", At: d.deps.Now(), Build: build}
+ 	if err := AppendSettleRecord(d.deps.SettlePath, d.stamped(record)); err != nil {
+-		d.trackStop(stop, classOf(stop, driveDecision{}, driveFacts{}))
++		d.trackStop(stop, untracked)
+ 		return d.handBackAs(stop, driveHandBack{Rules: []string{"recording the hand-over: " + err.Error()}}, "the hand-over could not be recorded")
+ 	}
+ 	if err := d.handBack(stop, driveHandBack{Rules: []string{"handing the run over to a fresh driver of the on-disk build " + build}}); err != nil {
+@@ -653,6 +716,9 @@ func (d *goDriver) tackle(ctx context.Context, stop Stop) (next Stop, exit bool,
+ 	case errors.Is(err, ErrTacklerResumeReturned):
+ 		return d.arbitrate(ctx, stop, "")
+ 	case err != nil:
++		if settled, handOverErr := d.handOverOnNewerBoardCopy(ctx, stop, "tackler", err); settled {
++			return Stop{}, true, handOverErr
++		}
+ 		return Stop{}, true, d.handBackAs(stop, driveHandBack{Rules: []string{"the tackler could not judge the stop: " + err.Error()}}, "the tackler was unavailable or refused the stop")
+ 	}
+ 	if envelope.AttemptDir != before {
+@@ -743,6 +809,9 @@ func (d *goDriver) arbitrate(ctx context.Context, stop Stop, caseBriefPath strin
+ 
+ 	outcome, err := d.deps.Arbiter.Judge(stop.EnvelopePath, reportPath, caseBriefPath)
+ 	if err != nil {
++		if settled, handOverErr := d.handOverOnNewerBoardCopy(ctx, stop, "arbiter", err); settled {
++			return Stop{}, true, handOverErr
++		}
+ 		return Stop{}, true, d.handBackAs(stop, driveHandBack{Relay: relay, Rules: []string{"the arbiter refused the stop: " + err.Error()}}, "the arbiter refused the stop")
+ 	}
+ 	if outcome.AttemptDir != before {
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index 7155c5d07..290c7f019 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -20,7 +21,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/stencilstore"
+ 	"github.com/Knatte18/loomyard/internal/stopclass"
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -135,6 +138,15 @@ func TestGoDriver_Settle(t *testing.T) {
+ 	escalateStatus.Error = "escalate: the fixer needs a decision"
+ 	escalateStatus.History = append(slices.Clone(blockedStatus.History), shedengine.HistoryEntry{Producer: "Build", Outcome: shedengine.Stuck, At: driveTestEpoch.Add(2 * time.Second).Format(time.RFC3339)})
+ 	awaitingStatus := shedengine.Status{State: shedengine.StateAwaiting, CurrentProducer: "Review", History: blockedStatus.History}
++	// reviewAwaitingStatus is an awaiting review escalation.
++	// Its own Awaiting entry counts as a halt once a hand-back names it.
++	reviewAwaitingStatus := shedengine.Status{State: shedengine.StateAwaiting, CurrentProducer: "Review", History: []shedengine.HistoryEntry{
++		{Producer: "Plan", Outcome: shedengine.Done, At: driveTestEpoch.Format(time.RFC3339)},
++		{Producer: "Review", Outcome: shedengine.Awaiting, At: driveTestEpoch.Add(time.Second).Format(time.RFC3339)},
++	}}
++	// newerCopy is a prompt render's refusal of a stencil board copy a newer build wrote, as an agent call returns it.
++	newerCopy := fmt.Errorf("loom: arbiter prompt: read stencil %q: %w", "loom-template-arbiter",
++		&stencilstore.NewerBoardCopyError{Stencil: "loom-template-arbiter", WrittenBy: "newbuild1234567", Running: "oldbuild"})
+ 	tacklerOutcome := func(verdict string, attempt int) TacklerEnvelope {
+ 		dir := fmt.Sprintf("tackler/%d", attempt)
+ 		return TacklerEnvelope{Verdict: verdict, Reason: "because", Question: "what now?", Attempt: attempt, AttemptDir: dir, VerdictPath: dir + "/verdict.yaml", CaseBriefPath: dir + "/case-brief.md"}
+@@ -237,6 +249,14 @@ func TestGoDriver_Settle(t *testing.T) {
+ 		// spawnErr is what the successor spawn fails with.
+ 		buildChanged bool
+ 		spawnErr     error
++		// onDiskErr is what reading the on-disk build fails with; onDiskRunning reads it as the running build.
++		onDiskErr     error
++		onDiskRunning bool
++		// deployedInPause makes a later build the on-disk one once a pause has held the driver.
++		deployedInPause bool
++		// onJudge, when set, runs inside the arbiter's judge call with the settle records' path.
++		// The row seeds that file, which is made readable and writable again once the driver ends.
++		onJudge func(t *testing.T, settlePath string)
+ 
+ 		// Each no-group field leaves that optional group nil for the row.
+ 		noArbiter, noHandOver, noTamper, noCommit bool
+@@ -265,6 +285,12 @@ func TestGoDriver_Settle(t *testing.T) {
+ 		wantOrder []string
+ 		// wantBuild, when set, is the build the last settle record names.
+ 		wantBuild string
++		// wantClass, when set, is the class the last settle record carries.
++		wantClass stopclass.Class
++		// wantHaltClass, when set, is the class of the last halt facts recorded on a history entry.
++		// wantHaltsAtRow is the halt count those facts carry.
++		wantHaltClass  stopclass.Class
++		wantHaltsAtRow int
+ 		// wantRestepCommits, when set, is the commits the last re-step settle record lists.
+ 		wantRestepCommits []string
+ 		// waitErr is what the Wait seam answers with once it has recorded its call.
+@@ -708,6 +734,85 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			name: "a pause covering the slug holds the hand-over until the hold returns", steps: []func(*testing.T) []byte{blocked}, buildChanged: true, pauseCovered: []bool{true},
+ 			wantCalls: []string{"step", "hold", "release", "spawn:" + wiredExecutable}, wantActions: []string{shedrun.SettleHandOver}, wantBuild: "newbuild1234", wantReports: 1, wantParked: true, wantExit: ExitHandOver,
+ 		},
++		{
++			name:  "an arbiter refusing a newer build's board copy at an awaiting review escalation hands over as a stale build counting no halt",
++			steps: []func(*testing.T) []byte{awaiting("review is ready")}, statuses: []shedengine.Status{reviewAwaitingStatus}, escalation: true, arbiterErr: newerCopy,
++			wantCalls:   []string{"step", "arbiter:", "release", "spawn:" + wiredExecutable},
++			wantActions: []string{shedrun.SettleHandOver}, wantSettlers: []string{shedrun.SettlerGoRule}, wantBuild: "newbuild1234",
++			wantClass: stopclass.ClassStaleBuild, wantHaltClass: stopclass.ClassStaleBuild, wantHaltsAtRow: 0,
++			wantReports: 2, wantParked: true, wantExit: ExitHandOver,
++			wantReportHas: map[int][]string{2: {"the arbiter's prompt refused a stencil board copy a newer build wrote"}},
++		},
++		{
++			name:  "a tackler refusing a newer build's board copy hands over as a stale build",
++			steps: []func(*testing.T) []byte{blocked}, tacklerErr: newerCopy,
++			wantCalls:   []string{"step", "tackler", "release", "spawn:" + wiredExecutable},
++			wantActions: []string{shedrun.SettleHandOver}, wantSettlers: []string{shedrun.SettlerGoRule}, wantBuild: "newbuild1234",
++			wantClass: stopclass.ClassStaleBuild, wantHaltClass: stopclass.ClassStaleBuild, wantHaltsAtRow: 0,
++			wantReports: 2, wantParked: true, wantExit: ExitHandOver,
++			wantReportHas: map[int][]string{2: {"the tackler's prompt refused a stencil board copy a newer build wrote"}},
++		},
++		{
++			name:  "a pause covering the slug holds a newer board copy hand-over, which then names the build deployed meanwhile",
++			steps: []func(*testing.T) []byte{awaiting("review is ready")}, statuses: []shedengine.Status{reviewAwaitingStatus}, escalation: true, arbiterErr: newerCopy,
++			// The first two answers cover the holds before the arbiter call, the third the hold after it.
++			pauseCovered: []bool{false, false, true}, deployedInPause: true,
++			wantCalls:   []string{"step", "arbiter:", "hold", "release", "spawn:" + wiredExecutable},
++			wantActions: []string{shedrun.SettleHandOver}, wantBuild: "laterbuild12",
++			wantReports: 2, wantParked: true, wantExit: ExitHandOver,
++		},
++		{
++			name:  "a newer board copy hand-over that cannot be recorded hands back as the review escalation it was",
++			steps: []func(*testing.T) []byte{awaiting("")}, statuses: []shedengine.Status{reviewAwaitingStatus}, escalation: true, arbiterErr: newerCopy,
++			settleSeed: []SettleRecord{{StopKey: blockedKey, Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep}},
++			onJudge:    func(t *testing.T, settlePath string) { permkit.Chmod(t, settlePath, 0o444) },
++			// Neither the hand-over nor the hand-back can be appended, so only the seeded record remains,
++			// and the halt facts count no hand-back at the row.
++			wantCalls:   []string{"step", "arbiter:"},
++			wantActions: []string{shedrun.SettleRestep}, wantHaltClass: stopclass.ClassReviewEscalation, wantHaltsAtRow: 0,
++			wantReports: 2, wantParked: true, wantExit: ExitHandBack,
++			wantReportHas: map[int][]string{2: {"recording the hand-over: "}},
++		},
++		{
++			name:  "a newer board copy refusal hands back when the settle records cannot be read",
++			steps: []func(*testing.T) []byte{awaiting("")}, statuses: []shedengine.Status{reviewAwaitingStatus}, escalation: true, arbiterErr: newerCopy,
++			settleSeed:  []SettleRecord{{StopKey: blockedKey, Settler: shedrun.SettlerGoRule, Action: shedrun.SettleRestep}},
++			onJudge:     func(t *testing.T, settlePath string) { permkit.Chmod(t, settlePath, 0) },
++			wantCalls:   []string{"step", "arbiter:"},
++			wantActions: []string{shedrun.SettleRestep},
++			wantReports: 2, wantParked: true, wantExit: ExitHandBack,
++			wantReportHas: map[int][]string{2: {"the arbiter refused the stop: "}},
++		},
++		{
++			name:  "a newer board copy refusal at a stop already handed over under the on-disk build hands back",
++			steps: []func(*testing.T) []byte{awaiting("")}, statuses: []shedengine.Status{reviewAwaitingStatus}, escalation: true, arbiterErr: newerCopy,
++			settleSeed:  []SettleRecord{{StopKey: awaitingKey, Settler: shedrun.SettlerGoRule, Action: shedrun.SettleHandOver, Build: "newbuild1234"}},
++			wantCalls:   []string{"step", "arbiter:"},
++			wantActions: []string{shedrun.SettleHandOver, shedrun.SettleHandBack}, wantSettlers: []string{shedrun.SettlerGoRule, shedrun.SettlerParent},
++			wantClass: stopclass.ClassReviewEscalation, wantHaltClass: stopclass.ClassReviewEscalation, wantHaltsAtRow: 1,
++			wantReports: 2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
++		},
++		{
++			name:  "no hand-over seam: a newer board copy refusal hands back",
++			steps: []func(*testing.T) []byte{awaiting("")}, escalation: true, arbiterErr: newerCopy, noHandOver: true,
++			wantCalls:   []string{"step", "arbiter:"},
++			wantActions: []string{shedrun.SettleHandBack}, wantClass: stopclass.ClassReviewEscalation,
++			wantReports: 2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
++		},
++		{
++			name:  "a newer board copy refusal hands back when the on-disk build is the running build",
++			steps: []func(*testing.T) []byte{awaiting("")}, escalation: true, arbiterErr: newerCopy, onDiskRunning: true,
++			wantCalls:   []string{"step", "arbiter:"},
++			wantActions: []string{shedrun.SettleHandBack}, wantClass: stopclass.ClassReviewEscalation,
++			wantReports: 2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
++		},
++		{
++			name:  "a newer board copy refusal hands back when the on-disk build cannot be read",
++			steps: []func(*testing.T) []byte{blocked}, tacklerErr: newerCopy, onDiskErr: errors.New("no such file"),
++			wantCalls:   []string{"step", "tackler"},
++			wantActions: []string{shedrun.SettleHandBack}, wantClass: stopclass.ClassUnnamed,
++			wantReports: 2, wantParked: true, wantHandBack: true, wantExit: ExitHandBack,
++		},
+ 		{
+ 			name: "interrupted under reinvoke re-steps and writes restep records", steps: []func(*testing.T) []byte{interrupted, interrupted, done},
+ 			wantCalls: []string{"step", "step", "step", "commit-records"}, wantActions: []string{shedrun.SettleRestep, shedrun.SettleRestep}, wantExit: ExitDone,
+@@ -820,6 +925,9 @@ func TestGoDriver_Settle(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
++			if tt.onJudge != nil && (runtime.GOOS == "windows" || os.Geteuid() == 0) {
++				t.Skip("permission bits do not stop a read or an append on Windows or as root")
++			}
+ 			root := t.TempDir()
+ 			settlePath := filepath.Join(root, "run", "settle-records.jsonl")
+ 			for _, record := range tt.settleSeed {
+@@ -831,6 +939,7 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			var calls, order, lines []string
+ 			var notified int
+ 			var filedNotes []ArbiterNote
++			var recordedHalts []shedengine.HaltFacts
+ 			stepsTaken := 0
+ 			statusReads := 0
+ 			pauseAnswers := slices.Clone(tt.pauseCovered)
+@@ -1004,6 +1113,9 @@ func TestGoDriver_Settle(t *testing.T) {
+ 						if _, err := os.ReadFile(envelopePath); err != nil {
+ 							t.Errorf("the arbiter was handed an unreadable stop envelope: %v", err)
+ 						}
++						if tt.onJudge != nil {
++							tt.onJudge(t, settlePath)
++						}
+ 						return tt.arbiterReturns, tt.arbiterErr
+ 					},
+ 					AttemptEnvelope: func(string) (string, error) {
+@@ -1016,8 +1128,20 @@ func TestGoDriver_Settle(t *testing.T) {
+ 						return tt.fileNoteErr
+ 					},
+ 				},
++				RecordHalt: func(_ int, _ string, facts shedengine.HaltFacts) error {
++					recordedHalts = append(recordedHalts, facts)
++					return nil
++				},
+ 				HandOver: &HandOverSeam{
+-					OnDiskBuild:  func() (buildvcs.Identity, error) { return buildvcs.Identity{Revision: "newbuild1234567"}, nil },
++					OnDiskBuild: func() (buildvcs.Identity, error) {
++						if tt.onDiskRunning {
++							return buildvcs.Running(), nil
++						}
++						if tt.deployedInPause && slices.Contains(calls, "hold") {
++							return buildvcs.Identity{Revision: "laterbuild1234567"}, nil
++						}
++						return buildvcs.Identity{Revision: "newbuild1234567"}, tt.onDiskErr
++					},
+ 					BuildChanged: func(buildvcs.Identity) bool { return tt.buildChanged },
+ 					ReleaseLock: func() error {
+ 						calls = append(calls, "release")
+@@ -1099,6 +1223,9 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			if _, err := os.Stat(waitPath); !errors.Is(err, os.ErrNotExist) {
+ 				t.Errorf("stat the wait record after Run = %v; want it removed", err)
+ 			}
++			if tt.onJudge != nil {
++				permkit.Chmod(t, settlePath, 0o644)
++			}
+ 			records, err := ReadSettleRecords(settlePath)
+ 			if err != nil {
+ 				t.Fatalf("ReadSettleRecords: %v", err)
+@@ -1139,6 +1266,19 @@ func TestGoDriver_Settle(t *testing.T) {
+ 					t.Errorf("last settle record build = %q; want %q", last.Build, tt.wantBuild)
+ 				}
+ 			}
++			if tt.wantClass != "" {
++				if last := records[len(records)-1]; last.Class != string(tt.wantClass) {
++					t.Errorf("last settle record class = %q; want %q", last.Class, tt.wantClass)
++				}
++			}
++			if tt.wantHaltClass != "" {
++				if len(recordedHalts) == 0 {
++					t.Fatalf("no halt facts recorded on a history entry; want class %q", tt.wantHaltClass)
++				}
++				if last := recordedHalts[len(recordedHalts)-1]; last.Class != string(tt.wantHaltClass) || last.HaltsAtRow != tt.wantHaltsAtRow {
++					t.Errorf("last halt facts class, halts at row = %q, %d; want %q, %d", last.Class, last.HaltsAtRow, tt.wantHaltClass, tt.wantHaltsAtRow)
++				}
++			}
+ 			if !slices.Equal(filedNotes, tt.wantFiledNotes) {
+ 				t.Errorf("board notes filed = %+v; want %+v", filedNotes, tt.wantFiledNotes)
+ 			}
+diff --git a/internal/sheddriver/tackler.go b/internal/sheddriver/tackler.go
+index e1190f893..8f607a69c 100644
+--- a/internal/sheddriver/tackler.go
++++ b/internal/sheddriver/tackler.go
+@@ -196,6 +196,8 @@ func (c *TacklerCall) attach(attempt TacklerAttempt, remaining time.Duration) (s
+ }
+ 
+ // settleFresh spawns a new tackler for the stop, after the budget checks.
++// It renders the prompt before it records the attempt,
++// so a render failure leaves no attempt a later call reads as open and spends none of the spawn budget.
+ func (c *TacklerCall) settleFresh(attempts []TacklerAttempt) (TacklerEnvelope, error) {
+ 	settings := c.deps.Settings
+ 	if settings.MaxSpawns == 0 {
+@@ -219,22 +221,6 @@ func (c *TacklerCall) settleFresh(attempts []TacklerAttempt) (TacklerEnvelope, e
+ 		}
+ 	}
+ 	dir := c.deps.AttemptDir(number)
+-	now := c.deps.Now()
+-	attempt := TacklerAttempt{
+-		Number:       number,
+-		StopKey:      c.key,
+-		PauseBefore:  c.status.PauseBefore,
+-		PauseAfter:   c.status.PauseAfter,
+-		Snapshot:     snapshot,
+-		SpawnedAt:    now,
+-		Deadline:     now.Add(settings.Timeout),
+-		EnvelopePath: c.in.EnvelopePath,
+-		ReportPath:   c.in.ReportPath,
+-		Dir:          dir,
+-	}
+-	if err := WriteTacklerAttempt(dir, attempt); err != nil {
+-		return TacklerEnvelope{}, err
+-	}
+ 
+ 	promptInput := c.deps.Prompt
+ 	promptInput.RunID = c.in.RunID
+@@ -251,6 +237,23 @@ func (c *TacklerCall) settleFresh(attempts []TacklerAttempt) (TacklerEnvelope, e
+ 	if err != nil {
+ 		return TacklerEnvelope{}, err
+ 	}
++
++	now := c.deps.Now()
++	attempt := TacklerAttempt{
++		Number:       number,
++		StopKey:      c.key,
++		PauseBefore:  c.status.PauseBefore,
++		PauseAfter:   c.status.PauseAfter,
++		Snapshot:     snapshot,
++		SpawnedAt:    now,
++		Deadline:     now.Add(settings.Timeout),
++		EnvelopePath: c.in.EnvelopePath,
++		ReportPath:   c.in.ReportPath,
++		Dir:          dir,
++	}
++	if err := WriteTacklerAttempt(dir, attempt); err != nil {
++		return TacklerEnvelope{}, err
++	}
+ 	if err := os.WriteFile(TacklerPromptPath(dir), []byte(prompt), 0o644); err != nil {
+ 		return TacklerEnvelope{}, fmt.Errorf("tackler: write the attempt's prompt: %w", err)
+ 	}
+diff --git a/internal/sheddriver/tackler_test.go b/internal/sheddriver/tackler_test.go
+index 21df9a5b6..5ef5689ce 100644
+--- a/internal/sheddriver/tackler_test.go
++++ b/internal/sheddriver/tackler_test.go
+@@ -120,6 +120,8 @@ type tacklerFixture struct {
+ 	noSnapshot     bool
+ 	// gotoGuard is the told goto guard the deps carry, nil for none.
+ 	gotoGuard shedengine.GotoGuard
++	// stencilsDir, when set, is where the call reads its stencils; empty reads a seeded copy.
++	stencilsDir string
+ }
+ 
+ const tacklerTestRun = "operator-surface"
+@@ -160,8 +162,11 @@ func (f *tacklerFixture) deps() TacklerDeps {
+ 	for i, name := range f.producers {
+ 		producers[i] = shedengine.ProducerDef{Name: name}
+ 	}
+-	stencilsDir := filepath.Join(f.t.TempDir(), "stencils")
+-	stencilkit.SeedInto(f.t, stencilsDir)
++	stencilsDir := f.stencilsDir
++	if stencilsDir == "" {
++		stencilsDir = filepath.Join(f.t.TempDir(), "stencils")
++		stencilkit.SeedInto(f.t, stencilsDir)
++	}
+ 	deps := TacklerDeps{
+ 		Closed: func(_ StopKey, spawned time.Time) (bool, error) {
+ 			return f.closed != nil && f.closed(spawned), nil
+@@ -445,6 +450,38 @@ func TestTacklerCall_SpawnPath(t *testing.T) {
+ 	}
+ }
+ 
++// TestTacklerCall_RenderFailureSpendsNoSpawn covers a call whose prompt does not render:
++// it records no attempt, so the next call at the same stop spawns a fresh tackler within a budget of one.
++func TestTacklerCall_RenderFailureSpendsNoSpawn(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	f := newTacklerFixture(t)
++	f.settings.MaxSpawns = 1
++	f.stencilsDir = t.TempDir()
++
++	if _, err := f.settle(); err == nil {
++		t.Fatal("settle() over an empty stencils directory error = nil; want the render's error")
++	}
++
++	if _, err := os.Stat(f.attemptDir(1)); !errors.Is(err, os.ErrNotExist) {
++		t.Fatalf("attempt directory after the render failure: stat error %v; want none", err)
++	}
++	if len(f.fake.starts) != 0 {
++		t.Errorf("starts after the render failure = %d; want none", len(f.fake.starts))
++	}
++	f.stencilsDir = ""
++	f.fake.onWait = func(shuttleengine.Spec) {
++		writeTacklerFile(t, TacklerVerdictPath(f.attemptDir(1)), tacklerResumeVerdict)
++	}
++	envelope, err := f.settle()
++	if err != nil {
++		t.Fatalf("second settle() error = %v; want nil", err)
++	}
++	if len(f.fake.starts) != 1 || envelope.Attempt != 1 || envelope.Verdict != TacklerVerdictResume {
++		t.Errorf("second call starts, attempt, verdict = %d, %d, %q; want one fresh spawn as attempt 1 with its resume", len(f.fake.starts), envelope.Attempt, envelope.Verdict)
++	}
++}
++
+ // TestTacklerCall_Rerun covers the call for a stop an attempt already judged: it returns or awaits that attempt's verdict, refuses an applied one and skips one already handed to the parent.
+ func TestTacklerCall_Rerun(t *testing.T) {
+ 	tiergate.Require(t, 0)
