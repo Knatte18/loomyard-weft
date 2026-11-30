@@ -1,6 +1,6 @@
 # Window placement overfills a desktop, leaves windows untiled and skips a desktop with room
 
-`kwinplace-overfull-loose-windows` · Task · bug, desktop, termwindow · running · Code-Burler-Review
+`kwinplace-overfull-loose-windows` · Task · bug, desktop, termwindow · running · Code-Burler-Fix
 
 ## Seen (2026-11-30, Neve, operator)
 

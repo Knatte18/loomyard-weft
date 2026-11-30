@@ -956,13 +956,12 @@
     },
     {
       "id": 1948,
-      "handle": "T3",
+      "handle": "S1",
       "slug": "full-autonomy-dobby-check",
       "title": "Full autonomy: a periodic dobby check finds stuck runs, takes in issues and triages bugs",
-      "kind": "task",
+      "kind": "note",
       "labels": [
-        "feature",
-        "bug",
+        "sketch",
         "dobby",
         "board",
         "orch",
@@ -973,16 +972,16 @@
       "issues": [
         319
       ],
-      "recipe": "motif",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nUnder `beam.autonomy: full`, work still waits for the operator.\n\n- Runs stall without the orch or parent being told.\n  On 2026-11-30 two Code-Bouncer escalations waited on arbiters that never started, and the operator found them stuck before the orch did.\n  Each arbiter attempt directory held only `attempt.json`, with an empty `strand_guid` and no `prompt.md`, envelope or verdict:\n  `hub-wide-max-runs` attempt-2 and `landing-batch-gather-window` attempt-1.\n  An arbiter spawned minutes later for `burler-fixer-stencil-fixes` did run.\n  The cause of the failed spawn is not traced (GitHub issue #319).\n- A darn writer at `ahead-await-merge` sat idle 30 minutes, which dobby reported only as an idle notice.\n- Runs file findings as GitHub issues on the hub repository, and runs and agents file notes on the board, such as bugs.\n  Nobody takes either in unless the operator acts; the orch runs intake only when the operator asks (operator, 2026-11-28).\n\n## Operator decisions\n\n- 2026-11-28: autonomy comes in levels of scope.\n  The first level acts only on tasks already released: it settles their stops and lands them.\n  The next level also picks up notes and incoming issues, decides what to do with each, and may turn them into tasks and start them.\n  Turning a note or issue into a task is the risky step, since autonomy could start large work the operator would not approve;\n  raddle splits are the example, as their first draft is regularly reshaped by the operator.\n- 2026-11-30: `beam.autonomy: full` is to mean full autonomy.\n  Nothing may stall silently; incoming bugs are triaged and fixed automatically, and board intake runs automatically.\n- 2026-11-30: the mechanism is a periodic dobby check in lym code, not an orch procedure.\n  When something needs an orch, dobby sends a creel message to the orch or orchs it concerns; the orch's part is acting on that message.\n- 2026-11-30: dobby, not the orch, runs intake.\n  Dobby checks for open issues itself at no model cost and, when there are any, spawns its own intake agent, so the orch never runs intake.\n\n## Idea\n\nOne periodic dobby check under `full`, with three parts.\n\n### Stuck runs\n\nAlready on main from `eba83180a` (\"Dobby posts severe halts to Slack and chases unsettled stalls\"): a chase of `settle: orch` halts, dead drivers past the respawn cap and unanswered creel questions.\nBuild on it, and add only the stalls below that it does not cover.\n\nSweep every run in flight and mail the run's parent orch for each stall with no settling action under way:\n\n- a halt or `awaiting` state with no arbiter, fork or agent working on it within a short bound;\n- an arbiter attempt whose strand has not started within a few minutes of `spawned_at`, or whose deadline passed;\n  the mail says the arbiter is missing and the halt is the parent's to settle, instead of leaving it to the attempt's deadline;\n- a run whose agents are idle and whose state records no wait;\n- a gate or verify past its budget;\n- a run whose status has not changed for longer than its row's usual time.\n\nEach mail names the run, what is stuck, since when, and the action the orch can take.\n\n### Arbiter spawn failure\n\nTrace and fix why the arbiter did not spawn (issue #319).\n\n### Intake and triage\n\n- Check the hub repository for open issues, as `lym board intake list` does.\n- When the list is non-empty, spawn an intake agent bound to the intake rules the orch role gives its intake fork today\n  (note, fold, close as noise or as already fixed).\n- When that agent ends, mail the orch one line naming the notes it filed and the issues it closed.\n- Find new bug notes on the board and mail the orch to triage them:\n  bundle them by package, chain them against running and waiting tasks, and start them as darn light.\n- Report what was started.\n\n## Open\n\n- What the check never starts on its own; likely raddle splits, projects, features, and darn solid or wide.\n- How the scope levels combine with `beam.autonomy`'s levels `true` and `full`; the 2026-11-30 decisions tie the second level to `full`.\n  Under both, the orch role (`contracts/orchrole/role-autonomy.md`) has the orch file no task beyond a merge task;\n  the role must change so that under `full` the orch files and starts bug tasks on dobby's message.\n- The check's period and bounds, and how it shares a home with the stop settling project `self-healing-autonomy` builds.\n",
-      "status": "halted · Discussion-Bouncer",
       "created": "2026-11-27T21:40:50Z",
-      "revised": "2026-11-30T11:53:56Z",
+      "revised": "2026-11-30T16:00:34Z",
       "released": "2026-11-30T10:05:01Z",
-      "project": "self-healing-autonomy"
+      "project": "self-healing-autonomy",
+      "discussed": true,
+      "record_body_sha256": "ffce73ac8e65eedd8004741ca56e7fd202ca2bc143a6e95e3f705666fbfbbe38"
     },
     {
       "id": 1949,
@@ -1120,7 +1119,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-30, Neve, operator)\n\n- Desktop B3 showed three windows tiled 1x3 and two more lym windows loose beside them, not snapped to any zone.\n- One run window sat on B4.\n- The run window that spawned next (`p0-is-the-hub-beam-value`, about 12:37 +01:00) went to B4 while B3 had room.\n\nThe hub's `_bolt/.lym/window-places/places.json` at the time gave six live worktrees B3 (`homeNumber` 4) as their home:\n`fabric-core-pull-replay`, `farm-core-connect`, `ahead-await-merge`, `tmuxrec-leftover-reedcli-procs`, `batten-corrupt-object-error` and `kwinplace-shared-desktop-hubs` (order keys 0 to 5).\nThe last of them was homed on B3 at 12:31, when five of the others were already there.\n`p0-is-the-hub-beam-value` and the landed `darn-asks-parent-deferred-428132` have no home and B4 as their last desktop.\n\n## Not established\n\n- The screen's capacity under `MinTileWidth`/`MinTileHeight`, so whether B3 was full by the planner's count.\n- Why `Plan` put a sixth window on B3 while it later judged B3 too full for the next one, and why `apply.js` tiled only three of the windows on B3.\n- One suspect: `hubWindowsOn` and `Window.Matches` count a window only when PID and title match its places entry, so a window whose title changed is not counted, and the desktop looks emptier than it is.\n\n## Idea\n\nReproduce from a recorded KWin snapshot of this state and fix the planner and `apply.js` so that a desktop never holds more lym windows than its grid tiles, every lym window on a desktop sits in a zone, and a new window goes to the first desktop from its anchor with room.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-11-30T11:39:02Z",
       "revised": "2026-11-30T11:54:05Z",
       "released": "2026-11-30T11:54:06Z",
@@ -1289,12 +1288,14 @@
         "orch"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "full-autonomy-dobby-check"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`full-autonomy-dobby-check` set out to make dobby take in the hub's GitHub issues and triage new bug notes on its own under `beam.autonomy: full`.\nIts Discussion spent three rounds and kept finding new defects on one path:\noutsider issue text reaching a note that triage reads as trusted, then a started task or an unattended board write\n(review finding `d13-provenance-rebuilt-from-issue-numbers`).\nThe operator took automatic intake out of that task on 2026-11-30, to be designed later in this note.\nUntil then, intake runs only on the operator's word.\n\n## Idea\n\nUnder `full`, dobby checks for open issues at no model cost and spawns an intake agent when there are any;\nnew bug notes are bundled by package, chained against running and waiting tasks, and started as darn light.\n\nThe design must settle first:\n\n- How provenance survives from an issue to a note, so triage can tell outsider text from text the hub wrote.\n- What outsider text may cause on its own: likely a note at most, never a started task without a trusted step between.\n- What the check never starts on its own, such as raddle splits, projects, features, and darn solid or wide.\n",
       "created": "2026-11-30T16:00:03Z",
-      "revised": "2026-11-30T16:00:03Z",
+      "revised": "2026-11-30T16:00:07Z",
       "project": "self-healing-autonomy"
     }
   ],

@@ -2,6 +2,8 @@
 
 `intake-under-full-autonomy` · Note · feature, dobby, board, orch
 
+Depends on: [`full-autonomy-dobby-check`](design-full-autonomy-dobby-check.md)
+
 ## Seen
 
 `full-autonomy-dobby-check` set out to make dobby take in the hub's GitHub issues and triage new bug notes on its own under `beam.autonomy: full`.
