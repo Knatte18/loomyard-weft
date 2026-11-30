@@ -1,6 +1,6 @@
 # Link each test binary once per gate call
 
-`one-link-per-gate-call` · Task · enhancement, gate
+`one-link-per-gate-call` · Task · enhancement, gate · starting · Worktree-Create
 
 Depends on: [`tier-result-cache-back`](design-tier-result-cache-back.md)
 
