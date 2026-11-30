@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -214,6 +214,52 @@
       "output": "",
       "at": "2026-11-30T12:43:33Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/p0-is-the-hub-beam-value/_lym/landing/summary.md",
+      "at": "2026-11-30T12:45:19Z",
+      "started_at": "2026-11-30T12:43:33Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T12:44:23.175442023Z",
+          "end": "2026-11-30T12:44:23.175529497Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T12:45:16.959374301Z",
+          "end": "2026-11-30T12:45:16.959462706Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-30T12:44:23.28109124Z",
+          "end": "2026-11-30T12:44:23.281259104Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-11-30T12:44:23.330773303Z",
+          "end": "2026-11-30T12:45:06.77395216Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-11-30T12:45:07.278234325Z",
+          "end": "2026-11-30T12:45:16.291689477Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-30T12:45:17.369513249Z",
+          "end": "2026-11-30T12:45:17.369544036Z"
+        }
+      ]
     }
   ],
   "product": {
