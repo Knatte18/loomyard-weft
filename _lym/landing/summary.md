@@ -1,50 +1,79 @@
-# The prime's beam.yaml holds the hub's per-task beam settings
+# Make the prime's beam.yaml the hub value of per-task beam settings
 
-The per-task beam settings, `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch` and `beam.window_placement`, used to resolve from the task's worktree up to the prime, then from the hub's default `beam.yaml` in the Bolt checkout, then from the template.
-The prime always tops the chain, so the hub default only decided a key the prime left unset, and the operator had two files that both looked hub-wide.
-Now the chain ends at the prime and then the template: the prime's own value is the hub's.
+The per-task beam settings (`pull_request`, `land_notice`, `autonomy`, `run_watch`, `window_placement`)
+no longer read the hub's default `beam.yaml`.
+A task takes the value of its own worktree, else of the nearest worktree above it up to the prime, else the template's.
+The prime tops every chain, so the default file only decided keys the prime left unset,
+and it was a second place that looked hub-wide.
 
 ## What changes
 
-- **Lookup.** `dobbyengine.LookupWithSource` reads only the chain's worktrees and then the template.
-  `TaskSettingChain` loses its `Board` field, and `HubWideSource` becomes `TemplateSource`.
-- **Settings table.** A value no worktree sets is shown as `(default)` instead of `(hub-wide)`, so the P0 row reads as the hub's value.
-- **Writes to the hub default.** `configreg.Module.DefaultDenied` names the keys a per-worktree module's repo default never decides; beam names its per-task keys.
-  `lym config beam --layer default` refuses a `--set` or an editor save that sets one, and the refusal names `lym config beam --set <key>=<value>` from the prime's worktree.
-  A write of any other key passes, even on a file that still holds a per-task key, and `--unset` of one passes too.
-- **Seeding.** A seed of an absent hub default from the prime's copy leaves the per-task keys out.
-- **Reconcile.** Inside the hub-wide write, the walk moves each per-task setting the hub default still holds into the prime's own `beam.yaml`, where the prime's worktree file leaves the key unset.
-  It commits that file in the prime first, then drops every per-task key from the hub default in the hub-wide commit, and the orch's reconcile notice names each move or drop.
-  The prime's local file is one machine's alone, so it does not count as the prime setting the key.
-- **Ways forward.** The refusals and notes that told the operator to set `pull_request` with `--layer default` from the prime now name the prime's worktree.
+- `hubreconcile`'s walk moves each per-task value the default file still holds into the prime's `beam.yaml`,
+  where the prime leaves the key unset.
+  It commits the prime first, then drops the key from the default file.
+  Where the prime already sets the key, the default value is only dropped.
+  The hub's orch gets a `[reconcile notice]` line for each setting moved, dropped or kept.
+- A value its key does not take, an envsource marker included, stays in the default file if the prime leaves the key unset.
+  It decides no task, and its notice line gives the way forward.
+- A prime mid-merge leaves both files as they are.
+  So does a prime `beam.yaml` with uncommitted, staged or untracked changes.
+  Both leave the build stamp stale, so a later verb retries.
+  Until the move succeeds, a value only the default file holds decides no task, so the template's applies.
+- `lym config beam --layer default` refuses a `--set` of a per-task key, whatever its value,
+  and an editor save that adds or changes one.
+  The refusal names a set in the prime's worktree.
+- Seeding the default `beam.yaml` from the prime leaves these keys out.
+- The board files label an inherited value that no worktree sets `default`, where they said `hub-wide`.
+- Refusal and notice texts that pointed at `--layer default --set pull_request=…` now point at the prime's worktree.
 
 ## Design decisions
 
-- **`beam.max_runs` keeps the hub default.** It is a worktree-wide key: each worktree's own stack reads it, and the prime's file never reaches a beam's stack.
-  The hub default is the one place that sets every worktree's cap at once, so dropping it would remove that setting with no replacement.
-  `beam.hub_max_runs` is unchanged.
-- **The move is a walk step, not a `configreg.Reinterpretation`.** A reinterpretation rewrites only the hub base file behind a once-per-hub marker.
-  This move must commit the prime's file before the hub default drops the value, so a failure leaves the value in both files, never in neither.
-  The step needs no marker: once the hub default holds no per-task key it finds nothing, and a value left in both files is only dropped on the next walk.
-  The PATTERN background for config layers now describes the step, and the commit records the departure from the reinterpretation rule.
-- **A prime mid-merge** leaves both files as they are; the walk's own prime step already leaves the build stamp stale then, so the next walk moves them.
+- The move is a walk step that runs on every walk, not a `configreg.Reinterpretation`.
+  A reinterpretation rewrites only the hub base file behind a once-per-hub marker, and this step must commit the prime first.
+  `pattern/PATTERN-config-layers.md` records the exception.
+- Which keys the default file refuses is declared as `configreg.Module.DefaultDenied`.
+- `beam.max_runs` keeps reading the default file.
+  Each worktree's own config stack reads it and the prime's file reaches no beam's stack,
+  so the default file is the one place that sets it for every worktree.
+- `beam.hub_max_runs` is unchanged.
+- To support the move, `fabricengine` gains `RecordsFileUncommitted` and `UnstageRecords`,
+  and `gitrepo` gains `UnstagePaths`.
+  The pinned list in `cmd/lym/gitrepoboundary_test.go` takes the new method.
 
-## Tests
+## To check by hand
 
-- `TestLookupTaskSettings` and its refusal test now run over worktree chains alone.
-  The cases that pinned the hub default deciding are gone.
-- `TestMoveHubDefaultsToPrime` pins the move, the drop when the prime sets the key, the prime's local file not counting, and a key with no value.
-- `TestEnsure_MovesTheBoardsPerTaskBeamSettingsIntoThePrime` walks a real hub: the prime gets one commit holding the moved value, the hub default keeps only `max_runs`, the notice names both settings, and a second walk commits nothing.
-- `TestDispatchLayers` gains the refused `--set`, the refused editor save and an allowed `max_runs` write on `--layer default`.
-- `TestReconcileHubWideAt_SeedsFromHubPrimeOrTemplate` gains two prime seeds of the beam default.
-- `TestBeamModes` keeps a `pull_request` in the hub default and now expects the root to show the template's `review`.
+- **Other machines can lose a moved value for a while** (`internal/hubreconcile/beamdefaults.go`, `walk.go`).
+  This is open.
+  The prime commit and the commit that drops the key from the default file are pushed separately, in no fixed order.
+  A machine running this change resolves the template's value until its prime has the move commit,
+  whether or not it has the drop.
+  An older build loses the value only once it has the drop without the prime commit.
+- **A kept value may still fail a config load** (`internal/dobbyengine/config.go`, `hubdefaults.go`).
+  `LoadConfig` validates the resolved stack, which still includes the default file.
+  A refused value left there can therefore fail the load where no worktree file overrides it,
+  although the per-task lookup ignores it.
+- **Moved values keep their meaning** (`internal/dobbyengine/hubdefaults.go`).
+  `MoveHubDefaultsToPrime` writes accepted values through `fmt.Sprint` under the template's type.
+  Check that no value a key accepts reads differently after the move.
+- **The move commit takes no operator edit** (`internal/hubreconcile/beamdefaults.go`).
+  Check that the uncommitted-changes check covers the prime's `beam.yaml` before it is written and committed.
+- **Skip and failure paths** (`internal/hubreconcile/ensure_integration_test.go`).
+  Check that the tests cover mid-merge, uncommitted and untracked files, a rejected commit,
+  and a hub-wide write that fails after the prime commit.
+- **Editor and set refusals** (`internal/configcli/configcli_test.go`).
+  Check that the rows cover the writes that must pass on a default file still holding a per-task key:
+  a set of another key, and an editor save that keeps the old value.
+- **Reinterpretation rule text** (`pattern/PATTERN-config-layers.md`).
+  Check that the `Config reinterpretation` rule line and the per-task section agree on the unmarked walk step.
 
 ## Merge danger
 
 **Door:** one-way
 **Blast radius:** config
 
-The first walk after this build rewrites a hub's files: it commits moved values into the prime's `beam.yaml` and drops them from the hub default.
-A revert of the landing commit does not put them back.
-Until each machine runs this build, an older build still reads the hub default for a key the prime leaves unset.
-After the move, that build finds the value in the prime instead, so the value it resolves stays the same.
+A revert does not undo the move: the walk commits and pushes the prime's `beam.yaml` and the default file's drop.
+On every machine running this change, a value only the default file held resolves as the template's
+until that machine's prime has the move commit.
+This includes the walking machine while its move is held back or has failed.
+An older build still reads the default file until its board checkout holds the drop.
+For settings such as `autonomy` and `pull_request`, resolving the template's value changes how a task runs and lands.
