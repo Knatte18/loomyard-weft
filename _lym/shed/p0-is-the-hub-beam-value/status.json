@@ -1,12 +1,12 @@
 {
   "current_producer": "Land",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "pull failed: fabricengine: weft pull did not complete, warp fetch also failed: gitrepo: fetch in /home/knatte/Code/loomyard-LYMHUB/loomyard: git exited 128 (run `git -C /home/knatte/Code/loomyard-LYMHUB/loomyard fetch` for git's own diagnosis); the fetch failed in transit",
   "pause_requested": false,
   "activity": {
     "now": "Land",
-    "last": "Run-Shed → done",
-    "wait": ""
+    "last": "Land → stuck",
+    "wait": "pull failed: fabricengine: weft pull did not complete, warp fetch also failed: gitrepo: fetch in /home/knatte/Code/loomyard-LYMHUB/loomyard: git exited 128 (run `git -C /home/knatte/Code/loomyard-LYMHUB/loomyard fetch` for git's own diagnosis); the fetch failed in transit"
   },
   "history": [
     {
@@ -85,6 +85,15 @@
       "output": "",
       "at": "2026-11-30T12:58:17Z",
       "started_at": "2026-11-30T12:58:17Z",
+      "machine": "neve"
+    },
+    {
+      "producer": "Land",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-11-30T15:26:41Z",
+      "started_at": "2026-11-30T12:58:19Z",
+      "budget_exempt": true,
       "machine": "neve"
     }
   ]
