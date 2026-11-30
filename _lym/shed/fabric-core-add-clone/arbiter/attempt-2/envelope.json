@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause budget at code-review round 1. Every input read and the live gate is green. The one open BLOCKING ledger entry is fabric-test-code-grows (F1). The round's fixer report defers no BLOCKING finding, so the accept is closed. The continue is open and not yet spent, so the budget rules call for a continue. The fix is converging. The net test shrink is now met (-6 lines overall, -686 across the fabric packages, -54 counting ideengine), and duplicates 1, 2 and 4 are gone. Verification leaves only duplicate 3 open: TestCloneFlow in internal/fabriccore/cloneflow_test.go still lists each UnderivableName snapshot twice, and one listing could hold both the Cause and the no-action assertions. The decision record's parent entry \"The restructure cuts fabric's test code, it does not only move it\" (2026-11-26) already settles that duplicates are deleted. Round 2's focus already names the test size and the open MEDIUM items (F2 to F5). The task's scope closed at its first Code-Review round, so I recorded no decision.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue fabric-core-add-clone"
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-add-clone/_lym/shed/fabric-core-add-clone/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-add-clone/_lym/shed/fabric-core-add-clone/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step fabric-core-add-clone --until-stop --arbiter-attempt 2"
+}
