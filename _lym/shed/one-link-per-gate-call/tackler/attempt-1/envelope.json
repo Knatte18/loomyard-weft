@@ -1,0 +1,11 @@
+{
+  "verdict": "resume",
+  "reason": "The Darn-Write stop is a decision request (option a vs option b for linking each test binary once per call). The parent has answered with option a: the hub's gate.yaml now carries the configuration edit the writer proposed (tier1 covers [0], LYM_TEST_TIER 0-1; tier2 covers [0, 1], LYM_TEST_TIER 0-2, 20m timeout, vet step), verified at /home/knatte/Code/loomyard-LYMHUB/_bolt/_lym/config/gate.yaml lines 14-36. The earlier quoting fault the writer flagged (literal quote marks in LYM_TEST_TIER) is also fixed there: the values are now unquoted 0-1 and 0-2. The writer's work needs no code, so a plain re-launch at Darn-Write lets it see the answer and write its stop report. Evidence: trace /home/knatte/Code/loomyard-LYMHUB/one-link-per-gate-call/.lym/shed/one-link-per-gate-call/steps/6acf17b4d7cb0095.trace.log lines 19-23 (the parent's answer arrives in the writer's session); the step's history in status.json shows Darn-Write stuck once, with no prior resume. Not confirmed: the decision record itself was not found on disk under _lym/loom or _lym/shed. If the resumed writer asks the same question again, the next verdict should be hand-back.",
+  "question": "",
+  "goto": "Darn-Write",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/one-link-per-gate-call/_lym/shed/one-link-per-gate-call/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/one-link-per-gate-call/_lym/shed/one-link-per-gate-call/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Darn-Write",
+    "history_length": 6,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "c8da29a6540c101640c02337e073e9796da755ed",
+    "branch": "one-link-per-gate-call",
+    "dirty": {}
+  },
+  "spawned_at": "2026-11-30T20:44:05.734961822+01:00",
+  "deadline": "2026-11-30T20:54:05.734961822+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/one-link-per-gate-call/_lym/shed/one-link-per-gate-call/drive-reports/drive-envelope-20261130-204405-5111.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/one-link-per-gate-call/_lym/shed/one-link-per-gate-call/drive-reports/drive-report-20261130-204405-72d2.md",
+  "strand_guid": "bfca1f5d91596b6ff57e61174c346fde"
+}
