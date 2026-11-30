@@ -27,7 +27,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Finalize runs tier0 only over the packages the merged diff reaches**<br>• Finalize tier0 runs all 217 packages; run only those the merged change reaches and keep the full set for upkeep | [`finalize-tier0-merged-scope`](design-finalize-tier0-merged-scope.md) | darn · solid | Code-Burler-Fix | neve | 47m<br>31m | gate, landing |
-| T2 | **Run more tests of a package at once in tier1 and tier2**<br>• Add -parallel=12 to the tier1 and tier2 commands; it cut a measured tier1 run from 116 to 86 s | [`gate-test-parallel-12`](design-gate-test-parallel-12.md) | darn · light | Code-Bouncer | neve | 47m<br>29m | gate |
+| T2 | **Run more tests of a package at once in tier1 and tier2**<br>• Add -parallel=12 to the tier1 and tier2 commands; it cut a measured tier1 run from 116 to 86 s | [`gate-test-parallel-12`](design-gate-test-parallel-12.md) | darn · light | Describe | neve | 47m<br>29m | gate |
 
 ### Ready (2)
 
