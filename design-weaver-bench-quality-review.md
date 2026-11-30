@@ -1,6 +1,6 @@
 # Bench the tuned Weaver again, with a review of the result
 
-`weaver-bench-quality-review` · Task · enhancement, weaver, report · starting · Worktree-Create
+`weaver-bench-quality-review` · Task · enhancement, weaver, report · running · Preflight
 
 ## Seen
 
