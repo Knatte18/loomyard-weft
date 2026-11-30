@@ -2,6 +2,7 @@
 
 **Create:**
 - `internal/testkit/llmrec/doc.go`
+- `internal/testkit/llmrec/testmain_test.go`
 - `internal/testkit/llmrec/testdata/README.md`
 - `plan:internal/testkit/llmrec#Recording` -> `type Recording struct`
 - `plan:internal/testkit/llmrec#Source` -> `type Source struct`
@@ -37,9 +38,9 @@ The format, one JSON file per scenario:
 - `Recording` holds `Source`, `Tmux tmuxrec.Recording` (the tmux calls in `tmuxrec`'s call format, placeholders included), `Offsets []int64` (each tmux call's offset from the run's start in milliseconds, index for index beside `Tmux.Calls`), `Effects []Effect`, `Process []ProcessRead`, `Readings`, and `Cwd` and `ProjectDir`, the session's recorded working directory and project directory, both as placeholders.
 - `Source` names the command, date, Claude version, tmux version, OS, engine and model choice (D4, D6); the recording `tier3` test fills the Claude version from the `claude` binary's `--version` line (card 11).
 - `EffectKind` is one of four constants, `hook`, `provider-file`, `worktree-write` and `commit` (D2).
-  `Effect` holds its kind, `OffsetMS`, `Call` (the index of the tmux call that follows its snapshot) and `Hook` (the capture sequence number of the captured hook that follows it, zero for none), and per kind: `Event` and `Payload` for a hook; `Path` and `Content` for a provider file or a worktree write; `Message` and `Paths` for a commit.
+  `Effect` holds its kind, `OffsetMS`, `Call` (the index of the tmux call that follows its snapshot) and `Hook` (the capture sequence number of the captured hook that follows it, zero for none), and per kind: `Event`, `Payload` and `Recorded` for a hook, `Recorded` saying whether the run's settings record that hook's event in the events file (card 8); `Path` and `Content` for a provider file or a worktree write; `Message` and `Paths` for a commit.
 - `ProcessRead` is one answer the process seam gave: `OffsetMS`, `PID` as a placeholder, `Alive` and `Start`.
-- `Readings` are what lym read from the session, compared and never free text (D6): `Outcome`, `TurnEnds` (the turn-end readings), `Startup` (the startup classification of each captured screen, in call order), `Signals` (the event kinds the hook payload readers read), and `Transcript` (the located session count and the entry kinds the transcript reading returns).
+- `Readings` are what lym read from the session, compared and never free text (D6): `Outcome`, `TurnEnds` (the turn-end readings), `Startup` (the startup classification of each captured screen, in call order), `Signals` (the signal kinds the engine's `ParseSessionSignals` reads), and `Transcript` (the located session count and the entry kinds the transcript reading returns).
 - The placeholder names are exported constants, one per value D4 lists: the bound directories (`{worktree}`, `{scratch}`, `{hub}`, `{runs}`), reed's session name, the hub shortname, the slug, strand names and guids, the provider session id, the run id, the config directory, the provider home and the `lym` path, and `{provider-pid}`.
   Two more name the forms D4 derives: `{project-dir}`, the encoded project directory, and the transcript path in hook payloads, which is `{project-dir}` joined with the session id and placeholds through those two.
   `DeriveBindings` fills the derived ones from the base bindings: `{project-dir}` through `shuttleengines.ProjectDir` over the bound config directory and cwd, and the registry file name from the bound pid, so a recorder and a replay derive them by the engine's rule alike.
@@ -54,3 +55,5 @@ The scenario definitions (D6's one-fixture rule):
 `TestApplyConfig_SetsEachKeyThroughTheModulesSpec` is `tier0` in the kit's internal tests: two sets over the shuttle module's spec under a `t.TempDir()` anchor, after which the module's loader reads both values, and an unknown key returns `configengine.Set`'s error.
 A second row pins `DeriveBindings`: base bindings of config directory `/c`, cwd `/w/a.b` and pid `4242` derive `{project-dir}` as `/c/projects/-w-a-b`, written from the rule's own encoding, and the registry file name `4242.json`.
 It adds about 0.1 seconds to one `tier0` run.
+
+`testmain_test.go` is a support file, `untagged`, whose `TestMain` runs the package tests through `tmuxkit.Main`.

@@ -38,10 +38,11 @@
   `NewWithSeams`' doc keeps naming `lym shuttle manifest` and the parity test as its callers, which fill only the hook runner and sandbox probe.
 - `ProjectDir` returns `claudeengine.ProjectDir`, the Claude engine's project-directory rule: `projectDirUnder(<configDir>/projects, workdir)`.
 - `HookStampTimeEnv` returns `claudeengine.StampTimeEnv`.
-- `ReplayHookCommands` returns `claudeengine.ReplayHookCommands`: the commands the settings document at `settingsPath` declares for `event` whose entry's matcher matches the payload, in entry order, leaving out creel's separate entries, which D2 keeps out of replay.
-  An entry with no matcher matches every payload; an entry of a tool event (`PreToolUse`, `PostToolUse`) with a matcher matches when the matcher, read as Claude Code reads it, an anchored regular expression over the tool name, matches the payload's `tool_name`; a `SessionStart` matcher matches the payload's `source`.
-  So a replayed `PostToolUse` of a `Read` call runs neither the edit-record hook nor a batching-nudge hook whose matcher leaves `Read` out, as Claude Code would not.
-  Those are a `PostToolUse` command that ends in creel's claim verb (`creelMailCommand`) and any entry Claude Code runs asynchronously to rewake the session, which is the idle waiter.
+- `ReplayHookCommands` returns `claudeengine.ReplayHookCommands`: every command the settings document at `settingsPath` declares for `event`, in entry order, leaving out creel's separate entries, which D2 keeps out of replay.
+  A tool event's matcher filters nothing, per the parent's added entry that hook replay runs every declared command of an event:
+  a replayed `PostToolUse` runs every `PostToolUse` command the document declares, whatever the payload's `tool_name`.
+  The one matcher read is `SessionStart`'s, whose split entries the engine writes when a compaction context is set, `startup|resume|clear` and `compact`: such an entry matches when the payload's `source` is one of the names its matcher lists, so a replayed start records its event once, as the live start did.
+  Creel's separate entries are a `PostToolUse` command that ends in creel's claim verb (`creelMailCommand`) and any entry Claude Code runs asynchronously to rewake the session, which is the idle waiter.
   The merged creel Stop command stays, since replay runs it whole.
   An event the document does not name returns no commands and no error; a file that cannot be read or decoded is an error naming the path.
 - Both `doc.go` files gain a sentence: shuttleengines' names the entry point, the project-directory rule, the stamp-time name and the replay hook list; claudeengine's names `ProjectDir` and `ReplayHookCommands` as read through shuttleengines alone.
@@ -54,7 +55,8 @@ It pins the mapping from `ProviderSeams` onto the engine's seams field by field,
 - its `ProcessLiveness` over a registry entry written under the `ConfigDir` seam answers from the `ProcessAlive` and `ProcessStart` seams;
 - `ProjectDir("/c", "/w/a.b")` is `/c/projects/-w-a-b`, a value written from the rule's own encoding;
 - `ReplayHookCommands` over that `Prepare`'s settings returns for `Stop` the merged creel Stop command and the capture command and no waiter;
-  for `PostToolUse` with an `Edit` payload the edit-record command and no command ending in `lym creel hook-read claude`, and with a `Read` payload no edit-record command;
+  for `PostToolUse` with an `Edit` payload the edit-record command and no command ending in `lym creel hook-read claude`;
+  over settings prepared with a non-empty compaction context, a `SessionStart` payload with `source` `startup` returns the recording command of the non-compaction entry alone, and one with `compact` returns that entry's recording command and the compaction command;
   for an event the document lacks nothing; for a missing file an error naming it; and for a file that does not decode an error naming it.
 `HookStampTimeEnv` is a one-line read of `claudeengine.StampTimeEnv`, whose scrub card 4's `TestEnvScrub_MatchesTmuxkitServerEnviron` pins, so it takes no row here.
 It adds about 0.3 seconds to one `tier0` run.

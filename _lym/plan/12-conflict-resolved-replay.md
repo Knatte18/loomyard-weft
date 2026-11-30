@@ -26,6 +26,7 @@ It reads the whole recording before committing it: its source names the command,
 A recording that holds a secret or a stray value is recorded again, never edited.
 If the operator declines or the recording fails, the card makes no edit, and the implementer asks its parent to record the drop of this card with `lym loom decision add`, as the overview's fallback decision states; the card is then removed with `lym loom remove-card`, so no Create target of it is left owed.
 Once the file lands, card 10's `TestRecordings_ReadersMatchTheStoredReadings` reads it in every `tier0` run, and this card adds its floor: the test fails when `Names()` returns no recording.
+The recording and the floor add about 0.5 seconds to one `tier0` run, the per-recording figure card 10 gives.
 
 `conflictresolved_linux_test.go` holds `TestConflictResolved_Replays`, a `tier1` test that the file name compiles only on the recording's OS, Linux; a recording made on another OS renames the file to that OS's suffix.
 The test calls no `t.Parallel`, and nor do its rows, since `RunsTheWorldsLym` sets the process's `PATH` through `t.Setenv`; a comment atop the test names `PATH` as that process-global state.

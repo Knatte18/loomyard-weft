@@ -14,14 +14,15 @@
 
 **Intent:** Run the Claude engine's readers over a recording without spawning, as D4 and D5 decide, so a reader that drifts from what was recorded fails every gate.
 
-`ReadRecording` builds the engine set through `shuttleengines.NewForWorktreeWithSeams` with its config directory seam at `configDir`, writes the recording's provider-file effects there under bindings that put the config directory at `configDir`, and reads, through the `shuttleengine` interfaces the Claude engine implements:
+`ReadRecording` builds the engine set through `shuttleengines.NewForWorktreeWithSeams` with its config directory seam at `configDir`, writes the recording's provider-file effects there under bindings that put the config directory at `configDir`, and reads, through the `shuttleengine` interfaces the engine `EngineSet.Lookup("claude")` returns implements:
 the startup classification (`Engine.Startup`) of each captured screen, the output of each `capture-pane` call;
-the hook payload readers over each hook effect's payload, giving the signal kinds;
+the signal kinds `ParseSessionSignals`, reached as `shuttleengine.SessionSignalParser`, reads over events-file lines built from the hook effects marked `Recorded`, one bound payload line per effect in capture order;
 and the transcript reading, `LocateSessions` over the recorded cwd and `ReadSession` of each located session.
+The built lines carry no stamp lines, since the kit cannot name the engine's stamp format and the parser reads a signal's kind from its payload line alone.
 It returns them as `Readings`; the turn-end readings and the outcome are read by the replay alone and are left as recorded.
-The stored readings are what the live run read, never `ReadRecording`'s output (card 11): the event kinds the runner parsed from the live events file, the startup classification the live runner made of each screen, and the transcript the live engine located.
+The stored readings are never `ReadRecording`'s output (card 11): the signal kinds the engine's parser read from the live events file, the startup classification the live engine's `Engine.Startup` gave each recorded `capture-pane` answer, and the transcript the live engine located.
 So a reader that reads a recording differently from how it read the live session fails here, and so does one that drifts later.
-The events file's reading, over the lines the real hook commands write, runs only in the `tier1` replay tests.
+The events file itself, stamps included, is read only in the `tier1` replay tests.
 
 `TestRecordings_ReadersMatchTheStoredReadings` is `tier0` in the kit's external test package and loops over `Names()`:
 for each recording `ReadRecording`'s startup, signal and transcript readings equal the stored ones,

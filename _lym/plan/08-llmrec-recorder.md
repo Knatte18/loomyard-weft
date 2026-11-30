@@ -24,6 +24,7 @@
 - `internal/testkit/llmrec#Recording`
 - `internal/testkit/llmrec#Effect`
 - `internal/testkit/llmrec#DeriveBindings`
+- `internal/shuttleengines#ReplayHookCommands`
 
 **Intent:** The recorder of D2 and D3: it takes one live session's tmux calls, effects and process reads into a `Recording`, and refuses one that holds what no kind expresses or a secret.
 
@@ -37,6 +38,7 @@ Taking the session:
 - `Recorder.SessionIDSource` is the session id source the recording world hands the engine's `SessionID` seam: it mints a fresh UUID v4 in the engine's shape and calls `Begin` with it before returning it.
   `Claude.Prepare` calls it after the runner made the run directory and before it writes any artifact, so `Begin` runs inside `Shuttle.Run`, before the launch's first tmux call.
 - `Begin` takes the session id, finds the run directory as the one directory under the run-dir root that was not there at `NewRecorder`, takes the run id from its name for the run-id placeholder, snapshots the start state, and starts the watch of the capture directory through `internal/fswatch`.
+  `Begin` on a recorder already begun fails, naming the second session id: recording a second session, as a second conflict attempt would start, is outside the kit, and the take is recorded again.
   A new `<n>-<event>.json` capture file there takes a snapshot, then becomes a hook effect carrying its event, its payload and its sequence number `n`, so hooks keep the order of their captures.
 - A snapshot reads the worktree through `GitView`, the named output files, the config directory's session files and the fence.
   Each change since the last snapshot becomes an effect at that snapshot's offset, before the tmux call or captured hook that follows it: a changed or new file of the worktree's view or a named output file is a worktree write with its content then; a new single-parent commit on the branch is a commit with its message and paths; a changed file of the session's transcript directory (named by the session id), of the registry entry whose content names it, or of the kit's closed list of other paths, which starts empty, is a provider file.
@@ -46,6 +48,8 @@ Taking the session:
   Bound: a write to a path git ignores, `.lym/` among them, outside the named output files is neither recorded nor refused.
 - Each read of the process seam the recording world answers is kept as a `ProcessRead`.
 - `End` takes the final snapshot and stops the watch.
+  The recorder takes that snapshot when the session's run ends, never after the issuing module acts on the worktree, so a merge the module concludes after the run is never seen as the session's.
+  `End` then marks each hook effect `Recorded` when one of the commands `shuttleengines.ReplayHookCommands` returns for its event and payload, over the run directory's `settings.json`, names the run directory's `events.jsonl`, so the recording knows which hooks the events file held.
 
 Refusing (`Check`, which `Recording` runs first and which a test may run alone):
 - a write outside the bound roots: a changed file under the fence that lies outside the worktree, the git directories and every path with a `.lym` or `_lym` segment, and is no named output file;
@@ -62,11 +66,13 @@ Each also names the way forward the decision record gives: the scenario is recor
 `Recording` then placeholds the calls through `tmuxrec.Recorder.RecordingFor` and every effect's paths, payload and content through `Bindings.Placehold` with the bindings the test hands it, completed by `DeriveBindings` and the run id `Begin` read, and stamps the source with the date and `runtime.GOOS`.
 
 `TestRecorder_Check` is `tier0` in the kit's internal tests and drives `NewRecorder`, `Begin`, file writes under `t.TempDir()` trees, `End` and `Check`, with a `GitView` returning the kit's own `WorktreeView` values in sequence, an environment map in `RecorderOptions` rather than the process's, and no tmux call, so it runs in parallel.
-Rows that refuse, each asserting the error names its path or change: a fence write outside the roots; a deletion; an index change; a commit while merging; a commit with two parents; a new ref; a transcript directory entry that links outside the config directory; a credentials value inside a worktree write raw; the same value JSON-escaped inside a hook payload; an env-module variable's value inside a tmux answer; a credentials value inside a provider file.
+Rows that refuse, each asserting the error names its path or change: a fence write outside the roots; a deletion; an index change; a commit while merging; a commit with two parents; a new ref; a transcript directory entry that links outside the config directory; a credentials value inside a worktree write raw; the same value JSON-escaped inside a hook payload; an env-module variable's value inside a tmux answer; `ANTHROPIC_API_KEY` set in the `RecorderOptions` environment with its value inside a tmux answer; `CLAUDE_CONFIG_DIR` naming a directory outside the bound ones with its value inside a hook payload; a credentials value inside a provider file; a second `Begin`, whose error names the second session id.
+Each secret row also asserts that the error names the call or effect and not the value.
 Rows that pass: a commit whose index update matches its HEAD tree; a merge index with unmerged entries the session leaves as it found it; a fence write under a `.lym` directory; a changed config-directory file of another session.
 
 `TestRecorder_Recording` is `tier0` in the same tests and drives the same recorder over a `tmuxrec.TmuxRun` that answers each call with a fixed output, a value the code under test only passes on, with a fixed clock:
 a capture file `1-Stop.json` written between two tmux calls becomes a hook effect with event `Stop`, sequence 1 and that payload, and the worktree write made before it becomes an effect whose `Hook` is 1;
+with the run directory holding a `settings.json` the test writes, whose `Stop` command appends to the run directory's `events.jsonl` and whose `PostToolUse` command does not, the `Stop` effect is `Recorded` and a captured `PostToolUse` effect is not;
 a worktree write made between two tmux calls takes the offset of the snapshot after the first and the index of the second as its `Call`;
 a file written and restored between two snapshots leaves no effect;
 a new single-parent commit the `GitView` sequence shows becomes a commit effect with its message and paths;

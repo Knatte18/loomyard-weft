@@ -33,5 +33,6 @@
       "title": "Secret refusal matches each value raw and JSON-escaped",
       "digest": "1406450f9c2618a5361bf9e0cfb54b81f71f56fc820f5a59bdba66bc3c09b8c4"
     }
-  ]
+  ],
+  "decisions_routed": true
 }

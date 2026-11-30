@@ -11,6 +11,7 @@
 - `plan:internal/testkit/llmrec#World.Remaining` -> `func (w *World) Remaining() []string`
 - `plan:internal/testkit/llmrec#World.Spawned` -> `func (w *World) Spawned() []string`
 - `plan:internal/testkit/llmrec#World.Fired` -> `func (w *World) Fired() []FiredEffect`
+- `plan:internal/testkit/llmrec#World.Notices` -> `func (w *World) Notices() []string`
 - `plan:internal/testkit/llmrec#FiredEffect` -> `type FiredEffect struct`
 - `plan:internal/testkit/llmrec#replayClock` -> `type replayClock struct`
 - `plan:internal/testkit/llmrec#WriteDir` -> `func WriteDir() string`
@@ -20,8 +21,6 @@
 - `internal/testkit#TestEnforcement_TestkitInvariant`
 - `internal/testkit/doc.go`
 - `internal/testkit/llmrec/doc.go`
-
-**Extends:**
 - `pattern/PATTERN-test-isolation.md`
 
 **Uses:**
@@ -32,6 +31,7 @@
 - `internal/shuttleengines#ReplayHookCommands`
 - `internal/shuttleengine#NewRunner`
 - `internal/shuttleengine#Runner.SetClock`
+- `internal/shuttleengine#Runner.SetNotifier`
 - `internal/shuttleengine#Runner.SetRunIDSource`
 - `internal/reedengine#NewOver`
 - `internal/testkit/tmuxrec#NewReplay`
@@ -50,8 +50,8 @@ Every world:
   `OnCall` is called with each tmux call's index before the replay matches it, so before the effects that call's passing fires; a test reads there what reached the run while the replay stood short of that call.
   `ExpectUnanswered`, for a test that cuts a recording, leaves `Unanswered` to the test instead of failing it at cleanup.
 - The world builds its engine set with `shuttleengines.NewForWorktreeWithSeams`, its reed with `reedengine.NewOver` over `shuttleengines.EnvScrub()` and its outside, and its runner with `shuttleengine.NewRunner`.
-  The runner sets no notifier and no session-end recorder, so no `shuttleengines.RecordReaders` reader is reached (D1).
-  Bound: the edit-loop watch returns before it reads the edit records, since it notifies through the notifier, so replay leaves that watch untested.
+  The runner's notifier, set through `Runner.SetNotifier`, keeps each line it is handed and posts nothing, and `Notices` lists those lines in order, so the watches that notify, the edit-loop watch among them, run over a replay as they run live, as the parent's added entry on edit-record stamps asks.
+  The runner sets no session-end recorder, so no `shuttleengines.RecordReaders` reader is reached (D1).
 - The world's bindings are the test's own values completed by `DeriveBindings`, so the project directory and the transcript path in hook payloads bind by the engine's rule.
 
 The replay world, `NewWorld`:
@@ -77,7 +77,7 @@ The replay world, `NewWorld`:
 - `Remaining` lists the recorded changes and effects no call reached, for the test to check.
 
 The recording world, `NewRecordingWorld`: its reed reaches real tmux through the `Recorder`'s outside, its seams take the operator's home and logged-in config directory, the recorder's capture directory and `Recorder.SessionIDSource`, and its runner keeps the real clock and run ids; `Begin` reads the run id from the run directory's name.
-Its engine set holds the real Claude engine behind a wrapper that passes every call to it and keeps each screen `Startup` classified with its answer, so the recording test stores the classifications the live runner made; the wrapper records and passes on, and stands in for nothing.
+Its engine set is the one `shuttleengines.NewForWorktreeWithSeams` returns, unchanged, so the runner holds the Claude engine itself and reads its optional interfaces as production does.
 
 The world with no recording, `NewNoRecordingWorld`: its replay holds no call, so every call is unanswered; it serves a test that expects no session, and it leaves `Unanswered` to that test instead of failing at cleanup.
 
@@ -86,6 +86,7 @@ The world with no recording, `NewNoRecordingWorld`: its replay holds no call, so
 The spawn brings the kit's exemption (D5):
 `TestEnforcement_TestkitInvariant` exempts `llmrec` from the `os/exec` ban alone, beside `lymbin`, `tmuxkit` and `llmkit`, and keeps every other denied import denied for it.
 `internal/testkit/doc.go`'s exempt-kit sentence names `llmrec`, and `pattern/PATTERN-test-isolation.md`'s Testkit list gains an `llmrec` bullet: exempt from the `os/exec` ban alone, bounded to running `sh` over the hook commands the real engine's `settings.json` in the world's own run directory declares, with a recorded payload on stdin, under the environment above.
+The pattern's Testkit Enforcement sentence naming two kits that assert beyond `t.Fatalf` on their own setup is rewritten to name a third, `llmrec`'s world, which fails a test at cleanup for each unanswered call and with `t.Errorf` for each failed or overrunning hook spawn.
 `llmrec/doc.go` states the same bound and what the exemption lets through: any `lym` verb those commands start, run from the test's binary.
 Only test files import `llmrec`, as for every kit.
 

@@ -55,5 +55,5 @@ This part observes the mergeresolve half of the two-module criteria; `llmrec-lan
 
 ### Decision: tier0 budget
 
-- **Decision:** the new and widened `tier0` tests add about 3 seconds to one `tier0` run (cards 2 to 10), within the 60-second budget.
-- **Applies to:** cards 2 to 10
+- **Decision:** the new and widened `tier0` tests add about 3.5 seconds to one `tier0` run (cards 2 to 10 and 12), within the 60-second budget.
+- **Applies to:** cards 2 to 10 and 12
