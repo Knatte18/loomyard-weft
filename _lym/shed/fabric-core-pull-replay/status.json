@@ -60,9 +60,5 @@
       "by": "shed",
       "machine": "neve"
     }
-  ],
-  "pause_intent": {
-    "by": "ly:orch",
-    "at": "2026-11-30T13:21:54+01:00"
-  }
+  ]
 }
