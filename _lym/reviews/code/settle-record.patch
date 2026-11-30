@@ -1,0 +1,2010 @@
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 7c2fb48e2..6d7d3ef87 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -34,6 +34,7 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"IsAncestor",
+ 	"ResetHard",
+ 	"ResetKeep",
++	"UnstagePaths",
+ 	"CherryPick",
+ 	"CherryPickAbort",
+ 	"pushWithRebaseRetry",
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index e8c23584c..4d771c13c 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -21,6 +21,11 @@ const (
+ 	WindowPlacementKey = "window_placement"
+ )
+ 
++// TaskKeys returns the keys of beam.yaml's per-task settings.
++func TaskKeys() []string {
++	return []string{PullRequestKey, LandNoticeKey, AutonomyKey, RunWatchKey, WindowPlacementKey}
++}
++
+ // The values of beam.window_placement.
+ // All but WindowPlacementInherit are also the modes of the machine's desktop.window_placement.
+ const (
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index 037b0ec45..35462ebca 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -72,7 +72,7 @@ type SettingValue struct {
+ 	// SetBy is the slug of the worktree whose own files set Value.
+ 	// RootSubject stands for the prime.
+ 	// MachineSubject stands for this machine's own config.
+-	// It is empty when no worktree sets it, so the hub-wide default decides.
++	// It is empty when no worktree sets it, so a default decides: the template, or for beam.max_runs the hub's default file.
+ 	SetBy string
+ 	// Unread reports that the value did not read, so the board files say so in its place.
+ 	Unread bool
+@@ -148,8 +148,8 @@ const columnBeam = "Beam"
+ 
+ // The texts that name where an inherited value comes from.
+ const (
+-	// hubWideSourceText names the hub-wide default.
+-	hubWideSourceText = "hub-wide"
++	// defaultSourceText names a value no worktree sets, which a default decides.
++	defaultSourceText = "default"
+ 	// machineSourceText names this machine's own config.
+ 	machineSourceText = "machine"
+ )
+@@ -311,11 +311,11 @@ func (b boardView) settingText(setting SettingValue, own string) string {
+ // sourceText names the place setBy as an inherited value's source.
+ // That is a project's handle, the root's P0 or this machine's config.
+ // A worktree with no handle on the board is named by its slug.
+-// An empty setBy names the hub-wide default.
++// An empty setBy names a default.
+ func (b boardView) sourceText(setBy string) string {
+ 	switch setBy {
+ 	case "":
+-		return hubWideSourceText
++		return defaultSourceText
+ 	case RootSubject:
+ 		return rootProject.Handle
+ 	case MachineSubject:
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 1a8d3a4d3..9c41dfd5a 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -167,7 +167,8 @@
+ // The link is the one the landing record names, so GitHub may already have closed or merged that pull request.
+ // The file header of the root and of each open beam carries that mode line led by the project's own settings.
+ // A BeamMode setting is bold when the project sets it itself.
+-// Otherwise it is italic with the place it inherits from: a project, the hub-wide default or this machine's config.
++// Otherwise it is italic with the place it inherits from: a project, P0, a default or this machine's config.
++// P0's own value of a per-task setting is the hub's, and a default is the template's or the hub's default beam.max_runs.
+ // A failed read renders the board with no Settings section and no mode line, and logs a warning.
+ // board-data.js is the board's view projection as `window.BOARD = <JSON>;`.
+ // Each entry in it carries a revision, the SHA-256 of its stored encoding, which Board.View and the render both take.
+diff --git a/internal/configcli/configcli.go b/internal/configcli/configcli.go
+index 2423265c8..78fb4ace6 100644
+--- a/internal/configcli/configcli.go
++++ b/internal/configcli/configcli.go
+@@ -227,7 +227,8 @@ func unsetKeys(keys []string) layerWrite {
+ // A default-layer file is written at the board dir and committed in the Bolt checkout;
+ // a local override is written uncommitted, and a worktree file syncs fabric.
+ // A result the module's loader newly refuses leaves the file as it was.
+-func setModule(dirs configDirs, out io.Writer, module string, write layerWrite, sync syncFunc, commit hubCommitFunc) int {
++// setKeys are the keys write sets, nil for an unset.
++func setModule(dirs configDirs, out io.Writer, module string, write layerWrite, setKeys []string, sync syncFunc, commit hubCommitFunc) int {
+ 	// Look up the module; its declared open maps let --set add or rewrite one entry.
+ 	mod, ok := configreg.Lookup(module)
+ 	if !ok {
+@@ -242,7 +243,7 @@ func setModule(dirs configDirs, out io.Writer, module string, write layerWrite,
+ 		if exitCode, refused := dirs.refuseHubWrite(out); refused {
+ 			return exitCode
+ 		}
+-		return setHubWide(dirs, out, mod, write, commit)
++		return setHubWide(dirs, out, mod, write, setKeys, commit)
+ 	case configengine.LayerMachine:
+ 		if exitCode, refused := dirs.refuseHubWrite(out); refused {
+ 			return exitCode
+@@ -436,10 +437,10 @@ func dispatch(l *lymcwd.Location, out io.Writer, args []string, edit configengin
+ 		if err != nil {
+ 			return output.Err(out, err.Error())
+ 		}
+-		return setModule(dirs, out, args[0], setPairs(pairs), sync, commit)
++		return setModule(dirs, out, args[0], setPairs(pairs), writtenKeys(setFlags, nil), sync, commit)
+ 	}
+ 	if len(unsetFlags) > 0 {
+-		return setModule(dirs, out, args[0], unsetKeys(unsetFlags), sync, commit)
++		return setModule(dirs, out, args[0], unsetKeys(unsetFlags), nil, sync, commit)
+ 	}
+ 
+ 	// The --print path is read-only and never opens the editor, so it runs before any edit dispatch.
+diff --git a/internal/configcli/configcli_test.go b/internal/configcli/configcli_test.go
+index fc26c2ef2..98fbb5688 100644
+--- a/internal/configcli/configcli_test.go
++++ b/internal/configcli/configcli_test.go
+@@ -1662,6 +1662,55 @@ func TestDispatchLayers(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "default layer refuses a per-task beam key naming the prime's own file and leaves the board file as it was", module: "beam", layer: "default",
++			setFlags: []string{"autonomy=true"}, seedBoard: "max_runs: 3\n", wantCode: 1, wantErr: "lym config beam --set autonomy=<value>", wantCommits: 1,
++			check: func(t *testing.T, fx hubFixture, out string) {
++				assertJSONErrContains(t, out, "beam.autonomy")
++				assertFile(t, configengine.ConfigFile(fx.board, "beam"), "max_runs: 3\n", false)
++			},
++		},
++		{
++			name: "default layer still writes beam.max_runs", module: "beam", layer: "default",
++			setFlags: []string{"max_runs=2"}, seedBoard: "max_runs: 3\n", wantCommits: 1,
++			check: func(t *testing.T, fx hubFixture, out string) {
++				data, err := os.ReadFile(configengine.ConfigFile(fx.board, "beam"))
++				if err != nil || !strings.Contains(string(data), "max_runs: 2") {
++					t.Errorf("board beam.yaml = %q, %v; want max_runs: 2", data, err)
++				}
++			},
++		},
++		{
++			name: "default layer editor save setting a per-task beam key is refused and leaves the board file", module: "beam", layer: "default",
++			seedBoard: "max_runs: 3\n", editor: fakeEditor("max_runs: 3\nrun_watch: rows\n", nil), wantCode: 1, wantErr: "beam.run_watch", wantCommits: 1,
++			check: func(t *testing.T, fx hubFixture, out string) {
++				assertFile(t, configengine.ConfigFile(fx.board, "beam"), "max_runs: 3\n", false)
++			},
++		},
++		{
++			name: "default layer refuses a per-task beam key set to the value the board file already holds", module: "beam", layer: "default",
++			setFlags: []string{"autonomy=true"}, seedBoard: "autonomy: true\n", wantCode: 1, wantErr: "lym config beam --set autonomy=<value>", wantCommits: 1,
++			check: func(t *testing.T, fx hubFixture, out string) {
++				assertFile(t, configengine.ConfigFile(fx.board, "beam"), "autonomy: true\n", false)
++			},
++		},
++		{
++			name: "default layer sets another key on a board file that still holds a per-task beam key", module: "beam", layer: "default",
++			setFlags: []string{"max_runs=2"}, seedBoard: "max_runs: 3\nautonomy: true\n", wantCommits: 1,
++			check: func(t *testing.T, fx hubFixture, out string) {
++				data, err := os.ReadFile(configengine.ConfigFile(fx.board, "beam"))
++				if err != nil || !strings.Contains(string(data), "max_runs: 2") || !strings.Contains(string(data), "autonomy: true") {
++					t.Errorf("board beam.yaml = %q, %v; want max_runs: 2 and autonomy: true kept", data, err)
++				}
++			},
++		},
++		{
++			name: "default layer editor save keeping an existing per-task beam key goes through", module: "beam", layer: "default",
++			seedBoard: "max_runs: 3\nautonomy: true\n", editor: fakeEditor("max_runs: 4\nautonomy: true\n", nil), wantCommits: 1,
++			check: func(t *testing.T, fx hubFixture, out string) {
++				assertFile(t, configengine.ConfigFile(fx.board, "beam"), "max_runs: 4\nautonomy: true\n", false)
++			},
++		},
+ 		{
+ 			name: "print reads the selected layer's file", module: "loom", layer: "local", printOnly: true,
+ 			seedLocal: "review:\n  max_bounces: 5\n",
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index a92f298e9..4b2c39d6b 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -21,6 +21,9 @@
+ // With no flag, a verb addresses the module's own file:
+ // the worktree file of a per-worktree module and the hub file of a hub-wide one.
+ // `--layer default` writes the Bolt checkout's file of any module through the hub write path.
++// A `--set` there naming a key of the module's `configreg.Module.DefaultDenied` is refused, whatever its value.
++// An editor save is refused when it adds such a key or changes its value.
++// A per-task beam setting is such a key, and the refusal names a set of the prime's own worktree file instead.
+ // `--layer worktree` writes the worktree file and syncs fabric.
+ // A hub-wide module has none, and the refusal names the way forward.
+ // `--layer machine` and `--layer local` never commit and run no fabric sync.
+diff --git a/internal/configcli/hubwide.go b/internal/configcli/hubwide.go
+index adae826f4..a83782d76 100644
+--- a/internal/configcli/hubwide.go
++++ b/internal/configcli/hubwide.go
+@@ -12,9 +12,12 @@ import (
+ 	"io"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 
++	"gopkg.in/yaml.v3"
++
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+@@ -327,6 +330,50 @@ func rollBack(path string, snap fileSnapshot, cause error) error {
+ 	return cause
+ }
+ 
++// defaultDeniedError words the refusal of a write of key, which module's board file never takes.
++// The way forward is the prime's own worktree file, whose value every worktree below the prime inherits.
++func defaultDeniedError(module configreg.Module, key string) error {
++	return fmt.Errorf("%s takes no value from the hub's default file: a task's value comes from its own worktree up to the prime, and the prime's own value is the hub's; way forward: run \"lym config %s --set %s=<value>\" from the hub's prime worktree",
++		configengine.KeyName(module.Name, key), module.Name, key)
++}
++
++// refuseDefaultDeniedSet refuses a set naming a key the module's DefaultDenied names, whatever value the file holds.
++func refuseDefaultDeniedSet(module configreg.Module, setKeys []string) error {
++	for _, key := range setKeys {
++		if slices.Contains(module.DefaultDenied, key) {
++			return defaultDeniedError(module, key)
++		}
++	}
++	return nil
++}
++
++// refuseDefaultDeniedEdit refuses an editor save that adds a key the module's DefaultDenied names, or changes its value.
++// A save that keeps such a key at its existing value passes, so a file that still holds one stays editable.
++// A document that does not parse is left to the strict load that follows.
++func refuseDefaultDeniedEdit(module configreg.Module, before, after []byte) error {
++	if len(module.DefaultDenied) == 0 {
++		return nil
++	}
++	var was, now map[string]any
++	if yaml.Unmarshal(after, &now) != nil {
++		return nil
++	}
++	if yaml.Unmarshal(before, &was) != nil {
++		was = nil
++	}
++	for _, key := range module.DefaultDenied {
++		value, set := now[key]
++		if !set {
++			continue
++		}
++		if old, held := was[key]; held && reflect.DeepEqual(old, value) {
++			continue
++		}
++		return defaultDeniedError(module, key)
++	}
++	return nil
++}
++
+ // validateHubFile loads module's board file strictly, alone, so a malformed edit never reaches the Bolt checkout.
+ func validateHubFile(boardDir string, module configreg.Module) error {
+ 	_, err := configengine.Load(configengine.Dirs{Board: boardDir}, module.Spec())
+@@ -367,7 +414,8 @@ func reportHubWrite(out io.Writer, module, path string, commitErr, writeErr erro
+ // The file is validated strictly before the commit, then loaded alone through the module's own loader.
+ // Its command dirs are checked against the prime, and the file is restored on any failure.
+ // The check refuses the write only with a failure the file did not already have.
+-func setHubWide(dirs configDirs, out io.Writer, module configreg.Module, write layerWrite, commit hubCommitFunc) int {
++// setKeys are the keys a set names, nil for an unset; one the board file never takes is refused before the write.
++func setHubWide(dirs configDirs, out io.Writer, module configreg.Module, write layerWrite, setKeys []string, commit hubCommitFunc) int {
+ 	path := configengine.ConfigFile(dirs.board, module.Name)
+ 	boardDirs := configengine.Dirs{Board: dirs.board}
+ 	var preserved []string
+@@ -376,7 +424,9 @@ func setHubWide(dirs configDirs, out io.Writer, module configreg.Module, write l
+ 		snap, err := snapshotFile(path)
+ 		if err == nil {
+ 			before := checkHubModule(dirs, module)
+-			preserved, err = write(boardDirs, module.Spec(), configengine.LayerDefault)
++			if err = refuseDefaultDeniedSet(module, setKeys); err == nil {
++				preserved, err = write(boardDirs, module.Spec(), configengine.LayerDefault)
++			}
+ 			if err == nil {
+ 				err = validateHubFile(dirs.board, module)
+ 			}
+@@ -465,6 +515,9 @@ func copyStagedToHub(path, staging string, base []byte, template string, dirs co
+ 	if err != nil {
+ 		return fmt.Errorf("read staging copy: %w", err)
+ 	}
++	if err := refuseDefaultDeniedEdit(module, current, staged); err != nil {
++		return err
++	}
+ 	before := checkHubModule(dirs, module)
+ 	if err := fsx.AtomicWriteBytes(path, staged); err != nil {
+ 		return rollBack(path, snap, err)
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 8688c9709..35507e318 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -77,6 +77,9 @@ type Module struct {
+ 	// SeedsFromPrime marks a hub-wide module whose absent hub file is seeded from the prime's worktree copy.
+ 	// The seed is sparse.
+ 	SeedsFromPrime bool
++	// DefaultDenied are the top-level keys of a per-worktree module that its repo default in the board dir never decides.
++	// A config write that sets one in that file is refused, and a seed of that file from the prime leaves them out.
++	DefaultDenied []string
+ 	// CheckValues, when non-nil, checks the values of a local-layer document after its keys pass configengine.ValidateLocal.
+ 	// It checks only the keys its module names, and returns an error marked configengine.ErrInvalid that names the key.
+ 	CheckValues func(document []byte) error
+@@ -148,7 +151,7 @@ func Modules() []Module {
+ 		{Name: agentconfig.ModuleName, Template: agentconfig.ConfigTemplate, OpenMaps: agentconfig.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(agentconfig.Load), Spec: agentconfig.ConfigSpec},
+ 		{Name: "batcher", Template: batcher.ConfigTemplate, PerNameMaps: batcher.ConfigPerNameMaps(), CheckLoad: checkLoad(batcher.LoadProfiles), Reinterpretations: []Reinterpretation{{ID: batcher.RetiredActiveReinterpretationID, Rewrite: batcher.RetireActive}}, Spec: batcher.ConfigSpec},
+ 		{Name: "batten", Template: battenshed.ConfigTemplate, CheckValues: battenshed.ValidateLocalValues, CheckLoad: checkLoad(battenshed.LoadConfig), Spec: battenshed.ConfigSpec},
+-		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyFull, RunsWithoutFile: true}}, Spec: dobbyengine.ConfigSpec},
++		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, DefaultDenied: dobbyengine.TaskSettingKeys(), CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyFull, RunsWithoutFile: true}}, Spec: dobbyengine.ConfigSpec},
+ 		{Name: "board", Template: boardengine.ConfigTemplate, OpenMaps: boardengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoadNamed(boardengine.LoadConfig, "board"), Spec: boardengine.ConfigSpec},
+ 		{Name: "creel", Template: creelconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(creelconfig.LoadConfig), Spec: creelconfig.ConfigSpec},
+ 		{Name: "darn", Template: darnengine.ConfigTemplate, OpenMaps: darnengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoadNamed(darnengine.LoadConfig, "darn"), Spec: darnengine.ConfigSpec},
+diff --git a/internal/configsync/configsync.go b/internal/configsync/configsync.go
+index 9b5119308..20d34cd86 100644
+--- a/internal/configsync/configsync.go
++++ b/internal/configsync/configsync.go
+@@ -421,12 +421,36 @@ func sparseSeed(m configreg.Module, seed []byte) ([]byte, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("reconcile %s: %w", m.Name, err)
+ 	}
++	if stripped, err = withoutDefaultDenied(m, stripped); err != nil {
++		return nil, fmt.Errorf("reconcile %s: %w", m.Name, err)
++	}
+ 	if len(bytes.TrimSpace(stripped)) == 0 {
+ 		return []byte(configengine.SparseBaseHeader), nil
+ 	}
+ 	return stripped, nil
+ }
+ 
++// withoutDefaultDenied removes from document each key m's repo default never decides.
++func withoutDefaultDenied(m configreg.Module, document []byte) ([]byte, error) {
++	if len(m.DefaultDenied) == 0 {
++		return document, nil
++	}
++	var values map[string]any
++	if err := yaml.Unmarshal(document, &values); err != nil {
++		return nil, err
++	}
++	var held []string
++	for _, key := range m.DefaultDenied {
++		if _, set := values[key]; set {
++			held = append(held, key)
++		}
++	}
++	if len(held) == 0 {
++		return document, nil
++	}
++	return yamlengine.RemoveKeys(document, held)
++}
++
+ // primeConfig reads the prime worktree's copy of a module's config under primeBaseDir.
+ // It returns nil when there is no prime, or the file is absent, empty or unparseable.
+ func primeConfig(primeBaseDir, module string) []byte {
+@@ -472,6 +496,7 @@ func primeConfig(primeBaseDir, module string) []byte {
+ // A seed keeps only the units that differ from the template.
+ // An absent per-worktree default is seeded only under opts.SeedDefaults.
+ // It comes from the prime's copy when it exists and parses, else as the header-only base.
++// A seed from the prime's copy leaves out every key the module's DefaultDenied names.
+ // Without opts.SeedDefaults it stays absent.
+ // A file the prune leaves with no unit is written as the header-only base, never deleted.
+ // When opts.Apply is false, nothing is written or removed.
+diff --git a/internal/configsync/configsync_test.go b/internal/configsync/configsync_test.go
+index b69814417..c8f9050f4 100644
+--- a/internal/configsync/configsync_test.go
++++ b/internal/configsync/configsync_test.go
+@@ -598,6 +598,24 @@ func TestReconcileHubWideAt_SeedsFromHubPrimeOrTemplate(t *testing.T) {
+ 			wantContains: []string{configengine.SparseBaseHeader},
+ 			wantAbsent:   []string{"pr_review"},
+ 		},
++		{
++			name:         "beam default absent is seeded from the prime without its per-task keys",
++			module:       "beam",
++			primeFile:    "autonomy: true\nmax_runs: 5\n",
++			seedDefaults: true,
++			wantSeed:     SeedPrime,
++			wantContains: []string{"max_runs: 5"},
++			wantAbsent:   []string{"autonomy"},
++		},
++		{
++			name:         "beam default absent seeded from a prime holding only per-task keys starts as the header-only base",
++			module:       "beam",
++			primeFile:    "pull_request: \"off\"\n",
++			seedDefaults: true,
++			wantSeed:     SeedPrime,
++			wantContains: []string{configengine.SparseBaseHeader},
++			wantAbsent:   []string{"pull_request"},
++		},
+ 		{
+ 			name:       "loom default absent stays absent without SeedDefaults",
+ 			module:     "loom",
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index c5e260b36..a35520e01 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -219,7 +219,7 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	if err != nil {
+ 		return Config{}, err
+ 	}
+-	for _, key := range []string{PullRequestKey, LandNoticeKey, AutonomyKey, RunWatchKey, WindowPlacementKey} {
++	for _, key := range TaskSettingKeys() {
+ 		local := stack.Origins[key].Layer == configengine.LayerLocal
+ 		if _, err := checkTaskSetting(key, perTask[key], "the resolved beam.yaml", local); err != nil {
+ 			return Config{}, err
+@@ -245,7 +245,7 @@ func CheckLocalValues(document []byte) error {
+ 	if err := yaml.Unmarshal(document, &keys); err != nil {
+ 		return configengine.MarkInvalid(fmt.Errorf("unmarshal beam run settings: %w", err))
+ 	}
+-	for _, key := range []string{PullRequestKey, LandNoticeKey, AutonomyKey, RunWatchKey, WindowPlacementKey} {
++	for _, key := range TaskSettingKeys() {
+ 		value, set := keys[key]
+ 		if !set {
+ 			continue
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index b72f0ee0a..4e41c9263 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -171,7 +171,7 @@ func TestAutonomyLevels_EveryCheckingPathTakesTheThreeLevels(t *testing.T) {
+ 			writeBeamLayer(t, board, ConfigTemplate())
+ 			writeBeamLayer(t, anchor, tt.document)
+ 
+-			got, lookupErr := LookupAutonomy(TaskSettingChain{Anchors: []string{anchor}, Board: board})
++			got, lookupErr := LookupAutonomy(TaskSettingChain{Anchors: []string{anchor}})
+ 			if got != tt.want || got.On() != tt.wantOn {
+ 				t.Errorf("LookupAutonomy() = %q with On %v; want %q with On %v", got, got.On(), tt.want, tt.wantOn)
+ 			}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 5666141af..c390bc8bf 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -205,9 +205,15 @@
+ //   - `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch` and `beam.window_placement`
+ //     are per-task settings, read only through LookupPullRequest, LookupLandNotice, LookupAutonomy,
+ //     LookupRunWatch, LookupWindowPlacement and LookupWithSource.
+-//     LookupWithSource also names the worktree of the chain whose own files set the value, or the hub-wide default.
++//     LookupWithSource also names the worktree of the chain whose own files set the value, or TemplateSource.
+ //     A task's value is the one its own worktree's files set, else each parent worktree's own value up to the prime,
+-//     else the hub's default layer's, else the template's.
++//     else the template's.
++//     The prime's value is the hub's, and the hub's default beam.yaml takes no part.
++//   - HubDefaultSettings, MoveHubDefaultsToPrime and DropHubDefaults carry a per-task value
++//     the hub's default beam.yaml still holds into the prime's own beam.yaml, where the prime leaves the key unset,
++//     and drop it from the default file.
++//     A value the key does not take, an envsource marker included, stays in the default file where the prime
++//     leaves the key unset.
+ //   - LookupAutonomy answers an AutonomyLevel: false, true or full.
+ //     A binary before full called that level unattended; ReinterpretAutonomyFull, ReinterpretProfileAutonomyFull,
+ //     RenameRunSettingsValues and CarryAutonomyFull carry a hub's files, board entries and local layers
+diff --git a/internal/dobbyengine/hubdefaults.go b/internal/dobbyengine/hubdefaults.go
+new file mode 100644
+index 000000000..332fe5bf5
+--- /dev/null
++++ b/internal/dobbyengine/hubdefaults.go
+@@ -0,0 +1,144 @@
++// hubdefaults.go reads the per-task beam settings the hub's default beam.yaml still holds.
++// It moves them into the prime's own beam.yaml, whose value is the hub's, and drops them from the default file.
++// A value its key does not take stays in the default file.
++
++package dobbyengine
++
++import (
++	"fmt"
++	"strings"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
++)
++
++// HubDefaultSetting is one per-task beam setting the hub's default beam.yaml holds.
++type HubDefaultSetting struct {
++	// Key is the per-task key.
++	Key string
++	// Value is what the hub's default file sets, as YAML decodes it; nil for a key that holds no value.
++	Value any
++	// PrimeSets reports that the prime's own beam.yaml sets the key too.
++	// The prime's value then decided every task, so the default file's value is dropped, never moved.
++	PrimeSets bool
++	// Refused reports a value the prime leaves unset and the key does not take, an envsource marker included.
++	// It stays in the default file.
++	Refused bool
++}
++
++// MoveLine returns the line a reconcile notice carries for the setting, saying whether it moved, was dropped or stays.
++func (s HubDefaultSetting) MoveLine() string {
++	switch {
++	case s.Value == nil:
++		return fmt.Sprintf("%s held no value and is dropped from the hub's default file", keyName(s.Key))
++	case s.PrimeSets:
++		return fmt.Sprintf("%s: %v is dropped from the hub's default file, since the prime's own beam.yaml sets the key, from an earlier move or by the operator, and decides every task that inherits it",
++			keyName(s.Key), s.Value)
++	case s.Refused:
++		reason := "is not a value the key takes"
++		if text, isText := s.Value.(string); isText && strings.Contains(text, "${") {
++			reason = "holds an envsource marker, whose expansion is one machine's and never goes into the prime's shared file"
++		}
++		// The unset comes first and takes every kept key at once.
++		// A config write is refused while it only changes which refused value the load fails on.
++		return fmt.Sprintf("%s: %v %s, so it stays in the hub's default file and decides no task; way forward: from the hub's prime worktree run \"lym config beam --layer default --unset %s\", with an --unset in the same call for each other key kept this way, then \"lym config beam --set %s=<value>\"",
++			keyName(s.Key), s.Value, reason, s.Key, s.Key)
++	}
++	return fmt.Sprintf("%s: %v moved from the hub's default file into the prime's own beam.yaml, whose value is the hub's", keyName(s.Key), s.Value)
++}
++
++// moves reports whether the setting's value goes into the prime's own beam.yaml.
++func (s HubDefaultSetting) moves() bool {
++	return !s.PrimeSets && !s.Refused && s.Value != nil
++}
++
++// Leaves reports whether the setting leaves the hub's default file.
++func (s HubDefaultSetting) Leaves() bool {
++	return !s.Refused
++}
++
++// HubDefaultSettings returns the per-task beam settings the hub's default beam.yaml at boardDir holds, in key order.
++// Each says whether the prime's worktree file under primeAnchor sets the key too.
++// For a key that file leaves unset, it says whether the key refuses the value.
++// The prime's local file is one machine's alone, so it counts for nothing.
++func HubDefaultSettings(boardDir, primeAnchor string) ([]HubDefaultSetting, error) {
++	hub, err := layerValues(configengine.Dirs{Board: boardDir}, configengine.LayerDefault)
++	if err != nil {
++		return nil, err
++	}
++	prime, err := layerValues(configengine.Dirs{Anchor: primeAnchor}, configengine.LayerWorktree)
++	if err != nil {
++		return nil, err
++	}
++	var settings []HubDefaultSetting
++	for _, key := range TaskSettingKeys() {
++		value, held := hub[key]
++		if !held {
++			continue
++		}
++		_, primeSets := prime[key]
++		setting := HubDefaultSetting{Key: key, Value: value, PrimeSets: primeSets}
++		if !primeSets && value != nil {
++			// The move writes a value under the template's type, which would turn a refused value into another one.
++			// An envsource marker is refused unexpanded: its expansion is one machine's, and the prime's file is shared.
++			_, refusal := checkTaskSetting(key, value, configengine.ConfigFile(boardDir, ConfigSpec().Name), false)
++			setting.Refused = refusal != nil
++		}
++		settings = append(settings, setting)
++	}
++	return settings, nil
++}
++
++// MoveHubDefaultsToPrime writes values of settings into the prime's worktree file, under primeAnchor.
++// It writes only a value its key takes, for a key that file leaves unset.
++// It leaves the hub's default file at boardDir as it is, and reports whether it wrote the prime's file.
++func MoveHubDefaultsToPrime(boardDir, primeAnchor string, settings []HubDefaultSetting) (bool, error) {
++	var pairs []yamlengine.KV
++	for _, setting := range settings {
++		if setting.moves() {
++			pairs = append(pairs, yamlengine.KV{Key: setting.Key, Value: fmt.Sprint(setting.Value)})
++		}
++	}
++	if len(pairs) == 0 {
++		return false, nil
++	}
++	if _, err := configengine.Set(configengine.Dirs{Anchor: primeAnchor, Board: boardDir}, ConfigSpec(), configengine.LayerWorktree, pairs); err != nil {
++		return false, fmt.Errorf("write the hub's beam settings into %s: %w", configengine.ConfigFile(primeAnchor, ConfigSpec().Name), err)
++	}
++	return true, nil
++}
++
++// DropHubDefaults removes from the hub's default beam.yaml at boardDir the key of each of settings that leaves it.
++func DropHubDefaults(boardDir string, settings []HubDefaultSetting) error {
++	keys := make([]string, 0, len(settings))
++	for _, setting := range settings {
++		if setting.Leaves() {
++			keys = append(keys, setting.Key)
++		}
++	}
++	if len(keys) == 0 {
++		return nil
++	}
++	return configengine.Unset(configengine.Dirs{Board: boardDir}, ConfigSpec(), configengine.LayerDefault, keys)
++}
++
++// layerValues returns the top-level values of beam.yaml's one layer file under dirs, nil when that file is absent.
++func layerValues(dirs configengine.Dirs, layer configengine.Layer) (map[string]any, error) {
++	layers, err := configengine.Layers(dirs, ConfigSpec())
++	if err != nil {
++		return nil, err
++	}
++	for _, doc := range layers {
++		if doc.Layer != layer {
++			continue
++		}
++		var values map[string]any
++		if err := yaml.Unmarshal(doc.Bytes, &values); err != nil {
++			return nil, configengine.MarkInvalid(fmt.Errorf("config file %s: %w", doc.Path, err))
++		}
++		return values, nil
++	}
++	return nil, nil
++}
+diff --git a/internal/dobbyengine/hubdefaults_test.go b/internal/dobbyengine/hubdefaults_test.go
+new file mode 100644
+index 000000000..d5fcbc1c5
+--- /dev/null
++++ b/internal/dobbyengine/hubdefaults_test.go
+@@ -0,0 +1,193 @@
++// hubdefaults_test.go pins the move of the per-task beam settings the hub's default beam.yaml holds.
++// They move into the prime's own beam.yaml and leave the default file, except a value its key does not take.
++
++package dobbyengine
++
++import (
++	"errors"
++	"os"
++	"reflect"
++	"strings"
++	"testing"
++
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// readBeamValues returns the top-level values of beam.yaml under baseDir, empty when the file is absent or empty.
++func readBeamValues(t *testing.T, baseDir string) map[string]any {
++	t.Helper()
++	values := map[string]any{}
++	data, err := os.ReadFile(configengine.ConfigFile(baseDir, "beam"))
++	if errors.Is(err, os.ErrNotExist) {
++		return values
++	}
++	if err != nil {
++		t.Fatalf("ReadFile(beam.yaml) = %v; want nil", err)
++	}
++	if err := yaml.Unmarshal(data, &values); err != nil {
++		t.Fatalf("yaml.Unmarshal(%q) = %v; want nil", data, err)
++	}
++	return values
++}
++
++func TestMoveHubDefaultsToPrime(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// hub, prime and primeLocal are the hub's default file, the prime's worktree file and its local file.
++		// An empty primeLocal writes no local file.
++		hub, prime, primeLocal string
++		wantSettings           []HubDefaultSetting
++		// wantPrime and wantHub are the two files' values after the move and the drop.
++		wantPrime, wantHub map[string]any
++		// wantLines are texts the settings' move lines must hold.
++		wantLines []string
++	}{
++		{
++			name: "a key the prime leaves unset moves into its worktree file and leaves the hub file",
++			hub:  "autonomy: true\nrun_watch: \"rows\"\nmax_runs: 5\n",
++			wantSettings: []HubDefaultSetting{
++				{Key: AutonomyKey, Value: true}, {Key: RunWatchKey, Value: RunWatchRows},
++			},
++			wantPrime: map[string]any{AutonomyKey: true, RunWatchKey: RunWatchRows},
++			wantHub:   map[string]any{MaxRunsKey: 5},
++			wantLines: []string{"beam.autonomy: true moved", "beam.run_watch: rows moved"},
++		},
++		{
++			name:         "the text full moves as full",
++			hub:          "autonomy: full\n",
++			wantSettings: []HubDefaultSetting{{Key: AutonomyKey, Value: "full"}},
++			wantPrime:    map[string]any{AutonomyKey: "full"},
++			wantHub:      map[string]any{},
++		},
++		{
++			name:         "an empty window_placement moves as an empty string",
++			hub:          "window_placement: \"\"\n",
++			wantSettings: []HubDefaultSetting{{Key: WindowPlacementKey, Value: ""}},
++			wantPrime:    map[string]any{WindowPlacementKey: ""},
++			wantHub:      map[string]any{},
++		},
++		{
++			name:         "a quoted boolean is refused and stays in the hub file",
++			hub:          "autonomy: \"true\"\n",
++			wantSettings: []HubDefaultSetting{{Key: AutonomyKey, Value: "true", Refused: true}},
++			wantPrime:    map[string]any{},
++			wantHub:      map[string]any{AutonomyKey: "true"},
++			wantLines:    []string{"beam.autonomy: true is not a value the key takes", "--layer default --unset autonomy"},
++		},
++		{
++			name:         "a number is refused and stays in the hub file",
++			hub:          "autonomy: 1\n",
++			wantSettings: []HubDefaultSetting{{Key: AutonomyKey, Value: 1, Refused: true}},
++			wantPrime:    map[string]any{},
++			wantHub:      map[string]any{AutonomyKey: 1},
++		},
++		{
++			name:         "an envsource marker stays in the hub file, unexpanded",
++			hub:          "run_watch: \"${WATCH}\"\n",
++			wantSettings: []HubDefaultSetting{{Key: RunWatchKey, Value: "${WATCH}", Refused: true}},
++			wantPrime:    map[string]any{},
++			wantHub:      map[string]any{RunWatchKey: "${WATCH}"},
++			wantLines:    []string{"beam.run_watch: ${WATCH} holds an envsource marker"},
++		},
++		{
++			name:         "a key the prime's worktree file sets is only dropped from the hub file",
++			hub:          "pull_request: \"trail\"\n",
++			prime:        "pull_request: \"off\"\n",
++			wantSettings: []HubDefaultSetting{{Key: PullRequestKey, Value: PullRequestTrail, PrimeSets: true}},
++			wantPrime:    map[string]any{PullRequestKey: PullRequestOff},
++			wantHub:      map[string]any{},
++			wantLines:    []string{"beam.pull_request: trail is dropped"},
++		},
++		{
++			name:         "a key only the prime's local file sets still moves, since that file is one machine's",
++			hub:          "land_notice: \"on\"\n",
++			primeLocal:   "land_notice: \"off\"\n",
++			wantSettings: []HubDefaultSetting{{Key: LandNoticeKey, Value: LandNoticeOn}},
++			wantPrime:    map[string]any{LandNoticeKey: LandNoticeOn},
++			wantHub:      map[string]any{},
++		},
++		{
++			name:         "a key that holds no value moves nothing and is dropped",
++			hub:          "window_placement:\nmax_runs: 2\n",
++			wantSettings: []HubDefaultSetting{{Key: WindowPlacementKey}},
++			wantPrime:    map[string]any{},
++			wantHub:      map[string]any{MaxRunsKey: 2},
++			wantLines:    []string{"beam.window_placement held no value"},
++		},
++		{
++			name:      "a hub file with no per-task key moves nothing",
++			hub:       "max_runs: 2\n",
++			wantPrime: map[string]any{},
++			wantHub:   map[string]any{MaxRunsKey: 2},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			board, prime := t.TempDir(), t.TempDir()
++			writeBeamLayer(t, board, tt.hub)
++			writeBeamLayer(t, prime, tt.prime)
++			if tt.primeLocal != "" {
++				writeBeamLocalLayer(t, prime, tt.primeLocal)
++			}
++
++			settings, err := HubDefaultSettings(board, prime)
++			if err != nil || !reflect.DeepEqual(settings, tt.wantSettings) {
++				t.Fatalf("HubDefaultSettings() = %+v, %v; want %+v", settings, err, tt.wantSettings)
++			}
++			if _, err := MoveHubDefaultsToPrime(board, prime, settings); err != nil {
++				t.Fatalf("MoveHubDefaultsToPrime() = %v; want nil", err)
++			}
++			if err := DropHubDefaults(board, settings); err != nil {
++				t.Fatalf("DropHubDefaults() = %v; want nil", err)
++			}
++
++			if got := readBeamValues(t, prime); !reflect.DeepEqual(got, tt.wantPrime) {
++				t.Errorf("prime beam.yaml = %v; want %v", got, tt.wantPrime)
++			}
++			if got := readBeamValues(t, board); !reflect.DeepEqual(got, tt.wantHub) {
++				t.Errorf("hub default beam.yaml = %v; want %v", got, tt.wantHub)
++			}
++			var lines []string
++			for _, setting := range settings {
++				lines = append(lines, setting.MoveLine())
++			}
++			for _, want := range tt.wantLines {
++				if !strings.Contains(strings.Join(lines, "\n"), want) {
++					t.Errorf("move lines = %q; want one holding %q", lines, want)
++				}
++			}
++		})
++	}
++}
++
++func TestHubDefaultSettings_RefusesAFileThatDoesNotParse(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name       string
++		hub, prime string
++	}{
++		{name: "the hub's default file", hub: "autonomy: [\n"},
++		{name: "the prime's worktree file", hub: "autonomy: true\n", prime: "autonomy: [\n"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			board, prime := t.TempDir(), t.TempDir()
++			writeBeamLayer(t, board, tt.hub)
++			writeBeamLayer(t, prime, tt.prime)
++
++			if _, err := HubDefaultSettings(board, prime); !errors.Is(err, configengine.ErrInvalid) {
++				t.Errorf("HubDefaultSettings() error = %v; want one matching configengine.ErrInvalid", err)
++			}
++		})
++	}
++}
+diff --git a/internal/dobbyengine/reinterpret.go b/internal/dobbyengine/reinterpret.go
+index e2f5c388c..844b3a0af 100644
+--- a/internal/dobbyengine/reinterpret.go
++++ b/internal/dobbyengine/reinterpret.go
+@@ -41,8 +41,8 @@ const requiredLoss = "review does not keep what required meant: `lym beam ready`
+ 
+ // requiredWayForward says how to make every landing go through a pull request again.
+ const requiredWayForward = "to require a pull request for every landing, require pull requests with GitHub branch rules" +
+-	" on the parent branch, which review follows; `lym config beam --layer default --set pull_request=trail` from the prime" +
+-	" also demands one for every landing, but it opens and squash-merges that pull request on GitHub at once, with no review"
++	" on the parent branch, which review follows; `lym config beam --set pull_request=trail` in the prime's worktree" +
++	" also demands one for every landing that inherits the prime's value, but it opens and squash-merges that pull request on GitHub at once, with no review"
+ 
+ // retiredReplacements maps each key's value the per-task lookup retired to the value that stands in for it.
+ func retiredReplacements() map[string]map[string]string {
+diff --git a/internal/dobbyengine/reinterpret_test.go b/internal/dobbyengine/reinterpret_test.go
+index 3017ca7fd..42c438527 100644
+--- a/internal/dobbyengine/reinterpret_test.go
++++ b/internal/dobbyengine/reinterpret_test.go
+@@ -45,7 +45,7 @@ func TestReinterpretPerTaskSettings(t *testing.T) {
+ 			existing:    "pull_request: required\n",
+ 			wantValues:  map[string]any{"pull_request": "review"},
+ 			wantRewrote: []string{"pull_request: required is retired; it now reads review"},
+-			wantFlagged: [][]string{{"pull_request: required", requiredFlag, "lym beam ready", "lym config beam --layer default --set pull_request=trail", "GitHub branch rules"}},
++			wantFlagged: [][]string{{"pull_request: required", requiredFlag, "lym beam ready", "lym config beam --set pull_request=trail` in the prime's worktree", "GitHub branch rules"}},
+ 		},
+ 		{
+ 			name:        "an all land_notice becomes on",
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index f0aed401c..814687485 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -2,7 +2,7 @@
+ // They are beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch and beam.window_placement.
+ // A task's value is the one its own worktree's files set.
+ // Failing that, it is the value of the nearest worktree above it that sets one, up to the prime.
+-// Failing all of those, it is the hub's default layer's, else the template's.
++// Failing all of those, it is the template's: the prime's value is the hub's, and the hub's default layer takes no part.
+ 
+ package dobbyengine
+ 
+@@ -27,9 +27,11 @@ type TaskSettingChain struct {
+ 	// Names are the worktree names of Anchors in the same order, "" for the prime's.
+ 	// Only a caller that reads where a value was set needs them.
+ 	Names []string
+-	// Board is the hub's board directory, whose default layer applies when no worktree of Anchors sets the key.
+-	// Empty means no default layer.
+-	Board string
++}
++
++// TaskSettingKeys returns the keys of beam.yaml's per-task settings, which only the per-task lookup reads.
++func TaskSettingKeys() []string {
++	return beamsetting.TaskKeys()
+ }
+ 
+ // LookupPullRequest returns the beam.pull_request the task at the chain's head lands by:
+@@ -87,27 +89,21 @@ func lookupTaskSetting(chain TaskSettingChain, key string) (string, error) {
+ 	return value, err
+ }
+ 
+-// HubWideSource is the anchor index LookupWithSource answers when no worktree of the chain sets the key.
+-// The hub's default layer, else the template, then decides.
+-const HubWideSource = -1
++// TemplateSource is the anchor index LookupWithSource answers when no worktree of the chain sets the key,
++// so the template decides.
++const TemplateSource = -1
+ 
+ // LookupWithSource returns the value of the per-task key for the task at the chain's head, as its run reads it.
+-// It also returns the index into the chain's Anchors of the worktree whose own files set the value, or HubWideSource.
++// It also returns the index into the chain's Anchors of the worktree whose own files set the value, or TemplateSource.
+ // Each anchor's own files, its worktree file and its local file, are read in chain order,
+ // and the first that sets the key decides.
+-// With none set, the board's default layer decides, and then the template.
++// With none set, the template decides.
+ // An envsource marker in the winning value is expanded the way a load of beam.yaml expands it.
+ // beam.autonomy answers "false", "true" or "full".
+ // A value the key does not take is refused, naming the file that set it.
+ func LookupWithSource(chain TaskSettingChain, key string) (value string, anchor int, err error) {
+-	places := make([]configengine.Dirs, 0, len(chain.Anchors)+1)
+-	for _, dir := range chain.Anchors {
+-		places = append(places, configengine.Dirs{Anchor: dir})
+-	}
+-	if chain.Board != "" {
+-		places = append(places, configengine.Dirs{Board: chain.Board})
+-	}
+-	for index, dirs := range places {
++	for index, dir := range chain.Anchors {
++		dirs := configengine.Dirs{Anchor: dir}
+ 		raw, path, set, err := ownTaskSetting(dirs, key)
+ 		if err != nil {
+ 			return "", 0, fmt.Errorf("look up %s: %w", keyName(key), err)
+@@ -115,14 +111,11 @@ func LookupWithSource(chain TaskSettingChain, key string) (value string, anchor
+ 		if !set {
+ 			continue
+ 		}
+-		expanded, err := expandEnvMarkers(dirs, key, raw)
++		expanded, err := expandEnvMarkers(dir, key, raw)
+ 		if err != nil {
+ 			return "", 0, fmt.Errorf("expand %s in %s: %w", keyName(key), path, err)
+ 		}
+-		if index >= len(chain.Anchors) {
+-			index = HubWideSource
+-		}
+-		value, err = checkTaskSetting(key, expanded, path, path == configengine.LocalFile(dirs.Anchor, beamsetting.Module))
++		value, err = checkTaskSetting(key, expanded, path, path == configengine.LocalFile(dir, beamsetting.Module))
+ 		return value, index, err
+ 	}
+ 	var template map[string]any
+@@ -130,21 +123,17 @@ func LookupWithSource(chain TaskSettingChain, key string) (value string, anchor
+ 		return "", 0, fmt.Errorf("decode beam.yaml's template: %w", err)
+ 	}
+ 	value, err = checkTaskSetting(key, template[key], "beam.yaml's template", false)
+-	return value, HubWideSource, err
++	return value, TemplateSource, err
+ }
+ 
+-// expandEnvMarkers expands the envsource markers of a text value, with the environment of the place dirs names.
++// expandEnvMarkers expands the envsource markers of a text value, with the environment of the worktree at anchor.
+ // A value that is no text, or holds no marker, comes back as it is.
+-func expandEnvMarkers(dirs configengine.Dirs, key string, value any) (any, error) {
++func expandEnvMarkers(anchor, key string, value any) (any, error) {
+ 	text, isText := value.(string)
+ 	if !isText || !strings.Contains(text, "${") {
+ 		return value, nil
+ 	}
+-	baseDir := dirs.Anchor
+-	if baseDir == "" {
+-		baseDir = dirs.Board
+-	}
+-	env, err := envsource.Build(baseDir)
++	env, err := envsource.Build(anchor)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("build environment: %w", err)
+ 	}
+diff --git a/internal/dobbyengine/tasksetting_test.go b/internal/dobbyengine/tasksetting_test.go
+index 243076614..688a71ed4 100644
+--- a/internal/dobbyengine/tasksetting_test.go
++++ b/internal/dobbyengine/tasksetting_test.go
+@@ -1,6 +1,6 @@
+ // tasksetting_test.go pins the lookup of the per-task beam settings.
+ // They are beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch and beam.window_placement.
+-// It pins which of a task's own files, its parents' files, the hub default and the template decides.
++// It pins which of a task's own files, its parents' files and the template decides.
+ // It also pins the refusal of a bad value.
+ 
+ package dobbyengine
+@@ -93,28 +93,22 @@ func TestLookupTaskSettings(t *testing.T) {
+ 		task, parent, prime string
+ 		// taskLocal is the task's local file.
+ 		taskLocal string
+-		// hub is the board's default layer.
+-		hub  string
+-		want string
++		want      string
+ 		// wantSource is the anchor index LookupWithSource names as the place that set the value.
+ 		wantSource int
+ 	}{
+ 		{name: "the task's local file wins over its worktree file and over the parent", task: "off", taskLocal: "on", parent: "off", want: "on", wantSource: 0},
+ 		{name: "the task's local file turns a worktree on off", task: "on", taskLocal: "off", parent: "on", want: "off", wantSource: 0},
+ 		{name: "a task that sets nothing takes the parent's value over the prime's", parent: "off", prime: "on", want: "off", wantSource: 1},
+-		{name: "a task that sets nothing takes the parent's on over the hub default", parent: "on", hub: "off", want: "on", wantSource: 1},
+ 		{name: "a lower value overrides a parent's on", task: "off", parent: "on", want: "off", wantSource: 0},
+ 		{name: "a lower value overrides a parent's off", task: "on", parent: "off", want: "on", wantSource: 0},
+-		{name: "the prime's own file applies when nothing nearer sets the key", prime: "off", hub: "on", want: "off", wantSource: 2},
+-		{name: "a hub default that is on applies when no anchor sets the key", hub: "on", want: "on", wantSource: HubWideSource},
+-		{name: "a hub default that is off applies when no anchor sets the key", hub: "off", want: "off", wantSource: HubWideSource},
+-		{name: "a hub default never counts as the prime's own setting", prime: "on", hub: "off", want: "on", wantSource: 2},
++		{name: "the prime's own file applies when nothing nearer sets the key", prime: "off", want: "off", wantSource: 2},
+ 	}
+ 	for _, key := range []string{PullRequestKey, LandNoticeKey, AutonomyKey} {
+ 		for _, tt := range tests {
+ 			t.Run(key+"/"+tt.name, func(t *testing.T) {
+ 				t.Parallel()
+-				taskDir, parentDir, primeDir, board := t.TempDir(), t.TempDir(), t.TempDir(), t.TempDir()
++				taskDir, parentDir, primeDir := t.TempDir(), t.TempDir(), t.TempDir()
+ 				for dir, value := range map[string]string{taskDir: tt.task, parentDir: tt.parent, primeDir: tt.prime} {
+ 					if value != "" {
+ 						writeBeamLayer(t, dir, settingDocument(key, value))
+@@ -123,11 +117,8 @@ func TestLookupTaskSettings(t *testing.T) {
+ 				if tt.taskLocal != "" {
+ 					writeBeamLocalLayer(t, taskDir, settingDocument(key, tt.taskLocal))
+ 				}
+-				if tt.hub != "" {
+-					writeBeamLayer(t, board, settingDocument(key, tt.hub))
+-				}
+ 
+-				chain := TaskSettingChain{Anchors: []string{taskDir, parentDir, primeDir}, Board: board}
++				chain := TaskSettingChain{Anchors: []string{taskDir, parentDir, primeDir}}
+ 				got, err := lookupAsText(key, chain)
+ 				if err != nil || got != tt.want {
+ 					t.Errorf("lookup of %s = %q, %v; want %q", key, got, err, tt.want)
+@@ -142,20 +133,19 @@ func TestLookupTaskSettings(t *testing.T) {
+ 	t.Run("run_watch takes the nearest value that sets it, else the template's", func(t *testing.T) {
+ 		t.Parallel()
+ 		rows := []struct {
+-			name                                string
+-			task, taskLocal, parent, prime, hub string
+-			want                                string
++			name                           string
++			task, taskLocal, parent, prime string
++			want                           string
+ 		}{
+ 			{name: "the task's local file wins over its worktree file", task: RunWatchOff, taskLocal: RunWatchRows, want: RunWatchRows},
+ 			{name: "a task that sets nothing takes the parent's value over the prime's", parent: RunWatchOff, prime: RunWatchRows, want: RunWatchOff},
+-			{name: "the hub default applies when no anchor sets the key", hub: RunWatchRows, want: RunWatchRows},
+ 			{name: "nothing set anywhere takes the template's value", want: RunWatchStops},
+ 		}
+ 		for _, row := range rows {
+ 			t.Run(row.name, func(t *testing.T) {
+ 				t.Parallel()
+-				taskDir, parentDir, primeDir, board := t.TempDir(), t.TempDir(), t.TempDir(), t.TempDir()
+-				for dir, value := range map[string]string{taskDir: row.task, parentDir: row.parent, primeDir: row.prime, board: row.hub} {
++				taskDir, parentDir, primeDir := t.TempDir(), t.TempDir(), t.TempDir()
++				for dir, value := range map[string]string{taskDir: row.task, parentDir: row.parent, primeDir: row.prime} {
+ 					if value != "" {
+ 						writeBeamLayer(t, dir, settingDocument(RunWatchKey, value))
+ 					}
+@@ -164,7 +154,7 @@ func TestLookupTaskSettings(t *testing.T) {
+ 					writeBeamLocalLayer(t, taskDir, settingDocument(RunWatchKey, row.taskLocal))
+ 				}
+ 
+-				got, err := LookupRunWatch(TaskSettingChain{Anchors: []string{taskDir, parentDir, primeDir}, Board: board})
++				got, err := LookupRunWatch(TaskSettingChain{Anchors: []string{taskDir, parentDir, primeDir}})
+ 				if err != nil || got != row.want {
+ 					t.Errorf("LookupRunWatch() = %q, %v; want %q", got, err, row.want)
+ 				}
+@@ -175,20 +165,19 @@ func TestLookupTaskSettings(t *testing.T) {
+ 	t.Run("window_placement takes the nearest value that sets it, else the template's", func(t *testing.T) {
+ 		t.Parallel()
+ 		rows := []struct {
+-			name                          string
+-			taskLocal, beam, prime, board string
+-			want                          string
++			name                   string
++			taskLocal, beam, prime string
++			want                   string
+ 		}{
+ 			{name: "the task's local file wins over its parent beam's worktree file", taskLocal: "same", beam: "next", want: "same"},
+ 			{name: "a task that sets nothing takes its beam's value over the prime's", beam: "same", prime: "next", want: "same"},
+-			{name: "the hub default applies when no anchor sets the key", board: "next", want: "next"},
+ 			{name: `nothing set anywhere takes the template's ""`, want: ""},
+ 		}
+ 		for _, row := range rows {
+ 			t.Run(row.name, func(t *testing.T) {
+ 				t.Parallel()
+-				taskDir, beamDir, primeDir, board := t.TempDir(), t.TempDir(), t.TempDir(), t.TempDir()
+-				for dir, value := range map[string]string{beamDir: row.beam, primeDir: row.prime, board: row.board} {
++				taskDir, beamDir, primeDir := t.TempDir(), t.TempDir(), t.TempDir()
++				for dir, value := range map[string]string{beamDir: row.beam, primeDir: row.prime} {
+ 					if value != "" {
+ 						writeBeamLayer(t, dir, settingDocument(WindowPlacementKey, value))
+ 					}
+@@ -199,7 +188,7 @@ func TestLookupTaskSettings(t *testing.T) {
+ 					writeBeamLocalLayer(t, taskDir, settingDocument(WindowPlacementKey, row.taskLocal))
+ 				}
+ 
+-				got, err := LookupWindowPlacement(TaskSettingChain{Anchors: []string{taskDir, beamDir, primeDir}, Board: board})
++				got, err := LookupWindowPlacement(TaskSettingChain{Anchors: []string{taskDir, beamDir, primeDir}})
+ 				if err != nil || got != row.want {
+ 					t.Errorf("LookupWindowPlacement() = %q, %v; want %q", got, err, row.want)
+ 				}
+@@ -221,7 +210,7 @@ func TestLookupTaskSettings(t *testing.T) {
+ 
+ 	t.Run("nothing set anywhere takes the template's values", func(t *testing.T) {
+ 		t.Parallel()
+-		chain := TaskSettingChain{Anchors: []string{t.TempDir(), t.TempDir()}, Board: t.TempDir()}
++		chain := TaskSettingChain{Anchors: []string{t.TempDir(), t.TempDir()}}
+ 		if got, err := LookupPullRequest(chain); err != nil || got != "review" {
+ 			t.Errorf("LookupPullRequest() = %q, %v; want review", got, err)
+ 		}
+@@ -231,16 +220,8 @@ func TestLookupTaskSettings(t *testing.T) {
+ 		if got, err := LookupAutonomy(chain); err != nil || got != AutonomyOff {
+ 			t.Errorf("LookupAutonomy() = %q, %v; want %q", got, err, AutonomyOff)
+ 		}
+-		if got, source, err := LookupWithSource(chain, PullRequestKey); err != nil || got != "review" || source != HubWideSource {
+-			t.Errorf("LookupWithSource(pull_request) = %q, %d, %v; want review, %d", got, source, err, HubWideSource)
+-		}
+-	})
+-
+-	t.Run("a chain with no board dir skips the hub default", func(t *testing.T) {
+-		t.Parallel()
+-		got, err := LookupPullRequest(TaskSettingChain{Anchors: []string{t.TempDir()}})
+-		if err != nil || got != "review" {
+-			t.Errorf("LookupPullRequest() = %q, %v; want review", got, err)
++		if got, source, err := LookupWithSource(chain, PullRequestKey); err != nil || got != "review" || source != TemplateSource {
++			t.Errorf("LookupWithSource(pull_request) = %q, %d, %v; want review, %d", got, source, err, TemplateSource)
+ 		}
+ 	})
+ }
+@@ -291,45 +272,39 @@ func TestLookupTaskSettings_RefusesAValueTheKeyDoesNotTake(t *testing.T) {
+ 		name  string
+ 		key   string
+ 		value string
+-		// place is where the bad value is written: worktree, local or hub.
+-		place string
++		// local writes the bad value into the local file instead of the worktree file.
++		local bool
+ 		// wantValues, when set, is the list of values the refusal must name.
+ 		wantValues string
+ 	}{
+-		{name: "run_watch all in a worktree file", key: RunWatchKey, value: "all", place: "worktree", wantValues: "[stops rows off]"},
+-		{name: "window_placement left in a worktree file", key: WindowPlacementKey, value: "left", place: "worktree", wantValues: "[ off same next]"},
+-		{name: "pull_request required in a worktree file", key: PullRequestKey, value: "required", place: "worktree"},
+-		{name: "land_notice all in a worktree file", key: LandNoticeKey, value: "all", place: "worktree"},
+-		{name: "land_notice per-task in a worktree file", key: LandNoticeKey, value: "per-task", place: "worktree"},
+-		{name: "pull_request on, renamed to review, in a worktree file", key: PullRequestKey, value: "on", place: "worktree"},
+-		{name: "pull_request merge, renamed to trail, in a local file", key: PullRequestKey, value: "merge", place: "local"},
+-		{name: "pull_request unknown in a local file", key: PullRequestKey, value: "maybe", place: "local"},
+-		{name: "land_notice merge in the hub default", key: LandNoticeKey, value: "merge", place: "hub"},
+-		{name: "autonomy yes in a worktree file", key: AutonomyKey, value: "yes", place: "worktree"},
+-		{name: "autonomy on in a local file", key: AutonomyKey, value: "on", place: "local"},
++		{name: "run_watch all in a worktree file", key: RunWatchKey, value: "all", wantValues: "[stops rows off]"},
++		{name: "window_placement left in a worktree file", key: WindowPlacementKey, value: "left", wantValues: "[ off same next]"},
++		{name: "pull_request required in a worktree file", key: PullRequestKey, value: "required"},
++		{name: "land_notice all in a worktree file", key: LandNoticeKey, value: "all"},
++		{name: "land_notice per-task in a worktree file", key: LandNoticeKey, value: "per-task"},
++		{name: "pull_request on, renamed to review, in a worktree file", key: PullRequestKey, value: "on"},
++		{name: "pull_request merge, renamed to trail, in a local file", key: PullRequestKey, value: "merge", local: true},
++		{name: "pull_request unknown in a local file", key: PullRequestKey, value: "maybe", local: true},
++		{name: "autonomy yes in a worktree file", key: AutonomyKey, value: "yes"},
++		{name: "autonomy on in a local file", key: AutonomyKey, value: "on", local: true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			anchor, board := t.TempDir(), t.TempDir()
++			anchor := t.TempDir()
+ 			// Quoted, so autonomy's on is written as the text "on" the key refuses, not as the boolean settingDocument maps it to.
+ 			document := tt.key + ": \"" + tt.value + "\"\n"
+-			var wantPath string
++			wantPath := configengine.ConfigFile(anchor, "beam")
+ 			wantCommand := "lym config beam --set "
+-			switch tt.place {
+-			case "worktree":
+-				writeBeamLayer(t, anchor, document)
+-				wantPath = configengine.ConfigFile(anchor, "beam")
+-			case "local":
++			if tt.local {
+ 				writeBeamLocalLayer(t, anchor, document)
+ 				wantPath = configengine.LocalFile(anchor, "beam")
+ 				wantCommand = "lym config beam --layer local --set "
+-			case "hub":
+-				writeBeamLayer(t, board, document)
+-				wantPath = configengine.ConfigFile(board, "beam")
++			} else {
++				writeBeamLayer(t, anchor, document)
+ 			}
+ 
+-			_, err := lookupAsText(tt.key, TaskSettingChain{Anchors: []string{anchor}, Board: board})
++			_, err := lookupAsText(tt.key, TaskSettingChain{Anchors: []string{anchor}})
+ 			if err == nil {
+ 				t.Fatalf("lookup of %s = _, nil; want a refusal", tt.key)
+ 			}
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index 2a3b7130b..dd69ee565 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -3,7 +3,7 @@ hub_max_runs: 8  # the most runs the dobbies of the prime and every beam drive a
+ board_tidy_every: 5  # dobby starts the board-tidy agent after this many landings; 0 never tidies
+ board_tidy_timeout_min: 30  # the minutes the board-tidy agent may run before dobby gives up on it
+ task_headroom: 500  # the fewest free tasks under the cgroup task limit (pids.max) for dobby to start a run; 0 never holds a start
+-pull_request: "review"  # per task: whether a task's landing goes through a GitHub pull request: review (one that waits, whatever beam.autonomy says, with a PR-Review agent session in the task's window, until the operator approves or merges it on GitHub or lym loom pr-continue ends the review on the operator's word), off (none, unless GitHub's rules for the parent branch require one), trail (always, squash-merged on GitHub at once with no agent and no review, so the parent keeps a trail of pull requests to backtrack through) or merge-in (none, a true merge keeping the merged commit); the task's run_settings, else the nearest worktree up to the prime that sets it, else the hub's default decides
++pull_request: "review"  # per task: whether a task's landing goes through a GitHub pull request: review (one that waits, whatever beam.autonomy says, with a PR-Review agent session in the task's window, until the operator approves or merges it on GitHub or lym loom pr-continue ends the review on the operator's word), off (none, unless GitHub's rules for the parent branch require one), trail (always, squash-merged on GitHub at once with no agent and no review, so the parent keeps a trail of pull requests to backtrack through) or merge-in (none, a true merge keeping the merged commit); the task's run_settings, else the nearest worktree up to the prime that sets it, else this template decides, so the prime's value is the hub's
+ land_notice: "off"  # per task: whether dobby posts a line to the orch once a task's run lands or ends without landing: on or off; a landed motif run's line, saying its entry is now a Sketch, goes whatever this reads; decided like beam.pull_request
+ autonomy: false  # per task: how far the orch settles the halts of the task's runs without the operator: false (it relays every halt it does not settle to the operator), true (it settles every halt and reaches the operator only for a severe halt, a merge-ready beam or a raddle split's approval) or full (it settles every halt and never asks the operator; only a severe halt reaches them); set full only once every machine of the hub runs a build that knows it, since an older build refuses the beam config while a layer holds it; decided like beam.pull_request
+ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for this worktree's subject between two hand adopts; 0 files none
+diff --git a/internal/fabricengine/commit.go b/internal/fabricengine/commit.go
+index bceeef69f..62de4691c 100644
+--- a/internal/fabricengine/commit.go
++++ b/internal/fabricengine/commit.go
+@@ -95,6 +95,16 @@ func (f *Fabric) CommitWithTrailers(files []string, msg string, trailers []fabri
+ 	return f.commit(files, msg, nil, trailers, opts)
+ }
+ 
++// UnstageRecords puts the records checkout's index entries of files back to HEAD's, leaving the working files.
++// A Commit that fails can leave its files staged; a caller that puts them back calls this too.
++// files are relative to the checkout root and must be records paths.
++func (f *Fabric) UnstageRecords(files []string) error {
++	if err := f.records.UnstagePaths(files); err != nil {
++		return fmt.Errorf("fabricengine: unstage the records paths: %w", err)
++	}
++	return nil
++}
++
+ // commit is the body of Commit and CommitWithTrailers: trailers end the weft commit's message and must already be valid.
+ func (f *Fabric) commit(files []string, msg string, snapshotTags []string, trailers []fabriclayout.Trailer, opts SyncOptions) (res fabriclayout.CommitResult, err error) {
+ 	rec := NewMutations(filepath.Dir(f.warpPath))
+diff --git a/internal/fabricengine/diff.go b/internal/fabricengine/diff.go
+index 13479b64f..2f7afc725 100644
+--- a/internal/fabricengine/diff.go
++++ b/internal/fabricengine/diff.go
+@@ -8,6 +8,8 @@ package fabricengine
+ import (
+ 	"errors"
+ 	"fmt"
++	"path/filepath"
++	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ )
+@@ -103,6 +105,17 @@ func (f *Fabric) CodeWorktreeChanges() ([]string, error) {
+ 	return paths, nil
+ }
+ 
++// RecordsFileUncommitted reports whether the records checkout holds an uncommitted change to file:
++// an edit, a staged change, a deletion or an untracked file.
++// file is relative to the checkout root.
++func (f *Fabric) RecordsFileUncommitted(file string) (bool, error) {
++	paths, err := f.records.WorktreeChangedFiles()
++	if err != nil {
++		return false, fmt.Errorf("fabricengine: records checkout worktree changes: %w", err)
++	}
++	return slices.Contains(paths, filepath.ToSlash(file)), nil
++}
++
+ // Status reports every uncommitted path on both sides of the warp<->weft pair, merged into one side-labelled slice.
+ // It reads each checkout's live worktree, so no correspondence is involved.
+ func (f *Fabric) Status() ([]fabriclayout.ChangeEntry, error) {
+diff --git a/internal/fabricengine/pushclassified.go b/internal/fabricengine/pushclassified.go
+index 158f17124..4091a876f 100644
+--- a/internal/fabricengine/pushclassified.go
++++ b/internal/fabricengine/pushclassified.go
+@@ -628,7 +628,7 @@ func protectedParentWayForward(worktree, branch string) string {
+ 		"then run `git fetch origin` and `git reset --keep origin/%s` in %s; "+
+ 		"so that later landings go through a pull request lym squash-merges at once, set %s to trail, "+
+ 		"with `lym config beam --set pull_request=trail` in the parent's worktree, "+
+-		"`lym config beam --layer default --set pull_request=trail` from the prime, or the task's run_settings",
++		"in the prime's worktree for every task that inherits the prime's value, or the task's run_settings",
+ 		branch, branch, branch, worktree, configengine.KeyName(beamsetting.Module, beamsetting.PullRequestKey))
+ }
+ 
+diff --git a/internal/gitrepo/reset.go b/internal/gitrepo/reset.go
+index 7a5dd7389..cdd76bf47 100644
+--- a/internal/gitrepo/reset.go
++++ b/internal/gitrepo/reset.go
+@@ -4,6 +4,7 @@
+ // ResetKeep moves HEAD and the index and carries uncommitted changes across.
+ // IsLocalChangeRefusal reports whether err is the refusal over a local change, not another failure.
+ // CherryPick replays one commit onto HEAD, and CherryPickAbort abandons a cherry-pick in progress.
++// UnstagePaths puts the index entries of named paths back to HEAD's.
+ 
+ package gitrepo
+ 
+@@ -45,6 +46,19 @@ func (r *Repo) ResetKeep(sha string) error {
+ 	return nil
+ }
+ 
++// UnstagePaths puts the index entries of files back to HEAD's via `git reset`, leaving the working tree as it is.
++// A path HEAD does not hold leaves the index.
++// files must be plain paths relative to the checkout root.
++func (r *Repo) UnstagePaths(files []string) error {
++	if len(files) == 0 {
++		return nil
++	}
++	if _, err := r.runChecked(append([]string{"reset", "-q", "HEAD", "--"}, files...)...); err != nil {
++		return fmt.Errorf("gitrepo: reset the index of %s in %s: %w", strings.Join(files, ", "), r.path, err)
++	}
++	return nil
++}
++
+ // IsLocalChangeRefusal reports whether err is the refusal `reset --keep` raises over an uncommitted change.
+ // It is a checked *gitexec.GitError whose stderr says an entry is not up to date or a local change would be overwritten.
+ // Any other failure of the reset, such as a held index lock, is not a refusal.
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index 22087149f..c47e7b5e4 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -187,7 +187,7 @@ func readBeamSettings(chain dobbyengine.TaskSettingChain, desktop boardengine.Se
+ 
+ // readBeamSetting reads the per-task key over chain.
+ // The value's SetBy is the slug of the worktree that set it, and the root's subject stands for the prime.
+-// SetBy is empty when the hub-wide default decides.
++// SetBy is empty when the template decides.
+ // A failed read is marked unread with a warning.
+ func readBeamSetting(chain dobbyengine.TaskSettingChain, key string) boardengine.SettingValue {
+ 	value, anchor, err := dobbyengine.LookupWithSource(chain, key)
+@@ -196,7 +196,7 @@ func readBeamSetting(chain dobbyengine.TaskSettingChain, key string) boardengine
+ 		return boardengine.SettingValue{Unread: true}
+ 	}
+ 	setting := boardengine.SettingValue{Value: value}
+-	if anchor != dobbyengine.HubWideSource {
++	if anchor != dobbyengine.TemplateSource {
+ 		setting.SetBy = chain.Names[anchor]
+ 		if setting.SetBy == "" {
+ 			setting.SetBy = boardengine.RootSubject
+@@ -206,7 +206,7 @@ func readBeamSetting(chain dobbyengine.TaskSettingChain, key string) boardengine
+ }
+ 
+ // readMaxRuns reads beam.max_runs through the config stack of worktree, whose board subject is own.
+-// SetBy is own when the worktree's own files set the key, and empty when the hub-wide default or the template decides.
++// SetBy is own when the worktree's own files set the key, and empty when the hub's default file or the template decides.
+ // A failed read is marked unread with a warning.
+ func readMaxRuns(worktree *lymcwd.Location, own string) boardengine.SettingValue {
+ 	cfg, err := dobbyengine.LoadConfig(fabricengine.ConfigDirs(worktree))
+diff --git a/internal/hubgeom/beammodes_integration_test.go b/internal/hubgeom/beammodes_integration_test.go
+index 5d6be8329..710f04a00 100644
+--- a/internal/hubgeom/beammodes_integration_test.go
++++ b/internal/hubgeom/beammodes_integration_test.go
+@@ -55,7 +55,8 @@ func writeMachineFile(t *testing.T, l *lymcwd.Location, spec configengine.Spec,
+ }
+ 
+ // TestBeamModes pins what the board's reader answers for the root and a beam.
+-// Each value comes with the worktree whose own files set it: root for the prime, empty for the hub-wide default.
++// Each value comes with the worktree whose own files set it: root for the prime, empty for the template.
++// The hub's default beam.yaml takes no part in a per-task setting, so its pull_request is not read.
+ // A window placement of "" takes this machine's desktop placement, set by the machine.
+ // beam.max_runs reads through the worktree's own stack, never its parent's.
+ // The beam also gets its parent branch from its origin record and its pull request from its landing record.
+@@ -102,7 +103,7 @@ func TestBeamModes(t *testing.T) {
+ 		Machine: machine,
+ 		Root: boardengine.BeamMode{
+ 			Autonomy:        boardengine.SettingValue{Value: "on", SetBy: boardengine.RootSubject},
+-			PullRequest:     boardengine.SettingValue{Value: "off"},
++			PullRequest:     boardengine.SettingValue{Value: "review"},
+ 			WindowPlacement: boardengine.SettingValue{Value: "same", SetBy: boardengine.RootSubject},
+ 			MaxRuns:         boardengine.SettingValue{Value: "5"},
+ 		},
+@@ -182,7 +183,7 @@ func TestBeamModes_AFailedReadCostsItsOwnValue(t *testing.T) {
+ 		Machine: machine,
+ 		Root: boardengine.BeamMode{
+ 			Autonomy:        boardengine.SettingValue{Value: "on", SetBy: boardengine.RootSubject},
+-			PullRequest:     boardengine.SettingValue{Value: "off"},
++			PullRequest:     boardengine.SettingValue{Value: "review"},
+ 			WindowPlacement: boardengine.SettingValue{Value: "same", SetBy: boardengine.RootSubject},
+ 			MaxRuns:         boardengine.SettingValue{Value: "5"},
+ 		},
+diff --git a/internal/hubgeom/tasksetting.go b/internal/hubgeom/tasksetting.go
+index 4b48d455e..a2a6f7218 100644
+--- a/internal/hubgeom/tasksetting.go
++++ b/internal/hubgeom/tasksetting.go
+@@ -10,7 +10,6 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+ 
+@@ -20,7 +19,6 @@ import (
+ // Each anchor's worktree name stands beside it, "" for the prime.
+ // A worktree with no directory in the hub on this machine is left out, so its parent's value applies.
+ // A cycle among the parents ends the walk at the prime.
+-// The board is the hub's Bolt checkout, whose default layer applies when no worktree sets a key.
+ // A parent that does not read, or a worktree whose anchor does not resolve, is an error naming it.
+ func TaskSettingChain(prime *lymcwd.Location, slug string) (dobbyengine.TaskSettingChain, error) {
+ 	var chain dobbyengine.TaskSettingChain
+@@ -46,6 +44,5 @@ func TaskSettingChain(prime *lymcwd.Location, slug string) (dobbyengine.TaskSett
+ 	}
+ 	chain.Anchors = append(chain.Anchors, prime.AnchorPath())
+ 	chain.Names = append(chain.Names, "")
+-	chain.Board = fabriclayout.BoltDir(prime.HubPath)
+ 	return chain, nil
+ }
+diff --git a/internal/hubgeom/tasksetting_integration_test.go b/internal/hubgeom/tasksetting_integration_test.go
+index 99eba9799..4fceab76e 100644
+--- a/internal/hubgeom/tasksetting_integration_test.go
++++ b/internal/hubgeom/tasksetting_integration_test.go
+@@ -11,7 +11,6 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -19,7 +18,7 @@ import (
+ )
+ 
+ // TestTaskSettingChain pins the anchors a per-task beam setting is looked up through:
+-// the task's worktree, each parent's and the prime's, nearest first, with the Bolt dir as the board.
++// the task's worktree, each parent's and the prime's, nearest first.
+ // A slug with no worktree on this machine is left out, and an empty slug names the prime alone.
+ func TestTaskSettingChain(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -52,7 +51,6 @@ func TestTaskSettingChain(t *testing.T) {
+ 		t.Fatalf("write board.json: %v", err)
+ 	}
+ 
+-	wantBoard := fabriclayout.BoltDir(l.HubPath)
+ 	tests := []struct {
+ 		name string
+ 		slug string
+@@ -73,9 +71,6 @@ func TestTaskSettingChain(t *testing.T) {
+ 			if !slices.Equal(got.Anchors, tt.want) {
+ 				t.Errorf("TaskSettingChain(%q).Anchors = %v; want %v", tt.slug, got.Anchors, tt.want)
+ 			}
+-			if got.Board != wantBoard {
+-				t.Errorf("TaskSettingChain(%q).Board = %q; want %q", tt.slug, got.Board, wantBoard)
+-			}
+ 		})
+ 	}
+ }
+diff --git a/internal/hubreconcile/beamdefaults.go b/internal/hubreconcile/beamdefaults.go
+new file mode 100644
+index 000000000..8f5fb1134
+--- /dev/null
++++ b/internal/hubreconcile/beamdefaults.go
+@@ -0,0 +1,104 @@
++// beamdefaults.go moves the per-task beam settings the board's beam.yaml still holds into the prime's own beam.yaml.
++
++package hubreconcile
++
++import (
++	"errors"
++	"fmt"
++	"path/filepath"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// moveBeamDefaultsToPrime moves each per-task beam setting the board's beam.yaml holds into the prime's own beam.yaml.
++// It then drops each from the board's file.
++// A setting the prime's file already sets is only dropped.
++// A value its key does not take stays in the board's file, and its line says so.
++// The prime tops every task's chain, so its value is the hub's, and the board's file decides no task.
++// The prime's file is committed in the prime before the board's file is rewritten.
++// A failure therefore leaves a value in both files, never in neither, and the next walk only drops it from the board.
++// A prime mid-merge leaves both files as they are, and the walk's prime step then leaves the build stamp stale.
++// A prime beam.yaml with uncommitted changes, staged or untracked included, leaves both files as they are too,
++// so the commit never takes in an edit of the operator's; deferred reports it.
++// changed reports whether the board's beam.yaml was rewritten, and lines names each setting moved, dropped or kept.
++func moveBeamDefaultsToPrime(boardDir string, prime fabriclayout.CodeWorktree, label string) (changed, deferred bool, lines []string, err error) {
++	settings, err := dobbyengine.HubDefaultSettings(boardDir, prime.Anchor)
++	if err != nil || len(settings) == 0 {
++		return false, false, nil, err
++	}
++	module := dobbyengine.ConfigSpec().Name
++	for _, setting := range settings {
++		lines = append(lines, module+".yaml "+setting.MoveLine())
++	}
++	if !slices.ContainsFunc(settings, dobbyengine.HubDefaultSetting.Leaves) {
++		return false, false, lines, nil
++	}
++
++	f, err := fabricengine.OpenCodeWorktree(prime.Path)
++	if err != nil {
++		return false, false, nil, fmt.Errorf("open the prime %s: %w", prime.Path, err)
++	}
++	blocked, err := f.MergeBlocked()
++	if err != nil {
++		return false, false, nil, fmt.Errorf("check the prime %s for a merge: %w", prime.Path, err)
++	}
++	if blocked {
++		logger.Info("hubreconcile: the prime is mid-merge, so the hub's beam settings stay in the board's beam.yaml until the next walk", "worktree", prime.Path)
++		return false, false, nil, nil
++	}
++
++	primeFile := configengine.ConfigFile(prime.Anchor, module)
++	anchorRel, err := filepath.Rel(prime.Path, prime.Anchor)
++	if err != nil {
++		return false, false, nil, fmt.Errorf("locate %s in the prime: %w", primeFile, err)
++	}
++	primeRel := filepath.Join(anchorRel, configengine.ConfigFileRel(module))
++	uncommitted, err := f.RecordsFileUncommitted(primeRel)
++	if err != nil {
++		return false, false, nil, fmt.Errorf("check %s for uncommitted changes: %w", primeFile, err)
++	}
++	if uncommitted {
++		logger.Info("hubreconcile: the prime's beam.yaml has uncommitted changes, so the hub's beam settings stay in the board's beam.yaml until a later walk", "file", primeFile,
++			"way_forward", "commit or discard the changes; the next verb that loads a reconciled config retries the move")
++		return false, true, nil, nil
++	}
++
++	prior := map[string][]byte{}
++	if err := snapshotFile(prior, primeFile); err != nil {
++		return false, false, nil, err
++	}
++	fail := func(err error) error {
++		if restoreErr := restoreConfig(prior); restoreErr != nil {
++			err = errors.Join(err, fmt.Errorf("restore %s: %w", primeFile, restoreErr))
++		}
++		return fmt.Errorf("move the hub's beam settings into %s: %w", primeFile, err)
++	}
++	wrote, err := dobbyengine.MoveHubDefaultsToPrime(boardDir, prime.Anchor, settings)
++	if err != nil {
++		return false, false, nil, fail(err)
++	}
++	if wrote {
++		res, err := f.Commit([]string{primeRel}, "lym: move the hub's beam settings into the prime for build "+label, nil, fabricengine.SyncOptions{})
++		switch {
++		case err != nil && !res.Committed():
++			// A commit that failed after staging would read as the operator's uncommitted change on every later walk.
++			if unstageErr := f.UnstageRecords([]string{primeRel}); unstageErr != nil {
++				err = errors.Join(err, unstageErr)
++			}
++			return false, false, nil, fail(err)
++		case err != nil:
++			// The commit holds the written file, so a restore would dirty the tree against it.
++			return false, false, nil, fmt.Errorf("move the hub's beam settings into %s: %w", primeFile, err)
++		}
++	}
++
++	if err := dobbyengine.DropHubDefaults(boardDir, settings); err != nil {
++		return false, false, nil, fmt.Errorf("drop the per-task settings from %s: %w", configengine.ConfigFile(boardDir, module), err)
++	}
++	return true, false, lines, nil
++}
+diff --git a/internal/hubreconcile/doc.go b/internal/hubreconcile/doc.go
+index 7d641fde1..ca713881a 100644
+--- a/internal/hubreconcile/doc.go
++++ b/internal/hubreconcile/doc.go
+@@ -34,6 +34,7 @@
+ // An incomplete pair, a worktree whose directory is gone and a mid-merge worktree are skipped.
+ // A mid-merge skip leaves the stamp absent, so the next verb that loads a reconciled config retries.
+ // So do a skipped hub-wide write and a failed carry of the board entries' run_settings.
++// So does a move of the hub's beam settings held back by uncommitted changes to the prime's beam.yaml.
+ // The hub-wide write is skipped, leaving the stamp absent, when the board cannot be brought up to date.
+ // A board with no upstream is never skipped.
+ // A hub-wide commit that landed locally writes the stamp whether or not its push has landed.
+@@ -63,6 +64,19 @@
+ // It rewrites that file in each worktree but the prime.
+ // It flags each worktree where unattended still decides the value.
+ //
++// # The hub's beam settings
++//
++// A per-task beam setting takes no value from the board's beam.yaml: the prime's own beam.yaml holds the hub's value.
++// Inside the hub-wide write, the walk moves each such setting the board's file still holds into the prime's own file.
++// It moves a setting only where the prime leaves the key unset, and commits that file in the prime first.
++// It then drops each from the board's file, which the hub-wide commit carries.
++// Where the prime leaves a key unset, a value the key does not take stays in the board's file.
++// An envsource marker is such a value.
++// The step runs on every walk, and finds nothing once the board's file holds no such setting.
++// A prime mid-merge leaves both files as they are.
++// So does a prime beam.yaml with uncommitted changes, which the move commit would otherwise take in.
++// What it moved, dropped or kept joins the walk's `[reconcile notice]` to the hub's orch.
++//
+ // # The pair call
+ //
+ // Options.Pair reconciles that one pair unconditionally.
+diff --git a/internal/hubreconcile/ensure_integration_test.go b/internal/hubreconcile/ensure_integration_test.go
+index 41384cdf8..381f4ddd4 100644
+--- a/internal/hubreconcile/ensure_integration_test.go
++++ b/internal/hubreconcile/ensure_integration_test.go
+@@ -840,6 +840,259 @@ func TestEnsure_RenamesUnattendedInThisMachinesLocalFilesOfAMarkedHub(t *testing
+ 	}
+ }
+ 
++// TestEnsure_MovesTheBoardsPerTaskBeamSettingsIntoThePrime walks a board whose beam.yaml holds per-task beam settings.
++// One the prime's own beam.yaml leaves unset moves into that file, committed in the prime;
++// one the prime sets is only dropped, and the board's file keeps its beam.max_runs.
++// A second walk finds nothing to move.
++func TestEnsure_MovesTheBoardsPerTaskBeamSettingsIntoThePrime(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := newPrimeOnlyHub(t)
++	geom := geometryOf(h)
++	beamRel := configengine.ConfigFileRel("beam")
++	gitkit.CommitFile(t, h.BoardDir(), beamRel, "autonomy: true\npull_request: \"trail\"\nmax_runs: 5\n", "fixture: per-task beam settings in the board's beam.yaml")
++	gitkit.CommitFile(t, h.PrimeRecords(), beamRel, "pull_request: \"off\"\n", "fixture: the prime sets its own pull_request")
++	gitkit.Git(t, h.BoardDir(), "remote", "remove", "origin")
++	readValues := func(dir string) map[string]any {
++		t.Helper()
++		data, err := os.ReadFile(filepath.Join(dir, beamRel))
++		if err != nil {
++			t.Fatalf("read %s: %v", beamRel, err)
++		}
++		var values map[string]any
++		if err := yaml.Unmarshal(data, &values); err != nil {
++			t.Fatalf("parse %q: %v", data, err)
++		}
++		return values
++	}
++	subject := "lym: move the hub's beam settings into the prime for build " + fabricengine.BinaryLabel()
++	movedCommits := func() int {
++		t.Helper()
++		return strings.Count(gitkit.Git(t, h.PrimeRecords(), "log", "--format=%s"), subject)
++	}
++
++	if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
++		t.Fatalf("Ensure: %v", err)
++	}
++
++	if got, want := readValues(h.PrimeRecords()), map[string]any{"autonomy": true, "pull_request": "off"}; !maps.Equal(got, want) {
++		t.Errorf("prime beam.yaml = %v; want %v", got, want)
++	}
++	if got, want := readValues(h.BoardDir()), map[string]any{"max_runs": 5}; !maps.Equal(got, want) {
++		t.Errorf("board beam.yaml = %v; want %v", got, want)
++	}
++	if got := movedCommits(); got != 1 {
++		t.Errorf("prime commits titled %q = %d; want 1", subject, got)
++	}
++	assertClean(t, h.PrimeRecords())
++	assertClean(t, h.BoardDir())
++	mailed := strings.Join(orchMail.lines(h.BoardDir()), "\n")
++	for _, want := range []string{"beam.yaml beam.autonomy: true moved", "beam.yaml beam.pull_request: trail is dropped"} {
++		if !strings.Contains(mailed, want) {
++			t.Errorf("orch mail = %q; want a reconcile notice naming %q", mailed, want)
++		}
++	}
++	if key, found := stampKey(t, geom); !found || key != runningKey() {
++		t.Errorf("stamp = (%q, %v); want the running key", key, found)
++	}
++
++	if err := os.Remove(geom.StampPath()); err != nil {
++		t.Fatalf("remove the stamp: %v", err)
++	}
++	if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
++		t.Fatalf("second Ensure: %v", err)
++	}
++	if got := movedCommits(); got != 1 {
++		t.Errorf("prime commits titled %q after a second walk = %d; want still 1", subject, got)
++	}
++}
++
++// boardBeamSettings is a board beam.yaml holding one per-task beam setting and one worktree-wide key.
++const boardBeamSettings = "autonomy: true\nmax_runs: 5\n"
++
++// commitBoardBeamSettings gives the hub a board beam.yaml for the walk to move and no board remote.
++// It returns the beam.yaml path relative to a records or board checkout.
++func commitBoardBeamSettings(t *testing.T, h *hubforge.Hub) string {
++	t.Helper()
++	beamRel := configengine.ConfigFileRel("beam")
++	gitkit.CommitFile(t, h.BoardDir(), beamRel, boardBeamSettings, "fixture: a per-task beam setting in the board's beam.yaml")
++	gitkit.Git(t, h.BoardDir(), "remote", "remove", "origin")
++	return beamRel
++}
++
++// readOrEmpty returns the file's content, "" when it is absent.
++func readOrEmpty(t *testing.T, path string) string {
++	t.Helper()
++	data, err := os.ReadFile(path)
++	if err != nil && !errors.Is(err, os.ErrNotExist) {
++		t.Fatalf("read %s: %v", path, err)
++	}
++	return string(data)
++}
++
++// TestEnsure_LeavesBothBeamFilesWhenThePrimeCannotTakeTheMove walks a hub whose prime cannot take the move:
++// a merge in progress, an uncommitted or untracked beam.yaml, or a commit that fails.
++// Both files keep their bytes, the prime gets no commit and the stamp stays absent.
++func TestEnsure_LeavesBothBeamFilesWhenThePrimeCannotTakeTheMove(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	tests := []struct {
++		name    string
++		arrange func(t *testing.T, h *hubforge.Hub, beamRel string)
++		wantErr bool
++	}{
++		{
++			name: "MidMerge",
++			arrange: func(t *testing.T, h *hubforge.Hub, _ string) {
++				markMergeRecord(t, h.PrimeRecords())
++			},
++		},
++		{
++			name: "UncommittedEdit",
++			arrange: func(t *testing.T, h *hubforge.Hub, beamRel string) {
++				gitkit.CommitFile(t, h.PrimeRecords(), beamRel, "max_runs: 2\n", "fixture: the prime's beam.yaml")
++				if err := os.WriteFile(filepath.Join(h.PrimeRecords(), beamRel), []byte("max_runs: 4\n"), 0o644); err != nil {
++					t.Fatalf("edit the prime's beam.yaml: %v", err)
++				}
++			},
++		},
++		{
++			name: "UntrackedFile",
++			arrange: func(t *testing.T, h *hubforge.Hub, beamRel string) {
++				gitkit.Git(t, h.PrimeRecords(), "rm", "-q", "--ignore-unmatch", "--", filepath.ToSlash(beamRel))
++				gitkit.Git(t, h.PrimeRecords(), "commit", "-q", "--allow-empty", "-m", "fixture: no tracked beam.yaml")
++				path := filepath.Join(h.PrimeRecords(), beamRel)
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatalf("create the prime's config dir: %v", err)
++				}
++				if err := os.WriteFile(path, []byte("max_runs: 4\n"), 0o644); err != nil {
++					t.Fatalf("write the prime's beam.yaml: %v", err)
++				}
++			},
++		},
++		{
++			name: "RejectedCommit",
++			arrange: func(t *testing.T, h *hubforge.Hub, beamRel string) {
++				gitkit.CommitFile(t, h.PrimeRecords(), beamRel, "max_runs: 2\n", "fixture: the prime's beam.yaml")
++				// A rejecting hook fails the commit after its file is staged.
++				hook := gitkit.Git(t, h.PrimeRecords(), "rev-parse", "--path-format=absolute", "--git-path", "hooks/pre-commit")
++				if err := os.MkdirAll(filepath.Dir(hook), 0o755); err != nil {
++					t.Fatalf("create the hooks dir: %v", err)
++				}
++				if err := os.WriteFile(hook, []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
++					t.Fatalf("write the pre-commit hook: %v", err)
++				}
++			},
++			wantErr: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			h := newPrimeOnlyHub(t)
++			geom := geometryOf(h)
++			beamRel := commitBoardBeamSettings(t, h)
++			tt.arrange(t, h, beamRel)
++			primeFile := filepath.Join(h.PrimeRecords(), beamRel)
++			primeBefore, commitsBefore := readOrEmpty(t, primeFile), commitCount(t, h.PrimeRecords())
++
++			if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); (err != nil) != tt.wantErr {
++				t.Fatalf("Ensure() error = %v; want an error: %v", err, tt.wantErr)
++			}
++
++			if got := readOrEmpty(t, primeFile); got != primeBefore {
++				t.Errorf("prime beam.yaml = %q; want %q, unchanged", got, primeBefore)
++			}
++			if got := readOrEmpty(t, filepath.Join(h.BoardDir(), beamRel)); got != boardBeamSettings {
++				t.Errorf("board beam.yaml = %q; want %q, unchanged", got, boardBeamSettings)
++			}
++			if got := commitCount(t, h.PrimeRecords()); got != commitsBefore {
++				t.Errorf("prime records commits %d -> %d; want none", commitsBefore, got)
++			}
++			if staged := gitkit.Git(t, h.PrimeRecords(), "diff", "--cached", "--name-only"); staged != "" {
++				t.Errorf("prime records hold %q staged; want nothing", staged)
++			}
++			if _, found := stampKey(t, geom); found {
++				t.Errorf("stamp written although the beam setting still waits to move")
++			}
++		})
++	}
++}
++
++// TestEnsure_ABoardWriteThatFailsAfterTheMoveKeepsTheValueInBothFiles walks a hub twice.
++// The first walk's hub-wide write fails once the prime has committed the moved value.
++func TestEnsure_ABoardWriteThatFailsAfterTheMoveKeepsTheValueInBothFiles(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := newPrimeOnlyHub(t)
++	geom := geometryOf(h)
++	beamRel := commitBoardBeamSettings(t, h)
++	boardFile, primeFile := filepath.Join(h.BoardDir(), beamRel), filepath.Join(h.PrimeRecords(), beamRel)
++	commitsBefore := commitCount(t, h.PrimeRecords())
++
++	if err := hubreconcile.EnsureFailingAfterHubWideWrite(geom, hubreconcile.Options{}, errors.New("the board write is made to fail")); err == nil {
++		t.Fatal("EnsureFailingAfterHubWideWrite() = nil; want the failure")
++	}
++
++	if got := readOrEmpty(t, boardFile); got != boardBeamSettings {
++		t.Errorf("board beam.yaml = %q; want %q, restored", got, boardBeamSettings)
++	}
++	if got := readOrEmpty(t, primeFile); !strings.Contains(got, "autonomy: true") {
++		t.Errorf("prime beam.yaml = %q; want the moved autonomy", got)
++	}
++	if got := commitCount(t, h.PrimeRecords()); got != commitsBefore+1 {
++		t.Fatalf("prime records commits %d -> %d; want the move commit alone", commitsBefore, got)
++	}
++
++	if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
++		t.Fatalf("second Ensure: %v", err)
++	}
++
++	if got := readOrEmpty(t, boardFile); strings.Contains(got, "autonomy") || !strings.Contains(got, "max_runs: 5") {
++		t.Errorf("board beam.yaml = %q after the second walk; want autonomy dropped and max_runs kept", got)
++	}
++	if got := commitCount(t, h.PrimeRecords()); got != commitsBefore+1 {
++		t.Errorf("prime records commits %d -> %d after the second walk; want no second move commit", commitsBefore, got)
++	}
++}
++
++// TestEnsure_KeepsARefusedBeamValueInTheBoardAndStamps walks a board whose one per-task beam setting its key refuses.
++// The value stays in the board's file, the orch is told, and nothing is left for a later walk to move.
++func TestEnsure_KeepsARefusedBeamValueInTheBoardAndStamps(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := newPrimeOnlyHub(t)
++	geom := geometryOf(h)
++	beamRel := configengine.ConfigFileRel("beam")
++	const refused = "autonomy: \"true\"\n"
++	gitkit.CommitFile(t, h.BoardDir(), beamRel, refused, "fixture: a refused value in the board's beam.yaml")
++	gitkit.Git(t, h.BoardDir(), "remote", "remove", "origin")
++	commitsBefore := commitCount(t, h.PrimeRecords())
++
++	if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
++		t.Fatalf("Ensure: %v", err)
++	}
++
++	if got := readOrEmpty(t, filepath.Join(h.BoardDir(), beamRel)); got != refused {
++		t.Errorf("board beam.yaml = %q; want %q, unchanged", got, refused)
++	}
++	if got := commitCount(t, h.PrimeRecords()); got != commitsBefore {
++		t.Errorf("prime records commits %d -> %d; want none", commitsBefore, got)
++	}
++	mailed := strings.Join(orchMail.lines(h.BoardDir()), "\n")
++	if want := "beam.yaml beam.autonomy: true is not a value the key takes"; !strings.Contains(mailed, want) {
++		t.Errorf("orch mail = %q; want a reconcile notice naming %q", mailed, want)
++	}
++	if key, found := stampKey(t, geom); !found || key != runningKey() {
++		t.Errorf("stamp = (%q, %v); want the running key", key, found)
++	}
++}
++
+ // commitOldRunSettings commits a board whose one entry holds a run_settings object with an old loom key.
+ func commitOldRunSettings(t *testing.T, h *hubforge.Hub) {
+ 	t.Helper()
+diff --git a/internal/hubreconcile/reinterpret.go b/internal/hubreconcile/reinterpret.go
+index 048f15d43..303d376f9 100644
+--- a/internal/hubreconcile/reinterpret.go
++++ b/internal/hubreconcile/reinterpret.go
+@@ -96,7 +96,7 @@ func notifyReinterpretations(boardDir, label string, lines []string) {
+ 	if len(lines) == 0 {
+ 		return
+ 	}
+-	line := fmt.Sprintf("%s lym build %s changed what a value in the hub's config means, and the reconcile carried the hub's files across: %s", noticePrefix, label, strings.Join(lines, "; "))
++	line := fmt.Sprintf("%s lym build %s changed what a value in the hub's config means, and the reconcile carried the hub's files across or flagged what it left: %s", noticePrefix, label, strings.Join(lines, "; "))
+ 	logger.Warn("hubreconcile: a reinterpretation rewrote or flagged a hub config value", "board", boardDir, "lines", lines)
+ 	mailOrch(boardDir, line)
+ }
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index 9bf85b450..635a94cb1 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -84,7 +84,7 @@ func ensure(geom Geometry, opts Options, hooks walkHooks) error {
+ 		return err
+ 	}
+ 	if skipped {
+-		logger.Info("hubreconcile: the hub-wide config was not committed and pushed, the board's run_settings were not carried or a worktree is mid-merge, so the build stamp stays stale and the next verb that loads a reconciled config retries")
++		logger.Info("hubreconcile: the hub-wide config was not committed and pushed, the hub's beam settings were not moved, the board's run_settings were not carried or a worktree is mid-merge, so the build stamp stays stale and the next verb that loads a reconciled config retries")
+ 		return nil
+ 	}
+ 	return writeStamp(geom.StampPath(), running)
+@@ -121,6 +121,7 @@ func readCurrentStamp(path, key string) (s stamp, current bool) {
+ // It reports whether any step was skipped.
+ // The hub-wide write is skipped when the board cannot be brought up to date, and a worktree when it is mid-merge.
+ // A failed carry counts as skipped too.
++// So does a move of the hub's beam settings held back by uncommitted changes to the prime's beam.yaml.
+ // The lines of the old keys it moved are mailed once it ends, a failed walk included.
+ // The next walk finds no old key to report, so no later mail can carry them.
+ func walkHub(geom Geometry, revision string, hooks walkHooks) (skipped bool, err error) {
+@@ -139,7 +140,7 @@ func walkHub(geom Geometry, revision string, hooks walkHooks) (skipped bool, err
+ 	var moved []string
+ 	defer func() { notifyMovedKeys(geom.BoardDir, fabricengine.BinaryLabel(), moved) }()
+ 
+-	hubWideSkipped, hubMoved, err := reconcileHubWide(geom.BoardDir, prime, worktrees, fabricengine.BinaryLabel(), hooks)
++	hubWideSkipped, beamDeferred, hubMoved, err := reconcileHubWide(geom.BoardDir, prime, worktrees, fabricengine.BinaryLabel(), hooks)
+ 	moved = append(moved, hubMoved...)
+ 	if err != nil {
+ 		return false, err
+@@ -154,7 +155,7 @@ func walkHub(geom Geometry, revision string, hooks walkHooks) (skipped bool, err
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	skipped = hubWideSkipped || carrySkipped || primeSkipped
++	skipped = hubWideSkipped || beamDeferred || carrySkipped || primeSkipped
+ 
+ 	for {
+ 		worktrees, err := fabricengine.CodeWorktrees(geom.WorktreePath)
+@@ -222,6 +223,10 @@ var spawnBoardSync = boardengine.SpawnSync
+ // A seed-only module's template base that the pass wrote joins the commit beside its file.
+ // A registered reinterpretation whose board marker is absent is judged against the hub's worktrees and applied.
+ // Its marker joins the commit.
++// A per-task beam setting the board's beam.yaml holds moves into the prime's own beam.yaml, committed in the prime.
++// One whose key the prime already sets is dropped instead.
++// The board's file without the moved and dropped settings joins the commit.
++// A value its key does not take stays in the board's file.
+ // The heddle overview is rendered afresh from what heddle holds, and joins the commit when its bytes changed.
+ // The board is pulled first: when it cannot be brought up to date, nothing is written and skipped is true.
+ // A reconcile or commit failure restores the board's config files and the overview to their prior bytes.
+@@ -233,7 +238,8 @@ var spawnBoardSync = boardengine.SpawnSync
+ // The walk never waits on that push.
+ // A refusal of it reaches the orch as a failed-push record; a spawn failure is only logged.
+ // Once the commit lands, moved lists the lines of the old keys the board's files moved; a skipped write moves none.
+-func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktrees []fabriclayout.CodeWorktree, label string, hooks walkHooks) (skipped bool, moved []string, err error) {
++// beamDeferred reports that uncommitted changes to the prime's beam.yaml held the per-task settings back.
++func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktrees []fabriclayout.CodeWorktree, label string, hooks walkHooks) (skipped, beamDeferred bool, moved []string, err error) {
+ 	bolt := fabricengine.NewBolt(boardDir)
+ 	var prior map[string][]byte
+ 	var notices, followed, movedKeys []string
+@@ -268,12 +274,20 @@ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktree
+ 			if err != nil {
+ 				return nil, err
+ 			}
++			beamChanged, deferred, beamLines, err := moveBeamDefaultsToPrime(boardDir, prime, label)
++			if err != nil {
++				return nil, err
++			}
++			beamDeferred = deferred
++			if beamChanged {
++				reinterpreted = append(reinterpreted, configengine.ConfigFileRel(dobbyengine.ConfigSpec().Name))
++			}
+ 			for _, rel := range reinterpreted {
+ 				if !slices.Contains(written, rel) {
+ 					written = append(written, rel)
+ 				}
+ 			}
+-			notices = lines
++			notices = append(lines, beamLines...)
+ 			if renderHeddleOverview(boardDir) {
+ 				written = append(written, heddleengine.OverviewFileName)
+ 			}
+@@ -287,17 +301,17 @@ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktree
+ 	}
+ 	res, err := bolt.PullThenCommitWritten([]fabricengine.BoltWrite{write}, fabricengine.NewMutations(filepath.Dir(boardDir)))
+ 	if err != nil {
+-		return false, nil, failRestoringConfig(prior, boardErrorFor(boardDir, err))
++		return false, false, nil, failRestoringConfig(prior, boardErrorFor(boardDir, err))
+ 	}
+ 	if res.Skipped != "" {
+-		return true, nil, nil
++		return true, false, nil, nil
+ 	}
+ 	notifyReinterpretations(boardDir, label, notices)
+ 	notifyTemplateFollowed(boardDir, label, followed)
+ 	if err := spawnBoardSync(boardDir); err != nil {
+ 		logger.Warn("hubreconcile: the detached board sync did not start, so the board's commits wait for the board's next push", "board", boardDir, "committed", res.Committed, "error", err)
+ 	}
+-	return false, movedKeys, nil
++	return false, beamDeferred, movedKeys, nil
+ }
+ 
+ // renderHeddleOverview renders the heddle overview in boardDir afresh and reports whether its bytes changed.
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 25ea1f8aa..381d0d887 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -517,7 +517,7 @@ type PullRequestDeps struct {
+ 	CommitRecord func() error
+ 	// Mode reads `beam.pull_request` for the landing run through the per-task lookup.
+ 	// The run's own worktree's files apply first, then the nearest parent worktree's value.
+-	// After those come the hub's default layer and the template.
++	// After those comes the template.
+ 	// A returned error is a lookup that failed, and it names the file to fix.
+ 	Mode func() (string, error)
+ 	// Origin reads the facts about the task pair's origin that a pull request needs.
+diff --git a/internal/landingshed/finalize_pr.go b/internal/landingshed/finalize_pr.go
+index 84cdfa429..431f3322f 100644
+--- a/internal/landingshed/finalize_pr.go
++++ b/internal/landingshed/finalize_pr.go
+@@ -50,7 +50,7 @@ type prLanding struct {
+ // beamModeUnreadableReason is the Stuck reason of a failed lookup of beam.pull_request for a landing.
+ // err is the lookup's error.
+ func beamModeUnreadableReason(err error) string {
+-	return fmt.Sprintf("%s for this landing could not be read: %v; way forward: fix the beam.yaml file the error names, with lym config beam --set pull_request=<review|off|trail|merge-in> run in that worktree, or for the hub's default file with lym config beam --layer default --set pull_request=<review|off|trail|merge-in> from the prime, then run lym loom resume; a run_settings change applies from the next run", beamPullRequestName(), err)
++	return fmt.Sprintf("%s for this landing could not be read: %v; way forward: fix the beam.yaml file the error names, with lym config beam --set pull_request=<review|off|trail|merge-in> run in that worktree, or in the prime's worktree for every task that inherits the prime's value, then run lym loom resume; a run_settings change applies from the next run", beamPullRequestName(), err)
+ }
+ 
+ // pushHaltReason is the Stuck reason of a push of the task branch that failed for a reason other than a transient one.
+diff --git a/internal/landingshed/finalize_pr_test.go b/internal/landingshed/finalize_pr_test.go
+index 6a91f27ab..f06d69541 100644
+--- a/internal/landingshed/finalize_pr_test.go
++++ b/internal/landingshed/finalize_pr_test.go
+@@ -140,7 +140,7 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 	}{
+ 		{
+ 			name: "AFailedModeLookupHaltsNamingTheErrorAndTheFixBehindTheLandingPrefix", modeErr: errors.New("bad yaml"),
+-			wantOutcome: shedengine.Stuck, wantHalt: true, wantReason: []string{"beam.pull_request for this landing could not be read", "bad yaml", "lym config beam", "--layer default", "run_settings", "lym loom resume"},
++			wantOutcome: shedengine.Stuck, wantHalt: true, wantReason: []string{"beam.pull_request for this landing could not be read", "bad yaml", "lym config beam", "in the prime's worktree", "run_settings", "lym loom resume"},
+ 		},
+ 		{
+ 			name: "AResolverHaltIsStuckBehindTheLandingPrefix", mode: "trail", origin: &Origin{},
+diff --git a/internal/landingshed/prreview_test.go b/internal/landingshed/prreview_test.go
+index 0aba223ba..22ce7d4a9 100644
+--- a/internal/landingshed/prreview_test.go
++++ b/internal/landingshed/prreview_test.go
+@@ -274,7 +274,7 @@ func TestPRReview_Call(t *testing.T) {
+ 		{
+ 			name: "AFailedModeLookupHaltsNamingTheErrorAndTheFix", modeErr: errors.New("bad yaml"), origin: githubOrigin,
+ 			wantOutcome: shedengine.Stuck, wantHalt: true,
+-			wantReason: []string{"beam.pull_request for this landing could not be read", "bad yaml", "lym config beam --set pull_request=", "--layer default", "run_settings", "lym loom resume"},
++			wantReason: []string{"beam.pull_request for this landing could not be read", "bad yaml", "lym config beam --set pull_request=", "in the prime's worktree", "run_settings", "lym loom resume"},
+ 		},
+ 		{
+ 			name: "MergeWithALocalOriginHaltsWithItsWayForward", mode: "trail", origin: localOrigin,
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 573084d18..4cf25c921 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -698,7 +698,7 @@ func watchFileChanges(path, waiter string) (<-chan struct{}, func()) {
+ 
+ // pullRequestModeSeam returns the seam that reads beam.pull_request for the run of l, at call time.
+ // The lookup starts at the run's own worktree, whose beam.yaml files and run_settings apply first.
+-// Then come the nearest parent worktree's own value up to the prime, the hub's default layer and the template.
++// Then come the nearest parent worktree's own value up to the prime and the template.
+ // A failed lookup's error names the file to fix.
+ func pullRequestModeSeam(l *lymcwd.Location) func() (string, error) {
+ 	return func() (string, error) {
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 2b855bbb3..c9c06b8ad 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -127,10 +127,22 @@ Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`,
+ - The value the task's own worktree sets applies.
+   A task sets it through its board `run_settings`, which batten copies into the worktree's local layer.
+ - A worktree that does not set it takes its parent worktree's value, up through the beams to the prime.
+-- With no worktree in the chain setting it, the hub's default layer applies, else the template.
++- With no worktree in the chain setting it, the template applies.
++  The prime's value is the hub's: the hub's default `beam.yaml` takes no part.
+ - "Sets" means written in that worktree's own files, its worktree file or its local file, read through `configengine.TopLevelValue`.
+-  A merged value never counts, so a hub default is never a worktree's own setting.
++  A merged value never counts.
+ - A value set lower down overrides the one above in both directions; absence means the parent's value.
++- The hub's default `beam.yaml` takes none of these keys, which `configreg`'s `DefaultDenied` names for the module.
++  `lym config beam --layer default` refuses to set one, naming the prime's worktree file,
++  and a seed of that file from the prime leaves them out.
++  `hubreconcile`'s walk moves one an older build left there into the prime's own `beam.yaml`, where the prime leaves it unset,
++  committing the prime's file before the board's file drops it.
++  A value the key does not take stays in the board's file, flagged with a way forward,
++  and uncommitted changes to the prime's file hold the move for a later walk.
++  It runs on every walk and is no `configreg.Reinterpretation`:
++  a reinterpretation rewrites only the hub base file behind a once-per-hub marker, and this step must commit the prime first.
++- `beam.max_runs` and the other worktree-wide keys still stack the hub's default file under each worktree's own file.
++  The prime's file reaches no beam's stack, so the default file is the one place that sets every worktree's value at once.
+ - No board field carries a per-task beam setting.
+ - The board files show the root's and each beam's value, and the worktree that set it, through the same lookup:
+   `hubgeom.BeamModes` reads them with `LookupWithSource`.
+@@ -142,4 +154,4 @@ Rule: Writing a hub base file, from any package: only the units the hub tuned, n
+ 
+ ## Config reinterpretation
+ 
+-Rule: Changing a hub config value's meaning: a binary carries a `configreg.Reinterpretation` on its module that rewrites the value to its old meaning, or flags it with a way forward; only `hubreconcile`'s walk applies it, once per hub behind its board marker, and mails the prime orch. Moving a key ships a move table on the module's `ConfigSpec`, which `configsync` applies on every reconcile and `hubreconcile`'s walk carries to the board's `run_settings`. A value no layer admits any more is renamed in the board's `run_settings` by that walk too, on every walk, with no marker.
++Rule: Changing a hub config value's meaning: a binary carries a `configreg.Reinterpretation` on its module that rewrites the value to its old meaning, or flags it with a way forward; only `hubreconcile`'s walk applies it, once per hub behind its board marker, and mails the prime orch. Moving a key ships a move table on the module's `ConfigSpec`, which `configsync` applies on every reconcile and `hubreconcile`'s walk carries to the board's `run_settings`. A value no layer admits any more is renamed in the board's `run_settings` by that walk too, on every walk, with no marker. The per-task beam settings that the hub's default `beam.yaml` still holds are handled by `hubreconcile`'s own walk step on every walk, with no marker, as the per-task section describes.
