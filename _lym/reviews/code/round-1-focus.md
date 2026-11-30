@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "Carried memory cap: compare what the pane scope (started by reed) holds with what the new scope for an uncapped tier or build gets (memory.max, swap limit, other properties, slice placement, limits on enclosing cgroups). Settle whether the board entry's 'same MemoryMax as the pane scope it leaves' holds in every path of `runScopedPlatform` and `ownMemoryMax`, including an unreadable value, a limit set above the verb's own cgroup, and the MemorySwapMax setting added when the carried limit is above 0."
+  - "Leaving the pane cgroup: search for code that relies on a tier's or build's processes being inside the caller's cgroup or session scope (leftover and tied-child killing, pane or hub teardown, pause and hibernate, memory guard and slice-pressure accounting, process accounting by cgroup). Settle whether each still works once the shell runs in a sibling scope."
+  - "Kill reporting at the carried cap: with limit 0, `capKilled` is forced false while `runMemoryCapped` still has its own SIGKILL, scope-cleanup and kill-detection behaviour. Settle what the run, its log, the failure report and the rerun logic say and do after a kernel OOM kill at the carried cap."
+  - "Failure classification: follow every route by which `RunScopedVia` can return an error wrapping `ErrMemoryCap` for a shell with limit 0 and for a build, including a tier or build timeout or a signal arriving before the scope runs the command, and a user bus named in the environment but unreachable (the probe uses this process's environment, the run uses cmd.Env). Settle whether each reaches the right refusal or result, with a way forward that is true, and whether the capped-build and capped-tier paths keep correct messages."
+  - "Reach of the low weight: list every caller of `scopeArgs`, `RunMemoryCapped` and `RunScopedVia`. Settle whether CPUWeight=1 applies only to what the board entry asks for (tier and build shells; agent sessions and lym daemons keep normal weight) and whether any extension to other callers is licensed."
+  - "Fallback and gating: the entry keeps nice as the fallback where no scope starter is found. Check the other conditions under which a limit of 0 starts in place (the probe's result, the user-bus environment check) against that, and check that nice still applies to the process group on the scoped path."
+  - "Stale statements and coverage: search docs, doc comments, specs, config help and allowlist reasons for text on gate priority, memory_mb scopes, `RunMemoryCappedVia`, the memorycap file headers or the spawn log that the change makes false. Compare each claim in `_lym/landing/summary.md`, including its merge-danger lines, with the diff. Check whether the new refusals and the no-scope fallback have test coverage."
+---
+
+Seed focus for round 1, drawn from the board entry in the decision record and the shape of the diff.
+No finding has been judged.
