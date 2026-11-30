@@ -1,0 +1,10 @@
+_lym/plan/01-farmwire-run-protocol.md
+_lym/plan/03-buildvcs-stamp.md
+_lym/plan/04-gaterun-attempt.md
+_lym/plan/05-farmserve-ram-root.md
+_lym/plan/06-lymfarm-runner-mode.md
+_lym/plan/07-farmserve-runs.md
+_lym/plan/08-farmlisten-run-relay.md
+_lym/plan/09-farm-lease-socket.md
+_lym/plan/11-gatecli-farm-attempt.md
+_lym/plan/12-gatecli-farm-routing.md

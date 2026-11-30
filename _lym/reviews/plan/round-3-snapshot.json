@@ -1,0 +1,25 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "dfa36818905aafb6e5c244f917bd23cfb7b8cd82cf94908c620167eb774afd60",
+  "added_decisions": [
+    {
+      "title": "Septim recordings for D9, D11 and the stand-ins",
+      "digest": "c57fe03a981b1f67fcffd2ddcb67ad390118157d86d223261654c6cabab310b2"
+    },
+    {
+      "title": "Septim runs Ubuntu 26.04",
+      "digest": "082b62c1cf354fb2a8eac682819230298e1ac02ab61321270aeb04b816b2a092"
+    },
+    {
+      "title": "A nested gate call on the farm runs unslotted",
+      "digest": "a39617d98ea8a6dee61b091604d415e02ec9d26e1aaef9cc484020e57096bff2"
+    },
+    {
+      "title": "Tiers with memory_mb and --copies calls stay local until D11",
+      "digest": "34704dfe55b138ab43ec24bdf1060abe15b5f328a22fb111e30009a25d91482e"
+    }
+  ]
+}
