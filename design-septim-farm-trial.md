@@ -2,6 +2,8 @@
 
 `septim-farm-trial` · Note · research, gate
 
+Depends on: [`farm-provisioning`](design-farm-provisioning.md)
+
 The trial of the gate farm on Septim, which only the operator can start (D21 of the farm's design).
 
 It measures:
@@ -14,3 +16,5 @@ It measures:
 - A listing of what changed on WSL2's disk across a run.
 - Whether `/mnt/wslg` is still mounted once `guiApplications=false` is set.
 - A comparison of a real `apt-get update` and install run as root, a held-lock answer included, with their recordings.
+- Name resolution of the caller from inside WSL2.
+- The listener lock probe on Windows.
