@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-11-30T08:47:21Z",
       "started_at": "2026-11-30T08:46:55Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/stale-overview-help-leftovers/_lym/reviews/code/round-1-review.md",
+      "at": "2026-11-30T08:50:40Z",
+      "started_at": "2026-11-30T08:47:22Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-11-30T08:50:39.037201427Z",
+          "end": "2026-11-30T08:50:39.037801852Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-11-30T08:50:39.160085704Z",
+          "end": "2026-11-30T08:50:39.160515048Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
