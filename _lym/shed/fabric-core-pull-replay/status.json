@@ -59,6 +59,16 @@
       "routed_to": "Run-Shed",
       "by": "shed",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → running at Describe",
+      "at": "2026-11-30T15:29:15Z",
+      "started_at": "2026-11-30T15:29:15Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "machine": "neve"
     }
   ]
 }
