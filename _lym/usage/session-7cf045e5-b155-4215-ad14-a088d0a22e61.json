@@ -1,0 +1,14 @@
+{
+  "session_id": "7cf045e5-b155-4215-ad14-a088d0a22e61",
+  "row": "Plan-Bouncer",
+  "role": "arbiter",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 22,
+  "cache_write_tokens": 35717,
+  "cache_read_tokens": 317872,
+  "output_tokens": 4909,
+  "cost_usd": 0.34042740000000005,
+  "started": "2026-11-30T18:42:20Z",
+  "ended": "2026-11-30T18:43:17Z"
+}

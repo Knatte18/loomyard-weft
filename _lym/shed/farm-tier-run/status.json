@@ -192,7 +192,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/reviews/plan/round-2-bouncer-ledger.md",
       "at": "2026-11-30T18:42:19Z",
-      "started_at": "2026-11-30T18:40:10Z"
+      "started_at": "2026-11-30T18:40:10Z",
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Plan-Bouncer/20261130T184219.557263363Z-1"
     }
   ],
   "product": {

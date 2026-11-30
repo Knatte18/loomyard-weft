@@ -1,0 +1,14 @@
+{
+  "verdict": "hand-on",
+  "reason": "Cause budget at Plan-Bouncer round 2. The one open BLOCKING entry, memory-capped-tiers-excluded-against-d16 (F29), is not deferred by the fixer report (its disposition is \"ruling\"), the accept is closed and the continue is open, so the budget rules call for `lym loom circling continue farm-tier-run`. On the substance F29 is already answered: the decision record's added entry \"Tiers with memory_mb and --copies calls stay local until D11\" (by parent, 2026-11-30) puts memory_mb tiers and --copies calls on D16's stay-local list, and the fixer carried it out. The verifier left the entry open only because F29 was settled by a ruling rather than reported fixed, and the round-3 focus already checks card 12's farmRoute against D16 and that entry.\nThe continue verb refused: a circling decision for round 2 is already recorded. _lym/reviews/plan/round-2-circling-decision.md, written at 19:42:29, ten seconds after the escalation brief, holds \"decision: continue, cause: budget, settled: false, automatic: false\". Who recorded it is not clear from the files, and the budget facts I was given say the segment's one continue past a spent budget is not spent. The prompt makes any repair-verb refusal a hand-on, so I record nothing further and hand on.",
+  "question": "`lym loom circling continue farm-tier-run` refused with: \"loom: circling continue: a decision is already recorded for the escalated round at Plan-Bouncer; way forward: the decision for this round is recorded and stays; run \"lym loom resume\" in the task worktree to resume the run\". The recorded decision (_lym/reviews/plan/round-2-circling-decision.md) is `continue`, cause budget, not automatic, written 10 s after the escalation. That is the same outcome the budget rules give here. The only open BLOCKING entry, F29 (memory-capped tiers against D16), is already answered by the decision record's parent entry \"Tiers with memory_mb and --copies calls stay local until D11\", and round 3's focus re-checks it. Do you confirm that recorded continue as yours and resume the run with `lym loom resume` in the task worktree? If you don't, find out who recorded it before the run goes on.",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue farm-tier-run"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/shed/farm-tier-run/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/shed/farm-tier-run/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}

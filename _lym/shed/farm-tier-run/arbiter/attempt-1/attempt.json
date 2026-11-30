@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Plan-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-11-30T19:42:20.053893748+01:00",
+  "deadline": "2026-11-30T20:12:20.053893748+01:00",
+  "strand_guid": "bc551232b8d59e6e093d8fa436647b76",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/shed/farm-tier-run/drive-reports/drive-envelope-20261130-194219-4aed.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/shed/farm-tier-run/drive-reports/drive-report-20261130-194219-21b3.md",
+  "snapshot": {
+    "head": "c3edbf91579ab30cb880ada43948a05e8948b3c0",
+    "branch": "farm-tier-run",
+    "dirty": {}
+  }
+}

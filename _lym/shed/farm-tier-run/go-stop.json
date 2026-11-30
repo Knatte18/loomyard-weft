@@ -1,0 +1,20 @@
+{
+  "stop": {
+    "id": "20261130T184219.557263363Z-1",
+    "stop_key": {
+      "current_producer": "Plan-Bouncer",
+      "history_length": 15,
+      "state": "awaiting"
+    },
+    "history_index": 14,
+    "class": "budget-escalation",
+    "facts": {
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Plan-Bouncer/20261130T184219.557263363Z-1"
+    }
+  },
+  "open": true,
+  "opened": 1
+}
