@@ -1,6 +1,6 @@
 # Run startup spends half its minute idle between rows
 
-`run-startup-idle-gaps` · Task · enhancement, batten, dobby, fabric · draft
+`run-startup-idle-gaps` · Task · enhancement, dobby
 
 Depends on: [`run-watch-no-landed-line`](design-run-watch-no-landed-line.md)
 
