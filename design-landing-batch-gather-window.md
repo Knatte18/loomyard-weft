@@ -1,6 +1,6 @@
 # Finalize waits briefly to gather a landing batch
 
-`landing-batch-gather-window` · Task · enhancement, landing, gate · running · Darn-Write
+`landing-batch-gather-window` · Task · enhancement, landing, gate · running · Code-Bouncer
 
 ## Seen
 
