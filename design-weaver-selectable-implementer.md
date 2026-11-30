@@ -1,6 +1,6 @@
 # The tapestry implementer comment still names webster as the only value
 
-`weaver-selectable-implementer` · Task · enhancement, weaver, loom, config · running · Friction-Reflect
+`weaver-selectable-implementer` · Task · enhancement, weaver, loom, config · done
 
 ## Seen
 
