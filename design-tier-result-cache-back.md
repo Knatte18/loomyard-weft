@@ -1,21 +1,25 @@
-# Bring back per-tier test binaries through build tags
+# Give tier0 its test result cache back
 
 `tier-result-cache-back` · Note · enhancement, gate, testkit
 
 ## Seen
 
-Commit `6c5727df0` (2026-11-01) made each package build one test binary holding every tier's tests, the tier chosen at run time through `internal/testkit/tiergate` and `LYM_TEST_TIER`.
-It was made for OSL-1046, where Cortex XDR holds each new binary about 10 s.
-The operator does not develop LoomYard on OSL-1046, so that reason is gone (operator, 2026-11-30).
+`docs/research/gate-cpu-study.md` (2026-11-30):
 
-A `Darn-Write` verify pass went from about 2 to about 7 minutes between W44 and W45 (`docs/research/darn-slowdown-study.md`), right after that commit, and the study could not split the jump.
-Possible causes in the commit: tier1 `TestMain` files are untagged and run in every tier, tier0 included;
-each binary links every tier's tests and helpers;
-the hub's `gate.yaml` dropped `-tags` and the per-tag `go vet` calls by hand after landing.
-`gate-cpu-study` checks this lead and reports found, ruled out or not decidable.
+- On 10-31, 72 to 92 % of a tier's package results were cached, and a tier0 run of about 120 packages took 10 s at the median.
+  One of 214 packages with no other run beside it now takes 43 s.
+- Since `89b5434fc` (11-08) every tier runs with `-count=1`, so no result is cached and every package in scope is linked and run again.
+  It was turned off because the logs of hub-building tests grew the cache to about 750 GB.
+- Since `6c5727df0` (11-01) the tiers share one test binary per package and `LYM_TEST_TIER` picks the tier.
+  Go keys a cached result's list of read files and environment variables by binary and arguments alone,
+  so tier0 and tier2, which pass the same arguments, overwrite each other's entry and the next lookup misses.
+  tier1 kept its cache because its own `-timeout=20m` gives it its own entry.
+- Go skips linking a binary whose cached result still holds, so a lost result also costs the link.
+- The study ruled out the shared `TestMain` (about 3 s of wall) and the `gate.yaml` edit as large causes,
+  so going back to per-tier build tags is not the fix.
 
 ## Idea
 
-If the study finds the commit is a cause, go back to tier build tags: a `tierN` tag on each test file, one binary per tier, `TestMain` per tier, and the gate's tier commands with `-tags`.
-The change is mechanical over every test file, so a script makes it, and the guards, `impactset.FileTier`, `tmuxkit`, `cmd/testtiming` and the plan check follow.
-If the study finds only the shared `TestMain` costs time, the smaller fix is to keep tier1 setup out of tier0 runs and leave the single binary.
+- Give each tier its own `go test` arguments, so tiers stop overwriting each other's cache entry.
+- Let a tier opt out of `-count=1` in its config, and turn it off for tier0 first.
+- tier0 tests build few hubs, so their logs should stay small: measure the cache growth over some days before keeping it, beside the one-day trim `lym cleanup` got in `d6bf845b0`.
