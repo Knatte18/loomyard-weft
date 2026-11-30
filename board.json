@@ -1446,6 +1446,27 @@
       "body": "## Seen\n\nOn Neve, 2026-11-30 at about 19:36, `tier-result-cache-back` started and its Open-Window row opened the run's terminal window on virtual desktop B4, although B3 had plenty of free room (operator).\nThe run's trace logs in its task worktree carry no line on which desktop was chosen or why.\n\n## Idea\n\nFind why the placement skipped B3: the desktop choice in `internal/kwinplace` (planner, spill) and `internal/termwindow`.\nFill the first desktop with room before spilling to the next, and log the placement's choice and its reason in the run's trace.\n",
       "created": "2026-11-30T18:38:06Z",
       "revised": "2026-11-30T18:38:06Z"
+    },
+    {
+      "id": 1986,
+      "handle": "E6",
+      "slug": "tier0-cache-on-and-measure",
+      "title": "Turn tier0 test cache on and watch the build cache grow",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [
+        "tier-result-cache-back"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\n`tier-result-cache-back` adds `gate.tiers.\u003ctier\u003e.test_cache`, default false: a caching tier runs without `-count=1` and keeps its own cache entry per tier.\nIt leaves the hub steps to after its landing.\n\n## Idea\n\nOnce it lands, the orch sets `lym config gate --set tiers.tier0.test_cache=true` from the prime.\nThen record the size of the Go build cache daily for a few days, and keep the setting only if its growth stays bounded.\n",
+      "created": "2026-11-30T18:40:36Z",
+      "revised": "2026-11-30T18:40:37Z",
+      "project": "gate-time-down"
     }
   ],
   "prime_owner": "neve",
