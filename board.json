@@ -1211,7 +1211,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `full-autonomy-dobby-check`.\n\nTakes: Main as it stands; no other part and no running task changes internal/shedarbiter or internal/sheddriver.\nDelivers: D2 whole: shedarbiter.Call's settleFresh (internal/shedarbiter/call.go) and sheddriver.TacklerCall's settleFresh (internal/sheddriver/tackler.go) render the prompt before the attempt record, then attempt record, prompt file, spawn and strand as today, so a render failure writes no attempt and spends no spawn. D3 whole: the drive's arbiter and tackler judge errors (internal/sheddriver/drive.go) that wrap stencilstore.NewerBoardCopyError retrack the stop with stopclass.ClassStaleBuild and hand over through the existing handOver; the drive hands back as today when the HandOver seam is unwired (batten's driver), the on-disk build is unreadable or is the running build, or handedOver finds a hand-over at the same stop key under the on-disk build's label; every other judge error hands back. The tier0 tests the D2 and D3 criteria name.\nExports: No new symbol: the render-first call order and the driver's hand-over on a newer stencil board copy, whose hand-backs and stamped hand-overs chase-arbiter-unsettled-halt reads.\n\nThe part changes these packages:\n\n- internal/shedarbiter (about 50 changed lines)\n- internal/sheddriver (about 250 changed lines)\n",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-11-30T16:41:51Z",
       "revised": "2026-11-30T16:41:51Z",
       "released": "2026-11-30T16:44:24Z",
