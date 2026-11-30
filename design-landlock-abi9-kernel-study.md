@@ -1,6 +1,6 @@
 # Study: which kernel brings Landlock ABI 9 and how Neve gets it
 
-`landlock-abi9-kernel-study` · Task · research, docs · landing · Finalize
+`landlock-abi9-kernel-study` · Task · research, docs · running · Friction-Reflect
 
 ## Why
 
