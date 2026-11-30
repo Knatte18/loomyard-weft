@@ -1,6 +1,6 @@
 # Lym posts settle-operator halts to Slack and chases stalled runs
 
-`severe-halt-post-stall-chase` · Task · feature, dobby, slack, orch
+`severe-halt-post-stall-chase` · Task · feature, dobby, slack, orch · starting · Worktree-Create
 
 Depends on: [`autonomy-level-full`](design-autonomy-level-full.md)
 
