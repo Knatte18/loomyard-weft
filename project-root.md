@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **board-policy skill still says tasks run loom unless the operator names darn** | [`board-policy-darn-default`](design-board-policy-darn-default.md) | darn · docs | starting · Open-Window | neve | 2h<br>2h | stencil |
+| T8 | **board-policy skill still says tasks run loom unless the operator names darn** | [`board-policy-darn-default`](design-board-policy-darn-default.md) | darn · docs | Darn-Write | neve | 2h<br>2h | stencil |
 | T11 | **Bench the tuned Weaver again, with a review of the result** | [`weaver-bench-quality-review`](design-weaver-bench-quality-review.md) | darn · docs | Darn-Write | neve | 5h<br>3h | weaver, report |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 8h<br>7h |  |
 
@@ -60,9 +60,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 2d<br>2h | shed, weaver |
-
-## Done (1)
-
-| # | Entry | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- |
-| T4 | **The tapestry implementer comment still names webster as the only value** | [`weaver-selectable-implementer`](design-weaver-selectable-implementer.md) | 5h<br>5h | weaver, loom, config |
