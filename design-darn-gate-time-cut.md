@@ -1,6 +1,6 @@
 # Cut darn gate time: gate slot count and the Finalize full gate
 
-`darn-gate-time-cut` · Task · enhancement, gate, darn · starting · Worktree-Create
+`darn-gate-time-cut` · Task · enhancement, gate, darn · running · Darn-Write
 
 ## Seen
 
