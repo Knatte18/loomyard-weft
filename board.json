@@ -1512,7 +1512,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tier2 in 58 s, of which `internal/loomcli` alone took 57 s, and the run averaged 1.3 cores.\nMore cores barely help: tier2 waits on one package's serial tail, on Neve as on Septim.\n\n## Tried before\n\n`docs/research/speed/fabricengine-shards-2026-11-09/report.md` found that sharding a package into processes did not cut its wall; serial top-level tests and git spawns did.\n`docs/research/speed/test-speed-effect-2026-11-28/report.md` measured parallel rows over a hub helping elsewhere:\n`internal/battencli` fell from 44 s to 17 s and `internal/webstercli` from 24 s to 11 s.\n\n## Idea\n\nCut `internal/loomcli`'s tier2 wall: measure which tests make up its serial tail, mark top-level tests parallel where they share no process-wide state (working directory, environment, registered replayers), and cut git spawns in the serial ones.\nSplitting into packages comes only after those, and only if a measurement shows it moves the wall.\n`internal/fabricengine`'s tail is its own task, which waits for the fabric-core restructure.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-30T20:10:12Z",
       "revised": "2026-11-30T20:10:27Z",
       "released": "2026-11-30T20:10:27Z",
