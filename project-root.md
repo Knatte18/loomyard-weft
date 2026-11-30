@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **P0 holds the hub value of beam settings, no separate hub default** | [`p0-is-the-hub-beam-value`](design-p0-is-the-hub-beam-value.md) | darn · solid | Describe | neve | 3h<br>1h | config, reconcile, board |
-| T4 | **The tapestry implementer comment still names webster as the only value** | [`weaver-selectable-implementer`](design-weaver-selectable-implementer.md) | darn · speed | starting · Worktree-Create | neve | 2h<br>2h | weaver, loom, config |
+| T4 | **The tapestry implementer comment still names webster as the only value** | [`weaver-selectable-implementer`](design-weaver-selectable-implementer.md) | darn · speed | starting · Seed-Child | neve | 2h<br>2h | weaver, loom, config |
 | T6 | **Why darn runs take longer week by week** | [`darn-slowdown-study`](design-darn-slowdown-study.md) | darn · docs | landing · Finalize | neve | 34m<br>34m | darn, gate |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 5h<br>4h |  |
 
@@ -42,8 +42,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B3 |  | **A landing commit was reset off main 18 s after it was made** | [`landing-commit-reset-off-main`](design-landing-commit-reset-off-main.md) |  | 1h<br>1h | fabric, batten |
 | B4 |  | **Hard-cap budget escalation asks the orch to accept, but accept is refused under full autonomy** | [`hardcap-accept-refused-full`](design-hardcap-accept-refused-full.md) |  | 22m<br>22m | loom |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | T18 | 13m<br>13m | loom |
-| B6 |  | **circling continue --in-scope records a continue with another finding in scope after refusing** | [`inscope-refusal-still-records`](design-inscope-refusal-still-records.md) |  | 3m<br>0m | loom |
-| B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) | T1 | 1m<br>1m | config, board |
+| B6 |  | **circling continue --in-scope records a continue with another finding in scope after refusing** | [`inscope-refusal-still-records`](design-inscope-refusal-still-records.md) |  | 4m<br>1m | loom |
+| B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) | T1 | 2m<br>2m | config, board |
 
 ## Enhancements (6)
 

@@ -1,6 +1,6 @@
 # The tapestry implementer comment still names webster as the only value
 
-`weaver-selectable-implementer` · Task · enhancement, weaver, loom, config · starting · Worktree-Create
+`weaver-selectable-implementer` · Task · enhancement, weaver, loom, config · starting · Seed-Child
 
 ## Seen
 
