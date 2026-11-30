@@ -1,0 +1,594 @@
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index 38c00a3bb..42b9f512e 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -151,13 +151,14 @@ it still goes to the arbiter first, and only the arbiter's `resume` or the orch'
+ 
+ ## The `waiting` key
+ 
+-`lym loom status` adds a `waiting` key to its envelope while the run's state is `running` and one of four waits is present.
++`lym loom status` adds a `waiting` key to its envelope while the run's state is `running` and one of the waits below is present.
+ The waits are read in order:
+ 
+ 1. a gate wait, read from the worktree's live gate wait records, which each gate caller writes while it waits for a gate slot;
+ 2. a parent lock wait, read from the record a landing row writes while it waits for the parent lock;
+-3. a verify, read from the verify marker, running or waiting for a gate slot;
+-4. a shuttle wait, read from the run's wait marker (a gate entry or the background-shell wait).
++3. a push lock wait, read from the record a landing row's task-branch push writes while it retries a busy push lock;
++4. a verify, read from the verify marker, running or waiting for a gate slot;
++5. a shuttle wait, read from the run's wait marker (a gate entry or the background-shell wait).
+ 
+ A gate wait does not hide the others: its note is followed, after `; `, by the first other wait with a live pid.
+ 
+@@ -173,16 +174,21 @@ A verify waiting for a gate slot renders `<producer>: verify waiting for a gate
+ Its elapsed is measured from the wait start.
+ A parent lock wait renders `<producer>: waiting for the parent lock on <branch> held by <slug> <elapsed>`.
+ Its elapsed is measured from the record's start.
++A push lock wait renders `<producer>: waiting for the push lock <elapsed>`.
++Its elapsed is measured from the push's first attempt, which already waited for the lock.
+ A lock wait record whose writer is dead is ignored.
+ A holders clause is dropped when no slot is held or the holders cannot be read.
+ `<producer>` is the run's current producer.
+ `<elapsed>` is whole seconds under a minute, whole minutes under an hour and hours with minutes beyond (`45s`, `6m`, `1h12m`).
+ A verify's attempt clause is dropped when no attempt counter applies.
+-The key is absent when none of the waits applies, or when the run is in any state other than `running`.
++These waits add no key when the run is in any state other than `running`.
++While a live Go driver waits out a network failure, `waiting` is present in any state.
++Its value is then an object holding the row (`producer`), the failure class (`class`) and the start (`since`),
++and a note from the waits above replaces it.
+ `lym loom status --watch` appends the same note to its line.
+ It decides whether a poll prints by the note with every `<elapsed>` left out,
+ so a wait whose elapsed time alone grows prints no new line.
+-The note is read from the markers, the wait records, the parent lock wait record and the round store.
++The note is read from the markers, the wait records, the parent lock and push lock wait records and the round store.
+ It is never read from the status file, so the file's schema above is unchanged.
+ It is display only: no Go decision reads it.
+ 
+diff --git a/internal/loomcli/checklist.go b/internal/loomcli/checklist.go
+index 4c28783d5..fd5d3d5b7 100644
+--- a/internal/loomcli/checklist.go
++++ b/internal/loomcli/checklist.go
+@@ -24,6 +24,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+@@ -54,12 +55,14 @@ const (
+ // rows is the recipe's rows, and rowsErr is set when the recipe could not be read.
+ // paused is the pause record's coverage of the pair's slug, whose time no visit counts.
+ // waitNote is what a running run waits on, and waitErr is set when reading it failed.
++// driveWait is the network failure the run's live Go driver waits out before it steps again, nil when it waits on none.
+ type checklistInput struct {
+ 	rows      []loomrecipe.RecipeRow
+ 	rowsErr   error
+ 	poll      statuspane.StatusPoll
+ 	waitNote  string
+ 	waitErr   error
++	driveWait *sheddriver.DriveWait
+ 	startedAt string
+ 	arbiters  []checklistArbiter
+ 	paused    []pauserecord.Interval
+@@ -110,7 +113,8 @@ and each gate line opening with its UTC start, then the state line, and last
+ the wait line with the full reason the run waits, or the row a running run
+ runs when no wait is recorded. The wait line also names a failed wait read, and
+ says that a paused run waits on a resume, as does a blocked or failed run with
+-no wait text. Every line is drawn uncut, so a short terminal scrolls the top
++no wait text. A blocked or failed run whose driver waits out a network failure
++names that wait, since the driver steps again by itself. Every line is drawn uncut, so a short terminal scrolls the top
+ away and keeps the state and wait lines in view. The loom-status strand runs
+ it. It reads files only.`,
+ 		Args: cobra.NoArgs,
+@@ -143,7 +147,8 @@ it. It reads files only.`,
+ 
+ // checklistPoll returns the pane's poll for the worktree at location.
+ // The self run's seed is read until one read succeeds, and its recipe's rows once after that.
+-// The run's arbiter attempts and the pause record's coverage of the pair are read from disk on every frame.
++// Every frame reads the run's arbiter attempts and the pause record's coverage of the pair from disk.
++// Every frame reads the Go driver's network wait record from disk too.
+ // While the run is running, the wait line carries the full text of the note waiting reports, elapsed time included,
+ // and a failed call names its error.
+ // A nil waiting reports none.
+@@ -157,6 +162,8 @@ func (c *loomCLI) checklistPoll(location *lymcwd.Location, waiting func(st shede
+ 	cache := statuspane.NewStatusCache()
+ 	statusFile := shedrun.StatusFile(location, shedrun.SelfRunID)
+ 	arbiterDir := shedrun.ArbiterDir(location, shedrun.SelfRunID)
++	driveWaitRecord := shedrun.DriveWaitRecord(location, shedrun.SelfRunID)
++	driverLock := shedrun.DriverLock(location, shedrun.SelfRunID)
+ 	pauseGeometry, pauseErr := hubgeom.PauseGeometry(location)
+ 
+ 	return func() statuspane.Frame {
+@@ -189,10 +196,26 @@ func (c *loomCLI) checklistPoll(location *lymcwd.Location, waiting func(st shede
+ 		if pauseErr == nil {
+ 			paused = readChecklistPaused(pauseGeometry.RecordPath, pauseGeometry.Slug, now)
+ 		}
+-		return renderChecklist(checklistInput{rows: rows, rowsErr: rowsErr, poll: poll, waitNote: waitNote, waitErr: waitErr, startedAt: startedAt, arbiters: readChecklistArbiters(arbiterDir), paused: paused}, now)
++		return renderChecklist(checklistInput{
++			rows: rows, rowsErr: rowsErr, poll: poll, waitNote: waitNote, waitErr: waitErr,
++			driveWait: readChecklistDriveWait(driveWaitRecord, driverLock),
++			startedAt: startedAt, arbiters: readChecklistArbiters(arbiterDir), paused: paused,
++		}, now)
+ 	}
+ }
+ 
++// readChecklistDriveWait returns the Go driver's network wait recorded at recordPath.
++// The wait counts only while the driver holds the lock at driverLockPath.
++// It returns nil when no record stands, when its driver is gone, and when the record or lock cannot be read,
++// so the frame never breaks on it.
++func readChecklistDriveWait(recordPath, driverLockPath string) *sheddriver.DriveWait {
++	wait, standing, driverGone, err := sheddriver.ReadDriveWait(recordPath, driverLockPath)
++	if err != nil || !standing || driverGone {
++		return nil
++	}
++	return &wait
++}
++
+ // readChecklistPaused returns the intervals the pause record at recordPath covers for slug, live entries running to now.
+ // A record that cannot be read or decoded gives none, so the frame counts nothing as paused and never breaks.
+ func readChecklistPaused(recordPath, slug string, now time.Time) []pauserecord.Interval {
+@@ -230,7 +253,7 @@ func renderChecklist(in checklistInput, now time.Time) statuspane.Frame {
+ 		quiet.Activity.Wait = ""
+ 		stateLine = shedverbs.RenderStatusLine(checklistLabel, quiet)
+ 	}
+-	waitLine := checklistWaitLine(in.poll, in.waitNote, in.waitErr)
++	waitLine := checklistWaitLine(in.poll, in.waitNote, in.waitErr, in.driveWait, now)
+ 
+ 	var status shedengine.Status
+ 	if in.poll.Found {
+@@ -809,9 +832,11 @@ func checklistGateLines(spans []shedengine.GateSpan, paused []pauserecord.Interv
+ // With waitErr set, the line names the row and the failed read instead, the error collapsed onto one line.
+ // An awaiting run has handed off to its parent.
+ // A paused run waits on a resume, naming its pause reason when it has one.
+-// A blocked or failed run waits on its activity's wait, or on a resume at its current row when that wait is empty.
++// A blocked or failed run whose Go driver waits out driveWait names that wait, elapsed to now.
++// The driver steps again by itself once that wait ends.
++// Otherwise it waits on its activity's wait, or on a resume at its current row when that wait is empty.
+ // Only a done or cancelled run, or an unreadable status, waits on nothing.
+-func checklistWaitLine(poll statuspane.StatusPoll, waitNote string, waitErr error) string {
++func checklistWaitLine(poll statuspane.StatusPoll, waitNote string, waitErr error, driveWait *sheddriver.DriveWait, now time.Time) string {
+ 	if !poll.Found {
+ 		return checklistWaitNothing
+ 	}
+@@ -843,6 +868,10 @@ func checklistWaitLine(poll statuspane.StatusPoll, waitNote string, waitErr erro
+ 		}
+ 		return line.String()
+ 	case shedengine.StateBlocked, shedengine.StateFailed:
++		if driveWait != nil {
++			return fmt.Sprintf("waiting %s: the driver waits out a %s failure %s, then steps again",
++				driveWait.Producer, driveWait.Class, formatElapsed(now.Sub(driveWait.Since)))
++		}
+ 		if status.Activity.Wait != "" {
+ 			return "wait " + status.Activity.Wait
+ 		}
+diff --git a/internal/loomcli/checklist_test.go b/internal/loomcli/checklist_test.go
+index ca8a38fb1..1b36d040d 100644
+--- a/internal/loomcli/checklist_test.go
++++ b/internal/loomcli/checklist_test.go
+@@ -221,6 +221,7 @@ func TestRenderChecklist(t *testing.T) {
+ 		poll    statuspane.StatusPoll
+ 		wait    string
+ 		waitErr error
++		drive   *sheddriver.DriveWait
+ 		nowMin  int
+ 		arbiter []checklistArbiter
+ 		paused  []pauserecord.Interval
+@@ -520,6 +521,20 @@ func TestRenderChecklist(t *testing.T) {
+ 				"loom failed | now working", "failed at Review, waiting on a resume",
+ 			},
+ 		},
++		{
++			name:   "a failed run whose driver waits out a network failure names that wait",
++			rows:   recipe,
++			poll:   withActivityWait(checklistStatus(shedengine.StateFailed, "Review", doneEntry("Plan", 5)), "failed: git push timed out"),
++			drive:  &sheddriver.DriveWait{Producer: "Review", Class: "git-transport", Since: checklistClock.Add(6 * time.Minute)},
++			nowMin: 9,
++			want: []string{
++				"[x] 1. Plan 5m00s", "  10:00 5m00s done",
++				"[!] 2. Review 4m", "  10:05 4m running",
++				"[ ] 3. Build",
++				"loom failed | now working",
++				"waiting Review: the driver waits out a git-transport failure 3m, then steps again",
++			},
++		},
+ 		{
+ 			name: "a visited row's lines show each visit with its start, time, outcome and gate attempts, never its output",
+ 			rows: recipeRows("Build"),
+@@ -1197,7 +1212,7 @@ func TestRenderChecklist(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			now := checklistClock.Add(time.Duration(tt.nowMin) * time.Minute)
+-			got := renderChecklist(checklistInput{rows: tt.rows, rowsErr: tt.rowsErr, poll: tt.poll, waitNote: tt.wait, waitErr: tt.waitErr, startedAt: minuteMark(0), arbiters: tt.arbiter, paused: tt.paused}, now)
++			got := renderChecklist(checklistInput{rows: tt.rows, rowsErr: tt.rowsErr, poll: tt.poll, waitNote: tt.wait, waitErr: tt.waitErr, driveWait: tt.drive, startedAt: minuteMark(0), arbiters: tt.arbiter, paused: tt.paused}, now)
+ 			if diff := cmp.Diff(tt.want, got.Lines); diff != "" {
+ 				t.Errorf("renderChecklist lines mismatch (-want +got):\n%s", diff)
+ 			}
+@@ -1309,19 +1324,55 @@ func TestRenderChecklist(t *testing.T) {
+ // TestChecklistPoll_WaitLineKeepsTheNoteText asserts the pane's wait line carries the Waiting hook's text.
+ // The line keeps the elapsed time and never shows the steady form.
+ // It also asserts that a failed hook call is named on the line and that a settled run waits on nothing.
++// A failed run's line names the Go driver's recorded network wait only while that driver is live and the record reads.
+ func TestChecklistPoll_WaitLineKeepsTheNoteText(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	writeRecord := func(t *testing.T, location *lymcwd.Location, body []byte) {
++		t.Helper()
++		record := shedrun.DriveWaitRecord(location, shedrun.SelfRunID)
++		if err := os.MkdirAll(filepath.Dir(record), 0o755); err != nil {
++			t.Fatalf("mkdir wait record dir: %v", err)
++		}
++		if err := os.WriteFile(record, body, 0o644); err != nil {
++			t.Fatalf("write wait record: %v", err)
++		}
++	}
++	// The wait began far enough back that its rendered elapsed time holds for the length of the test.
++	standingWait := func(t *testing.T, location *lymcwd.Location) {
++		t.Helper()
++		body, err := json.Marshal(sheddriver.DriveWait{Producer: "Build", Class: "git-transport", Since: time.Now().Add(-(2*time.Hour + 5*time.Minute + 30*time.Second))})
++		if err != nil {
++			t.Fatalf("marshal wait record: %v", err)
++		}
++		writeRecord(t, location, body)
++	}
++	liveDriver := func(t *testing.T, location *lymcwd.Location) {
++		t.Helper()
++		holdTestLock(t, shedrun.DriverLock(location, shedrun.SelfRunID))
++	}
++	const resumeLine = "failed at Build, waiting on a resume"
++
+ 	tests := []struct {
+ 		name  string
+ 		state shedengine.State
+ 		err   error
++		drive func(t *testing.T, location *lymcwd.Location)
+ 		want  string
+ 	}{
+-		{"Running", shedengine.StateRunning, nil, "waiting Build: verify running 6m"},
+-		{"RunningHookFails", shedengine.StateRunning, errors.New("verify marker unreadable"), "running Build, wait unreadable: verify marker unreadable"},
+-		{"Done", shedengine.StateDone, nil, "waiting on nothing"},
++		{"Running", shedengine.StateRunning, nil, nil, "waiting Build: verify running 6m"},
++		{"RunningHookFails", shedengine.StateRunning, errors.New("verify marker unreadable"), nil, "running Build, wait unreadable: verify marker unreadable"},
++		{"Done", shedengine.StateDone, nil, nil, "waiting on nothing"},
++		{"FailedWithALiveDriverWaiting", shedengine.StateFailed, nil, func(t *testing.T, location *lymcwd.Location) {
++			standingWait(t, location)
++			liveDriver(t, location)
++		}, "waiting Build: the driver waits out a git-transport failure 2h5m, then steps again"},
++		{"FailedWithAGoneDriversRecord", shedengine.StateFailed, nil, standingWait, resumeLine},
++		{"FailedWithAnUnreadableRecord", shedengine.StateFailed, nil, func(t *testing.T, location *lymcwd.Location) {
++			writeRecord(t, location, []byte("{"))
++			liveDriver(t, location)
++		}, resumeLine},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -1345,6 +1396,9 @@ func TestChecklistPoll_WaitLineKeepsTheNoteText(t *testing.T) {
+ 				}
+ 				return shedverbs.WaitNote{Text: "Build: verify running 6m", Steady: "Build: verify running <elapsed>"}, nil
+ 			}
++			if tt.drive != nil {
++				tt.drive(t, location)
++			}
+ 
+ 			frame := (&loomCLI{}).checklistPoll(location, waiting)()
+ 			if got := frame.Lines[len(frame.Lines)-1]; got != tt.want {
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 1fbd2f786..22548734a 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -551,7 +551,7 @@ func pullRequestDepsGuardedBy(check prePushCheck, l *lymcwd.Location, parentBran
+ 				}
+ 				_, err = pairteardown.PushRun(prime, l, slug, pairteardown.RunPush{LockWait: fabriclayout.StatusPushLockWait, InsidePair: true})
+ 				return err
+-			}, landingPushRetryPauses, time.Sleep)
++			}, landingPushRetryPauses, time.Sleep, pushLockWaitPath(l), time.Now)
+ 		}),
+ 		// CommitsMissing reads over the task pair, whose repository holds the merged head once the pair has fetched it.
+ 		// A pawl run replaces it with the beam's own reading, which the beam's landing wiring sets.
+@@ -643,15 +643,23 @@ var landingPushRetryPauses = []time.Duration{30 * time.Second, time.Minute, 2 *
+ // pushRidingOutBusyLock runs push, and while its error wraps fabricengine.ErrPushLockBusy, retries it.
+ // Each retry logs the error and sleeps the next of pauses first.
+ // It returns nil once a push lands, the first error that is no busy lock, and the last busy error once pauses run out.
+-func pushRidingOutBusyLock(push func() error, pauses []time.Duration, sleep func(time.Duration)) error {
++// From the first busy lock until the retry ends, a wait record at waitPath names the wait.
++// The record dates the wait from the start of the first push.
++func pushRidingOutBusyLock(push func() error, pauses []time.Duration, sleep func(time.Duration), waitPath string, now func() time.Time) error {
++	started := now()
+ 	err := push()
++	if !errors.Is(err, fabricengine.ErrPushLockBusy) {
++		return err
++	}
++	writePushLockWait(waitPath, started)
++	defer removePushLockWait(waitPath)
+ 	for _, pause := range pauses {
+-		if !errors.Is(err, fabricengine.ErrPushLockBusy) {
+-			return err
+-		}
+ 		logger.Info("loomcli: the task branch push found the push lock held; retrying after a pause", "pause", pause, "cause", err)
+ 		sleep(pause)
+ 		err = push()
++		if !errors.Is(err, fabricengine.ErrPushLockBusy) {
++			return err
++		}
+ 	}
+ 	return err
+ }
+diff --git a/internal/loomcli/landingdeps_test.go b/internal/loomcli/landingdeps_test.go
+index 831eccc7d..10d907561 100644
+--- a/internal/loomcli/landingdeps_test.go
++++ b/internal/loomcli/landingdeps_test.go
+@@ -488,6 +488,7 @@ func TestReportOfRunKeepsOnlyTheRunsOwnEntry(t *testing.T) {
+ 
+ // TestPushRidingOutBusyLock covers the landing push's retry: a busy push lock is retried after each pause in turn,
+ // and any other outcome ends the retry at once.
++// Each pause sees the wait record, started at the first push, and the retry leaves none behind.
+ func TestPushRidingOutBusyLock(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -512,11 +513,31 @@ func TestPushRidingOutBusyLock(t *testing.T) {
+ 			t.Parallel()
+ 			calls := 0
+ 			push := func() error { calls++; return tt.results[calls-1] }
++			started := time.Date(2026, 11, 30, 9, 0, 0, 0, time.UTC)
++			waitPath := filepath.Join(t.TempDir(), "loom", pushLockWaitName)
++			alive := func(int, string) bool { return true }
+ 			var slept []time.Duration
+-			err := pushRidingOutBusyLock(push, pauses, func(d time.Duration) { slept = append(slept, d) })
++			sleep := func(d time.Duration) {
++				slept = append(slept, d)
++				wait, found, err := readPushLockWait(waitPath, alive)
++				if err != nil || !found || !wait.Started.Equal(started) {
++					t.Errorf("wait record during pause %v = %+v, found %v, err %v; want one started at %v", d, wait, found, err, started)
++				}
++			}
++			// The clock jumps an hour once a push has run, so only a reading taken before the first push dates the record right.
++			now := func() time.Time {
++				if calls == 0 {
++					return started
++				}
++				return started.Add(time.Hour)
++			}
++			err := pushRidingOutBusyLock(push, pauses, sleep, waitPath, now)
+ 			if !errors.Is(err, tt.wantErr) || (tt.wantErr == nil && err != nil) {
+ 				t.Errorf("pushRidingOutBusyLock() = %v; want %v", err, tt.wantErr)
+ 			}
++			if _, statErr := os.Stat(waitPath); !errors.Is(statErr, os.ErrNotExist) {
++				t.Errorf("wait record after the retry: stat err = %v; want it absent", statErr)
++			}
+ 			if calls != len(tt.results) {
+ 				t.Errorf("push ran %d times; want %d", calls, len(tt.results))
+ 			}
+diff --git a/internal/loomcli/pushlockwait.go b/internal/loomcli/pushlockwait.go
+new file mode 100644
+index 000000000..b9ce4449f
+--- /dev/null
++++ b/internal/loomcli/pushlockwait.go
+@@ -0,0 +1,71 @@
++// pushlockwait.go keeps the record of a landing push that waits for a busy push lock,
++// so `lym loom status` and the checklist pane can name the wait.
++
++package loomcli
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// pushLockWaitName is the push lock wait record's file name in the run's loom scratch directory.
++const pushLockWaitName = "push-lock-wait.json"
++
++// pushLockWait records that a landing push waits for a busy push lock.
++// PID and StartTime name the waiting process, so a record left by a dead step is recognisable.
++// Started is when the push's first attempt began, since that attempt already waited for the lock.
++type pushLockWait struct {
++	PID       int       `json:"pid"`
++	StartTime string    `json:"start_time"`
++	Started   time.Time `json:"started"`
++}
++
++// pushLockWaitPath returns the path of the push lock wait record of the worktree at l.
++func pushLockWaitPath(l *lymcwd.Location) string {
++	return filepath.Join(loomengine.LoomScratchDir(l), pushLockWaitName)
++}
++
++// pushLockWaitLock returns the lock path guarding the record at path.
++func pushLockWaitLock(path string) string {
++	return path + ".lock"
++}
++
++// writePushLockWait records the calling process's push lock wait, started at started, at path.
++// A failure is logged: the record only names the wait.
++func writePushLockWait(path string, started time.Time) {
++	pid := os.Getpid()
++	startTime, _ := proc.StartTime(pid)
++	if err := state.WriteJSON(path, pushLockWaitLock(path), pushLockWait{PID: pid, StartTime: startTime, Started: started}); err != nil {
++		logger.Warn("loomcli: could not write the push lock wait record", "path", path, "cause", err)
++	}
++}
++
++// removePushLockWait removes the record at path, an absent one ignored.
++// A failure is logged: the record only names the wait.
++func removePushLockWait(path string) {
++	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		logger.Warn("loomcli: could not remove the push lock wait record", "path", path, "cause", err)
++	}
++}
++
++// readPushLockWait returns the push lock wait record at path.
++// found is false when the record is absent or when alive reports that its writer is not running.
++func readPushLockWait(path string, alive func(pid int, startTime string) bool) (wait pushLockWait, found bool, err error) {
++	wait, found, err = state.ReadJSON[pushLockWait](path, pushLockWaitLock(path))
++	if err != nil || !found {
++		return pushLockWait{}, false, err
++	}
++	if !alive(wait.PID, wait.StartTime) {
++		return pushLockWait{}, false, nil
++	}
++	return wait, true, nil
++}
+diff --git a/internal/loomcli/reviewstatus.go b/internal/loomcli/reviewstatus.go
+index adf46cb82..cbce1425c 100644
+--- a/internal/loomcli/reviewstatus.go
++++ b/internal/loomcli/reviewstatus.go
+@@ -1,5 +1,6 @@
+ // reviewstatus.go fills shedverbs.Hooks.Waiting for loom.
+-// It makes `lym loom status` report a run that waits on a gate slot, the parent lock, a verify or a shuttle.
++// It makes `lym loom status` report what a run waits on:
++// a gate slot, the parent lock, the push lock, a verify or a shuttle.
+ 
+ package loomcli
+ 
+@@ -191,9 +192,29 @@ func parentLockWaiting(waitPath string, alive func(pid int, startTime string) bo
+ 	}
+ }
+ 
++// pushLockWaiting returns the Waiting hook that reports a live push lock wait from the record at waitPath.
++// With no such wait, the hook falls through to next.
++// The note reads `<producer>: waiting for the push lock <elapsed>`.
++// Elapsed counts from the push's first attempt.
++// A record whose writer `alive` reports as not alive reads as absent, so a wait left by a dead step is ignored.
++func pushLockWaiting(waitPath string, alive func(pid int, startTime string) bool, now func() time.Time, next func(st shedengine.Status) (shedverbs.WaitNote, error)) func(st shedengine.Status) (shedverbs.WaitNote, error) {
++	return func(st shedengine.Status) (shedverbs.WaitNote, error) {
++		wait, found, err := readPushLockWait(waitPath, alive)
++		if err != nil {
++			return shedverbs.WaitNote{}, err
++		}
++		if !found {
++			return next(st)
++		}
++		return timedNote(func(shown string) string {
++			return fmt.Sprintf("%s: waiting for the push lock %s", st.CurrentProducer, shown)
++		}, now().Sub(wait.Started)), nil
++	}
++}
++
+ // reviewWaitingFor builds the Waiting hook for loc's worktree, or nil when no location is wired.
+ // A gate wait is reported first and never hides the rest.
+-// After it come a parent lock wait, a verify and a shuttle wait; the first live one wins.
++// After it come a parent lock wait, a push lock wait, a verify and a shuttle wait; the first live one wins.
+ func reviewWaitingFor(loc *lymcwd.Location) func(st shedengine.Status) (shedverbs.WaitNote, error) {
+ 	if loc == nil {
+ 		return nil
+@@ -209,6 +230,7 @@ func reviewWaitingFor(loc *lymcwd.Location) func(st shedengine.Status) (shedverb
+ 	markerPath := verifytree.NewPaths(loc.WorktreePath(), verifytree.Dir(loc.AnchorPath())).Marker
+ 	holders := hubgeom.GateSlots(loc).Holders
+ 	verify := verifyWaiting(markerPath, holders, time.Now, shuttleWaiting(readShuttleMarker, time.Now, noWait))
+-	parentLock := parentLockWaiting(parentlock.WaitRecordPath(loomengine.LoomScratchDir(loc)), parentlock.ProcessAlive, time.Now, verify)
++	pushLock := pushLockWaiting(pushLockWaitPath(loc), parentlock.ProcessAlive, time.Now, verify)
++	parentLock := parentLockWaiting(parentlock.WaitRecordPath(loomengine.LoomScratchDir(loc)), parentlock.ProcessAlive, time.Now, pushLock)
+ 	return gateWaiting(gateslot.WaitDir(loc.AnchorPath()), holders, time.Now, parentLock)
+ }
+diff --git a/internal/loomcli/reviewstatus_test.go b/internal/loomcli/reviewstatus_test.go
+index a2a9f684d..884463f11 100644
+--- a/internal/loomcli/reviewstatus_test.go
++++ b/internal/loomcli/reviewstatus_test.go
+@@ -404,6 +404,99 @@ func TestParentLockWaiting(t *testing.T) {
+ 	}
+ }
+ 
++// TestPushLockWaiting asserts a live push lock wait record renders the waiting note with its elapsed time.
++// An absent record, a dead writer's record and an unreadable record fall through to next or fail.
++func TestPushLockWaiting(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	started := time.Date(2026, 11, 30, 9, 0, 0, 0, time.UTC)
++	now := func() time.Time { return started.Add(3 * time.Minute) }
++	next := func(shedengine.Status) (shedverbs.WaitNote, error) {
++		return shedverbs.WaitNote{Text: "next note", Steady: "next note"}, nil
++	}
++	alive := func(int, string) bool { return true }
++	dead := func(int, string) bool { return false }
++	writeWait := func(t *testing.T, path string) {
++		t.Helper()
++		writePushLockWait(path, started)
++		if _, err := os.Stat(path); err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	tests := []struct {
++		name    string
++		prepare func(t *testing.T, path string)
++		alive   func(int, string) bool
++		want    string
++		wantErr bool
++	}{
++		{"live record names the push lock and elapsed time", writeWait, alive, "Finalize: waiting for the push lock 3m", false},
++		{"absent record falls through", func(*testing.T, string) {}, alive, "next note", false},
++		{"dead writer falls through", writeWait, dead, "next note", false},
++		{"unreadable record is an error", func(t *testing.T, path string) {
++			if err := os.WriteFile(path, []byte("{"), 0o644); err != nil {
++				t.Fatal(err)
++			}
++		}, alive, "", true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := filepath.Join(t.TempDir(), pushLockWaitName)
++			tt.prepare(t, path)
++
++			got, err := pushLockWaiting(path, tt.alive, now, next)(shedengine.Status{CurrentProducer: "Finalize"})
++
++			if (err != nil) != tt.wantErr || got.Text != tt.want {
++				t.Errorf("note, err = %q, %v; want %q, error %v", got.Text, err, tt.want, tt.wantErr)
++			}
++			if want := steadyOf(tt.want, "3m"); got.Steady != want {
++				t.Errorf("steady = %q; want %q", got.Steady, want)
++			}
++		})
++	}
++}
++
++// TestReviewWaitingFor_LockWaitOrder asserts the worktree's hook reports a live push lock wait ahead of a live verify.
++// It also asserts that a live parent lock wait is reported ahead of both.
++func TestReviewWaitingFor_LockWaitOrder(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	loc := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "wt", AnchorRel: "."}
++	hook := reviewWaitingFor(loc)
++	status := shedengine.Status{CurrentProducer: "Finalize"}
++	verifyMarker := verifytree.NewPaths(loc.WorktreePath(), verifytree.Dir(loc.AnchorPath())).Marker
++	if err := os.MkdirAll(filepath.Dir(verifyMarker), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	body := "site: Publish\nattempt: 0\ncommand: go test ./...\nstarted: 2026-10-03T09:15:00Z\npid: " + strconv.Itoa(os.Getpid()) + "\n"
++	if err := os.WriteFile(verifyMarker, []byte(body), 0o644); err != nil {
++		t.Fatal(err)
++	}
++
++	writePushLockWait(pushLockWaitPath(loc), time.Now().Add(-3*time.Minute))
++	note, err := hook(status)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if want := "Finalize: waiting for the push lock 3m"; note.Text != want {
++		t.Errorf("note with a push lock wait = %q; want %q", note.Text, want)
++	}
++
++	if err := parentlock.WriteWait(parentlock.WaitRecordPath(loomengine.LoomScratchDir(loc)), parentlock.NewWait("main", "other")); err != nil {
++		t.Fatal(err)
++	}
++	note, err = hook(status)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// The elapsed time after the holder follows the real clock, so only the text ahead of it is pinned.
++	if want := "Finalize: waiting for the parent lock on main held by other "; !strings.HasPrefix(note.Text, want) {
++		t.Errorf("note with both lock waits = %q; want it to open %q", note.Text, want)
++	}
++}
++
+ // TestAgentActivity_LiveLockWaitReadsAsActivity asserts these read as activity now: a live parent lock wait record;
+ // a live running verify marker; a held drift capture lock; a held compare marker;
+ // a running agent run with a live waiter and a status running at Sampler-Session, PR-Review or Beam-Await.
