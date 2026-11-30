@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -184,6 +184,52 @@
       "output": "",
       "at": "2026-11-30T20:21:36Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-idle-between-passes/_lym/landing/summary.md",
+      "at": "2026-11-30T20:23:04Z",
+      "started_at": "2026-11-30T20:21:36Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T20:22:14.774273491Z",
+          "end": "2026-11-30T20:22:14.774335467Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-11-30T20:23:02.578442523Z",
+          "end": "2026-11-30T20:23:02.57848376Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-30T20:22:14.89290866Z",
+          "end": "2026-11-30T20:22:14.893064421Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-11-30T20:22:14.947081044Z",
+          "end": "2026-11-30T20:22:51.933124502Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-11-30T20:22:52.321952238Z",
+          "end": "2026-11-30T20:23:02.350578704Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-11-30T20:23:02.626976203Z",
+          "end": "2026-11-30T20:23:02.62699624Z"
+        }
+      ]
     }
   ],
   "product": {
