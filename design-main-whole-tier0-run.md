@@ -2,8 +2,6 @@
 
 `main-whole-tier0-run` · Note · enhancement, gate, landing
 
-Depends on: [`finalize-tier0-merged-scope`](design-finalize-tier0-merged-scope.md)
-
 ## Seen
 
 `finalize-tier0-merged-scope` narrows `Finalize`'s tier0 to the packages the merged change reaches when the parent moved, and `d193c1ae0` narrows it on an unmoved parent.
