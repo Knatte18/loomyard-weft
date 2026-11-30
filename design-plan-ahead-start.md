@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-plan-ahead-start.md)
 
-Depends on: [`dobby-idle-between-passes`](design-dobby-idle-between-passes.md)
-
 Filed from the Sketch `pipelined-chain-planning`.
 
 Takes: Every earlier part: the rows end to end, the parked state, the dobby's parked-run handling and the board's ahead_of. It builds D1 and D8 whole, and of D6 the bound on plan-ahead starts: no plan-ahead start while the dobby's counted runs, those whose entry carries ahead_of or whose Pending lists a dependency, number beam.max_runs or more, each admitted start counting before the next is weighed. It carries D6's tier1 criterion as the part that turns plan-ahead on end to end, writing the tier1 tests the earlier parts' code does not already pin.
