@@ -1,6 +1,6 @@
 # Full autonomy: a periodic dobby check finds stuck runs, takes in issues and triages bugs
 
-`full-autonomy-dobby-check` · Task · feature, bug, dobby, board, orch, creel, arbiter, shed · running · Discussion-Bouncer
+`full-autonomy-dobby-check` · Task · feature, bug, dobby, board, orch, creel, arbiter, shed · halted · Discussion-Bouncer
 
 ## Seen
 
