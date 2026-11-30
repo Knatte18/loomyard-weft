@@ -1,6 +1,6 @@
 # The dobby frees a parked run's slot, session and window, and resumes it before new starts
 
-`dobby-parked-runs` · Task · feature, dobby, batten, hibernate, heddle
+`dobby-parked-runs` · Task · feature, dobby, batten, hibernate, heddle · starting · Worktree-Create
 
 Decision record: [Sketch](decision-dobby-parked-runs.md)
 
