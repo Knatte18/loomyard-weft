@@ -200,7 +200,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | `draft` **A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records** | [`farm-tier-run`](design-farm-tier-run.md)<br>[Sketch](decision-farm-tier-run.md) | jacquard · solid | T6 |  | 15h<br>15h | gate, git, reconcile |
 
-## [P0 Root: entries under no project](project-root.md) (17)
+## [P0 Root: entries under no project](project-root.md) (18)
 
 Owner `neve`
 
@@ -234,13 +234,14 @@ Owner `neve`
 | B1 |  | **Run windows land on the orch desktop or spill past the run desktop** | [`run-windows-wrong-desktop`](design-run-windows-wrong-desktop.md) | 0m<br>0m | desktop, termwindow |
 | B2 |  | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | 14m<br>14m |  |
 
-### Enhancements (5)
+### Enhancements (6)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Stale text left in the overview, lym help and Publish comments** | [`stale-overview-help-leftovers`](design-stale-overview-help-leftovers.md) |  | 16h<br>16h | docs |
 | E2 |  | **Each beam keeps its own virtual desktop across a machine restart, and start all hubs puts every window back** | [`vd-homes-survive-restart`](design-vd-homes-survive-restart.md) |  | 0m<br>0m | desktop, termwindow |
 | E3 |  | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 1d<br>16h | weaver |
+| E4 |  | **A run desktop retiles itself as windows open and close** | [`run-desktop-auto-retile`](design-run-desktop-auto-retile.md) |  | 0m<br>0m | desktop, termwindow |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 1d<br>1d | weaver, shed |
 | E14 |  | **Gate wall time is one package long: split fabricengine and loomcli tests** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | T28 | 18h<br>17h | gate, fabric, loom |
 

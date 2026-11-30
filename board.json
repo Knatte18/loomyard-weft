@@ -1483,6 +1483,25 @@
       "body": "## Seen (operator, 2026-11-30)\n\nRuns started from the loomyard orch, whose window is on desktop B2, should open on B3.\nSome open on B2, and some on B4.\n\n## Causes found in code\n\n- A placement that gives up leaves the window where KWin opened it, the active desktop, with no retry:\n  the window does not show within 10 s (`internal/kwinplace/flow.go:78, 250-253`), the placement lock is not free within 120 s (`flow.go:81, 273-291`, likely when many windows open at once),\n  or every desktop counts as full (`planner.go:654-656`).\n- The parent wait falls back to the current desktop as anchor: after 180 s, or 10 s when the parent has no places entry (`flow.go:224-228, 310, 318-321`; `parentwait.go:34-53`).\n- A desktop counts as full at `Rows*Cols` windows, and the count takes every normal window on it, browsers, VS Code and other hubs included (`planner.go:610-619, 636-639`).\n  At 1920x1080 the grid is 1x3 (`planner.go:471-473, 488-493`), so B3 fills fast and runs spill to B4.\n- A stale `Home` or `LastDesktop` in `places.json` overrides the orch's current desktop (`planner.go:512-517, 621-623`).\n- `desktop.window_command`, run after placement, can snap the window into the active desktop's grid (`internal/reedcli/placewindowchild.go:92-94`).\n\n## Idea\n\n- A run window always goes to its beam's run desktop; a failed placement retries instead of staying on the active desktop.\n- Count only lym's own windows toward a desktop's capacity, so B3 does not overflow on foreign windows.\n",
       "created": "2026-11-30T07:02:01Z",
       "revised": "2026-11-30T07:02:01Z"
+    },
+    {
+      "id": 1928,
+      "handle": "E4",
+      "slug": "run-desktop-auto-retile",
+      "title": "A run desktop retiles itself as windows open and close",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "desktop",
+        "termwindow"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (operator, 2026-11-30)\n\nThe run desktop (B3) should adjust its tiling itself to the number of windows on it.\n\nIn code, a new window re-grids only its target desktop inside its own placement (`internal/kwinplace/flow.go:342-349`).\nWhen a window closes nothing re-grids; `lym reed retile` (`internal/reedcli/retile.go:39-71`) runs only by hand and never spills a window to another desktop.\nThe grid size comes from the screen alone (at most 2x5, `planner.go:471-473, 488-493`), not from the number of windows.\n\n## Idea\n\n- Retile a run desktop whenever a lym window opens or closes on it, with the grid chosen from the window count.\n",
+      "created": "2026-11-30T07:02:02Z",
+      "revised": "2026-11-30T07:02:02Z"
     }
   ],
   "prime_owner": "neve",
