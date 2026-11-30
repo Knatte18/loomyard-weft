@@ -1,21 +1,21 @@
 # Card 2 — workspace-builder-seam
 
 **Create:**
-- `plan:internal/fabriclayout#WorkspaceFile` -> `type WorkspaceFile struct`
-- `plan:internal/fabriclayout#BeamWorkspaceMark` -> `const BeamWorkspaceMark = "lym.generated"`
-- `plan:internal/fabricengine#WorkspaceBuilder` -> `type WorkspaceBuilder struct`
-- `plan:internal/fabricengine#installedWorkspaceBuilder` -> `var installedWorkspaceBuilder atomic.Pointer[WorkspaceBuilder]`
-- `plan:internal/fabricengine#SetWorkspaceBuilder` -> `func SetWorkspaceBuilder(builder *WorkspaceBuilder) (restore func())`
-- `plan:internal/fabricengine#hubWorkspaceFiles` -> `func hubWorkspaceFiles(l *lymcwd.Location, prime string, layout fabriccore.HubWorkspaceLayout) ([]fabriclayout.WorkspaceFile, error)`
-- `plan:internal/fabricengine#HubWorkspaceFilesForTest` -> `func HubWorkspaceFilesForTest(l *lymcwd.Location) ([]fabriclayout.WorkspaceFile, error)`
-- `plan:internal/ideengine#CheckPrimeSettings` -> `func CheckPrimeSettings(primeAnchor string) error`
-- `plan:internal/ideengine#BuildWorkspaceFile` -> `func BuildWorkspaceFile(file fabriclayout.WorkspaceFile) ([]byte, error)`
-- `plan:internal/ideengine#Workspace` -> `var Workspace fabricengine.WorkspaceBuilder`
-- `plan:internal/ideengine#TestBuildWorkspaceFile` -> `func TestBuildWorkspaceFile(t *testing.T)`
-- `plan:internal/ideengine#TestBuildWorkspaceFile_WarnsAboutRelativeSettingKeys` -> `func TestBuildWorkspaceFile_WarnsAboutRelativeSettingKeys(t *testing.T)`
-- `plan:internal/ideengine#TestRegenerateHubWorkspace_WritesTheBuiltFiles` -> `func TestRegenerateHubWorkspace_WritesTheBuiltFiles(t *testing.T)`
-- `plan:internal/ideengine#TestFabricVerbsRegenerateHubWorkspace` -> `func TestFabricVerbsRegenerateHubWorkspace(t *testing.T)`
-- `plan:internal/ideengine#TestCloneReset_CountsTheEditorFilesAsLyms` -> `func TestCloneReset_CountsTheEditorFilesAsLyms(t *testing.T)`
+- `internal/fabriclayout#WorkspaceFile`
+- `internal/fabriclayout#BeamWorkspaceMark`
+- `internal/fabricengine#WorkspaceBuilder`
+- `internal/fabricengine#installedWorkspaceBuilder`
+- `internal/fabricengine#SetWorkspaceBuilder`
+- `internal/fabricengine#hubWorkspaceFiles`
+- `internal/fabricengine#HubWorkspaceFilesForTest`
+- `internal/ideengine#CheckPrimeSettings`
+- `internal/ideengine#BuildWorkspaceFile`
+- `internal/ideengine#Workspace`
+- `internal/ideengine#TestBuildWorkspaceFile`
+- `internal/ideengine#TestBuildWorkspaceFile_WarnsAboutRelativeSettingKeys`
+- `internal/ideengine#TestRegenerateHubWorkspace_WritesTheBuiltFiles`
+- `internal/ideengine#TestFabricVerbsRegenerateHubWorkspace`
+- `internal/ideengine#TestCloneReset_CountsTheEditorFilesAsLyms`
 
 **Edit:**
 - `internal/fabricengine#RegenerateHubWorkspace`
