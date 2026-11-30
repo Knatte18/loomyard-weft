@@ -1,6 +1,6 @@
 # Replace waits in the slow tier2 smoke tests
 
-`tier2-waiting-smoke-tests` · Task · enhancement, testkit, reed · landing · Finalize
+`tier2-waiting-smoke-tests` · Task · enhancement, testkit, reed · running · Friction-Reflect
 
 ## Seen
 
