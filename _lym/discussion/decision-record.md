@@ -17,6 +17,12 @@ This trades a check for time; the operator raised it on 2026-11-30 and decides i
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-11-30): Upkeep gate stays as it is
+
+Decision: Build the plan as proposed: when Finalize's merge-in brings parent commits, the finalize key runs tier0 over the packages the diff from the task's pre-merge fork point reaches, through a new lym gate test --tier0-base flag, with tier1 and tier2 whole. The upkeep gate changes nothing in this run. The change description states that tier0 still runs whole at every adopt gate and at a Finalize with an unmoved parent and no other pass, and that no scheduled whole tier0 run on main exists. A whole tier0 run on main is left to a board note the parent files.
+
+Rationale: Parent decision, 2026-11-30, the narrower reading: the hub has no upkeep key and the template's upkeep key runs only marked tests, so a whole tier0 there would be a new feature outside this task's aim of cutting gate time.
+
 ## Constraints
 
 ## Auto-mode assumptions
