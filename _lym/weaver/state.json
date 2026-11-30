@@ -360,6 +360,38 @@
       "cardShas": [
         "1d5a2ae5be06b9793089c03c84516f697e08494f"
       ]
+    },
+    "3": {
+      "slug": "claude-manifest",
+      "cards": [
+        "03-claude-manifest",
+        "04-codex-manifest",
+        "09-pattern-engine-parity"
+      ],
+      "cardHashes": {
+        "03-claude-manifest": "2455e5bfe138629ff395a339d207a0236c76093a1a7b8b72831fba0a7cd78d9f",
+        "04-codex-manifest": "12ed0794d2008380e793d4924c9a7c46a7f221711501db17f7d127263979053a",
+        "09-pattern-engine-parity": "450fef2deae8176ab1a9e495b82b39c3959e69a021832e12b8587a36e04f7005"
+      },
+      "startSha": "1d5a2ae5be06b9793089c03c84516f697e08494f",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T15:31:42Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-claude-manifest",
+        "status": "done",
+        "head_sha": "10a8a2daf52f82c8c62af008de1d3f58e54024c9",
+        "deviations": [
+          "internal/shuttleengine/claudeengine/manifest.go",
+          "internal/shuttleengine/claudeengine/manifest_test.go",
+          "internal/shuttleengine/codexengine/manifest.go",
+          "internal/shuttleengine/codexengine/manifest_test.go"
+        ]
+      },
+      "cardShas": [
+        "10a8a2daf52f82c8c62af008de1d3f58e54024c9"
+      ]
     }
   },
   "attempts": [
@@ -382,11 +414,22 @@
       "strandName": "ly:weaver-bench-quality-b1:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T15:27:38Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-quality-b1/_lym/weaver/reports/03-claude-manifest-a1.yaml",
+      "strandGuid": "de874bba9003f8ce0aa3d291d6202af8",
+      "strandName": "ly:weaver-bench-quality-b1:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T15:31:42Z"
     }
   ],
   "batchEnds": {
     "1": "22d58418bce59ab0bee97eabe90218b0c70bc68a",
-    "2": "1d5a2ae5be06b9793089c03c84516f697e08494f"
+    "2": "1d5a2ae5be06b9793089c03c84516f697e08494f",
+    "3": "10a8a2daf52f82c8c62af008de1d3f58e54024c9"
   },
-  "lastEnd": "1d5a2ae5be06b9793089c03c84516f697e08494f"
+  "lastEnd": "10a8a2daf52f82c8c62af008de1d3f58e54024c9"
 }

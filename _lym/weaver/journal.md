@@ -28,3 +28,24 @@ Reads:
 - `internal/shuttleengine/usersetup.go`: UserSetupSource, UserSetupRequest, UserSetup, InstructionItem, OmittedHook, HookRun, HookRunner
 - `internal/shuttleengine/run.go` lines 640-745: Runner.launch from createRunDir and Prepare to the saved run record and the manifest copy
 - `internal/shuttleengine/fakes_test.go` lines 278-360: fakeEngine and its PrepareHook
+
+## Batch 03-claude-manifest, attempt 1
+
+Both engines' Prepare now write manifest.json; each engine's manifest.go builds it from candidates filtered against the written artifacts.
+Keys fixed here: prompt-engine/hand-written, question-deny, batching-nudge, deny-notice, creel-trust, subagent-passage,
+heddle-file/<slug>, plugin-context `<plugin@marketplace>/<hook command>`.
+Settings items: Claude `settings.json`; Codex `sandbox` and `developer_instructions`.
+Neither engine adds an edit-directive item.
+Claude resolves its user setup with no hook runner; a setup that does not resolve is logged and its items are left out, and the launch goes on.
+pattern/PATTERN-engine-parity.md already names the internal/shuttleparity tests and `lym shuttle manifest`, which do not exist yet;
+the cards that add them should check its wording against what they build. It was written without the decision record's D10 text.
+Only the card packages' tier0 tests ran; guard tests, dependent packages, tier1 and tier2 did not.
+
+Reads:
+- `internal/shuttleengine/manifest.go`: Manifest, ManifestItem, channels and deliveries, WriteManifest, ReadManifest, MissingItems
+- `internal/shuttleengine/claudeengine/manifest.go`: Claude's claudeManifest, manifestInputsFor and manifest keys
+- `internal/shuttleengine/codexengine/manifest.go`: Codex's codexManifest, manifestInputsFor and how each item is matched on the launch line
+- `internal/shuttleengine/codexengine/codexengine.go` lines 116-290: Codex Prepare, up to the manifest write and the returned launch
+- `internal/shuttleengine/claudeengine/claudeengine.go` lines 125-315: Claude Prepare, up to the manifest write and the returned launch
+- `internal/shuttleengine/codexengine/fixture_test.go`: newRepoFixture, addWorktree, writeCodexConfig, newEngine
+- `internal/shuttleengine/claudeengine/prepare_test.go` lines 69-105: engineWithAnchor and engineWith
