@@ -1,0 +1,9 @@
+verdict: resume
+reason: |-
+  Round 2 escalated with cause decision. The review is APPROVED, the judge's verdict is CONVERGED, no refusal is named, the live gate is not red and every input read. The ledger holds no open BLOCKING entry. Every round-1 key is resolved except the two decision keys, which are MEDIUM and LOW. The task's scope is closed, so no decision can be recorded. Neither finding is ruled in scope, because the record asks for neither change. The decision record already answers both findings by keeping the code as it is:
+  - F1 (tender-resume-cannot-lift-pause-on-parked-run): D6 line 40 names the only verbs that set Park aside: lym loom goto, lym batten cancel, the discard and the dobby's resume pass. Line 56 adds that lym loom resume does not set Park aside. D6 line 92 has the dobby skip a run that a pause covers. Line 110 says the parent can still move a parked run by goto or cancel, each of which clears the mark. So in the record's design a paused parked run is freed through goto or cancel, and the code follows that. Adding Park to tendercli's resumeAside would widen D6's list and touch a package outside the scope. The parent may file that as a board note for a new task.
+  - F2 (undecodable-record-goto-way-forward-loops): D6 line 66 and the board entry both name "the same goto again" as the way forward when the clear fails. The code follows that. The other option needs a repair verb that does not exist, which would widen the scope. A cancel still ends such a run, because ReadRun reads an undecodable record as unparked.
+  Round 1's continue brought these same two findings back unchanged, so another round would only circle. The accept ends the segment with the two LOW/MEDIUM decision entries recorded as unconverged.
+verbs:
+  - |-
+    lym loom circling accept parked-run-state
