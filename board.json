@@ -1404,6 +1404,27 @@
       "body": "## Seen\n\nA parked run with a pause intent reads Paused above Parked.\nThe dobby's resume pass skips it, and `lym tender resume` refuses it as parked, so its way forward names a wait for a dobby that will not resume it.\n`dobby-parked-runs` left this as it was (its Code-Review round 1, finding F5).\n\n## Idea\n\n`lym tender resume` on a paused parked run lifts the pause and leaves the run parked, so the dobby's resume pass takes it when its dependencies land.\n",
       "created": "2026-11-30T16:58:16Z",
       "revised": "2026-11-30T16:58:18Z"
+    },
+    {
+      "id": 1977,
+      "handle": "E2",
+      "slug": "tier-build-tags-back",
+      "title": "Bring back per-tier test binaries through build tags",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [
+        "gate-cpu-study"
+      ],
+      "isolated": false,
+      "brief": "Undo one test binary per package (6c5727df0) if gate-cpu-study confirms it slowed the gates",
+      "body": "## Seen\n\nCommit `6c5727df0` (2026-11-01) made each package build one test binary holding every tier's tests, the tier chosen at run time through `internal/testkit/tiergate` and `LYM_TEST_TIER`.\nIt was made for OSL-1046, where Cortex XDR holds each new binary about 10 s.\nThe operator does not develop LoomYard on OSL-1046, so that reason is gone (operator, 2026-11-30).\n\nA `Darn-Write` verify pass went from about 2 to about 7 minutes between W44 and W45 (`docs/research/darn-slowdown-study.md`), right after that commit, and the study could not split the jump.\nPossible causes in the commit: tier1 `TestMain` files are untagged and run in every tier, tier0 included;\neach binary links every tier's tests and helpers;\nthe hub's `gate.yaml` dropped `-tags` and the per-tag `go vet` calls by hand after landing.\n`gate-cpu-study` checks this lead and reports found, ruled out or not decidable.\n\n## Idea\n\nIf the study finds the commit is a cause, go back to tier build tags: a `tierN` tag on each test file, one binary per tier, `TestMain` per tier, and the gate's tier commands with `-tags`.\nThe change is mechanical over every test file, so a script makes it, and the guards, `impactset.FileTier`, `tmuxkit`, `cmd/testtiming` and the plan check follow.\nIf the study finds only the shared `TestMain` costs time, the smaller fix is to keep tier1 setup out of tier0 runs and leave the single binary.\n",
+      "created": "2026-11-30T17:15:45Z",
+      "revised": "2026-11-30T17:15:46Z"
     }
   ],
   "prime_owner": "neve",
