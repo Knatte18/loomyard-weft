@@ -1,18 +1,18 @@
 # Card 4 — exclude-and-name-rules
 
 **Create:**
-- `plan:internal/fabriccore#ExcludePattern` -> `func ExcludePattern(anchorRel, name string) string`
-- `plan:internal/fabriccore#WithExcludeLines` -> `func WithExcludeLines(content string, lines []string) string`
-- `plan:internal/fabriccore#WithoutExcludeLines` -> `func WithoutExcludeLines(content string, strip map[string]bool) string`
-- `plan:internal/fabriccore#ExcludeLinesToStrip` -> `func ExcludeLinesToStrip(anchorRel string, names []string, sameAnchor map[string]bool) map[string]bool`
-- `plan:internal/fabriccore#WarpExcludeLines` -> `func WarpExcludeLines(anchorRel string, paths []string) []string`
-- `plan:internal/fabriccore#AnchoredDirExclude` -> `func AnchoredDirExclude(anchorRel, dirName string) (relDir, entry string)`
-- `plan:internal/fabriccore#DedupUnion` -> `func DedupUnion(groups ...[]string) []string`
-- `plan:internal/fabriccore#FilterHubReserved` -> `func FilterHubReserved(names []string) []string`
-- `plan:internal/fabriccore#PathspecNames` -> `func PathspecNames(dirs []string) []string`
-- `plan:internal/fabriccore#JunctionNames` -> `func JunctionNames(dirs []string) []string`
-- `plan:internal/fabriccore_test#TestExcludeLines` -> `func TestExcludeLines(t *testing.T)`
-- `plan:internal/fabriccore_test#TestJunctionNameSets` -> `func TestJunctionNameSets(t *testing.T)`
+- `internal/fabriccore#ExcludePattern`
+- `internal/fabriccore#WithExcludeLines`
+- `internal/fabriccore#WithoutExcludeLines`
+- `internal/fabriccore#ExcludeLinesToStrip`
+- `internal/fabriccore#WarpExcludeLines`
+- `internal/fabriccore#AnchoredDirExclude`
+- `internal/fabriccore#DedupUnion`
+- `internal/fabriccore#FilterHubReserved`
+- `internal/fabriccore#PathspecNames`
+- `internal/fabriccore#JunctionNames`
+- `internal/fabriccore_test#TestExcludeLines`
+- `internal/fabriccore_test#TestJunctionNameSets`
 
 **Extends:**
 - `internal/fabriccore/doc.go`
