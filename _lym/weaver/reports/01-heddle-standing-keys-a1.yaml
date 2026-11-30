@@ -1,0 +1,20 @@
+status: OK
+head_sha: 22d58418bce59ab0bee97eabe90218b0c70bc68a
+journal: |
+  shuttleengine.StandingPassages now returns a Standing{Passages, FileEntries} of Passage{Slug, Text, Engine};
+  cmd/lym's newRoot installs the reader that fills both. No engine reads FileEntries yet.
+  The claude-file and codex-file rows of heddle's targetTable now carry Engine.
+  The claudeengine and codexengine doc.go files were left untouched, as the card says.
+reads:
+  - path: internal/shuttleengine/passages.go
+    holds: Passage, Standing, PassageReader, InstallPassageReader, StandingPassages
+  - path: internal/heddleengine/render.go
+    holds: Passage, Show, Passages, FileEntries, passagesOf
+  - path: internal/shuttleengine/claudeengine/claudeengine.go
+    lines: 255-285
+    holds: Claude Prepare's passage collection and append-system-prompt write
+  - path: internal/shuttleengine/codexengine/codexengine.go
+    lines: 155-200
+    holds: Codex Prepare's instruction items, standing passages included
+  - path: internal/shuttleengine/codexengine/developerinstructions.go
+    holds: instructionItem, passageItems, the argument cap refusal

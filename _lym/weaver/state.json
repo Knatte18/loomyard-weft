@@ -1,0 +1,356 @@
+{
+  "runGuid": "05a7d68a260f637dbfe4b911329f6506",
+  "planRecordsCommit": "e47157c35ded131b147e15bbf583e252105fbf97",
+  "planFingerprint": "fef61ca9e4695b295a223cbfaa28623668cd7818208e8edb027e4ff5629c3d36",
+  "planFileHashes": {
+    "00-overview.md": "b3b3f00300aa44c443c2c654438c1d346913e8012a434dfd66c87cc6bd205a77",
+    "01-heddle-standing-keys.md": "e7aebc0288ac953b170ac130a331e69bfb534f0d2a78b1c432112ce9eebce3d0",
+    "02-manifest-record.md": "aa23a855834cbf8d8700f4770d797d5d5912157533f470594308f8a9e0ff878a",
+    "03-claude-manifest.md": "2455e5bfe138629ff395a339d207a0236c76093a1a7b8b72831fba0a7cd78d9f",
+    "04-codex-manifest.md": "12ed0794d2008380e793d4924c9a7c46a7f221711501db17f7d127263979053a",
+    "05-engines-with-seams.md": "b1e3b8b9baa2add27485f7276804b19b8c81c3917a01ecdbd75b4242c35baa65",
+    "06-seat-parity.md": "3c4ec35d21a92fb1e8b9161763ba2406764aa0947ef554753cab6ca9e6e7d40f",
+    "07-producer-table.md": "295d2a25ef35b675625bfe2954d374996e11d86d17299b65649e97e369110fb1",
+    "08-shuttle-manifest-verb.md": "a42c2533ee13fd9cd480be8138920c208fa85d6ee2abdd05ad01f28151fa8315",
+    "09-pattern-engine-parity.md": "450fef2deae8176ab1a9e495b82b39c3959e69a021832e12b8587a36e04f7005"
+  },
+  "planOverviewFrameHash": "44bd305a72397156f8bec6059a650d1f9f98b412d56fa8b24050739c11c9aa77",
+  "partition": [
+    {
+      "cards": [
+        "01-heddle-standing-keys"
+      ],
+      "profile": "dag",
+      "estimate": 197894,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 32792,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 804,
+            "reads": {
+              "file:internal/heddleengine/doc.go": 732,
+              "file:internal/shuttleengine/doc.go": 11256,
+              "package:cmd/lym": 2000,
+              "package:internal/heddleengine": 2000,
+              "package:internal/shuttleengine": 2000,
+              "package:internal/shuttleengine/claudeengine": 2000,
+              "package:internal/shuttleengine/codexengine": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/heddleengine": 2000,
+              "tests:internal/shuttleengine": 2000,
+              "tests:internal/shuttleengine/claudeengine": 2000,
+              "tests:internal/shuttleengine/codexengine": 2000
+            },
+            "messages": 12.420000000000002,
+            "written": 86502.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-manifest-record"
+      ],
+      "profile": "dag",
+      "estimate": 193238,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 20372,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 1116,
+            "reads": {
+              "file:internal/shuttleengine/doc.go": 11256,
+              "package:cmd/lym": 2000,
+              "package:internal/shuttleengine": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 13.5,
+            "written": 94266
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-claude-manifest",
+        "04-codex-manifest",
+        "09-pattern-engine-parity"
+      ],
+      "profile": "dag",
+      "estimate": 181438,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 30016,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 936,
+            "reads": {
+              "file:internal/shuttleengine/claudeengine/doc.go": 8736,
+              "package:internal/shuttleengine/claudeengine": 2000,
+              "tests:internal/shuttleengine/claudeengine": 2000
+            },
+            "messages": 5.4,
+            "written": 38196
+          },
+          {
+            "card": 4,
+            "card_text": 792,
+            "reads": {
+              "file:internal/shuttleengine/codexengine/doc.go": 2580,
+              "package:internal/shuttleengine/codexengine": 2000,
+              "tests:internal/shuttleengine/codexengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26874
+          },
+          {
+            "card": 9,
+            "card_text": 300,
+            "reads": {
+              "file:PATTERN.md": 672,
+              "package:.": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 1.08,
+            "written": 7752.000000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-engines-with-seams"
+      ],
+      "profile": "dag",
+      "estimate": 168576,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 14784,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 672,
+            "reads": {
+              "file:internal/shuttleengines/doc.go": 552,
+              "file:pattern/PATTERN-shuttle-provider-seam.md": 1560,
+              "package:cmd/lym": 2000,
+              "package:internal/shuttleengines": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/shuttleengines": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 10.8,
+            "written": 75192
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-seat-parity"
+      ],
+      "profile": "dag",
+      "estimate": 209348,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 39512,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 1812,
+            "reads": {
+              "file:internal/burlerengine/doc.go": 6744,
+              "file:internal/landingshed/doc.go": 7872,
+              "file:internal/seatengine/doc.go": 3084,
+              "package:cmd/lym": 2000,
+              "package:internal/burlerengine": 2000,
+              "package:internal/landingshed": 2000,
+              "package:internal/seatengine": 2000,
+              "package:internal/shuttleparity": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/burlerengine": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:internal/seatengine": 2000,
+              "tests:internal/shuttleparity": 2000
+            },
+            "messages": 12.96,
+            "written": 91236
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-producer-table",
+        "08-shuttle-manifest-verb"
+      ],
+      "profile": "dag",
+      "estimate": 190144,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 42676,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 852,
+            "reads": {
+              "package:internal/shuttleparity": 2000,
+              "tests:internal/shuttleparity": 2000
+            },
+            "messages": 2.7,
+            "written": 19482
+          },
+          {
+            "card": 8,
+            "card_text": 948,
+            "reads": {
+              "file:docs/overview.md": 24876,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:internal/shuttlecli": 2000,
+              "package:internal/shuttleparity": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:internal/shuttlecli": 2000,
+              "tests:internal/shuttleparity": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 49386
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "heddle-standing-keys",
+      "cards": [
+        "01-heddle-standing-keys"
+      ],
+      "cardHashes": {
+        "01-heddle-standing-keys": "e7aebc0288ac953b170ac130a331e69bfb534f0d2a78b1c432112ce9eebce3d0"
+      },
+      "startSha": "299da4d9b1abffee64afc39f5e55dac56797c028",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T12:56:13Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-heddle-standing-keys",
+        "status": "done",
+        "head_sha": "22d58418bce59ab0bee97eabe90218b0c70bc68a",
+        "deviations": [
+          "internal/heddleengine/render.go",
+          "internal/heddleengine/render_test.go",
+          "internal/heddleengine/target.go"
+        ]
+      },
+      "cardShas": [
+        "22d58418bce59ab0bee97eabe90218b0c70bc68a"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/weaver-bench-quality-b1/_lym/weaver/reports/01-heddle-standing-keys-a1.yaml",
+      "strandGuid": "d6d228ac2f22b29b870576772808d524",
+      "strandName": "ly:weaver-bench-quality-b1:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T12:56:13Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "22d58418bce59ab0bee97eabe90218b0c70bc68a"
+  },
+  "lastEnd": "22d58418bce59ab0bee97eabe90218b0c70bc68a"
+}
