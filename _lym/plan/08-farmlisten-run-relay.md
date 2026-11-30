@@ -1,12 +1,12 @@
 # Card 8 — farmlisten-run-relay
 
 **Create:**
-- `plan:internal/farmlisten#runRelay` -> `type runRelay struct`
-- `plan:internal/farmlisten#hub.lease` -> `func (h *hub) lease(ctx context.Context, request farmwire.LeaseRequest, client io.Writer) (*runRelay, farmwire.LeaseAnswer, error)`
-- `plan:internal/farmlisten#runRelay.start` -> `func (r *runRelay) start(request farmwire.RunRequest, tree func(io.Writer) error) error`
-- `plan:internal/farmlisten#runRelay.cancel` -> `func (r *runRelay) cancel()`
-- `plan:internal/farmlisten#runRelay.done` -> `func (r *runRelay) done() <-chan struct{}`
-- `plan:internal/farmlisten#TestRunRelay` -> `func TestRunRelay(t *testing.T)`
+- `internal/farmlisten#runRelay`
+- `internal/farmlisten#hub.lease`
+- `internal/farmlisten#runRelay.start`
+- `internal/farmlisten#runRelay.cancel`
+- `internal/farmlisten#runRelay.done`
+- `internal/farmlisten#TestRunRelay`
 
 **Edit:**
 - `internal/farmlisten#hub`

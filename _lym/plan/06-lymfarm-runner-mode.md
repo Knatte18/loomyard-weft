@@ -1,9 +1,9 @@
 # Card 6 — lymfarm-runner-mode
 
 **Create:**
-- `plan:internal/farmserve#RunnerOptions` -> `type RunnerOptions struct`
-- `plan:internal/farmserve#RunRunner` -> `func RunRunner(ctx context.Context, opts RunnerOptions) error`
-- `plan:internal/farmserve#runEnvKey` -> `const runEnvKey = "LYMFARM_RUN"`
+- `internal/farmserve#RunnerOptions`
+- `internal/farmserve#RunRunner`
+- `internal/farmserve#runEnvKey`
 - `internal/farmserve/runner_integration_linux_test.go`
 
 **Edit:**

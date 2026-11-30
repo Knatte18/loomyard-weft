@@ -1,7 +1,7 @@
 {
   "runGuid": "f1a806d193493969ed5c6c9d8b03e0cf",
   "planRecordsCommit": "d450d40fbe492eba7dda15b1eb13a092befc71e3",
-  "planFingerprint": "8433c7d336c9baf7cdaae73abfff1fd2754baf32666aa9ed4f79b6973cd0efee",
+  "planFingerprint": "b6450c9c3214048a99faba492f92f3dce0c3d8283906b4cdb0c39839b1486f47",
   "planFileHashes": {
     "00-overview.md": "f9c6cb1e647efb24d5db9103eaabdbc1bd5b2aca6302de029ea7632896077d2c",
     "01-farmwire-run-protocol.md": "129b7fb5417fc1478dcc936f248fb9eab1f0ec3cf91010718d9c486b577ec247",
@@ -9,9 +9,9 @@
     "03-buildvcs-stamp.md": "605a7a9e5651c16b6664435dfbfb8d74f411728dab768dda8761d7c2042bc654",
     "04-gaterun-attempt.md": "dc2acac05a8d9692b477e0b3327284df1944e0db3d99b22a82cb12530c5fe2b7",
     "05-farmserve-ram-root.md": "63a09429304288a98e5e1c085f79899e99643ee106663d2a050c8cb60a22a508",
-    "06-lymfarm-runner-mode.md": "7fb56ce3265f00f2f5fdb5c873774a05e46838253ee9117fbdcfc5c0b245a085",
+    "06-lymfarm-runner-mode.md": "f6a3db203b21e6057cffcfec81350a68106332aed1840e3348708c0aee308c07",
     "07-farmserve-runs.md": "9a543fe614853d8f22227c0a389d9cec10e182e52ea5ac7053eba6bd8026b28d",
-    "08-farmlisten-run-relay.md": "b4a5f46d5fde88db14066f04c4c078a6c7920659e883acbf9381e072e5a6fe80",
+    "08-farmlisten-run-relay.md": "99424f09b54b1c7028a9709e663909f1f151536a1123571cff3baf292a91fdcd",
     "09-farm-lease-socket.md": "2abdcf8e7d4148eb610084735d06fee68c2af5f6dc6940b19b8979e051ba7373",
     "10-gate-records-host.md": "baf56a06341f0d9b491d6d62a9a30e9158b08c588b1cba445ea3a7627ac1782e",
     "11-gatecli-farm-attempt.md": "0937cfa40be65f4928118c9c305e36a10c4e45a6092b73c522aac54a0d70e7b1",
@@ -172,7 +172,7 @@
         "08-farmlisten-run-relay"
       ],
       "profile": "dag",
-      "estimate": 196784,
+      "estimate": 196892,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -188,13 +188,13 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 34664,
+        "read_union": 34772,
         "cards": [
           {
             "card": 6,
             "card_text": 864,
             "reads": {
-              "file:internal/farmserve/doc.go": 348,
+              "file:internal/farmserve/doc.go": 456,
               "file:pattern/PATTERN-test-isolation.md": 2940,
               "package:cmd/lymfarm": 2000,
               "package:internal/farmserve": 2000,
@@ -228,7 +228,7 @@
         "07-farmserve-runs"
       ],
       "profile": "dag",
-      "estimate": 173908,
+      "estimate": 174016,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -244,13 +244,13 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 19600,
+        "read_union": 19708,
         "cards": [
           {
             "card": 7,
             "card_text": 1188,
             "reads": {
-              "file:internal/farmserve/doc.go": 348,
+              "file:internal/farmserve/doc.go": 456,
               "file:pattern/PATTERN-daemon-wakeups.md": 2064,
               "package:cmd/lym": 2000,
               "package:cmd/lymfarm": 2000,
@@ -371,7 +371,7 @@
         "12-gatecli-farm-routing"
       ],
       "profile": "dag",
-      "estimate": 160720,
+      "estimate": 160732,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -387,14 +387,14 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 28948,
+        "read_union": 28960,
         "cards": [
           {
             "card": 12,
             "card_text": 1008,
             "reads": {
               "file:internal/gatecli/doc.go": 9648,
-              "file:internal/lymdirs/doc.go": 228,
+              "file:internal/lymdirs/doc.go": 240,
               "file:pattern/PATTERN-daemon-wakeups.md": 2064,
               "package:cmd/lym": 2000,
               "package:internal/gatecli": 2000,
@@ -538,6 +538,40 @@
       "cardShas": [
         "3156742d6faf92cdf26bbe9425f852efcb68e207"
       ]
+    },
+    "6": {
+      "slug": "lymfarm-runner-mode",
+      "cards": [
+        "06-lymfarm-runner-mode",
+        "08-farmlisten-run-relay"
+      ],
+      "cardHashes": {
+        "06-lymfarm-runner-mode": "f6a3db203b21e6057cffcfec81350a68106332aed1840e3348708c0aee308c07",
+        "08-farmlisten-run-relay": "99424f09b54b1c7028a9709e663909f1f151536a1123571cff3baf292a91fdcd"
+      },
+      "startSha": "3156742d6faf92cdf26bbe9425f852efcb68e207",
+      "kind": "strand",
+      "spawnedAt": "2026-11-30T19:12:50Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-lymfarm-runner-mode",
+        "status": "done",
+        "head_sha": "9918133194427eea005e5ea7beb2e3f58050449e",
+        "deviations": [
+          "cmd/lymfarm/cloexec_unix.go",
+          "cmd/lymfarm/main.go",
+          "internal/farmlisten/accept.go",
+          "internal/farmlisten/relay.go",
+          "internal/farmlisten/relay_test.go",
+          "internal/farmlisten/run.go",
+          "internal/farmlisten/state.go",
+          "internal/farmserve/runner.go"
+        ]
+      },
+      "cardShas": [
+        "9918133194427eea005e5ea7beb2e3f58050449e"
+      ]
     }
   },
   "attempts": [
@@ -570,12 +604,23 @@
       "strandName": "ly:farm-tier-run:weaver",
       "outcome": "done",
       "beganAt": "2026-11-30T19:09:01Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/weaver/reports/06-lymfarm-runner-mode-a1.yaml",
+      "strandGuid": "6b769e95877321009b332e2415c768cf",
+      "strandName": "ly:farm-tier-run:weaver",
+      "outcome": "done",
+      "beganAt": "2026-11-30T19:12:50Z"
     }
   ],
   "batchEnds": {
     "1": "c17a0bb512cdec9a502258e953be9b1e683fb7a9",
     "2": "ee4fee94e5b9b73f8d98fcc685e80835c3d9ccb7",
-    "5": "3156742d6faf92cdf26bbe9425f852efcb68e207"
+    "5": "3156742d6faf92cdf26bbe9425f852efcb68e207",
+    "6": "9918133194427eea005e5ea7beb2e3f58050449e"
   },
-  "lastEnd": "3156742d6faf92cdf26bbe9425f852efcb68e207"
+  "lastEnd": "9918133194427eea005e5ea7beb2e3f58050449e"
 }

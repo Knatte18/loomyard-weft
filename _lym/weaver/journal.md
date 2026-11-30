@@ -50,3 +50,32 @@ Reads:
 - `internal/farmserve/ramroot_linux.go`: mountTmpfs and ramRoot.freeMB
 - `internal/lymdirs/dirs.go` lines 150-235: the Farm directory, file and size constants
 - `internal/testkit/lymbin/farm_linux.go`: StartFarm and its namespace and ambient capability setup
+
+## Batch 06-lymfarm-runner-mode, attempt 1
+
+Open gap: farmlisten.State now has Refused and Queue, but `lym gate status` (gatecli farmStatus) shows neither,
+and card 8 says Refused is shown there with its way forward (stop the farm server on that machine, or end the held one).
+farm.go was not a card 8 target; a later card or the parent must cover it.
+Runner contract for the server: exec `<own binary> run <runDir>` with LYMFARM_RUN set, fd 3 as the result pipe
+(ExtraFiles), one JSON RunRequest on stdin, and stdin held open until the result is read; closed stdin means no result, exit 0.
+The runner's PATH needs go and git, and the tree must already be a git repository.
+It leaves RunResult.UnpackSeconds and LowFreeSpace unset for the server to fill.
+Frame contract the listener assumes: every run frame it sends (lease request, start, data, end, cancel)
+carries the run id in the frame header; the farm must set LeaseAnswer.RunID in the body (that is what is matched)
+and the header run id on data and end frames; the farm's FrameRunEnd body is the JSON RunResult.
+Listener use: h.lease(ctx, request, client) sets request.RunID itself; client gets raw output bytes;
+read relay.result only after <-relay.done() (nil means no verdict).
+When the gate client's socket closes, call relay.cancel() and close the socket, which frees a drain blocked in Write.
+Outside the card targets: cmd/lymfarm/cloexec_{unix,windows}.go (keeps the Windows build) and the hub literal in farmlisten/run.go.
+The card gate may run a cold fixer for comment lint, which edits files without committing.
+gitkit.MustRun takes a program name first; use gitkit.Git for a git command.
+
+Reads:
+- `internal/farmserve/runner.go`: RunnerOptions, RunRunner, runEnvKey, the command and prebuild env, and the RunResult conversion
+- `internal/farmserve/runner_integration_linux_test.go` lines 35-175: helpers that lay out a run directory, start `lymfarm run` with fd 3 and read its result
+- `internal/farmlisten/relay.go`: runRelay, hub.lease, start, cancel, done, the buffering receiver and drain
+- `internal/farmlisten/accept.go`: hub and heldFarm, serve, control (queue report, lease answer), hold, drop, writeRecord
+- `internal/farmlisten/relay_test.go` lines 20-150: the scripted farm end over net.Pipe and the lease helpers
+- `internal/farmlisten/state.go` lines 38-70: State with Farms, Queue, Refused and RefusedFarm
+- `internal/gatecli/farm.go` lines 197-226: farmStatus, the farm object of `lym gate status`
+- `internal/farmserve/ramroot.go` lines 60-95: newRun and runDir.remove, which lay out and delete a run directory
