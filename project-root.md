@@ -10,21 +10,16 @@ Autonomy _on_ (hub-wide) · PR setting _off_ (hub-wide) · Window **next** · Ma
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (5)
+## Running (6)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **README Queue cell holds only a start number; waiting and adopt-held tasks get none** | [`readme-queue-number-only`](design-readme-queue-number-only.md) | darn · light | Darn-Write | neve | 16h<br> | board |
-| T4 | **Run checklist says waiting on nothing while the run waits on a gate or an agent** | [`checklist-waiting-on-nothing`](design-checklist-waiting-on-nothing.md) | darn · light | Darn-Write | neve | 23m<br>21m | loom |
+| T4 | **Run checklist says waiting on nothing while the run waits on a gate or an agent** | [`checklist-waiting-on-nothing`](design-checklist-waiting-on-nothing.md) | darn · light | Darn-Write | neve | 23m<br>22m | loom |
 | T8 | **Bench the Weaver tuning: start context, re-read tokens and test time per batch** | [`weaver-tuning-bench`](design-weaver-tuning-bench.md) | darn · docs | Darn-Write | neve | 18h<br>17h | weaver |
+| T11 | **KDE desktops: beams keep their desktop across restarts, runs land on the run desktop, and it retiles itself** | [`kde-desktop-placement`](design-kde-desktop-placement.md) | darn · solid | starting · Worktree-Create | neve | 9m<br>8m | desktop, termwindow |
 | T30 | **Gate tier runs get a low CPUWeight so the desktop wins the CPU across cgroups** | [`gate-runs-low-cpuweight-scope`](design-gate-runs-low-cpuweight-scope.md) | darn · solid | Code-Burler-Fix | neve | 18h<br>17h | gate, process, reed |
 | T32 | **lym config beam refuses autonomy=unattended: a loader decodes it as bool** | [`config-beam-refuses-unattended`](design-config-beam-refuses-unattended.md) | darn · light | landing · Finalize | neve | 17h<br>17h | config, dobby |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **KDE desktops: beams keep their desktop across restarts, runs land on the run desktop, and it retiles itself** | [`kde-desktop-placement`](design-kde-desktop-placement.md) | darn · solid |  | 1 | 9m<br>8m | desktop, termwindow |
 
 ## Layer A (1)
 
