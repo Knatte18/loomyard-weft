@@ -1,6 +1,6 @@
 # Make a dobby tick judge only the runs that changed
 
-`dobby-tick-judges-all-runs` · Note · enhancement, dobby
+`dobby-tick-judges-all-runs` · Task · enhancement, dobby
 
 Depends on: [`plan-ahead-start`](design-plan-ahead-start.md), [`teardown-logs-kept-pair-removed`](design-teardown-logs-kept-pair-removed.md)
 
