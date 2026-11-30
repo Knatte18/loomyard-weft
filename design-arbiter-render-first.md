@@ -1,6 +1,6 @@
 # Arbiter and tackler calls render their prompt before recording the attempt, and a newer stencil board copy hands the run over
 
-`arbiter-render-first` · Task · bug, arbiter, shed · starting · Worktree-Create
+`arbiter-render-first` · Task · bug, arbiter, shed · starting · Seed-Child
 
 Decision record: [Sketch](decision-arbiter-render-first.md)
 
