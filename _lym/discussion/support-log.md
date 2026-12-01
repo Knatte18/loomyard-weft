@@ -80,7 +80,19 @@ Six forks returned reports; none was missing. Findings, merged across lenses:
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+The review returned BLOCKING with seventeen findings; every one but the `decision` finding F16 was fixed in the decision record.
+
+- F1: the added entry "Accounts are registered per hub" is folded in. D4 makes the listed numbers the hub's registered accounts; D1, D5, D10 refuse an unregistered number; D7 and D4's transcript search cover listed numbers only.
+- F2: D4's refusal names only the retired keys the file holds, since `Unset` refuses a missing key.
+- F3, F4: D9's wait caps itself at seven days after the limit and covers the skill-load turn too.
+- F5, F11: D1, D9 and D10 state the strand-name check's bound and who drives a fixed row's change.
+- F6: a beam absent on this machine stops `beam.account`'s resolution.
+- F7, F12: D5 names the teardown as the row's drop, a new worktree's fresh row, and the older build's refusal of the new machine shape.
+- F8: D8's earliest-block-end rule covers every pick but the switch.
+- F9, F10, F13, F14, F15, F17: criteria, D11's `--text`, D4's old `CLAUDE_CONFIG_DIR` search, D7's old `account.json` names, D10's route and D5's darwin pin.
+- F16 (`decision`): Q11 stays open for the parent.
 
 ## Question ledger
 

@@ -37,9 +37,14 @@ The beam verb that sets a project's beam flag refuses a project holding `account
 naming the way forward: clear them with `lym board upsert`, make the beam, then set them in the beam's `beam.yaml`.
 A value is `default`, `auto` or a positive integer in decimal, given as text or a JSON number and stored as text;
 anything else is refused, naming the three forms.
+When the writing machine is the entry's owner machine, `lym board upsert` and `lym board promote --account` refuse a number the hub's `claude.accounts` does not list there,
+naming the way forward: name a registered number, `default` or `auto`, or register the number with `lym config claude --layer machine`.
+A write from another machine leaves the check to D5 at worktree creation on the owner machine, since the owner's list is the one a run resolves against.
 `lym board upsert` takes `account` like `profile`, and `lym board promote` takes `--account`;
 both pass the caller check of `run_settings` and `profile`, `refuseRunSettingsCaller`:
 the operator, the hub orch, or a beam's orch inside its own beam.
+That check reads `LYM_STRAND_NAME` and stops a mistaken write from a run's agent;
+an agent that unsets the variable can still change the value, though never past D5's registration check, which stops an unregistered number before it runs.
 It is no scope change under the run lock, and it joins the replay merge's field table beside `profile`.
 A change on an entry whose run is at or past Worktree-Create returns a notice that the worktree keeps its account
 and that `lym claude account set` in the pair moves it (D10).
@@ -59,6 +64,10 @@ A place is read as follows:
 - A task with a worktree on this machine reads that worktree's own files first, as today through `configengine.TopLevelValue`, for every per-task key but `beam.account`.
 - A task, note or plain project then reads its entry's own values: `run_settings` `beam.<key>` for a per-task beam key, the `account` field for `beam.account`.
 - A beam, open or done, reads its worktree's own files when the worktree is on this machine, and is passed over otherwise; its entry's values are never read.
+  For `beam.account` alone, a beam whose worktree is not on this machine stops the resolution with an error naming the beam,
+  whose way forward is to set `account` on the task's own entry or to make the beam's worktree on this machine.
+  The stop applies where a value is applied, at worktree creation and at a launch;
+  a read-only engine build (D7) and D11's `--text` show the value as unresolved, naming the beam, and go on.
 - P0 reads the prime's worktree files.
 - The template decides when no place sets the key.
 
@@ -94,13 +103,15 @@ Account `<n>` is the login in `~/.claude-account<n>`, account `1` included, deri
 `default` is the login in `~/.claude` run with no `CLAUDE_CONFIG_DIR`.
 `claude.accounts` becomes a map from account number to its `windows`, the per-window used percentage at or above which `auto` passes the account over;
 it stays a machine-layer key.
-The numbers it lists are the pool `auto` picks from.
-A fixed number needs no listing.
+The numbers it lists are the hub's registered accounts, since the machine layer is already per hub (`configengine.MachineFile` under the hub's board):
+a fixed number must be listed, and `auto` picks among all of them.
 `account_pins`, the account names, `config_dir` and the weights are retired; the pick's counters go with the weights.
 A machine file still holding the old list shape or `account_pins` is refused by the claude engine's own load check,
-whose message names `lym config claude --layer machine --unset accounts account_pins` and then the new shape.
+whose message names `lym config claude --layer machine --unset` with only the keys of these two the refused file holds, an old-shape `accounts` and `account_pins`, which the check has already read, and then the new shape.
 That way forward runs on a refused file: `configengine.Unset` rewrites the file with no load or validation (`internal/configengine/set.go`).
-The Claude config directories lym searches for a transcript are `~/.claude` and every `~/.claude-account<n>` present on disk.
+`Unset` refuses a key the file lacks and then writes nothing (`internal/yamlengine/layers.go` `RemoveKeys`, `internal/configengine/set.go` `Unset` doc), so the message never names a key the file does not hold.
+The Claude config directories lym searches for a transcript are `~/.claude`, the listed numbers' directories, and the directory of the account a worktree's row names, so a row whose number was later dropped from the list still finds its transcript.
+A session launched before this change under an `env.vars` `CLAUDE_CONFIG_DIR` is also searched in the directory its `account.json` records as `config_dir` (`internal/shuttleengine/claudeengine/accountenv.go`, `internal/shuttleengine/claudeengine/transcriptread.go`).
 
 Rationale: the operator ruled numbers per machine and no fixed weights;
 the machine layer is never reconciled, so the operator's rewrite is the only migration the layer rules allow.
@@ -111,13 +122,20 @@ Decision:
 Where batten and adopt make a task worktree, they resolve `beam.account` for the task through D2's lookup and write the worktree's row in the hub's account file.
 The rows live under a new key of that file, `rows` (new), each holding the resolved value, `default`, `<n>` or `auto`, and the account the worktree runs under:
 the same for a fixed value, and for `auto` the account D8 picks.
-The old `worktrees` map is left as it is and no longer read, so an older build still reads its own entries.
+The old `worktrees` map is left as it is and no longer read, so an older build's account file still decodes;
+an older build refuses the new `claude.accounts` shape in the machine file, as D4's refusal of the old shape does the other way (`internal/configengine/layers.go`, `ValidateMachine`).
 A rebuild of an existing pair keeps its row.
+The pair's teardown, the path that removes a task worktree, drops its row, since the prune of absent worktrees leaves with the old pick (`internal/shuttleengine/claudeengine/accountkeeper.go`, the prune in `PickAccount`).
+Worktree creation for a new worktree, as against a rebuild of an existing pair, writes a fresh row from the entry's current value over any row its slug still holds.
 `battencli.PickWorktreeAccount` (removed) is replaced by this step, and it runs whatever the number of listed accounts.
 A worktree with no row resolves the same way at its next Claude launch and writes the row, so worktrees made before this change move onto it.
-A number whose directory is missing, or holds no login, stops the resolution with an error naming the directory;
+A number the hub's `claude.accounts` does not list stops the resolution with an error naming the ways forward:
+move off the number, for a task worktree with D10's `set` and for the prime or a beam with `beam.account` in its `beam.yaml`, or register it with `lym config claude --layer machine`.
+A number whose directory is missing, or holds no login, stops it with an error naming the directory;
 at worktree creation that stops the run's Worktree-Create row, and at a launch it refuses the launch.
-On darwin the login check is the directory's existence, since the login lives in the keychain.
+D6's launch resolution runs the same checks.
+On darwin the login check is the directory's existence, since the login lives in the keychain:
+today's `loggedIn` counts every darwin account for that reason, pinned by `internal/shuttleengine/claudeengine/accountpick_test.go`.
 No path falls back to `default` or to another number.
 
 Rationale: `auto` must choose when the run spawns, and a fixed value must hold for the worktree's life;
@@ -128,6 +146,7 @@ a row written once gives both, and the later-launch fill covers worktrees alread
 Decision:
 Each launch of a Claude session in the prime or a beam worktree resolves `beam.account` for that worktree's own project through D2's lookup:
 P0 for the prime, the beam's chain for a beam.
+The resolution runs D5's registration and login checks, so a number the hub does not list, or one with no login, refuses the launch with D5's ways forward.
 A fixed value rewrites the worktree's row when it differs.
 An `auto` value keeps the row's current account while that row already says `auto`, and picks per D8 otherwise.
 This replaces the beams pin.
@@ -146,7 +165,9 @@ A launch on `default` removes `CLAUDE_CONFIG_DIR`, as the default account's laun
 an `env.vars` `CLAUDE_CONFIG_DIR` no longer reaches a Claude launch.
 A launch on `<n>` exports `CLAUDE_CONFIG_DIR=~/.claude-account<n>`, expanded.
 Every launch records its account in the run's `account.json` as today, by value: `default` or the number.
-lym's status line runs on every account, and `lym claude statusline` records a reading for `default` or any positive number, listed or not.
+A recorded account that is neither `default` nor a positive number, such as a name an `account.json` written before this change holds, reads as no recorded account, so D9 records no block;
+a fixed row waits, and an `auto` row's switch takes the row's account as the launched account and excludes it.
+lym's status line runs on every account, and `lym claude statusline` records a reading for `default` and the listed numbers only.
 
 Rationale: `hubgeom` already imports `claudeengine`, so the engine cannot import the lookup without a cycle;
 handing the value through the worktree keeps the provider seam.
@@ -162,7 +183,8 @@ its use is its highest used percentage over its unexpired readings.
 So an account whose five-hour window runs high has little quota left even with its seven-day window near empty,
 and an account whose plan has no five-hour window is judged on the windows it has.
 The pick takes the lowest use; an account with no reading counts as 0, and a tie goes to the lower number.
-At worktree creation, with every candidate passed over, the pick takes the one whose latest block ends first.
+Every pick but D9's switch, at worktree creation, at a launch and at D10's `set auto`, takes the candidate whose latest block ends first when every candidate is passed over;
+only D9's switch, which excludes the launched account, leaves the worktree waiting.
 With no candidate at all, resolution stops as D5 says, naming `claude.accounts`.
 
 Rationale: the operator ruled most quota left, unread as unused, no weights, and every window weighed (creel #4302).
@@ -177,10 +199,16 @@ A worktree whose row is fixed, or missing, or `auto` with no candidate left, doe
 In a run, the wait holds the usage-limited turn end without counting or re-sending it as an API error until the limit's reset,
 or `usageLimitFallback` after it when the limit states none,
 and then re-sends the turn once; another limit starts another wait.
+The start path waits too: a usage-limited skill-load turn whose switch answers false is held without counting until the same capped reset,
+and then the load turn is sent again (`internal/shuttleengine/accountrelaunch.go`, `switchAtLoadLimit`; `internal/shuttleengine/loadturn.go`).
 The run's deadline does not end it during the wait.
-Bound: the wait lasts until the reset the limit states, which a status-line reading caps at the window's length, seven days at most, and a stop or pause of the run still ends it.
+Bound: the wait ends at the limit's stated reset or `usageLimitFallback` after the limit, whichever applies,
+but never later than the longest window's length, seven days, after the limit was read;
+a stop or pause of the run still ends it.
+The wait applies that cap itself, since the stated reset is parsed with no cap and a dated clause may resolve into the next year (`internal/shuttleengine/claudeengine/usagelimit.go`, `usageLimitResetsAt`).
 The orch watcher keeps its own usage-limit wait.
-A fixed row changes only through two operator-driven paths: D6's resolution of a changed project value and D10's `set`.
+A fixed row changes only through two deliberate setting changes:
+D6's resolution of a changed project value, which the operator, the hub orch or a beam's orch within its beam makes, and D10's `set`.
 Limit handling, retry and fallback never change it.
 
 Rationale: the operator ruled a fixed account a hard rule that waits for its reset, since a project's data may be bound to one account;
@@ -190,10 +218,14 @@ today a run whose limit gets no switch re-sends the turn as an API error after a
 ### D10 — `lym claude account set` and `show`
 
 Decision:
-`lym claude account set <value>` takes `default`, `auto` or a number, checks a number's directory as D5 does,
+`lym claude account set <value>` takes `default`, `auto` or a number, checks a number as D5 does,
+refusing one the hub's `claude.accounts` does not list with the same way forward,
 and writes the task worktree's row: the value, and for `auto` D8's pick.
 It refuses in the prime and in a beam worktree, naming the project's value, `beam.account` in that worktree's `beam.yaml`, since D6 rewrites those rows at each launch.
-It refuses a session whose strand name carries a slug, naming the operator or the hub orch as the way forward, so no run's agent moves a worktree off its account.
+It refuses a session whose strand name carries a slug, naming the way forward:
+the operator or the hub orch runs `lym claude account set <value>` in the task's worktree, for example with `env -C <worktree>`.
+The refusal reads `LYM_STRAND_NAME` and stops a mistaken call from a run's agent;
+an agent that unsets the variable can still move its task worktree, and only among the hub's registered numbers, since `set` refuses an unregistered one.
 A running session keeps its account until its next launch, which copies its transcript into the new account's directory as a switch does today.
 `lym claude account show` prints the worktree's row, the place that set its value, and per listed number its windows, block and readings.
 
@@ -205,7 +237,7 @@ Decision:
 The board's README gains an `account` column holding each task's, note's and plain project's own value,
 the root row's prime value and each beam's own value under `hubgeom.BeamModes`'s rule, a beam whose worktree is not on the rendering machine showing none.
 `lym board list --text` shows the value D2's lookup resolves for each entry, marked as inherited when it comes from a place above,
-and adds, for a task whose worktree on this machine has an `auto` row, the account it runs under.
+and adds, for a task whose worktree on this machine has a row, the account the row runs under whenever it differs from the resolved value or the row says `auto`.
 
 Rationale: the operator asked to see which account a run uses; the committed README holds only values that do not depend on the rendering machine beyond today's beam rule.
 
@@ -246,13 +278,20 @@ Decision: Every Claude session lym launches gets the account status line, whatev
 
 Rationale: Operator: the line must always show. Today lym adds it only for a session on a registered account, so a hub with no claude.accounts shows nothing.
 
+### Added after Discussion (parent, 2026-12-01): Old account keys read as absent with a warning
+
+Decision: After this lands, a machine file that still holds the retired claude keys (the old accounts list with names and weights, account_pins) does not refuse a Claude launch: the claude engine reads those keys as absent, launches as if no account were set beyond what the new keys give, and logs a warning naming the exact lym config claude --layer machine --unset command for the retired keys that file holds. Settles F16.
+
+Rationale: A refused launch on every machine until the operator rewrites each machine file would stop the orchs and every run right after a deploy, on Neve and on other machines alike; a warning keeps lym running and still names the way forward.
+
 ## Constraints
 
 - `PATTERN-config-layers`: per-task settings are read only through `dobbyengine`'s one lookup; D2 changes the chain it walks, and its `## PATTERN changes` bullet records that.
   The rule "No board field carries a per-task beam setting" is replaced by D1 and D2.
 - `PATTERN-config-layers`: the machine layer is never reconciled, so D4's old shape is refused with a way forward, never rewritten by lym.
 - `PATTERN-tolerant-records`: the entry record and the account file keep unknown keys; D5's rows take a new key rather than changing the type of `worktrees`.
-- `PATTERN-refusal-way-forward`: every refusal D1, D2, D4, D5 and D10 add names its way forward, and a test reaches it.
+- `PATTERN-refusal-way-forward`: every refusal D1, D2, D4, D5 and D10 add names its way forward, and a test reaches it;
+  that includes the refusal of a number the hub has not registered, in D1's `upsert` and `promote --account`, D5's resolution and D10's `set`, each naming `lym config claude --layer machine`.
 - `PATTERN-owner-machine`: a run and its worktree live on the entry's owner machine, so the numbers a run resolves are that machine's.
 - `PATTERN-shuttle-provider-seam`: Claude specifics, the directories, `CLAUDE_CONFIG_DIR` and the status line, stay under `internal/shuttleengine/claudeengine`; D9's wait in a run lives in `shuttleengine`'s run loop behind the engine's switch answer.
 
@@ -271,23 +310,27 @@ Rationale: Operator: the line must always show. Today lym adds it only for a ses
 
 ## Acceptance criteria
 
-- D1: a `tier0` `boardcli` test pins that `upsert` and `promote --account` store `default`, `auto` and `2`, refuse `0`, `-1`, `two` and a value on a beam project with their ways forward, refuse `beam.account` in `run_settings`, and refuse a change from a task's non-orch session through either verb.
+- D1: a `tier0` `boardcli` test pins that `upsert` and `promote --account` store `default`, `auto` and `2`, refuse `0`, `-1`, `two` and a value on a beam project with their ways forward, refuse `3` from the owner machine of a hub listing only `1` and `2` naming its ways forward and accept it from another machine, refuse `beam.account` in `run_settings` and in a run profile's settings naming the `account` field, and refuse a change from a task's non-orch session through either verb.
 - D1: a `tier0` test pins that a change of `account` on an entry at Worktree-Create returns the notice naming `lym claude account set`, that a note's value survives promotion, and that setting the beam flag on a project holding `account` is refused.
 - D1: a `tier0` `boardengine` test pins that the replay merge keeps `account` across a concurrent write.
-- D2: a `tier1` `hubgeom` test pins the chain for a task under a plain project under a beam under P0, a beam absent on this machine, a done beam, a slug the board lacks, and a project loop.
-- D2: a `tier0` `dobbyengine` test pins that a plain project's `run_settings` `beam.autonomy` reaches its member task, that a nearer place wins, that a task's worktree file wins over its entry for `beam.autonomy`, and that `beam.plan_ahead` on an entry is read with no worktree.
+- D2: a `tier1` `hubgeom` test pins the chain for a task under a plain project under a beam under P0, a done beam, a slug the board lacks, and a project loop, and for a beam absent on this machine the pass-over for `beam.autonomy` and the refusal naming the beam for `beam.account`.
+- D2: a `tier0` `dobbyengine` test pins that a plain project's `run_settings` `beam.autonomy` reaches its member task, that a nearer place wins, that a task's worktree file wins over its entry for `beam.autonomy`, that `beam.plan_ahead` on an entry is read with no worktree, and that a task moved to another plain project reads that project's value.
 - D2: a `tier0` `boardcli` test pins that a plain project's `run_settings` takes a per-task beam key and refuses any other key.
 - D3: a `tier0` test pins that `beam.account` takes `default`, `auto`, `3` and `"3"`, refuses `0` and `x`, that the hub's default `beam.yaml` refuses it, and that a task's local `beam.yaml` setting it does not change the task's resolved value.
-- D4: a `tier0` `claudeengine` test pins that the old list shape and `account_pins` in the machine layer are refused naming `lym config claude --layer machine --unset`, and that the transcript search covers `~/.claude` and an unlisted `~/.claude-account3`.
-- D5: a `tier1` `battencli` test pins that a task worktree under P0 set to `1` gets a row with value `1` and account `1`, and that a missing `~/.claude-account1` stops the creation naming that directory.
+- D4: a `tier0` `claudeengine` test pins that the old list shape and `account_pins` in the machine layer are refused naming `lym config claude --layer machine --unset`, that a file holding the old `accounts` list without `account_pins` is refused naming `--unset accounts` alone and that running it clears the refusal, and that the transcript search covers `~/.claude` and a listed `~/.claude-account2`.
+- D5: a `tier1` `battencli` test pins that a task worktree under P0 set to `1` gets a row with value `1` and account `1`, that a missing `~/.claude-account1` stops the creation naming that directory, that an entry naming a number the hub does not list stops the creation naming `lym config claude --layer machine`, that a rebuild keeps its row, and that a new worktree under a slug whose old row survives writes its row from the entry's current value.
 - D5: a `tier0` `claudeengine` test pins that a launch in a worktree with no row, beside an old `worktrees` entry, resolves its value and writes the row, and that a transcript read with no row writes nothing.
-- D6: a `tier0` `claudeengine` test pins that a prime launch rewrites a fixed row to the project's new value and keeps an `auto` row's account.
-- D7: a `tier0` test pins that a `default` launch line unsets `CLAUDE_CONFIG_DIR` even with `env.vars` setting it, that `2` exports the expanded `~/.claude-account2`, and that `lym claude statusline` records readings for `default` and an unlisted `3`.
-- D8: a `tier0` `claudeengine` test pins the pick: account 2 at five-hour 85% and seven-day 5% loses to account 1 with no five-hour window and seven-day 40%; an unread account counts as unused; a tie goes to the lower number; a blocked or over-threshold account is passed over; with all passed over the earliest block end is taken.
+- D6: a `tier0` `claudeengine` test pins that a prime launch rewrites a fixed row to the project's new value, keeps an `auto` row's account, and is refused for a number the hub does not list, naming `beam.account` and `lym config claude --layer machine`.
+- D7: a `tier0` test pins that a `default` launch line unsets `CLAUDE_CONFIG_DIR` even with `env.vars` setting it, that `2` exports the expanded `~/.claude-account2`, and that `lym claude statusline` records readings for `default` and a listed `2`.
+- D8: a `tier0` `claudeengine` test pins the pick: account 2 at five-hour 85% and seven-day 5% loses to account 1 with no five-hour window and seven-day 40%; an unread account counts as unused; a tie goes to the lower number; a blocked or over-threshold account is passed over; with all passed over the earliest block end is taken, at worktree creation and at a launch pick alike.
 - D9: a `tier0` `claudeengine` test pins that `SwitchAccount` on a fixed row records the block, writes no row and reports false, and on an `auto` row moves to the best other number and reports true.
-- D9: a `tier0` `shuttleengine` test with a fake clock pins that a run on a fixed account at a usage limit neither counts nor re-sends the turn before the reset, re-sends it once after the reset, and does not end as `OutcomeAPIError`.
-- D10: a `tier0` `claudeengine` test pins that `set` writes a task worktree's row, refuses in the prime and in a beam worktree naming `beam.account`, refuses a session whose strand name carries a slug, and refuses a number with no login naming its directory.
-- D11: a `tier0` `boardengine` render test pins the README column's own values and root value, and that `--text` marks an inherited value and shows an `auto` row's account.
+- D9: a `tier0` `shuttleengine` test with a fake clock pins that a run on a fixed account at a usage limit neither counts nor re-sends the turn before the reset, re-sends it once after the reset, and does not end as `OutcomeAPIError`;
+  that a limit whose stated reset is a year out re-sends the turn seven days after the limit;
+  that a fixed-account run whose load turn ends on a usage limit is neither counted nor failed before the reset, and is sent again after it;
+  that a run whose deadline passes during the wait does not end;
+  and that a stop during the wait ends the run.
+- D10: a `tier0` `claudeengine` test pins that `set` writes a task worktree's row, refuses in the prime and in a beam worktree naming `beam.account`, refuses a session whose strand name carries a slug naming the `env -C <worktree>` route, refuses a number with no login naming its directory, refuses `set 3` on a hub listing only `1` and `2` naming `lym config claude --layer machine`, and that the next launch after `set` copies the transcript into the new account's directory.
+- D11: a `tier0` `boardengine` render test pins the README column's own values and root value, and that `--text` marks an inherited value, shows an `auto` row's account, and shows the row's account for a fixed entry changed after its row was written.
 - D13: a `tier0` `claudeengine` test pins the status bar line: `account2: [5h: 1%] [7d: 0%]`, `default: [5h: 3%]` with one window, and `account1` with none.
 - Review: D12: `docs/reference/claude-accounts.md` describes numbered directories, the three values, inheritance up the project chain, the `auto` pick, the fixed-account wait and the limit rule, and mentions neither weights nor pins.
 - Review: D12: the glossary carries D12's `account` line, and the README's board fields name `account`.
@@ -301,4 +344,5 @@ Rationale: Operator: the line must always show. Today lym adds it only for a ses
 
 - `hubgeom.BeamModes` already renders the root's and each beam's values with `LookupWithSource`; D11's column can extend it.
 - The dobby tick already holds the board's entries; D2's chain builder can take them instead of reading `board.json` again.
-- D9's run wait sits where `switchAccountAtLimit` in `internal/shuttleengine/accountrelaunch.go` hands a false switch to `retryAPIError`.
+- D9's run wait sits at both sites in `internal/shuttleengine/accountrelaunch.go` that take a false switch:
+  `switchAccountAtLimit`, which hands it to `retryAPIError`, and `switchAtLoadLimit`, which leaves it to the load hold.
