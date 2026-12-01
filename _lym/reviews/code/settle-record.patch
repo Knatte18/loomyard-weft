@@ -1,0 +1,2043 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 8fd8e255b..bdacde3a7 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -886,6 +886,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Dobby starts the beam's released tasks from an empty status, drives their batten runs in short passes, sends its beam's orch, or while that orch is not started or is stopped the nearest live orch above, its own notices, the `[dobby notice]` lines of a running child (a dead driver, an API-error stall, a usage limit, idle agents) and the `[run watch]` lines of every run it drives, one per stop or, under `beam.run_watch: rows`, one per change, a landing excepted, and a `[dobby notice]` for a gate slot a driven run holds past its bound, spawns the board-tidy agent every few landings, and, while a beam's pull request is recorded, spawns a describer agent after each member landing to rewrite the beam's change description.
+   It logs to its `dobby.log` the changes it sees, such as a task start, a run changing state and a failing pass episode, plus a heartbeat line every ten minutes.
+   A front task, filed through `internal/fronttask`, is the one open task of its worktree that dobby starts first, past `beam.max_runs`, while no other task of that worktree starts.
++  A front task that would start ahead of its dependencies still waits while the plan-ahead runs number `beam.max_runs`.
+   Its `on_land` action runs once it lands or its entry is removed by hand with `lym board remove`, from a closed action table and on the subject's owner machine only.
+   The verbs call each owning module's function in-process, and `internal/dobbyengine` holds the daemon.
+   ✅ Implemented. See the `internal/beamcli` package documentation.
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index b524b077c..8ec4d2843 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -64,10 +64,13 @@
+ // The pass cell is a pass in flight while the driver lock is held, else the minutes since the last pass exited.
+ // The line then adds a full pass owed, an owner elsewhere and a failing count, from the dobby's state record.
+ // It also has one line per released task it has not started.
+-// That line reads `ready to start`, with the last refused start's text when one is recorded;
+-// or it reads `waits on`, followed by each of these:
+-// open dependencies; another machine's ownership; a pause; a start batten refuses, with its text;
+-// a refused start, with its text and the minutes to its retry; `beam.max_runs`;
++// That line reads `ready to start`, or it reads `waits on` with each reason that holds the task.
++// A ready line names the dependencies the task starts ahead of.
++// It also gives the last refused start's text when one is recorded.
++// The reasons are these:
++// open dependencies it may not start ahead of; another machine's ownership; a pause;
++// a start batten refuses, with its text; a refused start, with its text and the minutes to its retry;
++// `beam.max_runs`; runs ahead of their dependencies at `beam.max_runs`;
+ // and `beam.hub_max_runs`, reached or unread.
+ // A run that asks for a landing notice ends its line with `beam.land_notice`.
+ // A dobby view that does not read shows `dobby <label>: unreadable`.
+diff --git a/internal/battencli/dobbyreading_test.go b/internal/battencli/dobbyreading_test.go
+index 70c361848..f7ac2c83b 100644
+--- a/internal/battencli/dobbyreading_test.go
++++ b/internal/battencli/dobbyreading_test.go
+@@ -287,6 +287,63 @@ func TestDobbyTasks_ReadsTheStartRefusalOfAFinishedRunRecord(t *testing.T) {
+ 	}
+ }
+ 
++// A released task b depending on one unlanded task a starts ahead of it only as the plan-ahead rule allows.
++// Whatever the judgment, Pending still lists a.
++func TestDobbyTasks_PlanAhead(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const atWebster = `"kind":"task","recipe":"jacquard","status":"running · Webster"`
++	tests := []struct {
++		name string
++		// task holds the fields of the released task b past its slug and depends_on.
++		task string
++		// dep holds the fields of its dependency a past its slug.
++		dep  string
++		want bool
++	}{
++		{name: "AJacquardTaskStartsAheadOfAJacquardDependencyAtWebster", task: `"recipe":"jacquard"`, dep: atWebster, want: true},
++		{name: "ADiscussedTapestryTaskStartsAheadOfATapestryDependencyAtWebster", task: `"recipe":"tapestry","discussed":true`, dep: `"kind":"task","recipe":"tapestry","status":"running · Webster"`, want: true},
++		{name: "ADependencyParkedAtDependencyAwaitWithNoMarkCountsAsPlanned", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"running · Dependency-Await"`, want: true},
++		{name: "ADarnDependencyHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"darn","status":"running · Darn-Write"`},
++		{name: "AProjectDependencyHolds", task: `"recipe":"jacquard"`, dep: `"kind":"project","status":"running · Webster"`},
++		{name: "ANoteDependencyHolds", task: `"recipe":"jacquard"`, dep: `"kind":"note","status":"running · Webster"`},
++		{name: "ADependencyAtPlanWriteHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"running · Plan-Write"`},
++		{name: "ADependencyAtPlanBouncerHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"running · Plan-Bouncer"`},
++		{name: "ADependencyAtPlanBurlerReviewHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"running · Plan-Burler-Review"`},
++		{name: "ADependencyAtPlanBurlerFixHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"blocked · Plan-Burler-Fix"`},
++		{name: "ADependencyWithNoRunStatusHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"draft"`},
++		{name: "ADependencyCarryingAPlanAheadMarkHolds", task: `"recipe":"jacquard"`, dep: atWebster + `,"ahead_of":["z"]`},
++		{name: "PlanAheadOffInTheTasksRunSettingsHolds", task: `"recipe":"jacquard","run_settings":{"beam":{"plan_ahead":false}}`, dep: atWebster},
++		{name: "AnUndiscussedTapestryTaskIsHeld", task: `"recipe":"tapestry"`, dep: atWebster},
++		{name: "ADarnTaskIsHeld", task: `"recipe":"darn"`, dep: atWebster},
++		// No such recipe is embedded, so reading the dependency's rows fails.
++		{name: "AJudgmentThatDoesNotReadHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"nosuch","status":"running · Webster"`},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			prime := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "main", AnchorRel: "."}
++			b := `{"id":0,"slug":"b","title":"B","kind":"task","labels":["bug"],"depends_on":["a"],` + tt.task + `}`
++			a := `{"id":1,"slug":"a","title":"A","labels":["bug"],` + tt.dep + `}`
++			writeBoardHub(t, prime, "", `{"version":1,"entries":[`+b+`,`+a+`]}`)
++			parents := NewDobbyParents(prime)
++			parents.known["b"] = "main"
++
++			views, err := DobbyTasks(prime, fabriclayout.BoardDir(prime.HubPath), parents)
++			if err != nil {
++				t.Fatalf("DobbyTasks() error = %v; want nil", err)
++			}
++			index := slices.IndexFunc(views, func(view dobbyengine.TaskView) bool { return view.Slug == "b" })
++			if index < 0 {
++				t.Fatalf("DobbyTasks() = %+v; want the released task b", views)
++			}
++			if got := views[index]; got.PlanAhead != tt.want || !slices.Equal(got.PendingDependencies, []string{"a"}) {
++				t.Errorf("DobbyTasks() b PlanAhead, PendingDependencies = %v, %v; want %v, [a]", got.PlanAhead, got.PendingDependencies, tt.want)
++			}
++		})
++	}
++}
++
+ func TestRunTakesNoSlot(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 159aa2d87..c9c44dfb0 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -25,12 +25,15 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
++	"github.com/Knatte18/loomyard/internal/shedbuild"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -269,7 +272,8 @@ func readDriverWait(view *dobbyengine.RunView, l *lymcwd.Location, runID string)
+ // Whether its child ran the motif recipe is read from the run's child-recipe record.
+ // Whether the run takes no slot is judged from its board entry on the local board at geom.BoardDir.
+ // Whether that entry ended, done or gone from the board, is judged from the same board.
+-// Whether a dependency of it is pending is judged there too, over its current depends_on.
++// Whether a dependency of it is pending is judged there too, over its current depends_on,
++// and so is whether the entry carries a plan-ahead mark.
+ // A parked run with a dependency pending takes no slot.
+ // A parked run also carries whether its child's driver lock is held.
+ // Whether its pair is present is read from its task worktree's path.
+@@ -335,6 +339,7 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ 		view.Run, view.Verdict = reading.State, verdict
+ 		if onBoard {
+ 			view.DependencyPending = len(dependencies.Pending(entry)) > 0
++			view.AheadMarked = len(entry.AheadOf) > 0
+ 		}
+ 		if view.Run == runfsm.Parked && view.DependencyPending {
+ 			view.NoSlot = true
+@@ -561,6 +566,7 @@ func readTaskPlacement(prime *lymcwd.Location, parents *DobbyParents, owners boa
+ // A dependency is pending until its entry is done, whatever its kind.
+ // A plain project is also pending until every landing member of it is done.
+ // A dependency no longer on the board was pruned as done.
++// A released task with a dependency pending also carries whether it may start ahead of them, as planAheadReader judges.
+ // The views come in the board's release-queue order, which the dobby starts tasks in:
+ // the released tasks first, oldest release first, then every other entry.
+ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents) ([]dobbyengine.TaskView, error) {
+@@ -577,6 +583,10 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 		return nil, err
+ 	}
+ 	dependencies := boardengine.NewDependencies(tasks)
++	ahead := &planAheadReader{prime: prime, entryOf: make(map[string]boardengine.Task, len(tasks))}
++	for _, task := range tasks {
++		ahead.entryOf[task.Slug] = task
++	}
+ 	views := make([]dobbyengine.TaskView, 0, len(tasks))
+ 	for _, task := range boardengine.QueueOrder(tasks) {
+ 		view := dobbyengine.TaskView{Slug: task.Slug, Kind: task.Kind, Status: task.Status, Front: task.Front, Project: task.Project}
+@@ -609,6 +619,12 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 					view.StartRefusal = doneSlugRefusal(prime, task.Slug).Error()
+ 				}
+ 			}
++			if len(view.PendingDependencies) > 0 {
++				view.PlanAhead = ahead.admits(task, view.PendingDependencies)
++			}
++		}
++		if !released || len(view.PendingDependencies) == 0 {
++			endPlanAheadEpisode(task.Slug)
+ 		}
+ 		encoded, err := json.Marshal(task)
+ 		if err != nil {
+@@ -618,9 +634,93 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 		view.Fingerprint = hex.EncodeToString(sum[:8])
+ 		views = append(views, view)
+ 	}
++	for slug := range unreadablePlanAhead.Ticks() {
++		if _, onBoard := ahead.entryOf[slug]; !onBoard {
++			endPlanAheadEpisode(slug)
++		}
++	}
+ 	return views, nil
+ }
+ 
++// unreadablePlanAhead keeps one failure episode per released task whose plan-ahead start does not read.
++// It is keyed by slug, so a persistent failure logs one Warn, not one line per dobby tick.
++var unreadablePlanAhead logger.EpisodeSet
++
++// endPlanAheadEpisode ends the failure episode of slug, whose plan-ahead start is no longer judged:
++// no dependency is pending, the task is not released, or its entry left the board.
++// A later failure for the same slug then warns again.
++func endPlanAheadEpisode(slug string) {
++	unreadablePlanAhead.Recover(slug, "battencli: whether a task starts ahead of its dependencies is no longer judged", "slug", slug)
++}
++
++// planAheadReader judges from one board reading whether a released task may start ahead of its pending dependencies.
++// It opens the hub's board, for the recipe each entry runs, only at its first recipe read.
++type planAheadReader struct {
++	prime   *lymcwd.Location
++	entryOf map[string]boardengine.Task
++	board   *boardengine.Board
++}
++
++// admits reports whether task may start ahead of its pending dependencies.
++// A judgment that does not read admits nothing, with one Warn per episode.
++func (r *planAheadReader) admits(task boardengine.Task, pending []string) bool {
++	admitted, err := r.judge(task, pending)
++	if err != nil {
++		unreadablePlanAhead.Fail(task.Slug, "battencli: whether a released task starts ahead of its dependencies is unreadable, so they hold its start", "slug", task.Slug, "error", err)
++		return false
++	}
++	unreadablePlanAhead.Recover(task.Slug, "battencli: whether a released task starts ahead of its dependencies reads again", "slug", task.Slug)
++	return admitted
++}
++
++// judge reports whether task may start ahead of its pending dependencies.
++// For that, its recipe's rows must hold a Dependency-Await row and need no Discussion for the entry as it stands.
++// Each pending dependency must also count as planned, and its beam.plan_ahead must be on.
++func (r *planAheadReader) judge(task boardengine.Task, pending []string) (bool, error) {
++	recipe, err := r.rows(task)
++	if err != nil || !recipe.HoldsRow(loomshed.NameDependencyAwait) || recipe.WritesDiscussion(task.Discussed) {
++		return false, err
++	}
++	for _, slug := range pending {
++		if planned, err := r.planned(slug); err != nil || !planned {
++			return false, err
++		}
++	}
++	chain, err := hubgeom.TaskSettingChain(r.prime, task.Slug)
++	if err != nil {
++		return false, err
++	}
++	return dobbyengine.LookupPlanAhead(chain, task.RunSettings)
++}
++
++// planned reports whether the dependency slug counts as planned.
++// Such a dependency is a task entry with no plan-ahead mark, and its recipe's rows hold a Plan-Write row.
++// Its run status also names a row on that recipe's main line past the plan's approval.
++func (r *planAheadReader) planned(slug string) (bool, error) {
++	entry := r.entryOf[slug]
++	producer, running := boardengine.RunStatusProducer(entry.Status)
++	if entry.Kind != boardengine.KindTask || len(entry.AheadOf) > 0 || !running {
++		return false, nil
++	}
++	recipe, err := r.rows(entry)
++	if err != nil {
++		return false, err
++	}
++	return recipe.HoldsRow(loomshed.NamePlanWrite) && slices.Contains(recipe.PlannedRows(), producer), nil
++}
++
++// rows returns the expanded rows of the recipe entry runs, as the hub's board resolves it.
++func (r *planAheadReader) rows(entry boardengine.Task) (shedbuild.Recipe, error) {
++	if r.board == nil {
++		board, err := boardengine.OpenHub(r.prime.HubPath)
++		if err != nil {
++			return shedbuild.Recipe{}, err
++		}
++		r.board = board
++	}
++	return loomrecipe.Expanded(boardRecipe(r.board, entry))
++}
++
+ // DobbyViewReader reads the View of the dobby of one worktree from outside its process, keeping the parents it resolved across reads.
+ // It is not safe for concurrent use.
+ type DobbyViewReader struct {
+diff --git a/internal/battencli/overviewdobby.go b/internal/battencli/overviewdobby.go
+index 8825a10d2..46266ff3a 100644
+--- a/internal/battencli/overviewdobby.go
++++ b/internal/battencli/overviewdobby.go
+@@ -142,10 +142,14 @@ func dobbyRunPass(run dobbyengine.ViewRun, now time.Time) string {
+ // hubMaxRuns is beam.hub_max_runs, nil when the view carries none.
+ func dobbyTaskWait(task dobbyengine.WaitingTask, maxRuns int, hubMaxRuns *int, now time.Time) string {
+ 	if task.Ready() {
++		line := "ready to start"
++		if task.PlanAhead && len(task.Dependencies) > 0 {
++			line += " ahead of dependencies " + strings.Join(task.Dependencies, ", ")
++		}
+ 		if task.Refusal != "" {
+-			return "ready to start, last refused start: " + firstLine(task.Refusal)
++			return line + ", last refused start: " + firstLine(task.Refusal)
+ 		}
+-		return "ready to start"
++		return line
+ 	}
+ 	var reasons []string
+ 	if task.ReadyHold {
+@@ -154,7 +158,7 @@ func dobbyTaskWait(task dobbyengine.WaitingTask, maxRuns int, hubMaxRuns *int, n
+ 	if task.FrontFirst != "" {
+ 		reasons = append(reasons, "front task "+task.FrontFirst+" runs first")
+ 	}
+-	if len(task.Dependencies) > 0 {
++	if len(task.Dependencies) > 0 && !task.PlanAhead {
+ 		reasons = append(reasons, "dependencies "+strings.Join(task.Dependencies, ", "))
+ 	}
+ 	if task.OwnedElsewhere {
+@@ -172,6 +176,9 @@ func dobbyTaskWait(task dobbyengine.WaitingTask, maxRuns int, hubMaxRuns *int, n
+ 	if task.AtMaxRuns {
+ 		reasons = append(reasons, fmt.Sprintf("%s %d", maxRunsName(), maxRuns))
+ 	}
++	if task.AtPlanAheadMax {
++		reasons = append(reasons, fmt.Sprintf("runs ahead of their dependencies at %s %d", maxRunsName(), maxRuns))
++	}
+ 	if task.AtHubMaxRuns && hubMaxRuns != nil {
+ 		reasons = append(reasons, fmt.Sprintf("%s %d", hubMaxRunsName(), *hubMaxRuns))
+ 	}
+diff --git a/internal/battencli/overviewdobby_test.go b/internal/battencli/overviewdobby_test.go
+index 1f052f386..e4e130db6 100644
+--- a/internal/battencli/overviewdobby_test.go
++++ b/internal/battencli/overviewdobby_test.go
+@@ -46,6 +46,8 @@ func TestDobbyLines(t *testing.T) {
+ 					{Slug: "done", StartRefusal: "already completed\nmore detail", Refusal: "already completed\nmore detail"},
+ 					{Slug: "retry", Refusal: "dirty source"},
+ 					{Slug: "behind", FrontFirst: "fix"},
++					{Slug: "ahead", Dependencies: []string{"x"}, PlanAhead: true},
++					{Slug: "queued", Dependencies: []string{"x"}, PlanAhead: true, AtPlanAheadMax: true},
+ 				},
+ 			},
+ 			cells: map[string]RunCells{
+@@ -64,6 +66,8 @@ func TestDobbyLines(t *testing.T) {
+ 				"  done     waits on a start batten refuses: already completed",
+ 				"  retry    ready to start, last refused start: dirty source",
+ 				"  behind   waits on front task fix runs first",
++				"  ahead    ready to start ahead of dependencies x",
++				"  queued   waits on runs ahead of their dependencies at beam.max_runs 2",
+ 			},
+ 		},
+ 		{
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 4d4db3bf5..8730e52cf 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -340,9 +340,12 @@ func statusCmd() *cobra.Command {
+ for every local beam: whether the dobby is alive with its ` + maxRunsName() + ` and ` + hubMaxRunsName() + `, each run it
+ drives with its state, stage, time in the stage, last pass and whether it owes a
+ landing notice, and each released task it has not
+-started with what the task waits on -- open dependencies, another machine's
+-ownership, a pause, a start batten refuses, a refused start and its retry, ` + maxRunsName() + ` or ` + hubMaxRunsName() + `.
+-A ready task shows its last refused start when one is recorded. Each entry
++started with what the task waits on -- open dependencies (unless it may start
++ahead of them), another machine's ownership, a pause, a start batten refuses,
++a refused start and its retry, ` + maxRunsName() + `, runs ahead of their
++dependencies at ` + maxRunsName() + ` or ` + hubMaxRunsName() + `.
++A ready task shows its last refused start when one is recorded. A task starting
++ahead of its dependencies shows them on its ready line. Each entry
+ carries the structured view and its rendered lines, and the beam's orch: whether its
+ strand is live, whether its watcher is live and the session id it recorded.
+ The adopt_checks section holds one item per subject whose check a lym adopt started: the subject,
+diff --git a/internal/beamcli/dobbypairanchor_test.go b/internal/beamcli/dobbypairanchor_test.go
+index e67a77d21..9df68e838 100644
+--- a/internal/beamcli/dobbypairanchor_test.go
++++ b/internal/beamcli/dobbypairanchor_test.go
+@@ -1,6 +1,6 @@
+ // dobbypairanchor_test.go pins that dobby's two pair-reading callers place a task pair at the pair's own anchor.
+ // It also pins, over a hubforge hub, what DobbyRuns reads of a run's place against its Land row.
+-// It pins what DobbyRuns reads of the run's ended board entry and of its pair too.
++// It pins what DobbyRuns reads of the run's ended board entry, its plan-ahead mark and its pair too.
+ 
+ package beamcli
+ 
+@@ -272,8 +272,9 @@ func TestDobbyRuns_ReadsTheLandOutcomeTheLandingCommitTheEndedEntryThePairAndThe
+ 
+ 	// "ahead", "unreadable", "cancelling" and "paused" stay open on the board.
+ 	// "landed" is done, and the others are gone from it.
++	// "ahead" carries a plan-ahead mark and has no dependency.
+ 	board := `{"version":1,"entries":[` +
+-		`{"id":1,"slug":"ahead","title":"Ahead","kind":"task","labels":["bug"]},` +
++		`{"id":1,"slug":"ahead","title":"Ahead","kind":"task","labels":["bug"],"ahead_of":["z"]},` +
+ 		`{"id":2,"slug":"landed","title":"Landed","kind":"task","labels":["bug"],"status":"done"},` +
+ 		`{"id":3,"slug":"unreadable","title":"Unreadable","kind":"task","labels":["bug"]},` +
+ 		`{"id":4,"slug":"cancelling","title":"Cancelling","kind":"task","labels":["bug"]},` +
+@@ -308,6 +309,7 @@ func TestDobbyRuns_ReadsTheLandOutcomeTheLandingCommitTheEndedEntryThePairAndThe
+ 		entryEnded, pairPresent bool
+ 		cancelMarker            bool
+ 		motif                   bool
++		aheadMarked, depPending bool
+ 	}
+ 	type judged struct {
+ 		run    runfsm.State
+@@ -317,7 +319,7 @@ func TestDobbyRuns_ReadsTheLandOutcomeTheLandingCommitTheEndedEntryThePairAndThe
+ 	got := map[string]landing{}
+ 	gotJudged := map[string]judged{}
+ 	for _, view := range views {
+-		got[view.Slug] = landing{view.PastLand, view.Landed, view.LandingCommit, view.EmptyLanding, view.EntryEnded, view.PairPresent, view.CancelMarker, view.Motif}
++		got[view.Slug] = landing{view.PastLand, view.Landed, view.LandingCommit, view.EmptyLanding, view.EntryEnded, view.PairPresent, view.CancelMarker, view.Motif, view.AheadMarked, view.DependencyPending}
+ 		gotJudged[view.Slug] = judged{view.Run, view.Verdict.Answer, view.Verdict.Reason}
+ 	}
+ 	wantJudged := map[string]judged{
+@@ -331,7 +333,7 @@ func TestDobbyRuns_ReadsTheLandOutcomeTheLandingCommitTheEndedEntryThePairAndThe
+ 		}
+ 	}
+ 	want := map[string]landing{
+-		"ahead":      {pairPresent: true},
++		"ahead":      {pairPresent: true, aheadMarked: true},
+ 		"paused":     {pairPresent: true},
+ 		"cancelling": {pairPresent: true, cancelMarker: true},
+ 		"landed":     {pastLand: true, landed: true, commit: "abc123", emptyLanding: true, entryEnded: true, pairPresent: true, motif: true},
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 4d771c13c..fb951db25 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -1,5 +1,6 @@
+ // Package beamsetting names the module, keys and values of beam.yaml's per-task settings.
+-// Those settings are beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch and beam.window_placement.
++// Those settings are beam.pull_request, beam.land_notice, beam.autonomy and beam.run_watch.
++// beam.window_placement and beam.plan_ahead are per-task settings too.
+ // Every package that reads, writes or refuses one of them takes its name from here, so each is declared once.
+ package beamsetting
+ 
+@@ -19,11 +20,13 @@ const (
+ 	RunWatchKey = "run_watch"
+ 	// WindowPlacementKey decides which desktop a task's terminal window is placed on.
+ 	WindowPlacementKey = "window_placement"
++	// PlanAheadKey decides whether dobby may start a task ahead of unlanded dependencies whose plans are approved.
++	PlanAheadKey = "plan_ahead"
+ )
+ 
+ // TaskKeys returns the keys of beam.yaml's per-task settings.
+ func TaskKeys() []string {
+-	return []string{PullRequestKey, LandNoticeKey, AutonomyKey, RunWatchKey, WindowPlacementKey}
++	return []string{PullRequestKey, LandNoticeKey, AutonomyKey, RunWatchKey, WindowPlacementKey, PlanAheadKey}
+ }
+ 
+ // The values of beam.window_placement.
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 42ac813ce..8ae9893da 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -699,8 +699,8 @@ Optional fields:
+   "created"    string — RFC 3339 creation
+   "revised"    string — RFC 3339 scope change
+   "run_settings" object — module name to config keys; {} clears it;
+-                  beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch and
+-                  beam.window_placement are per task
++                  beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch,
++                  beam.window_placement and beam.plan_ahead are per task
+   "profile"    string — a "lym board profiles" name; "" clears it
+   "owner_machine" string — the effective owner only; "lym adopt" moves it
+   "project"    string — slug of its open project; "" leaves none
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index a35520e01..3cd30a0f7 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -93,6 +93,9 @@ const (
+ // WindowPlacementKey is the per-task key deciding which desktop a task's terminal window is placed on.
+ const WindowPlacementKey = beamsetting.WindowPlacementKey
+ 
++// PlanAheadKey is the per-task key deciding whether dobby may start a task ahead of unlanded dependencies.
++const PlanAheadKey = beamsetting.PlanAheadKey
++
+ // MaxRunsKey is the worktree-wide key capping how many runs dobby drives at once.
+ const MaxRunsKey = "max_runs"
+ 
+@@ -101,9 +104,7 @@ const MaxRunsKey = "max_runs"
+ const HubMaxRunsKey = "hub_max_runs"
+ 
+ // Config is the resolved beam.yaml's worktree-wide keys.
+-// The per-task keys are beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch and beam.window_placement.
+-// LookupPullRequest, LookupLandNotice, LookupAutonomy, LookupRunWatch and LookupWindowPlacement each read one of them.
+-// The only other reader of them is LookupWithSource.
++// The per-task keys, the ones TaskSettingKeys returns, are read only through their Lookup functions and LookupWithSource.
+ type Config struct {
+ 	// MaxRuns is the most runs dobby drives at once; 0 starts none.
+ 	MaxRuns int `yaml:"max_runs"`
+@@ -150,6 +151,7 @@ func ConfigSpec() configengine.Spec {
+ 			AutonomyKey:              configengine.CategoryNone,
+ 			RunWatchKey:              configengine.CategoryNone,
+ 			WindowPlacementKey:       configengine.CategoryNone,
++			PlanAheadKey:             configengine.CategoryNone,
+ 			"adopt_fix_tries":        configengine.CategoryNone,
+ 			gateHoldFactorKey:        configengine.CategoryNone,
+ 			gateHoldMinKey:           configengine.CategoryNone,
+@@ -169,7 +171,7 @@ func ConfigSpec() configengine.Spec {
+ // A resolved per-task key holding a value it does not take is refused too.
+ // beam.pull_request takes review, off, trail or merge-in, and beam.land_notice takes on or off.
+ // beam.run_watch takes stops, rows or off, and beam.autonomy takes false, true or full.
+-// beam.window_placement takes "", off, same or next.
++// beam.window_placement takes "", off, same or next, and beam.plan_ahead takes true or false.
+ // A write the per-task lookup would refuse is therefore refused when it is made.
+ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	resolved, err := configengine.Load(dirs, ConfigSpec())
+@@ -238,7 +240,7 @@ func beamSetCommand(local bool) string {
+ }
+ 
+ // CheckLocalValues refuses a local-layer beam document holding a value its key does not take.
+-// It checks only beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch and beam.window_placement.
++// It checks only the per-task keys, the ones TaskSettingKeys returns.
+ // The refusal is marked [configengine.ErrInvalid] and names the key, the values it takes and the way forward.
+ func CheckLocalValues(document []byte) error {
+ 	var keys map[string]any
+@@ -262,7 +264,14 @@ func CheckLocalValues(document []byte) error {
+ // local says a worktree's local file holds the value.
+ // A refusal is marked [configengine.ErrInvalid] and names the key, the values it takes and the way forward.
+ // beam.autonomy takes a YAML boolean, answered "true" or "false", or the text full.
++// beam.plan_ahead takes a YAML boolean alone, answered the same way.
+ func checkTaskSetting(key string, value any, where string, local bool) (string, error) {
++	if key == PlanAheadKey {
++		if flag, isBool := value.(bool); isBool {
++			return strconv.FormatBool(flag), nil
++		}
++		return "", configengine.MarkInvalid(fmt.Errorf("config key %q in %s is %v: must be true or false; way forward: fix it with `%s --set %s=<true|false>` in that worktree, or in the task's run_settings for its next run", keyName(key), where, value, beamSetCommand(local), key))
++	}
+ 	if key == AutonomyKey {
+ 		if flag, isBool := value.(bool); isBool {
+ 			return strconv.FormatBool(flag), nil
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index 4e41c9263..99a349002 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -75,6 +75,8 @@ func TestLoadConfig(t *testing.T) {
+ 		{name: "a local layer's run_watch of off loads", local: "run_watch: \"off\"\n", want: defaultsWith(func(*Config) {})},
+ 		{name: "an unknown run_watch is refused naming the key, the values and the way forward", worktree: "run_watch: all\n", wantErr: []string{"run_watch", "all", "[stops rows off]", "lym config beam --set run_watch="}},
+ 		{name: "an unknown window_placement is refused naming the key, the value and the way forward", worktree: "window_placement: sideways\n", wantErr: []string{"window_placement", "sideways", "lym config beam --set window_placement="}},
++		{name: "a worktree layer's plan_ahead of false loads", worktree: "plan_ahead: false\n", want: defaultsWith(func(*Config) {})},
++		{name: "a plan_ahead that is no boolean is refused naming the key, the values and the way forward", local: "plan_ahead: sometimes\n", wantErr: []string{`"beam.plan_ahead"`, "sometimes", "must be true or false", "lym config beam --layer local --set plan_ahead=<true|false>"}},
+ 		{name: "a gate_hold_factor of 0 resolves as set", worktree: "gate_hold_factor: 0\n", want: defaultsWith(func(c *Config) { c.GateHoldFactor = 0 })},
+ 		{name: "a gate_hold_min of 30 resolves as set", worktree: "gate_hold_min: 30\n", want: defaultsWith(func(c *Config) { c.GateHoldMin = 30 })},
+ 		{name: "a negative gate_hold_factor is refused naming the key", worktree: "gate_hold_factor: -0.5\n", wantErr: []string{"gate_hold_factor", "must be a finite number that is not negative", "lym config beam --set"}},
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 721fb7652..d6f139afa 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -80,7 +80,7 @@
+ //   - A covered pass, or a pass its catch-up stopped, counts as no failure.
+ //     The third failure in a row with one error text posts one notice to the nearest live orch.
+ //   - A task waits on the board as `draft` until released, and dobby starts it from an empty status.
+-//     A task starts only when its dependencies are done, its parent is this dobby's worktree,
++//     A task starts only when its dependencies are done or it starts ahead of them, its parent is this dobby's worktree,
+ //     no other machine owns it, no refusal awaits every start of its slug and no pause covers the hub or the slug.
+ //     Starts stop while `beam.max_runs` runs the dobby drives are in flight; `beam.max_runs: 0` starts nothing.
+ //   - Starts also stop while the runs in flight on this machine across the hub fill `beam.hub_max_runs`,
+@@ -144,6 +144,20 @@
+ //     and posts one dead-driver notice naming the cap.
+ //     Its way forward is `lym loom goto --to <row>` to the run's own row in the task worktree, then `lym loom resume`.
+ //
++// The plan-ahead start:
++//
++//   - A released task whose TaskView carries PlanAhead starts while its dependencies are still pending.
++//     The reader sets it when the task's recipe waits for its dependencies to land and needs no Discussion,
++//     its `beam.plan_ahead` is on, and each pending dependency counts as planned.
++//     The pending dependencies still hold the task's build: its run waits for them before it builds.
++//   - No plan-ahead start goes while the plan-ahead runs number `beam.max_runs` or more.
++//     They are the listed runs whose entry, not ended, carries a plan-ahead mark or has a dependency pending.
++//     A run recorded as owned elsewhere is not one of them.
++//     The plan-ahead first passes that left no run yet count with them.
++//     Each plan-ahead start counts before the next task is weighed, and a held one leaves later tasks free to start.
++//     The bound holds an open front task too.
++//   - A refusal awaiting the slug's starts is posted for such a task as for any task nothing else holds.
++//
+ // The leftover pairs:
+ //
+ //   - A listed run's pair on disk is left over, by kind, when no pass of it is in flight,
+@@ -233,9 +247,10 @@
+ //
+ // The landing notice:
+ //
+-//   - `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch` and `beam.window_placement`
+-//     are per-task settings, read only through LookupPullRequest, LookupLandNotice, LookupAutonomy,
+-//     LookupRunWatch, LookupWindowPlacement and LookupWithSource.
++//   - `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch`, `beam.window_placement`
++//     and `beam.plan_ahead` are per-task settings, read only through LookupPullRequest, LookupLandNotice,
++//     LookupAutonomy, LookupRunWatch, LookupWindowPlacement, LookupPlanAhead and LookupWithSource.
++//     LookupPlanAhead reads the task's board run_settings first, since it is read before the task has a worktree.
+ //     LookupWithSource also names the worktree of the chain whose own files set the value, or TemplateSource.
+ //     A task's value is the one its own worktree's files set, else each parent worktree's own value up to the prime,
+ //     else the template's.
+@@ -409,6 +424,7 @@
+ //   - BuildView carries `beam.max_runs`, `beam.hub_max_runs` when it is given the hub's slots,
+ //     and the tasks waiting with the reason each waits.
+ //     When the hub's slots did not read, each task awaiting a turn waits on that.
++//     A task starting ahead of its dependencies shows them with PlanAhead, ready or held on the plan-ahead bound.
+ //     It also carries the kept pairs of cancelled runs and the listed runs that are not done.
+ //     Each listed run says whether it asks for a landing notice.
+ //   - The view does not read the task-limit hold, and the dobby log records it.
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index fbacac789..c31ddcc6a 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -62,6 +62,9 @@ type RunView struct {
+ 	ChildDriverLockHeld bool
+ 	// DependencyPending reports whether the board lists a pending dependency in the run entry's current depends_on.
+ 	DependencyPending bool
++	// AheadMarked reports whether the run's board entry carries a plan-ahead mark:
++	// the run plans or parks ahead of a dependency.
++	AheadMarked bool
+ 	// Waiting reports that a live driver of the run, the child's or batten's own, is waiting out a network failure.
+ 	// WaitDied reports that such a driver died while it waited, so the run is stopped.
+ 	Waiting  bool
+@@ -204,6 +207,8 @@ type flight struct {
+ 	// fingerprint is the board entry dobby read for it.
+ 	first       bool
+ 	fingerprint string
++	// planAhead marks a first pass that starts its task ahead of a pending dependency.
++	planAhead bool
+ 	// historyLen and producer are the run's history length and producer when the pass was spawned, zero for a first pass.
+ 	historyLen int
+ 	producer   string
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index 76b9073c0..6c22f8bce 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -35,6 +35,11 @@ type TaskView struct {
+ 	Status *string
+ 	// PendingDependencies holds the slugs of the entries the task depends on that are not done.
+ 	PendingDependencies []string
++	// PlanAhead reports whether the task may start ahead of its PendingDependencies, which then hold no start.
++	// It holds when the task's recipe waits for its dependencies to land and needs no Discussion;
++	// its beam.plan_ahead must also be on, and each pending dependency must count as planned.
++	// It is read for released tasks with a dependency pending.
++	PlanAhead bool
+ 	// Parent names the parent worktree, the prime's name for the prime; read for released tasks.
+ 	Parent string
+ 	// OwnedElsewhere reports whether another machine owns the entry; read for released tasks.
+@@ -72,10 +77,21 @@ func released(task TaskView, here string) bool {
+ }
+ 
+ // heldByEntry reports whether a released task is held.
+-// A task is held while a dependency is not done, another machine owns it, or a refusal awaits its slug's starts.
++// A task is held while its pending dependencies hold it, another machine owns it, or a refusal awaits its slug's starts.
+ // A pause entry covering the hub or the slug holds it too, and so does an adopt hold on any machine.
+ func heldByEntry(task TaskView, covered bool) bool {
+-	return len(task.PendingDependencies) > 0 || task.OwnedElsewhere || task.StartRefusal != "" || task.HeldBy != "" || covered
++	return dependenciesHold(task) || task.OwnedElsewhere || task.StartRefusal != "" || task.HeldBy != "" || covered
++}
++
++// dependenciesHold reports whether task's pending dependencies hold its start:
++// one is pending, and the task may not start ahead of them.
++func dependenciesHold(task TaskView) bool {
++	return len(task.PendingDependencies) > 0 && !task.PlanAhead
++}
++
++// startsAhead reports whether a start of task is a plan-ahead start, one made while a dependency is pending.
++func startsAhead(task TaskView) bool {
++	return len(task.PendingDependencies) > 0
+ }
+ 
+ // readyToStart reports whether dobby of the worktree named here starts task.
+@@ -96,6 +112,11 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ // It leaves out parked runs with a dependency pending, and parked runs that await their resume.
+ // It adds first passes that have not yet left a status file.
+ // A task whose backoff has not run out waits, unless its entry changed since the refusal.
++// A plan-ahead start waits while the plan-ahead runs number beam.max_runs or more, and a later task may still start.
++// The plan-ahead runs are the listed runs whose entry, not ended, carries a plan-ahead mark or has a dependency pending.
++// A run recorded as owned elsewhere is not one of them.
++// The plan-ahead first passes that left no run yet count with them.
++// Each plan-ahead start counts before the next task is weighed.
+ // While the cgroup task limit leaves fewer than beam.task_headroom tasks free, the step starts no task.
+ // Nor does it while its own runs and those of the hub's other dobbies fill beam.hub_max_runs.
+ // Deps.HubSlots reads that cap and the other dobbies' runs once per tick, only when a start is about to go ahead.
+@@ -103,6 +124,7 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ // While an open front task of the worktree stands, the step starts no other task.
+ // It starts the front task itself once it is released.
+ // Runs in flight that fill beam.max_runs or beam.hub_max_runs do not hold that start.
++// The plan-ahead bound still holds it when it is a plan-ahead start.
+ // While the beam is flagged ready, the step starts no task at all.
+ // Nor does it while the catch-up from origin is owed, which a first pass read earlier in the tick can owe.
+ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+@@ -128,6 +150,7 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 		return err
+ 	}
+ 	running := d.runsInFlight(current)
++	aheadRuns := d.planAheadRuns(current)
+ 
+ 	candidates, pastMaxRuns := tasks, false
+ 	if front, open := openFront(tasks, d.geom.Slug); open {
+@@ -145,13 +168,16 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 		if err != nil {
+ 			return fmt.Errorf("read the pause record: %w", err)
+ 		}
+-		if released(task, d.geom.WorktreeName) && task.StartRefusal != "" && !task.OwnedElsewhere && len(task.PendingDependencies) == 0 && !covered {
++		if released(task, d.geom.WorktreeName) && task.StartRefusal != "" && !task.OwnedElsewhere && !dependenciesHold(task) && !covered {
+ 			d.heldStart(task)
+ 			continue
+ 		}
+ 		if !readyToStart(task, d.geom.WorktreeName, covered) {
+ 			continue
+ 		}
++		if startsAhead(task) && aheadRuns >= cfg.MaxRuns {
++			continue
++		}
+ 		attempt := current.Starts[task.Slug]
+ 		if attempt.EntryFingerprint != "" && attempt.EntryFingerprint != task.Fingerprint {
+ 			attempt = StartState{}
+@@ -180,6 +206,9 @@ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 			}
+ 		}
+ 		running++
++		if startsAhead(task) {
++			aheadRuns++
++		}
+ 		d.startFirstPass(task, now)
+ 	}
+ 	if len(d.flights) > 0 {
+@@ -378,6 +407,33 @@ func slotsTaken(runs []RunView, record State, inFlight func(slug string) bool) i
+ 	return count
+ }
+ 
++// planAheadRuns counts the runs that bound the plan-ahead starts under beam.max_runs.
++// It counts the listed runs countsAhead counts and the plan-ahead first passes that left no run yet.
++// A run that current records as owned elsewhere is left out.
++func (d *daemon) planAheadRuns(current State) int {
++	listed := make(map[string]bool, len(d.runs))
++	count := 0
++	for _, run := range d.runs {
++		listed[run.Slug] = true
++		if countsAhead(run, current) {
++			count++
++		}
++	}
++	for slug, f := range d.flights {
++		if f.first && f.planAhead && !listed[slug] {
++			count++
++		}
++	}
++	return count
++}
++
++// countsAhead reports whether run counts against the plan-ahead bound:
++// record does not mark it owned elsewhere, its board entry has not ended,
++// and it carries a plan-ahead mark or has a dependency pending.
++func countsAhead(run RunView, record State) bool {
++	return !record.Runs[run.Slug].OwnedElsewhere && !run.EntryEnded && (run.AheadMarked || run.DependencyPending)
++}
++
+ // startFirstPass spawns the first pass of task, a full pass, and keeps it as a flight.
+ // A spawn that fails is a refused start with the spawn error as its text.
+ func (d *daemon) startFirstPass(task TaskView, now time.Time) {
+@@ -387,7 +443,7 @@ func (d *daemon) startFirstPass(task TaskView, now time.Time) {
+ 		return
+ 	}
+ 	d.logLine(now, "start "+task.Slug)
+-	d.flights[task.Slug] = flight{exit: exit, full: true, first: true, fingerprint: task.Fingerprint}
++	d.flights[task.Slug] = flight{exit: exit, full: true, first: true, planAhead: startsAhead(task), fingerprint: task.Fingerprint}
+ }
+ 
+ // firstPassExited reads how a first pass exited.
+diff --git a/internal/dobbyengine/starts_test.go b/internal/dobbyengine/starts_test.go
+index 02eac12cf..5b8a0817c 100644
+--- a/internal/dobbyengine/starts_test.go
++++ b/internal/dobbyengine/starts_test.go
+@@ -1,5 +1,5 @@
+-// starts_test.go pins the start condition of a board task.
+-// It also pins the start step's cap, task-limit hold, refusal notices and backoff.
++// starts_test.go pins the start condition of a board task, a start ahead of pending dependencies among them.
++// It also pins the start step's caps, task-limit hold, refusal notices and backoff.
+ 
+ package dobbyengine
+ 
+@@ -12,6 +12,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -792,6 +793,148 @@ func TestStartReady_TaskLimitHold(t *testing.T) {
+ 	}
+ }
+ 
++// aheadTask is a released task of the prime's dobby with the dependency dep pending.
++// The plan-ahead check admits it ahead of that dependency.
++func aheadTask(slug, dep string) TaskView {
++	task := readyTask(slug)
++	task.PendingDependencies, task.PlanAhead = []string{dep}, true
++	return task
++}
++
++// heldTask is a released task of the prime's dobby with the dependency dep pending, which holds it.
++func heldTask(slug, dep string) TaskView {
++	task := readyTask(slug)
++	task.PendingDependencies = []string{dep}
++	return task
++}
++
++// parkedAheadRun is a run parked ahead of a pending dependency:
++// its entry carries a plan-ahead mark, it takes no slot and its verdict waits on the park.
++func parkedAheadRun(slug string) RunView {
++	run := runningRun(slug)
++	run.Run, run.Verdict = runfsm.Parked, waitVerdict(runfsm.ReasonParked)
++	run.NoSlot, run.DependencyPending, run.AheadMarked = true, true, true
++	return run
++}
++
++func TestStartReady_PlanAhead(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	marked := runningRun("marked")
++	marked.AheadMarked = true
++	ended := parkedAheadRun("ended")
++	ended.EntryEnded = true
++	aheadFront := aheadTask("fix", "dep")
++	aheadFront.Front = true
++
++	tests := []struct {
++		name  string
++		runs  []RunView
++		tasks []TaskView
++		// elsewhere are the runs the state record marks as owned elsewhere.
++		elsewhere []string
++		// want are the tasks whose first pass the tick spawns, in order.
++		want []string
++	}{
++		{name: "ATaskThePlanAheadCheckAdmitsStartsAheadOfItsPendingDependency", tasks: []TaskView{aheadTask("ahead", "dep")}, want: []string{"ahead"}},
++		{name: "ATaskTheCheckDoesNotAdmitStaysHeldByItsDependency", tasks: []TaskView{heldTask("held", "dep")}},
++		{
++			name:  "RunsWhoseEntriesCarryAPlanAheadMarkAtMaxRunsHoldAPlanAheadStartButNotAPlainOne",
++			runs:  []RunView{parkedAheadRun("p1"), parkedAheadRun("p2")},
++			tasks: []TaskView{aheadTask("ahead", "dep"), readyTask("plain")},
++			want:  []string{"plain"},
++		},
++		{
++			name:  "AMarkedRunThatTakesASlotCountsTowardTheBoundToo",
++			runs:  []RunView{marked, parkedAheadRun("p1")},
++			tasks: []TaskView{aheadTask("ahead", "dep")},
++		},
++		{
++			name:  "ARunWhoseEntryEndedDoesNotCount",
++			runs:  []RunView{ended, parkedAheadRun("p1")},
++			tasks: []TaskView{aheadTask("ahead", "dep")},
++			want:  []string{"ahead"},
++		},
++		{
++			name:  "APlanAheadStartOfTheSamePassCountsBeforeTheNextIsWeighed",
++			runs:  []RunView{parkedAheadRun("p1")},
++			tasks: []TaskView{aheadTask("first", "dep"), aheadTask("second", "dep"), readyTask("plain")},
++			want:  []string{"first", "plain"},
++		},
++		{
++			name:  "AnOpenFrontTaskStartingAheadIsHeldAtTheBound",
++			runs:  []RunView{parkedAheadRun("p1"), parkedAheadRun("p2")},
++			tasks: []TaskView{aheadFront},
++		},
++		{
++			name:      "ARunRecordedOwnedElsewhereDoesNotCount",
++			runs:      []RunView{parkedAheadRun("p1"), parkedAheadRun("p2")},
++			elsewhere: []string{"p1"},
++			tasks:     []TaskView{aheadTask("ahead", "dep")},
++			want:      []string{"ahead"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newPassHarness(t, tt.runs...)
++			h.fake.maxRuns = 2
++			h.fake.tasks = tt.tasks
++			err := UpdateState(h.d.geom.StatePath, func(s *State) error {
++				s.Runs = map[string]RunState{}
++				for _, slug := range tt.elsewhere {
++					s.Runs[slug] = RunState{OwnedElsewhere: true}
++				}
++				return nil
++			})
++			if err != nil {
++				t.Fatalf("UpdateState() = %v; want nil", err)
++			}
++			h.tick(true)
++			// A listed running run gets a continue pass of its own, which starts no task.
++			var got []string
++			for _, spawned := range h.fake.spawned {
++				if !spawned.continuePass {
++					got = append(got, spawned.slug)
++				}
++			}
++			if !slices.Equal(got, tt.want) {
++				t.Errorf("first passes = %v; want %v", got, tt.want)
++			}
++		})
++	}
++
++	t.Run("an earlier plan-ahead start still in flight with no run yet counts on a later tick", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, parkedAheadRun("p1"))
++		h.fake.maxRuns, h.fake.hold = 2, true
++		h.fake.tasks = []TaskView{aheadTask("first", "dep")}
++		h.tick(true)
++		h.fake.tasks = []TaskView{aheadTask("second", "dep"), readyTask("plain")}
++		h.tick(true)
++		var got []string
++		for _, spawned := range h.fake.spawned {
++			got = append(got, spawned.slug)
++		}
++		if want := []string{"first", "plain"}; !slices.Equal(got, want) {
++			t.Errorf("first passes = %v; want %v", got, want)
++		}
++	})
++
++	t.Run("a start refusal of a task the check admits is posted, and one its dependency holds is not", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t)
++		ahead, held := aheadTask("ahead", "dep"), heldTask("held", "dep")
++		ahead.StartRefusal, held.StartRefusal = "already completed", "already completed"
++		h.fake.tasks = []TaskView{ahead, held}
++		h.tick(true)
++		want := []string{"ahead: dobby could not start the task: already completed"}
++		if len(h.fake.spawned) != 0 || !slices.Equal(h.fake.notices, want) {
++			t.Errorf("passes, notices = %+v, %q; want no pass and %q", h.fake.spawned, h.fake.notices, want)
++		}
++	})
++}
++
+ // frontTask is a released front task of the prime's dobby.
+ func frontTask(slug string) TaskView {
+ 	task := readyTask(slug)
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index 814687485..ac950efa7 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -1,5 +1,4 @@
+-// tasksetting.go alone reads the per-task beam settings.
+-// They are beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch and beam.window_placement.
++// tasksetting.go alone reads the per-task beam settings, the keys TaskSettingKeys returns.
+ // A task's value is the one its own worktree's files set.
+ // Failing that, it is the value of the nearest worktree above it that sets one, up to the prime.
+ // Failing all of those, it is the template's: the prime's value is the hub's, and the hub's default layer takes no part.
+@@ -8,6 +7,7 @@ package dobbyengine
+ 
+ import (
+ 	"fmt"
++	"strconv"
+ 	"strings"
+ 
+ 	"gopkg.in/yaml.v3"
+@@ -75,6 +75,22 @@ func LookupWindowPlacement(chain TaskSettingChain) (string, error) {
+ 	return lookupTaskSetting(chain, WindowPlacementKey)
+ }
+ 
++// LookupPlanAhead reports whether beam.plan_ahead is on for the task at the chain's head.
++// A task with it on may start ahead of unlanded dependencies whose plans are approved.
++// runSettings is the task's board entry's run_settings.
++// A beam.plan_ahead set there decides ahead of the chain, since the setting is read before the task has a worktree.
++// A value the key does not take is refused, naming where it was set.
++func LookupPlanAhead(chain TaskSettingChain, runSettings map[string]any) (bool, error) {
++	if beam, isMap := runSettings[beamsetting.Module].(map[string]any); isMap {
++		if raw, set := beam[PlanAheadKey]; set {
++			value, err := checkTaskSetting(PlanAheadKey, raw, "the task's run_settings", false)
++			return value == strconv.FormatBool(true), err
++		}
++	}
++	value, err := lookupTaskSetting(chain, PlanAheadKey)
++	return value == strconv.FormatBool(true), err
++}
++
+ // ownTaskSetting returns the value the files of the one place dirs names set for the per-task key.
+ // It returns the setting file's path with it.
+ // It never checks the value, and set is false when none of that place's own files sets the key.
+diff --git a/internal/dobbyengine/tasksetting_test.go b/internal/dobbyengine/tasksetting_test.go
+index f40a28274..5c3929215 100644
+--- a/internal/dobbyengine/tasksetting_test.go
++++ b/internal/dobbyengine/tasksetting_test.go
+@@ -1,6 +1,6 @@
+ // tasksetting_test.go pins the lookup of the per-task beam settings.
+-// They are beam.pull_request, beam.land_notice, beam.autonomy, beam.run_watch and beam.window_placement.
+-// It pins which of a task's own files, its parents' files and the template decides.
++// It pins which of a task's own files, its parents' files and the template decides,
++// and that a task's run_settings decide beam.plan_ahead first.
+ // It also pins the refusal of a bad value.
+ 
+ package dobbyengine
+@@ -11,6 +11,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -197,6 +198,54 @@ func TestLookupTaskSettings(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("plan_ahead reads the task's run_settings first, else the nearest value that sets it, else the template's on", func(t *testing.T) {
++		t.Parallel()
++		runSettings := func(value any) map[string]any {
++			return map[string]any{beamsetting.Module: map[string]any{PlanAheadKey: value}}
++		}
++		rows := []struct {
++			name        string
++			runSettings map[string]any
++			// parent is the document of the parent worktree's file, written when set.
++			parent string
++			want   bool
++			// wantRefusal names substrings of the lookup's refusal in place of an answer.
++			wantRefusal []string
++		}{
++			{name: "nothing set anywhere takes the template's on", want: true},
++			{name: "a parent worktree's false turns it off", parent: "plan_ahead: false\n", want: false},
++			{name: "the task's run_settings false turns it off", runSettings: runSettings(false), want: false},
++			{name: "the task's run_settings true wins over a parent's false", runSettings: runSettings(true), parent: "plan_ahead: false\n", want: true},
++			{name: "run_settings naming another beam key leave the chain to decide", runSettings: map[string]any{beamsetting.Module: map[string]any{RunWatchKey: RunWatchOff}}, parent: "plan_ahead: false\n", want: false},
++			{name: "a run_settings value that is no boolean is refused naming the run_settings", runSettings: runSettings("yes"), wantRefusal: []string{"the task's run_settings", `"beam.plan_ahead"`, "yes", "must be true or false"}},
++		}
++		for _, row := range rows {
++			t.Run(row.name, func(t *testing.T) {
++				t.Parallel()
++				parentDir := t.TempDir()
++				if row.parent != "" {
++					writeBeamLayer(t, parentDir, row.parent)
++				}
++
++				got, err := LookupPlanAhead(TaskSettingChain{Anchors: []string{parentDir}}, row.runSettings)
++				if row.wantRefusal != nil {
++					if err == nil {
++						t.Fatalf("LookupPlanAhead() = %v, nil; want a refusal", got)
++					}
++					for _, want := range row.wantRefusal {
++						if !strings.Contains(err.Error(), want) {
++							t.Errorf("LookupPlanAhead() error = %q; want it to contain %q", err.Error(), want)
++						}
++					}
++					return
++				}
++				if err != nil || got != row.want {
++					t.Errorf("LookupPlanAhead() = %v, %v; want %v", got, err, row.want)
++				}
++			})
++		}
++	})
++
+ 	t.Run("pull_request merge-in and trail pass through as set", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, value := range []string{PullRequestMergeIn, PullRequestTrail} {
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index b8ff20290..85203fe9a 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -9,6 +9,7 @@ autonomy: false  # per task: how far the orch settles the halts of the task's ru
+ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for this worktree's subject between two hand adopts; 0 files none
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request
++plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time; 0 sends no gate-hold notice
+ gate_hold_min: 90  # the minutes the gate-hold bound is for a holder with no tier or a tier with no gate.tiers.<tier>.timeout_min; at least 1
+ halt_chase_min: 10  # under beam.autonomy true or full, the minutes a halt handed to the orch, a dead driver past its respawn cap or an agent's unanswered creel question stands before dobby chases the orch once; under full, a stall still standing this many minutes after the chase is posted to Slack as a severe halt; at least 1
+diff --git a/internal/dobbyengine/view.go b/internal/dobbyengine/view.go
+index 510ced45d..1491d01d0 100644
+--- a/internal/dobbyengine/view.go
++++ b/internal/dobbyengine/view.go
+@@ -57,8 +57,10 @@ type ViewRun struct {
+ type WaitingTask struct {
+ 	Slug string `json:"slug"`
+ 	// Dependencies are the slugs of the entries it depends on that are not done.
+-	Dependencies   []string `json:"dependencies,omitempty"`
+-	OwnedElsewhere bool     `json:"owned_elsewhere,omitempty"`
++	Dependencies []string `json:"dependencies,omitempty"`
++	// PlanAhead reports whether the task starts ahead of its Dependencies, which then hold nothing back.
++	PlanAhead      bool `json:"plan_ahead,omitempty"`
++	OwnedElsewhere bool `json:"owned_elsewhere,omitempty"`
+ 	// Paused reports whether a pause entry covers the hub or the slug.
+ 	Paused bool `json:"paused,omitempty"`
+ 	// HeldBy is the machine of the adopt hold that holds the task, empty when none does.
+@@ -72,6 +74,8 @@ type WaitingTask struct {
+ 	NextTry time.Time `json:"next_try,omitzero"`
+ 	// AtMaxRuns reports whether the runs in flight fill beam.max_runs before this task's turn.
+ 	AtMaxRuns bool `json:"at_max_runs,omitempty"`
++	// AtPlanAheadMax reports whether beam.max_runs is filled by runs ahead of dependencies before this task's turn.
++	AtPlanAheadMax bool `json:"at_plan_ahead_max,omitempty"`
+ 	// AtHubMaxRuns reports whether the runs in flight across the hub fill beam.hub_max_runs before this task's turn.
+ 	AtHubMaxRuns bool `json:"at_hub_max_runs,omitempty"`
+ 	// HubUnread reports whether the runs in flight across the hub did not read, which holds this task's turn back.
+@@ -84,7 +88,7 @@ type WaitingTask struct {
+ 
+ // Ready reports whether nothing holds the task back, so the dobby starts it on its next tick.
+ func (w WaitingTask) Ready() bool {
+-	return len(w.Dependencies) == 0 && !w.OwnedElsewhere && !w.Paused && w.HeldBy == "" && w.StartRefusal == "" && w.NextTry.IsZero() && !w.AtMaxRuns && !w.AtHubMaxRuns && !w.HubUnread && w.FrontFirst == "" && !w.ReadyHold
++	return (len(w.Dependencies) == 0 || w.PlanAhead) && !w.OwnedElsewhere && !w.Paused && w.HeldBy == "" && w.StartRefusal == "" && w.NextTry.IsZero() && !w.AtMaxRuns && !w.AtPlanAheadMax && !w.AtHubMaxRuns && !w.HubUnread && w.FrontFirst == "" && !w.ReadyHold
+ }
+ 
+ // ViewInput is everything one view is built from.
+@@ -114,7 +118,11 @@ type ViewInput struct {
+ // Its reasons are the conditions the dobby's start step checks, in the start step's own order for beam.max_runs.
+ // With a Hub, beam.hub_max_runs holds back the tasks past the slots the hub's other dobbies and this one leave free.
+ // With HubUnread, every task that would take a slot is held back.
+-// An open front task of the worktree holds every other waiting task back and takes no slot under either cap.
++// A task starting ahead of its pending dependencies is held back while the listed runs ahead of theirs,
++// and the plan-ahead starts before it, fill beam.max_runs; such a held task takes no slot.
++// A task held by beam.max_runs or the hub cap counts as no plan-ahead start.
++// An open front task of the worktree holds every other waiting task back and takes no slot under either cap,
++// but the plan-ahead bound still holds it.
+ // While the record carries the ready hold, every waiting task is held and none takes a slot.
+ func BuildView(in ViewInput) View {
+ 	view := View{Alive: in.Alive, MaxRuns: in.Config.MaxRuns, Runs: []ViewRun{}, Waiting: []WaitingTask{}, CatchUp: in.Record.CatchUp}
+@@ -145,13 +153,19 @@ func BuildView(in ViewInput) View {
+ 		view.HubMaxRuns = new(in.Hub.MaxRuns)
+ 		hubSlots = in.Hub.MaxRuns - in.Hub.OtherRuns - taken
+ 	}
++	ahead := 0
++	for _, run := range in.Runs {
++		if countsAhead(run, in.Record) {
++			ahead++
++		}
++	}
+ 	front, frontOpen := openFront(in.Tasks, in.Project)
+ 	for _, task := range in.Tasks {
+ 		if !released(task, in.Worktree) {
+ 			continue
+ 		}
+ 		covered := in.Covers(task.Slug)
+-		waiting := WaitingTask{Slug: task.Slug, Dependencies: task.PendingDependencies, OwnedElsewhere: task.OwnedElsewhere, Paused: covered, HeldBy: task.HeldBy, StartRefusal: task.StartRefusal, ReadyHold: in.Record.ReadyHold != nil}
++		waiting := WaitingTask{Slug: task.Slug, Dependencies: task.PendingDependencies, PlanAhead: task.PlanAhead, OwnedElsewhere: task.OwnedElsewhere, Paused: covered, HeldBy: task.HeldBy, StartRefusal: task.StartRefusal, ReadyHold: in.Record.ReadyHold != nil}
+ 		if frontOpen && task.Slug != front.Slug {
+ 			waiting.FrontFirst = front.Slug
+ 		}
+@@ -164,10 +178,19 @@ func BuildView(in ViewInput) View {
+ 		isFront := frontOpen && task.Slug == front.Slug
+ 		if !heldByEntry(task, covered) && waiting.NextTry.IsZero() && waiting.FrontFirst == "" && !isFront && !waiting.ReadyHold {
+ 			waiting.AtMaxRuns = slots <= 0
+-			waiting.AtHubMaxRuns = in.Hub != nil && hubSlots <= 0
+-			waiting.HubUnread = in.HubUnread
+-			slots--
+-			hubSlots--
++			waiting.AtPlanAheadMax = !waiting.AtMaxRuns && startsAhead(task) && ahead >= in.Config.MaxRuns
++			if !waiting.AtPlanAheadMax {
++				waiting.AtHubMaxRuns = in.Hub != nil && hubSlots <= 0
++				waiting.HubUnread = in.HubUnread
++				slots--
++				hubSlots--
++				if startsAhead(task) && !waiting.AtMaxRuns && !waiting.AtHubMaxRuns && !waiting.HubUnread {
++					ahead++
++				}
++			}
++		}
++		if isFront && !heldByEntry(task, covered) && waiting.NextTry.IsZero() && !waiting.ReadyHold {
++			waiting.AtPlanAheadMax = startsAhead(task) && ahead >= in.Config.MaxRuns
+ 		}
+ 		view.Waiting = append(view.Waiting, waiting)
+ 	}
+diff --git a/internal/dobbyengine/view_test.go b/internal/dobbyengine/view_test.go
+index a6402bcda..e18ad858c 100644
+--- a/internal/dobbyengine/view_test.go
++++ b/internal/dobbyengine/view_test.go
+@@ -80,6 +80,67 @@ func TestBuildView(t *testing.T) {
+ 				{Slug: "second", AtMaxRuns: true},
+ 			}},
+ 		},
++		{
++			name: "ATaskThePlanAheadCheckAdmitsIsReadyNotHeldByItsDependencies",
++			mutate: func(in *ViewInput) {
++				in.Tasks = []TaskView{aheadTask("ahead", "x")}
++			},
++			want: View{Alive: true, MaxRuns: 2, Runs: []ViewRun{}, Waiting: []WaitingTask{{Slug: "ahead", Dependencies: []string{"x"}, PlanAhead: true}}},
++		},
++		{
++			name: "RunsAheadOfTheirDependenciesAtMaxRunsHoldBackAPlanAheadStartButNotAPlainOne",
++			mutate: func(in *ViewInput) {
++				in.Runs = []RunView{parkedAheadRun("p1"), parkedAheadRun("p2")}
++				in.Tasks = []TaskView{aheadTask("ahead", "x"), readyTask("plain")}
++			},
++			want: View{Alive: true, MaxRuns: 2, Runs: []ViewRun{
++				{Slug: "p1", State: runStateRunning, Producer: producerRunShed},
++				{Slug: "p2", State: runStateRunning, Producer: producerRunShed},
++			}, Waiting: []WaitingTask{
++				{Slug: "ahead", Dependencies: []string{"x"}, PlanAhead: true, AtPlanAheadMax: true},
++				{Slug: "plain"},
++			}},
++		},
++		{
++			name: "AnOpenFrontTaskStartingAheadIsStillHeldAtThePlanAheadBound",
++			mutate: func(in *ViewInput) {
++				front := aheadTask("fix", "x")
++				front.Front = true
++				in.Runs = []RunView{parkedAheadRun("p1"), parkedAheadRun("p2")}
++				in.Tasks = []TaskView{front}
++			},
++			want: View{Alive: true, MaxRuns: 2, Runs: []ViewRun{
++				{Slug: "p1", State: runStateRunning, Producer: producerRunShed},
++				{Slug: "p2", State: runStateRunning, Producer: producerRunShed},
++			}, Waiting: []WaitingTask{{Slug: "fix", Dependencies: []string{"x"}, PlanAhead: true, AtPlanAheadMax: true}}},
++		},
++		{
++			name: "APlanAheadStartEarlierInTheQueueCountsTowardTheBound",
++			mutate: func(in *ViewInput) {
++				in.Runs = []RunView{parkedAheadRun("p1")}
++				in.Tasks = []TaskView{aheadTask("a1", "x"), aheadTask("a2", "x")}
++			},
++			want: View{Alive: true, MaxRuns: 2, Runs: []ViewRun{{Slug: "p1", State: runStateRunning, Producer: producerRunShed}}, Waiting: []WaitingTask{
++				{Slug: "a1", Dependencies: []string{"x"}, PlanAhead: true},
++				{Slug: "a2", Dependencies: []string{"x"}, PlanAhead: true, AtPlanAheadMax: true},
++			}},
++		},
++		{
++			name: "ATaskHeldAtThePlanAheadBoundTakesNoSlot",
++			mutate: func(in *ViewInput) {
++				marked := runningRun("marked")
++				marked.AheadMarked = true
++				in.Runs = []RunView{marked, parkedAheadRun("p1")}
++				in.Tasks = []TaskView{aheadTask("ahead", "x"), readyTask("plain")}
++			},
++			want: View{Alive: true, MaxRuns: 2, Runs: []ViewRun{
++				{Slug: "marked", State: runStateRunning, Producer: producerRunShed},
++				{Slug: "p1", State: runStateRunning, Producer: producerRunShed},
++			}, Waiting: []WaitingTask{
++				{Slug: "ahead", Dependencies: []string{"x"}, PlanAhead: true, AtPlanAheadMax: true},
++				{Slug: "plain"},
++			}},
++		},
+ 		{
+ 			name: "ATaskWithAStartRefusalTakesNoMaxRunsSlot",
+ 			mutate: func(in *ViewInput) {
+@@ -249,6 +310,9 @@ func TestBuildView(t *testing.T) {
+ 				if (waiting.AtHubMaxRuns || waiting.HubUnread) && waiting.Ready() {
+ 					t.Errorf("Ready() of %q = true; want false while the hub holds it", waiting.Slug)
+ 				}
++				if waiting.PlanAhead && waiting.Ready() == waiting.AtPlanAheadMax {
++					t.Errorf("Ready() of %q = %v; want it ready unless the plan-ahead bound holds it", waiting.Slug, waiting.Ready())
++				}
+ 			}
+ 		})
+ 	}
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index 0928683bf..46ac6bba0 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -56,30 +56,56 @@ func requireMode(t *testing.T, path string, want fs.FileMode) {
+ 	}
+ }
+ 
++// listenOnFreePort runs a farm listener on a loopback port until the test ends, and returns its address and files.
++// A port picked as free can be taken before the listener binds it, so a failed bind picks another.
++func listenOnFreePort(t *testing.T, token []byte) (string, farmlisten.Paths) {
++	t.Helper()
++	ctx, cancel := context.WithCancel(context.Background())
++	t.Cleanup(cancel)
++	for range 5 {
++		address := "127.0.0.1:" + strconv.Itoa(freePort(t))
++		paths := farmlisten.NewPaths(t.TempDir())
++		listened := make(chan error, 1)
++		go func() {
++			listened <- farmlisten.Run(ctx, farmlisten.Options{
++				Addr: address, Token: token, Paths: paths,
++				Candidates: func() []string { return []string{address} },
++				Register:   func() error { return nil },
++				Timing:     farmwire.DefaultTiming(),
++			})
++		}()
++		var record farmlisten.State
++		eventually(t, "the listener binds or fails to", func() bool {
++			read, found, err := farmlisten.ReadState(paths)
++			if err != nil {
++				t.Fatal(err)
++			}
++			record = read
++			return found
++		})
++		if record.BindCause != "" {
++			t.Logf("Run() error = %v; picking another port", <-listened)
++			continue
++		}
++		t.Cleanup(func() {
++			cancel()
++			if err := <-listened; err != nil {
++				t.Errorf("Run() error = %v", err)
++			}
++		})
++		return address, paths
++	}
++	t.Fatal("no port picked as free stayed free until the listener bound it")
++	return "", farmlisten.Paths{}
++}
++
+ func TestStartScriptInstallsAndStartsTheServer(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
+ 	installDir := filepath.Dir(binary)
+-	address := "127.0.0.1:" + strconv.Itoa(freePort(t))
+ 	token := bytes.Repeat([]byte{7}, 32)
+-	paths := farmlisten.NewPaths(t.TempDir())
+-	ctx, cancel := context.WithCancel(context.Background())
+-	listened := make(chan error, 1)
+-	go func() {
+-		listened <- farmlisten.Run(ctx, farmlisten.Options{
+-			Addr: address, Token: token, Paths: paths,
+-			Candidates: func() []string { return []string{address} },
+-			Register:   func() error { return nil },
+-			Timing:     farmwire.DefaultTiming(),
+-		})
+-	}()
+-	t.Cleanup(func() {
+-		cancel()
+-		if err := <-listened; err != nil {
+-			t.Errorf("Run() error = %v", err)
+-		}
+-	})
++	address, paths := listenOnFreePort(t, token)
+ 	held := func(farms int) func() bool {
+ 		return func() bool {
+ 			record, found, err := farmlisten.ReadState(paths)
+@@ -89,7 +115,6 @@ func TestStartScriptInstallsAndStartsTheServer(t *testing.T) {
+ 			return found && len(record.Farms) == farms
+ 		}
+ 	}
+-	eventually(t, "the listener is bound", held(0))
+ 	pairing := farmwire.Pairing{
+ 		Hub: "hub", Token: hex.EncodeToString(token), SHA256: strings.Repeat("a", 64),
+ 		HandshakeVersion: farmwire.HandshakeVersion, InstallDir: installDir, Candidates: []string{address},
+diff --git a/internal/loomcli/aheadawait_integration_test.go b/internal/loomcli/aheadawait_integration_test.go
+index 8d6887fe9..ec43cb944 100644
+--- a/internal/loomcli/aheadawait_integration_test.go
++++ b/internal/loomcli/aheadawait_integration_test.go
+@@ -38,6 +38,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
++	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shedbuild"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -691,6 +692,8 @@ func TestParkedGoto_OverRealHub(t *testing.T) {
+ 		wantSettled bool
+ 		// wantKept is text the committed record's bytes must still hold, unchecked when empty.
+ 		wantKept string
++		// wantJudged is the state runfsm.Judge derives for the run after the goto with nothing set aside, unchecked when empty.
++		wantJudged runfsm.State
+ 		// wantDriverHeld and wantBattenHeld are the locks the case itself still holds after the goto.
+ 		wantDriverHeld bool
+ 		wantBattenHeld bool
+@@ -710,6 +713,7 @@ func TestParkedGoto_OverRealHub(t *testing.T) {
+ 			wantState:   shedengine.StatePaused,
+ 			wantMerged:  true,
+ 			wantSettled: true,
++			wantJudged:  runfsm.Paused,
+ 		},
+ 		{
+ 			name:        "a goto to Plan-Write of a halted run settles a merged record with no park mark",
+@@ -891,6 +895,11 @@ func TestParkedGoto_OverRealHub(t *testing.T) {
+ 			if committed.Parked != tt.wantParked || committed.Merged != tt.wantMerged || committed.Settled != tt.wantSettled {
+ 				t.Errorf("committed record = %+v; want parked %q, merged %v and settled %v", committed, tt.wantParked, tt.wantMerged, tt.wantSettled)
+ 			}
++			if tt.wantJudged != "" {
++				if got := a.judgedState(); got != tt.wantJudged {
++					t.Errorf("judged state after the goto = %q; want %q", got, tt.wantJudged)
++				}
++			}
+ 			if tt.wantKept != "" {
+ 				data, _, err := fabricengine.CommittedAnchoredFile(a.location, loomengine.PlanAheadRecordRel())
+ 				if err != nil || !strings.Contains(string(data), tt.wantKept) {
+diff --git a/internal/loomcli/parkedrun_integration_test.go b/internal/loomcli/parkedrun_integration_test.go
+new file mode 100644
+index 000000000..8a24a88d8
+--- /dev/null
++++ b/internal/loomcli/parkedrun_integration_test.go
+@@ -0,0 +1,370 @@
++// parkedrun_integration_test.go drives a parked run's Dependency-Await and Ahead-Await rows on a bare-origin hub.
++// It covers a Stuck on a refused merge, which unparks the run and halts it, and a goto the recipe's guard refuses.
++// It covers the rows' next call after a goto to their own row or to Plan-Write, as `lym loom resume` re-enters them.
++// It also covers the dobby's resume pass of a parked run whose dependency landed, as far as the start admits it.
++// It reuses the hub fixtures of aheadawait_integration_test.go.
++
++package loomcli
++
++import (
++	"bytes"
++	"context"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/runfsm"
++	"github.com/Knatte18/loomyard/internal/shedbuild"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shedverbs"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// gotoCLI returns the receiver `lym loom goto` runs over, with the run's routing loaded.
++func (a *awaitHub) gotoCLI() *loomCLI {
++	a.t.Helper()
++	c := &loomCLI{
++		location: a.location,
++		runID:    shedrun.SelfRunID,
++		recipe:   shedrun.RecipeJacquard,
++		shedPaths: shedbuild.ShedPaths{
++			StatusPath:     shedrun.StatusFile(a.location, shedrun.SelfRunID),
++			StatusLockPath: shedrun.StatusLock(a.location, shedrun.SelfRunID),
++			LockPath:       shedrun.RunLock(a.location, shedrun.SelfRunID),
++		},
++		parentCodeDirt: func() (string, []string, bool, error) { return "", nil, false, nil },
++		endFixers:      func() error { return nil },
++		retireRuns:     func() (int, error) { return 0, nil },
++	}
++	if err := c.loadRouting(); err != nil {
++		a.t.Fatalf("loadRouting() error = %v", err)
++	}
++	return c
++}
++
++// gotoRow runs `lym loom goto --to target` over c and returns its error.
++func (a *awaitHub) gotoRow(c *loomCLI, target string) error {
++	a.t.Helper()
++	spec := c.specFor("goto")
++	_, err := shedverbs.RunGoto(context.Background(), &spec, target, "")
++	return err
++}
++
++// writeStatus writes the run's status file standing at row in status.
++func (a *awaitHub) writeStatus(row string, status shedengine.State) {
++	a.t.Helper()
++	written := shedengine.Status{CurrentProducer: row, State: status}
++	if err := state.WriteJSON(shedrun.StatusFile(a.location, shedrun.SelfRunID), shedrun.StatusLock(a.location, shedrun.SelfRunID), written); err != nil {
++		a.t.Fatalf("write the run's status file: %v", err)
++	}
++}
++
++// readStatus reads the run's status file.
++func (a *awaitHub) readStatus() shedengine.Status {
++	a.t.Helper()
++	status, found, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(a.location, shedrun.SelfRunID), shedrun.StatusLock(a.location, shedrun.SelfRunID))
++	if err != nil || !found {
++		a.t.Fatalf("read the run's status file = %v, %v; want one", found, err)
++	}
++	return status
++}
++
++// judgedState returns the state runfsm.Judge derives for the run from its tracked records, with nothing set aside.
++func (a *awaitHub) judgedState() runfsm.State {
++	a.t.Helper()
++	records, inputs, err := pairteardown.ReadRun(a.prime(), seedSlug(a.location.WorktreeName))
++	if err != nil {
++		a.t.Fatalf("pairteardown.ReadRun() error = %v", err)
++	}
++	reading, _ := runfsm.Judge(records, inputs, runfsm.Aside{})
++	return reading.State
++}
++
++// landDependency lands the dependency on the board and a commit on the parent's upstream, and returns that commit.
++func (a *awaitHub) landDependency() string {
++	a.t.Helper()
++	landed := gitkit.CommitOnBare(a.t, a.h.CodeBare, a.parentBranch, "landed.txt", "landed\n", "the dependency landed")
++	a.land()
++	return landed
++}
++
++// callThroughMerge runs one pass of an after-plan row and discards its result.
++// The pass merges the parent before the plan re-align, whose later steps need a plan this hub does not hold,
++// so a caller reads the marks the merge left.
++func (a *awaitHub) callThroughMerge(producer shedengine.ShedProducer) {
++	a.t.Helper()
++	_, _, _ = producer.Call(context.Background())
++}
++
++// TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed drives a parked row's Stuck.
++// A parked run whose dependency landed unparks and then meets a refused merge.
++// The row is Stuck naming its way forward and the committed record holds no park mark.
++// The run reads Halted once its status holds the blocked state a Stuck writes.
++// Once the cause is removed, the row's next call merges the parent's upstream tip.
++func TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	a := newAwaitHub(t)
++	a.commitParkedRecord(loomshed.NameDependencyAwait, "")
++	a.writeStatus(loomshed.NameDependencyAwait, shedengine.StateRunning)
++	landed := a.landDependency()
++	dirt := filepath.Join(a.h.PairCodeWorktree(hubforge.TemplatePairSlug), "dirt.txt")
++	if err := os.WriteFile(dirt, []byte("dirt\n"), 0o644); err != nil {
++		t.Fatalf("write the uncommitted file: %v", err)
++	}
++	row := a.row(loomshed.NameDependencyAwait, loomshed.DependencyAwaitAfterPlan)
++	head := a.taskHead()
++
++	outcome, pointer := a.call(row)
++
++	if outcome != shedengine.Stuck {
++		t.Fatalf("Call() = %v; want Stuck", outcome)
++	}
++	for _, want := range []string{"uncommitted changes before the merge-in", "dirt.txt", "remove them from the task worktree", "lym loom resume"} {
++		if !strings.Contains(pointer.Reason, want) {
++			t.Errorf("Stuck reason = %q; want it to hold %q", pointer.Reason, want)
++		}
++	}
++	if committed := a.committedRecord(); committed.Parked != "" || committed.MergedTip != "" {
++		t.Errorf("committed record = %+v; want no park mark and no merged tip", committed)
++	}
++	if a.taskHead() != head {
++		t.Errorf("task head = %s; want it left at %s", a.taskHead(), head)
++	}
++	a.writeStatus(loomshed.NameDependencyAwait, shedengine.StateBlocked)
++	if got := a.judgedState(); got != runfsm.Halted {
++		t.Errorf("judged state of the blocked run = %q; want %q", got, runfsm.Halted)
++	}
++
++	if err := os.Remove(dirt); err != nil {
++		t.Fatalf("remove the uncommitted file: %v", err)
++	}
++	a.callThroughMerge(row)
++
++	if got := a.taskHead(); got != landed {
++		t.Errorf("task head after the re-entry = %s; want the upstream tip %s", got, landed)
++	}
++	if record := a.committedRecord(); record.MergedTip != landed || record.Parked != "" {
++		t.Errorf("committed record after the re-entry = %+v; want merged tip %s and no park mark", record, landed)
++	}
++}
++
++// TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked drives a goto from a parked Dependency-Await to Ahead-Check.
++// The code branch holds a commit of its own, so the recipe's guard refuses the goto.
++// The refusal leaves the status as it was, the committed park mark in place and the run judged Parked.
++func TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	a := newAwaitHub(t)
++	a.commitParkedRecord(loomshed.NameDependencyAwait, "")
++	a.writeStatus(loomshed.NameDependencyAwait, shedengine.StateRunning)
++	gitkit.CommitFile(t, a.h.PairCodeWorktree(hubforge.TemplatePairSlug), "own.txt", "own\n", "the task's own work")
++	before := a.readStatus()
++
++	err := a.gotoRow(a.gotoCLI(), loomshed.NameAheadCheck)
++
++	for _, want := range []string{`goto target "` + loomshed.NameAheadCheck + `" refused`, "holds a commit of its own"} {
++		if err == nil || !strings.Contains(err.Error(), want) {
++			t.Errorf("RunGoto() error = %v; want it to carry %q", err, want)
++		}
++	}
++	if after := a.readStatus(); !reflect.DeepEqual(after, before) {
++		t.Errorf("status after the refusal = %+v; want it unchanged from %+v", after, before)
++	}
++	if committed := a.committedRecord(); committed.Parked != loomshed.NameDependencyAwait {
++		t.Errorf("committed park mark = %q; want %q", committed.Parked, loomshed.NameDependencyAwait)
++	}
++	if got := a.judgedState(); got != runfsm.Parked {
++		t.Errorf("judged state = %q; want %q", got, runfsm.Parked)
++	}
++}
++
++// TestParkedGoto_ToItsOwnRowThenTheRowParksAgainOrMerges drives a parked run's goto to its own row and the next call.
++// The goto clears the park mark and leaves the run paused, and the row's next call is what `lym loom resume` re-enters.
++// A pending dependency parks it again with the mark committed again.
++// A landed dependency merges the parent's upstream tip.
++func TestParkedGoto_ToItsOwnRowThenTheRowParksAgainOrMerges(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	tests := []struct {
++		name            string
++		dependencyLands bool
++	}{
++		{name: "a pending dependency parks it again"},
++		{name: "a landed dependency merges the parent", dependencyLands: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			a := newAwaitHub(t)
++			a.parkAtAheadAwait()
++			if err := a.gotoRow(a.gotoCLI(), loomshed.NameAheadAwait); err != nil {
++				t.Fatalf("RunGoto() error = %v; want none", err)
++			}
++			if committed := a.committedRecord(); committed.Parked != "" {
++				t.Fatalf("committed park mark after the goto = %q; want none", committed.Parked)
++			}
++			if status := a.readStatus(); status.State != shedengine.StatePaused || status.CurrentProducer != loomshed.NameAheadAwait {
++				t.Fatalf("status after the goto = %q at %q; want paused at %q", status.State, status.CurrentProducer, loomshed.NameAheadAwait)
++			}
++			landed := ""
++			if tt.dependencyLands {
++				landed = a.landDependency()
++			}
++
++			outcome, pointer := a.call(a.row(loomshed.NameAheadAwait, loomshed.DependencyAwaitBeforePlan))
++
++			if !tt.dependencyLands {
++				if committed := a.committedRecord(); outcome != shedengine.Yield || committed.Parked != loomshed.NameAheadAwait || committed.MergedTip != "" {
++					t.Errorf("Call() = %v with committed record %+v; want Yield and the park mark %q committed again", outcome, committed, loomshed.NameAheadAwait)
++				}
++				return
++			}
++			if outcome != shedengine.Done {
++				t.Fatalf("Call() = %v (%s); want Done", outcome, pointer.Reason)
++			}
++			committed := a.committedRecord()
++			if committed.Parked != "" || committed.MergedTip != landed || !committed.Merged || !committed.Settled || a.taskHead() != landed {
++				t.Errorf("committed record = %+v at task head %s; want unparked, merged and settled at %s", committed, a.taskHead(), landed)
++			}
++		})
++	}
++}
++
++// TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing chains two calls.
++// The run stands blocked at Dependency-Await over a record that holds a merged tip, as a Stuck after the merge leaves it.
++// The goto to Plan-Write marks the record merged and settled and leaves the run paused there.
++// The row's next call over that record is Done and merges nothing.
++func TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	a := newAwaitHub(t)
++	a.commitParkedRecord("", "merged-tip")
++	a.writeStatus(loomshed.NameDependencyAwait, shedengine.StateBlocked)
++
++	if err := a.gotoRow(a.gotoCLI(), loomshed.NamePlanWrite); err != nil {
++		t.Fatalf("RunGoto() error = %v; want none", err)
++	}
++
++	if status := a.readStatus(); status.State != shedengine.StatePaused || status.CurrentProducer != loomshed.NamePlanWrite {
++		t.Errorf("status after the goto = %q at %q; want paused at %q", status.State, status.CurrentProducer, loomshed.NamePlanWrite)
++	}
++	committed := a.committedRecord()
++	if committed.Parked != "" || committed.MergedTip != "merged-tip" || !committed.Merged || !committed.Settled {
++		t.Errorf("committed record = %+v; want merged tip merged-tip, merged and settled with no park mark", committed)
++	}
++
++	a.landDependency()
++	head := a.taskHead()
++
++	outcome, pointer := a.call(a.row(loomshed.NameDependencyAwait, loomshed.DependencyAwaitAfterPlan))
++
++	if outcome != shedengine.Done {
++		t.Errorf("Call() = %v (%s); want Done", outcome, pointer.Reason)
++	}
++	if a.taskHead() != head {
++		t.Errorf("task head = %s; want it left at %s, with no merge", a.taskHead(), head)
++	}
++	if _, err := os.Stat(a.mergeRecordPath()); !os.IsNotExist(err) {
++		t.Errorf("stat the merge record = %v; want none written", err)
++	}
++}
++
++// TestResumeParkedPass_ReachesTheMergeOfAParkedRunWithNothingPending drives the dobby's resume pass of a parked run.
++// The run is parked at a row of the DependencyAwait engine, its dependency is done on the board and the dobby drives it.
++// Without the flag the act rule makes the parked run wait.
++// With it the start's checks admit the run, and the row's next call merges the parent's upstream tip and clears the mark.
++// The start's later steps spawn a driver and are not driven; the row is called in this process in their place.
++func TestResumeParkedPass_ReachesTheMergeOfAParkedRunWithNothingPending(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	tests := []struct {
++		name        string
++		row         string
++		phase       string
++		park        func(a *awaitHub)
++		wantSettled bool
++	}{
++		{
++			name:        "parked at Ahead-Await",
++			row:         loomshed.NameAheadAwait,
++			phase:       loomshed.DependencyAwaitBeforePlan,
++			park:        func(a *awaitHub) { a.parkAtAheadAwait() },
++			wantSettled: true,
++		},
++		{
++			name:  "parked at Dependency-Await",
++			row:   loomshed.NameDependencyAwait,
++			phase: loomshed.DependencyAwaitAfterPlan,
++			park: func(a *awaitHub) {
++				a.commitParkedRecord(loomshed.NameDependencyAwait, "")
++				a.writeStatus(loomshed.NameDependencyAwait, shedengine.StateRunning)
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			a := newAwaitHub(t)
++			tt.park(a)
++			landed := a.landDependency()
++			slug := seedSlug(a.location.WorktreeName)
++			prime := a.prime()
++			geometry, err := hubgeom.DobbyGeometry(prime, prime.WorktreeName)
++			if err != nil {
++				t.Fatalf("hubgeom.DobbyGeometry() error = %v", err)
++			}
++			if err := dobbyengine.UpdateState(geometry.StatePath, func(dobby *dobbyengine.State) error {
++				dobby.Runs = map[string]dobbyengine.RunState{slug: {}}
++				return nil
++			}); err != nil {
++				t.Fatalf("dobbyengine.UpdateState() error = %v", err)
++			}
++			c := &loomCLI{
++				location:   a.location,
++				runID:      shedrun.SelfRunID,
++				shedPaths:  shedbuild.ShedPaths{StatusPath: shedrun.StatusFile(a.location, shedrun.SelfRunID)},
++				runVerdict: hubRunVerdict,
++			}
++			waiting, err := c.runVerdict(a.location, slug, c.restartAside())
++			if err != nil || waiting.Answer != runfsm.AnswerWait || waiting.Reason != runfsm.ReasonParked || waiting.ParkedAt != tt.row {
++				t.Fatalf("verdict without the flag = %+v, %v; want a wait, parked at %q", waiting, err, tt.row)
++			}
++
++			ctx, _ := clihelp.NewExitContext(context.Background())
++			var out bytes.Buffer
++			refusedUndriven := c.refuseUndrivenResume(ctx, &out)
++			c.resumeParked = true
++			refusedByAct := c.refuseByAct(ctx, &out, `"`+retryStart+`"`)
++
++			if refusedUndriven || refusedByAct || out.Len() != 0 {
++				t.Fatalf("start under --%s refused (undriven %v, act %v) with %q; want the run admitted", shedrun.ResumeParkedFlag, refusedUndriven, refusedByAct, out.String())
++			}
++			a.callThroughMerge(a.row(tt.row, tt.phase))
++
++			if got := a.taskHead(); got != landed {
++				t.Errorf("task head = %s; want the upstream tip %s", got, landed)
++			}
++			committed := a.committedRecord()
++			if committed.Parked != "" || committed.MergedTip != landed || committed.Settled != tt.wantSettled {
++				t.Errorf("committed record = %+v; want no park mark, merged tip %s and settled %v", committed, landed, tt.wantSettled)
++			}
++		})
++	}
++}
+diff --git a/internal/loomrecipe/names.go b/internal/loomrecipe/names.go
+index 9e410faa4..069957047 100644
+--- a/internal/loomrecipe/names.go
++++ b/internal/loomrecipe/names.go
+@@ -1,6 +1,7 @@
+ // names.go derives facts from the embedded recipes.
+ // It gives the engine set, and the row names and rows in file order.
+ // It also gives the amendment target, the entry number of each row and whether a row follows the plan's approval.
++// Expanded gives a recipe's expanded rows whole, for a reader that judges them itself.
+ 
+ package loomrecipe
+ 
+@@ -103,7 +104,7 @@ func Rows(recipe string) ([]RecipeRow, error) {
+ }
+ 
+ // planApproveSeam is the approve_seam value of the one row that knows the plan passed review.
+-const planApproveSeam = "plan"
++const planApproveSeam = shedrecipe.ApproveSeamPlan
+ 
+ // PastPlanApproval reports whether row follows the plan's approval in the named recipe.
+ // It does when a walk from the on_done of the row whose approve_seam is plan reaches row,
+@@ -120,7 +121,7 @@ func PastPlanApproval(recipe, row string) (bool, error) {
+ 	var pending []string
+ 	for _, producer := range parsed.Producers {
+ 		edges[producer.Name] = []string{producer.OnDone, producer.OnStuck}
+-		if seam, _ := producer.Config["approve_seam"].(string); seam == planApproveSeam {
++		if seam, _ := producer.Config[shedrecipe.ApproveSeamKey].(string); seam == planApproveSeam {
+ 			pending = []string{producer.OnDone}
+ 		}
+ 	}
+@@ -199,6 +200,13 @@ func parseEmbeddedRecipe(recipe string) (shedbuild.Recipe, error) {
+ 	return expanded, nil
+ }
+ 
++// Expanded returns the named recipe parsed, each block row followed by the rows of the recipe it runs.
++// The recipe names are the shedrun.Recipe* constants, and an empty name reads as the tapestry recipe.
++// Any other name is refused with an error naming it.
++func Expanded(recipe string) (shedbuild.Recipe, error) {
++	return parseEmbeddedRecipe(recipe)
++}
++
+ // EntryNumbers numbers a recipe's entries 1, 2, … in row order, the numbers every status pane draws.
+ // A review segment, a non-empty segment holding a Bouncer row, is one entry:
+ // it takes one number, at the place of its first row,
+diff --git a/internal/shedbuild/doc.go b/internal/shedbuild/doc.go
+index cc720ff49..97882a149 100644
+--- a/internal/shedbuild/doc.go
++++ b/internal/shedbuild/doc.go
+@@ -18,6 +18,14 @@
+ // Expand inlines each block row's sub-recipe at build time, and Build and RoutingFrom take the expanded recipe.
+ // A block row's entry gate is the check its block_gate names, never an entry_gate.
+ //
++// # Plan-ahead facts
++//
++// An expanded Recipe answers what a start ahead of unlanded dependencies reads of its rows.
++// HoldsRow finds a row by name.
++// WritesDiscussion tells whether a run writes a Discussion of its own.
++// PlannedRows lists the main line past the plan's approval.
++// The answers come from the rows and their approve_seam values, never from the recipe's name.
++//
+ // # Entry gate
+ //
+ // A row may carry an optional entry_gate, one check or a list of checks that must all hold.
+diff --git a/internal/shedbuild/planahead.go b/internal/shedbuild/planahead.go
+new file mode 100644
+index 000000000..e20adde6c
+--- /dev/null
++++ b/internal/shedbuild/planahead.go
+@@ -0,0 +1,63 @@
++// planahead.go reads from an expanded recipe's own rows what a start ahead of unlanded dependencies needs:
++// whether the recipe holds a row, whether a run of it writes a Discussion, and its rows past the plan's approval.
++
++package shedbuild
++
++import (
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/shedrecipe"
++)
++
++// HoldsRow reports whether r holds a row named name.
++// Read on an expanded recipe, it finds the rows of every block too.
++func (r Recipe) HoldsRow(name string) bool {
++	return slices.ContainsFunc(r.Producers, func(row Row) bool { return row.Name == name })
++}
++
++// WritesDiscussion reports whether a run of the expanded recipe r writes a Discussion of its own:
++// r holds a row whose approve_seam is discussion that the run does not pass over.
++// discussed says the run's board entry is flagged discussed.
++// Such a run passes over every row inside a block gated by shedrecipe.BlockGateUndiscussed.
++func (r Recipe) WritesDiscussion(discussed bool) bool {
++	gates := map[string]string{}
++	for _, row := range r.Producers {
++		if row.Engine == shedrecipe.EngineBlock {
++			gates[row.Name] = row.BlockGate
++		}
++	}
++	for _, row := range r.Producers {
++		if seam, _ := row.Config[shedrecipe.ApproveSeamKey].(string); seam != shedrecipe.ApproveSeamDiscussion {
++			continue
++		}
++		passedOver := discussed && row.BlockPath != "" && slices.ContainsFunc(strings.Split(row.BlockPath, "/"), func(block string) bool {
++			return gates[block] == shedrecipe.BlockGateUndiscussed
++		})
++		if !passedOver {
++			return true
++		}
++	}
++	return false
++}
++
++// PlannedRows returns the rows at which a run of the expanded recipe r has its approved plan behind it, in run order.
++// They are r's main line from the on_done of the row whose approve_seam is plan.
++// The walk follows on_done alone, so a review ring an on_stuck edge enters is never on it.
++// It returns nil when r holds no such row.
++func (r Recipe) PlannedRows() []string {
++	onDone := make(map[string]string, len(r.Producers))
++	next := ""
++	for _, row := range r.Producers {
++		onDone[row.Name] = row.OnDone
++		if seam, _ := row.Config[shedrecipe.ApproveSeamKey].(string); seam == shedrecipe.ApproveSeamPlan {
++			next = row.OnDone
++		}
++	}
++	var rows []string
++	for next != "" && !slices.Contains(rows, next) {
++		rows = append(rows, next)
++		next = onDone[next]
++	}
++	return rows
++}
+diff --git a/internal/shedbuild/planahead_test.go b/internal/shedbuild/planahead_test.go
+new file mode 100644
+index 000000000..dcbacd599
+--- /dev/null
++++ b/internal/shedbuild/planahead_test.go
+@@ -0,0 +1,111 @@
++// planahead_test.go pins what an expanded recipe's rows tell a start ahead of unlanded dependencies:
++// whether a run of it writes a Discussion, and its rows past the plan's approval.
++
++package shedbuild
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// approvalRowYAML returns a producers-list item for a Stub row whose approve_seam is seam.
++// Each key is a further "key: value" line of the row.
++func approvalRowYAML(name, seam string, keys ...string) string {
++	return stubRowYAML(name, append([]string{"config: {approve_seam: " + seam + "}"}, keys...)...)
++}
++
++// expandedFixture parses the recipe document source and expands it over the block recipes of sources.
++func expandedFixture(t *testing.T, source string, sources map[string]string) Recipe {
++	t.Helper()
++	parsed, err := Parse([]byte(source))
++	if err != nil {
++		t.Fatalf("Parse() = %v; want nil", err)
++	}
++	expanded, err := Expand(parsed, mapResolver(sources))
++	if err != nil {
++		t.Fatalf("Expand() = %v; want nil", err)
++	}
++	return expanded
++}
++
++func TestWritesDiscussion(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	discussion := recipeYAML("Talk", approvalRowYAML("Talk", "discussion"))
++	// gated is a recipe running the discussion recipe in its block Motif behind the check gate.
++	gated := func(gate string) string {
++		return recipeYAML("Pre",
++			stubRowYAML("Pre", "on_done: Motif"),
++			rowYAML("Motif", []string{"block: discussion", "block_gate: " + gate, "on_done: Post"}),
++			stubRowYAML("Post"),
++		)
++	}
++
++	// middle runs the discussion recipe in a block gated always, inside nested's undiscussed-gated block.
++	middle := recipeYAML("Inner", blockRowForExpand("Inner", "discussion"))
++	nested := recipeYAML("Pre",
++		stubRowYAML("Pre", "on_done: Outer"),
++		rowYAML("Outer", []string{"block: middle", "block_gate: undiscussed", "on_done: Post"}),
++		stubRowYAML("Post"),
++	)
++
++	tests := []struct {
++		name      string
++		source    string
++		discussed bool
++		want      bool
++	}{
++		{"ADiscussedEntryPassesOverABlockNestedInAnUndiscussedGatedBlock", nested, true, false},
++		{"ARecipeWithNoDiscussionApprovalWritesNone", recipeYAML("Pre", stubRowYAML("Pre")), false, false},
++		{"AnUndiscussedEntryWritesTheDiscussionOfAnUndiscussedGatedBlock", gated("undiscussed"), false, true},
++		{"ADiscussedEntryPassesOverAnUndiscussedGatedBlock", gated("undiscussed"), true, false},
++		{"ADiscussedEntryStillWritesTheDiscussionOfAnAlwaysGatedBlock", gated("always"), true, true},
++		{"ADiscussionApprovalOutsideEveryBlockIsWrittenForADiscussedEntry", discussion, true, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			recipe := expandedFixture(t, tt.source, map[string]string{"discussion": discussion, "middle": middle})
++			if got := recipe.WritesDiscussion(tt.discussed); got != tt.want {
++				t.Errorf("WritesDiscussion(%v) = %v; want %v", tt.discussed, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestPlannedRows(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	plan := recipeYAML("Write",
++		stubRowYAML("Write", "on_done: Approve"),
++		approvalRowYAML("Approve", "plan", "on_done: Await", "on_stuck: Fix"),
++		stubRowYAML("Fix", "on_done: Approve"),
++		stubRowYAML("Await", "on_done: Build"),
++		stubRowYAML("Build"),
++	)
++
++	tests := []struct {
++		name   string
++		source string
++		want   []string
++	}{
++		{"TheMainLineFollowsOnDoneFromTheApprovalAndNeverItsOnStuckRing", plan, []string{"Await", "Build"}},
++		{
++			"ABlockRunningThePlanRecipeCarriesTheLineOnToTheBlocksExit",
++			recipeYAML("Pre", stubRowYAML("Pre", "on_done: Jacq"), blockRowForExpand("Jacq", "plan", "on_done: Post"), stubRowYAML("Post")),
++			[]string{"Await", "Build", "Post"},
++		},
++		{"ARecipeWithNoPlanApprovalHasNoPlannedRows", recipeYAML("Pre", stubRowYAML("Pre")), nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			recipe := expandedFixture(t, tt.source, map[string]string{"plan": plan})
++			if got := recipe.PlannedRows(); !slices.Equal(got, tt.want) {
++				t.Errorf("PlannedRows() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/shedrecipe/entries_bouncer.go b/internal/shedrecipe/entries_bouncer.go
+index 7ca2f8405..fafeab370 100644
+--- a/internal/shedrecipe/entries_bouncer.go
++++ b/internal/shedrecipe/entries_bouncer.go
+@@ -13,6 +13,18 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+ 
++// ApproveSeamKey is the Bouncer config key naming the approval its row's Done records.
++// A reader of a recipe's rows tells the plan's and the Discussion's approval rows by its values.
++const ApproveSeamKey = "approve_seam"
++
++// The values of a Bouncer row's approve_seam.
++const (
++	// ApproveSeamPlan marks the row whose Done approves the plan.
++	ApproveSeamPlan = "plan"
++	// ApproveSeamDiscussion marks the row whose Done approves the Discussion.
++	ApproveSeamDiscussion = "discussion"
++)
++
+ // rolePrefixKey reads the optional role_prefix key of cfg as the role prefix of a Bouncer or Burler row's sessions.
+ // An absent key gives "".
+ // A present value that agentname.ValidateRole rejects is refused.
+@@ -57,7 +69,7 @@ func bouncerEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	approveSeam, err := configString(cfg, "approve_seam", false)
++	approveSeam, err := configString(cfg, ApproveSeamKey, false)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -109,7 +121,7 @@ func bouncerEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if err := configRejectUnknown(cfg, "run_subdir", "artifact_paths", "rubric_stencil", "seed_stencil", "commit_seam", "approve_seam", "skip_seam", "carry_over", "subject", "cluster_excludes", "blocking_escalates", "escalate_decisions", "scope_closed", "zero_rounds", "color_segment", "role_prefix", "reviewer_fan_setting", "auto_accept_setting", "harden_round"); err != nil {
++	if err := configRejectUnknown(cfg, "run_subdir", "artifact_paths", "rubric_stencil", "seed_stencil", "commit_seam", ApproveSeamKey, "skip_seam", "carry_over", "subject", "cluster_excludes", "blocking_escalates", "escalate_decisions", "scope_closed", "zero_rounds", "color_segment", "role_prefix", "reviewer_fan_setting", "auto_accept_setting", "harden_round"); err != nil {
+ 		return nil, err
+ 	}
+ 	if hardenRound {
+@@ -173,18 +185,18 @@ func bouncerEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer
+ 	switch approveSeam {
+ 	case "":
+ 		// No seam configured; approve stays nil.
+-	case "plan":
++	case ApproveSeamPlan:
+ 		if err := requireSeam("Bouncer", "ApprovePlan", env.ApprovePlan); err != nil {
+ 			return nil, err
+ 		}
+ 		approve = env.ApprovePlan
+-	case "discussion":
++	case ApproveSeamDiscussion:
+ 		if err := requireSeam("Bouncer", "ApproveDiscussion", env.ApproveDiscussion); err != nil {
+ 			return nil, err
+ 		}
+ 		approve = env.ApproveDiscussion
+ 	default:
+-		return nil, fmt.Errorf("shedrecipe: Bouncer: config key %q must be %q or %q, got %q", "approve_seam", "plan", "discussion", approveSeam)
++		return nil, fmt.Errorf("shedrecipe: Bouncer: config key %q must be %q or %q, got %q", ApproveSeamKey, ApproveSeamPlan, ApproveSeamDiscussion, approveSeam)
+ 	}
+ 
+ 	// skip_seam accepts "rework-exempt", which names env.SkipPlanReview.
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index c9c06b8ad..0ab800656 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -122,10 +122,11 @@ a caller adopts exactly one, except `runprofile` and the per-task lookup.
+ 
+ ## Per-task beam settings
+ 
+-Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch` or `beam.window_placement`: only `dobbyengine`'s one lookup, at call time, over the chain `hubgeom.TaskSettingChain` tells it.
++Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`, `beam.autonomy`, `beam.run_watch`, `beam.window_placement` or `beam.plan_ahead`: only `dobbyengine`'s one lookup, at call time, over the chain `hubgeom.TaskSettingChain` tells it.
+ 
+ - The value the task's own worktree sets applies.
+   A task sets it through its board `run_settings`, which batten copies into the worktree's local layer.
++- `beam.plan_ahead` is read before the task has a worktree, so its lookup reads the entry's `run_settings` first.
+ - A worktree that does not set it takes its parent worktree's value, up through the beams to the prime.
+ - With no worktree in the chain setting it, the template applies.
+   The prime's value is the hub's: the hub's default `beam.yaml` takes no part.
