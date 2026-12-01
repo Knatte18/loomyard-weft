@@ -434,31 +434,6 @@
       "record_body_sha256": "8143b16a029730c923519a6737a654e590130d2b4586b8f59507eff205737814"
     },
     {
-      "id": 1915,
-      "handle": "T34",
-      "slug": "farm-start-probes",
-      "title": "The farm server's start probes and lymfarm --probe",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-runner-namespaces' namespace and mount steps and farm-runner-seccomp-env's filter step, which the namespace probe runs. D9 whole: the closed-port probe within 1 s, the namespace probe, the swap, wsl.conf interop and Windows-drive mount refusals read through one injected set, the cause lines, the wsl --update way forward on a failed seccomp step, and the down reason in lym gate status. Of D7 it builds the --probe flag: every start probe and the handshake's local self-check over a fixed test token, the handshake version printed on success, and one exit code for a machine probe failure and another for the binary's own failure. The recordings of /proc/swaps, /proc/mounts and wsl.conf the Constraints name, each with its source, date and version, go under internal/farmserve/testdata.\nDelivers: A server that refuses to start on a machine set up wrongly, naming the cause; lymfarm --probe telling a bad machine from a bad binary.\nExports: lymfarm --probe and its two failure exit codes, which the start script of farm-pair-bootstrap and the update of farm-self-update read; the production readers of swaps, mounts and wsl.conf, which farm-provisioning's stand-in tests run over every recording.\n\nThe part changes these packages:\n\n- internal/farmserve (about 950 changed lines)\n- cmd/lymfarm (about 80 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-29T15:02:54Z",
-      "revised": "2026-11-29T15:02:54Z",
-      "released": "2026-11-30T17:02:35Z",
-      "profile": "light",
-      "project": "gate-farm",
-      "discussed": true,
-      "record_body_sha256": "833861faa10f1f629e1a161ed1bcb21b53762249080e67ec585f67c67c88c887"
-    },
-    {
       "id": 1917,
       "handle": "T36",
       "slug": "farm-pair-bootstrap",
@@ -470,12 +445,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-start-probes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-core-connect's pair command, start script and server lock; farm-start-probes' --probe exit codes; farm-tier-run's run directories. Of D2 it builds the start script's run logic: CR stripping, the installed server's --probe and exec, the kept previous binary tried the same way, the stop with the cause and a key press on a machine failure, and the fetch over /dev/tcp from the first candidate that answers through the listener's bootstrap request, written to a temporary name, checked with sha256sum and --probe before the rename and exec, and deleted on a failed check; the bootstrap request serving only binaries a pairing of this hub named; the pairing handed on stdin; the root-only handoff socket through which a start finding the lock held hands its pairing to the running server and exits; and the drain of a running server handed a pairing of another handshake version, with the handing start waiting for the lock.\nDelivers: One pasted command pairs a fresh distro: the start script fetches, checks and starts lymfarm, later starts reuse it, and a new pairing or a second start joins the running server without sweeping its live runs.\nExports: the listener's bootstrap request and the server's handoff socket.\n\nThe part changes these packages:\n\n- internal/farmserve (about 500 changed lines)\n- internal/farmlisten (about 200 changed lines)\n- internal/gatecli (about 450 changed lines)\n- cmd/lymfarm (about 50 changed lines)\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-11-29T15:02:54Z",
       "revised": "2026-11-29T15:02:54Z",
       "released": "2026-11-30T17:02:35Z",

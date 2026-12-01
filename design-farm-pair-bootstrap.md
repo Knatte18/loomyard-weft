@@ -1,10 +1,8 @@
 # Pairing end to end: the start script fetches and probes lymfarm, and a running server joins new pairings
 
-`farm-pair-bootstrap` · Task · feature, gate
+`farm-pair-bootstrap` · Task · feature, gate · starting · Worktree-Create
 
 Decision record: [Sketch](decision-farm-pair-bootstrap.md)
-
-Depends on: [`farm-start-probes`](design-farm-start-probes.md)
 
 Filed from the Sketch `remote-gate-farm`.
 
