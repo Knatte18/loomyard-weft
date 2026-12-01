@@ -1,6 +1,6 @@
 # The fabric restructure grew fabric code instead of moving it
 
-`fabric-core-net-code-growth` · Task · bug, fabric, testkit · running · Describe
+`fabric-core-net-code-growth` · Task · bug, fabric, testkit · running · PR-Review
 
 ## Seen (2026-11-30)
 
