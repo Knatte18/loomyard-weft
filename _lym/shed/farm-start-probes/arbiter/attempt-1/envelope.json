@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Review escalation of round 1 at Code-Bouncer, cause decision, no BLOCKING finding, no refusal, live gate not red.\nF2, F4 and F5 were already fixed by the round-1 fixer (commits 93ae793ef and 42aa2b73a).\nF1: the board entry's Takes names \"the down reason in lym gate status\" and D9 says \"`lym gate status` shows a down farm's reason\",\nso the record asks that a farm refused by a start probe gets a correct reason in status; the existing no-farm reason's way forward\n(start the shortcut) is wrong for a server that started and refused. Fix option (a), the narrow DownReason wording, is in scope.\nF3: the record's Constraints list every path left untested (privilege seam, installer seam, drive-mount refusal, private remount)\nand say \"Apart from those, only the Windows side is untested\"; test-only options are already the pattern (-test-root, -test-read-only,\n-test-closed-port), so exit 5 of `lymfarm --probe` is owed a test through such a flag (option b), and a `No test seam` entry would be false.\nI ran the continue that rules F1 and F3 in scope; it refused because the round's decision was already recorded\n(_lym/reviews/code/round-1-circling-decision.md, written 15:25:58: decision continue, in_scope F1 and F3), which is the same ruling.\nThe round's circling decision is therefore recorded and matches this ruling, round 1 is below the hard cap, and the run can resume.\nCarrying the probe cause itself to the caller (F1 option b, a protocol change) is not asked for by the record and stays outside this task;\nthe party who recorded the decision holds that board-note call. No commit was made.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue farm-start-probes --in-scope F1 --in-scope F3"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-start-probes/_lym/shed/farm-start-probes/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-start-probes/_lym/shed/farm-start-probes/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-start-probes --until-stop --arbiter-attempt 1"
+}
