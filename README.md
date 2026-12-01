@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 10:55 UTC; every age below is as of then.
+Rendered 2026-12-01 10:56 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -165,7 +165,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | Describe | neve | 2h<br>2h | claude, board, config, profiles |
+| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | PR-Review | neve | 2h<br>2h | claude, board, config, profiles |
 
 ### Layer A (1)
 
