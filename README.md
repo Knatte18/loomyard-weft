@@ -157,7 +157,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T11 |  | 6h<br>6h | cwd, dobby, batten, board, pattern, landing, docs, heddle |
 
-## [P0 Root: entries under no project](project-root.md) (61)
+## [P0 Root: entries under no project](project-root.md) (62)
 
 Owner `neve`
 
@@ -180,7 +180,7 @@ Owner `neve`
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 1d<br>1d | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-### Bugs (33)
+### Bugs (34)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
@@ -195,7 +195,7 @@ Owner `neve`
 | B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 23h<br>23h | config |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 22h<br>22h | shuttle, pattern |
 | B11 |  | **gate test: tier 2 is hard-wired as the tmux tier, so a non-Go hub's run agent cannot run one test of its own tier 2** | [`gate-tier2-hardwired-tmux-tier`](design-gate-tier2-hardwired-tmux-tier.md) | 6h<br>6h | gate, dotnet |
-| B12 |  | **Window placement skips a desktop that still has room in its grid** | [`placement-skips-free-desktop`](design-placement-skips-free-desktop.md) | 9m<br>9m | termwindow, desktop |
+| B12 |  | **Window placement skips a desktop that still has room in its grid** | [`placement-skips-free-desktop`](design-placement-skips-free-desktop.md) | 10m<br>10m | termwindow, desktop |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 20h<br>20h | desktop, termwindow |
 | B14 |  | **Fixer red-check rule lets a batched commit carry the deliberate code break** | [`redcheck-commit-carries-break`](design-redcheck-commit-carries-break.md) | 6h<br>5h | burler, stencil |
 | B15 |  | **recover-batch still fails create-not-done after the parent recorded --drops-create** | [`recover-batch-drops-create-fails`](design-recover-batch-drops-create-fails.md) | 6h<br>5h | webster |
@@ -217,6 +217,7 @@ Owner `neve`
 | B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) | 3h<br>10m | claude, config |
 | B32 |  | **A before checkout is released before code review, so a measurement that review fixes make stale cannot be redone** | [`before-checkout-freed-early`](design-before-checkout-freed-early.md) | 0m<br>0m | webster, burler, stencil |
 | B33 |  | **Drift baseline capture child misses 30s start window and outlives the halt** | [`drift-capture-child-outlives`](design-drift-capture-child-outlives.md) | 0m<br>0m | drift |
+| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) | 0m<br>0m | heddle, codex |
 
 ### Enhancements (20)
 
