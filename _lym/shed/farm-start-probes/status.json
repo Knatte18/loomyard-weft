@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -255,6 +255,52 @@
       "output": "",
       "at": "2026-12-01T14:33:46Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-start-probes/_lym/landing/summary.md",
+      "at": "2026-12-01T14:35:13Z",
+      "started_at": "2026-12-01T14:33:46Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-01T14:34:22.246233079Z",
+          "end": "2026-12-01T14:34:22.24631404Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-01T14:35:11.210257028Z",
+          "end": "2026-12-01T14:35:11.210339662Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-01T14:34:22.339718248Z",
+          "end": "2026-12-01T14:34:22.339889498Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-01T14:34:22.376698183Z",
+          "end": "2026-12-01T14:34:54.508683294Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-01T14:34:54.907421588Z",
+          "end": "2026-12-01T14:35:10.976666574Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-01T14:35:11.302178989Z",
+          "end": "2026-12-01T14:35:11.302208534Z"
+        }
+      ]
     }
   ],
   "product": {
