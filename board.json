@@ -1457,7 +1457,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nGate run records of 2026-11-30 and 2026-12-01 (`_bolt/.lym/gate/runs/`):\na darn run spends about 23 minutes in gate runs before it reaches Finalize,\n12 in Darn-Write's verify gates, 6 in Code-Burler-Fix's and 5 in agents' own calls, against 7 in Finalize.\nDarn-Write made 449 gate calls over 57 runs.\n\nThe time sits in the computed scope of the `diff` gate keys (`internal/gatecli/scope.go`, `computeScope`):\n`impactset.DeriveTargets` takes the changed packages and every package whose build or tests reach them.\nSince most packages reach fabric and loom, nearly every call runs the heaviest packages whatever it changed:\n\n| Package | Tier | Calls it ran in | Median |\n| --- | --- | --- | --- |\n| `internal/fabricengine` | 1 | 141 | 153 s |\n| `internal/loomcli` | 1 | 151 | 60 s |\n| `internal/gatecli` | 1 | 144 | 46 s |\n| `internal/loomcli` | 2 | 129 | 84 s |\n| `internal/fabricengine` | 2 | 124 | 84 s |\n\nGuard and explicit-target calls take seconds; the computed tier1 calls take 2.5 to 3 minutes at the median.\n\nOn 2026-12-01 the operator dropped tier2 from the hub's `darn-write` gate key (`tiers: [0, 1]`); Finalize still runs tiers 0 to 2 over the whole tree.\n\n## Change\n\nThe gate keys a run's agents use before Finalize, `darn-write` and `code-burler-fix`, run the changed packages alone,\nwithout the packages that depend on them, as the card key already does for a webster card (`ownOnly` in `computeScope`).\nThe packages that depend on the change, and the whole tree, are left to Finalize's gate key, which runs scope `all`.\nThe guard step keeps running as it does now.\n\nHow the narrowing is chosen is the run's call: a new gate key scope value, a key setting, or a change of what `diff` means for those keys.\nThe hub's `gate.yaml` and its documented defaults change with it.\n\n## Aim\n\nA Darn-Write or fixer gate call that changed no heavy package runs in well under a minute.\n",
-      "status": "running · Drift-Recheck",
+      "status": "running · Describe",
       "created": "2026-12-01T16:29:44Z",
       "revised": "2026-12-01T16:29:51Z",
       "released": "2026-11-30T16:58:27Z",
@@ -1631,6 +1631,28 @@
       "body": "## Seen (2026-12-01)\n\nOn 2026-11-30 a Code-Review stop got an in-scope finding (F4) recorded that the orch's own `--in-scope` call was refused for.\n`RecordInScopeContinue` writes nothing on a refusal, so the most likely writer is the arbiter:\nits stencil lets it run `lym loom circling continue --in-scope` with its own ids,\nand it judged the same stop while the orch was settling it.\n\n## Idea\n\nLet only one of the arbiter and the orch settle a stop:\n`circling continue` from the orch, or from the arbiter, is refused while the other holds the stop,\nnaming who holds it.\n",
       "created": "2026-12-01T17:58:01Z",
       "revised": "2026-12-01T17:58:01Z"
+    },
+    {
+      "id": 2094,
+      "handle": "E9",
+      "slug": "reinterpret-forward-to-default",
+      "title": "Let a config reinterpretation move a whole-entry pin forward to a new default",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "docs",
+        "config",
+        "pattern"
+      ],
+      "issues": [],
+      "depends_on": [
+        "gate-diff-own-packages"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\n`gate-diff-own-packages` added the reinterpretation `gate-writer-keys-scope-own` (`MoveWriterKeysToOwnScope` in `internal/gateslot/reinterpret.go`).\nIt rewrites a hub's explicit `scope: diff` on the `darn-write` and `code-burler-fix` gates to `scope: own`, as that task's entry asked.\nThe rule \"Config reinterpretation\" in `pattern/PATTERN-config-layers.md`, the `configreg.Reinterpretation` type doc in `internal/configreg/configreg.go`\nand the Reinterpretations section of `internal/configreg/doc.go` allow only a rewrite that keeps the hub's old meaning, or a flag with a way forward.\nThe run's scope had closed, so it could not change them (its Code-Review round 1, finding F1).\n\n## Idea\n\nWiden the rule and both docs with the case the code now holds:\na reinterpretation may move a value a hub pinned only by holding a whole per-name entry forward to a new template default,\nreporting each rewrite.\n",
+      "created": "2026-12-01T17:59:24Z",
+      "revised": "2026-12-01T17:59:24Z"
     }
   ],
   "prime_owner": "neve",
