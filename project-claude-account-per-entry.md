@@ -1,6 +1,6 @@
 # P9 A board entry names the Claude account its run uses, inherited through the board's projects
 
-Rendered 2026-12-01 13:55 UTC; every age below is as of then.
+Rendered 2026-12-01 14:01 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 5h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | Darn-Write | neve | 5h<br>5h | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
+| T11 | **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | Code-Bouncer | neve | 5h<br>5h | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
 
 ## Layer A (1)
 

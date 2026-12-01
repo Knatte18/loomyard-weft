@@ -1,6 +1,6 @@
 # A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait
 
-`usage-limit-wait` · Task · feature, shuttle, claude, shed, arbiter, dobby, gate, loom, batten · running · Darn-Write
+`usage-limit-wait` · Task · feature, shuttle, claude, shed, arbiter, dobby, gate, loom, batten · running · Code-Bouncer
 
 Decision record: [Sketch](decision-usage-limit-wait.md)
 
