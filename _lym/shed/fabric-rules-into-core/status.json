@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -123,6 +122,55 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-rules-into-core/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-01T18:31:05Z",
+      "started_at": "2026-12-01T18:27:50Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T18:29:18.399741644Z",
+          "end": "2026-12-01T18:29:18.426092989Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T18:29:37.818205748Z",
+          "end": "2026-12-01T18:29:37.834384147Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T18:29:18.493319318Z",
+          "end": "2026-12-01T18:29:19.002191175Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-01T18:29:19.525980167Z",
+          "end": "2026-12-01T18:29:37.600131896Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T18:29:37.889802297Z",
+          "end": "2026-12-01T18:31:04.888805917Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-01T18:31:05.065235097Z",
+          "end": "2026-12-01T18:31:05.066080435Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer",
+      "by": "shed"
     }
   ],
   "product": {
