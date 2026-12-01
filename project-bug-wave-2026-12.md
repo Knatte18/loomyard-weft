@@ -1,11 +1,17 @@
 # P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package
 
-Rendered 2026-12-01 15:05 UTC; every age below is as of then.
+Rendered 2026-12-01 15:06 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 3m · Owner `neve`
+[`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 4m · Owner `neve`
 
 Groups the darn tasks bundled from the board's bug and enhancement notes on 2026-12-01, each bundle holding notes whose fixes touch the same packages (operator, 2026-12-01).
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
+
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T10 | `draft` **Fixer and reviewer stencils close their red-check, throwaway-repository, records-git, merge-base and before-checkout gaps** | [`fixer-stencil-rules`](design-fixer-stencil-rules.md) | darn |  |  | 6h<br>0m | burler, stencil, process, webster |
