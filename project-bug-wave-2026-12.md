@@ -3,7 +3,7 @@
 Rendered 2026-12-01 17:01 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 1h · Owner `neve`
+[`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 2h · Owner `neve`
 
 Groups the darn tasks bundled from the board's bug and enhancement notes on 2026-12-01, each bundle holding notes whose fixes touch the same packages (operator, 2026-12-01).
 
@@ -43,10 +43,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **lym gate test selects one test of any tier, prints every finding and names memory holders** | [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md) | darn | T9<br>T39<br>T8<br>T28 |  | 8h<br>22m | gate, dotnet |
+| T20 | **lym gate test selects one test of any tier, prints every finding and names memory holders** | [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md) | darn | T9<br>T39<br>T8<br>T28 |  | 8h<br>23m | gate, dotnet |
 
 ## Layer E (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T26 | **Cold gate fixer updates a stale allowlist entry instead of changing behaviour** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | darn | T20 |  | 7h<br>1h | gate |
+| T26 | **Cold gate fixer updates a stale allowlist entry instead of changing behaviour** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | darn | T20 |  | 8h<br>1h | gate |
