@@ -1690,8 +1690,7 @@
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (Bernstein) reports the share of completions with no test or gate behind them.\n`lym report` shows phase times and stops, but not whether a landed run's change was verified by a gate that ran its tests.\n\n## Idea\n\nA `lym report` view lists landed runs whose change no gate run covered,\nsuch as a run whose every gate scope was empty or inert, or whose changed packages no tier ran,\nwith the rate per day.\n",
       "created": "2026-12-01T16:37:47Z",
-      "revised": "2026-12-01T16:37:54Z",
-      "project": "borrowed-orchestrator-ideas"
+      "revised": "2026-12-01T16:39:51Z"
     }
   ],
   "prime_owner": "neve",
