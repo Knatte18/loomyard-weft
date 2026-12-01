@@ -1,6 +1,6 @@
 # P9 A board entry names the Claude account its run uses, inherited through the board's projects
 
-Rendered 2026-12-01 09:29 UTC; every age below is as of then.
+Rendered 2026-12-01 09:38 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 1h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | Darn-Write | neve | 1h<br>50m | claude, board, config, profiles |
+| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | Darn-Write | neve | 1h<br>59m | claude, board, config, profiles |
 
 ## Layer A (1)
 
@@ -32,4 +32,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T2<br>T6<br>T11<br>T18 |  | 1h<br>50m | cwd, dobby, batten, board, pattern, landing, docs, heddle |
+| T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T2<br>T6<br>T11<br>T18 |  | 1h<br>59m | cwd, dobby, batten, board, pattern, landing, docs, heddle |
