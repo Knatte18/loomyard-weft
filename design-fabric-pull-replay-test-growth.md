@@ -1,6 +1,6 @@
 # Cut the fabric test code that fabric-core-pull-replay grew
 
-`fabric-pull-replay-test-growth` · Task · enhancement, fabric, testkit
+`fabric-pull-replay-test-growth` · Task · enhancement, fabric, testkit · starting · Worktree-Create
 
 Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md)
 
