@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-project-chain-settings.md)
 
-Depends on: [`account-rows-at-launch`](design-account-rows-at-launch.md), [`usage-limit-wait`](design-usage-limit-wait.md)
+Depends on: [`usage-limit-wait`](design-usage-limit-wait.md)
 
 Filed from the Sketch `board-entry-claude-account`.
 

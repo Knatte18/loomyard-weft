@@ -1164,41 +1164,11 @@
       "created": "2026-12-01T08:29:06Z",
       "revised": "2026-12-01T08:39:20Z",
       "order": [
-        "account-rows-at-launch",
         "usage-limit-wait",
         "project-chain-settings"
       ],
       "discussed": true,
       "record_body_sha256": "32ccbe4af8c86126e5a4b15ba495356ecb06f8911d0302dd890ef9569bfc3997"
-    },
-    {
-      "id": 2005,
-      "handle": "T6",
-      "slug": "account-rows-at-launch",
-      "title": "beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "claude",
-        "shuttle",
-        "dobby",
-        "cwd",
-        "config"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `board-entry-claude-account`.\n\nTakes: claude-numbered-accounts' registered-number reader, login check and D8 pick; today's worktree chain, hubgeom.TaskSettingChain, and dobbyengine's lookups in tasksetting.go, which project-chain-settings later rebuilds on the board's project chain; hubgeom.EngineWorktree and the shuttleengine.Worktree struct (internal/shuttleengine/worktree.go).\nDelivers: D3 whole: beam.account joins beamsetting.TaskKeys with template value default, the prime's and each beam's beam.yaml carry it, the hub's default beam.yaml refuses it through DefaultDenied, checkTaskSetting takes default, auto or a positive integer (YAML integer or text) as text, and dobbyengine.LookupAccount reads it skipping a task's own worktree files, so until project-chain-settings lands a task's value comes from the beams above it and the prime's beam.yaml. D7 whole but its last sentence (claude-numbered-accounts): EngineWorktree fills the Worktree with the resolved beam.account and the place that set it, claudeengine never reads the board, only a launch writes a row or picks, default unsets CLAUDE_CONFIG_DIR and an env.vars CLAUDE_CONFIG_DIR no longer reaches a launch, \u003cn\u003e exports the expanded ~/.claude-account\u003cn\u003e, account.json records default or the number and a non-numeric recorded account reads as none. D5's account-file and launch side: the new rows key holding value and account, the worktrees map left and unread, a launch with no row resolving and writing it, every launch checking its row's number against the hub's list (fixed row on a dropped number refused naming lym claude account set and lym config claude --layer machine, auto row on a dropped number re-picked), a missing directory or login refusing the launch naming the directory (darwin: existence), no fallback; the keeper's PickAccount resolves the value and writes the row in place of today's pick, so today's creation call writes rows until account-at-worktree-create replaces that call; the transcript search reads the row's account (D4's row clause). D6 whole, replacing the beams pin. D9's engine side: SwitchAccount records the block for every account and switches only an auto row, to D8's pick excluding the launched account, with no fallback. D10 whole. The added entries 'Accounts are registered per hub' (the refusal at launch) and 'A worktree's account is machine-local' (rows stay in the hub's machine-local account directory, never in the hub's records).\nExports: shuttleengine.Worktree's resolved account value and its source; the row resolution step (resolve, check registration and login, pick for auto, write the row) and the row removal that account-at-worktree-create calls at worktree creation and teardown; dobbyengine.LookupAccount, whose chain project-chain-settings rebuilds; the false switch answer for a fixed row, on which usage-limit-wait holds the run.\n\nThe part changes these packages:\n\n- internal/shuttleengine/claudeengine (about 1050 changed lines)\n- internal/claudecli (about 80 changed lines)\n- internal/shuttleengine (about 40 changed lines)\n- internal/hubgeom (about 140 changed lines)\n- internal/dobbyengine (about 200 changed lines)\n- internal/beamsetting (about 20 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-01T08:29:06Z",
-      "revised": "2026-12-01T08:29:06Z",
-      "released": "2026-11-30T16:58:27Z",
-      "profile": "solid",
-      "project": "claude-account-per-entry",
-      "discussed": true,
-      "record_body_sha256": "3e8e32949055ac88f6c57a68d2e509cec34bfde9f3d5d76c19b016daefdf8b55"
     },
     {
       "id": 2006,
@@ -1219,12 +1189,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "account-rows-at-launch"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `board-entry-claude-account`.\n\nTakes: account-rows-at-launch's SwitchAccount, which answers false for a fixed row; the run loop's injectable clock (run.clock, wait.go) and UsageLimit.ResetsAt from the engine's ActivityReader (internal/shuttleengine/activity.go); usageLimitFallback (claudeengine/accountswitch.go), which the wait may take through the engine seam or move into shuttleengine; the tackler's extendDeadlineByPausedTime and its PausedWithin wiring (loomcli/drivewiring.go, battencli/drive.go); dobby-tick-judges-all-runs' rework of the dobby tick that settles describe and tidy.\nDelivers: D9's run wait and its callers: at both sites that take a false switch, switchAccountAtLimit (which hands the limit to retryAPIError) and switchAtLoadLimit (which leaves it to the load hold), the turn end is held without counting or re-sending until the limit's stated reset or usageLimitFallback after it, never later than seven days after the limit was read, and then re-sent once; another limit starts another wait; the run's deadline does not end it, a stop or pause does; the run records each wait where its caller reads it, as the pause record does; sheddriver's tackler (beside extendDeadlineByPausedTime, the marker check on re-entry included), shedarbiter's call, dobbyengine's describe and tidy strands and gatefixer's await extend their own deadlines by the recorded wait before every deadline check; the orch watcher keeps its own wait.\nExports: The recorded usage-limit wait of a run, read as a duration within an interval beside the pause record's paused time.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 450 changed lines)\n- internal/shuttleengine/claudeengine (about 20 changed lines)\n- internal/sheddriver (about 150 changed lines)\n- internal/shedarbiter (about 150 changed lines)\n- internal/dobbyengine (about 220 changed lines)\n- internal/gatefixer (about 120 changed lines)\n- internal/loomcli (about 30 changed lines)\n- internal/battencli (about 30 changed lines)\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-01T08:29:06Z",
       "revised": "2026-12-01T08:29:06Z",
       "released": "2026-11-30T16:58:28Z",
@@ -1253,7 +1222,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "account-rows-at-launch",
         "usage-limit-wait"
       ],
       "isolated": false,

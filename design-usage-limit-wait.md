@@ -1,10 +1,8 @@
 # A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait
 
-`usage-limit-wait` · Task · feature, shuttle, claude, shed, arbiter, dobby, gate, loom, batten
+`usage-limit-wait` · Task · feature, shuttle, claude, shed, arbiter, dobby, gate, loom, batten · starting · Worktree-Create
 
 Decision record: [Sketch](decision-usage-limit-wait.md)
-
-Depends on: [`account-rows-at-launch`](design-account-rows-at-launch.md)
 
 Filed from the Sketch `board-entry-claude-account`.
 
