@@ -64,4 +64,4 @@ gates:
         reports: []
         tiers: [0]
         scope: diff
-memory_quit_mb: 6144
+memory_quit_mb: 4096
