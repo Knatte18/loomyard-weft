@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-project-chain-settings.md)
 
-Depends on: [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md)
-
 Filed from the Sketch `board-entry-claude-account`.
 
 ### Per-task settings up the board's project chain (D2)
