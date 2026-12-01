@@ -77,6 +77,12 @@ Decision: Which account runs a worktree is machine-local state and never travels
 
 Rationale: Operator: the account that runs a worktree belongs to the machine; a worktree started on auto is picked by auto again on the machine that takes it over. How a number on the board maps across machines is not decided yet and is filed as a note.
 
+### Added after Discussion (parent, 2026-12-01): A gate fixer records its usage-limit wait through Runner.HoldAtUsageLimit
+
+Decision: shuttleengine exports Runner.HoldAtUsageLimit(guid, turnEnd) for a run no shuttle Wait awaits: it asks the engine's account switch once per turn end; when the switch answers false it records the capped wait in the run record, reports waiting until the reset and then re-sends the turn once. gatefixer.Await calls it on a usage-limited newest turn end before classifying the fixer dead, and extends its timeout by the recorded wait. A switch that answers true keeps today's behaviour: the fixer ends and a replacement launches under the new account.
+
+Rationale: The record has gatefixer.Await extend its deadline by the recorded wait, but a fixer started with Runner.Start never passes a shuttle Wait, so nothing records one; this is the narrowest seam that records it without changing how fixers start.
+
 ## Constraints
 
 - `PATTERN-config-layers`: per-task settings are read only through `dobbyengine`'s one lookup; D2 changes the chain it walks, and its `## PATTERN changes` bullet records that.
