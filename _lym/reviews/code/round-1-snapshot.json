@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "b0fd6f9079a77218394fb0d8f37580394bfaa94d",
+  "added_decisions": [
+    {
+      "title": "Septim recordings for D9, D11 and the stand-ins",
+      "digest": "c57fe03a981b1f67fcffd2ddcb67ad390118157d86d223261654c6cabab310b2"
+    },
+    {
+      "title": "Septim runs Ubuntu 26.04",
+      "digest": "082b62c1cf354fb2a8eac682819230298e1ac02ab61321270aeb04b816b2a092"
+    }
+  ]
+}
