@@ -1,8 +1,6 @@
 # Cut the fabric test code that fabric-core-pull-replay grew
 
-`fabric-pull-replay-test-growth` · Task · enhancement, fabric, testkit · starting · Seed-IDE
-
-Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md)
+`fabric-pull-replay-test-growth` · Task · enhancement, fabric, testkit · running · Darn-Write
 
 ## Seen (2026-11-30)
 

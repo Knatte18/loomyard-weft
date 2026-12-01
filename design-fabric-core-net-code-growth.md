@@ -2,7 +2,7 @@
 
 `fabric-core-net-code-growth` · Task · bug, fabric, testkit
 
-Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md), [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md)
+Depends on: [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md)
 
 ## Seen (2026-11-30)
 

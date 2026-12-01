@@ -1,10 +1,8 @@
 # The farm runner's seccomp filter, core-dump limit and redirected environment
 
-`farm-runner-seccomp-env` · Task · feature, gate, pattern · starting · Worktree-Create
+`farm-runner-seccomp-env` · Task · feature, gate, pattern · running · Drift-Baseline
 
 Decision record: [Sketch](decision-farm-runner-seccomp-env.md)
-
-Depends on: [`farm-runner-namespaces`](design-farm-runner-namespaces.md)
 
 Filed from the Sketch `remote-gate-farm`.
 

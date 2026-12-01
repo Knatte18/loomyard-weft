@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-keep-landed-run-records.md)
 
-Depends on: [`fabric-core-records-guards`](design-fabric-core-records-guards.md)
-
 Filed from the Sketch `keep-landed-records`.
 
 Takes: the Sketch's decision record whole: the archive tags teardown pushes, the loom status commit and run-records set, the parent-review ask record's locked updates in internal/burlerengine, the landing fixer and fix review scratch reports, and Finalize's merge-in, merge and push steps

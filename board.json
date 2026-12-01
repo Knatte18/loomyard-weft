@@ -235,9 +235,7 @@
       ],
       "issues": [],
       "recipe": "jacquard",
-      "depends_on": [
-        "fabric-core-records-guards"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `keep-landed-records`.\n\nTakes: the Sketch's decision record whole: the archive tags teardown pushes, the loom status commit and run-records set, the parent-review ask record's locked updates in internal/burlerengine, the landing fixer and fix review scratch reports, and Finalize's merge-in, merge and push steps\nDelivers: one kept directory under each run's _lym/ that the status commit stages and the archive tag carries, holding PR findings copies, ask record and report copies seeded back after an adopt, landing fixer and fix review report copies, the landing record and the index row; and a read-only lym report landed verb that lists and extracts every archived run's kept records\nExports: the kept directory's name in internal/lymdirs; the landing record and index row types with their writers and one reader in internal/shedrun; the first-parent landing searches in internal/fabricengine; pullrequest.API.Merge returning the merge commit SHA; the cobra verb lym report landed\n\nThe part changes these packages:\n\n- internal/lymdirs (about 10 changed lines)\n- internal/loomengine (about 20 changed lines)\n- internal/loomcli (about 250 changed lines)\n- internal/fabricengine (about 200 changed lines)\n- internal/burlerengine (about 250 changed lines)\n- internal/landingshed (about 450 changed lines)\n- internal/pullrequest (about 30 changed lines)\n- internal/pairteardown (about 5 changed lines)\n- internal/testkit/prkit (about 5 changed lines)\n- internal/shedrun (about 140 changed lines)\n- internal/gitrepo (about 120 changed lines)\n- internal/reportengine (about 430 changed lines)\n- internal/reportcli (about 170 changed lines)\n- PATTERN.md (about 4 changed lines)\n- pattern (about 20 changed lines)\n",
@@ -286,34 +284,6 @@
       "revised": "2026-11-26T21:44:40Z",
       "discussed": true,
       "record_body_sha256": "31929e70a083c50b760a79cee1318f1d06725f66f366008e604df2aa77814ca1"
-    },
-    {
-      "id": 1715,
-      "handle": "T28",
-      "slug": "fabric-core-records-guards",
-      "title": "Fabric core: anchors, records store, commit, trailers and index move to the core; import guards, PATTERN close-out and remeasure",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "testkit",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "jacquard",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the add and clone part's tree, every other concern moved\nDelivers: the rules of anchor, anchorchange, anchormarker, anchormove, anchorstop, anchortarget, commit, committedfile, commitweftpaths, index, moverecord, recordsgit, recordslayout, recordsprobe, recordsreads, snapshotuncommitted, trailer and trailercommit in internal/fabriccore, Commit's secret-path refusal as a pre-lock snapshot fact the engine fills from internal/secretpath's matcher; the cross-verb livestate, onerepository_lifecycle and droplocal tests and export_test.go reduced to what no other test guards; the tier0 guard on test imports of the three fabric packages (D12) and the tier0 guard on their production dependency closure (D13); PATTERN-fabric-boundary's rule line and the new PATTERN-fabric-core entry beside the guards they cite; the remeasure doc under docs/research/speed/, measured in one session against a checkout of the commit before the foundation part that the implementer asks its parent for, which also records fabric's test lines before and after. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests and the cross-verb tests shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: the two import guards\n\nThe part changes these packages:\n\n- internal/fabricengine (about 2200 changed lines)\n- internal/fabriccore (about 1800 changed lines)\n- internal/fabriclayout (about 150 changed lines)\n- internal/testkit/fabrickit (about 100 changed lines)\n- pattern (about 100 changed lines)\n- docs/research/speed (about 250 changed lines)\n\n## Added by the parent (2026-11-27)\n\nThe foundation part leaves temporary `testOnlyCodeAllowed` entries for chain functions whose first production caller is a later part (its record entry \"A chain part may leave production code that only a named later part first calls\").\nThis part's PATTERN close-out also states that allowance in `pattern/PATTERN-test-only-code.md` under `## Rule` for as long as such entries exist, or, once every entry is gone, checks that no entry of that kind is left and that the PATTERN text needs none.\n",
-      "status": "done",
-      "created": "2026-11-26T21:44:40Z",
-      "revised": "2026-11-29T10:26:52Z",
-      "released": "2026-11-26T21:44:44Z",
-      "profile": "solid",
-      "project": "fabric-core",
-      "discussed": true,
-      "record_body_sha256": "0e72ce1980b0868b002c4e0aabe0f855e72374529077fe572aafd32db11d2338"
     },
     {
       "id": 1778,
@@ -444,7 +414,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "fabric-core-records-guards",
         "fabric-pull-replay-test-growth",
         "fabric-core-net-code-growth"
       ],
@@ -486,31 +455,6 @@
       "record_body_sha256": "8143b16a029730c923519a6737a654e590130d2b4586b8f59507eff205737814"
     },
     {
-      "id": 1913,
-      "handle": "T19",
-      "slug": "farm-runner-namespaces",
-      "title": "The farm runner's network, PID and mount namespaces, masks, read-only mounts and uid drop",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-tier-run's runner start and queue. Of D11 it builds the run user, the runner started as root with CLONE_NEWNET and CLONE_NEWPID clone flags and CLONE_NEWNS through Unshareflags, the fresh /proc, the 256 MB tmpfs masks over /run, /mnt/wsl, /mnt/wslg, /tmp, /var/tmp and /dev/shm from one named list the probes' injected set replaces, the bind remount of / read-only, the /proc/mounts walk remounting every other non-memory, non-kernel mount and every injected path read-only and skipping unreachable entries, loopback up, the drop to the run user's uid and gid with no supplementary groups behind the privilege seam, orphan reaping as init, the root-only install directory, the world-readable Go directory and run directories of mode 0700 owned by the run user. The non-root mode's nested user namespace, its fallback to the server's user namespace (which the implementation run reports to its parent when it is taken) and the bind-mounted stand-in for a second disk mount, as the Constraints give them. Of D12 it builds the end of a run by killing its PID namespace's init and freeing the slot only once the namespace is empty; of D14 the farm ending a cancelled or lost run's runner that way. The seccomp filter, no_new_privs, RLIMIT_CORE and the environment are farm-runner-seccomp-env's.\nDelivers: Every farm run in its own network, PID and mount namespaces, loopback only, with masked host sockets and read-only disk mounts, ended whole when cancelled.\nExports: the runner's namespace and mount steps as one function farm-start-probes runs as its start probe.\n\nThe part changes these packages:\n\n- internal/farmserve (about 1100 changed lines)\n- cmd/lymfarm (about 60 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-29T15:02:54Z",
-      "revised": "2026-11-29T15:02:54Z",
-      "released": "2026-11-30T17:02:35Z",
-      "profile": "solid",
-      "project": "gate-farm",
-      "discussed": true,
-      "record_body_sha256": "729657ba1f8728140d1de77e7ca716aeadafbb19a0a4c71ebaea59132f95a5ee"
-    },
-    {
       "id": 1914,
       "handle": "T20",
       "slug": "farm-runner-seccomp-env",
@@ -523,13 +467,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-runner-namespaces"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-runner-namespaces' runner steps and farm-tier-run's runner entry. Of D11 it builds no_new_privs and the seccomp filter every process of the run inherits (AF_VSOCK socket refused, io_uring_setup refused, every non-native ABI refused, the RLIMIT_CORE setrlimit and prlimit64 rules), RLIMIT_CORE at 1 for the server, the runner and its tree, the environment the caller sends with session-inherited entries left out, the runner's PATH, HOME, TMPDIR, GOTMPDIR, XDG_*, GOCACHE, GOMODCACHE, GOPROXY, GOSUMDB, GOTOOLCHAIN=local and GOTELEMETRY, the run marker and slot replaced, gaterun's final override set applied after the tier env and the test-cache-off GOFLAGS rewrite with -mod=readonly appended, logging without commands' output and with runner-mode spawn lines naming the tier alone, and the logs kept in the RAM root. GOPROXY points at the file proxy of the run's GOMODCACHE cache/download and GOSUMDB is off, as D13 gives them; the module sending that fills it is farm-caches-modules'.\nDelivers: A farm run that creates no vsock socket, writes no core dump, logs no output and sees only the environment D11 names, every Go cache under the RAM root; PATTERN-gate-farm in PATTERN.md with its check.\nExports: gaterun's final override set.\n\nThe part changes these packages:\n\n- internal/farmserve (about 900 changed lines)\n- internal/gaterun (about 150 changed lines)\n- cmd/lymfarm (about 30 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Drift-Baseline",
       "created": "2026-11-29T15:02:54Z",
       "revised": "2026-11-29T15:02:54Z",
       "released": "2026-11-30T17:02:35Z",
@@ -873,13 +815,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "fabric-core-records-guards"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-30)\n\nThe decision record of the fabric restructure has every part shrink the fabric test code it touches (added entry \"The restructure cuts fabric's test code, it does not only move it\").\nPart `fabric-core-pull-replay` grew it instead: over its review range the test files of the three fabric packages add 1928 lines and delete 1604, a net of +324, mostly `internal/fabriccore/pull_test.go`.\nIts round-1 cut of duplicate Bolt pull cases did not change the sign.\nThe orch accepted round 2 at the perch's hard cap with this BLOCKING finding (`fabric-test-code-net-growth`) open, since an accept was the only outcome left.\n\nThe part landed as `07b2df8e6`.\nIts change description gives a net of +162 lines: `internal/fabricengine` -1221, `internal/fabriccore` +1315 and `internal/fabriccli` +68.\nIt also says the engine's reconcile test files have not been checked whole for duplicates.\n\n## Idea\n\nCut the pull, hubpull, replay, bolt, reconcile and related tests in `internal/fabricengine` and `internal/fabriccore` until that part's net is negative,\nby the record's rule: keep a test only where it alone guards a rule at the lowest tier that can check it, and delete duplicates and the same rule tested at several tiers.\n\nThe change description of `07b2df8e6` lists under \"To check by hand\" the engine and real-hub assertions given up with deleted tests. The cut checks each one: it keeps a guard at the lowest tier that can hold it, or the drop stays stated in the cut's own change description.\n",
-      "status": "starting · Seed-IDE",
+      "status": "running · Darn-Write",
       "created": "2026-11-30T12:11:46Z",
       "revised": "2026-11-30T17:18:16Z",
       "released": "2026-11-30T16:58:30Z",
@@ -1236,7 +1176,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "fabric-core-records-guards",
         "fabric-pull-replay-test-growth"
       ],
       "isolated": false,
@@ -2030,14 +1969,12 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "fabric-core-records-guards"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (2026-12-01)\n\nIn `dobby-tick-judges-all-runs`, `internal/gatecli` `TestFarmRunPassIsCarried` once ran its inner gate call on this machine instead of the farm, while two other worktrees ran tier2.\nIt passed on its re-runs.\nThe farm route seems to fall back to local under load, so a test that asserts a farm host goes red intermittently.\nIn `fabric-core-records-guards`, `PrebuiltCarriesTheCallersIdentity` ran its tier6 on this machine once in a Code round gate and passed 3 of 3 on re-runs; that run added the inner call's output to the test's failure message.\nThe first run also needed `5007da2cb`, which clears inherited lym variables in the farm tests' gate calls, because a darn session's environment turned the farm route off.\n\nIts fixer then found the cause of `TestFarmRunMatchesLocal`'s flake: the test declared tier6 while a farm was connected, and fixed the test on that branch.\nOnce `fabric-core-records-guards` lands, check whether `TestFarmRunPassIsCarried` needs the same fix, then close this note.\n\n## Idea\n\nFind why the route falls back under load (`internal/gatecli/farmroute.go`), and make the farm integration tests either pin the route or print the inner gate's output and the fallback reason when they fail.\n",
+      "body": "## Seen (2026-12-01)\n\nIn `dobby-tick-judges-all-runs`, `internal/gatecli` `TestFarmRunPassIsCarried` once ran its inner gate call on this machine instead of the test's own farm, while two other worktrees ran tier2.\nIt passed on its re-runs.\nThe test writes no config after `rig.startFarm`, so the config-rewrite race that `7a38ba6ea` worked round for `TestFarmRunMatchesLocal` (note `config-write-drains-farm`) does not explain it.\nThe farm route seems to fall back to local under load, so a test that asserts a farm host goes red intermittently.\n\n## Idea\n\nFind why the route falls back under load (`internal/gatecli/farmroute.go`): a dial or grant timeout too short for a loaded machine is the likely suspect.\nMake the farm integration tests print the inner gate's output and the fallback reason when they assert a farm host and get none.\n",
       "created": "2026-12-01T09:44:18Z",
-      "revised": "2026-12-01T10:27:44Z"
+      "revised": "2026-12-01T10:51:37Z"
     },
     {
       "id": 2040,
