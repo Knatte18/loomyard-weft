@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 18:59 UTC; every age below is as of then.
+Rendered 2026-12-01 19:00 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Changed paths pick review depth and gate scope** | [`risk-tier-by-paths`](design-risk-tier-by-paths.md) | darn | Code-Burler-Fix | neve | 2h<br>43m | gate, burler, config |
+| T28 | **Changed paths pick review depth and gate scope** | [`risk-tier-by-paths`](design-risk-tier-by-paths.md) | darn | Code-Burler-Fix | neve | 2h<br>44m | gate, burler, config |
 
 ### Layer D (1)
 
@@ -76,7 +76,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| E14 |  | **Fabric rules into core, engine kept to broad tests**<br>• Remaining engine rules become fabriccore rows; fabricengine keeps a few broad catch-most tests (operator decision). | [`fabric-rules-core-rest`](design-fabric-rules-core-rest.md) | 26m<br>25m | fabric, pattern |
+| E14 |  | **Fabric rules into core, engine kept to broad tests**<br>• Remaining engine rules become fabriccore rows; fabricengine keeps a few broad catch-most tests (operator decision). | [`fabric-rules-core-rest`](design-fabric-rules-core-rest.md) | 27m<br>27m | fabric, pattern |
 
 ## [P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package](project-bug-wave-2026-12.md) (9)
 
@@ -158,8 +158,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | 1h<br>39m | gate |
-| E13 |  | **Farm host runs tiers with its own -p and GOMAXPROCS**<br>• A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again. | [`farm-own-parallel-settings`](design-farm-own-parallel-settings.md) | 27m<br>27m | gate |
+| E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | 1h<br>40m | gate |
+| E13 |  | **Farm host runs tiers with its own -p and GOMAXPROCS**<br>• A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again. | [`farm-own-parallel-settings`](design-farm-own-parallel-settings.md) | 29m<br>29m | gate |
 
 ## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (1)
 
@@ -205,7 +205,7 @@ Owner `neve`
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 1d<br>1d | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 1d<br>4h | termwindow, desktop |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) | 10h<br>10h | darn, shuttle, loom |
-| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) | 4h<br>3h | heddle, codex |
+| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) | 4h<br>4h | heddle, codex |
 | B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | 4h<br>4h | dobby |
 
 ### Enhancements (14)
@@ -216,13 +216,13 @@ Owner `neve`
 | E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 1d<br>23h | gate, landing |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 2d<br>3h | weaver |
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  | 1d<br>1d | config, loom, weaver, webster |
-| E5 |  | **Pick an auto account per fresh session, paced over its five-hour window** | [`account-five-hour-pacing`](design-account-five-hour-pacing.md) | T24<br>T23 | 1h<br>56m | claude, dobby |
+| E5 |  | **Pick an auto account per fresh session, paced over its five-hour window** | [`account-five-hour-pacing`](design-account-five-hour-pacing.md) | T24<br>T23 | 1h<br>58m | claude, dobby |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  | 10h<br>10h | reed, testkit |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 1d<br>1d | webster |
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  | 10h<br>10h | stencil, loom |
-| E9 |  | **Let a config reinterpretation move a whole-entry pin forward to a new default** | [`reinterpret-forward-to-default`](design-reinterpret-forward-to-default.md) |  | 59m<br>59m | docs, config, pattern |
+| E9 |  | **Let a config reinterpretation move a whole-entry pin forward to a new default** | [`reinterpret-forward-to-default`](design-reinterpret-forward-to-default.md) |  | 1h<br>1h | docs, config, pattern |
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  | 2h<br>2h | report, gate |
-| E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) | T24 | 44m<br>44m | board, claude |
+| E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) | T24 | 46m<br>46m | board, claude |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  | 4h<br>4h | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 4h<br>4h | tools |
 | E21 |  | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) |  | 3h<br>3h | board |
@@ -231,7 +231,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T24 | 10h<br>6h | claude |
-| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T24 | 11h<br>6h | claude, batten |
+| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T24 | 10h<br>7h | claude |
+| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T24 | 11h<br>7h | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 3d<br>1d | shed, weaver |
 | F5 |  | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) |  | 10h<br>10h | fabric, shuttle |
