@@ -1,0 +1,37 @@
+# Risk rank lays the whole review profile, and the risk budget code meets its patterns
+
+`risk-budget-full-profile` · Task · enhancement, bug, loom, gate, profiles
+
+Makes a change's risk rank lay the whole `loom.code` block of its review profile,
+and brings the risk budget code `risk-tier-by-paths` added in line with the segment, key-name and refusal patterns.
+
+## The rank lays only the budget
+
+### Seen (2026-12-01)
+
+`risk-tier-by-paths` ranks a change by the paths it touches and picks a review profile for that rank.
+The rank lays only `loom.code.max_bounces` and `loom.code.hard_max_bounces` from the named profile over the run's config (`ApplyCodeBudget` in `internal/loomcli`).
+It drops the profile's other keys, such as `reviewer_model` and `reviewer_fan`, and other modules' keys,
+so a low-risk change still gets the full reviewer model and fan (Code-Review round 1, F6).
+
+### Idea
+
+Lay every `loom.code` key of the profile's block over the run's config, renaming `ApplyCodeBudget` to match,
+with a `TestApplyCodeBudget` row for `reviewer_model` and `reviewer_fan`.
+Update the `template.yaml` risk comment and the `loomcli` `doc.go` Risk budget paragraph.
+
+## Pattern gaps left in the risk budget code
+
+### Seen (2026-12-01)
+
+`risk-tier-by-paths`'s Code-Review round 2 reached the hard cap and was accepted with three BLOCKING findings open, all in the risk budget code it added:
+
+- F16: `wireLanding` repeats the literal segment name `"Code-Review"` (`internal/loomcli/sharedbootstrap.go`, beside `loomSegmentPerches` in `internal/loomcli/wiring.go`), against PATTERN-code-conventions.
+- F17: two messages in `internal/loomcli/riskbudget.go` spell `gate.risk` and `loom.code.hard_max_bounces` as Go literals, against PATTERN-config-key-names.
+- F18: the invalid-budget refusal and the former-recipe-name refusal of `withRiskBudget` have no test asserting their message, against PATTERN-refusal-way-forward.
+
+### Idea
+
+- Name the segment once as `codeReviewSegment` in package `loomcli` and use it at both sites.
+- Add `gateslot.RiskKey` and `RiskKeyName`, and render both keys through the key-name helpers.
+- Add the two refusal checks to `TestWithRiskBudget_FollowsTheTaskChange`.

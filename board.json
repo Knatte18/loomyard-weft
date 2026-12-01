@@ -861,24 +861,6 @@
       "project": "fabric-core"
     },
     {
-      "id": 2050,
-      "handle": "B8",
-      "slug": "farm-silence-drops-loaded-farm",
-      "title": "The farm connection silence bound may drop a loaded farm and send calls local",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-01)\n\n`gatecli-tests-memory-farm` could not reproduce why a farm call fell back to this machine under load.\nIts writer found no short dial or grant timeout on the route: the lease request has no timeout and the listener start bound is 30 s.\nThe one short bound left is the farm connection's 15 s silence in `farmwire.DefaultTiming`.\nA stall under memory pressure can drop the farm, and a call in the redial gap reads \"no farm is connected\" and runs locally.\n\n## Idea\n\nCheck whether the 15 s silence bound drops a live but loaded farm, and whether a call in the redial gap should wait for the redial rather than fall back.\n",
-      "created": "2026-12-01T14:29:47Z",
-      "revised": "2026-12-01T14:29:47Z"
-    },
-    {
       "id": 2054,
       "handle": "E16",
       "slug": "usage-limit-recording",
@@ -1264,45 +1246,6 @@
       "revised": "2026-12-01T18:14:31Z"
     },
     {
-      "id": 2096,
-      "handle": "E13",
-      "slug": "farm-own-parallel-settings",
-      "title": "Farm host runs tiers with its own -p and GOMAXPROCS",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again.",
-      "body": "## Seen (2026-12-01)\n\nSeptim's gate measure (`docs/research/gate/septim-gate-measure.md`) ran with Neve's tier environment, `-p=4` and `GOMAXPROCS=4`.\nSeptim has 16 threads and used about 6 of them; `tier1` took 136 s against Neve's 170–237 s, and `tier2` 80 s against 82–100 s.\nThe tier settings are sized for the hub machine and travel unchanged to a farm host.\n\n## Idea\n\nA farm host carries its own parallel settings for each tier, `-p` and `GOMAXPROCS`, beside its registration,\ndefaulting to its thread count rather than the hub machine's tier values.\nMeasure `tier1` and `tier2` on Septim again with those settings, the build cache warm and `jq` installed,\nand record the figures in the same report.\n",
-      "created": "2026-12-01T18:31:36Z",
-      "revised": "2026-12-01T18:31:37Z",
-      "project": "gate-farm"
-    },
-    {
-      "id": 2097,
-      "handle": "E14",
-      "slug": "risk-profile-full-block",
-      "title": "Risk rank lays the whole review profile, not only the budget",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "loom",
-        "profiles"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A path-ranked change takes every loom.code key of its profile, such as reviewer_model and reviewer_fan.",
-      "body": "## Seen (2026-12-01)\n\n`risk-tier-by-paths` ranks a change by the paths it touches and picks a review profile for that rank.\nThe rank lays only `loom.code.max_bounces` and `loom.code.hard_max_bounces` from the named profile over the run's config (`ApplyCodeBudget` in `internal/loomcli`).\nIt drops the profile's other keys, such as `reviewer_model` and `reviewer_fan`, and other modules' keys,\nso a low-risk change still gets the full reviewer model and fan (Code-Review round 1, F6).\n\n## Idea\n\nLay every `loom.code` key of the profile's block over the run's config, renaming `ApplyCodeBudget` to match,\nwith a `TestApplyCodeBudget` row for `reviewer_model` and `reviewer_fan`.\nUpdate the `template.yaml` risk comment and the `loomcli` `doc.go` Risk budget paragraph.\n",
-      "created": "2026-12-01T19:04:24Z",
-      "revised": "2026-12-01T19:04:24Z",
-      "project": "gate-time-down"
-    },
-    {
       "id": 2098,
       "handle": "T2",
       "slug": "land-pusher-skips-main",
@@ -1325,10 +1268,10 @@
     },
     {
       "id": 2099,
-      "handle": "E15",
+      "handle": "T8",
       "slug": "areaengine-scope-unreached",
       "title": "areaengine.Scope is reached by no main package",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "creel",
@@ -1340,27 +1283,54 @@
       "brief": "Upkeep test flags internal/areaengine.Scope as dead production code",
       "body": "## Seen (2026-12-01)\n\n`lym gate test --gate upkeep` fails `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go:97`):\n\n```\ninternal/areaengine/area.go:75:6: internal/areaengine.Scope is reached by no main package of the module -- a function only tests call lives in a _test.go file or a test-support package, never a production file (see `PATTERN-test-only-code`)\n```\n\n`area-creel-identity` landed `areaengine.Scope`, the builder of a per-process area scope name, before any caller exists:\nno area starts yet, and `lym area start` is not built.\n\n## Idea\n\nRemove `Scope` and the tests that test only it, or give it its first caller when the supervisor that makes scopes lands (`area-seccomp-core`).\n",
       "created": "2026-12-01T19:15:55Z",
-      "revised": "2026-12-01T19:15:55Z"
+      "revised": "2026-12-01T19:15:55Z",
+      "released": "2026-12-01T20:07:27Z"
     },
     {
       "id": 2100,
-      "handle": "B4",
-      "slug": "risk-budget-pattern-gaps",
-      "title": "Risk budget code meets the segment, key-name and refusal patterns",
-      "kind": "note",
+      "handle": "T6",
+      "slug": "risk-budget-full-profile",
+      "title": "Risk rank lays the whole review profile, and the risk budget code meets its patterns",
+      "kind": "task",
       "labels": [
+        "enhancement",
         "bug",
         "loom",
-        "gate"
+        "gate",
+        "profiles"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "Three pattern gaps risk-tier-by-paths landed with: a repeated segment literal, literal key names, untested refusals.",
-      "body": "## Seen (2026-12-01)\n\n`risk-tier-by-paths`'s Code-Review round 2 reached the hard cap and was accepted with three BLOCKING findings open, all in the risk budget code it added:\n\n- F16: `wireLanding` repeats the literal segment name `\"Code-Review\"` (`internal/loomcli/sharedbootstrap.go`, beside `loomSegmentPerches` in `internal/loomcli/wiring.go`), against PATTERN-code-conventions.\n- F17: two messages in `internal/loomcli/riskbudget.go` spell `gate.risk` and `loom.code.hard_max_bounces` as Go literals, against PATTERN-config-key-names.\n- F18: the invalid-budget refusal and the former-recipe-name refusal of `withRiskBudget` have no test asserting their message, against PATTERN-refusal-way-forward.\n\n## Idea\n\n- Name the segment once as `codeReviewSegment` in package `loomcli` and use it at both sites.\n- Add `gateslot.RiskKey` and `RiskKeyName`, and render both keys through the key-name helpers.\n- Add the two refusal checks to `TestWithRiskBudget_FollowsTheTaskChange`.\n\nThe round 2 review at `risk-tier-by-paths`'s `_lym/reviews/code/round-2-review.md` gave each fix in full; this note keeps its gist, since that file goes with the worktree.\n",
-      "created": "2026-12-01T19:26:11Z",
-      "revised": "2026-12-01T19:26:12Z",
+      "brief": "",
+      "body": "Makes a change's risk rank lay the whole `loom.code` block of its review profile,\nand brings the risk budget code `risk-tier-by-paths` added in line with the segment, key-name and refusal patterns.\n\n## The rank lays only the budget\n\n### Seen (2026-12-01)\n\n`risk-tier-by-paths` ranks a change by the paths it touches and picks a review profile for that rank.\nThe rank lays only `loom.code.max_bounces` and `loom.code.hard_max_bounces` from the named profile over the run's config (`ApplyCodeBudget` in `internal/loomcli`).\nIt drops the profile's other keys, such as `reviewer_model` and `reviewer_fan`, and other modules' keys,\nso a low-risk change still gets the full reviewer model and fan (Code-Review round 1, F6).\n\n### Idea\n\nLay every `loom.code` key of the profile's block over the run's config, renaming `ApplyCodeBudget` to match,\nwith a `TestApplyCodeBudget` row for `reviewer_model` and `reviewer_fan`.\nUpdate the `template.yaml` risk comment and the `loomcli` `doc.go` Risk budget paragraph.\n\n## Pattern gaps left in the risk budget code\n\n### Seen (2026-12-01)\n\n`risk-tier-by-paths`'s Code-Review round 2 reached the hard cap and was accepted with three BLOCKING findings open, all in the risk budget code it added:\n\n- F16: `wireLanding` repeats the literal segment name `\"Code-Review\"` (`internal/loomcli/sharedbootstrap.go`, beside `loomSegmentPerches` in `internal/loomcli/wiring.go`), against PATTERN-code-conventions.\n- F17: two messages in `internal/loomcli/riskbudget.go` spell `gate.risk` and `loom.code.hard_max_bounces` as Go literals, against PATTERN-config-key-names.\n- F18: the invalid-budget refusal and the former-recipe-name refusal of `withRiskBudget` have no test asserting their message, against PATTERN-refusal-way-forward.\n\n### Idea\n\n- Name the segment once as `codeReviewSegment` in package `loomcli` and use it at both sites.\n- Add `gateslot.RiskKey` and `RiskKeyName`, and render both keys through the key-name helpers.\n- Add the two refusal checks to `TestWithRiskBudget_FollowsTheTaskChange`.\n",
+      "created": "2026-12-01T19:04:24Z",
+      "revised": "2026-12-01T20:07:21Z",
+      "released": "2026-11-30T17:02:34Z",
       "project": "gate-time-down"
+    },
+    {
+      "id": 2101,
+      "handle": "T7",
+      "slug": "farm-silence-and-parallel",
+      "title": "A loaded farm stays connected, and a farm host runs tiers with its own parallel settings",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "enhancement",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [
+        "farm-self-update"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Keeps a loaded farm connected instead of sending its calls local,\nand lets a farm host run tiers with its own parallel settings.\n\n## The silence bound may drop a loaded farm\n\n### Seen (2026-12-01)\n\n`gatecli-tests-memory-farm` could not reproduce why a farm call fell back to this machine under load.\nIts writer found no short dial or grant timeout on the route: the lease request has no timeout and the listener start bound is 30 s.\nThe one short bound left is the farm connection's 15 s silence in `farmwire.DefaultTiming`.\nA stall under memory pressure can drop the farm, and a call in the redial gap reads \"no farm is connected\" and runs locally.\n\n### Idea\n\nCheck whether the 15 s silence bound drops a live but loaded farm, and whether a call in the redial gap should wait for the redial rather than fall back.\n\n## A farm host runs tiers with the hub machine's parallel settings\n\n### Seen (2026-12-01)\n\nSeptim's gate measure (`docs/research/gate/septim-gate-measure.md`) ran with Neve's tier environment, `-p=4` and `GOMAXPROCS=4`.\nSeptim has 16 threads and used about 6 of them; `tier1` took 136 s against Neve's 170–237 s, and `tier2` 80 s against 82–100 s.\nThe tier settings are sized for the hub machine and travel unchanged to a farm host.\n\n### Idea\n\nA farm host carries its own parallel settings for each tier, `-p` and `GOMAXPROCS`, beside its registration,\ndefaulting to its thread count rather than the hub machine's tier values.\nA new measure on Septim with those settings is left to R1 `septim-farm-trial`, since the run cannot rely on Septim being up.\n",
+      "created": "2026-12-01T14:29:47Z",
+      "revised": "2026-12-01T20:07:21Z",
+      "released": "2026-12-01T20:07:28Z",
+      "project": "gate-farm"
     }
   ],
   "prime_owner": "neve",
