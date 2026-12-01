@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 11:56 UTC; every age below is as of then.
+Rendered 2026-12-01 11:57 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -71,7 +71,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **The fabric restructure grew fabric code instead of moving it** | [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md) | darn | starting · Worktree-Create | neve | 15h<br>15h | fabric, testkit |
+| T22 | **The fabric restructure grew fabric code instead of moving it** | [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md) | darn | starting · Seed-Child | neve | 15h<br>15h | fabric, testkit |
 
 ## [P5 Tapestry chains plan the next task while the one before still builds](project-plan-ahead-chains.md) (0)
 
@@ -224,7 +224,7 @@ Owner `neve`
 | B28 |  | **cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | 2h<br>2h | gate |
 | B29 |  | **implementer: test baseline taken from new code instead of the old-code run the card asked for** | [`implementer-baseline-new-code`](design-implementer-baseline-new-code.md) | 2h<br>2h | webster |
 | B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) | 2h<br>2h | fabric |
-| B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) | 27m<br>27m | claude, config |
+| B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) | 28m<br>28m | claude, config |
 | B32 |  | **gatecli tests exceed the 4 GB gate memory cap** | [`gatecli-tier1-memory-cap`](design-gatecli-tier1-memory-cap.md) | 1h<br>1h | gate |
 | B33 |  | **fabriccore.TrailerCommitsOf is reached by no main package** | [`trailer-commits-of-dead`](design-trailer-commits-of-dead.md) | 58m<br>58m | fabric |
 
