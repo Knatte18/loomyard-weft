@@ -1979,6 +1979,47 @@
       "body": "Imported from [issue #358](https://github.com/Knatte18/loomyard/issues/358).\n\nThe Drift-Baseline baseline capture halted the run as `blocked` (anomaly `escalation-to-human`) because the capture child did not record its start within 30s:\n\n```\ndrift capture halt: drift defer halt: the baseline capture did not start: drift: the capture child did not record its start within 30s; its log is _lym/drift/logs/capture-child-\u003cstamp\u003e.log; way forward: lym loom resume to capture again, or lym drift defer followed by lym loom resume to go on with regression deferred\n```\n\nThe halt was at 2026-11-30T20:31:11Z.\nAfter `lym loom resume` the row went `goto` at 20:31:36Z, then `done` at 20:32:04Z, and the run reached Drift-Await.\n\nThe capture child that missed the 30s window was not stopped.\nIt started later and ended with this error, logged at 2026-11-30T20:32:39Z, about 90s after the halt:\n\n```\n{\"error\":\"drift capture refused: the run is at Drift-Await (running), and a main capture runs only at Drift-Baseline or at a Drift-Await halt; way forward: run lym drift capture at a Drift-Await halt or at a Drift-Baseline capture halt, which lym loom status shows\",\"ok\":false}\ntime=2026-11-30T21:32:39.567+01:00 level=WARN msg=\"drift: the capture child ended with an error\" trace=1d4fb132c328cea9 error=\"drift capture refused: ...\"\n```\n\nWhy this is abnormal:\n\n- The 30s start window is shorter than the child's real start latency here, so a healthy but slow start halts the run and needs a human `lym loom resume`.\n- The abandoned child stays alive after the halt.\n  It reached its own capture only after the resumed run had moved on, and the refusal shows it would otherwise have raced the resumed capture.\n\nWhat to do:\n\n- Stop or reap the capture child when the start window expires, so a stale child cannot act after a resume.\n- Investigate why the child took over 30s to record its start, and either widen the window or retry the start once before halting.\n\nProvenance: task `fluidbox-friction-forms`, from `loom-halt.md` (child log excerpt from `_lym/drift/logs/capture-child-20261130T203041.255Z.log`).\n",
       "created": "2026-12-01T14:56:26Z",
       "revised": "2026-12-01T14:56:26Z"
+    },
+    {
+      "id": 2057,
+      "handle": "E17",
+      "slug": "machinecost-landlock-cost",
+      "title": "machinecost: measure the cost of a Landlock ruleset per process start and file access",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "tools"
+      ],
+      "issues": [
+        357
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #357](https://github.com/Knatte18/loomyard/issues/357).\n\n## Seen\n\nTier runs on OSL-1046 pay about 3 ms per process start that Neve does not (`tools/machinecost` and the measurements in the interim findings to IT), and the machine's kernel runs eBPF programs on exec, open and mmap that Neve's does not.\nLandlock adds a check on every file access of a restricted process: the kernel walks the rules of the domain on each path lookup, and a nested role domain (see the per-role rules note) adds a second walk.\nThe Landlock research measured whether the rules work, not what they cost, and a test run opens and starts thousands of files and processes (one fabricengine test starts about 2460).\n\n## Idea\n\n- Add a `--landlock` mode to `tools/machinecost` that applies the area's real ruleset to the tool's own process, then runs the same process-start, file-operation and git workloads, so one report shows the unrestricted and restricted figures side by side.\n- Run it on both machines, as the report compares them anyway, so the cost of the area on a machine with endpoint security is a measured number before the area is built.\n- Record the result beside `gate-test-xdr.md` under `docs/benchmarks/`.\n",
+      "created": "2026-12-01T14:56:30Z",
+      "revised": "2026-12-01T14:56:30Z"
+    },
+    {
+      "id": 2058,
+      "handle": "E18",
+      "slug": "area-claude-account-dirs",
+      "title": "Landlock area: allow list for per-account Claude config directories",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "claude",
+        "shuttle"
+      ],
+      "issues": [
+        356
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #356](https://github.com/Knatte18/loomyard/issues/356).\n\n## Seen\n\nThe Landlock allow list in `docs/research/platform/landlock-area-2026-11-23.md` grants `~/.claude` and `~/.claude.json` read-only and has the area use its own Claude config directory through `CLAUDE_CONFIG_DIR`.\nIt was written before `claude.accounts` (`docs/reference/claude-accounts.md`): lym now sets `CLAUDE_CONFIG_DIR` per account, each account has its own login in `\u003cconfig_dir\u003e/.credentials.json`, and a session writes to its account directory (transcripts, history, `.claude.json`, and the OAuth token on refresh).\n\nTwo consequences the research does not cover:\n\n- An area-only copy of an account directory carries a copy of the login.\n  A copy of `.credentials.json` shares one refresh token with the original, so the first refresh by either side can log the other out.\n  Each account directory needs its own `/login`, or the real directory is granted write.\n- The account directories link `plugins` and `settings.json` to `~/.claude`, and the hooks in `settings.json` and the plugins run inside every agent session.\n  Landlock resolves a rule by the object it names, so a write grant on an account directory does not grant a write through the link, and a read grant on the targets keeps the persistence exit closed.\n  That holds only if the grant names the link targets read-only and nothing broader.\n\n## Idea\n\n- Add the account directories to the area's derived paths, from `claude.accounts` and the worktree's resolved account, with write access to the directory a session runs under and read-only access to the linked `plugins` and `settings.json` targets.\n- Decide how the credentials file is written: one write grant on the account directory, or on the file alone if Claude Code does not replace it by rename in the same directory (not checked).\n- Say in the area's docs that an agent reads its own account's token whatever the area does, since the session needs it; the area keeps it from reading the other accounts' directories, `gh` and SSH keys.\n- Probe one Claude Code session under the area's ruleset on Neve, with a token refresh, before the allow list is final.\n",
+      "created": "2026-12-01T14:56:34Z",
+      "revised": "2026-12-01T14:56:34Z"
     }
   ],
   "prime_owner": "neve",
