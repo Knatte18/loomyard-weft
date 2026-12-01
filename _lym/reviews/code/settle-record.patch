@@ -1,0 +1,2770 @@
+diff --git a/contracts/stencils/weaver/weaver-template-batch.md b/contracts/stencils/weaver/weaver-template-batch.md
+index a8977c4b1..5dd21584c 100644
+--- a/contracts/stencils/weaver/weaver-template-batch.md
++++ b/contracts/stencils/weaver/weaver-template-batch.md
+@@ -88,6 +88,10 @@ For each card above, in the order listed:
+ 3. Make exactly the changes the card describes, in exactly the targets its type labels name.
+    The plan's glyph names are the contract: keep every name a card gives a symbol and rename nothing the plan does not declare.
+    When a planned name collides with an existing symbol or breaks a language or lint rule, pick the nearest name that does not, and list the rename in your report.
++   A card that asks for expected values captured from a run of the old code takes them before its first edit of the code that produces them: run that capture, then edit.
++   Never take them from the new code, nor stand in for the run by reading the old code;
++   when the capture can no longer run as the card asks, stop and report `NEEDS_PARENT` naming the capture and the commit it needs,
++   so your parent takes those values from a run at that commit and amends the card to carry them.
+    The hub's structure-aware rename tools follow; use one for a symbol rename and `git mv` for a file rename:
+ 
+ {{.rename_tools}}
+@@ -153,6 +157,11 @@ renames:
+   - old: <the glyph a card gave the symbol>
+     new: <the glyph you gave it instead>
+     reason: <one line: the symbol the planned name collides with, or the language or lint rule it breaks>
++signature_changes:
++  - target: <the glyph whose signature a card declared>
++    declared: <the parameters and return types the card declared>
++    built: <the parameters and return types you built instead>
++    reason: <one line: what the declared signature could not do>
+ journal: |
+   <what this batch struggled with, and what later batches must keep in mind>
+ reads:
+@@ -164,6 +173,9 @@ reads:
+ - `status` is `OK` when every card is committed and every gate call, the batch gate included, passed.
+   It is `FAILED` when a gate still fails after your own fixes, and `NEEDS_PARENT` when you stopped on a step only your parent can take.
+ - `renames` lists every rename the plan does not declare, and is omitted when you made none.
++- `signature_changes` lists every target you built with other parameters or return types than its card declared, because the declared signature could not do what the plan needs of it; omit it when you made none.
++  Later batches and the run's review trust the card's declaration for every target it does not list.
++- Write `need`, each `reason`, `declared`, `built` and `holds` as a double-quoted YAML string, since prose and signatures often hold a colon.
+ - `journal` is read by the batches after yours, so keep it short and concrete, and omit it when there is nothing to carry forward.
+ - `reads` lists the files and spans your cards needed, each with what it holds, so a later batch reads the span directly
+   instead of searching and reading whole files again.
+diff --git a/contracts/stencils/webster/webster-body-implementer.md b/contracts/stencils/webster/webster-body-implementer.md
+index 939a8b70a..abb03e62c 100644
+--- a/contracts/stencils/webster/webster-body-implementer.md
++++ b/contracts/stencils/webster/webster-body-implementer.md
+@@ -18,11 +18,13 @@ follow the later one even where an earlier one told you to revert or drop work.
+ 
+ {{.prev_digest}}
+ 
+-This is the immediately preceding batch's own persisted digest, rendered as a fixed one-line summary by `begin-batch` — the literal string `none (first batch)` when you are the first executed batch's fork.
++This is the immediately preceding batch's own persisted digest, with the signature changes of the batches before it, rendered as a fixed one-line summary by `begin-batch` — the literal string `none (first batch)` when you are the first executed batch's fork.
+ It is Go-rendered from the persisted record, never something you need to go derive yourself.
+ The line's `scope-guard deviations` are the files record-batch's scope guard found changed outside that batch's targets.
+ The line's `pattern departures` are the preceding batch's `Pattern-Departure:` trailers.
+ The line's `batch gate` entry, present when the preceding batch reported OK over a failed batch gate, names after `unrelated=` each failure that batch judged its cards did not cause.
++The line's `signature changes` are the targets the preceding batch built with another signature than its card declared,
++and its `earlier signature changes` are those of the batches before it: build against the built signature, not the declared one.
+ 
+ ## Where and how you run commands
+ 
+@@ -64,6 +66,9 @@ Make exactly the changes the card describes, in exactly the targets its type lab
+    An edit to a hit outside the card's targets is sanctioned only when the hit references a name the card retires, and stays limited to those references.
+    It is not a fix to a failure, so the attempt cap of the bounded self-fix section does not apply to it, and a hit that matches a retired string by accident, such as a generic literal, is left alone.
+    A `plan:` handle names a member the card creates and does not resolve yet.
++   A card that asks for expected values captured from a run of the old code, such as the literal lists a test pins, takes them before its first edit of the code that produces them: run that capture, then edit.
++   Values copied from the code under change cannot show that its behaviour was kept, so never take them from the new code, and never stand in for the run by reading the old code.
++   When the capture can no longer run as the card asks, as when an earlier card already changed that code, stop and report `NEEDS_PARENT` naming the capture and the commit it needs, so your parent takes those values from a run at that commit and amends the card to carry them.
+ 3. Run each step of the card's gate from the list below, in order, each as its own foreground Bash call under the gate rule in {{template "engine-standing-instructions"}}.
+    A failure here is the card's own gate — fix it before moving on;
+    this gate is implicit in every card, never optional.
+@@ -183,12 +188,19 @@ renames:
+   - old: <the glyph a card gave the symbol>
+     new: <the glyph you gave it instead>
+     reason: <one line: the symbol the planned name collides with, or the language or lint rule it breaks>
++signature_changes:
++  - target: <the glyph whose signature a card declared>
++    declared: <the parameters and return types the card declared>
++    built: <the parameters and return types you built instead>
++    reason: <one line: what the declared signature could not do>
+ batch_gate:
+   result: passed | failed
+   unrelated:
+     - <one line: a failing test or step, and why your cards did not cause it>
+ ```
+ 
++Write `need`, each `reason`, `declared`, `built` and `unrelated` line as a double-quoted YAML string, since prose and signatures often hold a colon.
++
+ `batch_gate` gives the result of your last batch gate run: `passed`, or `failed`.
+ Under a `failed` gate, `unrelated` names each failure in that run that your cards did not cause, by the two-pronged test of the bounded self-fix section, and a `passed` gate lists none.
+ An `OK` report whose batch gate failed must list every such failure: the report is refused without them.
+@@ -198,6 +210,9 @@ Omit `batch_gate` only when you stopped before running the batch gate.
+ Each `old` and `new` is the glyph a card would name the symbol by, such as `internal/gatecli#runGuardStep`.
+ Record-batch rewrites every later card that still names an `old` glyph to its `new` one, so list a rename even when you also changed the symbol's body or signature.
+ 
++`signature_changes` lists every target you built with other parameters or return types than its card declared, because the declared signature could not do what the plan needs of it, such as a return type that leaves a caller unable to reach a value it uses; omit it when you made none.
++Later batches and the run's review read it, and they trust the card's declaration for every target it does not list, so a departure from a declared signature that is left out here goes unseen.
++
+ ### A batch handed back
+ 
+ Your parent may send you a `record-batch` refusal naming symbols your batch removed that a later card still names, with no rename in your report.
+diff --git a/contracts/stencils/webster/webster-template-master.md b/contracts/stencils/webster/webster-template-master.md
+index f52dbcc9b..77fe20d18 100644
+--- a/contracts/stencils/webster/webster-template-master.md
++++ b/contracts/stencils/webster/webster-template-master.md
+@@ -71,6 +71,7 @@ Under a terminal batch's line, unless it is `failed`, indented lines carry its r
+ they are read from the run state for your summary, so a batch whose line has them needs no digest of yours.
+ The deviations and departures are the batch's last recorded attempt's;
+ the renames are every rename its attempts recorded, an old glyph two attempts renamed listed once, as the later one renamed it.
++A `signature changes` line, before the batch gate, names each target the batch built with another signature than its card declared, when it reported any.
+ An `earlier attempt's batch gate` line, one per such attempt, names the unrelated failures of a batch gate that failed in an attempt before the last one.
+ Read the trail by status — a resumed session thus picks up exactly where the last one left off:
+ 
+@@ -123,6 +124,7 @@ and you read ONLY these fields:
+ - `deviations`
+ - `departures`
+ - `renames`
++- `signature_changes`
+ - `batch_gate`
+ - `dead_reason`
+ - `last_message`
+@@ -132,6 +134,7 @@ and you read ONLY these fields:
+ `deviations` is the list of files record-batch's glyph scope guard found changed outside the batch's own targets, ALWAYS informational and never a reason a batch is `stuck` on its own.
+ `departures` lists the batch's `Pattern-Departure:` commit trailers, informational like `deviations`.
+ `renames` lists the renames off the plan the batch reported, each with its reason, and on a terminal `recover-batch` digest every earlier attempt's renames too, an old glyph two attempts renamed listed once; record-batch has already rewritten the later cards to the new names, so it is informational too.
++`signature_changes` lists each target the batch built with another signature than its card declared, with both signatures and the reason, and on a terminal digest every earlier attempt's changes too, a target two attempts changed listed once with the later attempt's signatures; the later cards still state the card's declaration, so it is informational, and your summary names each one.
+ `batch_gate` is the batch gate result the batch reported, absent when it reported none: its `result` is `passed` or `failed`, and under `unrelated` it names each failure the batch judged its cards did not cause.
+ A `done` batch whose batch gate failed left those failures to the plan-level gate; it is informational too.
+ You never read raw fork output beyond its own turn, and you never open a file to double-check the digest — this, and the indented digest lines under your Progress section, is the only implementer output you ever see, by design.
+@@ -356,8 +359,8 @@ batches_done: <int>
+ and a single line naming the batch and the blocker for `stuck`. `batches_done` counts every batch in your batch list whose status is `done` when you write this file — including batches your Progress section already listed as `done` before a resume, so the count always describes the whole plan's progress, never just this session's own share of it.
+ 
+ `{{.summary_path}}` is a prose narrative built strictly from the minimal reports and digests you actually read — never a fork's own success narrative (forks never write prose narratives;
+-their whole report is `status`/`head_sha`/`renames`/`batch_gate`);
+-first line `# <title>`, then a narrative of what was actually built, naming each batch's deviations, departures and renames from the digest's lists, the scope guard's result, and each batch whose batch gate failed with the failures it judged unrelated — required whenever `outcome: done`.
++their whole report is `status`/`head_sha`/`renames`/`signature_changes`/`batch_gate`);
++first line `# <title>`, then a narrative of what was actually built, naming each batch's deviations, departures, renames and signature changes from the digest's lists, the scope guard's result, and each batch whose batch gate failed with the failures it judged unrelated — required whenever `outcome: done`.
+ A batch this session recorded takes its lists from the digest you read; a batch an earlier session recorded takes them from the indented lines under its Progress line, when it has them.
+ 
+ ## Tuning knobs
+diff --git a/internal/loomcli/decision.go b/internal/loomcli/decision.go
+index 49bb5b101..5a6e0adb0 100644
+--- a/internal/loomcli/decision.go
++++ b/internal/loomcli/decision.go
+@@ -53,6 +53,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/raddleparser"
++	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/samplerengine"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+@@ -97,6 +98,9 @@ const (
+ 
+ 	decisionWayDropsCreateAlone = `way forward: record the dropping decision as its own call`
+ 	decisionWayDropsCreateShape = `way forward: pass --drops-create with the Create target as the plan card spells it, without backticks or line breaks`
++	decisionWayDropsCreateNone  = `way forward: record the decision without --drops-create, since only a plan card's Create target can be dropped`
++	// A plan that does not parse lists no Create target to match, so a retry would refuse again.
++	decisionWayDropsCreateUnparsed = `way forward: run "lym loom validate-plan" to show the plan's defect, and pass --drops-create once the plan parses`
+ 
+ 	decisionWayFabricCommit    = `way forward: run "lym fabric commit" to commit the record; a session lym refuses the verb from reports status: FAILED and the orch runs it`
+ 	decisionWayStore           = `way forward: once the cause above is cleared, run "lym loom decision store" to copy the committed record onto the board entry`
+@@ -156,7 +160,7 @@ func decisionWayDiffers(underLym string) string {
+ 	return fmt.Sprintf(`way forward: when the working record differs from the committed one only by the entries or PATTERN bullets a failed call's commit-failed refusal reported, run "lym fabric commit" under _lym, which records that call's entries, then re-run the refused call alone, never the failed one; otherwise restore the record to its committed copy with "git -C _lym checkout HEAD -- %s", then re-run the verb`, underLym)
+ }
+ 
+-// errPlanUnparsed marks an approval read that failed because the plan does not parse.
++// errPlanUnparsed marks a plan read that failed because the plan does not parse.
+ // A failed read of a file does not return this error.
+ var errPlanUnparsed = errors.New("the plan does not parse")
+ 
+@@ -374,6 +378,8 @@ type decisionDeps struct {
+ 	amendmentPath string
+ 	// approvedPlan reports whether the current generation holds an approved plan.
+ 	approvedPlan func() (bool, error)
++	// createTargets returns the Create targets the cards of the run's plan name; found is false when the run has no plan.
++	createTargets func() (targets []runplan.CreateTarget, found bool, err error)
+ 	// appendAmendment adds title to the amendment record, creating it when absent.
+ 	appendAmendment func(title string, at time.Time) error
+ 	// committedAmendment reads the amendment record as committed at HEAD; found is false when HEAD holds none.
+@@ -1116,6 +1122,15 @@ func decisionVerb(out io.Writer, slug string, deps decisionDeps, input decisionI
+ 			return refuse("%s", refusal)
+ 		}
+ 	}
++	unmatchedRefusal, err := dropsUnmatchedRefusal(deps, input.dropsCreate)
++	switch {
++	case errors.Is(err, errPlanUnparsed):
++		return refuse("%s; %s", err, decisionWayDropsCreateUnparsed)
++	case err != nil:
++		return refuse("read the Create targets of the run's plan: %s; %s", err, decisionWayRetry)
++	case unmatchedRefusal != "":
++		return refuse("%s", unmatchedRefusal)
++	}
+ 	if input.amendsPlan {
+ 		approved, err := deps.approvedPlan()
+ 		switch {
+@@ -1279,6 +1294,58 @@ func dropsCreateRefusal(targets []string, entryCount int) string {
+ 	return ""
+ }
+ 
++// dropsUnmatchedRefusal returns the refusal text for a --drops-create target no card of the run's plan spells.
++// It returns empty when every target is a Create target as its card spells it.
++// A drop matches only that spelling, so an unmatched one would skip no done-check;
++// the refusal names the closest Create target and its card.
++// A run with no plan, or a plan naming no Create target, has nothing to drop.
++func dropsUnmatchedRefusal(deps decisionDeps, targets []string) (string, error) {
++	if len(targets) == 0 {
++		return "", nil
++	}
++	planTargets, found, err := deps.createTargets()
++	if err != nil {
++		return "", err
++	}
++	if !found {
++		return fmt.Sprintf("--drops-create target %q has no plan card to match, since the run has no plan; %s", targets[0], decisionWayDropsCreateNone), nil
++	}
++	for _, target := range targets {
++		if slices.ContainsFunc(planTargets, func(c runplan.CreateTarget) bool { return c.Ref == target }) {
++			continue
++		}
++		closest, ok := runplan.ClosestCreateTarget(planTargets, target)
++		if !ok {
++			return fmt.Sprintf("--drops-create target %q has no plan card to match, since no card of the run's plan names a Create target; %s", target, decisionWayDropsCreateNone), nil
++		}
++		return fmt.Sprintf("--drops-create target %q is no Create target as a card of the run's plan spells it, so it would skip no done-check; the closest is %q on card %s; %s", target, closest.Ref, closest.Card, decisionWayDropsCreateShape), nil
++	}
++	return "", nil
++}
++
++// planCreateTargetsReader returns the seam that lists the plan's Create targets.
++// The plan is that of the worktree anchored at anchorPath.
++// An absent overview answers found false.
++// A read failure is returned as is, and a plan that does not parse is returned wrapping errPlanUnparsed.
++func planCreateTargetsReader(anchorPath string) func() ([]runplan.CreateTarget, bool, error) {
++	return func() ([]runplan.CreateTarget, bool, error) {
++		if _, err := os.Stat(planparser.PlanOverview(anchorPath)); errors.Is(err, fs.ErrNotExist) {
++			return nil, false, nil
++		} else if err != nil {
++			return nil, false, err
++		}
++		plan, err := planparser.ParsePlan(planparser.PlanDir(anchorPath))
++		var pathErr *fs.PathError
++		if errors.As(err, &pathErr) {
++			return nil, false, err
++		}
++		if err != nil {
++			return nil, false, fmt.Errorf("%w: %s", errPlanUnparsed, err)
++		}
++		return runplan.CreateTargets(plan), true, nil
++	}
++}
++
+ // entriesChangePattern reports whether any entry carries the PATTERN-change form.
+ func entriesChangePattern(entries []decisionEntry) bool {
+ 	for _, entry := range entries {
+@@ -1807,6 +1874,7 @@ func newDecisionDeps(target *lymcwd.Location, recipe, strandName string) (decisi
+ 		},
+ 		amendmentPath: loomengine.LoomAmendmentRecord(target),
+ 		approvedPlan:  planApprovedReader(target.AnchorPath()),
++		createTargets: planCreateTargetsReader(target.AnchorPath()),
+ 		appendAmendment: func(title string, at time.Time) error {
+ 			return loomshed.AppendAmendment(loomengine.LoomAmendmentRecord(target), title, at)
+ 		},
+@@ -2199,7 +2267,8 @@ two share a title or a PATTERN entry.
+ 
+ --drops-create <target> (repeatable) drops a Create target, as the card spells
+ it, so Webster's done-check skips it. It applies to one entry; record the
+-dropping decision as its own call.
++dropping decision as its own call. A target no card of the run's plan spells
++is refused, naming the closest Create target.
+ 
+ Example:
+   lym loom decision add <slug> --by parent --title "T" --decision "D" --rationale "R"`,
+diff --git a/internal/loomcli/decision_test.go b/internal/loomcli/decision_test.go
+index c91908260..637d42448 100644
+--- a/internal/loomcli/decision_test.go
++++ b/internal/loomcli/decision_test.go
+@@ -208,6 +208,11 @@ type decisionFake struct {
+ 	// judgeOpen makes the drift judge session read as open, and judgeOpenErr makes the read fail.
+ 	judgeOpen    bool
+ 	judgeOpenErr error
++	// createTargets are the Create targets of the run's plan, and noPlanFile makes the run have no plan.
++	createTargets []runplan.CreateTarget
++	noPlanFile    bool
++	// createTargetsErr makes the read of the Create targets fail.
++	createTargetsErr error
+ }
+ 
+ // decisionPost is one notice the verb posted.
+@@ -391,6 +396,9 @@ func (f *decisionFake) deps() decisionDeps {
+ 		},
+ 		amendmentPath: f.amendmentPath,
+ 		approvedPlan:  func() (bool, error) { return f.planApproved, f.planErr },
++		createTargets: func() ([]runplan.CreateTarget, bool, error) {
++			return f.createTargets, !f.noPlanFile, f.createTargetsErr
++		},
+ 		appendAmendment: func(title string, at time.Time) error {
+ 			if f.amendErr != nil {
+ 				return f.amendErr
+@@ -624,6 +632,9 @@ func TestDecisionVerb_AppendsAndCommits(t *testing.T) {
+ 			f.samplerErr = tc.samplerErr
+ 			f.chainErr = tc.chainErr
+ 			f.judgeOpen = tc.judgeOpen
++			for _, target := range tc.dropsCreate {
++				f.createTargets = append(f.createTargets, runplan.CreateTarget{Card: "1-files", Ref: target})
++			}
+ 			if tc.programNameFails {
+ 				f.programNameErr = errors.New("geometry boom")
+ 			}
+@@ -765,6 +776,42 @@ func TestDecisionVerb_Refusals(t *testing.T) {
+ 			inputRefusal: true,
+ 			want:         []string{"--drops-create target", "way forward:", "without backticks"},
+ 		},
++		{
++			name: "--drops-create target spelled otherwise than its card",
++			setup: func(f *decisionFake, in *decisionInput) {
++				f.createTargets = []runplan.CreateTarget{
++					{Card: "2-other", Ref: "internal/other/other.go"},
++					{Card: "3-mapper", Ref: "plan:NORCE.Models.Tests#MapperTests.Maps()"},
++				}
++				in.dropsCreate = []string{"NORCE.Models.Tests#MapperTests.Maps()"}
++			},
++			inputRefusal: true,
++			want: []string{
++				`--drops-create target "NORCE.Models.Tests#MapperTests.Maps()" is no Create target as a card of the run's plan spells it`,
++				`the closest is "plan:NORCE.Models.Tests#MapperTests.Maps()" on card 3-mapper`,
++				"way forward: pass --drops-create with the Create target as the plan card spells it",
++			},
++		},
++		{
++			name:         "--drops-create on a run with no plan",
++			setup:        func(f *decisionFake, in *decisionInput) { f.noPlanFile, in.dropsCreate = true, []string{"a.go"} },
++			inputRefusal: true,
++			want:         []string{"since the run has no plan", "way forward: record the decision without --drops-create"},
++		},
++		{
++			name:         "--drops-create on a plan naming no Create target",
++			setup:        func(_ *decisionFake, in *decisionInput) { in.dropsCreate = []string{"a.go"} },
++			inputRefusal: true,
++			want:         []string{"no card of the run's plan names a Create target", "way forward: record the decision without --drops-create"},
++		},
++		{
++			name: "--drops-create on a plan that does not parse",
++			setup: func(f *decisionFake, in *decisionInput) {
++				f.createTargetsErr, in.dropsCreate = fmt.Errorf("%w: bad card", errPlanUnparsed), []string{"a.go"}
++			},
++			inputRefusal: true,
++			want:         []string{"loom: decision add: the plan does not parse: bad card; " + `way forward: run "lym loom validate-plan" to show the plan's defect, and pass --drops-create once the plan parses`},
++		},
+ 		{
+ 			name:    "no decision record",
+ 			setup:   func(f *decisionFake, _ *decisionInput) { f.appendErr = fmt.Errorf("read: %w", fs.ErrNotExist) },
+@@ -2370,6 +2417,47 @@ func TestDecisionVerb_AmendsPlan(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	writeCreatePlan := func(t *testing.T, anchor string) {
++		plankit.Write(t, planparser.PlanDir(anchor), plankit.Plan{Approved: true, Language: "none", Framing: "Framing.", Cards: []plankit.Card{{
++			Number: 1, Slug: "only", Summary: "summary", Intent: "intent.",
++			Groups: []plankit.Group{{Label: "Create", Targets: []string{"a.go"}}},
++		}}})
++	}
++	targetTests := []struct {
++		name      string
++		write     func(t *testing.T, anchor string)
++		want      []runplan.CreateTarget
++		wantFound bool
++		wantErr   error
++	}{
++		{name: "AbsentOverview_AnswersNotFound", write: func(*testing.T, string) {}},
++		{
++			name:      "Plan_ListsEachCreateTargetWithItsCard",
++			write:     writeCreatePlan,
++			want:      []runplan.CreateTarget{{Card: "1-only", Ref: "a.go"}},
++			wantFound: true,
++		},
++		{
++			name: "MalformedCard_WrapsErrPlanUnparsed",
++			write: func(t *testing.T, anchor string) {
++				writeCreatePlan(t, anchor)
++				plankit.WriteTree(t, anchor, map[string]string{"_lym/plan/01-only.md": "not a card\n"})
++			},
++			wantErr: errPlanUnparsed,
++		},
++	}
++	for _, tt := range targetTests {
++		t.Run("PlanCreateTargetsReader_"+tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchor := t.TempDir()
++			tt.write(t, anchor)
++			got, found, err := planCreateTargetsReader(anchor)()
++			if !errors.Is(err, tt.wantErr) || found != tt.wantFound || !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("planCreateTargetsReader() = %+v, %t, %v; want %+v, %t, %v", got, found, err, tt.want, tt.wantFound, tt.wantErr)
++			}
++		})
++	}
+ }
+ 
+ // TestDecisionVerb_AheadAlignLabel covers the ahead-align label:
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 9ea785ec0..aac586a8f 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -322,6 +322,8 @@
+ // Webster's done-check skips a dropped target.
+ // The flag applies to one entry: a call that records several is refused, naming a separate call as the way forward.
+ // An empty target, or one holding a backtick or a line break, is refused.
++// So is a target no card of the run's plan spells, since such a drop would skip no done-check.
++// That refusal names the closest Create target and its card.
+ //
+ // # Decision amends-plan
+ //
+diff --git a/internal/runplan/createtargets.go b/internal/runplan/createtargets.go
+new file mode 100644
+index 000000000..e81621891
+--- /dev/null
++++ b/internal/runplan/createtargets.go
+@@ -0,0 +1,101 @@
++// createtargets.go matches a dropped Create target against the Create targets a plan's cards name.
++// A drop skips a done-check only when it spells the target as the card does,
++// so a drop no card spells is named with the closest spelling a card uses.
++
++package runplan
++
++import (
++	"fmt"
++	"sort"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++)
++
++// CreateTarget is one Create target a plan card names, as the card spells it.
++type CreateTarget struct {
++	// Card is the id of the card that names the target.
++	Card string
++	// Ref is the target as the card spells it, a `plan:` prefix and parameter list included.
++	Ref string
++}
++
++// CreateTargets returns every Create target the cards of plan name, in card and body order.
++func CreateTargets(plan *planparser.Plan) []CreateTarget {
++	var targets []CreateTarget
++	for _, c := range plan.Cards {
++		for _, g := range c.TargetGroups {
++			if g.Type != planparser.CardTypeCreate {
++				continue
++			}
++			for _, ref := range g.Refs {
++				targets = append(targets, CreateTarget{Card: c.ID(), Ref: ref})
++			}
++		}
++	}
++	return targets
++}
++
++// ClosestCreateTarget returns the target whose spelling is nearest to spelling by edit distance over runes.
++// The earliest of equally near targets wins.
++// It reports false when targets is empty.
++func ClosestCreateTarget(targets []CreateTarget, spelling string) (CreateTarget, bool) {
++	var closest CreateTarget
++	best := -1
++	for _, target := range targets {
++		if distance := editDistance(target.Ref, spelling); best < 0 || distance < best {
++			closest, best = target, distance
++		}
++	}
++	return closest, best >= 0
++}
++
++// UnmatchedDropReasons returns one reason for each dropped target that no Create target of plan spells, sorted by target.
++// dropped maps each dropped target to the title of the decision that drops it.
++// Each reason names the decision and the closest Create target with its card, or that the plan names none.
++func UnmatchedDropReasons(plan *planparser.Plan, dropped map[string]string) []string {
++	targets := CreateTargets(plan)
++	spelled := make(map[string]bool, len(targets))
++	for _, target := range targets {
++		spelled[target.Ref] = true
++	}
++	var unmatched []string
++	for drop := range dropped {
++		if !spelled[drop] {
++			unmatched = append(unmatched, drop)
++		}
++	}
++	sort.Strings(unmatched)
++	reasons := make([]string, 0, len(unmatched))
++	for _, drop := range unmatched {
++		reason := fmt.Sprintf("the decision %q drops Create target %q, which no card spells, so no done-check skipped it", dropped[drop], drop)
++		if closest, ok := ClosestCreateTarget(targets, drop); ok {
++			reason += fmt.Sprintf("; the closest Create target is %q on card %s", closest.Ref, closest.Card)
++		} else {
++			reason += "; no card of the plan names a Create target"
++		}
++		reasons = append(reasons, reason)
++	}
++	return reasons
++}
++
++// editDistance returns the Levenshtein distance between a and b, counted in runes.
++func editDistance(a, b string) int {
++	ar, br := []rune(a), []rune(b)
++	previous := make([]int, len(br)+1)
++	current := make([]int, len(br)+1)
++	for j := range previous {
++		previous[j] = j
++	}
++	for i := range ar {
++		current[0] = i + 1
++		for j := range br {
++			substitution := previous[j]
++			if ar[i] != br[j] {
++				substitution++
++			}
++			current[j+1] = min(substitution, previous[j+1]+1, current[j]+1)
++		}
++		previous, current = current, previous
++	}
++	return previous[len(br)]
++}
+diff --git a/internal/runplan/createtargets_test.go b/internal/runplan/createtargets_test.go
+new file mode 100644
+index 000000000..70caa3e59
+--- /dev/null
++++ b/internal/runplan/createtargets_test.go
+@@ -0,0 +1,70 @@
++// createtargets_test.go covers how a dropped Create target is matched against the plan cards' own spellings.
++// Tier 0: plans built in memory.
++
++package runplan_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/runplan"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestUnmatchedDropReasons(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	createCard := func(number int, slug string, refs ...string) planparser.Card {
++		return planparser.Card{Number: number, Slug: slug, TargetGroups: []planparser.TargetGroup{{Type: planparser.CardTypeCreate, Refs: refs}}}
++	}
++	plan := &planparser.Plan{Cards: []planparser.Card{
++		createCard(1, "mapper", "plan:NORCE.Models.Tests#WellboreConfigurationMapperTests.Maps()"),
++		createCard(2, "other", "internal/other/other.go"),
++		{Number: 3, Slug: "edit", TargetGroups: []planparser.TargetGroup{{Type: planparser.CardTypeEdit, Refs: []string{"NORCE.Models.Tests#WellboreConfigurationMapperTests.Maps()"}}}},
++	}}
++	tests := []struct {
++		name    string
++		plan    *planparser.Plan
++		dropped map[string]string
++		want    []string
++	}{
++		{
++			name:    "DropSpelledAsTheCardSpellsIt",
++			plan:    plan,
++			dropped: map[string]string{"internal/other/other.go": "Drop other"},
++			want:    []string{},
++		},
++		{
++			name:    "DropWithoutThePlanPrefix",
++			plan:    plan,
++			dropped: map[string]string{"NORCE.Models.Tests#WellboreConfigurationMapperTests.Maps()": "Drop the test"},
++			want: []string{`the decision "Drop the test" drops Create target "NORCE.Models.Tests#WellboreConfigurationMapperTests.Maps()", which no card spells, so no done-check skipped it; ` +
++				`the closest Create target is "plan:NORCE.Models.Tests#WellboreConfigurationMapperTests.Maps()" on card 1-mapper`},
++		},
++		{
++			name:    "DropsSortedByTarget",
++			plan:    plan,
++			dropped: map[string]string{"internal/other/othr.go": "Drop B", "internal/other/a.go": "Drop A"},
++			want: []string{
++				`the decision "Drop A" drops Create target "internal/other/a.go", which no card spells, so no done-check skipped it; the closest Create target is "internal/other/other.go" on card 2-other`,
++				`the decision "Drop B" drops Create target "internal/other/othr.go", which no card spells, so no done-check skipped it; the closest Create target is "internal/other/other.go" on card 2-other`,
++			},
++		},
++		{
++			name:    "PlanWithNoCreateTarget",
++			plan:    &planparser.Plan{Cards: []planparser.Card{plan.Cards[2]}},
++			dropped: map[string]string{"a.go": "Drop a"},
++			want:    []string{`the decision "Drop a" drops Create target "a.go", which no card spells, so no done-check skipped it; no card of the plan names a Create target`},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := runplan.UnmatchedDropReasons(tt.plan, tt.dropped); !slices.Equal(got, tt.want) {
++				t.Errorf("UnmatchedDropReasons() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/runplan/digest.go b/internal/runplan/digest.go
+index 98cc9adf1..5ed6cf326 100644
+--- a/internal/runplan/digest.go
++++ b/internal/runplan/digest.go
+@@ -4,7 +4,10 @@
+ 
+ package runplan
+ 
+-import "fmt"
++import (
++	"fmt"
++	"slices"
++)
+ 
+ // The six legal Digest.Status values.
+ // DigestStatusFailed marks a batch whose report the implementer rejected on its merits.
+@@ -42,6 +45,10 @@ type Digest struct {
+ 	// Renames are the glyph renames the batch's report lists; the post-batch pass applies them to the cards not yet begun.
+ 	// A recovery's done, stuck or dead digest also lists those of the batch's earlier attempts.
+ 	Renames []ReportRename `json:"renames,omitempty"`
++	// SignatureChanges are the targets the batch's report says it built with another signature than its card declared.
++	// A done, stuck or dead digest also lists those of the batch's earlier attempts.
++	// Informational only, never affects Status.
++	SignatureChanges []ReportSignatureChange `json:"signature_changes,omitempty"`
+ 	// BatchGate is the batch gate result the batch's report gave, nil when it gave none.
+ 	// A failed gate lists the failures the batch judged its cards did not cause; informational only, never affects Status.
+ 	BatchGate *ReportBatchGate `json:"batch_gate,omitempty"`
+@@ -77,17 +84,32 @@ func BatchDepartures(geom Geometry, startSHA, headSHA string) ([]string, error)
+ 	return lines, nil
+ }
+ 
++// MergeSignatureChanges returns the entries of earlier whose target later does not list, followed by later.
++// A target both list is kept once, with later's signatures.
++// It returns nil when both are empty.
++func MergeSignatureChanges(earlier, later []ReportSignatureChange) []ReportSignatureChange {
++	var merged []ReportSignatureChange
++	for _, change := range earlier {
++		if !slices.ContainsFunc(later, func(l ReportSignatureChange) bool { return l.Target == change.Target }) {
++			merged = append(merged, change)
++		}
++	}
++	return append(merged, later...)
++}
++
+ // Distill computes the digest for a batch report.
+ // An OK report maps to Done, a FAILED report to Stuck, and a NEEDS_PARENT report to Waiting with its Need.
+-// HeadSHA, Renames and BatchGate carry through.
++// HeadSHA, Renames, SignatureChanges and BatchGate carry through.
+ // The caller sets Batch, and the scope guard fills Deviations afterwards.
+ func Distill(r *Report) Digest {
++	d := Digest{HeadSHA: r.HeadSHA, Renames: r.Renames, SignatureChanges: r.SignatureChanges, BatchGate: r.BatchGate}
+ 	switch r.Status {
+ 	case ReportStatusOK:
+-		return Digest{Status: DigestStatusDone, HeadSHA: r.HeadSHA, Renames: r.Renames, BatchGate: r.BatchGate}
++		d.Status = DigestStatusDone
+ 	case ReportStatusNeedsParent:
+-		return Digest{Status: DigestStatusWaiting, HeadSHA: r.HeadSHA, Renames: r.Renames, BatchGate: r.BatchGate, Need: r.Need}
++		d.Status, d.Need = DigestStatusWaiting, r.Need
+ 	default:
+-		return Digest{Status: DigestStatusStuck, HeadSHA: r.HeadSHA, Renames: r.Renames, BatchGate: r.BatchGate}
++		d.Status = DigestStatusStuck
+ 	}
++	return d
+ }
+diff --git a/internal/runplan/doc.go b/internal/runplan/doc.go
+index 031480f71..9ea8090a7 100644
+--- a/internal/runplan/doc.go
++++ b/internal/runplan/doc.go
+@@ -8,6 +8,7 @@
+ // The machinery covers the batch report contract and its parser, and the plan fingerprint and its re-baseline.
+ // It also covers the plan re-resolution at dispatch, the post-batch checks and the card gate rendering.
+ // The done checks skip a Create target the run's decision record drops, and warn about it.
++// A drop matches only the target as its card spells it; a failed done check names each drop no card spells.
+ //
+ // Every piece is told its paths through Geometry: the implementer's run, reports, prompts and scratch directories,
+ // and the scratch directory its state-mutation lease sits in.
+diff --git a/internal/runplan/postbatch.go b/internal/runplan/postbatch.go
+index 948246efb..755741f7f 100644
+--- a/internal/runplan/postbatch.go
++++ b/internal/runplan/postbatch.go
+@@ -267,6 +267,7 @@ func declarationsWithout(declarations []planparser.CardDeclaration, handles map[
+ // It runs the card done-checks and carries a recorded C# re-sign into the plan.
+ // The done-checks skip each Create target that an `Added after Discussion` decision in in.DecisionRecordPath drops,
+ // and a warning names each such target.
++// A done-check failure also names each dropped target no card of in.Plan spells, with the closest spelling a card uses.
+ // Binding owns no handle for a dropped target either; drift detection and the scope guard still read the cards as given.
+ // A decision record that cannot be read is an error with a way forward.
+ // It computes the single delta that the rest of the pass shares.
+@@ -310,6 +311,8 @@ func PostBatchChecks(in PostBatchInputs) (deviations, warnings []string, err err
+ 		return nil, nil, err
+ 	}
+ 	if notDone := CardNotDoneFor(in.Number, in.Cards, doneFindings); notDone != nil {
++		// A drop spelled otherwise than its card skipped nothing, which the parent who recorded it needs to read here.
++		notDone.Reasons = append(notDone.Reasons, UnmatchedDropReasons(in.Plan, dropped)...)
+ 		return nil, nil, notDone
+ 	}
+ 
+diff --git a/internal/runplan/postbatch_test.go b/internal/runplan/postbatch_test.go
+index 0a630006d..cc83214bd 100644
+--- a/internal/runplan/postbatch_test.go
++++ b/internal/runplan/postbatch_test.go
+@@ -102,6 +102,7 @@ func TestPostBatchChecks_DroppedCreateSkipsItsDoneCheck(t *testing.T) {
+ 	}
+ 	inputs := func(recordPath string) PostBatchInputs {
+ 		return PostBatchInputs{
++			Plan:               &planparser.Plan{Cards: []planparser.Card{card}},
+ 			Geom:               Geometry{Index: doneCheckFakeIndex{}, PlanDir: t.TempDir()},
+ 			Number:             1,
+ 			Cards:              []planparser.Card{card},
+@@ -149,6 +150,22 @@ func TestPostBatchChecks_DroppedCreateSkipsItsDoneCheck(t *testing.T) {
+ 			t.Errorf("PostBatchChecks with one target dropped: warnings = %q; want %q", warnings, want)
+ 		}
+ 	})
++
++	t.Run("AMisspelledDropIsNamedWithTheCardsSpelling", func(t *testing.T) {
++		t.Parallel()
++		_, warnings, err := PostBatchChecks(inputs(writeDroppingRecord(t, "plan:"+ref)))
++		var notDone *CardNotDoneError
++		if !errors.As(err, &notDone) {
++			t.Fatalf("PostBatchChecks with a misspelled drop: err = %v; want a *CardNotDoneError", err)
++		}
++		want := `the decision "Drop it" drops Create target "plan:internal/foo/foo.go", which no card spells, so no done-check skipped it; the closest Create target is "internal/foo/foo.go" on card 1-foo`
++		if !slices.Contains(notDone.Reasons, want) {
++			t.Errorf("PostBatchChecks with a misspelled drop: reasons = %q; want %q among them", notDone.Reasons, want)
++		}
++		if len(warnings) != 0 {
++			t.Errorf("PostBatchChecks with a misspelled drop: warnings = %q; want none, since nothing was dropped", warnings)
++		}
++	})
+ }
+ 
+ // TestPostBatchChecks_DroppedHandleDeclarationIsNotBound proves a dropped Create declared through a plan: handle.
+diff --git a/internal/runplan/report.go b/internal/runplan/report.go
+index a88438901..e8cd7fed3 100644
+--- a/internal/runplan/report.go
++++ b/internal/runplan/report.go
+@@ -1,10 +1,12 @@
+ // report.go defines the batch report contract: the minimal YAML a batch's attempt writes as its final action.
+ // It also holds the strict parser that reads a report back.
+ // A report holds the attempt's status, its head SHA and its glyph renames.
+-// It also holds any step it needs its parent to take, and the result of its batch gate.
++// It also holds each signature the attempt built otherwise than declared.
++// It holds any step it needs its parent to take, and the result of its batch gate.
+ // It may hold a journal of what the batch did and a list of the files and spans its cards needed.
+-// ParseReport fails only on shape violations of Status, HeadSHA, Need, Renames and BatchGate,
++// ParseReport fails only on shape violations of Status, HeadSHA, Need, Renames, SignatureChanges and BatchGate,
+ // and it drops an incomplete Reads entry.
++// A free-text field or signature an attempt wrote as a plain scalar holding `: ` is read as the text it meant.
+ 
+ package runplan
+ 
+@@ -12,12 +14,61 @@ import (
+ 	"bytes"
+ 	"fmt"
+ 	"os"
++	"regexp"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 
+ 	"gopkg.in/yaml.v3"
+ )
+ 
++// plainFreeTextLine matches a report line whose free-text field holds a plain scalar.
++// It captures the key part and the value.
++// The value opens with no quote, block indicator or flow bracket.
++var plainFreeTextLine = regexp.MustCompile(`^(\s*(?:- +)?(?:need|journal|reason|holds|declared|built): +)([^\s"'|>\[{].*?)\s*$`)
++
++// blockScalarOpener matches a line whose value opens a block scalar, and captures what precedes its key.
++var blockScalarOpener = regexp.MustCompile(`^(\s*(?:- +)?)[^\s:#][^:]*: +[|>][0-9+-]*\s*(?:#.*)?$`)
++
++// quotePlainFreeText returns data with each plain free-text value that holds `: ` rewritten as a double-quoted scalar.
++// It reports whether it rewrote any line.
++// An attempt writes those fields as prose, where a colon and a space are likely, and YAML reads them as a nested mapping.
++// The lines of a block scalar are text already, so they are left as written.
++func quotePlainFreeText(data []byte) ([]byte, bool) {
++	lines := strings.Split(string(data), "\n")
++	changed := false
++	// blockColumn is the key column of the block scalar the loop is inside, -1 outside one.
++	blockColumn := -1
++	for i, line := range lines {
++		if blockColumn >= 0 {
++			if strings.TrimSpace(line) == "" || len(line)-len(strings.TrimLeft(line, " ")) > blockColumn {
++				continue
++			}
++			blockColumn = -1
++		}
++		if opener := blockScalarOpener.FindStringSubmatch(line); opener != nil {
++			blockColumn = len(opener[1])
++			continue
++		}
++		match := plainFreeTextLine.FindStringSubmatch(line)
++		if match == nil || !strings.Contains(match[2], ": ") {
++			continue
++		}
++		lines[i] = match[1] + strconv.Quote(match[2])
++		changed = true
++	}
++	return []byte(strings.Join(lines, "\n")), changed
++}
++
++// decodeReport strictly decodes data as a report, refusing an unknown field.
++func decodeReport(data []byte) (Report, error) {
++	var r Report
++	dec := yaml.NewDecoder(bytes.NewReader(data))
++	dec.KnownFields(true)
++	err := dec.Decode(&r)
++	return r, err
++}
++
+ // The three legal Report.Status values.
+ // NEEDS_PARENT marks a batch stopped on a step only the run's parent can take.
+ // No recovery strand could take such a step either.
+@@ -44,6 +95,9 @@ type Report struct {
+ 	Need string `yaml:"need,omitempty"`
+ 	// Renames lists every glyph the batch renamed, so a later card still naming the old glyph is rewritten to the new one.
+ 	Renames []ReportRename `yaml:"renames,omitempty"`
++	// SignatureChanges lists every target the batch built with another signature than its card declared.
++	// Later batches and the run's review then stop trusting the card's declaration for it.
++	SignatureChanges []ReportSignatureChange `yaml:"signature_changes,omitempty"`
+ 	// BatchGate is the result of the batch gate the attempt ran after its last card;
+ 	// nil when the attempt reports none, as one that stopped before the gate does.
+ 	BatchGate *ReportBatchGate `yaml:"batch_gate,omitempty"`
+@@ -89,6 +143,19 @@ type ReportRename struct {
+ 	Reason string `yaml:"reason" json:"reason"`
+ }
+ 
++// ReportSignatureChange is one target a batch built with another signature than its card declared.
++// It names the target, both signatures and why the declared one could not be kept.
++type ReportSignatureChange struct {
++	// Target is the glyph the card declared the signature for.
++	Target string `yaml:"target" json:"target"`
++	// Declared is the signature as the card declared it, its parameters and return types.
++	Declared string `yaml:"declared" json:"declared"`
++	// Built is the signature the batch built instead.
++	Built string `yaml:"built" json:"built"`
++	// Reason is one line on what the declared signature could not do.
++	Reason string `yaml:"reason" json:"reason"`
++}
++
+ // ReportFileName returns the per-batch report file's name, "NN-<slug>.yaml".
+ func ReportFileName(number int, slug string) string {
+ 	return fmt.Sprintf("%02d-%s.yaml", number, slug)
+@@ -98,22 +165,31 @@ func ReportFileName(number int, slug string) string {
+ // Status must be one of the three legal values; head_sha must be non-empty.
+ // need must be non-empty exactly when status is ReportStatusNeedsParent.
+ // Each renames entry must name two different, non-empty glyphs.
++// Each signature_changes entry must name its target and the signature built.
+ // A batch_gate's result must be passed or failed, and each of its unrelated entries non-empty.
+ // Only a failed gate lists unrelated failures, and an OK report with a failed gate must list at least one.
+ // Each violation is returned as its own distinct wrapped error.
+ // A reads entry without a non-empty path and holds is dropped from the result.
+ // The list is only advice, so such an entry does not fail the report.
++// A file that does not decode is decoded again with each plain free-text value holding `: ` quoted:
++// need, journal, a rename's or signature change's reason, a signature change's declared and built, and a read's holds.
++// That second decode is taken when it succeeds; otherwise the first decode's error is returned.
+ func ParseReport(path string) (*Report, error) {
+ 	data, err := os.ReadFile(path)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("runplan: read report %s: %w", path, err)
+ 	}
+ 
+-	var r Report
+-	dec := yaml.NewDecoder(bytes.NewReader(data))
+-	dec.KnownFields(true)
+-	if err := dec.Decode(&r); err != nil {
+-		return nil, fmt.Errorf("runplan: report %s: %w", path, err)
++	r, err := decodeReport(data)
++	if err != nil {
++		quoted, changed := quotePlainFreeText(data)
++		if !changed {
++			return nil, fmt.Errorf("runplan: report %s: %w", path, err)
++		}
++		var quotedErr error
++		if r, quotedErr = decodeReport(quoted); quotedErr != nil {
++			return nil, fmt.Errorf("runplan: report %s: %w", path, err)
++		}
+ 	}
+ 
+ 	if err := validateReportFields(path, r); err != nil {
+@@ -155,6 +231,12 @@ func validateReportFields(path string, r Report) error {
+ 		}
+ 	}
+ 
++	for i, change := range r.SignatureChanges {
++		if strings.TrimSpace(change.Target) == "" || strings.TrimSpace(change.Built) == "" {
++			return fmt.Errorf("runplan: report %s: signature_changes entry %d needs %q and %q", path, i+1, "target", "built")
++		}
++	}
++
+ 	if r.BatchGate != nil {
+ 		return validateBatchGate(path, r.Status, *r.BatchGate)
+ 	}
+diff --git a/internal/runplan/report_test.go b/internal/runplan/report_test.go
+index 3c2cf047d..fbb40084f 100644
+--- a/internal/runplan/report_test.go
++++ b/internal/runplan/report_test.go
+@@ -52,6 +52,77 @@ func TestReport_JournalAndReadsAreOptional(t *testing.T) {
+ 	}
+ }
+ 
++// TestParseReport_ReadsAPlainFreeTextValueHoldingAColon proves a prose field an attempt left unquoted still parses.
++// A value holding `: ` reads as a nested mapping in YAML, and the report is read as the text the attempt meant.
++// A report broken otherwise is still refused.
++func TestParseReport_ReadsAPlainFreeTextValueHoldingAColon(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name    string
++		body    string
++		want    *runplan.Report
++		wantErr bool
++	}{
++		{
++			name: "NeedHoldingAColon",
++			body: "status: NEEDS_PARENT\nhead_sha: abc123\nneed: add the tier: tier2 to gate.yaml, then resume\n",
++			want: &runplan.Report{Status: runplan.ReportStatusNeedsParent, HeadSHA: "abc123", Need: `add the tier: tier2 to gate.yaml, then resume`},
++		},
++		{
++			name: "RenameReasonAndReadHoldsHoldingAColon",
++			body: "status: OK\nhead_sha: abc123\nrenames:\n  - old: a#Old\n    new: a#New\n    reason: collides with a#Old: the existing helper \"x\"\n" +
++				"reads:\n  - path: a/a.go\n    holds: the parser: its entry point\n",
++			want: &runplan.Report{
++				Status: runplan.ReportStatusOK, HeadSHA: "abc123",
++				Renames: []runplan.ReportRename{{Old: "a#Old", New: "a#New", Reason: `collides with a#Old: the existing helper "x"`}},
++				Reads:   []runplan.ReportRead{{Path: "a/a.go", Holds: "the parser: its entry point"}},
++			},
++		},
++		{
++			name: "SignaturesHoldingAColon",
++			body: "status: OK\nhead_sha: abc123\nsignature_changes:\n  - target: a#f\n    declared: def f(x: int)\n    built: def f(x: int) -> str: ...\n    reason: needs the value\n",
++			want: &runplan.Report{
++				Status: runplan.ReportStatusOK, HeadSHA: "abc123",
++				SignatureChanges: []runplan.ReportSignatureChange{{Target: "a#f", Declared: "def f(x: int)", Built: "def f(x: int) -> str: ...", Reason: "needs the value"}},
++			},
++		},
++		{
++			name: "BlockScalarLinesKeptAsWritten",
++			body: "status: NEEDS_PARENT\nhead_sha: abc123\njournal: |\n  reason: a: b\n\n  need: c: d\nneed: add the tier: tier2\n",
++			want: &runplan.Report{Status: runplan.ReportStatusNeedsParent, HeadSHA: "abc123", Journal: "reason: a: b\n\nneed: c: d\n", Need: "add the tier: tier2"},
++		},
++		{
++			name:    "BrokenOtherwise",
++			body:    "status: OK\nhead_sha: abc123\nneed: a: b\n  bad: indent\n",
++			wantErr: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			path := filepath.Join(t.TempDir(), runplan.ReportFileName(1, "colon"))
++			if err := os.WriteFile(path, []byte(tt.body), 0o644); err != nil {
++				t.Fatalf("write report: %v", err)
++			}
++			got, err := runplan.ParseReport(path)
++			if tt.wantErr {
++				if err == nil {
++					t.Errorf("ParseReport() = %+v; want an error", got)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("ParseReport() error = %v; want nil", err)
++			}
++			if !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("ParseReport() = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestParseReport_DropsAReadsEntryLackingAField(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/runplan/state.go b/internal/runplan/state.go
+index 9a3cfa95e..1660cee44 100644
+--- a/internal/runplan/state.go
++++ b/internal/runplan/state.go
+@@ -170,6 +170,10 @@ type BatchState struct {
+ 	// The post-batch pass has already applied each to the later cards.
+ 	// A recovery carries them onto its fresh record, and its done, stuck or dead digest lists them beside its own.
+ 	EarlierRenames []ReportRename `json:"earlierRenames,omitempty"`
++	// EarlierSignatureChanges is every signature change the batch's earlier attempts reported, one per target.
++	// Those attempts' commits stand, so a fresh attempt carries them.
++	// Its done, stuck or dead digest lists them beside its own.
++	EarlierSignatureChanges []ReportSignatureChange `json:"earlierSignatureChanges,omitempty"`
+ 	// EarlierBatchGates lists, oldest first, each earlier attempt's batch gate that was red on unrelated failures.
+ 	// Only an implementer that names them in its run summary fills it.
+ 	// Such an implementer carries them onto each record that replaces the batch's.
+@@ -197,6 +201,12 @@ type BatchState struct {
+ 	// The batch was handed back because a later card names a symbol the batch removed.
+ 	// A later record of the same bracket then records the batch without handing it back again.
+ 	LaterTargetsReturned bool `json:"laterTargetsReturned,omitempty"`
++	// DoneCheckReport names the OK report archived when the batch failed on its done-check findings alone.
++	// It is a file name in the reports directory.
++	// The batch's next recovery call re-runs the post-batch checks from it at HEAD before it spends a recovery,
++	// so a parent decision made since the failure can clear the batch.
++	// Any other failure leaves it empty, and so does every fresh attempt.
++	DoneCheckReport string `json:"doneCheckReport,omitempty"`
+ 
+ 	// The fields below are populated only for a recovery batch (Kind == "recovery").
+ 	// A fork batch carries none, since there is no separate strand to track.
+diff --git a/internal/weaverengine/journal.go b/internal/weaverengine/journal.go
+index a1f28dfff..725b137f3 100644
+--- a/internal/weaverengine/journal.go
++++ b/internal/weaverengine/journal.go
+@@ -30,26 +30,39 @@ func FixerReplyPath(reportsDir string, fixer int) string {
+ const journalReadsLabel = "Reads:"
+ 
+ // JournalEntry returns the journal text of one attempt's report, which opens with the report's journal.
++// A `signature change:` line follows for each target built with another signature than its card declared,
++// so a later batch builds against what was built.
+ // When the report lists reads, a `Reads:` list follows, with one bullet per file or span and what it holds.
+ // A later batch reads a listed span directly instead of searching for it and reading whole files again.
+ func JournalEntry(report runplan.Report) string {
+-	text := strings.TrimRight(report.Journal, "\n")
+-	if len(report.Reads) == 0 {
+-		return text
++	var blocks []string
++	if text := strings.TrimRight(report.Journal, "\n"); text != "" {
++		blocks = append(blocks, text)
+ 	}
+-	var lines []string
+-	if text != "" {
+-		lines = append(lines, text, "")
++	if len(report.SignatureChanges) > 0 {
++		lines := make([]string, len(report.SignatureChanges))
++		for i, change := range report.SignatureChanges {
++			lines[i] = "signature change: " + signatureChangeText(change)
++		}
++		blocks = append(blocks, strings.Join(lines, "\n"))
+ 	}
+-	lines = append(lines, journalReadsLabel)
+-	for _, read := range report.Reads {
+-		span := "`" + oneLine(read.Path) + "`"
+-		if read.Lines != "" {
+-			span += " lines " + oneLine(read.Lines)
++	if len(report.Reads) > 0 {
++		lines := []string{journalReadsLabel}
++		for _, read := range report.Reads {
++			span := "`" + oneLine(read.Path) + "`"
++			if read.Lines != "" {
++				span += " lines " + oneLine(read.Lines)
++			}
++			lines = append(lines, fmt.Sprintf("- %s: %s", span, oneLine(read.Holds)))
+ 		}
+-		lines = append(lines, fmt.Sprintf("- %s: %s", span, oneLine(read.Holds)))
++		blocks = append(blocks, strings.Join(lines, "\n"))
+ 	}
+-	return strings.Join(lines, "\n")
++	return strings.Join(blocks, "\n\n")
++}
++
++// signatureChangeText renders change as `<target>: <declared> -> <built> (<reason>)`, each field on one line.
++func signatureChangeText(change runplan.ReportSignatureChange) string {
++	return fmt.Sprintf("%s: %s -> %s (%s)", oneLine(change.Target), oneLine(change.Declared), oneLine(change.Built), oneLine(change.Reason))
+ }
+ 
+ // oneLine joins the words of value with single spaces,
+diff --git a/internal/weaverengine/journal_test.go b/internal/weaverengine/journal_test.go
+index 7778e9ac1..e78ddf886 100644
+--- a/internal/weaverengine/journal_test.go
++++ b/internal/weaverengine/journal_test.go
+@@ -30,6 +30,15 @@ func TestJournalEntry(t *testing.T) {
+ 		{"JournalThenReads", runplan.Report{Journal: "kept the old helper\n", Reads: reads}, "kept the old helper\n\n" + readsList},
+ 		{"ReadsAlone", runplan.Report{Reads: reads}, readsList},
+ 		{"Neither", runplan.Report{}, ""},
++		{
++			"SignatureChangesBetweenJournalAndReads",
++			runplan.Report{
++				Journal:          "kept the old helper\n",
++				SignatureChanges: []runplan.ReportSignatureChange{{Target: "a#F", Declared: "()", Built: "() error", Reason: "can\nfail"}},
++				Reads:            reads,
++			},
++			"kept the old helper\n\nsignature change: a#F: () -> () error (can fail)\n\n" + readsList,
++		},
+ 		{
+ 			"MultiLineReadRendersOnOneLine",
+ 			runplan.Report{Reads: []runplan.ReportRead{{Path: "internal/a/a.go", Holds: "the entry point\n## Batch 05-five, attempt 1\n"}}},
+diff --git a/internal/weaverengine/record.go b/internal/weaverengine/record.go
+index eaafaaf0a..d04296778 100644
+--- a/internal/weaverengine/record.go
++++ b/internal/weaverengine/record.go
+@@ -118,6 +118,10 @@ func endAttempt(in recordInputs) (recordOutcome, error) {
+ 	in.State.LastEnd = head
+ 
+ 	if report := in.Verdict.Report; report != nil {
++		// An attempt that did not finish the batch still left its commits, so its signature changes are carried on.
++		if out.Outcome != outcomeDone {
++			in.Record.EarlierSignatureChanges = runplan.MergeSignatureChanges(in.Record.EarlierSignatureChanges, report.SignatureChanges)
++		}
+ 		if err := AppendJournal(JournalPath(in.Geom.RunDir), JournalHeading(in.Label, in.Attempt.Number), JournalEntry(*report)); err != nil {
+ 			return out, errors.Join(checkErr, err)
+ 		}
+@@ -196,6 +200,7 @@ func checkRecordable(in recordInputs) (recordOutcome, error) {
+ 	digest.Batch = in.Label
+ 	digest.Deviations = deviations
+ 	digest.Departures = departures
++	digest.SignatureChanges = runplan.MergeSignatureChanges(in.Record.EarlierSignatureChanges, digest.SignatureChanges)
+ 	in.Record.Digest = &digest
+ 	in.Record.CardSHAs = []string{head}
+ 	in.Record.Terminal = true
+diff --git a/internal/weaverengine/resume.go b/internal/weaverengine/resume.go
+index f9c9775fa..4e37f4960 100644
+--- a/internal/weaverengine/resume.go
++++ b/internal/weaverengine/resume.go
+@@ -507,7 +507,7 @@ func recordDoneWithoutSpawn(deps RunDeps, st *State, batch *runplan.BatchState,
+ 	if err != nil {
+ 		return err
+ 	}
+-	batch.Digest = &runplan.Digest{Batch: label, Status: runplan.DigestStatusDone, HeadSHA: head, Deviations: deviations, Departures: departures}
++	batch.Digest = &runplan.Digest{Batch: label, Status: runplan.DigestStatusDone, HeadSHA: head, Deviations: deviations, Departures: departures, SignatureChanges: batch.EarlierSignatureChanges}
+ 	batch.CardSHAs = []string{head}
+ 	batch.Terminal = true
+ 	batch.Status = runplan.DigestStatusDone
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index 6911ada29..f6559c219 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -183,6 +183,25 @@ func TestRun(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("SummaryNamesTheSignatureChangesOfEveryAttempt", func(t *testing.T) {
++		t.Parallel()
++		fx := newRunFixture(t, 1, "one")
++		change := func(target string) []runplan.ReportSignatureChange {
++			return []runplan.ReportSignatureChange{{Target: target, Declared: "()", Built: "() error", Reason: "can fail"}}
++		}
++		fx.runner.scripts = []attemptScript{
++			{report: runplan.Report{Status: runplan.ReportStatusFailed, SignatureChanges: change("a#F")}},
++			{report: runplan.Report{SignatureChanges: change("a#G")}},
++		}
++
++		requireDone(t, mustRun(t, fx), 1)
++
++		want := "  - Signature changes: a#F: () -> () error (can fail); a#G: () -> () error (can fail)\n"
++		if summary := readFile(t, filepath.Join(fx.deps.Geom.RunDir, "summary.md")); !strings.Contains(summary, want) {
++			t.Errorf("summary.md lacks %q:\n%s", want, summary)
++		}
++	})
++
+ 	t.Run("DroppedCreateTargetSkipsItsDoneCheck", func(t *testing.T) {
+ 		t.Parallel()
+ 		const target = "internal/x/one.go"
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 3ab194574..07a5cde45 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -350,6 +350,7 @@ func fixerSpec(deps RunDeps, st *State, fixer *FixerState, findings string) (gat
+ // It opens with a title naming the task, then lists the batches with their outcomes.
+ // Under each batch it names the files the batch changed outside its targets and its `Pattern-Departure:` trailers.
+ // Either list reads `none` when it is empty.
++// A batch that built a target with another signature than its card declared adds a line naming each such change.
+ // When flaky is non-empty it adds `## Integration suite triage`.
+ // When a verify fixer ran it adds `## Verify gate fixes` with each fixer's findings and its `fix:` commits.
+ func writeSummary(deps RunDeps, st *State, flaky []string) error {
+@@ -372,15 +373,21 @@ func writeSummary(deps RunDeps, st *State, flaky []string) error {
+ 			}
+ 		}
+ 		fmt.Fprintf(&b, "- `%02d-%s`: %s after %d attempt(s)\n", number, bs.Slug, bs.Status, attempts)
+-		var deviations, departures []string
++		var deviations, departures, signatureChanges []string
+ 		if bs.Digest != nil {
+ 			for _, file := range bs.Digest.Deviations {
+ 				deviations = append(deviations, "`"+file+"`")
+ 			}
+ 			departures = bs.Digest.Departures
++			for _, change := range bs.Digest.SignatureChanges {
++				signatureChanges = append(signatureChanges, signatureChangeText(change))
++			}
+ 		}
+ 		fmt.Fprintf(&b, "  - Files changed outside its targets: %s\n", textOrNone(strings.Join(deviations, ", ")))
+ 		fmt.Fprintf(&b, "  - Pattern departures: %s\n", textOrNone(strings.Join(departures, "; ")))
++		if len(signatureChanges) > 0 {
++			fmt.Fprintf(&b, "  - Signature changes: %s\n", strings.Join(signatureChanges, "; "))
++		}
+ 	}
+ 
+ 	if len(flaky) > 0 {
+diff --git a/internal/webstercli/recoverbatch.go b/internal/webstercli/recoverbatch.go
+index 0874ef25d..5881ef8cf 100644
+--- a/internal/webstercli/recoverbatch.go
++++ b/internal/webstercli/recoverbatch.go
+@@ -17,6 +17,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"strconv"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+@@ -140,8 +141,14 @@ forward: "lym webster recover-batch NN" once more when recovery_retry is
+ true, else ending the run stuck. A NEEDS_PARENT report leaves the batch
+ waiting, exiting 0 with its "need"; the next call, which needs the
+ parent's reply in --answer, resumes it uncounted.
++A batch failed on its done-checks alone is first re-checked, over a clean
++worktree at the commit it failed at or above it by parent merges alone,
++spending no recovery: when the checks now pass, as once a parent decision
++drops the Create target that failed them, the batch is recorded done and
++the call exits 0 with the done digest and "rechecked": true; when they fail
++again, the batch is re-failed on the new findings and the call goes on.
+ A call that would spawn a third counted recovery refuses with
+-{"recovery_exhausted": true}. A recovery the post-batch checks reject takes
++{"recovery_exhausted": true}, naming the reasons the batch last failed on. A recovery the post-batch checks reject takes
+ the batch terminal failed, saved and committed, and exits non-zero with
+ {"batch_failed": true, "batch": "NN-<slug>", "warnings": [...]};
+ "card_amended": true marks a card amended after the recovery spawned.
+@@ -246,31 +253,84 @@ Example:
+ 			}
+ 			deps.Answer = answer
+ 
+-			bs, spawned, err := websterengine.RecoverSpawnOrAttach(deps, batchNumber, recoverRealClock{})
+-			if err != nil {
+-				_ = mutateLock.Release()
+-				mutateHeld = false
+-				if errors.Is(err, websterengine.ErrRecoveryNeedsFresh) {
+-					clihelp.SetExit(cmd.Context(), output.ErrFields(out, err.Error(), map[string]any{"needs_fresh": true}))
+-					return nil
++			// A batch failed on its done-checks alone is re-checked at HEAD first.
++			// A parent decision made since the failure then clears it without counting a recovery.
++			fingerprintBefore := st.PlanFingerprint
++			rechecked, recheckWarnings, recheckErr := websterengine.RecheckFailedBatch(deps, batchNumber)
++			refailed := errors.Is(recheckErr, websterengine.ErrBatchFailed)
++			if recheckErr != nil && !refailed {
++				// The post-batch pass can rewrite the plan and then fail, so the re-baseline of that rewrite is kept.
++				msg := recheckErr.Error()
++				if saveErr := persistPlanFingerprintRebaseline(c.geom, st, fingerprintBefore); saveErr != nil {
++					msg = fmt.Sprintf("%s; additionally, persisting the plan-fingerprint re-baseline this call had already earned failed: %v", msg, saveErr)
+ 				}
+-				if errors.Is(err, websterengine.ErrAuditNotAcceptable) {
+-					clihelp.SetExit(cmd.Context(), output.ErrFields(out, err.Error(), map[string]any{"audit_not_acceptable": true}))
+-					return nil
++				clihelp.SetExit(cmd.Context(), output.Err(out, msg))
++				return nil
++			}
++			// refuse reports what stops the call after the re-check.
++			// A batch the re-check failed again has its new reasons reported beside it.
++			// They go ahead of the error, so they never read as part of the way forward the error ends in.
++			// An exhausted refusal already names those reasons.
++			// The re-check's warnings, such as why a dirty worktree was not re-checked, ride every refusal.
++			refuse := func(err error, fields map[string]any) {
++				var failure *websterengine.BatchFailedError
++				if refailed && errors.As(recheckErr, &failure) && !errors.Is(err, websterengine.ErrRecoveryExhausted) {
++					err = fmt.Errorf("webster: the re-check at HEAD failed the batch again first (%s); %w", strings.Join(failure.Reasons, "; "), err)
+ 				}
+-				if errors.Is(err, websterengine.ErrRecoveryExhausted) {
+-					clihelp.SetExit(cmd.Context(), output.ErrFields(out, err.Error(), map[string]any{"recovery_exhausted": true}))
+-					return nil
++				if refailed || len(recheckWarnings) > 0 {
++					if fields == nil {
++						fields = map[string]any{}
++					}
++					fields["warnings"] = ownerlessRunWarnings(c.geom.ScratchDir, recheckWarnings)
+ 				}
+-				if errors.Is(err, websterengine.ErrRenameToolMissing) {
+-					clihelp.SetExit(cmd.Context(), output.ErrFields(out, err.Error(), map[string]any{"rename_tool_missing": true}))
++				clihelp.SetExit(cmd.Context(), output.ErrFields(out, err.Error(), fields))
++			}
++			if rechecked != nil || refailed {
++				if err := websterengine.SaveState(c.geom.WebsterDir, c.geom.ScratchDir, st); err != nil {
++					clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
+ 					return nil
+ 				}
+-				if errors.Is(err, websterengine.ErrRecoveryDeleteReferenced) {
+-					clihelp.SetExit(cmd.Context(), output.ErrFields(out, err.Error(), map[string]any{"batch_failed": true}))
++			}
++			if rechecked != nil {
++				_ = mutateLock.Release()
++				mutateHeld = false
++				if _, syncErr := fabricSync(c.openFabric, c.anchorRel, c.syncOptions, fmt.Sprintf("recover-batch %s rechecked %s", batchName, rechecked.Status)); syncErr != nil {
++					clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("webster: batch %s re-checked %s but the fabric sync failed: %v; %s", batchName, rechecked.Status, syncErr, fabricSyncWayForward)))
+ 					return nil
+ 				}
+-				clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
++				fields := digestFields(*rechecked)
++				retry, recoveries := websterengine.RecoveryRetry(c.geom, st, batchNumber)
++				fields["recovery_retry"], fields["recoveries"] = retry, recoveries
++				fields["rechecked"] = true
++				fields["warnings"] = ownerlessRunWarnings(c.geom.ScratchDir, recheckWarnings)
++				clihelp.SetExit(cmd.Context(), output.Ok(out, fields))
++				return nil
++			}
++
++			bs, spawned, err := websterengine.RecoverSpawnOrAttach(deps, batchNumber, recoverRealClock{})
++			if err != nil {
++				_ = mutateLock.Release()
++				mutateHeld = false
++				// The re-check re-failed the batch and nothing spawned, so its saved record is committed here.
++				if refailed {
++					if _, syncErr := fabricSync(c.openFabric, c.anchorRel, c.syncOptions, fmt.Sprintf("recover-batch %s rechecked failed", batchName)); syncErr != nil {
++						err = fmt.Errorf("%w; additionally, the fabric sync of the re-checked batch failed: %v; %s", err, syncErr, fabricSyncWayForward)
++					}
++				}
++				var fields map[string]any
++				switch {
++				case errors.Is(err, websterengine.ErrRecoveryNeedsFresh):
++					fields = map[string]any{"needs_fresh": true}
++				case errors.Is(err, websterengine.ErrAuditNotAcceptable):
++					fields = map[string]any{"audit_not_acceptable": true}
++				case errors.Is(err, websterengine.ErrRecoveryExhausted):
++					fields = map[string]any{"recovery_exhausted": true}
++				case errors.Is(err, websterengine.ErrRenameToolMissing):
++					fields = map[string]any{"rename_tool_missing": true}
++				case errors.Is(err, websterengine.ErrRecoveryDeleteReferenced):
++					fields = map[string]any{"batch_failed": true}
++				}
++				refuse(err, fields)
+ 				return nil
+ 			}
+ 
+@@ -283,7 +343,7 @@ Example:
+ 					err = errors.Join(err, deps.Stopper.StopStrand(bs.StrandGUID))
+ 					_ = mutateLock.Release()
+ 					mutateHeld = false
+-					clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
++					refuse(err, nil)
+ 					return nil
+ 				}
+ 			}
+@@ -293,16 +353,17 @@ Example:
+ 
+ 			if spawned {
+ 				if _, syncErr := fabricSync(c.openFabric, c.anchorRel, c.syncOptions, fmt.Sprintf("recover-batch %s spawn", batchName)); syncErr != nil {
+-					clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("webster: batch %s recovery spawned but the fabric sync failed: %v; %s", batchName, syncErr, fabricSyncWayForward)))
++					refuse(fmt.Errorf("webster: batch %s recovery spawned but the fabric sync failed: %v; %s", batchName, syncErr, fabricSyncWayForward), nil)
+ 					return nil
+ 				}
+ 			}
+ 
+ 			result, err := websterengine.RecoverAwait(deps, batchNumber, bs, waitBudget, recoverRealClock{})
+ 			if err != nil {
+-				clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
++				refuse(err, nil)
+ 				return nil
+ 			}
++			result.Warnings = append(recheckWarnings, result.Warnings...)
+ 
+ 			if result.Digest != nil {
+ 				terminalLock, err := websterengine.AcquireStateMutation(c.geom.ScratchDir)
+diff --git a/internal/webstercli/reset.go b/internal/webstercli/reset.go
+index d22b444ad..67ffcd681 100644
+--- a/internal/webstercli/reset.go
++++ b/internal/webstercli/reset.go
+@@ -54,7 +54,8 @@ over from its start commit.
+   report-head      the head_sha of batch --batch's report
+   last-batch-head  the last batch head the run recorded
+   batch-start      batch --batch's recorded start commit; also clears that
+-                   batch's recovery count and recovery start
++                   batch's recovery count, recovery start and recorded
++                   signature changes
+ 
+ --batch is required for report-head and batch-start and refused for the
+ others. reset takes no raw SHA and has no force flag; FABRIC_SKIP_PUSH=1
+@@ -164,6 +165,11 @@ Example:
+ 					if bs := st.Batches[batch]; bs != nil {
+ 						bs.Recoveries = 0
+ 						bs.RecoveryStartSHA = ""
++						// The reset drops the commits that built those signatures.
++						bs.EarlierSignatureChanges = nil
++						if bs.Digest != nil {
++							bs.Digest.SignatureChanges = nil
++						}
+ 					}
+ 				}
+ 				if err := websterengine.SaveState(c.geom.WebsterDir, c.geom.ScratchDir, st); err != nil {
+diff --git a/internal/webstercli/reset_test.go b/internal/webstercli/reset_test.go
+index 3708a35fe..70a63dfe2 100644
+--- a/internal/webstercli/reset_test.go
++++ b/internal/webstercli/reset_test.go
+@@ -520,6 +520,8 @@ func TestResetCmd(t *testing.T) {
+ 			st := startedAt(fx.base)
+ 			st.Batches[1].Terminal, st.Batches[1].Status, st.Batches[1].Digest = true, "done", &websterengine.Digest{HeadSHA: fx.base}
+ 			st.Batches[1].Recoveries, st.Batches[1].RecoveryStartSHA = 2, fx.base
++			change := []websterengine.ReportSignatureChange{{Target: "a#F", Built: "()"}}
++			st.Batches[1].EarlierSignatureChanges, st.Batches[1].Digest.SignatureChanges = change, change
+ 			fx.saveState(t, st)
+ 
+ 			code, envelope := fx.reset(t, tc.args...)
+@@ -547,6 +549,14 @@ func TestResetCmd(t *testing.T) {
+ 			if bs := loaded.Batches[1]; bs.Recoveries != wantRecoveries || bs.RecoveryStartSHA != wantStart {
+ 				t.Errorf("after reset --to %s Recoveries, RecoveryStartSHA = %d, %q; want %d, %q", tc.target, bs.Recoveries, bs.RecoveryStartSHA, wantRecoveries, wantStart)
+ 			}
++			// The batch-start move drops the commits that built the recorded signatures.
++			wantChanges := 1
++			if tc.target == "batch-start" {
++				wantChanges = 0
++			}
++			if bs := loaded.Batches[1]; len(bs.EarlierSignatureChanges) != wantChanges || len(bs.Digest.SignatureChanges) != wantChanges {
++				t.Errorf("after reset --to %s signature changes = %v and %v; want %d of each", tc.target, bs.EarlierSignatureChanges, bs.Digest.SignatureChanges, wantChanges)
++			}
+ 		}
+ 	})
+ 
+diff --git a/internal/webstercli/verbs_test.go b/internal/webstercli/verbs_test.go
+index ac0050d00..dfbe1b3b6 100644
+--- a/internal/webstercli/verbs_test.go
++++ b/internal/webstercli/verbs_test.go
+@@ -1083,6 +1083,180 @@ func TestRecoverBatchCmd_NeedsFreshEnvelope(t *testing.T) {
+ 	}
+ }
+ 
++// TestRecoverBatchCmd_RechecksADoneCheckFailure drives recover-batch over a batch record-batch failed on its done-check.
++// The card creates two targets, neither of which lands.
++// Each row records a dropping decision, or edits the plan, and checks what the call reports and saves.
++func TestRecoverBatchCmd_RechecksADoneCheckFailure(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const first, second = "internal/only/new.go", "internal/only/other.go"
++	// dropped spells a target as the parsed card does, under the plan's root.
++	dropped := func(target string) string { return "backend/" + target + "#" }
++	// spent is a batch's count of counted recoveries once none is left.
++	const spent = 2
++	twoTargetPlan := func(fx *verbsFixture) plankit.Plan {
++		plan := onlyCreatePlan("", first)
++		plan.Root = fx.CLI.anchorRel
++		plan.Cards[0].Groups[0].Targets = append(plan.Cards[0].Groups[0].Targets, second)
++		return plan
++	}
++
++	tests := []struct {
++		name       string
++		drops      []string
++		recoveries int
++		// failSync makes every fabric sync after the failure fail.
++		failSync bool
++		// editPlan edits the card after the failure, and dirty leaves an untracked file in the worktree.
++		editPlan   bool
++		dirty      bool
++		wantExit   int
++		want       []string
++		notWant    []string
++		wantStatus string
++		// wantReason is text a saved failure reason holds.
++		wantReason string
++		wantSpawns int
++	}{
++		{
++			name: "every target dropped records the batch done", drops: []string{first, second},
++			want:       []string{`"ok":true`, `"status":"done"`, `"rechecked":true`, `"recoveries":0`, "so its done-check did not run"},
++			wantStatus: websterengine.DigestStatusDone,
++		},
++		{
++			name: "a failed sync of the re-checked batch is refused after the save", drops: []string{first, second}, failSync: true,
++			wantExit: 1, want: []string{"batch 01-only re-checked done but the fabric sync failed", "lym fabric commit"},
++			wantStatus: websterengine.DigestStatusDone,
++		},
++		{
++			name: "a batch failed again is saved and its warnings join the spawn's result", drops: []string{first},
++			want:       []string{`"status":"running"`, "so its done-check did not run"},
++			wantSpawns: 1,
++		},
++		{
++			name: "a batch failed again is saved though the spawn refuses", drops: []string{first}, recoveries: spent,
++			wantExit: 1, want: []string{`"recovery_exhausted":true`, "so its done-check did not run"}, notWant: []string{"failed the batch again first"},
++			wantStatus: websterengine.DigestStatusFailed, wantReason: second,
++		},
++		{
++			name: "a refusal after the spawn reports the re-check's reasons", drops: []string{first}, failSync: true,
++			wantExit: 1,
++			want: []string{
++				"the re-check at HEAD failed the batch again first (", "recovery spawned but the fabric sync failed", "so its done-check did not run",
++			},
++			notWant:    []string{`"status":"running"`},
++			wantSpawns: 1,
++		},
++		{
++			name: "an untracked file keeps the re-check out and is named in the exhausted refusal", drops: []string{first, second}, recoveries: spent, dirty: true,
++			wantExit: 1, want: []string{`"recovery_exhausted":true`, "the worktree holds uncommitted or untracked changes"},
++			wantStatus: websterengine.DigestStatusFailed, wantReason: first,
++		},
++		{
++			name: "a plan edited since the failure refuses before any spawn", editPlan: true,
++			wantExit: 1, want: []string{`"ok":false`, "lym webster rebaseline"},
++			wantStatus: websterengine.DigestStatusFailed, wantReason: first,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fx := newSkipGitVerbsFixture(t)
++			// A hub's records links are excluded from git, so they leave the tree clean.
++			if err := os.WriteFile(filepath.Join(fx.Worktree, ".git", "info", "exclude"), []byte("_lym/\n.lym/\n"), 0o644); err != nil {
++				t.Fatalf("write the git exclude file: %v", err)
++			}
++			plankit.Write(t, fx.CLI.geom.PlanDir, twoTargetPlan(fx))
++			fx.initState(t)
++			record := filepath.Join(t.TempDir(), "decision.md")
++			fx.CLI.geom.DecisionRecordPath = record
++
++			var out strings.Builder
++			if code := clihelp.Execute(fx.CLI.beginBatchCmd(), &out, []string{"1"}); code != 0 {
++				t.Fatalf("begin-batch 1 = %d; want 0, output: %s", code, out.String())
++			}
++			head := gitkit.CommitFile(t, fx.CLI.geom.WorktreeRoot, "backend/README.md", "# backend, edited\n", "1: only")
++			writeBatchReport(t, fx.CLI.geom.ReportsDir, head)
++			fx.Engine.Audit = shuttleengine.ForkAudit{
++				Forks: []shuttleengine.ForkReport{{TranscriptPath: "subagents/fork1.jsonl", ReportReturned: true}},
++			}
++			out.Reset()
++			if code := clihelp.Execute(fx.CLI.recordBatchCmd(), &out, []string{"1"}); code == 0 || !strings.Contains(out.String(), `"batch_failed":true`) {
++				t.Fatalf("record-batch 1 = %d, output: %s; want the batch failed on its done-check", code, out.String())
++			}
++
++			st, err := websterengine.LoadState(fx.CLI.geom.WebsterDir, fx.CLI.geom.ScratchDir)
++			if err != nil || st == nil {
++				t.Fatalf("LoadState() = %v, %v; want a state, nil", st, err)
++			}
++			st.Batches[1].Recoveries = tt.recoveries
++			if err := websterengine.SaveState(fx.CLI.geom.WebsterDir, fx.CLI.geom.ScratchDir, st); err != nil {
++				t.Fatalf("SaveState() error = %v", err)
++			}
++			if len(tt.drops) > 0 {
++				text := "## Decisions\n\n"
++				for i, drop := range tt.drops {
++					text += fmt.Sprintf("### Added after Discussion (parent, 2026-11-21): Drop %d\n\nDecision: drop it.\nRationale: unneeded.\nDrops Create: `%s`\n\n", i, dropped(drop))
++				}
++				if err := os.WriteFile(record, []byte(text), 0o644); err != nil {
++					t.Fatalf("write the decision record: %v", err)
++				}
++			}
++			if tt.failSync {
++				fx.CLI.openFabric, fx.CLI.syncOptions = failingFabricOpen, fabricengine.SyncOptions{}
++			}
++			if tt.dirty {
++				if err := os.WriteFile(filepath.Join(fx.Worktree, "stray.txt"), []byte("stray\n"), 0o644); err != nil {
++					t.Fatalf("write the stray file: %v", err)
++				}
++			}
++			if tt.editPlan {
++				edited := twoTargetPlan(fx)
++				edited.Cards[0].Intent = "edited."
++				plankit.Write(t, fx.CLI.geom.PlanDir, edited)
++			}
++
++			out.Reset()
++			code := clihelp.Execute(fx.CLI.recoverBatchCmd(), &out, []string{"1", "--wait", "1ns"})
++			if code != tt.wantExit {
++				t.Fatalf("recover-batch 1 = %d; want %d, output: %s", code, tt.wantExit, out.String())
++			}
++			for _, want := range tt.want {
++				if !strings.Contains(out.String(), want) {
++					t.Errorf("output missing %q; got %q", want, out.String())
++				}
++			}
++			for _, notWant := range tt.notWant {
++				if strings.Contains(out.String(), notWant) {
++					t.Errorf("output holds %q; got %q", notWant, out.String())
++				}
++			}
++			if fx.Engine.PrepareCalls != tt.wantSpawns {
++				t.Errorf("engine PrepareCalls = %d; want %d", fx.Engine.PrepareCalls, tt.wantSpawns)
++			}
++			loaded, err := websterengine.LoadState(fx.CLI.geom.WebsterDir, fx.CLI.geom.ScratchDir)
++			if err != nil || loaded == nil {
++				t.Fatalf("LoadState() after recover-batch = %v, %v; want a state, nil", loaded, err)
++			}
++			if tt.wantStatus == "" {
++				return
++			}
++			bs := loaded.Batches[1]
++			if bs.Status != tt.wantStatus || bs.Recoveries != tt.recoveries || bs.Digest == nil {
++				t.Fatalf("saved record = status %q, recoveries %d, digest %+v; want status %q with %d recoveries", bs.Status, bs.Recoveries, bs.Digest, tt.wantStatus, tt.recoveries)
++			}
++			if reasons := strings.Join(bs.Digest.Reasons, "; "); !strings.Contains(reasons, tt.wantReason) {
++				t.Errorf("saved failure reasons = %q; want them to name %q", reasons, tt.wantReason)
++			}
++			// A re-failed batch's saved reasons no longer name the dropped target.
++			if tt.wantStatus == websterengine.DigestStatusFailed && len(tt.drops) > 0 && !tt.dirty && strings.Contains(strings.Join(bs.Digest.Reasons, "; "), first) {
++				t.Errorf("saved failure reasons = %q; want the re-check's findings alone, without the dropped %q", bs.Digest.Reasons, first)
++			}
++		})
++	}
++}
++
+ // TestRenameToolMissingEnvelope proves begin-batch and recover-batch exit non-zero with rename_tool_missing.
+ // The batch holds a Rename pair for a symbol, and no rename tool is listed.
+ // Both verbs name the way forward and spawn nothing.
+diff --git a/internal/websterengine/audit.go b/internal/websterengine/audit.go
+index 87a10834a..af9fd79a4 100644
+--- a/internal/websterengine/audit.go
++++ b/internal/websterengine/audit.go
+@@ -514,6 +514,7 @@ func SettleRetry(
+ //  2. Exactly one counted transcript: clean, the normal case. Returns ("", nil).
+ //  3. More than one counted transcript: a warning, never an error.
+ //     A fork whose call errored, followed by a direct re-fork, is legitimate retry behavior.
++//     The warning names each counted transcript and states that it does not change the batch's verdict.
+ func ClassifyAttribution(newReports []shuttleengine.ForkReport) (warning string, err error) {
+ 	switch len(newReports) {
+ 	case 0:
+@@ -521,9 +522,13 @@ func ClassifyAttribution(newReports []shuttleengine.ForkReport) (warning string,
+ 	case 1:
+ 		return "", nil
+ 	default:
++		paths := make([]string, len(newReports))
++		for i, f := range newReports {
++			paths[i] = f.TranscriptPath
++		}
+ 		return fmt.Sprintf(
+-			"%d fork transcripts count toward the batch — expected exactly one; treating as a fork-error-then-re-fork with no intervening record-batch call",
+-			len(newReports),
++			"%d fork transcripts count toward the batch (%s) — expected exactly one; treating as a fork-error-then-re-fork with no intervening record-batch call, which does not change the batch's verdict",
++			len(newReports), strings.Join(paths, ", "),
+ 		), nil
+ 	}
+ }
+diff --git a/internal/websterengine/batchfail.go b/internal/websterengine/batchfail.go
+index e8560894b..fcdd10221 100644
+--- a/internal/websterengine/batchfail.go
++++ b/internal/websterengine/batchfail.go
+@@ -93,8 +93,10 @@ type failBatchInput struct {
+ // failBatch archives the batch's report, records it terminal failed with its reasons, and clears State.CurrentBatch.
+ // Every amendment not yet rendered into a recovery prompt adds its own reason and sets CardAmended on the error,
+ // so the failure carries it whatever else failed; it is never recorded as uncheckable.
+-// The failed digest keeps the batch gate the archived report gave; an absent or malformed report gives none.
+-// A batch failed again after it was recorded terminal keeps the renames and the batch gate its recorded digest lists.
++// The failed digest keeps the batch gate and the signature changes the archived report gave.
++// An absent or malformed report gives none.
++// A batch failed again after it was recorded terminal keeps what its recorded digest lists.
++// That is its renames, signature changes and batch gate.
+ // The post-batch pass applied those renames when the batch was recorded.
+ // The returned error is an I/O failure of the blob probes or of the archive;
+ // both run before any mutation, so a failure leaves State untouched.
+@@ -105,8 +107,9 @@ func failBatch(in failBatchInput) (*BatchFailedError, error) {
+ 	}
+ 	// Read ahead of the archive, which moves the report.
+ 	var batchGate *ReportBatchGate
++	var signatureChanges []ReportSignatureChange
+ 	if report, perr := ParseReport(filepath.Join(in.ReportsDir, ReportFileName(in.Number, in.Slug))); perr == nil {
+-		batchGate = report.BatchGate
++		batchGate, signatureChanges = report.BatchGate, report.SignatureChanges
+ 	}
+ 	archived, err := archiveStaleReport(in.ReportsDir, in.Number, in.Slug, in.Now)
+ 	if err != nil {
+@@ -152,16 +155,19 @@ func failBatch(in failBatchInput) (*BatchFailedError, error) {
+ 	if in.Batch.Terminal && in.Batch.Digest != nil {
+ 		renames = in.Batch.Digest.Renames
+ 		batchGate = in.Batch.Digest.BatchGate
++		signatureChanges = in.Batch.Digest.SignatureChanges
+ 	}
+ 	in.Batch.Terminal = true
+ 	in.Batch.Status = DigestStatusFailed
++	in.Batch.DoneCheckReport = ""
+ 	in.Batch.Digest = &Digest{
+-		Batch:     batchName,
+-		Status:    DigestStatusFailed,
+-		HeadSHA:   in.HeadSHA,
+-		Reasons:   reasons,
+-		Renames:   renames,
+-		BatchGate: batchGate,
++		Batch:            batchName,
++		Status:           DigestStatusFailed,
++		HeadSHA:          in.HeadSHA,
++		Reasons:          reasons,
++		Renames:          renames,
++		SignatureChanges: signatureChanges,
++		BatchGate:        batchGate,
+ 	}
+ 	in.State.CurrentBatch = 0
+ 
+diff --git a/internal/websterengine/beginbatch.go b/internal/websterengine/beginbatch.go
+index f388550d3..b979cc1bb 100644
+--- a/internal/websterengine/beginbatch.go
++++ b/internal/websterengine/beginbatch.go
+@@ -13,6 +13,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"time"
+ 
+@@ -174,6 +175,9 @@ func digestSummaryLine(d *Digest) string {
+ 	if len(d.Departures) > 0 {
+ 		line += fmt.Sprintf(" pattern departures=%s", strings.Join(d.Departures, "; "))
+ 	}
++	if len(d.SignatureChanges) > 0 {
++		line += " signature changes=" + signatureChangesText(d.SignatureChanges)
++	}
+ 	if d.BatchGate.RedOnUnrelated() {
+ 		line += " batch gate=failed unrelated=" + unrelatedFailuresText(d.BatchGate.Unrelated)
+ 	}
+@@ -181,6 +185,8 @@ func digestSummaryLine(d *Digest) string {
+ }
+ 
+ // predecessorDigestLine renders the digest of the batch that ran immediately before batchNumber in execution order.
++// The line ends with the signature changes of the batches that ran before that one.
++// They follow `earlier signature changes=`, and a target the predecessor lists itself is left out.
+ // batches must already be in execution order, which need not match batch number order.
+ // The predecessor is found by position: batchNumber-1 is right only while batch number and execution position coincide.
+ // It locates batchNumber's position in batches by runplan.BatchIdentity.
+@@ -207,7 +213,24 @@ func predecessorDigestLine(batches []batcher.Batch, st *State, batchNumber int)
+ 	if !ok || prev == nil {
+ 		return ""
+ 	}
+-	return digestSummaryLine(prev.Digest)
++	line := digestSummaryLine(prev.Digest)
++	if line == "" {
++		return ""
++	}
++	var earlier []ReportSignatureChange
++	for _, b := range batches[:idx-1] {
++		number, _ := runplan.BatchIdentity(b)
++		if bs := st.Batches[number]; bs != nil && bs.Digest != nil {
++			earlier = runplan.MergeSignatureChanges(earlier, bs.Digest.SignatureChanges)
++		}
++	}
++	earlier = slices.DeleteFunc(earlier, func(change ReportSignatureChange) bool {
++		return slices.ContainsFunc(prev.Digest.SignatureChanges, func(p ReportSignatureChange) bool { return p.Target == change.Target })
++	})
++	if len(earlier) > 0 {
++		line += " earlier signature changes=" + signatureChangesText(earlier)
++	}
++	return line
+ }
+ 
+ // existingReportRemedy names the one step the recorded state of batch number calls for.
+@@ -407,6 +430,7 @@ func BeginBatch(deps BeginDeps, batchNumber int) (*BeginResult, error) {
+ 	// so a re-begin does not hand a batch a fresh pair of recoveries.
+ 	// The parent's answers carry over, so a later recovery still renders them.
+ 	// Batch gates red on unrelated failures carry over, so the run summary still names them.
++	// Signature changes carry over, since the earlier attempts' commits stand.
+ 	var priorWarnings []AuditWarning
+ 	var priorTranscripts []string
+ 	var priorRecoveries int
+@@ -425,20 +449,21 @@ func BeginBatch(deps BeginDeps, batchNumber int) (*BeginResult, error) {
+ 	}
+ 
+ 	deps.State.Batches[number] = &BatchState{
+-		Slug:              slug,
+-		Cards:             runplan.BatchCardIDs(batch),
+-		CardHashes:        cardHashes,
+-		StartSHA:          startSHA,
+-		Kind:              "fork",
+-		AuditWarnings:     priorWarnings,
+-		ForkTranscripts:   priorTranscripts,
+-		Recoveries:        priorRecoveries,
+-		RecoverySessions:  priorRecoverySessions,
+-		RecoveryEngines:   priorRecoveryEngines,
+-		RecoveryStartSHA:  priorRecoveryStart,
+-		ParentAnswers:     priorAnswers,
+-		EarlierBatchGates: recordedBatchGates(prior),
+-		SpawnedAt:         time.Now().UTC().Format(time.RFC3339),
++		Slug:                    slug,
++		Cards:                   runplan.BatchCardIDs(batch),
++		CardHashes:              cardHashes,
++		StartSHA:                startSHA,
++		Kind:                    "fork",
++		AuditWarnings:           priorWarnings,
++		ForkTranscripts:         priorTranscripts,
++		Recoveries:              priorRecoveries,
++		RecoverySessions:        priorRecoverySessions,
++		RecoveryEngines:         priorRecoveryEngines,
++		RecoveryStartSHA:        priorRecoveryStart,
++		ParentAnswers:           priorAnswers,
++		EarlierSignatureChanges: recordedSignatureChanges(prior),
++		EarlierBatchGates:       recordedBatchGates(prior),
++		SpawnedAt:               time.Now().UTC().Format(time.RFC3339),
+ 		// Stamp the opening Master session.
+ 		// The run-exit audit cross-check scopes its begun-batch count to that session;
+ 		// the whole-session audit covers that session's forks.
+diff --git a/internal/websterengine/beginbatch_test.go b/internal/websterengine/beginbatch_test.go
+index 800fe5cd6..fcd5c542d 100644
+--- a/internal/websterengine/beginbatch_test.go
++++ b/internal/websterengine/beginbatch_test.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/planglyph"
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+@@ -315,6 +316,44 @@ func TestBeginBatch_Refusals(t *testing.T) {
+ 	}
+ }
+ 
++// TestSignatureChanges_ForkResumeKeepsEarlierAttempts covers a batch a fork resumes.
++// begin-batch carries the earlier attempt's signature changes onto the fresh record.
++// record-batch lists them in the done digest beside the report's own.
++func TestSignatureChanges_ForkResumeKeepsEarlierAttempts(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	earlier := websterengine.ReportSignatureChange{Target: "pkg#Earlier", Built: "()"}
++
++	t.Run("begin-batch carries them", func(t *testing.T) {
++		t.Parallel()
++		fx := newBeginFixture(t)
++		fx.Deps.State.Batches = map[int]*websterengine.BatchState{1: {
++			Slug: "json-flag", Kind: "fork", Status: websterengine.DigestStatusWaiting,
++			Digest: &websterengine.Digest{Status: websterengine.DigestStatusWaiting, SignatureChanges: []websterengine.ReportSignatureChange{earlier}},
++		}}
++		if _, err := websterengine.BeginBatch(fx.Deps, 1); err != nil {
++			t.Fatalf("BeginBatch() error = %v; want nil", err)
++		}
++		if got := fx.Deps.State.Batches[1].EarlierSignatureChanges; !slices.Equal(got, []websterengine.ReportSignatureChange{earlier}) {
++			t.Errorf("EarlierSignatureChanges = %+v; want %+v", got, earlier)
++		}
++	})
++
++	t.Run("record-batch lists them", func(t *testing.T) {
++		t.Parallel()
++		fx := newRecordFixture(t, []shuttleengine.ForkAudit{{Forks: forkReports(1)}})
++		fx.Deps.State.Batches[1].EarlierSignatureChanges = []websterengine.ReportSignatureChange{earlier}
++		writeReport(t, fx.ReportsDir, validReport(fx.HeadSHA))
++		result, err := websterengine.RecordBatch(fx.Deps, 1)
++		if err != nil {
++			t.Fatalf("RecordBatch() error = %v; want nil", err)
++		}
++		if got := result.Digest.SignatureChanges; !slices.Equal(got, []websterengine.ReportSignatureChange{earlier}) {
++			t.Errorf("done digest's SignatureChanges = %+v; want %+v", got, earlier)
++		}
++	})
++}
++
+ // TestBeginBatch_PromptFile checks the fork prompt that BeginBatch writes under PromptsDir.
+ // The {{.prev_digest}} placeholder is filled from the batch that runs immediately before in execution order.
+ // This holds whatever the batch numbers are.
+@@ -413,6 +452,33 @@ func TestBeginBatch_PromptFile(t *testing.T) {
+ 			want:    []string{"head_sha=deadbeef"},
+ 			wantNot: []string{"batch gate="},
+ 		},
++		{
++			name: "the predecessor digest names the batch's signature changes, each on one line",
++			prepare: func(t *testing.T, fx *beginFixture) {
++				d := done(1, "json-flag", "deadbeef")
++				d.Digest.SignatureChanges = []websterengine.ReportSignatureChange{{Target: "pkg#F", Declared: "(a)", Built: "(a, b)", Reason: "one\ntwo"}}
++				fx.Deps.State.Batches = map[int]*websterengine.BatchState{1: d}
++			},
++			number: 2,
++			want:   []string{"01-json-flag: done head_sha=deadbeef signature changes=pkg#F: (a) -> (a, b) (one two)"},
++		},
++		{
++			name: "a signature change two batches back reaches the line",
++			prepare: func(t *testing.T, fx *beginFixture) {
++				fx.Deps.Batches = []batcher.Batch{beginCard(3, "extra"), beginCard(1, "json-flag"), beginCard(2, "list-tests")}
++				far := done(3, "extra", "cafef00d")
++				far.Digest.SignatureChanges = []websterengine.ReportSignatureChange{
++					{Target: "pkg#Old", Declared: "()", Built: "() error", Reason: "can fail"},
++					{Target: "pkg#Again", Declared: "()", Built: "(x)", Reason: "superseded"},
++				}
++				near := done(1, "json-flag", "deadbeef")
++				near.Digest.SignatureChanges = []websterengine.ReportSignatureChange{{Target: "pkg#Again", Declared: "()", Built: "(y)", Reason: "newer"}}
++				fx.Deps.State.Batches = map[int]*websterengine.BatchState{3: far, 1: near}
++			},
++			number:  2,
++			want:    []string{"head_sha=deadbeef signature changes=pkg#Again: () -> (y) (newer) earlier signature changes=pkg#Old: () -> () error (can fail)"},
++			wantNot: []string{"superseded"},
++		},
+ 		{
+ 			name: "reordered execution: the predecessor is the batch that ran before it",
+ 			prepare: func(t *testing.T, fx *beginFixture) {
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index 1085f1f13..c76952cb7 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -41,6 +41,8 @@
+ // The plan's glyph names are the fork's contract.
+ // A fork renames a planned symbol only when it collides or breaks a language or lint rule.
+ // It lists each rename under `renames`, which drift detection repairs in later cards.
++// It lists each target it built with another signature than its card declared under `signature_changes`.
++// That list is informational, as `renames` is, and changes no verdict.
+ // The digest's `deviations` list holds files changed outside the batch's targets.
+ // Its `departures` list holds `Pattern-Departure:` trailers.
+ // Both are informational, never a failure condition.
+@@ -75,6 +77,14 @@
+ // It also offers a parent decision recorded with `--drops-create`, which makes the done-check skip the target.
+ // A rename-not-done finding offers the amendment and recover-batch alone, since a decision drops only a Create target.
+ //
++// A batch failed on its done-check findings alone records the report the failure archived.
++// recover-batch re-runs the post-batch checks from that report before it spends a recovery.
++// It does so only over a clean worktree.
++// HEAD must be the commit the batch failed at, or sit above it by clean parent merges alone.
++// A decision recorded since, such as a dropped Create target, can therefore record the batch done.
++// That holds even once its recoveries are used.
++// Checks that fail again re-fail the batch on their new findings, and the recovery spawn follows as before.
++//
+ // # One dispatch scope for begin-batch, run entry and validate
+ //
+ // A plan describes intended change.
+@@ -217,8 +227,11 @@
+ // # Digest persistence
+ //
+ // The distilled Digest is persisted into BatchState.Digest at terminal classification.
+-// begin-batch(N+1) and a crash-resumed Master read it, and nothing re-Distills a report.
+-// That is because the report's originating HEAD may have moved.
++// begin-batch(N+1) and a crash-resumed Master read it.
++// Only the recover-batch re-check of a batch failed on its done-checks re-Distills a report, the archived one.
++// Otherwise the report's originating HEAD may have moved.
++// A recovery's or a re-begun fork's done digest lists the signature changes of the batch's earlier attempts too.
++// So do a recovery's stuck and dead digests.
+ // A recovery's done, stuck or dead digest also lists every rename its batch's earlier attempts recorded.
+ // The post-batch pass already applied each of those to the later cards.
+ // A failed digest lists only the renames its own attempt's pass applied before the failure.
+diff --git a/internal/websterengine/recheckbatch.go b/internal/websterengine/recheckbatch.go
+new file mode 100644
+index 000000000..06eb96bc2
+--- /dev/null
++++ b/internal/websterengine/recheckbatch.go
+@@ -0,0 +1,130 @@
++// recheckbatch.go implements the re-check of a batch failed on its done-checks:
++// RecheckFailedBatch runs its post-batch checks again.
++// A parent decision made after such a failure, such as a dropped Create target, can clear the batch.
++// recover-batch therefore re-checks the committed work at HEAD before it spends a recovery on a strand.
++
++package websterengine
++
++import (
++	"errors"
++	"fmt"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/runplan"
++)
++
++// recheckable reports whether bs failed on done-check findings alone and leaves a recovery strand nothing else to do:
++// no suspect path to re-derive, no finding recovery cannot check, and no amended card to render.
++func recheckable(bs *BatchState) bool {
++	return bs != nil && bs.Terminal && bs.Status == DigestStatusFailed && bs.Digest != nil && bs.DoneCheckReport != "" &&
++		len(bs.SuspectPaths) == 0 && len(bs.Uncheckable) == 0 && !rendersNewAmendment(bs)
++}
++
++// RecheckFailedBatch re-runs the post-batch checks of batch batchNumber at the commit it failed at.
++// It applies to a batch that failed on its done-checks alone.
++// It records the batch done when the checks now pass, and it returns the done digest with their warnings.
++// They pass, for one, once a parent decision drops the Create target that failed them.
++// It spends no recovery and starts no strand.
++//
++// It returns a nil digest and a nil error when the re-check does not apply:
++// the batch failed otherwise, its archived report is gone or is not OK, or the worktree is dirty.
++// It does not apply either when HEAD holds more above the failed commit than clean parent merges.
++// A dirty worktree and a moved HEAD come with a warning saying why nothing was re-checked.
++// The caller then goes on to the recovery spawn.
++// Checks that fail again re-fail the batch on their new findings, mutating deps.State.
++// The call then returns the *BatchFailedError with the warnings, and the recovery spawn still follows.
++// A plan or card edited since the run recorded it is refused, as the recovery's own terminal pass refuses it.
++func RecheckFailedBatch(deps RecoverDeps, batchNumber int) (*Digest, []string, error) {
++	bs := deps.State.Batches[batchNumber]
++	if !recheckable(bs) {
++		return nil, nil, nil
++	}
++	batch, err := findBatch(deps.Batches, batchNumber)
++	if err != nil {
++		return nil, nil, err
++	}
++	number, slug := runplan.BatchIdentity(batch)
++
++	report, err := ParseReport(filepath.Join(deps.Geom.ReportsDir, bs.DoneCheckReport))
++	if err != nil || report.Status != ReportStatusOK {
++		return nil, nil, nil
++	}
++	if err := refuseMidMerge(deps.Geom.git(), deps.Geom.WorktreeRoot); err != nil {
++		return nil, nil, err
++	}
++	// A clean parent merge-in since the failure leaves the batch's commits as they were checked.
++	// Any other commit is a recovery's to account for, not a re-check's.
++	head := bs.Digest.HeadSHA
++	moved, err := reconcileReportHead(deps.Geom.git(), deps.Geom.WorktreeRoot, head, fmt.Sprintf("failed record of batch %02d-%s", number, slug), deps.ParentBranch, number)
++	var mismatch headMismatchError
++	if errors.As(err, &mismatch) {
++		return nil, []string{fmt.Sprintf("webster: batch %02d-%s was not re-checked: HEAD holds commits above the commit it failed at beyond clean parent merges, which a recovery accounts for", number, slug)}, nil
++	}
++	if err != nil {
++		return nil, nil, fmt.Errorf("webster: read HEAD to re-check batch %02d-%s: %w; way forward: transient, re-run `lym webster recover-batch %d`", number, slug, err, number)
++	}
++	// The done-checks read the worktree, so uncommitted work could pass checks the recorded commit fails.
++	dirty, err := deps.Geom.git().Dirty(deps.Geom.WorktreeRoot)
++	if err != nil {
++		return nil, nil, fmt.Errorf("webster: read the worktree's status to re-check batch %02d-%s: %w; way forward: transient, re-run `lym webster recover-batch %d`", number, slug, err, number)
++	}
++	if dirty {
++		return nil, []string{fmt.Sprintf("webster: batch %02d-%s was not re-checked: the worktree holds uncommitted or untracked changes; commit or remove them, then re-run `lym webster recover-batch %d`", number, slug, number)}, nil
++	}
++
++	if err := PlanEditError(deps.State, deps.Geom.PlanDir, deps.Geom.WebsterDir); err != nil {
++		return nil, nil, err
++	}
++	if err := batchCardEditError(deps.State, bs, batch, deps.Geom.PlanDir, deps.Geom.WebsterDir); err != nil {
++		return nil, nil, err
++	}
++
++	var warnings []string
++	if moved != "" {
++		warnings = append(warnings, moved)
++	}
++	deviations, postWarnings, err := runplan.PostBatchChecks(postBatchInputs(deps.Geom, deps.Plan, deps.Batches, deps.State, bs, batch.Cards, head, report.Renames, false))
++	warnings = append(warnings, postWarnings...)
++	if err != nil {
++		if !errors.Is(err, ErrCardNotDone) {
++			return nil, warnings, err
++		}
++		bfe, ferr := failCardNotDone(cardNotDoneInputs{
++			Plan:    deps.Plan,
++			Batches: deps.Batches,
++			State:   deps.State,
++			Batch:   bs,
++			Cards:   batch.Cards,
++			Number:  number,
++			Slug:    slug,
++			Geom:    deps.Geom,
++			HeadSHA: head,
++			Verb:    "recover-batch",
++		}, err)
++		if ferr != nil {
++			return nil, warnings, ferr
++		}
++		return nil, warnings, bfe
++	}
++
++	departures, err := runplan.BatchDepartures(deps.Geom.runPlan(), bs.StartSHA, head)
++	if err != nil {
++		return nil, warnings, err
++	}
++	digest := runplan.Distill(report)
++	digest.Batch = fmt.Sprintf("%02d-%s", number, slug)
++	digest.HeadSHA = head
++	digest.Deviations = deviations
++	digest.Departures = departures
++	digest.Renames = mergeRenames(bs.EarlierRenames, report.Renames)
++	digest.SignatureChanges = runplan.MergeSignatureChanges(bs.EarlierSignatureChanges, digest.SignatureChanges)
++
++	bs.Digest = &digest
++	bs.Terminal = true
++	bs.Status = digest.Status
++	bs.AmendedCards = nil
++	bs.DoneCheckReport = ""
++	bs.CardSHAs = []string{head}
++	deps.State.CurrentBatch = 0
++	return &digest, warnings, nil
++}
+diff --git a/internal/websterengine/recheckbatch_test.go b/internal/websterengine/recheckbatch_test.go
+new file mode 100644
+index 000000000..0f6d2e0ab
+--- /dev/null
++++ b/internal/websterengine/recheckbatch_test.go
+@@ -0,0 +1,212 @@
++// recheckbatch_test.go covers the re-check recover-batch runs on a batch failed on its done-checks alone.
++// Tier 0: the record-batch fixture over a fake git and a fake index.
++
++package websterengine_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/websterengine"
++)
++
++// TestRecheckFailedBatch_DropRecordedAfterTheFailureClearsTheBatch covers a create-not-done failure.
++// A drop spelled otherwise than the card re-fails the batch, naming the card's spelling and spending no recovery.
++// A drop spelled as the card spells it records the batch done, again spending no recovery.
++// It does so even with the batch's recoveries used up.
++func TestRecheckFailedBatch_DropRecordedAfterTheFailureClearsTheBatch(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const target = "plan:internal/foo#NeverLanded"
++	fx, bs := failedOnDoneCheck(t, target)
++	bs.Recoveries = websterengine.MaxRecoveries
++	earlier := websterengine.ReportSignatureChange{Target: "internal/foo#Earlier", Built: "()"}
++	bs.EarlierSignatureChanges = []websterengine.ReportSignatureChange{earlier}
++
++	record := filepath.Join(t.TempDir(), "decision.md")
++	writeDrop := func(spelling string) {
++		t.Helper()
++		writeDropRecord(t, record, spelling)
++	}
++	fx.Deps.Geom.DecisionRecordPath = record
++	deps := recheckDeps(fx)
++
++	writeDrop("internal/foo#NeverLanded")
++	digest, _, err := websterengine.RecheckFailedBatch(deps, 1)
++	if !errors.Is(err, websterengine.ErrBatchFailed) || digest != nil {
++		t.Fatalf("RecheckFailedBatch() with a misspelled drop = %v, %v; want the batch failed again", digest, err)
++	}
++	wantReason := `the closest Create target is "` + target + `" on card 1-json-flag`
++	if !strings.Contains(err.Error(), wantReason) {
++		t.Errorf("RecheckFailedBatch() error = %q; want it to contain %q", err, wantReason)
++	}
++	if !bs.Terminal || bs.Status != websterengine.DigestStatusFailed || bs.Recoveries != websterengine.MaxRecoveries {
++		t.Errorf("BatchState after the failed re-check = terminal %v status %q recoveries %d; want terminal failed with %d recoveries",
++			bs.Terminal, bs.Status, bs.Recoveries, websterengine.MaxRecoveries)
++	}
++
++	writeDrop(target)
++	digest, warnings, err := websterengine.RecheckFailedBatch(deps, 1)
++	if err != nil {
++		t.Fatalf("RecheckFailedBatch() with the drop spelled as the card spells it: error = %v; want the batch recorded done", err)
++	}
++	if digest == nil || digest.Status != websterengine.DigestStatusDone || digest.HeadSHA != fx.HeadSHA || digest.Batch != "01-json-flag" {
++		t.Errorf("RecheckFailedBatch() digest = %+v; want done at %s for 01-json-flag", digest, fx.HeadSHA)
++	}
++	if digest != nil && !slices.Equal(digest.SignatureChanges, []websterengine.ReportSignatureChange{earlier}) {
++		t.Errorf("RecheckFailedBatch() digest signature changes = %+v; want the earlier attempt's %+v", digest.SignatureChanges, earlier)
++	}
++	wantWarning := `Create target "` + target + `" is dropped by the decision "Drop it", so its done-check did not run`
++	if !strings.Contains(strings.Join(warnings, "\n"), wantWarning) {
++		t.Errorf("RecheckFailedBatch() warnings = %q; want one containing %q", warnings, wantWarning)
++	}
++	if !bs.Terminal || bs.Status != websterengine.DigestStatusDone || bs.Recoveries != websterengine.MaxRecoveries || bs.DoneCheckReport != "" {
++		t.Errorf("BatchState after the re-check = terminal %v status %q recoveries %d report %q; want terminal done, %d recoveries and no report",
++			bs.Terminal, bs.Status, bs.Recoveries, bs.DoneCheckReport, websterengine.MaxRecoveries)
++	}
++
++	digest, _, err = websterengine.RecheckFailedBatch(deps, 1)
++	if digest != nil || err != nil {
++		t.Errorf("RecheckFailedBatch() on the done batch = %v, %v; want nil, nil", digest, err)
++	}
++}
++
++// failedOnDoneCheck returns a record fixture whose batch 1 record-batch failed on the Create target.
++// That target never landed.
++// It also returns the batch's record.
++func failedOnDoneCheck(t *testing.T, target string) (*recordFixture, *websterengine.BatchState) {
++	t.Helper()
++	fx := newRecordFixture(t, []shuttleengine.ForkAudit{
++		{Forks: []shuttleengine.ForkReport{{TranscriptPath: "subagents/f1.jsonl", ReportReturned: true}}},
++	})
++	writeReport(t, fx.ReportsDir, validReport(fx.HeadSHA))
++	fx.Deps.Plan.Cards[0].TargetGroups = []planparser.TargetGroup{{Type: planparser.CardTypeCreate, Refs: []string{target}}}
++	if _, err := websterengine.RecordBatch(fx.Deps, 1); !errors.Is(err, websterengine.ErrBatchFailed) {
++		t.Fatalf("RecordBatch() error = %v; want the batch failed on its done-check", err)
++	}
++	bs := fx.Deps.State.Batches[1]
++	if bs.DoneCheckReport == "" {
++		t.Fatalf("BatchState.DoneCheckReport is empty; want the archived report's name")
++	}
++	return fx, bs
++}
++
++// recheckDeps returns the recover-batch dependencies a re-check reads, over fx's run.
++func recheckDeps(fx *recordFixture) websterengine.RecoverDeps {
++	return websterengine.RecoverDeps{Plan: fx.Deps.Plan, Batches: fx.Deps.Batches, State: fx.Deps.State, Geom: fx.Deps.Geom}
++}
++
++// writeDropRecord writes a decision record at path whose one entry drops the Create target spelled spelling.
++func writeDropRecord(t *testing.T, path, spelling string) {
++	t.Helper()
++	text := "## Decisions\n\n### Added after Discussion (parent, 2026-11-21): Drop it\n\nDecision: drop it.\nRationale: unneeded.\nDrops Create: `" + spelling + "`\n"
++	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
++		t.Fatal(err)
++	}
++}
++
++// TestRecheckFailedBatch_AppliesAfterAParentMergeIn re-checks a batch whose HEAD moved by a clean parent merge alone.
++// The batch is recorded done at the commit it failed at.
++func TestRecheckFailedBatch_AppliesAfterAParentMergeIn(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const target = "internal/foo#NeverLanded"
++	fx, _ := failedOnDoneCheck(t, target)
++	record := filepath.Join(t.TempDir(), "decision.md")
++	writeDropRecord(t, record, target)
++	fx.Deps.Geom.DecisionRecordPath = record
++	fx.Git.merge("")
++	deps := recheckDeps(fx)
++	deps.ParentBranch = func() (string, error) { return "main", nil }
++
++	digest, warnings, err := websterengine.RecheckFailedBatch(deps, 1)
++	if err != nil || digest == nil || digest.Status != websterengine.DigestStatusDone || digest.HeadSHA != fx.HeadSHA {
++		t.Fatalf("RecheckFailedBatch() = %+v, %v; want done at %s", digest, err, fx.HeadSHA)
++	}
++	if got := strings.Join(warnings, "\n"); !strings.Contains(got, "only merge commits") {
++		t.Errorf("RecheckFailedBatch() warnings = %q; want one naming the merge commits", got)
++	}
++}
++
++// TestRecheckFailedBatch_OtherFailuresAreLeftToTheRecovery pins which failures are re-checked.
++// Only a done-check failure over a clean worktree at the recorded head is.
++func TestRecheckFailedBatch_OtherFailuresAreLeftToTheRecovery(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name  string
++		alter func(t *testing.T, fx *recordFixture, bs *websterengine.BatchState)
++		// wantWarning is text the call's one warning holds; empty means no warning.
++		wantWarning string
++	}{
++		{"FailedOnAnotherFinding", func(t *testing.T, fx *recordFixture, bs *websterengine.BatchState) {
++			const path = "internal/foo/impl.go"
++			// The head still holds the flagged content, which the recovery's suspect check fails on.
++			bs.SuspectPaths = []websterengine.SuspectPath{{Path: path, Blob: "flagged"}}
++			fx.Git.treeBlobPaths[fx.HeadSHA+":flagged"] = []string{path}
++			_, err := websterengine.PersistRecoveryTerminal(recheckDeps(fx), fx.Deps.State, 1, &websterengine.Digest{Status: websterengine.DigestStatusDone, HeadSHA: fx.HeadSHA})
++			if !errors.Is(err, websterengine.ErrBatchFailed) {
++				t.Fatalf("PersistRecoveryTerminal() error = %v; want the batch failed on its suspect path", err)
++			}
++			if bs.DoneCheckReport != "" {
++				t.Errorf("BatchState.DoneCheckReport = %q after another failure; want it cleared", bs.DoneCheckReport)
++			}
++			bs.SuspectPaths = nil
++		}, ""},
++		{"HeadMovedSinceTheFailure", func(_ *testing.T, fx *recordFixture, _ *websterengine.BatchState) { fx.Git.commit() },
++			"HEAD holds commits above the commit it failed at"},
++		{"DirtyWorktree", func(_ *testing.T, fx *recordFixture, _ *websterengine.BatchState) { fx.Git.isDirty = true },
++			"the worktree holds uncommitted or untracked changes"},
++		{"SuspectPathToReDerive", func(_ *testing.T, _ *recordFixture, bs *websterengine.BatchState) {
++			bs.SuspectPaths = []websterengine.SuspectPath{{Path: "internal/foo/impl.go"}}
++		}, ""},
++		{"UncheckableFinding", func(_ *testing.T, _ *recordFixture, bs *websterengine.BatchState) {
++			bs.Uncheckable = []string{"fabric-reference: a command"}
++		}, ""},
++		{"AmendmentToRender", func(_ *testing.T, _ *recordFixture, bs *websterengine.BatchState) {
++			bs.AmendedCards = []websterengine.AmendedCard{{Card: "01-json-flag"}}
++		}, ""},
++		{"ArchivedReportGone", func(_ *testing.T, _ *recordFixture, bs *websterengine.BatchState) {
++			bs.DoneCheckReport = "missing.yaml"
++		}, ""},
++		{"ArchivedReportNotOK", func(t *testing.T, fx *recordFixture, bs *websterengine.BatchState) {
++			path := filepath.Join(fx.ReportsDir, bs.DoneCheckReport)
++			if err := os.WriteFile(path, []byte("status: FAILED\nhead_sha: "+fx.HeadSHA+"\n"), 0o644); err != nil {
++				t.Fatal(err)
++			}
++		}, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			const target = "internal/foo#NeverLanded"
++			fx, bs := failedOnDoneCheck(t, target)
++			// A drop of the failed target lets the checks pass, so only the row's exclusion keeps the re-check out.
++			record := filepath.Join(t.TempDir(), "decision.md")
++			writeDropRecord(t, record, target)
++			fx.Deps.Geom.DecisionRecordPath = record
++			tt.alter(t, fx, bs)
++
++			digest, warnings, err := websterengine.RecheckFailedBatch(recheckDeps(fx), 1)
++			if digest != nil || err != nil {
++				t.Errorf("RecheckFailedBatch() = %v, %q, %v; want a nil digest and a nil error", digest, warnings, err)
++			}
++			if got := strings.Join(warnings, "\n"); (tt.wantWarning == "") != (got == "") || !strings.Contains(got, tt.wantWarning) {
++				t.Errorf("RecheckFailedBatch() warnings = %q; want %q, or none when that is empty", warnings, tt.wantWarning)
++			}
++			if bs.Status != websterengine.DigestStatusFailed {
++				t.Errorf("BatchState status = %q; want it left failed", bs.Status)
++			}
++		})
++	}
++}
+diff --git a/internal/websterengine/recordbatch.go b/internal/websterengine/recordbatch.go
+index 28a494e92..4e2d15563 100644
+--- a/internal/websterengine/recordbatch.go
++++ b/internal/websterengine/recordbatch.go
+@@ -104,13 +104,19 @@ func glyphRejectedWayForward(number int, uncheckable, exhausted bool) string {
+ // Building the target as named would repeat the failure.
+ // A batch whose counted recoveries are used up takes the exhausted-batch steps.
+ // A failed batch records no amendment, so those steps apply.
++// The dropping decision stands beside them when the finding holds an unresolved Create target:
++// recover-batch re-runs the done-check uncounted, so a drop still clears an exhausted batch.
+ // A record that recovery would refuse as uncheckable restarts the run instead.
+ func createTargetWayForward(number int, uncheckable, signatureMismatch, droppableCreate, exhausted bool) string {
+ 	if uncheckable {
+ 		return freshRestartSteps(stepRun)
+ 	}
+ 	if exhausted {
+-		return strings.TrimPrefix(exhaustedRecoveryWayForward(number), "way forward: ")
++		steps := strings.TrimPrefix(exhaustedRecoveryWayForward(number), "way forward: ")
++		if !droppableCreate || signatureMismatch {
++			return steps
++		}
++		return fmt.Sprintf("%s; or %s; %s", dropCreateStep(number), steps, scopeClosedDropNote)
+ 	}
+ 	amend := fmt.Sprintf("amend the card's Create target or Rename new side to the unit, owner or parameter list the finding names the member declared with, run `lym webster rebaseline --card NN` naming each card you edited, then `lym webster recover-batch %02d`", number)
+ 	if signatureMismatch {
+@@ -119,7 +125,17 @@ func createTargetWayForward(number int, uncheckable, signatureMismatch, droppabl
+ 	if !droppableCreate {
+ 		return fmt.Sprintf("%s; or `lym webster recover-batch %02d` to build the target as the card names it", amend, number)
+ 	}
+-	return fmt.Sprintf("%s; or, when a parent decision drops the Create, the run's parent records it with `lym loom decision add <slug> --by parent … --drops-create <target>`, then `lym webster recover-batch %02d`, and the done-check skips that target; or `lym webster recover-batch %02d` to build the target as the card names it; once the task's scope is closed no decision records a drop, so the run's parent files it as a board note for a new task with `lym board upsert` and kind note, and one of the other steps is taken", amend, number, number)
++	return fmt.Sprintf("%s; or, %s; or `lym webster recover-batch %02d` to build the target as the card names it; %s", amend, dropCreateStep(number), number, scopeClosedDropNote)
++}
++
++// scopeClosedDropNote closes a way forward that offers a dropping decision, for a task whose scope no decision enters.
++const scopeClosedDropNote = "once the task's scope is closed no decision records a drop, so the run's parent files it as a board note for a new task with `lym board upsert` and kind note, and one of the other steps is taken"
++
++// dropCreateStep is the way forward through a parent decision that drops a Create target which does not resolve.
++// recover-batch re-runs the post-batch checks first, over a clean worktree at the commit the batch failed at,
++// so the drop clears the batch without a recovery.
++func dropCreateStep(number int) string {
++	return fmt.Sprintf("when a parent decision drops the Create, the run's parent records it with `lym loom decision add <slug> --by parent … --drops-create <target>`, the target spelled as the card spells it, then `lym webster recover-batch %02d` re-runs the done-check over a clean worktree at the commit the batch failed at, without spending a recovery, and skips that target", number)
+ }
+ 
+ // exhaustedRecoveryWayForward is the way forward for a batch that has used its counted recoveries.
+@@ -153,6 +169,7 @@ type cardNotDoneInputs struct {
+ // The amendment comes alone when the member is declared with another parameter list.
+ // An exhausted batch takes the exhausted-batch steps instead.
+ // A batch is exhausted once its counted recoveries are used and no amendment is left to render.
++// The batch records the report the failure archived, which a later re-check of its done-checks reads.
+ func failCardNotDone(in cardNotDoneInputs, cause error) (*BatchFailedError, error) {
+ 	var reasons []string
+ 	var deleteNotDone, glyphRejected, createNotDone, droppableCreate, signatureMismatch bool
+@@ -192,7 +209,9 @@ func failCardNotDone(in cardNotDoneInputs, cause error) (*BatchFailedError, erro
+ 	if wayForward == "" && (createNotDone || signatureMismatch) {
+ 		wayForward = createTargetWayForward(in.Number, len(in.Batch.Uncheckable) > 0, signatureMismatch, droppableCreate, exhausted)
+ 	}
+-	return failBatch(failBatchInput{
++	// A re-check fails a batch whose report is already archived, so it keeps the name the first failure recorded.
++	archivedEarlier := in.Batch.DoneCheckReport
++	bfe, err := failBatch(failBatchInput{
+ 		State:      in.State,
+ 		Batch:      in.Batch,
+ 		Number:     in.Number,
+@@ -203,6 +222,14 @@ func failCardNotDone(in cardNotDoneInputs, cause error) (*BatchFailedError, erro
+ 		WayForward: wayForward,
+ 		Now:        time.Now,
+ 	})
++	if err != nil {
++		return nil, err
++	}
++	in.Batch.DoneCheckReport = archivedEarlier
++	if bfe.ArchivedReport != "" {
++		in.Batch.DoneCheckReport = filepath.Base(bfe.ArchivedReport)
++	}
++	return bfe, nil
+ }
+ 
+ // RecordDeps carries every seam RecordBatch needs, so a test can fake each one independently.
+@@ -635,6 +662,7 @@ func RecordBatch(deps RecordDeps, batchNumber int) (*RecordResult, error) {
+ 	digest.Batch = polledID
+ 	digest.Deviations = deviations
+ 	digest.Departures = departures
++	digest.SignatureChanges = runplan.MergeSignatureChanges(bs.EarlierSignatureChanges, digest.SignatureChanges)
+ 
+ 	bs.Digest = &digest
+ 	bs.CardSHAs = []string{report.HeadSHA}
+diff --git a/internal/websterengine/recordbatch_test.go b/internal/websterengine/recordbatch_test.go
+index fac870616..b333d5acb 100644
+--- a/internal/websterengine/recordbatch_test.go
++++ b/internal/websterengine/recordbatch_test.go
+@@ -183,14 +183,10 @@ func TestRecordBatch_MultipleNewTranscriptsWarnsNeverErrors(t *testing.T) {
+ 	if len(result.Warnings) == 0 {
+ 		t.Fatal("RecordResult.Warnings is empty; want the multi-new-transcript warning")
+ 	}
+-	found := false
+-	for _, w := range result.Warnings {
+-		if strings.Contains(w, "2 fork transcripts count toward the batch") {
+-			found = true
+-		}
+-	}
+-	if !found {
+-		t.Errorf("RecordResult.Warnings = %v; want one naming 2 counted fork transcripts", result.Warnings)
++	const want = "2 fork transcripts count toward the batch (subagents/f1.jsonl, subagents/f2.jsonl) — expected exactly one; " +
++		"treating as a fork-error-then-re-fork with no intervening record-batch call, which does not change the batch's verdict"
++	if !slices.Contains(result.Warnings, want) {
++		t.Errorf("RecordResult.Warnings = %q; want %q among them", result.Warnings, want)
+ 	}
+ }
+ 
+@@ -1646,13 +1642,16 @@ func TestFailCardNotDone_WayForward(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	const (
+-		amend        = "amend the card's Create target or Rename new side to the unit, owner or parameter list the finding names the member declared with, run `lym webster rebaseline --card NN` naming each card you edited, then `lym webster recover-batch 01`"
+-		createWays   = amend + "; or, when a parent decision drops the Create, the run's parent records it with `lym loom decision add <slug> --by parent … --drops-create <target>`, then `lym webster recover-batch 01`, and the done-check skips that target; or `lym webster recover-batch 01` to build the target as the card names it; once the task's scope is closed no decision records a drop, so the run's parent files it as a board note for a new task with `lym board upsert` and kind note, and one of the other steps is taken"
+-		renameWays   = amend + "; or `lym webster recover-batch 01` to build the target as the card names it"
+-		amendGlyph   = "amend the card's target to a spelling `lym quarry resolve` answers, run `lym webster rebaseline --card NN` naming each card you edited, then `lym webster recover-batch 01`"
+-		moveDelete   = "move the delete to a card after the one that still references it, run `lym webster rebaseline --card NN` naming each card you edited, then `lym webster recover-batch 01`"
+-		freshRestart = "1) lym webster reset --to start; 2) lym webster run"
+-		exhausted    = "1) lym webster reset --to batch-start --batch 01; 2) lym webster recover-batch 1; or " + freshRestart
++		amend         = "amend the card's Create target or Rename new side to the unit, owner or parameter list the finding names the member declared with, run `lym webster rebaseline --card NN` naming each card you edited, then `lym webster recover-batch 01`"
++		dropStep      = "when a parent decision drops the Create, the run's parent records it with `lym loom decision add <slug> --by parent … --drops-create <target>`, the target spelled as the card spells it, then `lym webster recover-batch 01` re-runs the done-check over a clean worktree at the commit the batch failed at, without spending a recovery, and skips that target"
++		scopeClosed   = "once the task's scope is closed no decision records a drop, so the run's parent files it as a board note for a new task with `lym board upsert` and kind note, and one of the other steps is taken"
++		createWays    = amend + "; or, " + dropStep + "; or `lym webster recover-batch 01` to build the target as the card names it; " + scopeClosed
++		renameWays    = amend + "; or `lym webster recover-batch 01` to build the target as the card names it"
++		amendGlyph    = "amend the card's target to a spelling `lym quarry resolve` answers, run `lym webster rebaseline --card NN` naming each card you edited, then `lym webster recover-batch 01`"
++		moveDelete    = "move the delete to a card after the one that still references it, run `lym webster rebaseline --card NN` naming each card you edited, then `lym webster recover-batch 01`"
++		freshRestart  = "1) lym webster reset --to start; 2) lym webster run"
++		exhausted     = "1) lym webster reset --to batch-start --batch 01; 2) lym webster recover-batch 1; or " + freshRestart
++		exhaustedDrop = dropStep + "; or " + exhausted + "; " + scopeClosed
+ 	)
+ 	finding := func(check string) planindex.Finding {
+ 		return planindex.Finding{Check: check, Card: "1-json-flag", Detail: "the target is not done", Severity: planindex.SeverityBlocking}
+@@ -1681,7 +1680,8 @@ func TestFailCardNotDone_WayForward(t *testing.T) {
+ 		{"CreateNotDoneAfterARecoveryOffersTheSameWays", []planindex.Finding{createNotDone}, "recover-batch", 0, nil, nil, createWays, nil},
+ 		{"UncheckableRestartsTheRun", []planindex.Finding{createNotDone}, "record-batch", 0, []string{"fabric-reference: Bash command references the fabric"}, nil, freshRestart, nil},
+ 		{"UncheckableSignatureMismatchRestartsTheRun", []planindex.Finding{signatureMismatch}, "record-batch", 0, []string{"fabric-reference: Bash command references the fabric"}, nil, freshRestart, nil},
+-		{"ExhaustedRecoveriesTakeTheExhaustedSteps", []planindex.Finding{createNotDone}, "recover-batch", websterengine.MaxRecoveries, nil, nil, exhausted, nil},
++		{"ExhaustedRecoveriesStillOfferTheDrop", []planindex.Finding{createNotDone}, "recover-batch", websterengine.MaxRecoveries, nil, nil, exhaustedDrop, nil},
++		{"ExhaustedSignatureMismatchBesideCreateNotDoneTakesTheExhaustedSteps", []planindex.Finding{createNotDone, signatureMismatch}, "recover-batch", websterengine.MaxRecoveries, nil, nil, exhausted, nil},
+ 		{"ExhaustedRecoveriesBeatRenameNotDone", []planindex.Finding{renameNotDone}, "recover-batch", websterengine.MaxRecoveries, nil, nil, exhausted, nil},
+ 		{"ExhaustedBatchWithAnUnrenderedAmendmentOffersTheSameWays", []planindex.Finding{createNotDone}, "recover-batch", websterengine.MaxRecoveries, nil, nil, createWays,
+ 			[]websterengine.AmendedCard{{Card: "1-json-flag", Rendered: false}}},
+diff --git a/internal/websterengine/recoverbatch.go b/internal/websterengine/recoverbatch.go
+index e816a8629..386416e19 100644
+--- a/internal/websterengine/recoverbatch.go
++++ b/internal/websterengine/recoverbatch.go
+@@ -271,7 +271,8 @@ func rendersNewAmendment(prior *BatchState) bool {
+ // The record counts the spawn in Recoveries unless a new amendment is rendered or prior waits on its parent.
+ // The record carries HEAD at the spawn as RecoveryStartSHA.
+ // It carries every rename the prior record's attempts recorded as EarlierRenames.
+-// It carries their batch gates red on unrelated failures as EarlierBatchGates.
++// It carries their batch gates red on unrelated failures as EarlierBatchGates,
++// and their signature changes as EarlierSignatureChanges.
+ // HEAD is read before anything is stopped or started, so a failed read starts nothing and counts nothing.
+ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prevDigest string, clk Clock) (*BatchState, error) {
+ 	number, slug := runplan.BatchIdentity(batch)
+@@ -423,30 +424,44 @@ func recoverSpawn(deps RecoverDeps, batch batcher.Batch, prior *BatchState, prev
+ 	recoveryEngines[runState.SessionID] = runState.Engine
+ 
+ 	return &BatchState{
+-		Slug:              slug,
+-		Cards:             runplan.BatchCardIDs(batch),
+-		CardHashes:        cardHashes,
+-		AmendedCards:      amended,
+-		ParentAnswers:     answers,
+-		StartSHA:          start,
+-		AuditWarnings:     priorWarnings,
+-		SuspectPaths:      priorSuspects,
+-		ForkTranscripts:   priorTranscripts,
+-		Kind:              "recovery",
+-		SpawnedAt:         clk.Now().UTC().Format(time.RFC3339),
+-		StrandGUID:        run.StrandGUID(),
+-		ShuttleRunDir:     runDir,
+-		EventsPath:        runState.EventsPath,
+-		EventsOffset:      runState.PromptOffset,
+-		Recoveries:        recoveries,
+-		RecoverySessions:  recoverySessions,
+-		RecoveryEngines:   recoveryEngines,
+-		RecoveryStartSHA:  head,
+-		EarlierRenames:    recordedRenames(prior),
+-		EarlierBatchGates: recordedBatchGates(prior),
++		Slug:                    slug,
++		Cards:                   runplan.BatchCardIDs(batch),
++		CardHashes:              cardHashes,
++		AmendedCards:            amended,
++		ParentAnswers:           answers,
++		StartSHA:                start,
++		AuditWarnings:           priorWarnings,
++		SuspectPaths:            priorSuspects,
++		ForkTranscripts:         priorTranscripts,
++		Kind:                    "recovery",
++		SpawnedAt:               clk.Now().UTC().Format(time.RFC3339),
++		StrandGUID:              run.StrandGUID(),
++		ShuttleRunDir:           runDir,
++		EventsPath:              runState.EventsPath,
++		EventsOffset:            runState.PromptOffset,
++		Recoveries:              recoveries,
++		RecoverySessions:        recoverySessions,
++		RecoveryEngines:         recoveryEngines,
++		RecoveryStartSHA:        head,
++		EarlierRenames:          recordedRenames(prior),
++		EarlierSignatureChanges: recordedSignatureChanges(prior),
++		EarlierBatchGates:       recordedBatchGates(prior),
+ 	}, nil
+ }
+ 
++// recordedSignatureChanges returns every signature change bs's attempts reported, one per target:
++// those its record carries from earlier attempts, then those its own digest lists.
++// A waiting digest's changes count too, since that attempt's commits stand.
++func recordedSignatureChanges(bs *BatchState) []ReportSignatureChange {
++	if bs == nil {
++		return nil
++	}
++	if bs.Digest == nil {
++		return bs.EarlierSignatureChanges
++	}
++	return runplan.MergeSignatureChanges(bs.EarlierSignatureChanges, bs.Digest.SignatureChanges)
++}
++
+ // recordedBatchGates returns every batch gate red on unrelated failures that bs's attempts reported, oldest first:
+ // those its record carries from earlier attempts, then the one its own digest holds.
+ func recordedBatchGates(bs *BatchState) []ReportBatchGate {
+@@ -598,7 +613,7 @@ func RecoverSpawnOrAttach(deps RecoverDeps, batchNumber int, clk Clock) (bs *Bat
+ 		}
+ 	}
+ 	if prior != nil && prior.Recoveries >= maxRecoveries && !rendersNewAmendment(prior) && !waitsOnParent(prior) {
+-		return nil, false, fmt.Errorf("%w: batch %02d has had %d recoveries; %s", ErrRecoveryExhausted, batchNumber, prior.Recoveries, exhaustedRecoveryWayForward(batchNumber))
++		return nil, false, fmt.Errorf("%w: batch %02d has had %d recoveries%s; %s", ErrRecoveryExhausted, batchNumber, prior.Recoveries, lastFailureClause(prior), exhaustedRecoveryWayForward(batchNumber))
+ 	}
+ 	if prior != nil && prior.Terminal && prior.Status == DigestStatusFailed && allReadOnlyFabricReferences(prior.Uncheckable, deps.ReadOnly) {
+ 		// An evidence failure returns the wrap unchanged: its way forward names this verb for the re-run.
+@@ -665,6 +680,16 @@ func RecoverSpawnOrAttach(deps RecoverDeps, batchNumber int, clk Clock) (bs *Bat
+ 	return fresh, true, nil
+ }
+ 
++// lastFailureClause renders a failed record's failure reasons as a clause of a refusal.
++// It renders empty for any other record.
++// A done-check the batch's re-check ran again names its findings here, a drop that matched no card included.
++func lastFailureClause(prior *BatchState) string {
++	if prior.Status != DigestStatusFailed || prior.Digest == nil || len(prior.Digest.Reasons) == 0 {
++		return ""
++	}
++	return ", and its last attempt failed: " + strings.Join(prior.Digest.Reasons, "; ")
++}
++
+ // acceptAuditWayForward returns the way forward for a refusal over a failed batch.
+ // It applies when every uncheckable entry of that batch is a pathless fabric reference.
+ // It runs the evidence check `lym webster accept-audit --batch` applies, mutating nothing,
+@@ -871,6 +896,7 @@ func PersistRecoveryTerminal(deps RecoverDeps, st *State, batchNumber int, diges
+ 	digest.Departures = departures
+ 	// The earlier attempts' renames stay out of the pass above, which already applied them on an earlier record.
+ 	digest.Renames = mergeRenames(bs.EarlierRenames, digest.Renames)
++	digest.SignatureChanges = runplan.MergeSignatureChanges(bs.EarlierSignatureChanges, digest.SignatureChanges)
+ 	bs.Digest = digest
+ 	bs.Terminal = true
+ 	bs.Status = digest.Status
+diff --git a/internal/websterengine/recoverbatch_test.go b/internal/websterengine/recoverbatch_test.go
+index 57e56d177..ff637fd83 100644
+--- a/internal/websterengine/recoverbatch_test.go
++++ b/internal/websterengine/recoverbatch_test.go
+@@ -975,6 +975,50 @@ func TestRecoverBatch_DigestKeepsEarlierAttemptsRenames(t *testing.T) {
+ 	}
+ }
+ 
++// TestRecoverBatch_DigestKeepsEarlierAttemptsSignatureChanges walks one batch through three recoveries.
++// They end failed, waiting and done.
++// The failed digest lists its own attempt's changes.
++// The done digest lists every attempt's, one per target, with the later attempt's signatures winning.
++func TestRecoverBatch_DigestKeepsEarlierAttemptsSignatureChanges(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	fx := newRecoverFixture(t)
++	clk := &recoverFakeClock{now: time.Unix(0, 0)}
++	fx.Deps.Answer = "keep it"
++	fx.Deps.State.Batches[1] = failedRecord("an earlier reason")
++
++	change := func(target, built string) websterengine.ReportSignatureChange {
++		return websterengine.ReportSignatureChange{Target: "internal/foo#" + target, Built: built}
++	}
++	block := func(target, built string) string {
++		return "  - target: internal/foo#" + target + "\n    built: " + built + "\n"
++	}
++	attempt := func(report string, amend bool) *websterengine.Digest {
++		t.Helper()
++		if res, err := driveRecoverBatch(fx.Deps, 1, time.Second, clk); err != nil || !res.Spawned || !res.Running {
++			t.Fatalf("spawn = %+v, %v; want a running spawned recovery", res, err)
++		}
++		if amend {
++			fx.Deps.State.Batches[1].AmendedCards = []websterengine.AmendedCard{{Card: "01-json-flag"}}
++		}
++		writeRecoverReport(t, fx.ReportsDir, "head_sha: "+fx.Git.head+"\n"+report)
++		if _, err := driveRecoverBatch(fx.Deps, 1, time.Second, clk); errors.Is(err, websterengine.ErrBatchFailed) != amend || (!amend && err != nil) {
++			t.Fatalf("RecoverBatch() error = %v; want a batch failure %v and no other error", err, amend)
++		}
++		return fx.Deps.State.Batches[1].Digest
++	}
++
++	failed := attempt("status: OK\nsignature_changes:\n"+block("A", "one")+block("B", "one"), true)
++	if want := []websterengine.ReportSignatureChange{change("A", "one"), change("B", "one")}; !slices.Equal(failed.SignatureChanges, want) {
++		t.Fatalf("failed digest's SignatureChanges = %+v; want %+v", failed.SignatureChanges, want)
++	}
++	attempt("status: NEEDS_PARENT\nneed: keep the old flag?\nsignature_changes:\n"+block("C", "two"), false)
++	done := attempt("status: OK\nsignature_changes:\n"+block("B", "three"), false)
++	if want := []websterengine.ReportSignatureChange{change("A", "one"), change("C", "two"), change("B", "three")}; !slices.Equal(done.SignatureChanges, want) {
++		t.Errorf("done digest's SignatureChanges = %+v; want %+v", done.SignatureChanges, want)
++	}
++}
++
+ // TestRecoverBatch_KeepsEarlierAttemptsBatchGates fails an OK report over a red batch gate, then passes a recovery.
+ // The failed digest keeps the red gate, the fresh record carries it, and the run summary still names its failures.
+ func TestRecoverBatch_KeepsEarlierAttemptsBatchGates(t *testing.T) {
+@@ -1535,11 +1579,30 @@ func TestRecoverSpawnOrAttach(t *testing.T) {
+ 						t.Errorf("error %q lacks %q", err, want)
+ 					}
+ 				}
++				// A dead record names no failure of its last attempt.
++				if strings.Contains(err.Error(), "last attempt failed") {
++					t.Errorf("error %q names a failure over a dead record", err)
++				}
+ 				if spawned || fx.Engine.PrepareCalls != 0 || fx.Deps.State.Batches[1].Recoveries != 2 {
+ 					t.Errorf("spawned = %v, prepareCalls = %d, Recoveries = %d; want no spawn and the count unchanged at 2", spawned, fx.Engine.PrepareCalls, fx.Deps.State.Batches[1].Recoveries)
+ 				}
+ 			},
+ 		},
++		{
++			name: "an exhausted failed batch names the reasons it last failed on",
++			setup: func(fx *recoverFixture) {
++				rec := failedRecord("first reason", "second reason")
++				rec.Recoveries = 2
++				fx.Deps.State.Batches[1] = rec
++			},
++			check: func(t *testing.T, fx *recoverFixture, bs *websterengine.BatchState, spawned bool, err error) {
++				want := "webster: the batch's recoveries are exhausted: batch 01 has had 2 recoveries, and its last attempt failed: first reason; second reason; " +
++					"way forward: 1) lym webster reset --to batch-start --batch 01; 2) lym webster recover-batch 1; or 1) lym webster reset --to start; 2) lym webster run"
++				if err == nil || err.Error() != want {
++					t.Errorf("RecoverSpawnOrAttach() error = %v; want %q", err, want)
++				}
++			},
++		},
+ 		{
+ 			name: "a card_amended re-run at two recoveries spawns uncounted",
+ 			setup: func(fx *recoverFixture) {
+diff --git a/internal/websterengine/render.go b/internal/websterengine/render.go
+index c1287407a..b83e47af2 100644
+--- a/internal/websterengine/render.go
++++ b/internal/websterengine/render.go
+@@ -595,19 +595,34 @@ func RenderProgress(batches []batcher.Batch, st *State) string {
+ // progressDigestLines renders three of d's lists and its batch gate result as one indented line each.
+ // The lists are the scope guard deviations, pattern departures and renames.
+ // An empty list reads `none`.
+-// A rename's fields and an unrelated failure are free report text, so each is collapsed onto one line:
++// A digest that lists signature changes adds one more line naming them.
++// A rename's or signature change's fields and an unrelated failure are free report text,
++// so each is collapsed onto one line:
+ // a line break in one would leave the indented block and could read as another batch's status line.
+ func progressDigestLines(d *Digest) []string {
+ 	renames := make([]string, len(d.Renames))
+ 	for i, rename := range d.Renames {
+ 		renames[i] = fmt.Sprintf("%s -> %s (%s)", oneLine(rename.Old), oneLine(rename.New), oneLine(rename.Reason))
+ 	}
+-	return []string{
++	lines := []string{
+ 		"  scope guard deviations: " + joinedOrNone(d.Deviations, ", "),
+ 		"  pattern departures: " + joinedOrNone(d.Departures, "; "),
+ 		"  renames: " + joinedOrNone(renames, "; "),
+-		"  batch gate: " + batchGateText(d.BatchGate),
+ 	}
++	if len(d.SignatureChanges) > 0 {
++		lines = append(lines, "  signature changes: "+signatureChangesText(d.SignatureChanges))
++	}
++	return append(lines, "  batch gate: "+batchGateText(d.BatchGate))
++}
++
++// signatureChangesText renders each signature change as `<target>: <declared> -> <built> (<reason>)`.
++// It collapses each field onto one line and joins the changes with `; `.
++func signatureChangesText(changes []ReportSignatureChange) string {
++	rendered := make([]string, len(changes))
++	for i, change := range changes {
++		rendered[i] = fmt.Sprintf("%s: %s -> %s (%s)", oneLine(change.Target), oneLine(change.Declared), oneLine(change.Built), oneLine(change.Reason))
++	}
++	return strings.Join(rendered, "; ")
+ }
+ 
+ // batchGateText renders a digest's batch gate result:
+diff --git a/internal/websterengine/report_test.go b/internal/websterengine/report_test.go
+index 95eaaaccc..4f4227cb9 100644
+--- a/internal/websterengine/report_test.go
++++ b/internal/websterengine/report_test.go
+@@ -59,6 +59,20 @@ func TestReport_RoundTrip(t *testing.T) {
+ 				Renames: []ReportRename{{Old: "internal/gatecli#runGuardStep", New: "internal/gatecli#guardStepRun", Reason: "runGuardStep collides with an existing method"}},
+ 			},
+ 		},
++		{
++			name:     "OK with signature changes",
++			number:   10,
++			slug:     "signatures",
++			wantFile: "10-signatures.yaml",
++			want: &Report{
++				Status:  ReportStatusOK,
++				HeadSHA: "abc123",
++				SignatureChanges: []ReportSignatureChange{{
++					Target: "internal/fabriccore#PlanClone", Declared: "func PlanClone(s Snapshot) []Action",
++					Built: "func PlanClone(s Snapshot) ([]Action, CloneTarget)", Reason: "the caller needs the resolved target",
++				}},
++			},
++		},
+ 		{
+ 			name:     "OK over a batch gate red on unrelated failures",
+ 			number:   7,
+@@ -125,6 +139,9 @@ func TestReport_RoundTrip(t *testing.T) {
+ 			if !reflect.DeepEqual(digest.BatchGate, tt.want.BatchGate) {
+ 				t.Errorf("distill(report).BatchGate = %+v; want %+v", digest.BatchGate, tt.want.BatchGate)
+ 			}
++			if !reflect.DeepEqual(digest.SignatureChanges, tt.want.SignatureChanges) {
++				t.Errorf("distill(report).SignatureChanges = %+v; want %+v", digest.SignatureChanges, tt.want.SignatureChanges)
++			}
+ 		})
+ 	}
+ }
+@@ -148,6 +165,8 @@ func TestParseReport_Rejects(t *testing.T) {
+ 		{name: "a rename with no new glyph", content: "status: OK\nhead_sha: abc123\nrenames:\n  - old: sub#Old\n    reason: collides\n"},
+ 		{name: "a rename with an empty old glyph", content: "status: OK\nhead_sha: abc123\nrenames:\n  - old: \" \"\n    new: sub#New\n    reason: collides\n"},
+ 		{name: "a rename to the same glyph", content: "status: OK\nhead_sha: abc123\nrenames:\n  - old: sub#Same\n    new: sub#Same\n    reason: collides\n"},
++		{name: "a signature change with no target", content: "status: OK\nhead_sha: abc123\nsignature_changes:\n  - declared: func F()\n    built: func F() error\n    reason: x\n"},
++		{name: "a signature change with no built signature", content: "status: OK\nhead_sha: abc123\nsignature_changes:\n  - target: sub#F\n    declared: func F()\n    reason: x\n"},
+ 		{name: "an unrecognized batch gate result", content: "status: OK\nhead_sha: abc123\nbatch_gate:\n  result: amber\n"},
+ 		{name: "unrelated failures on a passed batch gate", content: "status: OK\nhead_sha: abc123\nbatch_gate:\n  result: passed\n  unrelated:\n    - TestClone: a timeout\n"},
+ 		{name: "an OK report over a failed batch gate naming no unrelated failure", content: "status: OK\nhead_sha: abc123\nbatch_gate:\n  result: failed\n"},
+diff --git a/internal/websterengine/runlevel.go b/internal/websterengine/runlevel.go
+index 44616b021..028d5e3cf 100644
+--- a/internal/websterengine/runlevel.go
++++ b/internal/websterengine/runlevel.go
+@@ -1216,8 +1216,13 @@ func deadEndBatchError(geom Geometry, st *State, batches []batcher.Batch, reentr
+ 		if bs.Digest != nil && bs.Digest.LastMessage != "" {
+ 			why += fmt.Sprintf(" (its last message: %s)", bs.Digest.LastMessage)
+ 		}
++		reset := wayForwardSteps(resetVerb(ResetToBatchStart, number), reentry)
++		if recheckable(bs) {
++			reset = fmt.Sprintf("way forward: `lym webster recover-batch %d` re-runs its done-checks without spending a recovery while the worktree is clean and HEAD is the commit it failed at, or above it by parent merges alone, and records it done once they pass, as when a parent decision drops a Create target that failed them; or %s",
++				number, strings.TrimPrefix(reset, "way forward: "))
++		}
+ 		return fmt.Errorf("%w: batch %02d-%s %s, so a Master would only end the run stuck on it; %s; or %s",
+-			ErrBatchDeadEnd, number, slug, why, wayForwardSteps(resetVerb(ResetToBatchStart, number), reentry), freshRestartSteps(reentry))
++			ErrBatchDeadEnd, number, slug, why, reset, freshRestartSteps(reentry))
+ 	}
+ 	return nil
+ }
+diff --git a/internal/websterengine/runlevel_test.go b/internal/websterengine/runlevel_test.go
+index 8f0294de6..ca7c988a4 100644
+--- a/internal/websterengine/runlevel_test.go
++++ b/internal/websterengine/runlevel_test.go
+@@ -220,6 +220,22 @@ func deadEndRefusalCase(name string, bs *websterengine.BatchState, want string)
+ 	}
+ }
+ 
++// spentDoneCheckBatch returns the record record-batch leaves for a batch that failed its done-check.
++// Both its recoveries are spent, and the fields naming the recording fixture's own history are cleared.
++func spentDoneCheckBatch(t *testing.T) *websterengine.BatchState {
++	t.Helper()
++	fx := newRecordFixture(t, []shuttleengine.ForkAudit{{Forks: forkReports(1)}})
++	writeReport(t, fx.ReportsDir, validReport(fx.HeadSHA))
++	fx.Deps.Plan.Cards[0].TargetGroups = []planparser.TargetGroup{{Type: planparser.CardTypeCreate, Refs: []string{"internal/foo#NeverLanded"}}}
++	if _, err := websterengine.RecordBatch(fx.Deps, 1); !errors.Is(err, websterengine.ErrBatchFailed) {
++		t.Fatalf("RecordBatch() error = %v; want the batch failed on its done-check", err)
++	}
++	bs := fx.Deps.State.Batches[1]
++	bs.Slug, bs.StartSHA, bs.SessionID, bs.ForkTranscripts, bs.BracketTranscripts = "batch1", "", "", nil, nil
++	bs.Recoveries = websterengine.MaxRecoveries
++	return bs
++}
++
+ // enginesWithHiddenX returns an engine set with defaultName as the default engine.
+ // Engine "x" wraps the fake engine without exposing its fork audit; the fake engine itself keeps it.
+ func enginesWithHiddenX(defaultName string) shuttleengine.EngineSet {
+@@ -538,6 +554,11 @@ func TestRun_RefusesBeforeSpawn(t *testing.T) {
+ 			"batch 01-batch1 is dead and its recovery earns no retry (its last message: Keep the old flag?)"),
+ 		deadEndRefusalCase("a stuck batch whose recoveries are spent", &websterengine.BatchState{Slug: "batch1", Kind: "recovery", Terminal: true, Status: websterengine.DigestStatusStuck, Recoveries: 2},
+ 			"batch 01-batch1 is stuck and has had its 2 recoveries"),
++		deadEndRefusalCase("a spent done-check failure names the re-check", spentDoneCheckBatch(t),
++			"webster: a batch of this run is at a dead end: batch 01-batch1 is failed and has had its 2 recoveries, so a Master would only end the run stuck on it; "+
++				"way forward: `lym webster recover-batch 1` re-runs its done-checks without spending a recovery while the worktree is clean and HEAD is the commit it failed at, "+
++				"or above it by parent merges alone, and records it done once they pass, as when a parent decision drops a Create target that failed them; "+
++				"or 1) lym webster reset --to batch-start --batch 01; 2) lym webster run; or 1) lym webster reset --to start; 2) lym webster run"),
+ 		{
+ 			name:  "a dead recovery whose start commit cannot be read is no dead end",
+ 			cards: 1,
+diff --git a/internal/websterengine/runplan.go b/internal/websterengine/runplan.go
+index cf8964066..b02251614 100644
+--- a/internal/websterengine/runplan.go
++++ b/internal/websterengine/runplan.go
+@@ -27,6 +27,7 @@ type (
+ 	PartitionBatch            = runplan.PartitionBatch
+ 	Report                    = runplan.Report
+ 	ReportRename              = runplan.ReportRename
++	ReportSignatureChange     = runplan.ReportSignatureChange
+ 	ReportBatchGate           = runplan.ReportBatchGate
+ 	PlanConflictError         = runplan.PlanConflictError
+ 	ConflictRecord            = runplan.ConflictRecord
+diff --git a/internal/websterengine/template_test.go b/internal/websterengine/template_test.go
+index 049a7ca2c..afeee9c0b 100644
+--- a/internal/websterengine/template_test.go
++++ b/internal/websterengine/template_test.go
+@@ -466,7 +466,7 @@ func TestMasterTemplate_QuotesBulletLists(t *testing.T) {
+ 		heading string
+ 		want    []string
+ 	}{
+-		{"digest fields", digestSectionHeading, []string{"batch", "status", "head_sha", "deviations", "departures", "renames", "batch_gate", "dead_reason", "last_message", "need", "elapsed_s"}},
++		{"digest fields", digestSectionHeading, []string{"batch", "status", "head_sha", "deviations", "departures", "renames", "signature_changes", "batch_gate", "dead_reason", "last_message", "need", "elapsed_s"}},
+ 		{"outcome schema keys", outcomeKeysHeadingSub, []string{"outcome", "stuck_reason", "batches_done"}},
+ 	}
+ 	for _, tc := range cases {
+@@ -1226,6 +1226,16 @@ func TestRenderBatchLists(t *testing.T) {
+ 			"  pattern departures: 4: templates: left one unsplit\n" +
+ 			"  renames: none\n" +
+ 			"  batch gate: passed"},
++		{"progress lists a terminal batch's signature changes before its batch gate", websterengine.RenderProgress(inOrder, &websterengine.State{State: runplan.State{Batches: map[int]*websterengine.BatchState{
++			1: {Slug: "seam-extensions", Terminal: true, Status: "done", Digest: &websterengine.Digest{SignatureChanges: []websterengine.ReportSignatureChange{
++				{Target: "internal/seam#Open", Declared: "func Open() Seam", Built: "func Open() (Seam, error)", Reason: "the caller needs the dial error\nto retry"},
++			}}},
++		}}}), "01-seam-extensions: done\n" +
++			"  scope guard deviations: none\n" +
++			"  pattern departures: none\n" +
++			"  renames: none\n" +
++			"  signature changes: internal/seam#Open: func Open() Seam -> func Open() (Seam, error) (the caller needs the dial error to retry)\n" +
++			"  batch gate: not reported"},
+ 		{"remaining names every batch in execution order for a nil state", websterengine.RenderRemaining(reordered, nil), "03-third, 01-first, 02-second"},
+ 		{"remaining drops terminal batches", websterengine.RenderRemaining(reordered, partial), "01-first, 02-second"},
+ 		{"remaining is none once every batch is terminal", websterengine.RenderRemaining(reordered, allDone), "none"},
