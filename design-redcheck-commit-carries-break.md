@@ -62,3 +62,21 @@ Nothing mechanical caught it either.
 - Consider a mechanical guard, such as a red-check verb that applies the break, runs the one test and restores the tree itself.
 
 Provenance: task slug `dobby-parked-runs`, note `burler-code-r1.md`.
+
+
+## From issue #346
+
+Imported from [issue #346](https://github.com/Knatte18/loomyard/issues/346).
+
+**What happened:** a code-review fixer needed a restore point for the red-check rule and made one with a temporary commit.
+lym pushed that commit within the session, so it could not be reworded afterwards.
+The pushed branch now holds "WIP red-check base" commits, with the real change under them.
+
+**Why it is abnormal:** the red-check rule in `contracts/stencils/burler/burler-step-fix.md` says to break the code, run the test and restore the code, but names no way to restore.
+An agent that picks a temporary commit does not expect it to be published, and lym's automatic push makes it permanent history with a misleading subject.
+
+**What to do:** have the red-check rule name a restore method that is never pushed, such as restoring each break with Edit, or committing the real change under its final message before breaking anything.
+Alternatively give lym a red-check verb that applies the break, runs the one test and restores the tree.
+Related but different: the open issues on a red-check break being committed together with its restore.
+
+Provenance: task slug `farm-tier-run`, note `burler-code-r2.md`.
