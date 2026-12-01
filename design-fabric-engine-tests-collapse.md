@@ -1,6 +1,6 @@
 # Collapse fabricengine scenario tests to one per action kind and flow shape
 
-`fabric-engine-tests-collapse` · Task · enhancement, fabric, testkit, gate · halted · Code-Bouncer
+`fabric-engine-tests-collapse` · Task · enhancement, fabric, testkit, gate · running · Drift-Recheck
 
 ## Seen (2026-12-01)
 
