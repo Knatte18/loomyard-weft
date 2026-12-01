@@ -28,13 +28,6 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T22 |  | 1d<br>15h | gate, fabric |
 
-### Done (2)
-
-| # | Entry | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- |
-| T8 | **Cut the fabric test code that fabric-core-pull-replay grew** | [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md) | 23h<br>18h | fabric, testkit |
-| T21 | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) | 16h<br>15h | batten |
-
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
 [`borrowed-orchestrator-ideas`](design-borrowed-orchestrator-ideas.md) · Age 2w · Owner `neve`
@@ -71,7 +64,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **The fabric restructure grew fabric code instead of moving it** | [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md) | darn | starting · Seed-Child | neve | 15h<br>15h | fabric, testkit |
+| T22 | **The fabric restructure grew fabric code instead of moving it** | [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md) | darn | starting · Open-Window | neve | 15h<br>15h | fabric, testkit |
 
 ## [P5 Tapestry chains plan the next task while the one before still builds](project-plan-ahead-chains.md) (0)
 

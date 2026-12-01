@@ -414,7 +414,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "fabric-pull-replay-test-growth",
         "fabric-core-net-code-growth"
       ],
       "isolated": false,
@@ -776,30 +775,6 @@
       "revised": "2026-11-30T11:29:37Z"
     },
     {
-      "id": 1958,
-      "handle": "T8",
-      "slug": "fabric-pull-replay-test-growth",
-      "title": "Cut the fabric test code that fabric-core-pull-replay grew",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-11-30)\n\nThe decision record of the fabric restructure has every part shrink the fabric test code it touches (added entry \"The restructure cuts fabric's test code, it does not only move it\").\nPart `fabric-core-pull-replay` grew it instead: over its review range the test files of the three fabric packages add 1928 lines and delete 1604, a net of +324, mostly `internal/fabriccore/pull_test.go`.\nIts round-1 cut of duplicate Bolt pull cases did not change the sign.\nThe orch accepted round 2 at the perch's hard cap with this BLOCKING finding (`fabric-test-code-net-growth`) open, since an accept was the only outcome left.\n\nThe part landed as `07b2df8e6`.\nIts change description gives a net of +162 lines: `internal/fabricengine` -1221, `internal/fabriccore` +1315 and `internal/fabriccli` +68.\nIt also says the engine's reconcile test files have not been checked whole for duplicates.\n\n## Idea\n\nCut the pull, hubpull, replay, bolt, reconcile and related tests in `internal/fabricengine` and `internal/fabriccore` until that part's net is negative,\nby the record's rule: keep a test only where it alone guards a rule at the lowest tier that can check it, and delete duplicates and the same rule tested at several tiers.\n\nThe change description of `07b2df8e6` lists under \"To check by hand\" the engine and real-hub assertions given up with deleted tests. The cut checks each one: it keeps a guard at the lowest tier that can hold it, or the drop stays stated in the cut's own change description.\n",
-      "status": "done",
-      "created": "2026-11-30T12:11:46Z",
-      "revised": "2026-11-30T17:18:16Z",
-      "released": "2026-11-30T16:58:30Z",
-      "profile": "light",
-      "project": "gate-time-down"
-    },
-    {
       "id": 1959,
       "handle": "B4",
       "slug": "hardcap-accept-refused-full",
@@ -1094,27 +1069,6 @@
       "revised": "2026-11-30T18:38:06Z"
     },
     {
-      "id": 1990,
-      "handle": "T21",
-      "slug": "overview-repeats-dobby-work",
-      "title": "Draw the overview without judging the runs a second time",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "batten"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "`batten overview` used 10 to 12 % of a CPU under both measured loads.\nEach poll (1 to 8 s) lists and judges every run as the dobby does, then judges each run again for what it owes.\nThat listing also settles code tips and starts pushers, so a display pane acts on runs, and `lym beam status` says it starts nothing while building the same view.\n\nFix idea: draw from what the dobby already read and recorded, and read without acting.\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n",
-      "status": "done",
-      "created": "2026-11-30T19:14:29Z",
-      "revised": "2026-11-30T20:18:11Z",
-      "released": "2026-11-30T20:18:57Z",
-      "project": "gate-time-down"
-    },
-    {
       "id": 1999,
       "handle": "T22",
       "slug": "fabric-core-net-code-growth",
@@ -1126,13 +1080,11 @@
         "testkit"
       ],
       "issues": [],
-      "depends_on": [
-        "fabric-pull-replay-test-growth"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-11-30)\n\nLine counts of the Go files in the fabric packages, from the commit before `3fbf277ca` (the foundation part) to `c600b32ab` (six of seven parts landed):\n\n| Package | Test lines | Production lines |\n|---|---|---|\n| `internal/fabricengine` | 58 594 → 50 123 | 35 871 → 36 105 |\n| `internal/fabriccore` (new) | 0 → 7 918 | 0 → 10 391 |\n| `internal/fabriclayout` (new) | 0 → 728 | 0 → 2 297 |\n| `internal/fabriccli` | 6 774 → 7 841 | 4 571 → 4 930 |\n| Sum | 65 368 → 66 610 | 40 442 → 53 723 |\n\nFabric's test code grew by about 1 200 lines, against the restructure's added entry \"The restructure cuts fabric's test code, it does not only move it\".\nIts production code grew by about 13 300 lines: `fabricengine` kept its size while `fabriccore` and `fabriclayout` were added beside it,\nso the rules the parts moved into the core appear to still stand in the engine, or the engine gained an executor layer as large as what it gave up.\nThe operator holds this growth wrong: a move into the core must shrink the engine by about what the core gains.\n\n## Idea\n\nAfter the last part and the test cut land, find what in `internal/fabricengine` the core now duplicates:\nrule code the core decides that the engine still decides, adapters and seams that only translate between the two, and dead paths no `main` reaches.\nDelete it, so fabric's total production and test code ends below its size before the restructure, and state the before and after counts in the change description.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-11-30T20:24:51Z",
       "revised": "2026-11-30T20:24:51Z",
       "released": "2026-11-30T20:25:53Z",
