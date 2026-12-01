@@ -2,8 +2,6 @@
 
 `fabric-rules-into-core` · Note · enhancement, fabric, testkit
 
-Depends on: [`fabric-engine-tests-collapse`](design-fabric-engine-tests-collapse.md)
-
 ## Seen (2026-12-01)
 
 `fabric-engine-tests-collapse` deleted only the engine tests whose rule a `fabriccore` row already covers:

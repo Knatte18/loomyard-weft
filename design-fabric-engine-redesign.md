@@ -2,8 +2,6 @@
 
 `fabric-engine-redesign` · Task · enhancement, fabric · draft
 
-Depends on: [`fabric-engine-tests-collapse`](design-fabric-engine-tests-collapse.md)
-
 ## Seen (2026-12-01)
 
 After the fabric restructure, fabric's production code grew from 40 442 to about 54 800 lines: `fabriccore` and `fabriclayout` were added beside an engine that kept its size.
