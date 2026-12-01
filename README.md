@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 10:06 UTC; every age below is as of then.
+Rendered 2026-12-01 10:07 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -119,7 +119,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | **The farm runner's network, PID and mount namespaces, masks, read-only mounts and uid drop** | [`farm-runner-namespaces`](design-farm-runner-namespaces.md)<br>[Sketch](decision-farm-runner-namespaces.md) | darn · solid | Code-Bouncer | neve | 1d<br>1d | gate |
+| T19 | **The farm runner's network, PID and mount namespaces, masks, read-only mounts and uid drop** | [`farm-runner-namespaces`](design-farm-runner-namespaces.md)<br>[Sketch](decision-farm-runner-namespaces.md) | darn · solid | halted · Code-Bouncer | neve | 1d<br>1d | gate |
 | T35 | **The expected-finish chooser between the caller's slots and the farm's** | [`farm-chooser`](design-farm-chooser.md)<br>[Sketch](decision-farm-chooser.md) | darn · light | Code-Burler-Review | neve | 1d<br>1d | gate |
 
 ### Layer A (1)
