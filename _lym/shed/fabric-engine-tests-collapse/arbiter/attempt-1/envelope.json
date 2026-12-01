@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause `decision`, round 1, live gate not red, no refusal named. The one BLOCKING ledger entry\n(F1, deleted-tests-took-uncovered-engine-behaviour) is resolved: the verifier confirmed commit\n5ba1433c1 restores the five tests, and F2, F4, F5, F6 were fixed in 971b25bb3, 5ba1433c1, e79fd7d83\nand eabed7d1e. The only open question is the decision finding F3 (the collapse falls short of one\nreal-repository test per action kind and flow shape).\nThe board entry settles F3 for this task: its Idea's deletion rule is \"delete every engine scenario\ntest whose rule a fabriccore row now covers\", and the change applies exactly that rule\n(summary.md, \"What was kept\": every kept test pins something no core row asserts). Reaching the\none-per-kind shape needs the uncovered rules moved into internal/fabriccore first, which is new work\noutside this task's closed scope, so no further round's fixer could answer F3 and a continue would\nonly circle. Accepting the partial collapse closes this task; the scope-widening follow-up belongs in\na new task. Arbiter cannot file board notes, so the run's parent should file a board note for a new\ntask: move the engine rules with no fabriccore row into internal/fabriccore, then delete their\nengine tests and lower builderCallCap (now 2035) toward the one-per-action-kind-and-flow-shape goal\nof the 2026-12-01 operator decision that fabric's tests must come down.\n`lym loom decision add` was not used: the task's scope closed at its first Code-Review round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept fabric-engine-tests-collapse"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/fabric-engine-tests-collapse/_lym/shed/fabric-engine-tests-collapse/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/fabric-engine-tests-collapse/_lym/shed/fabric-engine-tests-collapse/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step fabric-engine-tests-collapse --until-stop --arbiter-attempt 1"
+}

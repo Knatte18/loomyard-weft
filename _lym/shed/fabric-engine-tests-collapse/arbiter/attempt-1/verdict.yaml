@@ -1,0 +1,21 @@
+verdict: resume
+reason: |-
+  Cause `decision`, round 1, live gate not red, no refusal named. The one BLOCKING ledger entry
+  (F1, deleted-tests-took-uncovered-engine-behaviour) is resolved: the verifier confirmed commit
+  5ba1433c1 restores the five tests, and F2, F4, F5, F6 were fixed in 971b25bb3, 5ba1433c1, e79fd7d83
+  and eabed7d1e. The only open question is the decision finding F3 (the collapse falls short of one
+  real-repository test per action kind and flow shape).
+  The board entry settles F3 for this task: its Idea's deletion rule is "delete every engine scenario
+  test whose rule a fabriccore row now covers", and the change applies exactly that rule
+  (summary.md, "What was kept": every kept test pins something no core row asserts). Reaching the
+  one-per-kind shape needs the uncovered rules moved into internal/fabriccore first, which is new work
+  outside this task's closed scope, so no further round's fixer could answer F3 and a continue would
+  only circle. Accepting the partial collapse closes this task; the scope-widening follow-up belongs in
+  a new task. Arbiter cannot file board notes, so the run's parent should file a board note for a new
+  task: move the engine rules with no fabriccore row into internal/fabriccore, then delete their
+  engine tests and lower builderCallCap (now 2035) toward the one-per-action-kind-and-flow-shape goal
+  of the 2026-12-01 operator decision that fabric's tests must come down.
+  `lym loom decision add` was not used: the task's scope closed at its first Code-Review round.
+verbs:
+  - |-
+    lym loom circling accept fabric-engine-tests-collapse
