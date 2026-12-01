@@ -1,0 +1,17 @@
+internal/beamsetting/beamsetting.go
+internal/boardcli/account_test.go
+internal/boardcli/cli.go
+internal/boardcli/runsettings.go
+internal/boardengine/owners_test.go
+internal/boardengine/task.go
+internal/runprofile/runprofile.go
+internal/shuttleengine/claudeengine/accountconfig.go
+internal/shuttleengine/claudeengine/accountenv.go
+internal/shuttleengine/claudeengine/accountswitch_test.go
+internal/shuttleengine/claudeengine/accountverbs.go
+internal/shuttleengine/claudeengine/accountverbs_test.go
+internal/shuttleengine/claudeengine/command_test.go
+internal/shuttleengine/claudeengine/config_test.go
+internal/shuttleengine/claudeengine/transcriptread.go
+internal/shuttleengine/claudeengine/transcriptread_test.go
+internal/shuttleengines/shuttleengines_test.go
