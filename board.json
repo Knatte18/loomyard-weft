@@ -1260,7 +1260,7 @@
       "isolated": false,
       "brief": "",
       "body": "The dobby logs `teardown \u003cslug\u003e: pair removed` for a landed pair it kept: 333 lines in under eight hours for `darn-asks-parent-deferred-428132`, still on disk, and 238 for `plan-ahead-plan-inputs`.\nBy reading the code, `tearDownLeftover` (`internal/beamcli/dobbydeps.go`) returns nil when `landedPairStays` keeps the pair, which the dobby reads as removed: it retries every probe interval with no backoff and regenerates the hub workspace file each time.\nNo test has confirmed this.\n\nFix idea: report the pair as kept with its reason and back off as a failed teardown does.\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-11-30T20:14:54Z",
       "released": "2026-11-30T20:14:55Z",
@@ -1793,6 +1793,26 @@
       "body": "Imported from [issue #317](https://github.com/Knatte18/loomyard/issues/317).\n\nAfter `bc7ba275d` (rename `beam.autonomy` level `unattended` to `full`) landed and deployed on one machine at 09:57 local, DOBBY refused `beam.autonomy` for every run in flight, so their notices carried `autonomy: false`.\n\nThe change says reconcile rewrites the hub's `beam.yaml` once per hub, and a per-machine marker rewrites the local `beam.yaml` of every worktree but the prime.\nNeither happened, and no reconcile notice reached the orch.\n`autonomy: unattended` stayed in `_lym/config/beam.yaml` (the worktree layer, a symlink into each `-weft` records worktree) of the prime and of five task worktrees: farm-core-connect, landing-batch-gather-window, severe-halt-post-stall-chase, hub-wide-max-runs, stale-overview-help-leftovers.\n\nDOBBY's refusal named `lym config beam --set autonomy=...` \"in that worktree, or in the task's run_settings\".\nThe orch fixed it by hand with `lym config beam --layer worktree --set autonomy=full` in each of those worktrees (and a `--layer local` override first).\n\nExpected: the migration rewrites the worktree-layer `_lym/config/beam.yaml` of every task worktree, or the reconcile notice names each file with its command.\n",
       "created": "2026-12-01T08:51:54Z",
       "revised": "2026-12-01T08:51:54Z"
+    },
+    {
+      "id": 2025,
+      "handle": "B18",
+      "slug": "arbiter-not-spawned-after-deploy",
+      "title": "Arbiter never spawned for two review escalations after a deploy",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "arbiter"
+      ],
+      "issues": [
+        319
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #319](https://github.com/Knatte18/loomyard/issues/319).\n\nOn Neve, two Code-Bouncer decision escalations got an arbiter attempt directory holding only `attempt.json`, with `\"strand_guid\": \"\"`, and no `prompt.md`, envelope or verdict:\n\n- hub-wide-max-runs, attempt-2, spawned_at 2026-11-30T09:59:41+01:00, deadline 10:29:41; still empty at 10:23.\n- landing-batch-gather-window, attempt-1, spawned_at 10:19:31+01:00; empty.\n\nArbiters spawned before 09:57 local (when the `bc7ba275d` autonomy rename landed and deployed) worked, and one spawned at 10:23 for burler-fixer-stencil-fixes did run.\nAround the same time LOOM's notices were stamped `autonomy: false` while DOBBY's read `full` for the same runs, which suggests a long-lived process on the pre-rename binary refusing `full`.\nNot traced.\n\nThe runs sat halted at Code-Bouncer with nothing showing the arbiter had not started; the operator noticed them stuck, and the orch settled both by hand.\nExpected: an arbiter that fails to spawn is reported to the parent at once, not left to its deadline.\n",
+      "created": "2026-12-01T08:51:57Z",
+      "revised": "2026-12-01T08:51:57Z"
     }
   ],
   "prime_owner": "neve",
