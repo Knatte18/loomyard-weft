@@ -1,6 +1,6 @@
 # P1 Cut gate, test and verify time
 
-Rendered 2026-12-01 16:30 UTC; every age below is as of then.
+Rendered 2026-12-01 16:33 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-time-down`](design-gate-time-down.md) · Age 23h · Owner `neve`
@@ -25,23 +25,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Finalize batch wait and its timing** | [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md) | darn | Darn-Write | neve | 13m<br>8m | landing, report |
+| T2 | **Finalize batch wait and its timing** | [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md) | darn | Darn-Write | neve | 15m<br>10m | landing, report |
 | T9 | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | darn | Darn-Write | neve | 7h<br>4h | gate, webster |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Fix tier2 tests that hang to the timeout** | [`tier2-hanging-tests`](design-tier2-hanging-tests.md) | darn |  | 1 | 1m<br>1m | loom, batten, creel, testkit |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Run gates before Finalize over changed packages only** | [`gate-diff-own-packages`](design-gate-diff-own-packages.md) | darn | T9 |  | 1m<br>1m | gate, config |
+| T8 | **Run gates before Finalize over changed packages only** | [`gate-diff-own-packages`](design-gate-diff-own-packages.md) | darn | T9 |  | 3m<br>3m | gate, config |
 
 ## Enhancements (1)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| E5 |  | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | 13m<br>8m | gate |
+| E5 |  | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | 15m<br>11m | gate |
