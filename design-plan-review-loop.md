@@ -1,6 +1,6 @@
 # Plan review checks cards against what governs them, and the plan fix loop escalates instead of spinning
 
-`plan-review-loop` · Task · bug, enhancement, burler, stencil, loom, config
+`plan-review-loop` · Task · bug, enhancement, burler, stencil, loom, config · starting · Worktree-Create
 
 Depends on: [`circling-decision-routes`](design-circling-decision-routes.md)
 
