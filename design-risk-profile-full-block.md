@@ -2,8 +2,6 @@
 
 `risk-profile-full-block` · Note · enhancement, loom, profiles
 
-Depends on: [`risk-tier-by-paths`](design-risk-tier-by-paths.md)
-
 ## Seen (2026-12-01)
 
 `risk-tier-by-paths` ranks a change by the paths it touches and picks a review profile for that rank.

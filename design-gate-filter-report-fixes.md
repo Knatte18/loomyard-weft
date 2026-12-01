@@ -2,7 +2,7 @@
 
 `gate-filter-report-fixes` · Task · bug, gate, dotnet
 
-Depends on: [`farm-self-update`](design-farm-self-update.md), [`risk-tier-by-paths`](design-risk-tier-by-paths.md)
+Depends on: [`farm-self-update`](design-farm-self-update.md)
 
 Lets `lym gate test` select one test of any tier, an `[Explicit]` test included,
 and makes its failure and memory-kill lines show every finding and the processes that held the memory.

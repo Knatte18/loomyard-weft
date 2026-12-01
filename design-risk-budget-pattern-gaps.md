@@ -2,8 +2,6 @@
 
 `risk-budget-pattern-gaps` · Note · bug, loom, gate
 
-Depends on: [`risk-tier-by-paths`](design-risk-tier-by-paths.md)
-
 ## Seen (2026-12-01)
 
 `risk-tier-by-paths`'s Code-Review round 2 reached the hard cap and was accepted with three BLOCKING findings open, all in the risk budget code it added:
