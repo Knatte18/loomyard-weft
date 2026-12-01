@@ -1627,6 +1627,27 @@
       "body": "## Seen (2026-12-01)\n\n`gate-diff-own-packages` added the reinterpretation `gate-writer-keys-scope-own` (`MoveWriterKeysToOwnScope` in `internal/gateslot/reinterpret.go`).\nIt rewrites a hub's explicit `scope: diff` on the `darn-write` and `code-burler-fix` gates to `scope: own`, as that task's entry asked.\nThe rule \"Config reinterpretation\" in `pattern/PATTERN-config-layers.md`, the `configreg.Reinterpretation` type doc in `internal/configreg/configreg.go`\nand the Reinterpretations section of `internal/configreg/doc.go` allow only a rewrite that keeps the hub's old meaning, or a flag with a way forward.\nThe run's scope had closed, so it could not change them (its Code-Review round 1, finding F1).\n\n## Idea\n\nWiden the rule and both docs with the case the code now holds:\na reinterpretation may move a value a hub pinned only by holding a whole per-name entry forward to a new template default,\nreporting each rewrite.\n",
       "created": "2026-12-01T17:59:24Z",
       "revised": "2026-12-01T17:59:24Z"
+    },
+    {
+      "id": 2095,
+      "handle": "E12",
+      "slug": "board-shows-picked-account",
+      "title": "The board always shows the account a running task uses",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board",
+        "claude"
+      ],
+      "issues": [],
+      "depends_on": [
+        "project-chain-settings"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nT27 `gate-reuse-same-tree` ran on account 1 through an `auto` pick, and the board showed no account for it:\nthe entry's `account` field was empty and the pick lives only in the worktree's account row.\nThe operator decided on 2026-12-01 that the account a run uses is always shown.\n`project-chain-settings` shows a row's picked account in `lym board list --text`,\nbut the README's and `board.html`'s account column shows only each entry's own value.\n\n## Idea\n\nWherever the board shows a running task, show the account its sessions run under:\nthe README, `board.html` and `lym board list --text` show the picked account of an `auto` row beside the setting, such as `auto → 1`.\nA task with no row on the rendering machine shows its resolved setting alone.\n",
+      "created": "2026-12-01T18:14:31Z",
+      "revised": "2026-12-01T18:14:31Z"
     }
   ],
   "prime_owner": "neve",
