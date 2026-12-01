@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 14:32 UTC; every age below is as of then.
+Rendered 2026-12-01 14:33 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -103,7 +103,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T34 | **The farm server's start probes and lymfarm --probe** | [`farm-start-probes`](design-farm-start-probes.md)<br>[Sketch](decision-farm-start-probes.md) | darn · light | Code-Burler-Fix | neve | 1d<br>1d | gate |
+| T34 | **The farm server's start probes and lymfarm --probe** | [`farm-start-probes`](design-farm-start-probes.md)<br>[Sketch](decision-farm-start-probes.md) | darn · light | Code-Bouncer | neve | 1d<br>1d | gate |
 
 ### Layer A (1)
 
