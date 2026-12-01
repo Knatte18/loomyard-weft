@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-01 19:58 UTC; every age below is as of then.
+Rendered 2026-12-01 19:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing pusher stops on a pruned run and leaves main unpushed**<br>• A stale ledger landing whose board entry was pruned fails DoneWrite and blocks every later push of main. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) | darn | Darn-Write | neve |  | 43m<br>17m | landing, deploy |
+| T2 | **Landing pusher stops on a pruned run and leaves main unpushed**<br>• A stale ledger landing whose board entry was pruned fails DoneWrite and blocks every later push of main. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) | darn | Darn-Write | neve |  | 44m<br>18m | landing, deploy |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve |  | 1d<br>1d |  |
 
 ## Draft (1)
@@ -41,7 +41,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 1d<br>1d | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  | 1d<br>5h | termwindow, desktop |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  | 11h<br>11h | darn, shuttle, loom |
-| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 5h<br>4h | heddle, codex |
+| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 5h<br>5h | heddle, codex |
 | B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) |  | 5h<br>5h | dobby |
 
 ## Enhancements (15)
@@ -56,7 +56,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  |  | 11h<br>11h | reed, testkit |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  |  | 1d<br>1d | webster |
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  |  | 11h<br>11h | stencil, loom |
-| E9 |  | **Let a config reinterpretation move a whole-entry pin forward to a new default** | [`reinterpret-forward-to-default`](design-reinterpret-forward-to-default.md) |  |  | 1h<br>1h | docs, config, pattern |
+| E9 |  | **Let a config reinterpretation move a whole-entry pin forward to a new default** | [`reinterpret-forward-to-default`](design-reinterpret-forward-to-default.md) |  |  | 2h<br>2h | docs, config, pattern |
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  |  | 3h<br>3h | report, gate |
 | E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) |  |  | 1h<br>1h | board, claude |
 | E15 |  | **areaengine.Scope is reached by no main package**<br>• Upkeep test flags internal/areaengine.Scope as dead production code | [`areaengine-scope-unreached`](design-areaengine-scope-unreached.md) |  |  | 43m<br>43m | creel, cwd |
