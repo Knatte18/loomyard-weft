@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-chase-arbiter-unsettled-halt.md)
 
-Depends on: [`project-chain-settings`](design-project-chain-settings.md)
-
 Filed from the Sketch `full-autonomy-dobby-check`.
 
 Takes: arbiter-render-first's render-first attempt order and newer-copy hand-over, whose stamped hand-overs and fallback hand-backs D5 tells apart; dobby-parked-runs' and plan-ahead-start's internal/dobbyengine, internal/beamcli and internal/battencli.

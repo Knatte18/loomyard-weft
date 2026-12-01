@@ -2,8 +2,6 @@
 
 `board-shows-picked-account` · Note · enhancement, board, claude
 
-Depends on: [`project-chain-settings`](design-project-chain-settings.md)
-
 ## Seen (2026-12-01)
 
 T27 `gate-reuse-same-tree` ran on account 1 through an `auto` pick, and the board showed no account for it:

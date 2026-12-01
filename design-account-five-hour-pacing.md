@@ -2,7 +2,7 @@
 
 `account-five-hour-pacing` · Note · enhancement, claude, dobby
 
-Depends on: [`project-chain-settings`](design-project-chain-settings.md), [`claude-account-followups`](design-claude-account-followups.md)
+Depends on: [`claude-account-followups`](design-claude-account-followups.md)
 
 ## Seen (2026-12-01)
 

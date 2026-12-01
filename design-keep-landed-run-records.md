@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-keep-landed-run-records.md)
 
-Depends on: [`plan-review-loop`](design-plan-review-loop.md), [`project-chain-settings`](design-project-chain-settings.md), [`beam-pull-request-modes`](design-beam-pull-request-modes.md)
+Depends on: [`plan-review-loop`](design-plan-review-loop.md), [`beam-pull-request-modes`](design-beam-pull-request-modes.md)
 
 Filed from the Sketch `keep-landed-records`.
 

@@ -2,8 +2,6 @@
 
 `account-quota-in-overview` · Note · feature, claude, batten
 
-Depends on: [`project-chain-settings`](design-project-chain-settings.md)
-
 ## Seen (2026-12-01)
 
 lym records the usage windows of each Claude account from the status line of a session on that account, under `_bolt/.lym/claude/`.
