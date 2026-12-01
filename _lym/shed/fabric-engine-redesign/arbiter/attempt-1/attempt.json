@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Discussion-Bouncer",
+    "history_length": 9,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-01T20:48:47.50858204+01:00",
+  "deadline": "2026-12-01T21:18:47.50858204+01:00",
+  "strand_guid": "46a6cd36ef9256ffc1b005d8b3e010fc",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/fabric-engine-redesign/_lym/shed/fabric-engine-redesign/drive-reports/drive-envelope-20261201-204847-0f02.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/fabric-engine-redesign/_lym/shed/fabric-engine-redesign/drive-reports/drive-report-20261201-204847-8a2b.md",
+  "snapshot": {
+    "head": "0e4f21e3695fb96d0a5d5803d2178e08a84c514d",
+    "branch": "fabric-engine-redesign",
+    "dirty": {}
+  }
+}

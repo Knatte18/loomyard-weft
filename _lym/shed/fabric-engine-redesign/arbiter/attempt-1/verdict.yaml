@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  Round 2 escalated with cause decision on one finding, F1 (BLOCKING, class decision): D1's line targets (engine at most 17,500, fabric below 40,000) are not reachable by the record's own estimates, and the Open risk leaves the 0.6k to 2.6k gap to the plan. The brief names no refusal, and the round is below the hard cap: the continue verb took the round.
+  The board entry settles the choice F1 offers. Its title and the record's Goal make fabric's shrink below its pre-restructure size, 40,442 lines, the task's outcome, and the entry asks for reachable targets sized before any run. Choice (a) would set fabric at most 42,300, above 40,442. That gives up the entry's outcome, which no recorded operator decision allows. So choice (b) applies: keep the targets and have the record name, file by file, the engine cuts that reach them, and what is given up where a cut goes past what D6 keeps.
+  I recorded that answer as an arbiter decision and continued the segment, so round 3 reviews the record against it. Accept was not an option: under full autonomy F1 is still an open BLOCKING ledger entry, which accept refuses.
+verbs:
+  - |-
+    lym loom decision add fabric-engine-redesign --by arbiter --title "D1 keeps its line targets and names the cuts that reach them" --decision "D1's line targets stay ... the remaining risk being only that the per-file sizes are estimates." --rationale "The board entry's title and the record's Goal make fabric shrinking below its pre-restructure size, 40,442 lines, the task's outcome ... Keeping every cut inside the engine holds the Scope section and D9."
+  - |-
+    lym loom circling continue fabric-engine-redesign
