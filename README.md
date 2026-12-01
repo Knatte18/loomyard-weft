@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 11:14 UTC; every age below is as of then.
+Rendered 2026-12-01 11:24 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Cut gate, test and verify time](project-gate-time-down.md) (3)
 
-[`gate-time-down`](design-gate-time-down.md) · Age 17h · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 18h · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
@@ -26,8 +26,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Cut the fabric test code that fabric-core-pull-replay grew** | [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md) | darn · light | Code-Burler-Fix | neve | 23h<br>17h | fabric, testkit |
-| T21 | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) | darn | Darn-Write | neve | 16h<br>14h | batten |
+| T8 | **Cut the fabric test code that fabric-core-pull-replay grew** | [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md) | darn · light | Code-Burler-Fix | neve | 23h<br>18h | fabric, testkit |
+| T21 | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) | darn | Darn-Write | neve | 16h<br>15h | batten |
 
 ### Layer B (1)
 
@@ -107,7 +107,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **The farm runner's seccomp filter, core-dump limit and redirected environment** | [`farm-runner-seccomp-env`](design-farm-runner-seccomp-env.md)<br>[Sketch](decision-farm-runner-seccomp-env.md) | darn · solid | Darn-Write | neve | 1d<br>1d | gate, pattern |
+| T20 | **The farm runner's seccomp filter, core-dump limit and redirected environment** | [`farm-runner-seccomp-env`](design-farm-runner-seccomp-env.md)<br>[Sketch](decision-farm-runner-seccomp-env.md) | darn · solid | Code-Bouncer | neve | 1d<br>1d | gate, pattern |
 
 ### Layer A (1)
 
@@ -194,38 +194,38 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) | 1d<br>1h | testkit |
+| B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) | 1d<br>2h | testkit |
 | B2 |  | **Closed-scope review brief names the bug-entry decision exception** | [`closed-scope-brief-bug-entries`](design-closed-scope-brief-bug-entries.md) | 1d<br>1d | shed, stencil |
 | B3 |  | **A landing commit was reset off main 18 s after it was made** | [`landing-commit-reset-off-main`](design-landing-commit-reset-off-main.md) | 23h<br>23h | fabric, batten |
-| B4 |  | **Hard-cap budget escalation asks the orch to accept, but accept is refused under full autonomy** | [`hardcap-accept-refused-full`](design-hardcap-accept-refused-full.md) | 22h<br>22h | loom |
+| B4 |  | **Hard-cap budget escalation asks the orch to accept, but accept is refused under full autonomy** | [`hardcap-accept-refused-full`](design-hardcap-accept-refused-full.md) | 23h<br>23h | loom |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | 22h<br>22h | loom |
 | B6 |  | **Orch and arbiter both decide the same review escalation** | [`inscope-refusal-still-records`](design-inscope-refusal-still-records.md) | 22h<br>22h | loom |
 | B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) | 22h<br>22h | config, board |
-| B8 |  | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | 2h<br>1h | gate, webster |
+| B8 |  | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | 2h<br>2h | gate, webster |
 | B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 19h<br>19h | config |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 18h<br>18h | shuttle, pattern |
 | B11 |  | **gate test: tier 2 is hard-wired as the tmux tier, so a non-Go hub's run agent cannot run one test of its own tier 2** | [`gate-tier2-hardwired-tmux-tier`](design-gate-tier2-hardwired-tmux-tier.md) | 2h<br>2h | gate, dotnet |
-| B12 |  | **config: non-atomic config write lets a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | 2h<br>14m | config, gate |
+| B12 |  | **config: non-atomic config write lets a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | 2h<br>24m | config, gate |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 16h<br>16h | desktop, termwindow |
-| B14 |  | **Fixer red-check rule lets a batched commit carry the deliberate code break** | [`redcheck-commit-carries-break`](design-redcheck-commit-carries-break.md) | 2h<br>1h | burler, stencil |
-| B15 |  | **recover-batch still fails create-not-done after the parent recorded --drops-create** | [`recover-batch-drops-create-fails`](design-recover-batch-drops-create-fails.md) | 2h<br>1h | webster |
+| B14 |  | **Fixer red-check rule lets a batched commit carry the deliberate code break** | [`redcheck-commit-carries-break`](design-redcheck-commit-carries-break.md) | 2h<br>2h | burler, stencil |
+| B15 |  | **recover-batch still fails create-not-done after the parent recorded --drops-create** | [`recover-batch-drops-create-fails`](design-recover-batch-drops-create-fails.md) | 2h<br>2h | webster |
 | B16 |  | **record-batch refuses a NEEDS_PARENT report with an unquoted need and drops the question** | [`record-batch-unquoted-need`](design-record-batch-unquoted-need.md) | 2h<br>2h | webster |
 | B17 |  | **Autonomy rename left unattended in every worktree's beam.yaml** | [`autonomy-rename-worktrees`](design-autonomy-rename-worktrees.md) | 2h<br>2h | reconcile, config |
 | B18 |  | **Arbiter never spawned for two review escalations after a deploy** | [`arbiter-not-spawned-after-deploy`](design-arbiter-not-spawned-after-deploy.md) | 2h<br>2h | arbiter |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) | 2h<br>2h | darn, shuttle, loom |
 | B20 |  | **Drift-Recheck halts on a renamed test whose check the judge says still applies** | [`drift-recheck-renamed-test`](design-drift-recheck-renamed-test.md) | 2h<br>2h | drift |
-| B21 |  | **Farm integration tests fall back to local under load** | [`farm-tests-fallback-under-load`](design-farm-tests-fallback-under-load.md) | 1h<br>15m | gate |
-| B22 |  | **Plan review passes cards that misstate a file's contents or conflict with overview decisions and PATTERN files** | [`plan-review-card-vs-overview`](design-plan-review-card-vs-overview.md) | 2h<br>1h | loom, stencil, burler |
+| B21 |  | **Farm integration tests fall back to local under load** | [`farm-tests-fallback-under-load`](design-farm-tests-fallback-under-load.md) | 1h<br>25m | gate |
+| B22 |  | **Plan review passes cards that misstate a file's contents or conflict with overview decisions and PATTERN files** | [`plan-review-card-vs-overview`](design-plan-review-card-vs-overview.md) | 2h<br>2h | loom, stencil, burler |
 | B23 |  | **lym gate test: [Explicit] test cannot be selected under a tier filter** | [`gate-explicit-under-tier-filter`](design-gate-explicit-under-tier-filter.md) | 2h<br>2h | gate, dotnet |
 | B24 |  | **Memory guard over-limit kill line does not say which processes held the memory** | [`memory-guard-kill-no-holders`](design-memory-guard-kill-no-holders.md) | 2h<br>2h | gate |
 | B25 |  | **A decision record can assign a run a hub-wide config write that its task session is refused** | [`decision-assigns-hubwide-write`](design-decision-assigns-hubwide-write.md) | 2h<br>2h | config, loom |
 | B26 |  | **Plan fix loop re-defers a carried finding the fixer cannot close** | [`plan-fix-loop-redefers-finding`](design-plan-fix-loop-redefers-finding.md) | 2h<br>2h | burler, loom |
-| B27 |  | **gate: failure report cuts the findings list at seven lines** | [`gate-report-cuts-findings`](design-gate-report-cuts-findings.md) | 2h<br>1h | gate |
+| B27 |  | **gate: failure report cuts the findings list at seven lines** | [`gate-report-cuts-findings`](design-gate-report-cuts-findings.md) | 2h<br>2h | gate |
 | B28 |  | **cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | 2h<br>2h | gate |
 | B29 |  | **implementer: test baseline taken from new code instead of the old-code run the card asked for** | [`implementer-baseline-new-code`](design-implementer-baseline-new-code.md) | 2h<br>2h | webster |
 | B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) | 2h<br>2h | fabric |
-| B32 |  | **gatecli tests exceed the 4 GB gate memory cap** | [`gatecli-tier1-memory-cap`](design-gatecli-tier1-memory-cap.md) | 46m<br>33m | gate |
-| B33 |  | **fabriccore.TrailerCommitsOf is reached by no main package** | [`trailer-commits-of-dead`](design-trailer-commits-of-dead.md) | 15m<br>15m | fabric |
+| B32 |  | **gatecli tests exceed the 4 GB gate memory cap** | [`gatecli-tier1-memory-cap`](design-gatecli-tier1-memory-cap.md) | 56m<br>43m | gate |
+| B33 |  | **fabriccore.TrailerCommitsOf is reached by no main package** | [`trailer-commits-of-dead`](design-trailer-commits-of-dead.md) | 25m<br>25m | fabric |
 
 ### Enhancements (13)
 
@@ -241,15 +241,15 @@ Owner `neve`
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  | 2h<br>2h | stencil, loom |
 | E9 |  | **Review prompt: read a state's writer before a finding narrows when a hook acts on it** | [`review-prompt-read-state-writer`](design-review-prompt-read-state-writer.md) |  | 2h<br>2h | burler, stencil |
 | E10 |  | **webster: implementer report cannot express a changed signature** | [`webster-report-changed-signature`](design-webster-report-changed-signature.md) |  | 2h<br>2h | webster |
-| E11 |  | **Test-diff size goal unreachable under the plan's own keep list surfaces only in a code fix round** | [`test-size-goal-unreachable`](design-test-size-goal-unreachable.md) |  | 2h<br>1h | burler, stencil |
+| E11 |  | **Test-diff size goal unreachable under the plan's own keep list surfaces only in a code fix round** | [`test-size-goal-unreachable`](design-test-size-goal-unreachable.md) |  | 2h<br>2h | burler, stencil |
 | E12 |  | **A mid-round parent ruling turns a plan burler fix round into a plan rewrite** | [`ruling-turns-fix-into-rewrite`](design-ruling-turns-fix-into-rewrite.md) |  | 2h<br>2h | burler, loom |
-| E13 |  | **Dobby tick: one repository handle per listing, profiled** | [`dobby-tick-one-repo-handle`](design-dobby-tick-one-repo-handle.md) |  | 30m<br>30m | dobby, fabric |
+| E13 |  | **Dobby tick: one repository handle per listing, profiled** | [`dobby-tick-one-repo-handle`](design-dobby-tick-one-repo-handle.md) |  | 40m<br>40m | dobby, fabric |
 
 ### Features (4)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T24 | 3h<br>2h | claude |
-| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T24 | 3h<br>2h | claude, batten |
+| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T24 | 4h<br>2h | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 2d<br>17h | shed, weaver |
 | F5 |  | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) |  | 2h<br>2h | fabric, shuttle |

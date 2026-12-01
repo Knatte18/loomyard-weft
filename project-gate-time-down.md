@@ -1,9 +1,9 @@
 # P1 Cut gate, test and verify time
 
-Rendered 2026-12-01 11:14 UTC; every age below is as of then.
+Rendered 2026-12-01 11:24 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-time-down`](design-gate-time-down.md) · Age 17h · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 18h · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
@@ -25,8 +25,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Cut the fabric test code that fabric-core-pull-replay grew** | [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md) | darn · light | Code-Burler-Fix | neve | 23h<br>17h | fabric, testkit |
-| T21 | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) | darn | Darn-Write | neve | 16h<br>14h | batten |
+| T8 | **Cut the fabric test code that fabric-core-pull-replay grew** | [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md) | darn · light | Code-Burler-Fix | neve | 23h<br>18h | fabric, testkit |
+| T21 | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) | darn | Darn-Write | neve | 16h<br>15h | batten |
 
 ## Layer B (1)
 
