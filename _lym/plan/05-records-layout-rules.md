@@ -1,16 +1,16 @@
 # Card 5 — records-layout-rules
 
 **Create:**
-- `plan:internal/fabriccore#RecordsNamespaceOf` -> `func RecordsNamespaceOf(refspecs []string) (heads, tags string, found bool)`
-- `plan:internal/fabriccore#RecordsStoreClaim` -> `func RecordsStoreClaim(listing, pushKey string) string`
-- `plan:internal/fabriccore#RecordsLayoutMessage` -> `func RecordsLayoutMessage(dir, claim, remote string, originMissing bool) string`
-- `plan:internal/fabriccore#OriginLayout` -> `type OriginLayout struct`
-- `plan:internal/fabriccore#ParseOriginLayout` -> `func ParseOriginLayout(lsRemote, legacyRef string) OriginLayout`
-- `plan:internal/fabriccore#CodeRootProbe` -> `type CodeRootProbe struct`
-- `plan:internal/fabriccore#OneURLCloneRefusal` -> `func OneURLCloneRefusal(layout OriginLayout, opts fabriclayout.CloneOptions, probe *CodeRootProbe) (refusal string, needProbe bool)`
-- `plan:internal/fabriccore#WeftProbeFacts` -> `type WeftProbeFacts struct`
-- `plan:internal/fabriccore#WeftProbeVerdict` -> `func WeftProbeVerdict(facts WeftProbeFacts) (verdict WeftProbeFacts, next Field)`
-- `plan:internal/fabriccore_test#TestRecordsLayoutRules` -> `func TestRecordsLayoutRules(t *testing.T)`
+- `internal/fabriccore#RecordsNamespaceOf`
+- `internal/fabriccore#RecordsStoreClaim`
+- `internal/fabriccore#RecordsLayoutMessage`
+- `internal/fabriccore#OriginLayout`
+- `internal/fabriccore#ParseOriginLayout`
+- `internal/fabriccore#CodeRootProbe`
+- `internal/fabriccore#OneURLCloneRefusal`
+- `internal/fabriccore#WeftProbeFacts`
+- `internal/fabriccore#WeftProbeVerdict`
+- `internal/fabriccore_test#TestRecordsLayoutRules`
 
 **Edit:**
 - `internal/fabricengine#originNamespaceAt`

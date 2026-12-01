@@ -1,0 +1,19 @@
+status: OK
+head_sha: 857ea707d77c69de07d531acc761770303707e1d
+journal: |
+  To the parent: I am done with the checkout /home/knatte/Code/remeasure-d87a9ce24; it can be removed. Its git status is clean, and it holds gate run records under .lym.
+  A whole tier1 run fails cmd/lym TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain: internal/gateslot.WithTestCacheOff (pool.go:545), from c8da29a65 on the branch's base, is reached by no main package. Not fixed here; the plan-level verify will meet it (posted to the parent).
+  One whole run also failed internal/gatecli TestStartScriptInstallsAndStartsTheServer with a port already in use; it passed in the other two.
+  Card 11's result: fabric's two packages went 238.4 s to 155.4 s (35 percent, short of the half target); whole tier1 336.1 s to 252.4 s. Fabric's test lines grew by 2,101 over the five measured directories, which the parent's rule that test code must shrink may want raised.
+  The tier0 card gate does not compile tier1 test files: a changed test helper needs a `go vet -tags tier1` or a tier1 run. The tier1 tests touching card 5 were run by hand (148 passed, 1 skipped).
+  Card 5: OriginLayout carries LegacyBranch, AnchorFile and LymDir so the refusal can word names the core cannot import.
+reads:
+  - path: internal/fabriccore/recordslayout.go
+    holds: the records namespace, store claim, layout message, origin layout parse, one-URL clone refusal and weft probe rules
+  - path: internal/fabricengine/recordslayout.go
+    holds: originNamespaceAt, recordsStoreClaim, readOriginLayout and refuseOneURLClone
+  - path: internal/fabricengine/recordsprobe.go
+    lines: 55-170
+    holds: probeWeftBinding's loop and the reads of its fields
+  - path: docs/research/speed/fabric-core-remeasure-2026-12-01.md
+    holds: the before and after measurement of the restructure
