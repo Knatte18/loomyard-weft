@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-01 19:04 UTC; every age below is as of then.
+Rendered 2026-12-01 19:05 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -49,7 +49,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 | 2h<br>2h | testkit |
 | E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 1d<br>23h | gate, landing |
-| E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 2d<br>3h | weaver |
+| E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 2d<br>4h | weaver |
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  | 1d<br>1d | config, loom, weaver, webster |
 | E5 |  | **Pick an auto account per fresh session, paced over its five-hour window** | [`account-five-hour-pacing`](design-account-five-hour-pacing.md) | T24<br>T23 | 1h<br>1h | claude, dobby |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  | 10h<br>10h | reed, testkit |
@@ -57,7 +57,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  | 10h<br>10h | stencil, loom |
 | E9 |  | **Let a config reinterpretation move a whole-entry pin forward to a new default** | [`reinterpret-forward-to-default`](design-reinterpret-forward-to-default.md) |  | 1h<br>1h | docs, config, pattern |
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  | 2h<br>2h | report, gate |
-| E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) | T24 | 49m<br>49m | board, claude |
+| E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) | T24 | 51m<br>51m | board, claude |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  | 4h<br>4h | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 4h<br>4h | tools |
 | E21 |  | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) |  | 4h<br>4h | board |
