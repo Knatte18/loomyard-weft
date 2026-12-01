@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-01 19:32 UTC; every age below is as of then.
+Rendered 2026-12-01 19:33 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -35,7 +35,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1d<br>10h | testkit |
 | B2 |  | **The arbiter and the orch both settle one Code-Review stop** | [`arbiter-orch-in-scope-race`](design-arbiter-orch-in-scope-race.md) |  | 1h<br>1h | loom |
-| B3 |  | **Land deploys before the landed commit reaches origin**<br>• Land pusher exited with main unpushed, so the deploy refused and the run stalled at Land. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) |  | 16m<br>16m | landing, deploy |
+| B3 |  | **Land deploys before the landed commit reaches origin**<br>• Land pusher exited with main unpushed, so the deploy refused and the run stalled at Land. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) |  | 18m<br>18m | landing, deploy |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  | 1d<br>1d | loom |
 | B8 |  | **The farm connection silence bound may drop a loaded farm and send calls local** | [`farm-silence-drops-loaded-farm`](design-farm-silence-drops-loaded-farm.md) |  | 5h<br>5h | gate |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 1d<br>1d | shuttle, pattern |
@@ -59,7 +59,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E9 |  | **Let a config reinterpretation move a whole-entry pin forward to a new default** | [`reinterpret-forward-to-default`](design-reinterpret-forward-to-default.md) |  |  | 1h<br>1h | docs, config, pattern |
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  |  | 2h<br>2h | report, gate |
 | E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) |  |  | 1h<br>1h | board, claude |
-| E15 |  | **areaengine.Scope is reached by no main package**<br>• Upkeep test flags internal/areaengine.Scope as dead production code | [`areaengine-scope-unreached`](design-areaengine-scope-unreached.md) |  |  | 16m<br>16m | creel, cwd |
+| E15 |  | **areaengine.Scope is reached by no main package**<br>• Upkeep test flags internal/areaengine.Scope as dead production code | [`areaengine-scope-unreached`](design-areaengine-scope-unreached.md) |  |  | 17m<br>17m | creel, cwd |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 4h<br>4h | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  |  | 4h<br>4h | tools |
 | E21 |  | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) |  |  | 4h<br>4h | board |
