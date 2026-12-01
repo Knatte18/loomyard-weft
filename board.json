@@ -1949,6 +1949,25 @@
       "body": "## Seen (2026-12-01, upkeep checks)\n\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) fails on main:\n`internal/fabriccore.TrailerCommitsOf` (`internal/fabriccore/trailer.go`) is reached by no `main` package.\nOnly `internal/fabriccore/trailer_test.go` calls it.\n\n`7a38ba6ea` (`fabric-core-records-guards`) added it.\n`fabricengine.TrailerCommits` instead reads the carrying commits through git, as `73d4e0898` (`record-history-check-cpu`) made it, and filters them itself.\nThat the two landings together left the function without a caller is an inference from the two commits.\n\n## Idea\n\nRemove `TrailerCommitsOf` with the test rows that check only it, and `LoggedCommit` if nothing else uses it.\nOr give it its first caller, by having `fabricengine.TrailerCommits` use a core rule for its filter loop.\n",
       "created": "2026-12-01T10:58:51Z",
       "revised": "2026-12-01T10:58:51Z"
+    },
+    {
+      "id": 2044,
+      "handle": "B31",
+      "slug": "retired-accounts-silent-default",
+      "title": "Retired claude.accounts left every session on the default login",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "claude",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nAfter `claude-numbered-accounts` landed (`98729944f`), every new Claude session on Neve ran on the default login.\nThe machine layer still held the retired `claude.accounts` (with weights) and `claude.account_pins`, which now read as absent,\nand `claude.registered_accounts` was empty, so `lym claude account show` resolved account none in the prime and every task worktree.\nNothing but a WARN log line said so, and no run stopped.\n\nThe orch registered accounts 1 and 2 by hand with `lym config claude --layer machine --set registered_accounts.\u003cn\u003e.windows...`,\nunset the retired keys, and set the running task worktrees to account 2 with `lym claude account set 2`.\nBoth accounts then showed 0 % used, so the most-quota pick has no usage to go on until the status line records some.\n\n## Idea\n\nWhen the retired keys are present and `registered_accounts` is empty, migrate them: register each `~/.claude-account\u003cn\u003e` the old list named, keeping its windows.\nOr refuse a Claude launch with the way forward, rather than falling back to the default login with only a log line.\nSeed each account's usage on registration, so the first pick is not blind.\n",
+      "created": "2026-12-01T11:29:00Z",
+      "revised": "2026-12-01T11:29:00Z"
     }
   ],
   "prime_owner": "neve",
