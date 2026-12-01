@@ -132,6 +132,13 @@ Rationale: Round 3 is at the review's hard cap. Each finding's fix rests on code
 
 - The check session's verdict quality decides how often plan-ahead pays off, and no figure for it exists yet.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - ahead-marked-writer-untested (class design, severity MEDIUM, open in rounds 1)
+  - front-task-view-misses-plan-ahead-bound (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: dobby's start pass starts a jacquard task, and a tapestry task on a discussed entry, whose one dependency is a tapestry or jacquard task with status `running · Webster` and no plan-ahead mark. Tier0 table test.
