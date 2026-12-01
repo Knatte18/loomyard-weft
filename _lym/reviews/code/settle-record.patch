@@ -1,0 +1,1042 @@
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index fbdd84edd..cac7be736 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -177,6 +177,8 @@ func ConfigSpec() configengine.Spec {
+ // beam.window_placement takes "", off, same or next, and beam.plan_ahead takes true or false.
+ // beam.account takes default, auto or a positive account number.
+ // A write the per-task lookup would refuse is therefore refused when it is made.
++// A per-task value that only the hub's default file holds is not checked:
++// no task takes a value from that file, and the hub reconcile reports it with the file to move it to.
+ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	resolved, err := configengine.Load(dirs, ConfigSpec())
+ 	if err != nil {
+@@ -226,7 +228,11 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 		return Config{}, err
+ 	}
+ 	for _, key := range TaskSettingKeys() {
+-		local := stack.Origins[key].Layer == configengine.LayerLocal
++		origin := stack.Origins[key].Layer
++		if origin == configengine.LayerDefault {
++			continue
++		}
++		local := origin == configengine.LayerLocal
+ 		if _, err := checkTaskSetting(key, perTask[key], "the resolved beam.yaml", local); err != nil {
+ 			return Config{}, err
+ 		}
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index 69d47110b..3aa597370 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -44,6 +44,8 @@ func TestLoadConfig(t *testing.T) {
+ 
+ 	tests := []struct {
+ 		name string
++		// board is the document of the hub's default layer; empty writes the template.
++		board string
+ 		// worktree and local are the documents of the worktree and local layers, each written when set.
+ 		worktree, local string
+ 		want            Config
+@@ -55,6 +57,8 @@ func TestLoadConfig(t *testing.T) {
+ 		{name: "a local layer's pull_request of merge-in loads", local: "pull_request: merge-in\n", want: defaultsWith(func(*Config) {})},
+ 		{name: "a worktree layer's land_notice of on loads", worktree: "land_notice: \"on\"\n", want: defaultsWith(func(*Config) {})},
+ 		{name: "a local layer's land_notice of on loads", local: "land_notice: \"on\"\n", want: defaultsWith(func(*Config) {})},
++		{name: "a per-task value the default layer alone holds loads unchecked", board: "autonomy: unattended\nrun_watch: all\n", want: defaultsWith(func(*Config) {})},
++		{name: "a refused value the default layer holds is still refused once the worktree layer holds one", board: "autonomy: unattended\n", worktree: "autonomy: maybe\n", wantErr: []string{"autonomy", "maybe"}},
+ 		{name: "a retired pull_request of required is refused naming the key and the way forward", worktree: "pull_request: required\n", wantErr: []string{"pull_request", "required", "lym config beam --set pull_request="}},
+ 		{name: "a pull_request of review loads", worktree: "pull_request: review\n", want: defaultsWith(func(*Config) {})},
+ 		{name: "a pull_request of trail loads", local: "pull_request: trail\n", want: defaultsWith(func(*Config) {})},
+@@ -97,7 +101,11 @@ func TestLoadConfig(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			board, anchor := t.TempDir(), t.TempDir()
+-			writeBeamLayer(t, board, ConfigTemplate())
++			boardDocument := tt.board
++			if boardDocument == "" {
++				boardDocument = ConfigTemplate()
++			}
++			writeBeamLayer(t, board, boardDocument)
+ 			// An anchor with no _lym beside a told board dir has its worktree and local layers skipped,
+ 			// so a local-only case still writes an empty worktree layer to mark the anchor.
+ 			if tt.worktree != "" || tt.local != "" {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index c36d4049b..8cf77768c 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -273,12 +273,16 @@
+ //   - HubDefaultSettings, MoveHubDefaultsToPrime and DropHubDefaults carry a per-task value
+ //     the hub's default beam.yaml still holds into the prime's own beam.yaml, where the prime leaves the key unset,
+ //     and drop it from the default file.
++//     MarkPublished says which keys the prime's beam.yaml at its upstream branch sets, and only those are dropped,
++//     so a build that still reads the default file keeps the value until the prime's commit reaches its machine.
+ //     A value the key does not take, an envsource marker included, stays in the default file where the prime
+ //     leaves the key unset.
++//     LoadConfig checks no per-task value the default file holds, so a value left there never fails a load.
+ //   - LookupAutonomy answers an AutonomyLevel: false, true or full.
+ //     A binary before full called that level unattended; ReinterpretAutonomyFull, ReinterpretProfileAutonomyFull,
+ //     RenameRunSettingsValues and CarryAutonomyFull carry a hub's files, board entries and local layers
+ //     across the rename.
++//     RenameWorktreeValues rewrites a value of any per-task renaming in a worktree's own beam.yaml.
+ //     Every path that checks the key takes the three alike and refuses any other value, naming them.
+ //   - Each tick reads Deps.LandNotice for each listed run ahead of its Land row and remembers the reading.
+ //     A failed read keeps the last reading and is logged once per episode; a nil LandNotice reads every run as off.
+diff --git a/internal/dobbyengine/hubdefaults.go b/internal/dobbyengine/hubdefaults.go
+index 332fe5bf5..8c839d211 100644
+--- a/internal/dobbyengine/hubdefaults.go
++++ b/internal/dobbyengine/hubdefaults.go
+@@ -1,11 +1,13 @@
+ // hubdefaults.go reads the per-task beam settings the hub's default beam.yaml still holds.
+-// It moves them into the prime's own beam.yaml, whose value is the hub's, and drops them from the default file.
++// It moves them into the prime's own beam.yaml, whose value is the hub's.
++// It drops them from the default file once the prime's upstream branch holds them.
+ // A value its key does not take stays in the default file.
+ 
+ package dobbyengine
+ 
+ import (
+ 	"fmt"
++	"slices"
+ 	"strings"
+ 
+ 	"gopkg.in/yaml.v3"
+@@ -26,13 +28,23 @@ type HubDefaultSetting struct {
+ 	// Refused reports a value the prime leaves unset and the key does not take, an envsource marker included.
+ 	// It stays in the default file.
+ 	Refused bool
++	// Published reports that every machine of the hub can read the prime's value of the key:
++	// the prime's beam.yaml at the upstream tip of its records branch sets it.
++	// With no upstream, a key the prime's own file sets, or that the move writes there, is published.
++	// A setting leaves the default file only once published, so a build that still reads that file keeps its value.
++	Published bool
+ }
+ 
+ // MoveLine returns the line a reconcile notice carries for the setting, saying whether it moved, was dropped or stays.
+-func (s HubDefaultSetting) MoveLine() string {
++// primeFile is the prime's own beam.yaml, which a moved value went into and a value that stays is to be moved to.
++// It is meant for a setting that Reported reports.
++func (s HubDefaultSetting) MoveLine(primeFile string) string {
+ 	switch {
+ 	case s.Value == nil:
+ 		return fmt.Sprintf("%s held no value and is dropped from the hub's default file", keyName(s.Key))
++	case s.Moves() && !s.Published:
++		return fmt.Sprintf("%s: %v moved from the hub's default file into the prime's own beam.yaml %s, whose value is the hub's; the default file keeps it, for a build that still reads that file, until the prime's upstream branch holds the move, and a later walk then drops it",
++			keyName(s.Key), s.Value, primeFile)
+ 	case s.PrimeSets:
+ 		return fmt.Sprintf("%s: %v is dropped from the hub's default file, since the prime's own beam.yaml sets the key, from an earlier move or by the operator, and decides every task that inherits it",
+ 			keyName(s.Key), s.Value)
+@@ -43,20 +55,48 @@ func (s HubDefaultSetting) MoveLine() string {
+ 		}
+ 		// The unset comes first and takes every kept key at once.
+ 		// A config write is refused while it only changes which refused value the load fails on.
+-		return fmt.Sprintf("%s: %v %s, so it stays in the hub's default file and decides no task; way forward: from the hub's prime worktree run \"lym config beam --layer default --unset %s\", with an --unset in the same call for each other key kept this way, then \"lym config beam --set %s=<value>\"",
+-			keyName(s.Key), s.Value, reason, s.Key, s.Key)
++		return fmt.Sprintf("%s: %v %s, so it stays in the hub's default file, decides no task and fails no load; way forward: from the hub's prime worktree run \"lym config beam --layer default --unset %s\", with an --unset in the same call for each other key kept this way, then \"lym config beam --set %s=<value>\", which sets it in %s",
++			keyName(s.Key), s.Value, reason, s.Key, s.Key, primeFile)
+ 	}
+-	return fmt.Sprintf("%s: %v moved from the hub's default file into the prime's own beam.yaml, whose value is the hub's", keyName(s.Key), s.Value)
++	return fmt.Sprintf("%s: %v moved from the hub's default file into the prime's own beam.yaml %s, whose value is the hub's", keyName(s.Key), s.Value, primeFile)
+ }
+ 
+-// moves reports whether the setting's value goes into the prime's own beam.yaml.
+-func (s HubDefaultSetting) moves() bool {
++// Moves reports whether the setting's value goes into the prime's own beam.yaml.
++func (s HubDefaultSetting) Moves() bool {
+ 	return !s.PrimeSets && !s.Refused && s.Value != nil
+ }
+ 
+ // Leaves reports whether the setting leaves the hub's default file.
+ func (s HubDefaultSetting) Leaves() bool {
+-	return !s.Refused
++	return !s.Refused && (s.Value == nil || s.Published)
++}
++
++// Waits reports whether the setting stays in the hub's default file only until the prime's upstream branch holds it.
++func (s HubDefaultSetting) Waits() bool {
++	return !s.Refused && s.Value != nil && !s.Published
++}
++
++// Reported reports whether a reconcile notice carries the setting's line.
++// A setting the prime already sets that still waits gets none, since every walk until it leaves finds it again.
++func (s HubDefaultSetting) Reported() bool {
++	return s.Moves() || !s.Waits()
++}
++
++// MarkPublished returns settings with Published set on each.
++// upstream is the prime's beam.yaml at the upstream tip of its records branch, nil when that tip lacks the file.
++// hasUpstream is false when the branch has no upstream, so no other machine reads the prime through one.
++// A file that does not parse is refused, marked [configengine.ErrInvalid].
++func MarkPublished(settings []HubDefaultSetting, upstream []byte, hasUpstream bool) ([]HubDefaultSetting, error) {
++	var values map[string]any
++	if err := yaml.Unmarshal(upstream, &values); err != nil {
++		return nil, configengine.MarkInvalid(fmt.Errorf("the prime's beam.yaml at its upstream branch: %w", err))
++	}
++	marked := slices.Clone(settings)
++	for i := range marked {
++		_, upstreamSets := values[marked[i].Key]
++		marked[i].Published = upstreamSets || !hasUpstream && (marked[i].PrimeSets || marked[i].Moves())
++	}
++	return marked, nil
+ }
+ 
+ // HubDefaultSettings returns the per-task beam settings the hub's default beam.yaml at boardDir holds, in key order.
+@@ -97,7 +137,7 @@ func HubDefaultSettings(boardDir, primeAnchor string) ([]HubDefaultSetting, erro
+ func MoveHubDefaultsToPrime(boardDir, primeAnchor string, settings []HubDefaultSetting) (bool, error) {
+ 	var pairs []yamlengine.KV
+ 	for _, setting := range settings {
+-		if setting.moves() {
++		if setting.Moves() {
+ 			pairs = append(pairs, yamlengine.KV{Key: setting.Key, Value: fmt.Sprint(setting.Value)})
+ 		}
+ 	}
+diff --git a/internal/dobbyengine/hubdefaults_test.go b/internal/dobbyengine/hubdefaults_test.go
+index d5fcbc1c5..729242383 100644
+--- a/internal/dobbyengine/hubdefaults_test.go
++++ b/internal/dobbyengine/hubdefaults_test.go
+@@ -42,11 +42,17 @@ func TestMoveHubDefaultsToPrime(t *testing.T) {
+ 		// hub, prime and primeLocal are the hub's default file, the prime's worktree file and its local file.
+ 		// An empty primeLocal writes no local file.
+ 		hub, prime, primeLocal string
+-		wantSettings           []HubDefaultSetting
++		// upstream is the prime's beam.yaml at its upstream branch, read only when hasUpstream is set.
++		upstream    string
++		hasUpstream bool
++		// wantSettings are the settings read, before they are marked published.
++		wantSettings []HubDefaultSetting
+ 		// wantPrime and wantHub are the two files' values after the move and the drop.
+ 		wantPrime, wantHub map[string]any
+ 		// wantLines are texts the settings' move lines must hold.
+ 		wantLines []string
++		// wantNoLine is a text no move line may hold.
++		wantNoLine string
+ 	}{
+ 		{
+ 			name: "a key the prime leaves unset moves into its worktree file and leaves the hub file",
+@@ -120,6 +126,37 @@ func TestMoveHubDefaultsToPrime(t *testing.T) {
+ 			wantHub:      map[string]any{MaxRunsKey: 2},
+ 			wantLines:    []string{"beam.window_placement held no value"},
+ 		},
++		{
++			name:         "with an upstream, a moved key stays in the hub file until the upstream sets it",
++			hub:          "autonomy: true\nmax_runs: 5\n",
++			hasUpstream:  true,
++			wantSettings: []HubDefaultSetting{{Key: AutonomyKey, Value: true}},
++			wantPrime:    map[string]any{AutonomyKey: true},
++			wantHub:      map[string]any{AutonomyKey: true, MaxRunsKey: 5},
++			wantLines:    []string{"beam.autonomy: true moved", "until the prime's upstream branch holds the move"},
++		},
++		{
++			name:         "with an upstream, a key the prime sets stays in the hub file until the upstream sets it",
++			hub:          "pull_request: \"trail\"\n",
++			prime:        "pull_request: \"off\"\n",
++			upstream:     "max_runs: 2\n",
++			hasUpstream:  true,
++			wantSettings: []HubDefaultSetting{{Key: PullRequestKey, Value: PullRequestTrail, PrimeSets: true}},
++			wantPrime:    map[string]any{PullRequestKey: PullRequestOff},
++			wantHub:      map[string]any{PullRequestKey: PullRequestTrail},
++			wantNoLine:   "beam.pull_request",
++		},
++		{
++			name:         "a key the prime's upstream sets is dropped from the hub file",
++			hub:          "pull_request: \"trail\"\n",
++			prime:        "pull_request: \"off\"\n",
++			upstream:     "pull_request: \"off\"\n",
++			hasUpstream:  true,
++			wantSettings: []HubDefaultSetting{{Key: PullRequestKey, Value: PullRequestTrail, PrimeSets: true}},
++			wantPrime:    map[string]any{PullRequestKey: PullRequestOff},
++			wantHub:      map[string]any{},
++			wantLines:    []string{"beam.pull_request: trail is dropped"},
++		},
+ 		{
+ 			name:      "a hub file with no per-task key moves nothing",
+ 			hub:       "max_runs: 2\n",
+@@ -141,6 +178,10 @@ func TestMoveHubDefaultsToPrime(t *testing.T) {
+ 			if err != nil || !reflect.DeepEqual(settings, tt.wantSettings) {
+ 				t.Fatalf("HubDefaultSettings() = %+v, %v; want %+v", settings, err, tt.wantSettings)
+ 			}
++			settings, err = MarkPublished(settings, []byte(tt.upstream), tt.hasUpstream)
++			if err != nil {
++				t.Fatalf("MarkPublished() = %v; want nil", err)
++			}
+ 			if _, err := MoveHubDefaultsToPrime(board, prime, settings); err != nil {
+ 				t.Fatalf("MoveHubDefaultsToPrime() = %v; want nil", err)
+ 			}
+@@ -154,15 +195,26 @@ func TestMoveHubDefaultsToPrime(t *testing.T) {
+ 			if got := readBeamValues(t, board); !reflect.DeepEqual(got, tt.wantHub) {
+ 				t.Errorf("hub default beam.yaml = %v; want %v", got, tt.wantHub)
+ 			}
++			primeFile := configengine.ConfigFile(prime, "beam")
+ 			var lines []string
+ 			for _, setting := range settings {
+-				lines = append(lines, setting.MoveLine())
++				if !setting.Reported() {
++					continue
++				}
++				line := setting.MoveLine(primeFile)
++				if (setting.Refused || setting.Moves()) && !strings.Contains(line, primeFile) {
++					t.Errorf("move line %q; want it to name the prime's file %s", line, primeFile)
++				}
++				lines = append(lines, line)
+ 			}
+ 			for _, want := range tt.wantLines {
+ 				if !strings.Contains(strings.Join(lines, "\n"), want) {
+ 					t.Errorf("move lines = %q; want one holding %q", lines, want)
+ 				}
+ 			}
++			if tt.wantNoLine != "" && strings.Contains(strings.Join(lines, "\n"), tt.wantNoLine) {
++				t.Errorf("move lines = %q; want none holding %q", lines, tt.wantNoLine)
++			}
+ 		})
+ 	}
+ }
+@@ -172,11 +224,12 @@ func TestHubDefaultSettings_RefusesAFileThatDoesNotParse(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name       string
+-		hub, prime string
++		name                 string
++		hub, prime, upstream string
+ 	}{
+ 		{name: "the hub's default file", hub: "autonomy: [\n"},
+ 		{name: "the prime's worktree file", hub: "autonomy: true\n", prime: "autonomy: [\n"},
++		{name: "the prime's file at its upstream branch", hub: "autonomy: true\n", upstream: "autonomy: [\n"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -185,8 +238,12 @@ func TestHubDefaultSettings_RefusesAFileThatDoesNotParse(t *testing.T) {
+ 			writeBeamLayer(t, board, tt.hub)
+ 			writeBeamLayer(t, prime, tt.prime)
+ 
+-			if _, err := HubDefaultSettings(board, prime); !errors.Is(err, configengine.ErrInvalid) {
+-				t.Errorf("HubDefaultSettings() error = %v; want one matching configengine.ErrInvalid", err)
++			settings, err := HubDefaultSettings(board, prime)
++			if err == nil {
++				_, err = MarkPublished(settings, []byte(tt.upstream), true)
++			}
++			if !errors.Is(err, configengine.ErrInvalid) {
++				t.Errorf("HubDefaultSettings() then MarkPublished() error = %v; want one matching configengine.ErrInvalid", err)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/dobbyengine/reinterpret.go b/internal/dobbyengine/reinterpret.go
+index 844b3a0af..88b179e14 100644
+--- a/internal/dobbyengine/reinterpret.go
++++ b/internal/dobbyengine/reinterpret.go
+@@ -5,6 +5,7 @@
+ // The move also carries the beam settings the board's entries hold into the live worktrees that need them.
+ // The renaming of unattended also rewrites the local beam.yaml of a machine's worktrees.
+ // A renaming also renames the values the board's entries and the hub's run profiles hold in their run settings.
++// It renames them in each worktree's own beam.yaml as well, on every reconcile of that worktree.
+ 
+ package dobbyengine
+ 
+@@ -73,7 +74,8 @@ func renamedModes() map[string]map[string]string {
+ // A merge keeps what it meant.
+ // An on does too, except that its review now ends only on the operator's word whatever the beam.autonomy.
+ // The own beam.yaml files of each worktree it is told are read too.
+-// A renamed value in one is flagged with the way forward, since only the hub file is rewritten.
++// A renamed value in one is flagged, and the reconcile walk of that worktree rewrites it.
++// Only a value in a worktree's local file is flagged with the way forward.
+ // A read that fails is flagged and never fails the reinterpretation.
+ // A file with no renamed value is returned unchanged.
+ func ReinterpretPullRequestModes(existing []byte, worktrees []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
+@@ -101,7 +103,8 @@ func renamedAutonomyLevels() map[string]map[string]string {
+ // ReinterpretAutonomyFull carries a hub's beam config across the renaming of beam.autonomy's unattended to full.
+ // An unattended in the hub file becomes full, which keeps what it meant.
+ // The own beam.yaml files of each worktree it is told are read too.
+-// An unattended in one is flagged with the way forward, since only the hub file is rewritten.
++// An unattended in one is flagged, and the reconcile walk of that worktree rewrites it.
++// Only a value in a worktree's local file is flagged with the way forward.
+ // A read that fails is flagged and never fails the reinterpretation.
+ // A file with no renamed value is returned unchanged.
+ func ReinterpretAutonomyFull(existing []byte, worktrees []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
+@@ -117,8 +120,9 @@ func ReinterpretAutonomyFull(existing []byte, worktrees []configengine.HubWorktr
+ // It leaves the prime's local file as it is.
+ // The local layer is untracked, so each machine of a hub holds its own.
+ // It returns one line per file rewritten.
+-// Every unattended that still decides a worktree's value is flagged with the way forward.
+-// The prime's local value and a value in a worktree's own file are two such cases.
++// Every unattended that still decides a worktree's value is flagged.
++// The prime's local value is flagged with the way forward.
++// A value in a worktree's own file is flagged as rewritten by the reconcile walk of that worktree.
+ // A failed write and a failed read are flagged too.
+ func CarryAutonomyFull(worktrees []configengine.HubWorktree) (carried, flagged []string) {
+ 	for _, worktree := range worktrees {
+@@ -243,6 +247,60 @@ func encodeDocument(document *yaml.Node) ([]byte, error) {
+ 	return out.Bytes(), nil
+ }
+ 
++// renamedValues lists every renaming of a per-task value, each mapping a key to its renamed values,
++// and each of those to the value that now means the same.
++// No layer admits a renamed value, so every place that can hold one is renamed from this one list.
++func renamedValues() []map[string]map[string]string {
++	return []map[string]map[string]string{renamedModes(), renamedAutonomyLevels()}
++}
++
++// renamedReplacement reports whether value is a renamed value of key.
++// It returns the value that now means the same.
++func renamedReplacement(key, value string) (string, bool) {
++	for _, renames := range renamedValues() {
++		if replacement, renamed := renames[key][value]; renamed {
++			return replacement, true
++		}
++	}
++	return "", false
++}
++
++// RenameWorktreeValues rewrites each renamed per-task value that the worktree file of the worktree at anchor holds.
++// The new value is the one that now means the same, and every other key of the file is kept.
++// That file is tracked with the worktree's records.
++// A once-per-hub or once-per-machine marker would pass over a worktree,
++// so the hub reconcile runs this on every walk of every worktree and commits the file.
++// boardDir is the hub's Bolt checkout, whose default file the worktree file stacks over.
++// It returns one line per value rewritten, naming the file.
++// An absent file, or one with no renamed value, is left as it is.
++func RenameWorktreeValues(boardDir, anchor string) ([]string, error) {
++	values, err := layerValues(configengine.Dirs{Anchor: anchor}, configengine.LayerWorktree)
++	if err != nil {
++		return nil, err
++	}
++	path := configengine.ConfigFile(anchor, ConfigSpec().Name)
++	var pairs []yamlengine.KV
++	var lines []string
++	for _, renames := range renamedValues() {
++		for _, key := range slices.Sorted(maps.Keys(renames)) {
++			text, isText := values[key].(string)
++			replacement, renamed := renames[key][text]
++			if !isText || !renamed {
++				continue
++			}
++			pairs = append(pairs, yamlengine.KV{Key: key, Value: replacement})
++			lines = append(lines, path+" "+rewriteLine(key, text, replacement))
++		}
++	}
++	if len(pairs) == 0 {
++		return nil, nil
++	}
++	if _, err := configengine.Set(configengine.Dirs{Anchor: anchor, Board: boardDir}, ConfigSpec(), configengine.LayerWorktree, pairs); err != nil {
++		return nil, fmt.Errorf("rename the retired beam values in %s: %w", path, err)
++	}
++	return lines, nil
++}
++
+ // RenameRunSettingsValues replaces a renamed beam.pull_request or beam.autonomy value in run settings.
+ // It looks in the beam settings of a board entry's run_settings.
+ // The replacement is the value that now means the same, and no layer admits the renamed one.
+@@ -253,7 +311,7 @@ func RenameRunSettingsValues(settings map[string]any) (map[string]any, []string)
+ 		return settings, nil
+ 	}
+ 	var lines []string
+-	for _, renames := range []map[string]map[string]string{renamedModes(), renamedAutonomyLevels()} {
++	for _, renames := range renamedValues() {
+ 		for key, replacements := range renames {
+ 			value, _ := beam[key].(string)
+ 			replacement, renamed := replacements[value]
+@@ -368,7 +426,13 @@ func flagRetiredValues(worktrees []configengine.HubWorktree, replacements map[st
+ 
+ // retiredFlag returns the line that flags a retired value at path, with the way forward in the worktree called label.
+ // local says path is the worktree's local file, which the way forward then writes.
++// A renamed value in a worktree's own file is rewritten by the reconcile walk of that worktree,
++// so its line names no way forward.
+ func retiredFlag(label, path string, local bool, key, retired, replacement string) string {
++	if _, renamed := renamedReplacement(key, retired); renamed && !local {
++		return fmt.Sprintf("%s sets %s: %s, which is retired; the reconcile walk of %s rewrites it to %s and commits the file",
++			path, keyName(key), retired, label, replacement)
++	}
+ 	opening := fmt.Sprintf("%s sets %s: %s, which is retired, so beam.yaml stops loading there; way forward: run `%s --set %s=%s` in %s",
+ 		path, keyName(key), retired, beamSetCommand(local), key, replacement, label)
+ 	if key == PullRequestKey && retired == retiredPullRequestRequired {
+diff --git a/internal/dobbyengine/reinterpret_test.go b/internal/dobbyengine/reinterpret_test.go
+index 42c438527..d5cf9efde 100644
+--- a/internal/dobbyengine/reinterpret_test.go
++++ b/internal/dobbyengine/reinterpret_test.go
+@@ -2,13 +2,14 @@
+ // It pins the rewrite of beam.pull_request's renamed on and merge, and of beam.autonomy's renamed unattended, too.
+ // It also pins the flags raised for a retired value in the worktrees' own files it is told.
+ // It pins the carry of the board entries' beam settings into the worktrees that need them.
+-// It pins the rename of unattended in the worktrees' local files.
++// It pins the rename of unattended in the worktrees' local files, and of every renamed value in their own files.
+ 
+ package dobbyengine
+ 
+ import (
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -284,23 +285,23 @@ func TestReinterpretPullRequestModes(t *testing.T) {
+ 			wantValues: map[string]any{},
+ 		},
+ 		{
+-			name:         "a merge in a worktree's own file is flagged with its file and the way forward",
++			name:         "a merge in a worktree's own file is flagged as rewritten by that worktree's walk",
+ 			existing:     "max_runs: 3\n",
+ 			worktreeFile: "pull_request: merge\n",
+ 			wantValues:   map[string]any{"max_runs": 3},
+ 			wantFlagged: []string{
+-				"{worktree} sets beam.pull_request: merge, which is retired, so beam.yaml stops loading there; " +
+-					"way forward: run `lym config beam --set pull_request=trail` in the worktree beam-a, which keeps what it meant",
++				"{worktree} sets beam.pull_request: merge, which is retired; " +
++					"the reconcile walk of the worktree beam-a rewrites it to trail and commits the file",
+ 			},
+ 		},
+ 		{
+-			name:         "an on in a worktree's own file is flagged with the review way forward",
++			name:         "an on in a worktree's own file is flagged as rewritten to review by that worktree's walk",
+ 			existing:     "max_runs: 3\n",
+ 			worktreeFile: "pull_request: \"on\"\n",
+ 			wantValues:   map[string]any{"max_runs": 3},
+ 			wantFlagged: []string{
+-				"{worktree} sets beam.pull_request: on, which is retired, so beam.yaml stops loading there; " +
+-					"way forward: run `lym config beam --set pull_request=review` in the worktree beam-a, " + onMeaning,
++				"{worktree} sets beam.pull_request: on, which is retired; " +
++					"the reconcile walk of the worktree beam-a rewrites it to review and commits the file",
+ 			},
+ 		},
+ 		{
+@@ -327,8 +328,8 @@ func TestReinterpretPullRequestModes(t *testing.T) {
+ 			wantValues:   map[string]any{"pull_request": "review"},
+ 			wantRewrote:  []string{"beam.pull_request: on is retired; it now reads review, " + onMeaning},
+ 			wantFlagged: []string{
+-				"{worktree} sets beam.pull_request: merge, which is retired, so beam.yaml stops loading there; " +
+-					"way forward: run `lym config beam --set pull_request=trail` in the worktree beam-a, which keeps what it meant",
++				"{worktree} sets beam.pull_request: merge, which is retired; " +
++					"the reconcile walk of the worktree beam-a rewrites it to trail and commits the file",
+ 			},
+ 		},
+ 	}
+@@ -419,13 +420,13 @@ func TestReinterpretAutonomyFull(t *testing.T) {
+ 			wantValues: map[string]any{"autonomy": true, "pull_request": "on"},
+ 		},
+ 		{
+-			name:         "an unattended in a worktree's own file is flagged with its file and the way forward",
++			name:         "an unattended in a worktree's own file is flagged as rewritten by that worktree's walk",
+ 			existing:     "max_runs: 3\n",
+ 			worktreeFile: "autonomy: unattended\n",
+ 			wantValues:   map[string]any{"max_runs": 3},
+ 			wantFlagged: []string{
+-				"{worktree} sets beam.autonomy: unattended, which is retired, so beam.yaml stops loading there; " +
+-					"way forward: run `lym config beam --set autonomy=full` in the worktree beam-a, which keeps what it meant",
++				"{worktree} sets beam.autonomy: unattended, which is retired; " +
++					"the reconcile walk of the worktree beam-a rewrites it to full and commits the file",
+ 			},
+ 		},
+ 		{
+@@ -723,8 +724,8 @@ func TestCarryAutonomyFull(t *testing.T) {
+ 	wantFlagged := []string{
+ 		configengine.LocalFile(prime, "beam") + " sets beam.autonomy: unattended, which is retired, so beam.yaml stops loading there; " +
+ 			"way forward: run `lym config beam --layer local --set autonomy=full` in the prime, which keeps what it meant",
+-		configengine.ConfigFile(fileHolder, "beam") + " sets beam.autonomy: unattended, which is retired, so beam.yaml stops loading there; " +
+-			"way forward: run `lym config beam --set autonomy=full` in the worktree file-holder, which keeps what it meant",
++		configengine.ConfigFile(fileHolder, "beam") + " sets beam.autonomy: unattended, which is retired; " +
++			"the reconcile walk of the worktree file-holder rewrites it to full and commits the file",
+ 	}
+ 	if !slices.Equal(flagged, wantFlagged) {
+ 		t.Errorf("CarryAutonomyFull() flagged = %q; want %q", flagged, wantFlagged)
+@@ -740,6 +741,81 @@ func TestCarryAutonomyFull(t *testing.T) {
+ 	}
+ }
+ 
++func TestRenameWorktreeValues(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// worktree is the worktree file's document; empty writes no file.
++		worktree string
++		// want is the worktree file's values after the rename.
++		want map[string]any
++		// wantRenamed are the key, old value, new value and opening of the meaning clause of each line, in order.
++		wantRenamed [][4]string
++	}{
++		{
++			name:     "each renamed value is rewritten and every other key kept",
++			worktree: "autonomy: unattended\npull_request: \"on\"\nmax_runs: 3\n",
++			want:     map[string]any{AutonomyKey: "full", PullRequestKey: PullRequestReview, MaxRunsKey: 3},
++			wantRenamed: [][4]string{
++				{PullRequestKey, "on", PullRequestReview, "which keeps what on meant"},
++				{AutonomyKey, "unattended", "full", "which keeps what it meant"},
++			},
++		},
++		{
++			name:        "a renamed merge becomes trail",
++			worktree:    "pull_request: merge\n",
++			want:        map[string]any{PullRequestKey: PullRequestTrail},
++			wantRenamed: [][4]string{{PullRequestKey, "merge", PullRequestTrail, "which keeps what it meant"}},
++		},
++		{
++			name:     "a file with no renamed value is left as it is",
++			worktree: "autonomy: full\npull_request: maybe\n",
++			want:     map[string]any{AutonomyKey: "full", PullRequestKey: "maybe"},
++		},
++		{
++			name: "an absent file stays absent",
++			want: map[string]any{},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			board, anchor := t.TempDir(), t.TempDir()
++			writeBeamLayer(t, board, "max_runs: 5\n")
++			if tt.worktree != "" {
++				writeBeamLayer(t, anchor, tt.worktree)
++			}
++
++			lines, err := RenameWorktreeValues(board, anchor)
++			if err != nil {
++				t.Fatalf("RenameWorktreeValues() error = %v; want nil", err)
++			}
++
++			path := configengine.ConfigFile(anchor, "beam")
++			var want []string
++			for _, renamed := range tt.wantRenamed {
++				want = append(want, path+" beam."+renamed[0]+": "+renamed[1]+" is retired; it now reads "+renamed[2]+", "+renamed[3])
++			}
++			if len(lines) != len(want) {
++				t.Fatalf("RenameWorktreeValues() = %q; want %d lines opening %q", lines, len(want), want)
++			}
++			for i := range want {
++				if !strings.HasPrefix(lines[i], want[i]) {
++					t.Errorf("RenameWorktreeValues() line %d = %q; want it to open %q", i, lines[i], want[i])
++				}
++			}
++			if got := readBeamValues(t, anchor); !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("worktree beam.yaml = %v; want %v", got, tt.want)
++			}
++			if got := readBeamValues(t, board); !reflect.DeepEqual(got, map[string]any{MaxRunsKey: 5}) {
++				t.Errorf("hub default beam.yaml = %v; want it unchanged", got)
++			}
++		})
++	}
++}
++
+ // containsLineWith reports whether one line holds every one of wants.
+ func containsLineWith(lines []string, wants ...string) bool {
+ 	for _, line := range lines {
+diff --git a/internal/fabricengine/committedfile.go b/internal/fabricengine/committedfile.go
+index ef8801770..250ae71a8 100644
+--- a/internal/fabricengine/committedfile.go
++++ b/internal/fabricengine/committedfile.go
+@@ -1,6 +1,7 @@
+ // committedfile.go reads one anchored file as committed, at HEAD or at every first-parent commit that changed it.
+ // A caller never names the side of the pair that holds the file.
+ // Uncommitted edits to the working-tree copy never show.
++// It also reads a records file at the upstream tip of the records checkout's branch.
+ 
+ package fabricengine
+ 
+@@ -45,6 +46,26 @@ func CommittedAnchoredFile(l *lymcwd.Location, relPath string) (data []byte, fou
+ 	return data, true, nil
+ }
+ 
++// RecordsFileAtUpstream returns file's contents at the upstream tip of the records checkout's branch.
++// The tip is the one this checkout last fetched or pushed; nothing is fetched.
++// file is relative to the checkout root, as Commit takes it.
++// hasUpstream is false when the branch has no upstream or HEAD is detached, and data is nil when the tip lacks file.
++// It is read-only, so the Fabric Git Invariant exempts it from the commit seam.
++func (f *Fabric) RecordsFileAtUpstream(file string) (data []byte, hasUpstream bool, err error) {
++	sha, hasUpstream, err := upstreamSHAAt(f.weftPath)
++	if err != nil || !hasUpstream {
++		return nil, false, err
++	}
++	data, err = f.records.FileAtRevision(sha, filepath.ToSlash(file))
++	if errors.Is(err, gitrepo.ErrPathNotAtRevision) {
++		return nil, true, nil
++	}
++	if err != nil {
++		return nil, true, fmt.Errorf("fabricengine: read %s at the records upstream %s: %w", file, sha, err)
++	}
++	return data, true, nil
++}
++
+ // AnchoredFileFirstParentHistory returns relPath's contents at each records-branch first-parent commit that changed it.
+ // The versions come newest first, in first-parent order and never in committer time.
+ // Commits made within the same second therefore keep their order.
+diff --git a/internal/hubreconcile/beamdefaults.go b/internal/hubreconcile/beamdefaults.go
+index 8f5fb1134..a74d169fa 100644
+--- a/internal/hubreconcile/beamdefaults.go
++++ b/internal/hubreconcile/beamdefaults.go
+@@ -16,27 +16,31 @@ import (
+ )
+ 
+ // moveBeamDefaultsToPrime moves each per-task beam setting the board's beam.yaml holds into the prime's own beam.yaml.
+-// It then drops each from the board's file.
+-// A setting the prime's file already sets is only dropped.
++// It moves one only where the prime leaves the key unset.
++// A setting leaves the board's file only once the prime's upstream branch holds a beam.yaml that sets its key,
++// so a machine whose build still reads the board's file keeps the value until the prime's commit reaches it.
++// With no upstream on the prime's records branch, a setting leaves once the prime's own file sets it.
+ // A value its key does not take stays in the board's file, and its line says so.
+ // The prime tops every task's chain, so its value is the hub's, and the board's file decides no task.
+ // The prime's file is committed in the prime before the board's file is rewritten.
+-// A failure therefore leaves a value in both files, never in neither, and the next walk only drops it from the board.
++// A failure therefore leaves a value in both files, never in neither.
+ // A prime mid-merge leaves both files as they are, and the walk's prime step then leaves the build stamp stale.
+ // A prime beam.yaml with uncommitted changes, staged or untracked included, leaves both files as they are too,
+ // so the commit never takes in an edit of the operator's; deferred reports it.
+-// changed reports whether the board's beam.yaml was rewritten, and lines names each setting moved, dropped or kept.
++// deferred also reports a setting kept until the prime's upstream holds it, so a later walk drops it.
++// changed reports whether the board's beam.yaml was rewritten.
++// lines names each setting moved, dropped or kept, except one the prime already sets that still waits for its upstream:
++// every walk until then finds it again.
++// While any setting waits, a refused setting's line is left out too and goes out on the walk where nothing waits.
+ func moveBeamDefaultsToPrime(boardDir string, prime fabriclayout.CodeWorktree, label string) (changed, deferred bool, lines []string, err error) {
+ 	settings, err := dobbyengine.HubDefaultSettings(boardDir, prime.Anchor)
+ 	if err != nil || len(settings) == 0 {
+ 		return false, false, nil, err
+ 	}
+ 	module := dobbyengine.ConfigSpec().Name
+-	for _, setting := range settings {
+-		lines = append(lines, module+".yaml "+setting.MoveLine())
+-	}
+-	if !slices.ContainsFunc(settings, dobbyengine.HubDefaultSetting.Leaves) {
+-		return false, false, lines, nil
++	primeFile := configengine.ConfigFile(prime.Anchor, module)
++	if !slices.ContainsFunc(settings, func(setting dobbyengine.HubDefaultSetting) bool { return !setting.Refused }) {
++		return false, false, moveLines(settings, module, primeFile), nil
+ 	}
+ 
+ 	f, err := fabricengine.OpenCodeWorktree(prime.Path)
+@@ -52,7 +56,6 @@ func moveBeamDefaultsToPrime(boardDir string, prime fabriclayout.CodeWorktree, l
+ 		return false, false, nil, nil
+ 	}
+ 
+-	primeFile := configengine.ConfigFile(prime.Anchor, module)
+ 	anchorRel, err := filepath.Rel(prime.Path, prime.Anchor)
+ 	if err != nil {
+ 		return false, false, nil, fmt.Errorf("locate %s in the prime: %w", primeFile, err)
+@@ -67,6 +70,13 @@ func moveBeamDefaultsToPrime(boardDir string, prime fabriclayout.CodeWorktree, l
+ 			"way_forward", "commit or discard the changes; the next verb that loads a reconciled config retries the move")
+ 		return false, true, nil, nil
+ 	}
++	upstream, hasUpstream, err := f.RecordsFileAtUpstream(primeRel)
++	if err != nil {
++		return false, false, nil, fmt.Errorf("read %s at the prime's upstream: %w", primeFile, err)
++	}
++	if settings, err = dobbyengine.MarkPublished(settings, upstream, hasUpstream); err != nil {
++		return false, false, nil, err
++	}
+ 
+ 	prior := map[string][]byte{}
+ 	if err := snapshotFile(prior, primeFile); err != nil {
+@@ -97,8 +107,38 @@ func moveBeamDefaultsToPrime(boardDir string, prime fabriclayout.CodeWorktree, l
+ 		}
+ 	}
+ 
+-	if err := dobbyengine.DropHubDefaults(boardDir, settings); err != nil {
+-		return false, false, nil, fmt.Errorf("drop the per-task settings from %s: %w", configengine.ConfigFile(boardDir, module), err)
++	if slices.ContainsFunc(settings, dobbyengine.HubDefaultSetting.Leaves) {
++		if err := dobbyengine.DropHubDefaults(boardDir, settings); err != nil {
++			return false, false, nil, fmt.Errorf("drop the per-task settings from %s: %w", configengine.ConfigFile(boardDir, module), err)
++		}
++		changed = true
++	}
++	var waiting []string
++	for _, setting := range settings {
++		if setting.Waits() {
++			waiting = append(waiting, setting.Key)
++		}
++	}
++	if len(waiting) > 0 {
++		logger.Info("hubreconcile: per-task beam settings stay in the board's beam.yaml until the prime's upstream branch holds the prime's beam.yaml that sets them", "keys", waiting, "file", primeFile,
++			"way_forward", "the prime's push brings its commit to the upstream branch; the next verb that loads a reconciled config then drops them")
++	}
++	if len(waiting) > 0 {
++		// The stamp stays stale while a key waits, so every walk finds a refused value again;
++		// its line goes out on the walk that finishes.
++		settings = slices.DeleteFunc(slices.Clone(settings), func(setting dobbyengine.HubDefaultSetting) bool { return setting.Refused })
++	}
++	return changed, len(waiting) > 0, moveLines(settings, module, primeFile), nil
++}
++
++// moveLines returns the line of each setting a reconcile notice reports, opening with module's file name.
++// primeFile is the prime's own beam.yaml.
++func moveLines(settings []dobbyengine.HubDefaultSetting, module, primeFile string) []string {
++	var lines []string
++	for _, setting := range settings {
++		if setting.Reported() {
++			lines = append(lines, module+".yaml "+setting.MoveLine(primeFile))
++		}
+ 	}
+-	return true, false, lines, nil
++	return lines
+ }
+diff --git a/internal/hubreconcile/doc.go b/internal/hubreconcile/doc.go
+index ca713881a..4dc36ec73 100644
+--- a/internal/hubreconcile/doc.go
++++ b/internal/hubreconcile/doc.go
+@@ -34,7 +34,8 @@
+ // An incomplete pair, a worktree whose directory is gone and a mid-merge worktree are skipped.
+ // A mid-merge skip leaves the stamp absent, so the next verb that loads a reconciled config retries.
+ // So do a skipped hub-wide write and a failed carry of the board entries' run_settings.
+-// So does a move of the hub's beam settings held back by uncommitted changes to the prime's beam.yaml.
++// So does a move of the hub's beam settings held back by uncommitted changes to the prime's beam.yaml,
++// and a moved setting the board's beam.yaml keeps until the prime's upstream branch holds it.
+ // The hub-wide write is skipped, leaving the stamp absent, when the board cannot be brought up to date.
+ // A board with no upstream is never skipped.
+ // A hub-wide commit that landed locally writes the stamp whether or not its push has landed.
+@@ -47,6 +48,8 @@
+ // After a committed hub-wide write, carryMovedRunSettings moves the old keys of the board entries' run_settings.
+ // It renames a renamed beam.pull_request or beam.autonomy value there too, on every walk, since no layer admits one.
+ // A failed carry leaves board.json as it was and the stamp stale.
++// Each walked worktree's own beam.yaml has such a value renamed too, on every walk, committed with its reconcile;
++// the mail and the pair call treat those lines as moves.
+ //
+ // # Reinterpretations
+ //
+@@ -69,7 +72,11 @@
+ // A per-task beam setting takes no value from the board's beam.yaml: the prime's own beam.yaml holds the hub's value.
+ // Inside the hub-wide write, the walk moves each such setting the board's file still holds into the prime's own file.
+ // It moves a setting only where the prime leaves the key unset, and commits that file in the prime first.
+-// It then drops each from the board's file, which the hub-wide commit carries.
++// It drops a setting from the board's file, which the hub-wide commit carries.
++// It does so only once the prime's beam.yaml at the upstream tip of its records branch sets the key.
++// Until then a build that still reads the board's file keeps the value, and the walk leaves the stamp stale.
++// A prime with no upstream lets the setting leave once its own file sets the key.
++// Only the walk that moves a setting reports it, so a setting that waits is not mailed again on each walk.
+ // Where the prime leaves a key unset, a value the key does not take stays in the board's file.
+ // An envsource marker is such a value.
+ // The step runs on every walk, and finds nothing once the board's file holds no such setting.
+diff --git a/internal/hubreconcile/ensure_integration_test.go b/internal/hubreconcile/ensure_integration_test.go
+index 381f4ddd4..b0535d810 100644
+--- a/internal/hubreconcile/ensure_integration_test.go
++++ b/internal/hubreconcile/ensure_integration_test.go
+@@ -840,6 +840,46 @@ func TestEnsure_RenamesUnattendedInThisMachinesLocalFilesOfAMarkedHub(t *testing
+ 	}
+ }
+ 
++// TestEnsure_RenamesRetiredBeamValuesInEveryWorktreesOwnFile walks a marked hub.
++// Its prime and pair still set renamed values in their own tracked beam.yaml.
++// Each file is rewritten and committed, and the orch is told of each.
++func TestEnsure_RenamesRetiredBeamValuesInEveryWorktreesOwnFile(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := newStaleHub(t)
++	if _, err := os.Stat(configengine.ReinterpretedMarker(h.BoardDir(), dobbyengine.AutonomyFullReinterpretationID)); err != nil {
++		t.Fatalf("the fixture hub lacks the board marker: %v", err)
++	}
++	beamRel := configengine.ConfigFileRel("beam")
++	gitkit.CommitFile(t, h.PrimeRecords(), beamRel, "pull_request: merge\n", "fixture: the prime's beam.yaml sets a renamed value")
++	gitkit.CommitFile(t, h.PairRecordsSibling("pair-a"), beamRel, "autonomy: unattended\nmax_runs: 3\n", "fixture: the pair's beam.yaml sets a renamed value")
++
++	if err := hubreconcile.Ensure(geometryOf(h), hubreconcile.Options{}); err != nil {
++		t.Fatalf("Ensure: %v", err)
++	}
++
++	mailed := strings.Join(orchMail.lines(h.BoardDir()), "\n")
++	for _, tt := range []struct {
++		records, code string
++		want          map[string]any
++		wantLine      string
++	}{
++		{h.PrimeRecords(), h.PrimeWorktree(), map[string]any{"pull_request": "trail"}, "beam.pull_request: merge is retired; it now reads trail"},
++		{h.PairRecordsSibling("pair-a"), h.PairCodeWorktree("pair-a"), map[string]any{"autonomy": "full", "max_runs": 3}, "beam.autonomy: unattended is retired; it now reads full"},
++	} {
++		var got map[string]any
++		data := readOrEmpty(t, filepath.Join(tt.records, beamRel))
++		if err := yaml.Unmarshal([]byte(data), &got); err != nil || !maps.Equal(got, tt.want) {
++			t.Errorf("%s beam.yaml = %q, %v; want %v", tt.records, data, err, tt.want)
++		}
++		assertClean(t, tt.records)
++		if want := configengine.ConfigFile(tt.code, "beam") + " " + tt.wantLine; !strings.Contains(mailed, want) {
++			t.Errorf("orch mail = %q; want a reconcile notice naming %q", mailed, want)
++		}
++	}
++}
++
+ // TestEnsure_MovesTheBoardsPerTaskBeamSettingsIntoThePrime walks a board whose beam.yaml holds per-task beam settings.
+ // One the prime's own beam.yaml leaves unset moves into that file, committed in the prime;
+ // one the prime sets is only dropped, and the board's file keeps its beam.max_runs.
+@@ -921,6 +961,61 @@ func commitBoardBeamSettings(t *testing.T, h *hubforge.Hub) string {
+ 	return beamRel
+ }
+ 
++// TestEnsure_KeepsAMovedBeamSettingInTheBoardUntilThePrimesUpstreamHoldsIt walks a hub.
++// The prime's records branch tracks an upstream.
++// The first walk moves the setting into the prime and keeps it in the board's file, leaving the stamp stale;
++// once the prime's branch is pushed, the next walk drops it from the board.
++func TestEnsure_KeepsAMovedBeamSettingInTheBoardUntilThePrimesUpstreamHoldsIt(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := newPrimeOnlyHub(t)
++	geom := geometryOf(h)
++	beamRel := commitBoardBeamSettings(t, h)
++	records := h.PrimeRecords()
++	branch := gitkit.CurrentBranch(t, records)
++	// The board's checkout shares its repository with the prime's records, so removing the board's origin removed theirs.
++	// The prime's upstream is therefore a second remote of the same bare repository.
++	const primeUpstream = "prime-upstream"
++	gitkit.Git(t, records, "remote", "add", primeUpstream, h.RecordsBare)
++	gitkit.Git(t, records, "push", "--set-upstream", primeUpstream, branch)
++	boardFile, primeFile := filepath.Join(h.BoardDir(), beamRel), filepath.Join(records, beamRel)
++
++	if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
++		t.Fatalf("Ensure: %v", err)
++	}
++
++	if got := readOrEmpty(t, boardFile); got != boardBeamSettings {
++		t.Errorf("board beam.yaml = %q; want %q, kept until the prime's upstream holds the move", got, boardBeamSettings)
++	}
++	if got := readOrEmpty(t, primeFile); !strings.Contains(got, "autonomy: true") {
++		t.Errorf("prime beam.yaml = %q; want the moved autonomy", got)
++	}
++	if _, found := stampKey(t, geom); found {
++		t.Errorf("stamp written although the board keeps a setting for the prime's upstream")
++	}
++	mailed := strings.Join(orchMail.lines(h.BoardDir()), "\n")
++	if want := "beam.yaml beam.autonomy: true moved"; !strings.Contains(mailed, want) || !strings.Contains(mailed, "until the prime's upstream branch holds the move") {
++		t.Errorf("orch mail = %q; want a reconcile notice naming %q and the wait for the prime's upstream", mailed, want)
++	}
++	commitsAfterMove := commitCount(t, records)
++
++	gitkit.Git(t, records, "push", primeUpstream, branch)
++	if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
++		t.Fatalf("second Ensure: %v", err)
++	}
++
++	if got := readOrEmpty(t, boardFile); strings.Contains(got, "autonomy") || !strings.Contains(got, "max_runs: 5") {
++		t.Errorf("board beam.yaml = %q after the push; want autonomy dropped and max_runs kept", got)
++	}
++	if got := commitCount(t, records); got != commitsAfterMove {
++		t.Errorf("prime records commits %d -> %d after the push; want no second move commit", commitsAfterMove, got)
++	}
++	if key, found := stampKey(t, geom); !found || key != runningKey() {
++		t.Errorf("stamp = (%q, %v); want the running key", key, found)
++	}
++}
++
+ // readOrEmpty returns the file's content, "" when it is absent.
+ func readOrEmpty(t *testing.T, path string) string {
+ 	t.Helper()
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index 635a94cb1..8c2f642dc 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -84,7 +84,7 @@ func ensure(geom Geometry, opts Options, hooks walkHooks) error {
+ 		return err
+ 	}
+ 	if skipped {
+-		logger.Info("hubreconcile: the hub-wide config was not committed and pushed, the hub's beam settings were not moved, the board's run_settings were not carried or a worktree is mid-merge, so the build stamp stays stale and the next verb that loads a reconciled config retries")
++		logger.Info("hubreconcile: the hub-wide config was not committed and pushed, the hub's beam settings were not moved or wait for the prime's upstream, the board's run_settings were not carried or a worktree is mid-merge, so the build stamp stays stale and the next verb that loads a reconciled config retries")
+ 		return nil
+ 	}
+ 	return writeStamp(geom.StampPath(), running)
+@@ -122,8 +122,10 @@ func readCurrentStamp(path, key string) (s stamp, current bool) {
+ // The hub-wide write is skipped when the board cannot be brought up to date, and a worktree when it is mid-merge.
+ // A failed carry counts as skipped too.
+ // So does a move of the hub's beam settings held back by uncommitted changes to the prime's beam.yaml.
+-// The lines of the old keys it moved are mailed once it ends, a failed walk included.
+-// The next walk finds no old key to report, so no later mail can carry them.
++// So does a moved setting the board's beam.yaml keeps until the prime's upstream branch holds it.
++// The walk mails the lines of the old keys it moved and the renamed beam values it rewrote once it ends.
++// A failed walk mails them too.
++// The next walk finds neither to report, so no later mail can carry them.
+ func walkHub(geom Geometry, revision string, hooks walkHooks) (skipped bool, err error) {
+ 	worktrees, err := fabricengine.CodeWorktrees(geom.WorktreePath)
+ 	if err != nil {
+@@ -223,9 +225,10 @@ var spawnBoardSync = boardengine.SpawnSync
+ // A seed-only module's template base that the pass wrote joins the commit beside its file.
+ // A registered reinterpretation whose board marker is absent is judged against the hub's worktrees and applied.
+ // Its marker joins the commit.
+-// A per-task beam setting the board's beam.yaml holds moves into the prime's own beam.yaml, committed in the prime.
+-// One whose key the prime already sets is dropped instead.
+-// The board's file without the moved and dropped settings joins the commit.
++// A per-task beam setting the board's beam.yaml holds moves into the prime's own beam.yaml.
++// It moves only where the prime leaves the key unset, and the prime's file is committed in the prime.
++// Each leaves the board's file once the prime's upstream branch holds a beam.yaml that sets its key,
++// and the board's file without those settings joins the commit.
+ // A value its key does not take stays in the board's file.
+ // The heddle overview is rendered afresh from what heddle holds, and joins the commit when its bytes changed.
+ // The board is pulled first: when it cannot be brought up to date, nothing is written and skipped is true.
+@@ -238,7 +241,8 @@ var spawnBoardSync = boardengine.SpawnSync
+ // The walk never waits on that push.
+ // A refusal of it reaches the orch as a failed-push record; a spawn failure is only logged.
+ // Once the commit lands, moved lists the lines of the old keys the board's files moved; a skipped write moves none.
+-// beamDeferred reports that uncommitted changes to the prime's beam.yaml held the per-task settings back.
++// beamDeferred reports that uncommitted changes to the prime's beam.yaml held the per-task settings back,
++// or that the board's file keeps a setting until the prime's upstream branch holds it.
+ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktrees []fabriclayout.CodeWorktree, label string, hooks walkHooks) (skipped, beamDeferred bool, moved []string, err error) {
+ 	bolt := fabricengine.NewBolt(boardDir)
+ 	var prior map[string][]byte
+@@ -335,7 +339,10 @@ func renderHeddleOverview(boardDir string) bool {
+ // A pair that is incomplete or has been removed is passed over without being reported skipped.
+ // A failure after the write restores the config files to their prior bytes, so nothing written is left uncommitted;
+ // a commit that landed before a later step of it failed keeps them.
+-// moved lists the lines of the old keys moved in files that keep their new bytes, so none after a restore.
++// A renamed per-task value in the worktree's own beam.yaml is rewritten to the value that now means the same,
++// and the same commit carries the file.
++// moved lists the lines of the old keys moved and the values renamed in files that keep their new bytes.
++// A restore leaves none.
+ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision string, hooks walkHooks) (skipped bool, moved []string, err error) {
+ 	if !w.Main {
+ 		complete, reason, err := fabricengine.PairCompleteAt(w.Path)
+@@ -395,6 +402,18 @@ func reconcileWorktree(boardDir string, w fabriclayout.CodeWorktree, revision st
+ 		}
+ 		files = append(files, filepath.Join(anchorRel, configengine.ConfigFileRel(result.Module)))
+ 	}
++	beamModule := dobbyengine.ConfigSpec().Name
++	renamed, err := dobbyengine.RenameWorktreeValues(boardDir, w.Anchor)
++	if err != nil {
++		return false, nil, failRestoringConfig(prior, &WorktreeError{Worktree: w.Path, File: configengine.ConfigFile(w.Anchor, beamModule), Module: beamModule, Err: err})
++	}
++	if len(renamed) > 0 {
++		logger.Info("hubreconcile: renamed beam values rewritten", "worktree", w.Path, "lines", renamed)
++		moved = append(moved, renamed...)
++		if beamRel := filepath.Join(anchorRel, configengine.ConfigFileRel(beamModule)); !slices.Contains(files, beamRel) {
++			files = append(files, beamRel)
++		}
++	}
+ 
+ 	if hooks.beforeCommit != nil {
+ 		hooks.beforeCommit(w.Path)
+@@ -451,14 +470,14 @@ func carryMovedRunSettings(boardDir, label string, hooks walkHooks) (skipped boo
+ 	return false
+ }
+ 
+-// notifyMovedKeys logs the lines of the old config keys a walk moved to their new names.
++// notifyMovedKeys logs the lines of the old config keys a walk moved to their new names and the values it renamed.
+ // It mails them as one line to the hub's orch through the installed notifier; with no lines, it sends nothing.
+ func notifyMovedKeys(boardDir, label string, lines []string) {
+ 	if len(lines) == 0 {
+ 		return
+ 	}
+-	line := fmt.Sprintf("%s lym build %s moved config keys to their new names: %s", noticePrefix, label, strings.Join(lines, "; "))
+-	logger.Info("hubreconcile: old config keys were moved to their new names", "board", boardDir, "lines", lines)
++	line := fmt.Sprintf("%s lym build %s moved config keys to their new names and renamed retired values in the worktrees' own files: %s", noticePrefix, label, strings.Join(lines, "; "))
++	logger.Info("hubreconcile: old config keys were moved to their new names and renamed values rewritten", "board", boardDir, "lines", lines)
+ 	mailOrch(boardDir, line)
+ }
+ 
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 6df9a8847..4aab69f1e 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -152,9 +152,14 @@ Rule: Reading a per-task beam setting, `beam.pull_request`, `beam.land_notice`,
+   `lym config beam --layer default` refuses to set one, naming the prime's worktree file,
+   and a seed of that file from the prime leaves them out.
+   `hubreconcile`'s walk moves one an older build left there into the prime's own `beam.yaml`, where the prime leaves it unset,
+-  committing the prime's file before the board's file drops it.
+-  A value the key does not take stays in the board's file, flagged with a way forward,
++  committing the prime's file first.
++  The board's file drops the key only once the prime's `beam.yaml` at the upstream tip of its records branch sets it,
++  so an older build on another machine keeps the value until the prime's commit reaches it;
++  until then the walk leaves the build stamp stale.
++  A value the key does not take stays in the board's file,
++  flagged with a way forward that names the prime's file to move it to,
+   and uncommitted changes to the prime's file hold the move for a later walk.
++  A load of beam.yaml checks no per-task value the hub's default file holds, so a value left there fails no load.
+   It runs on every walk and is no `configreg.Reinterpretation`:
+   a reinterpretation rewrites only the hub base file behind a once-per-hub marker, and this step must commit the prime first.
+ - `beam.max_runs` and the other worktree-wide keys still stack the hub's default file under each worktree's own file.
+@@ -169,4 +174,4 @@ Rule: Writing a hub base file, from any package: only the units the hub tuned, n
+ 
+ ## Config reinterpretation
+ 
+-Rule: Changing a hub config value's meaning: a binary carries a `configreg.Reinterpretation` on its module that rewrites the value to its old meaning, or flags it with a way forward; only `hubreconcile`'s walk applies it, once per hub behind its board marker, and mails the prime orch. Moving a key ships a move table on the module's `ConfigSpec`, which `configsync` applies on every reconcile and `hubreconcile`'s walk carries to the board's `run_settings`. A value no layer admits any more is renamed in the board's `run_settings` by that walk too, on every walk, with no marker. The per-task beam settings that the hub's default `beam.yaml` still holds are handled by `hubreconcile`'s own walk step on every walk, with no marker, as the per-task section describes.
++Rule: Changing a hub config value's meaning: a binary carries a `configreg.Reinterpretation` on its module that rewrites the value to its old meaning, or flags it with a way forward; only `hubreconcile`'s walk applies it, once per hub behind its board marker, and mails the prime orch. Moving a key ships a move table on the module's `ConfigSpec`, which `configsync` applies on every reconcile and `hubreconcile`'s walk carries to the board's `run_settings`. A value no layer admits any more is renamed in the board's `run_settings` by that walk too, on every walk, with no marker, and in each walked worktree's own tracked file, committed with that worktree's reconcile. The per-task beam settings that the hub's default `beam.yaml` still holds are handled by `hubreconcile`'s own walk step on every walk, with no marker, as the per-task section describes.
