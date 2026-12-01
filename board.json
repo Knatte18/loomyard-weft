@@ -1893,6 +1893,26 @@
       "body": "## Seen (2026-12-01)\n\nUnder `beam.window_placement: next`, a run's new window went to desktop 4 while desktop 3 still had room in its tiling grid.\nThe operator found the placement unreliable enough to turn it off: the prime's `beam.window_placement` is now `off`,\nso a new window opens where KWin puts it and `desktop.window_command` (the operator's own tiling script) places it, as before placement.\n\n## Idea\n\nFind why placement judges a desktop full that has room: the grid count against `desktop.tiling`'s minimum tile size, the windows it counts per desktop, and where it starts from the parent orch's desktop.\nAdd a test with a recorded desktop layout that has room, which the placement must fill before the next desktop.\n",
       "created": "2026-12-01T14:46:42Z",
       "revised": "2026-12-01T14:46:44Z"
+    },
+    {
+      "id": 2053,
+      "handle": "E16",
+      "slug": "jacquard-owns-build-settings",
+      "title": "Jacquard owns its build-row settings, and tapestry reads them from jacquard",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "config",
+        "loom",
+        "shed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nSince the `jacquard` recipe was added, tapestry is its Motif and Jacquard blocks, and the build rows after Discussion are jacquard's.\nTheir settings still live in the `tapestry` config module: `tapestry.implementer`, `tapestry.plan`, `tapestry.plan_ahead` and `tapestry.parts`.\n`contracts/recipes/jacquard-recipe.yaml` reads `implementer_setting: tapestry.implementer`, so jacquard takes its implementer from tapestry.\n\n## Operator decision (2026-12-01)\n\nThe ownership is the wrong way round: jacquard owns these fields, and tapestry uses jacquard's.\n\n## Idea\n\nMove the settings of jacquard's rows into a `jacquard` config module (`jacquard.implementer`, `jacquard.plan`, `jacquard.plan_ahead`, `jacquard.parts`),\nand have tapestry's Jacquard block read them from there.\nCarry each hub's tuned values over with a config reinterpretation, as earlier key moves did, so a hub's `tapestry.implementer: weaver` becomes `jacquard.implementer: weaver`.\nUpdate the recipe contract, the implementer spec, `docs/overview.md` and the template comments that name the old keys.\n",
+      "created": "2026-12-01T14:53:54Z",
+      "revised": "2026-12-01T14:53:54Z"
     }
   ],
   "prime_owner": "neve",
