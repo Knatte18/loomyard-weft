@@ -454,7 +454,11 @@
       "at": "2026-12-01T18:10:42Z",
       "started_at": "2026-12-01T17:59:02Z",
       "budget_exempt": true,
-      "by": "shed"
+      "by": "shed",
+      "class": "landing",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Finalize/20261201T181042.862660857Z-3"
     }
   ],
   "product": {

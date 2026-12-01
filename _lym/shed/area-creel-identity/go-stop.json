@@ -1,18 +1,20 @@
 {
   "stop": {
-    "id": "20261201T175902.242254302Z-2",
+    "id": "20261201T181042.862660857Z-3",
     "stop_key": {
       "current_producer": "Finalize",
-      "history_length": 21,
-      "state": "failed"
+      "history_length": 22,
+      "state": "blocked"
     },
-    "class": "stale-build",
+    "history_index": 21,
+    "class": "landing",
     "facts": {
-      "class": "stale-build",
+      "class": "landing",
       "settle": "orch",
-      "halt": "Finalize/20261201T175902.242254302Z-2"
+      "halts_at_row": 1,
+      "halt": "Finalize/20261201T181042.862660857Z-3"
     }
   },
-  "open": false,
-  "opened": 2
+  "open": true,
+  "opened": 3
 }
