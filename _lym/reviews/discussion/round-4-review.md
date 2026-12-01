@@ -1,0 +1,28 @@
+---
+verdict: BLOCKING
+prior:
+  - id: F2
+    status: open
+    answer: "The fixer's deferral is accepted on the premise and the measurements: I re-measured internal/fabricengine at 0e4f21e36 (140 non-test files, 34,584 lines, 7,714 comment lines, 2,603 blank lines, doc.go 757 lines) and the other three fabric packages (12,874 + 2,297 + 4,930 = 20,101 lines), and the support log's floor arithmetic reproduces: 15,591 + 1,819 + 60 + 2,228 = 19,698, less 1,435 = about 18,263. The floor stays above 17,500 with the shared reader and registry adding nothing, so a per-file table that sums to at most 17,500 cannot be written under D2 to D8 as recorded. No entry was added to the record since round 3 and the body still carries the Open risk sentences the arbiter's entry orders replaced, so the finding is carried with both choices named."
+findings:
+  - id: F3
+    severity: BLOCKING
+    class: design
+    location: _lym/discussion/decision-record.md:241
+    carries: F2
+    summary: "D1's rationale and the Notes still carry no per-file table of internal/fabricengine, the Open risks still defer the source of the line gap to the plan, and the support log's measured floor of about 18,260 engine lines, central estimate about 22,300 and fabric 44,000 to 44,500 show the arbiter's entry cannot be carried out under D2 to D8 as recorded."
+    fix: "Edit _lym/discussion/decision-record.md so D1 states a target the cuts reach, by one of two choices. Starting count: 34,584 engine lines at 0e4f21e36 (140 files, 7,714 comment lines, 2,603 blank lines, doc.go 757 lines) and fabric 54,685. Bars: engine at most 17,500 and fabric below 40,000, as D1's table, the D1 criterion at :281, the Goal and the Notes bullet at :315 state them. Candidates read and verified in the support log's Round 3 section and re-measured here: with every assumption in the target's favour except D6's kept comments the engine floor is 19,698 lines, about 18,263 after D4's parsers (about 375), D5's rules (about 235) and the shared reader's replacement of the read helper files (about 825), before the reader and registry add any line; the central estimate is about 22,300 engine lines and 44,000 to 44,500 fabric lines; cutting every remaining comment line leaves about 19,400 engine lines. These candidates do not reach 17,500 or 40,000, so choose one. (a) Accept the measured figures: rewrite D1's table row targets, the D1 criterion at :281, the Goal's below-40,442 outcome, the Notes bullet at :315 and the arbiter's entry at :239 to the reachable figures, with a per-file table of internal/fabricengine in D1's rationale and the Notes bullet at :309, one row per changed file giving its lines at 0e4f21e36, its lines after the cut and the decision that causes the cut, whose post-cut counts over all files sum to the new engine target, each line counted once across code, comment and blank rows. (b) Keep both bars: name in D1's rationale which kept behaviour gives way for the further 1,900 to 4,800 code lines, drawn from the git effects, locks, guard, junction and scratch wiring or records commits that D2 to D8 keep, amend each keeping decision among D2 to D8 to match, and add the same per-file table, whose post-cut counts sum to at most 17,500. In either choice, replace the Open risks sentences at :271-275 that the estimates fall short by 0.6k to 2.6k with no source named and that the plan names the closing cuts with a statement that the named per-file cuts reach D1's targets, the remaining risk being only that per-file sizes are estimates, and keep the sentence that a landing short of a D1 target fails its criterion. Unverified: the size of each file after the design is built, which the table must show as a sum and not assert; and one figure in the support log, the runner-files row of the central estimate (5,233 lines), which I could not rederive from the stated inputs (2,228 kept lines plus half of 9,050 unexported helper lines less about 160 comes to about 6,590), so a table built from it needs that row rechecked; the shortfall it shows only widens if the row rises."
+---
+
+### [BLOCKING] D1 still names no per-file cut, and the record's own estimates fall short of both targets
+
+**Location:** `_lym/discussion/decision-record.md:241` (the arbiter's entry), with the sites it orders changed at `:53`, `:271-275`, `:309` and `:315`.
+
+**Issue:**
+Focus 1: D1's rationale at `:53` and the Notes bullet at `:309` still hold category estimates, and no per-file table of `internal/fabricengine` exists anywhere in the record, so the sum to 17,500 from 34,584 cannot be checked.
+Focus 2: the engine's post-cut total plus the other three packages' 20,101 lines and the record's 0.6k core and 1.5k client growth is above 40,000 on every estimate the support log's Round 3 section gives, and D1 names no give-up.
+Focus 3: the Open risk at `:271-275` still says the estimates fall short by 0.6k to 2.6k "with no source named yet" and that the plan names the closing cuts, which is the deferral the arbiter's entry orders replaced.
+The arbiter's entry at `:241` orders those replacements, and the body does not carry them, so the entry and the body disagree.
+The changes file lists only `_lym/discussion/support-log.md`, so this round's fixer deferred the change rather than write a table that sums to a figure the measurements rule out.
+The support log's floor of about 18,260 lines holds without the reader and registry adding any line, so the gap is design, not an estimate error.
+The finding stays BLOCKING: until D1 states a reachable target or names the give-up, the criterion at `:281` fails by construction.
