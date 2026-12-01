@@ -1,6 +1,6 @@
 # Move fabricengine rules into fabriccore rows, then cut their engine tests
 
-`fabric-rules-into-core` · Task · enhancement, fabric, testkit
+`fabric-rules-into-core` · Task · enhancement, fabric, testkit · starting · Worktree-Create
 
 ## Seen (2026-12-01)
 
