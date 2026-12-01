@@ -1,6 +1,6 @@
 # Changed paths pick review depth and gate scope
 
-`risk-tier-by-paths` · Task · enhancement, gate, burler, config · running · Code-Burler-Fix
+`risk-tier-by-paths` · Task · enhancement, gate, burler, config · running · Code-Bouncer
 
 ## Seen (2026-12-01)
 

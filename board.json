@@ -1371,7 +1371,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (yylo) chooses review depth and gate scope from globs over the changed paths:\na change to sensitive paths gets the deeper review and the wider gate, a change elsewhere the lighter ones.\nlym sets a run's review rounds from its board profile, chosen before the run, and its gate scope from the gate key alone.\n\n## Idea\n\nA hub config maps path globs to a risk level.\nThe paths a run changed pick its review profile and its gate scope before Finalize:\na change confined to low-risk paths takes the lighter review and the changed packages alone,\nand one touching a high-risk path takes the deeper review and the packages that depend on it.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-01T16:37:45Z",
       "revised": "2026-12-01T18:15:49Z",
       "released": "2026-11-30T16:58:29Z",
