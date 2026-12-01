@@ -1,6 +1,6 @@
 # The caller brings the farm server up to its own build
 
-`farm-self-update` · Task · feature, gate · running · Record-Write
+`farm-self-update` · Task · feature, gate · running · Darn-Write
 
 Decision record: [Sketch](decision-farm-self-update.md)
 
