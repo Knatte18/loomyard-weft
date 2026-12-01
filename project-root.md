@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-01 08:13 UTC; every age below is as of then.
+Rendered 2026-12-01 08:15 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md)<br>[Sketch](decision-board-entry-claude-account.md) | raddle |  | 1 | 1h<br>1m | board, claude, batten, dobby |
+| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md)<br>[Sketch](decision-board-entry-claude-account.md) | raddle |  | 1 | 1h<br>3m | board, claude, batten, dobby |
 
 ## Research (2)
 
@@ -63,6 +63,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T1 | 1m<br>0m | claude |
-| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T1 | 56m<br>56m | claude, batten |
+| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T1 | 3m<br>3m | claude |
+| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T1 | 59m<br>59m | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 2d<br>14h | shed, weaver |
