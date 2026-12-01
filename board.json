@@ -1572,6 +1572,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nGate run records of 2026-11-30 and 2026-12-01 (`_bolt/.lym/gate/runs/`):\na darn run spends about 23 minutes in gate runs before it reaches Finalize,\n12 in Darn-Write's verify gates, 6 in Code-Burler-Fix's and 5 in agents' own calls, against 7 in Finalize.\nDarn-Write made 449 gate calls over 57 runs.\n\nThe time sits in the computed scope of the `diff` gate keys (`internal/gatecli/scope.go`, `computeScope`):\n`impactset.DeriveTargets` takes the changed packages and every package whose build or tests reach them.\nSince most packages reach fabric and loom, nearly every call runs the heaviest packages whatever it changed:\n\n| Package | Tier | Calls it ran in | Median |\n| --- | --- | --- | --- |\n| `internal/fabricengine` | 1 | 141 | 153 s |\n| `internal/loomcli` | 1 | 151 | 60 s |\n| `internal/gatecli` | 1 | 144 | 46 s |\n| `internal/loomcli` | 2 | 129 | 84 s |\n| `internal/fabricengine` | 2 | 124 | 84 s |\n\nGuard and explicit-target calls take seconds; the computed tier1 calls take 2.5 to 3 minutes at the median.\n\nOn 2026-12-01 the operator dropped tier2 from the hub's `darn-write` gate key (`tiers: [0, 1]`); Finalize still runs tiers 0 to 2 over the whole tree.\n\n## Change\n\nThe gate keys a run's agents use before Finalize, `darn-write` and `code-burler-fix`, run the changed packages alone,\nwithout the packages that depend on them, as the card key already does for a webster card (`ownOnly` in `computeScope`).\nThe packages that depend on the change, and the whole tree, are left to Finalize's gate key, which runs scope `all`.\nThe guard step keeps running as it does now.\n\nHow the narrowing is chosen is the run's call: a new gate key scope value, a key setting, or a change of what `diff` means for those keys.\nThe hub's `gate.yaml` and its documented defaults change with it.\n\n## Aim\n\nA Darn-Write or fixer gate call that changed no heavy package runs in well under a minute.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-01T16:29:44Z",
       "revised": "2026-12-01T16:29:51Z",
       "released": "2026-11-30T16:58:27Z",
@@ -1707,6 +1708,25 @@
       "created": "2026-12-01T17:07:11Z",
       "revised": "2026-12-01T17:07:11Z",
       "project": "fabric-core"
+    },
+    {
+      "id": 2091,
+      "handle": "E11",
+      "slug": "septim-ssh-shortcut",
+      "title": "One desktop shortcut on Septim sets up SSH into the farm WSL",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nReaching WSL2 on Septim from Neve over SSH took the operator many hand steps across a root WSL shell and an admin PowerShell:\ninstalling `openssh-server` on port 2222 with Neve's key for root, and a `netsh interface portproxy` from Windows to WSL's NAT address.\nMirrored networking cannot replace the port proxy, since the farm needs NAT.\nUnder NAT, WSL's address changes at each restart, so the port proxy goes stale after a reboot.\n\n## Idea\n\nThe farm's Septim setup puts one desktop shortcut on Windows that does all of it, elevating itself:\nit installs and starts sshd in the farm distro, adds the hub machine's key,\nand points the port proxy and the firewall rule at WSL's current address.\nClicking it again after a reboot refreshes the port proxy, or a logon task does so on its own.\n",
+      "created": "2026-12-01T17:11:39Z",
+      "revised": "2026-12-01T17:11:39Z",
+      "project": "gate-farm"
     }
   ],
   "prime_owner": "neve",
