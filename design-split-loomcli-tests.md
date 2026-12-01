@@ -1,6 +1,6 @@
 # Cut the serial tail of internal/loomcli tests in tier2
 
-`split-loomcli-tests` · Task · enhancement, gate, loom · running · Code-Burler-Fix
+`split-loomcli-tests` · Task · enhancement, gate, loom · running · Code-Bouncer
 
 ## Seen
 
