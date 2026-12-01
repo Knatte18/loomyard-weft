@@ -2146,6 +2146,27 @@
       "body": "Imported from [issue #350](https://github.com/Knatte18/loomyard/issues/350).\n\n**What happened.**\nIn a code-review round, a finding asked the fixer for a measurement taken at the merge base.\nA fixer may make no second checkout, so it could not build the merge-base binary.\nThe figure was taken only because the installed `lym` happened to match the merge base in the sources of the measured verb.\n\n**Why it is abnormal.**\nA review can raise a finding that the fixer has no sanctioned way to satisfy.\nWhether it can be answered then depends on which `lym` build is installed on the machine.\n\n**What to do.**\nEither give the round a sanctioned way to obtain a merge-base build or baseline figure,\nor tell reviewers not to raise findings that need one, and tell the fixer how to record such a finding.\n\nProvenance: task `record-history-check-cpu`, note `burler-code-r1.md`.\n",
       "created": "2026-12-01T14:56:58Z",
       "revised": "2026-12-01T14:56:58Z"
+    },
+    {
+      "id": 2065,
+      "handle": "B38",
+      "slug": "darn-stuck-refuses-drift-amend",
+      "title": "Darn-Write stuck after gate attempts never admits lym drift amend",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "darn",
+        "drift"
+      ],
+      "issues": [
+        349
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #349](https://github.com/Knatte18/loomyard/issues/349).\n\nA darn run's Darn-Write gate failed on drift findings caused by a merged parent commit, not by the change. Dobby reported 'halted; child blocked at Darn-Write; gate did not pass after 3 attempts'. Within seconds lym loom status read state running, activity now Darn-Write, last 'Darn-Write -\u003e stuck', and the writer was re-invoked. lym drift amend \u003cslug\u003e --entries \u003cfile\u003e keeps refusing with 'Darn-Write is running, and amend is admitted only at its halt', also after lym batten pause \u003cslug\u003e from the beam (batten paused at Run-Shed, child still running at Darn-Write). The writer keeps re-running the gate with the same findings, so the parent has no window to amend: the drift amendment the halt asks for is unreachable. Expected: the stuck row stays blocked (or a batten pause holds it blocked) until the parent amends and resumes.",
+      "created": "2026-12-01T14:57:02Z",
+      "revised": "2026-12-01T14:57:02Z"
     }
   ],
   "prime_owner": "neve",
