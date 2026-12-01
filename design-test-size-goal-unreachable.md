@@ -21,3 +21,18 @@ Check a test-size goal against the cards at plan time, for example with a line b
 Have plan review flag a size goal that the named survivors make unreachable.
 
 Provenance: task `fabric-core-pull-replay`, note `burler-code-r1.md`.
+
+
+## From issue #344
+
+Imported from [issue #344](https://github.com/Knatte18/loomyard/issues/344).
+
+**What happened:** a code review finding in round 1 asked for a net cut of about 1400 test lines inside a fix round, and listed duplicates covering only a small part of that.
+The fixer had to judge the rest case by case.
+Its self-check found several cuts that had removed coverage, and after restoring them the net shrink was far below the requirement.
+
+**Why it is abnormal:** work of this size has no stated replacement rule or card structure in a fix round, so it risks silently losing coverage.
+
+**What to do:** route a size requirement of this weight to a plan card, with a stated rule for when a cheaper tier test replaces a hub test, instead of a review fix.
+
+Provenance: task `fabric-core-add-clone`, notes `burler-code-r1.md`.
