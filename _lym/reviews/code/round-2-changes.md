@@ -1,0 +1,6 @@
+internal/fabricengine/codetipsettle_integration_test.go
+internal/fabricengine/originreconcilemoves_integration_test.go
+internal/fabricengine/pull_integration_test.go
+internal/fabricengine/reconcile_empty_anchor_integration_test.go
+internal/fabricengine/reconcile_stale_registration_test.go
+internal/fabricengine/replay_integration_test.go

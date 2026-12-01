@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -191,6 +191,30 @@
       "budget_exempt": true,
       "routed_to": "Code-Burler-Review",
       "by": "shed"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-pull-replay-test-growth/_lym/reviews/code/round-2-review.md",
+      "at": "2026-12-01T11:36:14Z",
+      "started_at": "2026-12-01T11:32:57Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-01T11:36:13.786393238Z",
+          "end": "2026-12-01T11:36:13.787098556Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-01T11:36:13.889816945Z",
+          "end": "2026-12-01T11:36:13.890330575Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
