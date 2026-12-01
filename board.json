@@ -1592,6 +1592,27 @@
       "created": "2026-12-01T17:11:39Z",
       "revised": "2026-12-01T17:11:39Z",
       "project": "gate-farm"
+    },
+    {
+      "id": 2092,
+      "handle": "E5",
+      "slug": "account-five-hour-pacing",
+      "title": "Pace an account's five-hour window so parallel runs do not spend it in its first hour",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "claude",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [
+        "project-chain-settings"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nAccount 2 reached 50% of its five-hour window about one hour into the window, with five to six runs in flight.\nAt that rate it hits its 75% threshold well before the window resets, and every run then waits out the rest of the window.\nAccount 1 sat at 81% of its seven-day window, near its 85% threshold, so it could not take the load.\n\n## Idea\n\nPace the use of an account with a five-hour window over that window, so parallel runs do not spend it in its first hour.\nDobby compares the account's used share with the share of the window gone:\nwhen use runs ahead of time by more than a set margin, it holds new run starts on that account, and runs already in flight go on.\nIt starts runs again once time catches up with use, or the window resets.\nThe margin, and whether pacing is on, are config keys under the accounts' usage thresholds.\n",
+      "created": "2026-12-01T17:55:12Z",
+      "revised": "2026-12-01T17:55:12Z"
     }
   ],
   "prime_owner": "neve",
