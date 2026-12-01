@@ -32,7 +32,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) | darn |  | 1 |  | 8m<br>4m | pattern, gate, testkit, stencil, burler, loom |
+| T9 | **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) | darn |  | 1 |  | 9m<br>4m | pattern, gate, testkit, stencil, burler, loom |
 | T12 | **Finalize runs only tier2, which has no test result cache** | [`finalize-tier2-no-cache`](design-finalize-tier2-no-cache.md) | darn |  | 4 |  | 4m<br>4m | gate |
 
 ### Layer A (2)
@@ -40,7 +40,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Cut the Go test packages over one minute to broad tests** | [`cut-slow-test-packages`](design-cut-slow-test-packages.md) | darn | T9 |  |  | 6m<br>4m | testkit |
-| T15 | **The gate fails a Go test package over its 60 s time budget** | [`test-package-time-budget`](design-test-package-time-budget.md) | motif | T9 |  |  | 6m<br>2m | gate, testkit |
+| T15 | **The gate fails a Go test package over its 60 s time budget** | [`test-package-time-budget`](design-test-package-time-budget.md) | motif | T9 |  |  | 6m<br>3m | gate, testkit |
 
 ### Layer C (1)
 
@@ -95,7 +95,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T22 | **beam.pull_request loses merge-in, and lym beam ready waits at the pull request under review** | [`beam-pull-request-modes`](design-beam-pull-request-modes.md) | darn | Code-Burler-Review | neve |  | 1d<br>5h | config, landing, batten |
-| T23 | **Claude accounts: migrate retired keys, pick by quota about to expire, show accounts in the README Settings** | [`claude-account-followups`](design-claude-account-followups.md) | darn | Code-Bouncer | neve |  | 8h<br>5h | claude, config, batten, board, gate |
+| T23 | **Claude accounts: migrate retired keys, pick by quota about to expire, show accounts in the README Settings** | [`claude-account-followups`](design-claude-account-followups.md) | darn | Code-Burler-Review | neve |  | 8h<br>5h | claude, config, batten, board, gate |
 
 ### Layer A (2)
 
