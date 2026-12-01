@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "Operator-only mark against the verbs' real refusals: compare `Bouncer.awaitsOperator` with what `lym loom circling accept` and `continue` refuse under full autonomy (open BLOCKING, unreadable ledger, red live gate, unread input, hard cap with an amendment's clamped allowance, an unreadable or unset autonomy level). Settle for every escalation cause and every path that writes an escalation record whether a round with no settling verb is marked, and whether a round with one stays unmarked."
+  - "Every text a marked round hands out: render the brief, parent notice and Reason of such a round whole, including the brief stencil's hard-cap decide fragment and the cause-specific way-forward lines (decision cause on an open and a closed scope). Settle whether any of them still offers the orch or arbiter a verb it cannot run or contradicts the operator's ways forward."
+  - "The operator's two ways forward as run: follow each (lower the autonomy for one accept; raise the hard cap and continue) through the verbs, the persisted mark, the re-call Reason, the driver's re-read and the stop record. Settle whether each works as the text says, and what level or class the run reports after the level or cap changes, or after a restarted driver."
+  - "Driver classing of a marked stop: trace `decideDrive`, `classOf`, `ensureTracked` and the settlement table with a watching batten, an empty parent notice, an unreadable escalation record and a level below full. Settle whether the stop reaches the operator at once as a severe halt, and whether keeping a recorded operator-step class also keeps one that should be classified afresh."
+  - "Arbiter-failure question: list every error `arbitrate` can get from the arbiter call and every stop kind that reaches it (escalations, a blocked webster row, a landing escalate). Settle whether the question's wording and its 'decide it yourself' instruction hold for each, and whether it is sent beside the relayed notice with a test pinning its content."
+  - "Closed-scope bug-entry exception: check the brief's text against what `lym loom decision add` accepts after the scope closes (titles, `--by`, hard cap). Search the other texts that state the verb refuses there (notice, Reason, stencils, recipes, specs, Go comments) for ones the change leaves wrong."
+  - "Docs and specs for the changed behaviour: check whether the repository's specs, constraints document and doc comments describing the settlement table, the stop classes, the escalation record's keys, autonomy settling and the orch's duties need the change in the same diff."
+  - "Claims in the change description: check that the named tests for the refused `--in-scope` section pin that nothing is written on each refusal, including the reported case of a BLOCKING non-decision finding. Check the `## Merge danger` door and blast radius against the new record key and the changed settlement."
+---
+
+Seed focus for round 1, drawn from the amended board entry and the range's changed areas.
+The entries name places to check and carry no verdict.
