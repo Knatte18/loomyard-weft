@@ -1534,9 +1534,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #328](https://github.com/Knatte18/loomyard/issues/328).\n\n## What happened\n\nA plan card told the implementer to write a test using a name that a repository-wide vocabulary guard rejects in that package.\nThe card gate passed, because it runs tier0 over the card's own packages only.\nThe break surfaced later, at the batch gate's guard step.\nThe fix added a new helper that later cards in the same plan also had to use.\n\n## Why it is abnormal\n\nA card can pass its own gate while breaking a guard that the batch gate is certain to run.\nThe failure then arrives after the card is considered done, and neither plan writing nor plan review flagged the conflict.\n\n## What to do\n\nRun the cheap repository-wide guards in the card gate as well as the batch gate,\nor have plan writing and plan review check the names a card prescribes against those guards.\n\nProvenance: task `fabric-core-pull-replay`, note `01-shed-status-bytes-test.md`.\n\n\n## From issue #341\n\nImported from [issue #341](https://github.com/Knatte18/loomyard/issues/341).\n\n**What happened:** a card moved a scratch-directory write to a new file, which broke the uncontained-write guard test in `cmd/lym`.\nThat card's gate passed.\nThe next card's gate found the failure.\n\n**Why it is abnormal:** the failure was charged to a card that did not cause it, and was handed to a fixer with no context on the change.\n\n**What to do:** have each card gate run the repository-wide guard tests, including those that live outside the packages the card touches.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n\n\n## From issue #348\n\nImported from [issue #348](https://github.com/Knatte18/loomyard/issues/348).\n\n**What happened:** a card added a raw `os.Symlink` call in production code and passed its card gate.\nThe agent found it only by running `lym gate test --tier 0 ./cmd/lym` by hand.\nThe same run later found that the tier-purity guard in `cmd/lym` is not run by the card gate either.\n\n**Why it is abnormal:** the card gate runs no guard step, and `TestFslinkOnly_NoRawLinkCalls` in `cmd/lym/fslinkonly_test.go` is marked `//lym:only parent-align finalize`.\nA break of that guard is therefore first reported at landing, long after the card that caused it, to a fixer without the card's context.\n\n**What to do:** run the cheap tier0 guards in the card gate, or reconsider why a fast source scan such as this one is landing-only.\nRelated open issues cover other guards the card gate misses; this one adds a guard that is held back until landing.\n\nProvenance: task slug `farm-tier-run`, note `weaver-07-farmserve-runs-a1.md`.\n",
+      "body": "## Seen\n\nThe card gate runs tier0 over the card's own packages only, so a card can pass it while breaking a repository-wide guard.\nThe batch gate's guard step, or landing, reports the break later, to a fixer without the card's context, sometimes charged to a card that did not cause it.\nNeither plan writing nor plan review flagged the conflict (issues #328, #341, #348).\n\n- A card told the implementer to write a test using a name that a repository-wide vocabulary guard rejects in that package.\n  The card gate passed and the batch gate failed.\n  The fix added a helper that later cards of the plan also had to use.\n  (task `fabric-core-pull-replay`, note `01-shed-status-bytes-test.md`)\n- A card moved a scratch-directory write to a new file, which broke the uncontained-write guard test in `cmd/lym`.\n  That card's gate passed; the next card's gate found the failure.\n  (task `fabric-core-add-clone`, notes `11-clone-flow.md`)\n- A card added a raw `os.Symlink` call in production code and passed its card gate.\n  The agent found it only by running `lym gate test --tier 0 ./cmd/lym` by hand.\n  The tier-purity guard in `cmd/lym` is not run by the card gate either.\n  `TestFslinkOnly_NoRawLinkCalls` in `cmd/lym/fslinkonly_test.go` is marked `//lym:only parent-align finalize`,\n  so a break of that guard is first reported at landing.\n  (task `farm-tier-run`, note `weaver-07-farmserve-runs-a1.md`)\n\n## Idea\n\nRun the cheap repository-wide guards in the card gate as well as the batch gate, including guards outside the packages the card touches.\nReconsider why a fast source scan such as the fslink one is landing-only.\nAlternatively, or as well, have plan writing and plan review check the names a card prescribes against those guards.\n",
       "created": "2026-12-01T08:49:57Z",
-      "revised": "2026-12-01T08:50:05Z"
+      "revised": "2026-12-01T09:16:06Z"
     },
     {
       "id": 2015,
@@ -1811,46 +1811,27 @@
       "revised": "2026-12-01T08:52:04Z"
     },
     {
-      "id": 2028,
-      "handle": "B21",
-      "slug": "plan-card-misstates-deleted-file",
-      "title": "Plan card misstated a deleted test file's contents and coverage was silently lost",
+      "id": 2029,
+      "handle": "B22",
+      "slug": "plan-review-card-vs-overview",
+      "title": "Plan review passes cards that misstate a file's contents or conflict with overview decisions and PATTERN files",
       "kind": "note",
       "labels": [
         "bug",
         "loom",
-        "stencil"
+        "stencil",
+        "burler"
       ],
       "issues": [
+        339,
         329
       ],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #329](https://github.com/Knatte18/loomyard/issues/329).\n\n## What happened\n\nA plan card said a test file held only the rows that were moving elsewhere, so the file could go.\nThe file also tested an unexported rendering helper that the new location cannot reach.\nThose rows were dropped with the file, and the helper's output format was left with no direct test.\n\n## Why it is abnormal\n\nThe plan stated what a file to be deleted contains, the statement was false, and no plan stage or card gate caught it.\nThe result is a silent loss of test coverage.\n\n## What to do\n\nWhen a card deletes or empties a test file, have plan writing list every test in it with where each one goes,\nand have plan review or the card gate compare that list with the file.\n\nProvenance: task `fabric-core-pull-replay`, note `06-replay-classification.md`.\n",
+      "body": "## Seen\n\nAn approved plan held cards that stated something false about the code, or conflicted with a rule binding the same work.\nNo plan stage or card gate caught them; implementers follow the card, so the fault landed in the code (issues #329, #339).\n\n- A card said a test file held only the rows moving elsewhere, so the file could go.\n  The file also tested an unexported rendering helper that the new location cannot reach.\n  Those rows were dropped with the file, and the helper's output format was left with no direct test: coverage was lost silently.\n  (task `fabric-core-pull-replay`, note `06-replay-classification.md`)\n- A card told the implementer to put asserting helpers in a testkit package.\n  `PATTERN-test-isolation` says a kit asserts nothing beyond its own setup, and its named exceptions do not include that kit.\n  The card was followed.\n- A card's test removals conflicted with a decision in the plan overview that every engine branch fed by a core rule keeps a test.\n  The implementer followed the card, and some branches were left with no test at the hub level.\n- A card stated that a test row needed only a narrower setup, judged from what its effect check read.\n  The row's other checks also covered what the narrower setup changed, so a check had to be loosened.\n  (task `fabric-core-add-clone`, notes `03-fabric-test-imports.md`, `webster-master.md`)\n\n## Idea\n\nPlan review checks each card against the facts and rules that govern it:\n\n- the overview decisions and the PATTERN files that govern the paths the card touches;\n- what a file or test the card deletes, empties or narrows actually holds.\n\nWhen a card deletes or empties a test file, plan writing lists every test in it with where each one goes,\nand plan review or the card gate compares that list with the file.\n",
       "created": "2026-12-01T08:52:07Z",
-      "revised": "2026-12-01T08:52:07Z"
-    },
-    {
-      "id": 2029,
-      "handle": "B22",
-      "slug": "plan-review-card-vs-overview",
-      "title": "plan review: cards that conflict with overview decisions or PATTERN files pass",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "loom",
-        "burler"
-      ],
-      "issues": [
-        339
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #339](https://github.com/Knatte18/loomyard/issues/339).\n\n**What happened:** an approved plan held cards that conflicted with other rules binding the same work.\n\n- One card told the implementer to put asserting helpers in a testkit package, while `PATTERN-test-isolation` says a kit asserts nothing beyond its own setup, and its named exceptions do not include that kit. The card was followed.\n- One card's test removals conflicted with a decision in the plan overview that every engine branch fed by a core rule keeps a test. The implementer followed the card, and some branches were left with no test at the hub level.\n- One card stated that a test row needed only a narrower setup, judged from what its effect check read. The row's other checks also covered what the narrower setup changed, so a check had to be loosened.\n\n**Why it is abnormal:** implementers follow the card, so the conflict lands in the code and is left for review to find.\n\n**What to do:** have plan review check each card against the overview decisions and the PATTERN files that govern the paths it touches.\n\nProvenance: task `fabric-core-add-clone`, notes `03-fabric-test-imports.md`, `webster-master.md`.\n",
-      "created": "2026-12-01T08:52:10Z",
-      "revised": "2026-12-01T08:52:10Z"
+      "revised": "2026-12-01T09:16:05Z"
     },
     {
       "id": 2030,
