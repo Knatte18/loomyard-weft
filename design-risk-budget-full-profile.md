@@ -17,21 +17,22 @@ so a low-risk change still gets the full reviewer model and fan (Code-Review rou
 ### Idea
 
 Lay every `loom.code` key of the profile's block over the run's config, renaming `ApplyCodeBudget` to match,
-with a `TestApplyCodeBudget` row for `reviewer_model` and `reviewer_fan`.
+and extend an existing broad test to cover `reviewer_model` and `reviewer_fan` rather than adding a test of its own.
 Update the `template.yaml` risk comment and the `loomcli` `doc.go` Risk budget paragraph.
 
 ## Pattern gaps left in the risk budget code
 
 ### Seen (2026-12-01)
 
-`risk-tier-by-paths`'s Code-Review round 2 reached the hard cap and was accepted with three BLOCKING findings open, all in the risk budget code it added:
+`risk-tier-by-paths`'s Code-Review round 2 reached the hard cap and was accepted with BLOCKING findings open in the risk budget code it added:
 
 - F16: `wireLanding` repeats the literal segment name `"Code-Review"` (`internal/loomcli/sharedbootstrap.go`, beside `loomSegmentPerches` in `internal/loomcli/wiring.go`), against PATTERN-code-conventions.
 - F17: two messages in `internal/loomcli/riskbudget.go` spell `gate.risk` and `loom.code.hard_max_bounces` as Go literals, against PATTERN-config-key-names.
-- F18: the invalid-budget refusal and the former-recipe-name refusal of `withRiskBudget` have no test asserting their message, against PATTERN-refusal-way-forward.
+
+Its third finding, F18, asked for a message test per refusal of `withRiskBudget`;
+the operator decided on 2026-12-01 that tests stop covering every corner one by one, so this task adds no such test.
 
 ### Idea
 
 - Name the segment once as `codeReviewSegment` in package `loomcli` and use it at both sites.
 - Add `gateslot.RiskKey` and `RiskKeyName`, and render both keys through the key-name helpers.
-- Add the two refusal checks to `TestWithRiskBudget_FollowsTheTaskChange`.
