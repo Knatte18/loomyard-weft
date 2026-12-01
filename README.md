@@ -22,18 +22,18 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 The findings and fixes that bring gate, test and verify time back down
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Finalize batch wait and its timing** | [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md) | darn | starting · Worktree-Create | neve | 12m<br>7m | landing, report |
 | T9 | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | darn | Darn-Write | neve | 7h<br>4h | gate, webster |
 
-### Ready (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Finalize batch wait and its timing** | [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md) | darn |  | 1 | 12m<br>7m | landing, report |
-| T27 | **Fix tier2 tests that hang to the timeout** | [`tier2-hanging-tests`](design-tier2-hanging-tests.md) | darn |  | 2 | 0m<br>0m | loom, batten, creel, testkit |
+| T27 | **Fix tier2 tests that hang to the timeout** | [`tier2-hanging-tests`](design-tier2-hanging-tests.md) | darn |  | 1 | 0m<br>0m | loom, batten, creel, testkit |
 
 ### Layer A (1)
 
@@ -109,9 +109,9 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Fixer and reviewer stencils close their red-check, throwaway-repository, records-git, merge-base and before-checkout gaps** | [`fixer-stencil-rules`](design-fixer-stencil-rules.md) | darn |  | 3 | 7h<br>1h | burler, stencil, process, webster |
-| T15 | **Code-Bouncer escalations settle on one decision by the right decider, and a failed arbiter spawn is reported at once** | [`circling-decision-routes`](design-circling-decision-routes.md) | darn |  | 4 | 1d<br>1h | shed, stencil, loom, arbiter |
-| T19 | **Drift halts that need no human: renamed tests followed, slow capture child retried and reaped, amend admitted while Darn-Write is stuck** | [`drift-halt-fixes`](design-drift-halt-fixes.md) | darn |  | 5 | 7h<br>1h | drift, darn |
+| T10 | **Fixer and reviewer stencils close their red-check, throwaway-repository, records-git, merge-base and before-checkout gaps** | [`fixer-stencil-rules`](design-fixer-stencil-rules.md) | darn |  | 2 | 7h<br>1h | burler, stencil, process, webster |
+| T15 | **Code-Bouncer escalations settle on one decision by the right decider, and a failed arbiter spawn is reported at once** | [`circling-decision-routes`](design-circling-decision-routes.md) | darn |  | 3 | 1d<br>1h | shed, stencil, loom, arbiter |
+| T19 | **Drift halts that need no human: renamed tests followed, slow capture child retried and reaped, amend admitted while Darn-Write is stuck** | [`drift-halt-fixes`](design-drift-halt-fixes.md) | darn |  | 4 | 7h<br>1h | drift, darn |
 
 ### Layer A (2)
 

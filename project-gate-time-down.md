@@ -21,18 +21,18 @@ Each finding is its own note in this project; the operator promotes and releases
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Finalize batch wait and its timing** | [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md) | darn | starting · Worktree-Create | neve | 12m<br>7m | landing, report |
 | T9 | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | darn | Darn-Write | neve | 7h<br>4h | gate, webster |
 
-## Ready (2)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Finalize batch wait and its timing** | [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md) | darn |  | 1 | 12m<br>7m | landing, report |
-| T27 | **Fix tier2 tests that hang to the timeout** | [`tier2-hanging-tests`](design-tier2-hanging-tests.md) | darn |  | 2 | 0m<br>0m | loom, batten, creel, testkit |
+| T27 | **Fix tier2 tests that hang to the timeout** | [`tier2-hanging-tests`](design-tier2-hanging-tests.md) | darn |  | 1 | 0m<br>0m | loom, batten, creel, testkit |
 
 ## Layer A (1)
 

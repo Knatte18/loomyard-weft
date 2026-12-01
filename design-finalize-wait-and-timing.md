@@ -1,6 +1,6 @@
 # Finalize batch wait and its timing
 
-`finalize-wait-and-timing` · Task · enhancement, bug, landing, report
+`finalize-wait-and-timing` · Task · enhancement, bug, landing, report · starting · Worktree-Create
 
 ## Aim
 
