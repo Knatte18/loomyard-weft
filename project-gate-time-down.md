@@ -1,6 +1,6 @@
 # P1 Cut gate, test and verify time
 
-Rendered 2026-12-01 17:12 UTC; every age below is as of then.
+Rendered 2026-12-01 17:14 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-time-down`](design-gate-time-down.md) · Age 23h · Owner `neve`
@@ -25,23 +25,23 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Finalize batch wait and its timing** | [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md) | darn | Code-Burler-Fix | neve | 55m<br>50m | landing, report |
-| T8 | **Run gates before Finalize over changed packages only** | [`gate-diff-own-packages`](design-gate-diff-own-packages.md) | darn | Darn-Write | neve | 43m<br>42m | gate, config |
+| T2 | **Finalize batch wait and its timing** | [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md) | darn | Code-Burler-Fix | neve | 56m<br>51m | landing, report |
+| T8 | **Run gates before Finalize over changed packages only** | [`gate-diff-own-packages`](design-gate-diff-own-packages.md) | darn | Darn-Write | neve | 44m<br>44m | gate, config |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **Gate reuses a pass of the same tree** | [`gate-reuse-same-tree`](design-gate-reuse-same-tree.md) | darn | T8 |  | 35m<br>34m | gate, landing |
+| T27 | **Gate reuses a pass of the same tree** | [`gate-reuse-same-tree`](design-gate-reuse-same-tree.md) | darn | T8 |  | 36m<br>35m | gate, landing |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Changed paths pick review depth and gate scope** | [`risk-tier-by-paths`](design-risk-tier-by-paths.md) | darn | T27 |  | 35m<br>34m | gate, burler, config |
+| T28 | **Changed paths pick review depth and gate scope** | [`risk-tier-by-paths`](design-risk-tier-by-paths.md) | darn | T27 |  | 36m<br>35m | gate, burler, config |
 
 ## Layer E (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | darn | T20<br>T26 |  | 54m<br>38m | gate |
+| T11 | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | darn | T20<br>T26 |  | 56m<br>40m | gate |

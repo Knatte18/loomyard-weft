@@ -55,6 +55,12 @@ Decision: No recordings from Septim are coming in this run. Do not hand-write ap
 
 Rationale: Recording needs root on Septim, which only the operator can reach; the run finishes within its record without them, and recorded data is never hand-written.
 
+### Added after Discussion (parent, 2026-12-01): Use the root apt-get recordings from Septim
+
+Decision: The recordings now exist, which replaces the decision to proceed without them. Copy /home/knatte/Code/loomyard-LYMHUB/loomyard/.scratch/apt-get/ verbatim into internal/farmserve/testdata/apt-get/, list them in SOURCES.md with the commands in /home/knatte/Code/loomyard-LYMHUB/loomyard/.scratch/tidy/apt-record.sh (jq and its libraries were purged first so the install is a fresh one), and write the D8 tests from them, the held-lock retry included.
+
+Rationale: The operator gave SSH access to Septim's WSL, so the orch recorded them as root on 2026-12-01.
+
 ## Constraints
 
 - Every Go gate build on the farm keeps `-trimpath`, so worktrees at different paths share the farm's build cache, and the hub's tier env (`-p=4`, `GOMAXPROCS=4`) applies unchanged.
