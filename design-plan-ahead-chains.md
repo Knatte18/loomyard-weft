@@ -13,3 +13,4 @@ which a card-graph study found buys about 1.6x at best (`docs/research/webster/p
 1. A recipe, `jacquard`, that runs the tapestry rows after Discussion and starts only from a stored decision record.
    Built: the recipe, its start refusal without a stored record, and raddle filing plan-needing parts under it.
 2. Plan-ahead on that recipe: a dependent task plans from its dependency's record and plan, parks before building, re-aligns after the dependency lands, then builds.
+   Built by `6273c5df0`, with `beam.plan_ahead` on by default.

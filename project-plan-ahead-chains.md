@@ -1,6 +1,6 @@
 # P5 Tapestry chains plan the next task while the one before still builds
 
-Rendered 2026-12-01 08:36 UTC; every age below is as of then.
+Rendered 2026-12-01 08:37 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 2d · Owner `neve`
@@ -16,6 +16,7 @@ which a card-graph study found buys about 1.6x at best (`docs/research/webster/p
 1. A recipe, `jacquard`, that runs the tapestry rows after Discussion and starts only from a stored decision record.
    Built: the recipe, its start refusal without a stored record, and raddle filing plan-needing parts under it.
 2. Plan-ahead on that recipe: a dependent task plans from its dependency's record and plan, parks before building, re-aligns after the dependency lands, then builds.
+   Built by `6273c5df0`, with `beam.plan_ahead` on by default.
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
