@@ -1193,7 +1193,7 @@
       "isolated": false,
       "brief": "",
       "body": "The check that a decision record dropped no entry (`recordHistory`, `internal/loomcli/projectrecord.go`) walks the records branch's history in-process through go-git, twice.\n`lym loom validate-discussion` took 37.6 s of wall and 44.6 CPU-s on 13 156 commits; the discussion rows, Darn-Write's guard and `lym loom decision add` run the same check.\n\nFix idea: bound both walks at the run's first records commit, or ask `git` (`git log -- \u003cpath\u003e` took 0.14 s).\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-11-30T20:14:53Z",
       "released": "2026-11-30T20:14:53Z",
