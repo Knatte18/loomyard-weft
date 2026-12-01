@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "Logs staying in RAM: openLog in internal/farmserve/ramroot.go redirects through logger.SetOutput. Trace every other sink of the server, runner and commands processes (the logger's durable trace sink, LYM_LOG_FILE, direct os.Stderr writes, lines logged before openLog, the openLog failure path) and settle whether any can write to disk or carry a command's output."
+  - "The caller's sent env: farmEnv in internal/gatecli/farmattempt.go drops every entry equal to one in request.sessionEnv. Settle, against D11 and the Constraints bullet on the hub's tier env, what happens to hub env module, tier env and gate-set entries (GOMAXPROCS, GOFLAGS, run marker, build-server switches, PATH) when the session already holds the identical value, as an agent session or a nested gate call may."
+  - "The prebuild's environment: in internal/farmserve/runner.go attempt.BuildEnv is the base PATH plus the final set, without request.Env. Settle whether the build gets what D11 and the Constraints give every farm Go build (-trimpath, the tier env, GOFLAGS and the test-cache-off rewrite), and whether FinalEnv composes with the prebuilt entry and GOFLAGS as D11 orders, including GOFLAGS values with quoted spaces."
+  - "The seccomp filter in internal/farmserve/sandbox_linux*.go: walk the BPF program instruction by instruction against D11 for each refused and skipped case, argument halves, x32 and foreign architectures, arm64, jump resolution, and whether TSYNC and no_new_privs reach every thread and child, including after the uid drop."
+  - "RLIMIT_CORE: LimitCoreDumps keeps a hard limit of 0 on EPERM. Settle whether that is licensed by D11, which process paths reach it, and what the tier1 row in runner_integration_linux_test.go still proves about the limit of 1 and the skipped setrlimit and prlimit64 calls when the gate shell's hard limit is 0."
+  - "Acceptance criterion D11 against the tests the range holds and those already at the base: list which clauses no test checks (for example the run's log naming, the seccomp refusals, the old-/proc submount precondition), and whether the rewritten environment row in TestRunnerMode still asserts everything the old one did."
+  - "PATTERN-gate-farm and its check in internal/farmwire/route_enforcement_test.go: compare the entry's clauses and the test's allowed-importer list with what the test can detect and with the repository's own rules for adding a PATTERN entry."
+  - "Claims in _lym/landing/summary.md, the changed package docs and the Merge danger section against the diff, among them that no log reaches a disk, what the log names, that only hub env or tier env PATH reaches the farm, and the door and blast radius called."
+---
+Round 1 reviews the whole range.
+The entries name the places where the diff depends on behavior outside its own lines: the logger's sinks, the session environment and the kernel's filter semantics.
