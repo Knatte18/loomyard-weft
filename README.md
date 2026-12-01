@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **gatecli tests stay under the gate memory cap and keep their farm host under load** | [`gatecli-tests-memory-farm`](design-gatecli-tests-memory-farm.md) | darn | starting · Worktree-Create | neve | 4h<br>2h | gate |
+| T2 | **gatecli tests stay under the gate memory cap and keep their farm host under load** | [`gatecli-tests-memory-farm`](design-gatecli-tests-memory-farm.md) | darn | starting · Seed-Child | neve | 4h<br>2h | gate |
 
 ### Ready (2)
 
