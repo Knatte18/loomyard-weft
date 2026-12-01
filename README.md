@@ -79,11 +79,11 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | `draft` **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md) | motif | T6 |  | 2h<br>29m | fabric |
 
-## [P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package](project-bug-wave-2026-12.md) (6)
+## [P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package](project-bug-wave-2026-12.md) (10)
 
 [`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 4m · Owner `neve`
 
-### Draft (6)
+### Draft (10)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -93,6 +93,10 @@ The findings and fixes that bring gate, test and verify time back down
 | T18 | `draft` **Webster report, record-batch and recover-batch accept what an agent writes and let a parent decision clear a failed batch** | [`webster-batch-recovery`](design-webster-batch-recovery.md) | darn |  |  | 6h<br>0m | webster |
 | T19 | `draft` **Drift halts that need no human: renamed tests followed, slow capture child retried and reaped, amend admitted while Darn-Write is stuck** | [`drift-halt-fixes`](design-drift-halt-fixes.md) | darn |  |  | 6h<br>0m | drift, darn |
 | T20 | `draft` **lym gate test selects one test of any tier, prints every finding and names memory holders** | [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md) | darn |  |  | 6h<br>0m | gate, dotnet |
+| T21 | `draft` **Config reconcile reports and migrates stale or misplaced beam values, and the board drops a moved key only once the prime holds it** | [`beam-config-migrate`](design-beam-config-migrate.md) | darn |  |  | 1d<br>0m | config, reconcile, board |
+| T22 | `draft` **beam.pull_request loses merge-in, and lym beam ready waits at the pull request under review** | [`beam-pull-request-modes`](design-beam-pull-request-modes.md) | darn |  |  | 1d<br>0m | config, landing, batten |
+| T23 | `draft` **Claude accounts: migrate retired keys, pick by quota about to expire, show accounts in the README Settings** | [`claude-account-followups`](design-claude-account-followups.md) | darn | T24 |  | 3h<br>0m | claude, config, batten, board, gate |
+| T25 | `draft` **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn |  |  | 1d<br>0m | fabric, batten, dobby |
 
 ## [P6 Intake motifs: run watch, landed records, closed area](project-intake-motifs.md) (1)
 
@@ -171,7 +175,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T11 |  | 6h<br>6h | cwd, dobby, batten, board, pattern, landing, docs, heddle |
 
-## [P0 Root: entries under no project](project-root.md) (40)
+## [P0 Root: entries under no project](project-root.md) (29)
 
 Owner `neve`
 
@@ -194,43 +198,32 @@ Owner `neve`
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 1d<br>1d | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-### Bugs (16)
+### Bugs (9)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1d<br>5h | testkit |
-| B3 |  | **A landing commit was reset off main 18 s after it was made** | [`landing-commit-reset-off-main`](design-landing-commit-reset-off-main.md) |  | 1d<br>1d | fabric, batten |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  | 1d<br>1d | loom |
-| B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) |  | 1d<br>1d | config, board |
 | B8 |  | **The farm connection silence bound may drop a loaded farm and send calls local** | [`farm-silence-drops-loaded-farm`](design-farm-silence-drops-loaded-farm.md) |  | 36m<br>36m | gate |
-| B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) |  | 23h<br>23h | config |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 22h<br>22h | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  | 20h<br>9m | termwindow, desktop |
-| B17 |  | **Autonomy rename left unattended in every worktree's beam.yaml** | [`autonomy-rename-worktrees`](design-autonomy-rename-worktrees.md) |  | 6h<br>6h | reconcile, config |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  | 6h<br>6h | darn, shuttle, loom |
-| B21 |  | **lym beam ready merges the beam PR at once, even when the parent's pull_request is review** | [`beam-ready-merges-at-once`](design-beam-ready-merges-at-once.md) |  | 10m<br>10m | landing, batten |
 | B28 |  | **cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) |  | 6h<br>6h | gate |
-| B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) |  | 6h<br>6h | fabric |
-| B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) |  | 3h<br>20m | claude, config |
 | B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 9m<br>7m | heddle, codex |
 | B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | T11 | 9m<br>9m | dobby |
 
-### Enhancements (16)
+### Enhancements (12)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Drop merge-in from the settable beam.pull_request values** | [`pull-request-drop-merge-in`](design-pull-request-drop-merge-in.md) |  | 1d<br>20h | config, landing |
 | E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 21h<br>19h | gate, landing |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 2d<br>1m | weaver |
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  | 22h<br>22h | config, loom, weaver, webster |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  | 6h<br>6h | reed, testkit |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 1d<br>22h | webster |
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  | 6h<br>6h | stencil, loom |
-| E13 |  | **Dobby tick: one repository handle per listing, profiled** | [`dobby-tick-one-repo-handle`](design-dobby-tick-one-repo-handle.md) |  | 4h<br>4h | dobby, fabric |
-| E14 |  | **Bolt README Settings shows gate slots, farm and the Claude accounts as table rows** | [`readme-settings-accounts-gate`](design-readme-settings-accounts-gate.md) | T24 | 3h<br>3h | board, claude, gate |
-| E15 |  | **Pick the Claude account whose quota would go unused first, weighing each reset time** | [`account-pick-by-reset`](design-account-pick-by-reset.md) | T24 | 3h<br>3h | claude, batten |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | T11 | 10m<br>10m | claude, gate, testkit |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 9m<br>9m | tools |
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 10m<br>10m | tools |
 | E18 |  | **Landlock area: allow list for per-account Claude config directories** | [`area-claude-account-dirs`](design-area-claude-account-dirs.md) |  | 9m<br>9m | claude, shuttle |
 | E19 |  | **Landlock area: per-role rulesets nested in the hub domain** | [`area-per-role-rulesets`](design-area-per-role-rulesets.md) |  | 9m<br>9m | shuttle, reed |
 | E20 |  | **Landlock area: refuse a tmux server that runs outside the area's domain** | [`area-refuse-outside-tmux`](design-area-refuse-outside-tmux.md) |  | 9m<br>9m | reed |
