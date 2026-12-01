@@ -1,25 +1,25 @@
 # Card 4 — anchor-change-flow
 
 **Create:**
-- `plan:internal/fabriccore#AnchorChangeFacts` -> `type AnchorChangeFacts struct`
-- `plan:internal/fabriccore#AnchorChangeKind` -> `func AnchorChangeKind(facts AnchorChangeFacts) string`
-- `plan:internal/fabriccore#AnchorChangeLanded` -> `func AnchorChangeLanded(facts AnchorChangeFacts) bool`
-- `plan:internal/fabriccore#AnchorChangeRefusal` -> `func AnchorChangeRefusal(facts AnchorChangeFacts) string`
-- `plan:internal/fabriccore#AnchorRecoveryRefusal` -> `func AnchorRecoveryRefusal(facts AnchorChangeFacts) string`
-- `plan:internal/fabriccore#FieldAnchorUpstream` -> `const FieldAnchorUpstream Field = "anchor_upstream"`
-- `plan:internal/fabriccore#ActionAnchorUnwire` -> `const ActionAnchorUnwire ActionKind = "anchor_unwire"`
-- `plan:internal/fabriccore#ActionWeftContentMove` -> `const ActionWeftContentMove ActionKind = "weft_content_move"`
-- `plan:internal/fabriccore#ActionWeftIntegrate` -> `const ActionWeftIntegrate ActionKind = "weft_integrate"`
-- `plan:internal/fabriccore#ActionLymDirMove` -> `const ActionLymDirMove ActionKind = "lym_dir_move"`
-- `plan:internal/fabriccore#ActionMovePathsRestore` -> `const ActionMovePathsRestore ActionKind = "move_paths_restore"`
-- `plan:internal/fabriccore#ActionMoveRecordWrite` -> `const ActionMoveRecordWrite ActionKind = "move_record_write"`
-- `plan:internal/fabriccore#AnchorApplyRule` -> `func AnchorApplyRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#AnchorWireRule` -> `func AnchorWireRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#AnchorRollback` -> `func AnchorRollback(snapshot Snapshot) []Action`
-- `plan:internal/fabriccore_test#TestAnchorChangeFlow` -> `func TestAnchorChangeFlow(t *testing.T)`
-- `plan:internal/fabricengine#AnchorChange.runners` -> `func (c *AnchorChange) runners(rec *Mutations) map[fabriccore.ActionKind]actionRunner`
-- `plan:internal/fabricengine#AnchorApplySnapshotForTest` -> `func AnchorApplySnapshotForTest(c *AnchorChange) fabriccore.Snapshot`
-- `plan:internal/fabricengine#SetAnchorWeftLockFailForTest` -> `func SetAnchorWeftLockFailForTest(t *Topology, fail func() error)`
+- `internal/fabriccore#AnchorChangeFacts`
+- `internal/fabriccore#AnchorChangeKind`
+- `internal/fabriccore#AnchorChangeLanded`
+- `internal/fabriccore#AnchorChangeRefusal`
+- `internal/fabriccore#AnchorRecoveryRefusal`
+- `internal/fabriccore#FieldAnchorUpstream`
+- `internal/fabriccore#ActionAnchorUnwire`
+- `internal/fabriccore#ActionWeftContentMove`
+- `internal/fabriccore#ActionWeftIntegrate`
+- `internal/fabriccore#ActionLymDirMove`
+- `internal/fabriccore#ActionMovePathsRestore`
+- `internal/fabriccore#ActionMoveRecordWrite`
+- `internal/fabriccore#AnchorApplyRule`
+- `internal/fabriccore#AnchorWireRule`
+- `internal/fabriccore#AnchorRollback`
+- `internal/fabriccore_test#TestAnchorChangeFlow`
+- `internal/fabricengine#AnchorChange.runners`
+- `internal/fabricengine#AnchorApplySnapshotForTest`
+- `internal/fabricengine#SetAnchorWeftLockFailForTest`
 
 **Edit:**
 - `internal/fabricengine#anchorSeams`
