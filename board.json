@@ -1354,9 +1354,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Operator decision (2026-12-01)\n\nTests stop covering every corner one by one.\nThe repository keeps fewer, broader catch-most tests;\na test of its own is kept only for a case that broke before or that guards something critical.\nThe operator owns the patterns and approves rewriting them to say so.\n\n## Seen (2026-12-01)\n\nGo test time in gate runs grew over the last two to three weeks, and repeated runs to cut it, seven tapestries on `fabricengine` among them, never brought it down.\nEach cutting run grew tests back in the same run, because the rules and reviews ask for one test per case:\n\n- `PATTERN-refusal-way-forward` asks that every new refusal land with a test that reaches it and asserts its message.\n- The review rubrics turn a missing test into a BLOCKING finding,\n  as in `risk-tier-by-paths`'s round 2 F18, two refusals without a message test.\n- A fixer answers such a finding by adding a test.\n\n## Idea\n\n- Rewrite the test rules in the patterns, `PATTERN-refusal-way-forward`, `PATTERN-test-speed` and any other that asks for one test per case,\n  to the operator decision above: one broad test reaches many behaviours and refusals, and no rule asks for a test per refusal, branch or key.\n  `PATTERN-fabric-core`'s Tests section is left to the Sketch `fabric-engine-redesign`, which rewrites it with the engine's test cut.\n- Rewrite the review rubrics (`loom-rubric-code-review`, `loom-rubric-plan-review`, `loom-rubric-discussion-review`, `burler-fix-check-rubric`, `harden-rubric-review`)\n  so a missing test for a single case is never BLOCKING, and a review may ask to merge or drop narrow tests.\n\nThis changes text only, no Go code, and runs before the other test-time work so later runs stop growing narrow tests.\n",
-      "status": "draft",
       "created": "2026-12-01T20:15:40Z",
       "revised": "2026-12-01T20:20:02Z",
+      "released": "2026-12-01T20:21:00Z",
       "project": "gate-time-down"
     },
     {
@@ -1396,9 +1396,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nGo test time in gate runs grew over the last two weeks.\nAn investigation of the gate run records (`_bolt/.lym/gate/runs/*.json`, per-package `elapsed_seconds`, kept two weeks) found three packages over one minute per finalize call:\n\n| Package | Nov 18–22, run alone | Dec 1, run alone | Dec 1, all runs |\n|---|---|---|---|\n| `internal/fabricengine` | 55 s | 83 s | 150 s |\n| `internal/gatecli` | 58 s | 33 s | 86 s, 110–128 s since 16:00 |\n| `internal/loomcli` | 61 s | 44 s | 74 s |\n\n- `internal/gatecli` regressed on 2026-12-01: 9bcd3c373 added farm integration tests\n  (`TestRunFarmAttempt` 119 s, `TestFarmRunStalledClientIsCancelled` 61 s, `TestFarmRunSeesTheWorktree` 54 s, several more at 32–38 s),\n  and e088819e9's `heavytree_test.go` serializes the heavy gatecli tests.\n- `internal/fabricengine` grew from 55 s to 83 s run alone; the Sketch `fabric-engine-redesign` cuts its tests.\n- Discovered tests grew about 35% since 2026-11-22: tier0 30.9k to 35.1k, tier1 7.2k to 8.3k, tier2 1.0k to 1.7k.\n\n## Idea\n\nCut each package over one minute in deletion-only work: merge narrow tests into broad catch-most ones and drop tests that cover a single corner,\nfollowing the operator decision recorded in `tests-broad-not-every-corner`.\nStart with `internal/gatecli`'s farm integration tests, then `internal/loomcli`; `internal/fabricengine` is left to the Sketch.\nBundle packages by module into tasks, so no two parallel tasks change one package.\n",
-      "status": "draft",
       "created": "2026-12-01T20:17:44Z",
       "revised": "2026-12-01T20:20:36Z",
+      "released": "2026-12-01T20:21:01Z",
       "project": "gate-time-down"
     },
     {

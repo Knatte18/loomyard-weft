@@ -1,6 +1,6 @@
 # Cut the Go test packages over one minute to broad tests
 
-`cut-slow-test-packages` · Task · enhancement, testkit · draft
+`cut-slow-test-packages` · Task · enhancement, testkit
 
 Depends on: [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md)
 
