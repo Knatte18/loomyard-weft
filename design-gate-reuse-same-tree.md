@@ -1,6 +1,6 @@
 # Gate reuses a pass of the same tree
 
-`gate-reuse-same-tree` · Task · enhancement, gate, landing · running · Darn-Write
+`gate-reuse-same-tree` · Task · enhancement, gate, landing · draft
 
 ## Seen (2026-12-01)
 
