@@ -9,6 +9,10 @@ On 2026-11-30, a tier 2 gate run in the `githubclient-flaky-test` darn run faile
 The rig's records commit failed on `index.lock`: `File exists`.
 The branch changed only `internal/githubclient/githubclient_test.go`, and the test passed when run alone.
 
+Since `4fe2c185e` (`split-loomcli-tests`), `TestSmokeBootstrapLifecycle` calls `t.Parallel` and runs beside the package's other tests.
+It copies a hub of its own, and its subtests still run in sequence.
+The failure above is from before that change.
+
 ## Idea
 
 Find what else writes the rig's records repository while the subtest commits, such as a background process left from an earlier subtest or a parallel subtest on the same directory.
