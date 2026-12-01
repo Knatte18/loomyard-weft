@@ -80,16 +80,16 @@ Duplicates across lenses are merged below.
 - **Move destructive and `gc` git calls into `internal/gitrepo`.**
   Any package could then call them, and the destruction guard scans only the engine.
 - **In-process status through go-git.**
-  go-git's status diffs whole trees, which costs more than one `git status` on a hub's tree.
+  No timing compares go-git's status with one `git status` on a hub's tree, so the record keeps the one spawn per side and phase D2 states.
 - **In-process ancestry walks through go-git.**
   A walk that proves non-ancestry visits the whole history, which PATTERN-gitrepo-client-boundary's background names as go-git's slow case.
   One `rev-list --left-right --count` spawn answers ancestry, ahead and behind together.
 - **Change the exported API, such as removing the `Fabric` and `Topology` handles.**
   It touches about 55 importing packages, and the broad tests could not then measure both sides unchanged.
 - **Keep the narrow guard and interleaving tests PATTERN-fabric-core keeps today.**
-  The operator's engine-test decision drops narrow tests whether or not a core row covers them; one broad test per lock and one table-driven gate test keep the safety cover.
+  The operator's engine-test decision drops narrow tests whether or not a core row covers them; one broad test per lock with an exported holder and one table-driven gate test keep the safety cover.
 - **Set the line target at exactly 40,442.**
-  It leaves no room for the core's growth, which the estimates cannot pin.
+  It leaves no margin below the entry's figure, so a difference in how lines are counted could decide the outcome.
 - **An absolute git process target for every verb.**
   The count depends on the case a test fixes, so it compares only against the same case on the before side.
 
@@ -100,10 +100,10 @@ _No rounds yet._
 ## Question ledger
 
 - Q1 (auto-pick, resolved): Which packages does the line target count? — The four fabric packages plus the net growth of `gitrepo`, `dotgit` and `gitexec`, so a move out of fabric does not count as a cut (D1).
-- Q2 (auto-pick, resolved): Which line target? — Below 40,000 for fabric and at most 19,000 for the engine, from the estimated composition (D1).
+- Q2 (auto-pick, resolved): Which line target? — Below 40,000 for fabric and at most 17,500 for the engine, from the estimated composition and the git client packages' estimated growth (D1).
 - Q3 (auto-pick, resolved): How are git processes per verb measured, and what is the target? — trace2 over D7's broad tests on both sides with fixture processes left out; no verb call above its before figure, the sum at least 40 percent lower, pull's fast-forward case at most 10 (D1).
 - Q4 (auto-pick, resolved): Where do git output parsers go? — Into `internal/gitrepo` as typed reads, or away where an in-process read replaces them (D4).
-- Q5 (auto-pick, resolved): Do the destruction gate and lock tests stay? — One table-driven gate test and one test per lock, as broad flow shapes (D7).
+- Q5 (auto-pick, resolved): Do the destruction gate and lock tests stay? — One table-driven gate test and one test per lock with an exported holder, as broad flow shapes (D7).
 - Q6 (auto-pick, resolved): Does the exported API change? — No; it stays source-compatible in this task (D9).
 - Q7 (auto-pick, resolved): What git behaviour may change? — Commands, order and count; never end state, refusal classes, error types, locks or the mutation record (D8).
 - Q8 (auto-pick, resolved): Which PATTERN entries change? — PATTERN-fabric-core and PATTERN-gitrepo-client-boundary (D10).

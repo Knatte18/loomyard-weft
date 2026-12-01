@@ -30,19 +30,22 @@ Decision: The change meets these targets and states each before and after figure
 | Figure | How it is measured | Before | Target |
 |---|---|---|---|
 | Fabric production lines | all lines of non-test `.go` files in `internal/fabricengine`, `internal/fabriccore`, `internal/fabriclayout` and `internal/fabriccli`, plus the net growth of `internal/gitrepo`, `internal/dotgit` and `internal/gitexec` from the merge base | 54,685 at `0e4f21e36` | below 40,000 |
-| Engine production lines | the same count for `internal/fabricengine` alone | 34,584 at `0e4f21e36` | at most 19,000 |
+| Engine production lines | the same count for `internal/fabricengine` alone | 34,584 at `0e4f21e36` | at most 17,500 |
 | Engine top-level tests | `func Test` count in `internal/fabricengine`'s test files | 466 at `0e4f21e36` | at most 60 |
 | Engine builder calls | the total `TestEngineTests_StayWithinTheBuilderCallCap` counts | 2,001 at `0e4f21e36` | at most 400, with the cap set to the measured total |
 | Engine `tier1` time | median of three `lym gate test --wait --tier 1 ./internal/fabricengine` package times, both sides in one session | 155.3 s in `docs/research/speed/fabric-core-remeasure-2026-12-01.md`, measured again for the before side | at most 40 s |
-| Git processes per verb | top-level git processes each verb call starts, counted from `GIT_TRACE2_EVENT` files with processes carrying the `LYM_FIXTURE_GIT` marker left out, over D7's broad tests | measured on the before side | no verb call above its before figure; the sum over all verb calls at least 40 percent lower; pull's fast-forward case at most 10 |
+| Git processes per verb | top-level git processes each verb call starts, counted from `GIT_TRACE2_EVENT` files with processes carrying the `LYM_FIXTURE_GIT` marker left out, over D7's broad tests; each verb call writes to its own `GIT_TRACE2_EVENT` directory, set for that call alone in a counting run of D7's tests that runs one test at a time, separate from the timed `tier1` run, and the git processes of a detached child the call starts count toward that call | measured on the before side | no verb call above its before figure; the sum over all verb calls at least 40 percent lower; pull's fast-forward case at most 10 |
 
-The before side of the time and git process figures is the commit that adds D7's broad tests, before any engine production change.
-D7's tests drive only the exported API that exists there, so the same tests measure both sides.
+The before side of the time and git process figures is the commit that adds D7's broad tests, before any engine production change but the lock-wait test hook D7's lock tests need.
+D7's tests drive only the exported API and that hook, both present there, so the same tests measure both sides.
+A verb call's count is read once every detached child it started has exited,
+which the counting run knows once every process started in the call's trace2 directory has written its exit event;
+moving work into a child is then no cut.
 
 Pull's fast-forward case starts at most these 10 processes:
-on the records side a fetch, an ahead and behind count, a status and a fast-forward;
-on the code side a fetch, an ahead and behind count, the owed-tips count, a status, a fast-forward and the reanchor commit.
-Config, remote URL and hooks path reads run in-process.
+on the records side a fetch, an ahead and behind count, a status, a fast-forward and the reanchor commit;
+on the code side a fetch, an ahead and behind count, the owed-tips count, a status and a fast-forward.
+Config and remote URL reads run in-process, and pull reads no hooks path.
 
 Rationale: The entry asks for reachable targets in engine lines, git processes per verb and engine test time, set before the run.
 Counting the net growth of the git client packages keeps a move out of fabric from counting as a cut,
@@ -60,7 +63,12 @@ Decision: `internal/fabricengine` reads a verb's snapshot through one shared rea
   A field asked in a later phase, after a lock was taken, is read again under that lock.
   Within a phase it is read again only when an answer's `Reread` names it.
 - The phases stay as PATTERN-fabric-core states them: early refusals before any lock, the rest under the verb's lock, origin only when the rule asks.
-- Ref, `HEAD`, upstream, branch, worktree list and config reads run in-process, through `internal/dotgit` and `internal/gitrepo`'s go-git reads.
+- Ref, `HEAD`, upstream, branch and worktree list reads run in-process, through `internal/dotgit` and `internal/gitrepo`'s go-git reads.
+- Config reads run in-process only for the repository-local keys fabric writes itself, `remote.*` and `branch.*`.
+  go-git's `Repository.Config` reads the repository's own `.git/config` alone,
+  while `Repository.ConfigScoped` merges the global and system layers (go-git v5.19.1, `repository.go`).
+- The hooks path stays a git read, through a new `internal/gitrepo` typed read running `git rev-parse --git-path hooks`,
+  since `core.hooksPath` may come from global or system config.
 - A field whose read fetches fetches its side at most once per phase,
   and again only when an answer's `Reread` names it, whatever the cause: a rejected push, or a wait in a core backoff loop such as the origin judge's.
   A fetch of one tip by SHA or ref, as remote teardown makes once per branch, is a separate typed read that this bound does not cover.
@@ -77,30 +85,43 @@ Reading again under each new lock keeps the lock's protection against another pr
 
 Decision: One registry in `internal/fabricengine` holds one runner per `fabriccore` action kind, and `runRule` takes no runner map from its caller.
 
-- An action carries every input its runner needs: paths, refs, flags and ownership tokens.
+- An action carries every input its runner needs: paths, refs and flags.
   A runner reads no verb's steps struct, and the per-verb steps structs, runner maps, `keepingLastError` and `keepingFirstError` go.
 - Where two verbs' runners of one kind differ today, the core sets the difference as a field of the action.
 - Action kinds that run the same git effect merge into one kind in `internal/fabriccore`.
 - A runner's produced facts, such as a new head, go into the snapshot fields the core declares for that action kind, beside its outcome.
   The rule, the inverse action and the verb's result read them there.
-- The ownership token of each creation stays in the run's mutation record, which the executor holds, and an inverse action names the creation it undoes.
-- Destructive kinds run through `internal/fabricengine/destroy.go`'s gate, which checks containment, ownership, dirtiness and force as today.
+- The executor keeps each creation's ownership token in an engine-private store beside the mutation record, keyed by the creation.
+  An inverse action names the creation whose token its runner presents to `internal/fabricengine/destroy.go`'s gate.
+  The store is new: `Mutations` in `internal/fabricengine/mutation.go` holds no token today.
+- Every runner of a destructive kind, a hard reset included, lives in `internal/fabricengine/destroy.go`
+  and runs through its gate, which checks containment, ownership, dirtiness and force as today.
 - Each runner records in the mutation record the entries today's code records for the same effect, kind for kind.
 
 Rationale: The entry's second idea point: the action list becomes the only git sequence.
 Today several verbs each run the same action kind with their own runner.
-The guard and mutation record bullets hold PATTERN-fabric-boundary's destruction chokepoint, unchanged.
+The guard, token store and mutation record bullets hold PATTERN-fabric-boundary's destruction chokepoint, unchanged.
 
 ### D4 — The engine runs git only through the git client packages
 
 Decision: The engine's reader and runners run git only through typed methods of `internal/gitrepo` and read `.git` only through `internal/dotgit`.
 
-- No engine file runs git through `gitexec` or parses git's output, with two exceptions:
-  `internal/fabricengine/destroy.go` keeps its destructive git calls, and `internal/fabricengine/housekeeping.go` keeps its `gc` and config writes.
-  No destructive or `gc` method is added to `internal/gitrepo`, so `cmd/lym/destructiveguard_test.go` still sees every destructive primitive.
+- No engine file parses git's output.
+  Only two engine files run git through `gitexec`:
+  `internal/fabricengine/destroy.go` its destructive git calls, and `internal/fabricengine/housekeeping.go` its `gc` and config writes.
+  Every read whose output either file parses today, such as `destroy.go`'s porcelain status and NUL-separated path lists,
+  moves to an `internal/gitrepo` typed read like the parsers below.
+- No destructive or `gc` method is added to `internal/gitrepo`,
+  and the runner registry reaches a `gitrepo` handle's `ResetHard` only from `destroy.go`,
+  so `cmd/lym/destructiveguard_test.go` still sees every destructive primitive.
 - The engine still reads `gitexec`'s error types and predicates, such as transport failure, to map an error to its outcome class and to read the facts D5's rules take.
 - The engine's parsers of porcelain status, worktree list, `ls-remote`, `ls-tree`, `diff-tree` and numstat output move into `internal/gitrepo` as typed reads, or go where an in-process read replaces them.
-- `gitrepo.New` is called only in the reader, and the runner registry takes the reader's handles, so one run opens each side's repository once per process.
+  A read moved into `internal/gitrepo` removes only a temporary directory it created itself through `internal/lymtemp`,
+  such as `WorktreeTreeID`'s index directory.
+- `gitrepo.New` is called only in the reader.
+  The reader also serves the handles a verb's lock callbacks hold, such as the origin judge's remote-refs hold,
+  and any further handle a read opens on a checkout, such as the second handle pull's owed-tips read opens on the code checkout.
+  The runner registry takes the reader's handles, so one run opens each repository once per process.
 - `internal/gitrepo` gains the ahead and behind count of D2 as one typed read.
   `HasUnpushed`, `HasUnpulled`, `IsAncestor` and `CommitsNotIn` stay for callers outside fabric.
 - Fetch, pull and push keep the remote-refs lock through `internal/gitrepo`, as PATTERN-gitrepo-client-boundary states.
@@ -114,7 +135,6 @@ so B is an ancestor of A exactly when the second count is 0.
 This was observed on git 2.53.0, the hub's version, in a throwaway repository:
 with `main` two commits past a fork and `up` one, `main...up` printed `2	1`, and `main...main~1` printed `1	0`.
 The output form is git-rev-list(1)'s `--left-right` and `--count` options.
-Status stays a spawn because go-git's status diffs whole trees, the cost PATTERN-gitrepo-client-boundary's background records for go-git's tree walks.
 
 ### D5 — The remaining rules move into the core
 
@@ -144,7 +164,8 @@ D1's line target is not reachable without this cut.
 
 Decision: `internal/fabricengine`'s tests are broad tier1 tests over real repositories built through `internal/hubforge`, one per action kind family and flow shape:
 
-- add, with its rollback;
+- add, with its rollback, and with `core.hooksPath` set in global config through `GIT_CONFIG_GLOBAL`, in a test that does not call `t.Parallel`,
+  the post-checkout hook placed where that setting points;
 - remove, with the archive tag and the remote teardown child;
 - checkout and detach;
 - cleanup and prune;
@@ -156,17 +177,23 @@ Decision: `internal/fabricengine`'s tests are broad tier1 tests over real reposi
 - merge, landing and handover;
 - takeover;
 - the destruction gate's four checks, as one table-driven test through the exported verbs that destroy;
-- each lock's interleaving, one test per lock, through exported verbs run concurrently;
+- each lock's interleaving, one test per lock with an exported holder:
+  the records write lock (`HoldRecordsWriteLock`), the pair push lock (`HoldPairPushLock`) and the remote-refs lock (`gitrepo`'s `HoldRemoteRefs`).
+  Each test holds the lock through its holder, starts the verb, waits until the lock-wait test hook shows the verb blocked on the lock after its pre-lock phase,
+  then writes the competing state and releases, so the order holds without timing.
+  That hook, `AwaitLockWaitForTest`, fires today for the weft write lock and the board's push lock, never for the pair push lock or the remote-refs lock,
+  so the card that adds D7's tests extends it to the pair push lock and to `internal/gitrepo`'s remote-refs lock.
+  A lock with no exported holder, such as the hub workspace, origin, move and replay locks, gets no interleaving test, only the flow tests of the verbs that take it;
 - a required seam left unsupplied.
 
-Each drives only the exported API and asserts through engine-exported errors and `internal/fabriclayout` mutation kinds that exist on D1's before side.
+Each drives only the exported API, with the lock-wait test hook as its one test seam, and asserts through engine-exported errors and `internal/fabriclayout` mutation kinds that exist on D1's before side.
 Besides them, the engine keeps `TestEngineTests_StayWithinTheBuilderCallCap` and its counter's self-test `TestBuilderCalls`, as the cap's guard.
 Every other engine test goes, narrow tier0 tests of helpers included;
 a parser that moves into `internal/gitrepo` under D4 takes no test with it unless no gitrepo test reaches it.
 `builderCallCap` in `internal/fabricengine/builderbudget_test.go` is set to the measured total after the cut.
 
 Rationale: The operator's engine-test decision, and the entry's fourth idea point.
-The destruction gate and the locks keep one test each because they are flow shapes no core row can stand in for, and an unchecked gate destroys data.
+The destruction gate and the locks with an exported holder keep one test each because they are flow shapes no core row can stand in for, and an unchecked gate destroys data.
 Asserting only names that exist on the before side lets the same tests measure both sides of D1.
 
 ### D8 — The git behaviour that may change, and what stays
@@ -199,7 +226,7 @@ Holding the surface keeps this task inside fabric and lets D7's broad tests run 
 ### D10 — PATTERN entries follow the design
 
 Decision: PATTERN-fabric-core's entry line and its background take D2, D3 and D7:
-the engine reads a field once a phase, runs one runner per action kind and has broad flow tests only.
+the engine reads a field once a phase unless the rule asks it again, runs one runner per action kind and has broad flow tests only.
 The line drops "fabric's tests import no module above fabric", which PATTERN-fabric-boundary already states and enforces.
 The background's Tests section is rewritten to D7.
 It drops "A test whose rule a core row covers is deleted from the engine" in favour of the operator's rule, under which a narrow engine test goes whether or not a core row covers it.
@@ -209,56 +236,70 @@ PATTERN-gitrepo-client-boundary's entry line and its background take D4: fabric 
 Rationale: The entry's fifth idea point.
 The current Tests rule is what led `fabric-rules-into-core`'s review to ask for the narrow engine tests back.
 
+### Added after Discussion (arbiter, 2026-12-01): D1 keeps its line targets and names the cuts that reach them
+
+Decision: D1's line targets stay as D1's table and the D1 criterion state them: fabric's production lines below 40,000 and the engine's at most 17,500. D1's rationale and the Notes for the plan writer name, file by file in internal/fabricengine with each file's lines at 0e4f21e36, the cuts that take the engine from 34,584 to at most 17,500 lines, including the 0.6k to 2.6k lines beyond the current estimates; no line is counted in two estimates, so a comment inside a removed runner counts once. The cuts come from internal/fabricengine alone, and none weakens the reader, lock, guard, mutation-record and test decisions D2 to D8 keep. Where the named cuts reach the bar only by giving up something the record keeps, such as engine comment or doc.go lines that D6's contract-and-reason rule would keep, D1's rationale names what is given up, and the decision that kept it is amended to match. The Open risk's sentences that the estimates fall short of the 17,084-line cut with no source named and that the plan names the cuts closing the gap are replaced by a statement that the named per-file cuts reach the targets, the remaining risk being only that the per-file sizes are estimates.
+
+Rationale: The board entry's title and the record's Goal make fabric shrinking below its pre-restructure size, 40,442 lines, the task's outcome, and the entry asks for reachable targets sized before any run. Lowering the targets to at most 20,100 engine and 42,300 fabric lines, the round-2 finding F1's choice (a), lands fabric above 40,442 and gives up that outcome, a change of what the task is for that neither the entry nor a recorded operator decision makes. F1's choice (b) keeps the entry's outcome and closes the finding by naming the gap's source in the record instead of leaving it to the plan. Keeping every cut inside the engine holds the Scope section and D9.
+
 ## Constraints
 
 - PATTERN-fabric-core: the core runs no git and does no I/O, and the engine takes the verb's locks, guards destructive actions, keeps the mutation record and alone maps an error to its class.
   D3, D4 and D5 keep all of it.
 - PATTERN-fabric-boundary: only `internal/fabricengine` runs git on the code and records sides, destruction only in `internal/fabricengine/destroy.go`, and housekeeping only in `internal/fabricengine/housekeeping.go`.
-  D4's exceptions keep both files' git calls where they are.
+  D4 keeps both files' git calls where they are.
 - PATTERN-gitrepo-client-boundary: go-git reads go through `readGoGit`, and fetch and push take the remote-refs lock.
-  D2's in-process reads use `internal/gitrepo`'s existing go-git reads.
+  D2's in-process reads use `internal/gitrepo`'s go-git reads; its config-key read is new.
 - PATTERN-leaf-packages: `internal/dotgit` imports only the standard library, and `internal/fabriccore` only the standard library and `internal/fabriclayout`.
 - PATTERN-test-speed: every test opens with `tiergate.Require`, and D7's tests are tier1 because they spawn git.
 - PATTERN-code-conventions: a package's `doc.go` documents only that package, which D6 holds for the engine.
 - `internal/dotgit` refuses a repository whose ref storage is not `files`, and its callers then ask git.
-  D2's reader keeps that fallback.
+  Every in-process ref read of D2's reader, through `internal/dotgit` or go-git, keeps that fallback:
+  a repository whose `extensions.refStorage` is not `files` is read through git.
+- Each new `internal/gitrepo` read that runs git joins `gitrepoPinnedRunBoundMethods` in `cmd/lym/gitrepoboundary_test.go`.
 - `TestEngineTests_StayWithinTheBuilderCallCap` holds the engine's builder calls at 2,001, its cap, at `0e4f21e36`.
   A card that adds D7's tests removes narrow tests in the same card, so the cap holds at every card.
 
 ## Auto-mode assumptions
 
 - The line target counts `internal/fabriccli` with the other three packages, since it was part of fabric before the restructure.
-- 40,000 lines, not the exact 40,442, leaves room for the core's growth, which estimates cannot pin.
-- D7, D8 and D9 are self-made picks; the support log's question ledger records each.
+- 40,000 lines, not the exact 40,442, keeps a margin below the entry's figure, so a difference in how lines are counted cannot decide the outcome.
+- Every decision Q1 to Q8 of the support log's question ledger settles is a self-made pick: D1, D4, D7, D8, D9 and D10.
 
 ## Open risks
 
-- D1's engine line target rests on explorer estimates of the runner, reader and dead-helper code, not on a per-file measure.
-  If the cut lands short, the measurement report states the gap per figure.
+- D1's line targets rest on explorer estimates of the runner, reader and dead-helper code and of the git client packages' growth, not on a per-file measure.
+  The engine estimates, dead helpers included, cut 14.5k to 16.5k lines,
+  short of the 17,084 the engine target needs by 0.6k to 2.6k with no source named yet;
+  the plan names the cuts that close that gap.
+  A landing short of any D1 target fails that target's criterion, and the measurement report states the gap per figure.
 
 ## Acceptance criteria
 
-- D1: `docs/research/speed/fabric-engine-redesign-2026-12.md` (new) states, for the before side and the landed tree, fabric's production lines with the git client packages' net growth, the engine's production lines, the engine's top-level test count, the builder call total, the median of three engine `tier1` package times measured in one session, and the top-level git processes per verb call over D7's broad tests from trace2 with fixture processes left out, each against its target.
-- D1: fabric's production lines, counted as D1's table states, are below 40,000, and the engine's are at most 19,000.
+- D1: `docs/research/speed/fabric-engine-redesign-2026-12.md` (new) states, for the before side and the landed tree, fabric's production lines with the git client packages' net growth, the engine's production lines, the engine's top-level test count, the builder call total, the median of three engine `tier1` package times measured in one session, and the top-level git processes per verb call over D7's broad tests from trace2 with fixture processes left out, each against its target;
+  each verb call's processes come from its own trace2 directory, its detached children's processes counted toward it.
+- D1: fabric's production lines, counted as D1's table states, are below 40,000, and the engine's are at most 17,500.
 - D1: the engine has at most 60 top-level tests, and its builder call total is at most 400.
 - D1: the engine's `tier1` package time is at most 40 s, as the report's median.
-- D1, D2: no verb call starts more top-level git processes than on the before side, the sum over D7's verb calls is at least 40 percent lower, and pull's fast-forward case starts at most 10.
-- D2: within a phase a verb run reads each field once unless an answer's `Reread` names it, and a field asked in a later phase is read again under that phase's lock; D7's pull and push tests show the fetch count per side in the report.
+- D1, D2: with processes assigned to verb calls as D1's table states, no verb call starts more top-level git processes than on the before side, the sum over D7's verb calls is at least 40 percent lower, and pull's fast-forward case starts at most 10.
+- D2: within a phase a verb run reads each field once unless an answer's `Reread` names it, and a field asked in a later phase is read again under that phase's lock; D7's pull and push tests show the fetch count per side in the report, each verb call's processes assigned as D1's table states.
 - D2: D7's lock interleaving test of a verb whose rule asks a field before and under its lock refuses or acts on the value another process wrote between the two phases.
 - D3: Review: `runRule` takes no runner map; one registry holds one runner per action kind; no per-verb steps struct or runner map remains in `internal/fabricengine`.
 - D3, D8: D7's broad tests pass on D1's before side and on the landed tree, asserting the refs, worktrees, tags, junctions, files and mutation record entries each verb leaves, and each refusal's class.
 - D3: the destruction gate's table-driven tier1 test refuses each of containment, ownership, dirtiness and force through the exported verbs that destroy.
-- D4: Review: no file of `internal/fabricengine` but `internal/fabricengine/destroy.go` and `internal/fabricengine/housekeeping.go` runs git through `gitexec` or parses git output; `gitrepo.New` is called only in the reader; `internal/gitrepo` gains no destructive or `gc` method.
+- D4: Review: no file of `internal/fabricengine` parses git output, and only `internal/fabricengine/destroy.go` and `internal/fabricengine/housekeeping.go` run git through `gitexec`; no file of `internal/fabricengine` but `destroy.go` calls `ResetHard` on a `gitrepo` handle, whatever the receiver's name; `gitrepo.New` is called only in the reader; `internal/gitrepo` gains no destructive or `gc` method.
 - D4: a tier1 test of `internal/gitrepo` pins the ahead and behind read: counts on both sides of a fork, and a second count of 0 when B is an ancestor of A.
 - D5: tier0 table rows in `internal/fabriccore` cover origin target selection, the pushed-path filter, the sibling junction census, the seed-push outcome, the reconcile choices, the sibling-dirty refusal and the way-forward choice; no engine file decides any of them.
 - D6: Review: `internal/fabricengine/doc.go` documents only the package, and the engine's comments carry no rule detail that lives in the core.
 - D7: `TestEngineTests_StayWithinTheBuilderCallCap` passes with the cap equal to the measured total; every remaining engine test is a broad tier1 test of a list item of D7, `TestEngineTests_StayWithinTheBuilderCallCap` or `TestBuilderCalls`.
-- D8, D9: the packages outside fabric that import `internal/fabricengine` build and pass their tests, with only assertions on fabric's message text changed, each to the error type or sentinel.
+- D7: one tier1 test per lock D7 names pins that the verb waits on the held lock and decides on the state written while it waited;
+  one tier1 test pins that a verb whose run would use an unsupplied required seam refuses before acting, naming the seam.
+- D8, D9: the packages outside fabric that import `internal/fabricengine` build and pass their tests, with only these changes outside fabric: assertions on fabric's message text, each changed to the error type or sentinel, and the `cmd/lym` guard allowlist and pinned-method list updates that a moved, deleted or added file forces.
 - D10: Review: PATTERN.md's lines for PATTERN-fabric-core and PATTERN-gitrepo-client-boundary read as `## PATTERN changes` prescribes, and `pattern/PATTERN-fabric-core.md`'s Tests section states D7's rule with no rule that a narrow engine test stays.
 
 ## PATTERN changes
 
-- `PATTERN-fabric-core` — changes: Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase, runs one runner per action kind under the verb's locks, and has broad flow tests only; seams speak fabric's vocabulary.
+- `PATTERN-fabric-core` — changes: Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase unless reread, one runner per action kind, under the verb's locks, broad flow tests only; seams speak fabric's vocabulary.
 - `PATTERN-gitrepo-client-boundary` — changes: Running git or writing remote-tracking refs: through `gitexec` and `gitrepo`, raw only at pinned sites; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push under the remote-refs lock.
 
 ## Notes for the plan writer
@@ -266,3 +307,9 @@ The current Tests rule is what led `fabric-rules-into-core`'s review to ask for 
 - The first card adds D7's broad tests with no engine production change, removes the narrow tests they supersede to keep the builder cap, and measures D1's before side.
 - `docs/research/speed/fabricengine-spawns-2026-11-09.md` and `docs/research/speed/fabric-core-remeasure-2026-12-01.md` hold the trace2 method and the fixture marker D1's git process count uses.
 - The explorers' size estimates behind D1: comment lines about 4.5k off; per-verb runners and steps structs, 6 to 8k, to about 1.5k; per-verb reads, about 4k, to about 1.5k; wrapped helpers left dead, about 2k; D5's rules about 1k out of the engine and 0.6k into the core.
+- D4's net growth of the git client packages, about 1k to 1.5k lines, sized from the engine files that hold the parsers at `0e4f21e36`:
+  `pushclassified.go` 1,187 lines, `remoteleftover.go` 344, `worktreelist.go` 187, `linechange.go` 125 and `dirtiness.go` 91.
+  Most of each is push, probe or refusal flow that D3 and D5 take apart, and `worktreelist.go`'s files-backend reads already live in `internal/dotgit`.
+  `refscanner.go`, 675 lines, scans command text, not git output, and moves nothing.
+  The estimate adds `destroy.go`'s parsed reads and the new ahead and behind, config-key and hooks-path reads.
+- The engine target follows from the fabric target: 17,500 engine lines, 20,101 lines of the other fabric packages, 0.6k of core growth and 1.5k of client growth make about 39,700, below 40,000.
