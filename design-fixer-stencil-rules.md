@@ -1,6 +1,6 @@
 # Fixer and reviewer stencils close their red-check, throwaway-repository, records-git, merge-base and before-checkout gaps
 
-`fixer-stencil-rules` · Task · bug, enhancement, burler, stencil, process, webster · running · Code-Bouncer
+`fixer-stencil-rules` · Task · bug, enhancement, burler, stencil, process, webster · running · Code-Burler-Review
 
 Closes the rule gaps in the code-review fixer's and reviewer's stencils that let a deliberate break land, leave litter,
 let a rule pass unenforced, raise findings no one can satisfy, and free a checkout a later round needs.
