@@ -19,7 +19,7 @@ Nothing lets the operator choose the account for a task before its run starts, a
   The numbering is per machine: on one machine `1` may be a private account, on another a work account.
 - The field holds blank, a number, or `auto`:
   - A number fixes the account's directory. The orchs, beams and projects carry `1` on this hub, which replaces the beams pin for the orch.
-  - \`auto\` leaves the choice to the moment the run spawns its worktree, since a task can wait long between its creation and its run.
+  - `auto` leaves the choice to the moment the run spawns its worktree, since a task can wait long between its creation and its run.
     It takes the numbered account with the most quota left, read from the usage each account last reported, with no fixed weights.
     An account with no reading yet counts as unused.
 - A hub-wide default for new entries, set by the operator, can be a number or `auto`:
