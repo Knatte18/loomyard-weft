@@ -306,7 +306,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the add and clone part's tree, every other concern moved\nDelivers: the rules of anchor, anchorchange, anchormarker, anchormove, anchorstop, anchortarget, commit, committedfile, commitweftpaths, index, moverecord, recordsgit, recordslayout, recordsprobe, recordsreads, snapshotuncommitted, trailer and trailercommit in internal/fabriccore, Commit's secret-path refusal as a pre-lock snapshot fact the engine fills from internal/secretpath's matcher; the cross-verb livestate, onerepository_lifecycle and droplocal tests and export_test.go reduced to what no other test guards; the tier0 guard on test imports of the three fabric packages (D12) and the tier0 guard on their production dependency closure (D13); PATTERN-fabric-boundary's rule line and the new PATTERN-fabric-core entry beside the guards they cite; the remeasure doc under docs/research/speed/, measured in one session against a checkout of the commit before the foundation part that the implementer asks its parent for, which also records fabric's test lines before and after. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests and the cross-verb tests shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: the two import guards\n\nThe part changes these packages:\n\n- internal/fabricengine (about 2200 changed lines)\n- internal/fabriccore (about 1800 changed lines)\n- internal/fabriclayout (about 150 changed lines)\n- internal/testkit/fabrickit (about 100 changed lines)\n- pattern (about 100 changed lines)\n- docs/research/speed (about 250 changed lines)\n\n## Added by the parent (2026-11-27)\n\nThe foundation part leaves temporary `testOnlyCodeAllowed` entries for chain functions whose first production caller is a later part (its record entry \"A chain part may leave production code that only a named later part first calls\").\nThis part's PATTERN close-out also states that allowance in `pattern/PATTERN-test-only-code.md` under `## Rule` for as long as such entries exist, or, once every entry is gone, checks that no entry of that kind is left and that the PATTERN text needs none.\n",
-      "status": "running · Webster",
+      "status": "running · Parent-Align",
       "created": "2026-11-26T21:44:40Z",
       "revised": "2026-11-29T10:26:52Z",
       "released": "2026-11-26T21:44:44Z",
@@ -1239,6 +1239,7 @@
       "isolated": false,
       "brief": "",
       "body": "On a busy hub `beam dobby` works in bursts of about 1.2 CPU-s every 7 s, 16 % of a CPU with its children.\nOne run listing with four runs and two leftover pairs took 1.84 CPU-s and 31 `git` processes.\nEvery watched change makes a tick judge every run again, load `board.json` several times and open new go-git handles (`gitrepo.New` per read).\n\nFix idea: judge again only the runs whose files or refs changed, and reuse one repository handle and one board read per tick. Profile first to split the cost.\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n\nSince `ce54d6a2f` a tick also runs when a pass the dobby spawned exits, besides watched changes and the probe timer; the design counts that wake.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-12-01T06:54:32Z",
       "released": "2026-11-30T16:58:26Z",
@@ -1813,6 +1814,111 @@
       "body": "Imported from [issue #319](https://github.com/Knatte18/loomyard/issues/319).\n\nOn Neve, two Code-Bouncer decision escalations got an arbiter attempt directory holding only `attempt.json`, with `\"strand_guid\": \"\"`, and no `prompt.md`, envelope or verdict:\n\n- hub-wide-max-runs, attempt-2, spawned_at 2026-11-30T09:59:41+01:00, deadline 10:29:41; still empty at 10:23.\n- landing-batch-gather-window, attempt-1, spawned_at 10:19:31+01:00; empty.\n\nArbiters spawned before 09:57 local (when the `bc7ba275d` autonomy rename landed and deployed) worked, and one spawned at 10:23 for burler-fixer-stencil-fixes did run.\nAround the same time LOOM's notices were stamped `autonomy: false` while DOBBY's read `full` for the same runs, which suggests a long-lived process on the pre-rename binary refusing `full`.\nNot traced.\n\nThe runs sat halted at Code-Bouncer with nothing showing the arbiter had not started; the operator noticed them stuck, and the orch settled both by hand.\nExpected: an arbiter that fails to spawn is reported to the parent at once, not left to its deadline.\n",
       "created": "2026-12-01T08:51:57Z",
       "revised": "2026-12-01T08:51:57Z"
+    },
+    {
+      "id": 2026,
+      "handle": "B19",
+      "slug": "gate-fixer-overlaps-writer",
+      "title": "Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "darn",
+        "shuttle",
+        "loom"
+      ],
+      "issues": [
+        323
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #323](https://github.com/Knatte18/loomyard/issues/323).\n\n## What happened\n\nA Darn-Write writer posted `lym creel post --parent --expect-reply`, asking the parent to record a decision.\nThe parent first answered with an acknowledgement: it was recording the decision, and the writer should go on once it landed.\nThe writer ended its turn to keep waiting.\nlym took that turn end as the writer's completion: the Darn-Write gate ran, found a comment finding and spawned a gate-fixer in the same worktree.\nThe `LOOM` mail announcing the recorded decision then woke the writer while the gate-fixer was working.\nThe writer saw the gate-fixer's uncommitted edit, judged it harmless and committed it with `git commit -am` under its own subject.\nThe gate-fixer then found a clean tree, and the commit lacks the `fix:` prefix its own commit would have carried.\n\nTimeline (2026-11-30, local time; mail and commit times from the writer's session transcript):\n\n- 10:50:25 turn end held, the writer awaits a reply\n- 10:50:26 the parent's acknowledgement (message 4038) wakes the writer\n- 10:50:30 the writer ends its turn, still waiting for the decision to land\n- 10:50:31 gate runs, gate-fixer spawned\n- 10:51:34 `LOOM` mail (message 4039) wakes the writer\n- 10:51:42 the writer commits the gate-fixer's edit\n\nTrace lines:\n\n```\n10:50:25.183 INFO shuttle: turn end held, the agent awaits a reply  strand=ly:githubclient-flaky-test:darn\n10:50:26.195 INFO shuttle: session state  state=busy cause=turn loop=running\n10:50:31.636 WARN loomshed: verify gate found comment line findings  gate=\"Darn-Write gate\" attempt=1 count=1\n10:50:31.858 INFO shuttle: run started  role=gate-fixer\n11:07:05.164 WARN shuttle: stopping a strand   (the gate-fixer)\n11:09:28.612 INFO shuttle: run finished   (the writer)\n```\n\n## Why it is abnormal\n\nTwo agent sessions were active in one worktree, and one committed the other's unfinished work.\nThe same overlap could commit a half-made edit.\n\n## What to do\n\n- Keep the expect-reply hold when the reply is only an acknowledgement that promises a later message, or have the parent's instructions forbid such an interim reply when `lym loom decision add` will send its own mail.\n- Once the gate has started on a writer's output, hold that writer's mail until the gate and its fixer have finished, or stop the writer session first.\n\nProvenance: task `githubclient-flaky-test`, note `gate-fixer-darn-write.md`.\n",
+      "created": "2026-12-01T08:52:00Z",
+      "revised": "2026-12-01T08:52:00Z"
+    },
+    {
+      "id": 2027,
+      "handle": "B20",
+      "slug": "drift-recheck-renamed-test",
+      "title": "Drift-Recheck halts on a renamed test whose check the judge says still applies",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "drift"
+      ],
+      "issues": [
+        322
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #322](https://github.com/Knatte18/loomyard/issues/322).\n\nThe Drift-Recheck decision judge halted a run for a \"loosened\" test whose renamed successor still asserted the check, by the judge's own wording.\n\nWhat happened:\nafter Code-Burler-Fix, Drift-Recheck halted blocked (`escalation-to-human`) with a `decision halt: a test the change loosened has no measured cause` finding.\nThe test had been renamed and narrowed to a differently named test.\nThe judge's reason for one of the two findings reads, in part: \"the generated-grid warning still prints that description, so the check still applied\".\nBoth findings ended with `No Loosened-Check trailer in the commit messages names this check`.\nThe way forward offered was a `Loosened-Check:` commit trailer, a revert, or committing the dropped checks in a test, then `lym loom resume`.\n\nWhy it is abnormal:\nthe finding says the dropped assertion is still covered elsewhere, yet it blocks the run for a human.\nThe check was moved with a rename, so the judge treats a rename plus split as a loosening and requires a trailer a fixer agent was never told to write.\nNeither the fixer's prompt nor the earlier Code-Bouncer round surfaced the trailer requirement, so the run reached the end of the code stage before this blocked it.\n\nWhat to do:\nlet the judge follow a renamed test and accept an assertion that the same range still makes elsewhere, or have it rule \"covered\" instead of halting.\nIf the trailer stays required, tell the fixer and fixer-review prompts about `Loosened-Check:` so the trailer is written when the test is changed, not after the halt.\n\nProvenance: task `cuttings-cell-state-rheology`; note `loom-halt-3.md`.\n",
+      "created": "2026-12-01T08:52:04Z",
+      "revised": "2026-12-01T08:52:04Z"
+    },
+    {
+      "id": 2028,
+      "handle": "B21",
+      "slug": "plan-card-misstates-deleted-file",
+      "title": "Plan card misstated a deleted test file's contents and coverage was silently lost",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "stencil"
+      ],
+      "issues": [
+        329
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #329](https://github.com/Knatte18/loomyard/issues/329).\n\n## What happened\n\nA plan card said a test file held only the rows that were moving elsewhere, so the file could go.\nThe file also tested an unexported rendering helper that the new location cannot reach.\nThose rows were dropped with the file, and the helper's output format was left with no direct test.\n\n## Why it is abnormal\n\nThe plan stated what a file to be deleted contains, the statement was false, and no plan stage or card gate caught it.\nThe result is a silent loss of test coverage.\n\n## What to do\n\nWhen a card deletes or empties a test file, have plan writing list every test in it with where each one goes,\nand have plan review or the card gate compare that list with the file.\n\nProvenance: task `fabric-core-pull-replay`, note `06-replay-classification.md`.\n",
+      "created": "2026-12-01T08:52:07Z",
+      "revised": "2026-12-01T08:52:07Z"
+    },
+    {
+      "id": 2029,
+      "handle": "B22",
+      "slug": "plan-review-card-vs-overview",
+      "title": "plan review: cards that conflict with overview decisions or PATTERN files pass",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "burler"
+      ],
+      "issues": [
+        339
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #339](https://github.com/Knatte18/loomyard/issues/339).\n\n**What happened:** an approved plan held cards that conflicted with other rules binding the same work.\n\n- One card told the implementer to put asserting helpers in a testkit package, while `PATTERN-test-isolation` says a kit asserts nothing beyond its own setup, and its named exceptions do not include that kit. The card was followed.\n- One card's test removals conflicted with a decision in the plan overview that every engine branch fed by a core rule keeps a test. The implementer followed the card, and some branches were left with no test at the hub level.\n- One card stated that a test row needed only a narrower setup, judged from what its effect check read. The row's other checks also covered what the narrower setup changed, so a check had to be loosened.\n\n**Why it is abnormal:** implementers follow the card, so the conflict lands in the code and is left for review to find.\n\n**What to do:** have plan review check each card against the overview decisions and the PATTERN files that govern the paths it touches.\n\nProvenance: task `fabric-core-add-clone`, notes `03-fabric-test-imports.md`, `webster-master.md`.\n",
+      "created": "2026-12-01T08:52:10Z",
+      "revised": "2026-12-01T08:52:10Z"
+    },
+    {
+      "id": 2030,
+      "handle": "E12",
+      "slug": "ruling-turns-fix-into-rewrite",
+      "title": "A mid-round parent ruling turns a plan burler fix round into a plan rewrite",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "burler",
+        "loom"
+      ],
+      "issues": [
+        331
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #331](https://github.com/Knatte18/loomyard/issues/331).\n\n## What happened\n\nDuring a plan review fix round (round 1), the parent's ruling on one finding arrived while the other findings were being validated.\nThe ruling changed the design shape of several cards.\nMost of the round went into redesigning those cards from the engine code instead of fixing the review's findings,\nand fixes for other findings had to be rewritten into the new card text.\nThe fixer's self-check then caught two design faults that the rewrite introduced, one of them a deadlock.\n\n## Why it is abnormal\n\nA burler round is sized for fixing findings, but here it carried a plan rewrite.\nThe rewrite got the fixer's self-check where a fresh plan would have gone through plan writing.\n\n## What to do\n\nWhen a ruling recasts several cards, route the run back to a fresh Plan-Write pass instead of finishing it inside the burler round,\nor give the fixer a way to ask for that.\n\nProvenance: task `fabric-core-pull-replay`, note `burler-plan-r1.md`.\n",
+      "created": "2026-12-01T08:52:13Z",
+      "revised": "2026-12-01T08:52:13Z"
     }
   ],
   "prime_owner": "neve",
