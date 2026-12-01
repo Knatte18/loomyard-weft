@@ -1,6 +1,6 @@
 # Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs
 
-`project-chain-settings` · Task · feature, cwd, dobby, batten, board, pattern, landing, docs, heddle · running · Describe
+`project-chain-settings` · Task · feature, cwd, dobby, batten, board, pattern, landing, docs, heddle · running · PR-Review
 
 Decision record: [Sketch](decision-project-chain-settings.md)
 
