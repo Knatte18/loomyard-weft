@@ -38,7 +38,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B4 |  | **Risk budget code meets the segment, key-name and refusal patterns**<br>• Three pattern gaps risk-tier-by-paths landed with: a repeated segment literal, literal key names, untested refusals. | [`risk-budget-pattern-gaps`](design-risk-budget-pattern-gaps.md) | T28 |  | 8m<br>8m | loom, gate |
+| B4 |  | **Risk budget code meets the segment, key-name and refusal patterns**<br>• Three pattern gaps risk-tier-by-paths landed with: a repeated segment literal, literal key names, untested refusals. | [`risk-budget-pattern-gaps`](design-risk-budget-pattern-gaps.md) | T28 |  | 9m<br>9m | loom, gate |
 
 ### Enhancements (1)
 
@@ -200,7 +200,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1d<br>10h | testkit |
 | B2 |  | **The arbiter and the orch both settle one Code-Review stop** | [`arbiter-orch-in-scope-race`](design-arbiter-orch-in-scope-race.md) |  | 1h<br>1h | loom |
-| B3 |  | **Land deploys before the landed commit reaches origin**<br>• Land pusher exited with main unpushed, so the deploy refused and the run stalled at Land. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) |  | 19m<br>19m | landing, deploy |
+| B3 |  | **Land deploys before the landed commit reaches origin**<br>• Land pusher exited with main unpushed, so the deploy refused and the run stalled at Land. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) |  | 20m<br>0m | landing, deploy |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  | 1d<br>1d | loom |
 | B8 |  | **The farm connection silence bound may drop a loaded farm and send calls local** | [`farm-silence-drops-loaded-farm`](design-farm-silence-drops-loaded-farm.md) |  | 5h<br>5h | gate |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 1d<br>1d | shuttle, pattern |

@@ -10,6 +10,9 @@ The pusher Land spawned had exited without pushing, and origin/main stayed at a2
 A rerun of the row failed the same way, and `lym fabric push` in the prime pushed the records side only,
 answering "branch main has unpushed commits; the prime's code side is left for the operator to push".
 The orch pushed `main` by hand and reran `lym batten run project-chain-settings`, which landed it.
+The next landing, `plan-review-loop` (6bcf86f08) at 19:33 UTC, stalled the same way and was landed the same way.
+Landings earlier the same day, up to `circling-decision-routes` (bb8030c37), pushed `main` by themselves,
+so a change landed between bb8030c37 and 0e4f21e36, or 0e4f21e36 itself, may have caused it.
 
 ## Idea
 
