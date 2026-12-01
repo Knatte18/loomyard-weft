@@ -352,36 +352,13 @@
         "weaver"
       ],
       "issues": [],
+      "priority": "low",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen\n\nWith one card per batch, many cards of a plan touch disjoint files and could run at once (operator, 2026-11-28).\nWeaver and Webster run cards one at a time in one working tree: git's index is one file per worktree, so two committing sessions race on its lock, and a session would see another's uncommitted edits (`internal/websterengine/doc.go`, \"Why cards run one at a time\").\n\nSince `3630becca` (`weaver-tuning`) Weaver no longer defaults to one card per batch:\nits `dag` batchifier (`internal/batcher/dag.go`) puts up to 6 cards in a batch within a context budget.\nThe batches still run one at a time.\n\n## Idea\n\nWeaver runs independent batches in parallel, each in a worktree of its own, and merges their commits back in plan order.\nIt needs:\n\n- the dependencies between batches: the `dag` batchifier already derives a dependency graph over a plan's cards from their refs\n  (a card that deletes or renames depends on every earlier card), and nothing yet uses it to run batches side by side;\n- a worktree per parallel batch, and a merge of their commits back onto the task branch;\n- a cap on parallel batches, since each batch runs its own gate and parallel gates raise CPU load.\n\nA plan that ends in cards depending on all earlier ones gains little.\nThe bench `docs/research/weaver-bench-revised.md` ran its cards one at a time and did not measure how many could run at once, so whether this is worth building is still open.\n",
+      "body": "## Seen\n\nWith one card per batch, many cards of a plan touch disjoint files and could run at once (operator, 2026-11-28).\nWeaver and Webster run cards one at a time in one working tree: git's index is one file per worktree, so two committing sessions race on its lock, and a session would see another's uncommitted edits (`internal/websterengine/doc.go`, \"Why cards run one at a time\").\n\nSince `3630becca` (`weaver-tuning`) Weaver no longer defaults to one card per batch:\nits `dag` batchifier (`internal/batcher/dag.go`) puts up to 6 cards in a batch within a context budget.\nThe batches still run one at a time.\n\n## Operator decision (2026-12-01)\n\nToo risky to take now: priority low, and left out of the bug wave's triage.\n\n## Idea\n\nWeaver runs independent batches in parallel, each in a worktree of its own, and merges their commits back in plan order.\nIt needs:\n\n- the dependencies between batches: the `dag` batchifier already derives a dependency graph over a plan's cards from their refs\n  (a card that deletes or renames depends on every earlier card), and nothing yet uses it to run batches side by side;\n- a worktree per parallel batch, and a merge of their commits back onto the task branch;\n- a cap on parallel batches, since each batch runs its own gate and parallel gates raise CPU load.\n\nA plan that ends in cards depending on all earlier ones gains little.\nThe bench `docs/research/weaver-bench-revised.md` ran its cards one at a time and did not measure how many could run at once, so whether this is worth building is still open.\n",
       "created": "2026-11-28T21:26:28Z",
-      "revised": "2026-11-29T14:40:06Z"
-    },
-    {
-      "id": 1878,
-      "handle": "T10",
-      "slug": "split-slow-test-packages",
-      "title": "Gate wall time is one package long: cut fabricengine tests serial tail",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "fabric"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tier1 warm in 69 s on all cores and 82 s on four.\n`internal/fabricengine` alone took 65 of those 69 s; the next package took 26 s.\nMore cores barely help: the gate waits on one package's serial tail, on Neve as on Septim.\n\nThe bench predates `03ffb8c68` and `07b2df8e6`, which moved fabric's merge, takeover, discard, pull, replay and reconcile rules and many of their tests into `internal/fabriccore`,\nso fabricengine's figure needs a new measurement.\nThe first landing notes that the test code of `fabricengine`, `fabriccore` and `fabriccli` together barely shrank, and asks whether more should go.\nUnder the second it grew by a net 162 lines.\n\n## Tried before\n\n`docs/research/speed/fabricengine-shards-2026-11-09/report.md` sharded fabricengine's tier1 tests into two and four processes on OSL-1046 under load.\nThe wall did not fall: 242 s as one process, 249 s as two shards, 292 s as four.\nThe package used 1.23 cores of 16, and 59.5 percent of its wall was serial top-level tests that are not marked parallel.\nEach git spawn got slower as concurrency rose (6.8 ms to 10.6 ms), so more shards did not finish the same spawns sooner.\nThe report points at fewer git processes in the serial phase and fewer serial top-level tests, not at more shards.\nThat run was on a loaded machine with Cortex XDR scanning every spawn; a quiet machine was not measured.\nThe cuts measured in `docs/research/speed/test-speed-effect-2026-11-28/report.md` show parallel rows over a hub each did help elsewhere:\n`internal/battencli` fell from 44 s to 17 s and `internal/webstercli` from 24 s to 11 s.\n\n## Idea\n\nCut fabricengine's wall by the levers the shard report names:\nfewer git processes in its serial phase, and more of its top-level tests marked parallel where they share no process-wide state (working directory, environment, registered replayers).\nSplitting into packages comes only after those, and only if a measurement on a quiet machine shows it moves the wall.\nThe remaining fabric-core tasks move more of fabricengine's code and tests into `internal/fabriccore`; this work follows them, so it builds on the moved tests.\n`internal/loomcli`'s tier2 tail is a task of its own.\n\n## Measured since\n\n`docs/research/gate-cpu-study.md` (2026-11-30): `fabricengine` is 80 % of the wall of the median tier1 run that holds it.\nAlone, its median went from 41 to 48 s (11-17, 11-18) to 81 to 93 s (11-28 to 11-30), as its tier1 tests grew from 411 to 464.\n`TestAnchorChange` alone took 44 s in one measured run and 22 s in another, against 9 s for the next slowest test, so it comes first: split it into parallel rows and cut git spawns in the serial tests.\n",
-      "status": "done",
-      "created": "2026-11-29T12:17:54Z",
-      "revised": "2026-11-30T20:25:59Z",
-      "released": "2026-11-30T17:02:34Z",
-      "profile": "light",
-      "project": "gate-time-down"
+      "revised": "2026-12-01T15:04:33Z"
     },
     {
       "id": 1910,
@@ -1806,6 +1783,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\n`lym report timing --since 2026-11-28 --format markdown` gives darn's `publish-finalize` phase a median of 10m45s over the window,\nbut on 2026-12-01 the phase took 15h42m summed over 21 runs, about 45 minutes a run, more than write or review.\nNeve has two gate slots (`docs/research/speed/gate-slot-count-2026-11-30/report.md` found two the best count), the farm is down,\nand `gate.memory_quit_mb` was raised from 4096 to 6144 the same day after memory guard kills in `internal/gatecli`.\n\n## What to do\n\nA study, run as darn with profile `docs`, that lands one report under `docs/research/speed/`.\nSplit the `Finalize` time of the runs that landed on 2026-11-30 and 2026-12-01 into its parts:\ngate slot wait, each tier's own run, memory guard kills and their reruns, gate-fixer rounds, landing queue and parent lock waits, and the merge and push.\nName which part grew against the window's median, and rank the ways to cut it.\n\nBounds on runs:\n- No `lym gate test` and no other test run: the study reads only run records, gate run records, drive reports, `lym report timing` and the systemd journal.\n- At most two `lym report timing` calls.\n- No code change; any fix it finds is named in the report for the orch to file as a note.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-01T12:15:55Z",
       "revised": "2026-12-01T12:15:55Z",
       "released": "2026-12-01T12:16:03Z",
@@ -1843,9 +1821,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "split-slow-test-packages"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe fabric restructure's record (D6) asked the engine's real-repository tests to collapse to one `tier1` test per action kind and one seam test per flow shape, with a 50% cut in fabric's `tier1` time (D10).\nThat was not built: each part kept engine scenario tests for \"the rule each alone guards\", and the core's rule tests were added beside them.\n`internal/fabricengine` still holds 499 tests, 377 of them building hubs through hubforge or gitkit (2 205 builder calls, 261 of them `hubforge.CopyHub`).\n`internal/fabriccore` has 83 tests with about 1 450 table rows and no git.\n`docs/research/speed/fabric-core-remeasure-2026-12-01.md` measured fixture git processes down 16% and fabric `tier1` time down 35%, short of the half.\n\n## Operator decision (2026-12-01)\n\nFabric is to be cut: its run time, its tests above all, must come down.\n\n## Idea\n\nDelete every engine scenario test whose rule a `fabriccore` row now covers, keeping about one real-repository test per action kind and one per flow shape, as D6 asked.\nThen cap hubforge and gitkit builder calls in `internal/fabricengine` with a test, so new engine tests do not regrow the suite.\n",

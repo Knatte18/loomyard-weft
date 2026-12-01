@@ -2,8 +2,6 @@
 
 `fabric-engine-tests-collapse` · Task · enhancement, fabric, testkit, gate
 
-Depends on: [`split-slow-test-packages`](design-split-slow-test-packages.md)
-
 ## Seen (2026-12-01)
 
 The fabric restructure's record (D6) asked the engine's real-repository tests to collapse to one `tier1` test per action kind and one seam test per flow shape, with a 50% cut in fabric's `tier1` time (D10).

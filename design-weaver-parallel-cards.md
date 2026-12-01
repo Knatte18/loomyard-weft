@@ -11,6 +11,10 @@ Since `3630becca` (`weaver-tuning`) Weaver no longer defaults to one card per ba
 its `dag` batchifier (`internal/batcher/dag.go`) puts up to 6 cards in a batch within a context budget.
 The batches still run one at a time.
 
+## Operator decision (2026-12-01)
+
+Too risky to take now: priority low, and left out of the bug wave's triage.
+
 ## Idea
 
 Weaver runs independent batches in parallel, each in a worktree of its own, and merges their commits back in plan order.
