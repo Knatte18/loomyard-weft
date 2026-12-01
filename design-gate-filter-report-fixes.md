@@ -2,7 +2,7 @@
 
 `gate-filter-report-fixes` · Task · bug, gate, dotnet
 
-Depends on: [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md), [`farm-self-update`](design-farm-self-update.md), [`gate-diff-own-packages`](design-gate-diff-own-packages.md)
+Depends on: [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md), [`farm-self-update`](design-farm-self-update.md), [`gate-diff-own-packages`](design-gate-diff-own-packages.md), [`risk-tier-by-paths`](design-risk-tier-by-paths.md)
 
 Lets `lym gate test` select one test of any tier, an `[Explicit]` test included,
 and makes its failure and memory-kill lines show every finding and the processes that held the memory.
