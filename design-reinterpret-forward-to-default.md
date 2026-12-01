@@ -2,8 +2,6 @@
 
 `reinterpret-forward-to-default` · Note · enhancement, docs, config, pattern
 
-Depends on: [`gate-diff-own-packages`](design-gate-diff-own-packages.md)
-
 ## Seen (2026-12-01)
 
 `gate-diff-own-packages` added the reinterpretation `gate-writer-keys-scope-own` (`MoveWriterKeysToOwnScope` in `internal/gateslot/reinterpret.go`).

@@ -1,8 +1,6 @@
 # Gate reuses a pass of the same tree
 
-`gate-reuse-same-tree` · Task · enhancement, gate, landing · starting · Worktree-Create
-
-Depends on: [`gate-diff-own-packages`](design-gate-diff-own-packages.md)
+`gate-reuse-same-tree` · Task · enhancement, gate, landing · running · Darn-Write
 
 ## Seen (2026-12-01)
 
