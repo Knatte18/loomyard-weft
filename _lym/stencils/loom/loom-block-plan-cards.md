@@ -4,7 +4,7 @@
      so it declares two required markers: {{.specs_dir}} and {{.gate_tiers}}.
      It names no step of the stencil around it;
      each including stencil states its own rule for the lines this block leaves out.
-lym-stencil: sha256=345c2ebda0c0e9e853da7ad01c9ae4085f980084180cae0e24dcd8cff97bcc39 build=1ae03e17f62aa83fbd81bfa9dbadabad3645366e time=2026-11-28T11:31:35Z -->
+lym-stencil: sha256=46a8cc7b01f4a62a86c06b192af565b7c818575b0378aa32ce200d5033f023b3 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
 
 A symbol `Rename` needs the hub's `language.rename_tools`; the plan gate refuses one when the list is empty.
 
@@ -59,6 +59,16 @@ who reads or writes a field or value, through every function on the call chain;
 whether a member is exported or otherwise visible from the package that uses it, and whether a test or seam can reach it from there;
 and which input reaches a branch once every check before it passes.
 No card's rule or claim contradicts another card's, or is made false by another card's change.
+No card breaks a decision of `00-overview.md`, or a rule of the PATTERN entries that govern the paths it touches.
+
+A card that deletes or empties a test file lists in its `**Intent:**` every test the file holds and where each one goes:
+a card that moves it, an existing test that already covers it, or dropped, with the reason.
+Read the file whole for that list, never only the rows the card moves.
+A card that narrows a test's setup states in its `**Intent:**` that every check of the test still holds with the narrower setup,
+having read each check, not only the one the card changes.
+
+When the decision record sets an aggregate goal, such as a net cut of test lines,
+the overview's `## Shared Decisions` states how the cards reach it: the cards that cut, each one's line budget, and the tests the cards keep.
 
 A field with no content is omitted entirely — never write a `none` sentinel on any field.
 

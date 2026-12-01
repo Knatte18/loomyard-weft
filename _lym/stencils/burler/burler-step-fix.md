@@ -13,7 +13,7 @@
      There are no {{if}}/{{range}} conditionals in this file:
      a required marker inside a conditional branch would render silently blank when present-but-empty
      (see internal/stencil/stencil.go).
-lym-stencil: sha256=55cd8c227204132429eeb6a0f1567b8e0b527919e47cf5986030c1785fe569a0 build=df850992324ba0a91e4266cafa0675550e8f13b7 time=2026-12-01T17:52:15Z -->
+lym-stencil: sha256=994a5d0dff75940d57f39aa554fe243ffe2df025df0070d96c2aab92cb5e1fe3 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
 
 {{.friction_directive}}
 
@@ -50,6 +50,8 @@ Give it exactly one of three dispositions, decided in this order.
 The other legitimate reason to leave a finding unfixed is something you genuinely cannot do alone this round (a decision on a real tradeoff that belongs to the run's parent,
 or a capability you do not have);
 even then you must say so explicitly, with the specific reason, in the fixer-report's deferred section.
+A deferred entry's `reason` names what would close the finding: the decision the parent must record, or the work outside your write surface and who can do it.
+A carried finding deferred in two rounds in a row goes to your parent with that reason, so write it for a reader who sees nothing else.
 A finding whose change needs a figure that only a build of another commit gives, such as a measurement at the merge base, is deferred with that reason:
 you make no second checkout, and a figure from an installed binary measures whatever build it happens to be.
 The deferred entry names the figure and the commit it is taken at.
@@ -108,9 +110,16 @@ A ruling that reaches you after you wrote the fixer-report adds its entry to the
    name the finding id, what the ruling asks, and the cited evidence.
    With no parent recorded, the fixer-report's entry is the only flag.
    A ruling you merely disagree with is carried out.
+3. **Hand back a ruling that recasts the artifact** instead of carrying it out.
+   A ruling recasts the artifact when carrying it out redesigns parts beyond the ruled finding's own site, such as the design of several plan cards.
+   A fix round is sized for findings, and such a redesign needs the step that writes the artifact, and the review after it.
+   Leave the ruling undone and tell your parent once, with `lym creel post --parent "<text>"` and no `--expect-reply`:
+   name the finding id, the parts the ruling recasts, and ask for the run to go back to the step that writes the artifact, Plan-Write for a plan.
+   Fix the other findings as usual.
 
 Record every ruling in the fixer-report's `Rulings` section, never under `Disputed` or deferred:
 one entry per ruling, naming the finding id, what the ruling asks, and either the changes you made or the part left undone with its reason and evidence, and whether you told your parent.
+A ruling handed back is recorded the same way, its reason naming the parts it recasts.
 
 ## Fix-scope rules — your write surface and git discipline
 

@@ -4,7 +4,7 @@
      and the Discussion-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=76ecdd8f33abc709c58c929e207fb4082ebb237f6f07adb3d3671409705cae28 build=41f21291af2270176d3d37d61d9637fb4dc57008 time=2026-11-27T11:01:14Z -->
+lym-stencil: sha256=bd5bd4ca333597c8eecb3d52e68765445e69671f2e47a4ea51b0e9730caa4f84 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
 
 # Discussion-Review rubric
 
@@ -59,6 +59,9 @@ Do not flag any of the following as a finding:
 - **A Decision that files or promotes a task.**
   A Decision that files a follow-up as a task, or promotes a note, is a finding, because only the operator decides what becomes a task and the board refuses a run's agent that creates or promotes one.
   Its fix files the follow-up as a note.
+- **A Decision that hands the run a hub-wide config write.**
+  A Decision that has the run write a hub-wide config module, one `lym config --help` lists as hub-wide, is a finding, because a task session's write there is refused.
+  Its fix names the hub orch or the operator, working from the prime worktree, as the one who applies it.
 - **The writer/reviewer symmetry note.**
   The discussion writer's own stencil is `{{.stencils_dir}}/loom/loom-template-discussion.md`, and the record rules it follows are in `{{.specs_dir}}/loom/loom-discussion-spec.md`: read them to learn what the writer was told not to gather.
   Whatever it says not to gather, this rubric must not flag as missing, or the additive bias reappears even with the writer-side fix in place.

@@ -1,9 +1,9 @@
 <!-- This is the Bouncer's escalation brief: what a one-shot fork of the run's parent session reads when a review segment cannot settle a question itself.
      Go renders it into the Bouncer run directory (round-<N>-escalation.md) and the parent notice points at it.
      Every marker below is a top-level {{.X}} substitution, and there are no {{if}}/{{range}} conditionals anywhere in this file.
-     Go interpolates only paths, round, cause, segment and slug, plus the decide fragment it picks by the hard cap; the wording lives here and nowhere else.
+     Go interpolates only paths, round, cause, segment and slug, plus the decide fragment it picks by the hard cap and the operator-only mark; the wording lives here and nowhere else.
      cause_detail is the one optional marker, filled through stencil.FillOptional: it renders the cause's detail, and nothing for a cause that carries none.
-lym-stencil: sha256=5debe2ddd20b9d943d3ac226ef72e36e2388823ac62172d188370f0df22b94bc build=41f21291af2270176d3d37d61d9637fb4dc57008 time=2026-11-27T11:01:14Z -->
+lym-stencil: sha256=6183d2e13da0312ed0871df0fbc7411e2b79a6096d8b819ab22ec638a2a2db64 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
 
 # Escalation — review segment `{{.segment}}`, round {{.round}}
 
@@ -19,7 +19,9 @@ The cause is `{{.cause}}`:
   and its detail names those findings.
 - `hard-cap`: the round is at or past the perch's hard cap with a design-wrong finding still open, or a continue was recorded there.
 - `decision`: the round's review holds a finding the review cannot settle itself.
-- `stalemate`: the review target stayed unchanged for the configured number of rounds in a row.
+- `stalemate`: the review target stayed unchanged for the configured number of rounds in a row,
+  or the fixer deferred a carried finding in this round and the round before, so another round would defer it again.
+  The detail below, when present, names each such finding and the fixer's reason.
 
 {{.cause_detail}}
 

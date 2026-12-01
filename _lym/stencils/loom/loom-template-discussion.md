@@ -24,7 +24,7 @@
      The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.subagent_model.
      The literal `{` / `}` characters around {{.slug}} in the board-read example below are ordinary JSON punctuation, not template syntax;
      only `{{` begins a template action.
-lym-stencil: sha256=7140a6dc31981044b0429e9c4b14513c92631f3d37645199b28fec655346272b build=41f21291af2270176d3d37d61d9637fb4dc57008 time=2026-11-27T11:01:14Z -->
+lym-stencil: sha256=4aa7293c8c9404f956f7d306dcef5bdcbfc393d9c999fde44b295a938e4f0d62 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
 
 # Discussion — interview, then write the decision record
 
@@ -119,6 +119,9 @@ Apply YAGNI: do not design for a hypothetical requirement nobody asked for.
 No decision asks the run to change this task's own board entry's body or scope, through `lym board` or otherwise, because the run's board lock refuses such a change.
 The landing's status write, a `run_settings` write, a decision to file or change another board entry and a change to the board module's code are outside this rule.
 A follow-up a decision files goes on the board as a note, never as a task, and no decision promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one.
+**Leave hub-wide config to the hub.**
+A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused.
+A decision that changes such a setting names the hub orch or the operator, working from the prime worktree, as the one who applies it, never the run.
 
 ## Step 4 — How to get answers
 

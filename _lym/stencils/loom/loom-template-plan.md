@@ -21,7 +21,7 @@
      self_check is a required marker, the body of Step 5, filled by internal/loomengine's PlanTable.
      It carries the fragment that has the writer run the validator or, when the row's gate has a cold fixer, the one that has it run none.
      The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.subagent_model.
-lym-stencil: sha256=8e3b0d78cef997105b06ef3c4b65b96cb69695a204e266bd353c13004ddcde47 build=fa25d8ab7c1a3ed116e19ea41ed5be9d38fcf565 time=2026-11-30T12:43:50Z -->
+lym-stencil: sha256=bb8901eab13713acbf00deb20dd9f7e27991e49a1bf1f8768e1e6b2fb4494379 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
 
 # Plan — read the decision record, write a plan-format flat-card plan
 
@@ -54,6 +54,14 @@ The same route covers a drop of a decided step that changes this task's own boar
 Ask your parent to record the drop with `lym loom decision add` as an `Added after Discussion` entry, and plan without the step only once the record carries that entry.
 With no parent recorded, stop and report the step instead of planning on or without it.
 The route admits a drop of an own-entry step only: no other decided step is dropped through it.
+
+A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused.
+No card makes such a write: a decision that asks the run for one goes to your parent,
+to record that the hub orch or the operator applies it from the prime worktree.
+
+When the record sets an aggregate goal, such as a net cut of test lines, check it against the tests the record and your cards keep before you write the cards.
+A goal those tests make unreachable goes to your parent, naming the reachable figure, to record a changed goal;
+plan on the changed goal once the record carries it.
 
 No card changes this task's own board entry's body or scope, because the run's board lock refuses such a change.
 The landing's status write, a `run_settings` write, a card that writes another board entry and a card that changes the board module's code stay allowed.

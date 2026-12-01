@@ -21,7 +21,7 @@
      loom-fragment-arbiter-no-fix otherwise.
      The body is recipe-blind: it names no recipe and no row;
      they arrive only through the stop envelope and the files it points at.
-lym-stencil: sha256=e0ceae8c55e92b7b9cc4b467313e10b9c99051b12744d3fc5b37a79e5482975e build=bc7ba275d3c8f69b5057620005dfe5b67e60329f time=2026-11-30T08:55:15Z -->
+lym-stencil: sha256=b9a1048ecb2a01c037cb8044de9d526c1a2332e9fd03eb976b85da3d99ab3b24 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
 
 # Arbiter for run `{{.run_id}}`
 
@@ -118,6 +118,9 @@ Before you hand on, record every call of the stop you could settle, so the paren
     In every other case hand on.
   - `stalemate`: the review target stayed unchanged for the configured rounds in a row, so the open findings are circling.
     Rule it as `circling`: accept when the open findings are judged settled or not worth another round, continue otherwise.
+    When the brief's detail names carried findings the fixer deferred again, a bare continue defers them once more:
+    record the decision each deferral reason asks for when the board entry and the record settle it, then continue;
+    otherwise hand on, naming each finding and what its deferral reason asks for.
   - `decision`: each decision finding the brief lists is a question the review could not settle.
     Before choosing accept, read the brief's Refusal section;
     when a refusal is named, a held accept meets the same refusal again, so record the answers and continue below the hard cap, and hand on at or past it.

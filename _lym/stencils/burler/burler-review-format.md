@@ -5,7 +5,7 @@
      They render it unchanged into each half's instruction directory.
      The reviewer step names its path as the format it writes; the fixer seat names its path as the format it reads.
      It carries no marker, so it names no path of either half.
-lym-stencil: sha256=76a65ef70486ec2e7838cd4616ab68147d91be6d76da47ee9d5385d0514aa42b build=df850992324ba0a91e4266cafa0675550e8f13b7 time=2026-12-01T17:52:15Z -->
+lym-stencil: sha256=01f481375229bd7ddc438597cd0462b69ea7ee853fb0a965f9eb242c6b876740 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
 
 ## Review-file format
 
@@ -56,6 +56,13 @@ Frontmatter rules, all strict:
   the fixer makes no second checkout, and an installed binary is no build of a known commit.
   A finding that needs such a figure is raised as class `decision`,
   with a `fix` that names the figure, the commit it is taken at and why the target needs it, so the finding reaches the run's parent.
+- A `fix` never asks for a write to a hub-wide config module, one `lym config --help` lists as hub-wide: a task session's write there is refused.
+  A finding that needs one is raised as class `decision`,
+  with a `fix` that names the setting and its value for the hub orch or the operator to apply from the prime worktree.
+- A finding on an aggregate, such as a net count of lines, names in its `fix` the measurable bar that closes it, the count it starts from and the target,
+  and the candidates you read and verified to reach it, each by location.
+  When the candidates you verified do not reach the bar, the finding is class `decision`,
+  with a `fix` that names the reachable figure and offers the two choices: accept it, or keep the bar with what the target must give up to reach it.
 - `severity` is exactly one of `BLOCKING`, `MEDIUM`, `LOW`, `NIT`.
 - `class` is exactly one of `design`, `scope`, `decision`, `consistency`, lowercase.
   - `design`: the design itself is wrong, or a decision is missing or rests on a false premise.

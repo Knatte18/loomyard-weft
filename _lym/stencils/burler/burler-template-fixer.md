@@ -14,7 +14,7 @@
      the fix half is spawned only once the review is accepted on disk, and never waits on or messages the review half.
      It never repeats the review-file format, which lives in the file review_format_path names,
      nor the fix-everything body, which lives in the fix step.
-lym-stencil: sha256=045b2e812d0223532e5be973c2e81ab3cc18a04a72869087fc9038ba8dce2210 build=8641cd5042d72bf0b060ec1d3635da01859814ff time=2026-11-26T20:10:44Z -->
+lym-stencil: sha256=260bfc0e0802f945c22fa0b6d78b6c143be4a536e31a1ac3ffd3c96832d57b96 build=6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 time=2026-12-01T19:33:38Z -->
 
 # Burler — fix
 
@@ -56,4 +56,4 @@ change the call and run the gate again.
 
 You never write the review file `{{.review_path}}`.
 The only round file you ever write is your fixer-report; the fix step names the rest of your write surface.
-You send no message to any other session about the review, but the one flag to your parent the fix step's parent ruling rule names.
+You send no message to any other session about the review, but the flags to your parent the fix step's parent ruling rule names.
