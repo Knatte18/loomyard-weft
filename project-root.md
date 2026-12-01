@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 22h<br>20h | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-## Bugs (23)
+## Bugs (24)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
@@ -56,6 +56,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B21 |  | **Plan card misstated a deleted test file's contents and coverage was silently lost** | [`plan-card-misstates-deleted-file`](design-plan-card-misstates-deleted-file.md) | 8m<br>8m | loom, stencil |
 | B22 |  | **plan review: cards that conflict with overview decisions or PATTERN files pass** | [`plan-review-card-vs-overview`](design-plan-review-card-vs-overview.md) | 8m<br>8m | loom, burler |
 | B23 |  | **lym gate test: [Explicit] test cannot be selected under a tier filter** | [`gate-explicit-under-tier-filter`](design-gate-explicit-under-tier-filter.md) | 8m<br>8m | gate, dotnet |
+| B24 |  | **Memory guard over-limit kill line does not say which processes held the memory** | [`memory-guard-kill-no-holders`](design-memory-guard-kill-no-holders.md) | 0m<br>0m | gate |
 
 ## Enhancements (12)
 

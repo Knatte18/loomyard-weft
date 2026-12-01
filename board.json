@@ -306,7 +306,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the add and clone part's tree, every other concern moved\nDelivers: the rules of anchor, anchorchange, anchormarker, anchormove, anchorstop, anchortarget, commit, committedfile, commitweftpaths, index, moverecord, recordsgit, recordslayout, recordsprobe, recordsreads, snapshotuncommitted, trailer and trailercommit in internal/fabriccore, Commit's secret-path refusal as a pre-lock snapshot fact the engine fills from internal/secretpath's matcher; the cross-verb livestate, onerepository_lifecycle and droplocal tests and export_test.go reduced to what no other test guards; the tier0 guard on test imports of the three fabric packages (D12) and the tier0 guard on their production dependency closure (D13); PATTERN-fabric-boundary's rule line and the new PATTERN-fabric-core entry beside the guards they cite; the remeasure doc under docs/research/speed/, measured in one session against a checkout of the commit before the foundation part that the implementer asks its parent for, which also records fabric's test lines before and after. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests and the cross-verb tests shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: the two import guards\n\nThe part changes these packages:\n\n- internal/fabricengine (about 2200 changed lines)\n- internal/fabriccore (about 1800 changed lines)\n- internal/fabriclayout (about 150 changed lines)\n- internal/testkit/fabrickit (about 100 changed lines)\n- pattern (about 100 changed lines)\n- docs/research/speed (about 250 changed lines)\n\n## Added by the parent (2026-11-27)\n\nThe foundation part leaves temporary `testOnlyCodeAllowed` entries for chain functions whose first production caller is a later part (its record entry \"A chain part may leave production code that only a named later part first calls\").\nThis part's PATTERN close-out also states that allowance in `pattern/PATTERN-test-only-code.md` under `## Rule` for as long as such entries exist, or, once every entry is gone, checks that no entry of that kind is left and that the PATTERN text needs none.\n",
-      "status": "running · Parent-Align",
+      "status": "running · Drift-Verify",
       "created": "2026-11-26T21:44:40Z",
       "revised": "2026-11-29T10:26:52Z",
       "released": "2026-11-26T21:44:44Z",
@@ -1193,7 +1193,7 @@
       "isolated": false,
       "brief": "",
       "body": "The check that a decision record dropped no entry (`recordHistory`, `internal/loomcli/projectrecord.go`) walks the records branch's history in-process through go-git, twice.\n`lym loom validate-discussion` took 37.6 s of wall and 44.6 CPU-s on 13 156 commits; the discussion rows, Darn-Write's guard and `lym loom decision add` run the same check.\n\nFix idea: bound both walks at the run's first records commit, or ask `git` (`git log -- \u003cpath\u003e` took 0.14 s).\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-11-30T20:14:53Z",
       "released": "2026-11-30T20:14:53Z",
@@ -1915,6 +1915,26 @@
       "body": "Imported from [issue #332](https://github.com/Knatte18/loomyard/issues/332).\n\nA measurement class marked `[Explicit]` is skipped when run through `lym gate test --tier tier2`.\nThe tier's own `TestCategory` filter is ANDed with the name filter, so NUnit does not treat the run as selecting the explicit class alone.\nThe first gate run reported that no test ran; the measurement ran only after the agent dropped `[Explicit]` from the class.\n\nThis is abnormal because the repository's pattern for a measurement harness is an `[Explicit]` class, and the gate gives no way to run one: the run silently selects nothing.\nSuggested fix: let `lym gate test` run a name-filtered explicit test without the tier's category filter, or report that the filter excluded an explicit test instead of a bare \"no test ran\".\n\nProvenance: task bound-downward-stand-loops, note Darn-Write.md.",
       "created": "2026-12-01T08:52:17Z",
       "revised": "2026-12-01T08:52:17Z"
+    },
+    {
+      "id": 2032,
+      "handle": "B24",
+      "slug": "memory-guard-kill-no-holders",
+      "title": "Memory guard over-limit kill line does not say which processes held the memory",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [
+        347
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #347](https://github.com/Knatte18/loomyard/issues/347).\n\n**What happened:** twice in one run a memory guard kill took several gate runs to place.\n\n- A test that started 1100 `sleep` processes held 5.8 to 8 GB unless a process cap killed them between two memory samples.\n  It failed the guard intermittently. The test came from an earlier batch, and the kill first showed up listing a later agent's new tests among the unfinished ones.\n- A test binary whose tests start real servers and Go builds hit the guard twice while rows were moved onto a real server, before the rows fit.\n  The guard counts every one of those subprocesses against the one test binary.\n\n**Why it is abnormal:** the kill line (`internal/gaterun/memoryguard.go`) names the binary, its package, its `-test.run` filter and the total held, and says to \"find the test that holds memory without bound\".\nIt does not say which processes held the memory, so it gives no lead when the memory is in subprocesses, and the unfinished tests it points at need not include the cause.\nA slice-pressure kill already names its largest holders; an over-limit kill does not.\n\n**What to do:** in an over-limit kill, print the tree's split between the binary and its descendants, with the largest holders by executable name and the process count.\nSay in the line that subprocesses count toward the limit.\n\nProvenance: task slug `farm-tier-run`, notes `weaver-07-farmserve-runs-a1.md`, `burler-code-r2.md`.\n",
+      "created": "2026-12-01T09:01:06Z",
+      "revised": "2026-12-01T09:01:06Z"
     }
   ],
   "prime_owner": "neve",
