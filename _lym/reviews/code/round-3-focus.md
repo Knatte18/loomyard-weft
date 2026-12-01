@@ -1,0 +1,7 @@
+---
+round: 3
+focus:
+  - "internal/farmserve/apt_integration_linux_test.go (TestAptGetUpdateContract and any test beside it), commits 1409d3e9b, e4448a34e and dbd64d270: the acceptance criteria ask for a tier1 contract test that runs the real `apt-get -s install` of a package the sources lack and compares its exit code and the output the installer reads with the recording `testdata/apt-get/simulate-missing`. Does a test now do both comparisons, in the same isolated environment as the `apt-get update` run, with a pinned locale, and does it fail if the real answer and the recording differ? Do the readers run over the recording check expected values that do not come from the code under test?"
+  - "_lym/landing/summary.md: do its design decisions and its Tests and Recordings bullets match what the diff holds for the `apt-get -s install` contract and the `simulate-missing` recording?"
+  - "internal/farmserve/connection.go (finishProvision, requestLease, queueLease), commit 1dde56b2d: the scheduler's contract is a higher priority first and then by arrival. Can a lease read by the reader goroutine while the waiting leases are drained still reach the scheduler before an earlier lease of equal priority? Is each lease still answered exactly once, including one cancelled during the drain or a connection that ends or a Provision that fails during it, and can the drain loop or its lock use deadlock or never finish?"
+---

@@ -1,0 +1,3967 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 4ddef649a..189c9ccae 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -25,7 +25,8 @@
+ // It runs as the init of the PID namespace the server starts it in.
+ // Its flags, which the server writes, name the run user and the mount steps.
+ // It takes the mount steps and installs the run's seccomp filter.
+-// It then starts `lymfarm commands <run directory>` to run the attempt, and reaps every orphan.
++// It then starts `lymfarm commands <run directory> <Go directory>` to run the attempt, and reaps every orphan.
++// Its `-go-dir` flag names that Go directory, which holds the Go distributions a run may use.
+ // With `-probe` in place of the run directory it ends once the filter is installed: the start probes run it so.
+ // The commands process reads the request from stdin.
+ // It writes the commands' output to stdout and the result as JSON to file descriptor 3.
+@@ -37,7 +38,7 @@
+ //
+ // The serve mode's `-test-` flags exist for tests alone.
+ // Tests run the server without root, inside a user and mount namespace of their own.
+-// `-test-root <dir>` selects that mode and puts the RAM root at `<dir>/ram`.
++// `-test-root <dir>` selects that mode, puts the RAM root at `<dir>/ram` and the Go directory at `<dir>/go`.
+ // The mode makes no run user, and starts each runner in a user namespace of its own when the kernel allows one.
+ // Beside it `-test-size <size>` replaces the root's size, and `-test-slots <n>` the number of run slots.
+ // `-test-mask <path>`, repeatable, replaces the runners' masked paths, which are none without it.
+@@ -47,6 +48,8 @@
+ // `-test-closed-port <address>` replaces the closed loopback port they connect to,
+ // and `-test-refuse-within <duration>` the bound on its refusal.
+ // `-test-handshake-version <n>` makes the server speak, and the probe print, handshake version n instead of its own.
++// `-test-apt-get <path>` replaces the package tool the server installs with,
++// and `-test-dpkg-status <path>` the dpkg status file it reads the installed packages from.
+ package main
+ 
+ import (
+@@ -82,6 +85,9 @@ const (
+ // testRAMRootName is the RAM root's directory under the directory the test root flag names.
+ const testRAMRootName = "ram"
+ 
++// testGoDirName is the Go directory under the directory the test root flag names.
++const testGoDirName = "go"
++
+ // testSelfCheckMismatchFlag is the probe mode's test-only flag that makes its handshake self-check fail.
+ const testSelfCheckMismatchFlag = "-test-self-check-mismatch"
+ 
+@@ -108,8 +114,8 @@ func main() {
+ 		probeCommand(args)
+ 	case len(args) > 1 && args[0] == runMode:
+ 		initCommand(args)
+-	case len(args) == 2 && args[0] == commandsMode:
+-		commandsCommand(args[1])
++	case len(args) == 3 && args[0] == commandsMode:
++		commandsCommand(args[1], args[2])
+ 	default:
+ 		exitUnknown(args)
+ 	}
+@@ -118,7 +124,7 @@ func main() {
+ // exitUnknown ends the program on a command line it does not know.
+ func exitUnknown(args []string) {
+ 	fmt.Fprintf(os.Stderr, "lymfarm: unknown mode %q; way forward: run `lymfarm %s`, `lymfarm %s`, "+
+-		"`lymfarm %s <run directory>` or `lymfarm %s <run directory>`\n", args, serveMode, probeMode, runMode, commandsMode)
++		"`lymfarm %s <run directory>` or `lymfarm %s <run directory> <Go directory>`\n", args, serveMode, probeMode, runMode, commandsMode)
+ 	os.Exit(exitUsage)
+ }
+ 
+@@ -196,6 +202,8 @@ func serveOptions(args []string) farmserve.Options {
+ 	flags.StringVar(&probes.ClosedPort, "test-closed-port", probes.ClosedPort, "")
+ 	flags.DurationVar(&probes.RefuseWithin, "test-refuse-within", probes.RefuseWithin, "")
+ 	handshakeVersion := flags.Int("test-handshake-version", farmwire.HandshakeVersion, "")
++	aptGet := flags.String("test-apt-get", "", "")
++	dpkgStatus := flags.String("test-dpkg-status", "", "")
+ 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
+ 		exitUnknown(args)
+ 	}
+@@ -206,9 +214,12 @@ func serveOptions(args []string) farmserve.Options {
+ 		Steps:            farmserve.DefaultMountSteps(),
+ 		Probes:           probes,
+ 		HandshakeVersion: *handshakeVersion,
++		AptGet:           *aptGet,
++		DpkgStatus:       *dpkgStatus,
+ 	}
+ 	if *testRoot != "" {
+ 		opts.RAMRoot, opts.NonRoot, opts.Steps = filepath.Join(*testRoot, testRAMRootName), true, testSteps
++		opts.GoDir = filepath.Join(*testRoot, testGoDirName)
+ 		if *testSize != "" {
+ 			opts.RAMRootSize = *testSize
+ 		}
+@@ -237,18 +248,19 @@ func initCommand(args []string) {
+ 	os.Exit(code)
+ }
+ 
+-// commandsCommand runs the commands mode in the run directory runDir.
+-func commandsCommand(runDir string) {
++// commandsCommand runs the commands mode in the run directory runDir, with the Go distributions of goDir.
++func commandsCommand(runDir, goDir string) {
+ 	// A command would otherwise inherit the descriptor, and so would every process it leaves behind.
+ 	closeOnExec(resultDescriptor)
+-	if err := runAttempt(runDir); err != nil {
++	if err := runAttempt(runDir, goDir); err != nil {
+ 		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+ 		os.Exit(exitFailure)
+ 	}
+ }
+ 
+ // runAttempt gives this process the HOME and TMPDIR of the run at runDir and runs the run's attempt.
+-func runAttempt(runDir string) error {
++// The attempt takes its Go distribution from goDir.
++func runAttempt(runDir, goDir string) error {
+ 	home := filepath.Join(runDir, lymdirs.FarmRunHomeName)
+ 	tmp := filepath.Join(runDir, lymdirs.FarmRunTmpName)
+ 	// Set before anything asks for a temp directory, since the first such call fixes it for the process.
+@@ -259,6 +271,7 @@ func runAttempt(runDir string) error {
+ 		RunDir: runDir,
+ 		Home:   home,
+ 		Tmp:    tmp,
++		GoDir:  goDir,
+ 		Input:  os.Stdin,
+ 		Output: os.Stdout,
+ 		Result: os.NewFile(resultDescriptor, "result"),
+diff --git a/docs/overview.md b/docs/overview.md
+index 35a2f3ea5..0f94fd6a2 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1016,6 +1016,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym gate farm listen` serves the hub's farm on the `gate.farm.listen` address, holding the connection of one farm that proves it holds the hub's token
+   and relaying gate calls' runs to it over a unix socket in the hub,
+   and `lym gate status` shows each held slot's host and whether that farm is up.
++  The listener provisions the farm it holds: it sends its own Go distribution when the farm lacks its `go env GOVERSION`,
++  and names the OS packages of `gate.farm.packages`, which the farm installs with `apt-get` before it grants a run.
+   `lym gate red-first --gate <key> [--base <rev>]` runs the tests the worktree's diff adds or changes, which `internal/testreach` names, once under the key's tiers,
+   with a Go overlay that puts the base's production files and the non-Go files they embed back, and exits 0 when one of them fails there;
+   under the `dotnet` scoper it runs the changed C# test methods, which `internal/dotnetimpact` names, by fully qualified name in a checkout of the base
+diff --git a/internal/farmlisten/accept.go b/internal/farmlisten/accept.go
+index 17dd84403..ffff13bc9 100644
+--- a/internal/farmlisten/accept.go
++++ b/internal/farmlisten/accept.go
+@@ -114,7 +114,7 @@ func (h *hub) serve(ctx context.Context, raw net.Conn) {
+ 	stop := context.AfterFunc(ctx, func() { conn.Close() })
+ 	defer stop()
+ 
+-	farm, err := h.greet(conn)
++	farm, hello, err := h.greet(conn)
+ 	if err != nil {
+ 		logger.Warn("farmlisten: a farm was closed before it was held", "remote", remote, "err", err)
+ 		return
+@@ -124,16 +124,38 @@ func (h *hub) serve(ctx context.Context, raw net.Conn) {
+ 		return
+ 	}
+ 	logger.Info("farmlisten: a farm connected", "machine", farm.Machine, "remote", remote)
++	// The frames are read while the provision is sent, since a Go distribution takes a while.
++	var provisioning sync.WaitGroup
++	provisioning.Go(func() { h.provision(held, hello) })
+ 	err = held.mux.Serve(func(frame farmwire.Frame) { h.control(held, frame) })
+ 	h.drop(held)
++	provisioning.Wait()
+ 	logger.Info("farmlisten: a farm's connection ended", "machine", farm.Machine, "err", err)
+ }
+ 
+ // control takes a frame of held that belongs to no run's receiver:
+-// a queue report goes to the state record and a lease answer to the lease that waits for it.
++// a queue report and a provision state go to the state record and a lease answer to the lease that waits for it.
+ // Any other frame is dropped.
+ func (h *hub) control(held *heldFarm, frame farmwire.Frame) {
+ 	switch frame.Type {
++	case farmwire.FrameProvisionState:
++		var state farmwire.ProvisionState
++		if err := json.Unmarshal(frame.Body, &state); err != nil {
++			logger.Warn("farmlisten: a provision state does not decode", "machine", held.farm.Machine, "err", err)
++			return
++		}
++		if state.Down != "" {
++			logger.Warn("farmlisten: the farm takes no run of this hub", "machine", held.farm.Machine, "cause", state.Down)
++		} else {
++			logger.Info("farmlisten: the farm is provisioned", "machine", held.farm.Machine, "installed", state.Installed)
++		}
++		h.mu.Lock()
++		defer h.mu.Unlock()
++		held.farm.Provisioned, held.farm.Down = state.Ready, state.Down
++		if h.held == held {
++			h.record.Farms = []Farm{held.farm}
++			h.writeRecord()
++		}
+ 	case farmwire.FrameQueueReport:
+ 		var report farmwire.QueueReport
+ 		if err := json.Unmarshal(frame.Body, &report); err != nil {
+@@ -163,28 +185,29 @@ func (h *hub) control(held *heldFarm, frame farmwire.Frame) {
+ }
+ 
+ // greet reads the farm's Hello from conn and answers with the candidates.
+-func (h *hub) greet(conn *farmwire.Conn) (Farm, error) {
++// It returns the farm and its Hello.
++func (h *hub) greet(conn *farmwire.Conn) (Farm, farmwire.Hello, error) {
+ 	frame, err := conn.Receive()
+ 	if err != nil {
+-		return Farm{}, err
++		return Farm{}, farmwire.Hello{}, err
+ 	}
+ 	if frame.Type != farmwire.FrameHello {
+-		return Farm{}, fmt.Errorf("farmlisten: the first frame has type %d, not Hello", frame.Type)
++		return Farm{}, farmwire.Hello{}, fmt.Errorf("farmlisten: the first frame has type %d, not Hello", frame.Type)
+ 	}
+ 	var hello farmwire.Hello
+ 	if err := json.Unmarshal(frame.Body, &hello); err != nil {
+-		return Farm{}, fmt.Errorf("farmlisten: decode the Hello: %w", err)
++		return Farm{}, farmwire.Hello{}, fmt.Errorf("farmlisten: decode the Hello: %w", err)
+ 	}
+ 	body, err := json.Marshal(farmwire.Candidates{Addresses: h.opts.Candidates()})
+ 	if err != nil {
+ 		panic(err)
+ 	}
+ 	if err := conn.Send(farmwire.Frame{Type: farmwire.FrameCandidates, Body: body}); err != nil {
+-		return Farm{}, err
++		return Farm{}, farmwire.Hello{}, err
+ 	}
+ 	return Farm{
+ 		Machine: hello.Machine, BuildID: hello.BuildID, Protocol: hello.Protocol, Slots: hello.Slots, Since: time.Now().UTC(),
+-	}, nil
++	}, hello, nil
+ }
+ 
+ // hold makes farm on conn the held farm.
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index 4827a647e..f08562a62 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -9,6 +9,15 @@
+ // A second one that connects meanwhile, of the same machine or another, is closed.
+ // A farm that lost its connection is dropped once the connection fails, after which its redial is held.
+ //
++// # Provisioning
++//
++// Once a farm is held, the listener sends it a Provision naming this machine's Go version and the hub's packages.
++// When the farm's Hello lacks that Go version, this machine's GOROOT follows as a tar stream.
++// Every symbolic link in it is resolved, so a link's target content travels under the link's name.
++// The farm's answer goes to the state record.
++// A farm that failed to provision is held but given no lease, and its failure is the record's down reason.
++// Each run the listener relays asks for that Go version.
++//
+ // # Bootstrap request
+ //
+ // The listener's address also answers the bootstrap request, through which a farm's start script fetches the server.
+diff --git a/internal/farmlisten/export_test.go b/internal/farmlisten/export_test.go
+new file mode 100644
+index 000000000..3e6d426be
+--- /dev/null
++++ b/internal/farmlisten/export_test.go
+@@ -0,0 +1,8 @@
++// export_test.go exposes to the external tests the rule that sends a farm the Go distribution, and the stream it sends.
++
++package farmlisten
++
++var (
++	SendsGo     = sendsGo
++	WriteGoRoot = writeGoRoot
++)
+diff --git a/internal/farmlisten/provision.go b/internal/farmlisten/provision.go
+new file mode 100644
+index 000000000..af333ff24
+--- /dev/null
++++ b/internal/farmlisten/provision.go
+@@ -0,0 +1,160 @@
++// provision.go tells a held farm what this hub's runs need, and sends it this machine's Go distribution when it lacks it.
++
++package farmlisten
++
++import (
++	"archive/tar"
++	"context"
++	"encoding/json"
++	"fmt"
++	"io"
++	"os"
++	"os/exec"
++	"path"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// Provision is what this hub's runs need on a farm.
++type Provision struct {
++	// GoVersion is this machine's `go env GOVERSION`; empty leaves the farm's runs the farm's own go.
++	GoVersion string
++	// GoRoot is this machine's `go env GOROOT`, the distribution a farm that lacks GoVersion is sent.
++	GoRoot string
++	// Packages are the OS packages a tier run of the hub needs.
++	Packages []string
++}
++
++// CallerGo returns this machine's `go env GOVERSION` and `go env GOROOT`.
++func CallerGo(ctx context.Context) (version, root string, err error) {
++	logger.Info("farmlisten: spawn go env")
++	out, err := exec.CommandContext(ctx, "go", "env", "GOVERSION", "GOROOT").Output()
++	logger.Info("farmlisten: go env ended", "err", err)
++	if err != nil {
++		return "", "", fmt.Errorf("farmlisten: run `go env`: %w", err)
++	}
++	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
++	if len(lines) != 2 {
++		return "", "", fmt.Errorf("farmlisten: `go env GOVERSION GOROOT` printed %q, not two lines", out)
++	}
++	return strings.TrimSpace(lines[0]), strings.TrimSpace(lines[1]), nil
++}
++
++// sendsGo reports whether a farm whose Hello is hello is sent the Go distribution of version.
++func sendsGo(hello farmwire.Hello, version string) bool {
++	return version != "" && !slices.Contains(hello.GoVersions, version)
++}
++
++// provision sends held's farm the Provision of this hub's runs, whose Hello was hello.
++// A farm of another protocol version is sent nothing, since every run on it is refused.
++// When the farm lacks the Go version, this machine's Go distribution follows, ended by an end frame.
++// A failure is logged.
++// A failure within the distribution closes the connection and sends no end frame.
++// A stream cut at an entry boundary would read to the farm as a whole one.
++func (h *hub) provision(held *heldFarm, hello farmwire.Hello) {
++	if hello.Protocol != farmwire.ProtocolVersion {
++		return
++	}
++	want := h.opts.Provision
++	request := farmwire.Provision{
++		GoVersion: want.GoVersion, SendsGo: sendsGo(hello, want.GoVersion), Packages: want.Packages,
++	}
++	body, err := json.Marshal(request)
++	if err != nil {
++		panic(err)
++	}
++	if err := held.conn.Send(farmwire.Frame{Type: farmwire.FrameProvision, Body: body}); err != nil {
++		logger.Debug("farmlisten: a farm's provision request was not sent", "machine", held.farm.Machine, "err", err)
++		return
++	}
++	if !request.SendsGo {
++		return
++	}
++	logger.Info("farmlisten: sending a farm this machine's Go distribution",
++		"machine", held.farm.Machine, "version", want.GoVersion, "root", want.GoRoot)
++	if err := writeGoRoot(farmwire.NewGoWriter(held.conn), want.GoRoot); err != nil {
++		logger.Warn("farmlisten: a farm got no whole Go distribution, and its connection is closed",
++			"machine", held.farm.Machine, "err", err)
++		held.conn.Close()
++		return
++	}
++	if err := held.conn.Send(farmwire.Frame{Type: farmwire.FrameGoEnd}); err != nil {
++		logger.Debug("farmlisten: the end of a Go distribution was not sent", "machine", held.farm.Machine, "err", err)
++	}
++}
++
++// writeGoRoot writes the Go distribution at root to w as a tar stream of regular files and directories.
++// Every symbolic link is resolved: its target's content travels under the link's own name.
++// It refuses a link that leads back to a directory it is within, whose stream would never end.
++func writeGoRoot(w io.Writer, root string) error {
++	archive := tar.NewWriter(w)
++	if err := writeTree(archive, root, "", nil); err != nil {
++		return err
++	}
++	return archive.Close()
++}
++
++// writeTree writes the entries of dir to archive under the stream path name, resolving every link.
++// ancestors are the resolved directories dir lies within.
++func writeTree(archive *tar.Writer, dir, name string, ancestors []string) error {
++	resolved, err := filepath.EvalSymlinks(dir)
++	if err != nil {
++		return fmt.Errorf("farmlisten: resolve %s: %w", dir, err)
++	}
++	if slices.Contains(ancestors, resolved) {
++		return fmt.Errorf("farmlisten: %s leads back to %s, a directory it lies within", dir, resolved)
++	}
++	ancestors = append(ancestors, resolved)
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		return fmt.Errorf("farmlisten: read %s: %w", dir, err)
++	}
++	for _, entry := range entries {
++		source := filepath.Join(dir, entry.Name())
++		target := path.Join(name, entry.Name())
++		// Stat follows a link, so a link's target is what travels.
++		info, err := os.Stat(source)
++		if err != nil {
++			return fmt.Errorf("farmlisten: read %s: %w", source, err)
++		}
++		if err := writeEntry(archive, source, target, info, ancestors); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// writeEntry writes the file or directory at source, whose resolved info is info, to archive as target.
++func writeEntry(archive *tar.Writer, source, target string, info os.FileInfo, ancestors []string) error {
++	header, err := tar.FileInfoHeader(info, "")
++	if err != nil {
++		return fmt.Errorf("farmlisten: describe %s: %w", source, err)
++	}
++	header.Name = target
++	switch {
++	case info.IsDir():
++		header.Name += "/"
++		if err := archive.WriteHeader(header); err != nil {
++			return err
++		}
++		return writeTree(archive, source, target, ancestors)
++	case info.Mode().IsRegular():
++		if err := archive.WriteHeader(header); err != nil {
++			return err
++		}
++		file, err := os.Open(source)
++		if err != nil {
++			return fmt.Errorf("farmlisten: open %s: %w", source, err)
++		}
++		defer file.Close()
++		if _, err := io.Copy(archive, file); err != nil {
++			return fmt.Errorf("farmlisten: send %s: %w", source, err)
++		}
++		return nil
++	}
++	return fmt.Errorf("farmlisten: %s is no regular file or directory", source)
++}
+diff --git a/internal/farmlisten/provision_frames_test.go b/internal/farmlisten/provision_frames_test.go
+new file mode 100644
+index 000000000..3e2794291
+--- /dev/null
++++ b/internal/farmlisten/provision_frames_test.go
+@@ -0,0 +1,73 @@
++// provision_frames_test.go covers which farms a held farm's provision is sent to, over an in-memory connection.
++
++package farmlisten
++
++import (
++	"context"
++	"crypto/rand"
++	"net"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestProvisionIsSentOnlyToAFarmOfThisProtocol(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		protocol int
++		want     int
++	}{
++		{"AFarmOfThisProtocol", farmwire.ProtocolVersion, 1},
++		{"AFarmOfAnEarlierProtocol", farmwire.ProtocolVersion - 1, 0},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			token := make([]byte, 32)
++			listenerRaw, farmRaw := net.Pipe()
++			farmEnd := make(chan *farmwire.Conn, 1)
++			go func() {
++				conn, err := farmwire.Handshake(context.Background(), farmRaw, farmwire.RoleFarm, token, rand.Reader, farmwire.DefaultTiming())
++				if err != nil {
++					conn = nil
++				}
++				farmEnd <- conn
++			}()
++			listenerEnd, err := farmwire.Handshake(context.Background(), listenerRaw, farmwire.RoleCaller, token, rand.Reader, farmwire.DefaultTiming())
++			if err != nil {
++				t.Fatal(err)
++			}
++			farm := <-farmEnd
++			if farm == nil {
++				t.Fatal("the farm's end of the connection did not handshake")
++			}
++			t.Cleanup(func() { farm.Close() })
++			provisions := make(chan int, 1)
++			go func() {
++				sent := 0
++				for {
++					frame, err := farm.Receive()
++					if err != nil {
++						provisions <- sent
++						return
++					}
++					if frame.Type == farmwire.FrameProvision {
++						sent++
++					}
++				}
++			}()
++			h := newHub(Options{}, State{})
++			held := &heldFarm{farm: Farm{Machine: "septim"}, conn: listenerEnd}
++
++			h.provision(held, farmwire.Hello{Protocol: tt.protocol})
++			listenerEnd.Close()
++
++			if got := <-provisions; got != tt.want {
++				t.Errorf("provision frames sent to a farm of protocol %d = %d; want %d", tt.protocol, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/farmlisten/provision_test.go b/internal/farmlisten/provision_test.go
+new file mode 100644
+index 000000000..d1f8c8415
+--- /dev/null
++++ b/internal/farmlisten/provision_test.go
+@@ -0,0 +1,174 @@
++// provision_test.go covers when a farm is sent this machine's Go distribution, and the stream it is sent as.
++
++package farmlisten_test
++
++import (
++	"archive/tar"
++	"bytes"
++	"context"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"regexp"
++	"runtime"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestSendsGo(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	held := farmwire.Hello{GoVersions: []string{"go1.26", "go1.25.4"}}
++	tests := []struct {
++		name    string
++		version string
++		want    bool
++	}{
++		{"TheFarmHoldsTheVersion", "go1.25.4", false},
++		{"OnlyAnExactVersionCounts", "go1.26.0", true},
++		{"ANewVersion", "go1.27.1", true},
++		{"NoCallerVersion", "", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := farmlisten.SendsGo(held, tt.version); got != tt.want {
++				t.Errorf("SendsGo(%q, %q) = %v; want %v", held.GoVersions, tt.version, got, tt.want)
++			}
++		})
++	}
++}
++
++// entry is one entry of a tar stream: its name, its type and a regular file's content.
++type entry struct {
++	name     string
++	typeflag byte
++	content  string
++}
++
++// entriesOf returns the entries of the tar stream stream, in order.
++func entriesOf(t *testing.T, stream []byte) []entry {
++	t.Helper()
++	reader := tar.NewReader(bytes.NewReader(stream))
++	var entries []entry
++	for {
++		header, err := reader.Next()
++		if errors.Is(err, io.EOF) {
++			return entries
++		}
++		if err != nil {
++			t.Fatal(err)
++		}
++		content, err := io.ReadAll(reader)
++		if err != nil {
++			t.Fatal(err)
++		}
++		entries = append(entries, entry{header.Name, header.Typeflag, string(content)})
++	}
++}
++
++// mustDo fails the test on err.
++func mustDo(t *testing.T, err error) {
++	t.Helper()
++	if err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestWriteGoRoot(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("EveryLinkIsResolved", func(t *testing.T) {
++		t.Parallel()
++		dir := t.TempDir()
++		root := filepath.Join(dir, "go")
++		mustDo(t, os.MkdirAll(filepath.Join(root, "bin"), 0o755))
++		mustDo(t, os.WriteFile(filepath.Join(root, "bin", "go"), []byte("binary"), 0o755))
++		mustDo(t, os.MkdirAll(filepath.Join(dir, "share", "src"), 0o755))
++		mustDo(t, os.WriteFile(filepath.Join(dir, "share", "src", "a.go"), []byte("package a"), 0o644))
++		// As in a distribution package, src is a relative link to a directory outside the root.
++		mustDo(t, os.Symlink("../share/src", filepath.Join(root, "src")))
++		mustDo(t, os.Symlink("go", filepath.Join(root, "bin", "gofmt")))
++
++		var stream bytes.Buffer
++		mustDo(t, farmlisten.WriteGoRoot(&stream, root))
++
++		want := []entry{
++			{"bin/", tar.TypeDir, ""},
++			{"bin/go", tar.TypeReg, "binary"},
++			{"bin/gofmt", tar.TypeReg, "binary"},
++			{"src/", tar.TypeDir, ""},
++			{"src/a.go", tar.TypeReg, "package a"},
++		}
++		if got := entriesOf(t, stream.Bytes()); !slices.Equal(got, want) {
++			t.Errorf("WriteGoRoot() entries = %+v; want %+v", got, want)
++		}
++	})
++
++	t.Run("ALinkBackToAnEnclosingDirectoryIsRefused", func(t *testing.T) {
++		t.Parallel()
++		root := filepath.Join(t.TempDir(), "go")
++		mustDo(t, os.MkdirAll(filepath.Join(root, "misc"), 0o755))
++		mustDo(t, os.Symlink("..", filepath.Join(root, "misc", "loop")))
++
++		err := farmlisten.WriteGoRoot(io.Discard, root)
++
++		if err == nil || !strings.Contains(err.Error(), "leads back to") {
++			t.Errorf("WriteGoRoot() error = %v; want a refusal of the loop", err)
++		}
++	})
++}
++
++func TestAFailedGoSendClosesTheConnectionWithNoEndFrame(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	root := filepath.Join(t.TempDir(), "go")
++	mustDo(t, os.MkdirAll(filepath.Join(root, "bin"), 0o755))
++	mustDo(t, os.WriteFile(filepath.Join(root, "bin", "go"), []byte("binary"), 0o755))
++	// The link sorts after bin/go, so the stream is cut after a whole entry, which reads as a complete archive.
++	mustDo(t, os.MkdirAll(filepath.Join(root, "misc"), 0o755))
++	mustDo(t, os.Symlink("../nowhere", filepath.Join(root, "misc", "dangling")))
++	opts, _ := startOnFreePort(t, farmlisten.NewPaths(t.TempDir()), func(opts *farmlisten.Options) {
++		opts.Candidates = func() []string { return []string{"10.0.0.1:7"} }
++		opts.Provision = farmlisten.Provision{GoVersion: "go1.99.0", GoRoot: root}
++	})
++	conn, _ := connectFarm(t, opts.Addr, "septim", 1)
++
++	for {
++		frame, err := conn.Receive()
++		if err != nil {
++			return
++		}
++		if frame.Type == farmwire.FrameGoEnd {
++			t.Fatal("the farm read an end frame after a Go distribution that was cut short; want the connection closed")
++		}
++	}
++}
++
++func TestCallerGo(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	version, root, err := farmlisten.CallerGo(context.Background())
++
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !regexp.MustCompile(`^go[0-9]`).MatchString(version) {
++		t.Errorf("CallerGo() version = %q; want a Go release name", version)
++	}
++	binary := "go"
++	if runtime.GOOS == "windows" {
++		binary = "go.exe"
++	}
++	if info, err := os.Stat(filepath.Join(root, "bin", binary)); err != nil || !info.Mode().IsRegular() {
++		t.Errorf("CallerGo() root = %q; want a directory holding bin/%s: %v", root, binary, err)
++	}
++}
+diff --git a/internal/farmlisten/relay.go b/internal/farmlisten/relay.go
+index c77c2619d..040bb88bc 100644
+--- a/internal/farmlisten/relay.go
++++ b/internal/farmlisten/relay.go
+@@ -105,6 +105,9 @@ func (h *hub) newRelay(client io.Writer) (*runRelay, error) {
+ 			"way forward: paste a fresh `lym gate farm pair` command on the farm, so it runs this build's `lymfarm`",
+ 			held.farm.Machine, held.farm.Protocol, farmwire.ProtocolVersion)
+ 	}
++	if held.farm.Down != "" {
++		return nil, fmt.Errorf("farmlisten: the farm on %s takes no run of this hub: %s", held.farm.Machine, held.farm.Down)
++	}
+ 	held.lastRunID++
+ 	relay := &runRelay{
+ 		hub: h, farm: held, id: held.lastRunID, client: client,
+diff --git a/internal/farmlisten/relay_test.go b/internal/farmlisten/relay_test.go
+index df592d6b5..0d81a4110 100644
+--- a/internal/farmlisten/relay_test.go
++++ b/internal/farmlisten/relay_test.go
+@@ -24,7 +24,7 @@ func TestLeaseOfAFarmOfAnotherProtocolIsRefused(t *testing.T) {
+ 	if relay != nil || err == nil {
+ 		t.Fatalf("lease() = %+v, %v; want a refusal", relay, err)
+ 	}
+-	for _, want := range []string{"speaks protocol 1", "this listener protocol 2", "`lym gate farm pair`"} {
++	for _, want := range []string{"speaks protocol 1", "this listener protocol 3", "`lym gate farm pair`"} {
+ 		if !strings.Contains(err.Error(), want) {
+ 			t.Errorf("lease() error = %q; want it to name %q", err, want)
+ 		}
+diff --git a/internal/farmlisten/run.go b/internal/farmlisten/run.go
+index 8a0b69c2b..9b76c0b18 100644
+--- a/internal/farmlisten/run.go
++++ b/internal/farmlisten/run.go
+@@ -33,6 +33,8 @@ type Options struct {
+ 	Candidates func() []string
+ 	// Paths are the listener's files.
+ 	Paths Paths
++	// Provision is what the hub's runs need on a farm, which every farm that connects is told.
++	Provision Provision
+ 	// Binaries is the directory that keeps the farm server binaries a pairing of the hub named.
+ 	// Each is kept under its SHA-256 in hex.
+ 	// The bootstrap request is answered from it; empty answers none.
+diff --git a/internal/farmlisten/socket.go b/internal/farmlisten/socket.go
+index a07690272..e56a0f441 100644
+--- a/internal/farmlisten/socket.go
++++ b/internal/farmlisten/socket.go
+@@ -211,6 +211,8 @@ func (h *hub) serveClient(ctx context.Context, conn net.Conn) {
+ 		client.refuse(h.drainRefusal())
+ 		return
+ 	}
++	// The run uses the Go version the farm was provisioned with.
++	start.RunRequest.GoVersion = h.opts.Provision.GoVersion
+ 	err = relay.start(*start.RunRequest, func(tree io.Writer) error {
+ 		return h.relayTree(ctx, client, messages, tree)
+ 	})
+diff --git a/internal/farmlisten/socket_test.go b/internal/farmlisten/socket_test.go
+index db7094fc3..17c078c47 100644
+--- a/internal/farmlisten/socket_test.go
++++ b/internal/farmlisten/socket_test.go
+@@ -92,8 +92,8 @@ func TestSocket(t *testing.T) {
+ 
+ 		answer := message.LeaseAnswer
+ 		if answer == nil || answer.Granted || !strings.Contains(answer.Refusal, "protocol 1") ||
+-			!strings.Contains(answer.Refusal, "protocol 2") {
+-			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 2", answer)
++			!strings.Contains(answer.Refusal, "protocol 3") {
++			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 3", answer)
+ 		}
+ 	})
+ 
+diff --git a/internal/farmlisten/state.go b/internal/farmlisten/state.go
+index 843e8a38c..12115b669 100644
+--- a/internal/farmlisten/state.go
++++ b/internal/farmlisten/state.go
+@@ -85,6 +85,8 @@ func (s State) DownReason(live bool) string {
+ 	case s.Farms[0].Protocol != farmwire.ProtocolVersion:
+ 		return fmt.Sprintf("the farm on %s speaks protocol %d and this lym protocol %d, so it is given no run; way forward: paste a fresh `lym gate farm pair` command on the farm",
+ 			s.Farms[0].Machine, s.Farms[0].Protocol, farmwire.ProtocolVersion)
++	case s.Farms[0].Down != "":
++		return fmt.Sprintf("the farm on %s takes no run of this hub: %s", s.Farms[0].Machine, s.Farms[0].Down)
+ 	}
+ 	return ""
+ }
+@@ -103,6 +105,10 @@ type Farm struct {
+ 	Slots    int    `json:"slots"`
+ 	// Since is when the held connection was made.
+ 	Since time.Time `json:"since"`
++	// Provisioned is set once the farm holds the Go version and packages the hub's runs need.
++	Provisioned bool `json:"provisioned"`
++	// Down says why the farm takes no run of the hub, such as a package it failed to install, with the way forward.
++	Down string `json:"down,omitempty"`
+ }
+ 
+ // TokenDigest returns the SHA-256 of a farm token in hex.
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index 4ea50b1af..a59dd406e 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -16,6 +16,7 @@ func TestDownReason(t *testing.T) {
+ 	t.Parallel()
+ 	connected := []farmlisten.Farm{{Machine: "septim", Protocol: farmwire.ProtocolVersion}}
+ 	otherProtocol := []farmlisten.Farm{{Machine: "septim", Protocol: 1}}
++	down := []farmlisten.Farm{{Machine: "septim", Protocol: farmwire.ProtocolVersion, Down: "the farm could not install jq"}}
+ 	tests := []struct {
+ 		name   string
+ 		record farmlisten.State
+@@ -29,7 +30,8 @@ func TestDownReason(t *testing.T) {
+ 		{"Draining", farmlisten.State{Farms: connected, Draining: true, DrainCause: "a new binary"}, true,
+ 			"draining: a new binary; way forward: once it has ended, a later `lym gate test` call starts a new listener"},
+ 		{"SocketCause", farmlisten.State{Farms: connected, SocketCause: "no socket"}, true, "no socket"},
+-		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 2"},
++		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 3"},
++		{"AFailedInstall", farmlisten.State{Farms: down}, true, "the farm on septim takes no run of this hub: the farm could not install jq"},
+ 		{"Up", farmlisten.State{Farms: connected}, true, ""},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/farmserve/apt_integration_linux_test.go b/internal/farmserve/apt_integration_linux_test.go
+new file mode 100644
+index 000000000..0a92980bc
+--- /dev/null
++++ b/internal/farmserve/apt_integration_linux_test.go
+@@ -0,0 +1,368 @@
++// apt_integration_linux_test.go holds the stand-in for apt-get, which answers apt-get's recordings,
++// and the tests of the installer and of a farm server's install that run against it.
++// It also holds the contract test that runs the real apt-get and compares its answers with their recordings.
++
++package farmserve
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"io"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++	"sync"
++	"syscall"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// aptRecordingsDir holds apt-get's recorded answers, a directory each.
++const aptRecordingsDir = "testdata/apt-get"
++
++// dpkgStatusRecording is Neve's dpkg status, cut so that it lacks jq.
++const dpkgStatusRecording = "testdata/dpkg/neve-status"
++
++// standInScript answers each run of apt-get with the next recorded answer of its kind, an update or an install.
++// The last answer of a kind answers every later run of it.
++// It logs each run's arguments and DEBIAN_FRONTEND, a bar between them.
++// @DIR@ is the stand-in's own directory.
++const standInScript = `#!/bin/sh
++dir='@DIR@'
++printf '%s|%s\n' "$*" "$DEBIAN_FRONTEND" >>"$dir/log"
++case "$1" in update) kind=update ;; *) kind=install ;; esac
++n=$(cat "$dir/$kind.count" 2>/dev/null || echo 0)
++n=$((n + 1))
++echo "$n" >"$dir/$kind.count"
++answer=$(sed -n "${n}p" "$dir/$kind.answers")
++[ -n "$answer" ] || answer=$(tail -n 1 "$dir/$kind.answers")
++cat "$answer/stdout"
++cat "$answer/stderr" >&2
++exit "$(cat "$answer/exit")"
++`
++
++// The log lines of an update and of the install of jq, as the stand-in writes them.
++const (
++	updateRun     = "update|noninteractive"
++	installJqRun  = "-o DPkg::Lock::Timeout=300 install -y --no-install-recommends jq|noninteractive"
++	heldLockCause = "E: Could not get lock"
++)
++
++// aptStandIn writes a stand-in for apt-get that answers updates with the recordings updates names, in order.
++// It answers installs with those installs names.
++// It returns the stand-in's program and the log of its runs.
++func aptStandIn(t *testing.T, updates, installs []string) (program, log string) {
++	t.Helper()
++	dir := t.TempDir()
++	answers := func(names []string) []byte {
++		var lines []string
++		for _, name := range names {
++			path, err := filepath.Abs(filepath.Join(aptRecordingsDir, name))
++			if err != nil {
++				t.Fatal(err)
++			}
++			lines = append(lines, path+"\n")
++		}
++		return []byte(strings.Join(lines, ""))
++	}
++	mustDo(t, os.WriteFile(filepath.Join(dir, "update.answers"), answers(updates), 0o600))
++	mustDo(t, os.WriteFile(filepath.Join(dir, "install.answers"), answers(installs), 0o600))
++	program = filepath.Join(dir, "apt-get")
++	mustDo(t, os.WriteFile(program, []byte(strings.ReplaceAll(standInScript, "@DIR@", dir)), 0o755))
++	return program, filepath.Join(dir, "log")
++}
++
++// runsOf returns the lines of the stand-in's log, or none when nothing ran.
++func runsOf(t *testing.T, log string) []string {
++	t.Helper()
++	data, err := os.ReadFile(log)
++	if errors.Is(err, os.ErrNotExist) {
++		return nil
++	}
++	if err != nil {
++		t.Fatal(err)
++	}
++	return strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
++}
++
++// steppedClock is a clock that each wait moves on by the wait's length, at once.
++type steppedClock struct {
++	mu    sync.Mutex
++	at    time.Time
++	waits []time.Duration
++}
++
++// now tells the clock's time.
++func (c *steppedClock) now() time.Time {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	return c.at
++}
++
++// after records the wait, moves the clock on by it and fires at once.
++func (c *steppedClock) after(wait time.Duration) <-chan time.Time {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	c.waits = append(c.waits, wait)
++	c.at = c.at.Add(wait)
++	fired := make(chan time.Time, 1)
++	fired <- c.at
++	return fired
++}
++
++func TestInstallerWaitsOutAHeldLock(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	// Within the bound an update runs at the start and after each retry period; the last retry ends at the bound.
++	retries := int(AptLockBound / AptRetryPeriod)
++	tests := []struct {
++		name              string
++		updates, installs []string
++		// wantErr is the start of the install's error; empty means none.
++		wantErr   string
++		wantRuns  []string
++		wantWaits int
++	}{
++		{"AHeldUpdateRunsAgainAfterTheRetryPeriod", []string{"held-update", "update"}, []string{"install"},
++			"", []string{updateRun, updateRun, installJqRun}, 1},
++		{"ALockHeldPastTheBoundFails", []string{"held-update"}, []string{"install"},
++			"apt-get update exited 100: " + heldLockCause, slices.Repeat([]string{updateRun}, retries+1), retries},
++		{"AnInstallThatFindsTheLockHeldFails", []string{"update"}, []string{"held-install"},
++			"apt-get install exited 100: " + heldLockCause, []string{updateRun, installJqRun}, 0},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			program, log := aptStandIn(t, tt.updates, tt.installs)
++			clock := &steppedClock{}
++			installer := &installer{program: program, after: clock.after, now: clock.now}
++
++			err := installer.install(context.Background(), []string{"jq"})
++
++			if tt.wantErr == "" && err != nil || tt.wantErr != "" && (err == nil || !strings.HasPrefix(err.Error(), tt.wantErr)) {
++				t.Errorf("install() error = %v; want one starting %q", err, tt.wantErr)
++			}
++			if got := runsOf(t, log); !slices.Equal(got, tt.wantRuns) {
++				t.Errorf("apt-get runs = %q; want %q", got, tt.wantRuns)
++			}
++			if want := slices.Repeat([]time.Duration{AptRetryPeriod}, tt.wantWaits); !slices.Equal(clock.waits, want) {
++				t.Errorf("waits = %v; want %v", clock.waits, want)
++			}
++		})
++	}
++}
++
++func TestInstallerStopsWaitingOutALockWhenItsContextEnds(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	program, log := aptStandIn(t, []string{"held-update"}, []string{"install"})
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
++	// The wait starts once the first update has run; the context ends then, and the wait itself never fires.
++	installer := &installer{
++		program: program, now: (&steppedClock{}).now,
++		after: func(time.Duration) <-chan time.Time {
++			cancel()
++			return nil
++		},
++	}
++
++	err := installer.install(ctx, []string{"jq"})
++
++	if !errors.Is(err, context.Canceled) {
++		t.Errorf("install() error = %v; want context.Canceled", err)
++	}
++	if got := runsOf(t, log); !slices.Equal(got, []string{updateRun}) {
++		t.Errorf("apt-get runs = %q; want %q", got, []string{updateRun})
++	}
++}
++
++func TestProvisionRefusesAToolStillBelowTheFloorAfterTheInstall(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	dpkgStatus, err := filepath.Abs(dpkgStatusRecording)
++	if err != nil {
++		t.Fatal(err)
++	}
++	tests := []struct {
++		name      string
++		git, tmux string
++		wantDown  string
++	}{
++		{"AGitBelowTheFloor", "git version 2.40.1", "tmux 3.6a", "the farm's git still fails lym's floor after the install: "},
++		{"ATmuxBelowTheFloor", "git version 2.53.0", "tmux 3.3a", "the farm's tmux still fails lym's floor after the install: "},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			program, _ := aptStandIn(t, []string{"update"}, []string{"install"})
++			clock := &steppedClock{}
++			m := &machine{
++				goDir: t.TempDir(), dpkgStatus: dpkgStatus,
++				readTools: func() (string, string) { return tt.git, tt.tmux },
++				installer: &installer{program: program, after: clock.after, now: clock.now},
++			}
++
++			installed, down := m.provision(context.Background(), farmwire.Provision{Packages: []string{"jq"}}, nil, "")
++
++			if installed != nil || !strings.HasPrefix(down, tt.wantDown) || !strings.Contains(down, "way forward") {
++				t.Errorf("provision() = %q, %q; want no install reported and a cause starting %q with a way forward",
++					installed, down, tt.wantDown)
++			}
++		})
++	}
++}
++
++func TestProvisionInstallsAMissingPackageBeforeAnyGrant(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	bin := lymbin.BuildFarm(t)
++	dpkgStatus, err := filepath.Abs(dpkgStatusRecording)
++	if err != nil {
++		t.Fatal(err)
++	}
++	tests := []struct {
++		name     string
++		installs []string
++		// wantDown is the start of why the farm takes no run; empty means it takes them.
++		wantDown string
++	}{
++		{"TheInstallSucceeds", []string{"install"}, ""},
++		{"AFailedInstallMarksTheFarmDown", []string{"held-install"},
++			"the farm could not install jq: apt-get install exited 100: " + heldLockCause},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			program, log := aptStandIn(t, []string{"update"}, tt.installs)
++			serve := func(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
++				return lymbin.StartFarm(tb, append(argv, "-test-apt-get", program, "-test-dpkg-status", dpkgStatus), stdin, stderr)
++			}
++
++			// The recorded dpkg status lacks jq, and this host's git and tmux meet lym's floors.
++			farm := farmkit.ConnectFarm(t, lymbin.InstallFarm(t, bin), 1, serve, func(opts *farmlisten.Options) {
++				opts.Provision = farmlisten.Provision{Packages: []string{"gcc", "git", "tmux", "jq"}}
++			})
++
++			if tt.wantDown == "" {
++				leaseOn(t, farm)
++				if got, want := runsOf(t, log), []string{updateRun, installJqRun}; !slices.Equal(got, want) {
++					t.Errorf("apt-get runs once a lease is granted = %q; want %q", got, want)
++				}
++				if held := provisioned(t, farm.Paths); !held.Provisioned || held.Down != "" {
++					t.Errorf("held farm = %+v; want it provisioned", held)
++				}
++				return
++			}
++			if held := provisioned(t, farm.Paths); held.Provisioned || !strings.HasPrefix(held.Down, tt.wantDown) {
++				t.Errorf("held farm = %+v; want it down for a cause starting %q", held, tt.wantDown)
++			}
++			ctx, cancel := context.WithTimeout(context.Background(), sessionDeadline)
++			defer cancel()
++			_, err := gateslot.RequestFarmLease(ctx, farm.Paths.Socket, farmwire.LeaseRequest{Slots: 1, Tier: "tier1"})
++			var refusal *gateslot.FarmRefusal
++			if !errors.As(err, &refusal) || !strings.Contains(refusal.Reason, "takes no run of this hub: "+tt.wantDown) {
++				t.Errorf("RequestFarmLease() error = %v; want a refusal naming %q", err, tt.wantDown)
++			}
++		})
++	}
++}
++
++// TestAptGetContract runs the real apt-get as root of a user and mount namespace of its own.
++// Its state, cache and sources lie in a test directory, with one file source that the test writes.
++// It runs an update, and compares the exit code, and whether the output names a held lock, with the recorded answer.
++// It then runs a simulated install of a package the sources lack.
++// That run's exit code and error lines are compared with its own recorded answer.
++func TestAptGetContract(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	program, err := exec.LookPath(aptGetProgram)
++	if err != nil {
++		t.Skipf("this host has no %s: %v", aptGetProgram, err)
++	}
++	dir := t.TempDir()
++	for _, sub := range []string{"repo", "parts", "state/lists/partial", "cache/archives/partial"} {
++		mustDo(t, os.MkdirAll(filepath.Join(dir, sub), 0o755))
++	}
++	mustDo(t, os.WriteFile(filepath.Join(dir, "repo", "Packages"), nil, 0o644))
++	mustDo(t, os.WriteFile(filepath.Join(dir, "status"), nil, 0o644))
++	mustDo(t, os.WriteFile(filepath.Join(dir, "sources.list"),
++		[]byte("deb [trusted=yes] file:"+filepath.Join(dir, "repo")+" ./\n"), 0o644))
++	// Read before the host's settings, so no hook of the host's apt runs and nothing outside dir is read for sources.
++	config := filepath.Join(dir, "apt.conf")
++	mustDo(t, os.WriteFile(config, []byte(strings.Join([]string{
++		`Dir::State "` + filepath.Join(dir, "state") + `";`,
++		`Dir::State::status "` + filepath.Join(dir, "status") + `";`,
++		`Dir::Cache "` + filepath.Join(dir, "cache") + `";`,
++		`Dir::Etc::sourcelist "` + filepath.Join(dir, "sources.list") + `";`,
++		`Dir::Etc::sourceparts "` + filepath.Join(dir, "parts") + `";`,
++		`Dir::Etc::parts "` + filepath.Join(dir, "parts") + `";`,
++		`APT::Sandbox::User "root";`,
++	}, "\n")+"\n"), 0o644))
++
++	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++	defer cancel()
++	runInNamespace := func(args []string) aptAnswer {
++		cmd := exec.CommandContext(ctx, program, args...)
++		// LC_ALL=C keeps apt-get's messages untranslated, as the recordings hold them, whatever the host's locale.
++		cmd.Env = append(aptEnv(os.Environ()), "APT_CONFIG="+config, "LC_ALL=C")
++		cmd.SysProcAttr = &syscall.SysProcAttr{
++			Cloneflags:  syscall.CLONE_NEWUSER | syscall.CLONE_NEWNS,
++			UidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getuid(), Size: 1}},
++			GidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getgid(), Size: 1}},
++		}
++		var stdout, stderr bytes.Buffer
++		cmd.Stdout, cmd.Stderr = &stdout, &stderr
++		answer := aptAnswer{}
++		var exited *exec.ExitError
++		if err := cmd.Run(); errors.As(err, &exited) {
++			answer.exit = exited.ExitCode()
++		} else if err != nil {
++			t.Fatalf("run %s %s in a namespace: %v", program, strings.Join(args, " "), err)
++		}
++		answer.stdout, answer.stderr = stdout.String(), stderr.String()
++		return answer
++	}
++
++	got := runInNamespace(aptUpdateArgs())
++	recorded := recordedAnswer(t, "update")
++	if got.exit != recorded.exit || namesHeldLock(got) != namesHeldLock(recorded) {
++		t.Errorf("apt-get update exit %d, held lock %v; want the recording's exit %d, held lock %v\nstdout:\n%s\nstderr:\n%s",
++			got.exit, namesHeldLock(got), recorded.exit, namesHeldLock(recorded), got.stdout, got.stderr)
++	}
++
++	got = runInNamespace([]string{"-s", "install", "lym-no-such-package"})
++	recorded = recordedAnswer(t, "simulate-missing")
++	if got.exit != recorded.exit || aptCause(got) != aptCause(recorded) {
++		t.Errorf("apt-get -s install exit %d, cause %q; want the recording's exit %d, cause %q\nstdout:\n%s\nstderr:\n%s",
++			got.exit, aptCause(got), recorded.exit, aptCause(recorded), got.stdout, got.stderr)
++	}
++}
++
++// recordedAnswer returns the recorded apt-get answer name.
++func recordedAnswer(t *testing.T, name string) aptAnswer {
++	t.Helper()
++	read := func(file string) string {
++		data, err := os.ReadFile(filepath.Join(aptRecordingsDir, name, file))
++		if err != nil {
++			t.Fatal(err)
++		}
++		return string(data)
++	}
++	exit, err := strconv.Atoi(strings.TrimSpace(read("exit")))
++	if err != nil {
++		t.Fatal(err)
++	}
++	return aptAnswer{stdout: read("stdout"), stderr: read("stderr"), exit: exit}
++}
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index 1883b86de..490b05501 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -26,10 +26,29 @@ type connection struct {
+ 	caller string
+ 	// ctx ends with the connection.
+ 	ctx context.Context
++	// serverCtx ends with the server; an install runs under it, so a lost connection never cuts one short.
++	serverCtx context.Context
+ 
+-	// mu guards runs and the fields of each.
++	// provisioned is closed once the caller's Provision is met or has failed and no lease waits for it any more;
++	// down then says why it failed.
++	provisioned chan struct{}
++	down        string
++	// provisionSeen and goStream belong to the goroutine that reads the frames:
++	// whether the caller's Provision arrived, and the spool its Go distribution's stream fills.
++	provisionSeen bool
++	goStream      *spool
++
++	// mu guards runs, waiting and the fields of each run.
+ 	mu   sync.Mutex
+ 	runs map[uint32]*callerRun
++	// waiting are the lease requests that arrived before provisioned closed and are not yet queued, in arrival order.
++	waiting []waitingLease
++}
++
++// waitingLease is a lease request that waits for the caller's Provision to end, and the run it makes.
++type waitingLease struct {
++	request farmwire.LeaseRequest
++	run     *callerRun
+ }
+ 
+ // callerRun is one run of a connection, from its lease request until what it holds is released.
+@@ -41,16 +60,19 @@ type callerRun struct {
+ }
+ 
+ // serveRuns answers the caller's leases and runs its runs until the connection ends, and returns why it did.
++// A lease waits until the caller's Provision is met, and is refused when it failed.
+ // It then cancels every run and queued request of the connection, without waiting for the runs to end.
+ // It sends the queue report at once and again whenever the scheduler's holders or queue change.
+ func (d *dialer) serveRuns(ctx context.Context, conn *farmwire.Conn) error {
+ 	d.connections++
++	serverCtx := ctx
+ 	ctx, cancel := context.WithCancel(ctx)
+ 	defer cancel()
+ 	c := &connection{
+-		dialer: d, conn: conn, mux: farmwire.NewMux(conn), ctx: ctx,
+-		caller: fmt.Sprintf("%s#%d", d.hub, d.connections),
+-		runs:   map[uint32]*callerRun{},
++		dialer: d, conn: conn, mux: farmwire.NewMux(conn), ctx: ctx, serverCtx: serverCtx,
++		caller:      fmt.Sprintf("%s#%d", d.hub, d.connections),
++		provisioned: make(chan struct{}),
++		runs:        map[uint32]*callerRun{},
+ 	}
+ 	changed, unwatch := d.sched.watch()
+ 	defer unwatch()
+@@ -91,10 +113,80 @@ func (c *connection) control(frame farmwire.Frame) {
+ 		c.startRun(frame.RunID, frame.Body)
+ 	case farmwire.FrameRunCancel:
+ 		c.cancelRun(frame.RunID)
++	case farmwire.FrameProvision:
++		c.beginProvision(frame.Body)
++	case farmwire.FrameGoData, farmwire.FrameGoEnd:
++		if c.goStream != nil {
++			c.goStream.receive(frame)
++		}
++	}
++}
++
++// beginProvision starts meeting the caller's Provision in body; a later one on the connection is ignored.
++// The work runs aside, since this runs on the goroutine that reads every frame.
++func (c *connection) beginProvision(body []byte) {
++	if c.provisionSeen {
++		return
++	}
++	c.provisionSeen = true
++	var request farmwire.Provision
++	if err := json.Unmarshal(body, &request); err != nil {
++		c.dialer.running.Go(func() {
++			c.finishProvision(nil, fmt.Sprintf("the caller's provision request does not decode: %v; "+
++				"way forward: paste a fresh `lym gate farm pair` command on the farm", err))
++		})
++		return
++	}
++	c.dialer.rememberPackages(request.Packages)
++	var staging string
++	if request.SendsGo {
++		var err error
++		if staging, c.goStream, err = c.dialer.machine.openGoStream(request.GoVersion); err != nil {
++			c.dialer.running.Go(func() {
++				c.finishProvision(nil, fmt.Sprintf("the farm takes no Go distribution from the caller: %v", err))
++			})
++			return
++		}
++	}
++	stream := c.goStream
++	c.dialer.running.Go(func() {
++		if stream != nil {
++			// A read of the stream waits for frames, which a lost connection never sends.
++			stop := context.AfterFunc(c.ctx, func() { _ = stream.Close() })
++			defer stop()
++		}
++		installed, down := c.dialer.machine.provision(c.serverCtx, request, stream, staging)
++		c.finishProvision(installed, down)
++	})
++}
++
++// finishProvision records how the caller's Provision ended, queues the leases that wait for it and tells the caller.
++// down is empty for a Provision that was met.
++func (c *connection) finishProvision(installed []string, down string) {
++	c.down = down
++	// provisioned closes only once no lease waits, so a lease that arrives meanwhile queues behind the earlier ones.
++	for {
++		c.mu.Lock()
++		waiting := c.waiting
++		c.waiting = nil
++		if len(waiting) == 0 {
++			close(c.provisioned)
++			c.mu.Unlock()
++			break
++		}
++		c.mu.Unlock()
++		for _, lease := range waiting {
++			c.queueLease(lease.request, lease.run)
++		}
++	}
++	if down != "" {
++		logger.Warn("farmserve: the farm takes no run of a caller", "hub", c.dialer.hub, "cause", down)
+ 	}
++	c.send(farmwire.FrameProvisionState, 0, farmwire.ProvisionState{Ready: down == "", Installed: installed, Down: down})
+ }
+ 
+-// requestLease queues the lease request in body.
++// requestLease queues the lease request in body once the caller's Provision has ended.
++// A request that arrives while earlier ones still wait joins them, so requests are queued in arrival order.
+ func (c *connection) requestLease(body []byte) {
+ 	var request farmwire.LeaseRequest
+ 	if err := json.Unmarshal(body, &request); err != nil {
+@@ -103,12 +195,39 @@ func (c *connection) requestLease(body []byte) {
+ 	}
+ 	run := &callerRun{}
+ 	c.mu.Lock()
+-	_, known := c.runs[request.RunID]
+-	if !known {
+-		c.runs[request.RunID] = run
++	if _, known := c.runs[request.RunID]; known {
++		c.mu.Unlock()
++		return
++	}
++	c.runs[request.RunID] = run
++	provisioned := false
++	select {
++	case <-c.provisioned:
++		provisioned = true
++	default:
++		c.waiting = append(c.waiting, waitingLease{request: request, run: run})
+ 	}
+ 	c.mu.Unlock()
+-	if known {
++	if provisioned {
++		c.queueLease(request, run)
++	}
++}
++
++// queueLease hands run's request to the scheduler, or refuses it when the farm takes no run of this caller.
++// A run cancelled before the scheduler took its request has what it was granted released.
++func (c *connection) queueLease(request farmwire.LeaseRequest, run *callerRun) {
++	if c.down != "" {
++		c.mu.Lock()
++		current := c.runs[request.RunID] == run
++		if current {
++			delete(c.runs, request.RunID)
++		}
++		c.mu.Unlock()
++		if current {
++			refusal := farmwire.LeaseAnswer{RunID: request.RunID, Machine: c.dialer.opts.Machine, Refusal: c.down}
++			// Sent aside, since a send can block on the peer.
++			c.dialer.running.Go(func() { c.send(farmwire.FrameLeaseAnswer, request.RunID, refusal) })
++		}
+ 		return
+ 	}
+ 	c.dialer.sched.request(c.caller, request, func(answer farmwire.LeaseAnswer) {
+@@ -119,6 +238,12 @@ func (c *connection) requestLease(body []byte) {
+ 			c.dialer.running.Go(func() { c.answerLease(run, answer) })
+ 		}
+ 	})
++	c.mu.Lock()
++	cancelled := c.runs[request.RunID] != run
++	c.mu.Unlock()
++	if cancelled {
++		c.dialer.sched.cancel(c.caller, request.RunID)
++	}
+ }
+ 
+ // answerLease sends the scheduler's answer for run, with a new run directory when it is a grant.
+@@ -178,7 +303,7 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 	session := &runSession{
+ 		dir: run.dir,
+ 		launch: launch{
+-			binary: c.dialer.opts.RunnerBinary, user: c.dialer.root.owner,
++			binary: c.dialer.opts.RunnerBinary, user: c.dialer.root.owner, goDir: c.dialer.opts.GoDir,
+ 			nonRoot: c.dialer.opts.NonRoot, steps: c.dialer.opts.Steps, log: c.dialer.root.log,
+ 		},
+ 		output: farmwire.NewRunWriter(c.conn, runID),
+diff --git a/internal/farmserve/connection_integration_linux_test.go b/internal/farmserve/connection_integration_linux_test.go
+new file mode 100644
+index 000000000..23e229429
+--- /dev/null
++++ b/internal/farmserve/connection_integration_linux_test.go
+@@ -0,0 +1,65 @@
++// connection_integration_linux_test.go covers a lease that waits on the caller's Provision while a package install runs.
++
++package farmserve
++
++import (
++	"encoding/json"
++	"path/filepath"
++	"strings"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestALeaseThatWaitsForAFailedProvisionIsRefusedWithItsCause(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	program, _ := aptStandIn(t, []string{"held-update"}, []string{"install"})
++	dpkgStatus, err := filepath.Abs(dpkgStatusRecording)
++	if err != nil {
++		t.Fatal(err)
++	}
++	farmEnd, callerEnd := callerPair(t)
++	// The first wait of the update holds the Provision until the test lets it go; later waits fire at once.
++	release := make(chan time.Time)
++	var held atomic.Bool
++	clock := &steppedClock{}
++	after := func(wait time.Duration) <-chan time.Time {
++		if held.CompareAndSwap(false, true) {
++			return release
++		}
++		return clock.after(wait)
++	}
++	c := connectionOn(farmEnd, &machine{
++		goDir: t.TempDir(), dpkgStatus: dpkgStatus, readTools: func() (string, string) { return "", "" },
++		installer: &installer{program: program, after: after, now: clock.now},
++	})
++	lease, err := json.Marshal(farmwire.LeaseRequest{RunID: 7, Slots: 1, Tier: "tier1"})
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	c.beginProvision([]byte(`{"packages":["jq"]}`))
++	c.requestLease(lease)
++
++	c.mu.Lock()
++	waiting := len(c.waiting)
++	c.mu.Unlock()
++	if waiting != 1 {
++		t.Fatalf("leases waiting for the Provision = %d; want 1", waiting)
++	}
++	close(release)
++	frames := receiveEach(t, callerEnd, farmwire.FrameLeaseAnswer, farmwire.FrameProvisionState)
++	c.dialer.running.Wait()
++
++	var answer farmwire.LeaseAnswer
++	if err := json.Unmarshal(frames[farmwire.FrameLeaseAnswer].Body, &answer); err != nil {
++		t.Fatal(err)
++	}
++	if answer.Granted || answer.RunID != 7 || !strings.Contains(answer.Refusal, "the farm could not install jq") {
++		t.Errorf("lease answer = %+v; want run 7 refused with the cause of the failed install", answer)
++	}
++}
+diff --git a/internal/farmserve/connection_test.go b/internal/farmserve/connection_test.go
+new file mode 100644
+index 000000000..e0876e106
+--- /dev/null
++++ b/internal/farmserve/connection_test.go
+@@ -0,0 +1,148 @@
++// connection_test.go covers how a connection meets the caller's Provision, with the caller's end in the test.
++
++package farmserve
++
++import (
++	"bytes"
++	"context"
++	"crypto/rand"
++	"encoding/json"
++	"net"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// mustDo fails the test on err.
++func mustDo(t *testing.T, err error) {
++	t.Helper()
++	if err != nil {
++		t.Fatal(err)
++	}
++}
++
++// callerPair returns the farm's end and the caller's end of one connection over an in-memory pipe.
++// The farm's end is read in the background, so the caller's heartbeats never block.
++func callerPair(t *testing.T) (farmEnd, callerEnd *farmwire.Conn) {
++	t.Helper()
++	token := bytes.Repeat([]byte{1}, 32)
++	farmRaw, callerRaw := net.Pipe()
++	type handshaken struct {
++		conn *farmwire.Conn
++		err  error
++	}
++	caller := make(chan handshaken, 1)
++	go func() {
++		conn, err := farmwire.Handshake(context.Background(), callerRaw, farmwire.RoleCaller, token, rand.Reader, farmwire.DefaultTiming())
++		caller <- handshaken{conn, err}
++	}()
++	farmEnd, err := farmwire.Handshake(context.Background(), farmRaw, farmwire.RoleFarm, token, rand.Reader, farmwire.DefaultTiming())
++	if err != nil {
++		t.Fatal(err)
++	}
++	answered := <-caller
++	if answered.err != nil {
++		t.Fatal(answered.err)
++	}
++	t.Cleanup(func() {
++		farmEnd.Close()
++		answered.conn.Close()
++	})
++	go func() {
++		for {
++			if _, err := farmEnd.Receive(); err != nil {
++				return
++			}
++		}
++	}()
++	return farmEnd, answered.conn
++}
++
++// connectionOn returns a connection over farmEnd whose caller's Provisions are met on m.
++func connectionOn(farmEnd *farmwire.Conn, m *machine) *connection {
++	return &connection{
++		dialer: &dialer{opts: Options{Machine: "septim"}, hub: "hub", machine: m},
++		conn:   farmEnd, ctx: context.Background(), serverCtx: context.Background(),
++		caller: "hub#1", provisioned: make(chan struct{}), runs: map[uint32]*callerRun{},
++	}
++}
++
++// receiveEach reads frames from conn until it has one of each of types, and returns them by type.
++func receiveEach(t *testing.T, conn *farmwire.Conn, types ...farmwire.FrameType) map[farmwire.FrameType]farmwire.Frame {
++	t.Helper()
++	got := map[farmwire.FrameType]farmwire.Frame{}
++	for len(got) < len(types) {
++		frame, err := conn.Receive()
++		if err != nil {
++			t.Fatalf("Receive() error = %v; want a frame of each of %v, got %v", err, types, got)
++		}
++		for _, want := range types {
++			if frame.Type == want {
++				got[want] = frame
++			}
++		}
++	}
++	return got
++}
++
++func TestBeginProvisionRefusesWhatItCannotMeet(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		body     string
++		wantDown string
++	}{
++		{"AProvisionThatDoesNotDecode", "{", "does not decode"},
++		{"AGoVersionThatIsNoRelease", `{"go_version":"../x","sends_go":true}`, "takes no Go distribution"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			farmEnd, callerEnd := callerPair(t)
++			c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++
++			c.beginProvision([]byte(tt.body))
++
++			var state farmwire.ProvisionState
++			frame := receiveEach(t, callerEnd, farmwire.FrameProvisionState)[farmwire.FrameProvisionState]
++			if err := json.Unmarshal(frame.Body, &state); err != nil {
++				t.Fatal(err)
++			}
++			if state.Ready || !strings.Contains(state.Down, tt.wantDown) {
++				t.Errorf("provision state = %+v; want it down for a cause naming %q", state, tt.wantDown)
++			}
++		})
++	}
++
++	t.Run("ASecondProvisionIsIgnored", func(t *testing.T) {
++		t.Parallel()
++		farmEnd, callerEnd := callerPair(t)
++		c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++		received := make(chan int, 1)
++		go func() {
++			states := 0
++			for {
++				frame, err := callerEnd.Receive()
++				if err != nil {
++					received <- states
++					return
++				}
++				if frame.Type == farmwire.FrameProvisionState {
++					states++
++				}
++			}
++		}()
++
++		c.beginProvision([]byte("{"))
++		c.beginProvision([]byte(`{"go_version":"../x","sends_go":true}`))
++		c.dialer.running.Wait()
++		farmEnd.Close()
++
++		if got := <-received; got != 1 {
++			t.Errorf("provision states sent = %d; want 1", got)
++		}
++	})
++}
+diff --git a/internal/farmserve/dial.go b/internal/farmserve/dial.go
+index cebe67b1e..0b9aaf3c9 100644
+--- a/internal/farmserve/dial.go
++++ b/internal/farmserve/dial.go
+@@ -31,9 +31,13 @@ type dialer struct {
+ 	token   []byte
+ 	// proofWarned is set once a failed proof was warned about, until a handshake completes.
+ 	proofWarned bool
++	// named are the packages the caller named in its last Provision, which the next Hello reports on; mu guards it.
++	named []string
+ 
+ 	// sched hands out the farm's slots, which every pairing's runs share.
+ 	sched *scheduler
++	// machine is the farm machine's provisioning, which every pairing shares.
++	machine *machine
+ 	// root holds the run directories; nil when the server has none, and then sched grants nothing.
+ 	root *ramRoot
+ 	// connections counts the connections served.
+@@ -43,8 +47,26 @@ type dialer struct {
+ }
+ 
+ // newDialer returns the dial loop state of pairing, whose runs take sched's slots and root's directories.
+-func newDialer(opts Options, sched *scheduler, root *ramRoot, pairing farmwire.Pairing) *dialer {
+-	return &dialer{opts: opts, hub: pairing.Hub, pairing: pairing, token: pairingToken(pairing), sched: sched, root: root}
++// Its caller's Provisions are met on machine.
++func newDialer(opts Options, sched *scheduler, root *ramRoot, machine *machine, pairing farmwire.Pairing) *dialer {
++	return &dialer{
++		opts: opts, hub: pairing.Hub, pairing: pairing, token: pairingToken(pairing),
++		sched: sched, root: root, machine: machine,
++	}
++}
++
++// rememberPackages keeps named as the packages the next Hello reports on.
++func (d *dialer) rememberPackages(named []string) {
++	d.mu.Lock()
++	defer d.mu.Unlock()
++	d.named = slices.Clone(named)
++}
++
++// namedPackages returns the packages the caller named in its last Provision.
++func (d *dialer) namedPackages() []string {
++	d.mu.Lock()
++	defer d.mu.Unlock()
++	return d.named
+ }
+ 
+ // pairingToken returns the token of pairing, which the pairing parser has checked is hex.
+@@ -150,14 +172,15 @@ func (d *dialer) logFailedHandshake(address string, err error) {
+ }
+ 
+ // serve says Hello over conn and serves the caller's runs over it until it ends or ctx does.
++// The Hello names the machine's provisioning, with the packages the caller named before.
+ func (d *dialer) serve(ctx context.Context, conn *farmwire.Conn) {
+ 	defer conn.Close()
+ 	stop := context.AfterFunc(ctx, func() { conn.Close() })
+ 	defer stop()
+ 
+-	hello, err := json.Marshal(farmwire.Hello{
+-		BuildID: d.opts.BuildID, Protocol: farmwire.ProtocolVersion, Slots: d.opts.Slots, Machine: d.opts.Machine,
+-	})
++	state := d.machine.state(d.namedPackages())
++	state.BuildID, state.Protocol, state.Slots, state.Machine = d.opts.BuildID, farmwire.ProtocolVersion, d.opts.Slots, d.opts.Machine
++	hello, err := json.Marshal(state)
+ 	if err != nil {
+ 		panic(err)
+ 	}
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 94288d374..21262581d 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -84,6 +84,26 @@
+ // The Go caches in the root only grow, so a root they fill stays busy until they are removed.
+ // Each caller is sent the queue's state when it connects and whenever it changes.
+ //
++// # Provisioning
++//
++// The Hello names the Go versions the Go directory holds a distribution of, and the machine's git and tmux version lines.
++// It also names the packages the dpkg status holds as installed of those the caller named on its last connection.
++// A connection grants no lease until the caller's Provision is met.
++// A Go distribution the caller sends is spooled and unpacked in a staging directory under the Go directory.
++// It then takes its version's name there, and a distribution that holds no go binary at `bin/go` is refused.
++// A version directory that holds no go binary is replaced by a distribution sent for that version.
++// Its stream may carry regular files and directories alone, and a version that is no Go release is refused.
++// A start removes the staging directories an earlier server left.
++// Each package the caller names that the machine lacks is installed.
++// So are git and tmux when a line fails lym's floor.
++// A package name must match `[a-z0-9][a-z0-9+.-]*`, and a package comes only from the distribution's configured sources.
++// The install runs `apt-get update` and then `apt-get install` of the packages, both with DEBIAN_FRONTEND=noninteractive.
++// The install waits on the dpkg lock for AptLockBound.
++// An update whose output names a held lock runs again every AptRetryPeriod, within the same bound.
++// One install runs at a time, and a lost connection does not cut it short.
++// A Provision that fails refuses every lease of its connection, and the farm's answer names the packages and the cause.
++// No run starts an install.
++//
+ // # Runs
+ //
+ // A started run's data frames are the tar stream of its tree, ended by an empty run end frame.
+@@ -128,6 +148,8 @@
+ // The commands' process reads one run request from its input and runs the request's commands in the run's tree.
+ // The commands run under the guards and the timeout the request sends, with its grace added.
+ // A command's environment starts from a PATH of Go's directory and the distribution's program directories.
++// Go's directory is that of the Go version the request names, in the Go directory;
++// a request that names none takes the go on the server's PATH.
+ // It then takes the entries the caller sent.
+ // Those hold every variable the gate set.
+ // Any other entry is there only when the caller's session does not hold it unchanged.
+@@ -144,5 +166,6 @@
+ // The run's tree is a bare repository in no hub, so a nested gate call there takes no slot,
+ // and the run's own slot on the server bounds it.
+ // The input's end ends the commands' process tree, and a run ended so has no result.
+-// A machine with no go on its PATH refuses every run before anything runs.
++// A run whose Go version the Go directory lacks is refused before anything runs.
++// So is a run that names none on a machine with no go on its PATH.
+ package farmserve
+diff --git a/internal/farmserve/export_test.go b/internal/farmserve/export_test.go
+new file mode 100644
+index 000000000..7825928d8
+--- /dev/null
++++ b/internal/farmserve/export_test.go
+@@ -0,0 +1,31 @@
++// export_test.go exposes to the external tests the provisioning rule and its bounds.
++// It also exposes the package tool's commands and the reader of the dpkg status.
++
++package farmserve
++
++import "context"
++
++var (
++	PackagesToInstall     = packagesToInstall
++	ValidPackageName      = validPackageName
++	ValidGoVersion        = validGoVersion
++	AptUpdateArgs         = aptUpdateArgs
++	AptInstallArgs        = aptInstallArgs
++	AptEnv                = aptEnv
++	ReadInstalledPackages = readInstalledPackages
++)
++
++// NamesHeldLock reports whether an apt-get answer of stdout and stderr names a held lock, as the installer reads it.
++func NamesHeldLock(stdout, stderr string) bool {
++	return namesHeldLock(aptAnswer{stdout: stdout, stderr: stderr})
++}
++
++// AptCause returns the cause the installer names for an apt-get answer of stdout and stderr.
++func AptCause(stdout, stderr string) string {
++	return aptCause(aptAnswer{stdout: stdout, stderr: stderr})
++}
++
++// InstallWith installs packages with the package tool program, as the server does.
++func InstallWith(ctx context.Context, program string, packages []string) error {
++	return (&installer{program: program}).install(ctx, packages)
++}
+diff --git a/internal/farmserve/findgo_test.go b/internal/farmserve/findgo_test.go
+new file mode 100644
+index 000000000..9d598cd0c
+--- /dev/null
++++ b/internal/farmserve/findgo_test.go
+@@ -0,0 +1,56 @@
++// findgo_test.go covers which go binary a run uses, and what it refuses when the farm holds none.
++
++package farmserve
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestFindGo(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name    string
++		version string
++		// kept makes the version's go binary in the Go directory.
++		kept bool
++		// wantRefusal are the texts the refusal holds; none means the version's go binary is returned.
++		wantRefusal []string
++	}{
++		{"AVersionTheFarmLacks", "go1.99.0", false, []string{"the farm holds no Go go1.99.0", "way forward"}},
++		{"AVersionThatIsNoRelease", "devel go1.27-x", false, []string{"is no Go release the farm keeps", "way forward"}},
++		{"AKeptVersion", "go1.99.0", true, nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			goDir := t.TempDir()
++			if tt.kept {
++				mustDo(t, os.MkdirAll(filepath.Join(goDir, tt.version, "bin"), 0o755))
++				mustDo(t, os.WriteFile(goBinaryOf(goDir, tt.version), []byte("binary"), 0o755))
++			}
++
++			binary, refusal := findGo(goDir, tt.version)
++
++			if len(tt.wantRefusal) == 0 {
++				if want := goBinaryOf(goDir, tt.version); binary != want || refusal != "" {
++					t.Errorf("findGo(%q) = %q, %q; want %q and no refusal", tt.version, binary, refusal, want)
++				}
++				return
++			}
++			if binary != "" {
++				t.Errorf("findGo(%q) binary = %q; want none", tt.version, binary)
++			}
++			for _, want := range tt.wantRefusal {
++				if !strings.Contains(refusal, want) {
++					t.Errorf("findGo(%q) refusal = %q; want it to hold %q", tt.version, refusal, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/farmserve/gostore_test.go b/internal/farmserve/gostore_test.go
+new file mode 100644
+index 000000000..d36acb4ae
+--- /dev/null
++++ b/internal/farmserve/gostore_test.go
+@@ -0,0 +1,81 @@
++// gostore_test.go covers how a Go distribution's stream is kept as a version's directory in the Go directory.
++
++package farmserve
++
++import (
++	"archive/tar"
++	"bytes"
++	"io"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestStoreGoKeepsADistributionOnlyWithItsGoBinary(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// existing are the files, by path, that the version's directory already holds.
++		existing map[string]string
++		// stream are the files, by path, of the distribution that is sent.
++		stream  map[string]string
++		wantErr string
++		// wantGo is the content of the kept bin/go; empty means no version directory is kept.
++		wantGo string
++		// wantAbsent is a path that the kept version directory does not hold.
++		wantAbsent string
++	}{
++		{"ADirectoryWithoutAGoBinaryIsReplaced", map[string]string{"stale": "x"}, map[string]string{"bin/go": "new"},
++			"", "new", "stale"},
++		{"ADirectoryWithAGoBinaryIsKept", map[string]string{"bin/go": "old"}, map[string]string{"bin/go": "new"},
++			"", "old", ""},
++		{"ADistributionWithoutAGoBinaryIsRefused", nil, map[string]string{"README": "x"},
++			"no go binary at bin/go", "", ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			m := &machine{goDir: t.TempDir()}
++			target := filepath.Join(m.goDir, "go1.99.0")
++			for name, content := range tt.existing {
++				mustDo(t, os.MkdirAll(filepath.Dir(filepath.Join(target, name)), 0o755))
++				mustDo(t, os.WriteFile(filepath.Join(target, name), []byte(content), 0o755))
++			}
++			staging := filepath.Join(m.goDir, ".incoming-test")
++			mustDo(t, os.Mkdir(staging, 0o755))
++
++			err := m.storeGo("go1.99.0", io.NopCloser(distributionStream(t, tt.stream)), staging)
++
++			if tt.wantErr == "" && err != nil || tt.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErr)) {
++				t.Errorf("storeGo() error = %v; want one naming %q", err, tt.wantErr)
++			}
++			kept, readErr := os.ReadFile(filepath.Join(target, "bin", "go"))
++			if tt.wantGo == "" && readErr == nil || tt.wantGo != "" && string(kept) != tt.wantGo {
++				t.Errorf("kept bin/go = %q, %v; want %q", kept, readErr, tt.wantGo)
++			}
++			if tt.wantAbsent != "" {
++				if _, err := os.Stat(filepath.Join(target, tt.wantAbsent)); !os.IsNotExist(err) {
++					t.Errorf("Stat(%s) error = %v; want the replaced directory's file gone", tt.wantAbsent, err)
++				}
++			}
++		})
++	}
++}
++
++// distributionStream returns a tar stream of the regular files in files, by path.
++func distributionStream(t *testing.T, files map[string]string) io.Reader {
++	t.Helper()
++	var stream bytes.Buffer
++	archive := tar.NewWriter(&stream)
++	for name, content := range files {
++		mustDo(t, archive.WriteHeader(&tar.Header{Name: name, Typeflag: tar.TypeReg, Mode: 0o755, Size: int64(len(content))}))
++		_, err := archive.Write([]byte(content))
++		mustDo(t, err)
++	}
++	mustDo(t, archive.Close())
++	return &stream
++}
+diff --git a/internal/farmserve/launch.go b/internal/farmserve/launch.go
+index 8429b0596..f554d409c 100644
+--- a/internal/farmserve/launch.go
++++ b/internal/farmserve/launch.go
+@@ -10,6 +10,7 @@ import (
+ 	"strconv"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+ // The flags of the runner mode, which the server writes and the runner reads.
+@@ -20,6 +21,7 @@ const (
+ 	runnerFlagReadOnly = "read-only"
+ 	runnerFlagStandIns = "stand-ins"
+ 	runnerFlagProbe    = "probe"
++	runnerFlagGoDir    = "go-dir"
+ )
+ 
+ // RunUser is the identity of the farm's run user, which the commands of every run run as.
+@@ -58,6 +60,8 @@ type InitOptions struct {
+ 	// Probe ends the init once its seccomp filter is installed, with no run and an empty RunDir:
+ 	// the start probe of a runner's namespaces.
+ 	Probe bool
++	// GoDir holds the Go distributions the run's commands may use, one directory per version.
++	GoDir string
+ 	// Input, Output and Result become the commands' process's stdin, stdout and file descriptor 3.
+ 	Input, Output, Result *os.File
+ }
+@@ -82,6 +86,7 @@ func ParseRunnerArgs(args []string) (InitOptions, error) {
+ 	})
+ 	flags.BoolVar(&opts.StandIns, runnerFlagStandIns, false, "")
+ 	flags.BoolVar(&opts.Probe, runnerFlagProbe, false, "")
++	flags.StringVar(&opts.GoDir, runnerFlagGoDir, lymdirs.FarmGoDir, "")
+ 	if err := flags.Parse(args); err != nil {
+ 		return InitOptions{}, fmt.Errorf("farmserve: read the runner's arguments %q: %w", args, err)
+ 	}
+@@ -106,6 +111,8 @@ type launch struct {
+ 	binary string
+ 	// user is the run user the commands drop to, who owns the run's directory; nil keeps the server's identity.
+ 	user *RunUser
++	// goDir holds the Go distributions of the runs; empty leaves the runner the farm's Go directory.
++	goDir string
+ 	// nonRoot starts the runner as the non-root mode does.
+ 	// It gets a user namespace of its own when the kernel allows one, else it shares the server's.
+ 	// Each path of steps.ReadOnly is bind-mounted onto itself first.
+@@ -154,5 +161,8 @@ func (l launch) modeArgs() []string {
+ 	if l.nonRoot {
+ 		args = append(args, "-"+runnerFlagStandIns)
+ 	}
++	if l.goDir != "" {
++		args = append(args, "-"+runnerFlagGoDir, l.goDir)
++	}
+ 	return args
+ }
+diff --git a/internal/farmserve/namespace_linux.go b/internal/farmserve/namespace_linux.go
+index 039f1f6f2..1f180196a 100644
+--- a/internal/farmserve/namespace_linux.go
++++ b/internal/farmserve/namespace_linux.go
+@@ -185,7 +185,7 @@ func RunInit(opts InitOptions) (int, error) {
+ 	if opts.Probe {
+ 		return 0, nil
+ 	}
+-	cmd := exec.Command(selfExecutable, CommandsMode, opts.RunDir)
++	cmd := exec.Command(selfExecutable, CommandsMode, opts.RunDir, opts.GoDir)
+ 	cmd.Stdin, cmd.Stdout, cmd.Stderr = opts.Input, opts.Output, os.Stderr
+ 	cmd.ExtraFiles = []*os.File{opts.Result}
+ 	if opts.User != nil {
+diff --git a/internal/farmserve/provision.go b/internal/farmserve/provision.go
+new file mode 100644
+index 000000000..0783b0f8a
+--- /dev/null
++++ b/internal/farmserve/provision.go
+@@ -0,0 +1,509 @@
++// provision.go brings the farm to what a caller's runs need: the caller's Go version and the OS packages it names.
++// It holds the provisioning rule, the Go directory, the dpkg status reader and the apt-get installer.
++
++package farmserve
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++	"sync"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/toolfloor"
++)
++
++// dpkgStatusFile is the dpkg database of the farm distribution's installed packages.
++const dpkgStatusFile = "/var/lib/dpkg/status"
++
++// aptGetProgram is the distribution's package tool, found on the server's PATH.
++const aptGetProgram = "apt-get"
++
++// AptLockBound is the longest the server waits for a package lock that another process holds:
++// the install's lock timeout, and the span over which a refused update is run again.
++const AptLockBound = 300 * time.Second
++
++// AptRetryPeriod is the wait before an update that found its lock held runs again.
++const AptRetryPeriod = 5 * time.Second
++
++// aptFrontendEnv keeps every package tool from asking a question, since nobody answers one on the farm.
++const aptFrontendEnv = "DEBIAN_FRONTEND=noninteractive"
++
++// The packages that hold the tools whose version lym checks against a floor.
++const (
++	gitPackage  = "git"
++	tmuxPackage = "tmux"
++)
++
++// goDistName is the directory under a Go distribution's staging directory that its stream is unpacked into.
++const goDistName = "dist"
++
++// goSpoolName is the file under a Go distribution's staging directory that holds its stream.
++const goSpoolName = "go.tar"
++
++// packageNamePattern is the form of a package name the server installs: a Debian package name.
++var packageNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9+.-]*$`)
++
++// goVersionPattern is the form of a Go version the server keeps a distribution of.
++// It matches a release as `go env GOVERSION` prints it.
++var goVersionPattern = regexp.MustCompile(`^go[0-9]+(\.[0-9]+){0,2}((rc|beta)[0-9]+)?$`)
++
++// heldLockMarks are the texts by which apt-get's output names a lock that another process holds.
++var heldLockMarks = []string{"Could not get lock", "Unable to acquire the dpkg frontend lock", "Unable to lock directory"}
++
++// validPackageName reports whether name is a package name the server installs.
++func validPackageName(name string) bool {
++	return packageNamePattern.MatchString(name)
++}
++
++// validGoVersion reports whether version is a Go release the server keeps a distribution of.
++func validGoVersion(version string) bool {
++	return goVersionPattern.MatchString(version)
++}
++
++// packagesToInstall returns what the farm whose state hello describes installs for a caller that names named:
++// each named package hello lacks, then git and tmux when its version line fails lym's floor.
++// A version line that does not parse is admitted.
++func packagesToInstall(hello farmwire.Hello, named []string) []string {
++	var install []string
++	add := func(name string) {
++		if !slices.Contains(install, name) {
++			install = append(install, name)
++		}
++	}
++	for _, name := range named {
++		if !slices.Contains(hello.Packages, name) {
++			add(name)
++		}
++	}
++	if parsed, err := toolfloor.CheckGit(hello.Git); parsed && err != nil {
++		add(gitPackage)
++	}
++	if parsed, err := toolfloor.CheckTmux(hello.Tmux); parsed && err != nil {
++		add(tmuxPackage)
++	}
++	return install
++}
++
++// aptUpdateArgs returns the arguments of the update that refreshes the package lists from the distribution's sources.
++func aptUpdateArgs() []string {
++	return []string{"update"}
++}
++
++// aptInstallArgs returns the arguments of the install of packages, which waits on the dpkg lock for AptLockBound.
++func aptInstallArgs(packages []string) []string {
++	return append([]string{
++		"-o", "DPkg::Lock::Timeout=" + strconv.Itoa(int(AptLockBound.Seconds())),
++		"install", "-y", "--no-install-recommends",
++	}, packages...)
++}
++
++// aptEnv returns the environment apt-get runs with: base and the setting that keeps it from asking.
++func aptEnv(base []string) []string {
++	return append(slices.Clone(base), aptFrontendEnv)
++}
++
++// aptAnswer is what one apt-get run gave: its output and its exit code.
++type aptAnswer struct {
++	stdout, stderr string
++	exit           int
++}
++
++// namesHeldLock reports whether answer's output names a package lock that another process holds.
++func namesHeldLock(answer aptAnswer) bool {
++	for _, mark := range heldLockMarks {
++		if strings.Contains(answer.stdout, mark) || strings.Contains(answer.stderr, mark) {
++			return true
++		}
++	}
++	return false
++}
++
++// aptCause returns the error lines of answer's output, or its last line when it has none.
++func aptCause(answer aptAnswer) string {
++	var errorLines []string
++	last := ""
++	for _, output := range []string{answer.stdout, answer.stderr} {
++		for line := range strings.Lines(output) {
++			line = strings.TrimSpace(line)
++			if line == "" {
++				continue
++			}
++			last = line
++			if strings.HasPrefix(line, "E: ") {
++				errorLines = append(errorLines, line)
++			}
++		}
++	}
++	if len(errorLines) > 0 {
++		return strings.Join(errorLines, "; ")
++	}
++	return last
++}
++
++// installer installs OS packages with apt-get, one install at a time.
++type installer struct {
++	// program is the apt-get program the installer runs.
++	program string
++	// after waits as time.After does between two updates.
++	after func(time.Duration) <-chan time.Time
++	// now tells the time the lock bound is measured by.
++	now func() time.Time
++
++	mu sync.Mutex
++}
++
++// install refreshes the package lists and installs packages from the distribution's configured sources.
++// An update whose output names a held lock runs again every AptRetryPeriod, until AptLockBound has passed.
++// It refuses a package name of another form before it runs anything.
++// It returns an error naming the step and its cause when a step fails.
++func (i *installer) install(ctx context.Context, packages []string) error {
++	for _, name := range packages {
++		if !validPackageName(name) {
++			return fmt.Errorf("%q is no package name the farm installs, which matches %s", name, packageNamePattern)
++		}
++	}
++	i.mu.Lock()
++	defer i.mu.Unlock()
++	if err := i.update(ctx); err != nil {
++		return err
++	}
++	answer, err := i.run(ctx, aptInstallArgs(packages))
++	if err != nil {
++		return err
++	}
++	if answer.exit != 0 {
++		return fmt.Errorf("apt-get install exited %d: %s", answer.exit, aptCause(answer))
++	}
++	return nil
++}
++
++// update runs `apt-get update`, again every AptRetryPeriod while its output names a held lock, within AptLockBound.
++func (i *installer) update(ctx context.Context) error {
++	deadline := i.now().Add(AptLockBound)
++	for {
++		answer, err := i.run(ctx, aptUpdateArgs())
++		if err != nil {
++			return err
++		}
++		if answer.exit == 0 {
++			return nil
++		}
++		if !namesHeldLock(answer) || i.now().Add(AptRetryPeriod).After(deadline) {
++			return fmt.Errorf("apt-get update exited %d: %s", answer.exit, aptCause(answer))
++		}
++		logger.Info("farmserve: apt-get update found a package lock held, and runs again", "after", AptRetryPeriod)
++		select {
++		case <-ctx.Done():
++			return ctx.Err()
++		case <-i.after(AptRetryPeriod):
++		}
++	}
++}
++
++// run runs the apt-get program with args and returns its answer.
++// It returns an error for a program that could not run, and ctx's error once ctx has ended.
++func (i *installer) run(ctx context.Context, args []string) (aptAnswer, error) {
++	cmd := exec.CommandContext(ctx, i.program, args...)
++	cmd.Env = aptEnv(os.Environ())
++	var stdout, stderr bytes.Buffer
++	cmd.Stdout, cmd.Stderr = &stdout, &stderr
++	logger.Info("farmserve: spawn apt-get", "program", i.program, "args", args)
++	err := cmd.Run()
++	logger.Info("farmserve: apt-get ended", "args", args, "err", err)
++	answer := aptAnswer{stdout: stdout.String(), stderr: stderr.String()}
++	// A cancelled context kills the program, whose exit code then says nothing of apt-get.
++	if ctx.Err() != nil {
++		return answer, ctx.Err()
++	}
++	var exited *exec.ExitError
++	if errors.As(err, &exited) {
++		answer.exit = exited.ExitCode()
++		return answer, nil
++	}
++	if err != nil {
++		return answer, fmt.Errorf("run %s %s: %w", i.program, strings.Join(args, " "), err)
++	}
++	return answer, nil
++}
++
++// readInstalledPackages returns the names of the packages the dpkg status file at path holds as installed.
++func readInstalledPackages(path string) (map[string]bool, error) {
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return nil, fmt.Errorf("farmserve: read the dpkg status: %w", err)
++	}
++	installed := map[string]bool{}
++	name, status := "", ""
++	// A stanza ends at a blank line; its Status field's last word is the package's state.
++	flush := func() {
++		if fields := strings.Fields(status); name != "" && len(fields) == 3 && fields[2] == "installed" {
++			installed[name] = true
++		}
++		name, status = "", ""
++	}
++	for line := range strings.Lines(string(data)) {
++		line = strings.TrimRight(line, "\r\n")
++		if strings.TrimSpace(line) == "" {
++			flush()
++			continue
++		}
++		if value, found := strings.CutPrefix(line, "Package:"); found {
++			name = strings.TrimSpace(value)
++		} else if value, found := strings.CutPrefix(line, "Status:"); found {
++			status = value
++		}
++	}
++	flush()
++	return installed, nil
++}
++
++// machine is what the server knows of the farm machine's provisioning: its Go distributions, packages and tools.
++// It is safe for concurrent use.
++type machine struct {
++	// goDir holds the Go distributions, one directory per version.
++	goDir string
++	// dpkgStatus is the dpkg status file the installed packages are read from.
++	dpkgStatus string
++	installer  *installer
++	// readTools reads the version lines of git and tmux.
++	readTools func() (git, tmux string)
++
++	// mu guards the tool lines, which are read once and again after an install.
++	mu        sync.Mutex
++	toolsRead bool
++	git, tmux string
++
++	// goStoring makes the check that a version is kept and the keeping of it one step.
++	goStoring sync.Mutex
++}
++
++// state returns the machine's provisioning as a Hello reports it, with the installed packages of named.
++func (m *machine) state(named []string) farmwire.Hello {
++	hello := farmwire.Hello{GoVersions: goVersions(m.goDir), Packages: []string{}}
++	hello.Git, hello.Tmux = m.toolLines()
++	if len(named) == 0 {
++		return hello
++	}
++	installed, err := readInstalledPackages(m.dpkgStatus)
++	if err != nil {
++		logger.Warn("farmserve: no package counts as installed", "err", err)
++	}
++	for _, name := range named {
++		if installed[name] {
++			hello.Packages = append(hello.Packages, name)
++		}
++	}
++	return hello
++}
++
++// toolLines returns the version lines of the machine's git and tmux, empty for a tool that does not run.
++func (m *machine) toolLines() (git, tmux string) {
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	if !m.toolsRead {
++		m.git, m.tmux = m.readTools()
++		m.toolsRead = true
++	}
++	return m.git, m.tmux
++}
++
++// readToolLines returns the lines `git --version` and `tmux -V` print, each "" when its tool does not run.
++func readToolLines() (git, tmux string) {
++	return readGitLine(), readTmuxLine()
++}
++
++// forgetToolLines makes the next state read the tool lines again, as after an install that may have changed them.
++func (m *machine) forgetToolLines() {
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	m.toolsRead = false
++}
++
++// readGitLine returns the line `git --version` prints, or "" when git does not run.
++func readGitLine() string {
++	line, err := gitexec.VersionLine()
++	if err != nil {
++		logger.Info("farmserve: git does not run", "err", err)
++		return ""
++	}
++	return line
++}
++
++// readTmuxLine returns the line `tmux -V` prints, or "" when tmux does not run.
++func readTmuxLine() string {
++	logger.Info("farmserve: spawn tmux -V")
++	out, err := exec.Command("tmux", "-V").Output()
++	if err != nil {
++		logger.Info("farmserve: tmux does not run", "err", err)
++		return ""
++	}
++	return strings.TrimSpace(string(out))
++}
++
++// provision brings the machine to what request names and returns the packages it installed.
++// stream, when not nil, is the Go distribution of request's version, which is kept in the Go directory.
++// staging is the directory the stream is spooled and unpacked in, removed before it returns.
++// It returns why the farm takes no run of the caller, with the way forward, when a step fails.
++func (m *machine) provision(ctx context.Context, request farmwire.Provision, stream *spool, staging string) ([]string, string) {
++	if stream != nil {
++		err := m.storeGo(request.GoVersion, stream, staging)
++		if err != nil {
++			return nil, fmt.Sprintf("the farm could not keep the Go distribution %s the caller sent: %v; "+
++				"way forward: the next connection sends it again", request.GoVersion, err)
++		}
++	}
++	install := packagesToInstall(m.state(request.Packages), request.Packages)
++	if len(install) == 0 {
++		return []string{}, ""
++	}
++	logger.Info("farmserve: installing packages", "packages", install)
++	if err := m.installer.install(ctx, install); err != nil {
++		return nil, fmt.Sprintf("the farm could not install %s: %v; "+
++			"way forward: fix the cause on the farm machine, then start the farm again from its shortcut",
++			strings.Join(install, ", "), err)
++	}
++	m.forgetToolLines()
++	if down := m.toolBelowFloor(); down != "" {
++		return nil, down
++	}
++	return install, ""
++}
++
++// toolBelowFloor returns why the machine's git or tmux still fails lym's floor, or "" when neither does.
++// A version line that does not parse is admitted.
++func (m *machine) toolBelowFloor() string {
++	git, tmux := m.toolLines()
++	for _, tool := range []struct {
++		name, line string
++		check      func(string) (bool, error)
++	}{{gitPackage, git, toolfloor.CheckGit}, {tmuxPackage, tmux, toolfloor.CheckTmux}} {
++		if parsed, err := tool.check(tool.line); parsed && err != nil {
++			return fmt.Sprintf("the farm's %s still fails lym's floor after the install: %v; "+
++				"way forward: upgrade %s on the farm machine, then start the farm again from its shortcut",
++				tool.name, err, tool.name)
++		}
++	}
++	return ""
++}
++
++// removeGoStaging removes the staging directories that a server which ended mid-stream left in the Go directory goDir.
++func removeGoStaging(goDir string) {
++	stale, err := filepath.Glob(filepath.Join(goDir, lymdirs.FarmGoIncomingPattern))
++	if err != nil {
++		logger.Warn("farmserve: the Go directory's staging directories are not listed", "dir", goDir, "err", err)
++		return
++	}
++	for _, dir := range stale {
++		if err := os.RemoveAll(dir); err != nil {
++			logger.Warn("farmserve: a Go staging directory of an earlier server is left behind", "dir", dir, "err", err)
++			continue
++		}
++		logger.Info("farmserve: removed a Go staging directory of an earlier server", "dir", dir)
++	}
++}
++
++// openGoStream makes a staging directory in the Go directory and the spool there that a Go distribution's stream fills.
++// It refuses a version that is no Go release.
++func (m *machine) openGoStream(version string) (string, *spool, error) {
++	if !validGoVersion(version) {
++		return "", nil, fmt.Errorf("%q is no Go release the farm keeps, which matches %s", version, goVersionPattern)
++	}
++	if err := os.MkdirAll(m.goDir, 0o755); err != nil {
++		return "", nil, fmt.Errorf("create the Go directory: %w", err)
++	}
++	staging, err := os.MkdirTemp(m.goDir, lymdirs.FarmGoIncomingPattern)
++	if err != nil {
++		return "", nil, fmt.Errorf("create a staging directory in the Go directory: %w", err)
++	}
++	return staging, newSpool(filepath.Join(staging, goSpoolName)), nil
++}
++
++// storeGo unpacks stream, a Go distribution's tar stream, and keeps it as version's directory in the Go directory.
++// It refuses a distribution that holds no go binary at bin/go.
++// A version the directory already holds with its go binary keeps the distribution it holds;
++// a version directory without one is replaced.
++// It removes staging, which holds the stream's spool, before it returns.
++func (m *machine) storeGo(version string, stream io.ReadCloser, staging string) error {
++	defer func() {
++		if err := errors.Join(stream.Close(), os.RemoveAll(staging)); err != nil {
++			logger.Warn("farmserve: a Go distribution's staging directory is left behind", "dir", staging, "err", err)
++		}
++	}()
++	dist := filepath.Join(staging, goDistName)
++	if err := os.Mkdir(dist, 0o755); err != nil {
++		return err
++	}
++	if err := unpackFiles(stream, dist); err != nil {
++		return err
++	}
++	if !isRegularFile(goBinaryIn(dist)) {
++		return errors.New("the distribution holds no go binary at bin/go")
++	}
++	// The mode is set again, since Mkdir applies the umask; every user reads the distribution.
++	if err := os.Chmod(dist, 0o755); err != nil {
++		return err
++	}
++	m.goStoring.Lock()
++	defer m.goStoring.Unlock()
++	target := filepath.Join(m.goDir, version)
++	if isRegularFile(goBinaryIn(target)) {
++		return nil
++	}
++	if err := os.RemoveAll(target); err != nil {
++		return err
++	}
++	if err := os.Rename(dist, target); err != nil {
++		return err
++	}
++	logger.Info("farmserve: keeps a Go distribution", "version", version, "dir", target)
++	return nil
++}
++
++// goVersions returns the Go versions the Go directory goDir holds a distribution of, each with its go binary.
++func goVersions(goDir string) []string {
++	entries, err := os.ReadDir(goDir)
++	if err != nil && !errors.Is(err, fs.ErrNotExist) {
++		logger.Warn("farmserve: the Go directory cannot be read", "dir", goDir, "err", err)
++	}
++	versions := []string{}
++	for _, entry := range entries {
++		if !validGoVersion(entry.Name()) {
++			continue
++		}
++		if isRegularFile(goBinaryOf(goDir, entry.Name())) {
++			versions = append(versions, entry.Name())
++		}
++	}
++	return versions
++}
++
++// goBinaryOf returns the go binary of version's distribution in the Go directory goDir.
++func goBinaryOf(goDir, version string) string {
++	return goBinaryIn(filepath.Join(goDir, version))
++}
++
++// goBinaryIn returns the go binary of the distribution whose root is root.
++func goBinaryIn(root string) string {
++	return filepath.Join(root, "bin", "go")
++}
++
++// isRegularFile reports whether path names a regular file, following a link.
++func isRegularFile(path string) bool {
++	info, err := os.Stat(path)
++	return err == nil && info.Mode().IsRegular()
++}
+diff --git a/internal/farmserve/provision_integration_linux_test.go b/internal/farmserve/provision_integration_linux_test.go
+new file mode 100644
+index 000000000..8b1a6c375
+--- /dev/null
++++ b/internal/farmserve/provision_integration_linux_test.go
+@@ -0,0 +1,92 @@
++// provision_integration_linux_test.go drives a built farm server through a real listener:
++// the caller's Go distribution is sent and kept, and the next run uses it.
++// It also holds the contract test of the dpkg status reader against this host's status file.
++
++package farmserve
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// provisioned waits until the farm of paths has answered its Provision, and returns the held farm.
++func provisioned(t *testing.T, paths farmlisten.Paths) farmlisten.Farm {
++	t.Helper()
++	record := farmkit.WaitState(t, paths, func(s farmlisten.State) bool {
++		return len(s.Farms) == 1 && (s.Farms[0].Provisioned || s.Farms[0].Down != "")
++	})
++	return record.Farms[0]
++}
++
++func TestProvisionSendsTheCallersGoAndTheNextRunUsesIt(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	bin := lymbin.BuildFarm(t)
++	dir := t.TempDir()
++	goRoot := filepath.Join(dir, "goroot")
++	mustDo(t, os.MkdirAll(filepath.Join(goRoot, "bin"), 0o755))
++	mustDo(t, os.WriteFile(filepath.Join(goRoot, "bin", "go"), []byte("#!/bin/sh\necho provisioned go\n"), 0o755))
++	mustDo(t, os.MkdirAll(filepath.Join(dir, "share", "src"), 0o755))
++	mustDo(t, os.WriteFile(filepath.Join(dir, "share", "src", "marker"), []byte("outside the distribution\n"), 0o644))
++	// As in Ubuntu's golang package, src is a relative link to a directory outside the distribution.
++	mustDo(t, os.Symlink("../share/src", filepath.Join(goRoot, "src")))
++
++	farm := farmkit.ConnectFarm(t, lymbin.InstallFarm(t, bin), 1, lymbin.StartFarm, func(opts *farmlisten.Options) {
++		opts.Provision = farmlisten.Provision{GoVersion: "go1.99.0", GoRoot: goRoot}
++	})
++
++	if held := provisioned(t, farm.Paths); held.Down != "" {
++		t.Fatalf("the farm is down: %s", held.Down)
++	}
++	keptSrc := filepath.Join(farm.TestRoot, "go", "go1.99.0", "src")
++	if info, err := os.Lstat(keptSrc); err != nil || !info.IsDir() {
++		t.Errorf("Lstat(%s) = %v, %v; want the link's target kept as a directory", keptSrc, info, err)
++	}
++	staging, err := filepath.Glob(filepath.Join(farm.TestRoot, "go", ".incoming-*"))
++	if err != nil || len(staging) != 0 {
++		t.Errorf("staging directories = %q, %v; want none left", staging, err)
++	}
++
++	lease := leaseOn(t, farm)
++	var output bytes.Buffer
++	ctx, cancel := context.WithTimeout(context.Background(), sessionDeadline)
++	defer cancel()
++	request := commandRequest(lease.Answer().Tree, `go && cat "$(dirname "$(command -v go)")/../src/marker"`)
++	result, ok, err := lease.Run(ctx, request, noTree, &output)
++	if err != nil || !ok || result.ExitCode != 0 || result.Refusal != "" {
++		t.Fatalf("Run() = %+v, %v, %v; want a run that exits 0", result, ok, err)
++	}
++	if got, want := output.String(), "provisioned go\noutside the distribution\n"; !strings.Contains(got, want) {
++		t.Errorf("run output = %q; want it to hold %q", got, want)
++	}
++}
++
++// TestReadInstalledPackagesContract runs the dpkg status reader over this host's status file.
++// It finds git, which the recording holds as installed, and dpkg, which every host with a dpkg status holds.
++func TestReadInstalledPackagesContract(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if _, err := os.Stat(dpkgStatusFile); errors.Is(err, fs.ErrNotExist) {
++		t.Skipf("this host keeps no dpkg status at %s", dpkgStatusFile)
++	}
++	installed, err := readInstalledPackages(dpkgStatusFile)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, name := range []string{"dpkg", "git"} {
++		if !installed[name] {
++			t.Errorf("readInstalledPackages(%s)[%q] = false; want the installed package found", dpkgStatusFile, name)
++		}
++	}
++}
+diff --git a/internal/farmserve/provision_test.go b/internal/farmserve/provision_test.go
+new file mode 100644
+index 000000000..0fb00ae2a
+--- /dev/null
++++ b/internal/farmserve/provision_test.go
+@@ -0,0 +1,164 @@
++// provision_test.go covers the provisioning rule over a Hello's values and its bounds.
++// It also covers the package tool's rendered commands and the dpkg status reader over its recording.
++
++package farmserve_test
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmserve"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// dpkgRecording is Neve's dpkg status, cut to gcc, git and tmux installed and one package with config files alone.
++const dpkgRecording = "testdata/dpkg/neve-status"
++
++// aptRecordings holds apt-get's recorded answers, a directory each.
++const aptRecordings = "testdata/apt-get"
++
++func TestPackagesToInstall(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	named := []string{"gcc", "git", "tmux", "jq"}
++	tests := []struct {
++		name  string
++		hello farmwire.Hello
++		want  []string
++	}{
++		{"EveryPackageHeldAndEveryFloorMet",
++			farmwire.Hello{Packages: named, Git: "git version 2.53.0", Tmux: "tmux 3.6a"}, nil},
++		{"AMissingPackage",
++			farmwire.Hello{Packages: []string{"gcc", "git", "tmux"}, Git: "git version 2.53.0", Tmux: "tmux 3.6a"}, []string{"jq"}},
++		{"AGitBelowTheFloor",
++			farmwire.Hello{Packages: named, Git: "git version 2.40.1", Tmux: "tmux 3.6a"}, []string{"git"}},
++		{"ATmuxBelowTheFloor",
++			farmwire.Hello{Packages: named, Git: "git version 2.53.0", Tmux: "tmux 3.3a"}, []string{"tmux"}},
++		{"AMissingGitBelowTheFloorIsNamedOnce",
++			farmwire.Hello{Packages: []string{"gcc", "tmux", "jq"}, Git: "git version 2.40.1", Tmux: "tmux 3.6a"}, []string{"git"}},
++		{"AnUnparsedLineIsAdmitted",
++			farmwire.Hello{Packages: named, Git: "git version unknown", Tmux: "tmux next"}, nil},
++		{"AFreshDistribution",
++			farmwire.Hello{}, named},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := farmserve.PackagesToInstall(tt.hello, named); !slices.Equal(got, tt.want) {
++				t.Errorf("PackagesToInstall(%+v, %q) = %q; want %q", tt.hello, named, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestProvisionBounds(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, tt := range []struct {
++		name string
++		want bool
++	}{
++		{"jq", true}, {"g++", true}, {"libc6-dev", true}, {"python3.12", true},
++		{"", false}, {"-y", false}, {"Jq", false}, {"jq;reboot", false}, {"../jq", false}, {"jq.deb ", false},
++	} {
++		if got := farmserve.ValidPackageName(tt.name); got != tt.want {
++			t.Errorf("ValidPackageName(%q) = %v; want %v", tt.name, got, tt.want)
++		}
++	}
++	for _, tt := range []struct {
++		version string
++		want    bool
++	}{
++		{"go1.26.0", true}, {"go1.26", true}, {"go1.27rc1", true}, {"go1.27beta2", true},
++		{"", false}, {"devel go1.27-0a1b2c3", false}, {"go1.26.0 X:nocoverageredesign", false}, {"../go1.26.0", false},
++		{".incoming-1", false},
++	} {
++		if got := farmserve.ValidGoVersion(tt.version); got != tt.want {
++			t.Errorf("ValidGoVersion(%q) = %v; want %v", tt.version, got, tt.want)
++		}
++	}
++
++	t.Run("AnInstallRefusesAnotherNameBeforeItRunsAnything", func(t *testing.T) {
++		t.Parallel()
++		err := farmserve.InstallWith(context.Background(), "/nonexistent/apt-get", []string{"jq", "jq;reboot"})
++		if err == nil || !strings.Contains(err.Error(), `"jq;reboot" is no package name`) {
++			t.Errorf("install error = %v; want a refusal naming the package", err)
++		}
++	})
++}
++
++func TestAptCommands(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	if got, want := farmserve.AptUpdateArgs(), []string{"update"}; !slices.Equal(got, want) {
++		t.Errorf("AptUpdateArgs() = %q; want %q", got, want)
++	}
++	want := []string{"-o", "DPkg::Lock::Timeout=300", "install", "-y", "--no-install-recommends", "gcc", "jq"}
++	if got := farmserve.AptInstallArgs([]string{"gcc", "jq"}); !slices.Equal(got, want) {
++		t.Errorf("AptInstallArgs() = %q; want %q", got, want)
++	}
++	base := []string{"PATH=/usr/sbin:/usr/bin"}
++	if got, want := farmserve.AptEnv(base), []string{"PATH=/usr/sbin:/usr/bin", "DEBIAN_FRONTEND=noninteractive"}; !slices.Equal(got, want) {
++		t.Errorf("AptEnv(%q) = %q; want %q", base, got, want)
++	}
++	if farmserve.AptLockBound != 300*time.Second || farmserve.AptRetryPeriod != 5*time.Second {
++		t.Errorf("lock bound and retry period = %s, %s; want 5m0s, 5s", farmserve.AptLockBound, farmserve.AptRetryPeriod)
++	}
++}
++
++func TestAptReaders(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		answer        string
++		wantHeldLock  bool
++		wantCauseHead string
++	}{
++		{"update", false, "Reading package lists..."},
++		{"held-update", true,
++			"E: Could not get lock /var/lib/apt/lists/lock. It is held by process 665 (apt-get); E: Unable to lock directory /var/lib/apt/lists/"},
++		{"held-install", true,
++			"E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 741 (apt-get); " +
++				"E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), is another process using it?"},
++		{"install", false, "locale: Cannot set LC_ALL to default locale: No such file or directory"},
++		{"simulate-missing", false, "E: Unable to locate package lym-no-such-package"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.answer, func(t *testing.T) {
++			t.Parallel()
++			stdout, err := os.ReadFile(filepath.Join(aptRecordings, tt.answer, "stdout"))
++			if err != nil {
++				t.Fatal(err)
++			}
++			stderr, err := os.ReadFile(filepath.Join(aptRecordings, tt.answer, "stderr"))
++			if err != nil {
++				t.Fatal(err)
++			}
++			if got := farmserve.NamesHeldLock(string(stdout), string(stderr)); got != tt.wantHeldLock {
++				t.Errorf("NamesHeldLock(%s) = %v; want %v", tt.answer, got, tt.wantHeldLock)
++			}
++			if got := farmserve.AptCause(string(stdout), string(stderr)); got != tt.wantCauseHead {
++				t.Errorf("AptCause(%s) = %q; want %q", tt.answer, got, tt.wantCauseHead)
++			}
++		})
++	}
++}
++
++func TestReadInstalledPackages(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	got, err := farmserve.ReadInstalledPackages(dpkgRecording)
++	if want := map[string]bool{"gcc": true, "git": true, "tmux": true}; err != nil || !reflect.DeepEqual(got, want) {
++		t.Errorf("ReadInstalledPackages(%s) = %v, %v; want %v", dpkgRecording, got, err, want)
++	}
++	if _, err := farmserve.ReadInstalledPackages(t.TempDir() + "/status"); err == nil {
++		t.Error("ReadInstalledPackages() of a missing file error = nil; want one")
++	}
++}
+diff --git a/internal/farmserve/rootprep_linux_test.go b/internal/farmserve/rootprep_linux_test.go
+index 3a77b4d52..bd359f650 100644
+--- a/internal/farmserve/rootprep_linux_test.go
++++ b/internal/farmserve/rootprep_linux_test.go
+@@ -79,10 +79,11 @@ func TestPrepareInstallDirsKeepsTheInstallDirectoryToRootAndOpensTheBinary(t *te
+ 		t.Fatal(err)
+ 	}
+ 
+-	// The Go directory lies outside the test's reach, which the call warns about.
+-	prepareInstallDirs(installDir, binary)
++	goDir := filepath.Join(t.TempDir(), "go")
+ 
+-	for path, want := range map[string]os.FileMode{installDir: 0o700, binary: 0o755} {
++	prepareInstallDirs(installDir, goDir, binary)
++
++	for path, want := range map[string]os.FileMode{installDir: 0o700, binary: 0o755, goDir: 0o755} {
+ 		info, err := os.Stat(path)
+ 		if err != nil {
+ 			t.Fatal(err)
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index 35af515dc..cd569d3da 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -46,6 +46,8 @@ type RunnerOptions struct {
+ 	Home string
+ 	// Tmp is the directory the process's TMPDIR names.
+ 	Tmp string
++	// GoDir holds the Go distributions, one directory per version, of which the request names the one it uses.
++	GoDir string
+ 	// Input yields the run's request; its end afterwards ends the run.
+ 	Input io.Reader
+ 	// Output receives the commands' output and the guards' lines.
+@@ -55,7 +57,7 @@ type RunnerOptions struct {
+ }
+ 
+ // RunRunner runs the one attempt that the request on opts.Input asks for and writes how it ended to opts.Result.
+-// An attempt that cannot run, such as one on a machine with no go on PATH, writes a result that names the refusal.
++// An attempt that cannot run, such as one whose Go version the farm lacks, writes a result that names the refusal.
+ // Input that ends once the request is read ends the commands' process tree, and no result is written then.
+ // It returns an error, with no result written, for a request that does not decode or a run it cannot set up.
+ // A read of opts.Input that is still blocked when it returns stays behind.
+@@ -90,10 +92,9 @@ func RunRunner(ctx context.Context, opts RunnerOptions) error {
+ // The attempt's final override set then gives it the run's settings, the run marker and the run's slot.
+ // It also appends runGoFlags to its GOFLAGS, so neither a sent entry nor the tier's env undoes any of these.
+ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunRequest) (farmwire.RunResult, error) {
+-	goBinary, err := exec.LookPath("go")
+-	if err != nil {
+-		return farmwire.RunResult{Refusal: fmt.Sprintf("farm runner: no go binary on PATH %q: %v; "+
+-			"way forward: install Go on the farm machine and put it on the farm server's PATH", os.Getenv("PATH"), err)}, nil
++	goBinary, refusal := findGo(opts.GoDir, request.GoVersion)
++	if refusal != "" {
++		return farmwire.RunResult{Refusal: refusal}, nil
+ 	}
+ 	temp, err := lymtemp.Dir()
+ 	if err != nil {
+@@ -164,6 +165,29 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 	return wireResult(gaterun.RunAttempt(ctx, attempt, opts.Output)), nil
+ }
+ 
++// findGo returns the go binary a run of the Go version version uses.
++// That is the version's distribution in goDir, or the go on PATH for an empty version.
++// It returns a refusal naming the way forward when there is no such binary.
++func findGo(goDir, version string) (string, string) {
++	if version == "" {
++		goBinary, err := exec.LookPath("go")
++		if err != nil {
++			return "", fmt.Sprintf("farm runner: no go binary on PATH %q: %v; "+
++				"way forward: install Go on the farm machine and put it on the farm server's PATH", os.Getenv("PATH"), err)
++		}
++		return goBinary, ""
++	}
++	if !validGoVersion(version) {
++		return "", fmt.Sprintf("farm runner: %q is no Go release the farm keeps; way forward: run the gate with a released Go", version)
++	}
++	goBinary := goBinaryOf(goDir, version)
++	if _, err := os.Stat(goBinary); err != nil {
++		return "", fmt.Sprintf("farm runner: the farm holds no Go %s: %v; "+
++			"way forward: the farm's next connection to its caller sends it", version, err)
++	}
++	return goBinary, ""
++}
++
+ // runSettings returns the entries a run sets over every build and command, so none points outside the run:
+ // HOME and the XDG directories under it, the temp directory temp, and the Go settings.
+ // The Go caches sit in the RAM root at root, so runs of trees at different paths share them.
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index 59817fc26..a673c144d 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -55,6 +55,15 @@ type Options struct {
+ 	Probes Probes
+ 	// Probe runs the start probes once the lock is held; nil runs none.
+ 	Probe func() error
++	// GoDir holds the Go distributions callers send, one directory per version; empty means the farm's Go directory.
++	GoDir string
++	// DpkgStatus is the dpkg status file the installed packages are read from; empty means the distribution's own.
++	DpkgStatus string
++	// AptGet is the package tool the server installs packages with; empty means apt-get on the server's PATH.
++	AptGet string
++	// ToolLines reads the version lines of the machine's git and tmux, empty for a tool that does not run;
++	// nil runs `git --version` and `tmux -V`.
++	ToolLines func() (git, tmux string)
+ 	// HandshakeVersion is the version of the protocol's frozen part this server speaks; 0 means farmwire.HandshakeVersion.
+ 	HandshakeVersion int
+ 	// Notices takes the lines a start that finds another server running prints for the operator; nil discards them.
+@@ -101,6 +110,7 @@ func BuildID(path string) (string, error) {
+ // It listens on the handoff socket, through which a later start joins a pairing or makes this server drain.
+ // Outside the non-root mode it keeps the install directory to root alone.
+ // It also makes the runner binary executable for the run user and creates the Go directory, which every user may read.
++// It removes the staging directories an earlier server left in the Go directory.
+ // It then makes the run user.
+ // A RAM root it cannot create, mount or give the run user is warned about, and it serves without one.
+ // A RAM root it keeps then gets the server's log lines, and its runners' standard error, in a log of its own.
+@@ -127,6 +137,18 @@ func Run(ctx context.Context, opts Options) error {
+ 	if opts.Notices == nil {
+ 		opts.Notices = io.Discard
+ 	}
++	if opts.GoDir == "" {
++		opts.GoDir = lymdirs.FarmGoDir
++	}
++	if opts.DpkgStatus == "" {
++		opts.DpkgStatus = dpkgStatusFile
++	}
++	if opts.AptGet == "" {
++		opts.AptGet = aptGetProgram
++	}
++	if opts.ToolLines == nil {
++		opts.ToolLines = readToolLines
++	}
+ 
+ 	lockPath := filepath.Join(opts.InstallDir, lymdirs.FarmServerLockName)
+ 	pidPath := filepath.Join(opts.InstallDir, lymdirs.FarmServerPidName)
+@@ -153,8 +175,9 @@ func Run(ctx context.Context, opts Options) error {
+ 		}
+ 	}
+ 	if !opts.NonRoot {
+-		prepareInstallDirs(opts.InstallDir, opts.RunnerBinary)
++		prepareInstallDirs(opts.InstallDir, opts.GoDir, opts.RunnerBinary)
+ 	}
++	removeGoStaging(opts.GoDir)
+ 	// Before the pid file, so a pid file names a server whose root is already mounted and swept.
+ 	var root *ramRoot
+ 	if opts.RAMRoot != "" {
+@@ -192,11 +215,12 @@ func readPairingUntilDone(ctx context.Context, opts Options) (farmwire.Pairing,
+ 	return readNewPairing(input, opts.HandshakeVersion)
+ }
+ 
+-// server is a running farm server's dial loops, with the slots and the RAM root their runs share.
++// server is a running farm server's dial loops, with the slots, the RAM root and the machine their runs share.
+ type server struct {
+-	opts  Options
+-	sched *scheduler
+-	root  *ramRoot
++	opts    Options
++	sched   *scheduler
++	root    *ramRoot
++	machine *machine
+ 	// ctx ends the server, and stop ends ctx.
+ 	ctx  context.Context
+ 	stop context.CancelFunc
+@@ -223,6 +247,10 @@ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farm
+ 	defer stop()
+ 	s := &server{
+ 		opts: opts, sched: newScheduler(opts.Slots, freeMB, opts.Now), root: root,
++		machine: &machine{
++			goDir: opts.GoDir, dpkgStatus: opts.DpkgStatus, readTools: opts.ToolLines,
++			installer: &installer{program: opts.AptGet, after: opts.After, now: opts.Now},
++		},
+ 		ctx: serving, stop: stop, dialers: map[string]*dialer{},
+ 	}
+ 	s.mu.Lock()
+@@ -245,7 +273,7 @@ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farm
+ 
+ // startLocked starts the dial loop of pairing, which is stored already; the caller holds mu.
+ func (s *server) startLocked(pairing farmwire.Pairing) {
+-	d := newDialer(s.opts, s.sched, s.root, pairing)
++	d := newDialer(s.opts, s.sched, s.root, s.machine, pairing)
+ 	s.dialers[pairing.Hub] = d
+ 	s.loops.Go(func() { d.loop(s.ctx) })
+ }
+@@ -310,10 +338,10 @@ func withLog(root *ramRoot) *ramRoot {
+ 	return root
+ }
+ 
+-// prepareInstallDirs keeps installDir to root alone and creates the Go directory, which every user may read.
++// prepareInstallDirs keeps installDir to root alone and creates the Go directory goDir, which every user may read.
+ // It also makes runnerBinary executable for every user, since each run's commands process starts it as the run user.
+ // A change that fails is warned about.
+-func prepareInstallDirs(installDir, runnerBinary string) {
++func prepareInstallDirs(installDir, goDir, runnerBinary string) {
+ 	if err := os.Chmod(installDir, 0o700); err != nil {
+ 		logger.Warn("farmserve: the install directory stays open to other users", "dir", installDir, "err", err)
+ 	}
+@@ -321,8 +349,8 @@ func prepareInstallDirs(installDir, runnerBinary string) {
+ 		logger.Warn("farmserve: the run user may be unable to start the runner binary", "binary", runnerBinary, "err", err)
+ 	}
+ 	// The mode is set again, since MkdirAll applies the umask.
+-	if err := errors.Join(os.MkdirAll(lymdirs.FarmGoDir, 0o755), os.Chmod(lymdirs.FarmGoDir, 0o755)); err != nil {
+-		logger.Warn("farmserve: the Go directory is not ready", "dir", lymdirs.FarmGoDir, "err", err)
++	if err := errors.Join(os.MkdirAll(goDir, 0o755), os.Chmod(goDir, 0o755)); err != nil {
++		logger.Warn("farmserve: the Go directory is not ready", "dir", goDir, "err", err)
+ 	}
+ }
+ 
+diff --git a/internal/farmserve/serve_test.go b/internal/farmserve/serve_test.go
+index 2e7cfcb13..d6c1ada2b 100644
+--- a/internal/farmserve/serve_test.go
++++ b/internal/farmserve/serve_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"net"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"runtime"
+ 	"slices"
+ 	"strings"
+@@ -112,6 +113,34 @@ func sendsCandidates(token []byte, body string) answer {
+ 	}
+ }
+ 
++// provisions answers a dial as a caller with token that sends request as its Provision once it has read the farm's Hello.
++// It then waits for the farm's answer to the Provision and closes.
++func provisions(token []byte, request farmwire.Provision) answer {
++	return func(callerEnd net.Conn) {
++		conn, err := farmwire.Handshake(context.Background(), callerEnd, farmwire.RoleCaller, token, rand.Reader, farmwire.DefaultTiming())
++		if err != nil {
++			return
++		}
++		defer conn.Close()
++		if _, err := conn.Receive(); err != nil {
++			return
++		}
++		body, err := json.Marshal(request)
++		if err != nil {
++			return
++		}
++		if err := conn.Send(farmwire.Frame{Type: farmwire.FrameProvision, Body: body}); err != nil {
++			return
++		}
++		for {
++			frame, err := conn.Receive()
++			if err != nil || frame.Type == farmwire.FrameProvisionState {
++				return
++			}
++		}
++	}
++}
++
+ // waitRecorder is an After that records each wait, ends it at once and cancels the run at the wait numbered last.
+ type waitRecorder struct {
+ 	mu     sync.Mutex
+@@ -141,10 +170,13 @@ func (r *waitRecorder) recorded() []time.Duration {
+ 
+ // options returns the options of a run over installDir whose clock never advances.
+ // The run is in the non-root mode, so it prepares no install directory, Go directory or run user of the host.
++// Its Go directory lies in installDir and is empty, and no git or tmux runs on its machine.
+ func options(installDir string, pairing io.Reader) farmserve.Options {
+ 	return farmserve.Options{
+ 		InstallDir: installDir, Pairing: pairing, NonRoot: true,
+-		BuildID: "build-1", Machine: "septim", Slots: 3,
++		GoDir:     filepath.Join(installDir, "go"),
++		ToolLines: func() (string, string) { return "", "" },
++		BuildID:   "build-1", Machine: "septim", Slots: 3,
+ 		Timing: farmwire.DefaultTiming(), Backoff: farmserve.DefaultBackoff(),
+ 		Now: func() time.Time { return time.Unix(0, 0) },
+ 	}
+@@ -290,9 +322,12 @@ func TestRun(t *testing.T) {
+ 		done := make(chan error, 1)
+ 		go func() { done <- farmserve.Run(ctx, opts) }()
+ 
+-		want := farmwire.Hello{BuildID: "build-1", Protocol: farmwire.ProtocolVersion, Slots: 3, Machine: "septim"}
++		want := farmwire.Hello{
++			BuildID: "build-1", Protocol: farmwire.ProtocolVersion, Slots: 3, Machine: "septim",
++			GoVersions: []string{}, Packages: []string{},
++		}
+ 		for hub, hellos := range map[string]chan farmwire.Hello{"one": hellosOne, "two": hellosTwo} {
+-			if got := <-hellos; got != want {
++			if got := <-hellos; !reflect.DeepEqual(got, want) {
+ 				t.Errorf("hub %s read Hello %+v; want %+v", hub, got, want)
+ 			}
+ 		}
+@@ -381,6 +416,68 @@ func TestRun(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AGoStagingDirectoryAnEarlierServerLeftIsRemoved", func(t *testing.T) {
++		t.Parallel()
++		dir := t.TempDir()
++		staging, kept := filepath.Join(dir, "go", ".incoming-x"), filepath.Join(dir, "go", "go1.99.0")
++		for _, made := range []string{staging, kept} {
++			if err := os.MkdirAll(made, 0o755); err != nil {
++				t.Fatal(err)
++			}
++		}
++		if err := os.WriteFile(filepath.Join(staging, "go.tar"), []byte("partial"), 0o600); err != nil {
++			t.Fatal(err)
++		}
++
++		if err := storeOnly(t, dir, pairingJSON(t, "hub", tokenOne, 1, "a:1")); err != nil {
++			t.Fatalf("Run() error = %v", err)
++		}
++
++		if _, err := os.Stat(staging); !os.IsNotExist(err) {
++			t.Errorf("staging directory stat error = %v; want it removed", err)
++		}
++		if _, err := os.Stat(kept); err != nil {
++			t.Errorf("kept version stat error = %v; want it kept", err)
++		}
++	})
++
++	t.Run("AHelloListsTheKeptGoAndThePackagesTheCallerNamedBefore", func(t *testing.T) {
++		t.Parallel()
++		dir := t.TempDir()
++		goBinary := filepath.Join(dir, "go", "go1.99.0", "bin", "go")
++		if err := os.MkdirAll(filepath.Dir(goBinary), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(goBinary, []byte("binary"), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		ctx, cancel := context.WithCancel(context.Background())
++		defer cancel()
++		second := make(chan farmwire.Hello, 1)
++		opts := options(dir, pairingJSON(t, "hub", tokenOne, 1, "a:1"))
++		opts.DpkgStatus = dpkgRecording
++		// No package tool exists, so the install the Provision asks for fails; the packages are remembered all the same.
++		opts.AptGet = filepath.Join(dir, "no-apt-get")
++		opts.Dial = pipeDial(map[string][]answer{"a:1": {
++			provisions(tokenOne, farmwire.Provision{Packages: []string{"gcc", "jq"}}),
++			caller(tokenOne, second, false),
++		}})
++		// Each connection's end waits out the redial floor; the run ends at the second.
++		opts.After = (&waitRecorder{last: 2, cancel: cancel}).after
++
++		if err := farmserve.Run(ctx, opts); err != nil {
++			t.Fatalf("Run() error = %v", err)
++		}
++
++		got := <-second
++		if want := []string{"go1.99.0"}; !slices.Equal(got.GoVersions, want) {
++			t.Errorf("second Hello GoVersions = %q; want %q", got.GoVersions, want)
++		}
++		if want := []string{"gcc"}; !slices.Equal(got.Packages, want) {
++			t.Errorf("second Hello Packages = %q; want %q", got.Packages, want)
++		}
++	})
++
+ 	hellos := make(chan farmwire.Hello, 8)
+ 	for _, tt := range []struct {
+ 		name    string
+diff --git a/internal/farmserve/spool.go b/internal/farmserve/spool.go
+index a4b04ab60..fa80d9d6f 100644
+--- a/internal/farmserve/spool.go
++++ b/internal/farmserve/spool.go
+@@ -40,12 +40,12 @@ func newSpool(path string) *spool {
+ 	return s
+ }
+ 
+-// receive takes a run's data frame, or the end frame that finishes the spool.
++// receive takes a data frame, or the run's or Go distribution's end frame that finishes the spool.
+ func (s *spool) receive(frame farmwire.Frame) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+ 	defer s.changed.Broadcast()
+-	if frame.Type == farmwire.FrameRunEnd {
++	if frame.Type == farmwire.FrameRunEnd || frame.Type == farmwire.FrameGoEnd {
+ 		s.complete = true
+ 		return
+ 	}
+diff --git a/internal/farmserve/testdata/apt-get/SOURCES.md b/internal/farmserve/testdata/apt-get/SOURCES.md
+new file mode 100644
+index 000000000..acce30f08
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/SOURCES.md
+@@ -0,0 +1,48 @@
++# apt-get recordings
++
++The answers of the real `apt-get` that the farm server's installer stand-in gives, and that its readers run over.
++A test may pick, order and cut these recordings; none is edited.
++
++Recorded as root in WSL2 on Septim on 2026-12-01, over SSH, by the script below.
++The machine is described by the files beside the answers:
++
++- `apt-version`: `apt-get --version | head -1`, which printed `apt 3.2.1 (amd64)`.
++- `os-release`: `grep VERSION= /etc/os-release`, Ubuntu 26.04.1 LTS (Resolute Raccoon).
++- `uname`: `uname -r`, `6.6.87.2-microsoft-standard-WSL2`.
++- `date`: `date -u` at the end of the recording.
++- `wsl.conf`: `cat /etc/wsl.conf`, the distribution's WSL settings as the file holds them.
++
++jq, libjq1 and libonig5 were purged first, so the install answer is that of a fresh install.
++Each answer directory holds the command's `stdout`, `stderr` and `exit`, its exit code.
++
++| Answer | Command | While |
++|---|---|---|
++| `update` | `apt-get update` | nothing else ran |
++| `held-update` | `apt-get update` | a second `apt-get -o 'APT::Update::Pre-Invoke::=sleep 120' update` held the lists lock |
++| `held-install` | `env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=0 install -y --no-install-recommends jq` | a second `apt-get -o 'DPkg::Pre-Invoke::=sleep 120' install --reinstall -y base-files` held the dpkg frontend lock |
++| `install` | `env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -y --no-install-recommends jq` | nothing else ran |
++| `simulate-missing` | `apt-get -s install lym-no-such-package` | nothing else ran; recorded later the same day, at 18:19 UTC, on the same machine, as `cd simulate-missing && apt-get -s install lym-no-such-package >stdout 2>stderr; echo $? >exit` |
++
++The script, run as root:
++
++```sh
++set -u
++apt-get purge -y jq libjq1 libonig5 >/root/purge.log 2>&1
++mkdir -p /root/apt-get && cd /root/apt-get
++rec() { d=$1; shift; mkdir -p "$d"; ( cd "$d" && "$@" >stdout 2>stderr; echo $? >exit ); }
++rec update apt-get update
++apt-get -o 'APT::Update::Pre-Invoke::=sleep 120' update >/dev/null 2>&1 &
++sleep 5
++rec held-update apt-get update
++wait
++apt-get -o 'DPkg::Pre-Invoke::=sleep 120' install --reinstall -y base-files >/dev/null 2>&1 &
++sleep 20
++rec held-install env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=0 install -y --no-install-recommends jq
++wait
++rec install env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -y --no-install-recommends jq
++apt-get --version | head -1 >apt-version
++grep VERSION= /etc/os-release >os-release
++uname -r >uname
++date -u >date
++cat /etc/wsl.conf >wsl.conf 2>&1
++```
+diff --git a/internal/farmserve/testdata/apt-get/apt-version b/internal/farmserve/testdata/apt-get/apt-version
+new file mode 100644
+index 000000000..fa33b3626
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/apt-version
+@@ -0,0 +1 @@
++apt 3.2.1 (amd64)
+diff --git a/internal/farmserve/testdata/apt-get/date b/internal/farmserve/testdata/apt-get/date
+new file mode 100644
+index 000000000..369e00947
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/date
+@@ -0,0 +1 @@
++tir. des  1 17:14:10 UTC 2026
+diff --git a/internal/farmserve/testdata/apt-get/held-install/exit b/internal/farmserve/testdata/apt-get/held-install/exit
+new file mode 100644
+index 000000000..29d6383b5
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/held-install/exit
+@@ -0,0 +1 @@
++100
+diff --git a/internal/farmserve/testdata/apt-get/held-install/stderr b/internal/farmserve/testdata/apt-get/held-install/stderr
+new file mode 100644
+index 000000000..5ef839986
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/held-install/stderr
+@@ -0,0 +1,2 @@
++E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 741 (apt-get)
++E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), is another process using it?
+diff --git a/internal/farmserve/testdata/apt-get/held-install/stdout b/internal/farmserve/testdata/apt-get/held-install/stdout
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/internal/farmserve/testdata/apt-get/held-update/exit b/internal/farmserve/testdata/apt-get/held-update/exit
+new file mode 100644
+index 000000000..29d6383b5
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/held-update/exit
+@@ -0,0 +1 @@
++100
+diff --git a/internal/farmserve/testdata/apt-get/held-update/stderr b/internal/farmserve/testdata/apt-get/held-update/stderr
+new file mode 100644
+index 000000000..9e324b498
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/held-update/stderr
+@@ -0,0 +1,2 @@
++E: Could not get lock /var/lib/apt/lists/lock. It is held by process 665 (apt-get)
++E: Unable to lock directory /var/lib/apt/lists/
+diff --git a/internal/farmserve/testdata/apt-get/held-update/stdout b/internal/farmserve/testdata/apt-get/held-update/stdout
+new file mode 100644
+index 000000000..51f9ecd3b
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/held-update/stdout
+@@ -0,0 +1 @@
++Reading package lists...
+diff --git a/internal/farmserve/testdata/apt-get/install/exit b/internal/farmserve/testdata/apt-get/install/exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/install/exit
+@@ -0,0 +1 @@
++0
+diff --git a/internal/farmserve/testdata/apt-get/install/stderr b/internal/farmserve/testdata/apt-get/install/stderr
+new file mode 100644
+index 000000000..7396d51b2
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/install/stderr
+@@ -0,0 +1,20 @@
++perl: warning: Setting locale failed.
++perl: warning: Please check that your locale settings:
++	LANGUAGE = (unset),
++	LC_ALL = (unset),
++	LC_CTYPE = (unset),
++	LC_NUMERIC = "en_US.UTF-8",
++	LC_COLLATE = (unset),
++	LC_TIME = "nb_NO.UTF-8",
++	LC_MESSAGES = (unset),
++	LC_MONETARY = "en_US.UTF-8",
++	LC_ADDRESS = "en_US.UTF-8",
++	LC_IDENTIFICATION = "en_US.UTF-8",
++	LC_MEASUREMENT = "en_US.UTF-8",
++	LC_PAPER = "en_US.UTF-8",
++	LC_TELEPHONE = "en_US.UTF-8",
++	LC_NAME = "en_US.UTF-8",
++	LANG = "C.UTF-8"
++    are supported and installed on your system.
++perl: warning: Falling back to a fallback locale ("C.UTF-8").
++locale: Cannot set LC_ALL to default locale: No such file or directory
+diff --git a/internal/farmserve/testdata/apt-get/install/stdout b/internal/farmserve/testdata/apt-get/install/stdout
+new file mode 100644
+index 000000000..228bc33a8
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/install/stdout
+@@ -0,0 +1,30 @@
++Reading package lists...
++Building dependency tree...
++Reading state information...
++Solving dependencies...
++The following additional packages will be installed:
++  libjq1 libonig5
++The following NEW packages will be installed:
++  jq libjq1 libonig5
++0 upgraded, 3 newly installed, 0 to remove and 10 not upgraded.
++Need to get 394 kB of archives.
++After this operation, 1179 kB of additional disk space will be used.
++Get:1 http://archive.ubuntu.com/ubuntu resolute/main amd64 libonig5 amd64 6.9.10-1build1 [174 kB]
++Get:2 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libjq1 amd64 1.8.1-4ubuntu2.1 [147 kB]
++Get:3 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 jq amd64 1.8.1-4ubuntu2.1 [72.5 kB]
++Fetched 394 kB in 0s (5491 kB/s)
++Selecting previously unselected package libonig5:amd64.
++(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 58232 files and directories currently installed.)
++Preparing to unpack .../libonig5_6.9.10-1build1_amd64.deb ...
++Unpacking libonig5:amd64 (6.9.10-1build1) ...
++Selecting previously unselected package libjq1:amd64.
++Preparing to unpack .../libjq1_1.8.1-4ubuntu2.1_amd64.deb ...
++Unpacking libjq1:amd64 (1.8.1-4ubuntu2.1) ...
++Selecting previously unselected package jq.
++Preparing to unpack .../jq_1.8.1-4ubuntu2.1_amd64.deb ...
++Unpacking jq (1.8.1-4ubuntu2.1) ...
++Setting up libonig5:amd64 (6.9.10-1build1) ...
++Setting up libjq1:amd64 (1.8.1-4ubuntu2.1) ...
++Setting up jq (1.8.1-4ubuntu2.1) ...
++Processing triggers for man-db (2.13.1-1build1) ...
++Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+diff --git a/internal/farmserve/testdata/apt-get/os-release b/internal/farmserve/testdata/apt-get/os-release
+new file mode 100644
+index 000000000..dc13d26e8
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/os-release
+@@ -0,0 +1 @@
++VERSION="26.04.1 LTS (Resolute Raccoon)"
+diff --git a/internal/farmserve/testdata/apt-get/simulate-missing/exit b/internal/farmserve/testdata/apt-get/simulate-missing/exit
+new file mode 100644
+index 000000000..29d6383b5
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/simulate-missing/exit
+@@ -0,0 +1 @@
++100
+diff --git a/internal/farmserve/testdata/apt-get/simulate-missing/stderr b/internal/farmserve/testdata/apt-get/simulate-missing/stderr
+new file mode 100644
+index 000000000..1a9d9997d
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/simulate-missing/stderr
+@@ -0,0 +1 @@
++E: Unable to locate package lym-no-such-package
+diff --git a/internal/farmserve/testdata/apt-get/simulate-missing/stdout b/internal/farmserve/testdata/apt-get/simulate-missing/stdout
+new file mode 100644
+index 000000000..c45f8842a
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/simulate-missing/stdout
+@@ -0,0 +1,3 @@
++Reading package lists...
++Building dependency tree...
++Reading state information...
+diff --git a/internal/farmserve/testdata/apt-get/uname b/internal/farmserve/testdata/apt-get/uname
+new file mode 100644
+index 000000000..2ef54f912
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/uname
+@@ -0,0 +1 @@
++6.6.87.2-microsoft-standard-WSL2
+diff --git a/internal/farmserve/testdata/apt-get/update/exit b/internal/farmserve/testdata/apt-get/update/exit
+new file mode 100644
+index 000000000..573541ac9
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/update/exit
+@@ -0,0 +1 @@
++0
+diff --git a/internal/farmserve/testdata/apt-get/update/stderr b/internal/farmserve/testdata/apt-get/update/stderr
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/internal/farmserve/testdata/apt-get/update/stdout b/internal/farmserve/testdata/apt-get/update/stdout
+new file mode 100644
+index 000000000..5c29f148c
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/update/stdout
+@@ -0,0 +1,5 @@
++Hit:1 http://security.ubuntu.com/ubuntu resolute-security InRelease
++Hit:2 http://archive.ubuntu.com/ubuntu resolute InRelease
++Hit:3 http://archive.ubuntu.com/ubuntu resolute-updates InRelease
++Hit:4 http://archive.ubuntu.com/ubuntu resolute-backports InRelease
++Reading package lists...
+diff --git a/internal/farmserve/testdata/apt-get/wsl.conf b/internal/farmserve/testdata/apt-get/wsl.conf
+new file mode 100644
+index 000000000..cadec7ab6
+--- /dev/null
++++ b/internal/farmserve/testdata/apt-get/wsl.conf
+@@ -0,0 +1,12 @@
++[boot]
++systemd=true
++
++[user]
++default=henri
++
++[automount]
++enabled=false
++
++[interop]
++enabled=false
++appendWindowsPath=false
+diff --git a/internal/farmserve/testdata/dpkg/neve-status b/internal/farmserve/testdata/dpkg/neve-status
+new file mode 100644
+index 000000000..5cbe8f3a6
+--- /dev/null
++++ b/internal/farmserve/testdata/dpkg/neve-status
+@@ -0,0 +1,97 @@
++Package: gcc
++Status: install ok installed
++Priority: optional
++Section: devel
++Installed-Size: 37
++Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
++Architecture: amd64
++Source: gcc-defaults (1.230ubuntu1)
++Version: 4:15.2.0-5ubuntu1
++Provides: c-compiler
++Depends: cpp (= 4:15.2.0-5ubuntu1), cpp-x86-64-linux-gnu (= 4:15.2.0-5ubuntu1), gcc-15 (>= 15.2.0-2~), gcc-x86-64-linux-gnu (= 4:15.2.0-5ubuntu1)
++Recommends: libc6-dev | libc-dev
++Suggests: gcc-multilib, make, manpages-dev, autoconf, automake, libtool, flex, bison, gdb, gcc-doc
++Conflicts: gcc-doc (<< 1:2.95.3)
++Description: GNU C compiler
++ This is the GNU C compiler, a fairly portable optimizing compiler for C.
++ .
++ This is a dependency package providing the default GNU C compiler.
++Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
++
++Package: git
++Status: install ok installed
++Priority: optional
++Section: vcs
++Installed-Size: 25268
++Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
++Architecture: amd64
++Multi-Arch: foreign
++Version: 1:2.53.0-1ubuntu1.1
++Provides: git-completion, git-core
++Depends: libc6 (>= 2.42), libcurl3t64-gnutls (>= 8.3.0), libexpat1 (>= 2.0.1), libpcre2-8-0 (>= 10.34), zlib1g (>= 1:1.2.2), perl, liberror-perl, git-man (>> 1:2.53.0), git-man (<< 1:2.53.0-.)
++Recommends: ca-certificates, patch, less, ssh-client
++Suggests: gettext-base, git-doc, git-email, git-gui, gitk, gitweb, git-cvs, git-svn
++Breaks: bash-completion (<< 1:1.90-1), cogito (<= 0.18.2+), dgit (<< 5.1~), git-buildpackage (<< 0.6.5), git-el (<< 1:2.32.0~rc2-1~), gitosis (<< 0.2+20090917-7), gitpkg (<< 0.15), guilt (<< 0.33), openssh-client (<< 1:6.8), stgit (<< 0.15), stgit-contrib (<< 0.15)
++Conffiles:
++ /etc/bash_completion.d/git-prompt 7baac5c3ced94ebf2c0e1dde65c3b1a6
++Description: fast, scalable, distributed revision control system
++ Git is popular version control system designed to handle very large
++ projects with speed and efficiency; it is used for many high profile
++ open source projects, most notably the Linux kernel.
++ .
++ Git falls in the category of distributed source code management tools.
++ Every Git working directory is a full-fledged repository with full
++ revision tracking capabilities, not dependent on network access or a
++ central server.
++ .
++ This package provides the git main components with minimal dependencies.
++ Additional functionality, e.g. a graphical user interface and revision
++ tree visualizer, tools for interoperating with other VCS's, or a web
++ interface, is provided as separate git* packages.
++Homepage: https://git-scm.com/
++Original-Maintainer: Jonathan Nieder <jrnieder@gmail.com>
++
++Package: linux-image-7.0.0-14-generic
++Status: deinstall ok config-files
++Priority: optional
++Section: kernel
++Installed-Size: 16892
++Maintainer: Canonical Kernel Team <kernel-team@lists.ubuntu.com>
++Architecture: amd64
++Source: linux-signed
++Version: 7.0.0-14.14
++Config-Version: 7.0.0-14.14
++Provides: fuse-module, ivtv-modules, kvm-api-4, linux-image, redhat-cluster-modules, virtualbox-guest-modules
++Depends: kmod, linux-base (>= 4.5ubuntu1~16.04.1), linux-modules-7.0.0-14-generic
++Recommends: grub-pc | grub-efi-amd64 | grub-efi-ia32 | grub | lilo, dracut | linux-initramfs-tool
++Suggests: bpftool, linux-perf, linux-tools, linux-headers-7.0.0-14-generic
++Conflicts: linux-image-unsigned-7.0.0-14-generic
++Description: Signed kernel image generic
++ A kernel image for generic.  This version of it is signed with
++ Canonical's signing key.
++Built-Using: linux (= 7.0.0-14.14)
++
++Package: tmux
++Status: install ok installed
++Priority: optional
++Section: admin
++Installed-Size: 1273
++Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
++Architecture: amd64
++Version: 3.6a-2ubuntu0.1
++Depends: libc6 (>= 2.42), libevent-core-2.1-7t64 (>= 2.1.8-stable), libjemalloc2 (>= 2.1.1), libsystemd0 (>= 237), libtinfo6 (>= 6.5)
++Description: terminal multiplexer
++ tmux enables a number of terminals (or windows) to be accessed and
++ controlled from a single terminal like screen. tmux runs as a
++ server-client system. A server is created automatically when necessary
++ and holds a number of sessions, each of which may have a number of
++ windows linked to it. Any number of clients may connect to a session,
++ or the server may be controlled by issuing commands with tmux.
++ Communication takes place through a socket, by default placed in /tmp.
++ Moreover tmux provides a consistent and well-documented command
++ interface, with the same syntax whether used interactively, as a key
++ binding, or from the shell. It offers a choice of vim or Emacs key
++ layouts.
++Homepage: https://github.com/tmux/tmux/wiki
++Original-Maintainer: Sebastien Delafond <seb@debian.org>
++
+diff --git a/internal/farmserve/testdata/dpkg/sources.yaml b/internal/farmserve/testdata/dpkg/sources.yaml
+new file mode 100644
+index 000000000..10c4f3a33
+--- /dev/null
++++ b/internal/farmserve/testdata/dpkg/sources.yaml
+@@ -0,0 +1,11 @@
++# The source of each recording of the dpkg status file the farm server reads its installed packages from.
++# A test may cut a recording to some of its lines; none is edited.
++neve-status:
++  command: cat /var/lib/dpkg/status
++  machine: Neve, a desktop running Ubuntu 26.04.1 LTS
++  date: 2026-12-01
++  version: dpkg-query 1.23.7 (amd64)
++  note: >-
++    Cut to the stanzas of gcc, git and tmux, which are installed,
++    and of linux-image-7.0.0-14-generic, which holds only its config files.
++    The stanza of jq, which Neve has installed, is cut away, so the recording stands for a machine that lacks jq.
+diff --git a/internal/farmserve/unpack.go b/internal/farmserve/unpack.go
+index 18885cbd1..26420605e 100644
+--- a/internal/farmserve/unpack.go
++++ b/internal/farmserve/unpack.go
+@@ -23,6 +23,16 @@ import (
+ // A refused path leaves dir, has a `.git` component, lies below a symlink or names a path already made.
+ // A stream from any sender therefore writes only below dir.
+ func unpackTar(stream io.Reader, dir string) error {
++	return unpackStream(stream, dir, true)
++}
++
++// unpackFiles is unpackTar for a stream of regular files and directories alone: it refuses a symlink too.
++func unpackFiles(stream io.Reader, dir string) error {
++	return unpackStream(stream, dir, false)
++}
++
++// unpackStream is unpackTar, which takes a symlink only when links is set.
++func unpackStream(stream io.Reader, dir string, links bool) error {
+ 	reader := tar.NewReader(stream)
+ 	for {
+ 		header, err := reader.Next()
+@@ -32,6 +42,9 @@ func unpackTar(stream io.Reader, dir string) error {
+ 		if err != nil {
+ 			return fmt.Errorf("farmserve: read the tar stream: %w", err)
+ 		}
++		if !links && header.Typeflag == tar.TypeSymlink {
++			return fmt.Errorf("farmserve: tar entry %q: a symlink, which this stream may not carry", header.Name)
++		}
+ 		if err := writeEntry(dir, header, reader); err != nil {
+ 			return fmt.Errorf("farmserve: tar entry %q: %w", header.Name, err)
+ 		}
+diff --git a/internal/farmserve/unpack_test.go b/internal/farmserve/unpack_test.go
+new file mode 100644
+index 000000000..5318c2e11
+--- /dev/null
++++ b/internal/farmserve/unpack_test.go
+@@ -0,0 +1,34 @@
++// unpack_test.go covers the bounds of a tar stream that carries a Go distribution.
++
++package farmserve
++
++import (
++	"archive/tar"
++	"bytes"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestUnpackFilesRefusesASymlink(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	var stream bytes.Buffer
++	archive := tar.NewWriter(&stream)
++	mustDo(t, archive.WriteHeader(&tar.Header{Name: "bin/", Typeflag: tar.TypeDir, Mode: 0o755}))
++	mustDo(t, archive.WriteHeader(&tar.Header{Name: "src", Typeflag: tar.TypeSymlink, Linkname: "../../etc", Mode: 0o777}))
++	mustDo(t, archive.Close())
++	dir := t.TempDir()
++
++	err := unpackFiles(&stream, dir)
++
++	if err == nil || !strings.Contains(err.Error(), "a symlink, which this stream may not carry") {
++		t.Errorf("unpackFiles() error = %v; want a refusal of the symlink", err)
++	}
++	if _, err := os.Lstat(filepath.Join(dir, "src")); !os.IsNotExist(err) {
++		t.Errorf("Lstat(src) error = %v; want no link made", err)
++	}
++}
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 0fe541745..2b6e06ad6 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -54,6 +54,19 @@
+ // The messages travel as JSON, and a listener's unix socket wraps them in a SocketMessage.
+ // A change to their shape bumps ProtocolVersion.
+ //
++// # Provisioning
++//
++// The farm's Hello names the Go versions it holds, its git and tmux version lines,
++// and the OS packages it has of those its caller named before.
++// After the candidates the caller sends a Provision naming its Go version and the packages its runs need.
++// When the Hello lacks that Go version, the caller's Go distribution follows as a tar stream of FrameGoData frames.
++// An empty FrameGoEnd frame ends the stream.
++// A caller that cannot send the whole distribution closes the connection and sends no end frame,
++// so an end frame always means a whole stream.
++// A caller sends no Provision to a farm whose Hello names another protocol version.
++// The farm answers with a ProvisionState once it holds what the Provision named, or once it failed to.
++// A run request names the Go version its builds and commands use.
++//
+ // # Frozen messages
+ //
+ // The messages travel as JSON bodies whose field names are fixed.
+@@ -71,7 +84,8 @@
+ // and its answer is the raw bytes of the farm server binary it names by SHA-256.
+ //
+ // The handshake, Pairing, Handoff, HandoffAnswer and the start script's part are frozen, as are these messages.
+-// Their shape never changes in a later build.
++// Their shape never changes in a later build, but for fields a later build appends to Hello.
++// An earlier end ignores those fields.
+ // HandshakeVersion is the version of the frozen part, carried by Pairing and Handoff.
+ // Hello carries ProtocolVersion alone,
+ // so a protocol bump leaves every stored pairing and every handoff decodable.
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index b1be8c7fc..554ba3bc3 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -3,7 +3,7 @@
+ package farmwire
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 2
++const ProtocolVersion = 3
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+@@ -30,15 +30,29 @@ const (
+ 	FrameRunCancel    FrameType = 10
+ 	FrameQueueReport  FrameType = 11
+ 	FrameRunStart     FrameType = 12
++	// FrameProvision, FrameGoData and FrameGoEnd go from caller to farm, and FrameProvisionState from farm to caller.
++	// They carry no run id.
++	FrameProvision      FrameType = 13
++	FrameGoData         FrameType = 14
++	FrameGoEnd          FrameType = 15
++	FrameProvisionState FrameType = 16
+ )
+ 
+ // Hello is the farm's first message after the proofs: what it runs and what it offers.
++// A later build may append fields, which an earlier end ignores; it never renames or drops one.
+ type Hello struct {
+ 	// BuildID is the SHA-256 of the farm server's own binary, in hex.
+ 	BuildID  string `json:"build_id"`
+ 	Protocol int    `json:"protocol_version"`
+ 	Slots    int    `json:"slots"`
+ 	Machine  string `json:"machine"`
++	// GoVersions are the Go versions the farm holds, as `go env GOVERSION` prints them.
++	GoVersions []string `json:"go_versions"`
++	// Git and Tmux are the lines `git --version` and `tmux -V` print on the farm, empty when the tool does not run.
++	Git  string `json:"git_version"`
++	Tmux string `json:"tmux_version"`
++	// Packages are the OS packages the farm has installed of those its caller named on an earlier connection.
++	Packages []string `json:"packages"`
+ }
+ 
+ // Candidates is the list of addresses the farm may dial the caller at.
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index 30b73d17c..b6bf50123 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -51,6 +51,8 @@ func handoffJSON(t *testing.T, version int, pairing farmwire.Pairing) string {
+ //lym:seam internal/farmwire#QueueHolder
+ //lym:seam internal/farmwire#QueueReport
+ //lym:seam internal/farmwire#SocketMessage
++//lym:seam internal/farmwire#Provision
++//lym:seam internal/farmwire#ProvisionState
+ func TestDecodePairing(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -142,9 +144,10 @@ func TestDecodePairing(t *testing.T) {
+ 			farmwire.FrameHello, farmwire.FrameCandidates, farmwire.FrameHeartbeat, farmwire.FrameUpdateRequest,
+ 			farmwire.FrameUpdateChunk, farmwire.FrameRunData, farmwire.FrameRunEnd,
+ 			farmwire.FrameLeaseRequest, farmwire.FrameLeaseAnswer, farmwire.FrameRunCancel,
+-			farmwire.FrameQueueReport, farmwire.FrameRunStart,
++			farmwire.FrameQueueReport, farmwire.FrameRunStart, farmwire.FrameProvision, farmwire.FrameGoData,
++			farmwire.FrameGoEnd, farmwire.FrameProvisionState,
+ 		}
+-		if want := []farmwire.FrameType{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}; !slices.Equal(got, want) {
++		if want := []farmwire.FrameType{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}; !slices.Equal(got, want) {
+ 			t.Errorf("frame type values = %v; want %v", got, want)
+ 		}
+ 	})
+@@ -157,7 +160,11 @@ func TestDecodePairing(t *testing.T) {
+ 			want    []string
+ 		}{
+ 			{farmwire.Pairing{}, []string{"hub", "token", "sha256", "handshake_version", "install_dir", "candidates"}},
+-			{farmwire.Hello{}, []string{"build_id", "protocol_version", "slots", "machine"}},
++			{farmwire.Hello{}, []string{
++				"build_id", "protocol_version", "slots", "machine", "go_versions", "git_version", "tmux_version", "packages",
++			}},
++			{farmwire.Provision{}, []string{"go_version", "sends_go", "packages"}},
++			{farmwire.ProvisionState{}, []string{"ready", "installed", "down"}},
+ 			{farmwire.Candidates{}, []string{"addresses"}},
+ 			{farmwire.UpdateRequest{}, []string{"sha256"}},
+ 			{farmwire.UpdateChunk{}, []string{"offset", "data", "last"}},
+@@ -169,7 +176,7 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.RunRequest{}, []string{
+ 				"tier", "commands", "env", "busy_quit_seconds", "memory_quit_bytes", "sample_period_ns", "watching",
+ 				"memory_guarding", "pipe_wait_delay_ns", "timeout_seconds", "grace_seconds", "prebuild",
+-				"prebuild_parallel", "revision", "modified", "info_exclude", "excludes_file",
++				"prebuild_parallel", "revision", "modified", "info_exclude", "excludes_file", "go_version",
+ 			}},
+ 			{farmwire.GuardKill{}, []string{"line", "slice_pressure"}},
+ 			{farmwire.RunResult{}, []string{
+diff --git a/internal/farmwire/provision.go b/internal/farmwire/provision.go
+new file mode 100644
+index 000000000..a089f9ed0
+--- /dev/null
++++ b/internal/farmwire/provision.go
+@@ -0,0 +1,25 @@
++// provision.go declares the messages by which a caller brings the farm to the Go version and OS packages its runs need.
++
++package farmwire
++
++// Provision names what the caller's runs need on the farm.
++// The caller sends it once per connection, after the candidates.
++type Provision struct {
++	// GoVersion is the caller's `go env GOVERSION`; empty asks for none, and runs then use the farm's own go.
++	GoVersion string `json:"go_version"`
++	// SendsGo says the caller's Go distribution follows as the tar stream of FrameGoData frames, ended by FrameGoEnd.
++	// The caller sends it when the farm's Hello lacks GoVersion.
++	SendsGo bool `json:"sends_go"`
++	// Packages are the OS packages a tier run of the caller's hub needs.
++	Packages []string `json:"packages"`
++}
++
++// ProvisionState is the farm's answer to a Provision: whether the caller's runs may be granted.
++type ProvisionState struct {
++	// Ready says the farm holds what the Provision named, so it grants the caller's leases.
++	Ready bool `json:"ready"`
++	// Installed are the packages the farm installed for the Provision.
++	Installed []string `json:"installed"`
++	// Down says why the farm takes no run of the caller, with the way forward; empty when it is ready.
++	Down string `json:"down"`
++}
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index f55cb1dbf..b37e1b1df 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -78,6 +78,9 @@ type RunRequest struct {
+ 	InfoExclude []string `json:"info_exclude"`
+ 	// ExcludesFile holds the patterns of the caller's `core.excludesFile`; empty when it is unset.
+ 	ExcludesFile []string `json:"excludes_file"`
++	// GoVersion is the Go version the run's builds and commands use, from the farm's Go directory;
++	// empty uses the go on the farm server's PATH.
++	GoVersion string `json:"go_version"`
+ }
+ 
+ // GuardKill is one kill by the farm's memory guard.
+diff --git a/internal/farmwire/runwriter.go b/internal/farmwire/runwriter.go
+index 32e4d93fd..c5d45307a 100644
+--- a/internal/farmwire/runwriter.go
++++ b/internal/farmwire/runwriter.go
+@@ -1,27 +1,34 @@
+-// runwriter.go turns a run's byte stream into data frames of a connection.
++// runwriter.go turns a byte stream into data frames of a connection: a run's, or the caller's Go distribution's.
+ 
+ package farmwire
+ 
+ import "io"
+ 
+-// runWriter sends what is written to it as the data frames of one run.
+-type runWriter struct {
+-	conn  *Conn
+-	runID uint32
++// frameWriter sends what is written to it as data frames of one type and run id.
++type frameWriter struct {
++	conn      *Conn
++	frameType FrameType
++	runID     uint32
+ }
+ 
+ // NewRunWriter returns a writer that sends its bytes over conn as the data of the run runID.
+ // A write longer than MaxFrameBytes goes out as several frames, in order.
+ func NewRunWriter(conn *Conn, runID uint32) io.Writer {
+-	return &runWriter{conn: conn, runID: runID}
++	return &frameWriter{conn: conn, frameType: FrameRunData, runID: runID}
++}
++
++// NewGoWriter returns a writer that sends its bytes over conn as FrameGoData frames, the stream of a Go distribution.
++// A write longer than MaxFrameBytes goes out as several frames, in order.
++func NewGoWriter(conn *Conn) io.Writer {
++	return &frameWriter{conn: conn, frameType: FrameGoData}
+ }
+ 
+ // Write implements io.Writer.
+-func (w *runWriter) Write(p []byte) (int, error) {
++func (w *frameWriter) Write(p []byte) (int, error) {
+ 	written := 0
+ 	for written < len(p) {
+ 		body := p[written:min(written+MaxFrameBytes, len(p))]
+-		if err := w.conn.Send(Frame{Type: FrameRunData, RunID: w.runID, Body: body}); err != nil {
++		if err := w.conn.Send(Frame{Type: w.frameType, RunID: w.runID, Body: body}); err != nil {
+ 			return written, err
+ 		}
+ 		written += len(body)
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 4aadac57c..e4544c5ce 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -397,6 +397,8 @@
+ // `gate.farm.enabled` is false;
+ // `gate.farm.listen` is empty, or the token file is missing or holds no farm token.
+ // It registers itself as the hub's farm listener process and runs until SIGINT or SIGTERM.
++// It reads `go env GOVERSION GOROOT` once at start.
++// It sends each held farm that lacks that Go version its Go distribution, and the packages of `gate.farm.packages`.
+ // The farm is told to dial this machine's host name and every non-loopback address of its up interfaces.
+ // Each address carries the port.
+ // The hidden `--candidate` flag replaces that list.
+@@ -417,7 +419,8 @@
+ // The object's `up` says whether the farm takes runs.
+ // A farm that is not up adds `reason`, which names the way forward.
+ // The reason is the bind or socket cause when there is one.
+-// Otherwise it is no live listener, no connected farm or a farm of another protocol version.
++// Otherwise it is no live listener, no connected farm, a farm of another protocol version,
++// or a farm that takes no run of this hub, with the cause the farm gave.
+ // A draining listener is a reason too, given with its cause.
+ // A live listener that turned a second farm away adds `refused`, with that farm's `machine`, `at` and `way_forward`.
+ // A farm that is up adds its `slots` and its `holders` from the farm's queue report.
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 42a025b71..990e5532b 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -145,9 +145,14 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 		}
+ 		return listenerDrainCause(binary.Replaced(), latest, cfg.Farm.Listen, boundDigest, latestDigest)
+ 	}
++	goVersion, goRoot, err := farmlisten.CallerGo(ctx)
++	if err != nil {
++		logger.Warn("gate farm listen: the farm's runs use the farm's own go, since this machine's is unknown", "err", err)
++	}
+ 	err = farmlisten.Run(ctx, farmlisten.Options{
+-		Addr:  cfg.Farm.Listen,
+-		Token: token,
++		Addr:      cfg.Farm.Listen,
++		Token:     token,
++		Provision: farmlisten.Provision{GoVersion: goVersion, GoRoot: goRoot, Packages: cfg.Farm.Packages},
+ 		Candidates: func() []string {
+ 			if len(candidates) > 0 {
+ 				return candidates
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index de97e0fe9..191771446 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -131,6 +131,7 @@ func TestRereadListenerConfig(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	last := gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: "0.0.0.0:7"}}
++	template := gateslot.FarmConfig{Enabled: false, Listen: "", Packages: []string{"gcc", "git", "tmux", "jq"}}
+ 	tests := []struct {
+ 		name    string
+ 		hubFile string
+@@ -138,12 +139,12 @@ func TestRereadListenerConfig(t *testing.T) {
+ 		machineFile string
+ 		want        gateslot.FarmConfig
+ 	}{
+-		{"AReadableFileIsRead", gateslot.ConfigTemplate(), "", gateslot.FarmConfig{Enabled: false, Listen: ""}},
++		{"AReadableFileIsRead", gateslot.ConfigTemplate(), "", template},
+ 		{"AnEmptyFileKeepsTheLast", "", "", last.Farm},
+ 		{"AWhitespaceFileKeepsTheLast", "\n  \n", "", last.Farm},
+ 		{"AnUnparseableFileKeepsTheLast", "farm: [\n", "", last.Farm},
+ 		{"AnEmptyMachineFileKeepsTheLast", gateslot.ConfigTemplate(), "\n", last.Farm},
+-		{"ACommentOnlyMachineFileIsRead", gateslot.ConfigTemplate(), "# no key\n", gateslot.FarmConfig{Enabled: false, Listen: ""}},
++		{"ACommentOnlyMachineFileIsRead", gateslot.ConfigTemplate(), "# no key\n", template},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -166,7 +167,7 @@ func TestRereadListenerConfig(t *testing.T) {
+ 				}
+ 			}
+ 
+-			if got := rereadListenerConfig(dirs, last).Farm; got != tt.want {
++			if got := rereadListenerConfig(dirs, last).Farm; !reflect.DeepEqual(got, tt.want) {
+ 				t.Errorf("rereadListenerConfig().Farm = %+v; want %+v", got, tt.want)
+ 			}
+ 		})
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index a20e3bba1..2a7096ff7 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -69,6 +69,8 @@ type FarmConfig struct {
+ 	Enabled bool `yaml:"enabled"`
+ 	// Listen is this machine's farm listener address as host:port, empty when none is paired.
+ 	Listen string `yaml:"listen"`
++	// Packages are the OS packages a tier run of the hub needs on the farm, which the farm installs when it lacks one.
++	Packages []string `yaml:"packages"`
+ }
+ 
+ // The scoper names the gate.scoper key takes.
+@@ -165,7 +167,7 @@ func ConfigPerNameMaps() []string {
+ // ConfigSpec returns gate's layered-load spec.
+ // `gate.slots`, `gate.tier_parallel` and `gate.farm.listen` take a machine override,
+ // and every key stays closed to the local layer.
+-// `gate.farm.enabled` is a guard key, so only the hub file sets it.
++// `gate.farm.enabled` and `gate.farm.packages` are guard keys, so only the hub file sets them.
+ // `gate.fixer_timeout_min` and `gate.memory_quit_mb` are cross-pair like `gate.busy_quit_sec`;
+ // a gate key's `fixer` sits inside `gate.gates`, a guard key.
+ // `gate.tiers` and `gate.build` run any shell command in a task worktree, so they are executable.
+@@ -201,6 +203,7 @@ func ConfigSpec() configengine.Spec {
+ 			"inert_paths":           configengine.CategoryGuard,
+ 			FarmEnabledKey:          configengine.CategoryGuard,
+ 			FarmListenKey:           configengine.CategoryMachine,
++			FarmPackagesKey:         configengine.CategoryGuard,
+ 		},
+ 		RetiredKeys: map[string]configengine.Category{
+ 			"cli_wait_sec":          configengine.CategoryCrossPair,
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index ea71703ca..acb1ea3ea 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -86,6 +86,7 @@ var templateDefaults = Config{
+ 		"harden-burler-fix": {Tiers: []int{0}, Scope: "diff"},
+ 	},
+ 	Scoper: "none",
++	Farm:   FarmConfig{Packages: []string{"gcc", "git", "tmux", "jq"}},
+ }
+ 
+ // equateEmpty makes a nil and an empty map or slice equal:
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index f375b156b..f4e3d8148 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -107,6 +107,8 @@
+ // `gate.farm.listen` is this machine's farm listener address, empty in the template.
+ // LoadConfig refuses a non-empty one that is no host:port with a port from 1 to 65535,
+ // and its way forward unsets the key.
++// `gate.farm.packages` is a guard key naming the OS packages a tier run needs on the farm.
++// It is `[gcc, git, tmux, jq]` in the template, and the farm installs any it lacks before it grants a run.
+ // LoadConfig reads the file strictly and refuses a retired key naming it.
+ // It also refuses an invalid or inconsistent tier, build, gate key or bound naming the key and `lym config gate`.
+ // An absent hub file is ErrConfigAbsent with the way forward `lym fabric reconcile`.
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 6205787a4..642d986d2 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -19,6 +19,9 @@ const FarmEnabledKey = "farm.enabled"
+ // FarmListenKey is the gate.yaml key of this machine's farm listener address.
+ const FarmListenKey = "farm.listen"
+ 
++// FarmPackagesKey is the gate.yaml key of the OS packages a tier run of the hub needs on the farm.
++const FarmPackagesKey = "farm.packages"
++
+ // keyName returns the full name of the gate.yaml key at path.
+ func keyName(path string) string {
+ 	return configengine.KeyName(configModule, path)
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 69d7c76d7..1dbef3c21 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -63,3 +63,4 @@ tier_parallel: {}
+ farm:
+   enabled: false  # true lets the hub send tier runs to a farm
+   listen: ""  # this machine's farm listener address, host:port; lym gate farm pair writes it, and it takes a machine override
++  packages: [gcc, git, tmux, jq]  # the OS packages a tier run needs on the farm, which installs a missing one from its distribution
+diff --git a/internal/gitexec/gitexec.go b/internal/gitexec/gitexec.go
+index 61d30229b..4f59a5a80 100644
+--- a/internal/gitexec/gitexec.go
++++ b/internal/gitexec/gitexec.go
+@@ -214,6 +214,12 @@ func probeGitVersion() (string, error) {
+ 	return strings.TrimSpace(string(out)), nil
+ }
+ 
++// VersionLine returns the line `git --version` prints, trimmed, or the exec error when git could not run.
++// It probes anew on every call.
++func VersionLine() (string, error) {
++	return probeGitVersion()
++}
++
+ // CheckFloor checks the git on PATH against lym's floor, probing once per process.
+ // It returns a *toolfloor.FloorError for a git below the floor, and the exec error, uncached, when git could not be run.
+ // It is exported so a git spawn outside the exec core checks too.
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 4066f8f5f..58a3af36c 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -190,6 +190,10 @@ const FarmInstallDir = "/var/lib/lymfarm"
+ // Every user may read it, since a run's commands run as the farm's run user.
+ const FarmGoDir = "/var/lib/lymfarm-go"
+ 
++// FarmGoIncomingPattern is the os.MkdirTemp pattern of a staging directory under the farm's Go directory.
++// A Go distribution a caller sends is unpacked there before it takes its version's name.
++const FarmGoIncomingPattern = ".incoming-*"
++
+ // FarmServerLockName is the file under the farm's install directory that the running farm server holds locked.
+ // The lock keeps a second server from starting beside it.
+ const FarmServerLockName = "lymfarm.lock"
