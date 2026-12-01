@@ -937,7 +937,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `board-entry-claude-account`.\n\nTakes: account-rows-at-launch's SwitchAccount, which answers false for a fixed row; the run loop's injectable clock (run.clock, wait.go) and UsageLimit.ResetsAt from the engine's ActivityReader (internal/shuttleengine/activity.go); usageLimitFallback (claudeengine/accountswitch.go), which the wait may take through the engine seam or move into shuttleengine; the tackler's extendDeadlineByPausedTime and its PausedWithin wiring (loomcli/drivewiring.go, battencli/drive.go); dobby-tick-judges-all-runs' rework of the dobby tick that settles describe and tidy.\nDelivers: D9's run wait and its callers: at both sites that take a false switch, switchAccountAtLimit (which hands the limit to retryAPIError) and switchAtLoadLimit (which leaves it to the load hold), the turn end is held without counting or re-sending until the limit's stated reset or usageLimitFallback after it, never later than seven days after the limit was read, and then re-sent once; another limit starts another wait; the run's deadline does not end it, a stop or pause does; the run records each wait where its caller reads it, as the pause record does; sheddriver's tackler (beside extendDeadlineByPausedTime, the marker check on re-entry included), shedarbiter's call, dobbyengine's describe and tidy strands and gatefixer's await extend their own deadlines by the recorded wait before every deadline check; the orch watcher keeps its own wait.\nExports: The recorded usage-limit wait of a run, read as a duration within an interval beside the pause record's paused time.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 450 changed lines)\n- internal/shuttleengine/claudeengine (about 20 changed lines)\n- internal/sheddriver (about 150 changed lines)\n- internal/shedarbiter (about 150 changed lines)\n- internal/dobbyengine (about 220 changed lines)\n- internal/gatefixer (about 120 changed lines)\n- internal/loomcli (about 30 changed lines)\n- internal/battencli (about 30 changed lines)\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-01T08:29:06Z",
       "revised": "2026-12-01T08:29:06Z",
       "released": "2026-11-30T16:58:28Z",
@@ -1655,7 +1655,8 @@
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe Finalize time study (`docs/research/speed/finalize-time-2026-12-01/report.md`) could not split a landed run's batch wait from its landing queue wait and parent lock wait.\nOnly the run's own log holds the split, and the log goes when the worktree is removed.\nThose waits together were the largest part of Finalize, about 46 %.\n\n## Idea\n\nWrite the length of each wait, batch, queue and parent lock, to the run's record when it ends, so `lym report timing` and later studies can show them.\n",
       "created": "2026-12-01T16:17:49Z",
-      "revised": "2026-12-01T16:17:49Z"
+      "revised": "2026-12-01T16:22:14Z",
+      "project": "gate-time-down"
     },
     {
       "id": 2081,
@@ -1673,7 +1674,8 @@
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe Finalize time study (`docs/research/speed/finalize-time-2026-12-01/report.md`) counted 102 `memory guard killed` lines in the gate logs of 11-29 to 12-01.\nAll came from the memory guard's own tests, so a count of log lines does not tell whether a real gate run was killed.\nThe gate run record has no field for a kill.\n\n## Idea\n\nRecord in each gate run record whether the memory guard killed the run, and which process it killed, so a study or report reads real kills from the record.\n",
       "created": "2026-12-01T16:17:50Z",
-      "revised": "2026-12-01T16:17:50Z"
+      "revised": "2026-12-01T16:22:15Z",
+      "project": "gate-time-down"
     },
     {
       "id": 2082,

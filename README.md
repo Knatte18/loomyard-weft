@@ -16,7 +16,7 @@ Gate slots `2` · Default recipe `darn` · Default profiles: darn `light`, jacqu
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 Cut gate, test and verify time](project-gate-time-down.md) (3)
+## [P1 Cut gate, test and verify time](project-gate-time-down.md) (5)
 
 [`gate-time-down`](design-gate-time-down.md) · Age 23h · Owner `neve`
 
@@ -34,10 +34,12 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- |
 | B2 |  | **Timing report counts finished runs as in flight** | [`timing-done-runs-in-flight`](design-timing-done-runs-in-flight.md) | 4m<br>0m | report |
 
-### Enhancements (1)
+### Enhancements (3)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
+| E1 |  | **Record each landing wait in the run record** | [`landing-waits-recorded`](design-landing-waits-recorded.md) | 4m<br>0m | landing, report |
+| E5 |  | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | 4m<br>0m | gate |
 | E9 |  | **Batch wait only for runs past their last review row** | [`batch-wait-past-review`](design-batch-wait-past-review.md) | 0m<br>0m | landing |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
@@ -208,7 +210,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | Code-Burler-Fix | neve | 7h<br>7h | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
+| T11 | **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | Code-Bouncer | neve | 7h<br>7h | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
 
 ### Layer A (1)
 
@@ -216,7 +218,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T11 |  | 7h<br>7h | cwd, dobby, batten, board, pattern, landing, docs, heddle |
 
-## [P0 Root: entries under no project](project-root.md) (27)
+## [P0 Root: entries under no project](project-root.md) (25)
 
 Owner `neve`
 
@@ -252,15 +254,13 @@ Owner `neve`
 | B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 1h<br>1h | heddle, codex |
 | B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | T11 | 1h<br>1h | dobby |
 
-### Enhancements (11)
+### Enhancements (9)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Record each landing wait in the run record** | [`landing-waits-recorded`](design-landing-waits-recorded.md) |  | 4m<br>4m | landing, report |
 | E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 22h<br>20h | gate, landing |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 2d<br>1h | weaver |
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  | 23h<br>23h | config, loom, weaver, webster |
-| E5 |  | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) |  | 4m<br>4m | gate |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  | 7h<br>7h | reed, testkit |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 1d<br>23h | webster |
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  | 7h<br>7h | stencil, loom |

@@ -33,8 +33,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- |
 | B2 |  | **Timing report counts finished runs as in flight** | [`timing-done-runs-in-flight`](design-timing-done-runs-in-flight.md) | 4m<br>0m | report |
 
-## Enhancements (1)
+## Enhancements (3)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
+| E1 |  | **Record each landing wait in the run record** | [`landing-waits-recorded`](design-landing-waits-recorded.md) | 4m<br>0m | landing, report |
+| E5 |  | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | 4m<br>0m | gate |
 | E9 |  | **Batch wait only for runs past their last review row** | [`batch-wait-past-review`](design-batch-wait-past-review.md) | 0m<br>0m | landing |
