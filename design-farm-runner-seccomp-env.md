@@ -1,6 +1,6 @@
 # The farm runner's seccomp filter, core-dump limit and redirected environment
 
-`farm-runner-seccomp-env` · Task · feature, gate, pattern · running · Code-Bouncer
+`farm-runner-seccomp-env` · Task · feature, gate, pattern · running · Describe
 
 Decision record: [Sketch](decision-farm-runner-seccomp-env.md)
 
