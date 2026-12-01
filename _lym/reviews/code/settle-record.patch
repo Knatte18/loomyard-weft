@@ -1,0 +1,563 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index c6c2109a1..f45dc1327 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -192,9 +192,15 @@ is a board note for a new task like any other late call.
+   with `lym loom circling continue <slug> --in-scope <finding-id>`, so the next round's fixer takes it,
+   and file every other call as a board note before you accept.
+   Then resume.
+-- **Cause `stalemate`:** the review target stayed unchanged for the configured rounds in a row.
++- **Cause `stalemate`:** the review target stayed unchanged for the configured rounds in a row,
++  or the fixer deferred a carried finding in two rounds in a row, which the brief's detail names with the fixer's reason.
+   The arbiter settles it as it settles `circling`, so it reaches you only as a hand-on.
+   Accept when the open findings are judged settled or not worth another round, and continue otherwise.
++  Before you continue over a finding deferred again, record the decision its reason asks for with `lym loom decision add <slug> --by parent`,
++  or the next round's fixer defers it once more.
++  At Code-Review, where the scope is closed, rule each re-deferred finding the board entry and the record already ask for in scope
++  with `lym loom circling continue <slug> --in-scope <finding-id>`,
++  and file every other call as a board note before you accept.
+   After a `continue` the Bouncer's count restarts.
+ - **A review loop out of rounds:**
+   `lym loom circling continue <slug>` grants one more round only below the perch's hard cap.
+@@ -362,6 +368,10 @@ Once the task's scope is closed, no call amends the plan: file it as a board not
+ The settled plan then takes no goto onto its review, so when the plan itself needs the fix,
+ run `lym loom goto --to Plan-Write` (`--to Parts-Plan-Write` for a split plan) and `lym loom resume`,
+ which writes the plan again from the record as it stands.
++Creel mail from a run's fixer can hand back a ruling that recasts a plan still under review.
++Record the ruling as an `--amends-plan` decision naming the cards it recasts, each by slug as well as number.
++Then take the same Plan-Write goto and `lym loom resume`, never `--to Plan-Burler-Review`,
++so the plan is written again from the record instead of going back into a fix round.
+ Never edit a card yourself.
+ A spent Plan-Review bounce budget pauses the judge for `lym loom resume`.
+ That bounds your repeats by your own judgment.
+diff --git a/contracts/stencils/bouncer/bouncer-template-escalation.md b/contracts/stencils/bouncer/bouncer-template-escalation.md
+index e9b086a74..8e261ba00 100644
+--- a/contracts/stencils/bouncer/bouncer-template-escalation.md
++++ b/contracts/stencils/bouncer/bouncer-template-escalation.md
+@@ -18,7 +18,9 @@ The cause is `{{.cause}}`:
+   and its detail names those findings.
+ - `hard-cap`: the round is at or past the perch's hard cap with a design-wrong finding still open, or a continue was recorded there.
+ - `decision`: the round's review holds a finding the review cannot settle itself.
+-- `stalemate`: the review target stayed unchanged for the configured number of rounds in a row.
++- `stalemate`: the review target stayed unchanged for the configured number of rounds in a row,
++  or the fixer deferred a carried finding in this round and the round before, so another round would defer it again.
++  The detail below, when present, names each such finding and the fixer's reason.
+ 
+ {{.cause_detail}}
+ 
+diff --git a/contracts/stencils/burler/burler-review-format.md b/contracts/stencils/burler/burler-review-format.md
+index f13eaacd5..ec1efa2ea 100644
+--- a/contracts/stencils/burler/burler-review-format.md
++++ b/contracts/stencils/burler/burler-review-format.md
+@@ -55,6 +55,13 @@ Frontmatter rules, all strict:
+   the fixer makes no second checkout, and an installed binary is no build of a known commit.
+   A finding that needs such a figure is raised as class `decision`,
+   with a `fix` that names the figure, the commit it is taken at and why the target needs it, so the finding reaches the run's parent.
++- A `fix` never asks for a write to a hub-wide config module, one `lym config --help` lists as hub-wide: a task session's write there is refused.
++  A finding that needs one is raised as class `decision`,
++  with a `fix` that names the setting and its value for the hub orch or the operator to apply from the prime worktree.
++- A finding on an aggregate, such as a net count of lines, names in its `fix` the measurable bar that closes it, the count it starts from and the target,
++  and the candidates you read and verified to reach it, each by location.
++  When the candidates you verified do not reach the bar, the finding is class `decision`,
++  with a `fix` that names the reachable figure and offers the two choices: accept it, or keep the bar with what the target must give up to reach it.
+ - `severity` is exactly one of `BLOCKING`, `MEDIUM`, `LOW`, `NIT`.
+ - `class` is exactly one of `design`, `scope`, `decision`, `consistency`, lowercase.
+   - `design`: the design itself is wrong, or a decision is missing or rests on a false premise.
+diff --git a/contracts/stencils/burler/burler-step-fix.md b/contracts/stencils/burler/burler-step-fix.md
+index b24905e46..675027686 100644
+--- a/contracts/stencils/burler/burler-step-fix.md
++++ b/contracts/stencils/burler/burler-step-fix.md
+@@ -49,6 +49,8 @@ Give it exactly one of three dispositions, decided in this order.
+ The other legitimate reason to leave a finding unfixed is something you genuinely cannot do alone this round (a decision on a real tradeoff that belongs to the run's parent,
+ or a capability you do not have);
+ even then you must say so explicitly, with the specific reason, in the fixer-report's deferred section.
++A deferred entry's `reason` names what would close the finding: the decision the parent must record, or the work outside your write surface and who can do it.
++A carried finding deferred in two rounds in a row goes to your parent with that reason, so write it for a reader who sees nothing else.
+ A finding whose change needs a figure that only a build of another commit gives, such as a measurement at the merge base, is deferred with that reason:
+ you make no second checkout, and a figure from an installed binary measures whatever build it happens to be.
+ The deferred entry names the figure and the commit it is taken at.
+@@ -107,9 +109,16 @@ A ruling that reaches you after you wrote the fixer-report adds its entry to the
+    name the finding id, what the ruling asks, and the cited evidence.
+    With no parent recorded, the fixer-report's entry is the only flag.
+    A ruling you merely disagree with is carried out.
++3. **Hand back a ruling that recasts the artifact** instead of carrying it out.
++   A ruling recasts the artifact when carrying it out redesigns parts beyond the ruled finding's own site, such as the design of several plan cards.
++   A fix round is sized for findings, and such a redesign needs the step that writes the artifact, and the review after it.
++   Leave the ruling undone and tell your parent once, with `lym creel post --parent "<text>"` and no `--expect-reply`:
++   name the finding id, the parts the ruling recasts, and ask for the run to go back to the step that writes the artifact, Plan-Write for a plan.
++   Fix the other findings as usual.
+ 
+ Record every ruling in the fixer-report's `Rulings` section, never under `Disputed` or deferred:
+ one entry per ruling, naming the finding id, what the ruling asks, and either the changes you made or the part left undone with its reason and evidence, and whether you told your parent.
++A ruling handed back is recorded the same way, its reason naming the parts it recasts.
+ 
+ ## Fix-scope rules — your write surface and git discipline
+ 
+diff --git a/contracts/stencils/burler/burler-template-fixer.md b/contracts/stencils/burler/burler-template-fixer.md
+index 4f9340418..aaaf22c2d 100644
+--- a/contracts/stencils/burler/burler-template-fixer.md
++++ b/contracts/stencils/burler/burler-template-fixer.md
+@@ -55,4 +55,4 @@ change the call and run the gate again.
+ 
+ You never write the review file `{{.review_path}}`.
+ The only round file you ever write is your fixer-report; the fix step names the rest of your write surface.
+-You send no message to any other session about the review, but the one flag to your parent the fix step's parent ruling rule names.
++You send no message to any other session about the review, but the flags to your parent the fix step's parent ruling rule names.
+diff --git a/contracts/stencils/loom/loom-block-plan-cards.md b/contracts/stencils/loom/loom-block-plan-cards.md
+index b2e1d9cec..e24bb0ff0 100644
+--- a/contracts/stencils/loom/loom-block-plan-cards.md
++++ b/contracts/stencils/loom/loom-block-plan-cards.md
+@@ -58,6 +58,16 @@ who reads or writes a field or value, through every function on the call chain;
+ whether a member is exported or otherwise visible from the package that uses it, and whether a test or seam can reach it from there;
+ and which input reaches a branch once every check before it passes.
+ No card's rule or claim contradicts another card's, or is made false by another card's change.
++No card breaks a decision of `00-overview.md`, or a rule of the PATTERN entries that govern the paths it touches.
++
++A card that deletes or empties a test file lists in its `**Intent:**` every test the file holds and where each one goes:
++a card that moves it, an existing test that already covers it, or dropped, with the reason.
++Read the file whole for that list, never only the rows the card moves.
++A card that narrows a test's setup states in its `**Intent:**` that every check of the test still holds with the narrower setup,
++having read each check, not only the one the card changes.
++
++When the decision record sets an aggregate goal, such as a net cut of test lines,
++the overview's `## Shared Decisions` states how the cards reach it: the cards that cut, each one's line budget, and the tests the cards keep.
+ 
+ A field with no content is omitted entirely — never write a `none` sentinel on any field.
+ 
+diff --git a/contracts/stencils/loom/loom-rubric-discussion-review.md b/contracts/stencils/loom/loom-rubric-discussion-review.md
+index f0880b208..9987f55eb 100644
+--- a/contracts/stencils/loom/loom-rubric-discussion-review.md
++++ b/contracts/stencils/loom/loom-rubric-discussion-review.md
+@@ -58,6 +58,9 @@ Do not flag any of the following as a finding:
+ - **A Decision that files or promotes a task.**
+   A Decision that files a follow-up as a task, or promotes a note, is a finding, because only the operator decides what becomes a task and the board refuses a run's agent that creates or promotes one.
+   Its fix files the follow-up as a note.
++- **A Decision that hands the run a hub-wide config write.**
++  A Decision that has the run write a hub-wide config module, one `lym config --help` lists as hub-wide, is a finding, because a task session's write there is refused.
++  Its fix names the hub orch or the operator, working from the prime worktree, as the one who applies it.
+ - **The writer/reviewer symmetry note.**
+   The discussion writer's own stencil is `{{.stencils_dir}}/loom/loom-template-discussion.md`, and the record rules it follows are in `{{.specs_dir}}/loom/loom-discussion-spec.md`: read them to learn what the writer was told not to gather.
+   Whatever it says not to gather, this rubric must not flag as missing, or the additive bias reappears even with the writer-side fix in place.
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index 42ff77df5..7210c07b0 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -61,9 +61,27 @@ Do not flag any of the following as a finding:
+   whether a member is exported or otherwise visible from the package that uses it, and whether a test or seam can reach it from there;
+   and which input reaches a branch once every check before it passes.
+   A claim the code disproves is a finding that names the code disproving it.
++- **What a card deletes, empties or narrows.**
++  A file or test a card deletes, empties or narrows is read whole, never judged from the card's account of it.
++  A card that deletes or empties a test file lists every test in it and where each one goes;
++  the reviewer compares that list with the file, and a test the list leaves out or drops with no reason is a finding naming the test.
++  A test of an unexported member is such a test when its new location cannot reach the member.
++  A card that narrows a test's setup is read against every check of that test, not only the check the card names;
++  a check that the narrower setup changes is a finding naming the check.
+ - **Cards against each other.**
+   Each card is read against every other card.
+   A card whose rule contradicts another card's, or whose claim another card's change makes false, is a finding that names both cards.
++- **Cards against the overview.**
++  Each card is read against the decisions in `00-overview.md`, its `## Shared Decisions` included.
++  A card whose change breaks one, such as a test removal that leaves a branch the overview keeps tested with no test, is a finding naming the decision.
++- **A size goal the cards cannot reach.**
++  When the decision record sets an aggregate goal, such as a net cut of test lines, the plan states how its cards reach it:
++  the cards that cut, each one's line budget, and the tests the cards name as staying.
++  A goal that no card's budget carries is a finding.
++  So is a goal the staying tests make unreachable, raised as class `decision` with the goal, the staying tests and the reachable figure named, so the parent rules on the goal.
++- **A step a task session is refused.**
++  A card whose change writes a hub-wide config module, one `lym config --help` lists as hub-wide, is a finding of class `decision`:
++  a task session's write there is refused, so the fix names the setting and its value for the hub orch or the operator to apply from the prime worktree.
+ - **A repository-wide intent.**
+   A card whose `**Intent:**` covers every instance of one kind across the repository needs a search that proves its targets complete.
+   It is a finding when its Intent names no repository search that found its targets.
+@@ -93,8 +111,9 @@ Do not flag any of the following as a finding:
+   It escapes only those two: `bare-symbol-target` and `directory-target` bind a card's flat `Targets`/`Uses` with no group scoping at all, so this round's own gate already blocks a `Custom` card carrying either — do not hunt for one here.
+   A `Custom` card whose targets could instead be expressed as a multi-label combination of the other seven is a finding — the format's one-or-more-labels grammar means `Custom` is never the only way to name a mixed target list.
+ - **PATTERN fit.**
+-  When the repository has a `PATTERN.md`, each card is checked against its entries and against the `pattern/` background files the plan names as relevant to the change;
+-  a card that breaks one of their rules is a finding, and the finding names the entry.
++  When the repository has a `PATTERN.md`, each card is checked against its entries and against the `pattern/` background files of the entries that govern the paths the card touches,
++  whether or not the plan names them;
++  a card that breaks one of their rules, or one of the named exceptions they allow, is a finding, and the finding names the entry.
+   In a repository without a `PATTERN.md` this check does not apply.
+ - **Fidelity to the answer key.**
+   Every Decision and every Constraint in `_lym/discussion/decision-record.md` is carried by some card, and no card introduces scope the answer key does not license.
+diff --git a/contracts/stencils/loom/loom-template-arbiter.md b/contracts/stencils/loom/loom-template-arbiter.md
+index 6ac6b9b28..3f77ea025 100644
+--- a/contracts/stencils/loom/loom-template-arbiter.md
++++ b/contracts/stencils/loom/loom-template-arbiter.md
+@@ -117,6 +117,9 @@ Before you hand on, record every call of the stop you could settle, so the paren
+     In every other case hand on.
+   - `stalemate`: the review target stayed unchanged for the configured rounds in a row, so the open findings are circling.
+     Rule it as `circling`: accept when the open findings are judged settled or not worth another round, continue otherwise.
++    When the brief's detail names carried findings the fixer deferred again, a bare continue defers them once more:
++    record the decision each deferral reason asks for when the board entry and the record settle it, then continue;
++    otherwise hand on, naming each finding and what its deferral reason asks for.
+   - `decision`: each decision finding the brief lists is a question the review could not settle.
+     Before choosing accept, read the brief's Refusal section;
+     when a refusal is named, a held accept meets the same refusal again, so record the answers and continue below the hard cap, and hand on at or past it.
+diff --git a/contracts/stencils/loom/loom-template-discussion.md b/contracts/stencils/loom/loom-template-discussion.md
+index 95e16db07..ef3fe4bef 100644
+--- a/contracts/stencils/loom/loom-template-discussion.md
++++ b/contracts/stencils/loom/loom-template-discussion.md
+@@ -118,6 +118,9 @@ Apply YAGNI: do not design for a hypothetical requirement nobody asked for.
+ No decision asks the run to change this task's own board entry's body or scope, through `lym board` or otherwise, because the run's board lock refuses such a change.
+ The landing's status write, a `run_settings` write, a decision to file or change another board entry and a change to the board module's code are outside this rule.
+ A follow-up a decision files goes on the board as a note, never as a task, and no decision promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one.
++**Leave hub-wide config to the hub.**
++A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused.
++A decision that changes such a setting names the hub orch or the operator, working from the prime worktree, as the one who applies it, never the run.
+ 
+ ## Step 4 — How to get answers
+ 
+diff --git a/contracts/stencils/loom/loom-template-plan.md b/contracts/stencils/loom/loom-template-plan.md
+index cd9405b1e..7aebfd5d4 100644
+--- a/contracts/stencils/loom/loom-template-plan.md
++++ b/contracts/stencils/loom/loom-template-plan.md
+@@ -54,6 +54,14 @@ Ask your parent to record the drop with `lym loom decision add` as an `Added aft
+ With no parent recorded, stop and report the step instead of planning on or without it.
+ The route admits a drop of an own-entry step only: no other decided step is dropped through it.
+ 
++A task session's write to a hub-wide config module, one `lym config --help` lists as hub-wide, is refused.
++No card makes such a write: a decision that asks the run for one goes to your parent,
++to record that the hub orch or the operator applies it from the prime worktree.
++
++When the record sets an aggregate goal, such as a net cut of test lines, check it against the tests the record and your cards keep before you write the cards.
++A goal those tests make unreachable goes to your parent, naming the reachable figure, to record a changed goal;
++plan on the changed goal once the record carries it.
++
+ No card changes this task's own board entry's body or scope, because the run's board lock refuses such a change.
+ The landing's status write, a `run_settings` write, a card that writes another board entry and a card that changes the board module's code stay allowed.
+ A follow-up a card files goes on the board as a note, never as a task, and no card promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one.
+diff --git a/docs/overview.md b/docs/overview.md
+index ccbda7ac1..31701fc60 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1369,6 +1369,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The rule reads the judge's per-finding `mechanical` or `design-wrong` fix tags.
+   It escalates to the run's parent, also `awaiting`, for a circling design-wrong finding, a stalemate or at the hard cap.
+   A stalemate is a review target that the configured number of judged rounds in a row left unchanged.
++  A round whose fixer defers a carried MEDIUM or BLOCKING finding it deferred in the round before is a stalemate too,
++  escalated below the soft cap with a detail naming each such finding and the fixer's reason.
+   It escalates likewise when the rule cannot read its inputs.
+   The Bouncer writes a brief and a one-line parent notice into its run directory.
+   It returns the notice as `parent_notice`;
+@@ -1576,7 +1578,8 @@ User-facing modules each get one `lym <module>` namespace:
+   that Plan, Discussion-Write and darn writers hand lookups to.
+   `loom.review.circling_checkpoint` and `loom.review.max_bounces` are review budget keys too.
+   `loom.review.stalemate_rounds` is the number of unchanged review rounds in a row that escalate a stalemate;
+-  0 turns the check off.
++  0 turns off that unchanged-rounds check only:
++  a carried finding the fixer defers again still escalates as a stalemate.
+   `loom.review.amend_max_bounces` is the amendment allowance
+   a review segment re-entered over a changed subject runs under.
+   The per-perch `loom.discussion.max_bounces`/`loom.code.max_bounces` take `loom.review.max_bounces` when null.
+diff --git a/internal/loomengine/config.go b/internal/loomengine/config.go
+index 5a81637a4..8df050ddf 100644
+--- a/internal/loomengine/config.go
++++ b/internal/loomengine/config.go
+@@ -550,7 +550,8 @@ type ReviewConfig struct {
+ 	AssistReviewerTimeoutMin int `yaml:"assist_reviewer_timeout_min"`
+ 	TimeoutMin               int `yaml:"timeout_min"`
+ 	CirclingCheckpoint       int `yaml:"circling_checkpoint"`
+-	// StalemateRounds is how many unchanged review rounds in a row escalate a stalemate; 0 turns the check off.
++	// StalemateRounds is how many unchanged review rounds in a row escalate a stalemate.
++	// 0 turns off that check only: a carried finding the fixer defers again still escalates a stalemate.
+ 	StalemateRounds int `yaml:"stalemate_rounds"`
+ 
+ 	// MaxBounces is the budget of every perch with none of its own.
+diff --git a/internal/loomengine/template.yaml b/internal/loomengine/template.yaml
+index b7cfce0c1..e742a639f 100644
+--- a/internal/loomengine/template.yaml
++++ b/internal/loomengine/template.yaml
+@@ -30,7 +30,7 @@ review:
+   timeout_min: 240  # minutes one review round's shuttle run is allowed to run
+   assist_reviewer_timeout_min: 60  # minutes the assistant reviewer's run is allowed to take; capped so the assistant ends before the reviewer's own timeout, loom.review.timeout_min; 0 takes that whole capped room
+   circling_checkpoint: 3  # first judged round from which a review segment's judge may rule CIRCLING; with loom.review.max_bounces also 3 a run reaches the soft-cap rule at round 3 before a CIRCLING verdict could change the outcome, so lower this for an earlier circling escalation; a value above loom.review.max_bounces means a run never rules CIRCLING and reaches the soft-cap rule instead
+-  stalemate_rounds: 2  # unchanged review rounds in a row that escalate a stalemate: a round whose fixer answered every finding and left the review target as the round found it counts as unchanged; 0 turns the check off
++  stalemate_rounds: 2  # unchanged review rounds in a row that escalate a stalemate: a round whose fixer answered every finding and left the review target as the round found it counts as unchanged; 0 turns off that check only, and a carried finding the fixer defers again still escalates a stalemate
+   max_bounces: 3  # bounce budget of every Bouncer review segment's rows (Discussion-Review, Plan-Review, Code-Review, Raddle-Review); 0 gives every perch without its own budget zero rounds; a spent budget runs the soft-cap rule (the judge's fix tags settle the round, escalating only a stuck run); with loom.review.circling_checkpoint also 3 the soft-cap rule at round 3 comes before a CIRCLING verdict could change the outcome, and lowering the checkpoint gives an earlier circling escalation
+   hard_max_bounces: 4  # hard cap of every Bouncer review segment's rows: a round numbered at or past it is never continued, it is accepted or escalated hard-cap; at least 1 and not below the perch's budget
+   amend_max_bounces: 1  # review rounds an amendment generation gets after a settled review segment's subject changed, clamped to the perch's own budget; 0 settles every amendment approved with no review round; settable per run through run_settings
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index 0f18c0e9f..c9132309c 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -1459,6 +1459,9 @@ func (b *Bouncer) acceptRound(round int, ptr shedengine.OutputPointer) (shedengi
+ // The round then records an automatic accept and passes through acceptRound.
+ // Third, a stalemate escalates with cause stalemate, which the round's own stalemate record always answers again.
+ // In an open window a stalemate yields to softCapRule when its ledger holds no design-wrong entry.
++// Outside the window, a fixer may defer a carried finding again in a round with no escalation record.
++// Such a round escalates with cause stalemate too.
++// The detail names each such finding and the fixer's reason.
+ // Fourth, an open window or a CIRCLING verdict over a round whose escalation record exists or cannot be read escalates:
+ // the escalation returns the recorded Awaiting, or the unreadable-record Stuck.
+ // Fifth, an open window runs softCapRule.
+@@ -1491,6 +1494,11 @@ func (b *Bouncer) settleUndecided(round int, verdict bouncerVerdict, spawned boo
+ 	if b.stalemated(round, windowOpen) {
+ 		return b.escalate(round, EscalationStalemate, ptr)
+ 	}
++	if !windowOpen && !escalated && readErr == nil {
++		if detail := redeferredCarriedDetail(b.cfg.RunDir, round); detail != "" {
++			return b.escalateWith(round, EscalationStalemate, detail, false, ptr)
++		}
++	}
+ 	if (windowOpen || verdict == verdictCircling) && (escalated || readErr != nil) {
+ 		return b.escalate(round, EscalationBudget, ptr)
+ 	}
+diff --git a/internal/shedadapters/bouncer_stalemate_test.go b/internal/shedadapters/bouncer_stalemate_test.go
+index cbb847bfe..dc1bdb395 100644
+--- a/internal/shedadapters/bouncer_stalemate_test.go
++++ b/internal/shedadapters/bouncer_stalemate_test.go
+@@ -2,6 +2,7 @@
+ // It covers the post-fix target id a judged round records.
+ // It covers the count of unchanged rounds in a row and the escalation itself.
+ // It also covers how the escalation yields to the soft-cap rule and how its decisions are settled.
++// It covers the stalemate a carried finding raises when the fixer defers it again.
+ 
+ package shedadapters
+ 
+@@ -299,3 +300,79 @@ func TestBouncer_Stalemate(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// carriedReviewContent renders a review holding one finding F1 at severity.
++// The review's verdict is BLOCKING when that severity is BLOCKING and APPROVED otherwise.
++// The finding carries carries when it is not empty.
++func carriedReviewContent(severity, carries string) string {
++	verdict := "APPROVED"
++	if severity == "BLOCKING" {
++		verdict = "BLOCKING"
++	}
++	carriesLine := ""
++	if carries != "" {
++		carriesLine = "    carries: " + carries + "\n"
++	}
++	return fmt.Sprintf("---\nverdict: %s\nfindings:\n  - id: F1\n    severity: %s\n    class: design\n    location: plan.md:4\n    summary: question F1 is open\n    fix: settle F1\n%s---\nreview prose\n", verdict, severity, carriesLine)
++}
++
++// deferringFixerReport is a fixer-written report that defers the one finding F1 with a reason naming the parent.
++const deferringFixerReport = "---\ndispositions:\n  - id: F1\n    disposition: deferred\n    reason: the change needs a parent decision\n---\n"
++
++func TestBouncer_CarriedFindingDeferredAgain(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// firstReport is round 1's fixer report; secondSeverity and carries shape round 2's one finding.
++		firstReport    string
++		secondSeverity string
++		carries        string
++		tweak          func(*BouncerConfig)
++		want           shedengine.Outcome
++	}{
++		{name: "MediumCarriedFindingDeferredInBothRoundsEscalates", firstReport: deferringFixerReport, secondSeverity: "MEDIUM", carries: "F1", want: shedengine.Awaiting},
++		{name: "BlockingCarriedFindingDeferredInBothRoundsEscalates", firstReport: deferringFixerReport, secondSeverity: "BLOCKING", carries: "F1", want: shedengine.Awaiting},
++		{name: "FindingFixedInTheRoundBeforeDoesNotEscalate", firstReport: stalemateFixerReport, secondSeverity: "MEDIUM", carries: "F1", want: shedengine.Stuck},
++		{name: "NewFindingDeferredBesideAnEarlierDeferralDoesNotEscalate", firstReport: deferringFixerReport, secondSeverity: "MEDIUM", want: shedengine.Stuck},
++		{name: "LowCarriedFindingDeferredInBothRoundsDoesNotEscalate", firstReport: deferringFixerReport, secondSeverity: "LOW", carries: "F1", want: shedengine.Stuck},
++		{
++			name: "InTheSoftCapWindowTheSoftCapRuleSettlesTheRound", firstReport: deferringFixerReport, secondSeverity: "MEDIUM", carries: "F1", want: shedengine.Done,
++			tweak: func(c *BouncerConfig) { c.Bounces = spentBounces },
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			earlier := []stalemateRound{{target: "T0", post: "T1", report: tt.firstReport}}
++			h := newStalemateHarness(t, 0, earlier, "T1", "T1", "CONTINUE", bouncerLedgerContent, tt.tweak)
++			review := carriedReviewContent(tt.secondSeverity, tt.carries)
++			for _, path := range []string{filepath.Join(h.cfg.RunDir, h.cfg.ReportName(2)), roundReviewPath(h.cfg.RunDir, 2)} {
++				if err := os.WriteFile(path, []byte(review), 0o644); err != nil {
++					t.Fatalf("WriteFile(%s) = %v; want nil", path, err)
++				}
++			}
++			if err := os.WriteFile(roundFixerReportPath(h.cfg.RunDir, 2), []byte(deferringFixerReport), 0o644); err != nil {
++				t.Fatalf("WriteFile(fixer-report round 2) = %v; want nil", err)
++			}
++
++			shedfake.RequireOutcome(t, h.b, tt.want)
++
++			cause, _, exists := h.escalationOf(t, 2)
++			if wantEscalated := tt.want == shedengine.Awaiting; exists != wantEscalated || (exists && cause != EscalationStalemate) {
++				t.Fatalf("round 2's escalation = %q, %v; want stalemate: %v", cause, exists, wantEscalated)
++			}
++			if !exists {
++				return
++			}
++			brief, err := os.ReadFile(escalationPath(h.cfg.RunDir, 2))
++			if err != nil {
++				t.Fatalf("ReadFile(escalation brief) = %v; want nil", err)
++			}
++			if want := "F1 (question F1 is open), deferred because: the change needs a parent decision"; !strings.Contains(string(brief), want) {
++				t.Errorf("escalation brief = %q; want it to name %q", brief, want)
++			}
++		})
++	}
++}
+diff --git a/internal/shedadapters/bouncerstalemate.go b/internal/shedadapters/bouncerstalemate.go
+index e25a2c697..f40acaeeb 100644
+--- a/internal/shedadapters/bouncerstalemate.go
++++ b/internal/shedadapters/bouncerstalemate.go
+@@ -1,16 +1,57 @@
+-// bouncerstalemate.go holds the Bouncer's stalemate check.
++// bouncerstalemate.go holds the Bouncer's stalemate checks.
+ // It records the review target's id as a round's fix left it, and judges whether a round left the target unchanged.
+ // It counts the unchanged rounds in a row against BouncerConfig.StalemateRounds.
++// It also finds a carried finding that the fixer deferred in two rounds in a row.
+ 
+ package shedadapters
+ 
+ import (
++	"fmt"
+ 	"os"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/burlerengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
++// redeferredCarriedDetail returns the stalemate escalation detail of a round whose fixer deferred a carried finding.
++// Such a finding is MEDIUM or BLOCKING in round's review and carries a finding of the round before.
++// The fixer reports of both rounds defer it.
++// A fixer defers what lies outside its write surface, such as a parent's decision, so another round defers it once more.
++// It returns "" when round holds no such finding, or when a review of either round does not read,
++// so the round settles as it would without this check.
++func redeferredCarriedDetail(runDir string, round int) string {
++	if round < 2 {
++		return ""
++	}
++	current, err := deferredReviewFindings(runDir, round)
++	if err != nil || len(current) == 0 {
++		return ""
++	}
++	previous, err := deferredReviewFindings(runDir, round-1)
++	if err != nil {
++		return ""
++	}
++	deferredBefore := make(map[string]bool, len(previous))
++	for _, entry := range previous {
++		deferredBefore[entry.finding.ID] = true
++	}
++	var again []string
++	for _, entry := range current {
++		gating := entry.finding.Severity == burlerengine.SeverityBlocking || entry.finding.Severity == burlerengine.SeverityMedium
++		if gating && entry.finding.Carries != "" && deferredBefore[entry.finding.Carries] {
++			again = append(again, fmt.Sprintf("%s (%s), deferred because: %s", entry.finding.ID, entry.finding.Summary, entry.reason))
++		}
++	}
++	if len(again) == 0 {
++		return ""
++	}
++	return fmt.Sprintf("The fixer deferred these findings carried from round %d in both rounds, so another round would defer them again: %s. "+
++		"Record the decision each deferral reason asks for, or take the out-of-surface work it names, before a continue; "+
++		"where the task's scope is closed, rule in scope a finding the record already asks for.",
++		round-1, strings.Join(again, "; "))
++}
++
+ // recordPostFixTargetID records the target's id as round's fix left it, when the round's record holds none.
+ // The id comes from a copy of the configured Snapshot whose scope and paths are the round record's.
+ // A later settle of the round, a replay included, reads the recorded id, so a target edited since changes no verdict.
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index 56e6c945b..a0ae9242d 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -168,6 +168,10 @@
+ //
+ // A CONTINUE or CIRCLING round escalates to the run's parent instead of halting for a human.
+ // The causes are budget, circling, hard-cap, decision and stalemate; BouncerConfig names the seams that enable each.
++// A stalemate is also a round below the soft-cap window whose fixer deferred a carried finding.
++// The finding is MEDIUM or BLOCKING, and the round before had deferred it too.
++// Another fix round would only defer it again, so the round escalates.
++// That check needs no seam.
+ // An escalation writes round-<N>-escalation.md and round-<N>-parent-notice.md and returns Awaiting with the ledger path.
+ // A re-call over an existing record rewrites nothing and returns the same Awaiting.
+ // A recorded decision is acted on first, whatever the budget.
+diff --git a/internal/shedadapters/escalation.go b/internal/shedadapters/escalation.go
+index 327034f8f..3e1d86188 100644
+--- a/internal/shedadapters/escalation.go
++++ b/internal/shedadapters/escalation.go
+@@ -17,7 +17,8 @@ import (
+ // `hard-cap` is a round at or past its perch's hard cap with a design-wrong finding open, or a recorded continue there.
+ // `decision` is a round whose accepted review holds a finding the review cannot settle itself.
+ // It needs a call from the arbiter and, when the arbiter hands it on, from the run's parent.
+-// `stalemate` is a round whose review target stayed unchanged for the configured number of rounds in a row.
++// `stalemate` is a round whose review target stayed unchanged for the configured number of rounds in a row,
++// or a round whose fixer deferred a carried finding it also deferred in the round before.
+ type EscalationCause string
+ 
+ // The five legal EscalationCause spellings.
+diff --git a/internal/shedadapters/escalationfacts.go b/internal/shedadapters/escalationfacts.go
+index c39d12811..a5c51666c 100644
+--- a/internal/shedadapters/escalationfacts.go
++++ b/internal/shedadapters/escalationfacts.go
+@@ -110,12 +110,37 @@ func ReadEscalationFacts(runDir string) (facts EscalationFacts, found bool, err
+ 
+ // deferredBlockingFindings returns the BLOCKING findings of round's review that round's fixer report marks deferred.
+ // A review that does not read or parse is an error.
++// A report that deferredReviewFindings reads as deferring nothing defers nothing.
++func deferredBlockingFindings(runDir string, round int) ([]DeferredFinding, error) {
++	deferred, err := deferredReviewFindings(runDir, round)
++	if err != nil {
++		return nil, err
++	}
++	var blocking []DeferredFinding
++	for _, entry := range deferred {
++		if entry.finding.Severity == burlerengine.SeverityBlocking {
++			blocking = append(blocking, DeferredFinding{ID: entry.finding.ID, Summary: entry.finding.Summary, Reason: entry.reason})
++		}
++	}
++	return blocking, nil
++}
++
++// deferredReviewFinding is one finding of a round's review that the round's fixer report marks deferred.
++// It holds the fixer's reason too.
++type deferredReviewFinding struct {
++	finding burlerengine.Finding
++	reason  string
++}
++
++// deferredReviewFindings returns the findings of round's review that round's fixer report marks deferred.
++// They come in review order.
++// A review that does not read or parse is an error.
+ // A missing or unparseable report defers nothing.
+ // The same holds for a report last written before the review.
+ // It also holds for a report the engine wrote for a fixer it never spawned.
+ // The age is the files' modification times, since a report records nothing of the review it answers.
+ // A checkout or restore that rewrites both files can therefore make a stale report read as current.
+-func deferredBlockingFindings(runDir string, round int) ([]DeferredFinding, error) {
++func deferredReviewFindings(runDir string, round int) ([]deferredReviewFinding, error) {
+ 	reviewPath := roundReviewPath(runDir, round)
+ 	raw, err := os.ReadFile(reviewPath)
+ 	if err != nil {
+@@ -151,11 +176,10 @@ func deferredBlockingFindings(runDir string, round int) ([]DeferredFinding, erro
+ 			reasons[entry.ID] = entry.Reason
+ 		}
+ 	}
+-	var deferred []DeferredFinding
++	var deferred []deferredReviewFinding
+ 	for _, finding := range findings {
+-		reason, isDeferred := reasons[finding.ID]
+-		if isDeferred && finding.Severity == burlerengine.SeverityBlocking {
+-			deferred = append(deferred, DeferredFinding{ID: finding.ID, Summary: finding.Summary, Reason: reason})
++		if reason, isDeferred := reasons[finding.ID]; isDeferred {
++			deferred = append(deferred, deferredReviewFinding{finding: finding, reason: reason})
+ 		}
+ 	}
+ 	return deferred, nil
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index d256ad45e..22b95f8ca 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -205,7 +205,8 @@ type Env struct {
+ 	// The Bouncer entry requires it positive and passes it to shedadapters.BouncerConfig.CirclingCheckpoint.
+ 	ReviewCirclingCheckpoint int
+ 	// ReviewStalemateRounds is the run-wide count of unchanged judged rounds in a row that escalate a stalemate.
+-	// The Bouncer entry passes it to shedadapters.BouncerConfig.StalemateRounds; 0 turns the check off.
++	// The Bouncer entry passes it to shedadapters.BouncerConfig.StalemateRounds.
++	// 0 turns off that unchanged-rounds check only: a carried finding the fixer defers again still escalates as a stalemate.
+ 	ReviewStalemateRounds int
+ 	// ReviewTreeID returns the id of the code checkout's current tree, which names a source-scope review target.
+ 	// The review entries read it; nil is legal and makes a source-scope round count as changed.
