@@ -191,17 +191,17 @@ Owner `neve`
 
 ### Bugs (9)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1d<br>11h | testkit |
-| B2 |  | **The arbiter and the orch both settle one Code-Review stop** | [`arbiter-orch-in-scope-race`](design-arbiter-orch-in-scope-race.md) |  | 2h<br>2h | loom |
-| B3 |  | **Account thresholds spread sessions, and never block every account** | [`account-threshold-spreads-load`](design-account-threshold-spreads-load.md) |  | 0m<br>0m | claude |
-| B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  | 1d<br>1d | loom |
-| B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 1d<br>1d | shuttle, pattern |
-| B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  | 1d<br>5h | termwindow, desktop |
-| B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  | 11h<br>11h | darn, shuttle, loom |
-| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 5h<br>5h | heddle, codex |
-| B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) |  | 5h<br>5h | dobby |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  |  | 1d<br>11h | testkit |
+| B2 |  | **The arbiter and the orch both settle one Code-Review stop** | [`arbiter-orch-in-scope-race`](design-arbiter-orch-in-scope-race.md) |  |  | 2h<br>2h | loom |
+| B3 |  | **Account thresholds spread sessions, and never block every account** | [`account-threshold-spreads-load`](design-account-threshold-spreads-load.md) | T23 |  | 0m<br>0m | claude |
+| B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  |  | 1d<br>1d | loom |
+| B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  |  | 1d<br>1d | shuttle, pattern |
+| B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  |  | 1d<br>5h | termwindow, desktop |
+| B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  |  | 11h<br>11h | darn, shuttle, loom |
+| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  |  | 5h<br>5h | heddle, codex |
+| B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) |  |  | 5h<br>5h | dobby |
 
 ### Enhancements (14)
 

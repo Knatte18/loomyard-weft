@@ -1442,12 +1442,14 @@
         "claude"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "claude-account-followups"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Operator decision (2026-12-01)\n\nAn account's window thresholds spread the load across accounts; they never block every account.\nWhen every registered account is past a threshold, `auto` still picks one rather than leaving sessions with no account.\n\n## Seen (2026-12-01)\n\n`lym claude account show` reported both accounts with no headroom at once:\naccount 1 at 90% of its `seven_day` window against a threshold of 90%, \"blocked until none\",\nand account 2 at 83% of its `five_hour` window against a threshold of 50%.\nWith `beam.account: auto`, no account had headroom, so a fresh session had no account to run on\nuntil the orch raised account 2's threshold by hand.\n\n## Idea\n\nWhen no account is under its thresholds, `auto` picks the account with the most headroom left,\nmeasured against the window's real limit of 100% rather than the threshold,\nand refuses only an account whose window is spent.\nThe threshold then only orders accounts while one is still under it.\n",
       "created": "2026-12-01T20:30:00Z",
-      "revised": "2026-12-01T20:30:00Z"
+      "revised": "2026-12-01T20:30:01Z"
     }
   ],
   "prime_owner": "neve",
