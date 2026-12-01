@@ -1,6 +1,6 @@
 # Webster report, record-batch and recover-batch accept what an agent writes and let a parent decision clear a failed batch
 
-`webster-batch-recovery` · Task · bug, enhancement, webster · running · Code-Bouncer
+`webster-batch-recovery` · Task · bug, enhancement, webster · running · Code-Burler-Review
 
 Makes Webster's implementer report, `record-batch` and `recover-batch` accept what an agent writes,
 lets a parent decision clear a failed batch without a reset, and keeps the implementer to the baseline a card asks for.
