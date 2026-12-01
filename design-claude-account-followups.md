@@ -2,8 +2,6 @@
 
 `claude-account-followups` · Task · bug, enhancement, claude, config, batten, board, gate · starting · Worktree-Create
 
-Depends on: [`beam-config-migrate`](design-beam-config-migrate.md)
-
 Migrates retired Claude account keys, picks the account whose quota would go unused first,
 and shows the accounts, gate slots and farm as rows of the Bolt README's Settings table.
 

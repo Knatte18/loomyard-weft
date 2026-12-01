@@ -1,10 +1,8 @@
 # The caller brings the farm server up to its own build
 
-`farm-self-update` · Task · feature, gate
+`farm-self-update` · Task · feature, gate · starting · Worktree-Create
 
 Decision record: [Sketch](decision-farm-self-update.md)
-
-Depends on: [`farm-caches-modules`](design-farm-caches-modules.md)
 
 Filed from the Sketch `remote-gate-farm`.
 
