@@ -178,33 +178,33 @@ The findings and fixes that bring gate, test and verify time back down
 
 ## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (4)
 
-[`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 21m · Owner `neve`
+[`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 22m · Owner `neve`
 
 ### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | Darn-Write | neve | 21m<br>12m | claude, board, config, profiles |
+| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | Darn-Write | neve | 22m<br>12m | claude, board, config, profiles |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show** | [`account-rows-at-launch`](design-account-rows-at-launch.md)<br>[Sketch](decision-account-rows-at-launch.md) | darn · solid | T2 |  | 21m<br>21m | claude, shuttle, dobby, cwd, config |
+| T6 | **beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show** | [`account-rows-at-launch`](design-account-rows-at-launch.md)<br>[Sketch](decision-account-rows-at-launch.md) | darn · solid | T2 |  | 22m<br>22m | claude, shuttle, dobby, cwd, config |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | T6<br>T18 |  | 21m<br>21m | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
+| T11 | **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | T6<br>T18 |  | 22m<br>22m | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T2<br>T6<br>T11<br>T18 |  | 21m<br>11m | cwd, dobby, batten, board, pattern, landing, docs, heddle |
+| T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T2<br>T6<br>T11<br>T18 |  | 22m<br>11m | cwd, dobby, batten, board, pattern, landing, docs, heddle |
 
-## [P0 Root: entries under no project](project-root.md) (30)
+## [P0 Root: entries under no project](project-root.md) (31)
 
 Owner `neve`
 
@@ -227,7 +227,7 @@ Owner `neve`
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 22h<br>19h | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-### Bugs (12)
+### Bugs (13)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
@@ -238,10 +238,11 @@ Owner `neve`
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | 20h<br>20h | loom |
 | B6 |  | **Orch and arbiter both decide the same review escalation** | [`inscope-refusal-still-records`](design-inscope-refusal-still-records.md) | 20h<br>19h | loom |
 | B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) | 20h<br>20h | config, board |
-| B8 |  | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | 1m<br>0m | gate, webster |
+| B8 |  | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | 1m<br>1m | gate, webster |
 | B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 17h<br>17h | config |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 16h<br>16h | shuttle, pattern |
 | B11 |  | **gate test: tier 2 is hard-wired as the tmux tier, so a non-Go hub's run agent cannot run one test of its own tier 2** | [`gate-tier2-hardwired-tmux-tier`](design-gate-tier2-hardwired-tmux-tier.md) | 0m<br>0m | gate, dotnet |
+| B12 |  | **config: non-atomic config write may let a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | 0m<br>0m | config |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 14h<br>14h | desktop, termwindow |
 
 ### Enhancements (10)

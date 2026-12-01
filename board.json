@@ -1666,6 +1666,26 @@
       "body": "Imported from [issue #340](https://github.com/Knatte18/loomyard/issues/340).\n\n**What happened:** a plan card declared a function's return types in a form that left its caller unable to reach a value it needed.\nThe implementer returned a different type instead, and the implementer report's `renames` field cannot express that deviation.\n\n**Why it is abnormal:** a necessary departure from a card's declared signature has no structured place in the report, so later stages may go on trusting the card's declaration.\n\n**What to do:** give the report a field for changed signatures (or a general deviation entry) that later batches and review read.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n",
       "created": "2026-12-01T08:51:03Z",
       "revised": "2026-12-01T08:51:03Z"
+    },
+    {
+      "id": 2019,
+      "handle": "B12",
+      "slug": "config-write-non-atomic",
+      "title": "config: non-atomic config write may let a reader load template defaults mid-write",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "config"
+      ],
+      "issues": [
+        345
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #345](https://github.com/Knatte18/loomyard/issues/345).\n\n**What happened:** a test that sets a `gate.yaml` key and then runs `lym gate test` against a live farm listener failed twice in full gate runs and passed alone and in other runs.\nThe call ran locally with \"no farm is connected to the farm listener\".\n\nThe agent inferred this cause from the code and did **not** confirm it:\n`configengine.Set` (`internal/configengine/set.go`) writes the config file with `os.WriteFile`, which truncates before it writes, and the loader fills missing keys from the template.\nA reader that loads `gate.yaml` mid-write would then see the template value, here the farm off, and the listener would drain and be replaced by one the farm has not yet redialled.\n\n**Why it is abnormal:** if the cause holds, any process that reads a module config while `lym config` writes it can silently act on template defaults.\nOther writes in `internal/configengine` use the same call.\n\n**What to do:** write config files atomically (temporary file in the same directory, then rename), and confirm whether that removes the intermittent failure.\nIf it does not, look at the listener's drain decision on a config change.\n\nProvenance: task slug `farm-tier-run`, note `burler-code-r1.md`.\n",
+      "created": "2026-12-01T08:51:10Z",
+      "revised": "2026-12-01T08:51:10Z"
     }
   ],
   "prime_owner": "neve",
