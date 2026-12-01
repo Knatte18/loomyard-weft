@@ -49,6 +49,12 @@ Decision: Septim's WSL2 distribution is Ubuntu 26.04.1 LTS (resolute) from 2026-
 
 Rationale: The operator upgraded Septim from 24.04.5 after the earlier recordings; the kernel is unchanged, so the seccomp and mount recordings stand.
 
+### Added after Discussion (parent, 2026-12-01): Proceed without the root apt-get recordings
+
+Decision: No recordings from Septim are coming in this run. Do not hand-write apt-get answers. Write the D8 tests only where they need no recorded apt-get output; leave the update, held-lock and install answers, and the held-lock retry, to the D21 trial on Septim. A separate board note covers recording them later and turning them into tests.
+
+Rationale: Recording needs root on Septim, which only the operator can reach; the run finishes within its record without them, and recorded data is never hand-written.
+
 ## Constraints
 
 - Every Go gate build on the farm keeps `-trimpath`, so worktrees at different paths share the farm's build cache, and the hub's tier env (`-p=4`, `GOMAXPROCS=4`) applies unchanged.
