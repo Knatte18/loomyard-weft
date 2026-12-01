@@ -1,6 +1,6 @@
 # Webster report, record-batch and recover-batch accept what an agent writes and let a parent decision clear a failed batch
 
-`webster-batch-recovery` · Task · bug, enhancement, webster · draft
+`webster-batch-recovery` · Task · bug, enhancement, webster
 
 Depends on: [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md), [`fixer-stencil-rules`](design-fixer-stencil-rules.md)
 

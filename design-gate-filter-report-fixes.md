@@ -1,6 +1,6 @@
 # lym gate test selects one test of any tier, prints every finding and names memory holders
 
-`gate-filter-report-fixes` · Task · bug, gate, dotnet · draft
+`gate-filter-report-fixes` · Task · bug, gate, dotnet
 
 Depends on: [`gatecli-tests-memory-farm`](design-gatecli-tests-memory-farm.md), [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md), [`farm-self-update`](design-farm-self-update.md)
 

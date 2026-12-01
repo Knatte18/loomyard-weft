@@ -1,6 +1,6 @@
 # Drift halts that need no human: renamed tests followed, slow capture child retried and reaped, amend admitted while Darn-Write is stuck
 
-`drift-halt-fixes` · Task · bug, drift, darn · draft
+`drift-halt-fixes` · Task · bug, drift, darn
 
 Depends on: [`usage-limit-wait`](design-usage-limit-wait.md)
 

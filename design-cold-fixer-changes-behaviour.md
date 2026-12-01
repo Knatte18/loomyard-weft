@@ -1,6 +1,6 @@
 # Cold gate fixer updates a stale allowlist entry instead of changing behaviour
 
-`cold-fixer-changes-behaviour` · Task · bug, gate · draft
+`cold-fixer-changes-behaviour` · Task · bug, gate
 
 Depends on: [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md)
 

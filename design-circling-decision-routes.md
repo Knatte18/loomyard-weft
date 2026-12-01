@@ -1,6 +1,6 @@
 # Code-Bouncer escalations settle on one decision by the right decider, and a failed arbiter spawn is reported at once
 
-`circling-decision-routes` · Task · bug, shed, stencil, loom, arbiter · draft
+`circling-decision-routes` · Task · bug, shed, stencil, loom, arbiter
 
 Depends on: [`usage-limit-wait`](design-usage-limit-wait.md)
 
