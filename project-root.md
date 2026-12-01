@@ -40,11 +40,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | 1d<br>1d | loom |
 | B6 |  | **Orch and arbiter both decide the same review escalation** | [`inscope-refusal-still-records`](design-inscope-refusal-still-records.md) | 1d<br>1d | loom |
 | B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) | 1d<br>1d | config, board |
-| B8 |  | **The farm connection silence bound may drop a loaded farm and send calls local** | [`farm-silence-drops-loaded-farm`](design-farm-silence-drops-loaded-farm.md) | 25m<br>25m | gate |
+| B8 |  | **The farm connection silence bound may drop a loaded farm and send calls local** | [`farm-silence-drops-loaded-farm`](design-farm-silence-drops-loaded-farm.md) | 26m<br>26m | gate |
 | B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 23h<br>23h | config |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 22h<br>22h | shuttle, pattern |
 | B11 |  | **gate test: tier 2 is hard-wired as the tmux tier, so a non-Go hub's run agent cannot run one test of its own tier 2** | [`gate-tier2-hardwired-tmux-tier`](design-gate-tier2-hardwired-tmux-tier.md) | 6h<br>6h | gate, dotnet |
-| B12 |  | **Window placement skips a desktop that still has room in its grid** | [`placement-skips-free-desktop`](design-placement-skips-free-desktop.md) | 8m<br>8m | termwindow, desktop |
+| B12 |  | **Window placement skips a desktop that still has room in its grid** | [`placement-skips-free-desktop`](design-placement-skips-free-desktop.md) | 9m<br>9m | termwindow, desktop |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 20h<br>20h | desktop, termwindow |
 | B14 |  | **Fixer red-check rule lets a batched commit carry the deliberate code break** | [`redcheck-commit-carries-break`](design-redcheck-commit-carries-break.md) | 6h<br>5h | burler, stencil |
 | B15 |  | **recover-batch still fails create-not-done after the parent recorded --drops-create** | [`recover-batch-drops-create-fails`](design-recover-batch-drops-create-fails.md) | 6h<br>5h | webster |
