@@ -48,9 +48,15 @@ The findings and fixes that bring gate, test and verify time back down
 | E1 |  | **Gate reuses a pass of the same tree** | [`gate-reuse-same-tree`](design-gate-reuse-same-tree.md) | 0m<br>0m | gate, landing |
 | E5 |  | **Changed paths pick review depth and gate scope** | [`risk-tier-by-paths`](design-risk-tier-by-paths.md) | 0m<br>0m | gate, burler, config |
 
-## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
+## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (2)
 
 [`borrowed-orchestrator-ideas`](design-borrowed-orchestrator-ideas.md) · Age 2w · Owner `neve`
+
+### Enhancements (1)
+
+| # | Prio | Note | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| E10 |  | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) | 0m<br>0m | report, gate |
 
 ### Features (1)
 
@@ -58,7 +64,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- |
 | F17 |  | **Remaining leads from the survey of comparable agent orchestrators (Oct 2026)** | [`orchestrator-survey-ideas`](design-orchestrator-survey-ideas.md) | 6w<br>4d | burler, shed, orch, quarry, report |
 
-## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (4)
+## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (5)
 
 [`self-healing-autonomy`](design-self-healing-autonomy.md) · Age 3d · Owner `neve`
 
@@ -79,6 +85,12 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section** | [`chase-precedence-ladder`](design-chase-precedence-ladder.md)<br>[Sketch](decision-chase-precedence-ladder.md) | darn · solid | T4 |  | 23h<br>23h | dobby, orch |
+
+### Enhancements (1)
+
+| # | Prio | Note | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| E9 |  | **Hold a task after three failed runs** | [`cross-run-quarantine`](design-cross-run-quarantine.md) | 0m<br>0m | dobby, board |
 
 ### Features (1)
 

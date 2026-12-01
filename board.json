@@ -1687,6 +1687,46 @@
       "created": "2026-12-01T16:37:45Z",
       "revised": "2026-12-01T16:37:45Z",
       "project": "gate-time-down"
+    },
+    {
+      "id": 2086,
+      "handle": "E9",
+      "slug": "cross-run-quarantine",
+      "title": "Hold a task after three failed runs",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby",
+        "board"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (Bernstein) holds a task that failed three times across runs, unless the failures were the host's.\nIn lym, a task whose run fails can be started again by a fresh run with nothing counting the earlier failures.\n\n## Idea\n\nThe board counts a task's failed runs, leaving out stops lym classes as the host's or infrastructure's.\nAt three, dobby starts no further run of it and the task is held for its parent with the failures named.\n",
+      "created": "2026-12-01T16:37:46Z",
+      "revised": "2026-12-01T16:37:46Z",
+      "project": "self-healing-autonomy"
+    },
+    {
+      "id": 2087,
+      "handle": "E10",
+      "slug": "unverified-completion-rate",
+      "title": "Report landed runs no gate verified",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "report",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (Bernstein) reports the share of completions with no test or gate behind them.\n`lym report` shows phase times and stops, but not whether a landed run's change was verified by a gate that ran its tests.\n\n## Idea\n\nA `lym report` view lists landed runs whose change no gate run covered,\nsuch as a run whose every gate scope was empty or inert, or whose changed packages no tier ran,\nwith the rate per day.\n",
+      "created": "2026-12-01T16:37:47Z",
+      "revised": "2026-12-01T16:37:47Z",
+      "project": "borrowed-orchestrator-ideas"
     }
   ],
   "prime_owner": "neve",

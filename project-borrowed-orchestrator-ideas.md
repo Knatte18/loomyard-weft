@@ -11,6 +11,12 @@ The note orchestrator-survey-ideas holds the remaining leads; each other member 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
+## Enhancements (1)
+
+| # | Prio | Note | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| E10 |  | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) | 0m<br>0m | report, gate |
+
 ## Features (1)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
