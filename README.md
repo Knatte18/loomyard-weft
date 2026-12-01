@@ -89,7 +89,7 @@ The findings and fixes that bring gate, test and verify time back down
 | T13 | **Plan review checks cards against what governs them, and the plan fix loop escalates instead of spinning** | [`plan-review-loop`](design-plan-review-loop.md) | darn | landing · Finalize | neve |  | 10h<br>4h | burler, stencil, loom, config |
 | T18 | **Webster report, record-batch and recover-batch accept what an agent writes and let a parent decision clear a failed batch** | [`webster-batch-recovery`](design-webster-batch-recovery.md) | darn | landing · Finalize | neve |  | 10h<br>4h | webster |
 | T19 | **Drift halts that need no human: renamed tests followed, slow capture child retried and reaped, amend admitted while Darn-Write is stuck** | [`drift-halt-fixes`](design-drift-halt-fixes.md) | darn | Code-Burler-Fix | neve |  | 10h<br>4h | drift, darn |
-| T21 | **Config reconcile reports and migrates stale or misplaced beam values, and the board drops a moved key only once the prime holds it** | [`beam-config-migrate`](design-beam-config-migrate.md) | darn | starting · Worktree-Create | neve |  | 1d<br>4h | config, reconcile, board |
+| T21 | **Config reconcile reports and migrates stale or misplaced beam values, and the board drops a moved key only once the prime holds it** | [`beam-config-migrate`](design-beam-config-migrate.md) | darn | starting · Seed-Child | neve |  | 1d<br>4h | config, reconcile, board |
 
 ### Layer A (3)
 
@@ -200,7 +200,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1d<br>10h | testkit |
 | B2 |  | **The arbiter and the orch both settle one Code-Review stop** | [`arbiter-orch-in-scope-race`](design-arbiter-orch-in-scope-race.md) |  | 1h<br>1h | loom |
-| B3 |  | **Land deploys before the landed commit reaches origin**<br>• Land pusher exited with main unpushed, so the deploy refused and the run stalled at Land. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) |  | 2m<br>2m | landing, deploy |
+| B3 |  | **Land deploys before the landed commit reaches origin**<br>• Land pusher exited with main unpushed, so the deploy refused and the run stalled at Land. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) |  | 3m<br>3m | landing, deploy |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  | 1d<br>1d | loom |
 | B8 |  | **The farm connection silence bound may drop a loaded farm and send calls local** | [`farm-silence-drops-loaded-farm`](design-farm-silence-drops-loaded-farm.md) |  | 4h<br>4h | gate |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 1d<br>1d | shuttle, pattern |
