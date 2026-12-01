@@ -1,6 +1,6 @@
 # Land deploys before the landed commit reaches origin
 
-`land-pusher-skips-main` · Note · bug, landing, deploy
+`land-pusher-skips-main` · Task · bug, landing, deploy
 
 ## Seen (2026-12-01)
 

@@ -1511,10 +1511,10 @@
     },
     {
       "id": 2098,
-      "handle": "B3",
+      "handle": "T2",
       "slug": "land-pusher-skips-main",
       "title": "Land deploys before the landed commit reaches origin",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "landing",
@@ -1526,7 +1526,8 @@
       "brief": "Land pusher exited with main unpushed, so the deploy refused and the run stalled at Land.",
       "body": "## Seen (2026-12-01)\n\n`project-chain-settings` landed on the prime's `main` as 0e4f21e36 at 19:13 UTC, minutes after `farm-provisioning` (a2ca64192).\nIts Land row's deploy refused: \"HEAD 0e4f21e36 is not on origin/main; push it to main before deploying to production\".\nThe pusher Land spawned had exited without pushing, and origin/main stayed at a2ca64192.\nA rerun of the row failed the same way, and `lym fabric push` in the prime pushed the records side only,\nanswering \"branch main has unpushed commits; the prime's code side is left for the operator to push\".\nThe orch pushed `main` by hand and reran `lym batten run project-chain-settings`, which landed it.\nThe next landing, `plan-review-loop` (6bcf86f08) at 19:33 UTC, stalled the same way and was landed the same way.\nLandings earlier the same day, up to `farm-provisioning` (a2ca64192), pushed `main` by themselves.\nThe first stalled landing ran on the build deployed from a2ca64192, so that change is the first suspect.\n\n## Idea\n\nLand makes sure the landed commit is on the parent's origin before it deploys:\nit pushes the code side itself, or waits on the pusher and reads its outcome,\nand a pusher that exits with the commit unpushed is reported with its cause rather than left to the deploy's refusal.\n",
       "created": "2026-12-01T19:15:16Z",
-      "revised": "2026-12-01T19:35:29Z"
+      "revised": "2026-12-01T19:35:29Z",
+      "released": "2026-12-01T19:38:35Z"
     },
     {
       "id": 2099,
