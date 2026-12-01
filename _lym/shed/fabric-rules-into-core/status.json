@@ -1,13 +1,13 @@
 {
   "current_producer": "Code-Burler-Fix",
-  "state": "failed",
-  "error": "shedadapters: Code-Burler-Fix (burler-fix): round 1 attempt 1: fix: burler: shuttle run: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: config key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; fix it with \"lym config gate\" from the prime; a session that is not the prime takes none of these steps; it reports status: FAILED and the orch runs them",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Code-Burler-Fix",
     "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
-    "wait": "shedadapters: Code-Burler-Fix (burler-fix): round 1 attempt 1: fix: burler: shuttle run: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: config key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; fix it with \"lym config gate\" from the prime; a session that is not the prime takes none of these steps; it reports status: FAILED and the orch runs them"
+    "wait": ""
   },
   "history": [
     {
