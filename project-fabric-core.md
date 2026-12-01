@@ -9,3 +9,10 @@ Groups the entries filed from the Sketch `fabric-git-free-core`: fabric-core-fou
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
+
+## Draft (2)
+
+| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T6 | `draft` **Collapse fabricengine scenario tests to one per action kind and flow shape** | [`fabric-engine-tests-collapse`](design-fabric-engine-tests-collapse.md) | darn | T10 |  | 3m<br>0m | fabric, testkit, gate |
+| T12 | `draft` **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md) | darn | T6 |  | 2h<br>0m | fabric |
