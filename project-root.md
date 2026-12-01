@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-01 08:24 UTC; every age below is as of then.
+Rendered 2026-12-01 08:29 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,11 +10,10 @@ Autonomy **full** · PR setting **off** · Window **next** · Max runs **5**
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md)<br>[Sketch](decision-board-entry-claude-account.md) | raddle | Raddle-Write | neve | 1h<br>12m | board, claude, batten, dobby |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 1d<br>23h |  |
 
 ## Research (2)
@@ -37,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) | 19h<br>19h | config, board |
 | B8 |  | **Parked goto with an undecodable plan-ahead record names a way forward that fails** | [`parked-goto-undecodable-record`](design-parked-goto-undecodable-record.md) | 16h<br>16h | loom |
 | B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 16h<br>16h | config |
-| B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 15h<br>15h | shuttle, pattern |
+| B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 16h<br>16h | shuttle, pattern |
 | B11 |  | **A parked run holds no hub slot, and its resume takes one under both caps** | [`parked-run-hub-slot`](design-parked-run-hub-slot.md) | 15h<br>15h | dobby, batten |
 | B12 |  | **A paused parked run can be resumed** | [`paused-parked-run-resume`](design-paused-parked-run-resume.md) | 15h<br>15h | dobby, tender |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 13h<br>13h | desktop, termwindow |
@@ -58,6 +57,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T1 | 12m<br>12m | claude |
-| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T1 | 1h<br>1h | claude, batten |
+| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T25<br>T26 | 17m<br>0m | claude |
+| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T25<br>T26 | 1h<br>0m | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 2d<br>14h | shed, weaver |
+
+## Done (1)
+
+| # | Entry | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- |
+| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md)<br>[Sketch](decision-board-entry-claude-account.md) | 1h<br>17m | board, claude, batten, dobby |

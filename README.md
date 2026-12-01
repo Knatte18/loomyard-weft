@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 08:24 UTC; every age below is as of then.
+Rendered 2026-12-01 08:29 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -52,7 +52,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T28<br>T8<br>T22 |  | 1d<br>11h | gate, fabric |
+| T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T28<br>T8<br>T22 |  | 1d<br>12h | gate, fabric |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
@@ -96,7 +96,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **The fabric restructure grew fabric code instead of moving it** | [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md) | darn | T28<br>T8 |  | 11h<br>11h | fabric, testkit |
+| T22 | **The fabric restructure grew fabric code instead of moving it** | [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md) | darn | T28<br>T8 |  | 12h<br>12h | fabric, testkit |
 
 ## [P5 Tapestry chains plan the next task while the one before still builds](project-plan-ahead-chains.md) (0)
 
@@ -183,15 +183,30 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T40 | **The operator's Septim setup doc, the overview's farm keys and the glossary's farm line** | [`farm-docs-glossary`](design-farm-docs-glossary.md)<br>[Sketch](decision-farm-docs-glossary.md) | darn · docs | T39<br>T35 |  | 1d<br>1d | docs, heddle, gate |
 
-## [P0 Root: entries under no project](project-root.md) (27)
+## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (7)
+
+[`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 0m · Owner `neve`
+
+### Draft (7)
+
+| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | `draft` **Numbered Claude accounts, claude.registered_accounts, the most-quota-left pick and the account status line** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light |  |  | 0m<br>0m | claude |
+| T6 | `draft` **beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show** | [`account-rows-at-launch`](design-account-rows-at-launch.md)<br>[Sketch](decision-account-rows-at-launch.md) | darn · solid | T2 |  | 0m<br>0m | claude, shuttle, dobby, cwd, config |
+| T11 | `draft` **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | T6<br>T18 |  | 0m<br>0m | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
+| T23 | `draft` **The board entry's account field: values, upsert and promote, the owner-machine registration check and its refusals** | [`entry-account-field`](design-entry-account-field.md)<br>[Sketch](decision-entry-account-field.md) | darn · light | T2 |  | 0m<br>0m | board, config, profiles |
+| T24 | `draft` **Per-task settings inherited up the board's project chain, with a plain project's run_settings** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T23<br>T6<br>T11<br>T18 |  | 0m<br>0m | cwd, dobby, batten, board, pattern |
+| T25 | `draft` **A task worktree takes its account row when batten or adopt makes it, and its teardown drops the row** | [`account-at-worktree-create`](design-account-at-worktree-create.md)<br>[Sketch](decision-account-at-worktree-create.md) | darn · light | T24 |  | 0m<br>0m | batten, landing |
+| T26 | `draft` **The board's account column, lym board list --text's resolved account, the accounts doc and the glossary line** | [`account-board-column-docs`](design-account-board-column-docs.md)<br>[Sketch](decision-account-board-column-docs.md) | darn · light | T24 |  | 0m<br>0m | board, cwd, docs, heddle |
+
+## [P0 Root: entries under no project](project-root.md) (26)
 
 Owner `neve`
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md)<br>[Sketch](decision-board-entry-claude-account.md) | raddle | Raddle-Write | neve | 1h<br>12m | board, claude, batten, dobby |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 1d<br>23h |  |
 
 ### Research (2)
@@ -214,7 +229,7 @@ Owner `neve`
 | B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) | 19h<br>19h | config, board |
 | B8 |  | **Parked goto with an undecodable plan-ahead record names a way forward that fails** | [`parked-goto-undecodable-record`](design-parked-goto-undecodable-record.md) | 16h<br>16h | loom |
 | B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 16h<br>16h | config |
-| B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 15h<br>15h | shuttle, pattern |
+| B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 16h<br>16h | shuttle, pattern |
 | B11 |  | **A parked run holds no hub slot, and its resume takes one under both caps** | [`parked-run-hub-slot`](design-parked-run-hub-slot.md) | 15h<br>15h | dobby, batten |
 | B12 |  | **A paused parked run can be resumed** | [`paused-parked-run-resume`](design-paused-parked-run-resume.md) | 15h<br>15h | dobby, tender |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 13h<br>13h | desktop, termwindow |
@@ -235,6 +250,12 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T1 | 12m<br>12m | claude |
-| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T1 | 1h<br>1h | claude, batten |
+| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T25<br>T26 | 17m<br>0m | claude |
+| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T25<br>T26 | 1h<br>0m | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 2d<br>14h | shed, weaver |
+
+### Done (1)
+
+| # | Entry | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- |
+| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md)<br>[Sketch](decision-board-entry-claude-account.md) | 1h<br>17m | board, claude, batten, dobby |

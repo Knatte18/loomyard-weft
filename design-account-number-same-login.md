@@ -2,7 +2,7 @@
 
 `account-number-same-login` · Note · feature, claude
 
-Depends on: [`board-entry-claude-account`](design-board-entry-claude-account.md)
+Depends on: [`account-at-worktree-create`](design-account-at-worktree-create.md), [`account-board-column-docs`](design-account-board-column-docs.md)
 
 ## Seen (2026-12-01)
 
