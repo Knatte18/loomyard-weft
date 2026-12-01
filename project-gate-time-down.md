@@ -33,8 +33,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | darn | T20<br>T26 |  |  | 3h<br>3h | gate |
 
-## Enhancements (1)
+## Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E13 |  | **Fewer, broader tests: patterns, rubrics and a per-package time budget** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) |  | 1m<br>1m | pattern, gate, testkit, stencil, burler, loom |
+| E13 |  | **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) |  | 2m<br>0m | pattern, gate, testkit, stencil, burler, loom |
+| E14 |  | **The gate fails a Go test package over its 60 s time budget** | [`test-package-time-budget`](design-test-package-time-budget.md) |  | 0m<br>0m | gate, testkit |
