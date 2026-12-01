@@ -1,6 +1,6 @@
 # Config reconcile reports and migrates stale or misplaced beam values, and the board drops a moved key only once the prime holds it
 
-`beam-config-migrate` · Task · bug, config, reconcile, board · running · Describe
+`beam-config-migrate` · Task · bug, config, reconcile, board · running · PR-Review
 
 Makes config reconcile report and migrate stale or misplaced `beam.yaml` values instead of failing a load or leaving them silent,
 and makes the walk that moves beam keys off the board drop a key only once the prime's upstream holds it.
