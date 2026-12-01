@@ -8,12 +8,16 @@ Imported from [issue #353](https://github.com/Knatte18/loomyard/issues/353).
 
 In a hub whose repository has a `CLAUDE.md` and no `AGENTS.md`, heddle renders the `codex-file` target, `AGENTS.override.md`, as the whole of `CLAUDE.md` followed by the `agents-file` entries.
 The rendered file opens with the `<!-- rendered by lym heddle ... -->` marker and then `# CLAUDE.md`, and `lym heddle show codex-file` shows the same: the worktree's current `CLAUDE.md` text first, then `lym-batching`, `lym-plan-edits-before-gate` and `lym-shell-directory`.
+`internal/heddleengine/doc.go:14` documents this fallback as intended.
 
-`AGENTS.override.md` should take the content of `AGENTS.md` and append lym's entries to it.
-It should not fall back to `CLAUDE.md` when `AGENTS.md` is missing.
+## Operator decision (2026-12-01)
+
+The codex file never carries `CLAUDE.md`: Claude Code and Codex are two different engines, so each file holds only what is written for its own engine.
+The documented fallback is wrong and changes with the code.
 
 ## Expected
 
+`AGENTS.override.md` takes the content of `AGENTS.md`, when there is one, and appends lym's entries to it.
 With no `AGENTS.md`, the `codex-file` render holds only the heddle entries aimed at it, and never the text of `CLAUDE.md`.
 
 ## Why it matters
