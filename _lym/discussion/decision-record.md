@@ -93,6 +93,13 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - down-farm-probe-reason-not-in-gate-status (class design, severity MEDIUM, open in rounds 1, 2)
+  - probe-exit-5-untested (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D9: a `tier1` test shows the server refuses to start, naming the cause, when its closed-port probe hangs past 1 s through an injected probe address, and for each of a listed swap and a missing `wsl.conf` through injected probe paths, while Septim's `9p` mount of `drivers`, which has no drive letter, a swap list with no swap and Septim's `wsl.conf` pass; every probe content is a recording.
