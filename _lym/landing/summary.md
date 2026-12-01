@@ -1,74 +1,78 @@
-# Farm server start probes and `lymfarm --probe`
+# farmserve: start probes and `lymfarm --probe`
 
-A farm machine that is set up wrongly can reach Windows without the network, or hang every closed-port connect.
-The server now probes for that before it starts and refuses, naming each cause and the way past it.
-A new `lymfarm --probe` runs the same probes plus a self-check of the binary, for a start script to call first.
+The farm server now refuses to start on a machine set up wrongly, and says why.
+`lymfarm --probe` lets a caller tell a bad machine from a bad binary.
 
 ## What changes
 
-`internal/farmserve` gains `ProbeMachine`, run by `lymfarm serve` before it takes its lock.
-It runs every probe and joins the failures under `ErrMachineProbe`, one line per cause with its way forward:
+`internal/farmserve/probe.go` adds the start probes, run by `ProbeMachine` before the server reads its pairing:
 
-- a connect to a closed loopback port must be refused within one second, since WSL's mirrored networking hangs it;
-- `/proc/swaps` must list no swap;
-- `/etc/wsl.conf` must hold `[interop] enabled=false`; the probe reads the setting, never the `WSLInterop` binfmt entry;
-- `/proc/mounts` must hold no `drvfs` or `9p` mount whose source is a drive letter and a colon;
-- a process of the server's own binary, started as each runner is, must make the runner's namespaces, take its mount steps, set its core file size and install its seccomp filter.
-  It runs as `lymfarm run -probe`, the runner mode ended once the filter is in.
+- A connect to a closed loopback port must be refused within 1 s.
+  A timeout is reported as the mirrored-networking hang, with `networkingMode=nat` as the way forward.
+- `/proc/swaps` must list no swap.
+- `/etc/wsl.conf` must hold `[interop] enabled=false`; a missing file fails the probe.
+  The probe reads the setting, never the binfmt entry `WSLInterop`, which may stay registered for the whole VM.
+- `/proc/mounts` must hold no `drvfs` or `9p` mount whose source is a drive letter and a colon.
+  A `9p` mount such as WSL's `drivers` has no drive letter and passes.
+- A process of the runner binary, started in the same namespaces and with the same mount steps as a run's runner,
+  must make them, take its mount steps, set its core file size and install its seccomp filter.
+  A failure here names `wsl --update` as the way forward, since WSL2's kernel ships with WSL.
 
-A failed seccomp install now names `wsl --update` as the way forward, since WSL2's kernel ships with WSL.
-The message comes from the filter step itself, so a runner that fails it later names it too.
+Every probe reads its files and its closed-port address through one `Probes` value.
+`DefaultProbes` holds the production paths, and `lymfarm serve` takes `-test-swaps`, `-test-mounts`, `-test-wsl-conf`,
+`-test-closed-port` and `-test-refuse-within` to replace them in tests.
+Each failed probe adds one line naming the cause and the way forward, and `ProbeMachine` returns them joined under `ErrMachineProbe`.
 
-The probes read their files and the closed port through one `Probes` set in the server's options.
-`DefaultProbes` holds the real paths.
-The exported readers `ReadSwaps`, `ReadMounts` and `ReadWSLConf` parse those files.
-The mount-table parser the runner's mount steps already used now also keeps each mount's source, and is the one parser for both.
+`cmd/lymfarm`:
 
-`SelfCheck` runs the handshake between a farm end and a caller end over an in-memory pipe with a fixed test token, then sends one frame each way.
+- `lymfarm serve` exits 4 when a start probe fails, and holds its window open as it does for exit 3.
+- `lymfarm --probe` runs the handshake's self-check over a fixed test token, then every start probe.
+  It prints the handshake version alone on a line when both pass.
+  It exits 5 when the binary fails its self-check, and 4 when the machine fails a probe.
+  `-test-self-check-mismatch` hands the self-check a different caller token, so a test can reach exit 5.
+- The runner mode takes `-probe` in place of a run directory and ends once its seccomp filter is installed.
+  `launch.startInNamespaces` now carries the nested-user-namespace fallback that `startRunner` held,
+  so the probe and a run start their namespaces the same way.
 
-In `cmd/lymfarm`:
+`renderStartScript` in `internal/gatecli/pair.go` hands the script's arguments to `serve`, so a test can pass the `-test-` flags through the start script.
 
-- `lymfarm --probe` runs `SelfCheck` and then `ProbeMachine`, and prints the handshake version alone on a line when both pass.
-  It exits 5 when the binary fails its self-check and 4 when the machine fails a probe.
-- `lymfarm serve` exits 4 on a failed probe and holds its window open, as it already does for a held lock.
-- The test-only flags `-test-swaps`, `-test-mounts`, `-test-wsl-conf`, `-test-closed-port` and `-test-refuse-within` replace the probes' inputs.
+`farmlisten.State.DownReason` extends the no-farm reason: when the farm's window names a failed start probe,
+fix the cause it names, and `lymfarm --probe` on the farm lists every cause.
 
-The farm start script now passes its own arguments to `lymfarm serve`, so a test can run the script in the test mode.
+`ReadSwaps`, `ReadMounts` and `ReadWSLConf` are exported so tests outside `internal/farmserve` can run them over every recording.
+Recordings of Neve's `/proc/swaps` and `/proc/mounts` and Septim's `9p` mount line and `wsl.conf` are in `internal/farmserve/testdata/probes`,
+each with its source, date and version in `sources.yaml`.
+No drive-letter `drvfs` line is recorded, because Septim keeps automount off.
 
-## Recordings and tests
-
-`internal/farmserve/testdata/probes` holds the recorded files, with `sources.yaml` naming each one's command, machine, date and kernel:
-
-- Neve's `/proc/swaps` and `/proc/mounts`;
-- Septim's `9p` mount line and its `/etc/wsl.conf`.
-
-A swap table with no swap is Neve's cut to its header line.
-`farmkit.Probes` hands tests these paths.
-`farmkit.ProbeFlags` points a server at a machine that passes, and every farm server a test starts now gets those flags.
-
-- `TestProbeReaders` (offline) runs each reader over every recording.
-- `TestProbeReadersMatchThisHostsTables` holds the readers to this host's real swap and mount tables: the header line, and the fields they read.
-- `TestStartProbes` runs the built binary in an unprivileged user namespace.
-  Septim's setup passes `--probe`, which prints version 1.
-  A listed swap, a missing WSL settings file and a closed-port connect that hangs each make both `--probe` and `serve` exit 4, naming the cause.
-  The hanging connect comes from a listener whose accept queue a held connection fills.
+`TestStartProbes` in `probe_integration_linux_test.go` starts the server and shows that it refuses to start, naming the cause, in three cases:
+a closed-port connect that hangs past 1 s through an injected address, a listed swap, and a missing `wsl.conf`.
+It also shows that Septim's `9p` `drivers` mount, which has no drive letter, a swap list with no swap and Septim's `wsl.conf` pass.
+Every probe content in it is a recording.
+`TestProbeSelfCheckThatFailsExitsFive` drives exit 5, and `TestProbeReadersMatchThisHostsTables` checks the readers against this host's real tables.
 
 ## Design decisions
 
-- The probes run in `lymfarm serve` before `farmserve.Run`, not inside it.
-  `Run`'s in-memory tests then start no process.
-  A second server still reports the held lock with exit 3, once its own probes pass.
-- Tests that started `lymfarm serve` outside the test mode now pass `-test-root`.
-  The namespace probe needs the capabilities the test mode hands its runners, which a server started outside that mode as a non-root user loses at exec.
-- When no address is given, the closed-port probe binds a loopback port and closes it, then connects to it.
-  Its one-second bound can be replaced in tests, so no test waits it out.
-- A server that refuses to start never connects, so `lym gate status` reports the farm as down with its existing "no farm is connected" reason.
-  The cause shows in the farm's own window, which stays open.
-  Carrying the cause to the caller would need a protocol change, which this change does not make.
-- The drive-mount refusal has no test: Septim keeps automount off, so no mount line with a Windows drive was recorded.
-- Septim's `wsl.conf` recording is written one key per line under its sections, as the operator reported the file.
+- Interop is checked by the `wsl.conf` setting alone.
+  Whether `enabled=false` removes the `WSLInterop` binfmt entry is unsettled, so the probe rests on neither reading.
+  A run stays protected from interop by the runner's masked `/run`, its environment without `WSL_INTEROP` and its seccomp filter, which refuses `AF_VSOCK`.
+- The namespace probe runs the runner binary itself, so a machine that cannot start a runner fails at start, not on the first run.
+- Exit 4 and exit 5 are kept apart so the start script and the self-update can tell a machine to fix from a binary to replace.
+
+## To check by hand
+
+- `lym gate status` shows a down farm's reason through `State.DownReason`.
+  The probe's cause line reaches only the farm's own window, and the down reason points there instead of carrying the cause.
+  Check that this is enough for a caller whose farm refused to start.
+- Exit 5 of `lymfarm --probe` is driven through `-test-self-check-mismatch`.
+  Check that the test reaches it on the built binary, and that a real protocol break would too.
+- The drive-letter refusal is untested against a recording, since Septim holds no such mount.
+  Check `isWindowsDrive` and `probeWindowsDrives` by reading.
+- The namespace probe's private remount is untested in the non-root mode, where a mount namespace inside a user namespace turns shared mounts slave.
 
 ## Merge danger
 
+Every `lymfarm serve` start now runs `ProbeMachine`, so a server on a wrongly set-up machine refuses to start.
+The change also reaches `cmd/lymfarm`, `farmlisten`, `gatecli` and `internal/testkit/farmkit`.
+
 **Door:** two-way
-**Blast radius:** farm
+**Blast radius:** lymfarm
