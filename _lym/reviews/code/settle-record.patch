@@ -1,0 +1,1715 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 1f4d473ba..f0ebc7bdd 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -5,14 +5,24 @@
+ // The directory of its own executable is its install directory.
+ // It first sets its core file size to 1, soft and hard, so neither it nor any process it starts writes a core dump.
+ // A server not run as root keeps a lower hard limit, such as the 0 of a `ulimit -c 0` shell, as both limits instead.
++// It then runs every start probe of the machine and refuses to start on one that fails, naming each cause.
+ // Once its RAM root is ready it logs to a file there, and before that to its standard error.
+-// It exits 3 when another server already serves that directory, and 1 on any other failure.
++// It exits 3 when another server already serves that directory.
++// It exits 4 when the machine fails a start probe, and 1 on any other failure.
++//
++// `lymfarm --probe` checks the binary and the machine without starting a server.
++// It runs the handshake between a farm end and a caller end of this binary over a fixed test token.
++// It then runs every start probe of the machine.
++// It prints the handshake version alone on a line once both pass.
++// It exits 5 when the binary fails its self-check, and 4, naming each cause, when the machine fails a start probe.
++// It takes the serve mode's `-test-` flags, and `-test-self-check-mismatch`, which makes the self-check fail.
+ //
+ // `lymfarm run [flags] <run directory>` runs one attempt in that directory.
+ // It runs as the init of the PID namespace the server starts it in.
+ // Its flags, which the server writes, name the run user and the mount steps.
+ // It takes the mount steps and installs the run's seccomp filter.
+ // It then starts `lymfarm commands <run directory>` to run the attempt, and reaps every orphan.
++// With `-probe` in place of the run directory it ends once the filter is installed: the start probes run it so.
+ // The commands process reads the request from stdin.
+ // It writes the commands' output to stdout and the result as JSON to file descriptor 3.
+ // Stdin that ends once the request is read ends the run, which then writes no result.
+@@ -28,9 +38,14 @@
+ // Beside it `-test-size <size>` replaces the root's size, and `-test-slots <n>` the number of run slots.
+ // `-test-mask <path>`, repeatable, replaces the runners' masked paths, which are none without it.
+ // `-test-read-only <path>`, repeatable, names a path each runner binds onto itself and remounts read-only.
++// `-test-swaps <path>`, `-test-mounts <path>` and `-test-wsl-conf <path>` replace the files the start probes read:
++// the swap table, the mount table and the WSL settings.
++// `-test-closed-port <address>` replaces the closed loopback port they connect to,
++// and `-test-refuse-within <duration>` the bound on its refusal.
+ package main
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"errors"
+ 	"flag"
+@@ -40,6 +55,7 @@ import (
+ 	"os/signal"
+ 	"path/filepath"
+ 	"runtime"
++	"slices"
+ 	"syscall"
+ 
+ 	"golang.org/x/term"
+@@ -53,6 +69,7 @@ import (
+ // The modes of the program.
+ const (
+ 	serveMode    = "serve"
++	probeMode    = "--probe"
+ 	runMode      = farmserve.RunnerMode
+ 	commandsMode = farmserve.CommandsMode
+ )
+@@ -60,6 +77,9 @@ const (
+ // testRAMRootName is the RAM root's directory under the directory the test root flag names.
+ const testRAMRootName = "ram"
+ 
++// testSelfCheckMismatchFlag is the probe mode's test-only flag that makes its handshake self-check fail.
++const testSelfCheckMismatchFlag = "-test-self-check-mismatch"
++
+ // resultDescriptor is the file descriptor the run and commands modes write their result to.
+ const resultDescriptor = 3
+ 
+@@ -68,6 +88,10 @@ const (
+ 	exitFailure = 1
+ 	exitUsage   = 2
+ 	exitRunning = 3
++	// exitMachine says the machine failed a start probe.
++	exitMachine = 4
++	// exitBinary says the binary failed its own self-check.
++	exitBinary = 5
+ )
+ 
+ func main() {
+@@ -75,6 +99,8 @@ func main() {
+ 	switch {
+ 	case len(args) > 0 && args[0] == serveMode:
+ 		serveCommand(args)
++	case len(args) > 0 && args[0] == probeMode:
++		probeCommand(args)
+ 	case len(args) > 1 && args[0] == runMode:
+ 		initCommand(args)
+ 	case len(args) == 2 && args[0] == commandsMode:
+@@ -86,14 +112,64 @@ func main() {
+ 
+ // exitUnknown ends the program on a command line it does not know.
+ func exitUnknown(args []string) {
+-	fmt.Fprintf(os.Stderr, "lymfarm: unknown mode %q; way forward: run `lymfarm %s`, `lymfarm %s <run directory>` "+
+-		"or `lymfarm %s <run directory>`\n", args, serveMode, runMode, commandsMode)
++	fmt.Fprintf(os.Stderr, "lymfarm: unknown mode %q; way forward: run `lymfarm %s`, `lymfarm %s`, "+
++		"`lymfarm %s <run directory>` or `lymfarm %s <run directory>`\n", args, serveMode, probeMode, runMode, commandsMode)
+ 	os.Exit(exitUsage)
+ }
+ 
+ // serveCommand runs the serve mode over args, whose first element is the mode word.
+ func serveCommand(args []string) {
+-	flags := flag.NewFlagSet(serveMode, flag.ContinueOnError)
++	opts := serveOptions(args)
++	// Only root may raise a hard limit, and the server runs as root in production.
++	if err := farmserve.LimitCoreDumps(opts.NonRoot || os.Geteuid() != 0); err != nil {
++		fmt.Fprintln(os.Stderr, "lymfarm:", err)
++		os.Exit(exitFailure)
++	}
++	if err := serve(opts); err != nil {
++		fmt.Fprintln(os.Stderr, "lymfarm:", err)
++		switch {
++		case errors.Is(err, farmserve.ErrRunning):
++			holdWindow()
++			os.Exit(exitRunning)
++		case errors.Is(err, farmserve.ErrMachineProbe):
++			holdWindow()
++			os.Exit(exitMachine)
++		}
++		os.Exit(exitFailure)
++	}
++}
++
++// probeCommand runs the probe mode over args, whose first element is the mode's flag.
++// It runs the handshake's self-check and then every start probe, and prints the handshake version once both pass.
++func probeCommand(args []string) {
++	// The flag is for tests: it hands the self-check a caller token that differs from the farm's, so the self-check fails.
++	callerToken := bytes.Clone(farmserve.SelfCheckToken)
++	if mismatch := slices.Index(args, testSelfCheckMismatchFlag); mismatch >= 0 {
++		callerToken[0] ^= 0xff
++		args = slices.Delete(slices.Clone(args), mismatch, mismatch+1)
++	}
++	opts := serveOptions(args)
++	if err := farmserve.SelfCheck(context.Background(), callerToken); err != nil {
++		fmt.Fprintln(os.Stderr, "lymfarm:", err)
++		os.Exit(exitBinary)
++	}
++	executable, err := os.Executable()
++	if err != nil {
++		fmt.Fprintln(os.Stderr, "lymfarm: find the executable:", err)
++		os.Exit(exitBinary)
++	}
++	opts.RunnerBinary = executable
++	if err := farmserve.ProbeMachine(opts); err != nil {
++		fmt.Fprintln(os.Stderr, "lymfarm:", err)
++		os.Exit(exitMachine)
++	}
++	fmt.Println(farmwire.HandshakeVersion)
++}
++
++// serveOptions returns the options of a server from the flags in args, whose first element is the mode word or flag.
++// It ends the program on a command line it does not know.
++func serveOptions(args []string) farmserve.Options {
++	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
+ 	// The flags are for tests, so no usage text lists them.
+ 	flags.SetOutput(io.Discard)
+ 	testRoot := flags.String("test-root", "", "")
+@@ -108,6 +184,12 @@ func serveCommand(args []string) {
+ 		testSteps.ReadOnly = append(testSteps.ReadOnly, path)
+ 		return nil
+ 	})
++	probes := farmserve.DefaultProbes()
++	flags.StringVar(&probes.Swaps, "test-swaps", probes.Swaps, "")
++	flags.StringVar(&probes.Mounts, "test-mounts", probes.Mounts, "")
++	flags.StringVar(&probes.WSLConf, "test-wsl-conf", probes.WSLConf, "")
++	flags.StringVar(&probes.ClosedPort, "test-closed-port", probes.ClosedPort, "")
++	flags.DurationVar(&probes.RefuseWithin, "test-refuse-within", probes.RefuseWithin, "")
+ 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
+ 		exitUnknown(args)
+ 	}
+@@ -116,6 +198,7 @@ func serveCommand(args []string) {
+ 		RAMRootSize: lymdirs.FarmRAMRootSize,
+ 		Slots:       farmserve.DefaultSlots(runtime.NumCPU()),
+ 		Steps:       farmserve.DefaultMountSteps(),
++		Probes:      probes,
+ 	}
+ 	if *testRoot != "" {
+ 		opts.RAMRoot, opts.NonRoot, opts.Steps = filepath.Join(*testRoot, testRAMRootName), true, testSteps
+@@ -126,19 +209,7 @@ func serveCommand(args []string) {
+ 			opts.Slots = *testSlots
+ 		}
+ 	}
+-	// Only root may raise a hard limit, and the server runs as root in production.
+-	if err := farmserve.LimitCoreDumps(opts.NonRoot || os.Geteuid() != 0); err != nil {
+-		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+-		os.Exit(exitFailure)
+-	}
+-	if err := serve(opts); err != nil {
+-		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+-		if errors.Is(err, farmserve.ErrRunning) {
+-			holdWindow()
+-			os.Exit(exitRunning)
+-		}
+-		os.Exit(exitFailure)
+-	}
++	return opts
+ }
+ 
+ // initCommand runs the run mode over args, whose first element is the mode word.
+@@ -188,12 +259,16 @@ func runAttempt(runDir string) error {
+ }
+ 
+ // serve runs the serve mode of opts from the directory of this executable, which serves as its runner too.
+-// It runs until a signal ends it.
++// It refuses to start on a machine that fails a start probe, and otherwise runs until a signal ends it.
+ func serve(opts farmserve.Options) error {
+ 	executable, err := os.Executable()
+ 	if err != nil {
+ 		return fmt.Errorf("find the executable: %w", err)
+ 	}
++	opts.RunnerBinary = executable
++	if err := farmserve.ProbeMachine(opts); err != nil {
++		return err
++	}
+ 	buildID, err := farmserve.BuildID(executable)
+ 	if err != nil {
+ 		return fmt.Errorf("read the executable: %w", err)
+@@ -208,7 +283,6 @@ func serve(opts farmserve.Options) error {
+ 	opts.Pairing = os.Stdin
+ 	opts.BuildID = buildID
+ 	opts.Machine = machine
+-	opts.RunnerBinary = executable
+ 	opts.Timing = farmwire.DefaultTiming()
+ 	opts.Backoff = farmserve.DefaultBackoff()
+ 	return farmserve.Run(ctx, opts)
+diff --git a/internal/farmlisten/server_linux_test.go b/internal/farmlisten/server_linux_test.go
+index 0dd2b210e..6e0dc2684 100644
+--- a/internal/farmlisten/server_linux_test.go
++++ b/internal/farmlisten/server_linux_test.go
+@@ -37,6 +37,13 @@ func exitStatus(t *testing.T, cmd *exec.Cmd) int {
+ 	}
+ }
+ 
++// serveArgv returns the command line of the farm server installed as binary in the test mode.
++// Its start probes pass.
++func serveArgv(t *testing.T, binary string) []string {
++	t.Helper()
++	return append([]string{binary, "serve", "-test-root", t.TempDir()}, farmkit.ProbeFlags(t)...)
++}
++
+ func TestServerDialsTheNextCandidateAndFollowsAMovedListener(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -53,7 +60,7 @@ func TestServerDialsTheNextCandidateAndFollowsAMovedListener(t *testing.T) {
+ 	})
+ 	pairing := farmkit.Pairing(t, farmToken, filepath.Dir(binary), closed, optsA.Addr)
+ 	var firstStderr bytes.Buffer
+-	first := lymbin.StartFarm(t, []string{binary, "serve"}, pairing, &firstStderr)
++	first := lymbin.StartFarm(t, serveArgv(t, binary), pairing, &firstStderr)
+ 	held := func(s farmlisten.State) bool { return len(s.Farms) == 1 }
+ 
+ 	waitState(t, pathsA, held)
+@@ -61,7 +68,7 @@ func TestServerDialsTheNextCandidateAndFollowsAMovedListener(t *testing.T) {
+ 	waitState(t, pathsB, held)
+ 
+ 	var secondStderr bytes.Buffer
+-	second := lymbin.StartFarm(t, []string{binary, "serve"}, pairing, &secondStderr)
++	second := lymbin.StartFarm(t, serveArgv(t, binary), pairing, &secondStderr)
+ 	pid := strconv.Itoa(first.Process.Pid)
+ 	if status := exitStatus(t, second); status != 3 {
+ 		t.Errorf("second serve exit status = %d; want 3, stderr %s", status, secondStderr.String())
+@@ -81,7 +88,7 @@ func TestServerDialsTheNextCandidateAndFollowsAMovedListener(t *testing.T) {
+ 	// An install directory of its own, since the first server holds the lock of its own.
+ 	other := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
+ 	var malformedStderr bytes.Buffer
+-	malformed := lymbin.StartFarm(t, []string{other, "serve"}, []byte("{"), &malformedStderr)
++	malformed := lymbin.StartFarm(t, serveArgv(t, other), []byte("{"), &malformedStderr)
+ 	if status := exitStatus(t, malformed); status != 1 {
+ 		t.Errorf("serve of a malformed pairing exit status = %d; want 1, stderr %s", status, malformedStderr.String())
+ 	}
+diff --git a/internal/farmlisten/state.go b/internal/farmlisten/state.go
+index 046de3f5a..843e8a38c 100644
+--- a/internal/farmlisten/state.go
++++ b/internal/farmlisten/state.go
+@@ -79,7 +79,9 @@ func (s State) DownReason(live bool) string {
+ 	case s.Draining:
+ 		return "the farm listener is draining: " + s.DrainCause + "; way forward: once it has ended, a later `lym gate test` call starts a new listener"
+ 	case len(s.Farms) == 0:
+-		return "no farm is connected; way forward: it connects once the farm machine's shortcut starts its server"
++		return "no farm is connected; way forward: it connects once the farm machine's shortcut starts its server; " +
++			"when the farm's window names a failed start probe, fix the cause it names, " +
++			"and `lymfarm --probe` on the farm lists every cause"
+ 	case s.Farms[0].Protocol != farmwire.ProtocolVersion:
+ 		return fmt.Sprintf("the farm on %s speaks protocol %d and this lym protocol %d, so it is given no run; way forward: paste a fresh `lym gate farm pair` command on the farm",
+ 			s.Farms[0].Machine, s.Farms[0].Protocol, farmwire.ProtocolVersion)
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index c78770d9e..8ad8434de 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -4,6 +4,22 @@
+ // Its serve mode is the server on the farm machine that dials each paired hub's listener and holds a connection to it.
+ // Its runner mode runs one attempt of a tier in a run directory.
+ //
++// # Start probes
++//
++// ProbeMachine refuses a machine set up wrongly for a farm.
++// It reports a line per failed probe, naming its cause and way forward.
++// The server runs it before it starts.
++// A connect to a closed loopback port must be refused within a second, which WSL's mirrored networking hangs.
++// The swap table must list no swap, and the WSL settings file must hold `[interop] enabled=false`.
++// The interop probe reads that setting, never WSL's binfmt entry, which may stay registered for the whole VM.
++// A run's protection from interop rests on neither: the runner masks /run and refuses a vsock socket.
++// The mount table must hold no drvfs or 9p mount whose source is a Windows drive: a drive letter and a colon.
++// A process of the server's binary, started as each runner is, must make a runner's namespaces.
++// It must also take its mount steps, set its core file size and install its seccomp filter.
++// A failed filter step names `wsl --update` as the way forward, since WSL2's kernel ships with WSL.
++// The probes read their files and the closed port through one set, which tests point at recordings.
++// SelfCheck runs the handshake between a farm end and a caller end of the binary over a fixed test token.
++//
+ // # Lock and pid file
+ //
+ // One server runs per install directory.
+@@ -94,7 +110,8 @@
+ // A Go program cannot make such a call without assembly.
+ // On amd64 a probe row issues an x32 call.
+ // It keeps the core file size at 1: a command that sets it, such as `ulimit -c 0`, succeeds and leaves it at 1.
+-// It then starts the commands' process as the run user with no supplementary group.
++// A runner started as the start probe ends there.
++// Any other then starts the commands' process as the run user with no supplementary group.
+ // It reaps every orphan of the namespace.
+ // A step that fails ends the runner before any command.
+ // In the non-root mode the namespaces sit in a further user namespace mapped to the server's uid.
+diff --git a/internal/farmserve/launch.go b/internal/farmserve/launch.go
+index e1881bc56..8429b0596 100644
+--- a/internal/farmserve/launch.go
++++ b/internal/farmserve/launch.go
+@@ -8,6 +8,8 @@ import (
+ 	"io"
+ 	"os"
+ 	"strconv"
++
++	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+ // The flags of the runner mode, which the server writes and the runner reads.
+@@ -17,6 +19,7 @@ const (
+ 	runnerFlagMask     = "mask"
+ 	runnerFlagReadOnly = "read-only"
+ 	runnerFlagStandIns = "stand-ins"
++	runnerFlagProbe    = "probe"
+ )
+ 
+ // RunUser is the identity of the farm's run user, which the commands of every run run as.
+@@ -52,11 +55,15 @@ type InitOptions struct {
+ 	StandIns bool
+ 	// User is the identity the commands drop to; nil keeps the init's own.
+ 	User *RunUser
++	// Probe ends the init once its seccomp filter is installed, with no run and an empty RunDir:
++	// the start probe of a runner's namespaces.
++	Probe bool
+ 	// Input, Output and Result become the commands' process's stdin, stdout and file descriptor 3.
+ 	Input, Output, Result *os.File
+ }
+ 
+ // ParseRunnerArgs reads the arguments the server starts a runner with, those after the mode word.
++// They name one run directory, or none with the probe flag.
+ // It returns the options of the runner's init, with no input, output or result.
+ // It returns an error for arguments the server never writes.
+ func ParseRunnerArgs(args []string) (InitOptions, error) {
+@@ -74,11 +81,17 @@ func ParseRunnerArgs(args []string) (InitOptions, error) {
+ 		return nil
+ 	})
+ 	flags.BoolVar(&opts.StandIns, runnerFlagStandIns, false, "")
++	flags.BoolVar(&opts.Probe, runnerFlagProbe, false, "")
+ 	if err := flags.Parse(args); err != nil {
+ 		return InitOptions{}, fmt.Errorf("farmserve: read the runner's arguments %q: %w", args, err)
+ 	}
+-	if flags.NArg() != 1 {
+-		return InitOptions{}, fmt.Errorf("farmserve: the runner takes one run directory, got %q", flags.Args())
++	directories := 1
++	if opts.Probe {
++		directories = 0
++	}
++	if flags.NArg() != directories {
++		return InitOptions{}, fmt.Errorf("farmserve: the runner takes one run directory, or none with -%s, got %q",
++			runnerFlagProbe, flags.Args())
+ 	}
+ 	opts.RunDir = flags.Arg(0)
+ 	if *uid >= 0 {
+@@ -104,6 +117,28 @@ type launch struct {
+ 
+ // args returns the runner mode's command line, after the binary, for the run directory runDir.
+ func (l launch) args(runDir string) []string {
++	return append(l.modeArgs(), runDir)
++}
++
++// probeArgs returns the runner mode's command line, after the binary, of the start probe of a runner's namespaces.
++func (l launch) probeArgs() []string {
++	return append(l.modeArgs(), "-"+runnerFlagProbe)
++}
++
++// startInNamespaces calls start, which starts a process in a runner's namespaces, with nested set in the non-root mode.
++// When the kernel refuses that process a user namespace of its own, start is called again with nested unset,
++// so the namespaces sit in the server's user namespace.
++func (l launch) startInNamespaces(start func(nested bool) error) error {
++	err := start(l.nonRoot)
++	if err != nil && l.nonRoot && refusesUserNamespace(err) {
++		logger.Warn("farmserve: a runner's own user namespace was refused, so its namespaces sit in the server's", "err", err)
++		err = start(false)
++	}
++	return err
++}
++
++// modeArgs returns the mode word and the flags of the runner mode, which name the run user and the mount steps.
++func (l launch) modeArgs() []string {
+ 	args := []string{RunnerMode}
+ 	if l.user != nil {
+ 		args = append(args,
+@@ -119,5 +154,5 @@ func (l launch) args(runDir string) []string {
+ 	if l.nonRoot {
+ 		args = append(args, "-"+runnerFlagStandIns)
+ 	}
+-	return append(args, runDir)
++	return args
+ }
+diff --git a/internal/farmserve/namespace_linux.go b/internal/farmserve/namespace_linux.go
+index 060ece08a..039f1f6f2 100644
+--- a/internal/farmserve/namespace_linux.go
++++ b/internal/farmserve/namespace_linux.go
+@@ -9,7 +9,6 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"slices"
+-	"strconv"
+ 	"strings"
+ 	"syscall"
+ 
+@@ -23,8 +22,6 @@ const (
+ 	selfExecutable = "/proc/self/exe"
+ 	// procDir is where the fresh /proc of the runner's PID namespace is mounted.
+ 	procDir = "/proc"
+-	// mountTable is the mount table of the reading process's mount namespace.
+-	mountTable = "/proc/mounts"
+ 	// maskSize is the size of each empty tmpfs laid over a masked path, in the form the tmpfs mount option takes.
+ 	maskSize = "256m"
+ 	// loopbackName is the loopback interface of a network namespace.
+@@ -71,78 +68,38 @@ func PrepareRunNamespace(steps MountSteps) error {
+ 	}
+ 	entries := parseMountTable(string(table))
+ 	// The last mount at / is the one the namespace sees there.
+-	var root *mountEntry
++	var root *Mount
+ 	for i := range entries {
+-		if entries[i].target == "/" {
++		if entries[i].Target == "/" {
+ 			root = &entries[i]
+ 		}
+ 	}
+ 	if root == nil {
+ 		return fmt.Errorf("farmserve: the mount table lists no mount at /")
+ 	}
+-	remounts := append([]mountEntry{*root}, readOnlyRemounts(entries, steps)...)
++	remounts := append([]Mount{*root}, readOnlyRemounts(entries, steps)...)
+ 	for _, entry := range remounts {
+-		if err := syscall.Mount("", entry.target, "", remountFlags(entry.options), ""); err != nil {
+-			return fmt.Errorf("farmserve: remount %s read-only: %w", entry.target, err)
++		if err := syscall.Mount("", entry.Target, "", remountFlags(entry.Options), ""); err != nil {
++			return fmt.Errorf("farmserve: remount %s read-only: %w", entry.Target, err)
+ 		}
+ 	}
+ 	return bringLoopbackUp()
+ }
+ 
+-// mountEntry is one line of a mount table.
+-type mountEntry struct {
+-	target  string
+-	fsType  string
+-	options []string
+-}
+-
+-// parseMountTable returns the entries of the mount table text table, in its order.
+-func parseMountTable(table string) []mountEntry {
+-	var entries []mountEntry
+-	for line := range strings.Lines(table) {
+-		// The fields are the source, the mount point, the type and the options, then two numbers.
+-		fields := strings.Fields(line)
+-		if len(fields) < 4 {
+-			continue
+-		}
+-		entries = append(entries, mountEntry{
+-			target: unescapeMountField(fields[1]), fsType: fields[2], options: strings.Split(fields[3], ","),
+-		})
+-	}
+-	return entries
+-}
+-
+-// unescapeMountField undoes the octal escapes the kernel writes in a mount table field.
+-// It covers a space, tab, newline and backslash.
+-func unescapeMountField(field string) string {
+-	var unescaped strings.Builder
+-	for i := 0; i < len(field); i++ {
+-		if field[i] == '\\' && i+4 <= len(field) {
+-			if value, err := strconv.ParseUint(field[i+1:i+4], 8, 8); err == nil {
+-				unescaped.WriteByte(byte(value))
+-				i += 3
+-				continue
+-			}
+-		}
+-		unescaped.WriteByte(field[i])
+-	}
+-	return unescaped.String()
+-}
+-
+ // readOnlyRemounts returns the entries other than / that the mount steps remount read-only, in their order.
+ // It leaves out an entry already read-only and one the namespace no longer reaches.
+ // It also leaves out one of a memory file system that steps.ReadOnly does not name.
+-func readOnlyRemounts(entries []mountEntry, steps MountSteps) []mountEntry {
+-	var remounts []mountEntry
++func readOnlyRemounts(entries []Mount, steps MountSteps) []Mount {
++	var remounts []Mount
+ 	for i, entry := range entries {
+-		masked := slices.ContainsFunc(steps.Masks, func(mask string) bool { return atOrBelow(entry.target, mask) })
+-		covered := slices.ContainsFunc(entries[i+1:], func(later mountEntry) bool {
+-			return atOrBelow(entry.target, later.target)
++		masked := slices.ContainsFunc(steps.Masks, func(mask string) bool { return atOrBelow(entry.Target, mask) })
++		covered := slices.ContainsFunc(entries[i+1:], func(later Mount) bool {
++			return atOrBelow(entry.Target, later.Target)
+ 		})
+ 		switch {
+-		case entry.target == "/", slices.Contains(entry.options, "ro"):
+-		case memoryFileSystems[entry.fsType] && !slices.Contains(steps.ReadOnly, entry.target):
+-		case atOrBelow(entry.target, procDir), masked, covered:
++		case entry.Target == "/", slices.Contains(entry.Options, "ro"):
++		case memoryFileSystems[entry.Type] && !slices.Contains(steps.ReadOnly, entry.Target):
++		case atOrBelow(entry.Target, procDir), masked, covered:
+ 		default:
+ 			remounts = append(remounts, entry)
+ 		}
+@@ -201,7 +158,8 @@ func bringLoopbackUp() error {
+ // RunInit is a runner's first process, the init of the PID namespace the server starts it in.
+ // It binds the stand-ins opts asks for and takes the namespace steps.
+ // It then sets the core file size to 1 and installs the run's seccomp filter, which the run's every process inherits.
+-// It then starts the commands' process of the run in opts.RunDir.
++// With opts.Probe it returns 0 there, having run nothing.
++// Otherwise it then starts the commands' process of the run in opts.RunDir.
+ // The process runs as opts.User with no supplementary group when one is given.
+ // It reaps every process of the namespace that ends, and returns the commands' process's exit code once that one ends;
+ // its own exit then ends every process left in the namespace.
+@@ -224,6 +182,9 @@ func RunInit(opts InitOptions) (int, error) {
+ 	if err := installRunFilter(); err != nil {
+ 		return 0, err
+ 	}
++	if opts.Probe {
++		return 0, nil
++	}
+ 	cmd := exec.Command(selfExecutable, CommandsMode, opts.RunDir)
+ 	cmd.Stdin, cmd.Stdout, cmd.Stderr = opts.Input, opts.Output, os.Stderr
+ 	cmd.ExtraFiles = []*os.File{opts.Result}
+diff --git a/internal/farmserve/namespace_linux_test.go b/internal/farmserve/namespace_linux_test.go
+index d1c3838ee..c24e50625 100644
+--- a/internal/farmserve/namespace_linux_test.go
++++ b/internal/farmserve/namespace_linux_test.go
+@@ -51,7 +51,7 @@ func TestReadOnlyRemounts(t *testing.T) {
+ 			t.Parallel()
+ 			var got []string
+ 			for _, entry := range readOnlyRemounts(parseMountTable(tt.table), tt.steps) {
+-				got = append(got, entry.target)
++				got = append(got, entry.Target)
+ 			}
+ 			if !slices.Equal(got, tt.want) {
+ 				t.Errorf("readOnlyRemounts(%q) = %q; want %q", tt.table, got, tt.want)
+diff --git a/internal/farmserve/probe.go b/internal/farmserve/probe.go
+new file mode 100644
+index 000000000..323665dc1
+--- /dev/null
++++ b/internal/farmserve/probe.go
+@@ -0,0 +1,378 @@
++// probe.go holds the start probes that refuse a machine set up wrongly for a farm.
++// It also holds the readers of the swap table, the mount table and the WSL settings.
++// The handshake's self-check is here too.
++
++package farmserve
++
++import (
++	"bytes"
++	"context"
++	"crypto/rand"
++	"errors"
++	"fmt"
++	"io/fs"
++	"net"
++	"os"
++	"os/exec"
++	"strconv"
++	"strings"
++	"syscall"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// The files the start probes read on a farm machine.
++const (
++	// swapTable lists the swap areas in use, one per line below a header line.
++	swapTable = "/proc/swaps"
++	// mountTable is the mount table of the reading process's mount namespace.
++	mountTable = "/proc/mounts"
++	// wslConfFile holds the WSL settings of the distribution.
++	wslConfFile = "/etc/wsl.conf"
++)
++
++// defaultRefuseWithin bounds the wait for a connect to a closed loopback port to be refused.
++const defaultRefuseWithin = time.Second
++
++// The WSL setting that turns Windows interop off: its section, key and value.
++const (
++	interopSection = "interop"
++	interopKey     = "enabled"
++	interopOff     = "false"
++)
++
++// windowsDriveFileSystems are the file system types WSL mounts a Windows drive with.
++var windowsDriveFileSystems = map[string]bool{"drvfs": true, "9p": true}
++
++// SelfCheckToken is the fixed token the farm end of the handshake's self-check holds.
++// The caller end holds it too in production.
++var SelfCheckToken = bytes.Repeat([]byte{0x5a}, 32)
++
++// selfCheckBody is the body of each frame the self-check sends.
++var selfCheckBody = []byte("self-check")
++
++// ErrMachineProbe says the machine failed a start probe, so no farm server may run on it.
++var ErrMachineProbe = errors.New("farmserve: the machine failed a start probe")
++
++// ErrSelfCheck says the farm server binary failed its own handshake self-check.
++var ErrSelfCheck = errors.New("farmserve: the farm server binary failed its handshake self-check")
++
++// Probes is the one set of files and addresses the start probes read.
++type Probes struct {
++	// Swaps is the swap table, which must list no swap.
++	Swaps string
++	// Mounts is the mount table, which must hold no Windows drive.
++	Mounts string
++	// WSLConf is the WSL settings file, which must turn Windows interop off.
++	WSLConf string
++	// ClosedPort is a loopback address nothing listens on, whose connect must be refused within RefuseWithin.
++	// Empty probes a port the probe binds and closes itself.
++	ClosedPort string
++	// RefuseWithin bounds the wait for that refusal.
++	RefuseWithin time.Duration
++}
++
++// DefaultProbes returns the probes of a farm machine outside tests.
++func DefaultProbes() Probes {
++	return Probes{Swaps: swapTable, Mounts: mountTable, WSLConf: wslConfFile, RefuseWithin: defaultRefuseWithin}
++}
++
++// ProbeMachine runs every start probe over opts.Probes, and returns ErrMachineProbe joined with a line per failed probe.
++// Each line names the cause and the way forward.
++// A connect to a closed loopback port must be refused in time.
++// The swap table must list no swap, and the WSL settings must turn interop off.
++// The mount table must hold no Windows drive.
++// A process of opts.RunnerBinary, started as opts starts each runner, must make a runner's namespaces.
++// It must also take its mount steps, set its core file size and install its seccomp filter.
++func ProbeMachine(opts Options) error {
++	probes := opts.Probes
++	failures := errors.Join(
++		probeClosedPort(probes.ClosedPort, probes.RefuseWithin),
++		probeSwaps(probes.Swaps),
++		probeInterop(probes.WSLConf),
++		probeWindowsDrives(probes.Mounts),
++		probeNamespaces(launch{binary: opts.RunnerBinary, nonRoot: opts.NonRoot, steps: opts.Steps}),
++	)
++	if failures != nil {
++		return fmt.Errorf("%w:\n%w", ErrMachineProbe, failures)
++	}
++	return nil
++}
++
++// probeClosedPort connects to address, or to a loopback port it closes itself when address is empty.
++// It returns an error unless the connect is refused within within.
++func probeClosedPort(address string, within time.Duration) error {
++	if address == "" {
++		closed, err := closedLoopbackAddress()
++		if err != nil {
++			return err
++		}
++		address = closed
++	}
++	conn, err := net.DialTimeout("tcp", address, within)
++	if err == nil {
++		conn.Close()
++		return fmt.Errorf("a connect to the closed loopback port %s was accepted; "+
++			"way forward: start the farm again, which probes another port", address)
++	}
++	if errors.Is(err, syscall.ECONNREFUSED) {
++		return nil
++	}
++	var netErr net.Error
++	if errors.As(err, &netErr) && netErr.Timeout() {
++		return fmt.Errorf("a connect to the closed loopback port %s was not refused within %s: %w; "+
++			"way forward: set networkingMode=nat under [wsl2] in the Windows user's .wslconfig and run `wsl --shutdown` from Windows, "+
++			"since mirrored networking hangs such a connect", address, within, err)
++	}
++	return fmt.Errorf("a connect to the closed loopback port %s failed: %w; "+
++		"way forward: check that the loopback interface is up", address, err)
++}
++
++// closedLoopbackAddress returns a loopback address whose port it bound and closed, so nothing listens on it.
++func closedLoopbackAddress() (string, error) {
++	listener, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		return "", fmt.Errorf("bind a loopback port to probe: %w", err)
++	}
++	address := listener.Addr().String()
++	return address, listener.Close()
++}
++
++// probeSwaps returns an error naming each swap the swap table at path lists.
++func probeSwaps(path string) error {
++	swaps, err := ReadSwaps(path)
++	if err != nil {
++		return err
++	}
++	if len(swaps) > 0 {
++		return fmt.Errorf("%s lists the swap %s; "+
++			"way forward: set swap=0 under [wsl2] in the Windows user's .wslconfig and run `wsl --shutdown` from Windows",
++			path, strings.Join(swaps, ", "))
++	}
++	return nil
++}
++
++// probeInterop returns an error unless the WSL settings file at path turns Windows interop off.
++// A missing file turns nothing off.
++func probeInterop(path string) error {
++	settings, err := ReadWSLConf(path)
++	if err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return err
++	}
++	if strings.EqualFold(settings[interopSection+"."+interopKey], interopOff) {
++		return nil
++	}
++	return fmt.Errorf("%s lacks [%s] %s=%s, so Windows interop stays on; "+
++		"way forward: add %s=%s under [%s] in that file and run `wsl --shutdown` from Windows",
++		path, interopSection, interopKey, interopOff, interopKey, interopOff, interopSection)
++}
++
++// probeWindowsDrives returns an error naming each Windows drive the mount table at path holds.
++func probeWindowsDrives(path string) error {
++	mounts, err := ReadMounts(path)
++	if err != nil {
++		return err
++	}
++	var drives []string
++	for _, mount := range mounts {
++		if windowsDriveFileSystems[mount.Type] && isWindowsDrive(mount.Source) {
++			drives = append(drives, mount.Source+" at "+mount.Target)
++		}
++	}
++	if len(drives) > 0 {
++		return fmt.Errorf("%s mounts the Windows drive %s; "+
++			"way forward: set enabled=false under [automount] in %s, remove any line of /etc/fstab that mounts a drive "+
++			"and run `wsl --shutdown` from Windows", path, strings.Join(drives, ", "), wslConfFile)
++	}
++	return nil
++}
++
++// isWindowsDrive reports whether source opens with a drive letter and a colon, as a Windows drive's mount source does.
++func isWindowsDrive(source string) bool {
++	if len(source) < 2 || source[1] != ':' {
++		return false
++	}
++	letter := source[0] | 0x20
++	return 'a' <= letter && letter <= 'z'
++}
++
++// probeNamespaces starts a process of l's binary in a runner's namespaces, as l starts each runner.
++// The process takes the mount steps, sets its core file size and installs the seccomp filter, and then ends.
++// It returns an error naming what the process wrote when the process fails.
++func probeNamespaces(l launch) error {
++	var stderr bytes.Buffer
++	var cmd *exec.Cmd
++	err := l.startInNamespaces(func(nested bool) error {
++		stderr.Reset()
++		cmd = exec.Command(l.binary, l.probeArgs()...)
++		cmd.SysProcAttr = runnerAttributes(l.nonRoot, nested)
++		cmd.Stderr = &stderr
++		return cmd.Start()
++	})
++	if err == nil {
++		logger.Info("farmserve: started the namespace probe", "pid", cmd.Process.Pid)
++		err = cmd.Wait()
++		logger.Info("farmserve: the namespace probe ended", "pid", cmd.Process.Pid, "err", err)
++	}
++	if err != nil {
++		return fmt.Errorf("a runner's namespaces, mount steps or seccomp filter failed: %w: %s",
++			err, strings.TrimSpace(stderr.String()))
++	}
++	return nil
++}
++
++// ReadSwaps returns the file name of each swap area the swap table at path lists, in its order.
++// The table's first line is its header.
++func ReadSwaps(path string) ([]string, error) {
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return nil, fmt.Errorf("farmserve: read the swap table: %w", err)
++	}
++	_, entries, _ := strings.Cut(string(data), "\n")
++	var files []string
++	for line := range strings.Lines(entries) {
++		if fields := strings.Fields(line); len(fields) > 0 {
++			files = append(files, unescapeMountField(fields[0]))
++		}
++	}
++	return files, nil
++}
++
++// Mount is one line of a mount table.
++type Mount struct {
++	Source  string
++	Target  string
++	Type    string
++	Options []string
++}
++
++// ReadMounts returns the mounts of the mount table at path, in its order.
++func ReadMounts(path string) ([]Mount, error) {
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return nil, fmt.Errorf("farmserve: read the mount table: %w", err)
++	}
++	return parseMountTable(string(data)), nil
++}
++
++// parseMountTable returns the mounts of the mount table text table, in its order.
++func parseMountTable(table string) []Mount {
++	var mounts []Mount
++	for line := range strings.Lines(table) {
++		// The fields are the source, the mount point, the type and the options, then two numbers.
++		fields := strings.Fields(line)
++		if len(fields) < 4 {
++			continue
++		}
++		mounts = append(mounts, Mount{
++			Source: unescapeMountField(fields[0]), Target: unescapeMountField(fields[1]),
++			Type: fields[2], Options: strings.Split(fields[3], ","),
++		})
++	}
++	return mounts
++}
++
++// unescapeMountField undoes the octal escapes the kernel writes in a field of the mount or swap table.
++// It covers a space, tab, newline and backslash.
++func unescapeMountField(field string) string {
++	var unescaped strings.Builder
++	for i := 0; i < len(field); i++ {
++		if field[i] == '\\' && i+4 <= len(field) {
++			if value, err := strconv.ParseUint(field[i+1:i+4], 8, 8); err == nil {
++				unescaped.WriteByte(byte(value))
++				i += 3
++				continue
++			}
++		}
++		unescaped.WriteByte(field[i])
++	}
++	return unescaped.String()
++}
++
++// ReadWSLConf returns the settings of the WSL settings file at path, each keyed "<section>.<key>" in lower case.
++// A value keeps its case, with the spaces and double quotes around it removed.
++// A '#' starts a comment that runs to the end of its line.
++// It returns an error wrapping fs.ErrNotExist for a missing file.
++func ReadWSLConf(path string) (map[string]string, error) {
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return nil, fmt.Errorf("farmserve: read the WSL settings: %w", err)
++	}
++	settings := map[string]string{}
++	section := ""
++	for line := range strings.Lines(string(data)) {
++		line, _, _ = strings.Cut(line, "#")
++		line = strings.TrimSpace(line)
++		if name, found := strings.CutPrefix(line, "["); found {
++			section = strings.ToLower(strings.TrimSpace(strings.TrimSuffix(name, "]")))
++			continue
++		}
++		key, value, found := strings.Cut(line, "=")
++		if !found {
++			continue
++		}
++		value = strings.Trim(strings.TrimSpace(value), `"`)
++		settings[section+"."+strings.ToLower(strings.TrimSpace(key))] = value
++	}
++	return settings, nil
++}
++
++// SelfCheck runs the handshake between a farm end and a caller end over an in-memory connection.
++// The farm end holds SelfCheckToken and the caller end holds callerToken, and then each sends one frame.
++// It returns ErrSelfCheck, wrapping the cause, when either end fails.
++// With callerToken equal to SelfCheckToken, that says the binary's own protocol code is broken.
++func SelfCheck(ctx context.Context, callerToken []byte) error {
++	farmEnd, callerEnd := net.Pipe()
++	// Closing both ends releases any half of the check still blocked on the other.
++	defer farmEnd.Close()
++	defer callerEnd.Close()
++	timing := farmwire.DefaultTiming()
++	type handshake struct {
++		conn *farmwire.Conn
++		err  error
++	}
++	callerDone := make(chan handshake, 1)
++	go func() {
++		conn, err := farmwire.Handshake(ctx, callerEnd, farmwire.RoleCaller, callerToken, rand.Reader, timing)
++		callerDone <- handshake{conn: conn, err: err}
++	}()
++	farm, err := farmwire.Handshake(ctx, farmEnd, farmwire.RoleFarm, SelfCheckToken, rand.Reader, timing)
++	if err != nil {
++		// The failed handshake closed the farm end, which ends the caller's half too.
++		<-callerDone
++		return fmt.Errorf("%w: the farm end's handshake: %w", ErrSelfCheck, err)
++	}
++	defer farm.Close()
++	caller := <-callerDone
++	if caller.err != nil {
++		return fmt.Errorf("%w: the caller end's handshake: %w", ErrSelfCheck, caller.err)
++	}
++	defer caller.conn.Close()
++	if err := relayFrame(farm, caller.conn, farmwire.Frame{Type: farmwire.FrameHello, Body: selfCheckBody}); err != nil {
++		return fmt.Errorf("%w: a frame from the farm end: %w", ErrSelfCheck, err)
++	}
++	if err := relayFrame(caller.conn, farm, farmwire.Frame{Type: farmwire.FrameCandidates, Body: selfCheckBody}); err != nil {
++		return fmt.Errorf("%w: a frame from the caller end: %w", ErrSelfCheck, err)
++	}
++	return nil
++}
++
++// relayFrame sends frame from one end and returns an error unless the other end receives it unchanged.
++// A send still blocked when it returns ends once its connection is closed.
++func relayFrame(from, to *farmwire.Conn, frame farmwire.Frame) error {
++	sent := make(chan error, 1)
++	go func() { sent <- from.Send(frame) }()
++	got, err := to.Receive()
++	if err != nil {
++		return err
++	}
++	if err := <-sent; err != nil {
++		return err
++	}
++	if got.Type != frame.Type || !bytes.Equal(got.Body, frame.Body) {
++		return fmt.Errorf("a frame of type %d arrived as type %d with body %q", frame.Type, got.Type, got.Body)
++	}
++	return nil
++}
+diff --git a/internal/farmserve/probe_integration_linux_test.go b/internal/farmserve/probe_integration_linux_test.go
+new file mode 100644
+index 000000000..6319b8905
+--- /dev/null
++++ b/internal/farmserve/probe_integration_linux_test.go
+@@ -0,0 +1,243 @@
++// probe_integration_linux_test.go starts a built farm server, and its probe mode, over recorded machines.
++// It also holds the start probes' readers to this host's own swap and mount tables.
++
++package farmserve_test
++
++import (
++	"bytes"
++	"errors"
++	"net"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++	"testing"
++	"time"
++
++	"golang.org/x/sys/unix"
++
++	"github.com/Knatte18/loomyard/internal/farmserve"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// hangingAddress returns a loopback address whose connects hang.
++// Its listener's accept queue holds one connection, which a connect made here fills, so the kernel drops every later SYN.
++func hangingAddress(t *testing.T) string {
++	t.Helper()
++	fd, err := unix.Socket(unix.AF_INET, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, 0)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { unix.Close(fd) })
++	if err := unix.Bind(fd, &unix.SockaddrInet4{Addr: [4]byte{127, 0, 0, 1}}); err != nil {
++		t.Fatal(err)
++	}
++	// A backlog of 0 leaves room for one connection in the accept queue.
++	if err := unix.Listen(fd, 0); err != nil {
++		t.Fatal(err)
++	}
++	bound, err := unix.Getsockname(fd)
++	if err != nil {
++		t.Fatal(err)
++	}
++	address := net.JoinHostPort("127.0.0.1", strconv.Itoa(bound.(*unix.SockaddrInet4).Port))
++	filler, err := net.Dial("tcp", address)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { filler.Close() })
++	return address
++}
++
++// listeningAddress returns a loopback address a listener of the test accepts connects on.
++func listeningAddress(t *testing.T) string {
++	t.Helper()
++	listener, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { listener.Close() })
++	return listener.Addr().String()
++}
++
++// farmExit waits for cmd, bounded at a minute, and returns its exit code.
++func farmExit(t *testing.T, cmd *exec.Cmd) int {
++	t.Helper()
++	done := make(chan error, 1)
++	go func() { done <- cmd.Wait() }()
++	select {
++	case err := <-done:
++		var exitErr *exec.ExitError
++		if err != nil && !errors.As(err, &exitErr) {
++			t.Fatalf("Wait() error = %v", err)
++		}
++		return cmd.ProcessState.ExitCode()
++	case <-time.After(time.Minute):
++		t.Fatalf("the farm process did not exit")
++		return -1
++	}
++}
++
++// A server over the passing machine starts and connects in every test that connects one through farmkit,
++// so the passing row runs the probe mode alone.
++func TestStartProbes(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
++	recordings := farmkit.Probes(t)
++	pairing := farmkit.Pairing(t, farmkit.Token, filepath.Dir(binary), farmkit.FreeAddress(t))
++	tests := []struct {
++		name string
++		// flags point the probes at the machine.
++		flags []string
++		// wantCause is part of the line naming why the machine is refused; empty for a machine that passes.
++		wantCause string
++	}{
++		{"SeptimsSetupPasses", farmkit.ProbeFlags(t), ""},
++		{
++			"AListedSwapRefuses",
++			append(farmkit.ProbeFlags(t), "-test-swaps", recordings.NeveSwaps),
++			"lists the swap /swapfile",
++		},
++		{
++			"AMissingWSLSettingsFileRefuses",
++			append(farmkit.ProbeFlags(t), "-test-wsl-conf", filepath.Join(t.TempDir(), "wsl.conf")),
++			"lacks [interop] enabled=false",
++		},
++		{
++			"AClosedPortConnectThatHangsRefuses",
++			append(farmkit.ProbeFlags(t), "-test-closed-port", hangingAddress(t), "-test-refuse-within", "100ms"),
++			"was not refused within 100ms",
++		},
++		{
++			"AClosedPortThatAcceptsRefuses",
++			append(farmkit.ProbeFlags(t), "-test-closed-port", listeningAddress(t)),
++			"was accepted",
++		},
++		{
++			"ANamespaceStepThatFailsRefuses",
++			append(farmkit.ProbeFlags(t), "-test-read-only", filepath.Join(t.TempDir(), "missing")),
++			"a runner's namespaces, mount steps or seccomp filter failed",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			testFlags := append([]string{"-test-root", t.TempDir()}, tt.flags...)
++			var probeOutput bytes.Buffer
++			// The shell sends the probe mode's standard output to its standard error, which the buffer takes.
++			probe := lymbin.StartFarm(t,
++				append([]string{"bash", "-c", `exec "$@" >&2`, "bash", binary, "--probe"}, testFlags...), nil, &probeOutput)
++			code := farmExit(t, probe)
++
++			if tt.wantCause == "" {
++				lines := strings.Split(probeOutput.String(), "\n")
++				if code != 0 || !slices.Contains(lines, "1") {
++					t.Errorf("lymfarm --probe = exit %d, output %q; want exit 0 and the handshake version 1 on a line",
++						code, probeOutput.String())
++				}
++				return
++			}
++			if code != 4 || !strings.Contains(probeOutput.String(), tt.wantCause) {
++				t.Errorf("lymfarm --probe = exit %d, output %q; want exit 4 naming %q", code, probeOutput.String(), tt.wantCause)
++			}
++			var serveOutput bytes.Buffer
++			server := lymbin.StartFarm(t, append([]string{binary, "serve"}, testFlags...), pairing, &serveOutput)
++			if code := farmExit(t, server); code != 4 || !strings.Contains(serveOutput.String(), tt.wantCause) {
++				t.Errorf("lymfarm serve = exit %d, stderr %q; want exit 4 naming %q", code, serveOutput.String(), tt.wantCause)
++			}
++		})
++	}
++}
++
++// A binary whose handshake self-check fails exits 5 and names the self-check, before any start probe runs.
++func TestProbeSelfCheckThatFailsExitsFive(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
++	var probeOutput bytes.Buffer
++	probe := lymbin.StartFarm(t,
++		append([]string{"bash", "-c", `exec "$@" >&2`, "bash", binary, "--probe", "-test-root", t.TempDir(), "-test-self-check-mismatch"},
++			farmkit.ProbeFlags(t)...), nil, &probeOutput)
++	const wantLine = "the farm server binary failed its handshake self-check"
++	if code := farmExit(t, probe); code != 5 || !strings.Contains(probeOutput.String(), wantLine) {
++		t.Errorf("lymfarm --probe -test-self-check-mismatch = exit %d, output %q; want exit 5 naming %q",
++			code, probeOutput.String(), wantLine)
++	}
++}
++
++// hostTable copies the host's table at path into a file of the test's own, so one reading serves every check.
++// It returns the copy's path and the table's lines.
++func hostTable(t *testing.T, path string) (string, []string) {
++	t.Helper()
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	copied := filepath.Join(t.TempDir(), filepath.Base(path))
++	if err := os.WriteFile(copied, data, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	return copied, strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
++}
++
++// recordedLines returns the lines of the recording at path.
++func recordedLines(t *testing.T, path string) []string {
++	t.Helper()
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
++}
++
++// The readers find the fields where the recordings have them.
++// Those are a swap entry's file name and a mount's source, mount point and type.
++// A host need not hold the recordings' swaps or mounts; one with no swap checks the header line alone.
++func TestProbeReadersMatchThisHostsTables(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	recordings := farmkit.Probes(t)
++	unescape := strings.NewReplacer(`\040`, " ", `\011`, "\t", `\012`, "\n", `\134`, `\`).Replace
++
++	t.Run("Swaps", func(t *testing.T) {
++		t.Parallel()
++		copied, lines := hostTable(t, "/proc/swaps")
++		recorded := recordedLines(t, recordings.NeveSwaps)
++		if !slices.Equal(strings.Fields(lines[0]), strings.Fields(recorded[0])) {
++			t.Errorf("header of /proc/swaps = %q; want the recording's %q", lines[0], recorded[0])
++		}
++		var want []string
++		for _, line := range lines[1:] {
++			want = append(want, unescape(strings.Fields(line)[0]))
++		}
++		if got, err := farmserve.ReadSwaps(copied); err != nil || !slices.Equal(got, want) {
++			t.Errorf("ReadSwaps(/proc/swaps) = %q, %v; want the first field of each line, %q", got, err, want)
++		}
++	})
++
++	t.Run("Mounts", func(t *testing.T) {
++		t.Parallel()
++		copied, lines := hostTable(t, "/proc/mounts")
++		recordedFields := len(strings.Fields(recordedLines(t, recordings.NeveMounts)[0]))
++		got, err := farmserve.ReadMounts(copied)
++		if err != nil || len(got) != len(lines) {
++			t.Fatalf("ReadMounts(/proc/mounts) = %d mounts, %v; want one per line, %d", len(got), err, len(lines))
++		}
++		for i, line := range lines {
++			fields := strings.Fields(line)
++			if len(fields) != recordedFields {
++				t.Errorf("line %q has %d fields; want the recording's %d", line, len(fields), recordedFields)
++				continue
++			}
++			want := []string{unescape(fields[0]), unescape(fields[1]), fields[2]}
++			if read := []string{got[i].Source, got[i].Target, got[i].Type}; !slices.Equal(read, want) {
++				t.Errorf("ReadMounts() of line %q = source, mount point and type %q; want %q", line, read, want)
++			}
++		}
++	})
++}
+diff --git a/internal/farmserve/probe_test.go b/internal/farmserve/probe_test.go
+new file mode 100644
+index 000000000..0db45ac70
+--- /dev/null
++++ b/internal/farmserve/probe_test.go
+@@ -0,0 +1,82 @@
++// probe_test.go runs the readers of the start probes over every recording of the files they read.
++
++package farmserve_test
++
++import (
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmserve"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestProbeReaders(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	recordings := farmkit.Probes(t)
++	tests := []struct {
++		name string
++		read func() (any, error)
++		want any
++	}{
++		{
++			"NevesSwapTableListsItsSwapFile",
++			func() (any, error) { return farmserve.ReadSwaps(recordings.NeveSwaps) },
++			[]string{"/swapfile"},
++		},
++		{
++			"AHeaderAloneListsNoSwap",
++			func() (any, error) { return farmserve.ReadSwaps(recordings.NoSwaps) },
++			[]string(nil),
++		},
++		{
++			"SeptimsDriversMountIs9pWithNoDrive",
++			func() (any, error) { return farmserve.ReadMounts(recordings.SeptimMounts) },
++			[]farmserve.Mount{{
++				Source: "drivers", Target: "/usr/lib/wsl/drivers", Type: "9p",
++				Options: []string{
++					"ro", "nosuid", "nodev", "noatime", "aname=drivers;fmask=222;dmask=222", "cache=5", "access=client",
++					"msize=65536", "trans=fd", "rfd=8", "wfd=8",
++				},
++			}},
++		},
++		{
++			"SeptimsWSLSettingsTurnInteropOff",
++			func() (any, error) { return farmserve.ReadWSLConf(recordings.SeptimWSLConf) },
++			map[string]string{
++				"boot.systemd": "true", "user.default": "henri", "automount.enabled": "false",
++				"interop.enabled": "false", "interop.appendwindowspath": "false",
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := tt.read()
++			if err != nil || !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("read = %#v, %v; want %#v", got, err, tt.want)
++			}
++		})
++	}
++
++	t.Run("NevesMountTableKeepsEveryLine", func(t *testing.T) {
++		t.Parallel()
++		got, err := farmserve.ReadMounts(recordings.NeveMounts)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if len(got) != 48 {
++			t.Fatalf("ReadMounts() = %d mounts; want 48", len(got))
++		}
++		want := map[int]farmserve.Mount{
++			5:  {Source: "/dev/nvme0n1p2", Target: "/", Type: "ext4", Options: []string{"rw", "relatime"}},
++			46: {Source: "/dev/loop22", Target: "/snap/code/282", Type: "squashfs", Options: []string{"ro", "nodev", "relatime", "errors=continue", "threads=single"}},
++		}
++		for index, mount := range want {
++			if !reflect.DeepEqual(got[index], mount) {
++				t.Errorf("ReadMounts()[%d] = %#v; want %#v", index, got[index], mount)
++			}
++		}
++	})
++}
+diff --git a/internal/farmserve/ramroot_integration_linux_test.go b/internal/farmserve/ramroot_integration_linux_test.go
+index be053ae1a..1ad80eb9e 100644
+--- a/internal/farmserve/ramroot_integration_linux_test.go
++++ b/internal/farmserve/ramroot_integration_linux_test.go
+@@ -27,16 +27,19 @@ import (
+ // restartScript starts the server three times over one RAM root and kills each before the next.
+ // It prints the root's mounts and entries after each start, and the third server's stderr.
+ // One shell starts them all, so they share the namespace that holds the mount.
++// Its arguments past the sixth are the flags of the servers' start probes.
+ const restartScript = `
+ set -eu
+ exec 1>&2
+ server=$1 testroot=$2 pairing=$3 pidfile=$4 leftover=$5 cache=$6
++shift 6
++probes=("$@")
+ ramroot=$testroot/ram
+ log=$testroot/server.log
+ trap 'kill -9 $(jobs -p) 2>/dev/null || true' EXIT
+ 
+ start() {
+-	"$server" serve -test-root "$testroot" "$@" <"$pairing" 2>"$log" &
++	"$server" serve -test-root "$testroot" "${probes[@]}" "$@" <"$pairing" 2>"$log" &
+ 	pid=$!
+ 	tries=0
+ 	# A killed server's pid file stays behind, so only the new pid says the new server is up.
+@@ -93,10 +96,10 @@ func TestServerReusesItsRAMRoot(t *testing.T) {
+ 	const leftover = "ab12"
+ 	var output bytes.Buffer
+ 
+-	shell := lymbin.StartFarm(t, []string{
++	shell := lymbin.StartFarm(t, append([]string{
+ 		"bash", "-c", restartScript, "bash", server, testRoot, pairingPath,
+ 		filepath.Join(filepath.Dir(server), lymdirs.FarmServerPidName), leftover, lymdirs.FarmGoCacheDirName,
+-	}, nil, &output)
++	}, farmkit.ProbeFlags(t)...), nil, &output)
+ 
+ 	if err := shell.Wait(); err != nil {
+ 		t.Fatalf("restart script: %v\n%s", err, output.String())
+diff --git a/internal/farmserve/runsession.go b/internal/farmserve/runsession.go
+index ad509804e..8fd6f5ab8 100644
+--- a/internal/farmserve/runsession.go
++++ b/internal/farmserve/runsession.go
+@@ -173,8 +173,10 @@ func (s *runSession) runCommands(ctx context.Context, request farmwire.RunReques
+ // The runner gets resultWriter as its descriptor 3.
+ // A non-root runner whose own user namespace the kernel refuses is started in the server's user namespace instead.
+ func (s *runSession) startRunner(request farmwire.RunRequest, resultWriter *os.File) (*exec.Cmd, io.WriteCloser, error) {
+-	start := func(nested bool) (*exec.Cmd, io.WriteCloser, error) {
+-		cmd := exec.Command(s.launch.binary, s.launch.args(s.dir.path)...)
++	var cmd *exec.Cmd
++	var stdin io.WriteCloser
++	err := s.launch.startInNamespaces(func(nested bool) error {
++		cmd = exec.Command(s.launch.binary, s.launch.args(s.dir.path)...)
+ 		cmd.SysProcAttr = runnerAttributes(s.launch.nonRoot, nested)
+ 		cmd.Stdout = s.output
+ 		cmd.Stderr = os.Stderr
+@@ -183,19 +185,12 @@ func (s *runSession) startRunner(request farmwire.RunRequest, resultWriter *os.F
+ 		}
+ 		cmd.ExtraFiles = []*os.File{resultWriter}
+ 		cmd.WaitDelay = request.PipeWaitDelay
+-		stdin, err := cmd.StdinPipe()
+-		if err == nil {
+-			err = cmd.Start()
++		var err error
++		if stdin, err = cmd.StdinPipe(); err != nil {
++			return err
+ 		}
+-		return cmd, stdin, err
+-	}
+-	nested := s.launch.nonRoot
+-	cmd, stdin, err := start(nested)
+-	if err != nil && nested && refusesUserNamespace(err) {
+-		logger.Warn("farmserve: a runner's own user namespace was refused, so its namespaces sit in the server's",
+-			"dir", s.dir.path, "err", err)
+-		cmd, stdin, err = start(false)
+-	}
++		return cmd.Start()
++	})
+ 	return cmd, stdin, err
+ }
+ 
+diff --git a/internal/farmserve/sandbox_filter_linux.go b/internal/farmserve/sandbox_filter_linux.go
+index ce2e1565a..4b0cdd70f 100644
+--- a/internal/farmserve/sandbox_filter_linux.go
++++ b/internal/farmserve/sandbox_filter_linux.go
+@@ -23,6 +23,9 @@ const (
+ 	seccompHighHalfOffset     = 4
+ )
+ 
++// seccompWayForward is the way past a kernel that refuses the filter.
++const seccompWayForward = "way forward: run `wsl --update` from Windows, since WSL2's kernel ships with WSL"
++
+ // installRunFilter sets no_new_privs and installs the run's seccomp filter on every thread of this process.
+ // Every process this process starts afterwards inherits both.
+ // The filter refuses with EPERM a socket of the vsock family, which reaches the Windows host.
+@@ -43,11 +46,11 @@ func installRunFilter() error {
+ 	thread, _, errno := unix.Syscall(unix.SYS_SECCOMP, unix.SECCOMP_SET_MODE_FILTER, unix.SECCOMP_FILTER_FLAG_TSYNC,
+ 		uintptr(unsafe.Pointer(&fprog)))
+ 	if errno != 0 {
+-		return fmt.Errorf("farmserve: install the run's seccomp filter: %w", errno)
++		return fmt.Errorf("farmserve: install the run's seccomp filter: %w; %s", errno, seccompWayForward)
+ 	}
+ 	// A thread the filter could not reach is named by its id, with no errno.
+ 	if thread != 0 {
+-		return fmt.Errorf("farmserve: install the run's seccomp filter: thread %d refused it", thread)
++		return fmt.Errorf("farmserve: install the run's seccomp filter: thread %d refused it; %s", thread, seccompWayForward)
+ 	}
+ 	return nil
+ }
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index f82ea2dea..e1a2b3173 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -51,6 +51,8 @@ type Options struct {
+ 	NonRoot bool
+ 	// Steps are the mount steps of every runner.
+ 	Steps MountSteps
++	// Probes are the files and the address the start probes read.
++	Probes Probes
+ 	// Dial opens a connection to a candidate address; nil dials over the network.
+ 	Dial func(ctx context.Context, network, address string) (net.Conn, error)
+ 	// Timing is the timing of every connection.
+diff --git a/internal/farmserve/testdata/probes/neve-mounts b/internal/farmserve/testdata/probes/neve-mounts
+new file mode 100644
+index 000000000..f234e9211
+--- /dev/null
++++ b/internal/farmserve/testdata/probes/neve-mounts
+@@ -0,0 +1,48 @@
++sysfs /sys sysfs rw,nosuid,nodev,noexec,relatime 0 0
++proc /proc proc rw,nosuid,nodev,noexec,relatime 0 0
++udev /dev devtmpfs rw,nosuid,relatime,size=14344060k,nr_inodes=3586015,mode=755,inode64 0 0
++devpts /dev/pts devpts rw,nosuid,noexec,relatime,gid=5,mode=600,ptmxmode=000 0 0
++tmpfs /run tmpfs rw,nosuid,nodev,noexec,relatime,size=3198000k,mode=755,inode64 0 0
++/dev/nvme0n1p2 / ext4 rw,relatime 0 0
++securityfs /sys/kernel/security securityfs rw,nosuid,nodev,noexec,relatime 0 0
++tmpfs /dev/shm tmpfs rw,nosuid,nodev,inode64,usrquota 0 0
++cgroup2 /sys/fs/cgroup cgroup2 rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting 0 0
++none /sys/fs/pstore pstore rw,nosuid,nodev,noexec,relatime 0 0
++efivarfs /sys/firmware/efi/efivars efivarfs rw,nosuid,nodev,noexec,relatime 0 0
++bpf /sys/fs/bpf bpf rw,nosuid,nodev,noexec,relatime,mode=700 0 0
++systemd-1 /proc/sys/fs/binfmt_misc autofs rw,relatime,fd=36,pgrp=1,timeout=0,minproto=5,maxproto=5,direct,pipe_ino=9444 0 0
++none /run/credentials/systemd-journald.service tmpfs ro,nosuid,nodev,noexec,relatime,nosymfollow,size=1024k,nr_inodes=1024,mode=700,inode64,noswap 0 0
++mqueue /dev/mqueue mqueue rw,nosuid,nodev,noexec,relatime 0 0
++tracefs /sys/kernel/tracing tracefs rw,nosuid,nodev,noexec,relatime 0 0
++configfs /sys/kernel/config configfs rw,nosuid,nodev,noexec,relatime 0 0
++debugfs /sys/kernel/debug debugfs rw,nosuid,nodev,noexec,relatime 0 0
++hugetlbfs /dev/hugepages hugetlbfs rw,nosuid,nodev,relatime,pagesize=2M 0 0
++fusectl /sys/fs/fuse/connections fusectl rw,nosuid,nodev,noexec,relatime 0 0
++none /run/credentials/systemd-resolved.service tmpfs ro,nosuid,nodev,noexec,relatime,nosymfollow,size=1024k,nr_inodes=1024,mode=700,inode64,noswap 0 0
++/dev/loop1 /snap/bare/5 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop2 /snap/code/280 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop4 /snap/core20/2922 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop5 /snap/core24/2124 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop6 /snap/core24/1643 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop7 /snap/firefox/9057 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop8 /snap/firefox/8995 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop9 /snap/gnome-46-2404/168 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop10 /snap/gnome-46-2404/177 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop11 /snap/gtk-common-themes/1535 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop12 /snap/gtk-theme-breeze/8 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop13 /snap/icon-theme-breeze/5 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop15 /snap/mesa-2404/1165 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop16 /snap/mesa-2404/1839 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop14 /snap/snapd/28254 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop17 /snap/snapd/28332 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop18 /snap/spotify/97 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop19 /snap/spotify/99 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop21 /snap/thunderbird/1333 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop20 /snap/thunderbird/1312 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++tmpfs /tmp tmpfs rw,noatime,inode64 0 0
++/dev/nvme0n1p1 /boot/efi vfat rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro 0 0
++binfmt_misc /proc/sys/fs/binfmt_misc binfmt_misc rw,nosuid,nodev,noexec,relatime 0 0
++tmpfs /run/user/1000 tmpfs rw,nosuid,nodev,relatime,size=3197996k,nr_inodes=799499,mode=700,uid=1000,gid=1000,inode64 0 0
++portal /run/user/1000/doc fuse.portal rw,nosuid,nodev,relatime,user_id=1000,group_id=1000 0 0
++/dev/loop22 /snap/code/282 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
++/dev/loop0 /snap/core20/3015 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0
+diff --git a/internal/farmserve/testdata/probes/neve-swaps b/internal/farmserve/testdata/probes/neve-swaps
+new file mode 100644
+index 000000000..9e1f62a4f
+--- /dev/null
++++ b/internal/farmserve/testdata/probes/neve-swaps
+@@ -0,0 +1,2 @@
++Filename				Type		Size		Used		Priority
++/swapfile                               file		35651580	7333904		-1
+diff --git a/internal/farmserve/testdata/probes/septim-mounts b/internal/farmserve/testdata/probes/septim-mounts
+new file mode 100644
+index 000000000..a18e1f348
+--- /dev/null
++++ b/internal/farmserve/testdata/probes/septim-mounts
+@@ -0,0 +1 @@
++drivers /usr/lib/wsl/drivers 9p ro,nosuid,nodev,noatime,aname=drivers;fmask=222;dmask=222,cache=5,access=client,msize=65536,trans=fd,rfd=8,wfd=8 0 0
+diff --git a/internal/farmserve/testdata/probes/septim-wsl.conf b/internal/farmserve/testdata/probes/septim-wsl.conf
+new file mode 100644
+index 000000000..46d213773
+--- /dev/null
++++ b/internal/farmserve/testdata/probes/septim-wsl.conf
+@@ -0,0 +1,9 @@
++[boot]
++systemd=true
++[user]
++default=henri
++[automount]
++enabled=false
++[interop]
++enabled=false
++appendWindowsPath=false
+diff --git a/internal/farmserve/testdata/probes/sources.yaml b/internal/farmserve/testdata/probes/sources.yaml
+new file mode 100644
+index 000000000..dd6a939fb
+--- /dev/null
++++ b/internal/farmserve/testdata/probes/sources.yaml
+@@ -0,0 +1,24 @@
++# The source of each recording of a file the farm server's start probes read.
++# A test may cut a recording to some of its lines; none is edited.
++neve-swaps:
++  command: cat /proc/swaps
++  machine: Neve, a desktop running Ubuntu 26.04.1 LTS
++  date: 2026-12-01
++  version: Linux 7.0.0-31-generic
++neve-mounts:
++  command: cat /proc/mounts
++  machine: Neve, a desktop running Ubuntu 26.04.1 LTS
++  date: 2026-12-01
++  version: Linux 7.0.0-31-generic
++septim-mounts:
++  command: grep -E 'drvfs|9p' /proc/mounts
++  machine: Septim, in its WSL2 distribution Ubuntu 24.04.5 LTS, recorded by the operator as user henri
++  date: 2026-11-29
++  version: Linux 6.6.87.2-microsoft-standard-WSL2
++  note: The output was one 9p line and no drvfs line, since the file sets automount off.
++septim-wsl.conf:
++  command: cat /etc/wsl.conf
++  machine: Septim, in its WSL2 distribution Ubuntu 24.04.5 LTS, recorded by the operator as user henri
++  date: 2026-11-29
++  version: Linux 6.6.87.2-microsoft-standard-WSL2
++  note: The operator reported the file's keys one per line under their sections, with no blank or comment line recorded.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index f5cc47ce3..c05644ebf 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -381,7 +381,7 @@
+ // It refuses when the listener cannot bind, exits or records nothing within its start bound.
+ // The command writes a start script on the farm machine, creates a desktop shortcut and runs it.
+ // The token, the digest and the candidate addresses are only inside that start script.
+-// The script hands the pairing to the server on stdin.
++// The script hands the pairing to the server on stdin, and its own arguments after the server's mode word.
+ // A farm server already running keeps its pairing until it is stopped and started again.
+ // Bound: pair writes the machine layer's address, the token and the kept binary, and starts only the listener.
+ // Bound: the token lets its holder run commands on the farm machine, and PowerShell history may keep the command.
+diff --git a/internal/gatecli/farm_integration_linux_test.go b/internal/gatecli/farm_integration_linux_test.go
+index c7aff3c6f..e48c8c012 100644
+--- a/internal/gatecli/farm_integration_linux_test.go
++++ b/internal/gatecli/farm_integration_linux_test.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+@@ -258,7 +259,17 @@ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 		}
+ 		pairing := farmkit.Pairing(t, key, filepath.Dir(binary), loopback)
+ 		stderr, read := captureStderr(t)
+-		return lymbin.StartFarm(t, []string{binary, "serve"}, pairing, stderr), binary, read
++		root := t.TempDir()
++		argv := append([]string{binary, "serve", "-test-root", root}, farmkit.ProbeFlags(t)...)
++		server := lymbin.StartFarm(t, argv, pairing, stderr)
++		// The tmpfs of the RAM root is mounted in the server's mount namespace alone, which its root link reaches.
++		// Once the root is ready the server logs there, and the file is absent until then.
++		logPath := filepath.Join("/proc", strconv.Itoa(server.Process.Pid), "root", root, "ram", lymdirs.FarmLogName)
++		readStderrAndLog := func() string {
++			logged, _ := os.ReadFile(logPath)
++			return read() + string(logged)
++		}
++		return server, binary, readStderrAndLog
+ 	}
+ 	requireNamesProofWithoutTokens := func(who string, read func() string, want string) {
+ 		t.Helper()
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index c5f267bfb..a4b3b65a1 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -199,7 +199,7 @@ func (r *farmRig) startServer(t *testing.T, binary string, port int, flags ...st
+ 			t.Logf("farm server stderr:\n%s", read())
+ 		}
+ 	})
+-	argv := []string{binary, "serve", "-test-root", r.testRoot}
++	argv := append([]string{binary, "serve", "-test-root", r.testRoot}, farmkit.ProbeFlags(t)...)
+ 	return lymbin.StartFarm(t, append(argv, flags...), pairing, stderr)
+ }
+ 
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index d124ef064..3cfb28e71 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -435,6 +435,7 @@ func awaitFarmListener(paths farmlisten.Paths, pid int, exited <-chan error, bou
+ 
+ // renderStartScript returns the bash script that starts the farm server with pairing on its stdin,
+ // so no part of the pairing is ever in a command line.
++// The script hands its own arguments to the server after the mode word.
+ func renderStartScript(pairing farmwire.Pairing) string {
+ 	document, err := json.Marshal(pairing)
+ 	if err != nil {
+@@ -442,7 +443,7 @@ func renderStartScript(pairing farmwire.Pairing) string {
+ 	}
+ 	server := shell.Posix().Quote(path.Join(pairing.InstallDir, selfexec.FarmBinaryName))
+ 	return "#!/usr/bin/env bash\n" +
+-		"exec " + server + " serve <<'PAIRING'\n" +
++		"exec " + server + ` serve "$@" <<'PAIRING'` + "\n" +
+ 		string(document) + "\n" +
+ 		"PAIRING\n"
+ }
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index e334541b5..14664342a 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -87,7 +87,9 @@ func TestStartScriptInstallsAndStartsTheServer(t *testing.T) {
+ 	}
+ 
+ 	stderr, read := captureStderr(t)
+-	server := lymbin.StartFarm(t, []string{"bash", script}, nil, stderr)
++	// The script hands its arguments to the server, so it runs in the test mode with start probes that pass.
++	argv := append([]string{"bash", script, "-test-root", t.TempDir()}, farmkit.ProbeFlags(t)...)
++	server := lymbin.StartFarm(t, argv, nil, stderr)
+ 	eventually(t, "the started server reaches the listener", func() bool {
+ 		record, found, err := farmlisten.ReadState(paths)
+ 		if err != nil {
+diff --git a/internal/testkit/farmkit/farmkit.go b/internal/testkit/farmkit/farmkit.go
+index 29b356eb1..575f75b2e 100644
+--- a/internal/testkit/farmkit/farmkit.go
++++ b/internal/testkit/farmkit/farmkit.go
+@@ -1,6 +1,7 @@
+ // Package farmkit starts a farm listener in the test's process and connects a farm server to it.
+ // The listener is the real one.
+ // The server is the built binary the test hands it, started by the function the test hands it.
++// The kit also hands tests the recordings of the files the server's start probes read.
+ package farmkit
+ 
+ import (
+@@ -224,6 +225,7 @@ func ProcessesWhere(t testing.TB, holds func(argv []string) bool) []int {
+ // ConnectFarm starts a listener and a farm server of slots run slots, and returns once the listener holds the server.
+ // serve starts the built server binary.
+ // binary is installed in a directory of its own, which becomes the server's install directory.
++// The server runs in the test mode, with the start probes ProbeFlags names.
+ // Each of configure changes the listener's options before it starts.
+ // The server's stderr is logged when the test fails.
+ func ConnectFarm[P any](
+@@ -243,7 +245,7 @@ func ConnectFarm[P any](
+ 			t.Logf("farm server stderr:\n%s", stderr)
+ 		}
+ 	})
+-	argv := []string{binary, "serve", "-test-root", testRoot, "-test-slots", strconv.Itoa(slots)}
++	argv := append([]string{binary, "serve", "-test-root", testRoot, "-test-slots", strconv.Itoa(slots)}, ProbeFlags(t)...)
+ 	server := serve(t, argv, Pairing(t, Token, filepath.Dir(binary), opts.Addr), stderr)
+ 	WaitState(t, opts.Paths, func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+ 	return Farm[P]{Paths: opts.Paths, Server: server, TestRoot: testRoot}
+diff --git a/internal/testkit/farmkit/probes.go b/internal/testkit/farmkit/probes.go
+new file mode 100644
+index 000000000..53a2988e4
+--- /dev/null
++++ b/internal/testkit/farmkit/probes.go
+@@ -0,0 +1,68 @@
++// probes.go hands tests the recordings of the files a farm server's start probes read,
++// and the serve mode's flags that point the probes at a machine set up as a farm wants.
++
++package farmkit
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/scankit"
++)
++
++// probeRecordingsDir holds the recordings, module-relative, beside the sources.yaml that names the source of each.
++const probeRecordingsDir = "internal/farmserve/testdata/probes"
++
++// ProbeRecordings are the paths of the recordings of the files a farm server's start probes read.
++type ProbeRecordings struct {
++	// NeveSwaps is a desktop's swap table, which lists one swap file.
++	NeveSwaps string
++	// NoSwaps is NeveSwaps cut to its header line: a swap table that lists no swap.
++	NoSwaps string
++	// NeveMounts is a desktop's mount table.
++	NeveMounts string
++	// SeptimMounts is the one 9p line of a WSL2 mount table, whose source is no Windows drive.
++	SeptimMounts string
++	// SeptimWSLConf is WSL settings that turn interop and automount off.
++	SeptimWSLConf string
++}
++
++// Probes returns the recordings, with NoSwaps cut into a file of the test's own.
++func Probes(t testing.TB) ProbeRecordings {
++	t.Helper()
++	root, err := scankit.ModuleRoot()
++	if err != nil {
++		t.Fatalf("farmkit: %v", err)
++	}
++	dir := filepath.Join(root, filepath.FromSlash(probeRecordingsDir))
++	recordings := ProbeRecordings{
++		NeveSwaps:     filepath.Join(dir, "neve-swaps"),
++		NoSwaps:       filepath.Join(t.TempDir(), "swaps"),
++		NeveMounts:    filepath.Join(dir, "neve-mounts"),
++		SeptimMounts:  filepath.Join(dir, "septim-mounts"),
++		SeptimWSLConf: filepath.Join(dir, "septim-wsl.conf"),
++	}
++	data, err := os.ReadFile(recordings.NeveSwaps)
++	if err != nil {
++		t.Fatal(err)
++	}
++	header, _, _ := strings.Cut(string(data), "\n")
++	if err := os.WriteFile(recordings.NoSwaps, []byte(header+"\n"), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	return recordings
++}
++
++// ProbeFlags returns the serve mode's flags that point its start probes at a machine set up as a farm wants:
++// the recordings NoSwaps, SeptimMounts and SeptimWSLConf.
++func ProbeFlags(t testing.TB) []string {
++	t.Helper()
++	recordings := Probes(t)
++	return []string{
++		"-test-swaps", recordings.NoSwaps,
++		"-test-mounts", recordings.SeptimMounts,
++		"-test-wsl-conf", recordings.SeptimWSLConf,
++	}
++}
