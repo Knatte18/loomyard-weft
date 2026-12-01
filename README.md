@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 18:00 UTC; every age below is as of then.
+Rendered 2026-12-01 18:01 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -82,7 +82,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Move fabricengine rules into fabriccore rows, then cut their engine tests** | [`fabric-rules-into-core`](design-fabric-rules-into-core.md) | darn | Code-Burler-Review | neve | 53m<br>41m | fabric, testkit |
+| T6 | **Move fabricengine rules into fabriccore rows, then cut their engine tests** | [`fabric-rules-into-core`](design-fabric-rules-into-core.md) | darn | Code-Burler-Fix | neve | 53m<br>41m | fabric, testkit |
 
 ### Draft (1)
 
