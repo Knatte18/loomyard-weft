@@ -25,7 +25,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Changed paths pick review depth and gate scope** | [`risk-tier-by-paths`](design-risk-tier-by-paths.md) | darn | Describe | neve |  | 2h<br>1h | gate, burler, config |
+| T28 | **Changed paths pick review depth and gate scope** | [`risk-tier-by-paths`](design-risk-tier-by-paths.md) | darn | PR-Review | neve |  | 2h<br>1h | gate, burler, config |
 
 ## Layer D (1)
 
@@ -37,7 +37,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B4 |  | **Risk budget code meets the segment, key-name and refusal patterns**<br>• Three pattern gaps risk-tier-by-paths landed with: a repeated segment literal, literal key names, untested refusals. | [`risk-budget-pattern-gaps`](design-risk-budget-pattern-gaps.md) | T28 |  | 1m<br>1m | loom, gate |
+| B4 |  | **Risk budget code meets the segment, key-name and refusal patterns**<br>• Three pattern gaps risk-tier-by-paths landed with: a repeated segment literal, literal key names, untested refusals. | [`risk-budget-pattern-gaps`](design-risk-budget-pattern-gaps.md) | T28 |  | 2m<br>2m | loom, gate |
 
 ## Enhancements (1)
 
