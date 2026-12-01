@@ -113,6 +113,15 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - pressure-walk-under-scheduler-lock (class design, severity MEDIUM, open in rounds 1)
+  - receive-modules-refusals-untested (class design, severity MEDIUM, open in rounds 1)
+  - trim-item-kinds-untested (class design, severity MEDIUM, open in rounds 1)
+  - trim-target-unpinned (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D10: a `tier1` test shows the server sweeps a leftover run directory at start, that a start finding the RAM root already mounted keeps one mount and sweeps the leftover run directory in it, on a real tmpfs a killed server mounted in the helper's namespace, and that the server answers busy when free space is still under its floor after a trim.
