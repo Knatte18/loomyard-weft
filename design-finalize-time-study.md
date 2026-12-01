@@ -1,6 +1,6 @@
 # Study why Finalize took about 45 minutes a run on 2026-12-01
 
-`finalize-time-study` · Task · research, gate, landing · landing · Finalize
+`finalize-time-study` · Task · research, gate, landing · done
 
 ## Seen (2026-12-01)
 
