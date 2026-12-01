@@ -2,3 +2,4 @@ deploy: "./update-plugins.sh" # shell command batten's Land row runs in the prim
 deploy_branches: ["main"]
 describe_forbidden_terms: []
 batch_max: 3
+batch_wait_min: 2
