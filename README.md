@@ -54,7 +54,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light |  | 1 |  | 1d<br>4h | dobby, shuttle, batten |
+| T3 | **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light |  | 2 |  | 1d<br>4h | dobby, shuttle, batten |
 
 ### Layer A (1)
 
@@ -185,7 +185,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Land deploys before the landed commit reaches origin**<br>• Land pusher exited with main unpushed, so the deploy refused and the run stalled at Land. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) | darn |  | 2 |  | 23m<br>3m | landing, deploy |
+| T2 | **Land deploys before the landed commit reaches origin**<br>• Land pusher exited with main unpushed, so the deploy refused and the run stalled at Land. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) | darn |  | 1 |  | 23m<br>3m | landing, deploy |
 
 ### Draft (1)
 
