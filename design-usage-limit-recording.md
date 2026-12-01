@@ -2,6 +2,8 @@
 
 `usage-limit-recording` · Note · enhancement, claude, gate, testkit
 
+Depends on: [`usage-limit-wait`](design-usage-limit-wait.md)
+
 ## Seen (2026-12-01)
 
 `usage-limit-wait` added two stand-ins in `internal/testkit/shuttlefake/usagelimit.go`, `UsageLimitEngine` and `UsageLimitSignalEngine`.
