@@ -1,5 +1,5 @@
 max_runs: 5
-window_placement: next
+window_placement: off
 autonomy: full
 pull_request: off
 land_notice: on
