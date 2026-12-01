@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=89cb960ec79e98d49a1b0e630422f7867052376fab4e6e571c3b39a6bff0c8b5 build=77320b323655869aa665deacdd1e8224fa99ca03 time=2026-12-01T17:11:19Z -->
+<!-- lym-stencil: sha256=6e50158283de1352397bccb288f9b96beb1ec4dc35d6f47c95d8948c3cbb6329 build=df850992324ba0a91e4266cafa0675550e8f13b7 time=2026-12-01T17:52:15Z -->
 
 # Webster implementer job — read your cards, implement, commit, report
 
@@ -166,6 +166,10 @@ No fix of yours and no recovery strand can take it, so it is never a gate failur
 Stop at once, with every card you finished committed, and write the report with `status: NEEDS_PARENT` and a one-line `need` naming the step, specific enough for your parent to take it unasked.
 A refusal that says a session it refuses "reports status: FAILED and the orch runs it" means this for you: report `NEEDS_PARENT` naming the verb.
 Once your parent has taken the step, the batch resumes from your commits.
+
+A checkout your parent made for you, such as one of an older commit for a before measurement, stays until the run's code review ends:
+a review fix can change the measured code, and the measurement's redo needs the checkout.
+Never report it as done with, and never ask your parent to remove it.
 
 ## Your final action: the minimal batch-report
 

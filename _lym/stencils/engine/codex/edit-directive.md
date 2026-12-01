@@ -2,7 +2,7 @@
      internal/editdirective.Directive renders it into the edit_directive marker of every spawned role's opening stencil
      whose prompt launches on Codex.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=a911369a8d871dc90cc1c7bd69b121ebe1a8e874f7e9c961611976014677c0fa build=3fb0787e32473e6bd8d961da278a4bcecb4d2460 time=2026-11-27T21:24:06Z -->
+lym-stencil: sha256=ddf42c1b50767cdb6075227fc4a5d2c95099f8fb31bef37334ba65a550a9ebd9 build=df850992324ba0a91e4266cafa0675550e8f13b7 time=2026-12-01T17:52:15Z -->
 
 ## Editing files
 
@@ -17,7 +17,8 @@ A Go file's formatting is fixed with `lym loom fmt <file>`.
 Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
 `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
 `.scratch`, `.lym` and `_lym` hold scratch files and records, never a build:
-never build, restore or compile anything under them, and never create a git worktree, clone or checkout there.
+never build, restore or compile anything under them, and never create a git worktree, clone or checkout of a project there.
+A throwaway repository made under `.scratch/` to check how git behaves holds no project and is never built, so it may live there.
 A build under the `.scratch` link sees each project under two paths and fails.
 A scratch file with a source extension such as `.md`, `.yaml` or `.sh` is written with `apply_patch`, not by a redirect.
 Work only in your own worktree: never edit, commit or push in another, and never create one, unless your parent or the operator says so for that case.
