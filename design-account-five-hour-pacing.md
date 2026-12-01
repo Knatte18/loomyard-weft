@@ -20,6 +20,8 @@ Dobby starts a new run on the account only while fewer runs are in flight on it 
 3. Runs the account can carry: budget per minute divided by burn per run.
 
 Runs already in flight go on; only new starts wait.
+A run that stops halfway on a spent five-hour window costs more than one that never started (operator, 2026-12-01),
+so a run's next session also leaves an account that is over its pace for one that is not, at the row boundary, before the limit hits.
 The window's start is its reset time minus five hours, since lym knows only the reset.
 Runs burn unevenly, such as a Code-Review with a reviewer fan against a run waiting on the gate,
 so the rolling window smooths the estimate but does not remove the spread.
