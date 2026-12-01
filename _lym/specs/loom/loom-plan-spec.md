@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=6bfd2d29ba1fb1e5a2950777ad98e63dd081d933091268f6c1fe5c088676be63 build=0b653165836357fdbc91c41658f30b18785cded8 time=2026-11-28T18:13:51Z -->
+<!-- lym-stencil: sha256=68de9ee5f5a1459849706b88596e0761e6573de208b961c7959c8a4f4baa91ff build=77320b323655869aa665deacdd1e8224fa99ca03 time=2026-12-01T17:11:19Z -->
 
 # Loom plan-spec — flat card list
 
@@ -340,7 +340,8 @@ so a plan names no gate, tier list or target list.
 
 - **Per card.** The fork runs `lym gate test --gate card --card <card id>`.
   The call computes the card's packages from the plan and runs every tier the key lists over them alone.
-  It runs the lints the key lists, and no `//lym:guard` test outside those packages.
+  It then runs the `//lym:guard` tests of the tiers the key lists, and the lints the key lists.
+  A higher tier's `//lym:guard` tests wait for the batch gate.
   It does not test the rest of the module or the tiers the key leaves out,
   and a passing call names the declared tiers it did not run.
 - **Per batch.** The fork runs `lym gate test --gate batch` after its last card.
@@ -348,7 +349,7 @@ so a plan names no gate, tier list or target list.
   Its tier0 run holds the packages that depend on the cards' packages;
   each tier above tier0 that does not cover tier0 runs the cards' packages alone.
   A tier that runs whole is not narrowed.
-  It then runs the `//lym:guard` tests its listed runs leave out.
+  It then runs every `//lym:guard` test its listed runs leave out.
 - **Per plan.** The `webster` gate runs once, a must-pass gate on Merriam that sends a failure back to Merriam.
 - Tier 3 tests drive a real LLM or a real desktop session; no gate runs them.
 
