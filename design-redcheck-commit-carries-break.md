@@ -32,3 +32,33 @@ Calls sent in one message do not stop when an earlier edit fails, so an agent th
 - Consider a mechanical guard, such as comparing the committed tree against the tree the passing gate ran on.
 
 Provenance: task `arbiter-render-first`, note `burler-code-r1.md`.
+
+
+## From issue #335
+
+Imported from [issue #335](https://github.com/Knatte18/loomyard/issues/335).
+
+## What happened
+
+A Burler fixer in a code round broke production code by hand to red-check a test.
+The restoring Edit did not match, because the breaking Edit had left different text from what the restore expected (a trailing space was lost).
+The fixer had sent the commit in the same message as the restore, so the commit ran despite the failed Edit.
+The deliberately broken file was committed, and a follow-up commit was needed to repair it.
+
+The fixer's friction note, in substance: "Restore a red-check break in its own step and read the diff before committing."
+
+## Why it is abnormal
+
+A deliberately broken state reached branch history.
+The red-check rule in `contracts/stencils/burler/burler-step-fix.md` says to restore before the commit and to check with `git diff` that only intended changes remain.
+It does not say that the restore and that check must finish before the commit call is sent.
+An agent that batches its calls into one message can send all of them at once, and then a failed restore does not stop the commit.
+Nothing mechanical caught it either.
+
+## What to do
+
+- In the red-check rule, require the restore and the diff check to complete, and their results to be read, before the commit is sent in a later message.
+- Check whether other stencils that ask for a hand-made break need the same wording.
+- Consider a mechanical guard, such as a red-check verb that applies the break, runs the one test and restores the tree itself.
+
+Provenance: task slug `dobby-parked-runs`, note `burler-code-r1.md`.
