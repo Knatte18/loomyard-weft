@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "Scope against the Goal entry: settle whether each of its four topics has a landed change in the diff — plan review checking cards against overview decisions, PATTERN files and what a deleted or narrowed test file holds; the plan-write test-inventory list for a card that deletes or empties a test file; the fix loop handing a carried finding the fixer cannot close to the parent; a ruling that recasts cards routed back to Plan-Write. Name any topic with no landed change and any change no topic licenses."
+  - "internal/shedadapters/bouncerstalemate.go, bouncer.go, escalation.go, escalationfacts.go: settle whether a finding carried unchanged across rounds is detected correctly (same-finding identity, first-round carry, a finding that changed between rounds) and whether the escalation reaches the parent rather than re-running review and fix. Check the failure paths when the facts cannot be read."
+  - "internal/shedadapters/bouncer_stalemate_test.go: settle whether the new tests cover the added escalation behaviour with independent expected values, whether any duplicates an existing stalemate test, and whether any existing assertion was loosened."
+  - "contracts/stencils/burler/burler-step-fix.md, burler-template-fixer.md, burler-review-format.md, bouncer-template-escalation.md, orchrole/orch-role.md: settle whether the fixer's new route to the parent for a carried finding is consistent across these stencils and does not contradict the existing rule against messaging the parent about the review except to flag a ruling."
+  - "contracts/stencils/loom/loom-rubric-plan-review.md, loom-block-plan-cards.md, loom-template-plan.md, loom-template-arbiter.md, loom-template-discussion.md, loom-rubric-discussion-review.md: read each changed stencil as it stands and settle whether any rule the Goal did not ask to change is dropped, weakened or contradicted, and whether the card-inventory wording is consistent between the plan-writing and plan-review stencils."
+  - "Names of the tooling: settle whether docs/overview.md, internal/shedadapters/doc.go or any other repository document the diff adds names the tooling that wrote the change rather than holding it as its own subject."
+  - "Commit messages and the change description (_lym/landing/summary.md when present): settle whether any claim the commits or description make is borne out by the diff, and whether the Merge danger door and blast radius cover what the diff changes, including the stencil text agents read at run time."
+---
+
+Seed focus from the diff stat and the Goal entry; the diff itself was not read in full.
