@@ -1,6 +1,6 @@
 # Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size
 
-`fabric-engine-redesign` · Task · enhancement, fabric, pattern
+`fabric-engine-redesign` · Task · enhancement, fabric, pattern · starting · Worktree-Create
 
 ## Seen (2026-12-01)
 
