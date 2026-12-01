@@ -1,6 +1,6 @@
 # A board entry names the Claude account its run uses, inherited through projects
 
-`board-entry-claude-account` · Task · sketch, board, claude, batten, dobby · starting · Open-IDE
+`board-entry-claude-account` · Task · sketch, board, claude, batten, dobby · running · Raddle-Write
 
 Decision record: [Sketch](decision-board-entry-claude-account.md)
 
