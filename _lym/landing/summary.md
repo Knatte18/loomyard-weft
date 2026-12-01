@@ -1,47 +1,49 @@
-# Wait out a usage limit no account switch takes, outside every deadline
+# A run whose account switch answers no waits out its usage limit
 
-A worktree held to one Claude account, or one no other account can take, gets a false answer from the account switch at a usage limit.
-Until now such a run re-sent the limited turn as an API error after a 30-second back-off and ended `OutcomeAPIError` once its retries were spent.
-It now waits the limit out.
+A run whose engine's account switch answers false at a usage limit now waits the limit out instead of re-sending the turn as an API error.
+That is the case for a worktree on a fixed account, where the data may be bound to one account.
+Before, such a run re-sent the turn after a 30-second backoff and ended as `OutcomeAPIError` once its retries ran out.
 
-## The wait in a run
+## What changes
 
-- At both sites that take a false switch answer, `switchAccountAtLimit` in the Wait loop and `switchAtLoadLimit` in a start's skill-load turn,
-  the turn end is held uncounted and unsent until the limit's stated reset,
-  or `shuttleengine.UsageLimitFallback` (30 minutes, moved here from the Claude engine) after the limit when it states none.
-  The wait never lasts longer than seven days after the limit was read, since a dated reset is parsed with no cap and may resolve a year out.
-- Once the reset passes, the turn is sent again once, with a line saying the limit has reset; the load turn is typed again on the start path.
-  Another limit starts another wait.
-  A turn the session takes up during the wait ends it with no send.
-- The run's deadline counts none of the wait: `observePause` excludes the recorded waits as it excludes pauses and machine sleeps,
-  and the load path moves the deadline by each wait it ends.
-  A stop still ends the run during the wait, and no re-send goes out while a pause covers the run.
-- Each wait is kept in the run record as `RunState.UsageLimitWaits`, so a later Wait on the same run, after a re-attach, goes on with an unended wait
-  and never counts its turn end as an API error.
-
-## The callers that bound a run
-
-`Runner.UsageLimitWaitWithin(guid, from, to)` reads the recorded wait inside a window, beside the pause record's paused time.
-Each caller that bounds a run by a deadline of its own extends that deadline by it before every check:
-
-- sheddriver's tackler: `extendDeadline` (formerly `extendDeadlineByPausedTime`) adds the wait to the paused time,
-  and now runs before the marker check on re-entry too, not only after a timed-out Wait.
-- shedarbiter's call: the same extension on re-entry, and a timed-out Wait whose deadline the wait moved past now attaches again for the remainder.
-- dobby's describe and tidy strands: each tick compares against the stored deadline plus the strand's recorded wait.
-- gatefixer's await: the fixer's timeout is extended by its run's recorded wait.
-
-The orch watcher keeps its own usage-limit wait, unchanged.
+- `internal/shuttleengine`: at both sites that take a false switch, `switchAccountAtLimit` and `switchAtLoadLimit`, the run holds the limited turn end.
+  It neither counts nor re-sends the turn until the limit's stated reset, or `UsageLimitFallback` (30 minutes) after the reading when the limit states none.
+  The wait never runs past seven days after the limit was read, since a stated reset is parsed with no cap and a dated clause may resolve into the next year.
+  The turn is then re-sent once; another limit starts another wait.
+  A stop or the pane's death ends the wait, and so does a turn start the session took up on its own.
+  A pause leaves the wait running but defers the re-send until it lifts.
+- The run's own deadline counts no time of the wait.
+- The skill-load turn waits the same way, and the load turn is sent again after the reset.
+- `UsageLimitFallback` moved from `claudeengine` into `shuttleengine`, so the wait and the switch share it.
+- Each wait is kept in the run record as `UsageLimitWaits`, an optional field, beside the pause record's paused time.
+  `RunState.UsageLimitWaitWithin` and `Runner.UsageLimitWaitWithin` read it as a duration inside a window.
+  A wait restores from the record when a `Wait` re-attaches, and an unended one goes on.
+- `Runner.HoldAtUsageLimit(guid, turnEnd)` serves a run that no shuttle `Wait` awaits.
+  It asks the account switch once per turn end, records the capped wait when the switch answers false, and re-sends the turn once after the reset.
+  A switch that answers true keeps today's behaviour.
+- Every caller that bounds a run by a deadline of its own extends that deadline by the recorded wait before each deadline check:
+  - `sheddriver`'s tackler, through `extendDeadline` beside the paused time, the marker check on re-entry included;
+  - `shedarbiter`'s call;
+  - `dobbyengine`'s describe and tidy strands;
+  - `gatefixer.Await`, which also calls `HoldAtUsageLimit` on a usage-limited newest turn end before it classifies the fixer dead.
+- `beamcli` and `websterengine` wire the new reads in.
+- The orch watcher keeps its own usage-limit wait.
+- `testkit/shuttlefake` gains a usage-limit turn end for the tests.
+- `PATTERN-daemon-wakeups` notes the load turn's new wake-up while it waits out a limit.
 
 ## Design decisions
 
-- A gate fixer is started with `Runner.Start` and no shuttle Wait ever runs on it, so nothing would record its wait.
-  `Runner.HoldAtUsageLimit(guid, turnEnd)` gives such a run the same wait, one call per poll of its caller:
-  it asks the account switch once per turn end, records the capped wait when the answer is false, reports the fixer held until the reset,
-  and then sends the turn again once.
-  `gatefixer.Await` calls it, through an optional `UsageLimitHolder` capability of its Starter, on a usage-limited newest turn end before it classifies the fixer dead.
-  A switch that answers true keeps today's behaviour: the fixer ends and a replacement launches under the new account.
-- The callers read the wait through the shuttle seams they already hold (`sheddriver.AgentShuttle`, `dobbyengine.AgentShuttle`), not through new wiring in the CLI packages.
-- A switch that fails, rather than answering false, keeps today's handling of the limit as an API error.
+- The wait lives in `shuttleengine`'s run loop behind the engine's switch answer, so Claude specifics stay in `claudeengine`.
+- The record field is optional and keeps the record's tolerance for unknown keys, so an older reader ignores it.
+- A wait whose record write fails is logged and the run still waits.
+  The run's own deadline keeps counting the wait from memory, and a caller reading the record misses it.
+
+## To check by hand
+
+- A failed record write can leave the in-memory wait and the one on disk apart.
+  The run's deadline still counts the wait, but a caller that reads the record extends its own deadline by less, or not at all.
+  See `beginUsageLimitWait` and `finishUsageLimitWait` in `internal/shuttleengine/usagelimitwait.go`.
+- No run against a live usage limit was made; the tests drive a fake clock and `testkit/shuttlefake`.
 
 ## Merge danger
 
