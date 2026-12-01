@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **config: non-atomic config write lets a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | darn |  | 2 | 3h<br>1h | config, gate |
+| T6 | **config: non-atomic config write lets a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | darn |  | 1 | 3h<br>1h | config, gate |
 
 ## Draft (1)
 
@@ -87,15 +87,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E11 |  | **Test-diff size goal unreachable under the plan's own keep list surfaces only in a code fix round** | [`test-size-goal-unreachable`](design-test-size-goal-unreachable.md) |  | 3h<br>2h | burler, stencil |
 | E12 |  | **A mid-round parent ruling turns a plan burler fix round into a plan rewrite** | [`ruling-turns-fix-into-rewrite`](design-ruling-turns-fix-into-rewrite.md) |  | 3h<br>3h | burler, loom |
 | E13 |  | **Dobby tick: one repository handle per listing, profiled** | [`dobby-tick-one-repo-handle`](design-dobby-tick-one-repo-handle.md) |  | 1h<br>1h | dobby, fabric |
-| E14 |  | **Bolt README Settings shows gate slots, farm and the Claude accounts as table rows** | [`readme-settings-accounts-gate`](design-readme-settings-accounts-gate.md) | T24 | 40m<br>40m | board, claude, gate |
-| E15 |  | **Pick the Claude account whose quota would go unused first, weighing each reset time** | [`account-pick-by-reset`](design-account-pick-by-reset.md) | T24 | 40m<br>40m | claude, batten |
+| E14 |  | **Bolt README Settings shows gate slots, farm and the Claude accounts as table rows** | [`readme-settings-accounts-gate`](design-readme-settings-accounts-gate.md) | T24 | 41m<br>41m | board, claude, gate |
+| E15 |  | **Pick the Claude account whose quota would go unused first, weighing each reset time** | [`account-pick-by-reset`](design-account-pick-by-reset.md) | T24 | 41m<br>41m | claude, batten |
 | E16 |  | **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md) | T22 | 4m<br>4m | fabric |
 
 ## Features (4)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T24 | 3h<br>11m | claude |
-| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T24 | 4h<br>11m | claude, batten |
+| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T24 | 3h<br>12m | claude |
+| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T24 | 4h<br>12m | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 3d<br>18h | shed, weaver |
 | F5 |  | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) |  | 3h<br>3h | fabric, shuttle |
