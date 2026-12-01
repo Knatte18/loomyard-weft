@@ -1,6 +1,6 @@
 # P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package
 
-Rendered 2026-12-01 19:08 UTC; every age below is as of then.
+Rendered 2026-12-01 19:10 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 4h · Owner `neve`
@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Plan review checks cards against what governs them, and the plan fix loop escalates instead of spinning** | [`plan-review-loop`](design-plan-review-loop.md) | darn | Code-Burler-Fix | neve | 10h<br>4h | burler, stencil, loom, config |
 | T18 | **Webster report, record-batch and recover-batch accept what an agent writes and let a parent decision clear a failed batch** | [`webster-batch-recovery`](design-webster-batch-recovery.md) | darn | Code-Burler-Fix | neve | 10h<br>4h | webster |
-| T19 | **Drift halts that need no human: renamed tests followed, slow capture child retried and reaped, amend admitted while Darn-Write is stuck** | [`drift-halt-fixes`](design-drift-halt-fixes.md) | darn | Code-Burler-Review | neve | 10h<br>4h | drift, darn |
+| T19 | **Drift halts that need no human: renamed tests followed, slow capture child retried and reaped, amend admitted while Darn-Write is stuck** | [`drift-halt-fixes`](design-drift-halt-fixes.md) | darn | Code-Burler-Fix | neve | 10h<br>4h | drift, darn |
 
 ## Layer A (1)
 
