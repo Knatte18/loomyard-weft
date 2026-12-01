@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-project-chain-settings.md)
 
-Depends on: [`account-rows-at-launch`](design-account-rows-at-launch.md), [`usage-limit-wait`](design-usage-limit-wait.md), [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md)
+Depends on: [`claude-numbered-accounts`](design-claude-numbered-accounts.md), [`account-rows-at-launch`](design-account-rows-at-launch.md), [`usage-limit-wait`](design-usage-limit-wait.md), [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md)
 
 Filed from the Sketch `board-entry-claude-account`.
 

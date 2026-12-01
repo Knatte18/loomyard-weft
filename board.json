@@ -1326,12 +1326,14 @@
         "batten"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "project-chain-settings"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nlym records the usage windows of each Claude account from the status line of a session on that account, under `_bolt/.lym/claude/`.\nOnly `lym claude account show` prints them, and only for the windows an account reported.\nOn Neve, account 1 is on a plan with no five-hour limit while account 2 has one, and nothing shows that difference.\n\n## Idea\n\nShow every numbered account, and `default`, in `lym batten overview` and `lym beam status`: per account, each usage window its plan has, the percentage used, when it resets, and when the reading was taken.\nName a window the plan of an account lacks as absent, rather than leaving it out, so a plan with no five-hour limit reads as such.\nMark a reading older than its window as stale.\n",
       "created": "2026-12-01T07:16:21Z",
-      "revised": "2026-12-01T08:39:09Z"
+      "revised": "2026-12-01T08:39:17Z"
     },
     {
       "id": 2002,
@@ -1344,12 +1346,14 @@
         "claude"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "project-chain-settings"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe board is shared by every machine of a hub, but a Claude account number in an entry's `account` field is resolved on each machine through that machine's own registration.\nSo `account: 1` may be a team account on one machine and a private one on another,\nand work moved to another machine, or done by a second person with lym, can run under a login its project must not reach.\nToday one operator works the hubs, so it does not bite yet.\n\n## Operator decision (2026-12-01)\n\n- What an account is, and how much each is wanted, differs per machine: the accounts and their meaning, the thresholds per window, and any weighting.\n- Such machine-specific account settings live either only on the machine, never committed, as the `claude` machine layer is today,\n  or in the repository keyed by machine name, such as one block for `neve` and one for `osl46`.\n- No login data is ever committed: no credentials, tokens or email addresses.\n\n## Idea\n\nNot decided; one option worked out:\n\n- The hub's committed `claude` config names, per number, the login it must be: the `organizationUuid` from the account's `.claude.json`, which holds no email or name.\n- Each machine maps the number to its own directory, as today.\n- Before every launch lym reads the directory's `organizationUuid` and refuses the launch when it differs from the hub's, naming the number and directory; no fallback.\n- `lym claude account register \u003cn\u003e \u003cdir\u003e` writes the id on the first machine and checks it on the others.\n",
       "created": "2026-12-01T08:11:47Z",
-      "revised": "2026-12-01T08:39:09Z"
+      "revised": "2026-12-01T08:39:16Z"
     },
     {
       "id": 2003,
@@ -1497,6 +1501,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
+        "claude-numbered-accounts",
         "account-rows-at-launch",
         "usage-limit-wait",
         "dobby-tick-judges-all-runs"
@@ -1506,7 +1511,7 @@
       "body": "Filed from the Sketch `board-entry-claude-account`.\n\n### Per-task settings up the board's project chain (D2)\n\nTakes: claude-numbered-accounts' Task.Account; account-rows-at-launch's beam.account key, LookupAccount and EngineWorktree fill; hubgeom.TaskSettingChain (tasksetting.go) and its callers in hubgeom, battencli, beamcli, loomcli and reedcli; dobbyengine.LookupPlanAhead's run_settings read and its caller battencli/dobbyreads.go; boardengine's checkProjectFields, which refuses run_settings on a project today; dobby-tick-judges-all-runs' one board read per tick.\nDelivers: D2 whole: TaskSettingChain built from the board's project links, nearest first: the entry, its project and up to the root, then P0; a task's worktree files on this machine first for every per-task key but beam.account, then the entry's run_settings beam.\u003ckey\u003e or its account field for beam.account; a beam, open or done, read from its worktree files when on this machine and passed over otherwise, never from its entry; for beam.account a beam absent on this machine stops resolution with an error naming the beam and the ways forward where a value is applied (worktree creation and a launch), while a read-only engine build and --text show it unresolved and go on; P0 from the prime's files; the template when no place sets it; a slug the board lacks keeps the ParentOf walk; a project-link loop ends at P0; a moved task reads its new project's chain while ParentOf keeps its landing parent; LookupPlanAhead loses its run_settings read; one board read per chain, never per key; a plain project's run_settings take only beamsetting.TaskKeys' keys and refuse any other naming them; checkTaskSetting wherever read. The PATTERN change of PATTERN-config-layers, and D12's clause that its background describes the project chain and drops 'No board field carries a per-task beam setting'.\nExports: The board-chain TaskSettingChain and its resolved source place, which D5's creation side below resolves through and D11 below renders in --text.\n\n### The account row at worktree creation (D5's creation side)\n\nTakes: account-rows-at-launch's row resolution and removal steps; D2's board-chain lookup above, so an entry's own value reaches the row; battencli.PickWorktreeAccount (accountpick.go) and its callers battencli/wire.go and adoptcli/deps.go and foreground.go; the pair teardown's removal (pairteardown/teardown.go removeThrough).\nDelivers: D5's creation side: where batten and adopt make a task worktree they resolve beam.account through D2's lookup and write the worktree's row, whatever the number of listed accounts, replacing battencli.PickWorktreeAccount (removed); an unregistered number, a missing directory or login, or a beam.account on an absent beam stops the run's Worktree-Create row with the ways forward instead of a Warn log; a rebuild of an existing pair keeps its row; a new worktree writes a fresh row from the entry's current value over a row its slug still holds; the pair's teardown drops its row. The added entry 'A worktree's account is machine-local and resolved anew on takeover': adopt on the machine that takes a worktree over resolves the entry's value afresh among that machine's registered numbers.\nExports: Nothing other tasks read.\n\n### The board's account column and the docs (D11, D12)\n\nTakes: claude-numbered-accounts' Task.Account; D2's board-chain lookup above with its source place; account-rows-at-launch's rows; hubgeom.BeamModes (beammodes.go) and boardengine's README render (render.go) and beam modes; boardcli's --text listing (text.go); docs/reference/claude-accounts.md; the glossary internal/heddleengine/glossary.md.\nDelivers: D11 whole: the README's account column with each task's, note's and plain project's own value, the root row's prime value and each beam's own value under BeamModes' rule, a beam absent on the rendering machine showing none; lym board list --text shows D2's resolved value marked inherited when it comes from above, and for a task with a row on this machine the row's account when it differs from the resolved value or the row says auto. D12 but its PATTERN background clause, which D2's part above delivers: docs/reference/claude-accounts.md rewritten for numbered directories, the three values, inheritance up the project chain, the auto pick, the fixed-account wait and the limit rule, naming neither weights nor pins; the README's board fields name account; the glossary gains D12's account line.\nExports: Nothing other tasks read.\n\nThe task changes these packages:\n\n- internal/hubgeom (about 550 changed lines)\n- internal/dobbyengine (about 200 changed lines)\n- internal/battencli (about 240 changed lines)\n- internal/boardengine (about 300 changed lines)\n- internal/boardcli (about 360 changed lines)\n- internal/adoptcli (about 80 changed lines)\n- internal/pairteardown (about 100 changed lines)\n- internal/heddleengine (about 10 changed lines)\n- pattern (about 40 changed lines)\n- docs (about 120 changed lines)\n- README.md (about 20 changed lines)\n",
       "status": "draft",
       "created": "2026-12-01T08:29:06Z",
-      "revised": "2026-12-01T08:39:09Z",
+      "revised": "2026-12-01T08:39:16Z",
       "profile": "solid",
       "project": "claude-account-per-entry",
       "discussed": true,
