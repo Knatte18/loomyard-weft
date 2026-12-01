@@ -1645,7 +1645,7 @@
       "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (yylo) skips verify when its inputs are the same as a run that passed.\nThe Finalize time study (`docs/research/speed/finalize-time-2026-12-01/report.md`) found the gate run 43 % of Finalize,\nand named reusing the result for a tree that already passed as a way to cut it.\nThe gate's green record already narrows a computed scope to the diff from the newest whole-green ancestor (`internal/gatecli/scope.go`, `diffBaseGroups`),\nbut Finalize's gate key takes no green-ancestor base, so it reruns a tree another call just passed.\n\n## Idea\n\nA gate call whose tree, tiers and gate config are the same as a recorded pass skips its run and reports the earlier pass.\nFinalize in particular reuses a pass of the exact tree it lands, such as the last Darn-Write or fixer gate when nothing changed since.\n",
       "created": "2026-12-01T16:37:44Z",
       "revised": "2026-12-01T16:38:42Z",
-      "released": "2026-12-01T16:39:03Z",
+      "released": "2026-11-30T16:58:28Z",
       "project": "gate-time-down"
     },
     {
@@ -1669,7 +1669,7 @@
       "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (yylo) chooses review depth and gate scope from globs over the changed paths:\na change to sensitive paths gets the deeper review and the wider gate, a change elsewhere the lighter ones.\nlym sets a run's review rounds from its board profile, chosen before the run, and its gate scope from the gate key alone.\n\n## Idea\n\nA hub config maps path globs to a risk level.\nThe paths a run changed pick its review profile and its gate scope before Finalize:\na change confined to low-risk paths takes the lighter review and the changed packages alone,\nand one touching a high-risk path takes the deeper review and the packages that depend on it.\n",
       "created": "2026-12-01T16:37:45Z",
       "revised": "2026-12-01T16:38:43Z",
-      "released": "2026-12-01T16:39:04Z",
+      "released": "2026-11-30T16:58:29Z",
       "project": "gate-time-down"
     },
     {
