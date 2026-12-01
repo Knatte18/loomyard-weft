@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-area-seccomp-core.md)
 
-Depends on: [`area-creel-identity`](design-area-creel-identity.md)
-
 Builds Stage 1 of P7's decision record: D1 to D7, D9 to D12, D16 and D17's remaining backgrounds (D14 step 2).
 
 ## Builds

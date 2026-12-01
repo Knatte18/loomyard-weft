@@ -2,7 +2,7 @@
 
 `area-scope-recordings` · Note · enhancement, testkit
 
-Depends on: [`area-creel-identity`](design-area-creel-identity.md), [`area-seccomp-core`](design-area-seccomp-core.md)
+Depends on: [`area-seccomp-core`](design-area-seccomp-core.md)
 
 ## Seen (2026-12-01)
 
