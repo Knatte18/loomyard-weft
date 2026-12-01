@@ -1,89 +1,77 @@
-# Numbered Claude accounts, a most-quota-left pick and an account field
+# Numbered Claude accounts, most-quota pick and an entry account field
 
-Claude accounts are now numbers instead of configured names.
-Account `<n>` is the login in `~/.claude-account<n>`, derived from the number; `default` is the login in `~/.claude`.
-A hub registers the numbers it may use in `claude.registered_accounts`, a machine-layer map from number to the per-window thresholds.
-The machine layer is per hub, so one hub on a machine can register only account 1 while another registers 1 and 2.
+## What changes
 
-## Claude engine
+Claude accounts are now numbered.
+Account `<n>` is the login in `~/.claude-account<n>`, derived from the number and never configured.
+`default` is the login in `~/.claude`, run with no `CLAUDE_CONFIG_DIR`.
 
-- **Registration.**
-  `claude.registered_accounts` replaces the `accounts` list, its names, `config_dir`, weights and `account_pins`.
-  It is an open map whose entries `lym config claude --layer machine --set registered_accounts.2.windows.five_hour=90` reaches one key at a time.
-  The load refuses a key that is no positive decimal number, an unknown window or a threshold outside 1 to 100,
-  and refuses the key in a tracked layer.
-- **Retired keys.**
-  `accounts` and `account_pins` join the spec's `RetiredKeys` as machine keys.
-  A machine file that still holds them loads as if it did not, so no launch is refused after the deploy.
-  The load warns once per process for each file and key set, naming `lym config claude --layer machine` with one `--unset` per key the file holds.
-- **The pick.**
-  At worktree creation, and at a usage-limit switch excluding the account that hit the limit,
-  the pick takes the logged-in registered account with the lowest use.
-  An account's use is its highest used percentage over its unexpired windows, every window weighed,
-  so an account with a high five-hour window loses even when its seven-day window is nearly empty.
-  An unread account counts as unused, a tie goes to the lower number,
-  and a blocked or over-threshold account is passed over.
-  When every candidate is passed over, the creation pick takes the one whose block ends first; the switch takes none.
-  The weights and their counters are gone.
-  On macOS an account counts as logged in when its directory exists; elsewhere it needs its `.credentials.json`.
-- **Launch.**
-  A worktree whose entry names a registered number exports that account's directory as `CLAUDE_CONFIG_DIR`, as before.
-  Every session now gets the account status line, also in a hub that registers no number.
-  The line reads `account2: [5h: 1%] [7d: 0%]`, with one bracket per window the reading holds, or `default: ...` for the default login.
-  `lym claude statusline` records readings for `default` and the registered numbers only.
-- **Transcript search** covers `~/.claude`, every registered number's directory,
-  the directory of the number the worktree's entry names, even after that number left the registration,
-  and the env module's `CLAUDE_CONFIG_DIR`.
-- `lym claude account set` takes a registered number.
-- `shuttleengine.AccountKeeper` gains `CheckAccountNumber`, which refuses a number the hub does not register on this machine.
+`claude.registered_accounts` is a new machine-layer map from account number to its `windows`,
+the per-window used percentage at or above which a pick passes the account over.
+The numbers it lists are the hub's registered accounts.
+A fixed number must be listed, and `auto` picks among all of them.
+Names, `config_dir`, weights and the pick counters are gone.
 
-## Board entry's account field
+The old `accounts` and `account_pins` keys join the claude spec's `RetiredKeys` as machine keys.
+A machine file that still holds them loads as if it did not, so no launch is refused after a deploy.
+The load logs one warning per process, file and key set.
+It names `lym config claude --layer machine` with one `--unset` for each of the two keys the file holds.
 
-- `boardengine.Task` gains `account`, stored as text: `default`, `auto` or a positive account number, empty for unset.
-  A task, a note and a plain project carry it, and a note keeps it on promotion.
-  A beam project refuses it, naming `lym config beam --set account=<value>`.
-  Setting a project's beam flag refuses a project holding an account or run settings.
-- `lym board upsert` takes `account` as text or a JSON number, and `lym board promote` takes `--account`.
-  Both pass the caller check that guards `run_settings` and `profile`.
-  On the entry's owner machine, a number the hub does not register there is refused,
-  naming the registered numbers, `default`, `auto` and the `lym config claude --layer machine` set that registers it.
-  A write from another machine is stored and left to the owner machine.
-- A change of `account` is no scope change, so an entry a run holds takes it,
-  and the write returns a notice that the running worktree keeps its account and that `lym claude account set` in the pair moves it.
-  The replay merge carries `account` as a field beside `profile`.
-- An entry's `run_settings` and a run profile's block refuse `beam.account`, naming the entry's `account` field,
-  so an entry holds its account in one place.
+The pick replaces the weighted pick at worktree creation, at a launch and as the target of `SwitchAccount`.
+Candidates are the registered numbers whose directory holds a login.
+An account blocked by a recorded usage limit, or with a window at or above its threshold before that window's reset, is passed over.
+Each remaining account is judged on every window its plan reports, by its highest used percentage over its unexpired readings.
+The lowest use wins, an account with no reading counts as 0, and a tie goes to the lower number.
+When every candidate is passed over, every pick but the switch takes the candidate whose latest block ends first.
+The switch excludes the launched account and leaves the worktree waiting.
+With no candidate at all, resolution stops and names `claude.registered_accounts`.
+
+The status line reads `<account>: [5h: <n>%] [7d: <n>%]`, for example `account2: [5h: 1%] [7d: 0%]`.
+A window with no reading is left out.
+Every Claude session lym launches gets the line, whatever its account, also in a hub that registers none.
+`lym claude statusline` records readings for `default` and the registered numbers only.
+`lym claude account set` takes a registered number in place of a name.
+
+The transcript search covers `~/.claude`, the registered numbers' directories, the account the worktree's row names,
+and the `config_dir` an `account.json` records for a session launched before this change.
+
+Boards gain an `account` field on `boardengine.Task`, stored as text, empty meaning unset.
+A task, a note and a plain project carry it, and a note keeps its value on promotion.
+A value is `default`, `auto` or a positive decimal integer, given as text or a JSON number.
+Anything else is refused, naming the three forms.
+`lym board upsert` takes `account`, and `lym board promote` takes `--account`.
+Both pass the caller check that `run_settings` and `profile` already pass.
+On the entry's owner machine, both refuse a number `claude.registered_accounts` does not list,
+naming a registered number, `default`, `auto` or `lym config claude --layer machine`.
+A write from another machine is accepted unchecked here.
+The entry's `account` is stored, validated and merged by this change, and nothing yet reads it when a worktree is made or launched.
+A check at worktree creation on the owner machine is not part of this change.
+
+Why: on one machine some hubs may use only the team account and must have no way to reach another,
+while other hubs register several.
+Weights are retired, and a number's registration is per machine.
 
 ## Design decisions
 
-- **The owner check reads the board.**
-  `Board.EntryOwnedElsewhere` judges a held entry by its effective owner.
-  It judges a new entry by its payload's project, else by the prime's owner.
-  An owner of `""` reads as this machine.
-- **The registration check goes through the engine registry.**
-  The board CLI reads the registered numbers through `shuttleengines.AccountKeeper`,
-  so `claude.registered_accounts` and its refusal text stay in the Claude engine.
-- **Every worktree is picked, the prime included.**
-  The prime and beam exclusions belonged to the retired pins.
-- **The switch.**
-  A session on `default` has its usage limit recorded under `default`, and its worktree is not switched,
-  since only a registered number takes part in the pick.
-- **A session on an unregistered directory.**
-  A session the env module points at a directory no registered number names records its status-line reading as `default`'s.
-  Its `account.json` names no account.
-- **Usage records** are keyed by number or `default`.
-  A record a named account left behind is ignored, and the account file's counters are no longer written.
-- **The transcript search does not read `account.json`.**
-  The search for a session launched under an env-module `CLAUDE_CONFIG_DIR` still reads that directory from the env module,
-  since a launch still honours it.
-  The transcript readers are handed no run directory, so they cannot read a session's `account.json`.
-  Reading the directory a session's `account.json` records belongs with the change that stops launches honouring the env module's directory.
-- **Where the board verb tests run.**
-  The tests of the account field on `upsert` and `promote` run in the board CLI's suite, which resolves the hub through git,
-  since the owner-machine and registration checks read the resolved worktree.
-  The replay merge, the promotion and the beam-flag refusal have engine-level tests that start no process.
+- A beam project refuses `account`, naming `lym config beam --set account=<value>`, since a beam's value lives in its `beam.yaml`.
+  Setting the beam flag on a project that holds `account` or `run_settings` is refused,
+  with the way forward: clear them with `lym board upsert`, make the beam, then set them in `beam.yaml`.
+- `run_settings` and a run profile's settings refuse `beam.account`, naming the `account` field, so an entry holds its account in one place.
+- A change of `account` is no scope change under the run lock, and the replay merge keeps it beside `profile`.
+  A change on an entry whose run is at or past Worktree-Create returns a notice that the worktree keeps its account
+  and that `lym claude account set` moves it.
+- The account file's `worktrees` map keeps its type, and unknown keys stay.
+- `shuttleengine.RunDirRoot` exports the run-directory root so the transcript search can read each kept run's `account.json`.
+- `AccountKeeper` gains `CheckAccountNumber`, which the board verbs call on the owner machine.
+  Claude specifics stay under `claudeengine`.
+
+## To check by hand
+
+- On a machine whose file still holds `accounts` or `account_pins`, run a launch and confirm the warning names the right `--unset` command,
+  and that `lym config claude --layer machine --unset` clears it.
+- On darwin, the login check is that the account directory exists; it was not run there.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** claude
+**Blast radius:** board
