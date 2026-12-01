@@ -1,6 +1,6 @@
 # Drift halts that need no human: renamed tests followed, slow capture child retried and reaped, amend admitted while Darn-Write is stuck
 
-`drift-halt-fixes` · Task · bug, drift, darn · starting · Seed-Child
+`drift-halt-fixes` · Task · bug, drift, darn · starting · Seed-IDE
 
 Removes Drift halts that need no human:
 Drift-Recheck follows a renamed test, a slow capture child is retried and reaped, and `lym drift amend` is admitted while Darn-Write is stuck.
