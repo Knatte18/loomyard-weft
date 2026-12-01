@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-project-chain-settings.md)
 
-Depends on: [`usage-limit-wait`](design-usage-limit-wait.md), [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md)
+Depends on: [`finalize-wait-and-timing`](design-finalize-wait-and-timing.md)
 
 Filed from the Sketch `board-entry-claude-account`.
 

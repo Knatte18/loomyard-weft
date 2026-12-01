@@ -1,6 +1,6 @@
 # Finalize batch wait and its timing
 
-`finalize-wait-and-timing` · Task · enhancement, bug, landing, report · starting · Open-Window
+`finalize-wait-and-timing` · Task · enhancement, bug, landing, report · starting · Seed-IDE
 
 ## Aim
 

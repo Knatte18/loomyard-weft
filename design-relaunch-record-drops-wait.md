@@ -2,8 +2,6 @@
 
 `relaunch-record-drops-wait` · Note · bug, dobby
 
-Depends on: [`usage-limit-wait`](design-usage-limit-wait.md)
-
 ## Seen (2026-12-01)
 
 `usage-limit-wait`'s Code-Review round 2 fixer report deferred a self-check finding (fix-proposal, MEDIUM):
