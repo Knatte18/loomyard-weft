@@ -1,43 +1,37 @@
-# Link each test binary once per call: a config change, no code
+# Stop: one link per gate call needs a hub config change, not code
 
-This change commits nothing to the repository.
-The saving it asks for comes from a hub configuration edit that has already been applied.
+This change makes no repository edit.
+The repository already has the mechanism the entry asks for, so a hub configuration change delivers it.
 
-## Why no code
+## Finding
 
-A test binary was linked again for each test level a call ran:
-the levels ran as separate `go test` invocations over the same packages.
-Two mechanisms already present remove the repeated links:
+`gate.tiers.<tier>.covers`, defined in `internal/gateslot/tiers.go`, lets one tier's run stand in for lower tiers.
+A call drops a listed tier that a higher listed tier covers.
+The `{test_targets}` narrowing, the guard step's coverage, the not-run line and the green records already count the covered tiers.
+A tier whose `LYM_TEST_TIER` names a range, such as `0-2`, runs one `go test`, so each package is linked once per call instead of once per tier.
 
-- `covers` on a level's config entry (`internal/gateslot/tiers.go`) lets one level's run stand in for lower levels.
-  A call drops a listed level that another listed level covers.
-  The package narrowing of `{test_targets}`, the guard step's coverage, the line that names levels not run, and the green records already count covered levels.
-- `tiergate` accepts a range such as `0-2` in `LYM_TEST_TIER`,
-  so one `go test` invocation runs the tests of every level in the range and links each package once.
+## Configuration change, applied to the hub's `gate.yaml`
 
-Level 0 already keeps its test result cache, so an unchanged package skips its link there.
-The edit only changes runs that still link.
+- `tier1`: `covers: [0]`, `env.LYM_TEST_TIER: 0-1`.
+- `tier2`: `covers: [0, 1]`, `env.LYM_TEST_TIER: 0-2`,
+  command `go vet {targets} && go test -json {test_targets} {args}`, and `-timeout=20m` added to its `GOFLAGS`.
 
-## The configuration edit
-
-In the hub's `gate.yaml`:
-
-- `tiers.tier1`: `covers: [0]`, `env.LYM_TEST_TIER: 0-1`.
-- `tiers.tier2`: `covers: [0, 1]`, `env.LYM_TEST_TIER: 0-2`,
-  command `go vet {targets} && go test -json {test_targets} {args}`, and `-timeout=20m` in its `GOFLAGS`.
-
-Effect: a call listing levels 0 and 1 runs level 1 alone, and one listing 0, 1 and 2 runs level 2 alone,
-so each package links once instead of two or three times.
-A call listing level 0 alone is unchanged and keeps its result cache.
+Calls listing tiers 0 and 1 run tier1 alone, and calls listing tiers 0, 1 and 2 run tier2 alone.
+Calls listing tier0 alone keep tier0's test result cache.
 
 ## Design decisions
 
-- A level covers lower ones whenever it runs, not only when the call also lists them.
-  A call naming level 1 or 2 alone therefore also runs the lower levels' tests of its packages.
-  A merged run reports under its top level, takes that level's timeout and slots, and runs level 0's tests with `-count=1`.
-  A covers that applies only when the call lists the lower level was not built:
-  these costs are small next to one link per package,
-  and that change would edit `internal/gatecli/tierrun.go`, which other work in flight also changes.
+- Configuration only, no code: a conditional `covers`, applying only when the call also lists the lower tier, was not built.
+  It would avoid the costs below but overlaps other work on the tier runner, and nothing shows those costs matter.
+- Accepted costs: a call that lists only tier1 or tier2 also runs the lower tiers' tests of its packages;
+  a merged run reports under its top tier, uses that tier's timeout and slots, and runs tier0's tests with `-count=1`.
+- The `LYM_TEST_TIER` values must carry no inner quote characters:
+  a value of `'"0-1"'` reaches the test binary with the quotes, which the tier parser rejects, failing every test of the tier.
+  The hub file now reads `LYM_TEST_TIER: 0-1` and `LYM_TEST_TIER: 0-2`.
+
+## Way forward
+
+None in this repository; the configuration change above is already applied.
 
 ## Merge danger
 
