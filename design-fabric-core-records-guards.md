@@ -1,6 +1,6 @@
 # Fabric core: anchors, records store, commit, trailers and index move to the core; import guards, PATTERN close-out and remeasure
 
-`fabric-core-records-guards` · Task · enhancement, fabric, testkit, pattern, docs · running · Dependency-Await
+`fabric-core-records-guards` · Task · enhancement, fabric, testkit, pattern, docs · running · Webster
 
 Decision record: [Sketch](decision-fabric-core-records-guards.md)
 
