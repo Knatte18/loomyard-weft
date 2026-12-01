@@ -1,13 +1,13 @@
 {
   "current_producer": "Darn-Write",
-  "state": "failed",
-  "error": "shedadapters: Darn-Write (seats): seat resume: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: config key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; fix it with \"lym config gate\" from the prime; a session that is not the prime takes none of these steps; it reports status: FAILED and the orch runs them",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Darn-Write",
     "last": "Drift-Expect → skipped",
-    "wait": "shedadapters: Darn-Write (seats): seat resume: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: config key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; fix it with \"lym config gate\" from the prime; a session that is not the prime takes none of these steps; it reports status: FAILED and the orch runs them"
+    "wait": ""
   },
   "history": [
     {
