@@ -1,12 +1,13 @@
 {
   "current_producer": "Discussion-Bouncer",
-  "state": "running",
-  "error": "",
+  "state": "awaiting",
+  "error": "bouncer Discussion-Bouncer: round 1 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/board-entry-claude-account/_lym/reviews/discussion/round-1-escalation.md; record the answer with `lym loom decision add board-entry-claude-account`, then decide with `lym loom circling accept board-entry-claude-account` or `lym loom circling continue board-entry-claude-account`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `board-entry-claude-account` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/board-entry-claude-account/_lym/reviews/discussion/round-1-escalation.md` with a one-shot fork. Way forward: record each answer with \"lym loom decision add board-entry-claude-account --by parent\", one entry per answered finding, then decide with \"lym loom circling accept board-entry-claude-account\" or \"lym loom circling continue board-entry-claude-account\".",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
-    "last": "Discussion-Burler-Fix → bounced to Discussion-Bouncer",
-    "wait": ""
+    "last": "Discussion-Bouncer → awaiting",
+    "wait": "bouncer Discussion-Bouncer: round 1 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/board-entry-claude-account/_lym/reviews/discussion/round-1-escalation.md; record the answer with `lym loom decision add board-entry-claude-account`, then decide with `lym loom circling accept board-entry-claude-account` or `lym loom circling continue board-entry-claude-account`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -80,6 +81,13 @@
       ],
       "budget_exempt": true,
       "routed_to": "Discussion-Bouncer"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/board-entry-claude-account/_lym/reviews/discussion/round-1-bouncer-ledger.md",
+      "at": "2026-12-01T07:55:44Z",
+      "started_at": "2026-12-01T07:55:13Z"
     }
   ],
   "product": {
