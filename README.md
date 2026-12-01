@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **gatecli tests stay under the gate memory cap and keep their farm host under load** | [`gatecli-tests-memory-farm`](design-gatecli-tests-memory-farm.md) | darn | T20 |  | 2h<br>0m | gate |
+| T2 | **gatecli tests stay under the gate memory cap and keep their farm host under load** | [`gatecli-tests-memory-farm`](design-gatecli-tests-memory-farm.md) | darn | T20 |  | 2h<br>1m | gate |
 | T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T22 |  | 1d<br>15h | gate, fabric |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
@@ -89,7 +89,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **creel across an area: the creel root, the inside test, the area registry and the hub directory** | [`area-creel-identity`](design-area-creel-identity.md)<br>[Sketch](decision-area-creel-identity.md) | darn · solid | starting · Seed-Child | neve | 5d<br>19h | creel, cwd, pattern |
+| T7 | **creel across an area: the creel root, the inside test, the area registry and the hub directory** | [`area-creel-identity`](design-area-creel-identity.md)<br>[Sketch](decision-area-creel-identity.md) | darn · solid | Darn-Write | neve | 5d<br>19h | creel, cwd, pattern |
 
 ### Draft (2)
 
