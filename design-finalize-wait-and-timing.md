@@ -1,6 +1,6 @@
 # Finalize batch wait and its timing
 
-`finalize-wait-and-timing` · Task · enhancement, bug, landing, report · running · Code-Burler-Review
+`finalize-wait-and-timing` · Task · enhancement, bug, landing, report · running · Code-Burler-Fix
 
 ## Aim
 
