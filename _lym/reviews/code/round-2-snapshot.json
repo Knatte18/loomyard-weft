@@ -19,5 +19,6 @@
       "title": "A worktree's account is machine-local and resolved anew on takeover",
       "digest": "ba8ef81376024f58efd0e9e692b534d5027a1e5964e20a8c3e70965111e36299"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
