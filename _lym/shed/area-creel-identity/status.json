@@ -275,7 +275,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/area-creel-identity/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-01T17:10:35Z",
-      "started_at": "2026-12-01T17:09:32Z"
+      "started_at": "2026-12-01T17:09:32Z",
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261201T171035.368309984Z-1"
     }
   ],
   "product": {

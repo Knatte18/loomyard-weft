@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 14,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-01T18:10:35.727155425+01:00",
+  "deadline": "2026-12-01T18:40:35.727155425+01:00",
+  "strand_guid": "bb56abae0f90f38415faac5aca526c76",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/area-creel-identity/_lym/shed/area-creel-identity/drive-reports/drive-envelope-20261201-181035-cd4c.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/area-creel-identity/_lym/shed/area-creel-identity/drive-reports/drive-report-20261201-181035-461e.md",
+  "snapshot": {
+    "head": "54b16c3e59010a52f56c9e00ca72b8c3e7ded584",
+    "branch": "area-creel-identity",
+    "dirty": {}
+  }
+}

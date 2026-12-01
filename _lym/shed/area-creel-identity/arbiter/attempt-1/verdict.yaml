@@ -1,0 +1,26 @@
+verdict: hand-on
+reason: |-
+  Cause budget, round 2, every input read, live gate green.
+  The only open BLOCKING ledger entry, hand-written-proc-fixtures-no-recording, tracks review finding F20,
+  which the round-2 fixer report defers and the budget facts list as deferred.
+  By the budget rules, with every open BLOCKING entry deferred and the accept closed
+  (autonomy full accepts no round past a spent budget), the stop is handed on, neither accept nor continue.
+  A continue would buy a round no run agent can use: the recording F20 asks for needs `systemd-run --user`,
+  which run sessions refuse, and its alternative (an added decision entry admitting the hand-written constants)
+  is closed to the run once Code-Review has started, since `lym loom decision add` refuses after scope closes.
+  No fix of mine applies for the same reasons, so I committed nothing and ran no verb.
+verbs: []
+question: |-
+  Review segment Code-Bouncer of task area-creel-identity is awaiting at round 2, cause budget, live gate green.
+  The one open BLOCKING finding is F20 (ledger entry hand-written-proc-fixtures-no-recording):
+  internal/areaengine/inside_test.go still answers hand-written cgroup content for the area scopes
+  (cgroupOfPaneScope, cgroupOfDeletedScope, cgroupOfOtherAreaScope, cgroupOfOtherAreaDeletedScope) and for cgroupOfV1Only,
+  against PATTERN-test-stand-ins. F21's new pane-scope line in internal/hubregistry/area_test.go sits under the same ruling.
+  The fixer deferred F20 because the recording needs `systemd-run --user`, which run sessions refuse.
+  Under autonomy full the accept is closed, so the segment needs one of these from you or the operator:
+  (1) record the area-form cgroup lines on the real machine (per F20's fix: `systemd-run --user --scope --unit=lym-area-lym-hub-0123abcd-pane-42 cat /proc/self/cgroup`,
+  the same for lym-hub-ffffffff, plus an exited-unreaped child's ` (deleted)` line), put them under internal/areaengine/testdata/ with SOURCES.md entries,
+  drop or replace the cgroupOfV1Only rows, then `lym loom circling continue area-creel-identity` so the fixer wires them in;
+  or (2) admit the hand-written constants until an area boots, as an operator-authorised acceptance of the gap, and accept the round with
+  `lym loom circling accept area-creel-identity` (which autonomy full refuses on its own, so it needs your override).
+  Which do you choose?
