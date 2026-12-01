@@ -1,0 +1,11 @@
+{
+  "verdict": "resume",
+  "reason": "Land's deploy (./update-plugins.sh) refused with exit 1 because HEAD 0e4f21e3695fb96d0a5d5803d2178e08a84c514d is not on origin/main (Land-deploy.log line 1: \"is not on origin/main; push it to main before deploying to production\"). Read-only checks: git ls-remote origin refs/heads/main gives a2ca64192e04b1feca7e4a619acad21a2e295640; that commit is an ancestor of HEAD (merge-base --is-ancestor = yes), so HEAD is exactly one commit (0e4f21e36, \"Read per-task settings up the project chain; resolve account rows\") ahead of origin/main and unpushed. The cause is the unpushed commit, and the push is what lym's pusher is meant to do after the stop: the runpusher was spawned at 20:13:18.590 (pid 29945, trace bcc71a29c526de0e, logs line 10-11). A plain re-launch of Land should now find the commit on origin/main and deploy. Caveat: pid 29945 is no longer running and origin/main still shows a2ca641, so the pusher exited without a logged push result; if the re-run stops again with the same message, the verdict on that stop should be hand-back or escalate.",
+  "question": "",
+  "goto": "Land",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/project-chain-settings/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/project-chain-settings/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

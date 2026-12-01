@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Land",
+    "history_length": 8,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "",
+    "branch": "",
+    "dirty": null
+  },
+  "spawned_at": "2026-12-01T20:13:19.90130999+01:00",
+  "deadline": "2026-12-01T20:23:19.90130999+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/project-chain-settings/drive-reports/drive-envelope-20261201-201319-71ca.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/project-chain-settings/drive-reports/drive-report-20261201-201319-f79b.md",
+  "strand_guid": "187459f8eef9077963524e13efa55e1f"
+}

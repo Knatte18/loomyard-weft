@@ -1,12 +1,12 @@
 {
   "current_producer": "Land",
-  "state": "blocked",
-  "error": "deploy failed: exit code 1; log: /home/knatte/Code/loomyard-LYMHUB/loomyard/.lym/shed/project-chain-settings/Land-deploy.log; way forward: fix the cause, then run \"lym batten run project-chain-settings\" from the prime",
+  "state": "running",
+  "error": "",
   "pause_requested": false,
   "activity": {
     "now": "Land",
-    "last": "Land → stuck",
-    "wait": "deploy failed: exit code 1; log: /home/knatte/Code/loomyard-LYMHUB/loomyard/.lym/shed/project-chain-settings/Land-deploy.log; way forward: fix the cause, then run \"lym batten run project-chain-settings\" from the prime"
+    "last": "Land → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -75,6 +75,12 @@
       "started_at": "2026-12-01T19:13:13Z",
       "budget_exempt": true,
       "machine": "neve"
+    },
+    {
+      "producer": "Land",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-01T19:13:47Z"
     }
   ]
 }
