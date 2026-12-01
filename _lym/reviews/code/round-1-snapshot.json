@@ -7,5 +7,6 @@
       "title": "No test seam: memory peak and farm fallback have no failing test on the merge base",
       "digest": "e17e705f41dabe38baea2231cfc2f29c8586e004539e576280ee9728fae119c3"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
