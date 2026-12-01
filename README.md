@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **gatecli tests stay under the gate memory cap and keep their farm host under load** | [`gatecli-tests-memory-farm`](design-gatecli-tests-memory-farm.md) | darn | Code-Burler-Fix | neve | 5h<br>2h | gate |
+| T2 | **gatecli tests stay under the gate memory cap and keep their farm host under load** | [`gatecli-tests-memory-farm`](design-gatecli-tests-memory-farm.md) | darn | Code-Bouncer | neve | 5h<br>2h | gate |
 | T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | landing · Finalize | neve | 2d<br>18h | gate, fabric |
 
 ### Ready (2)
@@ -72,7 +72,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Collapse fabricengine scenario tests to one per action kind and flow shape** | [`fabric-engine-tests-collapse`](design-fabric-engine-tests-collapse.md) | darn | T10 |  | 24m<br>20m | fabric, testkit, gate |
+| T6 | **Collapse fabricengine scenario tests to one per action kind and flow shape** | [`fabric-engine-tests-collapse`](design-fabric-engine-tests-collapse.md) | darn | T10 |  | 24m<br>21m | fabric, testkit, gate |
 
 ### Draft (1)
 
@@ -157,7 +157,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T11 |  | 6h<br>6h | cwd, dobby, batten, board, pattern, landing, docs, heddle |
 
-## [P0 Root: entries under no project](project-root.md) (66)
+## [P0 Root: entries under no project](project-root.md) (67)
 
 Owner `neve`
 
@@ -180,7 +180,7 @@ Owner `neve`
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 1d<br>1d | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-### Bugs (38)
+### Bugs (39)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
@@ -214,7 +214,7 @@ Owner `neve`
 | B28 |  | **cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | 5h<br>5h | gate |
 | B29 |  | **implementer: test baseline taken from new code instead of the old-code run the card asked for** | [`implementer-baseline-new-code`](design-implementer-baseline-new-code.md) | 5h<br>5h | webster |
 | B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) | 5h<br>5h | fabric |
-| B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) | 3h<br>10m | claude, config |
+| B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) | 3h<br>11m | claude, config |
 | B32 |  | **A before checkout is released before code review, so a measurement that review fixes make stale cannot be redone** | [`before-checkout-freed-early`](design-before-checkout-freed-early.md) | 0m<br>0m | webster, burler, stencil |
 | B33 |  | **Drift baseline capture child misses 30s start window and outlives the halt** | [`drift-capture-child-outlives`](design-drift-capture-child-outlives.md) | 0m<br>0m | drift |
 | B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) | 0m<br>0m | heddle, codex |
@@ -222,6 +222,7 @@ Owner `neve`
 | B36 |  | **Fixer's never-git-on-_lym rule is not enforced and leaves no way to size the records branch** | [`fixer-git-on-records-unguarded`](design-fixer-git-on-records-unguarded.md) | 0m<br>0m | burler, stencil, process |
 | B37 |  | **Code-review fixer cannot take a measurement a finding asks for at the merge base** | [`fixer-no-merge-base-measure`](design-fixer-no-merge-base-measure.md) | 0m<br>0m | burler, stencil |
 | B38 |  | **Darn-Write stuck after gate attempts never admits lym drift amend** | [`darn-stuck-refuses-drift-amend`](design-darn-stuck-refuses-drift-amend.md) | 0m<br>0m | darn, drift |
+| B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | 0m<br>0m | dobby |
 
 ### Enhancements (20)
 

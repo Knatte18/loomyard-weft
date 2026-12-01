@@ -1,6 +1,6 @@
 # gatecli tests stay under the gate memory cap and keep their farm host under load
 
-`gatecli-tests-memory-farm` · Task · bug, gate · running · Code-Burler-Fix
+`gatecli-tests-memory-farm` · Task · bug, gate · running · Code-Bouncer
 
 Two findings in `internal/gatecli`'s tests, bundled by the operator (2026-12-01) because both make gate runs slow or flaky and touch the same package.
 
