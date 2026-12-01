@@ -1,0 +1,2002 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index e837d9ebf..a860bc999 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -39,6 +39,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/gaterun/memoryguard.go",
+ 	"internal/gatecli/detachrun.go",
+ 	"internal/gatecli/detachfront.go",
++	"internal/gatecli/farmchoice.go",
+ 	"internal/gatecli/pair.go",
+ 	"internal/hibernateengine/watch.go",
+ 	"internal/driftengine/wait.go",
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index 5207f5942..f45000c75 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -127,7 +127,7 @@ func TestDecodePairing(t *testing.T) {
+ 				"low_free_space", "refusal", "unpack_seconds", "prebuild_seconds", "command_seconds",
+ 			}},
+ 			{farmwire.QueueHolder{}, []string{"run_id", "worktree", "tier", "priority", "since", "slots", "expected_seconds"}},
+-			{farmwire.QueueReport{}, []string{"slots", "holders", "queued"}},
++			{farmwire.QueueReport{}, []string{"slots", "holders", "queued", "hold,omitempty"}},
+ 			{farmwire.SocketMessage{}, []string{
+ 				"kind", "protocol_version", "lease_request,omitempty", "lease_answer,omitempty",
+ 				"run_request,omitempty", "run_result,omitempty", "queue_report,omitempty", "data,omitempty",
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index d6387e3c0..f55cb1dbf 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -132,6 +132,8 @@ type QueueReport struct {
+ 	Slots   int           `json:"slots"`
+ 	Holders []QueueHolder `json:"holders"`
+ 	Queued  []QueueHolder `json:"queued"`
++	// Hold names the trim or update the farm holds new runs back for until its holders end, empty while it holds none.
++	Hold string `json:"hold,omitempty"`
+ }
+ 
+ // SocketMessage is the envelope of every message on the listener's unix socket.
+diff --git a/internal/gatecli/copies_test.go b/internal/gatecli/copies_test.go
+index fd2b13670..6fd82335e 100644
+--- a/internal/gatecli/copies_test.go
++++ b/internal/gatecli/copies_test.go
+@@ -104,7 +104,7 @@ func TestRunTierCopies(t *testing.T) {
+ 				guardStep:   tt.guardStep,
+ 			}
+ 
+-			end := exe.runWithSlots(run, false, func(env []string, _ slotWait) tierResult {
++			end := exe.runWithSlots(run, false, nil, func(env []string, _ slotWait) tierResult {
+ 				return runTier(exe.ctx, io.Discard, run, env, exe.request)
+ 			})
+ 
+diff --git a/internal/gatecli/detachfront.go b/internal/gatecli/detachfront.go
+index 08f78912e..8148a2389 100644
+--- a/internal/gatecli/detachfront.go
++++ b/internal/gatecli/detachfront.go
+@@ -499,20 +499,21 @@ const longWaitMinCalls = 3
+ 
+ // longWait reports whether the runs of the gate key outlast the break-even of capWait times maxReruns.
+ // The break-even means one long wait costs less than as many short ones.
+-// It weighs the records of the key by call and leaves out records without a call id.
++// It weighs the records of the key by call and leaves out records without a call id and attempts with no verdict.
+ // It weighs a call only when it ran every tier it listed to an outcome:
+ // each listed tier has a non-build record, and no record of the call is carried or abandoned.
+ // No record may be of an empty scope: a non-build, non-carried record with neither a command nor a blocking build.
+ // A tier a failed build blocked carries the build as its blocker, so a call whose build failed counts.
++// A call counts toward a host's figure only when every tier record of it names that host.
++// A record that names none reads as this machine's.
+ // A call's wall time runs from its earliest start to its latest end.
+ // A record's start is its wait start, or its start where there is no wait start.
+-// It takes the latest longWaitCalls full calls by start.
+-// It answers true when there are at least longWaitMinCalls of them,
+-// and their median wall time exceeds capWait times maxReruns.
++// Per host it takes the latest longWaitCalls full calls by start, and needs at least longWaitMinCalls of them.
++// It answers true when the longer of the hosts' median wall times exceeds capWait times maxReruns.
+ func longWait(records []gateslot.RunRecord, key string, capWait time.Duration, maxReruns int) bool {
+ 	byCall := map[string][]gateslot.RunRecord{}
+ 	for _, record := range records {
+-		if record.GateKey == key && record.CallID != "" {
++		if record.GateKey == key && record.CallID != "" && record.Outcome != gateslot.OutcomeNoVerdict {
+ 			byCall[record.CallID] = append(byCall[record.CallID], record)
+ 		}
+ 	}
+@@ -520,29 +521,56 @@ func longWait(records []gateslot.RunRecord, key string, capWait time.Duration, m
+ 		start time.Time
+ 		wall  time.Duration
+ 	}
+-	var calls []fullCall
++	byHost := map[string][]fullCall{}
+ 	for _, call := range byCall {
+ 		if !ranEveryListedTier(call) {
+ 			continue
+ 		}
++		host, oneHost := callHost(call)
++		if !oneHost {
++			continue
++		}
+ 		start, end := callSpan(call)
+-		calls = append(calls, fullCall{start: start, wall: end.Sub(start)})
+-	}
+-	if len(calls) < longWaitMinCalls {
+-		return false
++		byHost[host] = append(byHost[host], fullCall{start: start, wall: end.Sub(start)})
+ 	}
+-	slices.SortFunc(calls, func(a, b fullCall) int { return a.start.Compare(b.start) })
+-	calls = calls[max(0, len(calls)-longWaitCalls):]
+-	walls := make([]time.Duration, len(calls))
+-	for i, call := range calls {
+-		walls[i] = call.wall
++	longest, found := time.Duration(0), false
++	for _, calls := range byHost {
++		if len(calls) < longWaitMinCalls {
++			continue
++		}
++		slices.SortFunc(calls, func(a, b fullCall) int { return a.start.Compare(b.start) })
++		calls = calls[max(0, len(calls)-longWaitCalls):]
++		walls := make([]time.Duration, len(calls))
++		for i, call := range calls {
++			walls[i] = call.wall
++		}
++		slices.Sort(walls)
++		median := walls[len(walls)/2]
++		if len(walls)%2 == 0 {
++			median = (walls[len(walls)/2-1] + walls[len(walls)/2]) / 2
++		}
++		if !found || median > longest {
++			longest, found = median, true
++		}
+ 	}
+-	slices.Sort(walls)
+-	median := walls[len(walls)/2]
+-	if len(walls)%2 == 0 {
+-		median = (walls[len(walls)/2-1] + walls[len(walls)/2]) / 2
++	return found && longest > capWait*time.Duration(maxReruns)
++}
++
++// callHost returns the host every tier record of one call names, "" standing for this machine.
++// It returns false when the call's tiers ran on more than one host.
++// The build step's record names no host and is left out, since only the tiers move between machines.
++func callHost(call []gateslot.RunRecord) (string, bool) {
++	host, seen := "", false
++	for _, record := range call {
++		if record.Build {
++			continue
++		}
++		if seen && record.Host != host {
++			return "", false
++		}
++		host, seen = record.Host, true
+ 	}
+-	return median > capWait*time.Duration(maxReruns)
++	return host, true
+ }
+ 
+ // ranEveryListedTier reports whether the records of one call show every tier its tier list names ran to an outcome.
+diff --git a/internal/gatecli/detachfront_test.go b/internal/gatecli/detachfront_test.go
+index e3c2dc413..4b5f57ce4 100644
+--- a/internal/gatecli/detachfront_test.go
++++ b/internal/gatecli/detachfront_test.go
+@@ -228,6 +228,28 @@ func TestLongWait(t *testing.T) {
+ 			records:   slices.Concat(calls("a", 0, 2, 4*time.Second), calls("b", time.Hour, 2, 16*time.Second)),
+ 			maxReruns: 10,
+ 		},
++		{
++			name:      "CallWhoseTiersRanOnTwoHostsCountsNowhere",
++			records:   slices.Concat(fast, mutateTier(slow, 0, func(r *gateslot.RunRecord) { r.Host = farmHost })),
++			maxReruns: 10,
++		},
++		{
++			name:      "LongerOfTheHostsMediansDecides",
++			records:   slices.Concat(slow, onHost(calls("farm", 2*later, 5, 5*time.Second), farmHost)),
++			maxReruns: 10,
++			want:      true,
++		},
++		{
++			name:      "HostWithFewerThanThreeCallsHasNoFigure",
++			records:   slices.Concat(calls("local", 0, 5, 5*time.Second), onHost(calls("farm", later, 2, time.Hour), farmHost)),
++			maxReruns: 10,
++		},
++		{
++			name:      "AttemptsWithNoVerdictAreLeftOut",
++			records:   slices.Concat(fast, slow, noVerdictAttempts(slow, 0)),
++			maxReruns: 10,
++			want:      true,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -268,6 +290,33 @@ func blockedCalls(key string, begin time.Time, count int, wall time.Duration) []
+ 	return records
+ }
+ 
++// farmHost is the machine name the farm's records in the cap's tests name.
++const farmHost = "septim"
++
++// onHost returns records that name host as the machine they ran on.
++func onHost(records []gateslot.RunRecord, host string) []gateslot.RunRecord {
++	out := slices.Clone(records)
++	for i := range out {
++		out[i].Host = host
++	}
++	return out
++}
++
++// noVerdictAttempts returns, for each call of records, a farm attempt of tier with no verdict.
++// Each starts an hour before the call's run of the tier.
++func noVerdictAttempts(records []gateslot.RunRecord, tier int) []gateslot.RunRecord {
++	var attempts []gateslot.RunRecord
++	for _, record := range records {
++		if record.Build || record.Tier != tier {
++			continue
++		}
++		record.Outcome, record.Host = gateslot.OutcomeNoVerdict, farmHost
++		record.WaitStart, record.Start = record.Start.Add(-time.Hour), record.Start.Add(-time.Hour)
++		attempts = append(attempts, record)
++	}
++	return attempts
++}
++
+ // relabeled returns records under another gate key, or with their call ids cleared when keepIDs is false.
+ func relabeled(records []gateslot.RunRecord, key string, keepIDs bool) []gateslot.RunRecord {
+ 	out := slices.Clone(records)
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index ce298d71e..81a202ba0 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -429,6 +429,15 @@
+ // The tier must set neither `gate.tiers.<tier>.shared_build` nor `gate.tiers.<tier>.memory_mb`.
+ // A run on a temp checkout stays local too.
+ // So red-first runs never go: the Go form's overlay file and the C# form's checkout are on this machine alone.
++// Such a run waits on the machine `gateslot.ChooseMachine` expects to finish it first:
++// this machine's slots or the farm's.
++// It reads this machine's run records once, and weighs the two machines before it waits and once a second while it waits.
++// Each weighing reads the pool's holders and queue tickets and the farm's last queue report from the listener's state.
++// When the other machine's expected finish gets a tenth ahead, the wait moves there:
++// it cancels the request it leaves, prints one line naming both finishes, and keeps a grant that arrived meanwhile.
++// A run that holds its slots never moves.
++// A farm request carries the run time expected on the farm, which the farm's queue report shows other callers.
++// Bound: with no farm up, or a tier that must stay local, the run acquires local slots exactly as with no farm.
+ // Any failure before the run starts prints one line naming the cause and runs the tier on local slots.
+ // A farm attempt with no verdict keeps its own record and is rerun once on local slots.
+ // So is one that failed on a shortage, a runner crash or slice pressure.
+@@ -778,6 +787,8 @@
+ // A call with `--gate <key>` may wait one long call in place of many short ones:
+ // with the resolver's break-even, `chooseCap` raises the cap to the resolver's long cap;
+ // it does so when the median wall time of the key's latest full calls exceeds the cap times the break-even.
++// A call counts toward a host's median only when every tier it ran to a verdict ran on that host.
++// Its attempts with no verdict are left out, and the longer of the two hosts' medians decides.
+ // Bound: an estimate from a few earlier calls can mis-pick, which costs cache money only, never a verdict.
+ // Bound: the join compares the tree and the dirty paths, not the dirty files' content,
+ // so an edit to an already-dirty file between two calls with the same words gets the earlier content's run.
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+new file mode 100644
+index 000000000..dad7b9b4d
+--- /dev/null
++++ b/internal/gatecli/farmchoice.go
+@@ -0,0 +1,239 @@
++// farmchoice.go waits for a tier run's slots on the machine expected to finish it first, this machine's or the farm's.
++// It weighs the two before it waits and once a second while it waits, and moves the wait when the other gets ahead.
++
++package gatecli
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/output"
++)
++
++// choiceInterval is how often a run that waits for slots weighs the two machines again.
++const choiceInterval = time.Second
++
++// placement is where a tier run got its slots, or why it got none.
++type placement struct {
++	local *gateslot.Lease
++	farm  farmLease
++	// cause is why the run does not go to the farm; it then takes local slots as a call with no farm does.
++	cause string
++	// code is the exit code of a wait that ended with no slots and halts the call, 0 otherwise.
++	code int
++}
++
++// machineWait is a tier run's wait for slots on one machine, running in its own goroutine.
++type machineWait struct {
++	machine gateslot.Machine
++	cancel  context.CancelFunc
++	// done receives the wait's end once: a lease, or the error the wait ended with.
++	done     chan machineGrant
++	waitPath string
++}
++
++// machineGrant is how one machine's wait ended.
++type machineGrant struct {
++	local *gateslot.Lease
++	farm  farmLease
++	err   error
++	// fromFarm says the wait was a farm request.
++	fromFarm bool
++}
++
++// granted reports whether the wait ended holding slots.
++func (g machineGrant) granted() bool {
++	return g.local != nil || g.farm != nil
++}
++
++// placeTier waits for run's slots on the machine expected to finish it first.
++// A farm that is no candidate returns its cause with nothing held, so the run waits locally exactly as with no farm.
++// While it waits it weighs the two machines once each choiceInterval.
++// It moves the wait when the chooser says so, cancelling the request it leaves.
++// A grant that arrives meanwhile is kept.
++// A farm request that fails returns its cause; a cancelled call or a failed local acquire returns the exit code.
++func (e *execution) placeTier(run tierRun) placement {
++	leaser := e.leaser()
++	view, err := leaser.Farm()
++	if err != nil {
++		return placement{cause: err.Error()}
++	}
++	records, err := gateslot.ReadRunRecords(e.runLogDir)
++	if err != nil {
++		logger.Warn("gate test: could not read the run records, so the machine choice knows no run times", "dir", e.runLogDir, "cause", err)
++	}
++	host, err := machinename.Name()
++	if err != nil {
++		logger.Warn("gate test: could not read this machine's name, so the machine choice reads every record as this machine's", "cause", err)
++	}
++	ticker := time.NewTicker(choiceInterval)
++	defer ticker.Stop()
++
++	var current *machineWait
++	farmUp := true
++	for {
++		choice, weighed := e.weighMachines(run, records, host, view, farmUp, current)
++		if weighed && (current == nil || choice.Machine != current.machine) {
++			if current != nil {
++				if left := e.endWait(current); left.granted() {
++					return e.placed(left)
++				}
++				printLine(e.request.stderr, moveLine(run, choice, view.machine, farmUp))
++			}
++			current = e.startWait(run, choice, view.machine)
++		}
++		select {
++		case grant := <-current.done:
++			e.removeWait(current)
++			return e.placed(grant)
++		case <-ticker.C:
++			refreshed, err := leaser.Farm()
++			farmUp = err == nil
++			if farmUp {
++				view = refreshed
++			}
++		}
++	}
++}
++
++// weighMachines returns the chooser's answer for run as the two machines stand now.
++// It reports false when this machine's pool cannot be read while the run already waits, and the run then stays.
++// Before the run waits, an unreadable pool sends it to the farm.
++// A farm that is no longer up is no candidate.
++func (e *execution) weighMachines(run tierRun, records []gateslot.RunRecord, host string, view farmView, farmUp bool, current *machineWait) (gateslot.Choice, bool) {
++	local, err := e.localQueue()
++	if err != nil {
++		logger.Warn("gate test: could not read this machine's gate slots, so the machine choice stands", "cause", err)
++		if current != nil {
++			return gateslot.Choice{}, false
++		}
++		return gateslot.Choice{Machine: gateslot.MachineFarm}, true
++	}
++	placement := gateslot.Placement{
++		Now: time.Now(), Tier: tierName(run.number), GateKey: e.request.gate, Slots: run.tier.Slots, Priority: e.priority,
++		PID: os.Getpid(), Worktree: e.request.root, Records: records, Host: host, Local: local,
++	}
++	if farmUp {
++		placement.Farm = &gateslot.FarmQueue{Host: view.machine, Report: view.queue}
++	}
++	if current != nil {
++		placement.Waiting = current.machine
++	}
++	return gateslot.ChooseMachine(placement), true
++}
++
++// localQueue returns this machine's pool as it stands now.
++func (e *execution) localQueue() (gateslot.LocalQueue, error) {
++	limits, err := e.pool.Limits()
++	if err != nil {
++		return gateslot.LocalQueue{}, err
++	}
++	holders, err := e.pool.Holders()
++	if err != nil {
++		return gateslot.LocalQueue{}, err
++	}
++	waiters, err := e.pool.Waiters()
++	if err != nil {
++		return gateslot.LocalQueue{}, err
++	}
++	return gateslot.LocalQueue{Slots: limits.Slots, Holders: holders, Waiters: waiters}, nil
++}
++
++// startWait starts run's wait for slots on the machine choice names, with a wait record and a phase that name it.
++// A farm request sends the run time the choice expects there.
++func (e *execution) startWait(run tierRun, choice gateslot.Choice, farmMachine string) *machineWait {
++	ctx, cancel := context.WithCancel(e.ctx)
++	wait := &machineWait{machine: choice.Machine, cancel: cancel, done: make(chan machineGrant, 1)}
++	tier := tierName(run.number)
++	site := tierSite(e.request, tier)
++	host := ""
++	if choice.Machine == gateslot.MachineFarm {
++		host = farmMachine
++	}
++	if e.request.phase != nil {
++		e.request.phase(runPhase{State: phaseSlots, Tier: tier, Farm: host})
++	}
++	waitPath, err := gateslot.WriteWait(gateslot.WaitDir(e.location.AnchorPath()), gateslot.Wait{Site: site, PID: os.Getpid(), Started: time.Now(), Host: host})
++	if err != nil {
++		logger.Warn("gate test: could not write the gate wait record", "cause", err)
++	}
++	wait.waitPath = waitPath
++
++	if choice.Machine == gateslot.MachineFarm {
++		request := farmwire.LeaseRequest{
++			Slots: run.tier.Slots, Priority: int(e.priority), ExpectedSeconds: wholeSeconds(choice.FarmRunTime),
++			Worktree: e.request.root, Tier: tier,
++		}
++		leaser := e.leaser()
++		go func() {
++			lease, err := leaser.Request(ctx, request)
++			wait.done <- machineGrant{farm: lease, err: err, fromFarm: true}
++		}()
++		return wait
++	}
++	holder := tierHolder(e.location, e.request, tier, e.priority)
++	go func() {
++		lease, err := e.pool.AcquireSlots(ctx, holder, run.tier.Slots)
++		wait.done <- machineGrant{local: lease, err: err}
++	}()
++	return wait
++}
++
++// endWait cancels wait and returns how it ended, which holds slots when a grant arrived first.
++func (e *execution) endWait(wait *machineWait) machineGrant {
++	wait.cancel()
++	grant := <-wait.done
++	e.removeWait(wait)
++	return grant
++}
++
++// removeWait removes wait's wait record and releases its context.
++func (e *execution) removeWait(wait *machineWait) {
++	wait.cancel()
++	if wait.waitPath != "" {
++		_ = os.Remove(wait.waitPath)
++	}
++}
++
++// placed returns the placement a wait's end gives.
++// A failed farm request gives its cause, and a failed local acquire the exit code of its refusal.
++// Either gives exit code 1 once the call is cancelled.
++func (e *execution) placed(grant machineGrant) placement {
++	switch {
++	case grant.granted():
++		return placement{local: grant.local, farm: grant.farm}
++	case e.ctx.Err() != nil:
++		return placement{code: 1}
++	case grant.fromFarm:
++		return placement{cause: grant.err.Error()}
++	}
++	return placement{code: output.Err(e.out, fmt.Sprintf("gate test: cannot acquire a gate slot: %v; way forward: re-run the same command", grant.err))}
++}
++
++// moveLine renders the line that says a tier run's wait moves to the machine choice names.
++// farmUp false says the move is the farm's going down, which weighed no finish.
++func moveLine(run tierRun, choice gateslot.Choice, farmMachine string, farmUp bool) string {
++	if !farmUp {
++		return fmt.Sprintf("gate test: %s moves its wait to this machine, since the farm %s is no longer up", tierName(run.number), farmMachine)
++	}
++	to, from, finish, left := "this machine", "the farm "+farmMachine, choice.LocalFinish, choice.FarmFinish
++	if choice.Machine == gateslot.MachineFarm {
++		to, from, finish, left = "the farm "+farmMachine, "this machine", choice.FarmFinish, choice.LocalFinish
++	}
++	return fmt.Sprintf("gate test: %s moves its wait from %s to %s, which is expected to finish it in %s instead of %s",
++		tierName(run.number), from, to, finish.Round(time.Second), left.Round(time.Second))
++}
++
++// leaser returns the call's farm leaser: the one a test set, or the hub's farm listener.
++func (e *execution) leaser() farmLeaser {
++	if e.farmLeaser != nil {
++		return e.farmLeaser
++	}
++	return listenerLeaser{location: e.location}
++}
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index dd000e5e0..938359129 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -7,11 +7,8 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
+-	"os"
+ 	"slices"
+-	"strings"
+ 	"sync"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+@@ -23,35 +20,46 @@ import (
+ 
+ // farmLeaser asks for slots on the farm.
+ type farmLeaser interface {
+-	// Machine returns the name of the farm a request would wait for, or why no farm can take one now.
+-	Machine() (string, error)
++	// Farm returns the farm a request would wait for, or why no farm can take one now.
++	Farm() (farmView, error)
+ 	// Request waits for the slots request names.
+ 	Request(ctx context.Context, request farmwire.LeaseRequest) (farmLease, error)
+ }
+ 
++// farmView is the connected farm as a caller sees it: its machine name and its last queue report.
++type farmView struct {
++	machine string
++	queue   farmwire.QueueReport
++}
++
+ // listenerLeaser is the farmLeaser of the farm listener of the hub of location.
+ type listenerLeaser struct {
+ 	location *lymcwd.Location
+ }
+ 
+-// Machine implements farmLeaser from the listener's state record.
+-func (l listenerLeaser) Machine() (string, error) {
++// Farm implements farmLeaser from the listener's state record.
++// A farm that has sent no queue report yet reads as its slot count with nothing held.
++func (l listenerLeaser) Farm() (farmView, error) {
+ 	record, live, err := readListener(farmPaths(l.location))
+ 	switch {
+ 	case err != nil:
+-		return "", fmt.Errorf("read the farm listener's state: %w", err)
++		return farmView{}, fmt.Errorf("read the farm listener's state: %w", err)
+ 	case !live && record.BindCause != "":
+-		return "", errors.New(record.BindCause)
++		return farmView{}, errors.New(record.BindCause)
+ 	case !live:
+-		return "", errors.New("no farm listener is running")
++		return farmView{}, errors.New("no farm listener is running")
+ 	case record.SocketCause != "":
+-		return "", errors.New(record.SocketCause)
++		return farmView{}, errors.New(record.SocketCause)
+ 	case record.Draining:
+-		return "", fmt.Errorf("the farm listener is draining: %s", record.DrainCause)
++		return farmView{}, fmt.Errorf("the farm listener is draining: %s", record.DrainCause)
+ 	case len(record.Farms) == 0:
+-		return "", errors.New("no farm is connected to the farm listener")
++		return farmView{}, errors.New("no farm is connected to the farm listener")
++	}
++	view := farmView{machine: record.Farms[0].Machine, queue: farmwire.QueueReport{Slots: record.Farms[0].Slots}}
++	if record.Queue != nil {
++		view.queue = *record.Queue
+ 	}
+-	return record.Farms[0].Machine, nil
++	return view, nil
+ }
+ 
+ // Request implements farmLeaser over the listener's unix socket.
+@@ -96,39 +104,6 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ 	return startFarmListener(location, listenerStartBound)
+ }
+ 
+-// acquireFarm waits for the slots of run's tier on the farm, with a wait record that names the farm meanwhile.
+-// It returns the lease, or a nil lease and why the tier cannot run on the farm.
+-func (e *execution) acquireFarm(run tierRun) (farmLease, string) {
+-	var leaser farmLeaser = listenerLeaser{location: e.location}
+-	if e.farmLeaser != nil {
+-		leaser = e.farmLeaser
+-	}
+-	machine, err := leaser.Machine()
+-	if err != nil {
+-		return nil, err.Error()
+-	}
+-
+-	tier := tierName(run.number)
+-	if e.request.phase != nil {
+-		e.request.phase(runPhase{State: phaseSlots, Tier: tier, Farm: machine})
+-	}
+-	site := strings.TrimSpace(siteLabelPrefix + " " + tier + " " + strings.Join(e.request.targets, " "))
+-	waitPath, err := gateslot.WriteWait(gateslot.WaitDir(e.location.AnchorPath()), gateslot.Wait{Site: site, PID: os.Getpid(), Started: time.Now(), Host: machine})
+-	if err != nil {
+-		logger.Warn("gate test: could not write the gate wait record", "cause", err)
+-	} else {
+-		defer os.Remove(waitPath)
+-	}
+-
+-	lease, err := leaser.Request(e.ctx, farmwire.LeaseRequest{
+-		Slots: run.tier.Slots, Priority: int(e.priority), ExpectedSeconds: 0, Worktree: e.request.root, Tier: tier,
+-	})
+-	if err != nil {
+-		return nil, err.Error()
+-	}
+-	return lease, ""
+-}
+-
+ // runFarm runs run on the farm under lease, which it releases, and returns how the run ended.
+ // wait is when the wait for the lease started.
+ // A runEnd with fallback set says nothing ran, and the lease is already released.
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 2525b6804..b8198f108 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -491,11 +491,18 @@ func TestFarmStatusShowsHostsAndDownReason(t *testing.T) {
+ 		t.Fatalf("RequestFarmLease() error = %v", err)
+ 	}
+ 	t.Cleanup(func() { _ = lease.Release() })
+-	slot, err := hubgeom.GateSlots(rig.hub.Location).Acquire(ctx, gateslot.Holder{Worktree: rig.prime, Site: "parent"})
++	// The pool's one slot is held by a tier0 run that an earlier tier0 run of 600 s says is long,
++	// so the call below waits for the farm, whose holder is expected to end in 9 s, and not for this machine.
++	setGateKey(t, rig.hub, configengine.LayerDefault, gateslot.SlotsKey, "1")
++	slot, err := hubgeom.GateSlots(rig.hub.Location).Acquire(ctx, gateslot.Holder{Worktree: rig.prime, Site: "parent", Tier: "tier0"})
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	t.Cleanup(func() { _ = slot.Release() })
++	earlier := gateslot.RunRecord{Tier: 0, Command: "true", Outcome: "passed", WallSec: 600, Start: time.Now(), End: time.Now()}
++	if _, err := gateslot.WriteRunRecord(runLogDirOf(rig.hub.Location, true), earlier, nil, time.Now()); err != nil {
++		t.Fatal(err)
++	}
+ 
+ 	called := make(chan string, 1)
+ 	go func() {
+@@ -566,6 +573,75 @@ func TestFarmStatusShowsHostsAndDownReason(t *testing.T) {
+ 	}
+ }
+ 
++// gateCall is how a `lym gate test` call a test runs in the background ended.
++type gateCall struct {
++	out  string
++	code int
++	err  error
++}
++
++// startCallWaitingOnTheFarm starts a tier0 call that waits on the farm and returns the local slot it waits behind.
++// A lease the test holds takes every farm slot for an expected 100 s.
++// This machine's one slot is held by a tier1 run that an earlier tier1 run of 600 s says is long,
++// and an earlier tier0 run of 10 s gives both machines the same run time,
++// so the call waits on the farm and moves to this machine once the slot frees.
++func startCallWaitingOnTheFarm(t *testing.T, rig *farmRig) (*gateslot.Lease, <-chan gateCall) {
++	t.Helper()
++	ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
++	t.Cleanup(cancel)
++	lease, err := gateslot.RequestFarmLease(ctx, rig.paths.Socket, farmwire.LeaseRequest{Slots: 1 << 16, Tier: "tier0", Worktree: rig.prime, ExpectedSeconds: 100})
++	if err != nil {
++		t.Fatalf("RequestFarmLease() error = %v", err)
++	}
++	t.Cleanup(func() { _ = lease.Release() })
++	setGateKey(t, rig.hub, configengine.LayerDefault, gateslot.SlotsKey, "1")
++	slot, err := hubgeom.GateSlots(rig.hub.Location).Acquire(ctx, gateslot.Holder{Worktree: rig.prime, Site: "parent", Tier: "tier1"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { _ = slot.Release() })
++	for i, earlier := range []gateslot.RunRecord{{Tier: 1, WallSec: 600}, {Tier: 0, WallSec: 10}} {
++		earlier.Command, earlier.Outcome = "true", "passed"
++		earlier.Start = time.Now().Add(-time.Duration(i+1) * time.Hour)
++		earlier.End = earlier.Start.Add(time.Minute)
++		if _, err := gateslot.WriteRunRecord(runLogDirOf(rig.hub.Location, true), earlier, nil, time.Now()); err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	called := make(chan gateCall, 1)
++	go func() {
++		out, code, err := rig.gate(callEnv(), "--tier", "0")
++		called <- gateCall{out, code, err}
++	}()
++	waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return len(s.Holders) == 1 && s.Queue == 1 })
++	return slot, called
++}
++
++func TestFarmWaitMovesToThisMachineWhenItsSlotFrees(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	rig := newFarmRig(t)
++	rig.startFarm(t)
++	slot, called := startCallWaitingOnTheFarm(t, rig)
++
++	if err := slot.Release(); err != nil {
++		t.Fatalf("Release() error = %v", err)
++	}
++	got := <-called
++
++	want := "tier0 moves its wait from the farm " + rig.machine + " to this machine"
++	if got.err != nil || got.code != 0 || !strings.Contains(got.out, want) {
++		t.Fatalf("gate test = exit %d, %v, %s; want a pass that prints %q", got.code, got.err, got.out, want)
++	}
++	if status := waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return s.Queue == 0 }); len(status.Holders) != 1 {
++		t.Errorf("farm status = %+v; want the call's request gone from the queue and the test's lease still held", status)
++	}
++	if records := rig.records(t); len(records) != 3 || records[2].Host != "" || records[2].Outcome != "passed" {
++		t.Errorf("records = %+v; want the call's passing run on this machine after the two earlier ones", records)
++	}
++}
++
+ func TestFarmRunStaysLocal(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -928,6 +1004,9 @@ func main() {
+ `)
+ 		rig.declareTier(t, "tier6", `command: "\"$LYM_PREBUILT_LYM\"", prebuilt_lym: true`)
+ 		head := strings.TrimSpace(gitkit.Git(t, rig.prime, "rev-parse", "HEAD"))
++		// Tier6 has no run on record, so the call goes to the farm only while the farm is no later than this machine:
++		// a holder of the loop's last run that has not yet left the farm's queue would send it here.
++		waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return len(s.Holders) == 0 && s.Queue == 0 })
+ 
+ 		out := rig.mustGate(t, 0, "--tier", "6")
+ 
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 3a68202b9..4e065fc24 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -678,7 +678,7 @@ func (e *execution) runListed(run tierRun) runEnd {
+ 	}
+ 	if len(run.invocations) == 0 && !run.buildOnly {
+ 		printLine(e.request.stderr, fmt.Sprintf("gate test: the scope is empty, so %s runs no command", tierName(run.number)))
+-		return e.runWithSlots(run, true, func(env []string, _ slotWait) tierResult {
++		return e.runWithSlots(run, true, nil, func(env []string, _ slotWait) tierResult {
+ 			return runTier(e.ctx, e.out, run, env, e.request)
+ 		})
+ 	}
+@@ -714,14 +714,22 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 		run.reusedFrom = plan.reusedFrom
+ 	}
+ 	var end runEnd
++	var held *heldSlots
+ 	onFarm := farmRoute(e.cfg, run, e)
+ 	if onFarm {
+ 		wait := slotWait{start: e.slotNow()}
+-		lease, cause := e.acquireFarm(run)
+-		if lease != nil {
+-			end = e.runFarm(run, lease, wait)
++		placed := e.placeTier(run)
++		cause := placed.cause
++		switch {
++		case placed.code != 0:
++			return runEnd{code: placed.code, halt: true}
++		case placed.farm != nil:
++			end = e.runFarm(run, placed.farm, wait)
+ 			cause = end.fallback
+ 			e.startReported = cause != ""
++		case placed.local != nil:
++			onFarm = false
++			held = &heldSlots{lease: placed.local, wait: slotWait{start: wait.start, held: e.slotNow()}}
+ 		}
+ 		if cause != "" {
+ 			onFarm = false
+@@ -731,7 +739,7 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 		}
+ 	}
+ 	if !onFarm {
+-		end = e.runWithSlots(run, false, func(env []string, wait slotWait) tierResult {
++		end = e.runWithSlots(run, false, held, func(env []string, wait slotWait) tierResult {
+ 			if run.tier.SharedBuild && !run.guardStep && !run.vetStep && !e.buildDone {
+ 				if result, ok := e.runBuild(run, env); !ok {
+ 					return result
+@@ -766,18 +774,29 @@ func (e *execution) reportCarried(run tierRun, reusedFrom []string) runEnd {
+ 	return e.report(run, tierResult{record: record}, slotWait{start: now, held: now})
+ }
+ 
++// heldSlots is a local lease a tier run already holds and the wait that took it.
++type heldSlots struct {
++	lease *gateslot.Lease
++	wait  slotWait
++}
++
+ // runWithSlots takes the slots of run's tier unless the call is unslotted, inherited or the run empty.
++// A non-nil held gives the slots and the wait already taken in place of an acquire.
+ // It runs body inside them with the environment the slots give and the times the wait for them started and ended.
+ // It releases the slots and reports the tier's outcome.
+ // A wait that does not end with the slots held halts the call.
+ // A --copies call takes one lease of the copies' slots together and runs the copies the pool holds inside it.
+ // A vet-step or guard-step run of a copies call runs once, in the slots of its own tier.
+ // It refuses to run inside a slot an enclosing gate run holds, since it needs a lease of its own.
+-func (e *execution) runWithSlots(run tierRun, empty bool, body func(env []string, wait slotWait) tierResult) runEnd {
+-	wait := slotWait{start: e.slotNow()}
+-	env := e.env
++func (e *execution) runWithSlots(run tierRun, empty bool, held *heldSlots, body func(env []string, wait slotWait) tierResult) runEnd {
+ 	startReported := e.startReported
+ 	e.startReported = false
++	if held != nil {
++		defer releaseSlot(held.lease, e.request.root)
++		return e.runInSlots(run, held.lease.InheritEnv(e.env), held.wait, 0, startReported, body)
++	}
++	wait := slotWait{start: e.slotNow()}
++	env := e.env
+ 	copying := e.request.copies > 0 && !empty && !run.vetStep && !run.guardStep
+ 	if copying && e.inherited {
+ 		return runEnd{code: output.Err(e.out, "gate test: --copies needs a lease of its own, and this call runs inside a slot an enclosing gate run holds; way forward: run the call outside a held gate slot, then re-run the same command"), halt: true}
+@@ -806,6 +825,13 @@ func (e *execution) runWithSlots(run tierRun, empty bool, body func(env []string
+ 	if copying && copiesRun < e.request.copies {
+ 		printLine(e.request.stderr, copiesClampLine(e.request.copies, copiesRun, tierName(run.number)))
+ 	}
++	return e.runInSlots(run, env, wait, copiesRun, startReported, body)
++}
++
++// runInSlots runs body for run inside slots already held, with env and the wait that took them, and reports the outcome.
++// copiesRun is the number of copies the slots hold, 0 for a call without copies.
++// startReported says the observer already heard the tier run start.
++func (e *execution) runInSlots(run tierRun, env []string, wait slotWait, copiesRun int, startReported bool, body func(env []string, wait slotWait) tierResult) runEnd {
+ 	e.request.copiesRun = copiesRun
+ 	defer func() { e.request.copiesRun = 0 }()
+ 	if e.request.phase != nil {
+@@ -928,19 +954,17 @@ func runMarkerEntry(pid int) string {
+ // The wait has no cap of its own: it ends when the slots free or ctx is cancelled.
+ // It returns the held lease, or a nil lease and the exit code to return, 1 for any failure, a cancelled ctx included.
+ func acquireSlot(ctx context.Context, out io.Writer, pool *gateslot.Pool, location *lymcwd.Location, request testRequest, tier string, count int, priority gateslot.Priority) (*gateslot.Lease, int) {
+-	site := strings.TrimSpace(siteLabelPrefix + " " + tier + " " + strings.Join(request.targets, " "))
+ 	if request.phase != nil {
+ 		request.phase(runPhase{State: phaseSlots, Tier: tier})
+ 	}
+-	waitPath, err := gateslot.WriteWait(gateslot.WaitDir(location.AnchorPath()), gateslot.Wait{Site: site, PID: os.Getpid(), Started: time.Now()})
++	waitPath, err := gateslot.WriteWait(gateslot.WaitDir(location.AnchorPath()), gateslot.Wait{Site: tierSite(request, tier), PID: os.Getpid(), Started: time.Now()})
+ 	if err != nil {
+ 		logger.Warn("gate test: could not write the gate wait record", "cause", err)
+ 	} else {
+ 		defer os.Remove(waitPath)
+ 	}
+ 
+-	holder := gateslot.Holder{Worktree: location.WorktreePath(), Site: site, Tier: tier, Marker: runMarkerEntry(os.Getpid()), Priority: priority}
+-	lease, err := pool.AcquireSlots(ctx, holder, count)
++	lease, err := pool.AcquireSlots(ctx, tierHolder(location, request, tier, priority), count)
+ 	switch {
+ 	case err == nil:
+ 		return lease, 0
+@@ -951,6 +975,19 @@ func acquireSlot(ctx context.Context, out io.Writer, pool *gateslot.Pool, locati
+ 	}
+ }
+ 
++// tierSite returns the site label that a wait for tier's slots and its holder record name.
++func tierSite(request testRequest, tier string) string {
++	return strings.TrimSpace(siteLabelPrefix + " " + tier + " " + strings.Join(request.targets, " "))
++}
++
++// tierHolder returns the holder record of a tier run of request that waits with priority.
++func tierHolder(location *lymcwd.Location, request testRequest, tier string, priority gateslot.Priority) gateslot.Holder {
++	return gateslot.Holder{
++		Worktree: location.WorktreePath(), Site: tierSite(request, tier), Tier: tier, GateKey: request.gate,
++		Marker: runMarkerEntry(os.Getpid()), Priority: priority,
++	}
++}
++
+ func releaseSlot(lease *gateslot.Lease, dir string) {
+ 	if err := lease.Release(); err != nil {
+ 		logger.Warn("gate test: could not release the gate slot", "dir", dir, "cause", err)
+diff --git a/internal/gateslot/chooser.go b/internal/gateslot/chooser.go
+new file mode 100644
+index 000000000..1939fcc0d
+--- /dev/null
++++ b/internal/gateslot/chooser.go
+@@ -0,0 +1,296 @@
++// chooser.go picks the machine a tier run waits on for its slots, this machine's pool or the farm's.
++// It estimates each machine's expected finish from the run records and that machine's queue.
++
++package gateslot
++
++import (
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++)
++
++// Machine is a machine a tier run may wait on for its slots.
++type Machine int
++
++const (
++	// MachineNone is the zero value: the run waits on no machine yet.
++	MachineNone Machine = iota
++	// MachineLocal is the calling machine's slot pool.
++	MachineLocal
++	// MachineFarm is the farm's slots.
++	MachineFarm
++)
++
++const (
++	// historyRuns is how many of a host's latest runs to a verdict the expected run time is the median of.
++	historyRuns = 20
++	// historyMinRuns is how many runs of the tier and gate key a host needs before their median stands alone.
++	historyMinRuns = 3
++	// moveMargin is the share of the current machine's finish that the other's must undercut to move a waiting run.
++	// It keeps a waiter from flapping between two queues of near-equal finish.
++	moveMargin = 0.10
++)
++
++// Placement is what ChooseMachine weighs for one tier run.
++type Placement struct {
++	// Now is the moment the expected waits count from.
++	Now time.Time
++	// Tier is the run's tier key, such as tier0.
++	Tier string
++	// GateKey is the gate key of the call, empty for a call with none.
++	GateKey string
++	// Slots is how many slots the run asks for; 0 asks for every slot.
++	Slots int
++	// Priority is the rank the run waits with.
++	Priority Priority
++	// PID is the calling process, whose own queue tickets never count as ahead of it.
++	PID int
++	// Worktree is the caller's worktree; its own request in the farm's queue never counts as ahead of it.
++	Worktree string
++	// Records are the run records the caller's machine keeps, in start order.
++	Records []RunRecord
++	// Host is the caller's machine name, which a record that names no host reads as.
++	Host string
++	// Local is this machine's pool as it stands now.
++	Local LocalQueue
++	// Farm is the farm's queue as its last report gave it, nil when the farm is no candidate for the run.
++	Farm *FarmQueue
++	// Waiting is the machine the run already waits on, MachineNone before it waits anywhere.
++	Waiting Machine
++}
++
++// LocalQueue is the state of this machine's pool.
++type LocalQueue struct {
++	// Slots is the pool's slot count.
++	Slots int
++	// Holders are the records of the held slots, each with its slot number.
++	Holders []Holder
++	// Waiters are the waiters whose queue tickets are held.
++	Waiters []Waiter
++}
++
++// FarmQueue is the state of the farm's slots.
++type FarmQueue struct {
++	// Host is the farm's machine name, which its runs' records name.
++	Host string
++	// Report is the farm's last queue report.
++	Report farmwire.QueueReport
++}
++
++// Choice is where a tier run waits and the expected finishes the choice was made on, each counted from Placement.Now.
++type Choice struct {
++	Machine     Machine
++	LocalFinish time.Duration
++	FarmFinish  time.Duration
++	// FarmRunTime is the run's expected run time on the farm, which its lease request sends.
++	FarmRunTime time.Duration
++}
++
++// ChooseMachine returns the machine a tier run waits on: the one with the earlier expected finish, the farm on a tie.
++// A run that already waits on one machine moves only when the other's finish is earlier by at least a tenth of its own.
++// A run with no farm candidate waits locally.
++//
++// A machine's expected finish is its expected wait plus the run's expected run time there.
++// The run time on a host is the median wall time of its latest 20 runs of the tier and gate key.
++// Only runs that reached a verdict count.
++// A build step, a carried tier, an abandoned run, a run with no verdict and a run with no command count as none.
++// With fewer than 3 such runs it is the median of the host's latest 20 runs of the tier under every gate key.
++// Then comes the other host's figure, and with no run on either host the two are taken as equal.
++//
++// The expected wait simulates the machine's queue.
++// Locally each held slot frees at its holder's start plus the run time of its tier and gate key,
++// and a holder that is no tier run frees now.
++// A waiter of the run's priority or above then takes its slots in turn, for its own tier's and gate key's run time.
++// On the farm each holder frees at its start plus the run time its caller sent.
++// A hold the farm reports keeps every slot until its last holder's expected end.
++// Each queued request of the run's priority or above takes its slots in turn for the run time its caller sent.
++// The run starts once as many slots as it asks for are free.
++func ChooseMachine(p Placement) Choice {
++	if p.Farm == nil {
++		return Choice{Machine: MachineLocal}
++	}
++	history := newRunHistory(p.Records, p.Host)
++	localRun := history.expected(p.Host, p.Farm.Host, p.Tier, p.GateKey)
++	farmRun := history.expected(p.Farm.Host, p.Host, p.Tier, p.GateKey)
++	choice := Choice{
++		LocalFinish: p.localWait(history) + localRun,
++		FarmFinish:  p.farmWait() + farmRun,
++		FarmRunTime: farmRun,
++	}
++	choice.Machine = pickMachine(p.Waiting, choice.LocalFinish, choice.FarmFinish)
++	return choice
++}
++
++// pickMachine returns the machine a run waiting on waiting goes to, given the two expected finishes.
++func pickMachine(waiting Machine, local, farm time.Duration) Machine {
++	switch waiting {
++	case MachineLocal:
++		if movesTo(farm, local) {
++			return MachineFarm
++		}
++		return MachineLocal
++	case MachineFarm:
++		if movesTo(local, farm) {
++			return MachineLocal
++		}
++		return MachineFarm
++	}
++	if farm <= local {
++		return MachineFarm
++	}
++	return MachineLocal
++}
++
++// movesTo reports whether the finish other is earlier than current by at least moveMargin of current.
++func movesTo(other, current time.Duration) bool {
++	return other < current && float64(other) <= float64(current)*(1-moveMargin)
++}
++
++// localWait returns how long the run is expected to wait for this machine's slots.
++func (p Placement) localWait(history runHistory) time.Duration {
++	queue := newSlotQueue(p.Local.Slots)
++	for _, holder := range p.Local.Holders {
++		// A slot above a lowered count blocks none of the slots the run may take.
++		if holder.Slot < 1 || holder.Slot > p.Local.Slots {
++			continue
++		}
++		var remaining time.Duration
++		if holder.Tier != "" {
++			remaining = holder.Started.Add(history.expected(p.Host, p.Farm.Host, holder.Tier, holder.GateKey)).Sub(p.Now)
++		}
++		queue.take(1, max(remaining, 0))
++	}
++	for _, waiter := range p.Local.Waiters {
++		if waiter.PID == p.PID || waiter.Priority < p.Priority {
++			continue
++		}
++		queue.take(waiter.Slots, history.expected(p.Host, p.Farm.Host, waiter.Tier, waiter.GateKey))
++	}
++	return queue.startOf(p.Slots)
++}
++
++// farmWait returns how long the run is expected to wait for the farm's slots.
++func (p Placement) farmWait() time.Duration {
++	report := p.Farm.Report
++	queue := newSlotQueue(report.Slots)
++	for _, holder := range report.Holders {
++		remaining := holder.Since.Add(time.Duration(holder.ExpectedSeconds) * time.Second).Sub(p.Now)
++		queue.take(holder.Slots, max(remaining, 0))
++	}
++	if report.Hold != "" {
++		queue.holdUntilLastEnd()
++	}
++	for _, queued := range report.Queued {
++		own := queued.Worktree == p.Worktree && queued.Tier == p.Tier
++		if own || queued.Priority < int(p.Priority) {
++			continue
++		}
++		queue.take(queued.Slots, time.Duration(queued.ExpectedSeconds)*time.Second)
++	}
++	return queue.startOf(p.Slots)
++}
++
++// runHistory holds the records of runs that reached a verdict by host, each host's in start order.
++type runHistory map[string][]RunRecord
++
++// newRunHistory returns the records that reached a verdict by the host they name, caller for those that name none.
++func newRunHistory(records []RunRecord, caller string) runHistory {
++	history := runHistory{}
++	for _, record := range records {
++		if record.Build || record.Carried || record.Abandoned || record.Outcome == OutcomeNoVerdict || record.Command == "" {
++			continue
++		}
++		host := record.HostOr(caller)
++		history[host] = append(history[host], record)
++	}
++	return history
++}
++
++// expected returns the expected run time of tier under gateKey on host, taking other's figure when host has none.
++// It is 0 when neither host ran the tier.
++func (h runHistory) expected(host, other, tier, gateKey string) time.Duration {
++	if figure, found := h.hostFigure(host, tier, gateKey); found {
++		return figure
++	}
++	figure, _ := h.hostFigure(other, tier, gateKey)
++	return figure
++}
++
++// hostFigure returns the expected run time of tier under gateKey from host's own records.
++// It reports false when host ran no such tier.
++func (h runHistory) hostFigure(host, tier, gateKey string) (time.Duration, bool) {
++	if sameKey := h.latest(host, tier, gateKey, true); len(sameKey) >= historyMinRuns {
++		return medianWall(sameKey), true
++	}
++	if anyKey := h.latest(host, tier, "", false); len(anyKey) > 0 {
++		return medianWall(anyKey), true
++	}
++	return 0, false
++}
++
++// latest returns the wall seconds of host's latest historyRuns runs of tier, of gateKey alone when byKey is set.
++func (h runHistory) latest(host, tier, gateKey string, byKey bool) []float64 {
++	var walls []float64
++	records := h[host]
++	for i := len(records) - 1; i >= 0 && len(walls) < historyRuns; i-- {
++		record := records[i]
++		if tierKey(record.Tier) == tier && (!byKey || record.GateKey == gateKey) {
++			walls = append(walls, record.WallSec)
++		}
++	}
++	return walls
++}
++
++// medianWall returns the median of walls, a non-empty list of seconds, the mean of the middle two for an even count.
++func medianWall(walls []float64) time.Duration {
++	sorted := slices.Sorted(slices.Values(walls))
++	middle := len(sorted) / 2
++	median := sorted[middle]
++	if len(sorted)%2 == 0 {
++		median = (sorted[middle-1] + sorted[middle]) / 2
++	}
++	return time.Duration(median * float64(time.Second))
++}
++
++// slotQueue simulates when each slot of one machine frees, as offsets from now.
++type slotQueue struct {
++	free []time.Duration
++}
++
++// newSlotQueue returns a queue of slots slots, every one free now; a count below 1 counts as 1.
++func newSlotQueue(slots int) *slotQueue {
++	return &slotQueue{free: make([]time.Duration, max(slots, 1))}
++}
++
++// take holds count slots from the moment that many are free together until run after it.
++// A count of 0, or above the queue's slots, takes every slot.
++func (q *slotQueue) take(count int, run time.Duration) {
++	start := q.startOf(count)
++	for i := range q.slotsFor(count) {
++		q.free[i] = start + run
++	}
++}
++
++// startOf returns the moment count slots are free together, the earliest-freeing ones first.
++// It leaves the slots sorted by when they free.
++func (q *slotQueue) startOf(count int) time.Duration {
++	slices.Sort(q.free)
++	return q.free[q.slotsFor(count)-1]
++}
++
++// slotsFor returns how many slots a request for count takes: every slot for 0 or a count above the queue's.
++func (q *slotQueue) slotsFor(count int) int {
++	if count < 1 || count > len(q.free) {
++		return len(q.free)
++	}
++	return count
++}
++
++// holdUntilLastEnd keeps every slot until the last one held frees.
++func (q *slotQueue) holdUntilLastEnd() {
++	last := slices.Max(q.free)
++	for i := range q.free {
++		q.free[i] = last
++	}
++}
+diff --git a/internal/gateslot/chooser_test.go b/internal/gateslot/chooser_test.go
+new file mode 100644
+index 000000000..a17e4a55f
+--- /dev/null
++++ b/internal/gateslot/chooser_test.go
+@@ -0,0 +1,258 @@
++// chooser_test.go covers the choice of the machine a tier run waits on.
++// It covers the expected run time from the records, each machine's simulated queue, the tie and the move margin.
++
++package gateslot
++
++import (
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestChooseMachine(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const (
++		caller = "neve"
++		farm   = "septim"
++		self   = 4242
++		tree   = "/hub/wt"
++	)
++	now := time.Unix(1_700_000_000, 0)
++	// runs returns count records of runs to a verdict of tier0 under key on host, each of wall seconds.
++	runs := func(host, key string, count int, wall float64) []RunRecord {
++		var records []RunRecord
++		for range count {
++			records = append(records, RunRecord{Tier: 0, GateKey: key, Host: host, Command: "go test", Outcome: "passed", WallSec: wall})
++		}
++		return records
++	}
++	// local holds a record's host as the caller's records name it: none.
++	const local = ""
++	ago := func(d time.Duration) time.Time { return now.Add(-d) }
++	idleFarm := func(slots int) *farmwire.QueueReport { return &farmwire.QueueReport{Slots: slots} }
++
++	tests := []struct {
++		name     string
++		records  []RunRecord
++		priority Priority
++		local    LocalQueue
++		// farm is the farm's report; nil makes the farm no candidate.
++		farm       *farmwire.QueueReport
++		waiting    Machine
++		want       Machine
++		wantLocal  time.Duration
++		wantFarm   time.Duration
++		wantFarmRT time.Duration
++	}{
++		{
++			name:    "FreeSlowMachineBeatsBusyFastOne",
++			records: slices.Concat(runs(local, "card", 3, 100), runs(farm, "card", 3, 40)),
++			local:   LocalQueue{Slots: 2},
++			farm: &farmwire.QueueReport{Slots: 2, Holders: []farmwire.QueueHolder{
++				{Since: now, Slots: 2, ExpectedSeconds: 120},
++			}},
++			want: MachineLocal, wantLocal: 100 * time.Second, wantFarm: 160 * time.Second, wantFarmRT: 40 * time.Second,
++		},
++		{
++			name:    "BusyFastMachineThatFreesFirstWins",
++			records: slices.Concat(runs(local, "card", 3, 100), runs(farm, "card", 3, 40)),
++			local:   LocalQueue{Slots: 2},
++			farm: &farmwire.QueueReport{Slots: 2, Holders: []farmwire.QueueHolder{
++				{Since: ago(90 * time.Second), Slots: 2, ExpectedSeconds: 120},
++			}},
++			want: MachineFarm, wantLocal: 100 * time.Second, wantFarm: 70 * time.Second, wantFarmRT: 40 * time.Second,
++		},
++		{
++			name: "MedianOfTheTierAndGateKey",
++			records: slices.Concat(
++				runs(local, "card", 1, 10), runs(local, "card", 1, 20), runs(local, "card", 1, 90),
++				runs(local, "finalize", 3, 500), runs(farm, "card", 3, 50),
++			),
++			local: LocalQueue{Slots: 1}, farm: idleFarm(1),
++			want: MachineLocal, wantLocal: 20 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++		},
++		{
++			name: "FewerThanThreeOfTheKeyTakeEveryKeyOfTheTier",
++			records: slices.Concat(
++				runs(local, "card", 1, 10), runs(local, "card", 1, 20), runs(local, "finalize", 1, 90), runs(local, "finalize", 1, 100),
++				runs(farm, "card", 3, 50),
++			),
++			local: LocalQueue{Slots: 1}, farm: idleFarm(1),
++			want: MachineFarm, wantLocal: 55 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++		},
++		{
++			name:    "NoRunOnTheFarmTakesThisMachinesFigure",
++			records: runs(local, "card", 3, 30),
++			local: LocalQueue{Slots: 1, Holders: []Holder{
++				{Slot: 1, Tier: "tier0", GateKey: "card", Started: ago(10 * time.Second)},
++			}},
++			farm: idleFarm(1),
++			want: MachineFarm, wantLocal: 50 * time.Second, wantFarm: 30 * time.Second, wantFarmRT: 30 * time.Second,
++		},
++		{
++			name:  "NoRunAnywhereTakesTheTwoAsEqual",
++			local: LocalQueue{Slots: 1}, farm: idleFarm(1),
++			want: MachineFarm,
++		},
++		{
++			name:    "OnlyTheLatestTwentyRunsCount",
++			records: slices.Concat(runs(local, "card", 21, 1000), runs(local, "card", 20, 10), runs(farm, "card", 3, 20)),
++			local:   LocalQueue{Slots: 1}, farm: idleFarm(1),
++			want: MachineLocal, wantLocal: 10 * time.Second, wantFarm: 20 * time.Second, wantFarmRT: 20 * time.Second,
++		},
++		{
++			name: "RunsWithNoVerdictCountAsNone",
++			records: slices.Concat(
++				runs(local, "card", 3, 40), runs(farm, "card", 3, 50),
++				withRecord(runs(farm, "card", 3, 1), func(r *RunRecord) { r.Outcome = OutcomeNoVerdict }),
++				withRecord(runs(farm, "card", 3, 1), func(r *RunRecord) { r.Carried = true }),
++				withRecord(runs(farm, "card", 3, 1), func(r *RunRecord) { r.Abandoned = true }),
++				withRecord(runs(farm, "card", 3, 1), func(r *RunRecord) { r.Build = true }),
++				withRecord(runs(farm, "card", 3, 1), func(r *RunRecord) { r.Command = "" }),
++			),
++			local: LocalQueue{Slots: 1}, farm: idleFarm(1),
++			want: MachineLocal, wantLocal: 40 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++		},
++		{
++			name:     "TicketsOfTheRunsPriorityOrAboveWaitAhead",
++			records:  slices.Concat(runs(local, "card", 3, 40), runs(farm, "card", 3, 50)),
++			priority: PriorityImplementer,
++			local: LocalQueue{
++				Slots:   1,
++				Holders: []Holder{{Slot: 1, Tier: "tier0", GateKey: "card", Started: now}},
++				Waiters: []Waiter{
++					{Priority: PriorityLockHolder, Tier: "tier0", GateKey: "card", Slots: 1, PID: 1},
++					{Priority: PriorityImplementer, Tier: "tier0", GateKey: "card", Slots: 1, PID: 2},
++					{Priority: PriorityOther, Tier: "tier0", GateKey: "card", Slots: 1, PID: 3},
++					{Priority: PriorityImplementer, Tier: "tier0", GateKey: "card", Slots: 1, PID: self},
++				},
++			},
++			farm: idleFarm(1),
++			want: MachineFarm, wantLocal: 160 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++		},
++		{
++			name:    "OtherPriorityCallWaitsBehindOtherPriorityWaiters",
++			records: slices.Concat(runs(local, "card", 3, 40), runs(farm, "card", 3, 50)),
++			local: LocalQueue{Slots: 1, Waiters: []Waiter{
++				{Tier: "tier0", GateKey: "card", Slots: 1, PID: 1},
++				{Tier: "tier0", GateKey: "card", Slots: 1, PID: 2},
++			}},
++			farm: idleFarm(1),
++			want: MachineFarm, wantLocal: 120 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++		},
++		{
++			name:    "HolderOfASlotAboveALoweredCountBlocksNone",
++			records: slices.Concat(runs(local, "card", 3, 40), runs(farm, "card", 3, 50)),
++			local:   LocalQueue{Slots: 1, Holders: []Holder{{Slot: 2, Tier: "tier0", GateKey: "card", Started: now}}},
++			farm:    idleFarm(1),
++			want:    MachineLocal, wantLocal: 40 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++		},
++		{
++			// The holder starts in the future so that reading it as a tier run would show: a start of now gives 0 either way.
++			name:    "HolderThatIsNoTierRunFreesNow",
++			records: slices.Concat(runs(local, "card", 3, 40), runs(farm, "card", 3, 50)),
++			local:   LocalQueue{Slots: 1, Holders: []Holder{{Slot: 1, Started: now.Add(time.Minute)}}},
++			farm:    idleFarm(1),
++			want:    MachineLocal, wantLocal: 40 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++		},
++		{
++			name:    "WaiterOfEverySlotRunsBeforeASingleSlotRun",
++			records: slices.Concat(runs(local, "card", 3, 40), runs(farm, "card", 3, 50)),
++			local:   LocalQueue{Slots: 2, Waiters: []Waiter{{Tier: "tier0", GateKey: "card", Slots: 0, PID: 1}}},
++			farm:    idleFarm(1),
++			want:    MachineFarm, wantLocal: 80 * time.Second, wantFarm: 50 * time.Second, wantFarmRT: 50 * time.Second,
++		},
++		{
++			name:     "FarmRequestsOfTheRunsPriorityOrAboveWaitAhead",
++			records:  slices.Concat(runs(local, "card", 3, 60), runs(farm, "card", 3, 50)),
++			priority: PriorityImplementer,
++			local:    LocalQueue{Slots: 1},
++			farm: &farmwire.QueueReport{
++				Slots:   1,
++				Holders: []farmwire.QueueHolder{{Since: ago(10 * time.Second), Slots: 1, ExpectedSeconds: 30}},
++				Queued: []farmwire.QueueHolder{
++					{Worktree: "/hub/other", Tier: "tier0", Priority: int(PriorityImplementer), Slots: 1, ExpectedSeconds: 25},
++					{Worktree: "/hub/other", Tier: "tier0", Priority: int(PriorityOther), Slots: 1, ExpectedSeconds: 999},
++					{Worktree: tree, Tier: "tier0", Priority: int(PriorityImplementer), Slots: 1, ExpectedSeconds: 999},
++				},
++			},
++			want: MachineLocal, wantLocal: 60 * time.Second, wantFarm: 95 * time.Second, wantFarmRT: 50 * time.Second,
++		},
++		{
++			name:    "FarmHoldWaitsAheadUntilItsLastHolderEnds",
++			records: slices.Concat(runs(local, "card", 3, 60), runs(farm, "card", 3, 50)),
++			local:   LocalQueue{Slots: 1},
++			farm: &farmwire.QueueReport{
++				Slots:   2,
++				Holders: []farmwire.QueueHolder{{Since: ago(10 * time.Second), Slots: 1, ExpectedSeconds: 30}},
++				Hold:    "trim",
++			},
++			want: MachineLocal, wantLocal: 60 * time.Second, wantFarm: 70 * time.Second, wantFarmRT: 50 * time.Second,
++		},
++		{
++			name:    "EqualFinishesGoToTheFarm",
++			records: slices.Concat(runs(local, "card", 3, 30), runs(farm, "card", 3, 30)),
++			local:   LocalQueue{Slots: 1}, farm: idleFarm(1),
++			want: MachineFarm, wantLocal: 30 * time.Second, wantFarm: 30 * time.Second, wantFarmRT: 30 * time.Second,
++		},
++		{
++			name:    "WaitingLocallyStaysWhenTheFarmIsLessThanATenthEarlier",
++			records: slices.Concat(runs(local, "card", 3, 100), runs(farm, "card", 3, 91)),
++			local:   LocalQueue{Slots: 1}, farm: idleFarm(1), waiting: MachineLocal,
++			want: MachineLocal, wantLocal: 100 * time.Second, wantFarm: 91 * time.Second, wantFarmRT: 91 * time.Second,
++		},
++		{
++			name:    "WaitingLocallyMovesWhenTheFarmIsATenthEarlier",
++			records: slices.Concat(runs(local, "card", 3, 100), runs(farm, "card", 3, 90)),
++			local:   LocalQueue{Slots: 1}, farm: idleFarm(1), waiting: MachineLocal,
++			want: MachineFarm, wantLocal: 100 * time.Second, wantFarm: 90 * time.Second, wantFarmRT: 90 * time.Second,
++		},
++		{
++			name:    "WaitingOnTheFarmStaysWhenThisMachineIsLessThanATenthEarlier",
++			records: slices.Concat(runs(local, "card", 3, 91), runs(farm, "card", 3, 100)),
++			local:   LocalQueue{Slots: 1}, farm: idleFarm(1), waiting: MachineFarm,
++			want: MachineFarm, wantLocal: 91 * time.Second, wantFarm: 100 * time.Second, wantFarmRT: 100 * time.Second,
++		},
++		{
++			name:    "WaitingOnTheFarmMovesWhenThisMachineIsATenthEarlier",
++			records: slices.Concat(runs(local, "card", 3, 90), runs(farm, "card", 3, 100)),
++			local:   LocalQueue{Slots: 1}, farm: idleFarm(1), waiting: MachineFarm,
++			want: MachineLocal, wantLocal: 90 * time.Second, wantFarm: 100 * time.Second, wantFarmRT: 100 * time.Second,
++		},
++		{
++			name:    "NoFarmCandidateWaitsLocally",
++			records: slices.Concat(runs(local, "card", 3, 100), runs(farm, "card", 3, 1)),
++			local:   LocalQueue{Slots: 1},
++			want:    MachineLocal,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			placement := Placement{
++				Now: now, Tier: "tier0", GateKey: "card", Slots: 1, Priority: tt.priority, PID: self, Worktree: tree,
++				Records: tt.records, Host: caller, Local: tt.local, Waiting: tt.waiting,
++			}
++			if tt.farm != nil {
++				placement.Farm = &FarmQueue{Host: farm, Report: *tt.farm}
++			}
++			want := Choice{Machine: tt.want, LocalFinish: tt.wantLocal, FarmFinish: tt.wantFarm, FarmRunTime: tt.wantFarmRT}
++			if got := ChooseMachine(placement); got != want {
++				t.Errorf("ChooseMachine() = %+v; want %+v", got, want)
++			}
++		})
++	}
++}
++
++// withRecord returns records after mutate changed every one of them.
++func withRecord(records []RunRecord, mutate func(*RunRecord)) []RunRecord {
++	for i := range records {
++		mutate(&records[i])
++	}
++	return records
++}
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 8793b36c1..f375b156b 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -23,10 +23,16 @@
+ //
+ // A Holder's Priority ranks its wait: PriorityLockHolder, then PriorityImplementer, then PriorityOther, the zero value.
+ // SlotPriority derives it from a call's gate key and whether its run holds a parent lock.
+-// A waiter above PriorityOther holds an OS lock on a queue ticket at `<Dir>/queue/<priority>-<pid>-<n>.lock`.
++// Every waiter, PriorityOther included, holds an OS lock on a queue ticket at `<Dir>/queue/<priority>-<pid>-<n>.lock`.
++// Beside it, at the same stem with `.yaml`, a Waiter record describes the wait:
++// its priority, tier, gate key and slot count.
++// Pool.Waiters lists the waiters whose ticket is held.
+ // While a higher ticket's lock is held, a lower acquirer takes no slot and no drain lock, even with a slot free,
+ // and a lower multi-slot acquire that holds the drain lock and only part of its slots releases them all and waits again.
++// A rank-0 ticket outranks nobody, since a waiter is outranked only by a ticket of a rank above its own.
+ // A held slot is never taken back, and a ticket file left by a crashed waiter outranks nobody.
++// Such a file of any rank is removed with its description once it is a minute old.
++// A Holder record carries the gate key of its call, so a holder's expected run time is that of its own tier and key.
+ //
+ // A `lym gate test --copies` call takes one lease of its copies' slots together through AcquireSlots.
+ // It never runs BilledTier, the tier that drives a billed LLM session.
+@@ -63,6 +69,19 @@
+ // Closing the connection, by Release or an ended context, cancels the request or the run.
+ // A farm lease holds no slot of the pool and no priority ticket.
+ //
++// # Machine choice
++//
++// ChooseMachine, a pure function, picks the machine a tier run waits on: this machine's pool or the farm's slots.
++// Each machine's expected finish is its expected wait plus the run's expected run time there.
++// The run time is the median wall time of the host's latest runs to a verdict of the tier and gate key.
++// It falls back to every key of the tier, then to the other host's figure.
++// The wait simulates the machine's queue.
++// Locally it counts the holders and the queue tickets of the run's priority or above.
++// On the farm it reads the queue report.
++// There a hold for a trim or an update keeps every slot until the last holder's expected end.
++// The run waits on the earlier finish, the farm on a tie,
++// and a run that already waits moves only when the other machine's finish is earlier by at least a tenth.
++//
+ // The non-tier holders hold one slot and set their own Go flags through HolderEnv.
+ // Each passes the `-p` value it reads from the pool's Limits.Tier0Parallel at its acquire,
+ // so a hub that declares `tier0` bounds them by its parallel and a hub that declares none adds no `-p`.
+diff --git a/internal/gateslot/pool.go b/internal/gateslot/pool.go
+index be878b0d0..5d6b4013f 100644
+--- a/internal/gateslot/pool.go
++++ b/internal/gateslot/pool.go
+@@ -83,6 +83,8 @@ type Holder struct {
+ 	Started time.Time `yaml:"started"`
+ 	// Tier is the tier key, such as tier0, of the tier run holding the slot; empty when the holder is not a tier run.
+ 	Tier string `yaml:"tier,omitempty"`
++	// GateKey is the gate key of the call holding the slot, empty for a call with none or a holder that is no tier run.
++	GateKey string `yaml:"gate_key,omitempty"`
+ 	// Marker is the `NAME=value` entry every process the tier run starts carries in its environment;
+ 	// empty for a holder that is no tier run.
+ 	// A nested `lym gate test` run inside the slot replaces the entry for the processes it starts,
+@@ -134,7 +136,7 @@ func (p *Pool) PrebuiltDir() string {
+ // While a multi-slot acquire holds the drain lock, it waits the same way.
+ // The drain lock keeps a multi-slot waiter from being starved by new single-slot holders.
+ // While a waiter of a priority above h.Priority waits, it waits the same way, even with a slot free.
+-// From its wait's start until it returns, a holder above PriorityOther keeps a queue ticket naming its priority.
++// From its wait's start until it returns, it keeps a queue ticket naming its priority, tier, gate key and one slot.
+ // It imposes no deadline of its own; a caller wanting a bound passes a deadline context.
+ // A cancelled context returns its error with no slot held.
+ // Polling gives no FIFO order among waiters of one priority.
+@@ -178,7 +180,7 @@ func (p *Pool) Acquire(ctx context.Context, h Holder) (*Lease, error) {
+ 		if waitStart.IsZero() {
+ 			waitStart = time.Now()
+ 			logger.Info("gate slot wait start", "site", h.Site, "worktree", h.Worktree, "priority", int(h.Priority))
+-			if waiting, err = p.queueTicket(h.Priority); err != nil {
++			if waiting, err = p.queueTicket(waiterOf(h, 1, waitStart)); err != nil {
+ 				return nil, err
+ 			}
+ 		}
+@@ -197,7 +199,7 @@ func (p *Pool) Acquire(ctx context.Context, h Holder) (*Lease, error) {
+ // Every single-slot holder finishes, so two multi-slot waiters never deadlock.
+ // While a waiter of a priority above h.Priority waits, it does not take the drain lock.
+ // When one starts waiting before it holds every slot, it releases the slots and the drain lock and waits again.
+-// It keeps a queue ticket for its wait as Acquire does.
++// It keeps a queue ticket for its wait as Acquire does, naming count as its slots.
+ // A cancelled context releases every slot and the drain lock already taken and returns its error with nothing held.
+ func (p *Pool) AcquireSlots(ctx context.Context, h Holder, count int) (*Lease, error) {
+ 	if count == 1 {
+@@ -218,7 +220,7 @@ func (p *Pool) AcquireSlots(ctx context.Context, h Holder, count int) (*Lease, e
+ 		waitStart = time.Now()
+ 		logger.Info("gate slot wait start", "site", h.Site, "worktree", h.Worktree, "slots", count, "priority", int(h.Priority))
+ 		var err error
+-		waiting, err = p.queueTicket(h.Priority)
++		waiting, err = p.queueTicket(waiterOf(h, count, waitStart))
+ 		return err
+ 	}
+ 	for {
+@@ -248,6 +250,11 @@ func (p *Pool) AcquireSlots(ctx context.Context, h Holder, count int) (*Lease, e
+ 	}
+ }
+ 
++// waiterOf returns the description of h's wait for count slots, begun at started.
++func waiterOf(h Holder, count int, started time.Time) Waiter {
++	return Waiter{Priority: h.Priority, Tier: h.Tier, GateKey: h.GateKey, Slots: count, PID: h.PID, Started: started}
++}
++
+ // prepare creates the slot directory, stamps h with this process and returns the poll interval.
+ func (p *Pool) prepare(h *Holder) (time.Duration, error) {
+ 	if err := os.MkdirAll(p.Dir, 0o755); err != nil {
+diff --git a/internal/gateslot/pool_test.go b/internal/gateslot/pool_test.go
+index 4c112071d..4b05d9638 100644
+--- a/internal/gateslot/pool_test.go
++++ b/internal/gateslot/pool_test.go
+@@ -188,7 +188,7 @@ func TestHolders_NamesLiveHoldersAndDropsRecordsOfFreeLocks(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	pool := newPool(t, fixedLimits(2))
+-	lease, err := pool.Acquire(shortContext(t), Holder{Worktree: "wt", Site: "webster gate", Marker: "RUN_MARKER=7"})
++	lease, err := pool.Acquire(shortContext(t), Holder{Worktree: "wt", Site: "webster gate", Marker: "RUN_MARKER=7", GateKey: "card"})
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -202,8 +202,8 @@ func TestHolders_NamesLiveHoldersAndDropsRecordsOfFreeLocks(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if len(holders) != 1 || holders[0].Slot != 1 || holders[0].Worktree != "wt" || holders[0].Site != "webster gate" || holders[0].PID != os.Getpid() || holders[0].Started.IsZero() || holders[0].Marker != "RUN_MARKER=7" {
+-		t.Fatalf("Holders() = %+v; want only the live holder of slot 1 with worktree, site, pid, start time and marker", holders)
++	if len(holders) != 1 || holders[0].Slot != 1 || holders[0].Worktree != "wt" || holders[0].Site != "webster gate" || holders[0].PID != os.Getpid() || holders[0].Started.IsZero() || holders[0].Marker != "RUN_MARKER=7" || holders[0].GateKey != "card" {
++		t.Fatalf("Holders() = %+v; want only the live holder of slot 1 with worktree, site, pid, start time, marker and gate key", holders)
+ 	}
+ 
+ 	older, err := pool.Acquire(shortContext(t), Holder{Site: "older"})
+diff --git a/internal/gateslot/priority.go b/internal/gateslot/priority.go
+index 3e85b390a..550d095a6 100644
+--- a/internal/gateslot/priority.go
++++ b/internal/gateslot/priority.go
+@@ -1,5 +1,6 @@
+ // priority.go orders the waiters for gate slots by priority.
+-// It covers the queue ticket a waiter holds while it waits and the check that makes a lower-priority acquirer stand back.
++// It covers the queue ticket a waiter holds while it waits, the waiters the tickets describe,
++// and the check that makes a lower-priority acquirer stand back.
+ 
+ package gateslot
+ 
+@@ -8,11 +9,15 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"sort"
+ 	"strconv"
+ 	"strings"
+ 	"sync/atomic"
+ 	"time"
+ 
++	"gopkg.in/yaml.v3"
++
++	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+@@ -50,96 +55,198 @@ func SlotPriority(key string, holdsParentLock bool) Priority {
+ const (
+ 	queueDirName = "queue"
+ 	ticketSuffix = ".lock"
++	// waiterSuffix ends the file beside a ticket that describes its waiter.
++	waiterSuffix = ".yaml"
+ 	// staleTicketAge is the age past which a ticket file whose lock no process holds is removed.
+ 	// A younger one may belong to a waiter that has created the file and not yet locked it.
+ 	staleTicketAge = time.Minute
++	// ticketLockAttempts and ticketLockRetry bound how long a waiter retries the lock of its new ticket file.
++	ticketLockAttempts = 100
++	ticketLockRetry    = time.Millisecond
+ )
+ 
+ // ticketSequence makes the ticket names of one process unique.
+ var ticketSequence atomic.Uint64
+ 
+-// ticket is the queue file a waiter holds an OS lock on while it waits.
++// Waiter is one acquirer that waits for slots of the pool, as the description beside its queue ticket gives it.
++type Waiter struct {
++	// Priority is the rank the waiter waits with.
++	Priority Priority `yaml:"priority"`
++	// Tier is the tier key, such as tier0, of the tier run that waits; empty for a waiter that is no tier run.
++	Tier string `yaml:"tier,omitempty"`
++	// GateKey is the gate key of the call that waits, empty for a call with none.
++	GateKey string `yaml:"gate_key,omitempty"`
++	// Slots is how many slots the waiter asks for; 0 asks for every slot.
++	Slots int `yaml:"slots"`
++	// PID is the waiting process.
++	PID int `yaml:"pid"`
++	// Started is when the wait began.
++	Started time.Time `yaml:"started"`
++}
++
++// ticket is the queue file a waiter holds an OS lock on while it waits, and the description beside it.
+ // Process death releases the lock, so a crashed waiter outranks nobody.
+ type ticket struct {
+ 	lock *lock.FileLock
+ 	path string
+ }
+ 
++// heldTicket is a queue ticket whose lock a waiter holds.
++type heldTicket struct {
++	path string
++	rank Priority
++}
++
+ func (p *Pool) queueDir() string {
+ 	return filepath.Join(p.Dir, queueDirName)
+ }
+ 
+-// queueTicket holds a ticket naming priority at `<Dir>/queue/<priority>-<pid>-<n>.lock` until it is dropped.
+-// PriorityOther outranks nobody, so it gets no ticket and a nil return.
+-func (p *Pool) queueTicket(priority Priority) (*ticket, error) {
+-	if priority == PriorityOther {
+-		return nil, nil
+-	}
++// waiterPath returns the path of the description beside the ticket at ticketPath.
++func waiterPath(ticketPath string) string {
++	return strings.TrimSuffix(ticketPath, ticketSuffix) + waiterSuffix
++}
++
++// queueTicket holds a ticket at `<Dir>/queue/<priority>-<pid>-<n>.lock` until it is dropped.
++// Beside it, at the same stem with `.yaml`, it writes w, which names the priority in the ticket's name.
++// Every waiter holds one, PriorityOther included, so the queue shows every waiter of the pool.
++func (p *Pool) queueTicket(w Waiter) (*ticket, error) {
+ 	if err := os.MkdirAll(p.queueDir(), 0o755); err != nil {
+ 		return nil, fmt.Errorf("create gate queue directory: %w", err)
+ 	}
+-	name := fmt.Sprintf("%d-%d-%d%s", priority, os.Getpid(), ticketSequence.Add(1), ticketSuffix)
++	name := fmt.Sprintf("%d-%d-%d%s", w.Priority, os.Getpid(), ticketSequence.Add(1), ticketSuffix)
+ 	path := filepath.Join(p.queueDir(), name)
+-	fileLock, acquired, err := lock.TryAcquireWriteLock(path)
++	fileLock, err := lockNewTicket(path)
+ 	if err != nil {
+-		return nil, fmt.Errorf("take gate queue ticket: %w", err)
++		return nil, err
++	}
++	held := &ticket{lock: fileLock, path: path}
++	data, err := yaml.Marshal(w)
++	if err == nil {
++		err = fsx.AtomicWriteBytes(waiterPath(path), data)
+ 	}
+-	if !acquired {
+-		return nil, fmt.Errorf("take gate queue ticket: %s is locked by another holder", path)
++	if err != nil {
++		dropTicket(held)
++		return nil, fmt.Errorf("describe gate queue ticket: %w", err)
+ 	}
+-	return &ticket{lock: fileLock, path: path}, nil
++	return held, nil
+ }
+ 
+-// dropTicket removes the ticket's file and then releases its lock; a nil ticket holds nothing.
++// lockNewTicket takes the lock of the ticket file at path, which the caller names after its own process.
++// The file exists before it is locked, so a probe of the queue can lock it first, for an instant;
++// the lock is retried for that instant, and a lock still held afterwards is an error.
++func lockNewTicket(path string) (*lock.FileLock, error) {
++	for range ticketLockAttempts {
++		fileLock, acquired, err := lock.TryAcquireWriteLock(path)
++		if err != nil {
++			return nil, fmt.Errorf("take gate queue ticket: %w", err)
++		}
++		if acquired {
++			return fileLock, nil
++		}
++		time.Sleep(ticketLockRetry)
++	}
++	return nil, errors.Join(fmt.Errorf("take gate queue ticket: %s is locked by another holder", path), removeIfPresent(path))
++}
++
++// dropTicket removes the ticket's description and file and then releases its lock; a nil ticket holds nothing.
+ // A failure is logged, since the wait it served has already ended.
+ func dropTicket(t *ticket) {
+ 	if t == nil {
+ 		return
+ 	}
+-	removeErr := os.Remove(t.path)
+-	if errors.Is(removeErr, os.ErrNotExist) {
+-		removeErr = nil
+-	}
+-	if err := errors.Join(removeErr, t.lock.Release()); err != nil {
++	if err := errors.Join(removeIfPresent(waiterPath(t.path)), removeIfPresent(t.path), t.lock.Release()); err != nil {
+ 		logger.Warn("gate slot: could not drop the queue ticket", "ticket", t.path, "cause", err)
+ 	}
+ }
+ 
++// removeIfPresent removes path, and counts a path that is already gone as removed.
++func removeIfPresent(path string) error {
++	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
++		return err
++	}
++	return nil
++}
++
+ // outranked reports whether a waiter of a priority above priority holds its ticket.
+-// A ticket file of a higher priority that no process holds is removed once it is older than staleTicketAge.
+ func (p *Pool) outranked(priority Priority) (bool, error) {
++	tickets, err := p.heldTickets()
++	if err != nil {
++		return false, err
++	}
++	for _, held := range tickets {
++		if held.rank > priority {
++			return true, nil
++		}
++	}
++	return false, nil
++}
++
++// heldTickets returns the queue tickets whose lock a waiter holds, in name order.
++// A ticket file of any rank that no process holds is removed with its description once it is older than staleTicketAge,
++// so a crashed waiter counts as ahead of nobody.
++func (p *Pool) heldTickets() ([]heldTicket, error) {
+ 	entries, err := os.ReadDir(p.queueDir())
+ 	if errors.Is(err, os.ErrNotExist) {
+-		return false, nil
++		return nil, nil
+ 	}
+ 	if err != nil {
+-		return false, fmt.Errorf("list gate queue tickets: %w", err)
++		return nil, fmt.Errorf("list gate queue tickets: %w", err)
+ 	}
++	var tickets []heldTicket
+ 	for _, entry := range entries {
+ 		rank, _, found := strings.Cut(entry.Name(), "-")
+ 		if !found || !strings.HasSuffix(entry.Name(), ticketSuffix) {
+ 			continue
+ 		}
+-		if ranked, err := strconv.Atoi(rank); err != nil || Priority(ranked) <= priority {
++		ranked, err := strconv.Atoi(rank)
++		if err != nil {
+ 			continue
+ 		}
+ 		path := filepath.Join(p.queueDir(), entry.Name())
+ 		fileLock, free, err := lock.TryAcquireWriteLock(path)
+ 		if err != nil {
+-			return false, err
++			return nil, err
+ 		}
+ 		if !free {
+-			return true, nil
++			tickets = append(tickets, heldTicket{path: path, rank: Priority(ranked)})
++			continue
+ 		}
+ 		// The file is removed while the probe holds its lock, so no waiter can be holding it meanwhile.
+ 		if info, err := entry.Info(); err == nil && time.Since(info.ModTime()) > staleTicketAge {
+-			if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
++			if err := errors.Join(removeIfPresent(waiterPath(path)), removeIfPresent(path)); err != nil {
+ 				logger.Warn("gate slot: could not remove a stale queue ticket", "ticket", path, "cause", err)
+ 			}
+ 		}
+ 		if err := fileLock.Release(); err != nil {
+-			return false, err
++			return nil, err
+ 		}
+ 	}
+-	return false, nil
++	return tickets, nil
++}
++
++// Waiters returns the waiters whose ticket's lock is held right now, oldest first.
++// A ticket a crashed waiter left behind is dropped, and one older than a minute is removed.
++// A held ticket whose description is not yet written is left out.
++func (p *Pool) Waiters() ([]Waiter, error) {
++	tickets, err := p.heldTickets()
++	if err != nil {
++		return nil, err
++	}
++	var waiters []Waiter
++	for _, held := range tickets {
++		data, err := os.ReadFile(waiterPath(held.path))
++		if errors.Is(err, os.ErrNotExist) {
++			continue
++		}
++		if err != nil {
++			return nil, fmt.Errorf("read gate queue ticket description: %w", err)
++		}
++		var w Waiter
++		if err := yaml.Unmarshal(data, &w); err != nil {
++			return nil, fmt.Errorf("parse gate queue ticket description %s: %w", waiterPath(held.path), err)
++		}
++		waiters = append(waiters, w)
++	}
++	sort.SliceStable(waiters, func(i, j int) bool { return waiters[i].Started.Before(waiters[j].Started) })
++	return waiters, nil
+ }
+diff --git a/internal/gateslot/priority_test.go b/internal/gateslot/priority_test.go
+index 9a3c63362..464829db2 100644
+--- a/internal/gateslot/priority_test.go
++++ b/internal/gateslot/priority_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 	"testing"
+@@ -43,8 +44,8 @@ func TestSlotPriority(t *testing.T) {
+ 	}
+ }
+ 
+-// heldTickets counts the queue tickets whose lock a waiter holds, per priority.
+-func heldTickets(t *testing.T, pool *Pool) map[Priority]int {
++// heldTicketCounts counts the queue tickets whose lock a waiter holds, per priority.
++func heldTicketCounts(t *testing.T, pool *Pool) map[Priority]int {
+ 	t.Helper()
+ 	entries, err := os.ReadDir(filepath.Join(pool.Dir, "queue"))
+ 	if errors.Is(err, os.ErrNotExist) {
+@@ -55,6 +56,9 @@ func heldTickets(t *testing.T, pool *Pool) map[Priority]int {
+ 	}
+ 	counts := map[Priority]int{}
+ 	for _, entry := range entries {
++		if !strings.HasSuffix(entry.Name(), ".lock") {
++			continue
++		}
+ 		held, err := lockIsHeld(filepath.Join(pool.Dir, "queue", entry.Name()))
+ 		if err != nil {
+ 			t.Fatal(err)
+@@ -80,7 +84,7 @@ func TestAcquire_HigherPriorityWaiterTakesTheFreedSlotFirst(t *testing.T) {
+ 	lower := acquireSlotsAsync(shortContext(t), pool, Holder{Site: "implementer", Priority: PriorityImplementer}, 1)
+ 	higher := acquireSlotsAsync(shortContext(t), pool, Holder{Site: "lock holder", Priority: PriorityLockHolder}, 1)
+ 	eventually(t, "both waiters holding their queue tickets", func() bool {
+-		counts := heldTickets(t, pool)
++		counts := heldTicketCounts(t, pool)
+ 		return counts[PriorityImplementer] == 1 && counts[PriorityLockHolder] == 1
+ 	})
+ 
+@@ -96,7 +100,7 @@ func TestAcquire_HigherPriorityWaiterTakesTheFreedSlotFirst(t *testing.T) {
+ 		t.Fatalf("implementer's Acquire returned (%v, %v) while the lock holder held the only slot", got.lease, got.err)
+ 	default:
+ 	}
+-	if counts := heldTickets(t, pool); counts[PriorityLockHolder] != 0 || counts[PriorityImplementer] != 1 {
++	if counts := heldTicketCounts(t, pool); counts[PriorityLockHolder] != 0 || counts[PriorityImplementer] != 1 {
+ 		t.Errorf("held tickets after the lock holder's acquire = %v; want only the implementer's", counts)
+ 	}
+ 
+@@ -110,11 +114,83 @@ func TestAcquire_HigherPriorityWaiterTakesTheFreedSlotFirst(t *testing.T) {
+ 	if err := next.lease.Release(); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if counts := heldTickets(t, pool); len(counts) != 0 {
++	if counts := heldTicketCounts(t, pool); len(counts) != 0 {
+ 		t.Errorf("held tickets after both acquires = %v; want none", counts)
+ 	}
+ }
+ 
++func TestWaiters_DescribeEveryWaiterWhoseTicketIsHeld(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	pool := newPool(t, fixedLimits(1))
++	blocker := holdSlot(t, pool, 1)
++	// A ticket a crashed waiter left, fresh enough to stay on disk, with its description.
++	crashed := filepath.Join(pool.Dir, "queue", "2-1-1.lock")
++	if err := os.MkdirAll(filepath.Dir(crashed), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	for path, data := range map[string]string{crashed: "", strings.TrimSuffix(crashed, ".lock") + ".yaml": "priority: 2\ntier: tier0\nslots: 1\npid: 1\n"} {
++		if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	waiting := acquireSlotsAsync(shortContext(t), pool, Holder{Site: "other", Tier: "tier1", GateKey: "finalize"}, 1)
++	var waiters []Waiter
++	eventually(t, "the waiter's description", func() bool {
++		var err error
++		waiters, err = pool.Waiters()
++		return err == nil && len(waiters) == 1
++	})
++	got := waiters[0]
++	got.Started = time.Time{}
++	if want := (Waiter{Priority: PriorityOther, Tier: "tier1", GateKey: "finalize", Slots: 1, PID: os.Getpid()}); got != want {
++		t.Errorf("Waiters() = %+v; want only %+v, and no waiter for the crashed waiter's ticket", waiters, want)
++	}
++
++	// Oldest first: the second waiter starts after the first one's description is listed.
++	later, cancelLater := context.WithCancel(shortContext(t))
++	second := acquireSlotsAsync(later, pool, Holder{Site: "other", Tier: "tier2", GateKey: "batch"}, 1)
++	eventually(t, "both waiters' descriptions", func() bool {
++		var err error
++		waiters, err = pool.Waiters()
++		return err == nil && len(waiters) == 2
++	})
++	if waiters[0].Tier != "tier1" || waiters[1].Tier != "tier2" {
++		t.Errorf("Waiters() = %+v; want the tier1 waiter, which started first, before the tier2 one", waiters)
++	}
++	cancelLater()
++	if got := awaitResult(t, second); !errors.Is(got.err, context.Canceled) || got.lease != nil {
++		t.Fatalf("second waiter's Acquire = (%v, %v); want context.Canceled and no lease", got.lease, got.err)
++	}
++
++	if err := blocker.Release(); err != nil {
++		t.Fatal(err)
++	}
++	won := awaitResult(t, waiting)
++	if won.err != nil {
++		t.Fatalf("Acquire() error = %v; want the freed slot", won.err)
++	}
++	if err := won.lease.Release(); err != nil {
++		t.Fatal(err)
++	}
++	if waiters, err := pool.Waiters(); err != nil || len(waiters) != 0 {
++		t.Errorf("Waiters() after the acquire = %+v, %v; want none", waiters, err)
++	}
++	entries, err := os.ReadDir(filepath.Join(pool.Dir, "queue"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	var left []string
++	for _, entry := range entries {
++		left = append(left, entry.Name())
++	}
++	if want := []string{"2-1-1.lock", "2-1-1.yaml"}; !slices.Equal(left, want) {
++		t.Errorf("queue files after the waits ended = %v; want only the crashed waiter's %v", left, want)
++	}
++}
++
+ func TestAcquireSlots_LowerDrainHolderYieldsItsSlotsToAHigherWaiter(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -158,7 +234,7 @@ func TestAcquireSlots_LowerDrainHolderYieldsItsSlotsToAHigherWaiter(t *testing.T
+ 	}
+ }
+ 
+-func TestAcquire_UnheldTicketOutranksNobodyAndAStaleOneIsRemoved(t *testing.T) {
++func TestAcquire_UnheldTicketOutranksNobodyAndAStaleOneOfAnyRankIsRemoved(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -168,15 +244,21 @@ func TestAcquire_UnheldTicketOutranksNobodyAndAStaleOneIsRemoved(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	stale := filepath.Join(queue, "2-1-1.lock")
++	staleOther := filepath.Join(queue, "0-1-3.lock")
+ 	fresh := filepath.Join(queue, "2-1-2.lock")
+-	for _, path := range []string{stale, fresh} {
++	old := time.Now().Add(-2 * staleTicketAge)
++	for _, path := range []string{stale, staleOther, fresh} {
+ 		if err := os.WriteFile(path, nil, 0o644); err != nil {
+ 			t.Fatal(err)
+ 		}
++		if err := os.WriteFile(waiterPath(path), []byte("priority: 0\n"), 0o644); err != nil {
++			t.Fatal(err)
++		}
+ 	}
+-	old := time.Now().Add(-2 * staleTicketAge)
+-	if err := os.Chtimes(stale, old, old); err != nil {
+-		t.Fatal(err)
++	for _, path := range []string{stale, staleOther} {
++		if err := os.Chtimes(path, old, old); err != nil {
++			t.Fatal(err)
++		}
+ 	}
+ 
+ 	short, cancel := context.WithTimeout(context.Background(), time.Second)
+@@ -188,8 +270,10 @@ func TestAcquire_UnheldTicketOutranksNobodyAndAStaleOneIsRemoved(t *testing.T) {
+ 	if err := lease.Release(); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if _, err := os.Stat(stale); !errors.Is(err, os.ErrNotExist) {
+-		t.Errorf("stale ticket stat error = %v; want it removed", err)
++	for _, path := range []string{stale, waiterPath(stale), staleOther, waiterPath(staleOther)} {
++		if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("stale ticket file %s stat error = %v; want it removed", filepath.Base(path), err)
++		}
+ 	}
+ 	if _, err := os.Stat(fresh); err != nil {
+ 		t.Errorf("fresh ticket stat error = %v; want it kept, since its waiter may not have locked it yet", err)
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 398c28b0e..d0c5b73d6 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -57,6 +57,9 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   it spawns nothing,
+ - the detached gate runner's lease read in `internal/gatecli/detachrun.go`:
+   it wakes once a second for as long as the run's lease lasts,
++- the gate tier run's wait for slots in `internal/gatecli/farmchoice.go`, while a farm is a candidate:
++  it weighs this machine's slots against the farm's once a second for as long as the run waits;
++  it spawns nothing,
+ - the capped gate call's front in `internal/gatecli/detachfront.go`:
+   it tries the key directory's lock, looks for the runner's claim and polls the run's exit file once a second each;
+   the call's keep-warm cap bounds it,
