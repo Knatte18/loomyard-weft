@@ -1,6 +1,6 @@
 # A board entry names the Claude account its run uses, inherited through projects
 
-`board-entry-claude-account` · Note · feature, board, claude, batten, dobby
+`board-entry-claude-account` · Task · feature, board, claude, batten, dobby · draft
 
 ## Seen (2026-12-01)
 
@@ -24,11 +24,21 @@ A plain board project, one that is no beam, takes no part, so it cannot carry a 
   Account `<n>` has its own directory `~/.claude-account<n>`, account `1` included, logged in there separately.
   `account: 1` uses `~/.claude-account1`, even when that is the same login as `default`.
   The numbering is per machine: on one machine `1` may be a private account, on another a work account.
-- A number fixes the account's directory.
 - `auto` leaves the choice to the moment the run spawns its worktree, since a task can wait long between its creation and its run.
   It takes the numbered account with the most quota left, read from the usage each account last reported, with no fixed weights.
   An account with no reading yet counts as unused.
 - An orch or beam session runs under its own project's value, which replaces the beams pin.
+
+### A fixed account never changes
+
+- A number, and `default`, bind the run to that one account for its whole life.
+  At a usage limit the run waits for the account's reset and never switches to another account.
+- This is a hard rule, not a preference: a project may be bound to one account because its data must not reach any other,
+  such as a project only a team account may process.
+  No fallback, retry or limit handling may move a worktree off its fixed account.
+- Only `auto` may switch account at a usage limit, to the numbered account with the most quota left.
+- An entry resolving to a number whose directory is missing or not logged in stops its run with a clear error naming the directory;
+  it never falls back to `default` or any other account.
 
 ### One inheritance, through the board's projects
 
@@ -43,10 +53,6 @@ A plain board project, one that is no beam, takes no part, so it cannot carry a 
 - The change should stay small: the lookup walks the project chain instead of the worktree chain,
   and reads a plain project's value from its entry; the keys, their values and their checks stay as they are.
 
-## Open
-
-- Whether a run on a fixed number switches account at a usage limit, or stops.
-
 ## Idea
 
 Add `account` to the board entry like `profile`, show it as a column in `lym board list --text` and the README, and let `upsert` and `promote` set it.
@@ -54,4 +60,4 @@ Build `TaskSettingChain` from the board's project chain, with each plain project
 resolve it where batten creates the task worktree, and write the result as the worktree's row in the hub's account file under `_bolt/.lym/claude/`.
 An orch or beam session resolves it for its own project when it launches.
 Derive each numbered account's directory from its number, so `claude.accounts` keeps only the windows per number, and drop the names, the weights and `claude.account_pins`.
-An entry resolving to a number whose directory is missing or not logged in falls back to `default` with a logged notice.
+`SwitchAccountOnLimit` switches only a worktree whose entry resolved to `auto`.
