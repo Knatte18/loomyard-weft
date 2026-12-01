@@ -1,21 +1,40 @@
 ## Goal
 
-Per-task settings inherited up the board's project chain, with a plain project's run_settings
+Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs
 
-Takes: entry-account-field's Task.Account; account-rows-at-launch's beam.account key, LookupAccount and EngineWorktree fill; hubgeom.TaskSettingChain (tasksetting.go) and its callers in hubgeom, battencli, beamcli, loomcli and reedcli; dobbyengine.LookupPlanAhead's run_settings read and its caller battencli/dobbyreads.go; boardengine's checkProjectFields, which refuses run_settings on a project today; dobby-tick-judges-all-runs' one board read per tick.
+Per-task settings up the board's project chain (D2):
+
+Takes: claude-numbered-accounts' Task.Account; account-rows-at-launch's beam.account key, LookupAccount and EngineWorktree fill; hubgeom.TaskSettingChain (tasksetting.go) and its callers in hubgeom, battencli, beamcli, loomcli and reedcli; dobbyengine.LookupPlanAhead's run_settings read and its caller battencli/dobbyreads.go; boardengine's checkProjectFields, which refuses run_settings on a project today; dobby-tick-judges-all-runs' one board read per tick.
 Delivers: D2 whole: TaskSettingChain built from the board's project links, nearest first: the entry, its project and up to the root, then P0; a task's worktree files on this machine first for every per-task key but beam.account, then the entry's run_settings beam.<key> or its account field for beam.account; a beam, open or done, read from its worktree files when on this machine and passed over otherwise, never from its entry; for beam.account a beam absent on this machine stops resolution with an error naming the beam and the ways forward where a value is applied (worktree creation and a launch), while a read-only engine build and --text show it unresolved and go on; P0 from the prime's files; the template when no place sets it; a slug the board lacks keeps the ParentOf walk; a project-link loop ends at P0; a moved task reads its new project's chain while ParentOf keeps its landing parent; LookupPlanAhead loses its run_settings read; one board read per chain, never per key; a plain project's run_settings take only beamsetting.TaskKeys' keys and refuse any other naming them; checkTaskSetting wherever read. The PATTERN change of PATTERN-config-layers, and D12's clause that its background describes the project chain and drops 'No board field carries a per-task beam setting'.
-Exports: The board-chain TaskSettingChain and its resolved source place, which account-at-worktree-create resolves through and account-board-column-docs renders in --text.
+Exports: The board-chain TaskSettingChain and its resolved source place, which D5's creation side below resolves through and D11 below renders in --text.
+
+The account row at worktree creation (D5's creation side):
+
+Takes: account-rows-at-launch's row resolution and removal steps; D2's board-chain lookup above, so an entry's own value reaches the row; battencli.PickWorktreeAccount (accountpick.go) and its callers battencli/wire.go and adoptcli/deps.go and foreground.go; the pair teardown's removal (pairteardown/teardown.go removeThrough).
+Delivers: D5's creation side: where batten and adopt make a task worktree they resolve beam.account through D2's lookup and write the worktree's row, whatever the number of listed accounts, replacing battencli.PickWorktreeAccount (removed); an unregistered number, a missing directory or login, or a beam.account on an absent beam stops the run's Worktree-Create row with the ways forward instead of a Warn log; a rebuild of an existing pair keeps its row; a new worktree writes a fresh row from the entry's current value over a row its slug still holds; the pair's teardown drops its row. The added entry 'A worktree's account is machine-local and resolved anew on takeover': adopt on the machine that takes a worktree over resolves the entry's value afresh among that machine's registered numbers.
+Exports: Nothing other tasks read.
+
+The board's account column and the docs (D11, D12):
+
+Takes: claude-numbered-accounts' Task.Account; D2's board-chain lookup above with its source place; account-rows-at-launch's rows; hubgeom.BeamModes (beammodes.go) and boardengine's README render (render.go) and beam modes; boardcli's --text listing (text.go); docs/reference/claude-accounts.md; the glossary internal/heddleengine/glossary.md.
+Delivers: D11 whole: the README's account column with each task's, note's and plain project's own value, the root row's prime value and each beam's own value under BeamModes' rule, a beam absent on the rendering machine showing none; lym board list --text shows D2's resolved value marked inherited when it comes from above, and for a task with a row on this machine the row's account when it differs from the resolved value or the row says auto. D12 but its PATTERN background clause, which D2's part above delivers: docs/reference/claude-accounts.md rewritten for numbered directories, the three values, inheritance up the project chain, the auto pick, the fixed-account wait and the limit rule, naming neither weights nor pins; the README's board fields name account; the glossary gains D12's account line.
+Exports: Nothing other tasks read.
 
 ## Scope
 
-The part changes these packages:
+The task changes these packages:
 
-- internal/hubgeom (about 450 changed lines)
+- internal/hubgeom (about 550 changed lines)
 - internal/dobbyengine (about 200 changed lines)
-- internal/battencli (about 20 changed lines)
-- internal/boardengine (about 100 changed lines)
-- internal/boardcli (about 160 changed lines)
+- internal/battencli (about 240 changed lines)
+- internal/boardengine (about 300 changed lines)
+- internal/boardcli (about 360 changed lines)
+- internal/adoptcli (about 80 changed lines)
+- internal/pairteardown (about 100 changed lines)
+- internal/heddleengine (about 10 changed lines)
 - pattern (about 40 changed lines)
+- docs (about 120 changed lines)
+- README.md (about 20 changed lines)
 
 ## Decisions
 
@@ -48,6 +67,58 @@ Every per-task key keeps its values and its check, `checkTaskSetting`, wherever 
 
 Rationale: the operator's decision makes the project tree the one inheritance;
 today's worktree chain is the part of it whose projects have worktrees, so callers keep one lookup and one chain builder.
+
+### D5 — A task worktree takes its account when it is made
+
+Decision:
+Where batten and adopt make a task worktree, they resolve `beam.account` for the task through D2's lookup and write the worktree's row in the hub's account file.
+The rows live under a new key of that file, `rows` (new), each holding the resolved value, `default`, `<n>` or `auto`, and the account the worktree runs under:
+the same for a fixed value, and for `auto` the account D8 picks.
+The old `worktrees` map is left as it is and no longer read, so an older build's account file still decodes;
+an older build refuses the new `claude.registered_accounts` key in the machine file, since its template lacks it (`internal/configengine/layers.go`, `ValidateMachine`).
+A rebuild of an existing pair keeps its row.
+The pair's teardown, the path that removes a task worktree, drops its row, since the prune of absent worktrees leaves with the old pick (`internal/shuttleengine/claudeengine/accountkeeper.go`, the prune in `PickAccount`).
+Worktree creation for a new worktree, as against a rebuild of an existing pair, writes a fresh row from the entry's current value over any row its slug still holds.
+`battencli.PickWorktreeAccount` (removed) is replaced by this step, and it runs whatever the number of listed accounts.
+A worktree with no row resolves the same way at its next Claude launch and writes the row, so worktrees made before this change move onto it.
+A number the hub's `claude.registered_accounts` does not list stops the resolution with an error naming the ways forward:
+move off the number, for a task worktree with D10's `set` and for the prime or a beam with `beam.account` in its `beam.yaml`, or register it with `lym config claude --layer machine`.
+Every launch also checks a numbered account its row names against the hub's list;
+in the prime and a beam the check reads the row D6's resolution leaves.
+A fixed row naming a number the list no longer holds refuses the launch with the same ways forward.
+An `auto` row naming a number the list no longer holds re-picks per D8 and rewrites the row.
+A number whose directory is missing, or holds no login, stops it with an error naming the directory;
+at worktree creation that stops the run's Worktree-Create row, and at a launch it refuses the launch.
+D6's launch resolution runs the same checks.
+On darwin the login check is the directory's existence, since the login lives in the keychain:
+today's `loggedIn` counts every darwin account for that reason, pinned by `internal/shuttleengine/claudeengine/accountpick_test.go`.
+No path falls back to `default` or to another number.
+
+Rationale: `auto` must choose when the run spawns, and a fixed value must hold for the worktree's life;
+a row written once gives both, and the later-launch fill covers worktrees already on disk.
+
+### D11 — The board shows each entry's account
+
+Decision:
+The board's README gains an `account` column holding each task's, note's and plain project's own value,
+the root row's prime value and each beam's own value under `hubgeom.BeamModes`'s rule, a beam whose worktree is not on the rendering machine showing none.
+`lym board list --text` shows the value D2's lookup resolves for each entry, marked as inherited when it comes from a place above,
+and adds, for a task whose worktree on this machine has a row, the account the row runs under whenever it differs from the resolved value or the row says `auto`.
+
+Rationale: the operator asked to see which account a run uses; the committed README holds only values that do not depend on the rendering machine beyond today's beam rule.
+
+### D12 — Docs and the glossary
+
+Decision:
+`docs/reference/claude-accounts.md` is rewritten for numbered directories, the values, inheritance, `auto` and the limit rule.
+The README's board fields name `account`, and `PATTERN-config-layers`'s background describes the project chain.
+The glossary gains this line:
+
+```markdown
+- **account**: one Claude login on a machine: `default`, the login in `~/.claude`, or a number `<n>`, the login in `~/.claude-account<n>`; a board entry names one, or `auto`. Never: profile, plan.
+```
+
+Rationale: the design adds the term and changes where per-task settings live.
 
 ### Added after Discussion (parent, 2026-12-01): Accounts are registered per hub
 
@@ -94,12 +165,18 @@ Rationale: Operator: the account that runs a worktree belongs to the machine; a 
 
 ## Open risks
 
+- None.
+
 ## Acceptance criteria
 
 - D2: a `tier1` `hubgeom` test pins the chain for a task under a plain project under a beam under P0, a done beam, a slug the board lacks, and a project loop, and for a beam absent on this machine the pass-over for `beam.autonomy` and the refusal naming the beam for `beam.account`.
 - D2: a `tier0` `dobbyengine` test pins that a plain project's `run_settings` `beam.autonomy` reaches its member task, that a nearer place wins, that a task's worktree file wins over its entry for `beam.autonomy`, that `beam.plan_ahead` on an entry is read with no worktree, and that a task moved to another plain project reads that project's value.
 - D2: a `tier0` `boardcli` test pins that a plain project's `run_settings` takes a per-task beam key and refuses any other key.
 - Review: D2: `pattern/PATTERN-config-layers.md`'s per-task section describes the project chain and drops "No board field carries a per-task beam setting".
+- D5: a `tier1` `battencli` test pins that a task worktree under P0 set to `1` gets a row with value `1` and account `1`, that a missing `~/.claude-account1` stops the creation naming that directory, that an entry naming a number the hub does not list stops the creation naming `lym config claude --layer machine`, that a rebuild keeps its row, and that a new worktree under a slug whose old row survives writes its row from the entry's current value.
+- D11: a `tier0` `boardengine` render test pins the README column's own values and root value, and that `--text` marks an inherited value, shows an `auto` row's account, and shows the row's account for a fixed entry changed after its row was written.
+- Review: D12: `docs/reference/claude-accounts.md` describes numbered directories, the three values, inheritance up the project chain, the `auto` pick, the fixed-account wait and the limit rule, and mentions neither weights nor pins.
+- Review: D12: the glossary carries D12's `account` line, and the README's board fields name `account`.
 
 ## PATTERN changes
 
