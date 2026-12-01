@@ -2168,6 +2168,23 @@
       "body": "## Seen (2026-12-01)\n\n`usage-limit-wait`'s Code-Review round 2 fixer report deferred a self-check finding (fix-proposal, MEDIUM):\nonce both writes of the relaunch record fail, the next successful `updateRelaunchRecord` write still drops a wait that ended in memory.\n\n## Idea\n\nKeep an ended wait in memory until a record write that includes it succeeds, and add a test where two writes fail and the third carries the ended wait.\n",
       "created": "2026-12-01T14:57:13Z",
       "revised": "2026-12-01T14:57:13Z"
+    },
+    {
+      "id": 2067,
+      "handle": "P5",
+      "slug": "bug-wave-2026-12",
+      "title": "Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package",
+      "kind": "project",
+      "labels": [
+        "bug"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Groups the darn tasks bundled from the board's bug and enhancement notes on 2026-12-01, each bundle holding notes whose fixes touch the same packages (operator, 2026-12-01).",
+      "created": "2026-12-01T15:01:53Z",
+      "revised": "2026-12-01T15:01:53Z"
     }
   ],
   "prime_owner": "neve",
