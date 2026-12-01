@@ -1,0 +1,18 @@
+---
+round: 1
+focus:
+  - "Plan-ahead bound, `startReady`, `planAheadRuns` and `countsAhead` in `internal/dobbyengine/starts.go`: do the counted runs match the amended entry's definition (listed runs, first passes in flight, ended entries, runs owned elsewhere, a run both listed and in flight, each admitted start counting before the next), including across ticks, a dobby restart and failed or refused first passes?"
+  - "View against start step: do `BuildView` (`internal/dobbyengine/view.go`), `heldStart`'s refusal branch and `startReady` read one condition and one count, across the order of holds (backoff, front task, ready hold, `beam.max_runs`, hub cap, plan-ahead bound) and for a first pass in flight that has no listed run yet?"
+  - "Other readers of pending dependencies: does any dobby, batten, overview or notice path outside the diff still treat a non-empty `PendingDependencies` or `DependencyPending` as a hold, or otherwise misbehave, for a task or run started ahead (slot taking, parked-run handling, backoff reset, leftover pairs, front task)?"
+  - "Counts-as-planned and readiness, `planAheadReader` in `internal/battencli/dobbyreads.go`: check every dependency shape against the amended entry (halted, paused, blocked or done status forms, a dependency absent from the board, a project with landing members, a dependency with `ahead_of`, a recipe override or unreadable recipe), and whether one `PendingDependencies` list gives each the intended verdict."
+  - "Recipe readings, `internal/shedbuild/planahead.go`: run `HoldsRow`, `WritesDiscussion` and `PlannedRows` against every embedded recipe, with nested blocks, block gates, block `on_done` exits and a recipe with more than one `approve_seam` row; does each answer match what a run of that recipe does, without relying on the recipe's name?"
+  - "`LookupPlanAhead` and the new `beam.plan_ahead` key: check the lookup order and refusals against how batten copies `run_settings` and how every consumer of `TaskSettingKeys` / `beamsetting.TaskKeys` treats the new key; what happens on a malformed `run_settings` shape or a non-boolean value, and who sees it?"
+  - "Failure handling of the judgment: when the board, recipe or setting does not read, does the hold, its Warn episode and its way forward behave as the repository's rules require, in both the dobby and the out-of-process view reader, and does a stale episode ever stay unrecovered?"
+  - "Acceptance criteria coverage: match each D1, D8 and D6 criterion in the record, each checked against the amended entry under `## Goal`, to a test that really exercises it, new or pre-existing, including `internal/loomcli/parkedrun_integration_test.go` where a test drives only part of the path it names (the `--resume-parked` and goto cases)."
+  - "Tests still check what they say: read `TestStartReady_PlanAhead` after commit f095f4af8 and its trailer, and the other new tables, for cases whose assertions would still pass if the behaviour their name states were broken."
+  - "Change description and merge danger: check each claim in `_lym/landing/summary.md` against the diff and the existing tests it cites, and whether the door and blast radius cover the new setting, its default of true, the view's new fields and what other binaries or modules read them."
+  - "Docs and comments owed by the change: do the repository's constraints document, the `pattern/` entries, module docs, glossary and CLI help that enumerate per-task settings, dependency holds or start conditions all agree with the new behaviour in this diff?"
+---
+
+Seed pass over `git diff ce54d6a2f..HEAD`.
+The answer key is the decision record alone, as no plan directory exists.
