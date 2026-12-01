@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 14:25 UTC; every age below is as of then.
+Rendered 2026-12-01 14:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -34,7 +34,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Study why Finalize took about 45 minutes a run on 2026-12-01** | [`finalize-time-study`](design-finalize-time-study.md) | darn · docs |  | 2 | 2h<br>2h | gate, landing |
 | T9 | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | darn |  | 3 | 5h<br>2h | gate, webster |
-| T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light |  | 1 | 2d<br>17h | gate, fabric |
+| T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light |  | 1 | 2d<br>18h | gate, fabric |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
@@ -67,12 +67,6 @@ The findings and fixes that bring gate, test and verify time back down
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (0)
 
 [`fabric-core`](design-fabric-core.md) · Age 4d · Owner `neve`
-
-### Done (1)
-
-| # | Entry | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- |
-| T22 | **The fabric restructure grew fabric code instead of moving it** | [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md) | 18h<br>18h | fabric, testkit |
 
 ## [P5 Tapestry chains plan the next task while the one before still builds](project-plan-ahead-chains.md) (0)
 
@@ -161,7 +155,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T11 |  | 5h<br>5h | cwd, dobby, batten, board, pattern, landing, docs, heddle |
 
-## [P0 Root: entries under no project](project-root.md) (53)
+## [P0 Root: entries under no project](project-root.md) (52)
 
 Owner `neve`
 
@@ -184,7 +178,7 @@ Owner `neve`
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 1d<br>1d | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-### Bugs (29)
+### Bugs (28)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
@@ -216,7 +210,6 @@ Owner `neve`
 | B29 |  | **implementer: test baseline taken from new code instead of the old-code run the card asked for** | [`implementer-baseline-new-code`](design-implementer-baseline-new-code.md) | 5h<br>5h | webster |
 | B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) | 5h<br>5h | fabric |
 | B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) | 2h<br>2h | claude, config |
-| B33 |  | **fabriccore.TrailerCommitsOf is reached by no main package** | [`trailer-commits-of-dead`](design-trailer-commits-of-dead.md) | 3h<br>3h | fabric |
 
 ### Enhancements (16)
 
@@ -247,9 +240,3 @@ Owner `neve`
 | F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T24 | 7h<br>2h | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 3d<br>20h | shed, weaver |
 | F5 |  | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) |  | 5h<br>5h | fabric, shuttle |
-
-### Done (1)
-
-| # | Entry | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- |
-| T6 | **config: non-atomic config write lets a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | 5h<br>3h | config, gate |

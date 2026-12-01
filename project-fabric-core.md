@@ -1,6 +1,6 @@
 # P4 Fabric split into a git-free core, a layout package and a thin git engine
 
-Rendered 2026-12-01 14:25 UTC; every age below is as of then.
+Rendered 2026-12-01 14:26 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`fabric-core`](design-fabric-core.md) · Age 4d · Owner `neve`
@@ -9,9 +9,3 @@ Groups the entries filed from the Sketch `fabric-git-free-core`: fabric-core-fou
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
-
-## Done (1)
-
-| # | Entry | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- |
-| T22 | **The fabric restructure grew fabric code instead of moving it** | [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md) | 18h<br>18h | fabric, testkit |

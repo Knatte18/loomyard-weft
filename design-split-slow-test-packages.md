@@ -2,8 +2,6 @@
 
 `split-slow-test-packages` · Task · enhancement, gate, fabric
 
-Depends on: [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md)
-
 ## Seen
 
 The Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tier1 warm in 69 s on all cores and 82 s on four.

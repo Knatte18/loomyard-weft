@@ -414,9 +414,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "fabric-core-net-code-growth"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe Septim bench (`docs/research/gate/septim-gate-bench.md`, 2026-11-29) ran tier1 warm in 69 s on all cores and 82 s on four.\n`internal/fabricengine` alone took 65 of those 69 s; the next package took 26 s.\nMore cores barely help: the gate waits on one package's serial tail, on Neve as on Septim.\n\nThe bench predates `03ffb8c68` and `07b2df8e6`, which moved fabric's merge, takeover, discard, pull, replay and reconcile rules and many of their tests into `internal/fabriccore`,\nso fabricengine's figure needs a new measurement.\nThe first landing notes that the test code of `fabricengine`, `fabriccore` and `fabriccli` together barely shrank, and asks whether more should go.\nUnder the second it grew by a net 162 lines.\n\n## Tried before\n\n`docs/research/speed/fabricengine-shards-2026-11-09/report.md` sharded fabricengine's tier1 tests into two and four processes on OSL-1046 under load.\nThe wall did not fall: 242 s as one process, 249 s as two shards, 292 s as four.\nThe package used 1.23 cores of 16, and 59.5 percent of its wall was serial top-level tests that are not marked parallel.\nEach git spawn got slower as concurrency rose (6.8 ms to 10.6 ms), so more shards did not finish the same spawns sooner.\nThe report points at fewer git processes in the serial phase and fewer serial top-level tests, not at more shards.\nThat run was on a loaded machine with Cortex XDR scanning every spawn; a quiet machine was not measured.\nThe cuts measured in `docs/research/speed/test-speed-effect-2026-11-28/report.md` show parallel rows over a hub each did help elsewhere:\n`internal/battencli` fell from 44 s to 17 s and `internal/webstercli` from 24 s to 11 s.\n\n## Idea\n\nCut fabricengine's wall by the levers the shard report names:\nfewer git processes in its serial phase, and more of its top-level tests marked parallel where they share no process-wide state (working directory, environment, registered replayers).\nSplitting into packages comes only after those, and only if a measurement on a quiet machine shows it moves the wall.\nThe remaining fabric-core tasks move more of fabricengine's code and tests into `internal/fabriccore`; this work follows them, so it builds on the moved tests.\n`internal/loomcli`'s tier2 tail is a task of its own.\n\n## Measured since\n\n`docs/research/gate-cpu-study.md` (2026-11-30): `fabricengine` is 80 % of the wall of the median tier1 run that holds it.\nAlone, its median went from 41 to 48 s (11-17, 11-18) to 81 to 93 s (11-28 to 11-30), as its tier1 tests grew from 411 to 464.\n`TestAnchorChange` alone took 44 s in one measured run and 22 s in another, against 9 s for the next slowest test, so it comes first: split it into parallel rows and cut git spawns in the serial tests.\n",
@@ -1043,28 +1041,6 @@
       "revised": "2026-11-30T18:38:06Z"
     },
     {
-      "id": 1999,
-      "handle": "T22",
-      "slug": "fabric-core-net-code-growth",
-      "title": "The fabric restructure grew fabric code instead of moving it",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "fabric",
-        "testkit"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-11-30)\n\nLine counts of the Go files in the fabric packages, from the commit before `3fbf277ca` (the foundation part) to `c600b32ab` (six of seven parts landed):\n\n| Package | Test lines | Production lines |\n|---|---|---|\n| `internal/fabricengine` | 58 594 → 50 123 | 35 871 → 36 105 |\n| `internal/fabriccore` (new) | 0 → 7 918 | 0 → 10 391 |\n| `internal/fabriclayout` (new) | 0 → 728 | 0 → 2 297 |\n| `internal/fabriccli` | 6 774 → 7 841 | 4 571 → 4 930 |\n| Sum | 65 368 → 66 610 | 40 442 → 53 723 |\n\nFabric's test code grew by about 1 200 lines, against the restructure's added entry \"The restructure cuts fabric's test code, it does not only move it\".\nIts production code grew by about 13 300 lines: `fabricengine` kept its size while `fabriccore` and `fabriclayout` were added beside it,\nso the rules the parts moved into the core appear to still stand in the engine, or the engine gained an executor layer as large as what it gave up.\nThe operator holds this growth wrong: a move into the core must shrink the engine by about what the core gains.\n\n## Idea\n\nAfter the last part and the test cut land, find what in `internal/fabricengine` the core now duplicates:\nrule code the core decides that the engine still decides, adapters and seams that only translate between the two, and dead paths no `main` reaches.\nDelete it, so fabric's total production and test code ends below its size before the restructure, and state the before and after counts in the change description.\n",
-      "status": "done",
-      "created": "2026-11-30T20:24:51Z",
-      "revised": "2026-11-30T20:24:51Z",
-      "released": "2026-11-30T20:25:53Z",
-      "project": "fabric-core"
-    },
-    {
       "id": 2001,
       "handle": "F3",
       "slug": "account-quota-in-overview",
@@ -1376,29 +1352,6 @@
       "body": "Imported from [issue #340](https://github.com/Knatte18/loomyard/issues/340).\n\n**What happened:** a plan card declared a function's return types in a form that left its caller unable to reach a value it needed.\nThe implementer returned a different type instead, and the implementer report's `renames` field cannot express that deviation.\n\n**Why it is abnormal:** a necessary departure from a card's declared signature has no structured place in the report, so later stages may go on trusting the card's declaration.\n\n**What to do:** give the report a field for changed signatures (or a general deviation entry) that later batches and review read.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n",
       "created": "2026-12-01T08:51:03Z",
       "revised": "2026-12-01T08:51:03Z"
-    },
-    {
-      "id": 2019,
-      "handle": "T6",
-      "slug": "config-write-non-atomic",
-      "title": "config: non-atomic config write lets a reader load template defaults mid-write",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "config",
-        "gate"
-      ],
-      "issues": [
-        345
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #345](https://github.com/Knatte18/loomyard/issues/345).\n\n**What happened:** a test that sets a `gate.yaml` key and then runs `lym gate test` against a live farm listener failed twice in full gate runs and passed alone and in other runs.\nThe call ran locally with \"no farm is connected to the farm listener\".\n\n`configengine.Set` (`internal/configengine/set.go`) writes the config file with `os.WriteFile`, which truncates before it writes, and the loader fills missing keys from the template.\nA reader that loads `gate.yaml` mid-write then sees the template value, here the farm off, and the listener drains and is replaced by one the farm has not yet redialled.\n`fabric-core-records-guards`'s fixer confirmed the drain by hand on 2026-12-01: truncating the hub's gate file drained a live listener, and the listener reads an empty gate config as `gate.farm.enabled` false.\n\n`7a38ba6ea` (`fabric-core-records-guards`) changed only the test, which now declares its prebuilt tier before the farm connects; `configengine.Set` still writes in place.\n\n**Why it is abnormal:** any process that reads a module config while `lym config` writes it can silently act on template defaults, and any config write can drain a live farm listener.\nOther writes in `internal/configengine` use the same call.\n\n**What to do:** write config files atomically (temporary file in the same directory, then rename).\nAlso have the farm listener treat an empty or unparseable gate config as unreadable and keep its last state.\n\nProvenance: task slug `farm-tier-run`, note `burler-code-r1.md`.\n",
-      "status": "done",
-      "created": "2026-12-01T08:51:10Z",
-      "revised": "2026-12-01T10:59:50Z",
-      "released": "2026-12-01T12:11:21Z"
     },
     {
       "id": 2020,
@@ -1796,24 +1749,6 @@
       "revised": "2026-12-01T10:44:09Z"
     },
     {
-      "id": 2043,
-      "handle": "B33",
-      "slug": "trailer-commits-of-dead",
-      "title": "fabriccore.TrailerCommitsOf is reached by no main package",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "fabric"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-01, upkeep checks)\n\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) fails on main:\n`internal/fabriccore.TrailerCommitsOf` (`internal/fabriccore/trailer.go`) is reached by no `main` package.\nOnly `internal/fabriccore/trailer_test.go` calls it.\n\n`7a38ba6ea` (`fabric-core-records-guards`) added it.\n`fabricengine.TrailerCommits` instead reads the carrying commits through git, as `73d4e0898` (`record-history-check-cpu`) made it, and filters them itself.\nThat the two landings together left the function without a caller is an inference from the two commits.\n\n## Idea\n\nRemove `TrailerCommitsOf` with the test rows that check only it, and `LoggedCommit` if nothing else uses it.\nOr give it its first caller, by having `fabricengine.TrailerCommits` use a core rule for its filter loop.\n",
-      "created": "2026-12-01T10:58:51Z",
-      "revised": "2026-12-01T10:58:51Z"
-    },
-    {
       "id": 2044,
       "handle": "B31",
       "slug": "retired-accounts-silent-default",
@@ -1886,9 +1821,7 @@
         "fabric"
       ],
       "issues": [],
-      "depends_on": [
-        "fabric-core-net-code-growth"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nAfter the fabric restructure, fabric's production code grew from 40 442 to about 54 800 lines: `fabriccore` and `fabriclayout` were added beside an engine that kept its size.\n`fabric-core-net-code-growth` audited every `internal/fabricengine` file against its core counterpart and found only about 1 to 1.5k behaviour-neutral deletions.\nThe engine's remaining 35.7k lines are git reads, snapshot readers, locks, guards, the executor and error wording, with about 8.1k comment lines.\nThe operator holds the growth wrong: a move into the core must shrink the engine by about what the core gains.\n\n## Idea\n\nRedesign the engine rather than cut duplicates: find which of its layers (snapshot readers, guards, executor) could shrink to a thin git adapter under the core's rules,\nand size the result before any run, so a task states a reachable line target.\n",
