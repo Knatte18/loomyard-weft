@@ -25,7 +25,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Risk rank lays the whole review profile, and the risk budget code meets its patterns** | [`risk-budget-full-profile`](design-risk-budget-full-profile.md) | darn | Darn-Write | neve |  | 1h<br>4m | loom, gate, profiles |
+| T6 | **Risk rank lays the whole review profile, and the risk budget code meets its patterns** | [`risk-budget-full-profile`](design-risk-budget-full-profile.md) | darn | Darn-Write | neve |  | 1h<br>5m | loom, gate, profiles |
 
 ## Layer C (1)
 
@@ -33,11 +33,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | darn | T20<br>T26 |  |  | 4h<br>3h | gate |
 
-## Enhancements (4)
+## Draft (3)
 
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| E13 |  | **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) |  |  | 5m<br>0m | pattern, gate, testkit, stencil, burler, loom |
-| E14 |  | **The gate fails a Go test package over its 60 s time budget** | [`test-package-time-budget`](design-test-package-time-budget.md) |  |  | 3m<br>3m | gate, testkit |
-| E15 |  | **Cut the Go test packages over one minute to broad tests** | [`cut-slow-test-packages`](design-cut-slow-test-packages.md) | E13 |  | 3m<br>0m | testkit |
-| E18 |  | **Finalize runs only tier2, which has no test result cache** | [`finalize-tier2-no-cache`](design-finalize-tier2-no-cache.md) |  |  | 0m<br>0m | gate |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T9 | `draft` **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) | darn |  |  |  | 5m<br>0m | pattern, gate, testkit, stencil, burler, loom |
+| T10 | `draft` **Cut the Go test packages over one minute to broad tests** | [`cut-slow-test-packages`](design-cut-slow-test-packages.md) | darn | T9 |  |  | 3m<br>0m | testkit |
+| T12 | `draft` **Finalize runs only tier2, which has no test result cache** | [`finalize-tier2-no-cache`](design-finalize-tier2-no-cache.md) | darn |  |  |  | 0m<br>0m | gate |
+
+## Enhancements (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E14 |  | **The gate fails a Go test package over its 60 s time budget** | [`test-package-time-budget`](design-test-package-time-budget.md) |  | 3m<br>3m | gate, testkit |
