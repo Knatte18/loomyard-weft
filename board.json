@@ -1686,6 +1686,27 @@
       "body": "Imported from [issue #345](https://github.com/Knatte18/loomyard/issues/345).\n\n**What happened:** a test that sets a `gate.yaml` key and then runs `lym gate test` against a live farm listener failed twice in full gate runs and passed alone and in other runs.\nThe call ran locally with \"no farm is connected to the farm listener\".\n\nThe agent inferred this cause from the code and did **not** confirm it:\n`configengine.Set` (`internal/configengine/set.go`) writes the config file with `os.WriteFile`, which truncates before it writes, and the loader fills missing keys from the template.\nA reader that loads `gate.yaml` mid-write would then see the template value, here the farm off, and the listener would drain and be replaced by one the farm has not yet redialled.\n\n**Why it is abnormal:** if the cause holds, any process that reads a module config while `lym config` writes it can silently act on template defaults.\nOther writes in `internal/configengine` use the same call.\n\n**What to do:** write config files atomically (temporary file in the same directory, then rename), and confirm whether that removes the intermittent failure.\nIf it does not, look at the listener's drain decision on a config change.\n\nProvenance: task slug `farm-tier-run`, note `burler-code-r1.md`.\n",
       "created": "2026-12-01T08:51:10Z",
       "revised": "2026-12-01T08:51:10Z"
+    },
+    {
+      "id": 2020,
+      "handle": "B14",
+      "slug": "redcheck-commit-carries-break",
+      "title": "Fixer red-check rule lets a batched commit carry the deliberate code break",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "burler",
+        "stencil"
+      ],
+      "issues": [
+        334
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #334](https://github.com/Knatte18/loomyard/issues/334).\n\n## What happened\n\nA code-review fixer sent the edits restoring its red-check breaks and its `git commit` in one message.\nOne restoring edit failed on a non-matching string, the commit ran anyway, and it carried the removed covered line.\nA follow-up commit restored it.\n\nThe note says:\n\n\u003e I sent the edits restoring the red-check breaks and the `git commit` in one message.\n\u003e One restoring edit failed on a non-matching string, and the commit ran anyway with the covered line removed.\n\u003e A follow-up commit restored it.\n\u003e The restore needs its own turn, with a diff check and a test run before the commit.\n\n## Why it is abnormal\n\nA deliberate break of product code reached a commit, and only the agent noticing the failed edit led to the repair.\n\nThe red-check rule in `contracts/stencils/burler/burler-step-fix.md` says to restore the code before the change is committed and to check with `git diff` that only the intended changes remain.\nIt does not say that the restore and its check must finish in an earlier turn than the commit.\nCalls sent in one message do not stop when an earlier edit fails, so an agent that batches calls can follow the order of the steps and still commit the break.\n\n## What to do\n\n- Say in the red-check rule that the restoring edits go in their own turn, and that the commit is sent only after their results, the diff check and a passing run of the test have been read.\n- Check the other stencils that ask for a red check for the same gap.\n- Consider a mechanical guard, such as comparing the committed tree against the tree the passing gate ran on.\n\nProvenance: task `arbiter-render-first`, note `burler-code-r1.md`.\n",
+      "created": "2026-12-01T08:51:23Z",
+      "revised": "2026-12-01T08:51:23Z"
     }
   ],
   "prime_owner": "neve",
