@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "internal/dobbyengine/stopstall.go and severe.go: does the arbiter stall require all of D4's conditions together (newest attempt at the current stop key, no envelope, no driver lock, no live arbiter strand, empty strand_guid or passed deadline) and open only after driverStartGrace of awake time, then chase with no beam.halt_chase_min wait?"
+  - "internal/dobbyengine/stopstall.go: does the unsettled-halt stall fire only for a halt with no settle stamp at all, after beam.halt_chase_min, with no driver lock and no live arbiter strand, while leaving settle: orch to the existing chase and settle: operator to the severe post alone? Check that the driver park marker is no declared wait and that a halt at a wait-reminder row or Beam-Await is still chased."
+  - "internal/battencli/dobbynotice.go: does the batten-run halt read (status blocked, failed or awaiting, no cancel under way, no pause covering it) mirror childHalt for the pair: prime stop record and lock, prime driver lock, the batten run's own arbiter directory by prime and slug, and the batten run's stop key? Look for failure paths where an unreadable record or lock is treated as a clean halt or panics."
+  - "internal/shuttleengine/livestrands.go: does the lookup match only the run's slug with the arbiter role, plain or numbered, through agentname parsing, without matching another run's strand or a longer role name? How does it treat an absent or unreadable reed session, and does the dobby treat that as no live strand when it should not (a false stall would settle an arbiter twice)?"
+  - "internal/dobbyengine severe post and chase precedence (D9): does a chase of a new severe kind cover later stalls at its key and a slow kind cover only slow ones, does the severe post under full wait one beam.halt_chase_min interval after the chase, do the new kinds run under both true and full, and is the existing chase's behaviour for settle: orch halts, dead drivers and creel questions unchanged apart from the batten-run reads?"
+  - "internal/beamcli/dobbydeps.go: is the new seam wired for production so every dobby dependency the stalls read is set, with no nil seam left that panics or silently disables a stall? Does the change add any new loop or ticker against PATTERN-daemon-wakeups?"
+  - "Tests in severe_test.go and livestrands_test.go against the acceptance criteria: is each named D4 and D5 row covered (grace boundary, lock held, live strand, past deadline, earlier stop key, batten-run arbiter directory, each unstamped-halt row, batten blocked at Land with no stamp, settle: orch, settle: operator, awaiting with no stamp)? Flag only tautological expected values, duplicate coverage or uncovered added behaviour."
+  - "Commit messages and the change description: does the bug-fix claim need a Root-Cause trailer, and do any claims in _lym/landing/summary.md or the Merge danger door and blast radius understate what the diff can break (a record or board format another binary reads, dobby state record fields)?"
+---
+
+Seed focus from the decision record's D4 and D5 and the eight-file diff.
+Each entry names a place and a question, with no verdict.
