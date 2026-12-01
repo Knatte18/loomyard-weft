@@ -1,6 +1,6 @@
 # P4 Fabric split into a git-free core, a layout package and a thin git engine
 
-Rendered 2026-12-01 17:17 UTC; every age below is as of then.
+Rendered 2026-12-01 17:18 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`fabric-core`](design-fabric-core.md) · Age 4d · Owner `neve`
@@ -20,4 +20,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| E9 |  | **Move fabricengine rules into fabriccore rows, then cut their engine tests** | [`fabric-rules-into-core`](design-fabric-rules-into-core.md) | 10m<br>10m | fabric, testkit |
+| E9 |  | **Move fabricengine rules into fabriccore rows, then cut their engine tests** | [`fabric-rules-into-core`](design-fabric-rules-into-core.md) | 11m<br>11m | fabric, testkit |
