@@ -1,73 +1,90 @@
-# Let a parent decision clear a failed Webster batch; accept agent reports
+# Webster accepts agent reports and lets a decision clear a failed batch
 
-A batch failed with `create-not-done` on a Create target its plan card spelled `plan:NORCE.Models.Tests#...`.
-The parent then recorded `--drops-create` without the `plan:` prefix, and the drop matched nothing.
-`recover-batch` spawned a counted recovery, which failed on the same finding and used up the batch's last recovery.
-Once the drop was recorded correctly, nothing re-ran the done-check on the committed head.
-The only way forward left was `reset --to batch-start`, which threw away eight commits, all six cards built and the batch gate passed.
-This change closes each step of that path.
-It also fixes three report problems the same run hit.
+A batch that failed its done-check could not be cleared by a parent's `--drops-create` decision, so the only way forward was `lym webster reset --to batch-start`, which discards the batch's commits.
+This change fixes that, and it makes the implementer report, `record-batch` and `recover-batch` accept more of what an agent writes.
+It also keeps the implementer to the test baseline a card asks for.
 
-## A drop that matches no card is refused, and named where the batch fails
+Closes #321
+Closes #318
+Closes #320
+Closes #340
+Closes #343
 
-- `lym loom decision add --drops-create <target>` refuses a target that is not a Create target as a card of the run's plan spells it.
-  The refusal names the closest spelling a card uses and the card that uses it, measured by edit distance.
-  A run with no plan, or a plan naming no Create target, refuses the flag outright.
-- When a done-check fails, the post-batch checks list each recorded drop that no card spells, with the closest spelling.
-  A parent who mistyped a drop sees why it skipped nothing in the batch failure itself.
-- The shared matching lives in `runplan`: `CreateTargets`, `ClosestCreateTarget` and `UnmatchedDropReasons`.
+## What changes
 
-## recover-batch re-checks a done-check failure before it spends a recovery
+**A recorded drop clears a failed batch without a reset** (`internal/websterengine/recheckbatch.go`, `internal/webstercli/recoverbatch.go`).
+- A batch that failed on its done-check findings alone now records the report the failure archived (`BatchState.DoneCheckReport`).
+- The next `recover-batch` call re-runs the post-batch checks from that report at HEAD before it spends a recovery.
+- When the checks pass, as once a decision drops the failing Create target, the batch is recorded done.
+  The call exits 0 with the done digest and `"rechecked": true`.
+  This holds even when the batch's recoveries are used up.
+- When the checks fail again, the batch is re-failed on the new findings and the recovery spawn goes on as before.
+  The refusal names those new reasons.
+- The re-check runs only over a clean worktree.
+  HEAD must be the commit the batch failed at, or sit above it by clean parent merges alone.
+  Otherwise the re-check is skipped, and a warning on the refusal says why.
+- The failure's way forward now offers the dropping decision beside the amendment and the plain recovery, and the exhausted-recovery refusal names the reasons the batch last failed on.
 
-- A batch that failed on done-check findings alone records the report the failure archived, in the new `BatchState.DoneCheckReport` field.
-  `failBatch` clears the field for any other failure, and a fresh attempt starts without it.
-- `recover-batch` first calls `websterengine.RecheckFailedBatch`.
-  It applies only when the archived report is OK and HEAD is still the head the batch failed at.
-  The batch must also hold no suspect path, no uncheckable finding and no amendment left to render.
-  It re-runs the post-batch checks from that report at HEAD, so it reads the decision record as it stands now.
-  When they pass, the batch is recorded done with no strand and no counted recovery, even after its recoveries are used up.
-  The envelope carries `"rechecked": true`.
-  When they fail again, the batch is re-failed on the new findings, and the call goes on to the recovery spawn as before.
-- The create-not-done way forward of an exhausted batch now offers the dropping decision beside the reset steps.
-  Every way forward that offers the drop asks for the target spelled as the card spells it, and says that `recover-batch` re-runs the done-check without spending a recovery.
-- The run-entry dead-end refusal names this route for a batch it applies to.
-  The `recovery_exhausted` refusal names the reasons the batch last failed on.
+**`--drops-create` refuses a target no card spells** (`internal/loomcli/decision.go`, `internal/runplan/createtargets.go`).
+- A target that is not a Create target as a card of the run's plan spells it is refused, with the closest Create target and its card named.
+  Before, it was recorded and skipped no done-check, as with the missing `plan:` prefix in the reported run.
+- A run with no plan, or a plan naming no Create target, is refused with a way forward.
+  A plan that does not parse is refused pointing at `lym loom validate-plan`.
 
-## Report and record-batch take what an agent writes
+**A report with an unquoted colon is read as written** (`internal/runplan/report.go`).
+- When a report does not decode, `ParseReport` decodes it again with each plain free-text value holding `: ` quoted.
+  The fields are `need`, `journal`, a rename's or signature change's `reason`, a signature change's `declared` and `built`, and a read's `holds`.
+  It takes that second decode when it succeeds and otherwise returns the first decode's error.
+  Block scalars are left alone.
+- A `NEEDS_PARENT` question with a colon now reaches the parent.
+- The weaver stencil tells the agent to double-quote `need`, `reason`, `declared`, `built` and `holds`.
+  The implementer stencil names `need`, `reason`, `declared`, `built` and the `unrelated` lines.
 
-- `ParseReport` decodes a report that fails strict YAML a second time.
-  On that pass, every plain `need`, `journal`, `reason` or `holds` value that holds `: ` is double-quoted, and the result is taken when it decodes.
-  A NEEDS_PARENT question written as prose with a colon is no longer refused, so it no longer costs a recovery to re-file.
-  A report broken in any other way is still refused with the first error.
-  The implementer stencils ask for those fields double-quoted.
-- The report gains `signature_changes`.
-  Each entry names a target built with other parameters or return types than its card declared: the declared signature, the built one and the reason.
-  The digest carries the list.
-  Master's progress lines and the next batch's digest line render it, and Master's summary names each entry.
-  Later batches and the review then stop trusting the card's declaration for those targets.
-  Master's digest field list and both implementers' report blocks name the field.
-- The warning that several fork transcripts count toward a batch now lists those transcripts and says it leaves the verdict unchanged.
+**The report can express a changed signature** (`signature_changes`).
+- Each entry gives `target`, `declared`, `built` and `reason`, and `target` and `built` are required.
+- The list rides the digest and the Master's progress lines, and `begin-batch` shows it to the next batch as `signature changes`.
+  It also carries the earlier batches' changes as `earlier signature changes`, so a later batch builds against what was built.
+- A recovery's or re-begun fork's digest lists the batch's earlier attempts' changes too, and `reset --to batch-start` clears them with the commits that built them.
+- The weaver journal lists each change as a `signature change:` line.
+- The list is informational like `renames` and changes no verdict.
 
-## Implementer baseline captures
+**The implementer takes a baseline from the old code** (`webster-body-implementer.md`, `weaver-template-batch.md`).
+- A card that asks for expected values captured from a run of the old code has the capture run before the first edit of the code that produces them.
+- The values are never taken from the new code, and reading the old code does not stand in for the run.
+- When the capture can no longer run as the card asks, the implementer stops and reports `NEEDS_PARENT`, naming the capture and the commit it needs.
 
-The Webster and Weaver implementer stencils now cover a card that asks for expected values captured from a run of the old code.
-The implementer runs that capture before its first edit of the code that produces the values.
-It never takes the values from the new code, and never reads the old code in place of the run.
-When the capture can no longer run, it reports `NEEDS_PARENT` naming the capture and the commit it needs.
+**The fork-count warning names its transcripts** (`internal/websterengine/audit.go`).
+It lists each counted transcript and says it does not change the batch's verdict.
 
 ## Design decisions
 
-- The re-check sits inside `recover-batch` rather than in a separate verb.
-  The way forward a create-not-done failure already gave ("record the drop, then `recover-batch`") becomes true as written, and Master's failure ladder needs no new rung.
-- A drop is refused rather than normalised.
-  Stripping a `plan:` prefix or a parameter list could match a different member, and a dropped Create skips that member's done-check silently.
-  The refusal names the exact spelling to pass instead.
-- The re-check applies only when HEAD has not moved since the failure.
-  Work committed since then belongs to a recovery to account for, so that case goes on to the spawn as before.
-- `signature_changes` is informational, like `renames`, and changes no verdict.
-  A recovery's digest lists the signature changes its own report gives; earlier attempts' entries are not merged in as renames are.
+- The re-check reads the archived report instead of re-Distilling a live one, since the report's originating HEAD may have moved.
+  This is the one place a report is distilled again after terminal classification.
+- A re-check that fails again keeps the first failure's archived report name, so a later re-check still finds it.
+- A re-check that errors without failing the batch persists the plan-fingerprint re-baseline the post-batch pass already earned.
+- `ParseReport` quotes rather than refuses because a refusal spent one of the batch's recoveries on a quoting slip.
+  The stencils also ask for quoted fields, so well-formed reports never need the fallback.
+
+## To check by hand
+
+Nothing here was run against a live Webster run; the unit tests cover the paths below.
+- Run `recover-batch` on a batch failed by `create-not-done` after recording `--drops-create` with the card's spelling.
+  Expect the batch recorded done with `"rechecked": true` and no recovery spent.
+- Confirm in `internal/websterengine/recheckbatch.go` that a dirty worktree is skipped with a warning and never passes the re-check.
+- Confirm that a failed attempt's signature changes reach a later batch's digest, in `internal/websterengine/beginbatch.go`.
+- Confirm that the Merge danger blast radius below covers the loom decision verb, the shared `runplan` report parser and the weaver engine.
+
+## Known gaps
+
+- Signature changes reach the next batch's line and the earlier-changes tail, but no review stage reads them (`internal/websterengine/runlevel.go`).
+- The weaver journal lists signature changes, but nothing in `internal/weaverengine` reads them back.
+- A batch that stops on `NEEDS_PARENT` over a baseline it cannot capture has no clear path to a resume in `internal/websterengine`.
+- The `recover-batch` re-check outcomes are only partly asserted in `internal/webstercli/verbs_test.go`.
+- The last-failure clause of the exhausted-recovery refusal is not asserted in `internal/websterengine/recoverbatch_test.go`.
+- A re-check that errors without failing the batch persists the plan-fingerprint re-baseline in `internal/webstercli/recoverbatch.go`.
+  A failure of that persist is reported beside the error; its test coverage is thin.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** webster
+**Blast radius:** runplan
