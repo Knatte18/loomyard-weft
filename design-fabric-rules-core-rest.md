@@ -2,8 +2,6 @@
 
 `fabric-rules-core-rest` · Note · enhancement, fabric, pattern
 
-Depends on: [`fabric-rules-into-core`](design-fabric-rules-into-core.md)
-
 ## Seen (2026-12-01)
 
 `fabric-rules-into-core` moved part of the fabric rules into `internal/fabriccore` as table rows,
