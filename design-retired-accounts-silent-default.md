@@ -13,8 +13,13 @@ The orch registered accounts 1 and 2 by hand with `lym config claude --layer mac
 unset the retired keys, and set the running task worktrees to account 2 with `lym claude account set 2`.
 Both accounts then showed 0 % used, so the most-quota pick has no usage to go on until the status line records some.
 
+## Built since
+
+`account-rows-at-launch` (`6702002d6`) settles each worktree's account row at every Claude launch.
+A fixed number the hub no longer registers refuses the launch, naming the ways forward, and no path falls back to the default login.
+A launch on `default` still happens when `beam.account` says `default`, so an empty `registered_accounts` with retired keys left is not refused by itself.
+
 ## Idea
 
 When the retired keys are present and `registered_accounts` is empty, migrate them: register each `~/.claude-account<n>` the old list named, keeping its windows.
-Or refuse a Claude launch with the way forward, rather than falling back to the default login with only a log line.
 Seed each account's usage on registration, so the first pick is not blind.
