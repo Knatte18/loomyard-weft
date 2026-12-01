@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The Land producer stopped at deploy. ./update-plugins.sh exited 1 (trace 6cda3287d4a008eb, log line \"verifyrun: verify command exited ... exitCode=1\"), and the deploy log says: \"deploy: HEAD 6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 is not on origin/main; push it to main before deploying to production\" (Land-deploy.log line 1). I confirmed it read-only: git ls-remote origin main returns 0e4f21e3695fb96d0a5d5803d2178e08a84c514d, and merge-base --is-ancestor of 6bcf86f08 against origin/main exits 1, so the commit is absent from the remote main, not merely unsettled. Local main has the commit and origin/main does not. A plain re-launch would fail the same check, so resume cannot settle it. The fix is to push main, which is an outward-facing change to the shared branch and is the run's parent's call, not the tackler's.",
+  "question": "The Land deploy refuses because HEAD 6bcf86f08c21f7eff1e67e8e80c3a30226a967a7 (local main, \"Plan review checks cards against their rules; stuck fix loops escalate\") is not on origin/main; origin/main is at 0e4f21e36. Should main be pushed to origin (this commit plus any earlier unpushed local commits) so the deploy can pass? Once origin/main contains HEAD, run `lym batten run plan-review-loop` from the prime, as the stop's way-forward says. Please confirm before the push, since it changes the shared main branch.",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/plan-review-loop/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/plan-review-loop/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
