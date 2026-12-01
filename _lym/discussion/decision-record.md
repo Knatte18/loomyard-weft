@@ -280,6 +280,12 @@ Rationale: The support log measures a floor of about 18,260 engine lines and a c
   the plan names the cuts that close that gap.
   A landing short of any D1 target fails that target's criterion, and the measurement report states the gap per figure.
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 4: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-4-review.md; fixer report: _lym/reviews/discussion/round-4-fixer-report.md.
+  - d1-line-targets-unreachable-by-own-sizing (class design, severity BLOCKING, open in rounds 2, 3, 4)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - D1: `docs/research/speed/fabric-engine-redesign-2026-12.md` (new) states, for the before side and the landed tree, fabric's production lines with the git client packages' net growth, the engine's production lines, the engine's top-level test count, the builder call total, the median of three engine `tier1` package times measured in one session, and the top-level git processes per verb call over D7's broad tests from trace2 with fixture processes left out, each against its target;
