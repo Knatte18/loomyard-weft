@@ -1,0 +1,14 @@
+internal/gatefixer/await_test.go
+internal/gatefixer/fixture_test.go
+internal/gatefixer/spawn.go
+internal/sheddriver/tackler_test.go
+internal/shuttleengine/accountrelaunch_test.go
+internal/shuttleengine/hold.go
+internal/shuttleengine/usagelimitwait.go
+internal/shuttleengine/usagelimitwait_test.go
+internal/shuttleengine/wait.go
+internal/testkit/shuttlefake/shuttlefake.go
+internal/testkit/shuttlefake/usagelimit.go
+internal/websterengine/planfixer.go
+internal/websterengine/verifyfixer.go
+pattern/PATTERN-daemon-wakeups.md
