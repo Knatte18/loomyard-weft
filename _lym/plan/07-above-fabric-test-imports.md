@@ -1,7 +1,7 @@
 # Card 7 — above-fabric-test-imports
 
 **Create:**
-- `plan:internal/fabriccli_test#TestOriginCodeTip_ReadsTheMachineThroughTheInstalledCodec` -> `func TestOriginCodeTip_ReadsTheMachineThroughTheInstalledCodec(t *testing.T)`
+- `internal/fabriccli_test#TestOriginCodeTip_ReadsTheMachineThroughTheInstalledCodec`
 
 **Edit:**
 - `internal/fabricengine_test#plantRunTransition` -> `func plantRunTransition(t *testing.T, p *pairFixture, slug, codeTip string)`

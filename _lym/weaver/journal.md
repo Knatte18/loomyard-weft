@@ -92,3 +92,16 @@ Reads:
 - `internal/fabricengine/recordsreads.go` lines 126-195: SlugRecordsTags, its local and origin tag reads around the core calls
 - `internal/fabricengine/snapshotuncommitted.go`: SnapshotUncommitted, uncommittedEntries and snapshotTag
 - `internal/fabricengine/committedfile.go` lines 45-90: AnchoredFileFirstParentHistory
+
+## Batch 07-above-fabric-test-imports, attempt 1
+
+The commit subjects are `7: above-fabric-test-imports` and `8: cross-verb-test-cut`; each card's Commit wording is in the body.
+The edited tier1 tests were run by hand: `lym gate test --tier 1` with `-run` filters, 70 passed for card 7 and 116 for card 8.
+Card 7 also deleted recordsFixture.boardBranch, whose one caller was the deleted endEntryOnOrigin.
+Card 7 says spawn_status_integration_test.go drops its `bytes` import; the kept commit subtest still uses it, so it stays.
+The live-state matrix now runs the `backend` anchor alone (70 cells run, 27 omitted, 2 CloneHub reset cells).
+
+Reads:
+- `internal/fabricengine/transitionplant_helper_test.go`: plantRunTransition, which commits a transition with its trailers and no status record
+- `internal/fabriccli/requiredseams_integration_test.go`: the installed seam adapter tests, the machine read through the real codec included
+- `internal/fabricengine/livestate_matrix_test.go` lines 19-60: anchors and the per-anchor verb template registration

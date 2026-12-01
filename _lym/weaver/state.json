@@ -1,7 +1,7 @@
 {
   "runGuid": "24d1df5a44b4eeb77dedca808da376c4",
   "planRecordsCommit": "02fe3abc6ef4c1b6fb7e0e97c9dcd812fb242499",
-  "planFingerprint": "2409b5e58724275faaa6ff2da9c70efd08c6fbdb3cd841e7d2d62b18b0f51aab",
+  "planFingerprint": "9c3f137992142bc80fec9c64539421b0e42f8bc742b484e19558ed92c9ee33bd",
   "planFileHashes": {
     "00-overview.md": "393408af40373d324d4a57dfc95210d0ab092b94c0f207d80a0bd5df2ca49995",
     "01-trailer-and-correspondence-rules.md": "65709910d861be6dad0201cce54a9473bc57df3c45c323617197ad28ccda20ab",
@@ -10,7 +10,7 @@
     "04-anchor-change-flow.md": "b994d16da325a8360df9670172204a28a86dd9f2338a74d3c2b59d78eab48ce4",
     "05-records-layout-rules.md": "dd5b08a18547158b233a0df70b9d0205d281472dd547b6ecdd788fa5e7b894af",
     "06-records-reads-rules.md": "34bc9482794965db2e2bfe3703f3ce6d2976ad06780c6ed261731080bd0a09d9",
-    "07-above-fabric-test-imports.md": "376d5302c86e8609da36fa63d9ded3925542eb0cae1b63dea771529337f0cc1f",
+    "07-above-fabric-test-imports.md": "fa138bcab2634d2bca10ec6d566ceea75749900de40e651aec4db637753682da",
     "08-cross-verb-test-cut.md": "4a03ff09b8a06b67020d822d2304b3d3c319c3957be8b5ac9d8b44a0c1a686ff",
     "09-import-guards.md": "f84714d423dbfdeed38d8af34bcbda1aa0cc7a8a62732c6c30b630878858ada9",
     "10-pattern-close-out.md": "26172fff104b8dabcafc019b22e8399b37d4b460a72766fc30a9f9684d9a0372",
@@ -333,7 +333,7 @@
         "10-pattern-close-out"
       ],
       "profile": "dag",
-      "estimate": 158564,
+      "estimate": 158624,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -349,13 +349,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 26528,
+        "read_union": 26588,
         "cards": [
           {
             "card": 9,
             "card_text": 624,
             "reads": {
-              "file:internal/fabriccore/doc.go": 2472,
+              "file:internal/fabriccore/doc.go": 2532,
               "package:internal/fabriccore": 2000,
               "package:internal/testkit/scankit": 2000,
               "tests:internal/fabriccore": 2000,
@@ -539,6 +539,33 @@
       "cardShas": [
         "26fecb91ef5fb6ab60b1c59355b91bd1d470a615"
       ]
+    },
+    "7": {
+      "slug": "above-fabric-test-imports",
+      "cards": [
+        "07-above-fabric-test-imports",
+        "08-cross-verb-test-cut"
+      ],
+      "cardHashes": {
+        "07-above-fabric-test-imports": "fa138bcab2634d2bca10ec6d566ceea75749900de40e651aec4db637753682da",
+        "08-cross-verb-test-cut": "4a03ff09b8a06b67020d822d2304b3d3c319c3957be8b5ac9d8b44a0c1a686ff"
+      },
+      "startSha": "26fecb91ef5fb6ab60b1c59355b91bd1d470a615",
+      "kind": "strand",
+      "spawnedAt": "2026-12-01T08:39:28Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-above-fabric-test-imports",
+        "status": "done",
+        "head_sha": "427e6ebf9d6721d3753ca4260113bff14fa3ba36",
+        "deviations": [
+          "internal/fabricengine/pushclasses_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "427e6ebf9d6721d3753ca4260113bff14fa3ba36"
+      ]
     }
   },
   "attempts": [
@@ -601,6 +628,16 @@
       "strandName": "ly:fabric-core-records-guards:weaver",
       "outcome": "done",
       "beganAt": "2026-12-01T08:35:29Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-records-guards/_lym/weaver/reports/07-above-fabric-test-imports-a1.yaml",
+      "strandGuid": "5fc2043c1eda60fa16d3947e9bf6ab22",
+      "strandName": "ly:fabric-core-records-guards:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-01T08:39:28Z"
     }
   ],
   "batchEnds": {
@@ -609,7 +646,8 @@
     "3": "a8b4027351102baf1a688668c6a7aa15ec702f15",
     "4": "693c4e4fcc5ef81384148a286d5406b23b4e0c03",
     "5": "857ea707d77c69de07d531acc761770303707e1d",
-    "6": "26fecb91ef5fb6ab60b1c59355b91bd1d470a615"
+    "6": "26fecb91ef5fb6ab60b1c59355b91bd1d470a615",
+    "7": "427e6ebf9d6721d3753ca4260113bff14fa3ba36"
   },
-  "lastEnd": "26fecb91ef5fb6ab60b1c59355b91bd1d470a615"
+  "lastEnd": "427e6ebf9d6721d3753ca4260113bff14fa3ba36"
 }
