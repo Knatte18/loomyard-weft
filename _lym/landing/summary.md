@@ -1,68 +1,66 @@
-# Dobby chases orphaned arbiters and unstamped halts, batten rows included
+# dobbyengine: chase an arbiter left without a driver and unsettled halts
 
-Two kinds of stop could sit silently until someone happened to look:
+The dobby now chases two stalls it never saw before: an arbiter attempt left without a driver, and a halt that carries no `settle:` stamp.
+Before, the chase read only halts stamped `settle: orch`, dead drivers past the respawn cap and unanswered creel questions.
+A halt handed back with no class, an escalation relayed to the parent, or a halt whose driver died before stamping it waited in silence.
+So did an arbiter whose spawn failed or whose driver died during the spawn.
+The chase also read only the task pair's stop record, so a batten run halted at one of its own rows (Worktree-Create, Land, Worktree-Teardown) got the driver's one notice and nothing after it.
 
-- An arbiter attempt whose spawn failed, or whose driver died during the spawn, waited out its 30-minute deadline before anything reported it (issue #319).
-- A halt handed back with no `settle:` stamp got no chase at all. The existing chase only reads `settle: orch` halts. Such halts include an escalation relayed to the parent, a hand-back after a failed hand-over, a restep or network-failure halt, and a halt whose driver died before tracking its stop.
-
-The chase also read only runs whose batten status was `running`, plus their task pair's stop record. So a batten run halted at one of its own rows (Worktree-Create, Land, Worktree-Teardown) got the driver's one notice and nothing after it.
+Refs #319: this makes such a stop reach the parent at once; the render failure behind it is fixed elsewhere.
 
 ## What changes
 
-**Arbiter stall.**
-A halted stop has an arbiter stall when all of these hold:
-
-- its newest arbiter attempt at the current stop key has no envelope;
-- the attempt recorded no strand, or its deadline has passed;
-- no driver holds the stop's driver lock;
-- no strand of the run's arbiter role is live.
-
-The stall must stand for the driver-dead notice's start grace (`driverStartGrace`) of awake time before it is chased. That covers the gap between the spawn and the strand's record. Once that has passed, it is chased at once, with no `beam.halt_chase_min` wait. The chase line says the arbiter is missing and the stop is the orchestrator's to settle as a hand-back of the arbiter. While a driver holds the lock, the attempt is the driver's own and is never chased.
-
-**Unsettled-halt stall.**
-A halted stop has an unsettled-halt stall when its halt has no `settle:` stamp, no driver holds its lock and no arbiter strand is live. It is chased after `beam.halt_chase_min` of awake time. A halt stamped `settle: orch` keeps the existing halt chase. One stamped `settle: operator` keeps the existing severe post.
-
-Under full autonomy, either new stall is posted as severe once its chase has stood one `beam.halt_chase_min` interval of awake time.
-
-**Batten-row halts.**
-The severe posts and the stall chase now also read each run whose batten status is `blocked`, `failed` or `awaiting`, unless a cancel is under way or a pause covers it. Such a run is read as its own stop:
-
-- its halt facts come from its status and stop record in the prime, read the same way the task pair's are;
-- its arbiter attempts come from its own arbiter directory;
-- its driver lock is the batten driver lock.
-
-An unstamped batten halt is an unsettled-halt stall. One stamped `settle: orch` gets the existing chase. One stamped `settle: operator` gets the severe post.
-
-**New readers.**
-- `shuttleengine.LiveStrandsOf` looks up a run's live strands by run and role in reed's status. It parses names through `agentname` and matches the role plain or numbered.
-- `battencli` gains `ArbiterAttempts`, `ArbiterStrandLive`, `ChildDriverLocked` and `BattenRunHalt`.
-- These readers are wired as new `SevereDeps` seams in `beamcli`'s dobby wiring.
-- The pair's stop-record reader is now `recordedHalt`. It is shared by the child reading and the batten-run reading.
+- **Arbiter stall.**
+  A run has one when its newest arbiter attempt at the current stop key has no envelope, no driver holds the run's driver lock,
+  no live strand of `loomengine.ArbiterRole` exists, and the attempt's `strand_guid` is empty or its deadline has passed.
+  The condition must hold for `driverStartGrace` of awake time before the stall opens, then the stall is chased at once.
+  The chase line says the arbiter is missing and the stop is the orch's to settle as a hand-back of the arbiter.
+  While a driver holds the lock the attempt is the driver's and is never chased, since a start can take minutes.
+- **Unsettled-halt stall.**
+  A run has one when it is halted, the halt carries no `settle:` stamp, and for `beam.halt_chase_min` of awake time neither a driver lock nor a live arbiter strand exists.
+  Halts stamped `settle: orch` stay the existing chase's, and halts stamped `settle: operator` stay with the severe post alone.
+- **Batten-run halts.**
+  Runs whose batten status is `blocked`, `failed` or `awaiting`, with no cancel under way and no pause covering them, are read for the chase and the severe post.
+  Their halt facts come from the prime's stop record, read as `childHalt` in `internal/battencli/dobbynotice.go` reads the pair's, through a new `BattenHalt` view in that package.
+  Their driver lock is the prime's, and their arbiter attempts come from the batten run's own arbiter directory.
+  A batten halt with no stamp or stamped `settle: orch` is chased after `beam.halt_chase_min`; one stamped `settle: operator` gets the severe post.
+- **Shuttle lookup.**
+  `internal/shuttleengine/livestrands.go` adds a lookup of a run's live strands by run and role.
+  It filters the live reed strand names, parsed through `agentname`, for the role.
+  `internal/beamcli/dobbydeps.go` wires it, with the arbiter attempt reader, as dobby seams.
+- **Chase and severe post.**
+  Both new stalls run under `beam.autonomy` `true` as well as `full`, and appear in the dobby state record as stall records.
+  Their intervals count awake time, with machine sleeps removed.
+  Under `full` the severe post follows one `beam.halt_chase_min` interval after the chase.
+  Per stop, `readRunStall` in `severe.go` picks one stall in a fixed order: arbiter, then a `settle: orch` halt, then an unsettled halt.
+- **Docs.**
+  `contracts/orchrole/role-autonomy.md`, `docs/research/orch-unattended-rules.md` and the `internal/dobbyengine` package doc and template name the new chases.
 
 ## Design decisions
 
-- **Precedence.** A run has at most one stall of its own. At a halted stop, an arbiter stall comes first, then a `settle: orch` halt stall, then an unsettled-halt stall. The wider precedence between severe and slow stall kinds is not part of this change.
-- **When a new stall starts.** Both new kinds start counting at the first reading where nothing is at work on the stop, not at the halt's status write. So a stop whose driver held the lock until a moment ago, or a stop first seen after a restart, is not chased at once. A held lock or a live arbiter strand ends the stall, and its interval starts again when it returns.
-- **Stall keys.** An arbiter stall is keyed `arbiter-<row>-<attempt number>`. An unsettled halt is keyed `unsettled-<row>-<history length>`, since an unstamped halt has no halt key.
-- **The child's driver lock.** For a task pair it is the child's driver, run or loom bootstrap lock, so a bootstrap that is still starting a driver counts as at work.
-- **Where the arbiter strand is looked up.** In the reed session the arbiter runs in: the prime's for a batten run's own arbiter, and the task worktree's otherwise.
-- **Declared waits.** None of the declared waits applies to a halt, so this change adds no wait readers. The driver park marker is not a declared wait: a halt that has only the marker is chased.
-- **Awake time.** The new kinds count awake time, net of the machine sleeps the dobby state record holds. The existing halt, driver and question stalls keep their wall-clock intervals.
+- No new loop or ticker: the checks run on the dobby's existing probe tick.
+- A driver holding the lock, or a live arbiter strand, counts as something working to settle the stop.
+  The live-strand check keeps an arbiter that was spawned but never recorded, and may still commit, from being settled twice.
+- The driver park marker is no declared wait, so an unstamped halt with only that marker is chased.
+  Halts the drive tracked under a non-empty class are stamped by `recordHalt` and are not unsettled-halt stalls.
+- No declared wait is read here: a halt at a row that is a wait while the run runs is still chased.
+- A failed read of the arbiter attempts, driver lock or live strands yields no new stall for that run and is logged once, with a recovery line when it reads again.
+  A halt stamped `settle:` still goes on to its existing chase and severe post, and an unstamped halt or a recorded stop stall keeps its recorded memory.
+  A failed batten stop record or child read stops every chase and post for that run.
 
-## Tests
+## To check by hand
 
-- `TestSevereHalts_ArbiterStall` (tier0):
-  - an attempt with no strand and no driver lock is chased once the grace of awake time has passed, and not before;
-  - a machine sleep counts nothing toward the grace;
-  - a held lock, a live arbiter strand, an attempt inside its deadline with its strand recorded, an attempt at an earlier stop key, a settled attempt and an older attempt with a newer one at the stop are not chased;
-  - an attempt past its deadline is chased;
-  - an attempt in a blocked batten run's own arbiter directory is chased, and its batten driver lock holds it off.
-- `TestSevereHalts_UnsettledHalt` (tier0) has one row for each halt the requirement lists:
-  - it covers the pair's unstamped halts, `settle: orch` and `settle: operator` halts, the batten-row halts at Land and Worktree-Create, and the full-autonomy severe post;
-  - it checks that the driver lock, a live arbiter, a cancel under way and a pause each hold a halt unchased.
-- `TestLiveStrandsOf` (tier0) pins the role and run filter and the reed-session-absent case.
+- Nothing here ran against a live hub: the tier0 tests in `internal/dobbyengine`, `internal/battencli` and `internal/shuttleengine` cover the stalls.
+  Check an arbiter attempt with no strand and a released lock is chased after the start grace on a real run.
+- The change carries no root-cause trailer for the #319 render failure: this change only makes such a stop reach the parent.
+  The render-side fixes land in other changes.
+- Check how `readStopStall` and `orphanedAttempt` in `internal/dobbyengine/stopstall.go` classify an unstamped halt while a driver lock is held; the lock holds the stall off.
 
 ## Merge danger
 
 **Door:** two-way
 **Blast radius:** dobby
+
+The radius is the dobby's chase and severe-post path across `internal/dobbyengine`, `internal/battencli`, `internal/beamcli` and `internal/shuttleengine`,
+and the `role-autonomy.md` contract text the orch reads.
+Runs in the `blocked`, `failed` and `awaiting` states now get the severe post and the chase.
