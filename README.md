@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 14:02 UTC; every age below is as of then.
+Rendered 2026-12-01 14:06 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -169,7 +169,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **config: non-atomic config write lets a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | darn | Code-Burler-Fix | neve | 5h<br>3h | config, gate |
+| T6 | **config: non-atomic config write lets a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | darn | Code-Bouncer | neve | 5h<br>3h | config, gate |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 1d<br>1d |  |
 
 ### Draft (1)
