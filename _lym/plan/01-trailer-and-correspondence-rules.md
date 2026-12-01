@@ -37,6 +37,7 @@
 - `internal/fabricengine_test#TestCommit_ResultFields`
 - `internal/fabricengine_test#TestCommitWithTrailers`
 - `internal/fabricengine_test#TestCommitEmptyWithTrailers`
+- `internal/fabricengine_test#TestCommit_InvalidTag_OtherwiseEmpty_NothingCommitted`
 - `internal/fabricengine/doc.go`
 - `internal/fabriccore/doc.go`
 
@@ -62,7 +63,6 @@
 - `internal/fabricengine#AppendWarpSHATrailerForTest`
 - `internal/fabricengine#AppendSnapshotTrailersForTest`
 - `internal/fabricengine#ParseWarpSHATrailerForTest`
-- `internal/fabricengine_test#TestCommit_InvalidTag_OtherwiseEmpty_NothingCommitted`
 
 **Uses:**
 - `internal/fabriclayout#Trailer`
@@ -89,6 +89,7 @@ and `ReachableAnchor`, today's `reachableAnchor` walk from newest to oldest that
 The engine callers listed above call the core functions in place of the deleted helpers; `TaskCommitOf` stays an engine function, since `internal/reportengine` calls it, and its body calls `fabriccore.TrailerValue`.
 `anchor.go` holds only `reachableAnchor`, so the file goes, and `pullSteps.readWarpAnchor` calls `fabriccore.ReachableAnchor` over its entries converted.
 `handover.go`'s own `trailerValue` belongs to the merge and landing concern and is left as it stands.
+`trailer.go`'s file header is reworded to the one function the file keeps, `TaskCommitOf`, with the trailer rules in `internal/fabriccore`'s `trailer.go`.
 
 Tests.
 `TestTrailerRules` is a tier0 table in `internal/fabriccore` (external package `fabriccore_test`) with a row per rule the deleted tests held:
@@ -101,8 +102,11 @@ and `TrailerCommitsOf` over made-up commits: only carriers listed, newest first,
 and the walk rows of the deleted `anchor_test.go` (newest reachable, nearest older, none, empty input, a predicate error stops the walk and is returned).
 Each table runs in well under a second; together they add about 0.1 seconds to one `tier0` run.
 
-The engine tests that held these rules go: `trailer_test.go`, `index_test.go` and `anchor_test.go` whole, and `TestCommit_InvalidTag_OtherwiseEmpty_NothingCommitted`, whose only rule beyond the core row is that an empty commit on a born warp validates its tags: card 2's `CommitWeftMessage` validates through `AppendSnapshotTrailers` on every born-warp path, the empty one included, and drops the tags unvalidated on an unborn warp as today, and `TestCommitFlow`'s invalid-tag row holds it.
-`TestCommitWithTrailers` loses its `AnInvalidTrailerCommitsNothing` row and `TestCommitEmptyWithTrailers` its refused-trailer row, both the validation rule at tier1.
+The engine tests that held these rules go: `trailer_test.go`, `index_test.go` and `anchor_test.go` whole.
+`TestCommit_InvalidTag_OtherwiseEmpty_NothingCommitted` stays, now matching `*fabriccore.ErrInvalidSnapshotTag` with `errors.As` and its doc comment naming `fabriccore.AppendSnapshotTrailers`:
+it is the one engine test of a tags-only `Commit` refused before anything lands.
+`TestCommitWithTrailers`' `AnInvalidTrailerCommitsNothing` row and `TestCommitEmptyWithTrailers`' `InvalidTrailerKeyIsRefused` row stay unchanged:
+they alone reach `fabriccore.ValidateTrailer` through `Fabric.CommitWithTrailers` and `CommitEmptyWithTrailers`.
 `TestCommitEmptyWithTrailers` now asserts the printed mutations of a landed commit, one `commit_created` entry at the weft with its SHA, unchanged from before the move (D4, D5); the trailer helpers change only how the message is composed, so this one assertion holds what they record.
 `TestCommit_ResultFields` reads the warp message's trailer through `fabriccore.TrailerValue`, and `commitWeftTaggedWithDate` builds its message through `fabriccore.AppendWarpSHATrailer` and `fabriccore.AppendSnapshotTrailers`, so `AppendWarpSHATrailerForTest`, `AppendSnapshotTrailersForTest` and `ParseWarpSHATrailerForTest` go from `export_test.go`.
 `internal/fabriccore/doc.go` gains a paragraph for the trailer and correspondence rules, and `internal/fabricengine/doc.go`'s trailer paragraph points at them.

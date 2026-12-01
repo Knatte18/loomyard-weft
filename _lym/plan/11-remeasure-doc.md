@@ -10,7 +10,11 @@
 The close-out measures the restructure (D10) and writes the result as a research doc under `docs/research/speed/`, with one index line in `docs/research/README.md`'s "speed — test and start time" section in that file's line format.
 
 The implementer creates no worktree of its own, so it asks its parent with `lym creel post --parent --expect-reply` for a checkout of `d87a9ce24`, the commit before the foundation part `3fbf277ca`, and measures in one session on one machine:
-that checkout and this branch's final tree, each with at least two tier1 runs through `lym gate test --wait --tier 1`, taking the median,
+that checkout and this branch's final tree, each with at least two whole tier1 runs through `lym gate test --wait --tier 1 --all --no-carry`, taking the median.
+Every run on both sides uses `--no-carry`, the run that writes the git trace2 files included:
+`lym gate test` carries a passing tier forward over an unchanged tree, manual calls included (`internal/gatecli/doc.go`, section `Green record`), so without the flag a repeated run runs no command, and a first run on this branch's tree can skip packages an earlier gate recorded green.
+The before side runs with the parent-supplied checkout of `d87a9ce24` as its working directory, through `env -C <checkout>` and never `cd`, and the after side with this branch's tree as its working directory.
+Each run's total is read from its tier's summary line, and each package's wall time from the gate's report of that run,
 and recording at each run's start the one-minute load from `/proc/loadavg` and the gate slots held, as `docs/research/speed/fabric-test-speed-survey-2026-11-03.md` does.
 
 The doc records, before and after:

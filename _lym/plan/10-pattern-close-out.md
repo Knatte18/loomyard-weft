@@ -6,6 +6,7 @@
 **Edit:**
 - `PATTERN.md`
 - `pattern/PATTERN-fabric-boundary.md`
+- `cmd/lym#testOnlyCodeAllowed`
 
 **Uses:**
 - `plan:internal/fabriccore#TestFabricTests_ImportNothingAboveFabric`
@@ -43,6 +44,11 @@ the required and optional seams in fabric's vocabulary, the one installer and th
 and the tests: the core at tier0 only, the engine's tests per action kind and per flow shape, and fabric's tests importing nothing above fabric, held by `TestFabricTests_ImportNothingAboveFabric` (D6, D12).
 It names the core's output the "action list" and its input the "snapshot", never a plan (D11).
 
-**ImpactSummary:** documentation only: `PATTERN.md` and two `pattern/` background files state the fabric boundary and the core rules; no code changes.
+The fabric-core chain's temporary test-only-code allowance closes here, as this is the chain's last part.
+No fabric-core chain entry stands in `testOnlyCodeAllowed`: `internal/farmwire.Mux.Register` is a farm part's, and `internal/fabricengine.IsPushRejected` is a permanent entry.
+So the var's doc comment keeps its temporary kind of entry for the farm parts alone, dropping "a fabric-core chain part or".
+`pattern/PATTERN-test-only-code.md` holds no allowance text for the chain and needs none, so that file is not changed.
+
+**ImpactSummary:** documentation only: `PATTERN.md` and two `pattern/` background files state the fabric boundary and the core rules, and `testOnlyCodeAllowed`'s doc comment drops the closed chain; no behaviour changes.
 
 **Commit:** 10: PATTERN: fabric-boundary names fabric's four packages; add fabric-core

@@ -81,7 +81,8 @@ A refusal before the lock asks for no later phase, so a refused commit takes no 
 With nothing to commit (no warp files, and no weft side because there are no weft files or tags or `SkipGit` is set) the rule answers done with no lock and no action.
 Otherwise it asks `PhaseUnderLock`, whose lock is the weft write lock, the one `commitBothSides` takes today; with no warp files that phase reads `FieldCommitWarpHead`.
 With warp files it lists the warp commit alone (`ActionCommit` on `StoreCode` with the warp files and the message), whose runner records the SHA and whether it committed; a weft side rereads `FieldCommitWarpHead` once that list ends.
-A failed warp commit ends the flow with no weft commit, as today.
+A failed warp commit ends the flow with no weft commit, as today:
+`Fabric.commit` then returns a zero `fabriclayout.CommitResult` and `fmt.Errorf("fabricengine: warp commit: %w", ...)` of the kept runner error, with no `*PartialCommitError`, no `KindCommitCreated` entry and no spawned push.
 For the weft side the rule composes the message through `CommitWeftMessage`, as `commitWeftLocked` does today:
 on a born warp it appends the Warp-SHA trailer, then the snapshot trailers through `AppendSnapshotTrailers`, then the caller's trailers, and allows an empty commit when tags or trailers are given;
 on an unborn warp the tags are dropped, no empty commit is allowed, and the trailers alone end the message.
@@ -93,9 +94,12 @@ A weft commit that committed on a born warp is followed by `ActionCorrespondence
 `Fabric.commit` wraps the runners with `keepingLastError` and builds `*PartialCommitError` from the outcome with the error the weft side failed with: the kept runner error, the facts' warp HEAD read error, or the composition error, which `CommitVerdict` returns as `*ErrInvalidSnapshotTag`, so `errors.As` still matches it.
 `Fabric.commit` records `KindCommitCreated` for each landed side exactly as today, and spawns the detached push only when something landed, after `runRule` has released the lock, so the push still starts outside it.
 `commitWeftLocked` keeps only the staging mechanics (the pathspec filter, the stage and commit, and the empty commit), taking the message and the empty-commit verdict; the correspondence record moves to its own action, so its empty commit calls `f.records.CommitEmpty` directly, while `commitEmptySnapshot` stays for its caller in `pull.go`'s re-anchor.
+`recordsgit.go`'s file header drops its claim that a `commitWeftLocked` commit carries a Warp-SHA trailer and records the correspondence at once, and the unborn-warp line that goes with it:
+`CommitWeftMessage` composes the trailer and `ActionCorrespondenceWrite` records the correspondence.
 `CommitWeftForTest` and `CommitWeftWithTrailersForTest` compose the message through `CommitWeftMessage`, record the correspondence as the flow does, and keep their own signatures for their callers.
 `commitBothSides` and `refuseSecretPaths` go.
 `weftCommitPathspec` is a one-line wrapper of `fabriclayout.ScopedPathspec`, which `fabriclayout`'s own `TestScopedPathspec` covers, so its callers listed above call `fabriclayout.ScopedPathspec` and the wrapper and its test go.
+`commitweftpaths_test.go`'s header drops `weftCommitPathspec` and names only `CommitRecordsPaths`' git-free early returns.
 `CommitSnapshotForTest`, in `export_test.go`, runs the flow as `Commit` does and returns the snapshot it ended with.
 
 Tests.
@@ -106,12 +110,12 @@ warp files only listing one warp commit and no warp HEAD read; both sides listin
 the composed weft message on a born warp (Warp-SHA, snapshot and caller trailers in order, empty allowed with tags or trailers) and on an unborn warp (no Warp-SHA, tags dropped, no empty commit);
 an invalid tag after a landed warp commit listing no weft commit, with the verdict a weft failure that did not land and the warp commit landed;
 a committed weft commit on a born warp listing the correspondence write, on an unborn warp listing none, and a weft no-op listing none;
-and the verdict rows: both landed, weft landed but its correspondence write failed, weft commit failed after the warp landed, warp HEAD read failed, nothing landed.
+and the verdict rows: both landed, weft landed but its correspondence write failed, weft commit failed after the warp landed, warp HEAD read failed, a failed warp commit (nothing landed and no weft-side failure), nothing landed.
 `TestCommit_DotLymPath_HardErrorsAndCommitsNothing` goes, its rule held by the never-committed row; `TestWeftCommitPathspec` goes with the wrapper.
 `TestCommit_SecretPath_RefusedAndCommitsNothing` keeps its rows, since they hold the behaviour that rests on lym's shipped patterns and a hub's `fabric.secret_paths` loaded through the real config (D12), and it keeps asserting that a refused call stages nothing on either side.
 `TestCommit_ResultFields` is the flow's seam test on a real repository (D6): through `CommitSnapshotForTest` it asserts the phases read (`pre_lock`, then `under_lock`) and the classified files, and that the weft commit's Warp-SHA trailer names the warp commit the same call made;
 it also asserts the printed mutations, one `commit_created` entry per landed side with its SHA, unchanged from before the move (D4, D5).
-`TestCommit_InvokesPushRecorder`, the partial-failure tests (the committed-but-unrecorded one now failing the correspondence write) and `TestCommit_DirtyWeftIndex_UnchangedContentWithTags_SurfacesPartialCommitError` keep passing unchanged: they pin the spawn, the lock-free push and the partial errors on real repositories.
+`TestCommit_InvokesPushRecorder`, the partial-failure tests (the committed-but-unrecorded one now failing the correspondence write, and `TestCommit_PartialFailure_WarpCommitFails`, which holds the failed warp commit's return on a real repository) and `TestCommit_DirtyWeftIndex_UnchangedContentWithTags_SurfacesPartialCommitError` keep passing unchanged: they pin the spawn, the lock-free push and the partial errors on real repositories.
 `internal/fabriccore/doc.go` gains the commit flow's paragraph and `internal/fabricengine/doc.go`'s commit paragraph points at it.
 
 **ImpactSummary:** `Fabric.Commit`'s body becomes a core flow behind unchanged signatures, so its ten production callers outside fabric are untouched; inside fabric `commitWeftLocked` is re-signed with its callers on this card, and four `weftCommitPathspec` callers switch to `fabriclayout.ScopedPathspec`.

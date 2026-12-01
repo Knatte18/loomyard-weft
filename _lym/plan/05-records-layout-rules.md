@@ -25,7 +25,7 @@
 - `internal/fabriccore/doc.go`
 
 **Delete:**
-- `internal/fabricengine#TestOriginRefNamesAt_NamesTheRefsTheStoresOriginHolds`
+- `internal/fabricengine/recordslayout_refnames_integration_test.go`
 
 **Uses:**
 - `internal/fabriclayout#CloneOptions`
@@ -52,8 +52,10 @@ the `ls-remote` parse with a symref, the legacy board branch, a namespaced branc
 each one-URL refusal and the no-refusal answers, and the probe asked only with `SingleRepo` and no board;
 each probe verdict (unborn, binding found, a binding whose value is blank falling through to the anchor checks, the anchor at HEAD with no main-weft read, the anchor only on the main weft branch, superseded marker, none) and the next read before each.
 `TestOriginNamespaceAt` keeps its rows that need a repository: identity for a missing path, a directory without `.git` and a store without origin; the namespaced refspec read and cached; a failed read not cached.
-Its message rows go to the core table.
-`TestOriginRefNamesAt_NamesTheRefsTheStoresOriginHolds` goes: its rule is the namespace read the kept rows hold and `gitrepo.RefNamespace`'s own mapping.
+It also keeps its `OriginRemoved` and `OnlyABranchMergeSettingLeft` rows, now asserting `errors.Is(err, ErrRecordsLayout)` on a real store while the core table holds the wording:
+they alone reach `originNamespaceAt`'s `gitrepo.ErrRemoteNotConfigured` branch and the `branch.*.merge` key of the `--get-regexp` pattern `recordsStoreClaim` builds.
+Its `FetchRefspecUnset` and `CodeFetchRefspec` message rows go to the core table.
+`recordslayout_refnames_integration_test.go` goes with its one test, `TestOriginRefNamesAt_NamesTheRefsTheStoresOriginHolds`: its rule is the namespace read the kept rows hold and `gitrepo.RefNamespace`'s own mapping.
 `TestOneRepositoryMerge_RefusesARecordsStoreThatLostItsFetchRefspecs` stays: it alone holds that `MergeIn` reaches the lost-refspec refusal before it acts.
 The clone tests that reach these rules on real origins (`TestCloneHub_OneURLRefusals`, `TestCloneSingleRepo_SeedsTheNamespace`) keep passing unchanged.
 `internal/fabriccore/doc.go` gains the layout rules' paragraph and `internal/fabricengine/doc.go`'s "one-repository layout" section points at them.

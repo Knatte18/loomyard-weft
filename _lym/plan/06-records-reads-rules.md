@@ -14,7 +14,6 @@
 - `internal/fabricengine#uncommittedEntries`
 - `internal/fabricengine#snapshotTag`
 - `internal/fabricengine#AnchoredFileFirstParentHistory`
-- `internal/fabricengine#TrailerCommits`
 - `internal/fabricengine_test#TestSlugRecordsTags`
 - `internal/fabricengine_test#TestCommittedAnchoredFile`
 - `internal/fabricengine_test#TestTrailerCommits`
@@ -38,7 +37,8 @@ The engine keeps every read, fetch and object write, and every exported function
 - `UncommittedPaths` parses the `git status --porcelain -z` listing `uncommittedEntries` reads: it skips a record shorter than four bytes, skips the source record a rename or copy record is followed by, and leaves out a path equal to or under a skip entry, so `underAnyPathspec` goes into it.
   `uncommittedEntries` keeps the `Lstat` that tells a present file from a deleted one.
 - `SetAsideTagName` names a set-aside tag `<prefix><slug>/<short sha>`, the short SHA `fabriclayout.ArchiveTagSHALen` long; `snapshotTag` keeps the tag lookup and creation.
-- `FirstParentPositions` gives each commit of a newest-first first-parent list its position `len-1-index`; `AnchoredFileFirstParentHistory` and `TrailerCommits` both take positions from it.
+- `FirstParentPositions` gives each commit of a newest-first first-parent list its position `len-1-index`; `AnchoredFileFirstParentHistory` is its one engine caller.
+  `TrailerCommits` keeps card 1's body, since `fabriccore.TrailerCommitsOf` already computes each position as `len(commits)-1-index`.
 The choice between a pair's local records tip and origin's in `pairRecordsTip`, and the reads of `RecordsBranchFile`, stay engine reads: each branch is a read whose answer is a git fact, and its refusals wrap `ErrRecordsTipUnreadable` as today.
 
 Tests.

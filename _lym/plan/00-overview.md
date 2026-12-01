@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -21,9 +21,9 @@ The cross-verb tests shrink, the test imports of modules above fabric go, and tw
 5 — records-layout-rules — move the records store layout, one-URL clone and weft probe rules into the core
 6 — records-reads-rules — move the records tag order, set-aside paths and first-parent positions into the core
 7 — above-fabric-test-imports — drop the five fabricengine test imports of modules above fabric
-8 — cross-verb-test-cut — run the live-state matrix at one anchor and drop a dead test alias
+8 — cross-verb-test-cut — run the live-state matrix at one anchor, cut the one-repository lifecycle and drop-local tests to what no other test guards, and drop a dead test alias
 9 — import-guards — add the tier0 guards on fabric's test imports and production closure
-10 — pattern-close-out — change `PATTERN-fabric-boundary`'s line and add `PATTERN-fabric-core`
+10 — pattern-close-out — change `PATTERN-fabric-boundary`'s line, add `PATTERN-fabric-core` and close the chain's test-only-code allowance
 11 — remeasure-doc — measure fabric's test time before and after the restructure
 
 ## Shared Decisions

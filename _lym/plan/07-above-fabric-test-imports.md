@@ -39,9 +39,9 @@ Five `internal/fabricengine` test files import a package above fabric today, whi
 - `spawn_status_integration_test.go`'s `AddStartsThePusherOfTheNewPair` subtest makes the pair through `fabriccli.Command()`'s `add` and asserts the pusher spawned for the new pair.
   That spawn is `fabriccli`'s, not fabric's: `Topology.Add` pushes nothing, and the CLI's add starts the pusher through `spawnPairPush` (`PATTERN-fabric-boundary`'s "Unwire and teardown").
   `internal/fabriccli`'s `AddSpawnsThePairPushAndReportsAFailedSpawnWithoutFailing` already holds that the add spawns the push of exactly the new pair, and the `TaskPairNamesBothSides` subtest holds the pusher command line `SpawnPairPush` spawns for a pair, so the subtest goes with the `fabriccli`, `clihelp` and `bytes` imports.
-- `landing_integration_test.go`'s `hubWithPushedPrimeCode` and `TestOneRepositoryOrigin_ReconcileAndCleanupSeeTheNamespace` call `boardkit.InstallReplay`, which registers the board's replayer.
+- `landing_integration_test.go`'s `hubWithPushedPrimeCode` and `onerepository_lifecycle_integration_test.go`'s `TestOneRepositoryOrigin_ReconcileAndCleanupSeeTheNamespace` each call `boardkit.InstallReplay`, which registers the board's replayer.
   The verbs these tests drive read no run ledger: `PushPrimeCodeTip`, `LandingCommits`, `AheadByOnly` and `ResetParentToOrigin` reach neither `landingRunDone` nor `runLedger`, and `ReconcileOrigin` with zero `OriginSeams` returns from `readOriginOwners` before it, with no Bolt move to replay on these hubs.
-  Both calls and the `boardkit` imports go.
+  Both calls go, and so does the `boardkit` import of each of the two files.
 
 These are test files of the merge, landing, replay, push and code-tip concerns, which earlier parts moved without cutting these imports; Shared Decisions records why this part changes them.
 All the tests touched stay tier1; the deleted helpers asserted nothing, and the deleted subtest's assertions are held as named above.

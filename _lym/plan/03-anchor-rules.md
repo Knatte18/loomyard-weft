@@ -27,7 +27,6 @@
 - `internal/fabricengine#MoveInProgress`
 - `internal/fabricengine#heldMoveRefusal`
 - `internal/fabricengine_test#TestTreeAnchor`
-- `internal/fabricengine_test#TestDropLocal`
 - `internal/fabricengine/doc.go`
 - `internal/fabriccore/doc.go`
 
@@ -70,10 +69,12 @@ and the three move-record answers and the starting stop, which are the rows of t
 `TestMoveRecord_ReadAndRemove` stays, since it holds the record file's read and removal.
 `TestTreeAnchor` keeps only the rows that need a committed tree: a committed marker wins, a blank marker counts as none, and an unusable marker is an error naming it; its holder rows go to the core table.
 `TestCheckout_RefusesAnotherAnchor` and `TestReconcile_RefusesEmptyAnchorMarkerInsteadOfWiringAtTheRoot` keep their rows unchanged: they alone hold that checkout's and reconcile's readers reach the empty-marker and move-record stops on a real hub, which the core rows' wording does not.
-`TestDropLocal`'s table of a records branch and origin's tip at different anchors drops its `LocalWeftAheadWithAReAnchorNotYetPushed` row, whose rule (with reset, ancestry is ignored and any difference stops, wanting origin's anchor) is the core's reset row;
-it keeps `OriginsTipCarriesAnotherMarker`, which holds that the refusal comes before any tag or move on a real pair, and `OwnMarkerEmpty`, which holds that `refuseDropLocalAnchorChange` reads the empty own marker first.
+`TestDropLocal`'s table of a records branch and origin's tip at different anchors keeps its three rows unchanged.
+`LocalWeftAheadWithAReAnchorNotYetPushed` is the one row whose upstream adds no commits, so only `reset=true` stops it:
+it alone pins that `refuseDropLocalAnchorChange` passes reset, which the core's reset row cannot, since that row tests the rule and not the engine's argument.
+`OriginsTipCarriesAnotherMarker` holds that the refusal comes before any tag or move on a real pair, and `OwnMarkerEmpty` holds that `refuseDropLocalAnchorChange` reads the empty own marker first.
 `internal/fabriccore/doc.go` gains the anchor rules' paragraph and `internal/fabricengine/doc.go`'s anchor paragraphs point at them.
 
-**ImpactSummary:** nine engine functions keep their signatures and bodies shrink to reads plus a core call, so their callers across add, checkout, pull, push, reconcile, origin reconcile and destroy stay unchanged; `TestTreeAnchor` and `TestDropLocal` lose rows the core table now holds and `TestMoveInProgress` goes.
+**ImpactSummary:** nine engine functions keep their signatures and bodies shrink to reads plus a core call, so their callers across add, checkout, pull, push, reconcile, origin reconcile and destroy stay unchanged; `TestTreeAnchor` loses rows the core table now holds and `TestMoveInProgress` goes.
 
 **Commit:** 3: fabric: move the anchor marker, anchor stop, target and move record rules into the core
