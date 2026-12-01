@@ -38,13 +38,13 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B4 |  | **Risk budget code meets the segment, key-name and refusal patterns**<br>• Three pattern gaps risk-tier-by-paths landed with: a repeated segment literal, literal key names, untested refusals. | [`risk-budget-pattern-gaps`](design-risk-budget-pattern-gaps.md) | T28 |  | 21m<br>21m | loom, gate |
+| B4 |  | **Risk budget code meets the segment, key-name and refusal patterns**<br>• Three pattern gaps risk-tier-by-paths landed with: a repeated segment literal, literal key names, untested refusals. | [`risk-budget-pattern-gaps`](design-risk-budget-pattern-gaps.md) | T28 |  | 22m<br>22m | loom, gate |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E14 |  | **Risk rank lays the whole review profile, not only the budget**<br>• A path-ranked change takes every loom.code key of its profile, such as reviewer_model and reviewer_fan. | [`risk-profile-full-block`](design-risk-profile-full-block.md) | T28 |  | 43m<br>43m | loom, profiles |
+| E14 |  | **Risk rank lays the whole review profile, not only the budget**<br>• A path-ranked change takes every loom.code key of its profile, such as reviewer_model and reviewer_fan. | [`risk-profile-full-block`](design-risk-profile-full-block.md) | T28 |  | 44m<br>44m | loom, profiles |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (4)
 
@@ -82,7 +82,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md) | motif | Discussion-Bouncer | neve |  | 7h<br>46m | fabric, pattern |
+| T12 | **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md) | motif | halted · Discussion-Bouncer | neve |  | 7h<br>46m | fabric, pattern |
 
 ## [P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package](project-bug-wave-2026-12.md) (7)
 
@@ -177,7 +177,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing pusher stops on a pruned run and leaves main unpushed**<br>• A stale ledger landing whose board entry was pruned fails DoneWrite and blocks every later push of main. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) | darn | Darn-Write | neve |  | 32m<br>6m | landing, deploy |
+| T2 | **Landing pusher stops on a pruned run and leaves main unpushed**<br>• A stale ledger landing whose board entry was pruned fails DoneWrite and blocks every later push of main. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) | darn | Darn-Write | neve |  | 33m<br>7m | landing, deploy |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve |  | 1d<br>1d |  |
 
 ### Draft (1)
