@@ -94,13 +94,21 @@ The review returned BLOCKING with seventeen findings; every one but the `decisio
 - F9, F10, F13, F14, F15, F17: criteria, D11's `--text`, D4's old `CLAUDE_CONFIG_DIR` search, D7's old `account.json` names, D10's route and D5's darwin pin.
 - F16 (`decision`): Q11 stays open for the parent.
 
+### Round 2
+
+The review returned BLOCKING with three findings, all fixed in the decision record.
+
+- F1: the parent's added entry "Old account keys read as absent with a warning" is folded in. The new map takes the key `registered_accounts`, and the old `accounts` and `account_pins` become retired machine keys that read as absent with a warning. Q11 is resolved.
+- F2: every launch checks its row's account against the hub's list; a fixed row on a dropped number is refused, and an `auto` row re-picks (D5, D6).
+- F3: a caller that bounds a run by its own deadline extends it by the usage-limit wait (D9).
+
 ## Question ledger
 
 - Q1 (resolved, auto-pick): where an entry holds its account. Pick: top-level `account` field on tasks and plain projects; `run_settings` refuses `beam.account`. Why: the operator's field decision and one place per entry.
 - Q2 (resolved, auto-pick): where P0's and a beam's value live. Pick: `beam.account` in the prime's and the beam's `beam.yaml`, a per-task key with template `default`. Why: P0 has no entry, and the operator kept worktree-held values in `beam.yaml`.
 - Q3 (resolved, auto-pick): when a task worktree resolves. Pick: once at creation, with a fill at the next launch for a worktree with no row. Why: `auto` chooses at spawn; worktrees made before the change need a row.
-- Q4 (resolved, auto-pick): when the prime and beams resolve. Pick: at each orch or beam launch; an `auto` row keeps its account. Why: orch sessions outlive many setting changes.
-- Q5 (resolved, auto-pick): the new shape of `claude.accounts`. Pick: a map from number to `windows`, listing `auto`'s pool; old shape refused with a way forward. Why: the Idea keeps only windows per number, and the machine layer allows no automatic rewrite.
+- Q4 (resolved, auto-pick): when the prime and beams resolve. Pick: at each orch or beam launch; an `auto` row keeps its account while the hub lists it. Why: orch sessions outlive many setting changes.
+- Q5 (resolved, auto-pick): the new shape of `claude.accounts`. Pick: a map from number to `windows` under the new key `registered_accounts`, listing `auto`'s pool; the old keys are retired and read as absent with a warning. Why: the Idea keeps only windows per number, and the machine layer allows no automatic rewrite.
 - Q6 (resolved, auto-pick): the `auto` measure of quota left. Pick: lowest highest-window use over unexpired readings, thresholds still pass an account over, tie to the lower number. Why: the operator's "most quota left" with no weights.
 - Q7 (resolved, auto-pick): `lym claude account set` in the prime or a beam. Pick: refused, naming `beam.account`. Why: D6 rewrites those rows at each launch.
 - Q8 (resolved, auto-pick): a slug the board does not hold. Pick: today's `hubgeom.ParentOf` walk. Why: adopted worktrees may have no entry.
@@ -109,4 +117,4 @@ The review returned BLOCKING with seventeen findings; every one but the `decisio
 - Q13 (resolved, auto-pick): whether notes carry `account`. Pick: yes, kept on promotion. Why: the entry says every entry carries it.
 - Q14 (resolved, operator decision via `ly:orch`, creel #4302): which windows `auto` weighs. Answer: every window the plan has.
 - Q10 (resolved, auto-pick): status line on `default`. Pick: yes, recording under `default`. Why: the note `account-quota-in-overview` shows `default` too.
-- Q11 (open, for the parent): the landing refuses every Claude launch on a machine with the old machine-file keys until the operator rewrites them; listed under Open risks.
+- Q11 (resolved, parent's added entry "Old account keys read as absent with a warning"): whether the old machine-file keys refuse a Claude launch after the landing. Answer: no; they read as absent with a warning naming the `--unset` command (D4).
