@@ -1,112 +1,75 @@
-# Run each farm run in its own network, PID and mount namespaces
+# farmserve: start each farm runner in network, PID and mount namespaces
 
-Every run on a gate farm now runs in network, PID and mount namespaces of its own.
-It has loopback only, the host's sockets are masked, and every disk mount is read-only.
-A cancelled or lost run is ended whole before its slot goes to the next request.
+Every farm run now starts its runner in new network, PID and mount namespaces, so a run reaches loopback only, sees no host sockets and writes to no disk mount.
+The server starts the runner as root with no user namespace and no capability granted, and the runner drops to an unprivileged run user before any command.
+A cancelled or lost run ends by killing its runner, which is the init of the run's PID namespace, so every process the run left goes with it.
 
 ## What changes
 
-**Runner start (`internal/farmserve`, `launch*.go`, `runsession.go`).**
-The server starts `lymfarm run` with `CLONE_NEWNET | CLONE_NEWPID` as clone flags and `CLONE_NEWNS` through `Unshareflags`.
-Go therefore makes every mount of the new namespace private (`MS_REC|MS_PRIVATE`) before the runner runs,
-so no mount the runner makes reaches the server.
-In production there is no user namespace and the runner starts as root.
-The runner's flags carry the run user's uid and gid and the mount steps.
-
-**Runner side (`namespace_linux.go`).**
-`lymfarm run` is now the init of its PID namespace.
-`RunInit` takes the steps, starts `lymfarm commands <run dir>` (the former runner body) and reaps every orphan with `wait4(-1)`.
-In production it starts the commands process as the run user, with no supplementary group.
-It exits with that process's exit code.
-`PrepareRunNamespace` is exported as one function so the farm's start probe can run the same steps.
-It takes these steps in order:
-- a fresh `/proc`;
-- an empty 256 MB tmpfs over each existing path of one list (`/run`, `/mnt/wsl`, `/mnt/wslg`, `/tmp`, `/var/tmp`, `/dev/shm`);
-- a bind remount of `/` read-only;
-- a walk of `/proc/mounts` that remounts every other mount read-only, keeping its other flags,
-  unless it is already read-only or of a memory or kernel file system type.
-  A path the injected read-only set names is remounted whatever its type.
-  The walk skips mounts the namespace no longer reaches: those at or below `/proc` or a mask,
-  and those a later entry covers at its mount point or a parent directory;
-- loopback up, through `SIOCSIFFLAGS`.
-
-A failing step ends the runner before any command.
-
-**Run end (D12, D14).**
-A cancel, a lost connection or an overdue runner now SIGKILLs the runner, which is the namespace's init.
-The kernel finishes an init's exit only once every other process of its namespace is gone,
-so once the wait returns the namespace is empty, and only then are the run directory removed and the slots freed.
-This replaces the process-group kill and the `LYMFARM_RUN` environment scan.
-The old way missed a process that cleared its environment and left the group; the new one misses nothing.
-
-**Root mode (`serve.go`, `ramroot.go`).**
-After mounting the RAM root, a server run as root:
-- creates the run user `lymfarm-run` once, with `useradd --system`;
-- gives it the shared cache directories in the RAM root;
-- sets the install directory to mode 0700;
-- creates `lymdirs.FarmGoDir` (`/var/lib/lymfarm-go`) with mode 0755.
-
-Each run directory is handed to the run user, recursively and without following links, after the tree is unpacked.
-A server that cannot make the run user serves with no RAM root, so it grants no run, as when the mount fails.
-
-**Non-root mode (tests).**
-`lymfarm serve -test-root` now selects the non-root mode.
-It makes no run user, and it nests the runner's namespaces in a further user namespace mapped to the server's uid.
-When the kernel refuses that namespace it falls back to the server's own user namespace, with a warning.
-The runner gets `CAP_SYS_ADMIN` and `CAP_NET_ADMIN` as ambient capabilities.
-`-test-mask` replaces the mask list, which is empty without it.
-`-test-read-only` names a path that the runner first binds onto itself, as a stand-in for a disk mount, and then remounts read-only.
-`-test-shared-userns` skips the nested user namespace and takes the fallback at once.
-The gate farm rig in `internal/gatecli` passes it, because its low-free-space rows resize the RAM root's tmpfs from a run,
-and only the server's user namespace, which owns that mount, may do that.
-`lymbin.StartFarm` also grants `CAP_NET_ADMIN`, so the fallback can bring loopback up.
-
-## Tests
-
-- `TestRunnerNamespacesAndMounts` (new, tier1) runs commands on a real non-root server. It checks that:
-  - the runner is pid 1 of a fresh `/proc`;
-  - `lo` is the only link, and it is up;
-  - the masked directory is empty and writable while the host's copy is untouched;
-  - the read-only stand-in refuses a write;
-  - the package directory, on a disk mount, is not writable;
-  - the tree is writable.
-- `ALostClientsRunEndsWholeBeforeItsSlotIsGrantedAgain` (new, tier1) holds the farm's one slot with a run whose command starts a `setsid` process.
-  It queues a second request and closes the first client's socket, as a killed gate client's end does.
-  When the second request is granted, it checks that neither the runner nor the stray process remains in the process table.
-- The run-session script rows now find processes by their pid in the test's process table, read from `/proc/self/stat`.
-  The escaped-process test is now a row of that table.
-  A runner can no longer `kill -9` itself as init, so the crash row became a runner that exits with no result.
-- The runner-mode tests start `lymfarm run` with the non-root mode's attributes.
-  They find the held sleep by its unique argv[0] rather than by a pid, because the runner's `/proc` numbers pids in its own namespace.
-
-- The gate farm and listener tests that killed or probed a command's `$$` now find the command by a marker in its command line.
-  They use `farmkit.ProcessesNaming`, because the pids a run's commands see are their namespace's.
-- A test that holds a sleep under a name of its own copies the shell rather than `sleep`,
-  since a multicall `sleep` binary refuses to run under another name.
+- `internal/farmserve` starts each runner with `CLONE_NEWNET` and `CLONE_NEWPID` as clone flags and `CLONE_NEWNS` through `Unshareflags`.
+  Go then marks `/` recursively private in the new mount namespace, so no mount the runner makes reaches the server.
+- The runner, `lymfarm run`, is the PID namespace's init.
+  It takes `PrepareRunNamespace`'s steps, then starts the commands process (`lymfarm commands <run directory>`) and reaps every orphan until that process ends.
+  The steps, in order:
+  - mount a fresh `/proc`;
+  - lay a 256 MB tmpfs over each path of one named list, `/run`, `/mnt/wsl`, `/mnt/wslg`, `/tmp`, `/var/tmp` and `/dev/shm`, skipping a path that does not exist;
+  - remount `/` read-only with a bind remount, which changes that one mount in this namespace's view alone;
+  - walk the namespace's `/proc/mounts` and remount read-only, keeping each mount's other flags,
+    every mount whose type is not a memory or kernel type, and every path the injected `MountSteps.ReadOnly` names whatever its type;
+  - bring loopback up.
+- The walk skips an entry the namespace no longer reaches, whose remount would fail:
+  one at or below `/proc` or a masked path, and one a later entry covers at its mount point or a parent directory.
+  It leaves the RAM root and the masks writable.
+- The commands process runs as the run user's uid and gid with no supplementary groups.
+  `farmserve` creates the run user once, as a system account with a group of its own, and gives it the RAM root's shared directories and each run's directory.
+  Run directories are owned by the run user.
+- The install directory (`/var/lib/lymfarm`) becomes root-only (mode 0700).
+  The Go distributions move to a separate world-readable directory, `lymdirs.FarmGoDir` (`/var/lib/lymfarm-go`), which replaces `lymdirs.FarmGoDirName`.
+  The runner binary is made executable for every user, since the run user starts it.
+- A run ends through `endRunner`, which kills the runner and waits for it.
+  The kernel finishes an init's exit only once its namespace is empty, so the slot frees only then.
+  This replaces the old kill of a process group plus a scan of `/proc` for processes carrying the `LYMFARM_RUN` environment marker, which is removed.
+  The runner's pid, as its namespace numbers it, now marks the processes of a run for the process cap.
+- `cmd/lymfarm` gains the `commands` mode and the runner's flags, which the server writes and `ParseRunnerArgs` reads.
 
 ## Design decisions
 
-- **Init and commands are two processes.** The init stays root, or keeps the namespace's capabilities, so it can reap.
-  The commands process alone drops to the run user.
-  Reaping with `wait4(-1)` in the same process as `os/exec`'s waits would steal their statuses.
-- **A cancel kills at once.** The runner writes no result once its input closes,
-  so the former close-then-grace wait only held the slot longer.
-- **Go directory path.** The install directory already landed as `/var/lib/lymfarm`, so the Go directory is `/var/lib/lymfarm-go` beside it,
-  not the `/var/lib/lym-farm-go` the design named.
-- **Remount flags come from `/proc/mounts` options.** The atime mode is passed explicitly (`noatime`, `relatime`, or `strictatime` when neither is listed),
-  because a remount with any atime flag resets the others and a locked atime flag would refuse the change.
-- **Nested user namespace.** On the development machine (Linux 7.0) the runner's user namespace differs from the server's,
-  so the nested namespace starts and the fallback is not taken.
+- The non-root mode, which tests use, starts each runner in a further user namespace nested in the server's, mapped to the same uid.
+  When the kernel refuses that namespace (`EPERM`, `ENOSPC` or `EINVAL` from the start), `startRunner` logs a warning and starts the runner again with the namespaces in the server's user namespace, as root does in production.
+- The non-root mode makes no run user and drops no uid, and `apt-get` stays behind its own seam; both are untested for real.
+  A test directory bind-mounted at a path `MountSteps.ReadOnly` names stands in for a second disk mount.
+- `MountSteps` is the one place the mask list and the injected read-only paths live, so the start probe farm-start-probes adds can replace them.
+  `PrepareRunNamespace` is the function that probe runs.
+- The mask list is a default in `DefaultMountSteps`, not configuration.
+- `internal/testkit/lymbin.StartFarm` now grants `CAP_NET_ADMIN` and `CAP_SYS_RESOURCE` beside `CAP_SYS_ADMIN`, so the tests' server can make network namespaces, bring loopback up and write `user.max_user_namespaces`.
 
-## Not tested
+## Tests
 
-- The run-user creation, the uid and gid drop, the install-directory mode and the Go directory need root, which no test has.
-- The private remount through `Unshareflags` cannot be observed in the non-root mode,
-  because a mount namespace made inside a user namespace already turns copied shared mounts into slaves.
-- The walk's skip rules for unreachable mounts (below `/proc`, below a mask, covered by a later entry) run on the host's real mount table only.
-  No test feeds them a recorded mount table, since recording the farm's mount tables belongs to the start-probe work.
+`ALostClientsRunEndsWholeBeforeItsSlotIsGrantedAgain` in `internal/farmserve/runsession_integration_linux_test.go` kills a gate client mid-run.
+It shows the farm ends the run's runner, and so its whole namespace, before the slot is granted again.
+This change holds no test of the farm queue's order, of `slots: all` or of a grant that reaches a cancelled request.
+
+## Installed farms
+
+A farm already installed keeps its Go distributions under the old directory.
+The new server looks for them in `/var/lib/lymfarm-go`, so an installed farm needs them there, and its install directory turns root-only at the first start.
+
+## Left to the farm
+
+Seccomp, `no_new_privs`, `RLIMIT_CORE` and the runner's environment are not in this change.
+A socket file elsewhere on a read-only mount stays connectable when its mode lets the run user connect, since a read-only mount does not stop a connect.
+Runs of different pairings share the run user and the build cache.
+
+## To check by hand
+
+- Run on a real root start, which no test covers: the uid and gid drop to the run user, and the private remount of the runner's mount namespace before `/proc` is mounted.
+  The non-root mode leaves both untested.
+- Confirm the `internal/gatecli` farm tests now run their runners in the nested user namespace and not only in the fallback.
+  They no longer pass a flag that forced the fallback, so they run nested; the fallback keeps its own row in `internal/farmserve`.
+- Read the nested-start fallback in `startRunner` on a host that refuses a nested user namespace.
+  The tests reach it by lowering `user.max_user_namespaces`, not by a host policy.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** farm
+**Blast radius:** lymfarm
