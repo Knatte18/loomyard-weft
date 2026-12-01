@@ -1,6 +1,6 @@
 # Fabric core: anchors, records store, commit, trailers and index move to the core; import guards, PATTERN close-out and remeasure
 
-`fabric-core-records-guards` · Task · enhancement, fabric, testkit, pattern, docs · running · Plan-Burler-Review
+`fabric-core-records-guards` · Task · enhancement, fabric, testkit, pattern, docs · running · Plan-Burler-Fix
 
 Decision record: [Sketch](decision-fabric-core-records-guards.md)
 
