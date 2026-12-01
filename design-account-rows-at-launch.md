@@ -1,6 +1,6 @@
 # beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show
 
-`account-rows-at-launch` · Task · feature, claude, shuttle, dobby, cwd, config
+`account-rows-at-launch` · Task · feature, claude, shuttle, dobby, cwd, config · starting · Worktree-Create
 
 Decision record: [Sketch](decision-account-rows-at-launch.md)
 
