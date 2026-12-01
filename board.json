@@ -1635,7 +1635,8 @@
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe Finalize time study (`docs/research/speed/finalize-time-2026-12-01/report.md`) found `lym report timing` reading three runs as in flight\nwhose shed records already say `Friction-Reflect → done`: `darn-asks-parent-deferred-428132`, `plan-ahead-plan-inputs` and `farm-runner-namespaces`.\nTheir worktrees still stood.\nThe report ran their `publish-finalize` phase to the snapshot, to 14 h, 12 h 45 min and 3 h,\nso the day's publish-finalize sum read as about 45 minutes a run while the real median was 10.\n\n## Idea\n\nEnd a run's phase at its own `Friction-Reflect` record, and count a run whose shed state is done as finished whether or not its worktree stands.\n",
       "created": "2026-12-01T16:17:48Z",
-      "revised": "2026-12-01T16:17:48Z"
+      "revised": "2026-12-01T16:22:14Z",
+      "project": "gate-time-down"
     },
     {
       "id": 2080,
@@ -1673,6 +1674,25 @@
       "body": "## Seen (2026-12-01)\n\nThe Finalize time study (`docs/research/speed/finalize-time-2026-12-01/report.md`) counted 102 `memory guard killed` lines in the gate logs of 11-29 to 12-01.\nAll came from the memory guard's own tests, so a count of log lines does not tell whether a real gate run was killed.\nThe gate run record has no field for a kill.\n\n## Idea\n\nRecord in each gate run record whether the memory guard killed the run, and which process it killed, so a study or report reads real kills from the record.\n",
       "created": "2026-12-01T16:17:50Z",
       "revised": "2026-12-01T16:17:50Z"
+    },
+    {
+      "id": 2082,
+      "handle": "E9",
+      "slug": "batch-wait-past-review",
+      "title": "Batch wait only for runs past their last review row",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "landing"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nFinalize's batch wait (`internal/landingshed/finalize_gather.go`, `timeToFinalize`) estimates when another run reaches Finalize\nfrom one median per row, taken over every run in the hub, less the time the run has spent in its current row.\nA review row such as Code-Review can end in seconds or after several fix rounds,\nso its median says nothing about how far one run in it has come (operator, 2026-12-01).\nThe hub's `landing.batch_wait_min` is set to 2 since 2026-12-01, so a wrong guess costs at most two minutes;\nthe Finalize time study (`docs/research/speed/finalize-time-2026-12-01/report.md`) found the wait at 10 minutes was about 46 % of Finalize.\n\n## Idea\n\nThe batch wait waits only for a run past its recipe's last review row, at a short mechanical row such as Describe, PR-Review or Finalize.\nA run at a review row or earlier is never waited for, whatever its estimate.\n",
+      "created": "2026-12-01T16:22:13Z",
+      "revised": "2026-12-01T16:22:13Z",
+      "project": "gate-time-down"
     }
   ],
   "prime_owner": "neve",
