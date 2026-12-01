@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "afcec26f1af7ec635ce19c71796582570e9dd654",
+  "post_fix_target_id": "06c6d96cf20e86dad07fc4958f3b58f0a33ed9a1",
   "added_decisions": [
     {
       "title": "Accounts are registered per hub",
