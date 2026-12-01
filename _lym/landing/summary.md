@@ -1,74 +1,67 @@
-# Drift: follow renamed tests, wait out queued captures, hold stuck writer
+# Drift halts: follow renamed tests, retry slow capture, hold Darn-Write
 
-Three Drift halts stopped a run for a person when nothing needed one.
-This change removes each at its cause.
+Three Drift halts that needed a human no longer do.
 
-## A writer's exhausted drift entry stays blocked for the parent's amendment
+Closes #322
+Closes #358
+Closes #349
 
-When the Darn-Write writer's `drift` gate entry ran out of attempts, the row went Stuck with the `gate-attempts` cause.
-The shed driver re-steps that cause in a fresh writer session within the settlement bound,
-so the run went back to `running` at once.
-`lym drift amend` is admitted only at a blocked writer row, so it kept refusing,
-and the fresh writer re-ran the same failing check.
-A drift failure that a merged parent commit causes, or that the writer leaves as intended, is one only the parent's amendment can clear.
+## Renamed or split tests are not loosened
 
-- `shedengine` gains the Stuck cause `gate-parent`: the gate ran out of attempts on an entry only the run's parent settles.
-- `MultiLLMProducer.ParentSettlesGates` names such entries.
-  A Stuck whose failing entry is one of them names `gate-parent`, from the chair and from a writer seat; any other exhausted gate keeps `gate-attempts`.
-- The darn writer row tells its producer the `drift` entry, now the named constant `gateDrift` in `shedrecipe`.
-- The driver's rule table hands a blocked `gate-parent` stop back before the bounded `gate-attempts` rows and the arbiter rows.
-  The run stays blocked at the writer row, where the parent amends and resumes.
-  The hand-back records the stop as `run-question`, the class for a call the orch makes.
+The Drift-Recheck judge halted a run for a "loosened" test whose renamed successor still held the check.
+The judge template now says an assertion is carried when another test holds it, including a test the diff renames the old test to or splits it into in the same file.
+It names the carrying test in the file's `reason`, and lists a file under `carried_by` only when the carrying test is in another file.
+A rename or split with every check still held needs no `Loosened-Check:` trailer.
+`loom-fragment-loosened-check.md`, the fragment the fixer prompts carry, and the code-review rubric say the same,
+so the fixer, the reviewer and the judge agree on what needs a trailer.
 
-## The capture start waits out a queued child, and ends a child that misses its start
+## Capture start retries a slow child, ends a missed one and waits out a queued one
 
-`StartCapture` waited 30 s for the detached capture child to record its start, then halted the run.
-The child takes a gate slot before the capture lock, and records its start only under the lock.
-On a busy hub a healthy child sat in the slot queue past the window.
-The start then failed without ending the child, which later ran its own capture after the resumed run had moved on.
-Only the precondition check under the lock refused it.
+`driftengine.StartCapture` used to halt when the capture child did not record its start within the window, and left the child running.
+That child could capture later, over a run that had resumed and moved on.
 
-- The start window now runs only while no live gate wait record names the child, and starts over once the child leaves the queue.
-  While the child is queued, the start reads no capture record.
-  It checks the queue from one second, doubling to thirty while the child stays queued.
-  This loop is listed in PATTERN-daemon-wakeups and in the wakeups scan's file list.
-- A child that misses the window is ended through `runproc.EndRole` for the capture role, and one fresh child is started.
-  A second miss, or a child that cannot be ended, is the start error, worded as before and naming the child's log.
-- `SpawnRequest.WaitDir` tells the start where the child's wait record shows.
-  Both callers, `lym drift capture` and the Drift-Baseline row, pass the worktree's gate wait directory.
+- A child that misses the start window is ended through the new `runproc.EndRecord`, which ends one record by pid.
+  A second capture child of the same owner is left alone.
+- A fresh child is then started once more; two missed starts are an error.
+- If the ended child recorded its start while it was being ended, the start fails instead of starting a fresh child over its baseline.
+- The child queues for a gate slot before it takes the capture lock, so a healthy queued child is not a missed start.
+  While the child's wait record shows in the worktree's gate wait directory, the start window does not run.
+  The start checks the queue from one second, doubling to thirty, and the window starts over once the child leaves the queue.
+- `lym drift capture` passes the caller's keep-warm cap as `QueueCap`.
+  Past the cap the child is left to queue, and the call returns `state: "queued"` with the child's pid and a way forward, as `ErrChildQueued`.
+  `loomcli`'s wiring for the Drift-Baseline start passes the wait directory and sets no cap, so it waits as long as the child stays queued.
+- A read of the wait records that fails keeps the last answer for two reads in a row; the third failed read reads the child as no longer queued.
 
-## The drift judge follows a renamed or split test
+## A stuck Darn-Write drift gate holds its halt for `lym drift amend`
 
-The judge counted a removed assertion as carried only when a test *in another file* held it.
-A test renamed or narrowed within its own file therefore read as a loosening with no measured cause, and Drift-Recheck halted for a `Loosened-Check:` trailer.
-That happened even when the judge's own reason said the check still applied.
-The judge's instructions now count a test the diff renames or splits the old test into, in the same file, as carrying the check,
-and say a rename or split needs no trailer while the successors still hold every check.
-`carried_by` still lists only a carrier in another file, because the file's own diff already keys its ruling.
-The Loosened-Check rule that every committing session reads, which the Code-Burler fixer already includes, and the code-review rubric use the same wording.
+When the Darn-Write drift gate ran out of attempts, the driver re-stepped the row, so the writer re-ran the gate on the same findings.
+`lym drift amend` is admitted only at the row's halt, which never stayed open.
+
+- A new Stuck cause, `gate-parent` (`shedengine.StuckGateParent`), names a gate that ran out of attempts on an entry
+  that only an amendment of the drift expectation by the caller of `lym drift amend` can clear.
+  `MultiLLMProducer.ParentSettlesGates` names those entries; the Darn-Write entry names `drift`.
+  Any other exhausted gate keeps `gate-attempts`.
+- The shed driver hands such a Stuck back and classes it as a run question, so the row stays blocked until whoever runs `lym drift amend` has amended and resumed the run.
+- The status spec lists the new `stuck_cause` value; the darn recipe comment, the shed-driver pattern and the `sheddriver` docs say the same.
 
 ## Design decisions
 
-- The amend fix keeps the writer row's Stuck instead of letting the `drift` entry pass on its cap to Drift-Verify.
-  A `pass_on_cap` entry may not return a terminal result.
-  The drift entry needs that terminal result to hand unchangeable cells to the parent at once.
-- The driver reads the cause, never the row name or the reason text, which keeps its rule that no branch reads a row or recipe name.
-- A queued capture child is waited for without a bound, since a slot wait is healthy and ending the child would only queue it again.
-  The window still bounds the time outside the queue.
+- The start window and the queue are separate clocks, so a long queue never reads as a slow start, and a slow start is not mistaken for a queue.
+  A child never seen queued runs out its window.
+- Ending the missed child goes through `runproc`, the one owner of run process ends, with a new verb rather than an ad hoc kill.
+- Only the drift entry holds its halt for an amendment; a failing verify gate still re-steps in a fresh session.
 
-## Tests
+## To check
 
-- `driverules_test`: a `gate-parent` stop hands back within the settlement bound and at a row the arbiter judges first.
-- `multillm_test`: a chair gate failing on the parent's entry names `gate-parent`.
-  A chair gate failing on another entry after the parent's entry passed keeps `gate-attempts`.
-  A writer seat's gate failing on the parent's entry names `gate-parent`.
-- `entries_darnwrite_test`: the darn writer row's exhausted `drift` entry yields `gate-parent`.
-- `spawn_test`: a child queued for a slot past the window is waited for, with no end.
-  A child that misses the window once is ended and a fresh child starts.
-  A child that misses it on both starts is ended each time and fails.
-  A child that cannot be ended fails with no fresh start.
+- Known gap: the queue-wait paths of `StartCapture` have no direct test.
+  Look at `awaitStart` in `internal/driftengine/spawn.go` and `spawn_test.go`.
+- Known limitation: the start window does not count the part of the queue wait that was already spent when the child left the queue,
+  so the window starts over in full after a long queue (`awaitStart`).
+- Known gap: `contracts/specs/loom-status-spec.md` lists `gate-parent` as a `stuck_cause` value but does not say which gate failure names it.
+- Run a real `lym drift capture` against a busy gate and check it returns `state: "queued"` at the cap.
+  This was not run by hand.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** drift
+**Blast radius:** loom
