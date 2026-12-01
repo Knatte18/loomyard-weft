@@ -1,8 +1,8 @@
-# Pace an account's five-hour window so parallel runs do not spend it in its first hour
+# Pick an auto account per fresh session, paced over its five-hour window
 
 `account-five-hour-pacing` · Note · enhancement, claude, dobby
 
-Depends on: [`project-chain-settings`](design-project-chain-settings.md)
+Depends on: [`project-chain-settings`](design-project-chain-settings.md), [`claude-account-followups`](design-claude-account-followups.md)
 
 ## Seen (2026-12-01)
 
@@ -22,6 +22,12 @@ Dobby starts a new run on the account only while fewer runs are in flight on it 
 Runs already in flight go on; only new starts wait.
 A run that stops halfway on a spent five-hour window costs more than one that never started (operator, 2026-12-01),
 so a run's next session also leaves an account that is over its pace for one that is not, at the row boundary, before the limit hits.
+
+For that, an `auto` account is picked per fresh session launch instead of once per task worktree:
+each new session, such as a row's producer or a review perch, takes the account with the most room under its pace.
+A resume stays on the account it launched under, since its transcript lives in that account's directory,
+and a fork stays on its parent's account, since it shares the parent's session.
+A fixed account number on a worktree still pins every launch there.
 The window's start is its reset time minus five hours, since lym knows only the reset.
 Runs burn unevenly, such as a Code-Review with a reviewer fan against a run waiting on the gate,
 so the rolling window smooths the estimate but does not remove the spread.

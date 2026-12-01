@@ -1597,7 +1597,7 @@
       "id": 2092,
       "handle": "E5",
       "slug": "account-five-hour-pacing",
-      "title": "Pace an account's five-hour window so parallel runs do not spend it in its first hour",
+      "title": "Pick an auto account per fresh session, paced over its five-hour window",
       "kind": "note",
       "labels": [
         "enhancement",
@@ -1606,13 +1606,14 @@
       ],
       "issues": [],
       "depends_on": [
-        "project-chain-settings"
+        "project-chain-settings",
+        "claude-account-followups"
       ],
       "isolated": false,
       "brief": "",
-      "body": "## Seen (2026-12-01)\n\nAccount 2 reached 50% of its five-hour window about one hour into the window, with five to six runs in flight.\nAt that rate it hits its 75% threshold well before the window resets, and every run then waits out the rest of the window.\nAccount 1 sat at 81% of its seven-day window, near its 85% threshold, so it could not take the load.\n\n## Idea\n\nPace the use of an account with a five-hour window over that window, so parallel runs do not spend it in its first hour.\nDobby starts a new run on the account only while fewer runs are in flight on it than the account can carry:\n\n1. Burn per run: the rise in used share over a rolling window, such as the last 15 minutes, divided by the runs in flight then.\n2. Budget: the threshold minus the used share, spread over the minutes until the window resets.\n3. Runs the account can carry: budget per minute divided by burn per run.\n\nRuns already in flight go on; only new starts wait.\nA run that stops halfway on a spent five-hour window costs more than one that never started (operator, 2026-12-01),\nso a run's next session also leaves an account that is over its pace for one that is not, at the row boundary, before the limit hits.\nThe window's start is its reset time minus five hours, since lym knows only the reset.\nRuns burn unevenly, such as a Code-Review with a reviewer fan against a run waiting on the gate,\nso the rolling window smooths the estimate but does not remove the spread.\nWhether pacing is on, and the rolling window's length, are config keys beside the accounts' usage thresholds.\n\nOn 2026-12-01 account 2 spent 50% in 63 minutes with about five runs, 0.16 points a minute per run,\nwith 25 points left to its threshold over 237 minutes, 0.105 a minute: it could carry about one run.\n",
+      "body": "## Seen (2026-12-01)\n\nAccount 2 reached 50% of its five-hour window about one hour into the window, with five to six runs in flight.\nAt that rate it hits its 75% threshold well before the window resets, and every run then waits out the rest of the window.\nAccount 1 sat at 81% of its seven-day window, near its 85% threshold, so it could not take the load.\n\n## Idea\n\nPace the use of an account with a five-hour window over that window, so parallel runs do not spend it in its first hour.\nDobby starts a new run on the account only while fewer runs are in flight on it than the account can carry:\n\n1. Burn per run: the rise in used share over a rolling window, such as the last 15 minutes, divided by the runs in flight then.\n2. Budget: the threshold minus the used share, spread over the minutes until the window resets.\n3. Runs the account can carry: budget per minute divided by burn per run.\n\nRuns already in flight go on; only new starts wait.\nA run that stops halfway on a spent five-hour window costs more than one that never started (operator, 2026-12-01),\nso a run's next session also leaves an account that is over its pace for one that is not, at the row boundary, before the limit hits.\n\nFor that, an `auto` account is picked per fresh session launch instead of once per task worktree:\neach new session, such as a row's producer or a review perch, takes the account with the most room under its pace.\nA resume stays on the account it launched under, since its transcript lives in that account's directory,\nand a fork stays on its parent's account, since it shares the parent's session.\nA fixed account number on a worktree still pins every launch there.\nThe window's start is its reset time minus five hours, since lym knows only the reset.\nRuns burn unevenly, such as a Code-Review with a reviewer fan against a run waiting on the gate,\nso the rolling window smooths the estimate but does not remove the spread.\nWhether pacing is on, and the rolling window's length, are config keys beside the accounts' usage thresholds.\n\nOn 2026-12-01 account 2 spent 50% in 63 minutes with about five runs, 0.16 points a minute per run,\nwith 25 points left to its threshold over 237 minutes, 0.105 a minute: it could carry about one run.\n",
       "created": "2026-12-01T17:55:12Z",
-      "revised": "2026-12-01T18:00:47Z"
+      "revised": "2026-12-01T18:02:42Z"
     },
     {
       "id": 2093,
