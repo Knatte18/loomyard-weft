@@ -1,6 +1,6 @@
 # Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server
 
-`gate-farm` · Project · feature, gate, process, cwd, deploy, pattern, git, reconcile, docs, heddle
+`gate-farm` · Project · cwd, deploy, docs, farm, feature, gate, git, heddle, pattern, process, reconcile
 
 Decision record: [Sketch](decision-gate-farm.md)
 

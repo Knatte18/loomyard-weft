@@ -302,16 +302,17 @@
       "title": "Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server",
       "kind": "project",
       "labels": [
-        "feature",
-        "gate",
-        "process",
         "cwd",
         "deploy",
-        "pattern",
-        "git",
-        "reconcile",
         "docs",
-        "heddle"
+        "farm",
+        "feature",
+        "gate",
+        "git",
+        "heddle",
+        "pattern",
+        "process",
+        "reconcile"
       ],
       "issues": [],
       "depends_on": [],
@@ -319,7 +320,7 @@
       "brief": "",
       "body": "Groups the entries filed from the Sketch `remote-gate-farm`: farm-core-connect, farm-tier-run, farm-runner-namespaces, farm-runner-seccomp-env, farm-start-probes, farm-chooser, farm-pair-bootstrap, farm-provisioning, farm-caches-modules, farm-self-update, farm-docs-glossary.\n",
       "created": "2026-11-29T15:02:54Z",
-      "revised": "2026-11-29T15:02:54Z",
+      "revised": "2026-12-01T20:25:35Z",
       "discussed": true,
       "record_body_sha256": "8143b16a029730c923519a6737a654e590130d2b4586b8f59507eff205737814"
     },
