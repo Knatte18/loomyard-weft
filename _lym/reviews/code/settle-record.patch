@@ -1,0 +1,2202 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 791dce832..0db221e84 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -5,17 +5,25 @@
+ // The directory of its own executable is its install directory.
+ // It exits 3 when another server already serves that directory, and 1 on any other failure.
+ //
+-// `lymfarm run <run directory>` runs one attempt in that directory.
+-// It reads the request from stdin, writes the commands' output to stdout and the result as JSON to file descriptor 3.
++// `lymfarm run [flags] <run directory>` runs one attempt in that directory.
++// It runs as the init of the PID namespace the server starts it in.
++// Its flags, which the server writes, name the run user and the mount steps.
++// It takes the mount steps, starts `lymfarm commands <run directory>` to run the attempt, and reaps every orphan.
++// The commands process reads the request from stdin.
++// It writes the commands' output to stdout and the result as JSON to file descriptor 3.
+ // Stdin that ends once the request is read ends the run, which then writes no result.
+-// It exits 0 once the run is over, a failing command's run included, and 1 when it cannot run the request.
++// Both modes exit 0 once the run is over, a failing command's run included, and 1 when they cannot run the request;
++// `run` also exits 1 when a mount step fails.
+ //
+-// Either mode exits 2 on a command line it does not know.
++// Every mode exits 2 on a command line it does not know.
+ //
+ // The serve mode's `-test-` flags exist for tests alone.
+ // Tests run the server without root, inside a user and mount namespace of their own.
+-// `-test-root <dir>` puts the RAM root at `<dir>/ram`.
++// `-test-root <dir>` selects that mode and puts the RAM root at `<dir>/ram`.
++// The mode makes no run user, and starts each runner in a user namespace of its own when the kernel allows one.
+ // Beside it `-test-size <size>` replaces the root's size, and `-test-slots <n>` the number of run slots.
++// `-test-mask <path>`, repeatable, replaces the runners' masked paths, which are none without it.
++// `-test-read-only <path>`, repeatable, names a path each runner binds onto itself and remounts read-only.
+ package main
+ 
+ import (
+@@ -40,14 +48,15 @@ import (
+ 
+ // The modes of the program.
+ const (
+-	serveMode = "serve"
+-	runMode   = farmserve.RunnerMode
++	serveMode    = "serve"
++	runMode      = farmserve.RunnerMode
++	commandsMode = farmserve.CommandsMode
+ )
+ 
+ // testRAMRootName is the RAM root's directory under the directory the test root flag names.
+ const testRAMRootName = "ram"
+ 
+-// resultDescriptor is the file descriptor the run mode writes its result to.
++// resultDescriptor is the file descriptor the run and commands modes write their result to.
+ const resultDescriptor = 3
+ 
+ // The exit codes of the program past success.
+@@ -62,8 +71,10 @@ func main() {
+ 	switch {
+ 	case len(args) > 0 && args[0] == serveMode:
+ 		serveCommand(args)
+-	case len(args) == 2 && args[0] == runMode:
+-		runCommand(args[1])
++	case len(args) > 1 && args[0] == runMode:
++		initCommand(args)
++	case len(args) == 2 && args[0] == commandsMode:
++		commandsCommand(args[1])
+ 	default:
+ 		exitUnknown(args)
+ 	}
+@@ -71,8 +82,8 @@ func main() {
+ 
+ // exitUnknown ends the program on a command line it does not know.
+ func exitUnknown(args []string) {
+-	fmt.Fprintf(os.Stderr, "lymfarm: unknown mode %q; way forward: run `lymfarm %s` or `lymfarm %s <run directory>`\n",
+-		args, serveMode, runMode)
++	fmt.Fprintf(os.Stderr, "lymfarm: unknown mode %q; way forward: run `lymfarm %s`, `lymfarm %s <run directory>` "+
++		"or `lymfarm %s <run directory>`\n", args, serveMode, runMode, commandsMode)
+ 	os.Exit(exitUsage)
+ }
+ 
+@@ -84,21 +95,34 @@ func serveCommand(args []string) {
+ 	testRoot := flags.String("test-root", "", "")
+ 	testSize := flags.String("test-size", "", "")
+ 	testSlots := flags.Int("test-slots", 0, "")
++	var testSteps farmserve.MountSteps
++	flags.Func("test-mask", "", func(path string) error {
++		testSteps.Masks = append(testSteps.Masks, path)
++		return nil
++	})
++	flags.Func("test-read-only", "", func(path string) error {
++		testSteps.ReadOnly = append(testSteps.ReadOnly, path)
++		return nil
++	})
+ 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
+ 		exitUnknown(args)
+ 	}
+-	ramRoot, ramRootSize := lymdirs.FarmRAMRootDir, lymdirs.FarmRAMRootSize
+-	slots := farmserve.DefaultSlots(runtime.NumCPU())
++	opts := farmserve.Options{
++		RAMRoot:     lymdirs.FarmRAMRootDir,
++		RAMRootSize: lymdirs.FarmRAMRootSize,
++		Slots:       farmserve.DefaultSlots(runtime.NumCPU()),
++		Steps:       farmserve.DefaultMountSteps(),
++	}
+ 	if *testRoot != "" {
+-		ramRoot = filepath.Join(*testRoot, testRAMRootName)
++		opts.RAMRoot, opts.NonRoot, opts.Steps = filepath.Join(*testRoot, testRAMRootName), true, testSteps
+ 		if *testSize != "" {
+-			ramRootSize = *testSize
++			opts.RAMRootSize = *testSize
+ 		}
+ 		if *testSlots > 0 {
+-			slots = *testSlots
++			opts.Slots = *testSlots
+ 		}
+ 	}
+-	if err := serve(ramRoot, ramRootSize, slots); err != nil {
++	if err := serve(opts); err != nil {
+ 		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+ 		if errors.Is(err, farmserve.ErrRunning) {
+ 			holdWindow()
+@@ -108,8 +132,26 @@ func serveCommand(args []string) {
+ 	}
+ }
+ 
+-// runCommand runs the run mode in the run directory runDir.
+-func runCommand(runDir string) {
++// initCommand runs the run mode over args, whose first element is the mode word.
++func initCommand(args []string) {
++	opts, err := farmserve.ParseRunnerArgs(args[1:])
++	if err != nil {
++		fmt.Fprintln(os.Stderr, "lymfarm:", err)
++		exitUnknown(args)
++	}
++	// Only the commands process, which gets it as its own descriptor 3, is to hold the descriptor.
++	closeOnExec(resultDescriptor)
++	opts.Input, opts.Output, opts.Result = os.Stdin, os.Stdout, os.NewFile(resultDescriptor, "result")
++	code, err := farmserve.RunInit(opts)
++	if err != nil {
++		fmt.Fprintln(os.Stderr, "lymfarm:", err)
++		os.Exit(exitFailure)
++	}
++	os.Exit(code)
++}
++
++// commandsCommand runs the commands mode in the run directory runDir.
++func commandsCommand(runDir string) {
+ 	// A command would otherwise inherit the descriptor, and so would every process it leaves behind.
+ 	closeOnExec(resultDescriptor)
+ 	if err := runAttempt(runDir); err != nil {
+@@ -136,10 +178,9 @@ func runAttempt(runDir string) error {
+ 	})
+ }
+ 
+-// serve runs the serve mode from the directory of this executable.
+-// Its RAM root of ramRootSize is at ramRoot, and it has slots run slots.
++// serve runs the serve mode of opts from the directory of this executable, which serves as its runner too.
+ // It runs until a signal ends it.
+-func serve(ramRoot, ramRootSize string, slots int) error {
++func serve(opts farmserve.Options) error {
+ 	executable, err := os.Executable()
+ 	if err != nil {
+ 		return fmt.Errorf("find the executable: %w", err)
+@@ -154,18 +195,14 @@ func serve(ramRoot, ramRootSize string, slots int) error {
+ 	}
+ 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+ 	defer stop()
+-	return farmserve.Run(ctx, farmserve.Options{
+-		InstallDir:   filepath.Dir(executable),
+-		RAMRoot:      ramRoot,
+-		RAMRootSize:  ramRootSize,
+-		Pairing:      os.Stdin,
+-		BuildID:      buildID,
+-		Machine:      machine,
+-		Slots:        slots,
+-		RunnerBinary: executable,
+-		Timing:       farmwire.DefaultTiming(),
+-		Backoff:      farmserve.DefaultBackoff(),
+-	})
++	opts.InstallDir = filepath.Dir(executable)
++	opts.Pairing = os.Stdin
++	opts.BuildID = buildID
++	opts.Machine = machine
++	opts.RunnerBinary = executable
++	opts.Timing = farmwire.DefaultTiming()
++	opts.Backoff = farmserve.DefaultBackoff()
++	return farmserve.Run(ctx, opts)
+ }
+ 
+ // holdWindow waits for a key on the controlling terminal, so a window opened for this program stays readable.
+diff --git a/internal/farmlisten/socket_integration_linux_test.go b/internal/farmlisten/socket_integration_linux_test.go
+index 7167c5bcd..9283b3e51 100644
+--- a/internal/farmlisten/socket_integration_linux_test.go
++++ b/internal/farmlisten/socket_integration_linux_test.go
+@@ -244,17 +244,14 @@ func TestSocketWithAFarm(t *testing.T) {
+ 		farm := startFarm(t, 1)
+ 		lease := grantedLease(t, farm)
+ 		pidFile := filepath.Join(t.TempDir(), "pid")
+-		outcome := runLease(lease, "echo $$ > '"+pidFile+"'; exec sleep 600", emptyTree, io.Discard)
+-		pid, err := strconv.Atoi(awaitFile(t, pidFile))
+-		if err != nil {
+-			t.Fatal(err)
+-		}
++		outcome := runLease(lease, "echo up > '"+pidFile+"'; exec tail -f '"+pidFile+"'", emptyTree, io.Discard)
++		awaitFile(t, pidFile)
+ 
+ 		if err := lease.Release(); err != nil {
+ 			t.Errorf("Release() error = %v", err)
+ 		}
+ 
+-		eventually(t, "the run's command ends", func() bool { return errors.Is(syscall.Kill(pid, 0), syscall.ESRCH) })
++		eventually(t, "the run's command ends", func() bool { return len(farmkit.ProcessesNaming(t, pidFile)) == 0 })
+ 		waitState(t, farm.Paths, holds(0, 0))
+ 		if got := outcomeOf(t, outcome); got.ok {
+ 			t.Errorf("Run() = %+v; want no result", got)
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index 39b7e8b97..31a13f171 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -176,8 +176,11 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 	// Registered before control returns, so the run's first data frame finds its receiver.
+ 	c.mux.Register(runID, tree.receive)
+ 	session := &runSession{
+-		dir:    run.dir,
+-		runner: c.dialer.opts.RunnerBinary,
++		dir: run.dir,
++		launch: launch{
++			binary: c.dialer.opts.RunnerBinary, user: c.dialer.root.owner,
++			nonRoot: c.dialer.opts.NonRoot, steps: c.dialer.opts.Steps,
++		},
+ 		output: farmwire.NewRunWriter(c.conn, runID),
+ 		freeMB: c.dialer.sched.freeMB,
+ 		after:  c.dialer.opts.After,
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 4ebdd0aad..71935d64f 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -20,6 +20,14 @@
+ // Each run has a directory of its own in the root, deleted whole when the run is over.
+ // A server that cannot mount the root, such as one not run as root, serves without it.
+ //
++// # Run user
++//
++// A server run as root creates an unprivileged run user once, and every run's commands run as that user.
++// It owns each run's directory, of mode 0700, and the directories the runs share in the root.
++// The install directory is root's alone, and the Go directory beside it is readable by every user.
++// A server that cannot make the run user serves without a root.
++// The non-root mode, which tests run, makes no run user, and the commands keep the server's identity.
++//
+ // # Pairing store
+ //
+ // A start reads one pairing and stores it as `<hub>.json` in the pairings directory under the install directory.
+@@ -54,15 +62,26 @@
+ // A runner then runs the request, and its result is the body of the run end frame the farm sends.
+ // A run that has no result gets an empty one: its tree was refused, its runner did not start or gave none,
+ // or the run was cancelled.
+-// A cancel, a lost connection or an overdue runner closes the runner's input and gives it the grace to exit.
+-// However the runner ended, its process group is killed, as is every process that carries the run's environment entry.
+-// A process that clears its environment and leaves the group escapes that.
+-// Only then are the run directory removed and the slots released.
++// A cancel, a lost connection or an overdue runner kills the runner, which is the init of its PID namespace.
++// That ends every process in the namespace, whatever group or environment it has.
++// The runner's end is waited for, and the kernel ends it only once its namespace is empty;
++// only then are the run directory removed and the slots released.
+ //
+ // # Runner
+ //
+ // A runner is a process of the server's own binary, so it carries the same guard code as the caller's build.
+-// It reads one run request from its input and runs the request's commands in the run's tree.
++// The server starts it in new network, PID and mount namespaces, with no user namespace in production.
++// Go makes every mount of its mount namespace private before it runs, so no mount it makes reaches the server.
++// As its PID namespace's init it takes the mount steps, which PrepareRunNamespace holds.
++// They mount a fresh /proc and an empty tmpfs over each masked path.
++// They remount / and every disk mount read-only with bind remounts, and bring loopback up.
++// It then starts the commands' process as the run user with no supplementary group.
++// It reaps every orphan of the namespace.
++// A step that fails ends the runner before any command.
++// In the non-root mode the namespaces sit in a further user namespace mapped to the server's uid.
++// When the kernel refuses one, they sit in the server's own.
++// Each read-only path the test names is first bound onto itself, standing in for a disk mount.
++// The commands' process reads one run request from its input and runs the request's commands in the run's tree.
+ // The commands run under the guards and the timeout the request sends, with its grace added.
+ // It replaces each command's HOME, TMPDIR, PATH, Go caches and run markers, so none points outside the run.
+ // The Go build and module caches sit in the RAM root, so every run shares them.
+diff --git a/internal/farmserve/export_linux_test.go b/internal/farmserve/export_linux_test.go
+new file mode 100644
+index 000000000..1fe88d9f0
+--- /dev/null
++++ b/internal/farmserve/export_linux_test.go
+@@ -0,0 +1,14 @@
++// export_linux_test.go exposes to the external tests how the non-root mode starts a runner,
++// and the process match and wait the run session tests use.
++
++package farmserve
++
++import "syscall"
++
++// RunnerAttributes returns the attributes with which the non-root mode starts a runner in namespaces of its own.
++func RunnerAttributes() *syscall.SysProcAttr { return runnerAttributes(true, true) }
++
++var (
++	StartedAs = startedAs
++	WaitUntil = waitUntil
++)
+diff --git a/internal/farmserve/launch.go b/internal/farmserve/launch.go
+new file mode 100644
+index 000000000..45659799a
+--- /dev/null
++++ b/internal/farmserve/launch.go
+@@ -0,0 +1,120 @@
++// launch.go holds how the server starts a run's runner: the runner's command line, run user and mount steps.
++
++package farmserve
++
++import (
++	"flag"
++	"fmt"
++	"io"
++	"os"
++	"strconv"
++)
++
++// The flags of the runner mode, which the server writes and the runner reads.
++const (
++	runnerFlagUID      = "uid"
++	runnerFlagGID      = "gid"
++	runnerFlagMask     = "mask"
++	runnerFlagReadOnly = "read-only"
++	runnerFlagStandIns = "stand-ins"
++)
++
++// RunUser is the identity of the farm's run user, which the commands of every run run as.
++type RunUser struct {
++	UID uint32
++	GID uint32
++}
++
++// MountSteps is what a runner's mount steps act on.
++type MountSteps struct {
++	// Masks are the paths each covered by an empty tmpfs, which hides what the host keeps there.
++	Masks []string
++	// ReadOnly are mount points remounted read-only whatever their file system type.
++	ReadOnly []string
++}
++
++// DefaultMountSteps returns the mount steps of a farm's runners outside tests.
++// They mask the directories where the host's daemons, WSL's interop and WSLg keep their sockets,
++// and the shared temporary directories.
++func DefaultMountSteps() MountSteps {
++	return MountSteps{Masks: []string{"/run", "/mnt/wsl", "/mnt/wslg", "/tmp", "/var/tmp", "/dev/shm"}}
++}
++
++// InitOptions is what a runner's init works with.
++type InitOptions struct {
++	// RunDir is the run's directory.
++	RunDir string
++	// Steps are the mount steps taken before anything runs.
++	Steps MountSteps
++	// StandIns bind-mounts each path of Steps.ReadOnly onto itself before the steps,
++	// so a test directory stands in for a disk mount.
++	StandIns bool
++	// User is the identity the commands drop to; nil keeps the init's own.
++	User *RunUser
++	// Input, Output and Result become the commands' process's stdin, stdout and file descriptor 3.
++	Input, Output, Result *os.File
++}
++
++// ParseRunnerArgs reads the arguments the server starts a runner with, those after the mode word.
++// It returns the options of the runner's init, with no input, output or result.
++// It returns an error for arguments the server never writes.
++func ParseRunnerArgs(args []string) (InitOptions, error) {
++	flags := flag.NewFlagSet(RunnerMode, flag.ContinueOnError)
++	flags.SetOutput(io.Discard)
++	uid := flags.Int64(runnerFlagUID, -1, "")
++	gid := flags.Int64(runnerFlagGID, -1, "")
++	var opts InitOptions
++	flags.Func(runnerFlagMask, "", func(path string) error {
++		opts.Steps.Masks = append(opts.Steps.Masks, path)
++		return nil
++	})
++	flags.Func(runnerFlagReadOnly, "", func(path string) error {
++		opts.Steps.ReadOnly = append(opts.Steps.ReadOnly, path)
++		return nil
++	})
++	flags.BoolVar(&opts.StandIns, runnerFlagStandIns, false, "")
++	if err := flags.Parse(args); err != nil {
++		return InitOptions{}, fmt.Errorf("farmserve: read the runner's arguments %q: %w", args, err)
++	}
++	if flags.NArg() != 1 {
++		return InitOptions{}, fmt.Errorf("farmserve: the runner takes one run directory, got %q", flags.Args())
++	}
++	opts.RunDir = flags.Arg(0)
++	if *uid >= 0 {
++		opts.User = &RunUser{UID: uint32(*uid), GID: uint32(*gid)}
++	}
++	return opts, nil
++}
++
++// launch is how the server starts each run's runner.
++type launch struct {
++	// binary is the farm server binary whose runner mode runs the run.
++	binary string
++	// user is the run user the commands drop to, who owns the run's directory; nil keeps the server's identity.
++	user *RunUser
++	// nonRoot starts the runner as the non-root mode does.
++	// It gets a user namespace of its own when the kernel allows one, else it shares the server's.
++	// Each path of steps.ReadOnly is bind-mounted onto itself first.
++	nonRoot bool
++	steps   MountSteps
++}
++
++// args returns the runner mode's command line, after the binary, for the run directory runDir.
++func (l launch) args(runDir string) []string {
++	args := []string{RunnerMode}
++	if l.user != nil {
++		args = append(args,
++			"-"+runnerFlagUID, strconv.FormatUint(uint64(l.user.UID), 10),
++			"-"+runnerFlagGID, strconv.FormatUint(uint64(l.user.GID), 10))
++	}
++	for _, path := range l.steps.Masks {
++		args = append(args, "-"+runnerFlagMask, path)
++	}
++	for _, path := range l.steps.ReadOnly {
++		args = append(args, "-"+runnerFlagReadOnly, path)
++	}
++	if l.nonRoot {
++		args = append(args, "-"+runnerFlagStandIns)
++	}
++	return append(args, runDir)
++}
+diff --git a/internal/farmserve/launch_linux.go b/internal/farmserve/launch_linux.go
+new file mode 100644
+index 000000000..95837eb3d
+--- /dev/null
++++ b/internal/farmserve/launch_linux.go
+@@ -0,0 +1,79 @@
++// launch_linux.go holds the attributes that start a runner in its namespaces, and makes the run user it drops to.
++
++package farmserve
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"os/exec"
++	"os/user"
++	"strconv"
++	"syscall"
++
++	"golang.org/x/sys/unix"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// The run user's account, which has no home and no login shell.
++const (
++	runUserName  = "lymfarm-run"
++	runUserHome  = "/nonexistent"
++	runUserShell = "/usr/sbin/nologin"
++)
++
++// runnerAttributes returns the attributes that start a runner in new network, PID and mount namespaces.
++// The mount namespace comes through Unshareflags, so Go makes every mount in it private before the runner runs,
++// and no mount the runner makes reaches the server.
++// nonRoot hands the runner, which then runs as a user other than root, the capabilities its steps need.
++// nested puts the namespaces in a user namespace of their own, mapped to the server's uid and gid.
++func runnerAttributes(nonRoot, nested bool) *syscall.SysProcAttr {
++	attributes := &syscall.SysProcAttr{
++		Cloneflags:   syscall.CLONE_NEWNET | syscall.CLONE_NEWPID,
++		Unshareflags: syscall.CLONE_NEWNS,
++	}
++	if nonRoot {
++		// A uid other than 0 keeps no capability past its exec unless the capability is ambient.
++		attributes.AmbientCaps = []uintptr{unix.CAP_SYS_ADMIN, unix.CAP_NET_ADMIN}
++	}
++	if nested {
++		attributes.Cloneflags |= syscall.CLONE_NEWUSER
++		attributes.UidMappings = []syscall.SysProcIDMap{{ContainerID: os.Getuid(), HostID: os.Getuid(), Size: 1}}
++		attributes.GidMappings = []syscall.SysProcIDMap{{ContainerID: os.Getgid(), HostID: os.Getgid(), Size: 1}}
++	}
++	return attributes
++}
++
++// ensureRunUser returns the run user's identity, and creates the user first on a machine that has none.
++func ensureRunUser() (RunUser, error) {
++	account, err := user.Lookup(runUserName)
++	if errors.As(err, new(user.UnknownUserError)) {
++		if err := createRunUser(); err != nil {
++			return RunUser{}, err
++		}
++		account, err = user.Lookup(runUserName)
++	}
++	if err != nil {
++		return RunUser{}, fmt.Errorf("farmserve: look up the run user %s: %w", runUserName, err)
++	}
++	uid, uidErr := strconv.ParseUint(account.Uid, 10, 32)
++	gid, gidErr := strconv.ParseUint(account.Gid, 10, 32)
++	if err := errors.Join(uidErr, gidErr); err != nil {
++		return RunUser{}, fmt.Errorf("farmserve: read the run user %s's ids: %w", runUserName, err)
++	}
++	return RunUser{UID: uint32(uid), GID: uint32(gid)}, nil
++}
++
++// createRunUser creates the run user as a system account with a group of its own.
++func createRunUser() error {
++	cmd := exec.Command("useradd", "--system", "--user-group", "--no-create-home",
++		"--home-dir", runUserHome, "--shell", runUserShell, runUserName)
++	logger.Info("farmserve: creating the run user", "argv", cmd.Args)
++	output, err := cmd.CombinedOutput()
++	logger.Info("farmserve: useradd ended", "err", err)
++	if err != nil {
++		return fmt.Errorf("farmserve: create the run user %s: %w: %s", runUserName, err, output)
++	}
++	return nil
++}
+diff --git a/internal/farmserve/launch_other.go b/internal/farmserve/launch_other.go
+new file mode 100644
+index 000000000..97cd69456
+--- /dev/null
++++ b/internal/farmserve/launch_other.go
+@@ -0,0 +1,16 @@
++//go:build !linux
++
++// launch_other.go starts a runner in no namespace and has no run user where Linux offers neither.
++
++package farmserve
++
++import (
++	"errors"
++	"syscall"
++)
++
++func runnerAttributes(bool, bool) *syscall.SysProcAttr { return nil }
++
++func ensureRunUser() (RunUser, error) {
++	return RunUser{}, errors.New("farmserve: the run user needs Linux")
++}
+diff --git a/internal/farmserve/namespace_integration_linux_test.go b/internal/farmserve/namespace_integration_linux_test.go
+new file mode 100644
+index 000000000..78f5c1cdc
+--- /dev/null
++++ b/internal/farmserve/namespace_integration_linux_test.go
+@@ -0,0 +1,95 @@
++// namespace_integration_linux_test.go runs commands on a built farm server in the non-root mode.
++// It reads what the runner's namespaces and mount steps leave the commands.
++
++package farmserve
++
++import (
++	"bytes"
++	"context"
++	"io"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRunnerNamespacesAndMounts(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	masked, readOnly := t.TempDir(), t.TempDir()
++	if err := os.WriteFile(filepath.Join(masked, "host.sock"), nil, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	// The package's directory lies on a disk mount, which the runner's view makes read-only.
++	disk, err := os.Getwd()
++	if err != nil {
++		t.Fatal(err)
++	}
++	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
++	farm := farmkit.ConnectFarm(t, binary, 1, func(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
++		return lymbin.StartFarm(tb, append(argv, "-test-mask", masked, "-test-read-only", readOnly), stdin, stderr)
++	})
++	lease := leaseOn(t, farm)
++	request := commandRequest(lease.Answer().Tree, strings.Join([]string{
++		`echo "init=$(tr '\0' ' ' </proc/1/cmdline)"`,
++		`echo "links=$(PATH="$PATH:/usr/sbin:/sbin" ip -o link show | tr '\n' '|')"`,
++		`echo "masked=$(ls -A '` + masked + `')"`,
++		`if touch '` + masked + `/made'; then echo mask=writable; fi`,
++		`if touch '` + readOnly + `/made' 2>/dev/null; then echo read-only=writable; else echo read-only=refused; fi`,
++		`if [ -w '` + disk + `' ]; then echo disk=writable; else echo disk=read-only; fi`,
++		// The last entry at / is the one the runner's namespace sees there.
++		`while read -r _ target _ options _; do [ "$target" = / ] && root=$options; done </proc/mounts; echo "root=$root"`,
++		`if touch made; then echo tree=writable; fi`,
++	}, "\n"))
++	request.TimeoutSeconds = 60
++	var output bytes.Buffer
++
++	_, ok, err := lease.Run(context.Background(), request, noTree, &output)
++
++	if err != nil || !ok {
++		t.Fatalf("Run() = %v, %v; want a result\n%s", ok, err, output.String())
++	}
++	facts := map[string]string{}
++	for line := range strings.Lines(output.String()) {
++		if key, value, found := strings.Cut(strings.TrimSuffix(line, "\n"), "="); found {
++			facts[key] = value
++		}
++	}
++	if !strings.HasPrefix(facts["init"], binary+" "+RunnerMode+" ") {
++		t.Errorf("init = %q; want the runner, %s %s, as its PID namespace's init", facts["init"], binary, RunnerMode)
++	}
++	links := strings.Split(strings.TrimSuffix(facts["links"], "|"), "|")
++	if len(links) != 1 || !strings.Contains(links[0], " lo: ") || !strings.Contains(links[0], ",UP") {
++		t.Errorf("links = %q; want loopback alone, up", links)
++	}
++	want := map[string]string{
++		"masked": "", "mask": "writable", "read-only": "refused", "disk": "read-only", "tree": "writable",
++	}
++	for key, value := range want {
++		if got, found := facts[key]; !found || got != value {
++			t.Errorf("%s = %q (found %v); want %q\n%s", key, got, found, value, output.String())
++		}
++	}
++	if first, _, _ := strings.Cut(facts["root"], ","); first != "ro" {
++		t.Errorf("options of / = %q; want read-only first\n%s", facts["root"], output.String())
++	}
++	for dir, wantNames := range map[string][]string{masked: {"host.sock"}, readOnly: nil} {
++		entries, err := os.ReadDir(dir)
++		if err != nil {
++			t.Fatal(err)
++		}
++		var names []string
++		for _, entry := range entries {
++			names = append(names, entry.Name())
++		}
++		if !slices.Equal(names, wantNames) {
++			t.Errorf("entries of %s on the host = %q; want %q", dir, names, wantNames)
++		}
++	}
++}
+diff --git a/internal/farmserve/namespace_linux.go b/internal/farmserve/namespace_linux.go
+new file mode 100644
+index 000000000..b8187dab5
+--- /dev/null
++++ b/internal/farmserve/namespace_linux.go
+@@ -0,0 +1,257 @@
++// namespace_linux.go holds a runner's side of its namespaces: the mount steps, loopback and the init that reaps.
++
++package farmserve
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"os/exec"
++	"slices"
++	"strconv"
++	"strings"
++	"syscall"
++
++	"golang.org/x/sys/unix"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++const (
++	// selfExecutable names the running binary from any mount namespace, one that masks its directory included.
++	selfExecutable = "/proc/self/exe"
++	// procDir is where the fresh /proc of the runner's PID namespace is mounted.
++	procDir = "/proc"
++	// mountTable is the mount table of the reading process's mount namespace.
++	mountTable = "/proc/mounts"
++	// maskSize is the size of each empty tmpfs laid over a masked path, in the form the tmpfs mount option takes.
++	maskSize = "256m"
++	// loopbackName is the loopback interface of a network namespace.
++	loopbackName = "lo"
++)
++
++// memoryFileSystems are the file system types that hold no disk's data.
++// The mount steps leave their mounts writable, the RAM root and the masks among them.
++var memoryFileSystems = map[string]bool{
++	"tmpfs": true, "ramfs": true, "proc": true, "sysfs": true, "devtmpfs": true, "devpts": true, "mqueue": true,
++	"cgroup": true, "cgroup2": true, "securityfs": true, "debugfs": true, "tracefs": true, "bpf": true,
++	"configfs": true, "fusectl": true, "hugetlbfs": true, "binfmt_misc": true, "autofs": true, "nsfs": true,
++}
++
++// PrepareRunNamespace takes the mount steps of a runner started in new network, PID and mount namespaces.
++// It also brings loopback up.
++// A runner does this before any command.
++// It mounts a fresh /proc and lays an empty tmpfs of 256 MB over each path of steps.Masks that exists.
++// It then remounts / read-only with a bind remount, which changes that one mount, in this namespace's view alone.
++// Every other mount of the namespace's mount table is remounted read-only the same way, keeping its other flags.
++// That holds for a mount of a disk's data and for one steps.ReadOnly names.
++// A mount the namespace no longer reaches is left alone:
++// one at or below /proc or a masked path, and one a later mount covers at its mount point or a parent directory.
++// It returns an error naming the step that failed.
++func PrepareRunNamespace(steps MountSteps) error {
++	if err := syscall.Mount("proc", procDir, "proc", syscall.MS_NOSUID|syscall.MS_NODEV|syscall.MS_NOEXEC, ""); err != nil {
++		return fmt.Errorf("farmserve: mount a fresh %s: %w", procDir, err)
++	}
++	for _, path := range steps.Masks {
++		_, err := os.Stat(path)
++		if errors.Is(err, fs.ErrNotExist) {
++			continue
++		}
++		if err == nil {
++			err = syscall.Mount(tmpfsType, path, tmpfsType, syscall.MS_NOSUID|syscall.MS_NODEV, "size="+maskSize)
++		}
++		if err != nil {
++			return fmt.Errorf("farmserve: mask %s: %w", path, err)
++		}
++	}
++	table, err := os.ReadFile(mountTable)
++	if err != nil {
++		return fmt.Errorf("farmserve: read the mount table: %w", err)
++	}
++	entries := parseMountTable(string(table))
++	// The last mount at / is the one the namespace sees there.
++	var root *mountEntry
++	for i := range entries {
++		if entries[i].target == "/" {
++			root = &entries[i]
++		}
++	}
++	if root == nil {
++		return fmt.Errorf("farmserve: the mount table lists no mount at /")
++	}
++	remounts := append([]mountEntry{*root}, readOnlyRemounts(entries, steps)...)
++	for _, entry := range remounts {
++		if err := syscall.Mount("", entry.target, "", remountFlags(entry.options), ""); err != nil {
++			return fmt.Errorf("farmserve: remount %s read-only: %w", entry.target, err)
++		}
++	}
++	return bringLoopbackUp()
++}
++
++// mountEntry is one line of a mount table.
++type mountEntry struct {
++	target  string
++	fsType  string
++	options []string
++}
++
++// parseMountTable returns the entries of the mount table text table, in its order.
++func parseMountTable(table string) []mountEntry {
++	var entries []mountEntry
++	for line := range strings.Lines(table) {
++		// The fields are the source, the mount point, the type and the options, then two numbers.
++		fields := strings.Fields(line)
++		if len(fields) < 4 {
++			continue
++		}
++		entries = append(entries, mountEntry{
++			target: unescapeMountField(fields[1]), fsType: fields[2], options: strings.Split(fields[3], ","),
++		})
++	}
++	return entries
++}
++
++// unescapeMountField undoes the octal escapes the kernel writes in a mount table field.
++// It covers a space, tab, newline and backslash.
++func unescapeMountField(field string) string {
++	var unescaped strings.Builder
++	for i := 0; i < len(field); i++ {
++		if field[i] == '\\' && i+4 <= len(field) {
++			if value, err := strconv.ParseUint(field[i+1:i+4], 8, 8); err == nil {
++				unescaped.WriteByte(byte(value))
++				i += 3
++				continue
++			}
++		}
++		unescaped.WriteByte(field[i])
++	}
++	return unescaped.String()
++}
++
++// readOnlyRemounts returns the entries other than / that the mount steps remount read-only, in their order.
++// It leaves out an entry already read-only and one the namespace no longer reaches.
++// It also leaves out one of a memory file system that steps.ReadOnly does not name.
++func readOnlyRemounts(entries []mountEntry, steps MountSteps) []mountEntry {
++	var remounts []mountEntry
++	for i, entry := range entries {
++		masked := slices.ContainsFunc(steps.Masks, func(mask string) bool { return atOrBelow(entry.target, mask) })
++		covered := slices.ContainsFunc(entries[i+1:], func(later mountEntry) bool {
++			return atOrBelow(entry.target, later.target)
++		})
++		switch {
++		case entry.target == "/", slices.Contains(entry.options, "ro"):
++		case memoryFileSystems[entry.fsType] && !slices.Contains(steps.ReadOnly, entry.target):
++		case atOrBelow(entry.target, procDir), masked, covered:
++		default:
++			remounts = append(remounts, entry)
++		}
++	}
++	return remounts
++}
++
++// atOrBelow reports whether path is dir or lies below it.
++func atOrBelow(path, dir string) bool {
++	return path == dir || strings.HasPrefix(path, strings.TrimSuffix(dir, "/")+"/")
++}
++
++// remountFlags returns the flags of a bind remount that makes a mount with options read-only.
++// The flags keep the mount's other flags, which a mount copied into a user namespace may hold locked.
++func remountFlags(options []string) uintptr {
++	kept := map[string]uintptr{
++		"nosuid": syscall.MS_NOSUID, "nodev": syscall.MS_NODEV, "noexec": syscall.MS_NOEXEC,
++		"nodiratime": syscall.MS_NODIRATIME, "nosymfollow": unix.MS_NOSYMFOLLOW,
++	}
++	flags := uintptr(syscall.MS_REMOUNT | syscall.MS_BIND | syscall.MS_RDONLY)
++	// The table names noatime and relatime; a mount with neither updates every access time.
++	atime := uintptr(syscall.MS_STRICTATIME)
++	for _, option := range options {
++		flags |= kept[option]
++		switch option {
++		case "noatime":
++			atime = syscall.MS_NOATIME
++		case "relatime":
++			atime = syscall.MS_RELATIME
++		}
++	}
++	return flags | atime
++}
++
++// bringLoopbackUp sets the loopback interface of this network namespace up.
++func bringLoopbackUp() error {
++	socket, err := unix.Socket(unix.AF_INET, unix.SOCK_DGRAM|unix.SOCK_CLOEXEC, 0)
++	if err != nil {
++		return fmt.Errorf("farmserve: open a socket to bring loopback up: %w", err)
++	}
++	defer unix.Close(socket)
++	request, err := unix.NewIfreq(loopbackName)
++	if err != nil {
++		return fmt.Errorf("farmserve: name the loopback interface: %w", err)
++	}
++	if err := unix.IoctlIfreq(socket, unix.SIOCGIFFLAGS, request); err != nil {
++		return fmt.Errorf("farmserve: read the loopback interface's flags: %w", err)
++	}
++	request.SetUint16(request.Uint16() | unix.IFF_UP)
++	if err := unix.IoctlIfreq(socket, unix.SIOCSIFFLAGS, request); err != nil {
++		return fmt.Errorf("farmserve: bring loopback up: %w", err)
++	}
++	return nil
++}
++
++// RunInit is a runner's first process, the init of the PID namespace the server starts it in.
++// It binds the stand-ins opts asks for and takes the namespace steps.
++// It then starts the commands' process of the run in opts.RunDir.
++// The process runs as opts.User with no supplementary group when one is given.
++// It reaps every process of the namespace that ends, and returns the commands' process's exit code once that one ends;
++// its own exit then ends every process left in the namespace.
++// It returns an error, with no command run, for a step that fails.
++func RunInit(opts InitOptions) (int, error) {
++	if opts.StandIns {
++		for _, path := range opts.Steps.ReadOnly {
++			if err := syscall.Mount(path, path, "", syscall.MS_BIND, ""); err != nil {
++				return 0, fmt.Errorf("farmserve: bind %s onto itself: %w", path, err)
++			}
++		}
++	}
++	if err := PrepareRunNamespace(opts.Steps); err != nil {
++		return 0, err
++	}
++	cmd := exec.Command(selfExecutable, CommandsMode, opts.RunDir)
++	cmd.Stdin, cmd.Stdout, cmd.Stderr = opts.Input, opts.Output, os.Stderr
++	cmd.ExtraFiles = []*os.File{opts.Result}
++	if opts.User != nil {
++		// An empty group list makes the start drop every supplementary group.
++		cmd.SysProcAttr = &syscall.SysProcAttr{
++			Credential: &syscall.Credential{Uid: opts.User.UID, Gid: opts.User.GID, Groups: []uint32{}},
++		}
++	}
++	if err := cmd.Start(); err != nil {
++		return 0, fmt.Errorf("farmserve: start the run's commands: %w", err)
++	}
++	logger.Info("farmserve: started the run's commands", "dir", opts.RunDir, "pid", cmd.Process.Pid)
++	return reapUntil(cmd.Process.Pid)
++}
++
++// reapUntil reaps every child of this process, the orphans its namespace hands it included, until the process pid ends.
++// It returns that process's exit code, and an error when a signal ended it.
++// This loop is the commands process's only wait, since a wait of its own would lose statuses to the loop.
++func reapUntil(pid int) (int, error) {
++	for {
++		var status syscall.WaitStatus
++		reaped, err := syscall.Wait4(-1, &status, 0, nil)
++		if errors.Is(err, syscall.EINTR) {
++			continue
++		}
++		if err != nil {
++			return 0, fmt.Errorf("farmserve: wait for the run's commands: %w", err)
++		}
++		if reaped != pid {
++			continue
++		}
++		logger.Info("farmserve: the run's commands ended", "pid", pid, "status", status)
++		if !status.Exited() {
++			return 0, fmt.Errorf("farmserve: the run's commands ended on %v", status.Signal())
++		}
++		return status.ExitStatus(), nil
++	}
++}
+diff --git a/internal/farmserve/namespace_linux_test.go b/internal/farmserve/namespace_linux_test.go
+new file mode 100644
+index 000000000..d1c3838ee
+--- /dev/null
++++ b/internal/farmserve/namespace_linux_test.go
+@@ -0,0 +1,61 @@
++// namespace_linux_test.go pins which mounts of a mount table the runner's mount steps remount read-only.
++
++package farmserve
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// The lines of the tables below are cut from /proc/mounts, as recorded on 2026-12-01 under Linux 7.0.0-31-generic.
++// The lines of the "ACoveringMountHidesAnEarlierOne" and "AMountPointWithAnEscapedSpace" rows are edited:
++// a later mount at /boot, and a mount point written with \040.
++const (
++	rootLine     = "/dev/nvme0n1p2 / ext4 rw,relatime 0 0\n"
++	efiLine      = "/dev/nvme0n1p1 /boot/efi vfat rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro 0 0\n"
++	readOnlyLine = "/dev/loop1 /snap/bare/5 squashfs ro,nodev,relatime,errors=continue,threads=single 0 0\n"
++	tmpLine      = "tmpfs /tmp tmpfs rw,noatime,inode64 0 0\n"
++	binfmtLine   = "systemd-1 /proc/sys/fs/binfmt_misc autofs rw,relatime,fd=36,pgrp=1,timeout=0,minproto=5,maxproto=5,direct,pipe_ino=9444 0 0\n"
++	portalLine   = "portal /run/user/1000/doc fuse.portal rw,nosuid,nodev,relatime,user_id=1000,group_id=1000 0 0\n"
++)
++
++func TestReadOnlyRemounts(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name  string
++		table string
++		steps MountSteps
++		want  []string
++	}{
++		{"ADiskMountIsRemounted", rootLine + efiLine, MountSteps{}, []string{"/boot/efi"}},
++		{"TheRootIsLeftToItsOwnRemount", rootLine, MountSteps{}, nil},
++		{"AMountThatIsAlreadyReadOnlyIsLeftAlone", rootLine + readOnlyLine, MountSteps{}, nil},
++		{"AMountBelowAMaskIsLeftAlone", rootLine + portalLine, MountSteps{Masks: []string{"/run"}}, nil},
++		{"AMountBelowProcIsLeftAlone", rootLine + binfmtLine, MountSteps{ReadOnly: []string{"/proc/sys/fs/binfmt_misc"}}, nil},
++		{
++			"ACoveringMountHidesAnEarlierOne",
++			rootLine + efiLine + "/dev/nvme0n1p4 /boot ext4 rw,relatime 0 0\n", MountSteps{}, []string{"/boot"},
++		},
++		{"AMemoryMountTheStepsDoNotNameIsLeftWritable", rootLine + tmpLine, MountSteps{}, nil},
++		{"AMemoryMountTheStepsNameIsRemounted", rootLine + tmpLine, MountSteps{ReadOnly: []string{"/tmp"}}, []string{"/tmp"}},
++		{
++			"AMountPointWithAnEscapedSpace",
++			rootLine + "/dev/sdb1 /mnt/my\\040disk ext4 rw,relatime 0 0\n", MountSteps{}, []string{"/mnt/my disk"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var got []string
++			for _, entry := range readOnlyRemounts(parseMountTable(tt.table), tt.steps) {
++				got = append(got, entry.target)
++			}
++			if !slices.Equal(got, tt.want) {
++				t.Errorf("readOnlyRemounts(%q) = %q; want %q", tt.table, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/farmserve/namespace_other.go b/internal/farmserve/namespace_other.go
+new file mode 100644
+index 000000000..f10b48cb0
+--- /dev/null
++++ b/internal/farmserve/namespace_other.go
+@@ -0,0 +1,16 @@
++//go:build !linux
++
++// namespace_other.go refuses a runner's namespaces where Linux offers none.
++
++package farmserve
++
++import "errors"
++
++// errNoNamespaces says this platform has no namespaces for a runner.
++var errNoNamespaces = errors.New("farmserve: a runner's namespaces need Linux")
++
++// PrepareRunNamespace refuses, since a runner's namespaces need Linux.
++func PrepareRunNamespace(MountSteps) error { return errNoNamespaces }
++
++// RunInit refuses, since a runner's namespaces need Linux.
++func RunInit(InitOptions) (int, error) { return 0, errNoNamespaces }
+diff --git a/internal/farmserve/ramroot.go b/internal/farmserve/ramroot.go
+index eb5c8885a..2f72de9f9 100644
+--- a/internal/farmserve/ramroot.go
++++ b/internal/farmserve/ramroot.go
+@@ -9,6 +9,7 @@ import (
+ 	"math/rand/v2"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -25,6 +26,14 @@ const (
+ // ramRoot is a directory with a tmpfs mounted at it, which holds the files of the server's runs.
+ type ramRoot struct {
+ 	dir string
++	// owner is the run user, who owns the directories every run shares; nil leaves them the server's.
++	owner *RunUser
++}
++
++// sharedDirNames returns the directories of the root that every run shares and a sweep keeps:
++// the prebuilt binaries and the Go caches.
++func sharedDirNames() []string {
++	return []string{lymdirs.FarmPrebuiltDirName, lymdirs.FarmGoCacheDirName, lymdirs.FarmGoModCacheDirName}
+ }
+ 
+ // openRAMRoot creates dir and has a tmpfs of size mounted at it.
+@@ -48,8 +57,7 @@ func (r *ramRoot) sweep() error {
+ 	}
+ 	var failures []error
+ 	for _, entry := range entries {
+-		switch entry.Name() {
+-		case lymdirs.FarmPrebuiltDirName, lymdirs.FarmGoCacheDirName, lymdirs.FarmGoModCacheDirName:
++		if slices.Contains(sharedDirNames(), entry.Name()) {
+ 			continue
+ 		}
+ 		failures = append(failures, os.RemoveAll(filepath.Join(r.dir, entry.Name())))
+@@ -57,6 +65,22 @@ func (r *ramRoot) sweep() error {
+ 	return errors.Join(failures...)
+ }
+ 
++// ownSharedDirs creates the directories every run shares, and gives them and everything in them to the root's owner,
++// so the runs' commands can write them.
++// What an earlier server left in them is given over too.
++func (r *ramRoot) ownSharedDirs() error {
++	var failures []error
++	for _, name := range sharedDirNames() {
++		dir := filepath.Join(r.dir, name)
++		if err := os.MkdirAll(dir, 0o700); err != nil {
++			failures = append(failures, err)
++			continue
++		}
++		failures = append(failures, ownTree(dir, *r.owner))
++	}
++	return errors.Join(failures...)
++}
++
+ // runDir is the directory of one run in the RAM root.
+ type runDir struct {
+ 	path string
+@@ -93,3 +117,18 @@ func (r *ramRoot) newRun() (runDir, error) {
+ func (d runDir) remove() error {
+ 	return os.RemoveAll(d.path)
+ }
++
++// own gives owner the run directory and everything in it, never following a symlink.
++func (d runDir) own(owner RunUser) error {
++	return ownTree(d.path, owner)
++}
++
++// ownTree gives owner the directory root and everything in it, never following a symlink.
++func ownTree(root string, owner RunUser) error {
++	return filepath.WalkDir(root, func(path string, _ fs.DirEntry, err error) error {
++		if err != nil {
++			return err
++		}
++		return os.Lchown(path, int(owner.UID), int(owner.GID))
++	})
++}
+diff --git a/internal/farmserve/rootprep_linux_test.go b/internal/farmserve/rootprep_linux_test.go
+new file mode 100644
+index 000000000..3a77b4d52
+--- /dev/null
++++ b/internal/farmserve/rootprep_linux_test.go
+@@ -0,0 +1,94 @@
++// rootprep_linux_test.go drives the parts of the root-mode preparation that need no root:
++// the run directory's hand-over to the run user and the install directory's modes.
++
++package farmserve
++
++import (
++	"os"
++	"path/filepath"
++	"syscall"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// groupOf returns the group id that owns the file at path, looking at a symlink itself and not at its target.
++func groupOf(t *testing.T, path string) uint32 {
++	t.Helper()
++	info, err := os.Lstat(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return info.Sys().(*syscall.Stat_t).Gid
++}
++
++func TestRunDirOwnNeverFollowsASymlink(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	// An unprivileged user may hand a file only to a group it belongs to, so the owner given is such a group.
++	groups, err := os.Getgroups()
++	if err != nil {
++		t.Fatal(err)
++	}
++	given := -1
++	for _, group := range groups {
++		if group != os.Getgid() {
++			given = group
++			break
++		}
++	}
++	if given < 0 {
++		t.Skip("the test user has no group besides its own to hand a file to")
++	}
++	outside := filepath.Join(t.TempDir(), "outside")
++	if err := os.WriteFile(outside, nil, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	run, err := (&ramRoot{dir: t.TempDir()}).newRun()
++	if err != nil {
++		t.Fatal(err)
++	}
++	link := filepath.Join(run.path, "tree", "link")
++	if err := os.Symlink(outside, link); err != nil {
++		t.Fatal(err)
++	}
++
++	if err := run.own(RunUser{UID: uint32(os.Getuid()), GID: uint32(given)}); err != nil {
++		t.Fatalf("own() error = %v", err)
++	}
++
++	for _, path := range []string{run.path, filepath.Join(run.path, "tree"), link} {
++		if got := groupOf(t, path); got != uint32(given) {
++			t.Errorf("group of %s = %d; want %d", path, got, given)
++		}
++	}
++	if got := groupOf(t, outside); got != uint32(os.Getgid()) {
++		t.Errorf("group of the file the link points to = %d; want it unchanged at %d", got, os.Getgid())
++	}
++}
++
++func TestPrepareInstallDirsKeepsTheInstallDirectoryToRootAndOpensTheBinary(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	installDir := t.TempDir()
++	if err := os.Chmod(installDir, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	binary := filepath.Join(installDir, "lymfarm")
++	if err := os.WriteFile(binary, nil, 0o600); err != nil {
++		t.Fatal(err)
++	}
++
++	// The Go directory lies outside the test's reach, which the call warns about.
++	prepareInstallDirs(installDir, binary)
++
++	for path, want := range map[string]os.FileMode{installDir: 0o700, binary: 0o755} {
++		info, err := os.Stat(path)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if got := info.Mode().Perm(); got != want {
++			t.Errorf("mode of %s = %o; want %o", path, got, want)
++		}
++	}
++}
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index d331cbc11..b8ca54e86 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -24,10 +24,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ )
+ 
+-// runEnvKey names the environment variable that every process of one run carries with one value,
+-// so the processes of a run can be told from all others.
+-const runEnvKey = "LYMFARM_RUN"
+-
+ // RunnerOptions is what one runner works with.
+ type RunnerOptions struct {
+ 	// RunDir is the run's directory, whose parent is the RAM root.
+@@ -116,9 +112,8 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 		"GOENV=off",
+ 		"GOCACHE=" + filepath.Join(root, lymdirs.FarmGoCacheDirName),
+ 		"GOMODCACHE=" + filepath.Join(root, lymdirs.FarmGoModCacheDirName),
+-		runEnvKey + "=" + os.Getenv(runEnvKey),
+ 	}
+-	// The runner's pid marks the processes of this run alone for the process cap.
++	// This process's pid, as its PID namespace numbers it, marks the processes of this run alone for the process cap.
+ 	commandEntries := append(slices.Clone(buildEnv), gaterun.EnclosingGateEnv+"="+strconv.Itoa(os.Getpid()))
+ 
+ 	commands := make([]gaterun.Command, len(request.Commands))
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index bca12486b..5aca86479 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -1,4 +1,5 @@
+ // runner_integration_linux_test.go drives the built farm server's runner mode over run directories of its own.
++// The runner starts in the namespaces the non-root mode starts a runner in.
+ 
+ package farmserve_test
+ 
+@@ -19,10 +20,12 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/farmserve"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -30,9 +33,6 @@ import (
+ // runnerDeadline bounds a runner that hangs; no passing run comes near it.
+ const runnerDeadline = 3 * time.Minute
+ 
+-// runEntry is the run's environment entry, as the test sets it on the runner.
+-const runEntry = "LYMFARM_RUN=run-42"
+-
+ // runnerProcess is one started `lymfarm run` and its ends of the process's pipes.
+ type runnerProcess struct {
+ 	cmd    *exec.Cmd
+@@ -57,13 +57,15 @@ func newRunDirectory(t *testing.T, ramRoot, name string) string {
+ }
+ 
+ // startRunner starts bin's runner mode over runDir, with env on top of the test's environment.
++// The runner starts in the namespaces the non-root mode starts a runner in.
+ // Cleanup closes the runner's input, which ends it, and waits for it.
+ func startRunner(t *testing.T, bin, runDir string, env ...string) *runnerProcess {
+ 	t.Helper()
+ 	ctx, cancel := context.WithTimeout(context.Background(), runnerDeadline)
+ 	t.Cleanup(cancel)
+-	cmd := exec.CommandContext(ctx, bin, "run", runDir)
+-	cmd.Env = append(append(os.Environ(), runEntry), env...)
++	cmd := exec.CommandContext(ctx, bin, farmserve.RunnerMode, runDir)
++	cmd.SysProcAttr = farmserve.RunnerAttributes()
++	cmd.Env = append(os.Environ(), env...)
+ 	cmd.Stderr = os.Stderr
+ 	stdin, err := cmd.StdinPipe()
+ 	if err != nil {
+@@ -135,8 +137,8 @@ func runRequestOf(runDir, line string, env ...string) farmwire.RunRequest {
+ 	}
+ }
+ 
+-// completedRun runs request through a runner over runDir and returns its output, its result and the runner's pid.
+-func completedRun(t *testing.T, bin, runDir string, request farmwire.RunRequest, env ...string) (string, farmwire.RunResult, int) {
++// completedRun runs request through a runner over runDir and returns its output and its result.
++func completedRun(t *testing.T, bin, runDir string, request farmwire.RunRequest, env ...string) (string, farmwire.RunResult) {
+ 	t.Helper()
+ 	runner := startRunner(t, bin, runDir, env...)
+ 	runner.send(t, request)
+@@ -148,7 +150,7 @@ func completedRun(t *testing.T, bin, runDir string, request farmwire.RunRequest,
+ 	if err := json.Unmarshal(encoded, &result); err != nil {
+ 		t.Fatalf("decode the result %q: %v\n%s", encoded, err, output)
+ 	}
+-	return string(output), result, runner.cmd.Process.Pid
++	return string(output), result
+ }
+ 
+ // killExecutablesUnder kills every process whose executable lies under dir.
+@@ -183,10 +185,11 @@ func TestRunnerMode(t *testing.T) {
+ 		t.Parallel()
+ 		ramRoot := t.TempDir()
+ 		runDir := newRunDirectory(t, ramRoot, "ab12")
++		// The shell's parent is the runner's commands process, whose pid marks the run's processes.
+ 		line := `printf '%s\n' "$HOME" "$TMPDIR" "$GOCACHE" "$GOMODCACHE" "$PATH" "$GOENV" ` +
+-			`"$LYM_GATE_TEST_PID" "$LYMFARM_RUN" "$LYM_GATE_SLOT" "$SENT_ONLY"; if [ -e /proc/$$/fd/3 ]; then echo fd3-open; fi`
++			`"$LYM_GATE_TEST_PID" "$PPID" "$LYM_GATE_SLOT" "$SENT_ONLY"; if [ -e /proc/$$/fd/3 ]; then echo fd3-open; fi`
+ 
+-		output, result, pid := completedRun(t, bin, runDir, runRequestOf(runDir, line,
++		output, result := completedRun(t, bin, runDir, runRequestOf(runDir, line,
+ 			"HOME=/elsewhere", "GOCACHE=/elsewhere", "PATH=/elsewhere", "LYM_GATE_TEST_PID=1", "SENT_ONLY=kept"))
+ 
+ 		got := strings.Split(strings.TrimSuffix(output, "\n"), "\n")
+@@ -199,8 +202,7 @@ func TestRunnerMode(t *testing.T) {
+ 			3: filepath.Join(ramRoot, "gomodcache"),
+ 			4: os.Getenv("PATH"),
+ 			5: "off",
+-			6: strconv.Itoa(pid),
+-			7: "run-42",
++			6: got[7],
+ 			9: "kept",
+ 		}
+ 		for line, value := range want {
+@@ -231,7 +233,7 @@ func TestRunnerMode(t *testing.T) {
+ 					t.Fatal(err)
+ 				}
+ 			}
+-			output, result, _ := completedRun(t, bin, runDir, runRequestOf(runDir, "go build -trimpath -x ."))
++			output, result := completedRun(t, bin, runDir, runRequestOf(runDir, "go build -trimpath -x ."))
+ 			if result.ExitCode != 0 {
+ 				t.Fatalf("build in %s = exit %d\n%s", name, result.ExitCode, output)
+ 			}
+@@ -321,7 +323,7 @@ func TestRunnerMode(t *testing.T) {
+ 					tt.guard(&request)
+ 				}
+ 
+-				output, result, _ := completedRun(t, bin, runDir, request)
++				output, result := completedRun(t, bin, runDir, request)
+ 
+ 				if !tt.holds(result) {
+ 					t.Errorf("result = %+v\n%s", result, output)
+@@ -337,17 +339,17 @@ func TestRunnerMode(t *testing.T) {
+ 		t.Parallel()
+ 		runDir := newRunDirectory(t, t.TempDir(), "ab12")
+ 		runner := startRunner(t, bin, runDir)
+-		runner.send(t, runRequestOf(runDir, "sleep 600 & echo $!; wait"))
++		// The sleep runs under a path of its own, by which the test finds it in its process table.
++		runner.send(t, runRequestOf(runDir,
++			`cp "$(command -v sh)" "$TMPDIR/held" && echo "$TMPDIR/held" && "$TMPDIR/held" -c 'sleep 600; true' & wait`))
+ 		stdout := bufio.NewReader(runner.stdout)
+ 		line, err := stdout.ReadString('\n')
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+-		sleeper, err := strconv.Atoi(strings.TrimSpace(line))
+-		if err != nil {
+-			t.Fatal(err)
+-		}
++		held := farmserve.StartedAs(strings.TrimSpace(line))
+ 		runner.stdout = io.NopCloser(stdout)
++		farmserve.WaitUntil(t, "the sleep's start", func() bool { return len(farmkit.ProcessesWhere(t, held)) > 0 })
+ 
+ 		runner.stdin.Close()
+ 		output, result, err := runner.finish(t)
+@@ -355,16 +357,26 @@ func TestRunnerMode(t *testing.T) {
+ 		if err != nil || len(result) != 0 {
+ 			t.Errorf("runner = %v, result %q; want exit 0 and no result\n%s", err, result, output)
+ 		}
+-		// A killed process stays a pid until its new parent has waited for it.
+-		deadline := time.After(time.Minute)
+-		tick := time.NewTicker(5 * time.Millisecond)
+-		defer tick.Stop()
+-		for !errors.Is(syscall.Kill(sleeper, 0), syscall.ESRCH) {
+-			select {
+-			case <-deadline:
+-				t.Fatalf("the command's sleep, pid %d, still runs", sleeper)
+-			case <-tick.C:
+-			}
++		// The runner's end ends its PID namespace, so nothing of the run outlives the wait for it.
++		if pids := farmkit.ProcessesWhere(t, held); len(pids) != 0 {
++			t.Errorf("the command's sleep, pids %v, still runs", pids)
++		}
++	})
++
++	t.Run("TheInitReapsAnOrphanOfTheCommand", func(t *testing.T) {
++		t.Parallel()
++		runDir := newRunDirectory(t, t.TempDir(), "ab12")
++		// The subshell ends at once, so the inner shell is an orphan the runner's init adopts.
++		// A zombie keeps its /proc entry, so the entry's end shows the init reaped it.
++		line := `(sh -c 'echo $$ >"$TMPDIR/orphan"' &); until [ -s "$TMPDIR/orphan" ]; do :; done; ` +
++			`pid=$(cat "$TMPDIR/orphan"); tries=0; ` +
++			`while [ -e "/proc/$pid" ] && [ $tries -lt 200 ]; do tries=$((tries + 1)); sleep 0.05; done; ` +
++			`if [ -e "/proc/$pid" ]; then echo orphan=left; else echo orphan=reaped; fi`
++
++		output, result := completedRun(t, bin, runDir, runRequestOf(runDir, line))
++
++		if result.ExitCode != 0 || strings.TrimSpace(output) != "orphan=reaped" {
++			t.Errorf("run = exit %d, output %q; want exit 0 and orphan=reaped", result.ExitCode, output)
+ 		}
+ 	})
+ 
+@@ -373,7 +385,7 @@ func TestRunnerMode(t *testing.T) {
+ 		runDir := newRunDirectory(t, t.TempDir(), "ab12")
+ 		empty := t.TempDir()
+ 
+-		_, result, _ := completedRun(t, bin, runDir, runRequestOf(runDir, "echo made >marker"), "PATH="+empty)
++		_, result := completedRun(t, bin, runDir, runRequestOf(runDir, "echo made >marker"), "PATH="+empty)
+ 
+ 		if !strings.Contains(result.Refusal, "no go binary") || !strings.Contains(result.Refusal, empty) {
+ 			t.Errorf("Refusal = %q; want it to name the missing go and the PATH %s", result.Refusal, empty)
+diff --git a/internal/farmserve/runsession.go b/internal/farmserve/runsession.go
+index cb0ee9266..c11c65c53 100644
+--- a/internal/farmserve/runsession.go
++++ b/internal/farmserve/runsession.go
+@@ -12,23 +12,26 @@ import (
+ 	"os/exec"
+ 	"path/filepath"
+ 	"slices"
++	"syscall"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+-	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+-// RunnerMode is the argument that starts the runner binary on one run directory.
++// RunnerMode is the argument that starts the runner binary on one run directory, as its PID namespace's init.
+ const RunnerMode = "run"
+ 
++// CommandsMode is the argument with which a runner's init starts the process that runs the run's commands.
++const CommandsMode = "commands"
++
+ // runSession is one run in its run directory. It is used for one call of run.
+ type runSession struct {
+ 	dir runDir
+-	// runner is the binary whose runner mode runs the commands.
+-	runner string
++	// launch is how the runner is started.
++	launch launch
+ 	// output takes what the runner writes to its stdout.
+ 	output io.Writer
+ 	// freeMB yields the free space of the directory the run works in.
+@@ -57,6 +60,10 @@ func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree
+ 
+ 	started := time.Now()
+ 	err := s.layOutTree(ctx, request, tree)
++	if err == nil && s.launch.user != nil {
++		// The server laid the tree out, so the run user is given the whole run directory before the runner starts.
++		err = s.dir.own(*s.launch.user)
++	}
+ 	if ctx.Err() != nil {
+ 		return farmwire.RunResult{}, false
+ 	}
+@@ -102,22 +109,10 @@ func (s *runSession) runCommands(ctx context.Context, request farmwire.RunReques
+ 	}
+ 	defer resultReader.Close()
+ 
+-	entry := runEnvKey + "=" + filepath.Base(s.dir.path)
+-	// The context never ends; it is what lets the command lead a process group of its own.
+-	cmd := exec.CommandContext(context.Background(), s.runner, RunnerMode, s.dir.path)
+-	proc.ConfigureGroupKill(cmd, func(int, error) {})
+-	cmd.Env = append(os.Environ(), entry)
+-	cmd.Stdout = s.output
+-	cmd.Stderr = os.Stderr
+-	cmd.ExtraFiles = []*os.File{resultWriter}
+-	cmd.WaitDelay = request.PipeWaitDelay
+-	stdin, err := cmd.StdinPipe()
+-	if err == nil {
+-		err = cmd.Start()
+-	}
++	cmd, stdin, err := s.startRunner(request, resultWriter)
+ 	resultWriter.Close()
+ 	if err != nil {
+-		logger.Warn("farmserve: a run's runner did not start", "runner", s.runner, "err", err)
++		logger.Warn("farmserve: a run's runner did not start", "runner", s.launch.binary, "err", err)
+ 		return farmwire.RunResult{}, false
+ 	}
+ 	logger.Info("farmserve: started a run's runner", "dir", s.dir.path, "pid", cmd.Process.Pid)
+@@ -149,30 +144,13 @@ func (s *runSession) runCommands(ctx context.Context, request farmwire.RunReques
+ 	}
+ 	grace := time.Duration(request.GraceSeconds) * time.Second
+ 	var waitErr error
+-	waited := false
+ 	select {
+ 	case waitErr = <-exited:
+-		waited = true
+ 	case <-ctx.Done():
++		waitErr = endRunner(cmd, exited)
+ 	case <-overdueAfter(time.Duration(request.TimeoutSeconds)*time.Second + 2*grace):
+ 		logger.Warn("farmserve: a run's runner is overdue and is ended", "dir", s.dir.path)
+-	}
+-	if !waited {
+-		stdin.Close()
+-		select {
+-		case waitErr = <-exited:
+-			waited = true
+-		case <-time.After(grace):
+-		}
+-	}
+-
+-	killRunProcesses(cmd.Process.Pid, entry)
+-	// A process that escaped the kill can hold the pipe open, so its read is bounded.
+-	if err := resultReader.SetReadDeadline(time.Now().Add(request.PipeWaitDelay)); err != nil {
+-		resultReader.Close()
+-	}
+-	if !waited {
+-		waitErr = <-exited
++		waitErr = endRunner(cmd, exited)
+ 	}
+ 	data := <-encoded
+ 	close(stopSampling)
+@@ -191,21 +169,46 @@ func (s *runSession) runCommands(ctx context.Context, request farmwire.RunReques
+ 	return result, true
+ }
+ 
+-// killRunProcesses kills the runner's process group and every process whose environment holds entry.
+-// The second reaches the commands, each of which runs in a process group of its own.
+-func killRunProcesses(group int, entry string) {
+-	if err := proc.SignalGroup(group, true); err != nil {
+-		logger.Debug("farmserve: the runner's process group was not killed", "group", group, "err", err)
++// startRunner starts the runner over the run directory in its namespaces, and returns it with its input.
++// The runner gets resultWriter as its descriptor 3.
++// A non-root runner whose own user namespace the kernel refuses is started in the server's user namespace instead.
++func (s *runSession) startRunner(request farmwire.RunRequest, resultWriter *os.File) (*exec.Cmd, io.WriteCloser, error) {
++	start := func(nested bool) (*exec.Cmd, io.WriteCloser, error) {
++		cmd := exec.Command(s.launch.binary, s.launch.args(s.dir.path)...)
++		cmd.SysProcAttr = runnerAttributes(s.launch.nonRoot, nested)
++		cmd.Stdout = s.output
++		cmd.Stderr = os.Stderr
++		cmd.ExtraFiles = []*os.File{resultWriter}
++		cmd.WaitDelay = request.PipeWaitDelay
++		stdin, err := cmd.StdinPipe()
++		if err == nil {
++			err = cmd.Start()
++		}
++		return cmd, stdin, err
+ 	}
+-	pids, err := proc.PIDsWithEnv(entry)
+-	if err != nil {
+-		logger.Warn("farmserve: could not look for the run's processes", "entry", entry, "err", err)
+-		return
++	nested := s.launch.nonRoot
++	cmd, stdin, err := start(nested)
++	if err != nil && nested && refusesUserNamespace(err) {
++		logger.Warn("farmserve: a runner's own user namespace was refused, so its namespaces sit in the server's",
++			"dir", s.dir.path, "err", err)
++		cmd, stdin, err = start(false)
+ 	}
+-	for _, pid := range pids {
+-		logger.Info("farmserve: killing a process the run left", "pid", pid, "entry", entry)
+-		if err := proc.SignalProcess(pid, true); err != nil {
+-			logger.Debug("farmserve: a process of the run was not killed", "pid", pid, "err", err)
+-		}
++	return cmd, stdin, err
++}
++
++// refusesUserNamespace reports whether err is a process start's answer to a refused new user namespace.
++// The causes are a host policy, an exhausted limit, or a namespace nesting too deep.
++func refusesUserNamespace(err error) bool {
++	return errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EINVAL)
++}
++
++// endRunner kills the runner, which is the init of its PID namespace, so every process in that namespace ends.
++// It returns what waiting for the runner returned, once exited yields it.
++// The kernel finishes the init's exit only once every other process of the namespace is gone,
++// so the namespace is empty when it returns.
++func endRunner(cmd *exec.Cmd, exited <-chan error) error {
++	if err := cmd.Process.Kill(); err != nil {
++		logger.Debug("farmserve: a runner was not killed", "pid", cmd.Process.Pid, "err", err)
+ 	}
++	return <-exited
+ }
+diff --git a/internal/farmserve/runsession_integration_linux_test.go b/internal/farmserve/runsession_integration_linux_test.go
+index b2476b89a..cde3e8cd2 100644
+--- a/internal/farmserve/runsession_integration_linux_test.go
++++ b/internal/farmserve/runsession_integration_linux_test.go
+@@ -59,7 +59,7 @@ func newLeasedSession(t *testing.T, runner string) leasedSession {
+ 	sched.request("hub", farmwire.LeaseRequest{RunID: 1}, func(farmwire.LeaseAnswer) {})
+ 	return leasedSession{
+ 		runSession: &runSession{
+-			dir: dir, runner: runner, output: io.Discard, freeMB: plentiful, after: atOnce,
++			dir: dir, launch: launch{binary: runner, nonRoot: true}, output: io.Discard, freeMB: plentiful, after: atOnce,
+ 			release: func() { sched.release("hub", 1) },
+ 		},
+ 		sched: sched,
+@@ -155,13 +155,39 @@ func scriptRunner(t *testing.T, body string) string {
+ 	return path
+ }
+ 
+-// strayingSleep is a script piece that starts a sleep and waits until it leads a process group of its own.
+-const strayingSleep = `setsid sleep 600 &
+-until [ "$(cut -d' ' -f5 /proc/$!/stat)" = "$!" ]; do :; done
++// strayingSleep returns a script piece that starts a sleep with no environment, leading a session of its own.
++// The piece waits until the sleep has added its pid, as the test's process table numbers it, to pidFile.
++// A script runner mounts no /proc of its own, so the /proc it reads is the test's.
++func strayingSleep(pidFile string) string {
++	return `env -i setsid /bin/sh -c 'read -r pid rest </proc/self/stat; echo $pid >>` + pidFile +
++		`; exec sleep 600' >/dev/null 2>&1 &
++until [ -s ` + pidFile + ` ]; do :; done
+ `
++}
++
++// ownPID returns a script piece that adds the script's pid, as the test's process table numbers it, to pidFile.
++func ownPID(pidFile string) string {
++	return "read -r pid rest </proc/self/stat; echo $pid >>" + pidFile + "\n"
++}
++
++// startedAs returns a match of the processes whose first argument is argv0.
++func startedAs(argv0 string) func(argv []string) bool {
++	return func(argv []string) bool { return argv[0] == argv0 }
++}
++
++// readMarker waits for the file at path, which a command writes whole by a rename, and returns its first line.
++func readMarker(t *testing.T, path string) string {
++	t.Helper()
++	waitUntil(t, "the marker "+path, func() bool { return exists(path) })
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return strings.TrimSpace(string(data))
++}
+ 
+ // waitUntil polls done until it holds, failing the test past the session deadline.
+-func waitUntil(t *testing.T, what string, done func() bool) {
++func waitUntil(t testing.TB, what string, done func() bool) {
+ 	t.Helper()
+ 	deadline := time.After(sessionDeadline)
+ 	tick := time.NewTicker(5 * time.Millisecond)
+@@ -175,7 +201,7 @@ func waitUntil(t *testing.T, what string, done func() bool) {
+ 	}
+ }
+ 
+-// checkGone waits for each process whose pid the file lists to be gone.
++// checkGone checks that each process whose pid the file lists has ended.
+ func checkGone(t *testing.T, pidFile string, want int) {
+ 	t.Helper()
+ 	data, err := os.ReadFile(pidFile)
+@@ -191,7 +217,9 @@ func checkGone(t *testing.T, pidFile string, want int) {
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+-		waitUntil(t, "the end of process "+field, func() bool { return errors.Is(syscall.Kill(pid, 0), syscall.ESRCH) })
++		if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
++			t.Errorf("signal 0 to process %d = %v; want it ended", pid, err)
++		}
+ 	}
+ }
+ 
+@@ -290,32 +318,6 @@ func TestRunSession(t *testing.T) {
+ 		session.checkCleanedUp(t)
+ 	})
+ 
+-	t.Run("AnEscapedProcessHoldingTheResultPipeDoesNotHoldTheRun", func(t *testing.T) {
+-		t.Parallel()
+-		pidFile := filepath.Join(t.TempDir(), "pid")
+-		// The sleep clears its environment and leads a group of its own, so neither kill reaches it.
+-		session := newLeasedSession(t, scriptRunner(t, `env -i setsid sleep 600 >/dev/null 2>&1 &
+-until [ "$(cut -d' ' -f5 /proc/$!/stat)" = "$!" ]; do :; done
+-echo $! >`+pidFile+`
+-printf '{"started":true}' >&3`))
+-		t.Cleanup(func() {
+-			data, err := os.ReadFile(pidFile)
+-			if err != nil {
+-				return
+-			}
+-			if pid, err := strconv.Atoi(strings.TrimSpace(string(data))); err == nil {
+-				_ = syscall.Kill(pid, syscall.SIGKILL)
+-			}
+-		})
+-
+-		got := session.runWithin(t, context.Background(), sessionDeadline, session.requestOf("true"), tarOf(t))
+-
+-		if !got.ok || !got.result.Started {
+-			t.Errorf("run = %+v; want the result the runner wrote", got)
+-		}
+-		session.checkCleanedUp(t)
+-	})
+-
+ 	t.Run("AnOversizedResultEndsTheRunWithNoResult", func(t *testing.T) {
+ 		t.Parallel()
+ 		checkOversizedResultIsDropped(t, bin)
+@@ -356,18 +358,24 @@ printf '{"started":true}' >&3`))
+ 		session.checkCleanedUp(t)
+ 	})
+ 
++	// Each row's stray sleep clears its environment and leads a session of its own.
++	// Only the end of the runner's PID namespace reaches it.
+ 	for _, tt := range []struct {
+ 		name string
+-		// script writes the pids of its processes to the file it is given.
+-		script func(pidFile string) string
+-		pids   int
++		// script adds the pids of its processes to the file it is given.
++		script     func(pidFile string) string
++		pids       int
++		wantResult bool
+ 	}{
+ 		{"AnOverdueRunnerThatIgnoresItsEndIsKilled", func(pidFile string) string {
+-			return "trap '' TERM\n" + strayingSleep + "echo $! $$ >" + pidFile + "\nexec sleep 600"
+-		}, 2},
+-		{"ACrashedRunnersStrayProcessIsKilled", func(pidFile string) string {
+-			return strayingSleep + "echo $! >" + pidFile + "\nkill -9 $$"
+-		}, 1},
++			return "trap '' TERM\n" + strayingSleep(pidFile) + ownPID(pidFile) + "exec sleep 600"
++		}, 2, false},
++		{"ARunnerThatEndsWithNoResultLeavesNoProcess", func(pidFile string) string {
++			return strayingSleep(pidFile) + "exit 3"
++		}, 1, false},
++		{"AProcessThatLeftTheRunnersGroupEndsWithTheRun", func(pidFile string) string {
++			return strayingSleep(pidFile) + `printf '{"started":true}' >&3`
++		}, 1, true},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+@@ -376,8 +384,8 @@ printf '{"started":true}' >&3`))
+ 
+ 			got := session.runWithin(t, context.Background(), sessionDeadline, session.requestOf("true"), tarOf(t))
+ 
+-			if got.ok {
+-				t.Errorf("run = %+v; want no result", got)
++			if got.ok != tt.wantResult || got.result.Started != tt.wantResult {
++				t.Errorf("run = %+v; want a result %v", got, tt.wantResult)
+ 			}
+ 			checkGone(t, pidFile, tt.pids)
+ 			session.checkCleanedUp(t)
+@@ -408,12 +416,12 @@ printf '{"started":true}' >&3`))
+ 		})
+ 	}
+ 
+-	t.Run("ACancelClosesTheRunnersInput", func(t *testing.T) {
++	t.Run("ACancelEndsTheRunner", func(t *testing.T) {
+ 		t.Parallel()
+ 		marker := filepath.Join(t.TempDir(), "marker")
+ 		session := newLeasedSession(t, bin)
+ 		request := session.requestOf("touch " + marker + "; sleep 600")
+-		// The grace outlasts the deadline below, so only the closed input can end the runner in time.
++		// The grace outlasts the deadline below, so only the cancel can end the runner in time.
+ 		request.TimeoutSeconds, request.GraceSeconds = 60, 60
+ 		ctx, cancel := context.WithCancel(context.Background())
+ 		defer cancel()
+@@ -438,10 +446,34 @@ printf '{"started":true}' >&3`))
+ 		session.checkCleanedUp(t)
+ 	})
+ 
++	t.Run("ARunnerWhoseNestedUserNamespaceIsRefusedRunsInTheServers", func(t *testing.T) {
++		t.Parallel()
++		farm := farmkit.ConnectFarm(t, lymbin.InstallFarm(t, bin), 1,
++			func(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
++				// The limit is lowered in the server's own user namespace, so the kernel refuses every one below it.
++				lowered := append([]string{"sh", "-c", `echo 0 >/proc/sys/user/max_user_namespaces && exec "$@"`, "sh"}, argv...)
++				return lymbin.StartFarm(tb, lowered, stdin, stderr)
++			})
++		lease := leaseOn(t, farm)
++		ctx, cancel := context.WithTimeout(context.Background(), sessionDeadline)
++		defer cancel()
++
++		result, ok, err := lease.Run(ctx, commandRequest(lease.Answer().Tree, "true"), noTree, io.Discard)
++
++		if err != nil || !ok || !result.Started || result.ExitCode != 0 {
++			t.Errorf("Run() = %+v, %v, %v; want a result of a command that ran and exited 0", result, ok, err)
++		}
++	})
++
+ 	t.Run("AHeldUnpackNeverHoldsBackAnotherRunsCancel", func(t *testing.T) {
+ 		t.Parallel()
+ 		checkHeldUnpackLetsACancelThrough(t, bin)
+ 	})
++
++	t.Run("ALostClientsRunEndsWholeBeforeItsSlotIsGrantedAgain", func(t *testing.T) {
++		t.Parallel()
++		checkLostClientsRunEndsBeforeTheNextGrant(t, bin)
++	})
+ }
+ 
+ // leaseOn returns a lease of one slot on farm, released with the test.
+@@ -539,21 +571,78 @@ func checkHeldUnpackLetsACancelThrough(t *testing.T, bin string) {
+ 		t.Fatal("the first run's tree never started")
+ 	}
+ 	second := leaseOn(t, farm)
+-	pidFile := filepath.Join(t.TempDir(), "pid")
+-	request := commandRequest(second.Answer().Tree, "echo $$ > '"+pidFile+"'; exec sleep 600")
++	marker := filepath.Join(t.TempDir(), "held")
++	request := commandRequest(second.Answer().Tree, heldSleep("held", marker)+` wait`)
+ 	request.TimeoutSeconds, request.GraceSeconds = 600, 600
+ 	returned := runOn(second, request, noTree)
+-	waitUntil(t, "the second command's start", func() bool {
+-		data, err := os.ReadFile(pidFile)
+-		return err == nil && bytes.HasSuffix(data, []byte("\n"))
+-	})
++	sleeping := startedAs(readMarker(t, marker))
++	waitUntil(t, "the second command's start", func() bool { return len(farmkit.ProcessesWhere(t, sleeping)) > 0 })
+ 
+ 	if err := second.Release(); err != nil {
+ 		t.Fatalf("Release() error = %v", err)
+ 	}
+ 
+-	checkGone(t, pidFile, 1)
++	waitUntil(t, "the second command's end", func() bool { return len(farmkit.ProcessesWhere(t, sleeping)) == 0 })
+ 	if got := outcomeOf(t, returned); got.ok {
+ 		t.Errorf("Run() = %+v; want no result", got)
+ 	}
+ }
++
++// heldSleep returns a command piece that runs a shell sleeping in the background, under a path in the run named name.
++// The shell, not the sleep, is copied: a multicall sleep refuses to run under another name.
++// The piece writes that path to marker by a rename once the copy is made.
++// The runner's /proc is its own, so the path, not a pid, is how the test finds the sleep in its process table.
++func heldSleep(name, marker string) string {
++	return `cp "$(command -v sh)" "$TMPDIR/` + name + `" && echo "$TMPDIR/` + name + `" >'` + marker + `.part' && ` +
++		`mv '` + marker + `.part' '` + marker + `' && setsid "$TMPDIR/` + name + `" -c 'sleep 600; true' &`
++}
++
++// checkLostClientsRunEndsBeforeTheNextGrant closes a run's gate client socket, as a killed client does.
++// It checks that the run ends whole before the farm grants its slot again.
++// The runner and a process of the run that left the runner's process group are both gone by then.
++func checkLostClientsRunEndsBeforeTheNextGrant(t *testing.T, bin string) {
++	t.Helper()
++	farm := connectedServer(t, bin, 1)
++	lost := leaseOn(t, farm)
++	runDir := filepath.Dir(lost.Answer().Tree)
++	marker := filepath.Join(t.TempDir(), "stray")
++	request := commandRequest(lost.Answer().Tree, heldSleep("stray", marker)+` wait`)
++	request.TimeoutSeconds, request.GraceSeconds = 600, 600
++	runOn(lost, request, noTree)
++	stray := startedAs(readMarker(t, marker))
++	waitUntil(t, "the stray's start", func() bool { return len(farmkit.ProcessesWhere(t, stray)) > 0 })
++	runner := func(argv []string) bool {
++		return len(argv) > 2 && argv[1] == RunnerMode && argv[len(argv)-1] == runDir
++	}
++	if pids := farmkit.ProcessesWhere(t, runner); len(pids) != 1 {
++		t.Fatalf("runners over %s = %v; want one", runDir, pids)
++	}
++	type granted struct {
++		lease *gateslot.FarmLease
++		err   error
++	}
++	next := make(chan granted, 1)
++	go func() {
++		ctx, cancel := context.WithTimeout(context.Background(), sessionDeadline)
++		defer cancel()
++		lease, err := gateslot.RequestFarmLease(ctx, farm.Paths.Socket, farmwire.LeaseRequest{Slots: 1, Tier: "tier1"})
++		next <- granted{lease, err}
++	}()
++	farmkit.WaitState(t, farm.Paths, func(s farmlisten.State) bool { return s.Queue != nil && len(s.Queue.Queued) == 1 })
++
++	if err := lost.Release(); err != nil {
++		t.Fatalf("Release() error = %v", err)
++	}
++
++	got := <-next
++	if got.err != nil {
++		t.Fatalf("RequestFarmLease() error = %v", got.err)
++	}
++	t.Cleanup(func() { _ = got.lease.Release() })
++	if pids := farmkit.ProcessesWhere(t, stray); len(pids) != 0 {
++		t.Errorf("the stray, pids %v, runs once the slot is granted again", pids)
++	}
++	if pids := farmkit.ProcessesWhere(t, runner); len(pids) != 0 {
++		t.Errorf("the runner, pids %v, runs once the slot is granted again", pids)
++	}
++}
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index f3e7d0668..241a861f8 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -45,6 +45,12 @@ type Options struct {
+ 	Slots   int
+ 	// RunnerBinary is the farm server binary whose runner mode runs each run.
+ 	RunnerBinary string
++	// NonRoot selects the mode tests run the server in, as a user other than root.
++	// It creates no run user, so the runs' commands keep the server's identity,
++	// and it starts each runner in a user namespace of its own when the kernel allows one.
++	NonRoot bool
++	// Steps are the mount steps of every runner.
++	Steps MountSteps
+ 	// Dial opens a connection to a candidate address; nil dials over the network.
+ 	Dial func(ctx context.Context, network, address string) (net.Conn, error)
+ 	// Timing is the timing of every connection.
+@@ -83,7 +89,10 @@ func BuildID(path string) (string, error) {
+ // It takes the install directory's lock, and then mounts and empties the RAM root.
+ // It stores the pairing opts yields and holds a connection per stored pairing.
+ // Over each connection it runs that caller's runs, and all runs share the farm's slots.
+-// A RAM root it cannot create or mount is warned about, and it serves without one.
++// Outside the non-root mode it keeps the install directory to root alone.
++// It also makes the runner binary executable for the run user and creates the Go directory, which every user may read.
++// It then makes the run user.
++// A RAM root it cannot create, mount or give the run user is warned about, and it serves without one.
+ // It returns ErrRunning, with the way to stop the holder, when another server has the lock.
+ // It returns an error naming the field for a pairing it cannot serve,
+ // and an error wrapping ctx's error when ctx ends before the pairing is read.
+@@ -108,10 +117,13 @@ func Run(ctx context.Context, opts Options) error {
+ 		return runningError(lockPath, pidPath)
+ 	}
+ 	defer held.Release()
++	if !opts.NonRoot {
++		prepareInstallDirs(opts.InstallDir, opts.RunnerBinary)
++	}
+ 	// Before the pid file, so a pid file names a server whose root is already mounted and swept.
+ 	var root *ramRoot
+ 	if opts.RAMRoot != "" {
+-		root = prepareRAMRoot(opts.RAMRoot, opts.RAMRootSize)
++		root = prepareRAMRoot(opts)
+ 	}
+ 	if err := fsx.AtomicWriteBytes(pidPath, []byte(strconv.Itoa(os.Getpid())+"\n")); err != nil {
+ 		return fmt.Errorf("farmserve: write the pid file: %w", err)
+@@ -142,10 +154,11 @@ func Run(ctx context.Context, opts Options) error {
+ 	return nil
+ }
+ 
+-// prepareRAMRoot mounts the RAM root at dir and removes what an earlier server left in it.
+-// A mount that fails is warned about and yields nil, so the server still serves.
+-func prepareRAMRoot(dir, size string) *ramRoot {
+-	root, err := openRAMRoot(dir, size)
++// prepareRAMRoot mounts the RAM root opts names and removes what an earlier server left in it.
++// Outside the non-root mode it then makes the run user and gives it the root's shared directories.
++// A mount or a run user that fails is warned about and yields nil, so the server still serves, granting no run.
++func prepareRAMRoot(opts Options) *ramRoot {
++	root, err := openRAMRoot(opts.RAMRoot, opts.RAMRootSize)
+ 	if err != nil {
+ 		logger.Warn("farmserve: serving with no RAM root; way forward: start the farm from its shortcut, "+
+ 			"which runs the server as root", "err", err)
+@@ -154,9 +167,41 @@ func prepareRAMRoot(dir, size string) *ramRoot {
+ 	if err := root.sweep(); err != nil {
+ 		logger.Warn("farmserve: the RAM root keeps leftovers of an earlier server", "err", err)
+ 	}
++	if opts.NonRoot {
++		return root
++	}
++	owner, err := ensureRunUser()
++	if err != nil {
++		logger.Warn("farmserve: serving with no RAM root, since the run user is not ready; "+
++			"way forward: create the run user the error names by hand with useradd, as a system user with a group of its own",
++			"err", err)
++		return nil
++	}
++	root.owner = &owner
++	if err := root.ownSharedDirs(); err != nil {
++		logger.Warn("farmserve: serving with no RAM root, since the run user cannot be given its shared directories",
++			"dir", opts.RAMRoot, "err", err)
++		return nil
++	}
+ 	return root
+ }
+ 
++// prepareInstallDirs keeps installDir to root alone and creates the Go directory, which every user may read.
++// It also makes runnerBinary executable for every user, since each run's commands process starts it as the run user.
++// A change that fails is warned about.
++func prepareInstallDirs(installDir, runnerBinary string) {
++	if err := os.Chmod(installDir, 0o700); err != nil {
++		logger.Warn("farmserve: the install directory stays open to other users", "dir", installDir, "err", err)
++	}
++	if err := os.Chmod(runnerBinary, 0o755); err != nil {
++		logger.Warn("farmserve: the run user may be unable to start the runner binary", "binary", runnerBinary, "err", err)
++	}
++	// The mode is set again, since MkdirAll applies the umask.
++	if err := errors.Join(os.MkdirAll(lymdirs.FarmGoDir, 0o755), os.Chmod(lymdirs.FarmGoDir, 0o755)); err != nil {
++		logger.Warn("farmserve: the Go directory is not ready", "dir", lymdirs.FarmGoDir, "err", err)
++	}
++}
++
+ // readerUntilDone returns a reader of r whose reads fail with ctx's error once ctx ends,
+ // and the function that releases it.
+ // A read of r that is blocked then stays behind, since r offers no way to end it.
+diff --git a/internal/farmserve/serve_test.go b/internal/farmserve/serve_test.go
+index afca32cc2..42648f333 100644
+--- a/internal/farmserve/serve_test.go
++++ b/internal/farmserve/serve_test.go
+@@ -140,9 +140,10 @@ func (r *waitRecorder) recorded() []time.Duration {
+ }
+ 
+ // options returns the options of a run over installDir whose clock never advances.
++// The run is in the non-root mode, so it prepares no install directory, Go directory or run user of the host.
+ func options(installDir string, pairing io.Reader) farmserve.Options {
+ 	return farmserve.Options{
+-		InstallDir: installDir, Pairing: pairing,
++		InstallDir: installDir, Pairing: pairing, NonRoot: true,
+ 		BuildID: "build-1", Machine: "septim", Slots: 3,
+ 		Timing: farmwire.DefaultTiming(), Backoff: farmserve.DefaultBackoff(),
+ 		Now: func() time.Time { return time.Unix(0, 0) },
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index b282c5ef6..bf7ef998d 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -9,8 +9,10 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"os"
++	"os/exec"
+ 	"path/filepath"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -27,11 +29,8 @@ func (r *farmRig) onFarm(then string) string {
+ 	return fmt.Sprintf(`case "$PWD" in %s/*) %s ;; esac`, r.testRoot, then)
+ }
+ 
+-// shrinkRAMRoot writes a program into the worktree that leaves the farm's RAM root short of free space for a while.
+-// It returns the shell piece that runs the program on the farm.
+-func (r *farmRig) shrinkRAMRoot(t *testing.T) string {
+-	t.Helper()
+-	r.write(t, "shrink/main.go", `package main
++// shrinkRAMRootSource is a program that leaves the RAM root named by its first argument short of free space for a while.
++const shrinkRAMRootSource = `package main
+ 
+ import (
+ 	"os"
+@@ -56,8 +55,54 @@ func main() {
+ 	time.Sleep(5 * time.Second)
+ 	resize("16g")
+ }
+-`)
+-	return r.onFarm("go run ./shrink '" + r.ramRoot + "' || exit 3")
++`
++
++// shrinkRAMRoot returns a shell piece that holds a run on the farm while the test shrinks the farm's RAM root.
++// The RAM root is short of free space for a while.
++// The test remounts it from the server's own user and mount namespaces, which hold the capabilities the remount needs.
++func (r *farmRig) shrinkRAMRoot(t *testing.T) string {
++	t.Helper()
++	dir := t.TempDir()
++	source := filepath.Join(dir, "main.go")
++	if err := os.WriteFile(source, []byte(shrinkRAMRootSource), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	program := filepath.Join(dir, "shrink")
++	if out, err := exec.Command("go", "build", "-o", program, source).CombinedOutput(); err != nil {
++		t.Fatalf("build the shrink program: %v\n%s", err, out)
++	}
++	reached, resume := filepath.Join(dir, "reached"), filepath.Join(dir, "resume")
++	stop, done := make(chan struct{}), make(chan struct{})
++	t.Cleanup(func() {
++		close(stop)
++		<-done
++	})
++	pid := strconv.Itoa(r.server.Process.Pid)
++	go func() {
++		defer close(done)
++		// The run is released whatever happens here.
++		defer func() {
++			if err := os.WriteFile(resume, nil, 0o644); err != nil {
++				t.Errorf("write the resume marker: %v", err)
++			}
++		}()
++		for {
++			if _, err := os.Stat(reached); err == nil {
++				break
++			}
++			select {
++			case <-stop:
++				return
++			case <-time.After(20 * time.Millisecond):
++			}
++		}
++		out, err := exec.Command("nsenter", "--target", pid, "--user", "--mount", "--preserve-credentials", "--keep-caps",
++			program, r.ramRoot).CombinedOutput()
++		if err != nil {
++			t.Errorf("shrink the RAM root from the server's namespaces: %v\n%s", err, out)
++		}
++	}()
++	return r.onFarm(fmt.Sprintf(": > '%s'; until [ -e '%s' ]; do sleep 0.1; done", reached, resume))
+ }
+ 
+ // makeUnreadable writes a file into the worktree that nothing can read, so the worktree cannot be sent.
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 2525b6804..326ebdd32 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -62,6 +62,8 @@ type farmRig struct {
+ 	testRoot, ramRoot string
+ 	paths             farmlisten.Paths
+ 	machine           string
++	// server is the farm server startFarm last started.
++	server *exec.Cmd
+ }
+ 
+ // shortDirTB is a testing.TB whose TempDir is dir.
+@@ -196,15 +198,16 @@ func (r *farmRig) startServer(t *testing.T, binary string, port int, flags ...st
+ 			t.Logf("farm server stderr:\n%s", read())
+ 		}
+ 	})
+-	return lymbin.StartFarm(t, append([]string{binary, "serve", "-test-root", r.testRoot}, flags...), pairing, stderr)
++	argv := []string{binary, "serve", "-test-root", r.testRoot}
++	return lymbin.StartFarm(t, append(argv, flags...), pairing, stderr)
+ }
+ 
+ // startFarm pairs, starts the farm server with flags and waits until the listener holds it.
+ func (r *farmRig) startFarm(t *testing.T, flags ...string) *exec.Cmd {
+ 	t.Helper()
+-	server := r.startServer(t, r.farm, r.pair(t), flags...)
++	r.server = r.startServer(t, r.farm, r.pair(t), flags...)
+ 	r.awaitState(t, "the farm is connected", func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+-	return server
++	return r.server
+ }
+ 
+ // awaitState waits until the listener's state record satisfies holds.
+@@ -365,12 +368,9 @@ func TestFarmRunStalledClientIsCancelled(t *testing.T) {
+ 	beside := rig.startLeaseRun(t, "echo up > '"+started+"'; while [ ! -e '"+release+"' ]; do sleep 0.1; done; echo beside; exit 3", &besideOutput)
+ 	awaitFile(t, started)
+ 
+-	ended := rig.startLeaseRun(t, "echo $$ > '"+pidFile+"'; head -c 16777216 /dev/zero; sleep 600", stalled)
+-	pid, err := strconv.Atoi(strings.TrimSpace(string(awaitFile(t, pidFile))))
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	eventually(t, "the stalled run's command ends", func() bool { return processGone(pid) })
++	ended := rig.startLeaseRun(t, "echo up > '"+pidFile+"'; ln -s /dev/zero '"+pidFile+".zero'; exec head -c 16777216 '"+pidFile+".zero'", stalled)
++	awaitFile(t, pidFile)
++	eventually(t, "the stalled run's command ends", func() bool { return len(farmkit.ProcessesNaming(t, pidFile)) == 0 })
+ 	close(stalled.release)
+ 	if got := <-ended; got.finished {
+ 		t.Errorf("stalled run = %+v; want no result", got)
+@@ -739,11 +739,8 @@ func TestFarmRunOfALostListenerIsEndedAndRemoved(t *testing.T) {
+ 	marks := t.TempDir()
+ 	pidFile, treeFile := filepath.Join(marks, "pid"), filepath.Join(marks, "tree")
+ 
+-	ended := rig.startLeaseRun(t, "pwd > '"+treeFile+"'; echo $$ > '"+pidFile+"'; exec sleep 600", io.Discard)
+-	pid, err := strconv.Atoi(strings.TrimSpace(string(awaitFile(t, pidFile))))
+-	if err != nil {
+-		t.Fatal(err)
+-	}
++	ended := rig.startLeaseRun(t, "pwd > '"+treeFile+"'; echo up > '"+pidFile+"'; exec tail -f '"+pidFile+"'", io.Discard)
++	awaitFile(t, pidFile)
+ 	runDir := filepath.Dir(strings.TrimSpace(string(awaitFile(t, treeFile))))
+ 	record, _, err := farmlisten.ReadState(rig.paths)
+ 	if err != nil {
+@@ -757,7 +754,7 @@ func TestFarmRunOfALostListenerIsEndedAndRemoved(t *testing.T) {
+ 	if got := <-ended; got.finished {
+ 		t.Errorf("run = %+v; want no result", got)
+ 	}
+-	eventually(t, "the run's command ends", func() bool { return processGone(pid) })
++	eventually(t, "the run's command ends", func() bool { return len(farmkit.ProcessesNaming(t, pidFile)) == 0 })
+ 	// The RAM root is mounted in the server's own namespace, which its root directory in /proc reaches.
+ 	onServer := filepath.Join("/proc", strconv.Itoa(server.Process.Pid), "root", runDir)
+ 	eventually(t, "the run directory is gone", func() bool {
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index caee7e23e..6898eb309 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -183,8 +183,13 @@ const FarmListenerSocketName = "listener.sock"
+ // FarmInstallDir is the absolute install directory on the farm machine, inside its Linux file system.
+ // It holds the installed farm server and that server's lock, pid file and handoff socket.
+ // It also holds the stored pairings and each hub's start script.
++// A server run as root keeps it readable by root alone.
+ const FarmInstallDir = "/var/lib/lymfarm"
+ 
++// FarmGoDir is the absolute directory on the farm machine, inside its Linux file system, that holds its Go distributions.
++// Every user may read it, since a run's commands run as the farm's run user.
++const FarmGoDir = "/var/lib/lymfarm-go"
++
+ // FarmServerLockName is the file under the farm's install directory that the running farm server holds locked.
+ // The lock keeps a second server from starting beside it.
+ const FarmServerLockName = "lymfarm.lock"
+@@ -230,6 +235,3 @@ const FarmGoCacheDirName = "gocache"
+ 
+ // FarmGoModCacheDirName is the directory under the farm's RAM root that holds the Go module cache every run shares.
+ const FarmGoModCacheDirName = "gomodcache"
+-
+-// FarmGoDirName is the name of the Go directory on the farm machine, which holds the Go installation a run uses.
+-const FarmGoDirName = "go"
+diff --git a/internal/testkit/farmkit/farmkit.go b/internal/testkit/farmkit/farmkit.go
+index 1e7a41562..29b356eb1 100644
+--- a/internal/testkit/farmkit/farmkit.go
++++ b/internal/testkit/farmkit/farmkit.go
+@@ -185,6 +185,42 @@ type Farm[P any] struct {
+ 	TestRoot string
+ }
+ 
++// ProcessesNaming returns the pids of the live processes whose arguments contain marker.
++// The pids are those the test's process table holds.
++// A farm run's commands see their own process ids, which the test's table does not share,
++// so a test finds a command by a marker it put in the command line, such as the path of a file the command writes.
++func ProcessesNaming(t testing.TB, marker string) []int {
++	t.Helper()
++	return ProcessesWhere(t, func(argv []string) bool {
++		return strings.Contains(strings.Join(argv, "\x00"), marker)
++	})
++}
++
++// ProcessesWhere returns the pids of the live processes whose arguments holds reports true for.
++// The pids are those the test's process table holds.
++// A process that ended since the listing, or has no arguments to read, is left out.
++func ProcessesWhere(t testing.TB, holds func(argv []string) bool) []int {
++	t.Helper()
++	files, err := filepath.Glob("/proc/[0-9]*/cmdline")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var pids []int
++	for _, file := range files {
++		data, err := os.ReadFile(file)
++		if err != nil || len(data) == 0 {
++			continue
++		}
++		if !holds(strings.Split(strings.TrimSuffix(string(data), "\x00"), "\x00")) {
++			continue
++		}
++		if pid, err := strconv.Atoi(filepath.Base(filepath.Dir(file))); err == nil {
++			pids = append(pids, pid)
++		}
++	}
++	return pids
++}
++
+ // ConnectFarm starts a listener and a farm server of slots run slots, and returns once the listener holds the server.
+ // serve starts the built server binary.
+ // binary is installed in a directory of its own, which becomes the server's install directory.
+diff --git a/internal/testkit/lymbin/farm_linux.go b/internal/testkit/lymbin/farm_linux.go
+index aab00099f..c3d417d9e 100644
+--- a/internal/testkit/lymbin/farm_linux.go
++++ b/internal/testkit/lymbin/farm_linux.go
+@@ -22,7 +22,9 @@ const farmPipeWaitDelay = 10 * time.Second
+ // StartFarm starts argv, a built farm server or its start script, with stdin fed to it and its stderr in stderr.
+ // The process runs in a new session, so it has no controlling terminal.
+ // It also runs in an unprivileged user and mount namespace mapped to the test's uid.
+-// It holds CAP_SYS_ADMIN there as an ambient capability, so it and what it execs can mount in that namespace.
++// It holds CAP_SYS_ADMIN, CAP_NET_ADMIN and CAP_SYS_RESOURCE there as ambient capabilities.
++// So it and what it execs can mount in that namespace and make network namespaces whose loopback they bring up.
++// They can also write that namespace's sysctls, such as user.max_user_namespaces.
+ // A host that refuses an unprivileged user namespace fails the test.
+ // The test may wait on the returned command; cleanup ends a process it did not wait on and checks that it exited.
+ func StartFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
+@@ -37,7 +39,7 @@ func StartFarm(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *ex
+ 		UidMappings: []syscall.SysProcIDMap{{ContainerID: os.Getuid(), HostID: os.Getuid(), Size: 1}},
+ 		GidMappings: []syscall.SysProcIDMap{{ContainerID: os.Getgid(), HostID: os.Getgid(), Size: 1}},
+ 		// A non-zero uid loses every other capability at its first exec.
+-		AmbientCaps: []uintptr{unix.CAP_SYS_ADMIN},
++		AmbientCaps: []uintptr{unix.CAP_SYS_ADMIN, unix.CAP_NET_ADMIN, unix.CAP_SYS_RESOURCE},
+ 	}
+ 	if err := cmd.Start(); err != nil {
+ 		tb.Fatalf("lymbin: start %v; the test needs a host that allows an unprivileged user namespace: %v", argv, err)
