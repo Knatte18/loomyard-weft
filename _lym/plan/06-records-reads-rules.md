@@ -1,13 +1,13 @@
 # Card 6 — records-reads-rules
 
 **Create:**
-- `plan:internal/fabriccore#RecordsTagOrder` -> `func RecordsTagOrder(local []fabriclayout.RecordsTag, origin map[string]string, originTimes map[string]time.Time) []fabriclayout.RecordsTag`
-- `plan:internal/fabriccore#OriginOnlyTags` -> `func OriginOnlyTags(local []fabriclayout.RecordsTag, origin map[string]string) []string`
-- `plan:internal/fabriccore#UncommittedPath` -> `type UncommittedPath struct`
-- `plan:internal/fabriccore#UncommittedPaths` -> `func UncommittedPaths(porcelain, treeDir string, skip []string) []UncommittedPath`
-- `plan:internal/fabriccore#SetAsideTagName` -> `func SetAsideTagName(prefix, slug, sha string) string`
-- `plan:internal/fabriccore#FirstParentPositions` -> `func FirstParentPositions(newestFirst []string) map[string]int`
-- `plan:internal/fabriccore_test#TestRecordsReadRules` -> `func TestRecordsReadRules(t *testing.T)`
+- `internal/fabriccore#RecordsTagOrder`
+- `internal/fabriccore#OriginOnlyTags`
+- `internal/fabriccore#UncommittedPath`
+- `internal/fabriccore#UncommittedPaths`
+- `internal/fabriccore#SetAsideTagName`
+- `internal/fabriccore#FirstParentPositions`
+- `internal/fabriccore_test#TestRecordsReadRules`
 
 **Edit:**
 - `internal/fabricengine#SlugRecordsTags`

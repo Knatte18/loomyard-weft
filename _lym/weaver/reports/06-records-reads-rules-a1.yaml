@@ -1,0 +1,24 @@
+status: OK
+head_sha: 26fecb91ef5fb6ab60b1c59355b91bd1d470a615
+journal: |
+  Parent ruling (creel #4334) departs from card 6's text in two places: the HistoryHoldsCommittedVersions row
+  stays (it is the only test of CommittedAnchoredFileHistory), and TestRemove_Snapshot is unchanged
+  (it makes no set-aside tag); TestSnapshotUncommitted, outside the card's targets, asserts the exact
+  commit_created and tag_created lines instead.
+  TestSlugRecordsTags had no ordering assertions to drop, so it is unchanged.
+  countKind lost its last caller and is deleted from archive_integration_test.go.
+  replay.go still builds its set-aside tag name itself; it was not a target of the card.
+  The edited tier1 tests were run by hand with
+  `lym gate test --tier 1 ./internal/fabricengine -- -run <names>` (48 passed).
+  The card gate's comment lint rejected five comment lines and its cold fixer reworded them itself.
+reads:
+  - path: internal/fabriccore/recordsreads.go
+    holds: the origin-only tag, tag order, uncommitted path, set-aside tag name and first-parent position rules
+  - path: internal/fabricengine/recordsreads.go
+    lines: 126-195
+    holds: SlugRecordsTags, its local and origin tag reads around the core calls
+  - path: internal/fabricengine/snapshotuncommitted.go
+    holds: SnapshotUncommitted, uncommittedEntries and snapshotTag
+  - path: internal/fabricengine/committedfile.go
+    lines: 45-90
+    holds: AnchoredFileFirstParentHistory

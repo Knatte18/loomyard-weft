@@ -73,3 +73,22 @@ Reads:
 - `internal/fabricengine/recordslayout.go`: originNamespaceAt, recordsStoreClaim, readOriginLayout and refuseOneURLClone
 - `internal/fabricengine/recordsprobe.go` lines 55-170: probeWeftBinding's loop and the reads of its fields
 - `docs/research/speed/fabric-core-remeasure-2026-12-01.md`: the before and after measurement of the restructure
+
+## Batch 06-records-reads-rules, attempt 1
+
+Parent ruling (creel #4334) departs from card 6's text in two places: the HistoryHoldsCommittedVersions row
+stays (it is the only test of CommittedAnchoredFileHistory), and TestRemove_Snapshot is unchanged
+(it makes no set-aside tag); TestSnapshotUncommitted, outside the card's targets, asserts the exact
+commit_created and tag_created lines instead.
+TestSlugRecordsTags had no ordering assertions to drop, so it is unchanged.
+countKind lost its last caller and is deleted from archive_integration_test.go.
+replay.go still builds its set-aside tag name itself; it was not a target of the card.
+The edited tier1 tests were run by hand with
+`lym gate test --tier 1 ./internal/fabricengine -- -run <names>` (48 passed).
+The card gate's comment lint rejected five comment lines and its cold fixer reworded them itself.
+
+Reads:
+- `internal/fabriccore/recordsreads.go`: the origin-only tag, tag order, uncommitted path, set-aside tag name and first-parent position rules
+- `internal/fabricengine/recordsreads.go` lines 126-195: SlugRecordsTags, its local and origin tag reads around the core calls
+- `internal/fabricengine/snapshotuncommitted.go`: SnapshotUncommitted, uncommittedEntries and snapshotTag
+- `internal/fabricengine/committedfile.go` lines 45-90: AnchoredFileFirstParentHistory

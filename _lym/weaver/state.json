@@ -1,7 +1,7 @@
 {
   "runGuid": "24d1df5a44b4eeb77dedca808da376c4",
   "planRecordsCommit": "02fe3abc6ef4c1b6fb7e0e97c9dcd812fb242499",
-  "planFingerprint": "fd24571c2b124d1a80a47d3f675ad5f1bc1330ab409e59f0cca224723da6195d",
+  "planFingerprint": "2409b5e58724275faaa6ff2da9c70efd08c6fbdb3cd841e7d2d62b18b0f51aab",
   "planFileHashes": {
     "00-overview.md": "393408af40373d324d4a57dfc95210d0ab092b94c0f207d80a0bd5df2ca49995",
     "01-trailer-and-correspondence-rules.md": "65709910d861be6dad0201cce54a9473bc57df3c45c323617197ad28ccda20ab",
@@ -9,7 +9,7 @@
     "03-anchor-rules.md": "6fd73e791bbb02dc18f6abf8a99a65b14e3862d7bbe46164aeaf3c3388310bcc",
     "04-anchor-change-flow.md": "b994d16da325a8360df9670172204a28a86dd9f2338a74d3c2b59d78eab48ce4",
     "05-records-layout-rules.md": "dd5b08a18547158b233a0df70b9d0205d281472dd547b6ecdd788fa5e7b894af",
-    "06-records-reads-rules.md": "f755845aa91c5226e8750b243d94f6c25dd8c297478d90d4dcdf05c08882fdef",
+    "06-records-reads-rules.md": "34bc9482794965db2e2bfe3703f3ce6d2976ad06780c6ed261731080bd0a09d9",
     "07-above-fabric-test-imports.md": "376d5302c86e8609da36fa63d9ded3925542eb0cae1b63dea771529337f0cc1f",
     "08-cross-verb-test-cut.md": "4a03ff09b8a06b67020d822d2304b3d3c319c3957be8b5ac9d8b44a0c1a686ff",
     "09-import-guards.md": "f84714d423dbfdeed38d8af34bcbda1aa0cc7a8a62732c6c30b630878858ada9",
@@ -242,7 +242,7 @@
         "06-records-reads-rules"
       ],
       "profile": "dag",
-      "estimate": 166568,
+      "estimate": 166640,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -258,14 +258,14 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 20228,
+        "read_union": 20300,
         "cards": [
           {
             "card": 6,
             "card_text": 672,
             "reads": {
-              "file:internal/fabriccore/doc.go": 2412,
-              "file:internal/fabricengine/doc.go": 9144,
+              "file:internal/fabriccore/doc.go": 2472,
+              "file:internal/fabricengine/doc.go": 9156,
               "package:internal/fabriccore": 2000,
               "package:internal/fabricengine": 2000,
               "tests:internal/fabriccore": 2000,
@@ -333,7 +333,7 @@
         "10-pattern-close-out"
       ],
       "profile": "dag",
-      "estimate": 158504,
+      "estimate": 158564,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -349,13 +349,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 26468,
+        "read_union": 26528,
         "cards": [
           {
             "card": 9,
             "card_text": 624,
             "reads": {
-              "file:internal/fabriccore/doc.go": 2412,
+              "file:internal/fabriccore/doc.go": 2472,
               "package:internal/fabriccore": 2000,
               "package:internal/testkit/scankit": 2000,
               "tests:internal/fabriccore": 2000,
@@ -513,6 +513,32 @@
       "cardShas": [
         "857ea707d77c69de07d531acc761770303707e1d"
       ]
+    },
+    "6": {
+      "slug": "records-reads-rules",
+      "cards": [
+        "06-records-reads-rules"
+      ],
+      "cardHashes": {
+        "06-records-reads-rules": "34bc9482794965db2e2bfe3703f3ce6d2976ad06780c6ed261731080bd0a09d9"
+      },
+      "startSha": "857ea707d77c69de07d531acc761770303707e1d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-01T08:35:29Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-records-reads-rules",
+        "status": "done",
+        "head_sha": "26fecb91ef5fb6ab60b1c59355b91bd1d470a615",
+        "deviations": [
+          "internal/fabricengine/archive_integration_test.go",
+          "internal/fabricengine/remove_localmode_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "26fecb91ef5fb6ab60b1c59355b91bd1d470a615"
+      ]
     }
   },
   "attempts": [
@@ -565,6 +591,16 @@
       "strandName": "ly:fabric-core-records-guards:weaver",
       "outcome": "done",
       "beganAt": "2026-12-01T07:46:06Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-records-guards/_lym/weaver/reports/06-records-reads-rules-a1.yaml",
+      "strandGuid": "afc070a9a2bd4eb59e1352fe8ef74be6",
+      "strandName": "ly:fabric-core-records-guards:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-01T08:35:29Z"
     }
   ],
   "batchEnds": {
@@ -572,7 +608,8 @@
     "2": "dd816c08629cf872965b64fd2da23f848b5ef07f",
     "3": "a8b4027351102baf1a688668c6a7aa15ec702f15",
     "4": "693c4e4fcc5ef81384148a286d5406b23b4e0c03",
-    "5": "857ea707d77c69de07d531acc761770303707e1d"
+    "5": "857ea707d77c69de07d531acc761770303707e1d",
+    "6": "26fecb91ef5fb6ab60b1c59355b91bd1d470a615"
   },
-  "lastEnd": "857ea707d77c69de07d531acc761770303707e1d"
+  "lastEnd": "26fecb91ef5fb6ab60b1c59355b91bd1d470a615"
 }
