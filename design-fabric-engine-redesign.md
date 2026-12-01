@@ -1,6 +1,8 @@
 # Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size
 
-`fabric-engine-redesign` · Task · enhancement, fabric, pattern · halted · Discussion-Bouncer
+`fabric-engine-redesign` · Note · sketch, fabric, pattern
+
+Decision record: [Sketch](decision-fabric-engine-redesign.md)
 
 ## Seen (2026-12-01)
 
