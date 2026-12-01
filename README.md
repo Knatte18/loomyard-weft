@@ -71,25 +71,25 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Collapse fabricengine scenario tests to one per action kind and flow shape** | [`fabric-engine-tests-collapse`](design-fabric-engine-tests-collapse.md) | darn |  | 2 | 33m<br>30m | fabric, testkit, gate |
+| T6 | **Collapse fabricengine scenario tests to one per action kind and flow shape** | [`fabric-engine-tests-collapse`](design-fabric-engine-tests-collapse.md) | darn |  | 2 | 34m<br>30m | fabric, testkit, gate |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | `draft` **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md) | motif | T6 |  | 2h<br>29m | fabric |
+| T12 | `draft` **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md) | motif | T6 |  | 2h<br>30m | fabric |
 
 ## [P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package](project-bug-wave-2026-12.md) (11)
 
-[`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 4m · Owner `neve`
+[`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 5m · Owner `neve`
 
 ### Draft (11)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | `draft` **Fixer and reviewer stencils close their red-check, throwaway-repository, records-git, merge-base and before-checkout gaps** | [`fixer-stencil-rules`](design-fixer-stencil-rules.md) | darn |  |  | 6h<br>0m | burler, stencil, process, webster |
-| T13 | `draft` **Plan review checks cards against what governs them, and the plan fix loop escalates instead of spinning** | [`plan-review-loop`](design-plan-review-loop.md) | darn |  |  | 6h<br>0m | burler, stencil, loom, config |
-| T15 | `draft` **Code-Bouncer escalations settle on one decision by the right decider, and a failed arbiter spawn is reported at once** | [`circling-decision-routes`](design-circling-decision-routes.md) | darn |  |  | 1d<br>0m | shed, stencil, loom, arbiter |
+| T13 | `draft` **Plan review checks cards against what governs them, and the plan fix loop escalates instead of spinning** | [`plan-review-loop`](design-plan-review-loop.md) | darn | T10<br>T15<br>T11 |  | 6h<br>0m | burler, stencil, loom, config |
+| T15 | `draft` **Code-Bouncer escalations settle on one decision by the right decider, and a failed arbiter spawn is reported at once** | [`circling-decision-routes`](design-circling-decision-routes.md) | darn | T11 |  | 1d<br>0m | shed, stencil, loom, arbiter |
 | T18 | `draft` **Webster report, record-batch and recover-batch accept what an agent writes and let a parent decision clear a failed batch** | [`webster-batch-recovery`](design-webster-batch-recovery.md) | darn |  |  | 6h<br>0m | webster |
 | T19 | `draft` **Drift halts that need no human: renamed tests followed, slow capture child retried and reaped, amend admitted while Darn-Write is stuck** | [`drift-halt-fixes`](design-drift-halt-fixes.md) | darn |  |  | 6h<br>0m | drift, darn |
 | T20 | `draft` **lym gate test selects one test of any tier, prints every finding and names memory holders** | [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md) | darn |  |  | 6h<br>0m | gate, dotnet |
@@ -205,11 +205,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1d<br>5h | testkit |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  | 1d<br>1d | loom |
-| B8 |  | **The farm connection silence bound may drop a loaded farm and send calls local** | [`farm-silence-drops-loaded-farm`](design-farm-silence-drops-loaded-farm.md) |  | 36m<br>36m | gate |
+| B8 |  | **The farm connection silence bound may drop a loaded farm and send calls local** | [`farm-silence-drops-loaded-farm`](design-farm-silence-drops-loaded-farm.md) |  | 37m<br>37m | gate |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 22h<br>22h | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  | 20h<br>9m | termwindow, desktop |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  | 6h<br>6h | darn, shuttle, loom |
-| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 9m<br>7m | heddle, codex |
+| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 10m<br>7m | heddle, codex |
 | B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | T11 | 9m<br>9m | dobby |
 
 ### Enhancements (9)

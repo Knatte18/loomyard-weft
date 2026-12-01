@@ -2,6 +2,8 @@
 
 `plan-review-loop` · Task · bug, enhancement, burler, stencil, loom, config · draft
 
+Depends on: [`fixer-stencil-rules`](design-fixer-stencil-rules.md), [`circling-decision-routes`](design-circling-decision-routes.md), [`usage-limit-wait`](design-usage-limit-wait.md)
+
 Makes plan review check each card against the facts and rules that govern it,
 and makes the plan fix loop hand a finding it cannot close, or a ruling that recasts cards, to the parent or to Plan-Write instead of spinning.
 

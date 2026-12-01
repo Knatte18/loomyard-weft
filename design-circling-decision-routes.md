@@ -2,6 +2,8 @@
 
 `circling-decision-routes` · Task · bug, shed, stencil, loom, arbiter · draft
 
+Depends on: [`usage-limit-wait`](design-usage-limit-wait.md)
+
 Makes each Code-Bouncer escalation settle on one decision by the right decider:
 the closed-scope brief names the bug-entry exception, a hard-cap round under `full` goes to the operator,
 a refused `--in-scope` records nothing, and a failed arbiter spawn is reported at once.
