@@ -18,5 +18,6 @@
       "title": "Old account keys read as absent with a warning",
       "digest": "ade5b9a914625666280f585fffff528e91a5a7cbea9d019e09db9e7b2c213a6c"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
