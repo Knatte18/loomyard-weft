@@ -455,32 +455,6 @@
       "record_body_sha256": "8143b16a029730c923519a6737a654e590130d2b4586b8f59507eff205737814"
     },
     {
-      "id": 1914,
-      "handle": "T20",
-      "slug": "farm-runner-seccomp-env",
-      "title": "The farm runner's seccomp filter, core-dump limit and redirected environment",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate",
-        "pattern"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-runner-namespaces' runner steps and farm-tier-run's runner entry. Of D11 it builds no_new_privs and the seccomp filter every process of the run inherits (AF_VSOCK socket refused, io_uring_setup refused, every non-native ABI refused, the RLIMIT_CORE setrlimit and prlimit64 rules), RLIMIT_CORE at 1 for the server, the runner and its tree, the environment the caller sends with session-inherited entries left out, the runner's PATH, HOME, TMPDIR, GOTMPDIR, XDG_*, GOCACHE, GOMODCACHE, GOPROXY, GOSUMDB, GOTOOLCHAIN=local and GOTELEMETRY, the run marker and slot replaced, gaterun's final override set applied after the tier env and the test-cache-off GOFLAGS rewrite with -mod=readonly appended, logging without commands' output and with runner-mode spawn lines naming the tier alone, and the logs kept in the RAM root. GOPROXY points at the file proxy of the run's GOMODCACHE cache/download and GOSUMDB is off, as D13 gives them; the module sending that fills it is farm-caches-modules'.\nDelivers: A farm run that creates no vsock socket, writes no core dump, logs no output and sees only the environment D11 names, every Go cache under the RAM root; PATTERN-gate-farm in PATTERN.md with its check.\nExports: gaterun's final override set.\n\nThe part changes these packages:\n\n- internal/farmserve (about 900 changed lines)\n- internal/gaterun (about 150 changed lines)\n- cmd/lymfarm (about 30 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-29T15:02:54Z",
-      "revised": "2026-11-29T15:02:54Z",
-      "released": "2026-11-30T17:02:35Z",
-      "profile": "solid",
-      "project": "gate-farm",
-      "discussed": true,
-      "record_body_sha256": "e3d0c03304383170713bc1bfc621573c1b3c53a922950bfd793789ceaafded6e"
-    },
-    {
       "id": 1915,
       "handle": "T34",
       "slug": "farm-start-probes",
@@ -492,9 +466,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-runner-seccomp-env"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-runner-namespaces' namespace and mount steps and farm-runner-seccomp-env's filter step, which the namespace probe runs. D9 whole: the closed-port probe within 1 s, the namespace probe, the swap, wsl.conf interop and Windows-drive mount refusals read through one injected set, the cause lines, the wsl --update way forward on a failed seccomp step, and the down reason in lym gate status. Of D7 it builds the --probe flag: every start probe and the handshake's local self-check over a fixed test token, the handshake version printed on success, and one exit code for a machine probe failure and another for the binary's own failure. The recordings of /proc/swaps, /proc/mounts and wsl.conf the Constraints name, each with its source, date and version, go under internal/farmserve/testdata.\nDelivers: A server that refuses to start on a machine set up wrongly, naming the cause; lymfarm --probe telling a bad machine from a bad binary.\nExports: lymfarm --probe and its two failure exit codes, which the start script of farm-pair-bootstrap and the update of farm-self-update read; the production readers of swaps, mounts and wsl.conf, which farm-provisioning's stand-in tests run over every recording.\n\nThe part changes these packages:\n\n- internal/farmserve (about 950 changed lines)\n- cmd/lymfarm (about 80 changed lines)\n",
@@ -1934,9 +1906,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-runner-seccomp-env"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Two findings in `internal/gatecli`'s tests, bundled by the operator (2026-12-01) because both make gate runs slow or flaky and touch the same package.\n\n## The test binary exceeds the gate memory cap\n\n### Seen (2026-12-01)\n\nThe memory guard killed `internal/gatecli`'s test binary in hub gate runs of seven worktrees, at 13s or so into tier1 or tier2, with no test failed:\nfarm-tier-run 9626 MB and 5009 MB, fabric-core-records-guards 4980, farm-chooser 4889, farm-runner-namespaces 4488, dobby-tick-judges-all-runs 4285, claude-numbered-accounts 4195; the cap was `gate.memory_quit_mb` 4096.\nRun alone, `lym gate test --tier 2 ./internal/gatecli` passes in about 50s.\nThe orch raised `gate.memory_quit_mb` to 6144 in the hub's `gate.yaml` the same day to unblock landings.\n\n### What to do\n\nFind what in `internal/gatecli`'s tests holds that much memory (farm rigs, built binaries, parallel subtests), and cut it or split the package so its tiers stay under 4096 MB.\nThen lower `gate.memory_quit_mb` in the hub's `gate.yaml` back to 4096.\n\n## Farm integration tests fall back to local under load\n\n### Seen (2026-12-01)\n\nIn `dobby-tick-judges-all-runs`, `TestFarmRunPassIsCarried` once ran its inner gate call on this machine instead of the test's own farm, while two other worktrees ran tier2.\nIt passed on its re-runs.\nThe test writes no config after `rig.startFarm`, so the config-rewrite race that `7a38ba6ea` worked round for `TestFarmRunMatchesLocal` (note `config-write-non-atomic`) does not explain it.\n\nSince `d75ca2c81` (`farm-chooser`), a call also queues locally when this machine is expected to finish first.\nThe farm wins only a tie or an earlier finish, so a farm holder that has not yet left the queue can send a call here with no fault.\nThat landing made two farm tests wait for an empty farm or write run records for this reason.\n\n`81ad917b3` (`dobby-tick-judges-all-runs`) made `callEnv` clear every `LYM_` variable the test process inherited, for every call these tests start.\nIt also made the `tier6` case of `TestFarmRunMatchesLocal` wait for the farm to connect before its first gate call and print that gate call's output when its host check fails.\nIt did not change `TestFarmRunPassIsCarried`, and whether the cleared variables caused this sighting is not established.\n\n### What to do\n\nFind why the route falls back under load (`internal/gatecli/farmroute.go`): a dial or grant timeout too short for a loaded machine is the likely suspect.\nCheck the machine choice (`internal/gatecli/farmchoice.go`) for tests that assert a farm host and do not wait for an empty farm.\nMake the other farm integration tests that assert a farm host print the inner gate's output and the fallback reason when they get none.\n",

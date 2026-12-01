@@ -2,8 +2,6 @@
 
 `gatecli-tests-memory-farm` · Task · bug, gate
 
-Depends on: [`farm-runner-seccomp-env`](design-farm-runner-seccomp-env.md)
-
 Two findings in `internal/gatecli`'s tests, bundled by the operator (2026-12-01) because both make gate runs slow or flaky and touch the same package.
 
 ## The test binary exceeds the gate memory cap
