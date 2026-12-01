@@ -29,3 +29,17 @@ Reads:
 - `internal/fabricengine/checkout.go` lines 43-54: how an engine verb starts a core flow
 - `internal/fabriccore/takeover_test.go` lines 60-115: ranActions, checkFlow, checkVerdicts and read, the core test helpers
 - `internal/fabricengine/export_test.go` lines 505-550: CommitWeftForTest, CommitWeftWithTrailersForTest and CommitSnapshotForTest
+
+## Batch 03-anchor-rules, attempt 1
+
+The card gate runs tier0 only; the anchor-related fabricengine integration tests were run by hand with
+`lym gate test --tier 1 ./internal/fabricengine -- -run <names>` (364 passed, 1 skipped).
+The card gate's comment lint rejected three wrapped comment lines and its cold fixer reworded them itself;
+break a comment line only at a sentence end or before an independent clause.
+The anchor rules are in internal/fabriccore/anchor.go; startingMoveStop is gone, use fabriccore.StartingMoveStop.
+
+Reads:
+- `internal/fabriccore/anchor.go`: the empty-marker, holder-choice, anchor-stop, target-segment, unsettled-source and move-record rules
+- `internal/fabricengine/anchormarker.go` lines 20-140: refuseEmptyOwnMarker, commitAnchorMarker, committedMarker and treeAnchor
+- `internal/fabricengine/anchorstop.go`: AnchorStopError, weftAnchorStop, emptyMarkerStop, refuseDropLocalAnchorChange and upstreamAnchorStop
+- `internal/fabricengine/moverecord.go`: the move record's read and removal, MoveInProgress and moveRecordStop

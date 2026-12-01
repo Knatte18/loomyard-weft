@@ -1,0 +1,18 @@
+status: OK
+head_sha: a8b4027351102baf1a688668c6a7aa15ec702f15
+journal: |
+  The card gate runs tier0 only; the anchor-related fabricengine integration tests were run by hand with
+  `lym gate test --tier 1 ./internal/fabricengine -- -run <names>` (364 passed, 1 skipped).
+  The card gate's comment lint rejected three wrapped comment lines and its cold fixer reworded them itself;
+  break a comment line only at a sentence end or before an independent clause.
+  The anchor rules are in internal/fabriccore/anchor.go; startingMoveStop is gone, use fabriccore.StartingMoveStop.
+reads:
+  - path: internal/fabriccore/anchor.go
+    holds: the empty-marker, holder-choice, anchor-stop, target-segment, unsettled-source and move-record rules
+  - path: internal/fabricengine/anchormarker.go
+    lines: 20-140
+    holds: refuseEmptyOwnMarker, commitAnchorMarker, committedMarker and treeAnchor
+  - path: internal/fabricengine/anchorstop.go
+    holds: AnchorStopError, weftAnchorStop, emptyMarkerStop, refuseDropLocalAnchorChange and upstreamAnchorStop
+  - path: internal/fabricengine/moverecord.go
+    holds: the move record's read and removal, MoveInProgress and moveRecordStop

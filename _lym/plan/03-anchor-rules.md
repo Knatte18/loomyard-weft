@@ -1,20 +1,20 @@
 # Card 3 — anchor-rules
 
 **Create:**
-- `plan:internal/fabriccore#EmptyMarkerMessage` -> `func EmptyMarkerMessage(markerName, markerPath, weftPath string, committedHoldsAnchor bool) string`
-- `plan:internal/fabriccore#ShallowestHolder` -> `func ShallowestHolder(dirs, names []string) (holder string, found bool)`
-- `plan:internal/fabriccore#FieldAnchorTaken` -> `const FieldAnchorTaken Field = "anchor_taken"`
-- `plan:internal/fabriccore#FieldAnchorBase` -> `const FieldAnchorBase Field = "anchor_base"`
-- `plan:internal/fabriccore#AnchorStopFacts` -> `type AnchorStopFacts struct`
-- `plan:internal/fabriccore#WeftAnchorStop` -> `func WeftAnchorStop(facts AnchorStopFacts) (wantAnchor string, stop bool, next Field)`
-- `plan:internal/fabriccore#DropLocalAnchorChangeMessage` -> `func DropLocalAnchorChangeMessage(slug, want string) string`
-- `plan:internal/fabriccore#UpstreamAnchorStopWords` -> `func UpstreamAnchorStopWords(slug, want, verbDir string) (reason, wayForward string)`
-- `plan:internal/fabriccore#AnchorSegmentRefusal` -> `func AnchorSegmentRefusal(anchor, segment, prefix string, reserved []string, isLink bool) string`
-- `plan:internal/fabriccore#UnsettledMoveSource` -> `func UnsettledMoveSource(porcelain, markerName string) (contentPaths []string, markerChanged bool)`
-- `plan:internal/fabriccore#UnsettledMoveSourceMessage` -> `func UnsettledMoveSourceMessage(slug, anchor, weftPath, markerName string, contentPaths []string, markerChanged bool) string`
-- `plan:internal/fabriccore#MoveRecordWayForward` -> `func MoveRecordWayForward(slug string, record fabriclayout.MoveRecord, lockHeld, holderLive bool) string`
-- `plan:internal/fabriccore#StartingMoveStop` -> `func StartingMoveStop(slug string) string`
-- `plan:internal/fabriccore_test#TestAnchorRules` -> `func TestAnchorRules(t *testing.T)`
+- `internal/fabriccore#EmptyMarkerMessage`
+- `internal/fabriccore#ShallowestHolder`
+- `internal/fabriccore#FieldAnchorTaken`
+- `internal/fabriccore#FieldAnchorBase`
+- `internal/fabriccore#AnchorStopFacts`
+- `internal/fabriccore#WeftAnchorStop`
+- `internal/fabriccore#DropLocalAnchorChangeMessage`
+- `internal/fabriccore#UpstreamAnchorStopWords`
+- `internal/fabriccore#AnchorSegmentRefusal`
+- `internal/fabriccore#UnsettledMoveSource`
+- `internal/fabriccore#UnsettledMoveSourceMessage`
+- `internal/fabriccore#MoveRecordWayForward`
+- `internal/fabriccore#StartingMoveStop`
+- `internal/fabriccore_test#TestAnchorRules`
 
 **Edit:**
 - `internal/fabricengine#refuseEmptyOwnMarker`
