@@ -173,10 +173,10 @@ The findings and fixes that bring gate, test and verify time back down
 
 ### Enhancements (2)
 
-| # | Prio | Note | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | 1h<br>11m | gate |
-| E13 |  | **Farm host runs tiers with its own -p and GOMAXPROCS**<br>• A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again. | [`farm-own-parallel-settings`](design-farm-own-parallel-settings.md) | 0m<br>0m | gate |
+| # | Prio | Note | Slug | After | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 1h<br>11m | gate |
+| E13 |  | **Farm host runs tiers with its own -p and GOMAXPROCS**<br>• A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again. | [`farm-own-parallel-settings`](design-farm-own-parallel-settings.md) | T37 | 0m<br>0m | gate |
 
 ## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (1)
 

@@ -2,6 +2,8 @@
 
 `farm-own-parallel-settings` · Note · enhancement, gate
 
+Depends on: [`farm-provisioning`](design-farm-provisioning.md)
+
 ## Seen (2026-12-01)
 
 Septim's gate measure (`docs/research/gate/septim-gate-measure.md`) ran with Neve's tier environment, `-p=4` and `GOMAXPROCS=4`.

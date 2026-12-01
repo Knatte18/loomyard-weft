@@ -1608,12 +1608,14 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "farm-provisioning"
+      ],
       "isolated": false,
       "brief": "A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again.",
       "body": "## Seen (2026-12-01)\n\nSeptim's gate measure (`docs/research/gate/septim-gate-measure.md`) ran with Neve's tier environment, `-p=4` and `GOMAXPROCS=4`.\nSeptim has 16 threads and used about 6 of them; `tier1` took 136 s against Neve's 170–237 s, and `tier2` 80 s against 82–100 s.\nThe tier settings are sized for the hub machine and travel unchanged to a farm host.\n\n## Idea\n\nA farm host carries its own parallel settings for each tier, `-p` and `GOMAXPROCS`, beside its registration,\ndefaulting to its thread count rather than the hub machine's tier values.\nMeasure `tier1` and `tier2` on Septim again with those settings, the build cache warm and `jq` installed,\nand record the figures in the same report.\n",
       "created": "2026-12-01T18:31:36Z",
-      "revised": "2026-12-01T18:31:36Z",
+      "revised": "2026-12-01T18:31:37Z",
       "project": "gate-farm"
     }
   ],
