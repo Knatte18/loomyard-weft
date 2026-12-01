@@ -1,12 +1,13 @@
 {
   "current_producer": "Discussion-Bouncer",
-  "state": "running",
-  "error": "",
+  "state": "awaiting",
+  "error": "bouncer Discussion-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/fabric-engine-redesign/_lym/reviews/discussion/round-2-escalation.md; record the answer with `lym loom decision add fabric-engine-redesign`, then decide with `lym loom circling accept fabric-engine-redesign` or `lym loom circling continue fabric-engine-redesign`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `fabric-engine-redesign` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/fabric-engine-redesign/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: record each answer with \"lym loom decision add fabric-engine-redesign --by parent\", one entry per answered finding, then decide with \"lym loom circling accept fabric-engine-redesign\" or \"lym loom circling continue fabric-engine-redesign\".",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
-    "last": "Discussion-Burler-Fix → bounced to Discussion-Bouncer",
-    "wait": ""
+    "last": "Discussion-Bouncer → awaiting",
+    "wait": "bouncer Discussion-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/fabric-engine-redesign/_lym/reviews/discussion/round-2-escalation.md; record the answer with `lym loom decision add fabric-engine-redesign`, then decide with `lym loom circling accept fabric-engine-redesign` or `lym loom circling continue fabric-engine-redesign`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -133,6 +134,13 @@
       "started_at": "2026-12-01T19:48:09Z",
       "budget_exempt": true,
       "routed_to": "Discussion-Bouncer"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-engine-redesign/_lym/reviews/discussion/round-2-bouncer-ledger.md",
+      "at": "2026-12-01T19:48:44Z",
+      "started_at": "2026-12-01T19:48:12Z"
     }
   ],
   "product": {
