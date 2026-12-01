@@ -234,6 +234,12 @@ The percentage keeps today's number formatting.
 
 Rationale: operator decision (creel #4300).
 
+### Added after Discussion (parent, 2026-12-01): Accounts are registered per hub
+
+Decision: The accounts a hub may use are the numbers registered for that hub, in its claude.accounts on the machine layer. auto picks only among the hub's registered accounts, all of them. An entry naming a number the hub has not registered is refused at the board write where the hub is known, and at worktree creation at the latest; it never runs under that account.
+
+Rationale: Operator: on one machine some hubs may use only the team account, account 1, and must have no way to reach account 2, while other hubs register both.
+
 ## Constraints
 
 - `PATTERN-config-layers`: per-task settings are read only through `dobbyengine`'s one lookup; D2 changes the chain it walks, and its `## PATTERN changes` bullet records that.
