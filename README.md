@@ -157,7 +157,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T11 |  | 6h<br>6h | cwd, dobby, batten, board, pattern, landing, docs, heddle |
 
-## [P0 Root: entries under no project](project-root.md) (54)
+## [P0 Root: entries under no project](project-root.md) (56)
 
 Owner `neve`
 
@@ -180,7 +180,7 @@ Owner `neve`
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 1d<br>1d | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-### Bugs (31)
+### Bugs (32)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
@@ -215,8 +215,9 @@ Owner `neve`
 | B29 |  | **implementer: test baseline taken from new code instead of the old-code run the card asked for** | [`implementer-baseline-new-code`](design-implementer-baseline-new-code.md) | 5h<br>5h | webster |
 | B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) | 5h<br>5h | fabric |
 | B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) | 3h<br>10m | claude, config |
+| B32 |  | **A before checkout is released before code review, so a measurement that review fixes make stale cannot be redone** | [`before-checkout-freed-early`](design-before-checkout-freed-early.md) | 0m<br>0m | webster, burler, stencil |
 
-### Enhancements (15)
+### Enhancements (16)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -235,6 +236,7 @@ Owner `neve`
 | E13 |  | **Dobby tick: one repository handle per listing, profiled** | [`dobby-tick-one-repo-handle`](design-dobby-tick-one-repo-handle.md) |  | 4h<br>4h | dobby, fabric |
 | E14 |  | **Bolt README Settings shows gate slots, farm and the Claude accounts as table rows** | [`readme-settings-accounts-gate`](design-readme-settings-accounts-gate.md) | T24 | 3h<br>3h | board, claude, gate |
 | E15 |  | **Pick the Claude account whose quota would go unused first, weighing each reset time** | [`account-pick-by-reset`](design-account-pick-by-reset.md) | T24 | 3h<br>3h | claude, batten |
+| E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  | 0m<br>0m | claude, gate, testkit |
 
 ### Features (4)
 

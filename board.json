@@ -1915,6 +1915,48 @@
       "body": "Imported from [issue #361](https://github.com/Knatte18/loomyard/issues/361).\n\n## What happened\n\nA beam's members had all landed and its pull request to the parent branch was open.\nThe operator wrote, in their language, \"the beam is done and can start its landing\", meaning: the landing may begin, and the beam's pull request waits for them to review it.\nThe orch ran `lym beam ready \u003cbeam\u003e`.\nThe beam's dobby landed the beam at once: it squash-merged the beam's pull request on GitHub, with the operator's credentials and no review, before the operator had looked at it.\n\nThe parent (the prime) has `beam.pull_request: review`.\n`landingshed.ResolvePullRequest` marks every beam's landing `MergeAtOnce`, whatever the mode: \"A beam always lands by squash on GitHub with no review.\"\n\n## Why this is a trap\n\n- \"Ready\" reads as \"ready for review\", not \"approved, merge now\".\n  Nothing in the verb's name says it merges into the parent branch.\n- It breaks what `pull_request: review` means everywhere else.\n  A task landing under `review` waits at its pull request until the operator approves or merges it; a beam landing into the same parent does not wait, so the parent's most consequential merge is the one with no review gate.\n- An orch that relays the operator's \"start the landing\" has no verb that starts the landing and stops at the pull request.\n\n## Proposal\n\n1. When the parent's `pull_request` is `review`, `lym beam ready` opens or updates the beam's pull request and waits, as a task's landing does, until the operator approves or merges it on GitHub or ends the review on their word.\n   `trail` and `off` keep today's merge at once.\n2. Rename the verb, or add one, so its name says it merges, such as `lym beam land` or `lym beam approve`, and keep `ready` for \"ready for review\" if it stays.\n3. `lym beam ready`'s help and its way-forward line state that it merges the beam's pull request into the parent at once.\n",
       "created": "2026-12-01T14:56:15Z",
       "revised": "2026-12-01T14:56:15Z"
+    },
+    {
+      "id": 2054,
+      "handle": "E16",
+      "slug": "usage-limit-recording",
+      "title": "Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "claude",
+        "gate",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\n`usage-limit-wait` added two stand-ins in `internal/testkit/shuttlefake/usagelimit.go`, `UsageLimitEngine` and `UsageLimitSignalEngine`.\nThey answer for claudeengine's usage-limit reading, activity reading, session signals and account switch with hand-written answers,\nand gatefixer's usage-limit `TestAwait` rows run on them.\nclaudeengine's corpus holds no recording of a usage-limited turn end, so those rows cannot drive the real engine,\nand Code-Review round 2 (finding F14) offered to keep the stand-ins under a Pattern-Departure from `PATTERN-test-stand-ins`.\nRemove this note if the run's landing deleted `usagelimit.go` instead.\n\n## Idea\n\nRecord a usage-limited turn end with its transcript as a claudeengine corpus case through a `tier3` contract test.\nThen drive gatefixer's usage-limit `TestAwait` rows through the real `claudeengine.Claude` over that recording,\nwith an account file whose fixed row makes `SwitchAccount` answer false, and delete `usagelimit.go`.\nWhether a `claudeengine.Claude` can be built from gatefixer's tests that way is unverified.\n",
+      "created": "2026-12-01T14:56:22Z",
+      "revised": "2026-12-01T14:56:22Z"
+    },
+    {
+      "id": 2055,
+      "handle": "B32",
+      "slug": "before-checkout-freed-early",
+      "title": "A before checkout is released before code review, so a measurement that review fixes make stale cannot be redone",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "webster",
+        "burler",
+        "stencil"
+      ],
+      "issues": [
+        359
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #359](https://github.com/Knatte18/loomyard/issues/359).\n\n## What happened\n\nA run had a before/after measurement as one of its plan cards.\nThe card needed a second checkout of an older commit, which the implementer asked its parent for, since it creates no worktree of its own.\nWhen the card was done, the implementer reported that it was finished with the checkout and that it could be removed.\nThe checkout was then removed.\n\nCode review ran afterwards.\nIts fixes changed code and tests, so the measured \"final tree\" was no longer final, and a review finding asked for the measurement to be redone after every other fix.\nThe checkout still existed when the fix round started and was gone when the measurement came due.\nThe fixer could apply only a fallback: say in the report which later commits its figures leave out.\nThe re-measurement was deferred.\n\n## Why it is abnormal\n\nA measurement of the final tree is placed before the step that still changes the tree, so any review fix to the measured code makes it stale.\nThe resource the redo needs is released when the card ends, not when the review loop ends, and nothing records that a later round may need it.\n\n## What to do\n\n- Keep a parent-supplied before checkout until the part's review loop ends: have the implementer and orch stencils say so, or have lym track such a resource and release it at that point.\n- Consider letting a plan mark a measurement as due after review, so that it measures the tree that lands.\n\nProvenance: task `fabric-core-records-guards`, note `burler-code-r1.md`.\n",
+      "created": "2026-12-01T14:56:22Z",
+      "revised": "2026-12-01T14:56:22Z"
     }
   ],
   "prime_owner": "neve",
