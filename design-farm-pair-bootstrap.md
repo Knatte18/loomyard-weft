@@ -1,6 +1,6 @@
 # Pairing end to end: the start script fetches and probes lymfarm, and a running server joins new pairings
 
-`farm-pair-bootstrap` · Task · feature, gate · running · PR-Review
+`farm-pair-bootstrap` · Task · feature, gate · landing · Finalize
 
 Decision record: [Sketch](decision-farm-pair-bootstrap.md)
 
