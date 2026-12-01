@@ -1,6 +1,6 @@
 # config: non-atomic config write lets a reader load template defaults mid-write
 
-`config-write-non-atomic` · Note · bug, config, gate
+`config-write-non-atomic` · Task · bug, config, gate · draft
 
 Imported from [issue #345](https://github.com/Knatte18/loomyard/issues/345).
 
