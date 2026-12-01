@@ -1802,6 +1802,7 @@
         "fabric"
       ],
       "issues": [],
+      "recipe": "motif",
       "depends_on": [
         "fabric-engine-tests-collapse"
       ],
@@ -1810,7 +1811,7 @@
       "body": "## Seen (2026-12-01)\n\nAfter the fabric restructure, fabric's production code grew from 40 442 to about 54 800 lines: `fabriccore` and `fabriclayout` were added beside an engine that kept its size.\n`fabric-core-net-code-growth` audited every `internal/fabricengine` file against its core counterpart and found only about 1 to 1.5k behaviour-neutral deletions.\nThe engine's remaining 35.7k lines are git reads, snapshot readers, locks, guards, the executor and error wording, with about 8.1k comment lines.\nThe operator holds the growth wrong: a move into the core must shrink the engine by about what the core gains.\n\nThe restructure also cut no git operations at run time, which the operator expected it to.\nIts record ruled that out: D2 caps a verb at its current git reads, and D5 and the out-of-scope list keep every verb's behaviour unchanged.\nEach verb kept its own reader and runners over the old helpers, and `internal/fabricengine/executor.go`'s `runRule` loop only adds the core's decision between them.\nEngine call sites of `gitexec.Run*` and `gitrepo.New` went from 330 to 363; `pull.go`'s Fetch sites from 2 to 4, with IsAncestor, `upstreamSHAAt` and CurrentSHA unchanged.\nThe thin engine the Sketch named was never planned as a step: D1 and D4 keep locks, guards, readers, the `Fabric` and `Topology` handles and the public verbs in the engine.\n\n## Operator decision (2026-12-01)\n\nFabric is to be cut: its run time, its tests above all, must come down, and the engine's git behaviour may change to get there.\n\n## Idea\n\nRedesign the engine as a thin git adapter under the core's rules, and let git behaviour change, which the restructure forbade:\n- read each verb's snapshot once, from git directly (`dotgit` and in-process refs, one fetch), instead of per-verb readers over the old helpers;\n- one shared runner per action kind of the core's action list replaces the per-verb runners and the helpers they wrap, so the action list is the only git sequence.\n\nSize the result before any run, in engine lines and git processes per verb, so the task states reachable targets for both.\n",
       "status": "draft",
       "created": "2026-12-01T12:07:07Z",
-      "revised": "2026-12-01T14:36:10Z",
+      "revised": "2026-12-01T14:36:52Z",
       "project": "fabric-core"
     },
     {
@@ -1894,9 +1895,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe fabric restructure's record (D6) asked the engine's real-repository tests to collapse to one `tier1` test per action kind and one seam test per flow shape, with a 50% cut in fabric's `tier1` time (D10).\nThat was not built: each part kept engine scenario tests for \"the rule each alone guards\", and the core's rule tests were added beside them.\n`internal/fabricengine` still holds 499 tests, 377 of them building hubs through hubforge or gitkit (2 205 builder calls, 261 of them `hubforge.CopyHub`).\n`internal/fabriccore` has 83 tests with about 1 450 table rows and no git.\n`docs/research/speed/fabric-core-remeasure-2026-12-01.md` measured fixture git processes down 16% and fabric `tier1` time down 35%, short of the half.\n\n## Operator decision (2026-12-01)\n\nFabric is to be cut: its run time, its tests above all, must come down.\n\n## Idea\n\nDelete every engine scenario test whose rule a `fabriccore` row now covers, keeping about one real-repository test per action kind and one per flow shape, as D6 asked.\nThen cap hubforge and gitkit builder calls in `internal/fabricengine` with a test, so new engine tests do not regrow the suite.\n",
-      "status": "draft",
       "created": "2026-12-01T14:32:50Z",
       "revised": "2026-12-01T14:36:10Z",
+      "released": "2026-12-01T14:36:53Z",
       "project": "fabric-core"
     }
   ],

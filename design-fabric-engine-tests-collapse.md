@@ -1,6 +1,6 @@
 # Collapse fabricengine scenario tests to one per action kind and flow shape
 
-`fabric-engine-tests-collapse` · Task · enhancement, fabric, testkit, gate · draft
+`fabric-engine-tests-collapse` · Task · enhancement, fabric, testkit, gate
 
 Depends on: [`split-slow-test-packages`](design-split-slow-test-packages.md)
 
