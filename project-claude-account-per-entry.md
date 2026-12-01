@@ -1,6 +1,6 @@
 # P9 A board entry names the Claude account its run uses, inherited through the board's projects
 
-Rendered 2026-12-01 10:59 UTC; every age below is as of then.
+Rendered 2026-12-01 11:04 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 2h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | landing · Finalize | neve | 2h<br>2h | claude, board, config, profiles |
+| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | Friction-Reflect | neve | 2h<br>2h | claude, board, config, profiles |
 
 ## Layer A (1)
 
