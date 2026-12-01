@@ -1,6 +1,6 @@
 # Changed paths pick review depth and gate scope
 
-`risk-tier-by-paths` · Task · enhancement, gate, burler, config · landing · Finalize
+`risk-tier-by-paths` · Task · enhancement, gate, burler, config · running · Friction-Reflect
 
 ## Seen (2026-12-01)
 
