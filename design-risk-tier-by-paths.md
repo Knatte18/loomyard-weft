@@ -2,8 +2,6 @@
 
 `risk-tier-by-paths` · Task · enhancement, gate, burler, config
 
-Depends on: [`gate-reuse-same-tree`](design-gate-reuse-same-tree.md)
-
 ## Seen (2026-12-01)
 
 The orchestrator survey of October 2026 (yylo) chooses review depth and gate scope from globs over the changed paths:
