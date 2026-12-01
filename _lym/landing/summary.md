@@ -1,35 +1,40 @@
-# Write config files atomically; a farm listener ignores an empty config
+# config: write files atomically; farm listener keeps its last config
 
-`configengine` wrote layer files in place with `os.WriteFile`, which truncates the file before it writes.
-The loader fills keys missing from the stack with the template's values, so a reader loading a layer in that window read template defaults.
-For `gate.yaml` that means `gate.farm.enabled` false: a farm listener rereading the config during a `lym config gate --set` drained, and gate calls that followed ran locally with no farm connected.
+A reader that loads a module config while `lym config` writes it could see a truncated file and fill every missing key from the template.
+For `gate.yaml` that reads as `gate.farm.enabled` false, so a live farm listener drained and was replaced by one the farm had not yet redialled.
+This change closes the window on both sides.
 
-## Changes
+Closes #345
 
-- **`internal/configengine`**: `Set`, `Unset`, the base scaffold and the `Edit` restores now write through `fsx.AtomicWriteBytes`.
-  Each writes a temp file in the target's directory and renames it over the target, so a reader sees either the old file or the new one, never a truncated one.
-  The package doc and `set.go`'s header state this.
-- **`internal/gatecli`** (`lym gate farm listen`): the drain check's config reread moved into `rereadListenerConfig`.
-  An empty or whitespace-only gate config file now counts as unreadable, and the listener keeps the config it last read.
-  It already did that for a file that fails to load, and the drain check still keeps the last token when the token file can't be read.
-  A comment-only file still loads normally, since a sparse hub base can legitimately hold only its header.
+## What changes
+
+- Every file `internal/configengine` writes now goes through `fsx.AtomicWriteBytes`, a temporary file in the same directory renamed over the target.
+  That covers `Set`, `Unset`, the scaffold of an absent base, and the restore writes in `Edit` and `EditPath`.
+  Before, each used `os.WriteFile`, which truncates before it writes.
+- `Unset` no longer leaves a zero-length file when it removes the last key.
+  It writes one comment line instead: `SparseBaseHeader` for a sparse hub base, a new `emptyLayerComment` for any other layer.
+  A zero-length file is what a reader sees mid-truncation, so the two must stay distinguishable.
+- The farm listener in `internal/gatecli` treats an empty, whitespace-only or unloadable gate config file as unreadable and keeps the config it last read.
+  An absent file already failed the load, so the listener kept its config then too.
+  The re-read before each drain decision is `rereadListenerConfig`.
+  It checks the files before the load and again after it, to narrow the window of a file truncated in between.
+- `gate farm listen` refuses to start when a gate config file is empty, and says to re-run, or to write a key or comment into the file if it stays empty.
+  Starting from an empty file would load the template and report the farm off.
 
 ## Design decisions
 
-- `fsx.AtomicWriteBytes` is the writer `configcli` and `hubreconcile` already use for config files, so every config writer now replaces files the same way.
-  Its temp file is created with mode 0600, so a file `configengine` writes now gets 0600 in place of 0644.
-  This matches what those other writers already leave.
-- The empty-file guard sits in the listener's reread, not in `gateslot.LoadConfig`.
-  A gate call that loads an empty hub file still gets the template, as it did before.
-  The listener is the only reader whose reaction to template defaults, a drain, outlasts the read.
-- An editor's own save in `lym config <module>` (without `--set`) is still the editor's write, which this change does not control.
-  The listener's empty-file guard covers the truncation that save can show.
+- The listener check complements the atomic write; it does not replace it.
+  A writer that renames a file into place leaves no window.
+  One that truncates in place, such as an editor's save, can still land between the second check and the load; the doc comment on `rereadListenerConfig` says so.
+- `Unset` picks the comment by layer rather than always using one text, so a hub's sparse base keeps its established header.
+- The package docs of `configengine` and `gatecli` state the new behaviour.
 
 ## Tests
 
-- `TestSet` now checks, for every row that writes over an existing file, that the file is replaced: a new inode, not the old one rewritten.
-  On the old code every such row fails this check.
-- `TestRereadListenerConfig` covers a readable file being read, and an empty, whitespace-only or unparseable file keeping the last config.
+`set_test.go` and `edit_test.go` pin that the writes replace the file through a rename, that `Unset` leaves a comment line for the sparse base and for the other layers, and the empty machine file and JSON-entries cases.
+`farm_test.go` adds `TestRereadListenerConfig`, which covers the listener keeping its config across an empty, whitespace-only, unparseable, empty-machine-file and comment-only-machine-file gate config.
+The refusal at listener start and the absent-file case have no test of their own.
+The absent file is handled by the existing `LoadConfig` returning `ErrConfigAbsent`.
 
 ## Merge danger
 
