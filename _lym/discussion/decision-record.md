@@ -57,4 +57,12 @@ That keeps an older build's fallback until the prime commit is on origin; it nee
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - missing-root-cause-trailer (class consistency, severity MEDIUM, open in rounds 1)
+  - reinterpret-flags-contradict-worktree-rename (class consistency, severity MEDIUM, open in rounds 1)
+  - waiting-prime-set-key-no-test (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
