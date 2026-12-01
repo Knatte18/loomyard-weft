@@ -1,6 +1,6 @@
 # The caller brings the farm server up to its own build
 
-`farm-self-update` · Task · feature, gate · starting · Worktree-Create
+`farm-self-update` · Task · feature, gate · starting · Seed-Child
 
 Decision record: [Sketch](decision-farm-self-update.md)
 
