@@ -37,3 +37,20 @@ The next card's gate found the failure.
 **What to do:** have each card gate run the repository-wide guard tests, including those that live outside the packages the card touches.
 
 Provenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.
+
+
+## From issue #348
+
+Imported from [issue #348](https://github.com/Knatte18/loomyard/issues/348).
+
+**What happened:** a card added a raw `os.Symlink` call in production code and passed its card gate.
+The agent found it only by running `lym gate test --tier 0 ./cmd/lym` by hand.
+The same run later found that the tier-purity guard in `cmd/lym` is not run by the card gate either.
+
+**Why it is abnormal:** the card gate runs no guard step, and `TestFslinkOnly_NoRawLinkCalls` in `cmd/lym/fslinkonly_test.go` is marked `//lym:only parent-align finalize`.
+A break of that guard is therefore first reported at landing, long after the card that caused it, to a fixer without the card's context.
+
+**What to do:** run the cheap tier0 guards in the card gate, or reconsider why a fast source scan such as this one is landing-only.
+Related open issues cover other guards the card gate misses; this one adds a guard that is held back until landing.
+
+Provenance: task slug `farm-tier-run`, note `weaver-07-farmserve-runs-a1.md`.

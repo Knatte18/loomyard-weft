@@ -1574,14 +1574,98 @@
       ],
       "issues": [
         328,
-        341
+        341,
+        348
       ],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #328](https://github.com/Knatte18/loomyard/issues/328).\n\n## What happened\n\nA plan card told the implementer to write a test using a name that a repository-wide vocabulary guard rejects in that package.\nThe card gate passed, because it runs tier0 over the card's own packages only.\nThe break surfaced later, at the batch gate's guard step.\nThe fix added a new helper that later cards in the same plan also had to use.\n\n## Why it is abnormal\n\nA card can pass its own gate while breaking a guard that the batch gate is certain to run.\nThe failure then arrives after the card is considered done, and neither plan writing nor plan review flagged the conflict.\n\n## What to do\n\nRun the cheap repository-wide guards in the card gate as well as the batch gate,\nor have plan writing and plan review check the names a card prescribes against those guards.\n\nProvenance: task `fabric-core-pull-replay`, note `01-shed-status-bytes-test.md`.\n\n\n## From issue #341\n\nImported from [issue #341](https://github.com/Knatte18/loomyard/issues/341).\n\n**What happened:** a card moved a scratch-directory write to a new file, which broke the uncontained-write guard test in `cmd/lym`.\nThat card's gate passed.\nThe next card's gate found the failure.\n\n**Why it is abnormal:** the failure was charged to a card that did not cause it, and was handed to a fixer with no context on the change.\n\n**What to do:** have each card gate run the repository-wide guard tests, including those that live outside the packages the card touches.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n",
+      "body": "Imported from [issue #328](https://github.com/Knatte18/loomyard/issues/328).\n\n## What happened\n\nA plan card told the implementer to write a test using a name that a repository-wide vocabulary guard rejects in that package.\nThe card gate passed, because it runs tier0 over the card's own packages only.\nThe break surfaced later, at the batch gate's guard step.\nThe fix added a new helper that later cards in the same plan also had to use.\n\n## Why it is abnormal\n\nA card can pass its own gate while breaking a guard that the batch gate is certain to run.\nThe failure then arrives after the card is considered done, and neither plan writing nor plan review flagged the conflict.\n\n## What to do\n\nRun the cheap repository-wide guards in the card gate as well as the batch gate,\nor have plan writing and plan review check the names a card prescribes against those guards.\n\nProvenance: task `fabric-core-pull-replay`, note `01-shed-status-bytes-test.md`.\n\n\n## From issue #341\n\nImported from [issue #341](https://github.com/Knatte18/loomyard/issues/341).\n\n**What happened:** a card moved a scratch-directory write to a new file, which broke the uncontained-write guard test in `cmd/lym`.\nThat card's gate passed.\nThe next card's gate found the failure.\n\n**Why it is abnormal:** the failure was charged to a card that did not cause it, and was handed to a fixer with no context on the change.\n\n**What to do:** have each card gate run the repository-wide guard tests, including those that live outside the packages the card touches.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n\n\n## From issue #348\n\nImported from [issue #348](https://github.com/Knatte18/loomyard/issues/348).\n\n**What happened:** a card added a raw `os.Symlink` call in production code and passed its card gate.\nThe agent found it only by running `lym gate test --tier 0 ./cmd/lym` by hand.\nThe same run later found that the tier-purity guard in `cmd/lym` is not run by the card gate either.\n\n**Why it is abnormal:** the card gate runs no guard step, and `TestFslinkOnly_NoRawLinkCalls` in `cmd/lym/fslinkonly_test.go` is marked `//lym:only parent-align finalize`.\nA break of that guard is therefore first reported at landing, long after the card that caused it, to a fixer without the card's context.\n\n**What to do:** run the cheap tier0 guards in the card gate, or reconsider why a fast source scan such as this one is landing-only.\nRelated open issues cover other guards the card gate misses; this one adds a guard that is held back until landing.\n\nProvenance: task slug `farm-tier-run`, note `weaver-07-farmserve-runs-a1.md`.\n",
       "created": "2026-12-01T08:49:57Z",
-      "revised": "2026-12-01T08:50:01Z"
+      "revised": "2026-12-01T08:50:05Z"
+    },
+    {
+      "id": 2015,
+      "handle": "F5",
+      "slug": "pr-review-pair-verb",
+      "title": "One verb to check out a colleague's pull request in a pair and open a review agent on it",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "fabric",
+        "shuttle"
+      ],
+      "issues": [
+        325
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #325](https://github.com/Knatte18/loomyard/issues/325).\n\n## What was seen\n\nTo review a pull request a colleague opened on the hub's repository, the orch had to put four steps together by hand:\n\n1. `git fetch origin \u003cbranch\u003e` in the prime.\n2. `lym fabric add \u003cslug\u003e`, which forks a throwaway branch (`\u003cuser\u003e/\u003cslug\u003e`) from the prime's HEAD and pushes it and its records branch.\n3. `lym fabric checkout \u003cpr-branch\u003e` in the new pair, which switches the warp to the remote branch and creates a `\u003cpr-branch\u003e-weft` records branch.\n4. `lym shuttle open --role \u003cname\u003e --model ... --skill ...` in the pair, for an interactive agent to discuss the pull request with the operator.\n\nIts side effects:\n\n- An empty `\u003cuser\u003e/\u003cslug\u003e` branch on origin that nothing uses.\n- A records branch named after someone else's branch.\n- A dobby orphan-pair notice, since no board entry or batten record names the pair, with a teardown 24 hours later.\n\nThe orch also has to check by hand that the warp tracks the existing remote branch at its head, and has not forked a new local branch of the same name.\n\n## Wish\n\nOne verb, such as `lym fabric review \u003cpr-number\u003e` or `lym pr review \u003cpr-number\u003e`, that:\n\n- Resolves the pull request's head branch through `gh`, fetches it and makes a pair whose warp checks out that branch, tracking origin at its remote head, with no throwaway branch forked or pushed.\n- Keeps the pair's records local, or under a name that cannot collide with the author's branches.\n- Records the pair as a review pair, so dobby does not report it as an orphan, and removes it when the pull request closes or the operator removes it.\n- Opens an interactive review agent in the pair that has the pull request number and loads the hub's review skills, like `lym shuttle open`.\n- Refuses a pull request from a fork, or handles it explicitly.\n- Never pushes to the author's branch unless the operator asks.",
+      "created": "2026-12-01T08:50:34Z",
+      "revised": "2026-12-01T08:50:34Z"
+    },
+    {
+      "id": 2016,
+      "handle": "B11",
+      "slug": "gate-tier2-hardwired-tmux-tier",
+      "title": "gate test: tier 2 is hard-wired as the tmux tier, so a non-Go hub's run agent cannot run one test of its own tier 2",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "dotnet"
+      ],
+      "issues": [
+        326
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #326](https://github.com/Knatte18/loomyard/issues/326).\n\nSeen: in a .NET hub (DrillOpPlan) whose tier2 is a dotnet test tier for Models adapter tests, a darn writer called lym gate test --tier 2 -- --filter 'FullyQualifiedName~HookloadDetectionMeasurement'. gatecli/run.go refuses it: 'a run agent's call of tier2, the tmux tier, names no package', because gateslot.TmuxTier is the constant 2. Naming the test project as a target is then refused too: 'no command of tier2 holds {targets} or {test_targets}', since a dotnet tier names its project in the command. So a run agent has no form that runs one test of tier 2 in such a hub. Workaround: the orch ran the call itself from a fork (not a run agent) in the task worktree and passed the output to the writer by creel. Expected: the tmux tier comes from the hub's gate config (or only applies where a tier actually holds tmux tests), so a hub without tmux tests lets a run agent filter its tier 2 like any other tier.",
+      "created": "2026-12-01T08:50:39Z",
+      "revised": "2026-12-01T08:50:39Z"
+    },
+    {
+      "id": 2017,
+      "handle": "E9",
+      "slug": "review-prompt-read-state-writer",
+      "title": "Review prompt: read a state's writer before a finding narrows when a hook acts on it",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "burler",
+        "stencil"
+      ],
+      "issues": [
+        327
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #327](https://github.com/Knatte18/loomyard/issues/327).\n\n**What happened.** In a Code-Review round (round 1), a review finding read a hook as keyed on one field of a state record.\nIts proposed fix narrowed when the hook acts, and its proposed test row built a record to match.\nThe record's producer never writes that combination of fields, so the proposal made a reachable behaviour unreachable.\nThe fixer applied the proposal as written, and only the fix-proposal self-check fork caught it.\n\n**Why it is abnormal.** A review proposal that rests on a state no writer produces passes its own proposed test while removing real behaviour.\nOne late check stood between it and the branch.\n\n**What to do.** Have the review prompt require the reviewer to read the writer of a state before proposing a finding that narrows when a hook acts on that state.\nA proposed test row should build only states a writer produces.\n\nProvenance: task `parked-run-state`, note `burler-code-r1.md`.\n",
+      "created": "2026-12-01T08:50:43Z",
+      "revised": "2026-12-01T08:50:43Z"
+    },
+    {
+      "id": 2018,
+      "handle": "E10",
+      "slug": "webster-report-changed-signature",
+      "title": "webster: implementer report cannot express a changed signature",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "webster"
+      ],
+      "issues": [
+        340
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #340](https://github.com/Knatte18/loomyard/issues/340).\n\n**What happened:** a plan card declared a function's return types in a form that left its caller unable to reach a value it needed.\nThe implementer returned a different type instead, and the implementer report's `renames` field cannot express that deviation.\n\n**Why it is abnormal:** a necessary departure from a card's declared signature has no structured place in the report, so later stages may go on trusting the card's declaration.\n\n**What to do:** give the report a field for changed signatures (or a general deviation entry) that later batches and review read.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n",
+      "created": "2026-12-01T08:51:03Z",
+      "revised": "2026-12-01T08:51:03Z"
     }
   ],
   "prime_owner": "neve",
