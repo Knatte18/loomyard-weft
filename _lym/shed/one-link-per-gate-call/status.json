@@ -1,13 +1,13 @@
 {
   "current_producer": "Darn-Write",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "# Stop: one link per test call needs a config change, not code This change makes no repository change. The existing `covers` setting of a test tier (`internal/gateslot/tiers.go`) already lets one tier's run stand in for the lower tiers. A call drops a covered tier it lists, and `tiergate` accepts a range in `LYM_TEST_TIER`, so the covering tier runs one `go test` and links each package's test binary once. ## The config edit The hub's `gate.yaml`, which lives outside this repository, carries the edit: - `tiers.tier1`: `covers: [0]`, `LYM_TEST_TIER: 0-1`. - `tiers.tier2`: `covers: [0, 1]`, `LYM_TEST_TIER: 0-2`, command `go vet {targets} \u0026\u0026 go test -json {test_targets} {args}`, and `-timeout=20m` in its `GOFLAGS`. A call that lists tiers 0 and 1 runs tier1 alone, and one that lists tiers 0 to 2 runs tier2 alone: one link per package instead of two or three. A call that lists tier0 alone keeps tier0's test result cache, so a link the cache already skips is not counted as saved. The `LYM_TEST_TIER` values must be plain YAML scalars (`0-1`, or `\"0-1\"` with one level of quotes). A value written as `'\"0-1\"'` carries the quote characters into the test binary, `tiergate` cannot parse it, and every test of that tier fails. The hub's file now holds the plain values. ## Design decisions - Config only, no conditional `covers` in code.   Merging tiers has small costs: a direct tier1 or tier2 call also runs the lower tiers' tests of its packages,   and a merged run reports under its top tier, takes that tier's timeout and slots, and runs tier0's tests with `-count=1`.   A `covers` that applied only when the call also lists the lower tier would avoid those costs,   but it would change `gatecli/tierrun.go`, which other work in flight also changes, and nothing shows the costs are worth it. ## Way forward Nothing to land. Close the task once the hub runs green with the edited `gate.yaml`. ## Merge danger **Door:** two-way **Blast radius:** none; way forward: record the answer with \"lym loom decision add\", then run \"lym loom resume\"; once the task's scope is closed, file the call instead as a board note for a new task with \"lym board upsert\" and kind note, titled \"Decision for \u003cslug\u003e: \u003ccall\u003e\" and saying the scope is closed, then run \"lym loom resume\"",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Darn-Write",
     "last": "Darn-Write → stuck",
-    "wait": ""
+    "wait": "# Stop: one link per test call needs a config change, not code This change makes no repository change. The existing `covers` setting of a test tier (`internal/gateslot/tiers.go`) already lets one tier's run stand in for the lower tiers. A call drops a covered tier it lists, and `tiergate` accepts a range in `LYM_TEST_TIER`, so the covering tier runs one `go test` and links each package's test binary once. ## The config edit The hub's `gate.yaml`, which lives outside this repository, carries the edit: - `tiers.tier1`: `covers: [0]`, `LYM_TEST_TIER: 0-1`. - `tiers.tier2`: `covers: [0, 1]`, `LYM_TEST_TIER: 0-2`, command `go vet {targets} \u0026\u0026 go test -json {test_targets} {args}`, and `-timeout=20m` in its `GOFLAGS`. A call that lists tiers 0 and 1 runs tier1 alone, and one that lists tiers 0 to 2 runs tier2 alone: one link per package instead of two or three. A call that lists tier0 alone keeps tier0's test result cache, so a link the cache already skips is not counted as saved. The `LYM_TEST_TIER` values must be plain YAML scalars (`0-1`, or `\"0-1\"` with one level of quotes). A value written as `'\"0-1\"'` carries the quote characters into the test binary, `tiergate` cannot parse it, and every test of that tier fails. The hub's file now holds the plain values. ## Design decisions - Config only, no conditional `covers` in code.   Merging tiers has small costs: a direct tier1 or tier2 call also runs the lower tiers' tests of its packages,   and a merged run reports under its top tier, takes that tier's timeout and slots, and runs tier0's tests with `-count=1`.   A `covers` that applied only when the call also lists the lower tier would avoid those costs,   but it would change `gatecli/tierrun.go`, which other work in flight also changes, and nothing shows the costs are worth it. ## Way forward Nothing to land. Close the task once the hub runs green with the edited `gate.yaml`. ## Merge danger **Door:** two-way **Blast radius:** none; way forward: record the answer with \"lym loom decision add\", then run \"lym loom resume\"; once the task's scope is closed, file the call instead as a board note for a new task with \"lym board upsert\" and kind note, titled \"Decision for \u003cslug\u003e: \u003ccall\u003e\" and saying the scope is closed, then run \"lym loom resume\""
   },
   "history": [
     {
@@ -129,13 +129,41 @@
           "kind": "gate",
           "start": "2026-12-01T08:43:59.39582322Z",
           "end": "2026-12-01T08:43:59.396323396Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T08:44:38.118304309Z",
+          "end": "2026-12-01T08:44:38.130913757Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T08:44:38.193785372Z",
+          "end": "2026-12-01T08:44:38.215226111Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-01T08:44:38.277789749Z",
+          "end": "2026-12-01T08:44:38.284001069Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-01T08:44:38.340534948Z",
+          "end": "2026-12-01T08:44:38.80079518Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-01T08:44:38.892201574Z",
+          "end": "2026-12-01T08:44:38.892462753Z"
         }
       ],
       "budget_exempt": true,
-      "class": "stale-build",
-      "settle": "orch",
-      "halts_at_row": 2,
-      "halt": "Darn-Write/20261201T084400.501937877Z-2"
+      "repeats": 1,
+      "last_at": "2026-12-01T08:44:39Z"
     }
   ],
   "product": {
