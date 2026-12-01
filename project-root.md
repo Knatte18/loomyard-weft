@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-01 15:04 UTC; every age below is as of then.
+Rendered 2026-12-01 15:05 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -52,7 +52,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B18 |  | **Arbiter never spawned for two review escalations after a deploy** | [`arbiter-not-spawned-after-deploy`](design-arbiter-not-spawned-after-deploy.md) |  | 6h<br>6h | arbiter |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  | 6h<br>6h | darn, shuttle, loom |
 | B20 |  | **Drift-Recheck halts on a renamed test whose check the judge says still applies** | [`drift-recheck-renamed-test`](design-drift-recheck-renamed-test.md) |  | 6h<br>6h | drift |
-| B21 |  | **lym beam ready merges the beam PR at once, even when the parent's pull_request is review** | [`beam-ready-merges-at-once`](design-beam-ready-merges-at-once.md) |  | 8m<br>8m | landing, batten |
+| B21 |  | **lym beam ready merges the beam PR at once, even when the parent's pull_request is review** | [`beam-ready-merges-at-once`](design-beam-ready-merges-at-once.md) |  | 9m<br>9m | landing, batten |
 | B22 |  | **Plan review passes cards that misstate a file's contents or conflict with overview decisions and PATTERN files** | [`plan-review-card-vs-overview`](design-plan-review-card-vs-overview.md) |  | 6h<br>5h | loom, stencil, burler |
 | B23 |  | **lym gate test: [Explicit] test cannot be selected under a tier filter** | [`gate-explicit-under-tier-filter`](design-gate-explicit-under-tier-filter.md) |  | 6h<br>6h | gate, dotnet |
 | B24 |  | **Memory guard over-limit kill line does not say which processes held the memory** | [`memory-guard-kill-no-holders`](design-memory-guard-kill-no-holders.md) |  | 6h<br>6h | gate |
@@ -62,15 +62,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B28 |  | **cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) |  | 6h<br>6h | gate |
 | B29 |  | **implementer: test baseline taken from new code instead of the old-code run the card asked for** | [`implementer-baseline-new-code`](design-implementer-baseline-new-code.md) |  | 6h<br>6h | webster |
 | B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) |  | 6h<br>6h | fabric |
-| B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) |  | 3h<br>18m | claude, config |
+| B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) |  | 3h<br>19m | claude, config |
 | B32 |  | **A before checkout is released before code review, so a measurement that review fixes make stale cannot be redone** | [`before-checkout-freed-early`](design-before-checkout-freed-early.md) |  | 8m<br>8m | webster, burler, stencil |
 | B33 |  | **Drift baseline capture child misses 30s start window and outlives the halt** | [`drift-capture-child-outlives`](design-drift-capture-child-outlives.md) |  | 8m<br>8m | drift |
-| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 8m<br>5m | heddle, codex |
-| B35 |  | **Self-check fork's throwaway repository: location is ambiguous and the fork cannot remove it** | [`self-check-repo-location`](design-self-check-repo-location.md) |  | 7m<br>7m | burler, stencil |
-| B36 |  | **Fixer's never-git-on-_lym rule is not enforced and leaves no way to size the records branch** | [`fixer-git-on-records-unguarded`](design-fixer-git-on-records-unguarded.md) |  | 7m<br>7m | burler, stencil, process |
-| B37 |  | **Code-review fixer cannot take a measurement a finding asks for at the merge base** | [`fixer-no-merge-base-measure`](design-fixer-no-merge-base-measure.md) |  | 7m<br>7m | burler, stencil |
-| B38 |  | **Darn-Write stuck after gate attempts never admits lym drift amend** | [`darn-stuck-refuses-drift-amend`](design-darn-stuck-refuses-drift-amend.md) |  | 7m<br>7m | darn, drift |
-| B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | T11 | 7m<br>7m | dobby |
+| B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 8m<br>6m | heddle, codex |
+| B35 |  | **Self-check fork's throwaway repository: location is ambiguous and the fork cannot remove it** | [`self-check-repo-location`](design-self-check-repo-location.md) |  | 8m<br>8m | burler, stencil |
+| B36 |  | **Fixer's never-git-on-_lym rule is not enforced and leaves no way to size the records branch** | [`fixer-git-on-records-unguarded`](design-fixer-git-on-records-unguarded.md) |  | 8m<br>8m | burler, stencil, process |
+| B37 |  | **Code-review fixer cannot take a measurement a finding asks for at the merge base** | [`fixer-no-merge-base-measure`](design-fixer-no-merge-base-measure.md) |  | 8m<br>8m | burler, stencil |
+| B38 |  | **Darn-Write stuck after gate attempts never admits lym drift amend** | [`darn-stuck-refuses-drift-amend`](design-darn-stuck-refuses-drift-amend.md) |  | 8m<br>8m | darn, drift |
+| B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | T11 | 8m<br>8m | dobby |
 
 ## Enhancements (20)
 
@@ -85,7 +85,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  | 6h<br>6h | stencil, loom |
 | E9 |  | **Review prompt: read a state's writer before a finding narrows when a hook acts on it** | [`review-prompt-read-state-writer`](design-review-prompt-read-state-writer.md) |  | 6h<br>6h | burler, stencil |
 | E10 |  | **webster: implementer report cannot express a changed signature** | [`webster-report-changed-signature`](design-webster-report-changed-signature.md) |  | 6h<br>6h | webster |
-| E11 |  | **Test-diff size goal unreachable under the plan's own keep list surfaces only in a code fix round** | [`test-size-goal-unreachable`](design-test-size-goal-unreachable.md) |  | 6h<br>8m | burler, stencil |
+| E11 |  | **Test-diff size goal unreachable under the plan's own keep list surfaces only in a code fix round** | [`test-size-goal-unreachable`](design-test-size-goal-unreachable.md) |  | 6h<br>9m | burler, stencil |
 | E12 |  | **A mid-round parent ruling turns a plan burler fix round into a plan rewrite** | [`ruling-turns-fix-into-rewrite`](design-ruling-turns-fix-into-rewrite.md) |  | 6h<br>6h | burler, loom |
 | E13 |  | **Dobby tick: one repository handle per listing, profiled** | [`dobby-tick-one-repo-handle`](design-dobby-tick-one-repo-handle.md) |  | 4h<br>4h | dobby, fabric |
 | E14 |  | **Bolt README Settings shows gate slots, farm and the Claude accounts as table rows** | [`readme-settings-accounts-gate`](design-readme-settings-accounts-gate.md) | T24 | 3h<br>3h | board, claude, gate |

@@ -1783,7 +1783,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\n`lym report timing --since 2026-11-28 --format markdown` gives darn's `publish-finalize` phase a median of 10m45s over the window,\nbut on 2026-12-01 the phase took 15h42m summed over 21 runs, about 45 minutes a run, more than write or review.\nNeve has two gate slots (`docs/research/speed/gate-slot-count-2026-11-30/report.md` found two the best count), the farm is down,\nand `gate.memory_quit_mb` was raised from 4096 to 6144 the same day after memory guard kills in `internal/gatecli`.\n\n## What to do\n\nA study, run as darn with profile `docs`, that lands one report under `docs/research/speed/`.\nSplit the `Finalize` time of the runs that landed on 2026-11-30 and 2026-12-01 into its parts:\ngate slot wait, each tier's own run, memory guard kills and their reruns, gate-fixer rounds, landing queue and parent lock waits, and the merge and push.\nName which part grew against the window's median, and rank the ways to cut it.\n\nBounds on runs:\n- No `lym gate test` and no other test run: the study reads only run records, gate run records, drive reports, `lym report timing` and the systemd journal.\n- At most two `lym report timing` calls.\n- No code change; any fix it finds is named in the report for the orch to file as a note.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-IDE",
       "created": "2026-12-01T12:15:55Z",
       "revised": "2026-12-01T12:15:55Z",
       "released": "2026-12-01T12:16:03Z",
