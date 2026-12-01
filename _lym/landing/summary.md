@@ -1,73 +1,61 @@
-# fabric: cut pull, replay and hub-pull tests that repeat other pins
+# Cut duplicate fabricengine pull, replay and reconcile tests
 
-The commit that moved pull, replay and reconcile rules into `internal/fabriccore` (`07b2df8e6`) grew fabric's test code by a net 162 lines,
-though the move was meant to shrink it.
-This change deletes engine tests in `internal/fabricengine` whose remaining assertions are already held elsewhere:
-by a `tier0` table in `internal/fabriccore`, or by another engine test that drives the same effect.
-A test stays where it alone pins an engine read, an error mapping, a lock or an effect on a real repository.
+Commit `07b2df8e6` (`fabric-core-pull-replay`) grew the fabric test code instead of shrinking it.
+This change deletes tests in `internal/fabricengine` that repeat a rule another test already guards at the same or a lower tier.
+It touches test files only; no production code changes.
 
-Test files of the three fabric packages, measured with `git show --numstat`:
+Over the ten test files it touches, the diff adds 69 lines and deletes 343, a net of -274.
+Two earlier figures for `07b2df8e6` give two results:
 
-| | Added | Deleted | Net |
-| --- | --- | --- | --- |
-| `07b2df8e6` | 1879 | 1717 | +162 |
-| This change | 43 | 236 | -193 |
-| Both together | | | -31 |
+| Measure | Net before | Net after this change |
+| --- | --- | --- |
+| Landed commit's own count over the three fabric packages | +162 | -112 |
+| Test files of the three fabric packages over its review range (1928 added, 1604 deleted) | +324 | +50 |
 
-Measured over that part's whole review range instead (+1928, -1604, net +324), the sum is +131, still positive.
-The cut stops at -193 because every remaining test is the only pin of something.
+The net is negative on the landed commit's count and still positive on the review-range count.
+Closing the remaining +50 needs a further cut, mostly in `internal/fabriccore/pull_test.go`.
 
-## What is deleted, and what holds each rule now
+## What goes
 
-- `TestPull_EmptyIndexNoDrift`: `TestPullFlow`'s `EmptyIndexResets` and `EmptyIndexDone` rows hold the reset with no re-anchor commit.
-  On a real pair, the first subtest of `TestPull_ReflogJudgesUnpushedAndRewinds` still drives the index rebuild, reset and re-anchor.
-- The origin marker-change subtest of `TestPull_WeftDivergedWarpAdvancesCleanly`:
-  `TestPull_UpstreamAnchorStopRunsInTheAnchoredDir` drives the same stop and pins a longer way forward, the anchored directory included.
-  `TestPullFlow`'s `AnchorStopSkipsWarp` and `UpstreamStopAsksTheBranch` rows hold that neither side moves.
-- The all-empty replay subtest of `TestPull_ReflogJudgesUnpushedAndRewinds`:
-  `TestRecordsReplay`'s first subtest drops an empty commit on a real weft.
-- `TestPull_RecordsStoreWithNoNamespacedFetchRefspecFails` becomes the `Pull` row of `TestOneRepositoryPairTips_RefuseARecordsStoreThatLostItsFetchRefspecs`.
-  That table already asserts the same fixture, the refusal naming the refspec command and tracking refs left in place.
-  `TestPullFlow`'s `NamespaceUnread` row and `Verdict_NamespaceFailure` row hold the rest: no action, and the error on the weft side.
-- The record-kind loop of `TestFastForwardPair_MovesBehindPairToUpstream`: the seam row asserts the whole mutation record.
-  The other rows still assert each side's HEAD.
-- The second, up-to-date run of `TestPullHub_MovesEverySideOriginMoved`, so far named `TestPullHub_MovesEverySideOriginMovedThenReportsUpToDate`:
-  `TestBoltAndHubPullFlows`'s `HubVerdict_` rows hold the up-to-date verdict.
-  The engine's moved-or-current read is still driven on both outcomes, moved in that test and current for the prime in `TestPullHub_StopsABoardSideAndAPairSideWithTheirDetail`.
-- The seed-restore row of the diverged case in `TestBolt_PullThenCommitWritten`:
-  `TestBolt_PushRecorded_DropsSeedCommitsOnRebaseConflict`'s conflicting-board-commit case drives the same replay over a dropped seed commit back to the original tip.
-  The diverged case keeps the skip, the clean board, the empty record, the single log line and the way forward.
-- The no-replayer cherry-pick subtest of `TestBoltReplayers`:
-  `TestBoltPull_ReplaysAMovedBoardAsOneFlow` cherry-picks an unclaimed commit on a real board.
-  `TestReplayFlow`'s `ABoltSeedCommitIsDropped` and `TestReplayClassification` hold the classification.
+- `TestPull_EmptyIndexNoDrift`, whose rewrite and no-reconcile path the other rewrite cases in `pull_integration_test.go` already cover.
+- The marker-change stop row of `TestPull_WeftDivergedWarpAdvancesCleanly`, a single-row table with no second case.
+- The empty-replay weft row of `TestPull_ReflogJudgesUnpushedAndRewinds`.
+  `TestRecordsReplay` guards it, and now also covers a commit that is empty only once replayed.
+- `TestPull_RecordsStoreWithNoNamespacedFetchRefspecFails`.
+  The refspec-refusal test in `codetipsettle_integration_test.go` takes over its refusal as a `Pull` row.
+  That test now checks the full restore command and that the records store `HEAD` stays put.
+- The second, up-to-date `PullHub` call in `hubpull_integration_test.go`.
+- The no-replayer cherry-pick row in `boltreplayers_integration_test.go`.
+- The seed-commit row of the diverged Bolt pull case in `boltpullfirst_integration_test.go`.
+  The surviving case keeps the way-forward and logged-once checks.
+- The prime weft and run-scope weft lock rows of the held-lock case in `originreconcilemoves_integration_test.go`; the Bolt push lock row stays.
+- The record-entry assertions in `TestFastForwardPair_MovesBehindPairToUpstream`.
+- The post-truncation `AnchorRel` fallback check in `reconcile_empty_anchor_integration_test.go`.
+- `TestHealthy_RealDirNotAJunction` in `reconcile_stale_registration_test.go`.
 
-## Assertions the earlier part gave up, checked again
+## Design decisions
 
-The change description of `07b2df8e6` listed engine and real-hub assertions given up with its deleted tests.
-Each one now:
+- A test is kept only where it alone guards a rule at the lowest tier that can check it.
+  Where a deleted test held an assertion that another test could carry, a surviving test took it over, as with the refspec refusal and the replay drop.
+- Some guards are given up outright, and nothing replaces them:
+  - the `PullHub` second call reporting every side up to date with no mutation;
+  - a marker change on origin stopping `Pull` with a way forward naming `--set sub` and both heads unmoved;
+    the sibling stop rows still assert the `WeftStopError` wrapping `ErrAnchorChange` and the shape of its way forward;
+  - `Pull` reporting no weft pull beside the refused records store, since the new `Pull` row reads only the error;
+  - a replay over a seed commit dropping it and restoring the original Bolt tip;
+  - the cherry-pick replay with no replayer registered;
+  - the mutation-record kinds and details `FastForwardPair` writes;
+  - the "warp `_lym` is not a junction" reason of `Healthy`;
+  - the empty-is-absent anchor fallback of `lymcwd.NamedWorktree` on a blank marker;
+  - the busy and unmoved outcome under a prime weft or run-scope weft write lock.
 
-- A records replay's `Conflicts` list:
-  the both-sides subtest of `TestPull_WeftDivergedWarpAdvancesCleanly` asserts the way forward built from exactly `status.json`.
-  `TestReplayFlow`'s `Verdict_ConflictedPick` and `TestPullFlow`'s `Verdict_Conflict` hold the list.
-- A non-seed commit of a stencil file: `TestReplayClassification`'s `IsSeedCommit_` rows classify it as no seed commit.
-  The pick itself is path-blind and stays driven by `TestRecordsReplay` and `TestBoltPull_ReplaysAMovedBoardAsOneFlow`.
-- The `Dropped` list after a lone conflicting seed commit: `TestReplayFlow`'s `Verdict_DoneBoltReplayWithASeedAndAByEntryCommit` holds it.
-  On a real board, `TestBolt_PullThenCommitWritten`'s seed-drop case asserts the seed gone, upstream under HEAD and the board one commit past it.
-- `ErrReplayConflict` on a Bolt replay: `TestOutcomeClassOf` maps the error to its class,
-  and `TestBoltAndHubPullFlows`'s `Verdict_ConflictedReplay` maps the class to the diverged skip.
-- Given up still, with no guard at any tier:
-  - a healthy pair keeping the root `.scratch` link and its exclude line, with no `link_removed` entry and no refused stale removal logged;
-  - reconcile on an unbound hub writing no binding file.
-    `TestReconcileVerdicts`' `BindingNoRecord` row holds the verdict, and the reconcile code has no binding write.
+## To check by hand
 
-## Coverage given up by this change
-
-- No engine test reads an empty correspondence index on a real pair.
-- No engine test asserts that a weft which did not move has no advance entry in the fast-forward's record.
-- No test asserts that a second hub pull right after the first records no mutation.
-- No engine test replays with an empty replayer registry and a commit no replayer claims.
+- The reconcile test files in `internal/fabricengine` were cut where duplicates showed, not checked whole.
+- Confirm that each guard listed under "Design decisions" as given up is one you accept dropping.
+- No test run is recorded for this change; run `internal/fabricengine`'s tests before merging.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** fabric
+**Blast radius:** fabricengine
