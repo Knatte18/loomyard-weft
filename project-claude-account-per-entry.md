@@ -10,11 +10,11 @@ Groups the entries filed from the Sketch `board-entry-claude-account`: claude-nu
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light |  | 1 | 16m<br>6m | claude, board, config, profiles |
+| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | starting · Worktree-Create | neve | 16m<br>6m | claude, board, config, profiles |
 
 ## Layer A (1)
 
