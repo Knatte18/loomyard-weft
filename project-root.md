@@ -16,12 +16,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 1d<br>1d |  |
 
-## Draft (2)
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T6 | **config: non-atomic config write lets a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | darn |  | 1 | 3h<br>1h | config, gate |
+
+## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | `draft` **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn |  |  | 20h<br>3h | loom, dobby, batten, tender |
-| T6 | `draft` **config: non-atomic config write lets a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | darn |  |  | 3h<br>1h | config, gate |
 
 ## Research (2)
 

@@ -1,6 +1,6 @@
 # gatecli tests stay under the gate memory cap and keep their farm host under load
 
-`gatecli-tests-memory-farm` · Task · bug, gate · draft
+`gatecli-tests-memory-farm` · Task · bug, gate
 
 Depends on: [`farm-runner-seccomp-env`](design-farm-runner-seccomp-env.md)
 
