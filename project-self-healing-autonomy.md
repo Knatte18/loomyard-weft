@@ -32,7 +32,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| E9 |  | **Hold a task after three failed runs** | [`cross-run-quarantine`](design-cross-run-quarantine.md) | 0m<br>0m | dobby, board |
+| E9 | L | **Hold a task after three failed runs** | [`cross-run-quarantine`](design-cross-run-quarantine.md) | 0m<br>0m | dobby, board |
 
 ## Features (1)
 

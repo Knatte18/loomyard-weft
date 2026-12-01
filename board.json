@@ -1681,12 +1681,13 @@
         "config"
       ],
       "issues": [],
+      "priority": "low",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (yylo) chooses review depth and gate scope from globs over the changed paths:\na change to sensitive paths gets the deeper review and the wider gate, a change elsewhere the lighter ones.\nlym sets a run's review rounds from its board profile, chosen before the run, and its gate scope from the gate key alone.\n\n## Idea\n\nA hub config maps path globs to a risk level.\nThe paths a run changed pick its review profile and its gate scope before Finalize:\na change confined to low-risk paths takes the lighter review and the changed packages alone,\nand one touching a high-risk path takes the deeper review and the packages that depend on it.\n",
       "created": "2026-12-01T16:37:45Z",
-      "revised": "2026-12-01T16:37:45Z",
+      "revised": "2026-12-01T16:37:52Z",
       "project": "gate-time-down"
     },
     {
@@ -1701,12 +1702,13 @@
         "board"
       ],
       "issues": [],
+      "priority": "low",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (Bernstein) holds a task that failed three times across runs, unless the failures were the host's.\nIn lym, a task whose run fails can be started again by a fresh run with nothing counting the earlier failures.\n\n## Idea\n\nThe board counts a task's failed runs, leaving out stops lym classes as the host's or infrastructure's.\nAt three, dobby starts no further run of it and the task is held for its parent with the failures named.\n",
       "created": "2026-12-01T16:37:46Z",
-      "revised": "2026-12-01T16:37:46Z",
+      "revised": "2026-12-01T16:37:53Z",
       "project": "self-healing-autonomy"
     },
     {
@@ -1721,12 +1723,13 @@
         "gate"
       ],
       "issues": [],
+      "priority": "low",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (Bernstein) reports the share of completions with no test or gate behind them.\n`lym report` shows phase times and stops, but not whether a landed run's change was verified by a gate that ran its tests.\n\n## Idea\n\nA `lym report` view lists landed runs whose change no gate run covered,\nsuch as a run whose every gate scope was empty or inert, or whose changed packages no tier ran,\nwith the rate per day.\n",
       "created": "2026-12-01T16:37:47Z",
-      "revised": "2026-12-01T16:37:47Z",
+      "revised": "2026-12-01T16:37:54Z",
       "project": "borrowed-orchestrator-ideas"
     }
   ],
