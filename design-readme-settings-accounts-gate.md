@@ -2,6 +2,8 @@
 
 `readme-settings-accounts-gate` · Note · enhancement, board, claude, gate
 
+Depends on: [`project-chain-settings`](design-project-chain-settings.md)
+
 ## Seen (2026-12-01)
 
 The Bolt README's Settings section is where the operator looks for the hub's live settings.

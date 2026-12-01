@@ -2,6 +2,8 @@
 
 `account-pick-by-reset` · Note · enhancement, claude, batten
 
+Depends on: [`project-chain-settings`](design-project-chain-settings.md)
+
 ## Seen (2026-12-01)
 
 `claude-numbered-accounts` gives a new worktree the registered account with the most quota left.

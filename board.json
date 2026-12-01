@@ -1982,12 +1982,14 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "project-chain-settings"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe Bolt README's Settings section is where the operator looks for the hub's live settings.\nIts table shows each beam's autonomy, pull-request setting, window and run caps;\ngate slots and the default recipe and profiles sit on a loose line below it.\nNothing there names the Claude accounts: after `claude-numbered-accounts` landed, every session ran on the default login for a while and the README gave no sign (note `retired-accounts-silent-default`).\n\n## Idea\n\nGive the Settings section the hub settings the operator steers by, as table rows rather than a loose line:\n\n- gate slots, and whether the farm is on with its host;\n- each registered Claude account on the rendering machine: its number, its five-hour and seven-day use with reset times and the age of the reading, and the account a new worktree gets now;\n- a warning row when no account is registered, or when a retired account key is still set.\n\nThe per-entry account column belongs to `project-chain-settings`; this note covers only the Settings section.\n",
       "created": "2026-12-01T11:30:22Z",
-      "revised": "2026-12-01T11:30:22Z"
+      "revised": "2026-12-01T11:30:28Z"
     },
     {
       "id": 2046,
@@ -2001,12 +2003,14 @@
         "batten"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "project-chain-settings"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\n`claude-numbered-accounts` gives a new worktree the registered account with the most quota left.\nThe accounts' windows reset at different times, so that pick is unfair:\nan account with 40 % left that resets in thirty minutes loses that 40 % unused,\nwhile the pick spends an account with 60 % left that must last four more hours.\nThe operator pointed this out.\n\n## Idea\n\nPick by quota that would otherwise go unused: weigh each account's headroom against the time left to its reset,\nfor both the five-hour and the seven-day window, and prefer the account whose headroom expires soonest while it stays under its thresholds.\nAn account whose plan lacks a window counts that window as unlimited.\nShow the pick's reason where `lym claude account show` prints the accounts.\n",
       "created": "2026-12-01T11:30:23Z",
-      "revised": "2026-12-01T11:30:23Z"
+      "revised": "2026-12-01T11:30:27Z"
     }
   ],
   "prime_owner": "neve",
