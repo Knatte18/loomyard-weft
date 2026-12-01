@@ -1,6 +1,6 @@
 # Run gates before Finalize over changed packages only
 
-`gate-diff-own-packages` · Task · enhancement, gate, config · draft
+`gate-diff-own-packages` · Task · enhancement, gate, config
 
 Depends on: [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md)
 

@@ -1,6 +1,6 @@
 # Fix tier2 tests that hang to the timeout
 
-`tier2-hanging-tests` · Task · bug, loom, batten, creel, testkit · draft
+`tier2-hanging-tests` · Task · bug, loom, batten, creel, testkit
 
 ## Seen (2026-12-01)
 
