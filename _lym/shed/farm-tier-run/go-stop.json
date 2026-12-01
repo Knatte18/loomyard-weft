@@ -1,20 +1,15 @@
 {
   "stop": {
-    "id": "20261130T184219.557263363Z-1",
+    "id": "20261201T071716.218154336Z-2",
     "stop_key": {
-      "current_producer": "Plan-Bouncer",
-      "history_length": 15,
+      "current_producer": "Code-Bouncer",
+      "history_length": 29,
       "state": "awaiting"
     },
-    "history_index": 14,
-    "class": "budget-escalation",
-    "facts": {
-      "class": "budget-escalation",
-      "settle": "orch",
-      "halts_at_row": 1,
-      "halt": "Plan-Bouncer/20261130T184219.557263363Z-1"
-    }
+    "history_index": 28,
+    "class": "review-escalation",
+    "facts": {}
   },
-  "open": false,
-  "opened": 1
+  "open": true,
+  "opened": 2
 }

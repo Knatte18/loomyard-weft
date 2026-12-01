@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 29,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-01T08:17:16.460117041+01:00",
+  "deadline": "2026-12-01T08:47:16.460117041+01:00",
+  "strand_guid": "c33d2203f217816db1ab37fad6f46195",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/shed/farm-tier-run/drive-reports/drive-envelope-20261201-081716-59bf.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-tier-run/_lym/shed/farm-tier-run/drive-reports/drive-report-20261201-081716-23cb.md",
+  "snapshot": {
+    "head": "2c010860a2284e389a7d70d777694bff90192c69",
+    "branch": "farm-tier-run",
+    "dirty": {}
+  }
+}
