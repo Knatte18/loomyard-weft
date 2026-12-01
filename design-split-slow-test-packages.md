@@ -1,6 +1,6 @@
 # Gate wall time is one package long: cut fabricengine tests serial tail
 
-`split-slow-test-packages` · Task · enhancement, gate, fabric · starting · Seed-IDE
+`split-slow-test-packages` · Task · enhancement, gate, fabric · starting · Open-IDE
 
 ## Seen
 
