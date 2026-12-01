@@ -119,80 +119,80 @@ The findings and fixes that bring gate, test and verify time back down
 | T14 | `draft` **Stage 1 of the closed area: supervisor, Landlock ABI 9 ruleset and socket grants, attach client and the in-area engines, token and relay** | [`area-seccomp-core`](design-area-seccomp-core.md)<br>[Sketch](decision-area-seccomp-core.md) | tapestry · solid | T7 |  | 4d<br>15h | reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten |
 | T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T14 |  | 4d<br>15h | termwindow, hibernate, batten, ide, deploy, reed |
 
-## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (10)
+## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (9)
 
 [`gate-farm`](design-gate-farm.md) · Age 1d · Owner `neve`
 
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records** | [`farm-tier-run`](design-farm-tier-run.md)<br>[Sketch](decision-farm-tier-run.md) | jacquard · solid | Friction-Reflect | neve | 1d<br>1d | gate, git, reconcile |
-
-### Layer A (2)
+### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | **The farm runner's network, PID and mount namespaces, masks, read-only mounts and uid drop** | [`farm-runner-namespaces`](design-farm-runner-namespaces.md)<br>[Sketch](decision-farm-runner-namespaces.md) | darn · solid | T9 |  | 1d<br>1d | gate |
-| T35 | **The expected-finish chooser between the caller's slots and the farm's** | [`farm-chooser`](design-farm-chooser.md)<br>[Sketch](decision-farm-chooser.md) | darn · light | T9 |  | 1d<br>1d | gate |
+| T19 | **The farm runner's network, PID and mount namespaces, masks, read-only mounts and uid drop** | [`farm-runner-namespaces`](design-farm-runner-namespaces.md)<br>[Sketch](decision-farm-runner-namespaces.md) | darn · solid |  | 1 | 1d<br>1d | gate |
+| T35 | **The expected-finish chooser between the caller's slots and the farm's** | [`farm-chooser`](design-farm-chooser.md)<br>[Sketch](decision-farm-chooser.md) | darn · light |  | 2 | 1d<br>1d | gate |
 
-### Layer B (1)
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T20 | **The farm runner's seccomp filter, core-dump limit and redirected environment** | [`farm-runner-seccomp-env`](design-farm-runner-seccomp-env.md)<br>[Sketch](decision-farm-runner-seccomp-env.md) | darn · solid | T19 |  | 1d<br>1d | gate, pattern |
 
-### Layer C (1)
+### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T34 | **The farm server's start probes and lymfarm --probe** | [`farm-start-probes`](design-farm-start-probes.md)<br>[Sketch](decision-farm-start-probes.md) | darn · light | T20 |  | 1d<br>1d | gate |
 
-### Layer D (1)
+### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T36 | **Pairing end to end: the start script fetches and probes lymfarm, and a running server joins new pairings** | [`farm-pair-bootstrap`](design-farm-pair-bootstrap.md)<br>[Sketch](decision-farm-pair-bootstrap.md) | darn · light | T34<br>T35 |  | 1d<br>1d | gate |
 
-### Layer E (1)
+### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T37 | **The caller provisions the farm: its Go distribution and the OS packages a tier run needs** | [`farm-provisioning`](design-farm-provisioning.md)<br>[Sketch](decision-farm-provisioning.md) | darn · light | T36 |  | 1d<br>1d | gate |
 
-### Layer F (1)
+### Layer E (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T38 | **The farm's build and module caches stay in RAM under one bound, and the caller sends the modules a run needs** | [`farm-caches-modules`](design-farm-caches-modules.md)<br>[Sketch](decision-farm-caches-modules.md) | darn · light | T37 |  | 1d<br>1d | gate |
 
-### Layer G (1)
+### Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T39 | **The caller brings the farm server up to its own build** | [`farm-self-update`](design-farm-self-update.md)<br>[Sketch](decision-farm-self-update.md) | darn · light | T38 |  | 1d<br>1d | gate |
 
-### Layer H (1)
+### Layer G (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T40 | **The operator's Septim setup doc, the overview's farm keys and the glossary's farm line** | [`farm-docs-glossary`](design-farm-docs-glossary.md)<br>[Sketch](decision-farm-docs-glossary.md) | darn · docs | T39<br>T35 |  | 1d<br>1d | docs, heddle, gate |
 
+### Done (1)
+
+| # | Entry | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- |
+| T9 | **A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records** | [`farm-tier-run`](design-farm-tier-run.md)<br>[Sketch](decision-farm-tier-run.md) | 1d<br>1d | gate, git, reconcile |
+
 ## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (7)
 
-[`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 1m · Owner `neve`
+[`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 2m · Owner `neve`
 
 ### Draft (7)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Numbered Claude accounts, claude.registered_accounts, the most-quota-left pick and the account status line** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light |  |  | 1m<br>1m | claude |
-| T6 | `draft` **beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show** | [`account-rows-at-launch`](design-account-rows-at-launch.md)<br>[Sketch](decision-account-rows-at-launch.md) | darn · solid | T2 |  | 1m<br>1m | claude, shuttle, dobby, cwd, config |
-| T11 | `draft` **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | T6<br>T18 |  | 1m<br>1m | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
-| T23 | `draft` **The board entry's account field: values, upsert and promote, the owner-machine registration check and its refusals** | [`entry-account-field`](design-entry-account-field.md)<br>[Sketch](decision-entry-account-field.md) | darn · light | T2 |  | 1m<br>1m | board, config, profiles |
-| T24 | `draft` **Per-task settings inherited up the board's project chain, with a plain project's run_settings** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T23<br>T6<br>T11<br>T18 |  | 1m<br>1m | cwd, dobby, batten, board, pattern |
-| T25 | `draft` **A task worktree takes its account row when batten or adopt makes it, and its teardown drops the row** | [`account-at-worktree-create`](design-account-at-worktree-create.md)<br>[Sketch](decision-account-at-worktree-create.md) | darn · light | T24 |  | 1m<br>1m | batten, landing |
-| T26 | `draft` **The board's account column, lym board list --text's resolved account, the accounts doc and the glossary line** | [`account-board-column-docs`](design-account-board-column-docs.md)<br>[Sketch](decision-account-board-column-docs.md) | darn · light | T24 |  | 1m<br>1m | board, cwd, docs, heddle |
+| T2 | `draft` **Numbered Claude accounts, claude.registered_accounts, the most-quota-left pick and the account status line** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light |  |  | 2m<br>2m | claude |
+| T6 | `draft` **beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show** | [`account-rows-at-launch`](design-account-rows-at-launch.md)<br>[Sketch](decision-account-rows-at-launch.md) | darn · solid | T2 |  | 2m<br>2m | claude, shuttle, dobby, cwd, config |
+| T11 | `draft` **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | T6<br>T18 |  | 2m<br>2m | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
+| T23 | `draft` **The board entry's account field: values, upsert and promote, the owner-machine registration check and its refusals** | [`entry-account-field`](design-entry-account-field.md)<br>[Sketch](decision-entry-account-field.md) | darn · light | T2 |  | 2m<br>2m | board, config, profiles |
+| T24 | `draft` **Per-task settings inherited up the board's project chain, with a plain project's run_settings** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T23<br>T6<br>T11<br>T18 |  | 2m<br>2m | cwd, dobby, batten, board, pattern |
+| T25 | `draft` **A task worktree takes its account row when batten or adopt makes it, and its teardown drops the row** | [`account-at-worktree-create`](design-account-at-worktree-create.md)<br>[Sketch](decision-account-at-worktree-create.md) | darn · light | T24 |  | 2m<br>2m | batten, landing |
+| T26 | `draft` **The board's account column, lym board list --text's resolved account, the accounts doc and the glossary line** | [`account-board-column-docs`](design-account-board-column-docs.md)<br>[Sketch](decision-account-board-column-docs.md) | darn · light | T24 |  | 2m<br>2m | board, cwd, docs, heddle |
 
 ## [P0 Root: entries under no project](project-root.md) (26)
 
@@ -245,6 +245,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T25<br>T26 | 19m<br>1m | claude |
-| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T25<br>T26 | 1h<br>1m | claude, batten |
+| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T25<br>T26 | 19m<br>2m | claude |
+| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T25<br>T26 | 1h<br>2m | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 2d<br>14h | shed, weaver |
