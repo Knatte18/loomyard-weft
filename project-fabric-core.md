@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Move fabricengine rules into fabriccore rows, then cut their engine tests** | [`fabric-rules-into-core`](design-fabric-rules-into-core.md) | darn | Darn-Write | neve | 42m<br>30m | fabric, testkit |
+| T6 | **Move fabricengine rules into fabriccore rows, then cut their engine tests** | [`fabric-rules-into-core`](design-fabric-rules-into-core.md) | darn | Darn-Write | neve | 43m<br>30m | fabric, testkit |
 
 ## Draft (1)
 
