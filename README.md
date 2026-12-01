@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 20:07 UTC; every age below is as of then.
+Rendered 2026-12-01 20:08 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Risk rank lays the whole review profile, and the risk budget code meets its patterns** | [`risk-budget-full-profile`](design-risk-budget-full-profile.md) | darn |  | 1 |  | 1h<br>0m | loom, gate, profiles |
+| T6 | **Risk rank lays the whole review profile, and the risk budget code meets its patterns** | [`risk-budget-full-profile`](design-risk-budget-full-profile.md) | darn |  | 1 |  | 1h<br>1m | loom, gate, profiles |
 
 ### Layer C (1)
 
@@ -42,7 +42,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light | Darn-Write | neve |  | 1d<br>4h | dobby, shuttle, batten |
+| T3 | **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light | Code-Bouncer | neve |  | 1d<br>4h | dobby, shuttle, batten |
 
 ### Layer A (1)
 
@@ -131,7 +131,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A loaded farm stays connected, and a farm host runs tiers with its own parallel settings** | [`farm-silence-and-parallel`](design-farm-silence-and-parallel.md) | darn | T39 |  |  | 5h<br>0m | gate |
+| T7 | **A loaded farm stays connected, and a farm host runs tiers with its own parallel settings** | [`farm-silence-and-parallel`](design-farm-silence-and-parallel.md) | darn | T39 |  |  | 5h<br>1m | gate |
 | T40 | **The operator's Septim setup doc, the overview's farm keys and the glossary's farm line** | [`farm-docs-glossary`](design-farm-docs-glossary.md)<br>[Sketch](decision-farm-docs-glossary.md) | darn · docs | T39 |  |  | 2d<br>2d | docs, heddle, gate |
 
 ### Enhancements (1)
@@ -148,14 +148,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing pusher stops on a pruned run and leaves main unpushed**<br>• A stale ledger landing whose board entry was pruned fails DoneWrite and blocks every later push of main. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) | darn | Code-Burler-Review | neve |  | 52m<br>26m | landing, deploy |
+| T2 | **Landing pusher stops on a pruned run and leaves main unpushed**<br>• A stale ledger landing whose board entry was pruned fails DoneWrite and blocks every later push of main. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) | darn | Code-Burler-Review | neve |  | 53m<br>27m | landing, deploy |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve |  | 1d<br>1d |  |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **areaengine.Scope is reached by no main package**<br>• Upkeep test flags internal/areaengine.Scope as dead production code | [`areaengine-scope-unreached`](design-areaengine-scope-unreached.md) | darn |  | 2 |  | 51m<br>51m | creel, cwd |
+| T8 | **areaengine.Scope is reached by no main package**<br>• Upkeep test flags internal/areaengine.Scope as dead production code | [`areaengine-scope-unreached`](design-areaengine-scope-unreached.md) | darn |  | 2 |  | 52m<br>52m | creel, cwd |
 
 ### Draft (1)
 
