@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "c6ac6f7fe689f10af81c0a0b554f249339a968cf",
+  "added_decisions": [
+    {
+      "title": "No bug fixed: the task deletes duplicated engine code",
+      "digest": "40713c67ac063847393241b90268413fc80ef364210526fccc3a461e2607d5b5"
+    },
+    {
+      "title": "Make the confident behaviour-neutral cuts and drop the size goal",
+      "digest": "2373faad5edeba2878a216c0480fb51883a355b2c7885eb7612fbf470fa280b9"
+    }
+  ]
+}
