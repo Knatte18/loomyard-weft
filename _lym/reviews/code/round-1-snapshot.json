@@ -19,5 +19,6 @@
       "title": "Use the root apt-get recordings from Septim",
       "digest": "9cb44b6161a08a98dab3b121394cbc090f8c230edc0773cb135dfc42a9ff9f3c"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
