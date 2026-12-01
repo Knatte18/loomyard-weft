@@ -1391,9 +1391,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "The upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) fails on `c8da29a65`:\n`internal/gateslot.WithTestCacheOff` (`internal/gateslot/pool.go`) is reached by no `main` package.\n\n`tier-result-cache-back` moved the tier run to `gateslot.TierEnv`; by a grep, only `internal/gateslot/pool_test.go` still calls the function.\n\nRemove the function and the test rows that test only it, or give it its first caller.\n",
+      "body": "## Built\n\n`9bcd3c373` removed `internal/gateslot.WithTestCacheOff` from `internal/gateslot/pool.go`, so nothing in this note is left to build.\nThe upkeep run of 2026-12-01 passes `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` on that commit.\n\n## Seen\n\nThe upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) failed on `c8da29a65`:\n`internal/gateslot.WithTestCacheOff` (`internal/gateslot/pool.go`) was reached by no `main` package.\n",
       "created": "2026-11-30T19:40:57Z",
-      "revised": "2026-11-30T19:40:57Z"
+      "revised": "2026-12-01T08:32:44Z"
     },
     {
       "id": 1999,
