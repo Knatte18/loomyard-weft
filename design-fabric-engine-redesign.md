@@ -1,6 +1,6 @@
 # Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size
 
-`fabric-engine-redesign` · Task · enhancement, fabric · draft
+`fabric-engine-redesign` · Task · enhancement, fabric, pattern
 
 ## Seen (2026-12-01)
 
@@ -15,14 +15,30 @@ Each verb kept its own reader and runners over the old helpers, and `internal/fa
 Engine call sites of `gitexec.Run*` and `gitrepo.New` went from 330 to 363; `pull.go`'s Fetch sites from 2 to 4, with IsAncestor, `upstreamSHAAt` and CurrentSHA unchanged.
 The thin engine the Sketch named was never planned as a step: D1 and D4 keep locks, guards, readers, the `Fabric` and `Topology` handles and the public verbs in the engine.
 
+`fabric-rules-into-core` (836cd4121) moved part of the remaining rules into `internal/fabriccore`,
+and its Code-Review found rules still in the engine, with top-level engine tests falling only from 472 to 465:
+origin target selection for a reconcile, the pushed-path filter of a records commit, the sibling junction census,
+the git output parsers and the seed-push outcome.
+Its review also asked to restore narrow engine tests of edge cases no core row decides, under PATTERN-fabric-core's Tests rule.
+Many earlier attempts to cut `internal/fabricengine`'s run time have not moved it much.
+
 ## Operator decision (2026-12-01)
 
 Fabric is to be cut: its run time, its tests above all, must come down, and the engine's git behaviour may change to get there.
+
+## Operator decision (2026-12-01): engine tests
+
+`internal/fabricengine` stops testing every corner.
+It keeps a few broad tests that catch most breakage, over real repositories, one per action kind and flow shape,
+and drops the narrow tests of single edge cases, error wording and single states, whether or not a core row covers them.
 
 ## Idea
 
 Redesign the engine as a thin git adapter under the core's rules, and let git behaviour change, which the restructure forbade:
 - read each verb's snapshot once, from git directly (`dotgit` and in-process refs, one fetch), instead of per-verb readers over the old helpers;
-- one shared runner per action kind of the core's action list replaces the per-verb runners and the helpers they wrap, so the action list is the only git sequence.
+- one shared runner per action kind of the core's action list replaces the per-verb runners and the helpers they wrap, so the action list is the only git sequence;
+- move the rules listed above into `internal/fabriccore` as table rows;
+- cut `internal/fabricengine`'s tests to the broad tests the engine-test decision names, and lower the builder call cap to match;
+- rewrite PATTERN-fabric-core's Tests rule to the engine-test decision, so a review no longer asks to restore a narrow engine test.
 
-Size the result before any run, in engine lines and git processes per verb, so the task states reachable targets for both.
+Size the result before any run, in engine lines, git processes per verb and engine test time, so the task states reachable targets for each.
