@@ -1,0 +1,1139 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index ccbda7ac1..da1b2b345 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1034,6 +1034,10 @@ User-facing modules each get one `lym <module>` namespace:
+   and a hub's `build` step runs once per call inside the slots of the first tier that sets `shared_build`, with its own summary line and run record.
+   `gate.inert_paths` makes a diff of files no test reads run no tier,
+   and a tier with `carry: false` runs whole under every scope form but explicit targets and never carries.
++  `gate.risk` ranks a task's change by the paths it touches:
++  a high-risk change widens the scope-`own` keys to the packages that depend on it,
++  a low-risk change narrows the scope-`diff` keys to the changed packages alone,
++  and each level may name the run profile whose Code-Review budget the run takes.
+   [dotnet-hub.md](dotnet-hub.md) sets a .NET hub up.
+   ✅ Implemented.
+   See the `internal/gatecli` package documentation.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index f39f15723..b1fb74516 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -161,6 +161,11 @@
+ // It falls back to whole wherever the derivation does, naming the reason on stderr.
+ // A `--gate` key of scope `own` takes `impactset.DeriveChangedTargets` instead: the changed packages alone.
+ // Its guard step takes the guard tests of the packages that depend on them, and a key of scope `all` runs those packages.
++// A change that touches a path a `gate.risk.high_paths` pattern matches widens such a key to `impactset.DeriveTargets`,
++// and the call says so on stderr.
++// A change whose every file a `gate.risk.low_paths` pattern matches narrows a `--gate` key of scope `diff`.
++// That key then takes `impactset.DeriveChangedTargets`, and the call says so on stderr.
++// That change is the diff from the merge base with the parent branch to the working tree, untracked files included.
+ // Under the `dotnet` and `none` scopers scope `own` is scope `diff`.
+ // A `--card` scope is the cards' packages and, per module, every package whose build or tests reach one of them.
+ // So a test outside the cards that asserts on what they change runs in the same call;
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 2b554ffb8..7851f9e47 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -180,6 +180,9 @@ func runTiers(cfg gateslot.Config, numbers []int) []int {
+ // The set is derived once per base and shared by the tiers that land on it.
+ // Under a --gate key of scope own the set is the changed packages alone, and request.stderr says so;
+ // the guard step then takes the guard tests of the packages that depend on them.
++// A change touching a gate.risk.high_paths pattern's path widens a key of scope own to the dependents.
++// A change whose every file a gate.risk.low_paths pattern matches narrows a key of scope diff.
++// That key then runs the changed packages alone.
+ // Each derivation is named on request.stderr.
+ // A base group whose diff is inert-only under gate.inert_paths gets the empty share and is not derived.
+ // It leaves the guard tests to the module scan, as a whole tier does.
+@@ -314,8 +317,8 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 
+ 	groups, wholeTiers := diffBaseGroups(cfg, location, root, request, form, green)
+ 	derive := impactset.DeriveTargets
+-	ownScope := request.gate != "" && cfg.Gates[request.gate].Scope == gateslot.ScopeOwn
+-	if ownScope {
++	ownScope := request.gate != "" && cfg.Gates[request.gate].Scope == gateslot.ScopeOwn && !highRiskChange(ctx, cfg, location, root, request)
++	if ownScope || lowRiskChange(ctx, cfg, location, root, request) {
+ 		derive = impactset.DeriveChangedTargets
+ 	}
+ 	ownLinePrinted := false
+@@ -374,6 +377,63 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 	return scope{form: form, tiers: shares, guardStep: true, guardDir: ".", guards: guardsByTier(guards)}, nil
+ }
+ 
++// highRiskChange reports whether the task's change touches a path a gate.risk.high_paths pattern matches.
++// Such a change widens a --gate key of scope own to the packages that depend on its changed packages.
++// A warning on request.stderr says so.
++// The change is the diff from the merge base with the parent branch to the working tree, untracked files included.
++// A hub with no high-risk pattern, a worktree with no parent branch and a diff that cannot be read report false.
++// A read failure is logged at Warn.
++func highRiskChange(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest) bool {
++	if len(cfg.Risk.HighPaths) == 0 {
++		return false
++	}
++	paths, ok := taskChangePaths(ctx, location, root, request, gateslot.RiskHighPathsKeyName(), "scope own")
++	if !ok || cfg.RiskOf(paths) != gateslot.RiskHigh {
++		return false
++	}
++	printLine(request.stderr, fmt.Sprintf("gate test: the change touches a path %s names, so --gate %s runs the packages that depend on the changed packages too", gateslot.RiskHighPathsKeyName(), request.gate))
++	return true
++}
++
++// lowRiskChange reports whether a --gate key of scope diff runs a change confined to gate.risk.low_paths.
++// Such a change narrows that key to the changed packages alone, and a line on request.stderr says so.
++// It reports false for a key of another scope and for a hub with no low-risk pattern.
++// It reports false for a worktree with no parent branch and for a change touching any other path.
++// It reports false for a diff that cannot be read.
++// A read failure is logged at Warn.
++func lowRiskChange(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest) bool {
++	if request.gate == "" || cfg.Gates[request.gate].Scope != "diff" || len(cfg.Risk.LowPaths) == 0 {
++		return false
++	}
++	paths, ok := taskChangePaths(ctx, location, root, request, gateslot.RiskLowPathsKeyName(), "scope diff")
++	if !ok || cfg.RiskOf(paths) != gateslot.RiskLow {
++		return false
++	}
++	printLine(request.stderr, fmt.Sprintf("gate test: the change stays inside the paths %s names, so --gate %s runs the changed packages alone", gateslot.RiskLowPathsKeyName(), request.gate))
++	return true
++}
++
++// taskChangePaths returns the paths of the task's change, from the merge base with the parent branch to the working tree.
++// Untracked files are included.
++// It reports false for a worktree with no parent branch and for a diff that cannot be read, which is logged at Warn.
++// The warning names rankKey, the key the change is ranked under, and kept, the scope the gate key keeps.
++func taskChangePaths(ctx context.Context, location *lymcwd.Location, root string, request testRequest, rankKey, kept string) ([]string, bool) {
++	base, ok, err := parentMergeBase(location)
++	if err != nil {
++		logger.Warn("gate test: could not read the merge base with the parent branch to rank the change under "+rankKey+"; the key keeps "+kept, "gate", request.gate, "cause", err)
++		return nil, false
++	}
++	if !ok {
++		return nil, false
++	}
++	paths, err := impactset.ChangedPaths(ctx, root, base)
++	if err != nil {
++		logger.Warn("gate test: could not read the changed files to rank them under "+rankKey+"; the key keeps "+kept, "gate", request.gate, "base", base, "cause", err)
++		return nil, false
++	}
++	return paths, true
++}
++
+ // cardDependents returns module's packages and every package of that module whose build or tests reach one of them.
+ // A test outside the cards' packages that asserts on what a card changes then runs in the same call.
+ // When the module's packages cannot be listed it returns the cards' packages alone.
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 3cdc3bd9f..6915c73ac 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -1152,6 +1152,60 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("--gate with scope own runs the packages that depend on the changed one when the change touches a high-risk path", func(t *testing.T) {
++		t.Parallel()
++		f := newScopesHub(t)
++		config := scopesConfigWith(t, "go", func(cfg map[string]any) {
++			cfg["gates"] = map[string]any{"darn-write": map[string]any{"tiers": []int{0}, "scope": "own"}}
++			cfg["risk"] = map[string]any{"high_paths": []string{"lib/*"}}
++		})
++		if err := os.WriteFile(f.configPath, config, 0o644); err != nil {
++			t.Fatal(err)
++		}
++		f.edit(t, "lib/lib.go", "package lib\n\nfunc One() int { return 7 }\n")
++		g := f.gate(t, f.pair, nil, "--gate", "darn-write")
++		f.wantArgs(t, g, []string{"./lib", "./user"}, guardInvocation)
++		if line := "gate test: the change touches a path gate.risk.high_paths names, so --gate darn-write runs the packages that depend on the changed packages too"; !strings.Contains(g.stdout.String(), line) {
++			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), line)
++		}
++	})
++
++	t.Run("--gate with scope own keeps the changed package alone when the change touches no high-risk path", func(t *testing.T) {
++		t.Parallel()
++		f := newScopesHub(t)
++		config := scopesConfigWith(t, "go", func(cfg map[string]any) {
++			cfg["gates"] = map[string]any{"darn-write": map[string]any{"tiers": []int{0}, "scope": "own"}}
++			cfg["risk"] = map[string]any{"high_paths": []string{"core/*"}}
++		})
++		if err := os.WriteFile(f.configPath, config, 0o644); err != nil {
++			t.Fatal(err)
++		}
++		f.edit(t, "lib/lib.go", "package lib\n\nfunc One() int { return 8 }\n")
++		g := f.gate(t, f.pair, nil, "--gate", "darn-write")
++		f.wantArgs(t, g, []string{"./lib"}, guardInvocation)
++		if line := "runs the packages that depend on the changed packages too"; strings.Contains(g.stdout.String(), line) {
++			t.Errorf("stdout = %q; want no line holding %q", g.stdout.String(), line)
++		}
++	})
++
++	t.Run("--gate with scope diff runs the changed package alone when the change stays inside the low-risk paths", func(t *testing.T) {
++		t.Parallel()
++		f := newScopesHub(t)
++		config := scopesConfigWith(t, "go", func(cfg map[string]any) {
++			cfg["gates"] = map[string]any{"pr-review": map[string]any{"tiers": []int{0}, "scope": "diff"}}
++			cfg["risk"] = map[string]any{"low_paths": []string{"lib/*"}}
++		})
++		if err := os.WriteFile(f.configPath, config, 0o644); err != nil {
++			t.Fatal(err)
++		}
++		f.edit(t, "lib/lib.go", "package lib\n\nfunc One() int { return 9 }\n")
++		g := f.gate(t, f.pair, nil, "--gate", "pr-review")
++		f.wantArgs(t, g, []string{"./lib"}, guardInvocation)
++		if line := "gate test: the change stays inside the paths gate.risk.low_paths names, so --gate pr-review runs the changed packages alone"; !strings.Contains(g.stdout.String(), line) {
++			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), line)
++		}
++	})
++
+ 	t.Run("--gate with scope diff runs whole on a whole fallback, and takes all_targets under the none scoper", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScopesHub(t)
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 1ccb02ba9..1f3c63847 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -59,6 +59,8 @@ type Config struct {
+ 	Build BuildStep `yaml:"build"`
+ 	// InertPaths are the path patterns of files no test reads, matched by Inert.
+ 	InertPaths []string `yaml:"inert_paths"`
++	// Risk ranks a task's change by the paths it touches, through RiskOf.
++	Risk RiskConfig `yaml:"risk"`
+ 	// Farm is the gate farm's settings.
+ 	Farm FarmConfig `yaml:"farm"`
+ }
+@@ -71,6 +73,32 @@ type FarmConfig struct {
+ 	Listen string `yaml:"listen"`
+ }
+ 
++// RiskConfig is the gate.yaml risk mapping: the path patterns that rank a task's change and each level's run profile.
++// Its patterns match as the inert path patterns do; its zero value ranks no change.
++type RiskConfig struct {
++	// HighPaths are the patterns of paths whose change makes the whole change high risk.
++	HighPaths []string `yaml:"high_paths"`
++	// LowPaths are the patterns of paths a low-risk change stays inside.
++	LowPaths []string `yaml:"low_paths"`
++	// HighProfile names the run profile a high-risk run takes its Code-Review budget from; empty keeps the run's own.
++	HighProfile string `yaml:"high_profile"`
++	// LowProfile names the run profile a low-risk run takes its Code-Review budget from; empty keeps the run's own.
++	LowProfile string `yaml:"low_profile"`
++}
++
++// RiskLevel ranks a task's change by the paths it touches.
++type RiskLevel string
++
++// The levels a change ranks at.
++const (
++	// RiskNone is a change that neither pattern list ranks, and an empty change.
++	RiskNone RiskLevel = ""
++	// RiskLow is a change whose every path a low-risk pattern matches, and none a high-risk one.
++	RiskLow RiskLevel = "low"
++	// RiskHigh is a change one of whose paths a high-risk pattern matches.
++	RiskHigh RiskLevel = "high"
++)
++
+ // The scoper names the gate.scoper key takes.
+ const (
+ 	// ScoperGo maps a scope to Go packages.
+@@ -142,6 +170,7 @@ type configFile struct {
+ 	TierParallel       map[string]yaml.Node `yaml:"tier_parallel"`
+ 	Build              buildFile            `yaml:"build"`
+ 	InertPaths         []string             `yaml:"inert_paths"`
++	Risk               RiskConfig           `yaml:"risk"`
+ 	Farm               FarmConfig           `yaml:"farm"`
+ }
+ 
+@@ -199,6 +228,10 @@ func ConfigSpec() configengine.Spec {
+ 			"refuse_raw":            configengine.CategoryGuard,
+ 			"build":                 configengine.CategoryExecutable,
+ 			"inert_paths":           configengine.CategoryGuard,
++			RiskHighPathsKey:        configengine.CategoryGuard,
++			RiskLowPathsKey:         configengine.CategoryGuard,
++			RiskHighProfileKey:      configengine.CategoryGuard,
++			RiskLowProfileKey:       configengine.CategoryGuard,
+ 			FarmEnabledKey:          configengine.CategoryGuard,
+ 			FarmListenKey:           configengine.CategoryMachine,
+ 		},
+@@ -405,6 +438,7 @@ func decodeConfig(data []byte, machineLayerApplies bool) (Config, error) {
+ 		TierParallel:       tierParallel,
+ 		Build:              build,
+ 		InertPaths:         file.InertPaths,
++		Risk:               file.Risk,
+ 	}, nil
+ }
+ 
+@@ -493,11 +527,16 @@ func CheckDirs(dirs configengine.Dirs, worktreeRoot, anchorDir string) error {
+ 	return nil
+ }
+ 
+-// Inert reports whether the worktree-relative slash path rel matches a gate.inert_paths pattern:
++// Inert reports whether the worktree-relative slash path rel matches a gate.inert_paths pattern.
++func (c Config) Inert(rel string) bool {
++	return matchesPattern(c.InertPaths, rel)
++}
++
++// matchesPattern reports whether the worktree-relative slash path rel matches one of patterns:
+ // a pattern without a slash matches the path's base name, a pattern with one matches the whole path.
+ // A pattern path.Match rejects matches nothing.
+-func (c Config) Inert(rel string) bool {
+-	for _, pattern := range c.InertPaths {
++func matchesPattern(patterns []string, rel string) bool {
++	for _, pattern := range patterns {
+ 		subject := rel
+ 		if !strings.Contains(pattern, "/") {
+ 			subject = path.Base(rel)
+@@ -509,6 +548,34 @@ func (c Config) Inert(rel string) bool {
+ 	return false
+ }
+ 
++// RiskOf returns the risk level of a change whose worktree-relative slash paths are paths.
++// A path a gate.risk.high_paths pattern matches makes it high.
++// Otherwise it is low when a gate.risk.low_paths pattern matches every path, and none when one escapes them.
++// An empty change ranks at none.
++func (c Config) RiskOf(paths []string) RiskLevel {
++	if len(paths) == 0 {
++		return RiskNone
++	}
++	if slices.ContainsFunc(paths, func(rel string) bool { return matchesPattern(c.Risk.HighPaths, rel) }) {
++		return RiskHigh
++	}
++	if slices.ContainsFunc(paths, func(rel string) bool { return !matchesPattern(c.Risk.LowPaths, rel) }) {
++		return RiskNone
++	}
++	return RiskLow
++}
++
++// RiskProfile returns the run profile gate.risk names for level, empty when it names none.
++func (c Config) RiskProfile(level RiskLevel) string {
++	switch level {
++	case RiskHigh:
++		return c.Risk.HighProfile
++	case RiskLow:
++		return c.Risk.LowProfile
++	}
++	return ""
++}
++
+ // AllInert reports whether paths is non-empty, InertPaths is non-empty and every path is inert.
+ func (c Config) AllInert(paths []string) bool {
+ 	if len(c.InertPaths) == 0 || len(paths) == 0 {
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index cca24bffc..a39028bce 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -364,6 +364,12 @@ func TestLoadConfig(t *testing.T) {
+ 		{"unknown scoper", baseKeys + "scoper: rust\n", Config{}, `config key "gate.scoper": "rust"; want go, none or dotnet` + fixIt},
+ 		{"scoper dotnet", baseKeys + "scoper: dotnet\n", hubWith(func(c *Config) { c.Scoper = "dotnet" }), ""},
+ 		{"farm enabled", baseKeys + "farm: {enabled: true}\n", hubWith(func(c *Config) { c.Farm.Enabled = true }), ""},
++		{
++			"a risk mapping loads all four keys", baseKeys + `risk: {high_paths: ["core/*"], low_paths: ["*.md"], high_profile: wide, low_profile: speed}` + "\n",
++			hubWith(func(c *Config) {
++				c.Risk = RiskConfig{HighPaths: []string{"core/*"}, LowPaths: []string{"*.md"}, HighProfile: "wide", LowProfile: "speed"}
++			}), "",
++		},
+ 		{
+ 			"filter, shared_build and carry false beside a build and inert_paths", baseKeys + `tiers: {tier0: {command: "dotnet test {filter}", filter: "Category!=Slow", shared_build: true, carry: false, timeout_min: 5, counter: vstest}, tier1: {command: x, timeout_min: 5, counter: vstest, carry: true}}
+ build: {command: "dotnet build", timeout_min: 10}
+@@ -812,6 +818,40 @@ func TestConfig_Inert(t *testing.T) {
+ 	}
+ }
+ 
++func TestConfig_RiskOf(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	risk := RiskConfig{HighPaths: []string{"core/*"}, LowPaths: []string{"*.md", "docs/*"}, HighProfile: "wide", LowProfile: "speed"}
++	tests := []struct {
++		name        string
++		risk        RiskConfig
++		paths       []string
++		want        RiskLevel
++		wantProfile string
++	}{
++		{"one high-risk path among low-risk ones ranks high", risk, []string{"a.md", "core/c.go"}, RiskHigh, "wide"},
++		{"every path low-risk ranks low", risk, []string{"a.md", "docs/b.png"}, RiskLow, "speed"},
++		{"a path outside both lists ranks none", risk, []string{"a.md", "lib/l.go"}, RiskNone, ""},
++		{"an empty change ranks none", risk, nil, RiskNone, ""},
++		{"a hub with no patterns ranks none", RiskConfig{}, []string{"a.md"}, RiskNone, ""},
++		{"a level naming no profile gives none", RiskConfig{HighPaths: []string{"core/*"}}, []string{"core/c.go"}, RiskHigh, ""},
++	}
++	for _, tc := range tests {
++		t.Run(tc.name, func(t *testing.T) {
++			t.Parallel()
++			cfg := Config{Risk: tc.risk}
++			got := cfg.RiskOf(tc.paths)
++			if got != tc.want {
++				t.Errorf("RiskOf(%q) = %q; want %q", tc.paths, got, tc.want)
++			}
++			if profile := cfg.RiskProfile(got); profile != tc.wantProfile {
++				t.Errorf("RiskProfile(%q) = %q; want %q", got, profile, tc.wantProfile)
++			}
++		})
++	}
++}
++
+ func TestConfig_TierUse(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index ac88f1dd6..4ad03e5e1 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -115,7 +115,7 @@
+ //
+ // `gate.tiers` and `gate.build` are executable keys.
+ // A tier or build command runs any shell command in a task worktree.
+-// `gate.gates`, `gate.scoper`, `gate.refuse_raw` and `gate.inert_paths` are guard keys.
++// `gate.gates`, `gate.scoper`, `gate.refuse_raw`, `gate.inert_paths` and the `gate.risk` keys are guard keys.
+ // All of them are hub-file only.
+ // `gate.tiers` is an open map keyed `tier0`, `tier1`, and so on, each a Tier.
+ // `gate.gates` is a per-name map from a gate key to a GateKey,
+@@ -137,6 +137,11 @@
+ // A tier's command may hold TestTimeoutPlaceholder, rendered from `gate.tiers.<tier>.test_timeout_min`.
+ // It may also hold TestTargetsPlaceholder, which HoldsTargets counts as taking targets.
+ // `gate.inert_paths` lists glob patterns of files no test reads; a pattern `path.Match` rejects matches nothing.
++// `gate.risk` ranks a task's change by the paths it touches, with patterns that match as the inert ones do.
++// Config.RiskOf ranks a change high when one path matches `gate.risk.high_paths`.
++// It ranks a change low when every path matches `gate.risk.low_paths`.
++// Config.RiskProfile names the run profile `gate.risk.high_profile` or `gate.risk.low_profile` gives a level.
++// The profile names are checked where a run reads them, since they name entries of another module.
+ // A `gate.tier_parallel` entry for a tier the config does not declare is dropped with a logged warning.
+ //
+ // Cross-references are checked at use, never at load.
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 6205787a4..9801a8e23 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -19,11 +19,51 @@ const FarmEnabledKey = "farm.enabled"
+ // FarmListenKey is the gate.yaml key of this machine's farm listener address.
+ const FarmListenKey = "farm.listen"
+ 
++// The gate.yaml keys of the path risk ranking.
++const (
++	// RiskKey is the gate.yaml mapping that holds the path risk ranking.
++	RiskKey = "risk"
++	// RiskHighPathsKey lists the path patterns whose change makes a task's change high risk.
++	RiskHighPathsKey = "risk.high_paths"
++	// RiskLowPathsKey lists the path patterns a low-risk change stays inside.
++	RiskLowPathsKey = "risk.low_paths"
++	// RiskHighProfileKey names the run profile a high-risk run takes its Code-Review budget from.
++	RiskHighProfileKey = "risk.high_profile"
++	// RiskLowProfileKey names the run profile a low-risk run takes its Code-Review budget from.
++	RiskLowProfileKey = "risk.low_profile"
++)
++
+ // keyName returns the full name of the gate.yaml key at path.
+ func keyName(path string) string {
+ 	return configengine.KeyName(configModule, path)
+ }
+ 
++// RiskProfileKeyName returns the full name of the gate.yaml key that names level's run profile, empty for RiskNone.
++func RiskProfileKeyName(level RiskLevel) string {
++	switch level {
++	case RiskHigh:
++		return keyName(RiskHighProfileKey)
++	case RiskLow:
++		return keyName(RiskLowProfileKey)
++	}
++	return ""
++}
++
++// RiskHighPathsKeyName returns the full name of the gate.yaml key that lists the high-risk path patterns.
++func RiskHighPathsKeyName() string {
++	return keyName(RiskHighPathsKey)
++}
++
++// RiskLowPathsKeyName returns the full name of the gate.yaml key that lists the low-risk path patterns.
++func RiskLowPathsKeyName() string {
++	return keyName(RiskLowPathsKey)
++}
++
++// RiskKeyName returns the full name of the gate.yaml mapping that holds the path risk ranking.
++func RiskKeyName() string {
++	return keyName(RiskKey)
++}
++
+ // tierKeyName returns the full name of the gate.yaml mapping of the tier named tier.
+ func tierKeyName(tier string) string {
+ 	return keyName(tiersKey + "." + tier)
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 51e998f7a..62780860a 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -52,6 +52,17 @@ build: {}
+ # A diff of inert files alone runs no tier.
+ inert_paths: []
+ 
++# Path risk: glob patterns, matched as inert_paths patterns match, that rank a task's change by the files its diff from the merge base touches.
++# A change touching a file a high_paths pattern matches is high risk; one whose every file a low_paths pattern matches is low risk; any other change has no risk level.
++# A high-risk change widens a gate key of scope own, such as darn-write and code-burler-fix, to the packages that depend on the changed ones.
++# A low-risk change narrows a gate key of scope diff, such as pr-review and webster-fix, to the changed packages alone.
++# high_profile and low_profile name the run profile whose Code-Review budget, loom.code.max_bounces and loom.code.hard_max_bounces in its block for the run's recipe, a run of that level takes in place of its own; "" keeps the run's own, and so does a profile holding no block for the recipe.
++risk:
++  high_paths: []
++  low_paths: []
++  high_profile: ""
++  low_profile: ""
++
+ # Command prefixes the shell guard refuses, each one or more words of letters, digits, dot, underscore and dash separated by single spaces, such as "go test".
+ refuse_raw: []
+ 
+diff --git a/internal/loomcli/circling.go b/internal/loomcli/circling.go
+index 96b14c592..3ae808889 100644
+--- a/internal/loomcli/circling.go
++++ b/internal/loomcli/circling.go
+@@ -311,7 +311,11 @@ func (s *circlingState) preRun(cmd *cobra.Command, args []string) error {
+ 			return pending, err
+ 		},
+ 		hardCap: func(row string) (int, string, error) {
+-			return perchHardCap(target, row)
++			seed, found, err := shedrun.ReadSeed(target, shedrun.SelfRunID)
++			if err != nil {
++				return 0, "", err
++			}
++			return perchHardCap(target, resolveSeedRecipe(seed, found), row)
+ 		},
+ 		acceptFinalize: func(entry int) error {
+ 			taskHead := func() (string, error) {
+@@ -351,8 +355,10 @@ func (s *circlingState) preRun(cmd *cobra.Command, args []string) error {
+ // The plan perch's cap is tapestry.plan.hard_max_bounces, or loom.review.hard_max_bounces while that is 0.
+ // The way forward is routed through the module that owns the key the cap resolves from,
+ // and a load failure of either file is returned as is.
++// The Code-Review cap of a run of recipe is that of the run profile the task's risk level picks, where it sets one,
++// and the way forward then raises it in that profile.
+ // The Harden-Bouncer row's cap is hardener.hard_max_bounces, raised through the hardener module.
+-func perchHardCap(location *lymcwd.Location, row string) (int, string, error) {
++func perchHardCap(location *lymcwd.Location, recipe, row string) (int, string, error) {
+ 	if row == loomshed.NameHardenBouncer {
+ 		return hardenHardCap(location)
+ 	}
+@@ -372,6 +378,16 @@ func perchHardCap(location *lymcwd.Location, row string) (int, string, error) {
+ 		}
+ 		cfg = cfg.WithTapestry(tapestry)
+ 	}
++	if perch == loomengine.PerchCode {
++		layered, riskRaise, err := withHubRiskBudget(location, recipe, cfg)
++		if err != nil {
++			return 0, "", err
++		}
++		if riskRaise != "" {
++			return layered.Caps(perch).Hard, riskRaise, nil
++		}
++		cfg = layered
++	}
+ 	caps := cfg.Caps(perch)
+ 	owner := loomengine.ConfigSpec()
+ 	if caps.HardKey == reviewbudget.HardKey(string(loomengine.PerchPlan)) {
+diff --git a/internal/loomcli/circling_test.go b/internal/loomcli/circling_test.go
+index bbcdfceb8..376d8e74d 100644
+--- a/internal/loomcli/circling_test.go
++++ b/internal/loomcli/circling_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -455,7 +456,7 @@ func TestPerchHardCap(t *testing.T) {
+ 			loc := hubLocation(t, "pair", ".")
+ 			tt.seed(t, loc)
+ 
+-			hard, raise, err := perchHardCap(loc, tt.row)
++			hard, raise, err := perchHardCap(loc, shedrun.RecipeTapestry, tt.row)
+ 			if tt.wantErr != nil {
+ 				if err == nil {
+ 					t.Fatalf("perchHardCap(%q) = (%d, _, nil); want a refusal", tt.row, hard)
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 9ea785ec0..96473b7dd 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -344,6 +344,27 @@
+ // A change confined to the harness's own files reads as an unchanged subject;
+ // the landing gate at Parent-Align and Finalize bounds it.
+ //
++// # Risk budget
++//
++// A hub's `gate.risk` ranks the task's committed change, its diff from the merge base to HEAD, by the paths it touches.
++// A moved file counts under both its old and its new path.
++// The level's profile key may name a run profile.
++// The run then takes the Code-Review bounce budget of that profile's block for its recipe.
++// The budget the run's own config gives, its profile's and its run settings' included, gives way to it.
++// The full wiring, the landing's check of whether Code-Review is off and `lym loom circling`'s hard cap read that budget.
++// The level is never stored.
++// Each `lym loom step` wires afresh, and a driver runs each step as its own process,
++// so a commit that touches a high-risk path sets the budget of the steps that follow it.
++// A `lym loom run` process keeps the budget it wired at its start.
++// A process that wired Code-Review off therefore keeps the landing's check reading it off.
++// A change that cannot be read keeps the run's own budget, with a warning in the log.
++// A profile holding no block for the recipe leaves the run's budget as it is.
++// Each of these fails the read, naming the key:
++// an unknown profile;
++// a block under the recipe's former name;
++// a budget value that is no bounce count;
++// a hard cap left below the soft one.
++//
+ // # The recorded driver's one reading site
+ //
+ // A recorded seed driver value is read only in a recipe's bootstrap verbs:
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index ff8de6061..36cde6c65 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -723,7 +723,8 @@ func pullRequestModeSeam(l *lymcwd.Location) func() (string, error) {
+ }
+ 
+ // codeBudgetZero returns the seam that reports whether the Code-Perch is off for recipe, read at call time.
+-// The perch is off when loom.yaml's effective review budget is 0.
++// The perch is off when the effective review budget is 0:
++// loom.yaml's, or that of the run profile the task's risk level picks.
+ // It is also off when the recipe's Code-Review rows carry an entry gate that does not hold.
+ func codeBudgetZero(l *lymcwd.Location, recipe string) func() (bool, error) {
+ 	return func() (bool, error) {
+@@ -731,6 +732,10 @@ func codeBudgetZero(l *lymcwd.Location, recipe string) func() (bool, error) {
+ 		if err != nil {
+ 			return false, err
+ 		}
++		cfg, _, err = withHubRiskBudget(l, recipe, cfg)
++		if err != nil {
++			return false, err
++		}
+ 		if cfg.Caps(loomengine.PerchCode).Soft == 0 {
+ 			return true, nil
+ 		}
+diff --git a/internal/loomcli/riskbudget.go b/internal/loomcli/riskbudget.go
+new file mode 100644
+index 000000000..793f5276c
+--- /dev/null
++++ b/internal/loomcli/riskbudget.go
+@@ -0,0 +1,118 @@
++// riskbudget.go lays a risk level's Code-Review budget over the run's loom config.
++// The budget is that of the run profile gate.risk names for the level of the task's change.
++
++package loomcli
++
++import (
++	"errors"
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/reviewbudget"
++	"github.com/Knatte18/loomyard/internal/runprofile"
++)
++
++// withHubRiskBudget returns cfg with the Code-Review budget of the task's risk level.
++// The level is ranked under the gate config the hub holds at the time of the call.
++// hardCapRaise is the way forward that raises a hard cap the level's run profile sets, and empty otherwise.
++// A hub with no gate.yaml names no risk profile, and any other load error is returned as is.
++func withHubRiskBudget(location *lymcwd.Location, recipe string, cfg loomengine.Config) (loomengine.Config, string, error) {
++	gate, err := gateslot.LoadConfig(fabricengine.ConfigDirs(location))
++	if err != nil && !errors.Is(err, gateslot.ErrConfigAbsent) {
++		return cfg, "", err
++	}
++	return withRiskBudget(location, recipe, gate, cfg)
++}
++
++// withRiskBudget returns cfg with the Code-Review bounce budget of the run profile gate names for the task's risk level.
++// The level ranks the task's committed change, its diff from the task's merge base to HEAD,
++// so a call made after a commit ranks that commit too.
++// The budget comes from the profile's block for recipe.
++// When that block sets the hard cap, hardCapRaise is the way forward that raises it, and it is empty otherwise.
++// cfg comes back unchanged in each of these cases:
++// a hub naming no risk profile;
++// a standalone run;
++// a change that cannot be read, which is logged at Warn;
++// an unranked change;
++// a level naming no profile;
++// a profile holding no block for recipe.
++// Each of these is an error naming the way forward:
++// an unknown profile;
++// a block under recipe's former name;
++// an invalid budget value;
++// a block that leaves the hard cap below the soft one.
++func withRiskBudget(location *lymcwd.Location, recipe string, gate gateslot.Config, cfg loomengine.Config) (layered loomengine.Config, hardCapRaise string, err error) {
++	if gate.Risk.HighProfile == "" && gate.Risk.LowProfile == "" {
++		return cfg, "", nil
++	}
++	paths, err := committedTaskPaths(location)
++	if err != nil {
++		// The budget guards no correctness, so a failed read keeps the run's own one and halts no verb.
++		logger.Warn("loom: could not read the task's change to rank it under "+gateslot.RiskKeyName()+"; the run keeps its own Code-Review budget", "cause", err)
++		return cfg, "", nil
++	}
++	level := gate.RiskOf(paths)
++	name := gate.RiskProfile(level)
++	if name == "" {
++		return cfg, "", nil
++	}
++	profiles, err := runprofile.Load(fabricengine.ConfigDirs(location))
++	if err != nil {
++		return cfg, "", err
++	}
++	key := gateslot.RiskProfileKeyName(level)
++	if _, known := profiles.ByName[name]; !known {
++		return cfg, "", fmt.Errorf("config key %q names unknown run profile %q (known: %s); way forward: name a known profile in it, or set it to \"\", with \"lym config gate\" from the hub's prime worktree", key, name, strings.Join(profiles.Names(), ", "))
++	}
++	settings, held, err := profiles.Block(name, recipe)
++	if err != nil {
++		return cfg, "", fmt.Errorf("config key %q: %w", key, err)
++	}
++	if !held {
++		logger.Info("loom: the risk level's run profile holds no block for the run's recipe, so the run keeps its own Code-Review budget", "risk", level, "profile", name, "recipe", recipe)
++		return cfg, "", nil
++	}
++	block := configengine.KeyName(runprofile.ModuleName, name+"."+recipe)
++	invalid := func(err error) error {
++		return fmt.Errorf("config key %s.%w; way forward: fix it with \"lym config profiles\" from the hub's prime worktree, then re-run the verb", block, err)
++	}
++	layered, err = loomengine.ApplyCodeBudget(cfg, settings)
++	if err != nil {
++		return cfg, "", invalid(err)
++	}
++	if caps := layered.Caps(loomengine.PerchCode); caps.Hard < caps.Soft {
++		return cfg, "", fmt.Errorf("config key %s: leaves the Code-Review hard cap %d below its budget %d; way forward: set both caps in that block with \"lym config profiles\" from the hub's prime worktree, then re-run the verb", block, caps.Hard, caps.Soft)
++	}
++	// Laid over an empty config, the block shows the hard cap it sets itself.
++	own, err := loomengine.ApplyCodeBudget(loomengine.Config{}, settings)
++	if err != nil {
++		return cfg, "", invalid(err)
++	}
++	if own.Code.HardMaxBounces > 0 {
++		hardKey := loomengine.FullKeyName(reviewbudget.HardKey(string(loomengine.PerchCode)))
++		hardCapRaise = fmt.Sprintf(`run "lym config profiles --set %s.%s.%s=<n>" from the hub's prime worktree, since the run profile %s names sets the cap`, name, recipe, hardKey, key)
++	}
++	logger.Info("loom: the run takes the Code-Review budget of its risk level's run profile", "risk", level, "profile", name, "recipe", recipe)
++	return layered, hardCapRaise, nil
++}
++
++// committedTaskPaths returns the paths of the task's committed change, from its merge base to HEAD.
++// A moved file is listed under both its old and its new path.
++// A standalone run, which records no parent branch, has none.
++func committedTaskPaths(location *lymcwd.Location) ([]string, error) {
++	base, found, err := recordedTaskBase(location)
++	if err != nil || !found {
++		return nil, err
++	}
++	handle, err := fabricengine.Open(location)
++	if err != nil {
++		return nil, err
++	}
++	return handle.ChangedPathsBothSides(base, "HEAD")
++}
+diff --git a/internal/loomcli/riskbudget_integration_test.go b/internal/loomcli/riskbudget_integration_test.go
+new file mode 100644
+index 000000000..0421062de
+--- /dev/null
++++ b/internal/loomcli/riskbudget_integration_test.go
+@@ -0,0 +1,188 @@
++// riskbudget_integration_test.go drives the risk-level budget against a real fabric pair.
++// The risk level it reads follows the commits the pair's real git history holds.
++
++package loomcli
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// riskTestGate ranks core/ high and Markdown low.
++// The profiles are the template's: speed's darn block sets 0 and 1 rounds, wide's 3 and 4.
++var riskTestGate = gateslot.Config{Risk: gateslot.RiskConfig{HighPaths: []string{"core/*"}, LowPaths: []string{"*.md"}, HighProfile: "wide", LowProfile: "speed"}}
++
++// layeredCodeBudget returns a config whose Code-Review budget, 2 rounds under a hard cap of 3, no profile above holds.
++func layeredCodeBudget() loomengine.Config {
++	soft := 2
++	return loomengine.Config{Code: loomengine.CodeConfig{MaxBounces: &soft, HardMaxBounces: 3}}
++}
++
++// wantRiskBudget fails t unless withRiskBudget lays the soft and hard caps over layeredCodeBudget.
++func wantRiskBudget(t *testing.T, step string, location *lymcwd.Location, recipe string, wantSoft, wantHard int) {
++	t.Helper()
++	got, _, err := withRiskBudget(location, recipe, riskTestGate, layeredCodeBudget())
++	if err != nil {
++		t.Fatalf("withRiskBudget() with %s error = %v; want nil", step, err)
++	}
++	if got.Code.MaxBounces == nil || *got.Code.MaxBounces != wantSoft || got.Code.HardMaxBounces != wantHard {
++		t.Errorf("withRiskBudget() with %s = code budget %v, %d; want %d, %d", step, got.Code.MaxBounces, got.Code.HardMaxBounces, wantSoft, wantHard)
++	}
++}
++
++// riskPair returns a fresh hub and the location of its template pair.
++func riskPair(t *testing.T) (*hubforge.Hub, *lymcwd.Location) {
++	t.Helper()
++	hub := hubforge.CopyHub(t, pairHubShape)
++	location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(hubforge.TemplatePairSlug))
++	if err != nil {
++		t.Fatalf("ResolveWorktree error = %v; want nil", err)
++	}
++	return hub, location
++}
++
++// TestWithRiskBudget_FollowsTheTaskChange pins the Code-Review budget a run takes as its committed change grows.
++// The steps run in order over one pair, so each builds on the commits the steps before made.
++func TestWithRiskBudget_FollowsTheTaskChange(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	hub, location := riskPair(t)
++
++	steps := []struct {
++		name     string
++		commit   string
++		recipe   string
++		wantSoft int
++		wantHard int
++	}{
++		{"an empty change keeps the layered budget", "", shedrun.RecipeDarn, 2, 3},
++		{"a Markdown-only change takes the low-risk profile's budget", "notes.md", shedrun.RecipeDarn, 0, 1},
++		{"a change touching a high-risk path takes the high-risk profile's budget", "core/c.go", shedrun.RecipeDarn, 3, 4},
++		{"a profile with no block for the recipe keeps the layered budget", "", shedrun.RecipePawl, 2, 3},
++	}
++	for _, step := range steps {
++		if step.commit != "" {
++			gitkit.CommitFile(t, location.WorktreePath(), step.commit, "content\n", "add "+step.commit)
++		}
++		wantRiskBudget(t, step.name, location, step.recipe, step.wantSoft, step.wantHard)
++	}
++
++	wantRiskBudget(t, "a standalone run, which records no parent branch", hubLocation(t, "pair", "."), shedrun.RecipeDarn, 2, 3)
++
++	unknown := riskTestGate
++	unknown.Risk.HighProfile = "nosuch"
++	if _, _, err := withRiskBudget(location, shedrun.RecipeDarn, unknown, layeredCodeBudget()); err == nil || !strings.Contains(err.Error(), "gate.risk.high_profile") || !strings.Contains(err.Error(), "lym config gate") {
++		t.Errorf("withRiskBudget() with an unknown high-risk profile error = %v; want one naming gate.risk.high_profile and lym config gate", err)
++	}
++
++	writeConfigFile(t, configengine.ConfigFile(hub.BoardDir(), "profiles"), "odd:\n  darn:\n    loom: {code: {max_bounces: 5}}\n")
++	odd := riskTestGate
++	odd.Risk.HighProfile = "odd"
++	if _, _, err := withRiskBudget(location, shedrun.RecipeDarn, odd, layeredCodeBudget()); err == nil || !strings.Contains(err.Error(), "profiles.odd.darn") || !strings.Contains(err.Error(), "hard cap 3 below its budget 5") {
++		t.Errorf("withRiskBudget() with a block leaving the hard cap below the budget error = %v; want one naming profiles.odd.darn and both caps", err)
++	}
++
++	writeConfigFile(t, configengine.ConfigFile(hub.BoardDir(), "profiles"), "bad:\n  darn:\n    loom: {code: {max_bounces: -1}}\n")
++	bad := riskTestGate
++	bad.Risk.HighProfile = "bad"
++	if _, _, err := withRiskBudget(location, shedrun.RecipeDarn, bad, layeredCodeBudget()); err == nil || !strings.Contains(err.Error(), "profiles.bad.darn.loom.code.max_bounces") || !strings.Contains(err.Error(), "lym config profiles") {
++		t.Errorf("withRiskBudget() with a negative budget error = %v; want one naming profiles.bad.darn.loom.code.max_bounces and lym config profiles", err)
++	}
++
++	writeConfigFile(t, configengine.ConfigFile(hub.BoardDir(), "profiles"), "old:\n  loom:\n    loom: {code: {max_bounces: 1}}\n")
++	former := riskTestGate
++	former.Risk.HighProfile = "old"
++	if _, _, err := withRiskBudget(location, shedrun.RecipeTapestry, former, layeredCodeBudget()); err == nil || !strings.Contains(err.Error(), "gate.risk.high_profile") || !strings.Contains(err.Error(), "rename the block") {
++		t.Errorf("withRiskBudget() with a block under the recipe's former name error = %v; want one naming gate.risk.high_profile and rename the block", err)
++	}
++
++	origin, found, err := fabricengine.ReadOriginFor(hub.Location, hubforge.TemplatePairSlug)
++	if err != nil || !found {
++		t.Fatalf("ReadOriginFor() = _, %v, %v; want the pair's origin record", found, err)
++	}
++	origin.ParentBranch = "vanished-parent-branch"
++	if err := fabricengine.WriteOrigin(new(fabricengine.Mutations), hub.Location, hubforge.TemplatePairSlug, origin); err != nil {
++		t.Fatalf("WriteOrigin() = %v; want nil", err)
++	}
++	wantRiskBudget(t, "a change that cannot be read", location, shedrun.RecipeDarn, 2, 3)
++}
++
++// TestWithRiskBudget_RanksAMovedFileByBothPaths pins that a file moved out of a high-risk path ranks high.
++func TestWithRiskBudget_RanksAMovedFileByBothPaths(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	hub, location := riskPair(t)
++	pair := location.WorktreePath()
++	gitkit.CommitFile(t, hub.PrimeWorktree(), "core/c.go", "content\n", "add core/c.go")
++	gitkit.Git(t, pair, "merge", "--ff-only", "-q", "main")
++	gitkit.Git(t, pair, "mv", "core/c.go", "moved.md")
++	gitkit.Git(t, pair, "commit", "-q", "-m", "move core/c.go")
++
++	wantRiskBudget(t, "a file moved out of a high-risk path", location, shedrun.RecipeDarn, 3, 4)
++}
++
++// TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget pins that the run reads one budget under gate.risk.
++// The off check, the wired segment and the circling hard cap each take it from the hub's gate.yaml.
++// A process that wired the perch off keeps the landing's check reading it off after a later high-risk commit.
++// The steps run in order over one pair.
++func TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	hub, location := riskPair(t)
++	seedDarnHubConfig(t, hub.Path, "3")
++	writeHubGateConfig(t, hub.Path, strings.NewReplacer(
++		"high_paths: []", `high_paths: ["core/*"]`,
++		"low_paths: []", `low_paths: ["*.md"]`,
++		`high_profile: ""`, `high_profile: "wide"`,
++		`low_profile: ""`, `low_profile: "speed"`,
++	).Replace(gateConfigWithTwoTiers()))
++	// A layered hard cap no profile holds, so a reader that skips the profile shows it.
++	writeConfigFile(t, configengine.LocalFile(location.AnchorPath(), "loom"), "code: {max_bounces: 2, hard_max_bounces: 9}\n")
++	off := codeBudgetZero(location, shedrun.RecipeDarn)
++
++	if zero, err := off(); err != nil || zero {
++		t.Fatalf("codeBudgetZero() over an empty change = %v, %v; want false, nil, since the layered budget is above 0", zero, err)
++	}
++	gitkit.CommitFile(t, location.WorktreePath(), "notes.md", "content\n", "add notes.md")
++	if zero, err := off(); err != nil || !zero {
++		t.Errorf("codeBudgetZero() over a low-risk change = %v, %v; want true, nil", zero, err)
++	}
++
++	wiredOff := &loomCLI{runID: shedrun.SelfRunID, recipe: shedrun.RecipeDarn}
++	if err := wiredOff.wire(location, location.AnchorPath()); err != nil {
++		t.Fatalf("wire() = %v; want nil", err)
++	}
++	gitkit.CommitFile(t, location.WorktreePath(), "core/c.go", "content\n", "add core/c.go")
++	if err := wiredOff.wireLanding(); err != nil {
++		t.Fatalf("wireLanding() = %v; want nil", err)
++	}
++	if zero, err := wiredOff.env.Landing.CodeReviewOff(); err != nil || !zero {
++		t.Errorf("CodeReviewOff() of a process that wired the perch off = %v, %v; want true, nil", zero, err)
++	}
++
++	c := &loomCLI{runID: shedrun.SelfRunID, recipe: shedrun.RecipeDarn}
++	if err := c.wire(location, location.AnchorPath()); err != nil {
++		t.Fatalf("wire() = %v; want nil", err)
++	}
++	if segment := c.env.Segments["Code-Review"]; segment.MaxBounces != 3 || segment.HardMaxBounces != 4 {
++		t.Errorf("Segments[Code-Review] over a high-risk change = %+v; want budget 3 and hard cap 4", segment)
++	}
++	hard, raise, err := perchHardCap(location, shedrun.RecipeDarn, loomshed.NameCodeBouncer)
++	if want := "lym config profiles --set wide.darn.loom.code.hard_max_bounces=<n>"; err != nil || hard != 4 || !strings.Contains(raise, want) {
++		t.Errorf("perchHardCap() over a high-risk change = %d, %q, %v; want 4, a route holding %q, nil", hard, raise, err, want)
++	}
++}
+diff --git a/internal/loomcli/sharedbootstrap.go b/internal/loomcli/sharedbootstrap.go
+index fcdf139ca..f13a23bae 100644
+--- a/internal/loomcli/sharedbootstrap.go
++++ b/internal/loomcli/sharedbootstrap.go
+@@ -496,6 +496,11 @@ func (c *loomCLI) wireLanding() error {
+ 		c.verifySource(),
+ 		parentLockDeps(c.location, c.runID, c.shedPaths.StatusPath, c.shedPaths.StatusLockPath),
+ 	)
++	// A process that wired Code-Review off runs no review round, whatever the budget reads as later:
++	// `lym loom run` keeps that wiring while its commits can raise the task's risk level.
++	if segment, held := c.env.Segments[codeReviewSegment]; held && segment.MaxBounces == 0 {
++		c.env.Landing.CodeReviewOff = func() (bool, error) { return true, nil }
++	}
+ 	// The PR-Review session's liveness and process registration read reed's strand table.
+ 	slug := seedSlug(c.location.WorktreeName)
+ 	registerPane := func(pid int) error {
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index eb970db0c..3d17a40a3 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -681,6 +681,10 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	} else if !errors.Is(err, gateslot.ErrConfigAbsent) {
+ 		return err
+ 	}
++	// The risk level of the task's change sets the Code-Review budget before any reader of it.
++	if loomCfg, _, err = withRiskBudget(location, c.recipe, gateCfg, loomCfg); err != nil {
++		return err
++	}
+ 	// lenses.Load degrades to the template on an absent lenses.yaml rather than failing the load.
+ 	lensesCfg, err := lenses.Load(fabricengine.ConfigDirs(location))
+ 	if err != nil {
+@@ -1494,6 +1498,9 @@ func autonomySettingLookup(lookup func(module, key string) (any, error), autonom
+ // planReviewSegment is the name of the recipe segment whose rows read the tapestry.plan perch keys.
+ const planReviewSegment = "Plan-Review"
+ 
++// codeReviewSegment is the review segment of the Code-Review perch.
++const codeReviewSegment = "Code-Review"
++
+ // recipeHoldsPlanReview reports whether the named recipe has a row of the Plan-Review segment;
+ // an empty name reads as the tapestry recipe.
+ func recipeHoldsPlanReview(recipe string) (bool, error) {
+@@ -1541,7 +1548,7 @@ var loomPerches = map[string]loomengine.Perch{
+ var loomSegmentPerches = map[string]loomengine.Perch{
+ 	"Discussion-Review": loomengine.PerchDiscussion,
+ 	planReviewSegment:   loomengine.PerchPlan,
+-	"Code-Review":       loomengine.PerchCode,
++	codeReviewSegment:   loomengine.PerchCode,
+ 	"Raddle-Review":     loomengine.PerchSplit,
+ }
+ 
+diff --git a/internal/loomengine/caps.go b/internal/loomengine/caps.go
+index 7e8ee64c5..382ec113a 100644
+--- a/internal/loomengine/caps.go
++++ b/internal/loomengine/caps.go
+@@ -3,6 +3,8 @@
+ package loomengine
+ 
+ import (
++	"fmt"
++
+ 	"github.com/Knatte18/loomyard/internal/reviewbudget"
+ )
+ 
+@@ -34,6 +36,51 @@ func reviewPerchNames() []string {
+ 	return names
+ }
+ 
++// The leaf keys of a perch's bounce budget.
++const (
++	maxBouncesLeaf     = "max_bounces"
++	hardMaxBouncesLeaf = "hard_max_bounces"
++)
++
++// ApplyCodeBudget returns cfg with the Code-Review perch's bounce budget taken from settings.
++// settings is a run profile's block for one recipe: module name to that module's keys.
++// Each of the loom module's `code.max_bounces` and `code.hard_max_bounces` the block holds replaces cfg's value.
++// That includes a null soft cap.
++// A key the block leaves out, and a null hard cap, keep cfg's value.
++// A value that is negative, or neither null nor an integer, is an error that starts with the key's path in the block.
++func ApplyCodeBudget(cfg Config, settings map[string]any) (Config, error) {
++	module, _ := settings[loomModule].(map[string]any)
++	code, _ := module[string(PerchCode)].(map[string]any)
++	soft, held, err := codeBudgetValue(code, maxBouncesLeaf)
++	if err != nil {
++		return Config{}, err
++	}
++	if held {
++		cfg.Code.MaxBounces = soft
++	}
++	hard, _, err := codeBudgetValue(code, hardMaxBouncesLeaf)
++	if err != nil {
++		return Config{}, err
++	}
++	if hard != nil {
++		cfg.Code.HardMaxBounces = *hard
++	}
++	return cfg, nil
++}
++
++// codeBudgetValue returns the bounce count code holds at leaf, nil for a null one, and whether code holds the leaf.
++func codeBudgetValue(code map[string]any, leaf string) (value *int, held bool, err error) {
++	raw, held := code[leaf]
++	if raw == nil {
++		return nil, held, nil
++	}
++	number, isInt := raw.(int)
++	if !isInt || number < 0 {
++		return nil, held, fmt.Errorf("%s.%s.%s: want a non-negative integer or null, got %#v", loomModule, PerchCode, leaf, raw)
++	}
++	return &number, held, nil
++}
++
+ // Caps resolves p's soft and hard bounce caps.
+ // The soft cap is the perch's own `<perch>.max_bounces` when that is non-null, else `loom.review.max_bounces`.
+ // The hard cap is the perch's own `<perch>.hard_max_bounces` when that is above 0, else `loom.review.hard_max_bounces`.
+diff --git a/internal/loomengine/config_test.go b/internal/loomengine/config_test.go
+index 87810525f..66f1bd65d 100644
+--- a/internal/loomengine/config_test.go
++++ b/internal/loomengine/config_test.go
+@@ -1213,6 +1213,47 @@ func TestLandingAndApprovalAccessors(t *testing.T) {
+ 	}
+ }
+ 
++// TestApplyCodeBudget pins that a run profile block's Code-Review budget keys replace the layered ones.
++// That includes a null soft cap.
++// A key the block leaves out keeps its layered value.
++// A value that is no bounce count is refused naming its key.
++func TestApplyCodeBudget(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	two, five := 2, 5
++	layered := Config{Code: CodeConfig{MaxBounces: &two, HardMaxBounces: 3, ReviewAskParent: true}}
++	codeBlock := func(keys map[string]any) map[string]any {
++		return map[string]any{"loom": map[string]any{"code": keys}}
++	}
++
++	tests := []struct {
++		name     string
++		settings map[string]any
++		want     Config
++		wantErr  string
++	}{
++		{"both keys replace the layered budget", codeBlock(map[string]any{"max_bounces": 5, "hard_max_bounces": 6}), Config{Code: CodeConfig{MaxBounces: &five, HardMaxBounces: 6, ReviewAskParent: true}}, ""},
++		{"a null soft cap replaces the layered one", codeBlock(map[string]any{"max_bounces": nil}), Config{Code: CodeConfig{HardMaxBounces: 3, ReviewAskParent: true}}, ""},
++		{"the hard cap alone keeps the layered soft cap", codeBlock(map[string]any{"hard_max_bounces": 1}), Config{Code: CodeConfig{MaxBounces: &two, HardMaxBounces: 1, ReviewAskParent: true}}, ""},
++		{"a block without the keys keeps the layered budget", map[string]any{"darn": map[string]any{"writer": "sonnet"}}, layered, ""},
++		{"a negative soft cap is refused", codeBlock(map[string]any{"max_bounces": -1}), Config{}, "loom.code.max_bounces: want a non-negative integer or null, got -1"},
++		{"a hard cap that is no integer is refused", codeBlock(map[string]any{"hard_max_bounces": "3"}), Config{}, `loom.code.hard_max_bounces: want a non-negative integer or null, got "3"`},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := ApplyCodeBudget(layered, tt.settings)
++			message := ""
++			if err != nil {
++				message = err.Error()
++			}
++			if message != tt.wantErr || !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("ApplyCodeBudget(layered, %v) = %+v, %q; want %+v, %q", tt.settings, got.Code, message, tt.want.Code, tt.wantErr)
++			}
++		})
++	}
++}
++
+ // TestApplyAutonomy pins what the run's autonomy forces on the resolved config.
+ // It also pins what the setting lookup answers for it.
+ // Autonomy on forces two keys from their layered values and keeps the review ask keys as layered.
+diff --git a/internal/runprofile/doc.go b/internal/runprofile/doc.go
+index a66585dd9..83423be3e 100644
+--- a/internal/runprofile/doc.go
++++ b/internal/runprofile/doc.go
+@@ -15,6 +15,9 @@
+ // The block comes from the task's profile or else the recipe's default;
+ // the task's own `run_settings` are layered on top.
+ // A later change of the profile never reaches a run already seeded.
++// The exception is the Code-Review budget of a profile picked by risk level.
++// The hub's `gate.risk` names that profile for the level of the run's change.
++// A loom run reads the budget from the profile each time it needs it.
+ // A task naming no profile, whose recipe has no default, runs on the hub's own config.
+ //
+ // The template's starting profiles are a ladder of review rounds per perch, `speed`, `light`, `solid` and `wide`.
+diff --git a/internal/runprofile/runprofile.go b/internal/runprofile/runprofile.go
+index ed90e2ff6..ea84ab538 100644
+--- a/internal/runprofile/runprofile.go
++++ b/internal/runprofile/runprofile.go
+@@ -139,6 +139,20 @@ func heldFormerName[V any](entries map[string]V, recipe string) (string, bool) {
+ 	return "", false
+ }
+ 
++// Block returns the named profile's settings for recipe, module name to keys, and whether the profile holds them.
++// An unknown name holds none.
++// A profile holding them only under the recipe's former name is an error naming the hand rename.
++func (p Profiles) Block(name, recipe string) (map[string]any, bool, error) {
++	profile := p.ByName[name]
++	if settings, held := profile[recipe]; held {
++		return settings, true, nil
++	}
++	if former, held := heldFormerName(profile, recipe); held {
++		return nil, false, fmt.Errorf("run profile %q holds no %s block but a %s block, the recipe's former name; way forward: %s", name, recipe, former, renameWayForward)
++	}
++	return nil, false, nil
++}
++
+ // Settings returns the named profile's settings for recipe, module name to keys.
+ // An unknown name, or a profile holding no block for recipe, is an error naming the way forward.
+ // When the profile holds the block under the recipe's former name, the way forward is the hand rename;
+@@ -148,11 +162,11 @@ func (p Profiles) Settings(name, recipe string) (map[string]any, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	settings, ok := profile[recipe]
+-	if !ok {
+-		if former, held := heldFormerName(profile, recipe); held {
+-			return nil, fmt.Errorf("run profile %q holds no %s block but a %s block, the recipe's former name; way forward: %s", name, recipe, former, renameWayForward)
+-		}
++	settings, held, err := p.Block(name, recipe)
++	if err != nil {
++		return nil, err
++	}
++	if !held {
+ 		return nil, fmt.Errorf("run profile %q holds no %s block (it covers: %s); way forward: name a profile that covers %s in the task's profile field, or add a %s block, %s, with \"lym config profiles\" from the hub's prime worktree", name, recipe, strings.Join(slices.Sorted(maps.Keys(profile)), ", "), recipe, recipe, configengine.KeyName(ModuleName, name+"."+recipe))
+ 	}
+ 	return settings, nil
