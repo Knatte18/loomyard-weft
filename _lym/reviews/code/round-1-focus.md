@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "Net-negative goal: recompute the test-file line counts of the three fabric packages from the current HEAD, both for `07b2df8e6` and for that part's whole review range as the board entry's `Seen` section gives it. Settle which measure the entry's 'that part's net' means and whether the diff makes it negative."
+  - "Unexamined candidates: the entry names pull, hubpull, replay, bolt, reconcile and related tests in both `internal/fabricengine` and `internal/fabriccore`, by the rule 'keep a test only where it alone guards a rule at the lowest tier that can check it'. Check the reconcile test files and the `fabriccore` tables, `pull_test.go` first, for duplicates or same-rule multi-tier tests the diff leaves. Test the change description's claim that every remaining test is the only pin of something."
+  - "Each deletion in the diff: open the covering test or row the change description and commit messages name and check that it asserts the removed assertion on the same behaviour, no looser. Look hardest at the `fabriccore` rows standing in for real-repository effects, the fast-forward record-kind loop, the second hub pull, the seed-restore row, the no-replayer cherry-pick and the all-empty replay."
+  - "Loosened checks: for every removed assertion in a test that exists at the review base with no other test holding it, including those listed under 'Coverage given up by this change', check whether a `Loosened-Check:` trailer with a measured cause names it."
+  - "Given-up assertions of `07b2df8e6`: compare its commit message's 'To check by hand' list item by item, every sub-clause included, with the change description. Settle whether each has a guard at the lowest tier that can hold it or its drop is stated, and whether each guard claimed for it holds."
+  - "Change description accuracy: check the line-count table and the derived sums against `git diff --numstat` at the current HEAD, including commits made after the main cuts. Check the statements about what each named test or row holds, the merge-danger door and blast radius for this diff, and any wording that names the tooling that wrote the change."
+  - "Leftover text in the edited test files: check that file headers, test doc comments, subtest names and helpers still match what remains after the cuts, and that no fixture, helper, field or export shim is left with no user."
+---
+
+Seed focus for round 1. The diff only edits test files in `internal/fabricengine`, so the questions are whether the cut meets the entry's target and whether each removed assertion is still held or stated as dropped.
