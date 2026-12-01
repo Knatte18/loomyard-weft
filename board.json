@@ -984,16 +984,16 @@
       "kind": "note",
       "labels": [
         "bug",
-        "desktop",
-        "termwindow"
+        "termwindow",
+        "desktop"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen\n\nOn Neve, 2026-11-30 at about 19:36, `tier-result-cache-back` started and its Open-Window row opened the run's terminal window on virtual desktop B4, although B3 had plenty of free room (operator).\nThe run's trace logs in its task worktree carry no line on which desktop was chosen or why.\n\n## Idea\n\nFind why the placement skipped B3: the desktop choice in `internal/kwinplace` (planner, spill) and `internal/termwindow`.\nFill the first desktop with room before spilling to the next, and log the placement's choice and its reason in the run's trace.\n",
+      "body": "## Seen\n\nOn Neve, 2026-11-30 at about 19:36, `tier-result-cache-back` started and its Open-Window row opened the run's terminal window on virtual desktop B4, although B3 had plenty of free room (operator).\nThe run's trace logs in its task worktree carry no line on which desktop was chosen or why.\n\nOn 2026-12-01 the operator saw it again and found the placement unreliable enough to turn it off:\nthe prime's `beam.window_placement` is now `off`, so a new window opens where KWin puts it and `desktop.window_command` (the operator's own tiling script) places it, as before placement.\n\n## Idea\n\nFind why the placement skipped B3: the desktop choice in `internal/kwinplace` (planner, spill) and `internal/termwindow`,\nand the grid count against `desktop.tiling`'s minimum tile size.\nFill the first desktop with room before spilling to the next, with a test over a recorded desktop layout that has room,\nand log the placement's choice and its reason in the run's trace.\n",
       "created": "2026-11-30T18:38:06Z",
-      "revised": "2026-11-30T18:38:06Z"
+      "revised": "2026-12-01T14:57:22Z"
     },
     {
       "id": 2001,
@@ -1098,7 +1098,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `board-entry-claude-account`.\n\nTakes: account-rows-at-launch's SwitchAccount, which answers false for a fixed row; the run loop's injectable clock (run.clock, wait.go) and UsageLimit.ResetsAt from the engine's ActivityReader (internal/shuttleengine/activity.go); usageLimitFallback (claudeengine/accountswitch.go), which the wait may take through the engine seam or move into shuttleengine; the tackler's extendDeadlineByPausedTime and its PausedWithin wiring (loomcli/drivewiring.go, battencli/drive.go); dobby-tick-judges-all-runs' rework of the dobby tick that settles describe and tidy.\nDelivers: D9's run wait and its callers: at both sites that take a false switch, switchAccountAtLimit (which hands the limit to retryAPIError) and switchAtLoadLimit (which leaves it to the load hold), the turn end is held without counting or re-sending until the limit's stated reset or usageLimitFallback after it, never later than seven days after the limit was read, and then re-sent once; another limit starts another wait; the run's deadline does not end it, a stop or pause does; the run records each wait where its caller reads it, as the pause record does; sheddriver's tackler (beside extendDeadlineByPausedTime, the marker check on re-entry included), shedarbiter's call, dobbyengine's describe and tidy strands and gatefixer's await extend their own deadlines by the recorded wait before every deadline check; the orch watcher keeps its own wait.\nExports: The recorded usage-limit wait of a run, read as a duration within an interval beside the pause record's paused time.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 450 changed lines)\n- internal/shuttleengine/claudeengine (about 20 changed lines)\n- internal/sheddriver (about 150 changed lines)\n- internal/shedarbiter (about 150 changed lines)\n- internal/dobbyengine (about 220 changed lines)\n- internal/gatefixer (about 120 changed lines)\n- internal/loomcli (about 30 changed lines)\n- internal/battencli (about 30 changed lines)\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-01T08:29:06Z",
       "revised": "2026-12-01T08:29:06Z",
       "released": "2026-11-30T16:58:28Z",
@@ -1875,25 +1875,6 @@
       "revised": "2026-12-01T14:36:10Z",
       "released": "2026-12-01T14:36:53Z",
       "project": "fabric-core"
-    },
-    {
-      "id": 2052,
-      "handle": "B12",
-      "slug": "placement-skips-free-desktop",
-      "title": "Window placement skips a desktop that still has room in its grid",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "termwindow",
-        "desktop"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-01)\n\nUnder `beam.window_placement: next`, a run's new window went to desktop 4 while desktop 3 still had room in its tiling grid.\nThe operator found the placement unreliable enough to turn it off: the prime's `beam.window_placement` is now `off`,\nso a new window opens where KWin puts it and `desktop.window_command` (the operator's own tiling script) places it, as before placement.\n\n## Idea\n\nFind why placement judges a desktop full that has room: the grid count against `desktop.tiling`'s minimum tile size, the windows it counts per desktop, and where it starts from the parent orch's desktop.\nAdd a test with a recorded desktop layout that has room, which the placement must fill before the next desktop.\n",
-      "created": "2026-12-01T14:46:42Z",
-      "revised": "2026-12-01T14:46:44Z"
     },
     {
       "id": 2053,
