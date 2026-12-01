@@ -1,0 +1,32 @@
+{
+  "session_id": "64bd98c1-a155-4aa5-9a2c-310d0d550f48",
+  "row": "Code-Burler-Review",
+  "role": "code-burler-review",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 80,
+  "cache_write_tokens": 309876,
+  "cache_read_tokens": 2729197,
+  "output_tokens": 44255,
+  "cost_usd": 3.3297164000000006,
+  "started": "2026-12-01T16:42:10Z",
+  "ended": "2026-12-01T16:55:26Z",
+  "models": [
+    {
+      "model": "\u003csynthetic\u003e",
+      "input_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0
+    },
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 80,
+      "cache_write_tokens": 309876,
+      "cache_read_tokens": 2729197,
+      "output_tokens": 44255,
+      "cost_usd": 3.3297164000000006
+    }
+  ]
+}
