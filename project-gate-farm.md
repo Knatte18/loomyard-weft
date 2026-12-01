@@ -38,5 +38,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E5 |  | **Record root apt-get answers on Septim for the farm tests** | [`farm-apt-get-recordings`](design-farm-apt-get-recordings.md) | T37 | 12m<br>12m | gate |
-| E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 0m<br>0m | gate |
+| E5 |  | **Record root apt-get answers on Septim for the farm tests** | [`farm-apt-get-recordings`](design-farm-apt-get-recordings.md) | T37 | 13m<br>13m | gate |
+| E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 1m<br>1m | gate |
