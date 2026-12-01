@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "c0e67971d9e9867bdebf7ef447e9697c88a6f39d",
+  "added_decisions": [
+    {
+      "title": "No test seam: the fix is stencil instruction text",
+      "digest": "bedeb62082b0a8ccea04875a0a40bab71bebdccc9f0dce595615f7d1522f66be"
+    }
+  ]
+}
