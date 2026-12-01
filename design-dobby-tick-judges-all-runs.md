@@ -11,3 +11,5 @@ Every watched change makes a tick judge every run again, load `board.json` sever
 Fix idea: judge again only the runs whose files or refs changed, and reuse one repository handle and one board read per tick. Profile first to split the cost.
 
 Evidence: `docs/research/hub-services-cpu-profile.md`.
+
+Since `ce54d6a2f` a tick also runs when a pass the dobby spawned exits, besides watched changes and the probe timer; the design counts that wake.
