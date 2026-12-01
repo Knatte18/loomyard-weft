@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T28 | **Changed paths pick review depth and gate scope** | [`risk-tier-by-paths`](design-risk-tier-by-paths.md) | darn | Code-Burler-Fix | neve | 2h<br>42m | gate, burler, config |
 
-## Layer E (1)
+## Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |

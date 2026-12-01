@@ -24,21 +24,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T21 | **Config reconcile reports and migrates stale or misplaced beam values, and the board drops a moved key only once the prime holds it** | [`beam-config-migrate`](design-beam-config-migrate.md) | darn | T24 |  | 1d<br>3h | config, reconcile, board |
 
-## Layer B (3)
+## Layer B (4)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| T20 | **lym gate test selects one test of any tier, prints every finding and names memory holders** | [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md) | darn | T39<br>T28 |  | 10h<br>2h | gate, dotnet |
 | T22 | **beam.pull_request loses merge-in, and lym beam ready waits at the pull request under review** | [`beam-pull-request-modes`](design-beam-pull-request-modes.md) | darn | T24<br>T21 |  | 1d<br>3h | config, landing, batten |
 | T23 | **Claude accounts: migrate retired keys, pick by quota about to expire, show accounts in the README Settings** | [`claude-account-followups`](design-claude-account-followups.md) | darn | T24<br>T21 |  | 7h<br>3h | claude, config, batten, board, gate |
 | T25 | **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn | T12<br>T21 |  | 1d<br>3h | fabric, batten, dobby |
 
 ## Layer C (1)
-
-| # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **lym gate test selects one test of any tier, prints every finding and names memory holders** | [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md) | darn | T39<br>T28 |  | 10h<br>2h | gate, dotnet |
-
-## Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
