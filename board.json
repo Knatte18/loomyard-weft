@@ -1193,7 +1193,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `board-entry-claude-account`.\n\nTakes: account-rows-at-launch's SwitchAccount, which answers false for a fixed row; the run loop's injectable clock (run.clock, wait.go) and UsageLimit.ResetsAt from the engine's ActivityReader (internal/shuttleengine/activity.go); usageLimitFallback (claudeengine/accountswitch.go), which the wait may take through the engine seam or move into shuttleengine; the tackler's extendDeadlineByPausedTime and its PausedWithin wiring (loomcli/drivewiring.go, battencli/drive.go); dobby-tick-judges-all-runs' rework of the dobby tick that settles describe and tidy.\nDelivers: D9's run wait and its callers: at both sites that take a false switch, switchAccountAtLimit (which hands the limit to retryAPIError) and switchAtLoadLimit (which leaves it to the load hold), the turn end is held without counting or re-sending until the limit's stated reset or usageLimitFallback after it, never later than seven days after the limit was read, and then re-sent once; another limit starts another wait; the run's deadline does not end it, a stop or pause does; the run records each wait where its caller reads it, as the pause record does; sheddriver's tackler (beside extendDeadlineByPausedTime, the marker check on re-entry included), shedarbiter's call, dobbyengine's describe and tidy strands and gatefixer's await extend their own deadlines by the recorded wait before every deadline check; the orch watcher keeps its own wait.\nExports: The recorded usage-limit wait of a run, read as a duration within an interval beside the pause record's paused time.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 450 changed lines)\n- internal/shuttleengine/claudeengine (about 20 changed lines)\n- internal/sheddriver (about 150 changed lines)\n- internal/shedarbiter (about 150 changed lines)\n- internal/dobbyengine (about 220 changed lines)\n- internal/gatefixer (about 120 changed lines)\n- internal/loomcli (about 30 changed lines)\n- internal/battencli (about 30 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-01T08:29:06Z",
       "revised": "2026-12-01T08:29:06Z",
       "released": "2026-11-30T16:58:28Z",
@@ -1932,6 +1932,26 @@
       "body": "## Seen (2026-12-01)\n\n`claude-numbered-accounts` gives a new worktree the registered account with the most quota left.\nThe accounts' windows reset at different times, so that pick is unfair:\nan account with 40 % left that resets in thirty minutes loses that 40 % unused,\nwhile the pick spends an account with 60 % left that must last four more hours.\nThe operator pointed this out.\n\n## Idea\n\nPick by quota that would otherwise go unused: weigh each account's headroom against the time left to its reset,\nfor both the five-hour and the seven-day window, and prefer the account whose headroom expires soonest while it stays under its thresholds.\nAn account whose plan lacks a window counts that window as unlimited.\nShow the pick's reason where `lym claude account show` prints the accounts.\n",
       "created": "2026-12-01T11:30:23Z",
       "revised": "2026-12-01T11:30:27Z"
+    },
+    {
+      "id": 2047,
+      "handle": "E16",
+      "slug": "fabric-engine-redesign",
+      "title": "Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [
+        "fabric-core-net-code-growth"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nAfter the fabric restructure, fabric's production code grew from 40 442 to about 54 800 lines: `fabriccore` and `fabriclayout` were added beside an engine that kept its size.\n`fabric-core-net-code-growth` audited every `internal/fabricengine` file against its core counterpart and found only about 1 to 1.5k behaviour-neutral deletions.\nThe engine's remaining 35.7k lines are git reads, snapshot readers, locks, guards, the executor and error wording, with about 8.1k comment lines.\nThe operator holds the growth wrong: a move into the core must shrink the engine by about what the core gains.\n\n## Idea\n\nRedesign the engine rather than cut duplicates: find which of its layers (snapshot readers, guards, executor) could shrink to a thin git adapter under the core's rules,\nand size the result before any run, so a task states a reachable line target.\n",
+      "created": "2026-12-01T12:07:07Z",
+      "revised": "2026-12-01T12:07:07Z"
     }
   ],
   "prime_owner": "neve",
