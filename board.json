@@ -1872,6 +1872,24 @@
       "released": "2026-12-01T12:16:03Z",
       "profile": "docs",
       "project": "gate-time-down"
+    },
+    {
+      "id": 2050,
+      "handle": "B8",
+      "slug": "farm-silence-drops-loaded-farm",
+      "title": "The farm connection silence bound may drop a loaded farm and send calls local",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\n`gatecli-tests-memory-farm` could not reproduce why a farm call fell back to this machine under load.\nIts writer found no short dial or grant timeout on the route: the lease request has no timeout and the listener start bound is 30 s.\nThe one short bound left is the farm connection's 15 s silence in `farmwire.DefaultTiming`.\nA stall under memory pressure can drop the farm, and a call in the redial gap reads \"no farm is connected\" and runs locally.\n\n## Idea\n\nCheck whether the 15 s silence bound drops a live but loaded farm, and whether a call in the redial gap should wait for the redial rather than fall back.\n",
+      "created": "2026-12-01T14:29:47Z",
+      "revised": "2026-12-01T14:29:47Z"
     }
   ],
   "prime_owner": "neve",
