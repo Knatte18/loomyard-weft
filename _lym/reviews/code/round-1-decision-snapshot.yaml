@@ -1,0 +1,5 @@
+titles:
+    - Accounts are registered per hub
+    - Every session shows the account line
+    - Old account keys read as absent with a warning
+    - A worktree's account is machine-local and resolved anew on takeover
