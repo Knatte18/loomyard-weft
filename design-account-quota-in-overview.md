@@ -2,6 +2,8 @@
 
 `account-quota-in-overview` · Note · feature, claude, batten
 
+Depends on: [`board-entry-claude-account`](design-board-entry-claude-account.md)
+
 ## Seen (2026-12-01)
 
 lym records the usage windows of each Claude account from the status line of a session on that account, under `_bolt/.lym/claude/`.

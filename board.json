@@ -1528,12 +1528,14 @@
         "batten"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "board-entry-claude-account"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nlym records the usage windows of each Claude account from the status line of a session on that account, under `_bolt/.lym/claude/`.\nOnly `lym claude account show` prints them, and only for the windows an account reported.\nOn Neve, account 1 is on a plan with no five-hour limit while account 2 has one, and nothing shows that difference.\n\n## Idea\n\nShow every numbered account, and `default`, in `lym batten overview` and `lym beam status`: per account, each usage window its plan has, the percentage used, when it resets, and when the reading was taken.\nName a window the plan of an account lacks as absent, rather than leaving it out, so a plan with no five-hour limit reads as such.\nMark a reading older than its window as stale.\n",
       "created": "2026-12-01T07:16:21Z",
-      "revised": "2026-12-01T07:16:21Z"
+      "revised": "2026-12-01T07:16:24Z"
     }
   ],
   "prime_owner": "neve",
