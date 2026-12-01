@@ -1,37 +1,36 @@
-# Stop: one link per gate call needs a hub config change, not code
+# Stop: one link per test call needs a config change, not code
 
-This change makes no repository edit.
-The repository already has the mechanism the entry asks for, so a hub configuration change delivers it.
+This change makes no repository change.
+The existing `covers` setting of a test tier (`internal/gateslot/tiers.go`) already lets one tier's run stand in for the lower tiers.
+A call drops a covered tier it lists, and `tiergate` accepts a range in `LYM_TEST_TIER`, so the covering tier runs one `go test` and links each package's test binary once.
 
-## Finding
+## The config edit
 
-`gate.tiers.<tier>.covers`, defined in `internal/gateslot/tiers.go`, lets one tier's run stand in for lower tiers.
-A call drops a listed tier that a higher listed tier covers.
-The `{test_targets}` narrowing, the guard step's coverage, the not-run line and the green records already count the covered tiers.
-A tier whose `LYM_TEST_TIER` names a range, such as `0-2`, runs one `go test`, so each package is linked once per call instead of once per tier.
+The hub's `gate.yaml`, which lives outside this repository, carries the edit:
 
-## Configuration change, applied to the hub's `gate.yaml`
+- `tiers.tier1`: `covers: [0]`, `LYM_TEST_TIER: 0-1`.
+- `tiers.tier2`: `covers: [0, 1]`, `LYM_TEST_TIER: 0-2`, command `go vet {targets} && go test -json {test_targets} {args}`, and `-timeout=20m` in its `GOFLAGS`.
 
-- `tier1`: `covers: [0]`, `env.LYM_TEST_TIER: 0-1`.
-- `tier2`: `covers: [0, 1]`, `env.LYM_TEST_TIER: 0-2`,
-  command `go vet {targets} && go test -json {test_targets} {args}`, and `-timeout=20m` added to its `GOFLAGS`.
+A call that lists tiers 0 and 1 runs tier1 alone, and one that lists tiers 0 to 2 runs tier2 alone:
+one link per package instead of two or three.
+A call that lists tier0 alone keeps tier0's test result cache, so a link the cache already skips is not counted as saved.
 
-Calls listing tiers 0 and 1 run tier1 alone, and calls listing tiers 0, 1 and 2 run tier2 alone.
-Calls listing tier0 alone keep tier0's test result cache.
+The `LYM_TEST_TIER` values must be plain YAML scalars (`0-1`, or `"0-1"` with one level of quotes).
+A value written as `'"0-1"'` carries the quote characters into the test binary, `tiergate` cannot parse it, and every test of that tier fails.
+The hub's file now holds the plain values.
 
 ## Design decisions
 
-- Configuration only, no code: a conditional `covers`, applying only when the call also lists the lower tier, was not built.
-  It would avoid the costs below but overlaps other work on the tier runner, and nothing shows those costs matter.
-- Accepted costs: a call that lists only tier1 or tier2 also runs the lower tiers' tests of its packages;
-  a merged run reports under its top tier, uses that tier's timeout and slots, and runs tier0's tests with `-count=1`.
-- The `LYM_TEST_TIER` values must carry no inner quote characters:
-  a value of `'"0-1"'` reaches the test binary with the quotes, which the tier parser rejects, failing every test of the tier.
-  The hub file now reads `LYM_TEST_TIER: 0-1` and `LYM_TEST_TIER: 0-2`.
+- Config only, no conditional `covers` in code.
+  Merging tiers has small costs: a direct tier1 or tier2 call also runs the lower tiers' tests of its packages,
+  and a merged run reports under its top tier, takes that tier's timeout and slots, and runs tier0's tests with `-count=1`.
+  A `covers` that applied only when the call also lists the lower tier would avoid those costs,
+  but it would change `gatecli/tierrun.go`, which other work in flight also changes, and nothing shows the costs are worth it.
 
 ## Way forward
 
-None in this repository; the configuration change above is already applied.
+Nothing to land.
+Close the task once the hub runs green with the edited `gate.yaml`.
 
 ## Merge danger
 
