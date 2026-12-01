@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-01 13:38 UTC; every age below is as of then.
+Rendered 2026-12-01 13:39 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -74,7 +74,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  | 21h<br>21h | config, loom, weaver, webster |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 3d<br>2d | weaver, shed |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  | 5h<br>5h | reed, testkit |
-| E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 1d<br>20h | webster |
+| E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 1d<br>21h | webster |
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  | 5h<br>5h | stencil, loom |
 | E9 |  | **Review prompt: read a state's writer before a finding narrows when a hook acts on it** | [`review-prompt-read-state-writer`](design-review-prompt-read-state-writer.md) |  | 4h<br>4h | burler, stencil |
 | E10 |  | **webster: implementer report cannot express a changed signature** | [`webster-report-changed-signature`](design-webster-report-changed-signature.md) |  | 4h<br>4h | webster |
