@@ -177,7 +177,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-pull-replay-test-growth/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-01T11:32:33Z",
-      "started_at": "2026-12-01T11:32:03Z"
+      "started_at": "2026-12-01T11:32:03Z",
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261201T113234.052668351Z-1"
     }
   ],
   "product": {
