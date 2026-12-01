@@ -1298,10 +1298,10 @@
     },
     {
       "id": 2014,
-      "handle": "B8",
+      "handle": "T9",
       "slug": "card-gate-skips-repo-wide-guards",
       "title": "Card gate passes a card that breaks a repository-wide guard, found only at the batch gate",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
@@ -1316,8 +1316,10 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe card gate runs tier0 over the card's own packages only, so a card can pass it while breaking a repository-wide guard.\nThe batch gate's guard step, or landing, reports the break later, to a fixer without the card's context, sometimes charged to a card that did not cause it.\nNeither plan writing nor plan review flagged the conflict (issues #328, #341, #348).\n\n- A card told the implementer to write a test using a name that a repository-wide vocabulary guard rejects in that package.\n  The card gate passed and the batch gate failed.\n  The fix added a helper that later cards of the plan also had to use.\n  (task `fabric-core-pull-replay`, note `01-shed-status-bytes-test.md`)\n- A card moved a scratch-directory write to a new file, which broke the uncontained-write guard test in `cmd/lym`.\n  That card's gate passed; the next card's gate found the failure.\n  (task `fabric-core-add-clone`, notes `11-clone-flow.md`)\n- A card added a raw `os.Symlink` call in production code and passed its card gate.\n  The agent found it only by running `lym gate test --tier 0 ./cmd/lym` by hand.\n  The tier-purity guard in `cmd/lym` is not run by the card gate either.\n  `TestFslinkOnly_NoRawLinkCalls` in `cmd/lym/fslinkonly_test.go` is marked `//lym:only parent-align finalize`,\n  so a break of that guard is first reported at landing.\n  (task `farm-tier-run`, note `weaver-07-farmserve-runs-a1.md`)\n\n## Idea\n\nRun the cheap repository-wide guards in the card gate as well as the batch gate, including guards outside the packages the card touches.\nReconsider why a fast source scan such as the fslink one is landing-only.\nAlternatively, or as well, have plan writing and plan review check the names a card prescribes against those guards.\n",
+      "status": "draft",
       "created": "2026-12-01T08:49:57Z",
-      "revised": "2026-12-01T09:16:06Z"
+      "revised": "2026-12-01T12:16:02Z",
+      "project": "gate-time-down"
     },
     {
       "id": 2015,
@@ -1959,9 +1961,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\n`lym report timing --since 2026-11-28 --format markdown` gives darn's `publish-finalize` phase a median of 10m45s over the window,\nbut on 2026-12-01 the phase took 15h42m summed over 21 runs, about 45 minutes a run, more than write or review.\nNeve has two gate slots (`docs/research/speed/gate-slot-count-2026-11-30/report.md` found two the best count), the farm is down,\nand `gate.memory_quit_mb` was raised from 4096 to 6144 the same day after memory guard kills in `internal/gatecli`.\n\n## What to do\n\nA study, run as darn with profile `docs`, that lands one report under `docs/research/speed/`.\nSplit the `Finalize` time of the runs that landed on 2026-11-30 and 2026-12-01 into its parts:\ngate slot wait, each tier's own run, memory guard kills and their reruns, gate-fixer rounds, landing queue and parent lock waits, and the merge and push.\nName which part grew against the window's median, and rank the ways to cut it.\n\nBounds on runs:\n- No `lym gate test` and no other test run: the study reads only run records, gate run records, drive reports, `lym report timing` and the systemd journal.\n- At most two `lym report timing` calls.\n- No code change; any fix it finds is named in the report for the orch to file as a note.\n",
-      "status": "draft",
       "created": "2026-12-01T12:15:55Z",
       "revised": "2026-12-01T12:15:55Z",
+      "released": "2026-12-01T12:16:03Z",
       "profile": "docs",
       "project": "gate-time-down"
     }
