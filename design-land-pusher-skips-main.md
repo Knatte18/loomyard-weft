@@ -1,6 +1,6 @@
 # Landing pusher stops on a pruned run and leaves main unpushed
 
-`land-pusher-skips-main` · Task · bug, landing, deploy · starting · Open-IDE
+`land-pusher-skips-main` · Task · bug, landing, deploy · running · Drift-Baseline
 
 ## Seen (2026-12-01)
 
