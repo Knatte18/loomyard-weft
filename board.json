@@ -1653,6 +1653,24 @@
       "body": "## Seen (2026-12-01)\n\nThe Finalize time study (`docs/research/speed/finalize-time-2026-12-01/report.md`) could not split a landed run's batch wait from its landing queue wait and parent lock wait.\nOnly the run's own log holds the split, and the log goes when the worktree is removed.\nThose waits together were the largest part of Finalize, about 46 %.\n\n## Idea\n\nWrite the length of each wait, batch, queue and parent lock, to the run's record when it ends, so `lym report timing` and later studies can show them.\n",
       "created": "2026-12-01T16:17:49Z",
       "revised": "2026-12-01T16:17:49Z"
+    },
+    {
+      "id": 2081,
+      "handle": "E5",
+      "slug": "gate-record-guard-kill",
+      "title": "Gate run record shows a memory guard kill",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nThe Finalize time study (`docs/research/speed/finalize-time-2026-12-01/report.md`) counted 102 `memory guard killed` lines in the gate logs of 11-29 to 12-01.\nAll came from the memory guard's own tests, so a count of log lines does not tell whether a real gate run was killed.\nThe gate run record has no field for a kill.\n\n## Idea\n\nRecord in each gate run record whether the memory guard killed the run, and which process it killed, so a study or report reads real kills from the record.\n",
+      "created": "2026-12-01T16:17:50Z",
+      "revised": "2026-12-01T16:17:50Z"
     }
   ],
   "prime_owner": "neve",
