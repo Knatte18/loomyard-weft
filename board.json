@@ -1533,6 +1533,28 @@
       "created": "2026-12-01T18:31:36Z",
       "revised": "2026-12-01T18:31:37Z",
       "project": "gate-farm"
+    },
+    {
+      "id": 2097,
+      "handle": "E14",
+      "slug": "risk-profile-full-block",
+      "title": "Risk rank lays the whole review profile, not only the budget",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "loom",
+        "profiles"
+      ],
+      "issues": [],
+      "depends_on": [
+        "risk-tier-by-paths"
+      ],
+      "isolated": false,
+      "brief": "A path-ranked change takes every loom.code key of its profile, such as reviewer_model and reviewer_fan.",
+      "body": "## Seen (2026-12-01)\n\n`risk-tier-by-paths` ranks a change by the paths it touches and picks a review profile for that rank.\nThe rank lays only `loom.code.max_bounces` and `loom.code.hard_max_bounces` from the named profile over the run's config (`ApplyCodeBudget` in `internal/loomcli`).\nIt drops the profile's other keys, such as `reviewer_model` and `reviewer_fan`, and other modules' keys,\nso a low-risk change still gets the full reviewer model and fan (Code-Review round 1, F6).\n\n## Idea\n\nLay every `loom.code` key of the profile's block over the run's config, renaming `ApplyCodeBudget` to match,\nwith a `TestApplyCodeBudget` row for `reviewer_model` and `reviewer_fan`.\nUpdate the `template.yaml` risk comment and the `loomcli` `doc.go` Risk budget paragraph.\n",
+      "created": "2026-12-01T19:04:24Z",
+      "revised": "2026-12-01T19:04:24Z",
+      "project": "gate-time-down"
     }
   ],
   "prime_owner": "neve",

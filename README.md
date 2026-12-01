@@ -16,7 +16,7 @@ Gate slots `2` · Default recipe `darn` · Default profiles: darn `light`, jacqu
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 Cut gate, test and verify time](project-gate-time-down.md) (2)
+## [P1 Cut gate, test and verify time](project-gate-time-down.md) (3)
 
 [`gate-time-down`](design-gate-time-down.md) · Age 1d · Owner `neve`
 
@@ -33,6 +33,12 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | darn | T20<br>T26 |  | 2h<br>2h | gate |
+
+### Enhancements (1)
+
+| # | Prio | Note | Slug | After | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E14 |  | **Risk rank lays the whole review profile, not only the budget**<br>• A path-ranked change takes every loom.code key of its profile, such as reviewer_model and reviewer_fan. | [`risk-profile-full-block`](design-risk-profile-full-block.md) | T28 | 0m<br>0m | loom, profiles |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (4)
 
