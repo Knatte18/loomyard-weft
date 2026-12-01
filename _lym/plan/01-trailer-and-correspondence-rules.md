@@ -1,22 +1,22 @@
 # Card 1 — trailer-and-correspondence-rules
 
 **Create:**
-- `plan:internal/fabriccore#ErrInvalidSnapshotTag` -> `type ErrInvalidSnapshotTag struct`
-- `plan:internal/fabriccore#ErrInvalidSnapshotTag.Error` -> `func (e *ErrInvalidSnapshotTag) Error() string`
-- `plan:internal/fabriccore#ValidateTrailer` -> `func ValidateTrailer(trailer fabriclayout.Trailer) error`
-- `plan:internal/fabriccore#AppendSnapshotTrailers` -> `func AppendSnapshotTrailers(message string, tags []string) (string, error)`
-- `plan:internal/fabriccore#AppendWarpSHATrailer` -> `func AppendWarpSHATrailer(message, warpSHA string) string`
-- `plan:internal/fabriccore#AppendTrailerLine` -> `func AppendTrailerLine(message, key, value string) string`
-- `plan:internal/fabriccore#TrailerValue` -> `func TrailerValue(message, key string) (value string, ok bool)`
-- `plan:internal/fabriccore#ParseTrailerScanRecord` -> `func ParseTrailerScanRecord(record string) (weftSHA, warpSHA string, snapshotTags []string, ok bool)`
-- `plan:internal/fabriccore#LoggedCommit` -> `type LoggedCommit struct`
-- `plan:internal/fabriccore#TrailerCommitsOf` -> `func TrailerCommitsOf(commits []LoggedCommit, key string) []fabriclayout.TrailerCommit`
-- `plan:internal/fabriccore#CorrespondenceEntry` -> `type CorrespondenceEntry struct`
-- `plan:internal/fabriccore#ScannedTrailer` -> `type ScannedTrailer struct`
-- `plan:internal/fabriccore#RebuiltCorrespondence` -> `func RebuiltCorrespondence(scanned []ScannedTrailer, seqs map[string]int) []CorrespondenceEntry`
-- `plan:internal/fabriccore#ReachableAnchor` -> `func ReachableAnchor(entries []CorrespondenceEntry, reachable func(warpSHA string) (bool, error)) (CorrespondenceEntry, bool, error)`
-- `plan:internal/fabriccore_test#TestTrailerRules` -> `func TestTrailerRules(t *testing.T)`
-- `plan:internal/fabriccore_test#TestCorrespondenceRules` -> `func TestCorrespondenceRules(t *testing.T)`
+- `internal/fabriccore#ErrInvalidSnapshotTag`
+- `internal/fabriccore#ErrInvalidSnapshotTag.Error`
+- `internal/fabriccore#ValidateTrailer`
+- `internal/fabriccore#AppendSnapshotTrailers`
+- `internal/fabriccore#AppendWarpSHATrailer`
+- `internal/fabriccore#AppendTrailerLine`
+- `internal/fabriccore#TrailerValue`
+- `internal/fabriccore#ParseTrailerScanRecord`
+- `internal/fabriccore#LoggedCommit`
+- `internal/fabriccore#TrailerCommitsOf`
+- `internal/fabriccore#CorrespondenceEntry`
+- `internal/fabriccore#ScannedTrailer`
+- `internal/fabriccore#RebuiltCorrespondence`
+- `internal/fabriccore#ReachableAnchor`
+- `internal/fabriccore_test#TestTrailerRules`
+- `internal/fabriccore_test#TestCorrespondenceRules`
 
 **Edit:**
 - `internal/fabricengine#Fabric.commitWeftLocked`

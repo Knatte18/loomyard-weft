@@ -1,0 +1,18 @@
+status: OK
+head_sha: 401789d23f418c8c6f74f09008464d346c6f3662
+journal: |
+  The commit subject is `1: trailer-and-correspondence-rules`; the card's own **Commit:** wording is in the body.
+  The card gate runs tier0 only, so edited fabricengine integration tests were run by hand with
+  `lym gate test --tier 1 ./internal/fabricengine -- -run <names>` (107 passed).
+  The gate's comment lint rejects a comment line that breaks mid-sentence at a plain comma; write one sentence per line.
+  docs/benchmarks/test-redundancy.md still names tests this card deleted; it is a generated report and was left.
+reads:
+  - path: internal/fabriccore/trailer.go
+    holds: the trailer rules, TrailerValue, ParseTrailerScanRecord and TrailerCommitsOf
+  - path: internal/fabriccore/correspondence.go
+    holds: CorrespondenceEntry, RebuiltCorrespondence and ReachableAnchor
+  - path: internal/fabricengine/index.go
+    holds: the git reads of the correspondence index and the corrEntry conversion in RebuildIndex
+  - path: internal/fabricengine/handover.go
+    lines: 455-495
+    holds: handover's own trailerValue reader, left in place
