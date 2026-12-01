@@ -1,0 +1,1459 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index 4d296e22d..5152266af 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -43,6 +43,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/gatecli/pair.go",
+ 	"internal/hibernateengine/watch.go",
+ 	"internal/driftengine/wait.go",
++	"internal/driftengine/spawn.go",
+ 	"internal/pauserecord/hold.go",
+ 	"internal/shuttleengine/wait.go",
+ 	"internal/shuttleengine/loadturn.go",
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 8b3ac37f0..aebf50e14 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -141,7 +141,9 @@ producers:
+           attempts: 3
+         # The drift gate runs the drift check over the committed code against the sealed expectation and
+         # fails on a change nothing expects or a current capture that did not pass, with no fixer: the
+-        # writer fixes the code or leaves an intended change for the parent's amendment at Drift-Verify.
++        # writer fixes the code or leaves an intended change for the parent's amendment. Once its attempts
++        # run out, the row's Stuck names the gate-parent cause, so the driver holds the halt for the parent's
++        # lym drift amend and resume instead of re-stepping the row.
+         # A failure whose changes no code change can move, such as capture metadata, ends the gate at once
+         # with no re-prompt and goes to the parent. Drift-Verify repeats the check as the guarantee.
+         - name: drift
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index 42b9f512e..0ba5b0ed3 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -69,7 +69,7 @@ It carries `state: "running"`, empty `history`, and a `product` with only `slug`
+     {"producer": "Preflight", "outcome": "done", "output": "", "at": "2026-07-17T10:01:30Z"}
+     // a reroute entry also carries "routed_to": "<target row>"; so does a Stuck entry whose on_stuck edge bounced the run
+     // the Stuck entry of a reroute-cap halt carries "reroute_capped": true
+-    // a Stuck entry whose producer named a cause carries "stuck_cause": "gate-attempts" or "session-timeout",
++    // a Stuck entry whose producer named a cause carries "stuck_cause": "gate-attempts", "gate-parent" or "session-timeout",
+     // omitted otherwise, and two halts fold into one entry only when their causes match
+     // an entry of a row inside a block carries "block": "<block path>", omitted outside every block
+     // the block path is the enclosing block rows' names joined by "/"
+diff --git a/contracts/stencils/drift/drift-template-judge.md b/contracts/stencils/drift/drift-template-judge.md
+index b1f29f998..e9938f320 100644
+--- a/contracts/stencils/drift/drift-template-judge.md
++++ b/contracts/stencils/drift/drift-template-judge.md
+@@ -51,11 +51,14 @@ Read the log, the expectation and the capture files the failing cases name, and
+ Under either mode, rule on every file of the request's `files` once.
+ Decide from the diffs and the tests you read what is a test and what is loosened; no language or path tells you.
+ 
+-An assertion the diff removes from one file is not loosened when a test in another file holds the same check on the same behaviour, no looser.
+-That file may be one of the request's `files` whose diff adds the check, or one `files` does not list,
+-so search the repository's tests for a removed check before you rule on it.
+-Leave a check carried this way out of the file's checks, name the file that carries it in the file's `reason`,
+-and list that file's repository-relative path under the file's `carried_by`: lym judges the file again when the range changes.
++An assertion the diff removes from one test is not loosened when another test holds the same check on the same behaviour, no looser.
++That test may be one the diff renames the old test to or splits it into, in the same file.
++It may also be a test in another file: one of the request's `files` whose diff adds the check, or one `files` does not list.
++So read the file's whole diff, and search the repository's tests, for a removed check before you rule on it.
++Leave a check carried this way out of the file's checks, and name the test that carries it in the file's `reason`.
++When that test is in another file, also list that file's repository-relative path under the file's `carried_by`:
++lym judges the file again when the range changes.
++A rename or a split is no loosening, and needs no trailer, while the renamed or split tests still hold every check.
+ A widened check, and a removed one that no test carries, is loosened.
+ 
+ - `none` when the diff widens no assertion, tolerance or limit in a test, and removes none that no other test carries.
+diff --git a/contracts/stencils/loom/loom-fragment-loosened-check.md b/contracts/stencils/loom/loom-fragment-loosened-check.md
+index 3cd66982f..b1c892512 100644
+--- a/contracts/stencils/loom/loom-fragment-loosened-check.md
++++ b/contracts/stencils/loom/loom-fragment-loosened-check.md
+@@ -8,7 +8,8 @@ A commit that widens or removes an assertion, tolerance or limit in a test that
+ 
+ `Loosened-Check: <test> — <what was loosened> — <measured cause>`
+ 
+-An assertion that moves to a test in another file, on the same behaviour and no looser, is not removed and needs no line.
++An assertion that moves to another test, on the same behaviour and no looser, is not removed and needs no line:
++a test the commit renames or splits the old test into, in the same file, or a test in another file.
+ Write one line per check.
+ The cause is a measurement, such as the observed value that the old limit rejected, never "flaky" or "to make it pass".
+ A session that forgot a line adds it in a later commit, with no change if need be, and never rewrites history.
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index 95cbe1302..417e4d815 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -84,7 +84,8 @@ Do not flag any of the following as a finding:
+ - **Loosened checks.**
+   An assertion, tolerance or limit the diff widens or removes in a test that exists at the review base is a finding, unless a `Loosened-Check:` trailer on any commit of the review range names it and a measured cause.
+   A cause that is no measurement, such as "flaky" or "to make it pass", is a finding too.
+-  A removed assertion that a test in another file still holds, on the same behaviour and no looser, is not removed.
++  A removed assertion that another test still holds, on the same behaviour and no looser, is not removed:
++  a test the diff renames or splits the old test into, in the same file, or a test in another file.
+ - **Root cause of a bug fix.**
+   A `Root-Cause:` trailer on a commit of the review range names the defect the diff's fix removes.
+   A trailer that names a symptom, or a defect the diff does not touch, is a finding.
+diff --git a/internal/driftcli/cli.go b/internal/driftcli/cli.go
+index 039fb5394..a4a604735 100644
+--- a/internal/driftcli/cli.go
++++ b/internal/driftcli/cli.go
+@@ -6,11 +6,13 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/spf13/cobra"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/driftengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -19,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ )
+ 
+ // The bounds a capture start and a capture child's lock take, in production.
+@@ -96,7 +99,9 @@ func captureCmd() *cobra.Command {
+ Drift-Baseline or Dependency-Await, or at a Drift-Await halt, with HEAD on the
+ branch point and a clean tracked tree, starts the capture in a detached process
+ that outlives this call, and returns once its record reads running; lym drift
+-status shows it. Another capture holding the lock is refused. A capture that
++status shows it. A capture queued for a gate slot past the caller's keep-warm
++cap is left to queue, and the call returns with state queued; lym drift status
++shows when its capture runs. Another capture holding the lock is refused. A capture that
+ has already ended failed when the call returns, such as one that exited 0 with
+ no baseline file, fails the call with its reason: the directory the command ran
+ in, its last output and the ways forward. One that fails later records the same
+@@ -200,16 +205,31 @@ func startMainCapture(w *worktree) (any, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("drift: resolve this binary: %w", err)
+ 	}
++	_, waitDir := w.slots()
++	// The calling agent blocks on this verb, so its queued wait takes the keep-warm cap of the caller's role.
++	keepWarm := shuttleengines.KeepWarm(w.configDirs(), os.Getenv(agentname.StrandNameEnv))
++	if keepWarm.Fallback != nil {
++		logger.Debug("drift: the capture start takes the fallback keep-warm cap", "cap", keepWarm.Cap, "cause", keepWarm.Fallback)
++	}
+ 	pid, err := driftengine.StartCapture(driftengine.SpawnRequest{
+ 		Executable:     executable,
+ 		AnchorDir:      w.anchor(),
+ 		Paths:          w.paths,
+ 		RunProcDir:     fabriclayout.RunProcDir(w.location.HubPath),
+ 		Owner:          w.location.WorktreeName,
++		WaitDir:        waitDir,
+ 		FallbackDetach: true,
+ 		RecordWait:     captureRecordWait,
+ 		Poll:           captureRecordPoll,
++		QueueCap:       keepWarm.Cap,
+ 	})
++	if errors.Is(err, driftengine.ErrChildQueued) {
++		return map[string]any{
++			"pid":         pid,
++			"state":       "queued",
++			"way_forward": "the capture child waits for a gate slot and captures once one frees; lym drift status shows when its capture runs; run lym drift capture again only after that, since a second call starts a second child",
++		}, nil
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/driftengine/doc.go b/internal/driftengine/doc.go
+index bf02521e3..b3133adf3 100644
+--- a/internal/driftengine/doc.go
++++ b/internal/driftengine/doc.go
+@@ -54,7 +54,9 @@
+ // A failure, a timeout, no file and a refused step are results that did not pass, with the way forward as the reason;
+ // only an I/O failure is an error.
+ // StartCapture spawns `drift capture-child` detached and returns the pid only once the capture record carries it.
+-// A child that ends or stalls before that record is an error carrying the child's last JSON error envelope.
++// Its start window runs only while no gate wait record names the child, since the child queues for a gate slot first.
++// A child that misses the window is ended, so it cannot act after the caller moved on, and a fresh child is started once.
++// A child that ends before the record, or a second miss, is an error carrying the child's last JSON error envelope.
+ // A start Windows refuses for breakaway is retried plain-detached when the caller sets FallbackDetach;
+ // otherwise it fails with ErrBreakawayRefused.
+ //
+@@ -244,8 +246,9 @@
+ // A file's key is the sha256 of its diff, a NUL and the range's `Loosened-Check:` trailer lines,
+ // so a commit that only adds a trailer changes every key.
+ // The judge rules a file `none` or `loosened`, and each loosened check `caused` or `uncaused`.
+-// An assertion removed from one file that a test in another file still holds, no looser, is not loosened,
+-// and the file's ruling names that file under `carried_by`.
++// An assertion removed from one test that another test still holds, no looser, is not loosened:
++// a test the diff renames or splits the old one into, in the same file, or a test in another file.
++// A carrying test in another file is named, by its file, under the file's ruling's `carried_by`.
+ // A loosened check with no measured cause is a Stuck.
+ // Its way forward is a `Loosened-Check:` trailer on a commit of the range, a revert,
+ // or a commit that adds the dropped checks to a test, then `lym loom resume`.
+diff --git a/internal/driftengine/spawn.go b/internal/driftengine/spawn.go
+index febce6f78..9406cf0fa 100644
+--- a/internal/driftengine/spawn.go
++++ b/internal/driftengine/spawn.go
+@@ -11,9 +11,11 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+@@ -23,6 +25,10 @@ import (
+ // ErrBreakawayRefused marks a capture start Windows refused for breakaway when the caller admits no detached fallback.
+ var ErrBreakawayRefused = errors.New("drift: the capture start was refused breakaway")
+ 
++// ErrChildQueued marks a capture start that stopped waiting while its child still queued for a gate slot.
++// The child is left running, and StartCapture returns its pid beside this error.
++var ErrChildQueued = errors.New("drift: the capture child still waits for a gate slot")
++
+ // LastingFaultKey is the key the capture child sets true in its JSON error envelope.
+ // It marks an error that a fresh start in the same directory cannot change.
+ // One example is a cwd its worktree does not resolve from.
+@@ -31,6 +37,20 @@ const LastingFaultKey = "lasting_fault"
+ // childErrorMaxRunes bounds the child's error text a start failure carries, so a halt stays one readable line.
+ const childErrorMaxRunes = 400
+ 
++// captureStarts is how many children a capture start starts before a missed start window is an error.
++const captureStarts = 2
++
++// The wait of a capture start whose child queues for a gate slot:
++// it checks the queue from slotQueueWaitBase, doubling to slotQueueWaitCeiling while the child stays queued.
++const (
++	slotQueueWaitBase    = time.Second
++	slotQueueWaitCeiling = 30 * time.Second
++)
++
++// maxQueueReadFailures is how many reads of the gate wait records may fail in a row.
++// After that many, a child seen queued reads as no longer queued.
++const maxQueueReadFailures = 3
++
+ // childSpawn describes one start of the capture child, told to the spawn seam.
+ type childSpawn struct {
+ 	argv []string
+@@ -59,19 +79,33 @@ type SpawnRequest struct {
+ 	// RunProcDir and Owner locate the run's process records, where the child is registered.
+ 	RunProcDir string
+ 	Owner      string
++	// WaitDir is the worktree's gate wait directory, where the child's wait record shows while it queues for a gate slot.
++	// Empty, no queue is read and the start window runs as for a child that never queues.
++	WaitDir string
+ 	// FallbackDetach retries a start Windows refused for breakaway as a plain detached start.
+ 	// The caller then lives only as long as its shell's job.
+ 	// Unset, a refused start returns ErrBreakawayRefused.
+ 	FallbackDetach bool
+-	// RecordWait bounds how long a capture start waits for the child's running record.
++	// RecordWait is the start window while no gate wait record names the child.
++	// It bounds how long a capture start waits for the child's running record.
+ 	RecordWait time.Duration
+ 	// Poll is the interval at which a capture start reads the capture record.
+ 	Poll time.Duration
++	// QueueCap is the longest a capture start waits for a child that stays queued for a gate slot.
++	// Zero waits for as long as the child stays queued.
++	QueueCap time.Duration
+ 
+ 	// spawn starts the child; nil starts the real command.
+ 	spawn func(childSpawn) (spawnedChild, error)
+ 	// breakawayRefused classifies a start error; nil is proc.IsBreakawayRefused.
+ 	breakawayRefused func(error) bool
++	// end ends the capture child of the told pid and the processes below it; nil ends it through runproc.
++	end func(pid int) error
++	// onQueueRead, when set, is told each read of the gate wait records:
++	// whether the child reads as queued, and the error of the read.
++	onQueueRead func(queued bool, err error)
++	// queueWaitBase, when non-zero, replaces slotQueueWaitBase as the first wait before a queued child's next check.
++	queueWaitBase time.Duration
+ }
+ 
+ // StartCapture starts `<executable> drift capture-child` detached in the anchored directory.
+@@ -79,7 +113,13 @@ type SpawnRequest struct {
+ // The child writes that record only after its precondition holds under the capture lock,
+ // so the caller moves the run on only then.
+ // It refuses while the capture lock reads held.
+-// When the child ends, or the bound runs out, before the record, it returns an error.
++// The child queues for a gate slot before it takes the lock;
++// the start window runs only while no gate wait record names the child, and starts over once the child leaves the queue.
++// A child that misses the window is ended, so it cannot act after its caller moved on, and a fresh child is started.
++// A child that still queues for a gate slot once QueueCap has run out is left to queue,
++// and its pid comes back with ErrChildQueued.
++// It returns an error when a child ends before the record, or the last start misses the window.
++// It also returns one when a missed child cannot be ended, and when one records its start while it is ended.
+ // The error names the child's log and the error the log ends on.
+ func StartCapture(req SpawnRequest) (int, error) {
+ 	held, err := ProbeLock(req.Paths.CaptureLock)
+@@ -101,56 +141,189 @@ func StartCapture(req SpawnRequest) (int, error) {
+ 	defer logFile.Close()
+ 
+ 	argv := []string{req.Executable, "drift", "capture-child"}
+-	child, err := req.startChild(childSpawn{argv: argv, dir: req.AnchorDir, log: logFile, breakaway: true})
+-	if err != nil && req.refusedBreakaway(err) {
+-		if !req.FallbackDetach {
+-			return 0, fmt.Errorf("%w: %v", ErrBreakawayRefused, err)
++	for start := 1; ; start++ {
++		child, err := req.startDetached(argv, logFile)
++		if err != nil {
++			return 0, err
++		}
++		logger.Info("drift: capture child spawned", "pid", child.pid, "executable", req.Executable, "log", childLog, "start", start)
++		if err := runproc.Register(req.RunProcDir, req.Owner, runproc.ChildRecord(child.pid, runproc.RoleCapture, argv)); err != nil {
++			logger.Warn("drift: registering the capture child failed", "pid", child.pid, "error", err.Error())
++		}
++
++		switch awaitStart(req, child) {
++		case startRecorded:
++			return child.pid, nil
++		case startExited:
++			return child.pid, startFailure(req, childLog, "ended before it recorded its start")
++		case startQueued:
++			return child.pid, fmt.Errorf("%w after %s", ErrChildQueued, req.QueueCap)
++		}
++		missed := "did not record its start within " + req.RecordWait.String()
++		if err := req.endChild(child.pid); err != nil {
++			return child.pid, startFailure(req, childLog, fmt.Sprintf("%s, and ending it failed: %v", missed, err))
++		}
++		// The child keeps running through the end's grace, so it may have recorded its start and moved the baseline.
++		// A fresh child would then capture over it.
++		if rec, found, err := ReadCapture(req.Paths); err == nil && found && rec.Pid == child.pid {
++			return child.pid, startFailure(req, childLog, fmt.Sprintf("was ended after its start window of %s ran out, and recorded its start as it ended", req.RecordWait))
++		}
++		if start == captureStarts {
++			return child.pid, startFailure(req, childLog, fmt.Sprintf("%s on each of %d starts, and each was ended", missed, captureStarts))
++		}
++		logger.Warn("drift: the capture child missed its start window and was ended; starting a fresh child", "pid", child.pid, "window", req.RecordWait.String(), "log", childLog)
++	}
++}
++
++// startDetached starts the child so it leaves the caller's job object.
++// A start Windows refuses for breakaway is started plain detached when FallbackDetach is set.
++// Otherwise it is ErrBreakawayRefused.
++func (r SpawnRequest) startDetached(argv []string, log *os.File) (spawnedChild, error) {
++	child, err := r.startChild(childSpawn{argv: argv, dir: r.AnchorDir, log: log, breakaway: true})
++	if err != nil && r.refusedBreakaway(err) {
++		if !r.FallbackDetach {
++			return spawnedChild{}, fmt.Errorf("%w: %v", ErrBreakawayRefused, err)
+ 		}
+ 		logger.Warn("drift: the capture child was refused breakaway, so it lives only as long as the shell's job", "error", err.Error())
+-		child, err = req.startChild(childSpawn{argv: argv, dir: req.AnchorDir, log: logFile})
++		child, err = r.startChild(childSpawn{argv: argv, dir: r.AnchorDir, log: log})
+ 	}
+ 	if err != nil {
+-		return 0, fmt.Errorf("drift: start the capture child: %w", err)
++		return spawnedChild{}, fmt.Errorf("drift: start the capture child: %w", err)
+ 	}
+-	logger.Info("drift: capture child spawned", "pid", child.pid, "executable", req.Executable, "log", childLog)
+-	if err := runproc.Register(req.RunProcDir, req.Owner, runproc.ChildRecord(child.pid, runproc.RoleCapture, argv)); err != nil {
+-		logger.Warn("drift: registering the capture child failed", "pid", child.pid, "error", err.Error())
+-	}
+-
+-	return child.pid, awaitRunningRecord(req, child, childLog)
++	return child, nil
+ }
+ 
+-// awaitRunningRecord polls the capture record until it carries the child's pid.
++// startEnd is how a capture start's wait for the child's running record ended.
++type startEnd int
++
++const (
++	// startRecorded is a capture record that carries the child's pid.
++	startRecorded startEnd = iota
++	// startExited is a child that ended before that record.
++	startExited
++	// startMissed is a start window that ran out while the child was neither recorded nor queued for a gate slot.
++	startMissed
++	// startQueued is a child still queued for a gate slot once QueueCap has run out.
++	startQueued
++)
++
++// awaitStart polls the capture record at Poll until it carries the child's pid.
+ // A capture that failed between two polls still carries it, so any state counts as the start.
+-// It fails when the child ends first or RecordWait runs out, naming the child's log.
+-func awaitRunningRecord(req SpawnRequest, child spawnedChild, childLog string) error {
+-	reads := func() bool {
++// It ends early when the child exits first, or when RecordWait runs out with no gate wait record naming the child.
++// A poll that reads such a record puts the child in the queued state, where it reads no capture record between checks.
++// Those checks run from the queue wait's base, doubling to slotQueueWaitCeiling.
++// Once the child leaves the queue, RecordWait starts over.
++// A non-zero QueueCap ends the wait with startQueued once the checks have summed to it with the child still queued.
++// A read of the wait records that fails keeps the last answer, until maxQueueReadFailures reads in a row have failed.
++func awaitStart(req SpawnRequest, child spawnedChild) startEnd {
++	recorded := func() bool {
+ 		rec, found, err := ReadCapture(req.Paths)
+ 		return err == nil && found && rec.Pid == child.pid
+ 	}
+-	deadline := time.NewTimer(req.RecordWait)
+-	defer deadline.Stop()
++	window := time.NewTimer(req.RecordWait)
++	defer window.Stop()
+ 
++	readFailures := 0
++	queuedNow := func(previous bool) bool {
++		queued, err := req.queuedForSlot(child.pid, previous)
++		if err == nil {
++			readFailures = 0
++			return queued
++		}
++		readFailures++
++		if readFailures == 1 {
++			logger.Warn("drift: reading the gate wait records failed", "dir", req.WaitDir, "error", err.Error())
++		}
++		return queued && readFailures < maxQueueReadFailures
++	}
++
++	var queueWait, queuedFor time.Duration
+ 	for {
+-		if reads() {
+-			return nil
++		if recorded() {
++			return startRecorded
++		}
++		var poll <-chan time.Time
++		if queueWait == 0 {
++			poll = time.After(req.Poll)
+ 		}
+ 		select {
+-		case <-time.After(req.Poll):
++		case <-poll:
++			if queuedNow(false) {
++				queueWait = req.nextQueueWait(0, queuedFor)
++				window.Reset(queueWait)
++			}
+ 		case <-child.exited:
+-			if reads() {
+-				return nil
++			if recorded() {
++				return startRecorded
+ 			}
+-			return startFailure(req, childLog, "ended before it recorded its start")
+-		case <-deadline.C:
+-			if reads() {
+-				return nil
++			return startExited
++		case <-window.C:
++			switch {
++			case recorded():
++				return startRecorded
++			case queuedNow(queueWait > 0):
++				queuedFor += queueWait
++				if req.QueueCap > 0 && queuedFor >= req.QueueCap {
++					return startQueued
++				}
++				queueWait = req.nextQueueWait(queueWait, queuedFor)
++				window.Reset(queueWait)
++			case queueWait > 0:
++				queueWait = 0
++				window.Reset(req.RecordWait)
++			default:
++				return startMissed
+ 			}
+-			return startFailure(req, childLog, "did not record its start within "+req.RecordWait.String())
+ 		}
+ 	}
+ }
+ 
++// queuedForSlot reports whether a live gate wait record in WaitDir names pid.
++// A read that fails returns previous, the answer of the last check, with the error.
++// So one bad file of another waiter leaves a child seen queued queued.
++// A child never seen queued runs out its window.
++func (r SpawnRequest) queuedForSlot(pid int, previous bool) (bool, error) {
++	if r.WaitDir == "" {
++		return false, nil
++	}
++	queued := previous
++	waits, err := gateslot.ReadWaits(r.WaitDir)
++	if err == nil {
++		queued = slices.ContainsFunc(waits, func(wait gateslot.Wait) bool { return wait.PID == pid })
++	}
++	if r.onQueueRead != nil {
++		r.onQueueRead(queued, err)
++	}
++	return queued, err
++}
++
++// nextQueueWait returns the wait before the next check of a queued child that has been waited for queuedFor so far.
++// After no previous wait it is the base; otherwise it is double the previous, up to the ceiling.
++// A non-zero QueueCap cuts it to what is left of the cap, so the checks sum to the cap and no further.
++func (r SpawnRequest) nextQueueWait(previous, queuedFor time.Duration) time.Duration {
++	next := slotQueueWaitBase
++	switch {
++	case previous > 0:
++		next = min(2*previous, slotQueueWaitCeiling)
++	case r.queueWaitBase > 0:
++		next = r.queueWaitBase
++	}
++	if r.QueueCap > 0 {
++		next = min(next, r.QueueCap-queuedFor)
++	}
++	return next
++}
++
++// endChild ends the capture child of pid, registered under the run's owner, and the processes below it.
++// A capture child of the same owner that another start registered is left running.
++func (r SpawnRequest) endChild(pid int) error {
++	if r.end != nil {
++		return r.end(pid)
++	}
++	_, err := runproc.EndRecord(r.RunProcDir, r.Owner, pid, os.Getpid())
++	return err
++}
++
+ // startFailure builds the error of a capture child that did not record its start, carrying the error its log ends on.
+ // With FallbackDetach set, the error names the way forward.
+ // For an error the child marked lasting, it offers no fresh capture, which would end the same way.
+diff --git a/internal/driftengine/spawn_test.go b/internal/driftengine/spawn_test.go
+index 722388a14..9b914e90a 100644
+--- a/internal/driftengine/spawn_test.go
++++ b/internal/driftengine/spawn_test.go
+@@ -8,9 +8,11 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
++	"sync/atomic"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -20,6 +22,8 @@ import (
+ type spawnFixture struct {
+ 	req    SpawnRequest
+ 	spawns []childSpawn
++	// ends counts the calls that ended the run's capture children.
++	ends int
+ }
+ 
+ // newSpawnFixture returns a fixture whose fake child is the test process, so its runproc record stays alive.
+@@ -34,18 +38,58 @@ func newSpawnFixture(t *testing.T, onSpawn func(f *spawnFixture, spec childSpawn
+ 		Paths:            NewPaths(root),
+ 		RunProcDir:       t.TempDir(),
+ 		Owner:            "slug",
++		WaitDir:          filepath.Join(root, "gate-waits"),
+ 		RecordWait:       5 * time.Second,
+ 		Poll:             time.Millisecond,
++		queueWaitBase:    time.Millisecond,
+ 		breakawayRefused: func(err error) bool { return strings.Contains(err.Error(), "refused") },
+ 		spawn: func(spec childSpawn) (spawnedChild, error) {
+ 			f.spawns = append(f.spawns, spec)
+ 			exited, err := onSpawn(f, spec)
+ 			return spawnedChild{pid: os.Getpid(), exited: exited}, err
+ 		},
++		end: func(int) error {
++			f.ends++
++			return nil
++		},
+ 	}
+ 	return f
+ }
+ 
++// startCaptureBounded runs StartCapture and fails the test when it has not returned by a deadline.
++// No passing run nears that deadline.
++// It ends the fake child by closing exited first, so the abandoned start does not wait on it.
++func startCaptureBounded(t *testing.T, req SpawnRequest, exited chan struct{}) (int, error) {
++	t.Helper()
++	type result struct {
++		pid int
++		err error
++	}
++	done := make(chan result, 1)
++	go func() {
++		pid, err := StartCapture(req)
++		done <- result{pid, err}
++	}()
++	select {
++	case got := <-done:
++		return got.pid, got.err
++	case <-time.After(10 * time.Second):
++		close(exited)
++		t.Fatalf("StartCapture() had not returned after 10s")
++		return 0, nil
++	}
++}
++
++// writeQueuedWait writes the wait record a child shows while it queues for a gate slot, and returns its path.
++func writeQueuedWait(t *testing.T, waitDir string) string {
++	t.Helper()
++	path, err := gateslot.WriteWait(waitDir, gateslot.Wait{Site: "drift capture", PID: os.Getpid(), Started: time.Now()})
++	if err != nil {
++		t.Errorf("WriteWait() = %v; want nil", err)
++	}
++	return path
++}
++
+ // writeRunning writes the capture record a child writes after its precondition held.
+ func writeRunning(t *testing.T, p Paths, pid int) {
+ 	t.Helper()
+@@ -56,7 +100,7 @@ func writeRunning(t *testing.T, p Paths, pid int) {
+ 
+ // TestStartCapture covers the child's argv and run-process record and the wait for the child's own running record.
+ // It covers a child that ends or stalls before recording, with the error its log ends on.
+-// It also covers a lock held before the start, and both breakaway branches.
++// It also covers a child queued for a gate slot, a lock held before the start, and both breakaway branches.
+ func TestStartCapture(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -200,6 +244,215 @@ func TestStartCapture(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("a child queued for a gate slot is waited for, and the start window starts over once it leaves", func(t *testing.T) {
++		t.Parallel()
++		exited := make(chan struct{})
++		left, restarted := make(chan struct{}), make(chan struct{})
++		var queuedReads, freeReads atomic.Int32
++		f := newSpawnFixture(t, func(f *spawnFixture, _ childSpawn) (<-chan struct{}, error) {
++			waitPath := writeQueuedWait(t, f.req.WaitDir)
++			go func() {
++				<-left
++				if err := os.Remove(waitPath); err != nil {
++					t.Errorf("remove the wait record: %v", err)
++				}
++				<-restarted
++				writeRunning(t, f.req.Paths, os.Getpid())
++			}()
++			return exited, nil
++		})
++		// The window is no length a run reaches, so only a read between the polls can find the queue.
++		f.req.RecordWait = time.Hour
++		// The child leaves the queue after three queued reads.
++		// The second read that finds it gone is a poll after the window started over, and only then does the child record.
++		f.req.onQueueRead = func(queued bool, _ error) {
++			switch {
++			case queued && queuedReads.Add(1) == 3:
++				close(left)
++			case !queued && freeReads.Add(1) == 2:
++				close(restarted)
++			}
++		}
++
++		_, err := startCaptureBounded(t, f.req, exited)
++
++		if err != nil || len(f.spawns) != 1 || f.ends != 0 {
++			t.Errorf("StartCapture() = %v after %d starts and %d ends; want nil after 1 start and no end", err, len(f.spawns), f.ends)
++		}
++	})
++
++	t.Run("a child that stays queued past the queue cap is left running and its pid returned", func(t *testing.T) {
++		t.Parallel()
++		exited := make(chan struct{})
++		f := newSpawnFixture(t, func(f *spawnFixture, _ childSpawn) (<-chan struct{}, error) {
++			writeQueuedWait(t, f.req.WaitDir)
++			return exited, nil
++		})
++		f.req.RecordWait = time.Hour
++		f.req.QueueCap = 10 * time.Millisecond
++
++		pid, err := startCaptureBounded(t, f.req, exited)
++
++		if !errors.Is(err, ErrChildQueued) || pid != os.Getpid() || len(f.spawns) != 1 || f.ends != 0 {
++			t.Errorf("StartCapture() = %d, %v after %d starts and %d ends; want %d, ErrChildQueued after 1 start and no end", pid, err, len(f.spawns), f.ends, os.Getpid())
++		}
++	})
++
++	t.Run("an unreadable wait record keeps a queued child queued", func(t *testing.T) {
++		t.Parallel()
++		exited := make(chan struct{})
++		corrupt, left := make(chan struct{}), make(chan struct{})
++		var queuedReads, failedReads atomic.Int32
++		f := newSpawnFixture(t, func(f *spawnFixture, _ childSpawn) (<-chan struct{}, error) {
++			waitPath := writeQueuedWait(t, f.req.WaitDir)
++			badPath := filepath.Join(f.req.WaitDir, "wait-bad.yaml")
++			go func() {
++				<-corrupt
++				if err := os.WriteFile(badPath, []byte("site: [unterminated"), 0o644); err != nil {
++					t.Errorf("write the bad wait record: %v", err)
++				}
++				<-left
++				for _, path := range []string{badPath, waitPath} {
++					if err := os.Remove(path); err != nil {
++						t.Errorf("remove %s: %v", path, err)
++					}
++				}
++				writeRunning(t, f.req.Paths, os.Getpid())
++			}()
++			return exited, nil
++		})
++		f.req.RecordWait = time.Hour
++		f.req.onQueueRead = func(queued bool, err error) {
++			switch {
++			case err != nil:
++				if !queued {
++					t.Errorf("a child read as queued before the bad record reads as not queued once it fails to parse")
++				}
++				if failedReads.Add(1) == 2 {
++					close(left)
++				}
++			case queuedReads.Add(1) == 2:
++				close(corrupt)
++			}
++		}
++
++		_, err := startCaptureBounded(t, f.req, exited)
++
++		if err != nil || len(f.spawns) != 1 || f.ends != 0 {
++			t.Errorf("StartCapture() = %v after %d starts and %d ends; want nil after 1 start and no end", err, len(f.spawns), f.ends)
++		}
++	})
++
++	t.Run("a wait record that stays unreadable stops holding a child queued", func(t *testing.T) {
++		t.Parallel()
++		exited := make(chan struct{})
++		corrupt := make(chan struct{})
++		var queuedReads atomic.Int32
++		f := newSpawnFixture(t, func(f *spawnFixture, _ childSpawn) (<-chan struct{}, error) {
++			if len(f.spawns) == captureStarts {
++				writeRunning(t, f.req.Paths, os.Getpid())
++				return exited, nil
++			}
++			waitPath := writeQueuedWait(t, f.req.WaitDir)
++			go func() {
++				<-corrupt
++				if err := os.WriteFile(filepath.Join(f.req.WaitDir, "wait-bad.yaml"), []byte("site: [unterminated"), 0o644); err != nil {
++					t.Errorf("write the bad wait record: %v", err)
++				}
++				if err := os.Remove(waitPath); err != nil {
++					t.Errorf("remove the wait record: %v", err)
++				}
++			}()
++			return exited, nil
++		})
++		f.req.RecordWait = 30 * time.Millisecond
++		f.req.onQueueRead = func(_ bool, err error) {
++			if err == nil && queuedReads.Add(1) == 2 {
++				close(corrupt)
++			}
++		}
++
++		pid, err := startCaptureBounded(t, f.req, exited)
++
++		if err != nil || pid != os.Getpid() || len(f.spawns) != 2 || f.ends != 1 {
++			t.Errorf("StartCapture() = %d, %v after %d starts and %d ends; want %d, nil after 2 starts and 1 end", pid, err, len(f.spawns), f.ends, os.Getpid())
++		}
++	})
++
++	t.Run("a child that misses the start window is ended and a fresh child started", func(t *testing.T) {
++		t.Parallel()
++		f := newSpawnFixture(t, func(f *spawnFixture, _ childSpawn) (<-chan struct{}, error) {
++			if len(f.spawns) == captureStarts {
++				writeRunning(t, f.req.Paths, os.Getpid())
++			}
++			return make(chan struct{}), nil
++		})
++		f.req.RecordWait = 30 * time.Millisecond
++
++		pid, err := StartCapture(f.req)
++		if err != nil || pid != os.Getpid() || len(f.spawns) != 2 || f.ends != 1 {
++			t.Errorf("StartCapture() = %d, %v after %d starts and %d ends; want %d, nil after 2 starts and 1 end", pid, err, len(f.spawns), f.ends, os.Getpid())
++		}
++	})
++
++	t.Run("a child that misses the start window on every start is ended each time", func(t *testing.T) {
++		t.Parallel()
++		f := newSpawnFixture(t, func(*spawnFixture, childSpawn) (<-chan struct{}, error) { return make(chan struct{}), nil })
++		f.req.RecordWait = 30 * time.Millisecond
++
++		_, err := StartCapture(f.req)
++		if err == nil || !strings.Contains(err.Error(), "did not record its start within 30ms on each of 2 starts, and each was ended") {
++			t.Errorf("StartCapture() error = %v; want the missed window on each of 2 starts", err)
++		}
++		if len(f.spawns) != 2 || f.ends != 2 {
++			t.Errorf("StartCapture() made %d starts and %d ends; want 2 of each", len(f.spawns), f.ends)
++		}
++	})
++
++	t.Run("a child that cannot be ended is an error with no fresh start", func(t *testing.T) {
++		t.Parallel()
++		f := newSpawnFixture(t, func(*spawnFixture, childSpawn) (<-chan struct{}, error) { return make(chan struct{}), nil })
++		f.req.RecordWait = 30 * time.Millisecond
++		f.req.end = func(int) error { return errors.New("a survivor") }
++
++		_, err := StartCapture(f.req)
++		if err == nil || !strings.Contains(err.Error(), "did not record its start within 30ms, and ending it failed: a survivor") || len(f.spawns) != 1 {
++			t.Errorf("StartCapture() = %v after %d starts; want the failed end after 1 start", err, len(f.spawns))
++		}
++	})
++
++	t.Run("a child that records its start while it is ended is an error with no fresh start", func(t *testing.T) {
++		t.Parallel()
++		f := newSpawnFixture(t, func(*spawnFixture, childSpawn) (<-chan struct{}, error) { return make(chan struct{}), nil })
++		f.req.RecordWait = 30 * time.Millisecond
++		f.req.end = func(int) error {
++			f.ends++
++			writeRunning(t, f.req.Paths, os.Getpid())
++			return nil
++		}
++
++		_, err := StartCapture(f.req)
++		if err == nil || !strings.Contains(err.Error(), "was ended after its start window of 30ms ran out, and recorded its start as it ended") || len(f.spawns) != 1 || f.ends != 1 {
++			t.Errorf("StartCapture() = %v after %d starts and %d ends; want the record made while ended after 1 start and 1 end", err, len(f.spawns), f.ends)
++		}
++	})
++
++	t.Run("a failed fresh start after a missed window is the start error", func(t *testing.T) {
++		t.Parallel()
++		f := newSpawnFixture(t, func(f *spawnFixture, _ childSpawn) (<-chan struct{}, error) {
++			if len(f.spawns) == captureStarts {
++				return nil, errors.New("no fork")
++			}
++			return make(chan struct{}), nil
++		})
++		f.req.RecordWait = 30 * time.Millisecond
++
++		_, err := StartCapture(f.req)
++		if err == nil || !strings.Contains(err.Error(), "drift: start the capture child: no fork") || len(f.spawns) != 2 || f.ends != 1 {
++			t.Errorf("StartCapture() = %v after %d starts and %d ends; want the start error after 2 starts and 1 end", err, len(f.spawns), f.ends)
++		}
++	})
++
+ 	t.Run("a lock held before the start refuses with nothing spawned", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newSpawnFixture(t, func(*spawnFixture, childSpawn) (<-chan struct{}, error) { return nil, nil })
+@@ -254,3 +507,35 @@ func TestStartCapture(t *testing.T) {
+ 		}
+ 	})
+ }
++
++// TestNextQueueWait covers the wait before a queued child's next check: the base, the doubling and the ceiling.
++func TestNextQueueWait(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name      string
++		base      time.Duration
++		cap       time.Duration
++		previous  time.Duration
++		queuedFor time.Duration
++		want      time.Duration
++	}{
++		{"FirstWaitIsTheDefaultBase", 0, 0, 0, 0, time.Second},
++		{"FirstWaitIsTheToldBase", 5 * time.Millisecond, 0, 0, 0, 5 * time.Millisecond},
++		{"WaitDoubles", 0, 0, time.Second, 3 * time.Second, 2 * time.Second},
++		{"DoublingStopsAtTheCeiling", 0, 0, 16 * time.Second, 31 * time.Second, 30 * time.Second},
++		{"WaitStaysAtTheCeiling", 0, 0, 30 * time.Second, time.Minute, 30 * time.Second},
++		{"WaitIsCutToWhatIsLeftOfTheCap", 0, 40 * time.Second, 16 * time.Second, 31 * time.Second, 9 * time.Second},
++		{"CapBeyondTheWaitChangesNothing", 0, time.Hour, time.Second, 3 * time.Second, 2 * time.Second},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			request := SpawnRequest{queueWaitBase: tt.base, QueueCap: tt.cap}
++			if got := request.nextQueueWait(tt.previous, tt.queuedFor); got != tt.want {
++				t.Errorf("nextQueueWait(%v, %v) with base %v and cap %v = %v; want %v", tt.previous, tt.queuedFor, tt.base, tt.cap, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/driftwiring.go b/internal/loomcli/driftwiring.go
+index 71bb7aeef..025b93e27 100644
+--- a/internal/loomcli/driftwiring.go
++++ b/internal/loomcli/driftwiring.go
+@@ -439,6 +439,7 @@ func captureSpawnRequest(location *lymcwd.Location, paths driftengine.Paths, exe
+ 		Paths:      paths,
+ 		RunProcDir: fabriclayout.RunProcDir(location.HubPath),
+ 		Owner:      location.WorktreeName,
++		WaitDir:    gateslot.WaitDir(location.AnchorPath()),
+ 		RecordWait: driftCaptureRecordWait,
+ 		Poll:       driftCaptureRecordPoll,
+ 	}
+diff --git a/internal/loomcli/driftwiring_test.go b/internal/loomcli/driftwiring_test.go
+index f586ba33d..fe986fac0 100644
+--- a/internal/loomcli/driftwiring_test.go
++++ b/internal/loomcli/driftwiring_test.go
+@@ -29,6 +29,9 @@ func TestCaptureSpawnRequest_StartsInTheAnchoredDirectory(t *testing.T) {
+ 	if want := filepath.Join(location.HubPath, "pair", "backend"); request.AnchorDir != want {
+ 		t.Errorf("CaptureSpawnRequest() AnchorDir = %q; want the anchored directory %q", request.AnchorDir, want)
+ 	}
++	if want := filepath.Join(location.AnchorPath(), ".lym", "gate"); request.WaitDir != want {
++		t.Errorf("CaptureSpawnRequest() WaitDir = %q; want the worktree's gate wait directory %q", request.WaitDir, want)
++	}
+ 	if request.Owner != "pair" || request.Executable != "lym" {
+ 		t.Errorf("CaptureSpawnRequest() = %+v; want owner pair and executable lym", request)
+ 	}
+diff --git a/internal/runproc/doc.go b/internal/runproc/doc.go
+index 9b0f39a28..7eeb19934 100644
+--- a/internal/runproc/doc.go
++++ b/internal/runproc/doc.go
+@@ -28,7 +28,7 @@
+ // Where no start time can be read, as on Windows, a record with an empty start time lives while its pid runs.
+ // Owners lists every owner directory the same way.
+ //
+-// End, EndSparing, EndRole and EndSubject are the only ways an owner's registered processes are ended;
++// End, EndSparing, EndRole, EndRecord and EndSubject are the only ways an owner's registered processes are ended;
+ // End is the base sequence.
+ // For an owner's live records, leaving out the caller and its ancestors, End reads every process once.
+ // It then sends SIGTERM to each recorded leader's group and each recorded non-leader by pid.
+@@ -45,6 +45,9 @@
+ // EndRole is End for one role.
+ // It ends only the live records of that role under the owner, and the processes below them.
+ // It leaves every other record and the processes below it alone.
++// EndRecord is End for one record.
++// It ends only the live record of that pid under the owner, and the processes below it.
++// It leaves every other record, of the same role too, and the processes below them alone.
+ // EndSubject ends every process this machine runs for a subject another machine owns.
+ // It ends each of the subject's runs, then the subject's own records but its dobby.
+ // The dobby is ended last, and only when the caller asks.
+@@ -55,7 +58,7 @@
+ // It serves the orphans `lym tender reap` ends and those the Hardener sandbox reaper ends under a sandbox root.
+ //
+ // On Windows no start time can be read and no group can be signalled.
+-// End, EndSparing, EndRole, EndSubject and EndProcess therefore signal nothing.
++// End, EndSparing, EndRole, EndRecord, EndSubject and EndProcess therefore signal nothing.
+ //
+ // The package imports only the standard library and these internal packages:
+ // `internal/proc`, `internal/state`, `internal/logger` and `internal/lymcwd`.
+diff --git a/internal/runproc/end.go b/internal/runproc/end.go
+index 368ce8dcc..abd4febff 100644
+--- a/internal/runproc/end.go
++++ b/internal/runproc/end.go
+@@ -1,5 +1,6 @@
+-// end.go implements the one end sequence of a run's processes:
+-// End, EndSparing, EndRole and EndSubject for an owner's registered processes and EndProcess for one unregistered pid.
++// end.go implements the one end sequence of a run's processes.
++// It holds End, EndSparing, EndRole, EndRecord and EndSubject for an owner's registered processes.
++// It also holds EndProcess for one unregistered pid.
+ 
+ package runproc
+ 
+@@ -76,6 +77,14 @@ func EndRole(dir, owner, role string, callerPID int) ([]Ended, error) {
+ 	return productionEnder().end(dir, owner, callerPID, endsOnlyRole(role))
+ }
+ 
++// EndRecord ends like End, but only the live process registered under owner with the given pid.
++// The processes below it are ended too.
++// Every other record of the owner, whatever its role, and every process below such a record, is left alone.
++// It serves the end of one child while another of the same role goes on.
++func EndRecord(dir, owner string, pid, callerPID int) ([]Ended, error) {
++	return productionEnder().end(dir, owner, callerPID, endsOnlyPID(pid))
++}
++
+ // EndSubject ends every process this machine runs for a subject that another machine now owns.
+ // subject is the owner the subject's own processes register under: a beam's slug, or HubOwner for the hub's root.
+ // runs are the owners of the runs the subject holds.
+@@ -121,14 +130,18 @@ func (e ender) endSubject(dir, subject string, runs []string, callerPID int, end
+ 	return ended, errors.Join(failures...)
+ }
+ 
+-func endsEveryRole(string) bool { return true }
++func endsEveryRole(Record) bool { return true }
++
++func endsEveryRoleBut(spare []string) func(Record) bool {
++	return func(record Record) bool { return !slices.Contains(spare, record.Role) }
++}
+ 
+-func endsEveryRoleBut(spare []string) func(role string) bool {
+-	return func(role string) bool { return !slices.Contains(spare, role) }
++func endsOnlyRole(role string) func(Record) bool {
++	return func(record Record) bool { return record.Role == role }
+ }
+ 
+-func endsOnlyRole(role string) func(string) bool {
+-	return func(candidate string) bool { return candidate == role }
++func endsOnlyPID(pid int) func(Record) bool {
++	return func(record Record) bool { return record.PID == pid }
+ }
+ 
+ // EndProcess ends one process that is registered nowhere.
+@@ -189,9 +202,9 @@ func (e ender) recordLister() lister {
+ 	return lister{startTime: e.startTime, isAlive: e.isAlive, isRunning: e.isAlive}
+ }
+ 
+-// end signals every live record of owner in dir whose role ends selects, and the processes below it.
++// end signals every live record of owner in dir that ends selects, and the processes below it.
+ // A record that ends rejects is skipped like callerPID, with the processes below it.
+-func (e ender) end(dir, owner string, callerPID int, ends func(role string) bool) ([]Ended, error) {
++func (e ender) end(dir, owner string, callerPID int, ends func(Record) bool) ([]Ended, error) {
+ 	if e.goos == "windows" {
+ 		return nil, nil
+ 	}
+@@ -206,7 +219,7 @@ func (e ender) end(dir, owner string, callerPID int, ends func(role string) bool
+ 		var todo []Record
+ 		spared := map[int]bool{}
+ 		for _, record := range records {
+-			if !ends(record.Role) {
++			if !ends(record) {
+ 				spared[record.PID] = true
+ 			}
+ 		}
+diff --git a/internal/runproc/end_test.go b/internal/runproc/end_test.go
+index 28f229ea5..de66db0f9 100644
+--- a/internal/runproc/end_test.go
++++ b/internal/runproc/end_test.go
+@@ -157,6 +157,7 @@ func TestEnd(t *testing.T) {
+ 		ancestors     []int
+ 		spare         []string
+ 		role          string
++		pid           int
+ 		caller        int
+ 		ignoreTerm    []int
+ 		immortal      []int
+@@ -250,6 +251,14 @@ func TestEnd(t *testing.T) {
+ 			wantSignals: []string{"term pid 72", "term pid 73"},
+ 			wantEnded:   []Ended{{72, RoleDobby}, {73, "descendant of dobby"}},
+ 		},
++		{
++			name:        "ending one record leaves another record of the same role and the processes below it alone",
++			table:       []proc.StatEntry{entry(180, 1, 180, "1800"), entry(181, 180, 180, "1810"), entry(182, 1, 182, "1820"), entry(183, 182, 182, "1830")},
++			records:     []Record{{PID: 180, PGID: 180, StartTime: "1800", Role: RoleCapture}, {PID: 182, PGID: 182, StartTime: "1820", Role: RoleCapture}},
++			pid:         180,
++			wantSignals: []string{"term group 180"},
++			wantEnded:   []Ended{{180, RoleCapture}, {181, "descendant of " + RoleCapture}},
++		},
+ 		{
+ 			name:    "a recorded pid whose start time differs is left alone",
+ 			table:   []proc.StatEntry{entry(50, 1, 5, "999")},
+@@ -433,6 +442,9 @@ func TestEnd(t *testing.T) {
+ 				if tt.role != "" {
+ 					ends = endsOnlyRole(tt.role)
+ 				}
++				if tt.pid != 0 {
++					ends = endsOnlyPID(tt.pid)
++				}
+ 				ended, err = e.end(dir, "slug", tt.caller, ends)
+ 			}
+ 
+diff --git a/internal/shedadapters/gateattempts.go b/internal/shedadapters/gateattempts.go
+index b81b41465..bafa8cc62 100644
+--- a/internal/shedadapters/gateattempts.go
++++ b/internal/shedadapters/gateattempts.go
+@@ -8,6 +8,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"time"
+ 
+@@ -63,6 +64,17 @@ func gateFailedLead(gate *shuttleengine.GateOutcome) string {
+ 	}
+ }
+ 
++// gateStuckCause returns the cause of a Stuck for a gate that did not pass.
++// It is the gate-parent cause when the entry that failed is one of parentGates, and the gate-attempts cause otherwise.
++func gateStuckCause(gate *shuttleengine.GateOutcome, parentGates []string) shedengine.StuckCause {
++	for _, entry := range gate.Entries {
++		if entry.State == shuttleengine.GateEntryFailed && slices.Contains(parentGates, entry.Name) {
++			return shedengine.StuckGateParent
++		}
++	}
++	return shedengine.StuckGateAttempts
++}
++
+ // gateAttemptsPointer returns a pointer to gate.Attempts, or nil when gate is nil.
+ // A nil pointer means the producer applied no gate to the call,
+ // so an ungated call and a gate that passed on its first attempt stay apart.
+diff --git a/internal/shedadapters/multillm.go b/internal/shedadapters/multillm.go
+index a4ddbad6c..b54115331 100644
+--- a/internal/shedadapters/multillm.go
++++ b/internal/shedadapters/multillm.go
+@@ -41,7 +41,8 @@ var _ SeatRunner = (*seatengine.Engine)(nil)
+ // a writer that ended the step decides it instead.
+ // A chair that started and timed out is Stuck, not an error, so the run halts blocked with a reason that can be resumed.
+ // Such a Stuck names the session-timeout cause.
+-// A Stuck for a gate that ran out of attempts names the gate-attempts cause.
++// A Stuck for a gate that ran out of attempts names the gate-attempts cause,
++// or the gate-parent cause when the entry that failed is one the producer was told only the run's parent settles.
+ type MultiLLMProducer struct {
+ 	name  string
+ 	table seatengine.Table
+@@ -54,6 +55,8 @@ type MultiLLMProducer struct {
+ 	prepareFreshSpawn func() (string, error)
+ 	// gateFindingsPath, when non-empty, is the file an exhausted chair gate's findings are kept in.
+ 	gateFindingsPath string
++	// parentGates names the gate entries whose exhausted failure only the run's parent settles.
++	parentGates []string
+ }
+ 
+ var _ shedengine.ShedProducer = (*MultiLLMProducer)(nil)
+@@ -94,6 +97,14 @@ func (p *MultiLLMProducer) KeepGateFindings(path string) *MultiLLMProducer {
+ 	return p
+ }
+ 
++// ParentSettlesGates names the gate entries whose failure, once their attempts run out, only the run's parent settles.
++// A Stuck on such an entry names the gate-parent cause, so the run waits for the parent instead of a fresh session.
++// It returns the producer so a constructor call can chain it.
++func (p *MultiLLMProducer) ParentSettlesGates(names ...string) *MultiLLMProducer {
++	p.parentGates = names
++	return p
++}
++
+ // Call runs one MultiLLMProducer iteration.
+ // It entry-checks the context and probes the table's seats.
+ // If a chair is live, it resumes the chair and maps its result.
+@@ -191,7 +202,7 @@ func (p *MultiLLMProducer) mapOutcome(ctx context.Context, table seatengine.Tabl
+ 				return "", shedengine.OutputPointer{}, cerr
+ 			}
+ 			logger.Warn("shedadapters: chair's gate did not pass", "producer", p.name, "engine", multiLLMEngineLabel, "attempts", chair.Gate.Attempts, "findingsPath", chair.Gate.FindingsPath, "sessionID", chair.SessionID, "strandGUID", chair.StrandGUID)
+-			return shedengine.Stuck, shedengine.OutputPointer{Path: result.ChairOutputs[0], GateAttempts: gateAttemptsPointer(chair.Gate), GateSpans: gateSpansOf(chair.Gate), Reason: gateFailedReason(chair.Gate, p.gateFindingsPath), StuckCause: shedengine.StuckGateAttempts}, nil
++			return shedengine.Stuck, shedengine.OutputPointer{Path: result.ChairOutputs[0], GateAttempts: gateAttemptsPointer(chair.Gate), GateSpans: gateSpansOf(chair.Gate), Reason: gateFailedReason(chair.Gate, p.gateFindingsPath), StuckCause: gateStuckCause(chair.Gate, p.parentGates)}, nil
+ 		}
+ 		return shedengine.Done, shedengine.OutputPointer{Path: result.ChairOutputs[0], GateAttempts: gateAttemptsPointer(chair.Gate), GateSpans: gateSpansOf(chair.Gate)}, nil
+ 
+@@ -263,7 +274,7 @@ func timeoutDetail(run shuttleengine.Result, seatTimeout, tableTimeout time.Dura
+ // A timeout, a failed gate, an Accept error, and a writer lost at resume with its outputs missing are Stuck.
+ // The pointer is the seat's first output, so the part's files are committed.
+ // The reason names the seat and its part; a timeout's reason adds the elapsed time, the limit and the last session state.
+-// A timeout names the session-timeout cause and a failed gate the gate-attempts cause.
++// A timeout names the session-timeout cause, and a failed gate the gate-attempts or gate-parent cause.
+ // Any other end is an error naming the writer and its outcome.
+ // A cancelled context returns the context error first: no writer end is a success.
+ func (p *MultiLLMProducer) writerExit(ctx context.Context, table seatengine.Table, seat seatengine.SeatResult) (shedengine.Outcome, shedengine.OutputPointer, error) {
+@@ -292,7 +303,7 @@ func (p *MultiLLMProducer) writerExit(ctx context.Context, table seatengine.Tabl
+ 		}
+ 		return stuck(label+" timed out; "+timeoutDetail(seat.Result, seatTimeout, table.Timeout), nil, shedengine.StuckSessionTimeout)
+ 	case seat.Outcome == shuttleengine.OutcomeDone && gate != nil && !gate.Passed:
+-		return stuck(label+": "+gateFailedReason(gate, seat.GateFindingsPath), gate, shedengine.StuckGateAttempts)
++		return stuck(label+": "+gateFailedReason(gate, seat.GateFindingsPath), gate, gateStuckCause(gate, p.parentGates))
+ 	case seat.AcceptErr != nil:
+ 		return stuck(fmt.Sprintf("%s: its part did not pass the part check: %v", label, seat.AcceptErr), gate, "")
+ 	case seat.StrandGUID == "" && seat.Outcome == "":
+diff --git a/internal/shedadapters/multillm_test.go b/internal/shedadapters/multillm_test.go
+index fa82abeef..a0d8e6dc7 100644
+--- a/internal/shedadapters/multillm_test.go
++++ b/internal/shedadapters/multillm_test.go
+@@ -257,7 +257,9 @@ func TestMultiLLMProducer_Cancellation(t *testing.T) {
+ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	one, two := 1, 2
++	one, two, three := 1, 2, 3
++	// parentGate is the entry every producer below is told only the run's parent settles.
++	const parentGate = "drift"
+ 	// The span times sit in a zone two hours east of UTC, so the wanted strings also pin the conversion to UTC.
+ 	zone := time.FixedZone("east", 2*60*60)
+ 	at := func(second, millisecond int) time.Time {
+@@ -338,6 +340,28 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			wantFindings: "the gate's findings",
+ 			wantCause:    shedengine.StuckGateAttempts,
+ 		},
++		{
++			name: "done with a gate that failed on an entry only the parent settles",
++			result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone, Gate: &shuttleengine.GateOutcome{Passed: false, Attempts: 3, Reason: "a change nothing expects", Entries: []shuttleengine.GateEntryOutcome{
++				{Name: "verify", State: shuttleengine.GateEntryPassed},
++				{Name: parentGate, State: shuttleengine.GateEntryFailed},
++			}}},
++			wantOutcome:  shedengine.Stuck,
++			wantAttempts: &three,
++			wantReason:   "a change nothing expects",
++			wantCause:    shedengine.StuckGateParent,
++		},
++		{
++			name: "done with a gate that failed on another entry after the parent's entry passed",
++			result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone, Gate: &shuttleengine.GateOutcome{Passed: false, Attempts: 3, Reason: "no description", Entries: []shuttleengine.GateEntryOutcome{
++				{Name: parentGate, State: shuttleengine.GateEntryPassed},
++				{Name: "description", State: shuttleengine.GateEntryFailed},
++			}}},
++			wantOutcome:  shedengine.Stuck,
++			wantAttempts: &three,
++			wantReason:   "no description",
++			wantCause:    shedengine.StuckGateAttempts,
++		},
+ 		{
+ 			name:         "done with a passing gate keeps the findings file an earlier halt names",
+ 			result:       shuttleengine.Result{Outcome: shuttleengine.OutcomeDone, Gate: &shuttleengine.GateOutcome{Passed: true, Attempts: 1}},
+@@ -406,7 +430,7 @@ func TestMultiLLMProducer_MapsTheLeadResult(t *testing.T) {
+ 			output := table.Chair().Outputs[0]
+ 			producer := NewMultiLLMProducer("multi", table, &shedfake.SeatRunner{
+ 				Results: []seatengine.Result{{Chair: tt.result, ChairOutputs: []string{output}}},
+-			}, multiLLMFixedNow)
++			}, multiLLMFixedNow).ParentSettlesGates(parentGate)
+ 			findingsPath := filepath.Join(t.TempDir(), "gate-findings", "multi.md")
+ 			if tt.keepFindings {
+ 				producer.KeepGateFindings(findingsPath)
+@@ -469,6 +493,8 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 	)
+ 	two := 2
+ 	acceptErr := errors.New("handle-dangling")
++	// parentGate is the entry the producer below is told only the run's parent settles.
++	const parentGate = "drift"
+ 	tests := []struct {
+ 		name string
+ 		// seat is the writer's result, whose Outputs the test fills in.
+@@ -519,6 +545,16 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 			wantFindings: "the part's findings",
+ 			wantCause:    shedengine.StuckGateAttempts,
+ 		},
++		{
++			name: "a gate that failed on an entry only the parent settles names the gate-parent cause",
++			seat: seatengine.SeatResult{StrandGUID: "guid", Outcome: shuttleengine.OutcomeDone, Result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone, Gate: &shuttleengine.GateOutcome{Passed: false, Attempts: 2, Findings: "the part's findings", Entries: []shuttleengine.GateEntryOutcome{
++				{Name: parentGate, State: shuttleengine.GateEntryFailed},
++			}}}},
++			wantReason:   label + ": gate did not pass after 2 attempts; findings: {path}; " + wayForward,
++			wantAttempts: &two,
++			wantFindings: "the part's findings",
++			wantCause:    shedengine.StuckGateParent,
++		},
+ 		{name: "an accept error", seat: seatengine.SeatResult{StrandGUID: "guid", Outcome: shuttleengine.OutcomeDone, AcceptErr: acceptErr}, wantReason: label + ": its part did not pass the part check: handle-dangling; " + wayForward},
+ 		{name: "a writer lost at resume with outputs missing", seat: seatengine.SeatResult{}, wantReason: label + ": its outputs were missing at resume; " + wayForward},
+ 		{name: "an unrecognized outcome", seat: seatengine.SeatResult{StrandGUID: "guid", Outcome: "vanished"}, wantErr: `ended with the unrecognized outcome "vanished"`},
+@@ -543,7 +579,7 @@ func TestMultiLLMProducer_MapsAWriterThatEndedTheStep(t *testing.T) {
+ 			bystander := seatengine.SeatResult{Name: "bystander", Outcome: shuttleengine.OutcomeDied}
+ 			producer := NewMultiLLMProducer("multi", table, &shedfake.SeatRunner{
+ 				Results: []seatengine.Result{{Chair: chair, ChairOutputs: table.Chair().Outputs, Advisors: []seatengine.SeatResult{bystander, seat}}},
+-			}, multiLLMFixedNow)
++			}, multiLLMFixedNow).ParentSettlesGates(parentGate)
+ 			ctx, cancel := context.WithCancel(context.Background())
+ 			defer cancel()
+ 			if tt.cancelled {
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index d67d7d41d..762b60dcd 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -44,6 +44,8 @@
+ //     sync the board and re-step within the table's bound, and hand back past it;
+ //   - an agent that never became ready, a lost strand, a failed fixer spawn or a timed-out session:
+ //     start the row's producer afresh within the table's bound, and hand back past it;
++//   - a Stuck after the row's gate attempts ran out on an entry only the run's parent settles:
++//     hand back, so the run stays blocked at the halt the parent's settling verb is admitted at;
+ //   - a Stuck after the row's gate attempts ran out: re-step in a fresh producer session within the table's bound,
+ //     and hand back past it;
+ //   - a stop an applied tackler resume returned to: the arbiter decides;
+diff --git a/internal/sheddriver/driverules.go b/internal/sheddriver/driverules.go
+index c03618353..80995d93f 100644
+--- a/internal/sheddriver/driverules.go
++++ b/internal/sheddriver/driverules.go
+@@ -310,6 +310,8 @@ func decideDrive(stop Stop, facts driveFacts) driveDecision {
+ 		return driveDecision{Action: driveActionRestep, Rule: "a failed agent launch, session, fixer spawn or strand within the settlement table's bound: start the row's producer afresh"}
+ 	case lymClass == stopclass.ClassAgentFailure:
+ 		return driveDecision{Action: driveActionHandBack, Rule: "a failed agent launch, session, fixer spawn or strand past the settlement table's bound: hand back"}
++	case state == string(shedengine.StateBlocked) && facts.StuckCause == shedengine.StuckGateParent:
++		return driveDecision{Action: driveActionHandBack, Rule: "a Stuck after the row's gate attempts ran out on an entry only the run's parent settles: hand back and hold the halt"}
+ 	case lymClass == stopclass.ClassGateAttempts && facts.LymSettles:
+ 		return driveDecision{Action: driveActionRestep, Rule: "a Stuck after the row's gate attempts ran out, within the settlement table's bound: re-step the row in a fresh producer session"}
+ 	case lymClass == stopclass.ClassGateAttempts:
+diff --git a/internal/sheddriver/driverules_test.go b/internal/sheddriver/driverules_test.go
+index ce005b4ce..f30c58ac8 100644
+--- a/internal/sheddriver/driverules_test.go
++++ b/internal/sheddriver/driverules_test.go
+@@ -111,6 +111,8 @@ func TestDecideDrive(t *testing.T) {
+ 		{name: "a gate-attempts Stuck within the bound re-steps", stop: blockedStop, facts: driveFacts{StuckCause: shedengine.StuckGateAttempts, LymSettles: true}, want: driveActionRestep},
+ 		{name: "a gate-attempts Stuck past the bound hands back", stop: blockedStop, facts: driveFacts{StuckCause: shedengine.StuckGateAttempts}, want: driveActionHandBack},
+ 		{name: "a gate-attempts Stuck on a changed build hands over", stop: blockedStop, facts: driveFacts{StuckCause: shedengine.StuckGateAttempts, LymSettles: true, BuildChanged: true}, want: driveActionHandOver},
++		{name: "a gate-parent Stuck within the bound hands back", stop: blockedStop, facts: driveFacts{StuckCause: shedengine.StuckGateParent, LymSettles: true}, want: driveActionHandBack},
++		{name: "a gate-parent Stuck at a row the arbiter judges first still hands back", stop: blockedStop, facts: driveFacts{StuckCause: shedengine.StuckGateParent, ArbiterFirst: true}, want: driveActionHandBack},
+ 		{name: "a precondition halt whose newest entry names a cause still hands back", stop: preconditionHaltStop, facts: driveFacts{StuckCause: shedengine.StuckGateAttempts, LymSettles: true}, want: driveActionHandBack},
+ 		{
+ 			name: "a blocked stop whose reason reads as an exhausted gate but names no cause goes to the tackler",
+diff --git a/internal/sheddriver/lymsettle_test.go b/internal/sheddriver/lymsettle_test.go
+index 4067bb389..8397e1314 100644
+--- a/internal/sheddriver/lymsettle_test.go
++++ b/internal/sheddriver/lymsettle_test.go
+@@ -189,6 +189,21 @@ func TestGoDriver_FailedBoardSyncHandsBackWithNoRestep(t *testing.T) {
+ 	}
+ }
+ 
++// TestClassOf_GateParentStuckIsARunQuestion pins the class of a blocked stop whose Stuck names the gate-parent cause.
++// That class is run-question.
++// The settle records read that class, and no bounded row settles it.
++func TestClassOf_GateParentStuckIsARunQuestion(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	stop := Stop{State: string(shedengine.StateBlocked), CurrentProducer: "Build", HistoryLength: 2}
++
++	got := classOf(stop, driveDecision{Action: driveActionHandBack}, driveFacts{StuckCause: shedengine.StuckGateParent})
++
++	if got != stopclass.ClassRunQuestion {
++		t.Errorf("classOf(blocked, hand-back, gate-parent) = %q; want %q", got, stopclass.ClassRunQuestion)
++	}
++}
++
+ // equalIndex reports whether two history indexes name the same entry, or both none.
+ func equalIndex(a, b *int) bool {
+ 	return (a == nil && b == nil) || (a != nil && b != nil && *a == *b)
+diff --git a/internal/sheddriver/stopidentity.go b/internal/sheddriver/stopidentity.go
+index aa18e7b35..af4eee2d4 100644
+--- a/internal/sheddriver/stopidentity.go
++++ b/internal/sheddriver/stopidentity.go
+@@ -33,11 +33,14 @@ type StopRecordPaths struct {
+ // A stop of a class the rule table settles within the table's bound keeps that class, re-stepped or handed back.
+ // Otherwise a network failure and a re-step of an interrupted step are waits outside the table,
+ // and an awaiting stop that is no review escalation is a wait by design.
++// A gate failure only the run's parent settles is the parent's run question.
+ func classOf(stop Stop, decision driveDecision, facts driveFacts) stopclass.Class {
+ 	state := stop.Key().State
+ 	switch {
+ 	case decision.Action == driveActionHandOver:
+ 		return stopclass.ClassStaleBuild
++	case state == string(shedengine.StateBlocked) && facts.StuckCause == shedengine.StuckGateParent:
++		return stopclass.ClassRunQuestion
+ 	case lymClassOf(stop, facts.StuckCause) != "":
+ 		return lymClassOf(stop, facts.StuckCause)
+ 	case decision.Action == driveActionRestep, networkFailure(stop):
+diff --git a/internal/shedengine/producer.go b/internal/shedengine/producer.go
+index d9f13b456..c33afeb08 100644
+--- a/internal/shedengine/producer.go
++++ b/internal/shedengine/producer.go
+@@ -91,6 +91,10 @@ type StuckCause string
+ const (
+ 	// StuckGateAttempts is a Stuck after the call's gate ran out of attempts with a check still failing.
+ 	StuckGateAttempts StuckCause = "gate-attempts"
++	// StuckGateParent is a Stuck after the call's gate ran out of attempts on an entry only the run's parent settles.
++	// Such an entry checks a record the parent alone may amend.
++	// A fresh session of the same row cannot clear it.
++	StuckGateParent StuckCause = "gate-parent"
+ 	// StuckSessionTimeout is a Stuck after the call's agent session started and ran past its time limit.
+ 	StuckSessionTimeout StuckCause = "session-timeout"
+ )
+diff --git a/internal/shedrecipe/entries_darnwrite.go b/internal/shedrecipe/entries_darnwrite.go
+index 4e3ffa7ae..a1ec8ca75 100644
+--- a/internal/shedrecipe/entries_darnwrite.go
++++ b/internal/shedrecipe/entries_darnwrite.go
+@@ -23,6 +23,8 @@ import (
+ // so a recorded decision wins over a finding it forbids fixing.
+ //
+ // A "fixer" key on a gate element is read first, and the fixer is applied once every entry carries its re-prompt line.
++// An exhausted drift entry is left to the run's parent.
++// The parent's amendment of the expectation is admitted only at the row's halt.
+ func darnWriteEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
+ 	cfg, fixer, err := splitGateFixer("DarnWrite", cfg, env)
+ 	if err != nil {
+@@ -84,7 +86,7 @@ func darnWriteEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProduc
+ 			table.Gate = gate
+ 			return table, nil
+ 		}
+-		return shedadapters.NewMultiLLMProducerSourced(row.Name, tables, env.Seats, env.Now, nil).KeepGateFindings(env.gateFindingsPath(row.Name))
++		return shedadapters.NewMultiLLMProducerSourced(row.Name, tables, env.Seats, env.Now, nil).KeepGateFindings(env.gateFindingsPath(row.Name)).ParentSettlesGates(gateDrift)
+ 	}
+ 	return loomshed.NewDarnWrite(row.Name, session, dw), nil
+ }
+diff --git a/internal/shedrecipe/entries_darnwrite_test.go b/internal/shedrecipe/entries_darnwrite_test.go
+index 89861901b..f91d8b318 100644
+--- a/internal/shedrecipe/entries_darnwrite_test.go
++++ b/internal/shedrecipe/entries_darnwrite_test.go
+@@ -13,6 +13,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -145,6 +147,18 @@ func TestDarnWriteEntry_HappyPath(t *testing.T) {
+ 	_, pointer, _ := producer.Call(context.Background())
+ 	requireNamesFindingsFile(t, env, "Row", pointer.Reason)
+ 
++	// An exhausted drift entry is the parent's to settle, so the row's Stuck names the gate-parent cause.
++	driftFailed := failedGateResult(output)
++	driftFailed.Chair.Gate.Entries = []shuttleengine.GateEntryOutcome{{Name: gateDrift, State: shuttleengine.GateEntryFailed}}
++	env.Seats = &shedfake.SeatRunner{Results: []seatengine.Result{driftFailed}}
++	producer, err = darnWriteEntry(RowIdentity{Name: "Row"}, cfg, env)
++	if err != nil {
++		t.Fatalf("darnWriteEntry() error = %v; want nil", err)
++	}
++	if _, pointer, _ = producer.Call(context.Background()); pointer.StuckCause != shedengine.StuckGateParent {
++		t.Errorf("Call() pointer StuckCause = %q after an exhausted drift entry; want %q", pointer.StuckCause, shedengine.StuckGateParent)
++	}
++
+ 	// A fixer element hands the seam the finished spec, re-prompt lines included, and names verify.
+ 	fixerCfg := Config{"gates": []any{
+ 		map[string]any{"name": "verify", "attempts": 2, "fixer": "darn.gate_fixer"},
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index d3dd03c95..2fd6136c7 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -20,6 +20,9 @@ import (
+ // gateEntryKeys are the keys one element of a row's "gates" list may carry.
+ var gateEntryKeys = []string{"name", "attempts", "pass_on_cap"}
+ 
++// gateDrift is the name of the gate entry that checks the committed code against the sealed expectation.
++const gateDrift = "drift"
++
+ // resolveGateSpec is the single place the "gates" Config key is read and turned into a shuttleengine.GateSpec.
+ // Every gated entry resolves its gates here.
+ //
+@@ -300,7 +303,7 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 			treeScope = func() (string, bool, error) { return env.VerifyTreeScope(gateKey) }
+ 		}
+ 		return loomshed.NewVerifyGate(env.WorktreeRoot, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.VerifyBudget), nil
+-	case "drift":
++	case gateDrift:
+ 		d := env.Drift
+ 		err := requireDriftSeams(entry, driftSeams{
+ 			{"Drift.Config", d.Config},
+diff --git a/internal/stopclass/stopclass.go b/internal/stopclass/stopclass.go
+index de2c7f4b4..a971e57c5 100644
+--- a/internal/stopclass/stopclass.go
++++ b/internal/stopclass/stopclass.go
+@@ -34,7 +34,9 @@ const (
+ 	ClassDriverNotParked Class = "driver-not-parked"
+ 	// ClassDeadDriver is a dead driver or an agent API error, reported by the dobby's notices rather than at a row.
+ 	ClassDeadDriver Class = "dead-driver"
+-	// ClassRunQuestion is an agent question, an entry overtaken, a scope change or a cancel, which the orch classifies.
++	// ClassRunQuestion is a stop the orch classifies:
++	// an agent question, an entry overtaken, a scope change, a cancel,
++	// or a gate failure only the run's parent settles.
+ 	ClassRunQuestion Class = "run-question"
+ 	// ClassOwnerHalt is a halt for the run's owner machine or a takeover.
+ 	ClassOwnerHalt Class = "owner-halt"
+diff --git a/pattern/PATTERN-child-processes.md b/pattern/PATTERN-child-processes.md
+index 355f045d4..40abc8782 100644
+--- a/pattern/PATTERN-child-processes.md
++++ b/pattern/PATTERN-child-processes.md
+@@ -31,10 +31,10 @@ a failure that repeats each tick logs `Warn` once per episode.
+ 
+ ## Run process owner
+ 
+-Rule: A run's processes: registered in `internal/runproc`, ended only via `runproc`'s `End`, `EndSparing`, `EndRole` or `EndSubject`.
++Rule: A run's processes: registered in `internal/runproc`, ended only via `runproc`'s `End`, `EndSparing`, `EndRole`, `EndRecord` or `EndSubject`.
+ 
+ Every detached or long-lived process lym starts for a run joins one owner record,
+-and a run's processes are ended only through `runproc`'s `End`, `EndSparing`, `EndRole` or `EndSubject`.
++and a run's processes are ended only through `runproc`'s `End`, `EndSparing`, `EndRole`, `EndRecord` or `EndSubject`.
+ 
+ - The record lives in `internal/runproc`, one file per process under the run's slug.
+   A process that belongs to the hub, such as a detached board sync or the Slack relay, sits under `runproc.HubOwner`.
+@@ -42,11 +42,12 @@ and a run's processes are ended only through `runproc`'s `End`, `EndSparing`, `E
+   a process that runs for a run registers itself with `runproc.SelfRecord`, under a role the package names.
+ - The orch's start registers the provider process of the worktree's orch session with `runproc.RegisterOrch`.
+   The record sits under the beam's slug, or `runproc.HubOwner` for the prime, since that process runs in its pane.
+-- `End`, `EndSparing`, `EndRole` and `EndSubject` alone end the processes an owner holds,
++- `End`, `EndSparing`, `EndRole`, `EndRecord` and `EndSubject` alone end the processes an owner holds,
+   and every verb that ends or tears down a run calls one with the caller's own pid,
+   so the caller and its ancestors are spared.
+   `EndSparing` leaves named roles alone,
+   and `EndRole` ends one role's records under an owner with `End`'s sequence, so the rest of the owner's processes go on.
++  `EndRecord` ends one record under an owner by its pid the same way, so another record of the same role goes on.
+   `EndSubject` ends every process this machine runs for a subject another machine owns, its runs first and, when the caller asks, its dobby last.
+ - `EndProcess` serves the orphans `lym tender reap` ends, which no record names,
+   and the Hardener sandbox reaper's, bounded to processes under a `hardener` run's sandbox root that no record names.
+@@ -56,7 +57,7 @@ and a run's processes are ended only through `runproc`'s `End`, `EndSparing`, `E
+ ### Enforcement
+ 
+ - `internal/runproc`'s tests pin the record and the end sequence, and its leaf test pins the import set.
+-- Review covers the rest: that each spawn registers, and that each end goes through `End`, `EndSparing`, `EndRole` or `EndSubject`.
++- Review covers the rest: that each spawn registers, and that each end goes through `End`, `EndSparing`, `EndRole`, `EndRecord` or `EndSubject`.
+ 
+ ## Reap children
+ 
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 6798a521f..79aeb1418 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -35,6 +35,10 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   it polls from one second and doubles to thirty seconds while its reading is unchanged,
+ - the capture wait in `internal/driftengine/wait.go`:
+   it polls the capture lock from one second and doubles to thirty seconds while the lock stays held,
++- the capture start's wait for a child queued for a gate slot in `internal/driftengine/spawn.go`:
++  it checks the child's gate wait record from one second and doubles to thirty seconds while the child stays queued,
++  and it reads no capture record between those checks;
++  the drift capture verb's wait ends at the caller's keep-warm cap,
+ - the current capture's lock wait in `internal/driftengine/capture.go`:
+   it polls the capture lock from one second and takes it once free,
+   and it doubles to thirty seconds while the lock stays held,
+diff --git a/pattern/PATTERN-shed-driver.md b/pattern/PATTERN-shed-driver.md
+index 44cf42646..5777f30c5 100644
+--- a/pattern/PATTERN-shed-driver.md
++++ b/pattern/PATTERN-shed-driver.md
+@@ -22,6 +22,8 @@ A refused board claim, a failed agent, an exhausted bounce budget and a Stuck af
+ are settled by the rule table itself within the bound `internal/stopclass`'s settlement table gives,
+ and handed back past it.
+ Each row matches its class by a named error kind, a Stuck cause or the bounce-budget prefix, never by other message text.
++A Stuck after the gate attempts ran out on an entry only the run's parent settles, named by the gate-parent cause,
++is always handed back as the parent's run question.
+ 
+ ### Told geometry
+ 
