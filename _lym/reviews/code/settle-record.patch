@@ -1,0 +1,257 @@
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 7c91d7761..f893bc8cd 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -828,7 +828,8 @@ func describeGate(forbidden []*regexp.Regexp) func(spec shuttleengine.Spec) shut
+ // tearDownLeftovers tears down each of pairs by its kind in a goroutine of its own.
+ // opts bounds the origin reconcile that tears down the ended runs' pairs.
+ // It then regenerates the hub workspace file once, so it no longer lists a removed pair.
+-// The channel delivers once, mapping each slug to nil when its pair was removed and to the reason otherwise.
++// The channel delivers once, mapping each slug to nil when its pair was removed and to the reason otherwise;
++// the reason of a pair left standing on purpose is a dobbyengine.PairKeptError.
+ func tearDownLeftovers(prime *lymcwd.Location, pairs []dobbyengine.LeftoverPair, opts fabricengine.ReconcileOptions) <-chan map[string]error {
+ 	result := make(chan map[string]error, 1)
+ 	go func() {
+@@ -857,13 +858,17 @@ func tearDownLeftovers(prime *lymcwd.Location, pairs []dobbyengine.LeftoverPair,
+ // A landed or cancelled run's pair goes through the pair teardown with its task branch on origin;
+ // the landed run's claim is marked done, and the cancelled run's batten record goes with its pair.
+ // The cancel chose the removal, so the cancelled run's teardown answers dirtiness with force.
+-// A landed run's pair is left for a later tick, with no error, while origin lacks it or its landing is still owed.
++// A landed run's pair is left standing while origin lacks it or its landing is still owed.
++// That is reported by a dobbyengine.PairKeptError naming why.
+ func tearDownLeftover(prime *lymcwd.Location, pair dobbyengine.LeftoverPair) error {
+ 	if pair.Kind == dobbyengine.LeftoverLanded {
+-		stays, err := landedPairStays(prime, pair.Slug)
+-		if err != nil || stays {
++		reason, err := landedPairStays(prime, pair.Slug)
++		if err != nil {
+ 			return err
+ 		}
++		if reason != "" {
++			return &dobbyengine.PairKeptError{Reason: reason}
++		}
+ 	}
+ 	switch pair.Kind {
+ 	case dobbyengine.LeftoverHandedOver:
+@@ -887,27 +892,40 @@ func tearDownLeftover(prime *lymcwd.Location, pair dobbyengine.LeftoverPair) err
+ 	return err
+ }
+ 
+-// landedPairStays reports whether the landed run's pair of slug must not be removed yet:
++// Reasons a landed run's pair stays, as the dobby logs them.
++const (
++	landedPairTipMissing  = "origin lacks a tip of the landed pair, so it stays until a push brings it there"
++	landedPairLandingOwed = "the landed pair carries or holds a landing still owed, so it stays until that landing settles"
++)
++
++// landedPairStays returns why the landed run's pair of slug must not be removed yet, and "" when it may go:
+ // origin lacks one of its tips, or a landing it carries or holds is still owed.
+ // With git or pushes off no tip is read, and a pair whose task worktree is gone has none to read.
+-func landedPairStays(prime *lymcwd.Location, slug string) (bool, error) {
++func landedPairStays(prime *lymcwd.Location, slug string) (string, error) {
+ 	pair, err := lymcwd.NamedWorktree(prime.HubPath, slug)
+ 	if err != nil {
+-		return false, err
++		return "", err
+ 	}
+ 	options := fabricengine.EnvSyncOptions()
+ 	_, err = os.Stat(pair.WorktreePath())
+ 	switch {
+ 	case errors.Is(err, fs.ErrNotExist):
+ 	case err != nil:
+-		return false, err
++		return "", err
+ 	case !options.SkipGit && !options.SkipPush:
+ 		onOrigin, err := fabricengine.TipsOnOrigin(pair)
+-		if err != nil || !onOrigin {
+-			return true, err
++		if err != nil {
++			return "", err
+ 		}
++		if !onOrigin {
++			return landedPairTipMissing, nil
++		}
++	}
++	stands, err := pairteardown.LandingStands(prime.HubPath, slug, pair)
++	if err != nil || !stands {
++		return "", err
+ 	}
+-	return pairteardown.LandingStands(prime.HubPath, slug, pair)
++	return landedPairLandingOwed, nil
+ }
+ 
+ // reconcileEnded runs the hub-scope origin reconcile from prime, as `lym cleanup --apply` does.
+diff --git a/internal/beamcli/dobbyleftover_integration_test.go b/internal/beamcli/dobbyleftover_integration_test.go
+index f85990e8d..faea68464 100644
+--- a/internal/beamcli/dobbyleftover_integration_test.go
++++ b/internal/beamcli/dobbyleftover_integration_test.go
+@@ -99,7 +99,8 @@ func TestTearDownLeftovers_RemovesALandedAndACancelledPairAndTheirWorkspaceFolde
+ 		}
+ 	}
+ 
+-	// A landed pair stays while origin lacks a tip of it, and then while its landing is owed, with no failure reported.
++	// A landed pair stays while origin lacks a tip of it, and then while its landing is owed.
++	// Each stay is reported as kept with the reason.
+ 	pair, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(landed))
+ 	if err != nil {
+ 		t.Fatalf("ResolveWorktree: %v", err)
+@@ -114,22 +115,23 @@ func TestTearDownLeftovers_RemovesALandedAndACancelledPairAndTheirWorkspaceFolde
+ 			t.Fatalf("write the landing entry: %v", err)
+ 		}
+ 	}
+-	requireLeftStanding := func(reason string) {
++	requireKept := func(cause, wantReason string) {
+ 		t.Helper()
+ 		got := <-tearDownLeftovers(prime, []dobbyengine.LeftoverPair{{Slug: landed, Kind: dobbyengine.LeftoverLanded}}, fabricengine.ReconcileOptions{})
+-		if want := map[string]error{landed: nil}; !reflect.DeepEqual(got, want) {
+-			t.Errorf("tearDownLeftovers() with %s = %v; want %v", reason, got, want)
++		want := map[string]error{landed: &dobbyengine.PairKeptError{Reason: wantReason}}
++		if !reflect.DeepEqual(got, want) {
++			t.Errorf("tearDownLeftovers() with %s = %v; want %v", cause, got, want)
+ 		}
+ 		if _, err := os.Stat(h.PairCodeWorktree(landed)); err != nil {
+-			t.Fatalf("stat the pair with %s = %v; want it left standing", reason, err)
++			t.Fatalf("stat the pair with %s = %v; want it left standing", cause, err)
+ 		}
+ 	}
+-	requireLeftStanding("a tip origin lacks")
++	requireKept("a tip origin lacks", "origin lacks a tip of the landed pair, so it stays until a push brings it there")
+ 	if _, err := pairteardown.PushRun(prime, pair, landed, pairteardown.RunPush{LockWait: fabriclayout.LockWaitUnbounded}); err != nil {
+ 		t.Fatalf("PushRun(%s): %v", landed, err)
+ 	}
+ 	setLanding([]pushledger.Landing{{Run: landed, Tip: tip, ParentBranch: "main", At: time.Unix(1, 0)}})
+-	requireLeftStanding("its landing entry standing")
++	requireKept("its landing entry standing", "the landed pair carries or holds a landing still owed, so it stays until that landing settles")
+ 	setLanding(nil)
+ 
+ 	got := <-tearDownLeftovers(prime, []dobbyengine.LeftoverPair{
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index d6f139afa..182cb4e26 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -170,6 +170,7 @@
+ //     The first-sight record keeps the grace across a restart.
+ //   - Each tick hands every leftover pair whose wait ran out to one call of Deps.TearDownLeftovers,
+ //     with a retry wait that doubles up to an hour after each failure.
++//     A pair the teardown keeps on purpose, reported by a PairKeptError with its reason, waits as a failed one does.
+ //     A teardown in flight holds the binary check until it ends.
+ //     A nil TearDownLeftovers tears nothing down.
+ //   - The pair of a cancelled run whose cancel kept it stays, and each fresh start posts one notice naming it.
+diff --git a/internal/dobbyengine/leftover.go b/internal/dobbyengine/leftover.go
+index ec521c8e1..50aa792d5 100644
+--- a/internal/dobbyengine/leftover.go
++++ b/internal/dobbyengine/leftover.go
+@@ -39,6 +39,18 @@ const (
+ 	LeftoverOrphan LeftoverKind = "orphan"
+ )
+ 
++// PairKeptError is the teardown result of a leftover pair the hub wiring left standing on purpose.
++// Reason says why the pair stays, such as a landing it carries that is still owed.
++// The dobby waits on such a pair as on a failed teardown, so a pair that keeps staying is retried with backoff.
++type PairKeptError struct {
++	Reason string
++}
++
++// Error returns the reason the pair stays.
++func (e *PairKeptError) Error() string {
++	return e.Reason
++}
++
+ // LeftoverPair is one pair the dobby asks the hub wiring to tear down.
+ type LeftoverPair struct {
+ 	Slug string
+@@ -52,11 +64,13 @@ type leftoverTeardown struct {
+ }
+ 
+ // leftoverRetry holds when a leftover pair's teardown may start next.
+-// It also holds the wait that set that time and whether the failure is logged.
++// It also holds the wait that set that time and whether the pair stayed at its last teardown.
++// When it stayed, the episode is logged, and kept tells whether the teardown kept the pair or failed.
+ type leftoverRetry struct {
+ 	next     time.Time
+ 	interval time.Duration
+-	failing  bool
++	stayed   bool
++	kept     bool
+ }
+ 
+ // leftoverKind reports whether run's pair is left over, and its kind.
+@@ -102,7 +116,9 @@ func keptPair(run RunView) bool {
+ // The leftover pairs are those of the listed runs, done runs included, and the due orphan pairs.
+ // A removed pair logs `teardown <slug>: pair removed`.
+ // A pair whose teardown failed logs `teardown <slug> failing: <reason>` at the first failure of an episode.
+-// It then waits one probe interval, and twice its last wait after each further failure, up to leftoverTeardownCeiling.
++// A pair the teardown kept, by a PairKeptError, logs `teardown <slug> kept: <reason>` at the first keep of one.
++// Either waits one probe interval.
++// Each further failure or keep doubles its last wait, up to leftoverTeardownCeiling.
+ // A removed pair waits one probe interval too, since the listing of the tick that read the result still shows it.
+ // A pair no longer left over forgets its wait.
+ // A teardown in flight keeps the loop out of its idle backoff; a nil Deps.TearDownLeftovers starts none.
+@@ -179,15 +195,21 @@ func (d *daemon) readLeftoverTeardown(now time.Time, pairs []LeftoverPair, resul
+ 			}
+ 			continue
+ 		}
++		var keptErr *PairKeptError
++		kept := errors.As(reason, &keptErr)
+ 		retry := d.leftoverRetries[pair.Slug]
+-		if !retry.failing {
+-			d.logLine(now, "teardown "+pair.Slug+" failing: "+oneLine(reason.Error()))
++		if !retry.stayed || retry.kept != kept {
++			outcome := " failing: "
++			if kept {
++				outcome = " kept: "
++			}
++			d.logLine(now, "teardown "+pair.Slug+outcome+oneLine(reason.Error()))
+ 		}
+ 		interval := d.probe
+ 		if retry.interval > 0 {
+ 			interval = min(retry.interval*2, leftoverTeardownCeiling)
+ 		}
+-		d.leftoverRetries[pair.Slug] = leftoverRetry{next: now.Add(interval), interval: interval, failing: true}
++		d.leftoverRetries[pair.Slug] = leftoverRetry{next: now.Add(interval), interval: interval, stayed: true, kept: kept}
+ 	}
+ }
+ 
+diff --git a/internal/dobbyengine/leftover_test.go b/internal/dobbyengine/leftover_test.go
+index 23f1657ec..5386a8923 100644
+--- a/internal/dobbyengine/leftover_test.go
++++ b/internal/dobbyengine/leftover_test.go
+@@ -148,6 +148,38 @@ func TestTearDownLeftovers(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a kept pair logs its reason once and backs off as a failing teardown does", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, strandedRun("x"))
++		lines := h.recordLog()
++		kept := map[string]error{"x": &PairKeptError{Reason: "its landing is still owed"}}
++		busy := map[string]error{"x": errors.New("its pair is busy")}
++		fake := &teardownFake{results: []map[string]error{kept, kept, busy, {"x": nil}}}
++		h.d.deps.TearDownLeftovers = fake.tearDown
++
++		for _, want := range []int{1, 1, 2, 2, 2, 3} {
++			h.tick(false)
++			if got := len(fake.calls); got != want {
++				t.Fatalf("teardown calls = %d; want %d", got, want)
++			}
++		}
++		for len(fake.calls) < 4 {
++			h.advance(h.d.leftoverRetries["x"].next.Sub(h.clock.now()))
++			h.tick(false)
++		}
++		h.tick(false)
++
++		want := []string{
++			"run x: halted at Run-Shed",
++			"teardown x kept: its landing is still owed",
++			"teardown x failing: its pair is busy",
++			"teardown x: pair removed",
++		}
++		if !slices.Equal(*lines, want) {
++			t.Errorf("log lines = %q; want %q", *lines, want)
++		}
++	})
++
+ 	t.Run("no teardown seam starts none and leaves the loop idle", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newPassHarness(t, strandedRun("x"))
