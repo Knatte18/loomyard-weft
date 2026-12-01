@@ -6,7 +6,7 @@
      Every marker below is a top-level substitution, and the file has no conditionals.
      The engine fills the parent and edit directives, and `driftengine.JudgeTable` fills the rest;
      mode_rules holds the autonomous or the operator text, chosen by drift.judge_interactive.
-lym-stencil: sha256=7d5ffa47d74cc7d152633293993a77fcdad82298f2a26dd6366ef50be1b9ab7a build=18e0a52b5a5f254b4eedd48dcc2752ec378095de time=2026-11-26T20:00:08Z -->
+lym-stencil: sha256=47367d15c1b643b7f4d25391e40467c1df95482b05bfe14851db1e8e871028ce build=3174f82e19260d9d2ce096667b5e6ddf85ee765e time=2026-12-01T19:54:00Z -->
 
 # Drift judge — rule on each change the task made
 
@@ -52,11 +52,14 @@ Read the log, the expectation and the capture files the failing cases name, and 
 Under either mode, rule on every file of the request's `files` once.
 Decide from the diffs and the tests you read what is a test and what is loosened; no language or path tells you.
 
-An assertion the diff removes from one file is not loosened when a test in another file holds the same check on the same behaviour, no looser.
-That file may be one of the request's `files` whose diff adds the check, or one `files` does not list,
-so search the repository's tests for a removed check before you rule on it.
-Leave a check carried this way out of the file's checks, name the file that carries it in the file's `reason`,
-and list that file's repository-relative path under the file's `carried_by`: lym judges the file again when the range changes.
+An assertion the diff removes from one test is not loosened when another test holds the same check on the same behaviour, no looser.
+That test may be one the diff renames the old test to or splits it into, in the same file.
+It may also be a test in another file: one of the request's `files` whose diff adds the check, or one `files` does not list.
+So read the file's whole diff, and search the repository's tests, for a removed check before you rule on it.
+Leave a check carried this way out of the file's checks, and name the test that carries it in the file's `reason`.
+When that test is in another file, also list that file's repository-relative path under the file's `carried_by`:
+lym judges the file again when the range changes.
+A rename or a split is no loosening, and needs no trailer, while the renamed or split tests still hold every check.
 A widened check, and a removed one that no test carries, is loosened.
 
 - `none` when the diff widens no assertion, tolerance or limit in a test, and removes none that no other test carries.
