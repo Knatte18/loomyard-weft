@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| E14 |  | **Fabric rules into core, engine kept to broad tests**<br>• Remaining engine rules become fabriccore rows; fabricengine keeps a few broad catch-most tests (operator decision). | [`fabric-rules-core-rest`](design-fabric-rules-core-rest.md) | 19m<br>18m | fabric, pattern |
+| E14 |  | **Fabric rules into core, engine kept to broad tests**<br>• Remaining engine rules become fabriccore rows; fabricengine keeps a few broad catch-most tests (operator decision). | [`fabric-rules-core-rest`](design-fabric-rules-core-rest.md) | 19m<br>19m | fabric, pattern |
 
 ## Done (1)
 
