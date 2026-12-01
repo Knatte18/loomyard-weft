@@ -200,11 +200,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 1d<br>22h |  |
 
-### Draft (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md) | darn |  |  | 30m<br>0m | board, claude, batten, dobby |
+| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md) | motif |  | 2 | 30m<br>0m | board, claude, batten, dobby |
 
 ### Research (2)
 
