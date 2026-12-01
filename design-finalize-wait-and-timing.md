@@ -1,6 +1,6 @@
 # Finalize batch wait and its timing
 
-`finalize-wait-and-timing` · Task · enhancement, bug, landing, report · landing · Finalize
+`finalize-wait-and-timing` · Task · enhancement, bug, landing, report · running · Friction-Reflect
 
 ## Aim
 
