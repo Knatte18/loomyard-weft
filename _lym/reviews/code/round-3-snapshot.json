@@ -23,5 +23,6 @@
       "title": "A gate fixer records its usage-limit wait through Runner.HoldAtUsageLimit",
       "digest": "4029a4fbc03ebc978b1601d32eb688bce92b7c0d5445ddae8c2995e17ab979d1"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
