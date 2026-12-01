@@ -5,7 +5,7 @@ Under: [Board](README.md).
 
 Owner `neve`
 
-Autonomy **full** · PR setting **off** · Window **next** · Max runs **5**
+Autonomy **full** · PR setting **off** · Window **off** · Max runs **5**
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
