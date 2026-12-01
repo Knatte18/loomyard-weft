@@ -1,12 +1,13 @@
 {
   "current_producer": "Run-Shed",
-  "state": "failed",
-  "error": "run \"one-link-per-gate-call\" cannot act: a pause covers the run; way forward: run `lym tender resume one-link-per-gate-call`, then run \"lym batten run one-link-per-gate-call\" again",
+  "state": "running",
+  "error": "",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
     "last": "Run-Shed → bounced to Run-Shed",
-    "wait": "run \"one-link-per-gate-call\" cannot act: a pause covers the run; way forward: run `lym tender resume one-link-per-gate-call`, then run \"lym batten run one-link-per-gate-call\" again"
+    "wait": ""
   },
   "history": [
     {
@@ -69,5 +70,9 @@
       "routed_to": "Run-Shed",
       "machine": "neve"
     }
-  ]
+  ],
+  "pause_intent": {
+    "by": "ly:orch",
+    "at": "2026-12-01T09:44:48+01:00"
+  }
 }
