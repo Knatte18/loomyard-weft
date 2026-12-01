@@ -1,0 +1,23 @@
+verdict: hand-on
+reason: |-
+  The stop was settled by the parent while this attempt was running, so there is nothing left for the arbiter to decide, and moving the run is not the arbiter's to do.
+  The command traces in .lym/logs show that at 21:16:12 the parent ran `lym loom decision add land-pusher-skips-main --by parent` taking F1's choice (b): AFailedDoneWriteHoldsBackNoPushOfALaterLanding keeps its DoneWrite stand-in as an accepted exception to PATTERN-test-stand-ins.
+  At 21:16:22 the parent ran `lym loom circling accept`, and _lym/reviews/code/round-1-circling-decision.md (21:16:30) now records `decision: continue`.
+  At 21:16:32 the parent ran `lym loom resume`.
+  My own `lym loom circling continue land-pusher-skips-main --in-scope F1` was refused because a decision was already recorded, so it changed nothing.
+  I made no commit and no edit.
+
+  On the merits, F1's choice (a) is feasible, which contradicts the premise of the parent's decision ("no real board state fails one run's status write alone").
+  Store.validateWrite (internal/boardengine/store.go:482) checks only the incoming entry: its dangling-dependency check covers only incoming.DependsOn, and its cycle search starts only from incoming.Slug.
+  This round's fixer already added parentFixture.failDoneWriteOf (internal/loomcli/parentpush_integration_test.go:111). It gives one entry a depends_on of "ghost" in board.json, so the real SetStatusPushed refuses that entry's writes alone, and two's done write still passes validation.
+  The fixer's own subtests ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin and ADoneWriteThatFailsOtherThanForAMissingEntryReturnsTheError use this route and were red-checked.
+  Swapping the stand-in at lines 780-787 for `f.failDoneWriteOf("one")` with `deps := f.deps(target)` would keep every assertion of AFailedDoneWriteHoldsBackNoPushOfALaterLanding: origin at two's tip, two done, one's landing standing, interval 120.
+verbs:
+  - |-
+    lym loom circling continue land-pusher-skips-main --in-scope F1
+question: |-
+  You recorded F1's choice (b), the DoneWrite stand-in as an accepted exception to PATTERN-test-stand-ins, and resumed the run with a continue. Do you want to keep that exception?
+  Your decision rests on "no real board state fails one run's status write alone", but such a state exists.
+  The fixer's failDoneWriteOf helper (internal/loomcli/parentpush_integration_test.go:111) sets a dangling depends_on on one entry. Store.validateWrite (internal/boardengine/store.go:482) refuses writes to that entry only, so two's done write still succeeds.
+  Replacing the stand-in at lines 780-787 with `f.failDoneWriteOf("one")` keeps every assertion of the subtest, which would make the exception unnecessary.
+  The run is already resumed at round 2, so to take choice (a) the next round's fixer would need F1 in scope. Otherwise, file it as a board note.
