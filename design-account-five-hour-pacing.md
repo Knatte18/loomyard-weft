@@ -13,7 +13,17 @@ Account 1 sat at 81% of its seven-day window, near its 85% threshold, so it coul
 ## Idea
 
 Pace the use of an account with a five-hour window over that window, so parallel runs do not spend it in its first hour.
-Dobby compares the account's used share with the share of the window gone:
-when use runs ahead of time by more than a set margin, it holds new run starts on that account, and runs already in flight go on.
-It starts runs again once time catches up with use, or the window resets.
-The margin, and whether pacing is on, are config keys under the accounts' usage thresholds.
+Dobby starts a new run on the account only while fewer runs are in flight on it than the account can carry:
+
+1. Burn per run: the rise in used share over a rolling window, such as the last 15 minutes, divided by the runs in flight then.
+2. Budget: the threshold minus the used share, spread over the minutes until the window resets.
+3. Runs the account can carry: budget per minute divided by burn per run.
+
+Runs already in flight go on; only new starts wait.
+The window's start is its reset time minus five hours, since lym knows only the reset.
+Runs burn unevenly, such as a Code-Review with a reviewer fan against a run waiting on the gate,
+so the rolling window smooths the estimate but does not remove the spread.
+Whether pacing is on, and the rolling window's length, are config keys beside the accounts' usage thresholds.
+
+On 2026-12-01 account 2 spent 50% in 63 minutes with about five runs, 0.16 points a minute per run,
+with 25 points left to its threshold over 237 minutes, 0.105 a minute: it could carry about one run.
