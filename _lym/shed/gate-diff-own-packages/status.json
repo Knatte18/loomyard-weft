@@ -188,7 +188,11 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/gate-diff-own-packages/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-01T17:57:56Z",
       "started_at": "2026-12-01T17:57:56Z",
-      "by": "shed"
+      "by": "shed",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261201T175757.093399113Z-2"
     }
   ],
   "product": {

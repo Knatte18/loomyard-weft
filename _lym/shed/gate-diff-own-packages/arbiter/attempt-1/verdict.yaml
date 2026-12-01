@@ -1,0 +1,49 @@
+verdict: hand-on
+reason: |-
+  Round 1 of Code-Bouncer escalated with cause `decision` on one finding, F1 (MEDIUM, ledger key
+  reinterpretation-outside-contract, tagged design-wrong). No BLOCKING finding is open, the live gate is not red,
+  every input read, and the fixer already landed F2 to F9 (commits 1ec44751a to 6d3463586).
+
+  F1: `MoveWriterKeysToOwnScope` (internal/gateslot/reinterpret.go) rewrites a hub's explicit
+  `gates.darn-write.scope: diff` and `gates.code-burler-fix.scope: diff` to `own`. That moves the hub forward to the
+  new template default instead of keeping the hub's old meaning. Three places allow only "rewrite to the old meaning,
+  or flag with a way forward": the `configreg.Reinterpretation` doc (internal/configreg/configreg.go:105-106), the
+  Reinterpretations section of internal/configreg/doc.go, and the rule in pattern/PATTERN-config-layers.md
+  "## Config reinterpretation". So the code now departs from a PATTERN rule as that rule is written.
+
+  The board entry settles which way to go. Its Change section says "The hub's `gate.yaml` and its documented
+  defaults change with it". That rules out option (b), which flags the entry and leaves the hub's gate.yaml
+  unchanged, and supports option (a), which keeps the rewrite and widens the contract. But option (a) needs a new
+  case in the text of the PATTERN-config-layers rule. The finding itself says this change "the parent must allow".
+  A PATTERN change can enter only through `lym loom decision add … --pattern-entry`, which refuses now because the
+  task's scope closed at its first Code-Review round. The decision record has no Decisions entry and no interview
+  that covers it.
+
+  The available verbs don't fit:
+  - I may not edit the PATTERN file myself.
+  - `continue --in-scope F1` would hand the next fixer a PATTERN rewrite that no decision allows.
+  - `accept` would land code that contradicts a PATTERN rule as written, a call the parent must make.
+  So I recorded nothing and hand the question on.
+verbs: []
+question: |-
+  Code-Bouncer round 1 of `gate-diff-own-packages` is waiting on one decision finding, F1 (MEDIUM). No BLOCKING
+  finding is open, the gate is green, and F2 to F9 are already fixed.
+
+  The new reinterpretation `gate-writer-keys-scope-own` (`MoveWriterKeysToOwnScope` in
+  internal/gateslot/reinterpret.go) rewrites a hub's explicit `scope: diff` on darn-write and code-burler-fix to
+  `scope: own`. The board entry asks for exactly that ("The hub's `gate.yaml` and its documented defaults change
+  with it"), so option (b), flagging instead of rewriting, is ruled out.
+
+  However, the rule in pattern/PATTERN-config-layers.md "## Config reinterpretation", the `configreg.Reinterpretation`
+  doc (internal/configreg/configreg.go:105-106) and internal/configreg/doc.go's Reinterpretations section allow only
+  a rewrite back to the hub's old meaning, or a flag with a way forward.
+
+  Do you allow the PATTERN-config-layers rule to widen? The new case would be: a reinterpretation may move a value
+  that a hub pinned only by holding a whole per-name entry forward to a new template default, reporting each
+  rewrite. The task's scope is closed, so `lym loom decision add` refuses and this run can't record a PATTERN change.
+  Pick one:
+  - Accept the round (`lym loom circling accept gate-diff-own-packages`) and file the widening of the PATTERN rule
+    and the two configreg docs as a follow-up task.
+  - Find another way to let this run's fixer change the PATTERN and docs before you continue.
+
+  The arbiter made no commit and ran no verb.
