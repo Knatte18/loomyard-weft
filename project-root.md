@@ -40,7 +40,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | 20h<br>20h | loom |
 | B6 |  | **Orch and arbiter both decide the same review escalation** | [`inscope-refusal-still-records`](design-inscope-refusal-still-records.md) | 20h<br>20h | loom |
 | B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) | 20h<br>20h | config, board |
-| B8 |  | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | 22m<br>21m | gate, webster |
+| B8 |  | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | 22m<br>22m | gate, webster |
 | B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 17h<br>17h | config |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 16h<br>16h | shuttle, pattern |
 | B11 |  | **gate test: tier 2 is hard-wired as the tmux tier, so a non-Go hub's run agent cannot run one test of its own tier 2** | [`gate-tier2-hardwired-tmux-tier`](design-gate-tier2-hardwired-tmux-tier.md) | 21m<br>21m | gate, dotnet |
@@ -53,10 +53,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B18 |  | **Arbiter never spawned for two review escalations after a deploy** | [`arbiter-not-spawned-after-deploy`](design-arbiter-not-spawned-after-deploy.md) | 20m<br>20m | arbiter |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) | 20m<br>20m | darn, shuttle, loom |
 | B20 |  | **Drift-Recheck halts on a renamed test whose check the judge says still applies** | [`drift-recheck-renamed-test`](design-drift-recheck-renamed-test.md) | 20m<br>20m | drift |
-| B21 |  | **Plan card misstated a deleted test file's contents and coverage was silently lost** | [`plan-card-misstates-deleted-file`](design-plan-card-misstates-deleted-file.md) | 19m<br>19m | loom, stencil |
+| B21 |  | **Plan card misstated a deleted test file's contents and coverage was silently lost** | [`plan-card-misstates-deleted-file`](design-plan-card-misstates-deleted-file.md) | 20m<br>20m | loom, stencil |
 | B22 |  | **plan review: cards that conflict with overview decisions or PATTERN files pass** | [`plan-review-card-vs-overview`](design-plan-review-card-vs-overview.md) | 19m<br>19m | loom, burler |
 | B23 |  | **lym gate test: [Explicit] test cannot be selected under a tier filter** | [`gate-explicit-under-tier-filter`](design-gate-explicit-under-tier-filter.md) | 19m<br>19m | gate, dotnet |
-| B24 |  | **Memory guard over-limit kill line does not say which processes held the memory** | [`memory-guard-kill-no-holders`](design-memory-guard-kill-no-holders.md) | 10m<br>10m | gate |
+| B24 |  | **Memory guard over-limit kill line does not say which processes held the memory** | [`memory-guard-kill-no-holders`](design-memory-guard-kill-no-holders.md) | 11m<br>11m | gate |
 | B25 |  | **A decision record can assign a run a hub-wide config write that its task session is refused** | [`decision-assigns-hubwide-write`](design-decision-assigns-hubwide-write.md) | 10m<br>10m | config, loom |
 | B26 |  | **Plan fix loop re-defers a carried finding the fixer cannot close** | [`plan-fix-loop-redefers-finding`](design-plan-fix-loop-redefers-finding.md) | 10m<br>10m | burler, loom |
 | B27 |  | **gate: failure report cuts the findings list at seven lines** | [`gate-report-cuts-findings`](design-gate-report-cuts-findings.md) | 10m<br>10m | gate |
