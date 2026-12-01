@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Code-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Bouncer → awaiting",
+    "now": "Code-Burler-Review",
+    "last": "Code-Bouncer → bounced to Code-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -293,6 +292,16 @@
       "settle": "orch",
       "halts_at_row": 2,
       "halt": "Code-Bouncer/20261201T103913.360085393Z-2"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/claude-numbered-accounts/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-01T10:40:31Z",
+      "started_at": "2026-12-01T10:40:31Z",
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Review",
+      "by": "shed"
     }
   ],
   "product": {
