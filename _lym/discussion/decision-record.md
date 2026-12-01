@@ -115,6 +115,19 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - draining-refusal-of-same-version-untested (class design, severity MEDIUM, open in rounds 1)
+  - gatecli-doc-listener-bound-ignores-bootstrap (class consistency, severity MEDIUM, open in rounds 1)
+  - gatecli-doc-stale-start-script-and-running-server (class consistency, severity MEDIUM, open in rounds 1)
+  - handoff-loops-missing-from-declared-wakeups (class scope, severity MEDIUM, open in rounds 1)
+  - handoff-socket-mode-untested (class design, severity MEDIUM, open in rounds 1)
+  - kept-previous-server-start-untested (class design, severity MEDIUM, open in rounds 1)
+  - next-candidate-after-failed-answer-untested (class design, severity MEDIUM, open in rounds 1)
+  - second-handoff-during-drain-stays-blocked (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D2: a `tier1` test runs the start script carried by the command `lym gate farm pair` prints against a listener on loopback with no server installed; it fetches the server by digest, checks and probes it, and the server connects; a second start reuses the installed server; an installed server that fails `--probe` on the binary is fetched again, while one that fails on the machine stops the start script with the cause and no fetch; a bootstrap answer whose SHA-256 differs from the pairing's is deleted and never executed.
