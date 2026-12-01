@@ -1,11 +1,11 @@
 {
   "runGuid": "24d1df5a44b4eeb77dedca808da376c4",
   "planRecordsCommit": "02fe3abc6ef4c1b6fb7e0e97c9dcd812fb242499",
-  "planFingerprint": "1d1904f7899b0de8283308bcd858f62782c1dd30c8760fe17f321123bc1e81dd",
+  "planFingerprint": "b6e9b381665d3410d62b773d5ffee86cb4a90db4476c1557e1a438faf9d56847",
   "planFileHashes": {
     "00-overview.md": "393408af40373d324d4a57dfc95210d0ab092b94c0f207d80a0bd5df2ca49995",
     "01-trailer-and-correspondence-rules.md": "65709910d861be6dad0201cce54a9473bc57df3c45c323617197ad28ccda20ab",
-    "02-commit-flow.md": "d292eb21fd7757347a518a81a0f2507a8dace70d39562c9d5c84ca4c13183083",
+    "02-commit-flow.md": "6f83a3c6c558f27c37616cc5440eec2241bf4c10886ebaf4eb060d930e908431",
     "03-anchor-rules.md": "ca938dfb821ecc58959106d8830ae49b6d4f30e0f8ce2e376d60ebc4b43068e5",
     "04-anchor-change-flow.md": "f9c7115070ff8180487175f506ac6c437d4b89f98b98dbb9265780c2c1be2f38",
     "05-records-layout-rules.md": "631eae5068d36a2db75162b0958b76f80e7cad69fc14e30b276ea32ab7aa8f96",
@@ -67,7 +67,7 @@
         "02-commit-flow"
       ],
       "profile": "dag",
-      "estimate": 227408,
+      "estimate": 227516,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -83,14 +83,14 @@
         },
         "position": 2,
         "startup": 78600,
-        "read_union": 20648,
+        "read_union": 20756,
         "cards": [
           {
             "card": 2,
             "card_text": 1476,
             "reads": {
-              "file:internal/fabriccore/doc.go": 2148,
-              "file:internal/fabricengine/doc.go": 9024,
+              "file:internal/fabriccore/doc.go": 2232,
+              "file:internal/fabricengine/doc.go": 9048,
               "package:internal/fabriccore": 2000,
               "package:internal/fabricengine": 2000,
               "tests:internal/fabriccore": 2000,
@@ -107,7 +107,7 @@
         "03-anchor-rules"
       ],
       "profile": "dag",
-      "estimate": 204020,
+      "estimate": 204128,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -123,14 +123,14 @@
         },
         "position": 3,
         "startup": 78600,
-        "read_union": 20132,
+        "read_union": 20240,
         "cards": [
           {
             "card": 3,
             "card_text": 960,
             "reads": {
-              "file:internal/fabriccore/doc.go": 2148,
-              "file:internal/fabricengine/doc.go": 9024,
+              "file:internal/fabriccore/doc.go": 2232,
+              "file:internal/fabricengine/doc.go": 9048,
               "package:internal/fabriccore": 2000,
               "package:internal/fabricengine": 2000,
               "tests:internal/fabriccore": 2000,
@@ -147,7 +147,7 @@
         "04-anchor-change-flow"
       ],
       "profile": "dag",
-      "estimate": 234476,
+      "estimate": 234584,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -163,14 +163,14 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 20456,
+        "read_union": 20564,
         "cards": [
           {
             "card": 4,
             "card_text": 1284,
             "reads": {
-              "file:internal/fabriccore/doc.go": 2148,
-              "file:internal/fabricengine/doc.go": 9024,
+              "file:internal/fabriccore/doc.go": 2232,
+              "file:internal/fabricengine/doc.go": 9048,
               "package:internal/fabriccore": 2000,
               "package:internal/fabricengine": 2000,
               "tests:internal/fabriccore": 2000,
@@ -188,7 +188,7 @@
         "11-remeasure-doc"
       ],
       "profile": "dag",
-      "estimate": 197554,
+      "estimate": 197662,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -204,14 +204,14 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 32080,
+        "read_union": 32188,
         "cards": [
           {
             "card": 5,
             "card_text": 780,
             "reads": {
-              "file:internal/fabriccore/doc.go": 2148,
-              "file:internal/fabricengine/doc.go": 9024,
+              "file:internal/fabriccore/doc.go": 2232,
+              "file:internal/fabricengine/doc.go": 9048,
               "file:internal/fabricengine/recordslayout_refnames_integration_test.go": 492,
               "package:internal/fabriccore": 2000,
               "package:internal/fabricengine": 2000,
@@ -242,7 +242,7 @@
         "06-records-reads-rules"
       ],
       "profile": "dag",
-      "estimate": 166184,
+      "estimate": 166292,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -258,14 +258,14 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 19844,
+        "read_union": 19952,
         "cards": [
           {
             "card": 6,
             "card_text": 672,
             "reads": {
-              "file:internal/fabriccore/doc.go": 2148,
-              "file:internal/fabricengine/doc.go": 9024,
+              "file:internal/fabriccore/doc.go": 2232,
+              "file:internal/fabricengine/doc.go": 9048,
               "package:internal/fabriccore": 2000,
               "package:internal/fabricengine": 2000,
               "tests:internal/fabriccore": 2000,
@@ -333,7 +333,7 @@
         "10-pattern-close-out"
       ],
       "profile": "dag",
-      "estimate": 158240,
+      "estimate": 158324,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -349,13 +349,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 26204,
+        "read_union": 26288,
         "cards": [
           {
             "card": 9,
             "card_text": 624,
             "reads": {
-              "file:internal/fabriccore/doc.go": 2148,
+              "file:internal/fabriccore/doc.go": 2232,
               "package:internal/fabriccore": 2000,
               "package:internal/testkit/scankit": 2000,
               "tests:internal/fabriccore": 2000,
@@ -409,6 +409,33 @@
       "cardShas": [
         "401789d23f418c8c6f74f09008464d346c6f3662"
       ]
+    },
+    "2": {
+      "slug": "commit-flow",
+      "cards": [
+        "02-commit-flow"
+      ],
+      "cardHashes": {
+        "02-commit-flow": "6f83a3c6c558f27c37616cc5440eec2241bf4c10886ebaf4eb060d930e908431"
+      },
+      "startSha": "401789d23f418c8c6f74f09008464d346c6f3662",
+      "kind": "strand",
+      "spawnedAt": "2026-12-01T07:25:21Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-commit-flow",
+        "status": "done",
+        "head_sha": "dd816c08629cf872965b64fd2da23f848b5ef07f",
+        "deviations": [
+          "internal/fabriccore/commit.go",
+          "internal/fabricengine/commit.go",
+          "internal/fabricengine/export_test.go"
+        ]
+      },
+      "cardShas": [
+        "dd816c08629cf872965b64fd2da23f848b5ef07f"
+      ]
     }
   },
   "attempts": [
@@ -421,10 +448,21 @@
       "strandName": "ly:fabric-core-records-guards:weaver",
       "outcome": "done",
       "beganAt": "2026-12-01T07:19:43Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-records-guards/_lym/weaver/reports/02-commit-flow-a1.yaml",
+      "strandGuid": "7daaa58d2cacb06d5911dacc4f04ebde",
+      "strandName": "ly:fabric-core-records-guards:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-01T07:25:21Z"
     }
   ],
   "batchEnds": {
-    "1": "401789d23f418c8c6f74f09008464d346c6f3662"
+    "1": "401789d23f418c8c6f74f09008464d346c6f3662",
+    "2": "dd816c08629cf872965b64fd2da23f848b5ef07f"
   },
-  "lastEnd": "401789d23f418c8c6f74f09008464d346c6f3662"
+  "lastEnd": "dd816c08629cf872965b64fd2da23f848b5ef07f"
 }

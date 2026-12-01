@@ -1,0 +1,27 @@
+status: OK
+head_sha: dd816c08629cf872965b64fd2da23f848b5ef07f
+journal: |
+  The card gate runs tier0 only; the commit-related fabricengine integration tests were run by hand with
+  `lym gate test --tier 1 ./internal/fabricengine -- -run <names>` (363 passed).
+  A flow's reads keep their own errors in its facts (`CommitFacts.PathsErr`, `SecretsErr`, `WarpHeadErr`);
+  the engine returns them after `runRule`, which answers done on them.
+  `CommitFacts.WeftSide()` is the one rule of whether a commit takes the records side; the engine asks it too.
+  `commitWeftLocked(pathspec, message, allowEmpty)` only stages and commits; it records no correspondence.
+  `weftCommitPathspec` is gone; use `fabriclayout.ScopedPathspec`.
+reads:
+  - path: internal/fabricengine/commit.go
+    holds: the commit flow's engine side, runCommit, lock, read and runners
+  - path: internal/fabriccore/commit.go
+    holds: CommitFacts, CommitRule, CommitWeftMessage and CommitVerdict
+  - path: internal/fabricengine/executor.go
+    lines: 18-178
+    holds: snapshotRead, keepingLastError and the runRule loop
+  - path: internal/fabricengine/checkout.go
+    lines: 43-54
+    holds: how an engine verb starts a core flow
+  - path: internal/fabriccore/takeover_test.go
+    lines: 60-115
+    holds: ranActions, checkFlow, checkVerdicts and read, the core test helpers
+  - path: internal/fabricengine/export_test.go
+    lines: 505-550
+    holds: CommitWeftForTest, CommitWeftWithTrailersForTest and CommitSnapshotForTest

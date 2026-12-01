@@ -1,21 +1,21 @@
 # Card 2 — commit-flow
 
 **Create:**
-- `plan:internal/fabriccore#FieldCommitPaths` -> `const FieldCommitPaths Field = "commit_paths"`
-- `plan:internal/fabriccore#FieldCommitSecrets` -> `const FieldCommitSecrets Field = "commit_secrets"`
-- `plan:internal/fabriccore#FieldCommitWarpHead` -> `const FieldCommitWarpHead Field = "commit_warp_head"`
-- `plan:internal/fabriccore#ActionWeftCommit` -> `const ActionWeftCommit ActionKind = "weft_commit"`
-- `plan:internal/fabriccore#SecretHit` -> `type SecretHit struct`
-- `plan:internal/fabriccore#CommitFacts` -> `type CommitFacts struct`
-- `plan:internal/fabriccore#CommitRule` -> `func CommitRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#CommitWeftMessage` -> `func CommitWeftMessage(message, warpSHA string, unborn bool, tags []string, trailers []fabriclayout.Trailer) (string, bool, error)`
-- `plan:internal/fabriccore#CommitOutcome` -> `type CommitOutcome struct`
-- `plan:internal/fabriccore#CommitVerdict` -> `func CommitVerdict(snapshot Snapshot) CommitOutcome`
-- `plan:internal/fabriccore_test#TestCommitFlow` -> `func TestCommitFlow(t *testing.T)`
-- `plan:internal/fabricengine#commitSteps` -> `type commitSteps struct`
-- `plan:internal/fabricengine#commitSteps.read` -> `func (s *commitSteps) read(phase fabriccore.Phase, fields []fabriccore.Field, snapshot *fabriccore.Snapshot) error`
-- `plan:internal/fabricengine#commitSteps.runners` -> `func (s *commitSteps) runners() map[fabriccore.ActionKind]actionRunner`
-- `plan:internal/fabricengine#CommitSnapshotForTest` -> `func CommitSnapshotForTest(f *Fabric, files []string, msg string, tags []string, opts SyncOptions) (fabriccore.Snapshot, error)`
+- `internal/fabriccore#FieldCommitPaths`
+- `internal/fabriccore#FieldCommitSecrets`
+- `internal/fabriccore#FieldCommitWarpHead`
+- `internal/fabriccore#ActionWeftCommit`
+- `internal/fabriccore#SecretHit`
+- `internal/fabriccore#CommitFacts`
+- `internal/fabriccore#CommitRule`
+- `internal/fabriccore#CommitWeftMessage`
+- `internal/fabriccore#CommitOutcome`
+- `internal/fabriccore#CommitVerdict`
+- `internal/fabriccore_test#TestCommitFlow`
+- `internal/fabricengine#commitSteps`
+- `internal/fabricengine#commitSteps.read`
+- `internal/fabricengine#commitSteps.runners`
+- `internal/fabricengine#CommitSnapshotForTest`
 
 **Edit:**
 - `internal/fabriccore#Action`

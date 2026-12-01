@@ -11,3 +11,21 @@ Reads:
 - `internal/fabriccore/correspondence.go`: CorrespondenceEntry, RebuiltCorrespondence and ReachableAnchor
 - `internal/fabricengine/index.go`: the git reads of the correspondence index and the corrEntry conversion in RebuildIndex
 - `internal/fabricengine/handover.go` lines 455-495: handover's own trailerValue reader, left in place
+
+## Batch 02-commit-flow, attempt 1
+
+The card gate runs tier0 only; the commit-related fabricengine integration tests were run by hand with
+`lym gate test --tier 1 ./internal/fabricengine -- -run <names>` (363 passed).
+A flow's reads keep their own errors in its facts (`CommitFacts.PathsErr`, `SecretsErr`, `WarpHeadErr`);
+the engine returns them after `runRule`, which answers done on them.
+`CommitFacts.WeftSide()` is the one rule of whether a commit takes the records side; the engine asks it too.
+`commitWeftLocked(pathspec, message, allowEmpty)` only stages and commits; it records no correspondence.
+`weftCommitPathspec` is gone; use `fabriclayout.ScopedPathspec`.
+
+Reads:
+- `internal/fabricengine/commit.go`: the commit flow's engine side, runCommit, lock, read and runners
+- `internal/fabriccore/commit.go`: CommitFacts, CommitRule, CommitWeftMessage and CommitVerdict
+- `internal/fabricengine/executor.go` lines 18-178: snapshotRead, keepingLastError and the runRule loop
+- `internal/fabricengine/checkout.go` lines 43-54: how an engine verb starts a core flow
+- `internal/fabriccore/takeover_test.go` lines 60-115: ranActions, checkFlow, checkVerdicts and read, the core test helpers
+- `internal/fabricengine/export_test.go` lines 505-550: CommitWeftForTest, CommitWeftWithTrailersForTest and CommitSnapshotForTest
