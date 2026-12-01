@@ -22,3 +22,31 @@ A test-size requirement raised as a code review finding in a fix round conflicts
 - Check a test-size goal against the cards at plan time, for example with a line budget per part or with fewer tests named as staying.
 - Have plan review flag a size goal that the named survivors make unreachable.
 - Route a size requirement of this weight to a plan card, with a stated rule for when a cheaper tier test replaces a hub test, instead of a review fix.
+
+
+## From issue #360
+
+Imported from [issue #360](https://github.com/Knatte18/loomyard/issues/360).
+
+## What happened
+
+A task carried a requirement that it reduce the test code it touches.
+The test code grew instead.
+The implementer noted the growth in the run's journal while executing the plan, but nothing acted on it before code review.
+
+The code review raised it as a finding whose `fix` opened with `site not found —`: the location named one file among those carrying the growth, and no deletion candidate was named or verified.
+The fix step requires every finding to be fixed, so the fixer had to find enough safe deletions itself.
+That took three search subagents and was the largest cost of the fix round.
+The resulting reduction was about 1 percent below the base.
+
+## Why it is abnormal
+
+A requirement on an aggregate, such as a net line count, reaches the most expensive step of the run with no candidates and no target.
+The review format permits `site not found`, so the whole search moves to the fixer, which also has no measure of when the finding is fixed.
+
+## What to do
+
+- Check an aggregate requirement like this before code review, at the card or plan-verify level, so the implementer who knows the new tests does the cut.
+- Or have the review stencil require a finding of this kind to name deletion candidates and a measurable bar, or classify it as a decision for the parent when it cannot.
+
+Provenance: task `fabric-core-records-guards`, note `burler-code-r1.md`.
