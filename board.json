@@ -1375,6 +1375,27 @@
       "created": "2026-12-01T20:17:44Z",
       "revised": "2026-12-01T20:17:44Z",
       "project": "gate-time-down"
+    },
+    {
+      "id": 2104,
+      "handle": "E15",
+      "slug": "cut-slow-test-packages",
+      "title": "Cut the Go test packages over one minute to broad tests",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [
+        "tests-broad-not-every-corner"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nGo test time in gate runs grew over the last two to three weeks.\nAn investigation of 2026-12-01 lists the slowest test packages from the gate's run records; its list goes into this note when it reports.\n\n## Idea\n\nCut each package over one minute in deletion-only work: merge narrow tests into broad catch-most ones and drop tests that cover a single corner,\nfollowing the operator decision recorded in `tests-broad-not-every-corner`.\nBundle packages by module into tasks, so no two parallel tasks change one package.\n",
+      "created": "2026-12-01T20:17:44Z",
+      "revised": "2026-12-01T20:17:45Z",
+      "project": "gate-time-down"
     }
   ],
   "prime_owner": "neve",
