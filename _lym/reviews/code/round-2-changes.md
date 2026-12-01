@@ -1,0 +1,10 @@
+contracts/orchrole/role-autonomy.md
+docs/research/orch-unattended-rules.md
+internal/battencli/dobbynotice.go
+internal/battencli/dobbynotice_test.go
+internal/dobbyengine/severe.go
+internal/dobbyengine/severe_test.go
+internal/dobbyengine/stopstall.go
+internal/dobbyengine/template.yaml
+internal/shuttleengine/livestrands.go
+internal/shuttleengine/livestrands_test.go
