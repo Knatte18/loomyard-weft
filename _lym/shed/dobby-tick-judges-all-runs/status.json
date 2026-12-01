@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -304,6 +304,52 @@
       "output": "",
       "at": "2026-12-01T10:48:55Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-tick-judges-all-runs/_lym/landing/summary.md",
+      "at": "2026-12-01T10:50:20Z",
+      "started_at": "2026-12-01T10:48:55Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-01T10:49:40.815024039Z",
+          "end": "2026-12-01T10:49:40.815085083Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-01T10:50:18.806326261Z",
+          "end": "2026-12-01T10:50:18.806401442Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-01T10:49:40.975596106Z",
+          "end": "2026-12-01T10:49:40.975821507Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-01T10:49:41.214256363Z",
+          "end": "2026-12-01T10:50:08.927602933Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-01T10:50:09.481991431Z",
+          "end": "2026-12-01T10:50:18.585266332Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-01T10:50:18.907152934Z",
+          "end": "2026-12-01T10:50:18.907176809Z"
+        }
+      ]
     }
   ],
   "product": {
