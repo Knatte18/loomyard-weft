@@ -1378,9 +1378,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nThe operator's aim for gate time is that no Go test package takes more than one minute.\nNothing checks it: a run that adds tests to a package pays no cost at the gate, so package time grows back after every cut.\n`lym gate report` shows the time per tier run not falling: finalize about 161 s on 2026-11-27 to 11-29 against about 316 s on 12-01, darn-write 85 s against 120 s.\n\n## Idea\n\nGive each Go test package a wall-time budget the gate checks, 60 s by default:\na package over its budget fails the gate, naming the package, its time and its slowest tests.\nA package already over the budget is listed as exempt, and its exemption is dropped once a cutting task brings it under.\nThe design must settle how time is measured stably enough to gate on (load, slot sharing, a farm host's speed) and where the budget and the exemption list live.\n",
-      "status": "draft",
       "created": "2026-12-01T20:17:44Z",
       "revised": "2026-12-01T20:21:39Z",
+      "released": "2026-12-01T20:21:40Z",
       "project": "gate-time-down"
     },
     {

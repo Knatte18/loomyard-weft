@@ -1,6 +1,6 @@
 # The gate fails a Go test package over its 60 s time budget
 
-`test-package-time-budget` · Task · enhancement, gate, testkit · draft
+`test-package-time-budget` · Task · enhancement, gate, testkit
 
 Depends on: [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md)
 
