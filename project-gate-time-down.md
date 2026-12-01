@@ -1,6 +1,6 @@
 # P1 Cut gate, test and verify time
 
-Rendered 2026-12-01 08:17 UTC; every age below is as of then.
+Rendered 2026-12-01 08:19 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-time-down`](design-gate-time-down.md) · Age 15h · Owner `neve`
@@ -33,20 +33,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **The dobby logs a kept landed pair as removed and retries it** | [`teardown-logs-kept-pair-removed`](design-teardown-logs-kept-pair-removed.md) | darn · speed |  | 2 | 13h<br>12h | dobby |
+| T15 | **The dobby logs a kept landed pair as removed and retries it** | [`teardown-logs-kept-pair-removed`](design-teardown-logs-kept-pair-removed.md) | darn · speed |  | 1 | 13h<br>12h | dobby |
 
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Cut the fabric test code that fabric-core-pull-replay grew** | [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md) | darn · light | T28 |  | 20h<br>14h | fabric, testkit |
+| T8 | **Cut the fabric test code that fabric-core-pull-replay grew** | [`fabric-pull-replay-test-growth`](design-fabric-pull-replay-test-growth.md) | darn · light | T28 |  | 20h<br>15h | fabric, testkit |
 | T18 | **Make a dobby tick judge only the runs that changed** | [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md) | darn | T15 |  | 13h<br>1h | dobby |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) | darn | T18 |  | 13h<br>11h | batten |
+| T21 | **Draw the overview without judging the runs a second time** | [`overview-repeats-dobby-work`](design-overview-repeats-dobby-work.md) | darn | T18 |  | 13h<br>12h | batten |
 
 ## Layer C (1)
 
