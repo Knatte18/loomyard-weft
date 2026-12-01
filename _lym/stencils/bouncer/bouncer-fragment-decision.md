@@ -1,7 +1,7 @@
 <!-- This is the decision detail of the Bouncer's escalation brief for cause `decision`: the questions the review cannot settle itself, the BLOCKING findings the round's review holds, the refusal the recorded answer would meet, and the verbs that record it.
      renderDecisionDetail fills it and passes the result as the brief's cause_detail marker, after the cause list.
      Every marker below is a top-level {{.X}} substitution: decision_findings, blocking_findings, refusal, answer_route and decide_verbs, each Go-filled and non-empty.
-lym-stencil: sha256=dc29ef31b59582d5b412b9db4864aa6397ef566a2e24eb5d445341c31a8bb319 build=bc7ba275d3c8f69b5057620005dfe5b67e60329f time=2026-11-30T08:55:15Z -->
+lym-stencil: sha256=23ccaaa63ff7cab99602dbbd3fce021a54671be156066a82bb5af0722d2684fd build=bb8030c3737dc3c3e822ef753f48cc2cd9496eab time=2026-12-01T18:45:54Z -->
 
 ### Decision findings
 
@@ -30,4 +30,4 @@ A `continue` runs another round whose fresh reviewers re-review the artifact, so
 
 {{.decide_verbs}}
 
-Then resume the run with `lym loom resume`.
+After a circling verb, resume the run with `lym loom resume`.

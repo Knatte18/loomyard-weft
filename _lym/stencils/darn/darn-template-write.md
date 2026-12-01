@@ -16,7 +16,7 @@
      or with darn-fragment-make-change-gated when a cold fixer clears the row's verify gate.
      report_directive holds darn-fragment-report, led by a blank line, when darn.report_dir is set.
      It shares make_change's line, so an empty value leaves the prompt's bytes unchanged.
-lym-stencil: sha256=858fc416cec87c252a2f393b6e9afb31e9e11a53be829c974a78ee13a7231bab build=ed317e89128895d564478ca2dabd7b258da32a97 time=2026-11-27T16:53:11Z -->
+lym-stencil: sha256=d9d3f7c3024dfa2dc91331c2a16d1dab13f273ab76accade9d3c4cb4ab4c1f2f build=bb8030c3737dc3c3e822ef753f48cc2cd9496eab time=2026-12-01T18:45:54Z -->
 
 # Darn — make the change a board entry asks for, in one session
 
@@ -51,7 +51,7 @@ Check whether landed work, another board entry or another run overtook or contra
 - Read `lym board list`, every entry that touches the task and every board note titled `Decision for {{.slug}}:` for it, and `lym loom peers` for the runs in flight and the parent's commits since the fork.
 - An ordinary misalignment you settle yourself.
 - When the entry is plainly outdated, and no `Added after Discussion` entry in the record answers it, you stop:
-  - The exception: once a Code-Review round has run on this task, its scope is closed and the record takes no new entry.
+  - The exception: once a Code-Review round has run on this task, its scope is closed and the record takes no correction of the entry.
     A parent's answer, or a `Decision for {{.slug}}:` note, that says the scope is closed and the call is filed for a new task settles the point:
     make what the record as it stands asks, leave the filed part to that task, and name the note in the change description's design decisions.
   - With a parent, send it a message with `lym creel post --parent --expect-reply "<text>"` naming what overtook or contradicts the entry.
