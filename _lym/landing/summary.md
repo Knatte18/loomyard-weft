@@ -1,46 +1,47 @@
-# Gate keys before Finalize run the changed packages alone
+# Add gate scope own: run only the changed packages
 
-The `darn-write` and `code-burler-fix` gate keys ran the computed diff scope: the changed packages and every package whose build or tests reach them.
-Since most packages reach `internal/fabricengine` and `internal/loomcli`, nearly every call of those keys ran the heaviest packages whatever it changed.
-Both keys run before Finalize, whose `finalize` key runs scope `all` over the whole tree once per change.
-They now run the changed packages alone and leave the dependent packages to that whole-tree run.
+Most packages reach fabric and loom, so a `diff` scope takes the changed packages plus every package whose build or tests reach them.
+Nearly every call of the `darn-write` and `code-burler-fix` keys therefore ran the heaviest packages (`internal/fabricengine`, `internal/loomcli`, `internal/gatecli`), whatever the change touched.
+Those calls took minutes at the median, and the same packages ran again in the final whole-tree call.
+
+This adds the gate scope `own`: the packages the diff changes, without the packages that depend on them.
+The template gives it to `darn-write` and `code-burler-fix`.
+The dependents are left to the `finalize` key, which keeps scope `all`.
+A change that touches no heavy package now runs only its own packages.
+No before and after timing was taken.
 
 ## What changes
 
-- `impactset.DeriveChangedTargets` derives the packages a diff changes, without the packages that reach them.
-  It shares the diff, the fallbacks to whole and the guard and watch scans with `DeriveTargets`.
-  The guard tests of the packages it leaves out, the dependents' included, land in `Targets.Guards`.
-  A `cmd/lym` change adds no package that builds the binary.
-- A gate key may hold the new scope `own` (`gateslot.ScopeOwn`).
-  Under the go scoper a `lym gate test --gate <key>` call of such a key takes the computed form over `DeriveChangedTargets`, and says so on stderr.
-  The guard step runs as before, over every guard test outside the set, so a dependent package's `//lym:guard` test still runs by name.
-  Under the dotnet and none scopers scope `own` behaves as scope `diff`.
-  `--diff` and `--tier0-base` still refuse it, as they refuse every key whose scope is not `all`.
-- The template gives scope `own` to `darn-write` and `code-burler-fix`.
-  The other `diff` keys (`webster-fix`, `harden-live`, `harden-burler-fix`, `pr-review`) keep scope `diff`.
-- A once-per-hub reinterpretation, `gate-writer-keys-scope-own`, rewrites a hub's `gate.yaml` entries of those two keys from scope `diff` to `own`, keeping their tiers.
-  A hub that tuned a key's tiers holds the whole entry, its scope included, so the template's new scope would not reach it otherwise.
-  An entry of another scope is left as the hub set it.
-- The `gate.gates` template comment, the `gateslot` and `gatecli` package docs, the `impactset` package doc, the `lym gate test` long help and `PATTERN-test-speed.md`'s gate key table describe scope `own`.
+- `impactset.DeriveChangedTargets` derives the same `Targets` as `DeriveTargets` with the set kept to the changed packages.
+  A change to the `cmd/lym` main package adds no package whose tests build the binary.
+- `gatecli` takes that derivation for a `--gate` key of scope `own`, and prints a stderr line saying the call runs the changed packages alone.
+  The line prints only when a tier narrows, not when every tier runs whole.
+- `gateslot` accepts `own` as a scope, and the template sets `darn-write` and `code-burler-fix` to it.
+  The scope error names `own`, and so does the `--copies` refusal's way forward.
+- `docs/dotnet-hub.md` and `pattern/PATTERN-test-speed.md` show the new defaults.
+  Under the `dotnet` and `none` scopers scope `own` runs as scope `diff`.
+- The help text of `gate test` names the scope.
+  Its detached-runner sentence is shortened to stay inside the help size cap.
 
 ## Design decisions
 
-- The narrowing is a new scope value, not a new meaning for `diff`.
-  `diff` keeps its meaning for the keys that still use it, and a hub chooses per key.
-  A changed meaning of `diff` would have needed a reinterpretation that restores the old meaning on every hub, which defeats the change.
-- The reinterpretation moves a hub forward to the template's new scope rather than back to an old meaning.
-  It does so because the record of this change asks that the hub's `gate.yaml` change with it, and the hub file pins `scope: diff` on both keys.
-  It rewrites only an entry whose scope is `diff`.
-- A dependent package's tests that are no guard tests now run first at Finalize's gate, not at the writer's or fixer's calls.
-  A break there surfaces at landing, in front of the landing gate's fixer.
+- The guard step is unchanged: it still runs every guard test outside the changed packages, the dependents' included.
+  Only the packages' own tests are narrowed.
+- `own` is a new scope value rather than a key setting or a change of what `diff` means.
+  The keys that keep `diff` (`webster`, `webster-fix`, `pr-review`, the harden keys) behave as before.
+- The `gate-writer-keys-scope-own` reinterpretation, registered for the `gate` module, moves a hub's `gate.yaml` forward.
+  A hub that tuned a key's tiers holds the whole entry, `scope: diff` included, so the template's new scope never reaches it.
+  The rewrite sets `scope: own` on a `darn-write` or `code-burler-fix` entry whose scope is `diff`, keeps its other values, and reports each rewrite.
+  An entry of any other scope is left alone.
 
-## Tests
+## To check by hand
 
-- `TestTargetsFor` gains rows for the changed-only set: a dependent's guard test lands in `Guards`, a `cmd/lym` change adds no binary-building package, and a `go.mod` change still falls back.
-- `TestGateTest_Scopes` gains a case where a key of scope `own` runs the changed package alone and the guard step runs a dependent package's guard test.
-  The cases that pinned scope `diff` through `darn-write` now use `pr-review`, which keeps scope `diff`.
-- `TestMoveWriterKeysToOwnScope` pins the reinterpretation's rewrites.
-- `TestLoadConfig` and the template defaults carry the new scope and its refusal wording.
+- The reinterpretation overrides a hub's explicit `scope: diff`, which the `configreg.Reinterpretation` doc and `pattern/PATTERN-config-layers.md` do not describe.
+  They say a reinterpretation keeps the meaning a hub gave the value, or flags it.
+  Either widen that contract to admit this case, or make `MoveWriterKeysToOwnScope` flag each `diff` entry with `lym config gate --set 'gates.<key>.scope=own'` as the way forward and leave the file unchanged.
+  The location is `internal/gateslot/reinterpret.go`, `MoveWriterKeysToOwnScope`, registered at `internal/configreg/configreg.go`.
+- No whole-tree run is the first to cover the dependents of a change before `finalize`.
+  Check that the dependents' tests still run there.
 
 ## Merge danger
 
