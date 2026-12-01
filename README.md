@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 10:26 UTC; every age below is as of then.
+Rendered 2026-12-01 10:27 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -77,7 +77,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Fabric core: anchors, records store, commit, trailers and index move to the core; import guards, PATTERN close-out and remeasure** | [`fabric-core-records-guards`](design-fabric-core-records-guards.md)<br>[Sketch](decision-fabric-core-records-guards.md) | jacquard · solid | Code-Burler-Fix | neve | 4d<br>1d | fabric, testkit, pattern, docs |
+| T28 | **Fabric core: anchors, records store, commit, trailers and index move to the core; import guards, PATTERN close-out and remeasure** | [`fabric-core-records-guards`](design-fabric-core-records-guards.md)<br>[Sketch](decision-fabric-core-records-guards.md) | jacquard · solid | Code-Burler-Fix | neve | 4d<br>2d | fabric, testkit, pattern, docs |
 
 ### Layer B (1)
 
@@ -97,7 +97,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | `draft` **Keep each landed run's findings, asks and fixer reports in its archive tag, with an index row and lym report landed** | [`keep-landed-run-records`](design-keep-landed-run-records.md)<br>[Sketch](decision-keep-landed-run-records.md) | jacquard · solid | T28 |  | 4d<br>1d | landing, fabric, report, loom, burler, shed, cwd, git, testkit, pattern |
+| T17 | `draft` **Keep each landed run's findings, asks and fixer reports in its archive tag, with an index row and lym report landed** | [`keep-landed-run-records`](design-keep-landed-run-records.md)<br>[Sketch](decision-keep-landed-run-records.md) | jacquard · solid | T28 |  | 4d<br>2d | landing, fabric, report, loom, burler, shed, cwd, git, testkit, pattern |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (3)
 
@@ -192,7 +192,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T2<br>T6<br>T11<br>T18 |  | 1h<br>1h | cwd, dobby, batten, board, pattern, landing, docs, heddle |
 
-## [P0 Root: entries under no project](project-root.md) (50)
+## [P0 Root: entries under no project](project-root.md) (52)
 
 Owner `neve`
 
@@ -215,7 +215,7 @@ Owner `neve`
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 1d<br>21h | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-### Bugs (30)
+### Bugs (32)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
@@ -239,7 +239,7 @@ Owner `neve`
 | B18 |  | **Arbiter never spawned for two review escalations after a deploy** | [`arbiter-not-spawned-after-deploy`](design-arbiter-not-spawned-after-deploy.md) | 1h<br>1h | arbiter |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) | 1h<br>1h | darn, shuttle, loom |
 | B20 |  | **Drift-Recheck halts on a renamed test whose check the judge says still applies** | [`drift-recheck-renamed-test`](design-drift-recheck-renamed-test.md) | 1h<br>1h | drift |
-| B21 |  | **Farm integration tests fall back to local under load** | [`farm-tests-fallback-under-load`](design-farm-tests-fallback-under-load.md) | 42m<br>15m | gate |
+| B21 |  | **Farm integration tests fall back to local under load** | [`farm-tests-fallback-under-load`](design-farm-tests-fallback-under-load.md) | 43m<br>16m | gate |
 | B22 |  | **Plan review passes cards that misstate a file's contents or conflict with overview decisions and PATTERN files** | [`plan-review-card-vs-overview`](design-plan-review-card-vs-overview.md) | 1h<br>1h | loom, stencil, burler |
 | B23 |  | **lym gate test: [Explicit] test cannot be selected under a tier filter** | [`gate-explicit-under-tier-filter`](design-gate-explicit-under-tier-filter.md) | 1h<br>1h | gate, dotnet |
 | B24 |  | **Memory guard over-limit kill line does not say which processes held the memory** | [`memory-guard-kill-no-holders`](design-memory-guard-kill-no-holders.md) | 1h<br>1h | gate |
@@ -249,6 +249,8 @@ Owner `neve`
 | B28 |  | **cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | 1h<br>1h | gate |
 | B29 |  | **implementer: test baseline taken from new code instead of the old-code run the card asked for** | [`implementer-baseline-new-code`](design-implementer-baseline-new-code.md) | 1h<br>1h | webster |
 | B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) | 1h<br>1h | fabric |
+| B31 |  | **A config write can drain a live farm listener** | [`config-write-drains-farm`](design-config-write-drains-farm.md) | 0m<br>0m | config, gate |
+| B32 |  | **gatecli tier1 tests exceed the 4 GB memory cap** | [`gatecli-tier1-memory-cap`](design-gatecli-tier1-memory-cap.md) | 0m<br>0m | gate |
 
 ### Enhancements (12)
 

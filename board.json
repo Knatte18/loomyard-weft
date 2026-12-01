@@ -2034,6 +2034,43 @@
       "body": "## Seen (2026-12-01)\n\nIn `dobby-tick-judges-all-runs`, `internal/gatecli` `TestFarmRunPassIsCarried` once ran its inner gate call on this machine instead of the farm, while two other worktrees ran tier2.\nIt passed on its re-runs.\nThe farm route seems to fall back to local under load, so a test that asserts a farm host goes red intermittently.\nIn `fabric-core-records-guards`, `PrebuiltCarriesTheCallersIdentity` ran its tier6 on this machine once in a Code round gate and passed 3 of 3 on re-runs; that run added the inner call's output to the test's failure message.\nThe first run also needed `5007da2cb`, which clears inherited lym variables in the farm tests' gate calls, because a darn session's environment turned the farm route off.\n\n## Idea\n\nFind why the route falls back under load (`internal/gatecli/farmroute.go`), and make the farm integration tests either pin the route or print the inner gate's output and the fallback reason when they fail.\n",
       "created": "2026-12-01T09:44:18Z",
       "revised": "2026-12-01T10:10:51Z"
+    },
+    {
+      "id": 2040,
+      "handle": "B31",
+      "slug": "config-write-drains-farm",
+      "title": "A config write can drain a live farm listener",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "config",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\n`fabric-core-records-guards`'s fixer found that `configengine.Set` truncates a config file and rewrites it in place.\nThe gate farm listener reads an empty gate config as `gate.farm.enabled` false and drains itself: truncating the hub's gate file by hand drained a live listener.\nSo any config write can drain a live listener when the listener reads the file mid-write.\n\n## Idea\n\nWrite config files atomically (temp file in the same directory, then rename), or have the listener treat an empty or unparseable gate config as unreadable and keep its last state.\n",
+      "created": "2026-12-01T10:27:41Z",
+      "revised": "2026-12-01T10:27:41Z"
+    },
+    {
+      "id": 2041,
+      "handle": "B32",
+      "slug": "gatecli-tier1-memory-cap",
+      "title": "gatecli tier1 tests exceed the 4 GB memory cap",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nIn `fabric-core-records-guards`, one local `lym gate test --tier 1 --all` run had `gatecli.test` killed by the memory guard at 4980 MB, over its 4096 MB cap.\nNot investigated.\n\n## Idea\n\nFind what in `internal/gatecli`'s tier1 tests holds that much memory (farm rigs, built binaries, parallel subtests), and cut it or split the package, so a full tier1 run stays under the cap.\n",
+      "created": "2026-12-01T10:27:42Z",
+      "revised": "2026-12-01T10:27:42Z"
     }
   ],
   "prime_owner": "neve",
