@@ -151,6 +151,12 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - test-shared-userns-flag-forces-fallback (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D14: a `tier0` test pins the farm queue's order by priority then arrival, `slots: all` and a slot count above the farm's both taking every farm slot, and the release of a grant that reaches a cancelled request; a `tier1` test kills a gate client mid-run and shows the farm ends its runner, and that a process which left the runner's process group is gone, before granting the slot again.
