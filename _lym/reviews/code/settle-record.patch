@@ -1,0 +1,3362 @@
+diff --git a/docs/research/no-fake-other-modules.md b/docs/research/no-fake-other-modules.md
+index 3e120e121..f5c8f7cf9 100644
+--- a/docs/research/no-fake-other-modules.md
++++ b/docs/research/no-fake-other-modules.md
+@@ -50,7 +50,7 @@ Each per-area file gives every stand-in found one verdict.
+ 
+ | Kit | Stands for | Verdict |
+ |---|---|---|
+-| `shuttlefake` | Provider engines and `reedengine` | `real`; the golden `TokencountRunReads` moves to `claudeengine` |
++| `shuttlefake` | Provider engines and `reedengine`, among them `UsageLimitEngine` and `UsageLimitSignalEngine`, which script `claudeengine`'s usage-limit reading, activity reading, session signals and a refused account switch | `real`; the golden `TokencountRunReads` moves to `claudeengine`; the two usage-limit engines go once the corpus holds a usage-limited turn-end recording |
+ | `shedfake` | The shuttle, burler, seat, merge and webster run seams | The fakes go; `CallOK` and `RequireOutcome` stay |
+ | `creelfake` | `creelcli`'s delivery, hub directory and Slack bridge | `real`; its `Clock` stays |
+ | `prkit` | `pullrequest.API` | `goes`: callers drive the real client over recorded GitHub answers |
+diff --git a/docs/research/no-fake-other-modules/shuttle-reed.md b/docs/research/no-fake-other-modules/shuttle-reed.md
+index 1666400ca..03cc3e7ec 100644
+--- a/docs/research/no-fake-other-modules/shuttle-reed.md
++++ b/docs/research/no-fake-other-modules/shuttle-reed.md
+@@ -70,8 +70,8 @@ No test records Claude's pane screens as fixtures, and none records anything fro
+ 
+ | Stand-in | Test files | Simulates (owner) | Verdict | What replaces it |
+ |---|---|---|---|---|
+-| `fakeReed` and its wrappers (`skillReed`, `idleReed`, `reactingReed`, `swallowingReed`, `relaunchReed` and the other `*Reed` types) | `fakes_test.go`, `startup_test.go`, `run_test.go`, `attach_test.go` and the other run-loop tests | `reedengine` | `real` | Real `reedengine` with a pane process that plays recordings (tier2); cases scripting a reed error per tick `goes` |
+-| `fakeEngine` and its capability variants (`sessionFakeEngine`, `waitingEngine`, `idleEngine`, `readinessEngine`, `pasteEngine`, `switchFakeEngine`, `dispatchEngine` and the other `*Engine` types) | same | `claudeengine`, `codexengine` | `real` | The real engine, from an external `shuttleengine_test` package, over recordings; stays tier0 for parsing and screen reading |
++| `fakeReed` and its wrappers (`skillReed`, `idleReed`, `reactingReed`, `swallowingReed`, `relaunchReed`, `stopReed` and the other `*Reed` types) | `fakes_test.go`, `startup_test.go`, `run_test.go`, `attach_test.go` and the other run-loop tests | `reedengine` | `real` | Real `reedengine` with a pane process that plays recordings (tier2); cases scripting a reed error per tick `goes` |
++| `fakeEngine` and its capability variants (`sessionFakeEngine`, `waitingEngine`, `idleEngine`, `readinessEngine`, `pasteEngine`, `switchFakeEngine`, `dispatchEngine`, `limitWaitEngine`, `limitReadingEngine` and the other `*Engine` types) | same | `claudeengine`, `codexengine` | `real` | The real engine, from an external `shuttleengine_test` package, over recordings; stays tier0 for parsing and screen reading |
+ | The `STOP:`, `ASK:`, `START`, `SESSIONEND:` event language written to `events.jsonl` | `gate_test.go`, `wait_test.go`, `startup_test.go` and most others | The provider hooks, whose format the engines read | `goes` | Recorded hook lines, picked and cut |
+ | Hand-drawn pane screens (`IDLE`, `RUNNING`, `REWIND-PICKER`, the frames of `tuiReed` and `restoreReed`) | `fakes_test.go` and its users | The LLM TUI, outside | `external` | Recorded screens, one shared kit, a contract test; a keystroke-reacting TUI cannot be built from recordings alone |
+ | `testdata/pane-scroll-*.txt` | `run_test.go` | The LLM TUI | `external` | Source lines and a `tier3` test that records them again |
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index d5baaab81..14a4c0ce3 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -1461,6 +1461,15 @@ func (s *runnerAgentShuttle) StopStrand(guid string) error {
+ 	return s.runner.StopStrand(guid)
+ }
+ 
++// UsageLimitWaitWithin reads the usage-limit waits the run of strand guid recorded inside the window from to.
++func (s *runnerAgentShuttle) UsageLimitWaitWithin(guid string, from, to time.Time) (time.Duration, error) {
++	s.once.Do(func() { s.runner, s.err = battencli.ShuttleRunner(s.worktree) })
++	if s.err != nil {
++		return 0, s.err
++	}
++	return s.runner.UsageLimitWaitWithin(guid, from, to)
++}
++
+ // machineLandings returns a Landings seam that reads this machine's names on each call.
+ // It passes the current name and then the former names to read.
+ // A name that cannot be read fails the call with the read's own way forward,
+diff --git a/internal/dobbyengine/describe.go b/internal/dobbyengine/describe.go
+index 5a6e11e8c..504ea97d1 100644
+--- a/internal/dobbyengine/describe.go
++++ b/internal/dobbyengine/describe.go
+@@ -248,6 +248,7 @@ func (d *daemon) spawnDescribe(now time.Time, landed []string) error {
+ }
+ 
+ // settleDescribe ends the agent in flight once its draft passes or its deadline has passed.
++// The deadline moves out by the time the agent waited at usage limits.
+ // It reports whether the agent still runs.
+ // A passing draft is recorded through BeamDescribeDeps.Record.
+ // A record that fails, and a deadline passed with no passing draft, post one line to the nearest live orch naming why.
+@@ -276,7 +277,7 @@ func (d *daemon) settleDescribe(ctx context.Context, now time.Time, describe Des
+ 		}
+ 		return d.concludeDescribe(ctx, describe, line)
+ 	}
+-	if now.Before(describe.Deadline) {
++	if now.Before(d.agentDeadline(d.deps.BeamDescribe.Shuttle, describe.StrandGUID, describe.Deadline, now)) {
+ 		if readErr != nil {
+ 			return true, fmt.Errorf("check the describer agent's draft: %w", readErr)
+ 		}
+diff --git a/internal/dobbyengine/describe_test.go b/internal/dobbyengine/describe_test.go
+index bc52b80b2..44be2d1ac 100644
+--- a/internal/dobbyengine/describe_test.go
++++ b/internal/dobbyengine/describe_test.go
+@@ -518,6 +518,49 @@ func TestDescribeStep(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a wait at a usage limit moves the agent's deadline out by the time waited, and an unreadable wait leaves it", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name         string
++			wait         time.Duration
++			waitErr      error
++			endedAtFirst bool
++		}{
++			{name: "Waited", wait: 20 * time.Minute},
++			{name: "Unreadable", waitErr: errors.New("the run record is unreadable"), endedAtFirst: true},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newDescribeHarness(t)
++				h.step()
++				h.landed = []string{"m1"}
++				h.step()
++				h.shuttle.usageWait, h.shuttle.usageWaitErr = tt.wait, tt.waitErr
++				wantLine := "b: the describer agent gave no valid description after m1 by its deadline (no draft written)" + describeStandsWayForward
++
++				h.now = h.now.Add(describeTimeout + time.Minute)
++				h.d.busy = false
++				h.step()
++				if tt.endedAtFirst {
++					if !slices.Equal(h.notices, []string{wantLine}) || !slices.Equal(h.shuttle.stopped, []string{"strand-1"}) || h.state().Describe != nil {
++						t.Errorf("notices, strands stopped, Describe = %q, %v, %+v; want the one %q, [strand-1] and no agent", h.notices, h.shuttle.stopped, h.state().Describe, wantLine)
++					}
++					return
++				}
++				if len(h.notices) != 0 || len(h.shuttle.stopped) != 0 || h.state().Describe == nil || !h.d.busy {
++					t.Fatalf("notices, strands stopped, Describe, busy = %q, %v, %+v, %v; want none, none, the agent kept and busy", h.notices, h.shuttle.stopped, h.state().Describe, h.d.busy)
++				}
++
++				h.now = h.now.Add(tt.wait)
++				h.step()
++				if !slices.Equal(h.notices, []string{wantLine}) || !slices.Equal(h.shuttle.stopped, []string{"strand-1"}) || h.state().Describe != nil {
++					t.Errorf("notices, strands stopped, Describe = %q, %v, %+v; want the one %q, [strand-1] and no agent", h.notices, h.shuttle.stopped, h.state().Describe, wantLine)
++				}
++			})
++		}
++	})
++
+ 	t.Run("the prime's dobby rewrites nothing", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newDescribeHarness(t)
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 793235fa6..565114b6b 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -349,6 +349,7 @@
+ //     dobby spawns the board-tidy agent unless one is in flight.
+ //     The agent's one output is the report `.lym/beam/tidy/<UTC timestamp>.md`, which dobby posts to the nearest live orch.
+ //     Past `beam.board_tidy_timeout_min` dobby ends the agent and posts a no-report line.
++//     The time the agent waited at usage limits counts toward neither that bound nor the describer's.
+ //   - On the prime's dobby, whose worktree is on the main branch, the agent also runs the upkeep checks before its report.
+ //     Deps.UpkeepCall renders their gate call, and the agent files a board note for each failure they report.
+ //     With no call the agent runs no upkeep checks: the hub's wiring renders none under a scoper other than go,
+diff --git a/internal/dobbyengine/tidy.go b/internal/dobbyengine/tidy.go
+index 8a1b31fc0..95de494e2 100644
+--- a/internal/dobbyengine/tidy.go
++++ b/internal/dobbyengine/tidy.go
+@@ -43,6 +43,19 @@ type AgentShuttle interface {
+ 	Start(spec shuttleengine.Spec) (strandGUID string, err error)
+ 	// StopStrand ends the strand guid names through shuttle's stop verb.
+ 	StopStrand(guid string) error
++	// UsageLimitWaitWithin reports how long the run of strand guid waited at usage limits inside the window from to.
++	UsageLimitWaitWithin(guid string, from, to time.Time) (time.Duration, error)
++}
++
++// agentDeadline returns deadline moved later by every wait at a usage limit the agent of strand guid recorded up to now.
++// A wait that cannot be read counts as none, and the read is logged.
++func (d *daemon) agentDeadline(shuttle AgentShuttle, guid string, deadline, now time.Time) time.Time {
++	waited, err := shuttle.UsageLimitWaitWithin(guid, time.Time{}, now)
++	if err != nil {
++		logger.Info("dobbyengine: an agent's usage-limit wait is unreadable; its deadline stands", "worktree", d.geom.WorktreeName, "strand", guid, "error", err)
++		return deadline
++	}
++	return deadline.Add(waited)
+ }
+ 
+ // TidyPromptInput carries what the board-tidy stencil's markers are filled from.
+@@ -268,6 +281,7 @@ func (d *daemon) upkeepCall() string {
+ }
+ 
+ // settleTidy ends the agent in flight once its report exists or its deadline has passed.
++// The deadline moves out by the time the agent waited at usage limits.
+ // It reports whether the agent is still running.
+ // The notice goes out before the state record is cleared, so a notice that fails is retried on the next tick.
+ func (d *daemon) settleTidy(ctx context.Context, now time.Time, current State) (waiting bool, err error) {
+@@ -285,7 +299,7 @@ func (d *daemon) settleTidy(ctx context.Context, now time.Time, current State) (
+ 			return nil
+ 		})
+ 	}
+-	if now.Before(tidy.Deadline) {
++	if now.Before(d.agentDeadline(d.deps.TidyShuttle, tidy.StrandGUID, tidy.Deadline, now)) {
+ 		return true, nil
+ 	}
+ 	d.stopTidyStrand(tidy.StrandGUID)
+diff --git a/internal/dobbyengine/tidy_test.go b/internal/dobbyengine/tidy_test.go
+index e3ed7aa18..be9e3b1dd 100644
+--- a/internal/dobbyengine/tidy_test.go
++++ b/internal/dobbyengine/tidy_test.go
+@@ -30,6 +30,13 @@ type tidyShuttleFake struct {
+ 	engineErr error
+ 	// engines maps a choice's Engine to the engine it resolves to; a choice absent from it resolves to claude.
+ 	engines map[string]string
++	// usageWait and usageWaitErr are what UsageLimitWaitWithin answers for every strand.
++	usageWait    time.Duration
++	usageWaitErr error
++}
++
++func (f *tidyShuttleFake) UsageLimitWaitWithin(string, time.Time, time.Time) (time.Duration, error) {
++	return f.usageWait, f.usageWaitErr
+ }
+ 
+ func (f *tidyShuttleFake) EngineName(choice shuttleengine.ModelChoice) (string, error) {
+@@ -346,6 +353,49 @@ func TestCountLandingsAndTidy(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a wait at a usage limit moves the deadline out by the time waited, and an unreadable wait leaves it", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name         string
++			wait         time.Duration
++			waitErr      error
++			endedAtFirst bool
++		}{
++			{name: "Waited", wait: 20 * time.Minute},
++			{name: "Unreadable", waitErr: errors.New("the run record is unreadable"), endedAtFirst: true},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newTidyHarness(t, 5)
++				h.step()
++				h.landed = five
++				h.step()
++				h.shuttle.usageWait, h.shuttle.usageWaitErr = tt.wait, tt.waitErr
++				wantLine := "board tidy after 5 landings gave no report; its slugs carry to the next tidy: a, b, c, d, e"
++
++				h.now = h.now.Add(31 * time.Minute)
++				h.d.busy = false
++				h.step()
++				if tt.endedAtFirst {
++					if !slices.Equal(h.notices, []string{wantLine}) || !slices.Equal(h.shuttle.stopped, []string{"strand-1"}) || h.state().Tidy != nil {
++						t.Errorf("notices, strands stopped, Tidy = %q, %v, %+v; want the one %q, [strand-1] and no agent", h.notices, h.shuttle.stopped, h.state().Tidy, wantLine)
++					}
++					return
++				}
++				if len(h.notices) != 0 || len(h.shuttle.stopped) != 0 || h.state().Tidy == nil || !h.d.busy {
++					t.Fatalf("notices, strands stopped, Tidy, busy = %q, %v, %+v, %v; want none, none, the agent kept and busy", h.notices, h.shuttle.stopped, h.state().Tidy, h.d.busy)
++				}
++
++				h.now = h.now.Add(tt.wait)
++				h.step()
++				if !slices.Equal(h.notices, []string{wantLine}) || !slices.Equal(h.shuttle.stopped, []string{"strand-1"}) || h.state().Tidy != nil {
++					t.Errorf("notices, strands stopped, Tidy = %q, %v, %+v; want the one %q, [strand-1] and no agent", h.notices, h.shuttle.stopped, h.state().Tidy, wantLine)
++				}
++			})
++		}
++	})
++
+ 	t.Run("a record without the machine flag has its list emptied once", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newTidyHarness(t, 1)
+diff --git a/internal/gatefixer/await.go b/internal/gatefixer/await.go
+index 96da54f5a..b102698b6 100644
+--- a/internal/gatefixer/await.go
++++ b/internal/gatefixer/await.go
+@@ -10,6 +10,7 @@ import (
+ 	"os"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+@@ -32,6 +33,7 @@ type Result struct {
+ 
+ // Await blocks up to wait for rec's fixer to reach a terminal classification, polling once a second on deps.Clock.
+ // The fixer is done once rec.ReplyPath exists.
++// A fixer whose newest turn the usage limit ended is held while a Starter with the UsageLimitHolder capability holds it.
+ // It is dead in three cases, checked in this order.
+ // Its newest turn ended without a reply (DeadReasonAsking).
+ // Its strand is gone.
+@@ -39,6 +41,7 @@ type Result struct {
+ // A machine stop leaves a run recorded that way.
+ // Any other gone strand is DeadReasonDied.
+ // The timeout has passed since the spawn (DeadReasonTimeout).
++// The time the fixer's run waited at usage limits counts toward none of it.
+ // The strand is read before the timeout.
+ // A fixer a stop ended is therefore never reported as slow, however long the stop lasted.
+ // A wait that elapses first returns StatusRunning.
+@@ -62,12 +65,18 @@ func Await(deps Deps, rec *Record, timeout, wait time.Duration) (*Result, error)
+ 		} else if !errors.Is(err, os.ErrNotExist) {
+ 			return "", "", false, fmt.Errorf("gatefixer: stat fixer reply %s: %w", rec.ReplyPath, err)
+ 		}
+-		turnEnded, err := TurnEndedAfter(rec.EventsPath, rec.EventsOffset, engine, TurnEndRead{Now: clock.Now()})
++		held, err := holdAtUsageLimit(deps, rec, engine)
+ 		if err != nil {
+ 			return "", "", false, err
+ 		}
+-		if turnEnded {
+-			return StatusDead, DeadReasonAsking, true, nil
++		if !held {
++			turnEnded, err := TurnEndedAfter(rec.EventsPath, rec.EventsOffset, engine, TurnEndRead{Now: clock.Now()})
++			if err != nil {
++				return "", "", false, err
++			}
++			if turnEnded {
++				return StatusDead, DeadReasonAsking, true, nil
++			}
+ 		}
+ 		live, err := StrandLive(deps.Reed, rec.StrandGUID)
+ 		if err != nil {
+@@ -76,7 +85,8 @@ func Await(deps Deps, rec *Record, timeout, wait time.Duration) (*Result, error)
+ 		if !live {
+ 			return StatusDead, goneStrandReason(deps, rec.StrandGUID), true, nil
+ 		}
+-		if clock.Now().Sub(spawnedAt) > timeout {
++		now := clock.Now()
++		if elapsed := now.Sub(spawnedAt); elapsed > timeout && elapsed > timeout+usageLimitWaited(deps, rec.StrandGUID, spawnedAt, now) {
+ 			return StatusDead, DeadReasonTimeout, true, nil
+ 		}
+ 		return StatusRunning, "", false, nil
+@@ -119,6 +129,37 @@ func Await(deps Deps, rec *Record, timeout, wait time.Duration) (*Result, error)
+ 	return result, nil
+ }
+ 
++// holdAtUsageLimit reports whether the starter holds rec's fixer at the usage limit that ended its newest turn.
++// A starter without the UsageLimitHolder capability holds nothing.
++// Neither does a fixer with no turn end newer than its last turn start.
++// A hold that fails holds nothing and is logged, so the turn end is judged as it stands.
++func holdAtUsageLimit(deps Deps, rec *Record, engine shuttleengine.Engine) (bool, error) {
++	holder, ok := deps.Starter.(UsageLimitHolder)
++	if !ok {
++		return false, nil
++	}
++	turnEnd, found, err := newestTurnEnd(rec.EventsPath, rec.EventsOffset, engine)
++	if err != nil || !found {
++		return false, err
++	}
++	held, err := holder.HoldAtUsageLimit(rec.StrandGUID, turnEnd)
++	if err != nil {
++		logger.Warn("gatefixer: the hold of a fixer at a usage limit failed; its turn end is judged as it stands", "strand", rec.StrandGUID, "error", err)
++		return false, nil
++	}
++	return held, nil
++}
++
++// usageLimitWaited returns how long the shuttle run of strand guid waited at usage limits inside the window from to.
++// A run record that cannot be found or read waited none.
++func usageLimitWaited(deps Deps, guid string, from, to time.Time) time.Duration {
++	run, _, err := shuttleengine.FindRun(deps.ShuttleCfg, deps.AnchorRoot, guid)
++	if err != nil {
++		return 0
++	}
++	return run.UsageLimitWaitWithin(from, to)
++}
++
+ // goneStrandReason is the dead reason of the fixer whose strand guid is gone.
+ // It is DeadReasonInterrupted when the fixer's shuttle run record marks the run interrupted.
+ // It is DeadReasonDied otherwise.
+diff --git a/internal/gatefixer/await_test.go b/internal/gatefixer/await_test.go
+index 9217e53a7..867ba24f2 100644
+--- a/internal/gatefixer/await_test.go
++++ b/internal/gatefixer/await_test.go
+@@ -13,23 +13,30 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// appendTurnEnd makes the fixture's engine read a turn end from rec's events file and writes a line there for it to read.
+-func appendTurnEnd(t *testing.T, fx *fixture, rec *Record) {
++// appendEventsLine appends line to rec's events file.
++func appendEventsLine(t *testing.T, rec *Record, line string) {
+ 	t.Helper()
+-	fx.engine.Events = []shuttleengine.Event{{Kind: shuttleengine.EventStop}}
+ 	f, err := os.OpenFile(rec.EventsPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+ 	if err != nil {
+ 		t.Fatalf("open events file: %v", err)
+ 	}
+ 	defer f.Close()
+-	if _, err := f.WriteString("{\"type\":\"stop\"}\n"); err != nil {
+-		t.Fatalf("append turn end: %v", err)
++	if _, err := f.WriteString(line + "\n"); err != nil {
++		t.Fatalf("append events line: %v", err)
+ 	}
+ }
+ 
++// appendTurnEnd makes the fixture's engine read a turn end from rec's events file and writes a line there for it to read.
++func appendTurnEnd(t *testing.T, fx *fixture, rec *Record) {
++	t.Helper()
++	fx.engine.Events = []shuttleengine.Event{{Kind: shuttleengine.EventStop}}
++	appendEventsLine(t, rec, "{\"type\":\"stop\"}")
++}
++
+ // markRunInterrupted rewrites rec's shuttle run record as lym's reconcile leaves a run a machine stop ended:
+ // stopped and interrupted.
+ func markRunInterrupted(t *testing.T, rec *Record) {
+@@ -63,8 +70,28 @@ func TestAwait(t *testing.T) {
+ 	pastTimeout := func(fx *fixture) { fx.clock.now = time.Unix(0, 0).Add(2 * timeout) }
+ 	goneStrand := func(fx *fixture) { fx.reed.Strands = nil }
+ 
++	// limitedPastTimeout appends lines to the fixer's events file, so they are its newest turn ends.
++	// The first line is read at a usage limit that states a reset resetsIn after the spawn.
++	// It also moves the clock to twice the timeout after the spawn.
++	// The real runner stamps a recorded wait with the wall clock, so the spawn and the clock move onto it first.
++	limitedPastTimeout := func(resetsIn time.Duration, lines ...string) func(*testing.T, *fixture, *Record) {
++		return func(t *testing.T, fx *fixture, rec *Record) {
++			spawnedAt := time.Now().Truncate(time.Second)
++			rec.SpawnedAt = spawnedAt.UTC().Format(time.RFC3339)
++			fx.limit.ResetsAt = spawnedAt.Add(resetsIn)
++			for _, line := range lines {
++				appendEventsLine(t, rec, line)
++			}
++			fx.clock.now = spawnedAt.Add(2 * timeout)
++		}
++	}
++	newLimit := func(t *testing.T) *fixture { return newLimitFixture(t, false) }
++	newLimitSignals := func(t *testing.T) *fixture { return newLimitFixture(t, true) }
++
+ 	tests := []struct {
+-		name       string
++		name string
++		// newFixture builds the row's fixture; nil builds the plain one.
++		newFixture func(t *testing.T) *fixture
+ 		arrange    func(t *testing.T, fx *fixture, rec *Record)
+ 		wait       time.Duration
+ 		wantStatus string
+@@ -90,6 +117,34 @@ func TestAwait(t *testing.T) {
+ 			wantStatus: StatusDead,
+ 			wantReason: DeadReasonAsking,
+ 		},
++		{
++			name:       "UsageLimitedTurnEndTheRunnerHoldsIsRunning",
++			newFixture: newLimit,
++			arrange: func(t *testing.T, _ *fixture, rec *Record) {
++				appendEventsLine(t, rec, shuttlefake.UsageLimitLine)
++			},
++			wait:       2 * time.Second,
++			wantStatus: StatusRunning,
++		},
++		{
++			name:       "TurnEndNoUsageLimitEndedIsAskingUnderAHolder",
++			newFixture: newLimit,
++			arrange:    func(t *testing.T, fx *fixture, rec *Record) { appendTurnEnd(t, fx, rec) },
++			wantStatus: StatusDead,
++			wantReason: DeadReasonAsking,
++		},
++		{
++			name:       "FailedHoldCountsAsNotHeld",
++			newFixture: newLimit,
++			arrange: func(t *testing.T, _ *fixture, rec *Record) {
++				if err := os.Remove(filepath.Join(rec.ShuttleRunDir, "run.json")); err != nil {
++					t.Fatalf("remove run record: %v", err)
++				}
++				appendEventsLine(t, rec, shuttlefake.UsageLimitLine)
++			},
++			wantStatus: StatusDead,
++			wantReason: DeadReasonAsking,
++		},
+ 		{
+ 			name: "AskingIsDecidedBeforeTimeoutAndDied",
+ 			arrange: func(t *testing.T, fx *fixture, rec *Record) {
+@@ -152,6 +207,25 @@ func TestAwait(t *testing.T) {
+ 			wantStatus: StatusDead,
+ 			wantReason: DeadReasonTimeout,
+ 		},
++		{
++			name:       "UnendedUsageLimitWaitCountsToTheWindowsEndAndKeepsFixerRunningPastTheTimeout",
++			newFixture: newLimit,
++			arrange:    limitedPastTimeout(100*time.Minute, shuttlefake.UsageLimitLine),
++			wantStatus: StatusRunning,
++		},
++		{
++			name:       "APIErrorTurnEndSignalOfAUsageLimitIsHeld",
++			newFixture: newLimitSignals,
++			arrange:    limitedPastTimeout(100*time.Minute, shuttlefake.UsageLimitLine),
++			wantStatus: StatusRunning,
++		},
++		{
++			name:       "TurnStartAfterTheLimitedTurnEndHoldsNothing",
++			newFixture: newLimitSignals,
++			arrange:    limitedPastTimeout(100*time.Minute, shuttlefake.UsageLimitLine, shuttlefake.TurnStartLine),
++			wantStatus: StatusDead,
++			wantReason: DeadReasonTimeout,
++		},
+ 		{
+ 			name:       "ShorterWaitReturnsRunning",
+ 			arrange:    func(*testing.T, *fixture, *Record) {},
+@@ -162,7 +236,11 @@ func TestAwait(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			fx := newFixture(t)
++			newFx := tt.newFixture
++			if newFx == nil {
++				newFx = newFixture
++			}
++			fx := newFx(t)
+ 			rec := fx.spawn(t)
+ 			tt.arrange(t, fx, rec)
+ 
+diff --git a/internal/gatefixer/doc.go b/internal/gatefixer/doc.go
+index 721743277..7fcf39e05 100644
+--- a/internal/gatefixer/doc.go
++++ b/internal/gatefixer/doc.go
+@@ -21,6 +21,8 @@
+ // Await polls the strand until it is done or dead.
+ // The strand is done on its reply file.
+ // It is dead when its newest turn ended without one, its strand is gone or its timeout passed.
++// A Starter with the UsageLimitHolder capability holds a fixer whose newest turn the usage limit ended, past no turn end,
++// and the time the fixer's run waited at usage limits counts toward no timeout.
+ // A gone strand whose shuttle run lym recorded as interrupted is dead as interrupted, never as timed out.
+ // A machine stop leaves a run recorded that way.
+ // Every terminal result stops the strand.
+diff --git a/internal/gatefixer/fixture_test.go b/internal/gatefixer/fixture_test.go
+index 7300ad3fd..0c9d3105a 100644
+--- a/internal/gatefixer/fixture_test.go
++++ b/internal/gatefixer/fixture_test.go
+@@ -25,8 +25,9 @@ func (c *fakeClock) Sleep(d time.Duration) { c.now = c.now.Add(d) }
+ 
+ // recordingStarter starts through inner and records every spec it was handed;
+ // a non-nil err makes Start fail before inner runs.
++// It passes a hold at a usage limit through to inner, as production's starter is the runner itself.
+ type recordingStarter struct {
+-	inner Starter
++	inner *shuttleengine.Runner
+ 	err   error
+ 	specs []shuttleengine.Spec
+ }
+@@ -39,6 +40,10 @@ func (s *recordingStarter) Start(spec shuttleengine.Spec) (*shuttleengine.Run, e
+ 	return s.inner.Start(spec)
+ }
+ 
++func (s *recordingStarter) HoldAtUsageLimit(guid string, turnEnd shuttleengine.Event) (bool, error) {
++	return s.inner.HoldAtUsageLimit(guid, turnEnd)
++}
++
+ // recordingStopper records every guid it was asked to stop and fails with err when set.
+ type recordingStopper struct {
+ 	mu    sync.Mutex
+@@ -88,11 +93,13 @@ func (s *memoryStore) Save(rec *Record) error {
+ 
+ // fixture wires Deps over fakes, with the store and the spec a spawn takes.
+ type fixture struct {
+-	deps      Deps
+-	reed      *shuttlefake.Reed
+-	engine    *shuttlefake.Engine
+-	starter   *recordingStarter
+-	stopper   *recordingStopper
++	deps    Deps
++	reed    *shuttlefake.Reed
++	engine  *shuttlefake.Engine
++	starter *recordingStarter
++	stopper *recordingStopper
++	// limit is the fixture's engine when it was built by newLimitFixture, and nil otherwise.
++	limit     *shuttlefake.UsageLimitEngine
+ 	clock     *fakeClock
+ 	store     *memoryStore
+ 	spec      Spec
+@@ -104,12 +111,35 @@ type fixture struct {
+ // newFixture returns a fixture whose starter runs a real shuttle runner over the shuttlefake reed and engine.
+ // The clock starts at the Unix epoch.
+ func newFixture(t *testing.T) *fixture {
++	t.Helper()
++	return newFixtureOver(t, func(base *shuttlefake.Engine) shuttleengine.Engine { return base })
++}
++
++// newLimitFixture returns a fixture whose engine reads a usage limit and answers its account switch false.
++// With signals, the engine also parses session signals.
++func newLimitFixture(t *testing.T, signals bool) *fixture {
++	t.Helper()
++	var limit *shuttlefake.UsageLimitEngine
++	fx := newFixtureOver(t, func(base *shuttlefake.Engine) shuttleengine.Engine {
++		limit = &shuttlefake.UsageLimitEngine{Engine: base}
++		if signals {
++			return &shuttlefake.UsageLimitSignalEngine{UsageLimitEngine: limit}
++		}
++		return limit
++	})
++	fx.limit = limit
++	return fx
++}
++
++// newFixtureOver returns a fixture over the engine wrap makes of the fixture's base engine, which fx.engine keeps.
++func newFixtureOver(t *testing.T, wrap func(base *shuttlefake.Engine) shuttleengine.Engine) *fixture {
+ 	t.Helper()
+ 	anchor := t.TempDir()
+ 	reed := &shuttlefake.Reed{}
+ 	engine := &shuttlefake.Engine{}
++	engines := shuttlefake.EngineSet(wrap(engine))
+ 	shuttleCfg := shuttleengine.Config{RunDir: t.TempDir(), RunTimeoutMin: 60, StartupTimeoutS: 30, Agents: shuttlefake.Agents(t)}
+-	runner := shuttleengine.NewRunner(reed, shuttlefake.EngineSet(engine), anchor, anchor, shuttleCfg)
++	runner := shuttleengine.NewRunner(reed, engines, anchor, anchor, shuttleCfg)
+ 
+ 	fx := &fixture{
+ 		reed:      reed,
+@@ -124,7 +154,7 @@ func newFixture(t *testing.T) *fixture {
+ 		Starter:    fx.starter,
+ 		Stopper:    fx.stopper,
+ 		Reed:       reed,
+-		Engines:    shuttlefake.EngineSet(engine),
++		Engines:    engines,
+ 		ShuttleCfg: shuttleCfg,
+ 		AnchorRoot: anchor,
+ 		Clock:      fx.clock,
+diff --git a/internal/gatefixer/spawn.go b/internal/gatefixer/spawn.go
+index 52371db24..d1315f798 100644
+--- a/internal/gatefixer/spawn.go
++++ b/internal/gatefixer/spawn.go
+@@ -21,6 +21,16 @@ type Starter interface {
+ 	Start(shuttleengine.Spec) (*shuttleengine.Run, error)
+ }
+ 
++// UsageLimitHolder is an optional capability of a Starter.
++// It holds a fixer whose turn the usage limit ended, when no account switch takes the limit.
++// The hold lasts until the limit's reset, and the turn is then sent again.
++// It reports whether the fixer is held; the turn end is then no end of the fixer's work.
++type UsageLimitHolder interface {
++	HoldAtUsageLimit(guid string, turnEnd shuttleengine.Event) (bool, error)
++}
++
++var _ UsageLimitHolder = (*shuttleengine.Runner)(nil)
++
+ // Stopper is the seam a fixer strand is stopped through by guid.
+ // StopStrand records the stop on the strand's run, then ends the strand when it is live.
+ // It is a no-op for a strand that is not live.
+diff --git a/internal/gatefixer/strand.go b/internal/gatefixer/strand.go
+index 091562043..67398f913 100644
+--- a/internal/gatefixer/strand.go
++++ b/internal/gatefixer/strand.go
+@@ -65,6 +65,43 @@ type TurnEndRead struct {
+ 	Now time.Time
+ }
+ 
++// newestTurnEnd returns a strand's newest turn end, an API-error one included, read from the events at byte offset on.
++// found is false when a turn start is newer than every turn end, when none was read, and for a missing events file.
++// With an engine that has no SessionSignalParser, the newest ParseEvents event is the turn end when it is an EventStop.
++func newestTurnEnd(eventsPath string, offset int64, engine shuttleengine.Engine) (shuttleengine.Event, bool, error) {
++	data, err := os.ReadFile(eventsPath)
++	if err != nil {
++		if os.IsNotExist(err) {
++			return shuttleengine.Event{}, false, nil
++		}
++		return shuttleengine.Event{}, false, fmt.Errorf("gatefixer: read events file %s: %w", eventsPath, err)
++	}
++	data = data[min(offset, int64(len(data))):]
++	parser, ok := engine.(shuttleengine.SessionSignalParser)
++	if !ok {
++		events, err := engine.ParseEvents(data)
++		if err != nil {
++			return shuttleengine.Event{}, false, fmt.Errorf("gatefixer: parse events %s: %w", eventsPath, err)
++		}
++		if len(events) == 0 || events[len(events)-1].Kind != shuttleengine.EventStop {
++			return shuttleengine.Event{}, false, nil
++		}
++		return events[len(events)-1], true, nil
++	}
++	signals, _ := parser.ParseSessionSignals(data)
++	var newest *shuttleengine.SessionSignal
++	for i := range signals {
++		switch signals[i].Kind {
++		case shuttleengine.SessionSignalTurnStart, shuttleengine.SessionSignalTurnEnd, shuttleengine.SessionSignalAPIErrorTurnEnd:
++			newest = &signals[i]
++		}
++	}
++	if newest == nil || newest.Kind == shuttleengine.SessionSignalTurnStart {
++		return shuttleengine.Event{}, false, nil
++	}
++	return shuttleengine.Event{Kind: shuttleengine.EventStop, Raw: newest.Raw}, true, nil
++}
++
+ // TurnEndedAfter reports whether a strand's newest turn, read from the events at byte offset on, has ended.
+ // The offset skips the skill-load turns shuttle ran before the prompt; an offset past the file's end reads no events.
+ // With an engine that has the SessionSignalParser capability the newest turn start or turn end decides:
+diff --git a/internal/shedarbiter/call.go b/internal/shedarbiter/call.go
+index e9dbafd87..79a2d78c3 100644
+--- a/internal/shedarbiter/call.go
++++ b/internal/shedarbiter/call.go
+@@ -162,11 +162,23 @@ func (c *Call) settleExisting(attempt loomengine.ArbiterAttempt) (loomengine.Arb
+ 	if err != nil {
+ 		return loomengine.ArbiterEnvelope{}, err
+ 	}
++	markerOwned := markerFound && marker.Attempt == attempt.Number
++	guid := attempt.StrandGUID
++	if markerOwned {
++		guid = marker.StrandGUID
++	}
++	extended, err := c.extendDeadline(&attempt, guid, markerOwned)
++	if err != nil {
++		return loomengine.ArbiterEnvelope{}, err
++	}
++	if extended && markerOwned {
++		marker.Deadline = attempt.Deadline
++	}
+ 	now := c.deps.Now()
+ 	switch {
+-	case markerFound && marker.Attempt == attempt.Number && !now.Before(marker.Deadline):
++	case markerOwned && !now.Before(marker.Deadline):
+ 		return c.stopAndHandOn(attempt, marker.StrandGUID, sheddriver.CauseTimeout, "the arbiter ran past its deadline")
+-	case markerFound && marker.Attempt == attempt.Number:
++	case markerOwned:
+ 		return c.attachAndConclude(attempt, marker.StrandGUID, marker.Deadline.Sub(now), sheddriver.CauseDied)
+ 	case attempt.Deadline.After(now):
+ 		return c.attachAndConclude(attempt, attempt.StrandGUID, attempt.Deadline.Sub(now), sheddriver.CauseMissing)
+@@ -178,10 +190,7 @@ func (c *Call) settleExisting(attempt loomengine.ArbiterAttempt) (loomengine.Arb
+ // guid is the strand a failed wait stops; when it is empty the attached run's own strand is stopped.
+ // absentCause is the cause of the hand-on when no arbiter is live and none left a verdict.
+ func (c *Call) attachAndConclude(attempt loomengine.ArbiterAttempt, guid string, remaining time.Duration, absentCause string) (loomengine.ArbiterEnvelope, error) {
+-	verdictPath := loomengine.ArbiterVerdictPath(attempt.Dir)
+-	spec := Spec("", verdictPath, c.deps.Shuttle.EngineName(c.deps.Settings.ModelChoice), c.deps.Settings)
+-	spec.Timeout = remaining
+-	result, found, err := c.deps.Shuttle.AttachIfLive(spec, VerdictGate(verdictPath))
++	result, found, err := c.attach(attempt, remaining)
+ 	if err == nil && !found {
+ 		return c.handOn(attempt, absentCause, "no arbiter is live for the attempt and it left no verdict")
+ 	}
+@@ -191,6 +200,47 @@ func (c *Call) attachAndConclude(attempt loomengine.ArbiterAttempt, guid string,
+ 	return c.concludeWait(attempt, result, err, func() error { return c.deps.Shuttle.StopStrand(guid) }, guid)
+ }
+ 
++// attach waits on a live arbiter of attempt for at most remaining.
++func (c *Call) attach(attempt loomengine.ArbiterAttempt, remaining time.Duration) (shuttleengine.Result, bool, error) {
++	verdictPath := loomengine.ArbiterVerdictPath(attempt.Dir)
++	spec := Spec("", verdictPath, c.deps.Shuttle.EngineName(c.deps.Settings.ModelChoice), c.deps.Settings)
++	spec.Timeout = remaining
++	return c.deps.Shuttle.AttachIfLive(spec, VerdictGate(verdictPath))
++}
++
++// extendDeadline moves attempt's deadline out by the time the run of strand guid waited at usage limits since the spawn.
++// The arbiter's working time, not the wall time, then bounds its run.
++// A wait that cannot be read counts as none, after a Warn; an empty guid has no wait to read.
++// It reports false and changes nothing when the extended deadline is not later than the current deadline or than now.
++// Otherwise it rewrites the attempt record with the new deadline, and with writeMarker the in-flight marker too.
++func (c *Call) extendDeadline(attempt *loomengine.ArbiterAttempt, guid string, writeMarker bool) (bool, error) {
++	if guid == "" {
++		return false, nil
++	}
++	now := c.deps.Now()
++	waited, err := c.deps.Shuttle.UsageLimitWaitWithin(guid, attempt.SpawnedAt, now)
++	if err != nil {
++		logger.Warn("loom: arbiter usage-limit wait unreadable", "run", c.in.RunID, "attempt", attempt.Number, "error", err)
++		return false, nil
++	}
++	deadline := attempt.SpawnedAt.Add(c.deps.Settings.Timeout + waited)
++	if !deadline.After(attempt.Deadline) || !deadline.After(now) {
++		return false, nil
++	}
++	attempt.Deadline = deadline
++	if err := loomengine.WriteArbiterAttempt(attempt.Dir, *attempt); err != nil {
++		return false, err
++	}
++	if !writeMarker {
++		return true, nil
++	}
++	marker := loomengine.ArbiterMarker{Attempt: attempt.Number, StrandGUID: guid, Deadline: deadline}
++	if err := loomengine.WriteArbiterMarker(c.deps.MarkerPath, marker); err != nil {
++		return false, err
++	}
++	return true, nil
++}
++
+ // settleFresh spawns a new arbiter for the stop, after the eligibility and budget checks.
+ // It renders the prompt before it records the attempt,
+ // so a render failure leaves no attempt for a later call to attach to and spends none of the spawn budget.
+@@ -297,23 +347,43 @@ func (c *Call) recordStartedArbiter(dir string, attempt loomengine.ArbiterAttemp
+ }
+ 
+ // concludeWait concludes attempt after a wait ended with result and waitErr.
+-// A verdict on disk wins whatever the wait reported;
+-// otherwise a run that did not finish is stopped through stop and reads as a hand-on.
++// A verdict on disk wins whatever the wait reported.
++// A timeout extends the deadline by the time the run waited at usage limits;
++// when that moves it past now, the call attaches again for the remainder.
++// Otherwise a run that did not finish is stopped through stop and reads as a hand-on.
+ func (c *Call) concludeWait(attempt loomengine.ArbiterAttempt, result shuttleengine.Result, waitErr error, stop func() error, guid string) (loomengine.ArbiterEnvelope, error) {
+-	if _, found, verdictErr := loomengine.ReadArbiterVerdict(loomengine.ArbiterVerdictPath(attempt.Dir)); found || verdictErr != nil {
+-		return c.conclude(attempt)
++	for {
++		if _, found, verdictErr := loomengine.ReadArbiterVerdict(loomengine.ArbiterVerdictPath(attempt.Dir)); found || verdictErr != nil {
++			return c.conclude(attempt)
++		}
++		switch {
++		case waitErr != nil:
++			return c.stopRunAndHandOn(attempt, stop, guid, sheddriver.CauseDied, fmt.Sprintf("waiting on the arbiter failed: %v", waitErr))
++		case result.Outcome == shuttleengine.OutcomeTimeout:
++			extended, err := c.extendDeadline(&attempt, guid, true)
++			if err != nil {
++				return loomengine.ArbiterEnvelope{}, err
++			}
++			if !extended {
++				return c.stopRunAndHandOn(attempt, stop, guid, sheddriver.CauseTimeout, "the arbiter ran past its deadline")
++			}
++			var found bool
++			result, found, waitErr = c.attach(attempt, attempt.Deadline.Sub(c.deps.Now()))
++			if waitErr == nil && !found {
++				return c.handOn(attempt, sheddriver.CauseMissing, "no arbiter is live for the attempt and it left no verdict")
++			}
++			if guid == "" {
++				guid = result.StrandGUID
++			}
++			stop = func() error { return c.deps.Shuttle.StopStrand(guid) }
++		case result.Outcome == shuttleengine.OutcomeAPIError:
++			return c.stopRunAndHandOn(attempt, stop, guid, sheddriver.CauseAPIError, fmt.Sprintf("the arbiter's session failed on an API error: %s", result.APIError))
++		case result.Outcome != shuttleengine.OutcomeDone:
++			return c.stopRunAndHandOn(attempt, stop, guid, sheddriver.CauseDied, fmt.Sprintf("the arbiter ended %s without a verdict", result.Outcome))
++		default:
++			return c.handOn(attempt, sheddriver.CauseMissing, "the arbiter finished without writing a verdict")
++		}
+ 	}
+-	switch {
+-	case waitErr != nil:
+-		return c.stopRunAndHandOn(attempt, stop, guid, sheddriver.CauseDied, fmt.Sprintf("waiting on the arbiter failed: %v", waitErr))
+-	case result.Outcome == shuttleengine.OutcomeTimeout:
+-		return c.stopRunAndHandOn(attempt, stop, guid, sheddriver.CauseTimeout, "the arbiter ran past its deadline")
+-	case result.Outcome == shuttleengine.OutcomeAPIError:
+-		return c.stopRunAndHandOn(attempt, stop, guid, sheddriver.CauseAPIError, fmt.Sprintf("the arbiter's session failed on an API error: %s", result.APIError))
+-	case result.Outcome != shuttleengine.OutcomeDone:
+-		return c.stopRunAndHandOn(attempt, stop, guid, sheddriver.CauseDied, fmt.Sprintf("the arbiter ended %s without a verdict", result.Outcome))
+-	}
+-	return c.handOn(attempt, sheddriver.CauseMissing, "the arbiter finished without writing a verdict")
+ }
+ 
+ // stopAndHandOn stops strand guid through the shuttle, logs it and reads the attempt as a hand-on with cause.
+diff --git a/internal/shedarbiter/call_test.go b/internal/shedarbiter/call_test.go
+index 5a15ab126..b4f671a11 100644
+--- a/internal/shedarbiter/call_test.go
++++ b/internal/shedarbiter/call_test.go
+@@ -26,8 +26,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// fakeShuttle is a scripted sheddriver.AgentShuttle: it records every call.
++// fakeShuttle is a scripted sheddriver.AgentShuttle: it records every call except the usage-limit wait reads.
+ // It runs the scripted hooks inside Wait and AttachIfLive, where the real arbiter would write its verdict.
++// Every usage-limit wait read answers usageLimitWait and usageLimitWaitErr, whatever the strand and window.
+ type fakeShuttle struct {
+ 	starts       []shuttleengine.Spec
+ 	attaches     []shuttleengine.Spec
+@@ -45,6 +46,9 @@ type fakeShuttle struct {
+ 	attachErr    error
+ 	attachResult shuttleengine.Result
+ 	onAttach     func(spec shuttleengine.Spec)
++
++	usageLimitWait    time.Duration
++	usageLimitWaitErr error
+ }
+ 
+ // EngineName names the choice's own engine, and claude for a choice naming none.
+@@ -87,6 +91,10 @@ func (f *fakeShuttle) StopStrand(guid string) error {
+ 	return nil
+ }
+ 
++func (f *fakeShuttle) UsageLimitWaitWithin(_ string, _, _ time.Time) (time.Duration, error) {
++	return f.usageLimitWait, f.usageLimitWaitErr
++}
++
+ type fakeRun struct {
+ 	fake *fakeShuttle
+ 	spec shuttleengine.Spec
+@@ -347,12 +355,13 @@ func (f *callFixture) run() (loomengine.ArbiterEnvelope, error) {
+ }
+ 
+ // priorAttempt writes an attempt for the fixture's current stop, with its deadline offset from now.
++// The attempt was spawned one arbiter timeout before its deadline, as a real spawn records it.
+ func (f *callFixture) priorAttempt(number int, deadlineIn time.Duration) loomengine.ArbiterAttempt {
+ 	f.t.Helper()
+ 	attempt := loomengine.ArbiterAttempt{
+ 		Number:     number,
+ 		StopKey:    sheddriver.StopKeyOf(f.status),
+-		SpawnedAt:  f.now.Add(-10 * time.Minute),
++		SpawnedAt:  f.now.Add(deadlineIn - f.settings.Timeout),
+ 		Deadline:   f.now.Add(deadlineIn),
+ 		StrandGUID: "old-guid",
+ 	}
+@@ -695,6 +704,12 @@ func TestCall_Rerun(t *testing.T) {
+ 		wantCause       string
+ 		wantRefusal     string
+ 		wantAttachAfter time.Duration
++		// usageLimitWait is how long the attempt's run waited at a usage limit.
++		usageLimitWait time.Duration
++		// wantExtendedDeadline, when non-zero, is the deadline from now that the attempt record carries at the attach.
++		wantExtendedDeadline time.Duration
++		// wantExtendedMarker expects the in-flight marker to carry that deadline at the attach.
++		wantExtendedMarker bool
+ 	}{
+ 		{
+ 			name: "a live attempt is attached without starting", deadlineIn: 20 * time.Minute,
+@@ -718,6 +733,30 @@ func TestCall_Rerun(t *testing.T) {
+ 			},
+ 			wantStopped: []string{"old-guid"}, wantVerdict: loomengine.ArbiterVerdictHandOn, wantCause: sheddriver.CauseTimeout,
+ 		},
++		{
++			name: "a marker past its deadline whose run waited at a usage limit attaches for the extended remainder", deadlineIn: -time.Minute,
++			usageLimitWait: 5 * time.Minute,
++			setup: func(f *callFixture, attempt loomengine.ArbiterAttempt) {
++				marker := loomengine.ArbiterMarker{Attempt: 1, StrandGUID: "old-guid", Deadline: attempt.Deadline}
++				if err := loomengine.WriteArbiterMarker(f.markerPath(), marker); err != nil {
++					t.Fatal(err)
++				}
++				f.fake.attachFound = true
++				f.fake.onAttach = func(shuttleengine.Spec) { writeVerdictFile(t, attempt.Dir, handOnVerdict) }
++			},
++			wantAttaches: 1, wantAttachAfter: 4 * time.Minute, wantExtendedDeadline: 4 * time.Minute, wantExtendedMarker: true,
++			wantVerdict: loomengine.ArbiterVerdictHandOn,
++		},
++		{
++			name: "an attempt with no marker past its deadline whose run waited at a usage limit attaches for the extended remainder", deadlineIn: -time.Minute,
++			usageLimitWait: 5 * time.Minute,
++			setup: func(f *callFixture, attempt loomengine.ArbiterAttempt) {
++				f.fake.attachFound = true
++				f.fake.onAttach = func(shuttleengine.Spec) { writeVerdictFile(t, attempt.Dir, handOnVerdict) }
++			},
++			wantAttaches: 1, wantAttachAfter: 4 * time.Minute, wantExtendedDeadline: 4 * time.Minute,
++			wantVerdict: loomengine.ArbiterVerdictHandOn,
++		},
+ 		{
+ 			name: "an attach error stops the strand and reads died", deadlineIn: 20 * time.Minute,
+ 			setup: func(f *callFixture, attempt loomengine.ArbiterAttempt) {
+@@ -800,7 +839,19 @@ func TestCall_Rerun(t *testing.T) {
+ 			t.Parallel()
+ 			f := newCallFixture(t, "Plan-Write", shedengine.StateBlocked)
+ 			attempt := f.priorAttempt(1, tt.deadlineIn)
++			f.fake.usageLimitWait = tt.usageLimitWait
+ 			tt.setup(f, attempt)
++			var attachedAttempt loomengine.ArbiterAttempt
++			var attachedMarker loomengine.ArbiterMarker
++			var markerFoundAtAttach bool
++			scriptedOnAttach := f.fake.onAttach
++			f.fake.onAttach = func(spec shuttleengine.Spec) {
++				attachedAttempt, _ = loomengine.ReadArbiterAttempt(attempt.Dir)
++				attachedMarker, markerFoundAtAttach, _ = loomengine.ReadArbiterMarker(f.markerPath())
++				if scriptedOnAttach != nil {
++					scriptedOnAttach(spec)
++				}
++			}
+ 
+ 			envelope, err := f.run()
+ 
+@@ -828,6 +879,17 @@ func TestCall_Rerun(t *testing.T) {
+ 			if wantEngine, _ := f.wantEngines(); tt.wantAttaches > 0 && f.fake.attaches[0].PromptEngine != wantEngine {
+ 				t.Errorf("attach PromptEngine = %q; want %q, the engine the model choice resolves to", f.fake.attaches[0].PromptEngine, wantEngine)
+ 			}
++			if tt.wantExtendedDeadline != 0 {
++				if want := f.now.Add(tt.wantExtendedDeadline); !attachedAttempt.Deadline.Equal(want) {
++					t.Errorf("attempt deadline at the attach = %v; want the extended %v", attachedAttempt.Deadline, want)
++				}
++			}
++			if tt.wantExtendedMarker {
++				want := f.now.Add(tt.wantExtendedDeadline)
++				if !markerFoundAtAttach || !attachedMarker.Deadline.Equal(want) {
++					t.Errorf("marker at the attach = %+v, found %v; want it to carry the extended deadline %v", attachedMarker, markerFoundAtAttach, want)
++				}
++			}
+ 			if !reflect.DeepEqual(f.fake.stoppedGUIDs, tt.wantStopped) {
+ 				t.Errorf("stopped strands = %v; want %v", f.fake.stoppedGUIDs, tt.wantStopped)
+ 			}
+@@ -1244,6 +1306,8 @@ func TestCall_VerdictOutcomes(t *testing.T) {
+ 		wantGoto     string
+ 		wantRelaunch string
+ 		wantRunStops int
++		// wantAttachTimeouts is the timeout of each attach the call makes after the wait ends.
++		wantAttachTimeouts []time.Duration
+ 		// wantReason is a substring of the settled reason, and wantQuestion of its question, each asserted when non-empty.
+ 		wantReason   string
+ 		wantQuestion string
+@@ -1387,6 +1451,31 @@ func TestCall_VerdictOutcomes(t *testing.T) {
+ 			waitResult:  shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout},
+ 			wantVerdict: loomengine.ArbiterVerdictHandOn, wantCause: sheddriver.CauseTimeout, wantRunStops: 1,
+ 		},
++		{
++			name: "a timeout after a usage-limit wait attaches again for the remainder and concludes from that attach", producer: "Plan-Write", state: shedengine.StateBlocked,
++			waitResult: shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout},
++			setup: func(f *callFixture) {
++				f.fake.usageLimitWait = 10 * time.Minute
++				f.fake.attachFound = true
++				f.fake.onAttach = func(shuttleengine.Spec) { writeVerdictFile(t, f.attemptDir(1), handOnVerdict) }
++			},
++			wantVerdict: loomengine.ArbiterVerdictHandOn, wantAttachTimeouts: []time.Duration{40 * time.Minute},
++		},
++		{
++			name: "a timeout after a usage-limit wait whose attach finds no live arbiter reads missing", producer: "Plan-Write", state: shedengine.StateBlocked,
++			waitResult:  shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout},
++			setup:       func(f *callFixture) { f.fake.usageLimitWait = 10 * time.Minute },
++			wantVerdict: loomengine.ArbiterVerdictHandOn, wantCause: sheddriver.CauseMissing, wantAttachTimeouts: []time.Duration{40 * time.Minute},
++		},
++		{
++			name: "a timeout whose usage-limit wait cannot be read stops the run and reads timeout", producer: "Plan-Write", state: shedengine.StateBlocked,
++			waitResult: shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout},
++			setup: func(f *callFixture) {
++				f.fake.usageLimitWait = 10 * time.Minute
++				f.fake.usageLimitWaitErr = errors.New("reed unreachable")
++			},
++			wantVerdict: loomengine.ArbiterVerdictHandOn, wantCause: sheddriver.CauseTimeout, wantRunStops: 1,
++		},
+ 		{
+ 			name: "a died run stops and reads hand-on", producer: "Plan-Write", state: shedengine.StateBlocked,
+ 			waitResult:  shuttleengine.Result{Outcome: shuttleengine.OutcomeDied},
+@@ -1452,6 +1541,13 @@ func TestCall_VerdictOutcomes(t *testing.T) {
+ 			if f.fake.runStops != tt.wantRunStops {
+ 				t.Errorf("run stops = %d; want %d", f.fake.runStops, tt.wantRunStops)
+ 			}
++			var attachTimeouts []time.Duration
++			for _, spec := range f.fake.attaches {
++				attachTimeouts = append(attachTimeouts, spec.Timeout)
++			}
++			if !slices.Equal(attachTimeouts, tt.wantAttachTimeouts) {
++				t.Errorf("attach timeouts = %v; want %v", attachTimeouts, tt.wantAttachTimeouts)
++			}
+ 			saved, found, err := loomengine.ReadArbiterEnvelope(loomengine.ArbiterEnvelopePath(f.attemptDir(1)))
+ 			if err != nil || !found || saved.Verdict != tt.wantVerdict || saved.Cause != tt.wantCause || saved.Relaunch != tt.wantRelaunch {
+ 				t.Errorf("envelope.json = %+v, found %v, err %v; want the settled verdict, cause and relaunch", saved, found, err)
+diff --git a/internal/shedarbiter/doc.go b/internal/shedarbiter/doc.go
+index ce897a227..2124c081a 100644
+--- a/internal/shedarbiter/doc.go
++++ b/internal/shedarbiter/doc.go
+@@ -21,6 +21,9 @@
+ // a verdict file does not read; a run times out or dies; a resume's precondition fails.
+ // A run that ends on an API error ends as a hand-on with cause `api-error`,
+ // and the hand-on's question names the error, so the stop reaches the run's parent at once rather than at the deadline.
++// The attempt's deadline counts no time the arbiter's run waited at usage limits.
++// Before every check against it, the deadline moves out by that wait.
++// A run that timed out before it is attached again.
+ // Every refusal ends with Deps.HandBackWayForward, which names the verb that shows the stop.
+ //
+ // # The fix
+diff --git a/internal/sheddriver/agentshuttle.go b/internal/sheddriver/agentshuttle.go
+index e525c0464..10abc3327 100644
+--- a/internal/sheddriver/agentshuttle.go
++++ b/internal/sheddriver/agentshuttle.go
+@@ -4,6 +4,8 @@
+ package sheddriver
+ 
+ import (
++	"time"
++
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+@@ -56,6 +58,8 @@ type AgentShuttle interface {
+ 	AttachIfLive(spec shuttleengine.Spec, gate shuttleengine.GateSpec) (shuttleengine.Result, bool, error)
+ 	// StopStrand ends the strand guid names and records the stop.
+ 	StopStrand(guid string) error
++	// UsageLimitWaitWithin reports how long the run of strand guid waited at usage limits inside the window from to.
++	UsageLimitWaitWithin(guid string, from, to time.Time) (time.Duration, error)
+ }
+ 
+ // RunnerShuttle implements the shuttle seam by delegating each operation to a shuttle runner.
+@@ -86,3 +90,8 @@ func (s RunnerShuttle) AttachIfLive(spec shuttleengine.Spec, gate shuttleengine.
+ func (s RunnerShuttle) StopStrand(guid string) error {
+ 	return s.Runner.StopStrand(guid)
+ }
++
++// UsageLimitWaitWithin reads the usage-limit waits the run of strand guid recorded inside the window from to.
++func (s RunnerShuttle) UsageLimitWaitWithin(guid string, from, to time.Time) (time.Duration, error) {
++	return s.Runner.UsageLimitWaitWithin(guid, from, to)
++}
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index 399703c64..d67d7d41d 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -1,6 +1,8 @@
+ // Package sheddriver is the shed layer's Go driver and its tackler.
+ // It steps a run to each stop and decides the stop by a closed rule table.
+ // It asks a cold tackler agent about a stop no rule settles.
++// The tackler's own deadline counts neither the time a pause covered its run nor the time the run waited at usage limits:
++// before every check against it, the deadline moves out by both.
+ // It hands back to the run's parent everything it cannot settle.
+ // Tapestry, darn and sampler mount it through `lym loom drive`.
+ // Batten's `lym batten run` runs it in-process over its own run.
+diff --git a/internal/sheddriver/tackler.go b/internal/sheddriver/tackler.go
+index 8f607a69c..44c21534c 100644
+--- a/internal/sheddriver/tackler.go
++++ b/internal/sheddriver/tackler.go
+@@ -162,11 +162,23 @@ func (c *TacklerCall) settleExisting(attempt TacklerAttempt) (TacklerEnvelope, e
+ 	if err != nil {
+ 		return TacklerEnvelope{}, err
+ 	}
++	markerOwned := markerFound && marker.Attempt == attempt.Number
++	guid := attempt.StrandGUID
++	if markerOwned {
++		guid = marker.StrandGUID
++	}
++	extended, err := c.extendDeadline(&attempt, guid, markerOwned)
++	if err != nil {
++		return TacklerEnvelope{}, err
++	}
++	if extended && markerOwned {
++		marker.Deadline = attempt.Deadline
++	}
+ 	now := c.deps.Now()
+ 	switch {
+-	case markerFound && marker.Attempt == attempt.Number && !now.Before(marker.Deadline):
++	case markerOwned && !now.Before(marker.Deadline):
+ 		return c.stopRunAndHandBack(attempt, func() error { return c.deps.Shuttle.StopStrand(marker.StrandGUID) }, marker.StrandGUID, CauseTimeout, "the tackler ran past its deadline")
+-	case markerFound && marker.Attempt == attempt.Number:
++	case markerOwned:
+ 		return c.attachAndConclude(attempt, marker.StrandGUID, marker.Deadline.Sub(now))
+ 	case attempt.Deadline.After(now):
+ 		return c.attachAndConclude(attempt, attempt.StrandGUID, attempt.Deadline.Sub(now))
+@@ -287,8 +299,8 @@ func (c *TacklerCall) recordStartedTackler(attempt TacklerAttempt) error {
+ 
+ // concludeWait concludes attempt after a wait ended with result and waitErr.
+ // A verdict on disk wins whatever the wait reported.
+-// A timeout that ended while the hub's pause record covered part of the run extends the deadline by the paused time.
+-// The call then attaches again for the remainder.
++// A timeout extends the deadline by the time a pause covered the run and the time the run waited at usage limits.
++// When that moves it past now, the call attaches again for the remainder.
+ // A run that ended on an API error is stopped and reads as a hand-back naming the error.
+ // Any other run that did not finish is stopped through stop and reads as a hand-back.
+ func (c *TacklerCall) concludeWait(attempt TacklerAttempt, result shuttleengine.Result, waitErr error, stop func() error, guid string) (TacklerEnvelope, error) {
+@@ -300,7 +312,7 @@ func (c *TacklerCall) concludeWait(attempt TacklerAttempt, result shuttleengine.
+ 		case waitErr != nil:
+ 			return c.stopRunAndHandBack(attempt, stop, guid, CauseDied, fmt.Sprintf("waiting on the tackler failed: %v", waitErr))
+ 		case result.Outcome == shuttleengine.OutcomeTimeout:
+-			extended, err := c.extendDeadlineByPausedTime(&attempt, guid)
++			extended, err := c.extendDeadline(&attempt, guid, true)
+ 			if err != nil {
+ 				return TacklerEnvelope{}, err
+ 			}
+@@ -326,26 +338,38 @@ func (c *TacklerCall) concludeWait(attempt TacklerAttempt, result shuttleengine.
+ 	}
+ }
+ 
+-// extendDeadlineByPausedTime moves attempt's deadline out so the tackler's awake time, not the wall time, bounds its run.
+-// It reports false and changes nothing when the pause record covered no new time inside the window.
+-// It also reports false, after one Warn, when the pause record cannot be read.
+-// It reports false too when the extended deadline is not later than the current deadline or than now.
+-// Otherwise it rewrites the attempt record and the in-flight marker with the new deadline.
+-func (c *TacklerCall) extendDeadlineByPausedTime(attempt *TacklerAttempt, guid string) (bool, error) {
++// extendDeadline moves attempt's deadline out so the tackler's working time, not the wall time, bounds its run.
++// The time since the spawn that the hub's pause record covered the run counts toward no deadline.
++// Neither does the time the run of strand guid waited at usage limits.
++// A pause record or usage-limit wait that cannot be read counts as none, after a Warn; an empty guid has no wait to read.
++// It reports false and changes nothing when the extended deadline is not later than the current deadline or than now.
++// Otherwise it rewrites the attempt record with the new deadline, and with writeMarker the in-flight marker too.
++func (c *TacklerCall) extendDeadline(attempt *TacklerAttempt, guid string, writeMarker bool) (bool, error) {
+ 	now := c.deps.Now()
+ 	paused, err := c.deps.PausedWithin(attempt.SpawnedAt, now)
+ 	if err != nil {
+ 		logger.Warn("sheddriver: tackler paused time unreadable", "run", c.in.RunID, "attempt", attempt.Number, "error", err)
+-		return false, nil
++		paused = 0
+ 	}
+-	deadline := attempt.SpawnedAt.Add(c.deps.Settings.Timeout + paused)
+-	if paused <= 0 || !deadline.After(attempt.Deadline) || !deadline.After(now) {
++	var waited time.Duration
++	if guid != "" {
++		waited, err = c.deps.Shuttle.UsageLimitWaitWithin(guid, attempt.SpawnedAt, now)
++		if err != nil {
++			logger.Warn("sheddriver: tackler usage-limit wait unreadable", "run", c.in.RunID, "attempt", attempt.Number, "error", err)
++			waited = 0
++		}
++	}
++	deadline := attempt.SpawnedAt.Add(c.deps.Settings.Timeout + paused + waited)
++	if !deadline.After(attempt.Deadline) || !deadline.After(now) {
+ 		return false, nil
+ 	}
+ 	attempt.Deadline = deadline
+ 	if err := WriteTacklerAttempt(attempt.Dir, *attempt); err != nil {
+ 		return false, err
+ 	}
++	if !writeMarker {
++		return true, nil
++	}
+ 	marker := TacklerMarker{Attempt: attempt.Number, StrandGUID: guid, Deadline: deadline}
+ 	if err := WriteTacklerMarker(c.deps.MarkerPath, marker); err != nil {
+ 		return false, err
+diff --git a/internal/sheddriver/tackler_test.go b/internal/sheddriver/tackler_test.go
+index 5ef5689ce..9b0e2a646 100644
+--- a/internal/sheddriver/tackler_test.go
++++ b/internal/sheddriver/tackler_test.go
+@@ -36,6 +36,15 @@ type agentFake struct {
+ 	attachErr    error
+ 	attachResult shuttleengine.Result
+ 	onAttach     func(spec shuttleengine.Spec)
++
++	// usageWait and usageWaitErr are the answer UsageLimitWaitWithin gives for every strand.
++	usageWait    time.Duration
++	usageWaitErr error
++}
++
++// UsageLimitWaitWithin answers with the scripted wait and error.
++func (f *agentFake) UsageLimitWaitWithin(string, time.Time, time.Time) (time.Duration, error) {
++	return f.usageWait, f.usageWaitErr
+ }
+ 
+ // EngineName names the choice's own engine, and claude for a choice naming none.
+@@ -112,6 +121,7 @@ type tacklerFixture struct {
+ 	fake           *agentFake
+ 	snapshot       WorktreeSnapshot
+ 	paused         time.Duration
++	pausedErr      error
+ 	closed         func(spawned time.Time) bool
+ 	producers      []string
+ 	envelope       string
+@@ -177,7 +187,7 @@ func (f *tacklerFixture) deps() TacklerDeps {
+ 		AttemptDir:     f.attemptDir,
+ 		MarkerPath:     f.markerPath(),
+ 		Producers:      producers,
+-		PausedWithin:   func(_, _ time.Time) (time.Duration, error) { return f.paused, nil },
++		PausedWithin:   func(_, _ time.Time) (time.Duration, error) { return f.paused, f.pausedErr },
+ 		Recipe:         "test: a recipe for the tackler tests",
+ 		GotoRoutedFrom: f.gotoRoutedFrom,
+ 		GotoGuard:      f.gotoGuard,
+@@ -335,6 +345,24 @@ func TestTacklerCall_SpawnPath(t *testing.T) {
+ 			},
+ 			wantVerdict: TacklerVerdictResume, wantStarts: 1, wantAttach: 1,
+ 		},
++		{
++			name: "timeout over a usage-limit wait re-attaches with the deadline moved out",
++			setup: func(f *tacklerFixture) {
++				f.fake.usageWait = 5 * time.Minute
++				f.fake.waitResult = shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout}
++				f.fake.attachFound = true
++			},
++			wantVerdict: TacklerVerdictResume, wantStarts: 1, wantAttach: 1,
++		},
++		{
++			name: "timeout with an unreadable usage-limit wait counts it as none and stops the strand",
++			setup: func(f *tacklerFixture) {
++				f.fake.usageWait = 5 * time.Minute
++				f.fake.usageWaitErr = errors.New("no run record")
++				f.fake.waitResult = shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout}
++			},
++			wantCause: CauseTimeout, wantVerdict: TacklerVerdictHandBack, wantStarts: 1, wantStops: 1,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -438,9 +466,9 @@ func TestTacklerCall_SpawnPath(t *testing.T) {
+ 				if attachSpec.PromptEngine != wantEngine {
+ 					t.Errorf("re-attach PromptEngine = %q; want %q, the engine the model choice resolves to", attachSpec.PromptEngine, wantEngine)
+ 				}
+-				wantDeadline := f.now.Add(10*time.Minute + f.paused)
++				wantDeadline := f.now.Add(10*time.Minute + f.paused + f.fake.usageWait)
+ 				if attachSpec.Timeout != wantDeadline.Sub(f.now) {
+-					t.Errorf("re-attach timeout = %v; want %v, the deadline moved out by the paused time", attachSpec.Timeout, wantDeadline.Sub(f.now))
++					t.Errorf("re-attach timeout = %v; want %v, the deadline moved out by the paused and usage-limit wait time", attachSpec.Timeout, wantDeadline.Sub(f.now))
+ 				}
+ 				if moved, _ := ReadTacklerAttempt(f.attemptDir(1)); !moved.Deadline.Equal(wantDeadline) {
+ 					t.Errorf("attempt.json deadline = %v; want %v", moved.Deadline, wantDeadline)
+@@ -492,7 +520,7 @@ func TestTacklerCall_Rerun(t *testing.T) {
+ 		setup func(f *tacklerFixture, attempt TacklerAttempt)
+ 		// wantErr is the sentinel the call returns; empty rows expect an envelope.
+ 		wantErr error
+-		// deadlinePassed gives the prior attempt a deadline a minute behind the clock.
++		// deadlinePassed gives the prior attempt a deadline a minute behind the clock, from a 4m timeout spawned 5m ago.
+ 		deadlinePassed bool
+ 		wantCause      string
+ 		wantAttempt    int
+@@ -500,6 +528,10 @@ func TestTacklerCall_Rerun(t *testing.T) {
+ 		wantAttaches   int
+ 		wantStopped    []string
+ 		wantTimeout    time.Duration
++		// wantDeadlineIn, when set, is the deadline from now the attempt record carries at the attach.
++		// wantMarker is whether the marker carries it too.
++		wantDeadlineIn time.Duration
++		wantMarker     bool
+ 	}{
+ 		{
+ 			name: "verdict on disk is returned with no start",
+@@ -536,6 +568,88 @@ func TestTacklerCall_Rerun(t *testing.T) {
+ 			deadlinePassed: true,
+ 			wantAttempt:    1, wantCause: CauseTimeout, wantStopped: []string{"marker-guid"},
+ 		},
++		{
++			name: "marker past its deadline over a usage-limit wait that stays short is stopped and reads hand-back timeout",
++			setup: func(f *tacklerFixture, attempt TacklerAttempt) {
++				marker := TacklerMarker{Attempt: attempt.Number, StrandGUID: "marker-guid", Deadline: f.now.Add(-time.Minute)}
++				if err := WriteTacklerMarker(f.markerPath(), marker); err != nil {
++					t.Fatal(err)
++				}
++				f.fake.usageWait = 30 * time.Second
++			},
++			deadlinePassed: true,
++			wantAttempt:    1, wantCause: CauseTimeout, wantStopped: []string{"marker-guid"},
++		},
++		{
++			name: "marker past its deadline over a long usage-limit wait is attached for the extended remainder",
++			setup: func(f *tacklerFixture, attempt TacklerAttempt) {
++				marker := TacklerMarker{Attempt: attempt.Number, StrandGUID: "marker-guid", Deadline: f.now.Add(-time.Minute)}
++				if err := WriteTacklerMarker(f.markerPath(), marker); err != nil {
++					t.Fatal(err)
++				}
++				f.fake.usageWait = 8 * time.Minute
++				f.fake.attachFound = true
++				f.fake.onAttach = func(shuttleengine.Spec) {
++					writeTacklerFile(t, TacklerVerdictPath(attempt.Dir), tacklerResumeVerdict)
++				}
++			},
++			deadlinePassed: true,
++			wantAttempt:    1, wantAttaches: 1, wantTimeout: 7 * time.Minute, wantDeadlineIn: 7 * time.Minute, wantMarker: true,
++		},
++		{
++			name: "attempt past its deadline with no marker over paused time extends the attempt record only",
++			setup: func(f *tacklerFixture, attempt TacklerAttempt) {
++				f.paused = 8 * time.Minute
++				f.fake.attachFound = true
++				f.fake.onAttach = func(shuttleengine.Spec) {
++					writeTacklerFile(t, TacklerVerdictPath(attempt.Dir), tacklerResumeVerdict)
++				}
++			},
++			deadlinePassed: true,
++			wantAttempt:    1, wantAttaches: 1, wantTimeout: 7 * time.Minute, wantDeadlineIn: 7 * time.Minute,
++		},
++		{
++			name: "marker past its deadline with an unreadable pause record still extends by the usage-limit wait",
++			setup: func(f *tacklerFixture, attempt TacklerAttempt) {
++				marker := TacklerMarker{Attempt: attempt.Number, StrandGUID: "marker-guid", Deadline: f.now.Add(-time.Minute)}
++				if err := WriteTacklerMarker(f.markerPath(), marker); err != nil {
++					t.Fatal(err)
++				}
++				f.pausedErr = errors.New("pause record unreadable")
++				f.fake.usageWait = 8 * time.Minute
++				f.fake.attachFound = true
++				f.fake.onAttach = func(shuttleengine.Spec) {
++					writeTacklerFile(t, TacklerVerdictPath(attempt.Dir), tacklerResumeVerdict)
++				}
++			},
++			deadlinePassed: true,
++			wantAttempt:    1, wantAttaches: 1, wantTimeout: 7 * time.Minute, wantDeadlineIn: 7 * time.Minute, wantMarker: true,
++		},
++		{
++			name: "attempt past its deadline with no marker over a long usage-limit wait extends the attempt record only",
++			setup: func(f *tacklerFixture, attempt TacklerAttempt) {
++				f.fake.usageWait = 8 * time.Minute
++				f.fake.attachFound = true
++				f.fake.onAttach = func(shuttleengine.Spec) {
++					writeTacklerFile(t, TacklerVerdictPath(attempt.Dir), tacklerResumeVerdict)
++				}
++			},
++			deadlinePassed: true,
++			wantAttempt:    1, wantAttaches: 1, wantTimeout: 7 * time.Minute, wantDeadlineIn: 7 * time.Minute,
++		},
++		{
++			name: "marker past its deadline with an unreadable usage-limit wait counts it as none and stops",
++			setup: func(f *tacklerFixture, attempt TacklerAttempt) {
++				marker := TacklerMarker{Attempt: attempt.Number, StrandGUID: "marker-guid", Deadline: f.now.Add(-time.Minute)}
++				if err := WriteTacklerMarker(f.markerPath(), marker); err != nil {
++					t.Fatal(err)
++				}
++				f.fake.usageWait = 8 * time.Minute
++				f.fake.usageWaitErr = errors.New("no run record")
++			},
++			deadlinePassed: true,
++			wantAttempt:    1, wantCause: CauseTimeout, wantStopped: []string{"marker-guid"},
++		},
+ 		{
+ 			name: "applied attempt returns ErrTacklerResumeReturned",
+ 			setup: func(f *tacklerFixture, attempt TacklerAttempt) {
+@@ -573,8 +687,22 @@ func TestTacklerCall_Rerun(t *testing.T) {
+ 			deadlineIn := 5 * time.Minute
+ 			if tt.deadlinePassed {
+ 				deadlineIn = -time.Minute
++				f.settings.Timeout = 4 * time.Minute
+ 			}
+ 			tt.setup(f, f.priorAttempt(1, deadlineIn))
++			var atAttach struct {
++				attempt     TacklerAttempt
++				marker      TacklerMarker
++				markerFound bool
++			}
++			setupOnAttach := f.fake.onAttach
++			f.fake.onAttach = func(spec shuttleengine.Spec) {
++				atAttach.attempt, _ = ReadTacklerAttempt(f.attemptDir(1))
++				atAttach.marker, atAttach.markerFound, _ = ReadTacklerMarker(f.markerPath())
++				if setupOnAttach != nil {
++					setupOnAttach(spec)
++				}
++			}
+ 
+ 			envelope, err := f.settle()
+ 
+@@ -602,6 +730,18 @@ func TestTacklerCall_Rerun(t *testing.T) {
+ 			if tt.wantAttaches == 1 && f.fake.attaches[0].Timeout != tt.wantTimeout {
+ 				t.Errorf("attach timeout = %v; want %v", f.fake.attaches[0].Timeout, tt.wantTimeout)
+ 			}
++			if tt.wantDeadlineIn != 0 {
++				wantDeadline := f.now.Add(tt.wantDeadlineIn)
++				if !atAttach.attempt.Deadline.Equal(wantDeadline) {
++					t.Errorf("attempt.json deadline at the attach = %v; want %v", atAttach.attempt.Deadline, wantDeadline)
++				}
++				if atAttach.markerFound != tt.wantMarker {
++					t.Errorf("marker present at the attach = %v; want %v", atAttach.markerFound, tt.wantMarker)
++				}
++				if tt.wantMarker && !atAttach.marker.Deadline.Equal(wantDeadline) {
++					t.Errorf("marker deadline at the attach = %v; want %v", atAttach.marker.Deadline, wantDeadline)
++				}
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index 133e7a398..6153654bf 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -30,29 +30,45 @@ const (
+ // errRelaunchDeclined marks a relaunch that never began, so the caller handles the usage limit as it would without one.
+ var errRelaunchDeclined = errors.New("shuttle: the relaunch did not begin")
+ 
++// limitAction is what a run does with a usage-limited turn end after asking the engine's account switch.
++type limitAction int
++
++const (
++	// limitUnhandled leaves the turn end to the handling it gets with no switch:
++	// no usage limit, no switch to ask, or a switch that failed.
++	limitUnhandled limitAction = iota
++	// limitSwitched relaunches the session under the account the switch moved the worktree to.
++	limitSwitched
++	// limitWaits waits the limit out, since the switch moved nothing.
++	limitWaits
++)
++
+ // switchAtLoadLimit gives a usage limit that ended a load turn to the engine's account switch.
+ // raw is the turn end's events-file line.
+ // limited reports that the engine reads the turn end as a usage limit and so asked the switch.
+-// switched reports that the switch moved the worktree to another account.
++// action is limitSwitched when the switch moved the worktree to another account, and limitWaits when it answered false.
+ // An engine without the switch or the activity reading leaves the turn end to the load hold.
+ // So does a turn end that is no usage limit.
+ // So does a failed switch, which is logged at Warn.
+-func (run *Run) switchAtLoadLimit(raw []byte) (limited, switched bool) {
++func (run *Run) switchAtLoadLimit(raw []byte) (limited bool, action limitAction) {
+ 	switcher, canSwitch := run.engine.(AccountSwitcher)
+ 	reader, canRead := run.engine.(ActivityReader)
+ 	if !canSwitch || !canRead {
+-		return false, false
++		return false, limitUnhandled
+ 	}
+ 	turnEnd := Event{Raw: raw}
+ 	if !reader.TurnEndActivity(turnEnd).UsageLimit.Limited {
+-		return false, false
++		return false, limitUnhandled
+ 	}
+ 	relaunch, err := switcher.SwitchAccount(run.runDir, turnEnd)
+ 	if err != nil {
+ 		logger.Warn("shuttle: the account switch at a usage limit failed; the load hold counts the turn end", "strandGUID", run.state.StrandGUID, "error", err)
+-		return true, false
++		return true, limitUnhandled
+ 	}
+-	return true, relaunch
++	if relaunch {
++		return true, limitSwitched
++	}
++	return true, limitWaits
+ }
+ 
+ // settleStaleRelaunch settles a relaunch whose waiter died, once its relaunching mark is past its bound.
+@@ -124,33 +140,39 @@ func (run *Run) relaunchWithinBound() bool {
+ }
+ 
+ // switchAccountAtLimit gives the usage limit that ended a held turn to the engine's account switch.
+-// handled is true when the switch moved the worktree to another account and the session was relaunched under it.
+-// A turn end handled so is neither counted nor re-sent as an API error.
++// action is limitSwitched when the switch moved the worktree to another account and the session was relaunched under it.
++// It is limitWaits when the switch answered false: the run then waits the limit out.
++// A turn end either takes is neither counted nor re-sent as an API error.
+ // finished is true when the relaunch ended the run, and the Result and error are Wait's own.
+-// An engine without the switch, a turn end that is no usage limit and a run a pause covers all report neither.
++// An engine without the switch, a turn end that is no usage limit and a run a pause covers all report limitUnhandled.
+ // So do a failed switch and a relaunch that never began, and the turn end is handled as it is without a switch.
+-func (run *Run) switchAccountAtLimit(held *heldTurnEnd) (result Result, finished, handled bool, err error) {
++func (run *Run) switchAccountAtLimit(held *heldTurnEnd) (result Result, finished bool, action limitAction, err error) {
+ 	switcher, ok := run.engine.(AccountSwitcher)
+ 	if !ok || run.covered || !run.usageLimited(held) {
+-		return Result{}, false, false, nil
++		return Result{}, false, limitUnhandled, nil
+ 	}
+ 	relaunch, switchErr := switcher.SwitchAccount(run.runDir, Event{Raw: held.raw})
+ 	if switchErr != nil {
+ 		logger.Warn("shuttle: the account switch at a usage limit failed; the limit is handled as it is without a switch", "strandGUID", run.state.StrandGUID, "error", switchErr)
+-		return Result{}, false, false, nil
+-	}
+-	if !relaunch {
+-		return Result{}, false, false, nil
++		return Result{}, false, limitUnhandled, nil
+ 	}
+ 	previous := run.apiErrors.handledOffset
+ 	run.apiErrors.handledOffset = max(previous, held.offset)
++	if !relaunch {
++		// The API-error watch may have read this turn end already, in the tick before the hold read it.
++		if watch := &run.apiErrors; watch.pending && watch.cursor >= held.offset {
++			watch.pending, watch.errors = false, max(0, watch.errors-1)
++		}
++		run.beginUsageLimitWait(Event{Raw: held.raw}, held.offset)
++		return Result{}, false, limitWaits, nil
++	}
+ 	result, finished, err = run.relaunchUnderAccount(relaunchContinue, false)
+ 	if errors.Is(err, errRelaunchDeclined) {
+ 		logger.Warn("shuttle: the relaunch under the switched account did not begin; the limit is handled as it is without a switch", "strandGUID", run.state.StrandGUID, "error", err)
+ 		run.apiErrors.handledOffset = previous
+-		return Result{}, false, false, nil
++		return Result{}, false, limitUnhandled, nil
+ 	}
+-	return result, finished, true, err
++	return result, finished, limitSwitched, err
+ }
+ 
+ // reseedAfterRelaunch points Wait's readers at the relaunched session.
+diff --git a/internal/shuttleengine/accountrelaunch_test.go b/internal/shuttleengine/accountrelaunch_test.go
+index afeab4a57..1ec92dbcc 100644
+--- a/internal/shuttleengine/accountrelaunch_test.go
++++ b/internal/shuttleengine/accountrelaunch_test.go
+@@ -585,20 +585,6 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				}
+ 			},
+ 		},
+-		{
+-			name: "ASwitchAnsweringFalseSendsNoReedOpAndLeavesTheRunAsItWas", switchAnswers: []bool{false}, timeout: 2 * time.Minute,
+-			check: func(t *testing.T, h *waitRelaunchHarness) {
+-				if h.err != nil || h.result.Outcome != OutcomeTimeout {
+-					t.Errorf("Wait() = outcome %q, error %v; want the run left as it was, timing out", h.result.Outcome, h.err)
+-				}
+-				if got := callsOf(h.reed.CallLog, "EndStrandProcess") + callsOf(h.reed.CallLog, "ReleaseStrandHold") + callsOf(h.reed.CallLog, "RelaunchStrand"); got != 0 {
+-					t.Errorf("reed calls = %v; want no hold op", h.reed.CallLog)
+-				}
+-				if len(h.engine.switchRunDirs) != 1 || h.engine.switchRunDirs[0] != h.runDir || h.engine.switchTurnEnds[0] != "STOP:limit" {
+-					t.Errorf("switch asked with %q and %q; want once, with the run directory and the turn end", h.engine.switchRunDirs, h.engine.switchTurnEnds)
+-				}
+-			},
+-		},
+ 		{
+ 			name: "AFailedSwitchSendsNoReedOpAndLeavesTheRunAsItWas", timeout: 2 * time.Minute,
+ 			setup: func(h *waitRelaunchHarness) { h.engine.switchErr = errors.New("account file unreadable") },
+@@ -662,13 +648,19 @@ type startRelaunchRow struct {
+ 	// turnEnd is the line that ends the load turn.
+ 	resumes bool
+ 	turnEnd string
+-	check   func(t *testing.T, h *startRelaunchHarness)
++	// timeout is the spec's run timeout, an hour when zero.
++	timeout time.Duration
++	// steps maps a sleep's number, counted from one, to what runs once that sleep has passed.
++	steps func(h *startRelaunchHarness) map[int]func()
++	check func(t *testing.T, h *startRelaunchHarness)
+ }
+ 
+ // startRelaunchHarness is a start over a skill-load turn that ends on the usage limit.
+ type startRelaunchHarness struct {
+ 	t       *testing.T
+ 	fx      *fixture
++	clock   *skipClock
++	start   time.Time
+ 	engine  *switchFakeEngine
+ 	reed    *relaunchReed
+ 	output  string
+@@ -712,7 +704,12 @@ func startRelaunch(t *testing.T, row startRelaunchRow) *startRelaunchHarness {
+ 	if row.stopsTheStrand {
+ 		cfg.StartRetries = 1
+ 	}
+-	h.fx = newFixture(t, h.reed, h.engine, withConfig(cfg), withClock(newFakeClock(time.Now())))
++	h.clock = &skipClock{fakeClock: newFakeClock(time.Now())}
++	h.start = h.clock.Now()
++	h.fx = newFixture(t, h.reed, h.engine, withConfig(cfg), withClock(h.clock))
++	if row.steps != nil {
++		h.clock.steps = row.steps(h)
++	}
+ 	skill.EventsPath = func() string { return filepath.Join(soleStartupRunDir(t, cfg, h.fx.Anchor), eventsFileName) }
+ 	h.reed.beforeRelaunch = recordAtRelaunch(func() string { return soleStartupRunDir(t, cfg, h.fx.Anchor) }, &h.atRelaunch)
+ 	h.fx.Runner.SetSessionEnd(func(end SessionEnd) { h.ends = append(h.ends, end) })
+@@ -732,6 +729,9 @@ func startRelaunch(t *testing.T, row startRelaunchRow) *startRelaunchHarness {
+ 		}
+ 	}
+ 	spec := Spec{Prompt: "x", OutputFiles: []string{h.output}, Skills: []string{"a"}, Timeout: time.Hour}
++	if row.timeout != 0 {
++		spec.Timeout = row.timeout
++	}
+ 	if row.resumes {
+ 		spec.ResumeSessionID = "11111111-2222-3333-4444-555555555555"
+ 		h.engine.carried = true
+@@ -781,7 +781,7 @@ func TestStart_UsageLimitedLoadTurnRepeatsTheLaunch(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "ASwitchAnsweringFalseLeavesTheLoadHoldToRetypeTheLoad", switchAnswers: []bool{false},
++			name: "ASwitchAnsweringFalseHoldsTheLoadUncountedUntilTheResetAndTypesItAgain", switchAnswers: []bool{false},
+ 			check: func(t *testing.T, h *startRelaunchHarness) {
+ 				if h.err != nil || h.run == nil {
+ 					t.Fatalf("Start() = run %v, error %v; want the run", h.run, h.err)
+@@ -792,6 +792,71 @@ func TestStart_UsageLimitedLoadTurnRepeatsTheLaunch(t *testing.T) {
+ 				if len(h.engine.switchRunDirs) != 1 || callsOf(h.reed.CallLog, "EndStrandProcess") != 0 {
+ 					t.Errorf("switch asked %d times, reed calls %v; want one ask and no hold op", len(h.engine.switchRunDirs), h.reed.CallLog)
+ 				}
++				record, _, err := loadRunState(h.runDir)
++				if err != nil || len(record.UsageLimitWaits) != 1 {
++					t.Fatalf("record waits = %+v, error %v; want one", record.UsageLimitWaits, err)
++				}
++				// The limit states no reset, so the load is typed again the fallback after the limit.
++				if wait := record.UsageLimitWaits[0]; !wait.Ended || wait.End.Sub(wait.Start) < UsageLimitFallback {
++					t.Errorf("recorded wait = %+v; want it ended no earlier than %v after the limit", wait, UsageLimitFallback)
++				}
++			},
++		},
++		{
++			name: "AWaitLongerThanTheRunsTimeoutDoesNotEndTheStart", switchAnswers: []bool{false}, timeout: 10 * time.Minute,
++			check: func(t *testing.T, h *startRelaunchHarness) {
++				if h.err != nil || h.run == nil {
++					t.Fatalf("Start() = run %v, error %v; want the run, its deadline moved past the wait", h.run, h.err)
++				}
++				if got := strings.Join(typedTexts(h.reed.skillReed), "|"); got != "LOAD:a|do the task" {
++					t.Errorf("typed = %q; want the load typed again, then the prompt", got)
++				}
++				if earliest := h.start.Add(10*time.Minute + UsageLimitFallback); h.run.deadline.Before(earliest) {
++					t.Errorf("run deadline = %v; want it moved out by the wait, no earlier than %v", h.run.deadline, earliest)
++				}
++			},
++		},
++		{
++			name: "AStrandThatEndsDuringTheWaitLeavesTheStartWithNoLoadTypedAgain", switchAnswers: []bool{false},
++			steps: func(h *startRelaunchHarness) map[int]func() {
++				return map[int]func(){3: func() {
++					if err := h.fx.Runner.StopStrand("strand-1"); err != nil {
++						t.Errorf("StopStrand() error: %v", err)
++					}
++				}}
++			},
++			check: func(t *testing.T, h *startRelaunchHarness) {
++				if got := strings.Join(typedTexts(h.reed.skillReed), "|"); got != "" {
++					t.Errorf("typed = %q; want nothing typed, neither the load again nor the prompt", got)
++				}
++				if h.clock.sleeps > 10 {
++					t.Errorf("the start slept %d times; want it to end within a few ticks of the strand's end, not wait out the limit", h.clock.sleeps)
++				}
++			},
++		},
++		{
++			name: "ATurnStartDuringTheWaitEndsItAndTheLoadIsNotTypedAgain", switchAnswers: []bool{false},
++			steps: func(h *startRelaunchHarness) map[int]func() {
++				return map[int]func(){3: func() {
++					if err := h.reed.skillReed.appendEvents("START\nSTOP:loaded a\n"); err != nil {
++						t.Errorf("append the turn the session took up: %v", err)
++					}
++				}}
++			},
++			check: func(t *testing.T, h *startRelaunchHarness) {
++				if h.err != nil || h.run == nil {
++					t.Fatalf("Start() = run %v, error %v; want the run", h.run, h.err)
++				}
++				if got := strings.Join(typedTexts(h.reed.skillReed), "|"); got != "do the task" {
++					t.Errorf("typed = %q; want the prompt only, no load typed again", got)
++				}
++				record, _, err := loadRunState(h.runDir)
++				if err != nil || len(record.UsageLimitWaits) != 1 || !record.UsageLimitWaits[0].Ended {
++					t.Fatalf("record waits = %+v, error %v; want one ended", record.UsageLimitWaits, err)
++				}
++				if wait := record.UsageLimitWaits[0]; wait.End.Sub(wait.Start) >= UsageLimitFallback {
++					t.Errorf("recorded wait = %+v; want it ended at the turn start, before the fallback", wait)
++				}
+ 			},
+ 		},
+ 		{
+@@ -925,10 +990,10 @@ func TestRun_SwitchAccountAtLimit_ADeclinedRelaunchHandlesTheLimitAsWithoutASwit
+ 		t.Skip("the run directory stays writable under this user, so the record write cannot be made to fail")
+ 	}
+ 
+-	_, finished, handled, err := h.run.switchAccountAtLimit(&heldTurnEnd{raw: []byte("STOP:limit"), offset: 17})
++	_, finished, action, err := h.run.switchAccountAtLimit(&heldTurnEnd{raw: []byte("STOP:limit"), offset: 17})
+ 
+-	if err != nil || finished || handled {
+-		t.Errorf("switchAccountAtLimit() = finished %v, handled %v, error %v; want none of them", finished, handled, err)
++	if err != nil || finished || action != limitUnhandled {
++		t.Errorf("switchAccountAtLimit() = finished %v, action %v, error %v; want unhandled and neither of the others", finished, action, err)
+ 	}
+ 	if h.run.apiErrors.handledOffset != priorOffset {
+ 		t.Errorf("handledOffset = %d; want it restored to %d", h.run.apiErrors.handledOffset, priorOffset)
+diff --git a/internal/shuttleengine/apierrorretry.go b/internal/shuttleengine/apierrorretry.go
+index 583ad3724..369f87aa5 100644
+--- a/internal/shuttleengine/apierrorretry.go
++++ b/internal/shuttleengine/apierrorretry.go
+@@ -54,7 +54,8 @@ type apiErrorWatch struct {
+ // The turn end past the last re-send, or one that leaves every output file on disk, ends the run through classifyDeadlineExpiry: done when the files exist, else OutcomeAPIError with Result.APIError naming the error.
+ // A send that fails is logged once per episode and tried again on a later tick, bounded by the run deadline.
+ // A session the provider's usage limit stopped is re-sent and handed on like any other API error.
+-// An account switch that handled its turn end is the exception: that turn end is neither counted nor re-sent.
++// The exception is a turn end the engine's account switch took, by a relaunch or by a wait until the limit's reset:
++// that turn end is neither counted nor re-sent here.
+ // A refused resume is the other exception.
+ // It is the first turn end past the record's launch offset.
+ // It must be an API error no usage limit caused.
+diff --git a/internal/shuttleengine/claudeengine/accountswitch.go b/internal/shuttleengine/claudeengine/accountswitch.go
+index 4ed5180e1..6945d50f4 100644
+--- a/internal/shuttleengine/claudeengine/accountswitch.go
++++ b/internal/shuttleengine/claudeengine/accountswitch.go
+@@ -6,7 +6,6 @@ package claudeengine
+ import (
+ 	"fmt"
+ 	"runtime"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -15,13 +14,10 @@ import (
+ // Compile-time proof that Claude can switch a worktree's account at a usage limit.
+ var _ shuttleengine.AccountSwitcher = (*Claude)(nil)
+ 
+-// usageLimitFallback is how long a usage limit whose message states no reset blocks its account.
+-const usageLimitFallback = 30 * time.Minute
+-
+ // SwitchAccount implements shuttleengine.AccountSwitcher.
+ // It reads the account the run in runDir launched under: `default` or a number.
+ // It blocks that account until the reset the turn end's usage limit states.
+-// A limit that states no reset blocks for usageLimitFallback from now.
++// A limit that states no reset blocks for shuttleengine.UsageLimitFallback from now.
+ // A block already stored for a later time stays.
+ // A run that recorded no account, or one an older build named otherwise, blocks nothing.
+ // Only a worktree whose row says auto switches; a fixed row, a missing one and an unnamed worktree report false and wait.
+@@ -49,7 +45,7 @@ func (c *Claude) SwitchAccount(runDir string, turnEnd shuttleengine.Event) (bool
+ 	if recorded {
+ 		until := c.TurnEndActivity(turnEnd).UsageLimit.ResetsAt
+ 		if until.IsZero() {
+-			until = c.now().Add(usageLimitFallback)
++			until = c.now().Add(shuttleengine.UsageLimitFallback)
+ 		}
+ 		if err := recordBlocked(worktree.AccountDir, launched.Account, until); err != nil {
+ 			return false, fmt.Errorf("claudeengine: record the usage limit of account %s: %w", launched.Account, err)
+diff --git a/internal/shuttleengine/claudeengine/accountswitch_test.go b/internal/shuttleengine/claudeengine/accountswitch_test.go
+index a60b33e7e..f75fa2fe7 100644
+--- a/internal/shuttleengine/claudeengine/accountswitch_test.go
++++ b/internal/shuttleengine/claudeengine/accountswitch_test.go
+@@ -168,7 +168,9 @@ func TestClaude_SwitchAccount(t *testing.T) {
+ 		},
+ 		{
+ 			name: "AHitWithNoStatedResetBlocksForThirtyMinutes", machine: switchTwoAccounts, launched: "1", row: autoOn("1"), message: switchLimitWithoutReset, wantRelaunch: true,
+-			check: func(t *testing.T, after switchState) { blockedUntil(t, after, "1", after.now.Add(usageLimitFallback)) },
++			check: func(t *testing.T, after switchState) {
++				blockedUntil(t, after, "1", after.now.Add(shuttleengine.UsageLimitFallback))
++			},
+ 		},
+ 		{
+ 			name: "AnEarlierHitNeverLowersAStoredLaterBlock", machine: switchTwoAccounts, launched: "1", row: autoOn("1"), wantRelaunch: true,
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index a3505203c..2f70738e9 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -63,7 +63,8 @@
+ // A run ends only as done, died, timeout, api-error or a mechanism failure.
+ // A hold never extends the run's deadline, and each Attach starts a fresh deadline.
+ // RunState.Outcome records whether a run ever ended, so "has this run already ended?" is a fact on disk.
+-// The run deadline counts awake, unpaused time, and no time a skill-load turn is held on an API error.
++// The run deadline counts awake, unpaused time, no time a skill-load turn is held on an API error,
++// and no time the run waits out a usage limit.
+ // A timed-out run keeps its strand, since its agent may still be live.
+ // A spec naming the hidden anchor is refused before any strand exists, since reed starts no command for it.
+ //
+@@ -103,7 +104,14 @@
+ // # Relaunch under another account
+ //
+ // An engine whose AccountSwitcher takes another account relaunches the run's session under it instead of holding.
+-// A worktree held to one account gets a false answer, and its run holds as it does without a switcher.
++// A worktree held to one account gets a false answer, and so does one no other account can take: the run waits.
++// Its usage-limited turn end, or skill-load turn, is held uncounted until the limit's stated reset.
++// A limit that states none holds until UsageLimitFallback after it, and no wait lasts longer than seven days.
++// The turn is then sent again once, and another limit starts another wait.
++// The deadline counts none of the wait, and a stop or a pause still acts during it.
++// RunState.UsageLimitWaits keeps each wait, and Runner.UsageLimitWaitWithin reads them inside a window,
++// so a caller that bounds the run by a deadline of its own extends that deadline as it does by the paused time.
++// Runner.HoldAtUsageLimit gives a run that no Wait awaits the same wait, one call per poll of its caller.
+ // The engine is told the worktree's account setting through Worktree.Account, so it reads no hub setting itself.
+ // A relaunch keeps the run's run directory, strand and GUID, and changes only the process behind the strand.
+ // The record carries RunState.RelaunchingAt while it happens, and an attach reads such a record as live within its bound.
+diff --git a/internal/shuttleengine/hold.go b/internal/shuttleengine/hold.go
+index b8501fe09..4f8d4e353 100644
+--- a/internal/shuttleengine/hold.go
++++ b/internal/shuttleengine/hold.go
+@@ -98,7 +98,7 @@ type UsageLimitReader interface {
+ 
+ // AccountSwitcher is an optional capability of an engine that spreads its sessions over accounts.
+ // It records a usage limit against the account a session launched under and moves the worktree to another account.
+-// Without it, a usage limit is handled by waiting it out.
++// Without it, a usage-limited turn end is handled as any other API error, re-sent and counted.
+ type AccountSwitcher interface {
+ 	// SwitchAccount records the usage limit the session turnEnd names hit on the account the run in runDir launched under.
+ 	// It reports whether the worktree now resolves to another account than the launched one,
+diff --git a/internal/shuttleengine/loadturn.go b/internal/shuttleengine/loadturn.go
+index bbcef2fcb..98b443f6a 100644
+--- a/internal/shuttleengine/loadturn.go
++++ b/internal/shuttleengine/loadturn.go
+@@ -99,6 +99,11 @@ type loadTurnWatch struct {
+ 	text     string
+ 	// noticed is true once the parent was told of the hold.
+ 	noticed bool
++	// limitWait is true while the pending load waits out a usage limit until retypeAt.
++	limitWait bool
++	// limitWaited is the length of the usage-limit waits that ended after the hold's first API error.
++	// The run's deadline already counts them, so the hold's own length leaves them out.
++	limitWaited time.Duration
+ }
+ 
+ // heldDeadline returns deadline moved later by the hold that preceded the turn being awaited.
+@@ -107,7 +112,15 @@ func (w *loadTurnWatch) heldDeadline(deadline time.Time) time.Time {
+ 	if w.errors == 0 {
+ 		return deadline
+ 	}
+-	return deadline.Add(w.began.Sub(w.since))
++	return deadline.Add(w.began.Sub(w.since) - w.limitWaited)
++}
++
++// usageLimitRead holds the load, uncounted, until until, when the load runs again.
++func (w *loadTurnWatch) usageLimitRead(until time.Time) {
++	w.open, w.pending, w.limitWait, w.retypeAt = false, true, true, until
++	if w.backoff == 0 {
++		w.backoff = apiErrorRetryBackoff
++	}
+ }
+ 
+ // apiErrorRead records an API-error turn end read at now and schedules the load's next turn.
+@@ -156,8 +169,10 @@ func (w *loadTurnWatch) turnStartRead(signal SessionSignal, now time.Time) {
+ // No further turn changes the model.
+ // A turn a usage limit ended, on an engine that switches accounts, is first given to the switch.
+ // That happens before the hold counts it.
+-// A switch that moves the worktree to another account ends the hold uncounted with a *loadAccountSwitchedError;
+-// any other answer leaves the turn to the hold as above.
++// A switch that moves the worktree to another account ends the hold uncounted with a *loadAccountSwitchedError.
++// A switch that answers false holds the load, uncounted, until the limit's capped reset, and then types the load again;
++// the pane's liveness is read every poll interval meanwhile, so a stop ends the wait.
++// A failed switch leaves the turn to the hold as above.
+ // The first turn end of a copied resume, when it is an API error no usage limit caused, is a refused resume.
+ // It ends the hold uncounted with a *loadRefusedResumeError, and the start relaunches the session fresh.
+ // The hold moves the run's deadline later by its length.
+@@ -197,9 +212,18 @@ func (run *Run) loadSkillTurn(loader SkillLoader, skills []string, timeout time.
+ 			}
+ 		}
+ 		now := run.clock.Now()
++		if watch.limitWait && !watch.pending {
++			// A turn start read during the wait: the session took up a turn already.
++			run.endLoadLimitWait(&watch)
++		}
+ 		if watch.pending {
+ 			if now.Before(watch.retypeAt) {
+-				run.clock.Sleep(watch.retypeAt.Sub(now))
++				sleep := watch.retypeAt.Sub(now)
++				if watch.limitWait {
++					// A wait may last days, so the pane's liveness is read every poll meanwhile.
++					sleep = min(sleep, interval)
++				}
++				run.clock.Sleep(sleep)
+ 				continue
+ 			}
+ 			err := run.sendThroughPause(run.newSendContext(), loader.SkillLoadMessage(skills))
+@@ -211,7 +235,12 @@ func (run *Run) loadSkillTurn(loader SkillLoader, skills []string, timeout time.
+ 			case err != nil:
+ 				return Event{}, false, false, fmt.Errorf("shuttle: load skills %v after an API error: %w", skills, err)
+ 			}
+-			logger.Info("shuttle: load turn typed again after an API error", "strandGUID", guid, "skills", skills, "apiErrors", watch.errors)
++			if watch.limitWait {
++				run.endLoadLimitWait(&watch)
++				logger.Info("shuttle: load turn typed again after a usage limit's reset", "strandGUID", guid, "skills", skills)
++			} else {
++				logger.Info("shuttle: load turn typed again after an API error", "strandGUID", guid, "skills", skills, "apiErrors", watch.errors)
++			}
+ 			watch.pending, watch.began = false, run.clock.Now()
+ 		} else if watch.open {
+ 			if run.loadTurnInterrupted(&watch) {
+@@ -234,6 +263,7 @@ func (run *Run) loadSkillTurn(loader SkillLoader, skills []string, timeout time.
+ // It is asked only when that turn end reads as a usage limit.
+ // That holds for an API-error signal with no turn-end event after it in the read, and for an event the transcript marks.
+ // A switch that moves the worktree sets watch.switched and the read returns nothing more.
++// A switch that answers false holds the load until the limit's capped reset, and the turn end counts as nothing.
+ // An unreadable file and a failed parse read nothing and leave the offset where it was.
+ func (run *Run) readLoadTurn(watch *loadTurnWatch, skills []string) (Event, bool) {
+ 	data, newOffset, err := readEventsFrom(run.state.EventsPath, run.offset)
+@@ -248,18 +278,26 @@ func (run *Run) readLoadTurn(watch *loadTurnWatch, skills []string) (Event, bool
+ 	errorsBefore := watch.errors
+ 	now := run.clock.Now()
+ 	// One ask per read: every turn end of a read is read from the same transcript.
+-	askedLimit := false
+-	switchedAtLimit := func(raw []byte) bool {
++	askedLimit, limitTaken := false, false
++	// takenAtLimit reports whether the switch took a turn end the usage limit ended, moving the worktree or waiting.
++	takenAtLimit := func(raw []byte) bool {
+ 		if watch.switched {
+ 			return true
+ 		}
+ 		if askedLimit {
+-			return false
++			return limitTaken
+ 		}
+-		var limited bool
+-		limited, watch.switched = run.switchAtLoadLimit(raw)
++		limited, action := run.switchAtLoadLimit(raw)
+ 		askedLimit = limited
+-		return watch.switched
++		switch action {
++		case limitSwitched:
++			watch.switched = true
++		case limitWaits:
++			run.beginUsageLimitWait(Event{Raw: raw}, newOffset)
++			watch.usageLimitRead(run.usageWait.End)
++		}
++		limitTaken = action != limitUnhandled
++		return limitTaken
+ 	}
+ 	parser, parses := run.engine.(SessionSignalParser)
+ 	if parses {
+@@ -275,8 +313,11 @@ func (run *Run) readLoadTurn(watch *loadTurnWatch, skills []string) (Event, bool
+ 				watch.open = false
+ 			case SessionSignalAPIErrorTurnEnd:
+ 				run.loadTurnEnds++
+-				if switchedAtLimit(signal.Raw) {
+-					return Event{}, false
++				if takenAtLimit(signal.Raw) {
++					if watch.switched {
++						return Event{}, false
++					}
++					continue
+ 				}
+ 				if refusedResume(run.state, signal, run.loadTurnEnds == 1, run.usageLimited(&heldTurnEnd{raw: signal.Raw})) {
+ 					watch.refused = true
+@@ -298,8 +339,11 @@ func (run *Run) readLoadTurn(watch *loadTurnWatch, skills []string) (Event, bool
+ 		}
+ 		if canRead {
+ 			if activity := reader.TurnEndActivity(event); activity.APIError {
+-				if activity.UsageLimit.Limited && switchedAtLimit(event.Raw) {
+-					return Event{}, false
++				if activity.UsageLimit.Limited && takenAtLimit(event.Raw) {
++					if watch.switched {
++						return Event{}, false
++					}
++					continue
+ 				}
+ 				if refusedResume(run.state, SessionSignal{Kind: SessionSignalAPIErrorTurnEnd}, run.loadTurnEnds <= 1, activity.UsageLimit.Limited) {
+ 					watch.refused = true
+@@ -350,13 +394,30 @@ func (run *Run) noticeLoadHold(watch *loadTurnWatch) {
+ 	}
+ }
+ 
++// endLoadLimitWait ends the load's wait at a usage limit and moves the run's deadline later by its length.
++// The length also counts as excluded time.
++// Wait, which reads the wait from the record, therefore does not move the deadline again.
++func (run *Run) endLoadLimitWait(watch *loadTurnWatch) {
++	waited := run.finishUsageLimitWait()
++	watch.limitWait = false
++	run.deadline = run.deadline.Add(waited)
++	run.deadlineExcluded += waited
++	if watch.errors > 0 {
++		watch.limitWaited += waited
++	}
++}
++
+ // endLoadHold moves the run's deadline later by the length of the hold watch kept,
+ // so the deadline counts no time spent waiting on the API.
++// A usage-limit wait still running ends here.
+ func (run *Run) endLoadHold(watch *loadTurnWatch) {
++	if watch.limitWait {
++		run.endLoadLimitWait(watch)
++	}
+ 	if watch.errors == 0 {
+ 		return
+ 	}
+-	held := run.clock.Now().Sub(watch.since)
++	held := run.clock.Now().Sub(watch.since) - watch.limitWaited
+ 	run.deadline = run.deadline.Add(held)
+ 	logger.Info("shuttle: load turn hold over", "strandGUID", run.state.StrandGUID, "apiErrors", watch.errors, "held", held)
+ }
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 2e32960a7..ff063ab28 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -361,7 +361,8 @@ type Run struct {
+ 	// offset is the byte offset already consumed from state.EventsPath.
+ 	offset int64
+ 	// deadline is the wall-clock time after which a run is classified OutcomeTimeout.
+-	// Wait moves it later by the sleeps and pauses since createdAt, and endLoadHold by a skill-load hold on an API error.
++	// Wait moves it later by the sleeps, pauses and usage-limit waits since createdAt,
++	// and a skill-load hold by its waits on an API error or a usage limit.
+ 	deadline time.Time
+ 	// createdAt is the run clock's time when the run was built, the start of the span whose sleeps and pauses move deadline.
+ 	createdAt time.Time
+@@ -452,6 +453,12 @@ type Run struct {
+ 	editLoops editLoopWatch
+ 	// deadlineNotice is the deadline-notice watch of one Wait, in memory.
+ 	deadlineNotice deadlineWatch
++	// usageWait is the wait at a usage limit the run holds, nil when it holds none.
++	// Wait reads an unended one from the record at its entry.
++	usageWait *UsageLimitWait
++	// unrecordedUsageWaits holds each ended wait whose end the record never took, so no reload of state can drop it.
++	// recordMu guards it.
++	unrecordedUsageWaits []UsageLimitWait
+ 
+ 	// gate is the GateSpec this run was told; the zero value makes the run ungated.
+ 	gate GateSpec
+diff --git a/internal/shuttleengine/rundir.go b/internal/shuttleengine/rundir.go
+index fb908cbf0..f5cf7ec08 100644
+--- a/internal/shuttleengine/rundir.go
++++ b/internal/shuttleengine/rundir.go
+@@ -196,6 +196,9 @@ type RunState struct {
+ 	// NoResume is true once a later start of the run's role, or a deliberate restart of its work, took the run's place.
+ 	// No start resumes the session of a run that carries it.
+ 	NoResume bool `json:"noResume,omitempty"`
++	// UsageLimitWaits holds each wait of the run at a usage limit that no account switch took, oldest first.
++	// A caller that bounds the run by a deadline of its own extends it by them, as it does by the paused time.
++	UsageLimitWaits []UsageLimitWait `json:"usageLimitWaits,omitempty"`
+ }
+ 
+ // relaunchBound is how long a record's relaunching mark holds its run live: twice the startup timeout.
+diff --git a/internal/shuttleengine/usagelimitwait.go b/internal/shuttleengine/usagelimitwait.go
+new file mode 100644
+index 000000000..15f4db2d9
+--- /dev/null
++++ b/internal/shuttleengine/usagelimitwait.go
+@@ -0,0 +1,338 @@
++// usagelimitwait.go holds a run's wait at a usage limit that its engine's account switch did not move it past.
++// The wait holds the limited turn end uncounted until the limit's reset, capped, and then sends the turn again once.
++// Each wait is kept in the run's record.
++// A caller that bounds the run by a deadline of its own can thus extend it by the wait.
++
++package shuttleengine
++
++import (
++	"bytes"
++	"fmt"
++	"os"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++)
++
++// UsageLimitFallback is how long a usage limit whose message states no reset is taken to last.
++const UsageLimitFallback = 30 * time.Minute
++
++// usageLimitWaitCap is the longest a wait lasts past the reading of its limit.
++// It is the length of the provider's longest usage window.
++// A stated reset is parsed with no cap, and a dated one may resolve into the next year.
++const usageLimitWaitCap = 7 * 24 * time.Hour
++
++// usageLimitResumeLine is the line a session gets once the usage limit it waited out has reset.
++const usageLimitResumeLine = "[lym] Your usage limit has reset. Carry on with your task where you stopped."
++
++// UsageLimitWait is one wait of a run at a usage limit, as the run's record keeps it.
++type UsageLimitWait struct {
++	// Start is when the run read the limited turn end.
++	Start time.Time `json:"start"`
++	// End is the limit's capped reset while the wait lasts, and the time the wait ended once it ended.
++	End time.Time `json:"end"`
++	// Offset is the events-file offset just past the limited turn end's line.
++	Offset int64 `json:"offset"`
++	// Ended is true once the turn was sent again, or the session took up another turn first.
++	Ended bool `json:"ended,omitempty"`
++}
++
++// UsageLimitWaitWithin returns how long the usage-limit waits rs records cover inside the window from to.
++// A wait still running counts up to to.
++func (rs RunState) UsageLimitWaitWithin(from, to time.Time) time.Duration {
++	return pauserecord.Excluded(rs.usageLimitIntervals(), from, to)
++}
++
++// usageLimitWaitOpenEnd is the end of an unended wait's interval, so a window clips the wait at its own end.
++var usageLimitWaitOpenEnd = time.Date(9999, time.January, 1, 0, 0, 0, 0, time.UTC)
++
++// interval returns the span wait covers: from its start to its end, or for an unended wait to no end.
++func (wait UsageLimitWait) interval() pauserecord.Interval {
++	if !wait.Ended {
++		return pauserecord.Interval{Start: wait.Start, End: usageLimitWaitOpenEnd}
++	}
++	return pauserecord.Interval{Start: wait.Start, End: wait.End}
++}
++
++// usageLimitIntervals returns the span of each usage-limit wait rs records.
++func (rs RunState) usageLimitIntervals() []pauserecord.Interval {
++	intervals := make([]pauserecord.Interval, len(rs.UsageLimitWaits))
++	for i, wait := range rs.UsageLimitWaits {
++		intervals[i] = wait.interval()
++	}
++	return intervals
++}
++
++// usageLimitWaitAt returns the wait rs records for the turn end whose line ends at offset.
++func (rs RunState) usageLimitWaitAt(offset int64) (UsageLimitWait, bool) {
++	for _, wait := range rs.UsageLimitWaits {
++		if wait.Offset == offset {
++			return wait, true
++		}
++	}
++	return UsageLimitWait{}, false
++}
++
++// usageLimitWaitEnd returns when the wait at the usage limit that ended turnEnd ends, the limit read at readAt.
++// That is the reset the engine reads from the limit, or UsageLimitFallback after readAt when it reads none.
++// It is never later than usageLimitWaitCap after readAt.
++func usageLimitWaitEnd(engine Engine, turnEnd Event, readAt time.Time) time.Time {
++	var end time.Time
++	if reader, ok := engine.(ActivityReader); ok {
++		end = reader.TurnEndActivity(turnEnd).UsageLimit.ResetsAt
++	}
++	if end.IsZero() {
++		end = readAt.Add(UsageLimitFallback)
++	}
++	if limit := readAt.Add(usageLimitWaitCap); end.After(limit) {
++		return limit
++	}
++	return end
++}
++
++// endUsageLimitWait returns waits with the wait whose turn end's line ends at offset ended at now.
++func endUsageLimitWait(waits []UsageLimitWait, offset int64, now time.Time) []UsageLimitWait {
++	for i := range waits {
++		if waits[i].Offset == offset && !waits[i].Ended {
++			waits[i].End, waits[i].Ended = now, true
++		}
++	}
++	return waits
++}
++
++// endOrAppendUsageLimitWait returns waits with the wait at ended's offset ended.
++// A list that holds none at that offset gets ended appended.
++func endOrAppendUsageLimitWait(waits []UsageLimitWait, ended UsageLimitWait) []UsageLimitWait {
++	for i := range waits {
++		if waits[i].Offset == ended.Offset {
++			return endUsageLimitWait(waits, ended.Offset, ended.End)
++		}
++	}
++	return append(waits, ended)
++}
++
++// beginUsageLimitWait starts the run's wait at the usage limit that ended turnEnd, whose line ends at offset.
++// The wait is kept in the run's record before the run holds it.
++// A record that cannot be written is logged and the run still waits:
++// the run's own deadline still counts the wait, and callers that read the record miss it.
++func (run *Run) beginUsageLimitWait(turnEnd Event, offset int64) {
++	now := run.clock.Now()
++	wait := UsageLimitWait{Start: now, End: usageLimitWaitEnd(run.engine, turnEnd, now), Offset: offset}
++	stopped, err := run.updateRelaunchRecord(func(rs *RunState) {
++		run.foldUnrecordedUsageWaits(rs)
++		rs.UsageLimitWaits = append(rs.UsageLimitWaits, wait)
++	})
++	if err != nil {
++		logger.Warn("shuttle: record the wait at a usage limit failed; the run waits, and a caller's own deadline does not count the wait", "strandGUID", run.state.StrandGUID, "error", err)
++	} else if !stopped {
++		run.clearUnrecordedUsageWaits()
++	}
++	run.usageWait = &wait
++	logger.Info("shuttle: waiting out a usage limit no account switch took", "strandGUID", run.state.StrandGUID, "until", wait.End)
++}
++
++// finishUsageLimitWait ends the run's wait at now and records its end; it returns how long the wait lasted.
++// A wait the record never took is recorded as an ended wait, so the run's own deadline keeps counting it.
++func (run *Run) finishUsageLimitWait() time.Duration {
++	wait := run.usageWait
++	run.usageWait = nil
++	now := run.clock.Now()
++	ended := UsageLimitWait{Start: wait.Start, End: now, Offset: wait.Offset, Ended: true}
++	stopped, err := run.updateRelaunchRecord(func(rs *RunState) {
++		run.foldUnrecordedUsageWaits(rs)
++		rs.UsageLimitWaits = endOrAppendUsageLimitWait(rs.UsageLimitWaits, ended)
++	})
++	if err != nil {
++		logger.Warn("shuttle: record the end of the wait at a usage limit failed", "strandGUID", run.state.StrandGUID, "error", err)
++		// The handle's copy shows the wait ended, so the run's own deadline keeps counting its interval.
++		// A later write reloads the handle's copy from the record, so the run keeps the ended wait apart as well.
++		run.recordMu.Lock()
++		run.state.UsageLimitWaits = endOrAppendUsageLimitWait(run.state.UsageLimitWaits, ended)
++		run.unrecordedUsageWaits = append(run.unrecordedUsageWaits, ended)
++		run.recordMu.Unlock()
++	} else if !stopped {
++		run.clearUnrecordedUsageWaits()
++	}
++	return now.Sub(wait.Start)
++}
++
++// foldUnrecordedUsageWaits ends or appends in rs each wait the run holds that the record never took.
++// The caller holds run.recordMu.
++func (run *Run) foldUnrecordedUsageWaits(rs *RunState) {
++	for _, ended := range run.unrecordedUsageWaits {
++		rs.UsageLimitWaits = endOrAppendUsageLimitWait(rs.UsageLimitWaits, ended)
++	}
++}
++
++// clearUnrecordedUsageWaits drops the waits the run held apart, once a write carried them to the record.
++func (run *Run) clearUnrecordedUsageWaits() {
++	run.recordMu.Lock()
++	run.unrecordedUsageWaits = nil
++	run.recordMu.Unlock()
++}
++
++// restoreUsageLimitWait reads the run's waits at usage limits from its record, at the entry of a Wait.
++// Every turn end a wait took is handled, so the API-error re-send never counts it.
++// A wait the record holds unended goes on.
++func (run *Run) restoreUsageLimitWait() {
++	run.usageWait = nil
++	run.recordMu.Lock()
++	defer run.recordMu.Unlock()
++	for _, wait := range run.state.UsageLimitWaits {
++		run.apiErrors.handledOffset = max(run.apiErrors.handledOffset, wait.Offset)
++		if !wait.Ended {
++			unended := wait
++			run.usageWait = &unended
++		}
++	}
++}
++
++// endUsageLimitWaitAtTurnStart ends the run's wait at a usage limit once a turn start was read past the limited turn end.
++// The session took up a turn already, so nothing is sent.
++// It reports whether it ended the wait.
++func (run *Run) endUsageLimitWaitAtTurnStart() bool {
++	if run.usageWait == nil || !run.turnStartRead {
++		return false
++	}
++	waited := run.finishUsageLimitWait()
++	logger.Info("shuttle: the session took up a turn during the wait at a usage limit; the wait ends", "strandGUID", run.state.StrandGUID, "waited", waited)
++	return true
++}
++
++// advanceUsageLimitWait moves the run's wait at a usage limit on by one tick of Wait; it does nothing when no wait runs.
++// A turn start read past the limited turn end ends the wait with no send.
++// Otherwise, once the wait's end has passed and no pause covers the run, it sends the turn again.
++// The send carries usageLimitResumeLine, and the wait ends.
++// A send that fails is tried again on a later tick.
++func (run *Run) advanceUsageLimitWait() {
++	wait := run.usageWait
++	if wait == nil {
++		return
++	}
++	if run.endUsageLimitWaitAtTurnStart() {
++		return
++	}
++	if run.covered || run.clock.Now().Before(wait.End) {
++		return
++	}
++	if err := run.sendWithin(usageLimitResumeLine); err != nil {
++		run.failures.Fail("usage-limit re-send", "shuttle: re-send after a usage limit's reset not delivered, retrying on a later tick", "strandGUID", run.state.StrandGUID, "error", err)
++		return
++	}
++	run.failures.Recover("usage-limit re-send", "shuttle: re-send after a usage limit's reset delivered again", "strandGUID", run.state.StrandGUID)
++	waited := run.finishUsageLimitWait()
++	logger.Info("shuttle: re-sent the turn a usage limit ended, once its reset passed", "strandGUID", run.state.StrandGUID, "waited", waited)
++}
++
++// UsageLimitWaitWithin returns how long the run of strand guid waited at usage limits inside the window from to.
++// A wait still running counts up to to.
++// It is the time a caller that bounds the run by a deadline of its own extends that deadline by.
++func (r *Runner) UsageLimitWaitWithin(guid string, from, to time.Time) (time.Duration, error) {
++	if r.toldErr != nil {
++		return 0, r.toldErr
++	}
++	state, _, err := FindRun(r.cfg, r.anchorPath, guid)
++	if err != nil {
++		return 0, fmt.Errorf("shuttle: read the usage-limit waits of strand %q: %w", guid, err)
++	}
++	return state.UsageLimitWaitWithin(from, to), nil
++}
++
++// HoldAtUsageLimit waits out the usage limit that ended turnEnd, for a run of strand guid that no Wait awaits.
++// It reports whether the run is held: the caller then reads its turn end as no end of the run's work.
++// The first call for a turn end asks the engine's account switch.
++// When the switch answers false, the run's record keeps a wait that ends at the limit's capped reset, as a Wait's would.
++// Later calls for that turn end ask nothing.
++// Once the wait's end has passed, the first of them sends the turn again and ends the wait.
++// A send that fails is logged and tried again on the next call.
++// The turn end stays held after the send, as the session's next turn is awaited.
++// It reports false, and holds nothing, for a turn end the engine reads as no usage limit.
++// It does the same for a turn end whose line the events file lacks.
++// It reports false too for an engine with no account switch, and for a switch that moved the worktree or failed;
++// a failed switch also returns its error, and so does a wait the record cannot take.
++// A record that cannot take the end of a wait the send ended leaves the turn end held, and the next call sends again.
++func (r *Runner) HoldAtUsageLimit(guid string, turnEnd Event) (bool, error) {
++	if r.toldErr != nil {
++		return false, r.toldErr
++	}
++	state, runDir, err := FindRun(r.cfg, r.anchorPath, guid)
++	if err != nil {
++		return false, fmt.Errorf("shuttle: %q is not a shuttle strand: %w", guid, err)
++	}
++	engine, _, err := r.engineFor(state)
++	if err != nil {
++		return false, err
++	}
++	reader, reads := engine.(UsageLimitReader)
++	if !reads || !reader.TurnEndUsageLimited(turnEnd) {
++		return false, nil
++	}
++	offset, found, err := turnEndLineEnd(state.EventsPath, turnEnd.Raw)
++	if err != nil || !found {
++		return false, err
++	}
++	now := r.clock.Now()
++	wait, recorded := state.usageLimitWaitAt(offset)
++	if !recorded {
++		switcher, switches := engine.(AccountSwitcher)
++		if !switches {
++			return false, nil
++		}
++		relaunch, err := switcher.SwitchAccount(runDir, turnEnd)
++		if err != nil || relaunch {
++			return false, err
++		}
++		wait = UsageLimitWait{Start: now, End: usageLimitWaitEnd(engine, turnEnd, now), Offset: offset}
++		if err := updateUsageLimitWaits(runDir, func(waits []UsageLimitWait) []UsageLimitWait { return append(waits, wait) }); err != nil {
++			return false, fmt.Errorf("shuttle: record the wait at a usage limit of strand %q: %w", guid, err)
++		}
++		logger.Info("shuttle: waiting out a usage limit no account switch took", "strandGUID", guid, "until", wait.End)
++		return true, nil
++	}
++	if wait.Ended || now.Before(wait.End) {
++		return true, nil
++	}
++	if err := r.Send(guid, usageLimitResumeLine); err != nil {
++		logger.Warn("shuttle: re-send after a usage limit's reset not delivered, retrying on the next call", "strandGUID", guid, "error", err)
++		return true, nil
++	}
++	logger.Info("shuttle: re-sent the turn a usage limit ended, once its reset passed", "strandGUID", guid, "waited", now.Sub(wait.Start))
++	if err := updateUsageLimitWaits(runDir, func(waits []UsageLimitWait) []UsageLimitWait { return endUsageLimitWait(waits, offset, now) }); err != nil {
++		logger.Warn("shuttle: record the end of the wait at a usage limit failed; the next call finds it unended", "strandGUID", guid, "error", err)
++	}
++	return true, nil
++}
++
++// updateUsageLimitWaits rewrites the usage-limit waits of the record in runDir through change, under the record's lock.
++// A terminal record is left as it is.
++func updateUsageLimitWaits(runDir string, change func([]UsageLimitWait) []UsageLimitWait) error {
++	return updateRunState(runDir, func(rs RunState, found bool) (RunState, error) {
++		if !found || isTerminalOutcome(rs.Outcome) {
++			return rs, errLeaveRunRecord
++		}
++		rs.UsageLimitWaits = change(rs.UsageLimitWaits)
++		return rs, nil
++	})
++}
++
++// turnEndLineEnd returns the offset just past the newest line of the events file at path that holds raw.
++// found is false when no line holds it.
++func turnEndLineEnd(path string, raw []byte) (offset int64, found bool, err error) {
++	if len(raw) == 0 {
++		return 0, false, nil
++	}
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return 0, false, fmt.Errorf("shuttle: read the events file %s: %w", path, err)
++	}
++	at := bytes.LastIndex(data, raw)
++	if at < 0 {
++		return 0, false, nil
++	}
++	end := at + len(raw)
++	if newline := bytes.IndexByte(data[end:], '\n'); newline >= 0 {
++		end += newline + 1
++	}
++	return int64(end), true, nil
++}
+diff --git a/internal/shuttleengine/usagelimitwait_test.go b/internal/shuttleengine/usagelimitwait_test.go
+new file mode 100644
+index 000000000..b4c8e9629
+--- /dev/null
++++ b/internal/shuttleengine/usagelimitwait_test.go
+@@ -0,0 +1,793 @@
++// usagelimitwait_test.go covers a run's wait at a usage limit that its engine's account switch did not move it past:
++// Wait's hold of the limited turn end and the hold of a run no Wait awaits.
++
++package shuttleengine
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// usageLimitLine is the events line limitWaitEngine reads as the provider's usage limit.
++const usageLimitLine = "APIERR:usage_limit"
++
++// limitWaitEngine is a sessionFakeEngine whose usage-limit line is both an API-error turn end and a Stop event.
++// A provider's usage limit is both.
++// The limit states the reset resets returns, and none when resets is nil.
++// The account switch answers relaunch or switchErr.
++type limitWaitEngine struct {
++	*sessionFakeEngine
++
++	resets    func() time.Time
++	relaunch  bool
++	switchErr error
++	// parseFailures is how many reads of the events file fail before one succeeds.
++	parseFailures int
++
++	mu   sync.Mutex
++	asks int
++}
++
++func newLimitWaitEngine(resets func() time.Time) *limitWaitEngine {
++	inner := &sessionFakeEngine{
++		waitingEngine:  waitingEngine{fakeEngine: fakeEngine{StartupScript: []StartupState{StartupReady}}},
++		liveness:       LivenessAlive,
++		usageLimitLine: usageLimitLine,
++	}
++	return &limitWaitEngine{sessionFakeEngine: inner, resets: resets}
++}
++
++func (e *limitWaitEngine) ParseEvents(data []byte) ([]Event, error) {
++	e.mu.Lock()
++	failing := e.parseFailures > 0
++	if failing {
++		e.parseFailures--
++	}
++	e.mu.Unlock()
++	if failing {
++		return nil, errors.New("events file unreadable")
++	}
++	var events []Event
++	for _, line := range strings.Split(string(data), "\n") {
++		if strings.TrimSpace(line) == usageLimitLine {
++			events = append(events, Event{Kind: EventStop, Message: "usage limit", Raw: []byte(usageLimitLine)})
++			continue
++		}
++		parsed, err := e.sessionFakeEngine.ParseEvents([]byte(line))
++		if err != nil {
++			return nil, err
++		}
++		events = append(events, parsed...)
++	}
++	return events, nil
++}
++
++func (e *limitWaitEngine) TurnEndActivity(turnEnd Event) TurnEndActivity {
++	if !e.TurnEndUsageLimited(turnEnd) {
++		return e.sessionFakeEngine.TurnEndActivity(turnEnd)
++	}
++	limit := UsageLimit{Limited: true}
++	if e.resets != nil {
++		limit.ResetsAt = e.resets()
++	}
++	return TurnEndActivity{APIError: true, APIErrorText: "usage_limit", UsageLimit: limit}
++}
++
++func (e *limitWaitEngine) SwitchAccount(string, Event) (bool, error) {
++	e.mu.Lock()
++	defer e.mu.Unlock()
++	e.asks++
++	return e.relaunch, e.switchErr
++}
++
++func (e *limitWaitEngine) switchAsks() int {
++	e.mu.Lock()
++	defer e.mu.Unlock()
++	return e.asks
++}
++
++var (
++	_ AccountSwitcher  = (*limitWaitEngine)(nil)
++	_ UsageLimitReader = (*limitWaitEngine)(nil)
++	_ ActivityReader   = (*limitWaitEngine)(nil)
++)
++
++// skipClock is a fakeClock whose sleeps each move it by skip until it reaches skipUntil, and by their own length after.
++// It lets a Wait cross a wait of days in a few ticks and then tick by its poll interval.
++// steps maps a sleep's number, counted from one, to what runs once that sleep has passed.
++type skipClock struct {
++	*fakeClock
++
++	skip      time.Duration
++	skipUntil time.Time
++	steps     map[int]func()
++	sleeps    int
++}
++
++func (c *skipClock) Sleep(d time.Duration) {
++	if now := c.Now(); now.Before(c.skipUntil) {
++		d = min(c.skip, c.skipUntil.Sub(now))
++	}
++	c.fakeClock.Sleep(d)
++	c.sleeps++
++	if step := c.steps[c.sleeps]; step != nil {
++		step()
++	}
++}
++
++var _ AwakeClock = (*skipClock)(nil)
++
++// stopReed is a reactingReed whose status drops the strand once the strand was removed.
++type stopReed struct {
++	*reactingReed
++}
++
++func (r *stopReed) Status() (reedengine.StatusResult, error) {
++	if len(r.RemoveStrandCalls) > 0 {
++		return reedengine.StatusResult{}, nil
++	}
++	return r.reactingReed.Status()
++}
++
++// limitWaitRow is one case of TestWait_UsageLimitTheSwitchDoesNotTakeIsWaitedOut.
++type limitWaitRow struct {
++	name string
++	// resetsIn is how long after the limit's reading its stated reset lies; zero states none.
++	resetsIn time.Duration
++	// skip and skipFor have the clock move by skip per sleep for skipFor from the start.
++	skip, skipFor time.Duration
++	// reacts is what the session appends to its events file after each line typed into its pane, one list per line.
++	// The output file is written before the last list.
++	reacts [][]string
++	// steps maps a sleep's number to what runs once it has passed.
++	steps func(h *limitWaitHarness) map[int]func()
++	// seedWait seeds the record with an unended wait, ending seedWaitEnd after the start, over a turn end already read.
++	seedWait    bool
++	seedWaitEnd time.Duration
++	// events is the events file the run starts over: the session's start and the limited turn end when empty.
++	events string
++	// failSends is how many lines typed into the pane it refuses before it takes one.
++	failSends int
++	// parseFailures is how many reads of the events file the engine fails first.
++	parseFailures int
++	// pause gives the run's runner a pause record, at the harness's pausePath, for a step to cover the run with.
++	pause bool
++	// readOnlyRunDir makes the run's directory read-only before Wait, so no write of the record succeeds.
++	readOnlyRunDir bool
++	check          func(t *testing.T, h *limitWaitHarness)
++}
++
++// limitWaitHarness is a run on a fixed account whose session ended a turn on the usage limit, and what Wait left.
++type limitWaitHarness struct {
++	engine *limitWaitEngine
++	reed   *stopReed
++	run    *Run
++	output string
++	start  time.Time
++	clock  *skipClock
++	// pausePath is the pause record of a row with a pause.
++	pausePath string
++
++	sentAt []time.Time
++	result Result
++	err    error
++	record RunState
++}
++
++// sentAfter fails unless the i-th line typed is the re-send line, typed from least to least+5s after the start.
++func (h *limitWaitHarness) sentAfter(t *testing.T, i int, least time.Duration) {
++	t.Helper()
++	if len(h.reed.typed) <= i {
++		t.Fatalf("typed = %q; want a re-send at index %d", h.reed.typed, i)
++	}
++	if h.reed.typed[i] != usageLimitResumeLine {
++		t.Errorf("typed[%d] = %q; want %q", i, h.reed.typed[i], usageLimitResumeLine)
++	}
++	if gap := h.sentAt[i].Sub(h.start); gap < least || gap > least+5*time.Second {
++		t.Errorf("re-send %d came %v after the start; want %v, within a few ticks", i+1, gap, least)
++	}
++}
++
++// waitsRecorded fails unless the record holds n waits, every one ended.
++func (h *limitWaitHarness) waitsRecorded(t *testing.T, n int) {
++	t.Helper()
++	if len(h.record.UsageLimitWaits) != n {
++		t.Fatalf("recorded waits = %+v; want %d", h.record.UsageLimitWaits, n)
++	}
++	for i, wait := range h.record.UsageLimitWaits {
++		if !wait.Ended {
++			t.Errorf("recorded wait %d = %+v; want it ended", i, wait)
++		}
++	}
++}
++
++func runLimitWait(t *testing.T, row limitWaitRow) *limitWaitHarness {
++	t.Helper()
++	fc := newFakeClock(time.Now())
++	h := &limitWaitHarness{start: fc.Now()}
++	var resets func() time.Time
++	if row.resetsIn > 0 {
++		resets = func() time.Time { return fc.Now().Add(row.resetsIn) }
++	}
++	h.engine = newLimitWaitEngine(resets)
++	h.engine.parseFailures = row.parseFailures
++	h.reed = &stopReed{reactingReed: &reactingReed{echoReed: &echoReed{fakeReed: &fakeReed{StatusQueue: liveStrandStatus(true)}, pane: "❯ "}, failSends: row.failSends}}
++	// A stop shows only at a liveness check, so every tick makes one.
++	config := gateConfig
++	config.LivenessEveryNPolls = 1
++	fx := newFixture(t, h.reed, h.engine, withConfig(config))
++	if row.pause {
++		h.pausePath = filepath.Join(t.TempDir(), pauserecord.RecordFileName)
++		fx.Runner.SetPause(pauserecord.Geometry{RecordPath: h.pausePath, Slug: "slug"})
++	}
++	clock := &skipClock{fakeClock: fc, skip: row.skip, skipUntil: h.start.Add(row.skipFor)}
++	h.clock = clock
++	h.output = filepath.Join(t.TempDir(), "out.md")
++	events := row.events
++	if events == "" {
++		events = "START\n" + usageLimitLine + "\n"
++	}
++	state := RunState{StrandGUID: "strand-1", SessionID: "session-1", Outcome: runOutcomeRunning, Started: true}
++	var offset int64
++	if row.seedWait {
++		offset = int64(len(events))
++		state.UsageLimitWaits = []UsageLimitWait{{Start: h.start.Add(-10 * time.Minute), End: h.start.Add(row.seedWaitEnd), Offset: offset}}
++	}
++	const timeout = 2 * time.Minute
++	h.run = fx.newRun(Spec{OutputFiles: []string{h.output}, Timeout: timeout, APIErrorRetries: 2, KeepPane: true},
++		withRunState(state), withRunEvents(events), withRunOffset(offset), withRunClock(clock, h.start.Add(timeout)))
++	if row.steps != nil {
++		clock.steps = row.steps(h)
++	}
++	h.reed.react = func() {
++		h.sentAt = append(h.sentAt, fc.Now())
++		sent := len(h.sentAt)
++		if sent > len(row.reacts) {
++			return
++		}
++		if sent == len(row.reacts) {
++			writeOutputFile(t, h.output)
++		}
++		for _, line := range row.reacts[sent-1] {
++			appendEventsLine(t, h.run.state.EventsPath, line)
++		}
++	}
++
++	if row.readOnlyRunDir {
++		// The record is on disk before the directory turns read-only, as a started run's is, so a later write reloads it.
++		if err := saveRunState(h.run.runDir, h.run.state); err != nil {
++			t.Fatalf("save the run record: %v", err)
++		}
++		permkit.Chmod(t, h.run.runDir, 0o555)
++		probe := filepath.Join(h.run.runDir, "probe")
++		if err := os.WriteFile(probe, nil, 0o644); err == nil {
++			_ = os.Remove(probe)
++			t.Skip("the run directory stays writable under this user, so the record write cannot be made to fail")
++		}
++	}
++
++	h.result, h.err = h.run.Wait()
++	if row.readOnlyRunDir {
++		if err := os.Chmod(h.run.runDir, 0o755); err != nil {
++			t.Fatalf("make the run directory writable again: %v", err)
++		}
++	}
++
++	record, found, err := loadRunState(h.run.runDir)
++	if err != nil || !found {
++		t.Fatalf("read the run record: found %v, error %v", found, err)
++	}
++	h.record = record
++	return h
++}
++
++// liftPause ends the one live entry of the pause record at path, at the time at.
++func liftPause(t *testing.T, path string, at time.Time) {
++	t.Helper()
++	_, err := pauserecord.Update(path, at, func(record *pauserecord.Record) error {
++		entry := record.Live[0]
++		entry.ResumedAt = at
++		record.Live = nil
++		record.Resumed = append(record.Resumed, entry)
++		return nil
++	})
++	if err != nil {
++		t.Fatalf("lift the pause: %v", err)
++	}
++}
++
++func writeOutputFile(t *testing.T, path string) {
++	t.Helper()
++	if err := os.WriteFile(path, []byte("done"), 0o644); err != nil {
++		t.Fatalf("write the output file: %v", err)
++	}
++}
++
++// TestWait_UsageLimitTheSwitchDoesNotTakeIsWaitedOut pins Wait's hold of a turn end.
++// The usage limit ended that turn end on a fixed account.
++// Every run's own deadline is two minutes, shorter than any wait.
++func TestWait_UsageLimitTheSwitchDoesNotTakeIsWaitedOut(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	finished := []string{"START", "STOP:done"}
++	tests := []limitWaitRow{
++		{
++			name: "ATurnEndIsHeldUncountedPastTheDeadlineAndReSentOnceAfterTheReset", resetsIn: 5 * time.Minute,
++			reacts: [][]string{finished},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 1 {
++					t.Fatalf("typed = %q; want the one re-send after the reset, and no API-error re-send", h.reed.typed)
++				}
++				h.sentAfter(t, 0, 5*time.Minute)
++				if got := h.engine.switchAsks(); got != 1 {
++					t.Errorf("switch asks = %d; want 1", got)
++				}
++				h.waitsRecorded(t, 1)
++				if wait := h.record.UsageLimitWaits[0]; !wait.Start.Equal(h.start) || wait.End.Before(h.start.Add(5*time.Minute)) {
++					t.Errorf("recorded wait = %+v; want it from the limit's reading to the re-send", wait)
++				}
++			},
++		},
++		{
++			name: "AResetAYearOutIsReSentSevenDaysAfterTheLimit", resetsIn: 365 * 24 * time.Hour,
++			skip: time.Hour, skipFor: usageLimitWaitCap - time.Minute,
++			reacts: [][]string{finished},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done", h.result.Outcome, h.err)
++				}
++				h.sentAfter(t, 0, 7*24*time.Hour)
++			},
++		},
++		{
++			name: "ALimitThatStatesNoResetIsReSentTheFallbackAfterIt",
++			skip: time.Minute, skipFor: UsageLimitFallback - time.Minute,
++			reacts: [][]string{finished},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done", h.result.Outcome, h.err)
++				}
++				h.sentAfter(t, 0, UsageLimitFallback)
++			},
++		},
++		{
++			name: "AnotherLimitAfterTheReSendStartsAnotherWait", resetsIn: 5 * time.Minute,
++			reacts: [][]string{{"START", usageLimitLine}, finished},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 2 {
++					t.Fatalf("typed = %q; want two re-sends", h.reed.typed)
++				}
++				h.sentAfter(t, 0, 5*time.Minute)
++				if gap := h.sentAt[1].Sub(h.sentAt[0]); gap < 5*time.Minute {
++					t.Errorf("the second re-send came %v after the first; want the second limit's reset waited out", gap)
++				}
++				if got := h.engine.switchAsks(); got != 2 {
++					t.Errorf("switch asks = %d; want one per limit", got)
++				}
++				h.waitsRecorded(t, 2)
++			},
++		},
++		{
++			name: "AStopDuringTheWaitEndsTheRun", resetsIn: 5 * time.Minute,
++			steps: func(h *limitWaitHarness) map[int]func() {
++				return map[int]func(){3: func() {
++					if err := h.run.Stop(); err != nil {
++						t.Errorf("Run.Stop() error: %v", err)
++					}
++				}}
++			},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDied {
++					t.Fatalf("Wait() = outcome %q, error %v; want died", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 0 {
++					t.Errorf("typed = %q; want nothing", h.reed.typed)
++				}
++			},
++		},
++		{
++			name: "ATurnTheSessionTakesUpDuringTheWaitEndsItWithNoReSend", resetsIn: 5 * time.Minute,
++			steps: func(h *limitWaitHarness) map[int]func() {
++				return map[int]func(){3: func() {
++					writeOutputFile(t, h.output)
++					appendEventsLine(t, h.run.state.EventsPath, "START")
++					appendEventsLine(t, h.run.state.EventsPath, "STOP:done")
++				}}
++			},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 0 {
++					t.Errorf("typed = %q; want nothing", h.reed.typed)
++				}
++				h.waitsRecorded(t, 1)
++				if end := h.record.UsageLimitWaits[0].End; !end.Before(h.start.Add(5 * time.Minute)) {
++					t.Errorf("recorded wait ends at %v; want it ended at the turn start, before the reset", end)
++				}
++			},
++		},
++		{
++			name: "AnUnendedWaitTheRecordHoldsGoesOnInALaterWaitWithNoNewAsk", seedWait: true, seedWaitEnd: 2 * time.Minute,
++			reacts: [][]string{finished},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 1 {
++					t.Fatalf("typed = %q; want the one re-send, and no API-error re-send", h.reed.typed)
++				}
++				h.sentAfter(t, 0, 2*time.Minute)
++				if got := h.engine.switchAsks(); got != 0 {
++					t.Errorf("switch asks = %d; want none", got)
++				}
++				h.waitsRecorded(t, 1)
++			},
++		},
++		{
++			name: "ATurnStartReadInTheBatchOfTheLimitEndsTheWaitAtOnceWithNoReSend", resetsIn: 5 * time.Minute,
++			events: "START\n" + usageLimitLine + "\nSTART\n",
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeTimeout {
++					t.Fatalf("Wait() = outcome %q, error %v; want the run timing out on its own deadline", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 0 {
++					t.Errorf("typed = %q; want nothing", h.reed.typed)
++				}
++				h.waitsRecorded(t, 1)
++				if end := h.record.UsageLimitWaits[0].End; !end.Before(h.start.Add(5 * time.Minute)) {
++					t.Errorf("recorded wait ends at %v; want it ended at once, before the reset", end)
++				}
++			},
++		},
++		{
++			name: "APauseCoveringTheRunAtTheResetHoldsTheReSendUntilItLifts", resetsIn: 5 * time.Minute, pause: true,
++			steps: func(h *limitWaitHarness) map[int]func() {
++				return map[int]func(){
++					1:   func() { addLiveEntry(t, h.pausePath, pauserecord.ScopeHub, h.clock.Now()) },
++					310: func() { liftPause(t, h.pausePath, h.clock.Now()) },
++				}
++			},
++			reacts: [][]string{finished},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 1 {
++					t.Fatalf("typed = %q; want the one re-send, after the pause lifted", h.reed.typed)
++				}
++				if gap := h.sentAt[0].Sub(h.start); gap < 310*time.Second {
++					t.Errorf("the re-send came %v after the start; want it held until the pause lifted at 310s", gap)
++				}
++				h.waitsRecorded(t, 1)
++			},
++		},
++		{
++			name: "AReSendThePaneRefusesOnceIsTypedOnALaterTick", resetsIn: 5 * time.Minute, failSends: 1,
++			reacts: [][]string{finished},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 1 {
++					t.Fatalf("typed = %q; want the one re-send, on a tick after the refused one", h.reed.typed)
++				}
++				h.sentAfter(t, 0, 5*time.Minute)
++				h.waitsRecorded(t, 1)
++			},
++		},
++		{
++			name: "ALimitTheAPIErrorWatchReadATickBeforeTheHoldIsNotReSentAsAnAPIError", resetsIn: 5 * time.Minute, parseFailures: 1,
++			reacts: [][]string{finished},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 1 {
++					t.Fatalf("typed = %q; want the one resume line and no API-error re-send", h.reed.typed)
++				}
++				h.sentAfter(t, 0, 5*time.Minute)
++				h.waitsRecorded(t, 1)
++			},
++		},
++		{
++			name: "AWaitTheRecordNeverTookStillCountsForTheRunsDeadlineOnceItEnds", resetsIn: 5 * time.Minute, readOnlyRunDir: true,
++			// The output file comes only 30s after the re-send, so the deadline decides the run until then.
++			steps: func(h *limitWaitHarness) map[int]func() {
++				return map[int]func(){335: func() {
++					writeOutputFile(t, h.output)
++					appendEventsLine(t, h.run.state.EventsPath, "START")
++					appendEventsLine(t, h.run.state.EventsPath, "STOP:done")
++				}}
++			},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done after the one re-send, not a timeout", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 1 {
++					t.Fatalf("typed = %q; want the one re-send", h.reed.typed)
++				}
++				h.sentAfter(t, 0, 5*time.Minute)
++			},
++		},
++		{
++			name: "AWaitTheRecordNeverTookIsRecordedEndedWhenALaterWriteSucceeds", resetsIn: 5 * time.Minute, readOnlyRunDir: true,
++			steps: func(h *limitWaitHarness) map[int]func() {
++				return map[int]func(){
++					// The begin write failed on the first tick; the end write comes after the directory is writable again.
++					2: func() {
++						if err := os.Chmod(h.run.runDir, 0o755); err != nil {
++							t.Errorf("make the run directory writable: %v", err)
++						}
++					},
++					335: func() {
++						writeOutputFile(t, h.output)
++						appendEventsLine(t, h.run.state.EventsPath, "START")
++						appendEventsLine(t, h.run.state.EventsPath, "STOP:done")
++					},
++				}
++			},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done after the one re-send, not a timeout", h.result.Outcome, h.err)
++				}
++				h.waitsRecorded(t, 1)
++			},
++		},
++		{
++			name: "AWaitTheRecordNeverTookStillCountsOnceALaterWriteSucceeds", resetsIn: 5 * time.Minute, readOnlyRunDir: true,
++			// The directory is read-only through the first wait's end and writable once the first re-send went out.
++			// The second limit then comes on a later tick, so its record write succeeds.
++			// The output file comes 30s after the second re-send, so the deadline decides the run unless both waits count.
++			reacts: [][]string{{"START"}, {}, {}},
++			steps: func(h *limitWaitHarness) map[int]func() {
++				steps := make(map[int]func())
++				writable, limitAt, finishAt := false, 0, 0
++				for n := 1; n <= 900; n++ {
++					steps[n] = func() {
++						if !writable && len(h.reed.typed) >= 1 {
++							if err := os.Chmod(h.run.runDir, 0o755); err != nil {
++								t.Errorf("make the run directory writable: %v", err)
++							}
++							writable, limitAt = true, n
++						}
++						if n == limitAt {
++							appendEventsLine(t, h.run.state.EventsPath, "START")
++							appendEventsLine(t, h.run.state.EventsPath, usageLimitLine)
++						}
++						if len(h.reed.typed) >= 2 && finishAt == 0 {
++							finishAt = n + 30
++						}
++						if n == finishAt {
++							writeOutputFile(t, h.output)
++							appendEventsLine(t, h.run.state.EventsPath, "START")
++							appendEventsLine(t, h.run.state.EventsPath, "STOP:done")
++						}
++					}
++				}
++				return steps
++			},
++			check: func(t *testing.T, h *limitWaitHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done, since both waits count for the deadline", h.result.Outcome, h.err)
++				}
++				if len(h.reed.typed) != 2 {
++					t.Fatalf("typed = %q; want two re-sends", h.reed.typed)
++				}
++				h.waitsRecorded(t, 2)
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			tt.check(t, runLimitWait(t, tt))
++		})
++	}
++}
++
++// TestRun_ObservePause_CountsAnEndedUsageLimitWaitTheRecordNeverTook pins that a wait kept apart from the record counts.
++// A write that reloads the run's copy of the record, such as a relaunch mark, leaves the copy without the wait.
++func TestRun_ObservePause_CountsAnEndedUsageLimitWaitTheRecordNeverTook(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	clock := newFakeClock(time.Now())
++	start := clock.Now()
++	const timeout = 2 * time.Minute
++	fx := newFixture(t, &fakeReed{}, newLimitWaitEngine(nil))
++	run := fx.newRun(Spec{Timeout: timeout}, withRunClock(clock, start.Add(timeout)))
++	run.unrecordedUsageWaits = []UsageLimitWait{{Start: start, End: start.Add(5 * time.Minute), Offset: 25, Ended: true}}
++	clock.Sleep(10 * time.Minute)
++
++	run.observePause()
++
++	if want := start.Add(timeout + 5*time.Minute); !run.deadline.Equal(want) {
++		t.Errorf("deadline = %v; want %v, the wait's five minutes added", run.deadline, want)
++	}
++}
++
++// limitReadingEngine reads a usage limit as limitWaitEngine does and has no account switch.
++type limitReadingEngine struct {
++	*limitWaitEngine
++}
++
++// SwitchAccount hides limitWaitEngine's switch, so the engine does not satisfy AccountSwitcher.
++func (limitReadingEngine) SwitchAccount() {}
++
++// TestRunner_HoldAtUsageLimit pins the hold of a run no Wait awaits at a usage limit, and the read of its recorded wait.
++func TestRunner_HoldAtUsageLimit(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	limited := Event{Kind: EventStop, Raw: []byte(usageLimitLine)}
++	tests := []struct {
++		name    string
++		turnEnd Event
++		// events is the events file the call reads; the session's start, the limited turn end and a stop when empty.
++		events string
++		// noSwitch gives the engine no account switch.
++		noSwitch  bool
++		relaunch  bool
++		switchErr bool
++		// wantHeld is the first call's answer, and wantAsks the switch asks it makes.
++		wantHeld bool
++		wantErr  bool
++		wantAsks int
++		// wantWaited is the wait the record holds over the whole day after the call.
++		wantWaited time.Duration
++	}{
++		{name: "AFixedAccountIsHeldAndItsWaitRecorded", turnEnd: limited, wantHeld: true, wantAsks: 1, wantWaited: 24 * time.Hour},
++		{name: "ASwitchThatMovesTheWorktreeHoldsNothing", turnEnd: limited, relaunch: true, wantAsks: 1},
++		{name: "AFailedSwitchHoldsNothingAndReturnsItsError", turnEnd: limited, switchErr: true, wantErr: true, wantAsks: 1},
++		{name: "ATurnEndThatIsNoUsageLimitHoldsNothing", turnEnd: Event{Kind: EventStop, Raw: []byte("STOP:done")}},
++		{name: "ATurnEndTheEventsFileLacksHoldsNothing", turnEnd: limited, events: "START\n"},
++		{name: "AnEngineWithNoAccountSwitchHoldsNothing", turnEnd: limited, noSwitch: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fc := newFakeClock(time.Now())
++			start := fc.Now()
++			engine := newLimitWaitEngine(func() time.Time { return start.Add(365 * 24 * time.Hour) })
++			engine.relaunch = tt.relaunch
++			if tt.switchErr {
++				engine.switchErr = os.ErrPermission
++			}
++			var held Engine = engine
++			if tt.noSwitch {
++				held = &limitReadingEngine{limitWaitEngine: engine}
++			}
++			reed := &echoReed{fakeReed: &fakeReed{StatusQueue: liveStrandStatus(true)}, pane: "❯ "}
++			fx := newFixture(t, reed, held, withConfig(gateConfig), withClock(fc), withStrand("strand-1"))
++			events := tt.events
++			if events == "" {
++				events = "START\n" + usageLimitLine + "\nSTOP:done\n"
++			}
++			if err := os.WriteFile(fx.EventsPath, []byte(events), 0o644); err != nil {
++				t.Fatalf("seed the events file: %v", err)
++			}
++
++			isHeld, err := fx.Runner.HoldAtUsageLimit("strand-1", tt.turnEnd)
++
++			if isHeld != tt.wantHeld || (err != nil) != tt.wantErr {
++				t.Fatalf("HoldAtUsageLimit() = %v, error %v; want %v, error %v", isHeld, err, tt.wantHeld, tt.wantErr)
++			}
++			if got := engine.switchAsks(); got != tt.wantAsks {
++				t.Errorf("switch asks = %d; want %d", got, tt.wantAsks)
++			}
++			waited, err := fx.Runner.UsageLimitWaitWithin("strand-1", start, start.Add(24*time.Hour))
++			if err != nil || waited != tt.wantWaited {
++				t.Errorf("UsageLimitWaitWithin(the first day) = %v, error %v; want %v", waited, err, tt.wantWaited)
++			}
++		})
++	}
++}
++
++// TestRunner_HoldAtUsageLimit_ReSendsOnceAtTheCappedReset pins the re-send of a held run's turn.
++// Its limit states a reset a year out, so the turn goes out seven days after the limit, once, with no second ask.
++func TestRunner_HoldAtUsageLimit_ReSendsOnceAtTheCappedReset(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	fc := newFakeClock(time.Now())
++	start := fc.Now()
++	engine := newLimitWaitEngine(func() time.Time { return start.Add(365 * 24 * time.Hour) })
++	reed := &echoReed{fakeReed: &fakeReed{StatusQueue: liveStrandStatus(true)}, pane: "❯ "}
++	fx := newFixture(t, reed, engine, withConfig(gateConfig), withClock(fc), withStrand("strand-1"))
++	if err := os.WriteFile(fx.EventsPath, []byte("START\n"+usageLimitLine+"\n"), 0o644); err != nil {
++		t.Fatalf("seed the events file: %v", err)
++	}
++	limited := Event{Kind: EventStop, Raw: []byte(usageLimitLine)}
++
++	// hold is one poll of the run's caller after the clock moved by advance.
++	hold := func(advance time.Duration) {
++		t.Helper()
++		fc.Sleep(advance)
++		held, err := fx.Runner.HoldAtUsageLimit("strand-1", limited)
++		if !held || err != nil {
++			t.Fatalf("HoldAtUsageLimit() at %v = %v, error %v; want held", fc.Now().Sub(start), held, err)
++		}
++	}
++	hold(0)
++	hold(usageLimitWaitCap - time.Second)
++	if len(reed.typed) != 0 {
++		t.Fatalf("typed before the capped reset = %q; want nothing", reed.typed)
++	}
++	hold(time.Second)
++	hold(time.Hour)
++
++	if len(reed.typed) != 1 || reed.typed[0] != usageLimitResumeLine {
++		t.Errorf("typed = %q; want the re-send line once", reed.typed)
++	}
++	if got := engine.switchAsks(); got != 1 {
++		t.Errorf("switch asks = %d; want 1", got)
++	}
++	waited, err := fx.Runner.UsageLimitWaitWithin("strand-1", start, fc.Now())
++	if err != nil || waited != usageLimitWaitCap {
++		t.Errorf("UsageLimitWaitWithin() = %v, error %v; want the seven days to the re-send", waited, err)
++	}
++}
++
++// TestRunner_HoldAtUsageLimit_ASendThatFailsIsTriedAgainOnTheNextCall pins a hold whose re-send fails at the reset.
++// The run stays held, its wait counts up to the window's end, and the next call sends once and ends the wait.
++func TestRunner_HoldAtUsageLimit_ASendThatFailsIsTriedAgainOnTheNextCall(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	fc := newFakeClock(time.Now())
++	start := fc.Now()
++	engine := newLimitWaitEngine(func() time.Time { return start.Add(10 * time.Minute) })
++	reed := &echoReed{fakeReed: &fakeReed{StatusQueue: liveStrandStatus(true)}, pane: "❯ ", sendFailures: 1}
++	fx := newFixture(t, reed, engine, withConfig(gateConfig), withClock(fc), withStrand("strand-1"))
++	if err := os.WriteFile(fx.EventsPath, []byte("START\n"+usageLimitLine+"\n"), 0o644); err != nil {
++		t.Fatalf("seed the events file: %v", err)
++	}
++	limited := Event{Kind: EventStop, Raw: []byte(usageLimitLine)}
++
++	hold := func(advance time.Duration) {
++		t.Helper()
++		fc.Sleep(advance)
++		held, err := fx.Runner.HoldAtUsageLimit("strand-1", limited)
++		if !held || err != nil {
++			t.Fatalf("HoldAtUsageLimit() at %v = %v, error %v; want held", fc.Now().Sub(start), held, err)
++		}
++	}
++	hold(0)
++	hold(20 * time.Minute)
++	if len(reed.typed) != 0 {
++		t.Fatalf("typed after the refused send = %q; want nothing", reed.typed)
++	}
++	waited, err := fx.Runner.UsageLimitWaitWithin("strand-1", start, fc.Now())
++	if err != nil || waited != 20*time.Minute {
++		t.Errorf("UsageLimitWaitWithin() while the send keeps failing = %v, error %v; want the 20 minutes to the window's end", waited, err)
++	}
++
++	hold(time.Minute)
++	hold(time.Hour)
++
++	if len(reed.typed) != 1 || reed.typed[0] != usageLimitResumeLine {
++		t.Errorf("typed = %q; want the re-send line once", reed.typed)
++	}
++	waited, err = fx.Runner.UsageLimitWaitWithin("strand-1", start, fc.Now())
++	if err != nil || waited != 21*time.Minute {
++		t.Errorf("UsageLimitWaitWithin() = %v, error %v; want the 21 minutes to the re-send", waited, err)
++	}
++}
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index 4a43cb976..7483cc584 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -18,6 +18,10 @@
+ // A turn end without every output file never ends the run: Wait logs the hold and keeps polling the same agent.
+ // The run ends only through the other exits: OutcomeDone, OutcomeDied, a liveness mechanism failure or OutcomeTimeout.
+ // OutcomeAPIError ends it only for a spec with APIErrorRetries, or for a turn end the engine marks ModelRejected.
++// A turn end the usage limit ended, whose account switch answers false, is waited out instead:
++// it is neither counted nor re-sent as an API error until the limit's reset, capped.
++// The turn is then sent again once.
++// The deadline counts no time of that wait, and only a stop or the pane's death ends the run during it.
+ // The hold is logged at Info, so it reaches the durable trace sink in internal/logger.
+ // It does not reach the detached driver's own log, which captures stderr and so keeps only Warn and above.
+ // The trace sink is .lym/logs/trace-<stamp>-<trace>-<pid>.log, unconditionally enabled at Info.
+@@ -308,6 +312,7 @@ func (run *Run) Wait() (Result, error) {
+ 	// so a reattach never re-notifies a dialog it already did.
+ 	run.dialog = dialogLatch{cursor: max(run.state.PromptOffset, run.state.DialogNotifiedOffset)}
+ 	run.apiErrors = apiErrorWatch{cursor: run.state.PromptOffset}
++	run.restoreUsageLimitWait()
+ 	// The edit-loop watch reads the edit records file from the last edit-loop-notified offset,
+ 	// so a reattach never repeats a notice it already sent.
+ 	run.editLoops = editLoopWatch{cursor: run.state.EditLoopNotifiedOffset}
+@@ -325,6 +330,8 @@ func (run *Run) Wait() (Result, error) {
+ 		outcome, held, err := run.pollEventsTick()
+ 		if err == nil && run.turnStartRead {
+ 			run.turnSince = run.clock.Now()
++			// Ended here, before a finishing outcome of the same tick returns, so the record never keeps the wait unended.
++			run.endUsageLimitWaitAtTurnStart()
+ 		}
+ 		run.syncShellWait()
+ 		if err == nil && (run.eventsRead || run.turnStartRead) {
+@@ -350,12 +357,17 @@ func (run *Run) Wait() (Result, error) {
+ 				// A turn end without every output file never ends the run.
+ 				// Log it so the durable trace records each one, and keep polling the same agent.
+ 				logger.Info("shuttle: turn end held, output files missing", "strandGUID", run.state.StrandGUID, "offset", held.offset, "lastAssistantMessage", held.message)
+-				result, finished, switched, serr := run.switchAccountAtLimit(held)
++				result, finished, action, serr := run.switchAccountAtLimit(held)
+ 				switch {
+ 				case finished:
+ 					return result, serr
+-				case switched:
++				case action == limitSwitched:
+ 					run.reseedAfterRelaunch()
++				case action == limitWaits:
++					// The wait sends no notice: the parent cannot act before the reset.
++					if !run.turnStartRead {
++						run.beginHeldWait(held.offset)
++					}
+ 				default:
+ 					run.handleHeldTurnEnd(held)
+ 				}
+@@ -424,6 +436,7 @@ func (run *Run) Wait() (Result, error) {
+ 			}
+ 		}
+ 
++		run.advanceUsageLimitWait()
+ 		if result, finished, ferr := run.retryAPIError(); finished {
+ 			return result, ferr
+ 		}
+@@ -498,7 +511,21 @@ func (run *Run) observePause() {
+ 		}
+ 	}
+ 	run.covered = coverage.Covered
+-	excluded := pauserecord.Excluded(append(run.sleeps.Sleeps(), coverage.Intervals...), run.createdAt, now)
++	run.recordMu.Lock()
++	waits := run.state.usageLimitIntervals()
++	// A wait the record could not take still counts for the run's own deadline.
++	if pending := run.usageWait; pending != nil {
++		if _, recorded := run.state.usageLimitWaitAt(pending.Offset); !recorded {
++			waits = append(waits, pending.interval())
++		}
++	}
++	for _, ended := range run.unrecordedUsageWaits {
++		if recorded, found := run.state.usageLimitWaitAt(ended.Offset); !found || !recorded.Ended {
++			waits = append(waits, ended.interval())
++		}
++	}
++	run.recordMu.Unlock()
++	excluded := pauserecord.Excluded(slices.Concat(run.sleeps.Sleeps(), coverage.Intervals, waits), run.createdAt, now)
+ 	run.deadline = run.deadline.Add(excluded - run.deadlineExcluded)
+ 	run.deadlineExcluded = excluded
+ }
+diff --git a/internal/testkit/shuttlefake/shuttlefake.go b/internal/testkit/shuttlefake/shuttlefake.go
+index ba1e31caf..d6a56a095 100644
+--- a/internal/testkit/shuttlefake/shuttlefake.go
++++ b/internal/testkit/shuttlefake/shuttlefake.go
+@@ -6,6 +6,7 @@
+ // Neither fake asserts anything or takes a testing.TB; a test reads the recorded fields and asserts itself.
+ // Agents is the kit's one helper that takes a testing.TB.
+ // SignalEngine is the kit's opt-in signal-reading engine.
++// UsageLimitEngine and UsageLimitSignalEngine are its opt-in engines that read a usage limit.
+ // Engine implements no session-signal reading, so a consumer keeps the readings of an engine without one.
+ // Nor does it resume a session; ResumeEngine is the kit's opt-in engine that does.
+ // The kit also holds a golden of a Claude reading in neutral types, TokencountRunReads.
+diff --git a/internal/testkit/shuttlefake/usagelimit.go b/internal/testkit/shuttlefake/usagelimit.go
+new file mode 100644
+index 000000000..09cdd604e
+--- /dev/null
++++ b/internal/testkit/shuttlefake/usagelimit.go
+@@ -0,0 +1,100 @@
++// usagelimit.go holds the opt-in engines that read a provider's usage limit.
++// A consumer whose runs a real shuttle runner holds at a usage limit builds on them.
++
++package shuttlefake
++
++import (
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++const (
++	// UsageLimitLine is the events line the usage-limit engines read as a turn end the provider's usage limit ended.
++	UsageLimitLine = "usage-limit"
++	// TurnStartLine is the events line UsageLimitSignalEngine reads as the start of a turn.
++	TurnStartLine = "turn-start"
++)
++
++// UsageLimitEngine embeds Engine and adds the usage-limit readings and an account switch that moves nothing.
++// A line equal to UsageLimitLine is read as an EventStop carrying that line as its Raw;
++// any other line is read as the embedded Engine reads it.
++// The limit states ResetsAt as its reset, or none while ResetsAt is zero.
++// Set ResetsAt before the run under test reads the limit.
++type UsageLimitEngine struct {
++	*Engine
++	ResetsAt time.Time
++}
++
++var (
++	_ shuttleengine.UsageLimitReader = (*UsageLimitEngine)(nil)
++	_ shuttleengine.ActivityReader   = (*UsageLimitEngine)(nil)
++	_ shuttleengine.AccountSwitcher  = (*UsageLimitEngine)(nil)
++)
++
++// ParseEvents reads each non-blank line of data alone.
++func (e *UsageLimitEngine) ParseEvents(data []byte) ([]shuttleengine.Event, error) {
++	var events []shuttleengine.Event
++	for _, line := range strings.Split(string(data), "\n") {
++		trimmed := strings.TrimSpace(line)
++		if trimmed == "" {
++			continue
++		}
++		if trimmed == UsageLimitLine {
++			events = append(events, shuttleengine.Event{Kind: shuttleengine.EventStop, Message: "usage limit", Raw: []byte(trimmed)})
++			continue
++		}
++		parsed, err := e.Engine.ParseEvents([]byte(line))
++		if err != nil {
++			return nil, err
++		}
++		events = append(events, parsed...)
++	}
++	return events, nil
++}
++
++// TurnEndUsageLimited reports whether turnEnd is the UsageLimitLine.
++func (e *UsageLimitEngine) TurnEndUsageLimited(turnEnd shuttleengine.Event) bool {
++	return string(turnEnd.Raw) == UsageLimitLine
++}
++
++// TurnEndActivity reads the UsageLimitLine as an API-error turn end the usage limit caused.
++func (e *UsageLimitEngine) TurnEndActivity(turnEnd shuttleengine.Event) shuttleengine.TurnEndActivity {
++	if !e.TurnEndUsageLimited(turnEnd) {
++		return shuttleengine.TurnEndActivity{}
++	}
++	return shuttleengine.TurnEndActivity{
++		APIError:     true,
++		APIErrorText: "usage limit",
++		UsageLimit:   shuttleengine.UsageLimit{Limited: true, ResetsAt: e.ResetsAt},
++	}
++}
++
++// SwitchAccount answers that the worktree stays on its account, so the limit is waited out.
++func (e *UsageLimitEngine) SwitchAccount(string, shuttleengine.Event) (bool, error) {
++	return false, nil
++}
++
++// UsageLimitSignalEngine embeds UsageLimitEngine and adds the shuttleengine.SessionSignalParser reading.
++// UsageLimitLine is read as an API-error turn end and TurnStartLine as a turn start; every other line is skipped.
++type UsageLimitSignalEngine struct {
++	*UsageLimitEngine
++}
++
++var _ shuttleengine.SessionSignalParser = (*UsageLimitSignalEngine)(nil)
++
++// ParseSessionSignals returns the signals of data's complete lines in file order, and the bytes consumed.
++func (e *UsageLimitSignalEngine) ParseSessionSignals(data []byte) ([]shuttleengine.SessionSignal, int) {
++	end := strings.LastIndexByte(string(data), '\n') + 1
++	var signals []shuttleengine.SessionSignal
++	for _, line := range strings.Split(string(data[:end]), "\n") {
++		switch trimmed := strings.TrimSpace(line); trimmed {
++		case UsageLimitLine:
++			signals = append(signals, shuttleengine.SessionSignal{Kind: shuttleengine.SessionSignalAPIErrorTurnEnd, Event: true, Raw: []byte(trimmed)})
++		case TurnStartLine:
++			signals = append(signals, shuttleengine.SessionSignal{Kind: shuttleengine.SessionSignalTurnStart, Raw: []byte(trimmed)})
++		}
++	}
++	return signals, end
++}
+diff --git a/internal/websterengine/planfixer.go b/internal/websterengine/planfixer.go
+index 861803859..025c6c0a5 100644
+--- a/internal/websterengine/planfixer.go
++++ b/internal/websterengine/planfixer.go
+@@ -215,6 +215,7 @@ func FixPlanAwait(deps FixPlanDeps, rec *PlanFixerState, wait time.Duration, clk
+ 		ReplyPath:     PlanFixReplyPath(deps.Geom.ScratchDir),
+ 	}
+ 	waited, err := awaitFixerStrand(gatefixer.Deps{
++		Starter:    deps.Starter,
+ 		Stopper:    deps.Stopper,
+ 		Reed:       deps.Reed,
+ 		Engines:    deps.Engines,
+diff --git a/internal/websterengine/verifyfixer.go b/internal/websterengine/verifyfixer.go
+index 2af0971c6..1a1fc3f40 100644
+--- a/internal/websterengine/verifyfixer.go
++++ b/internal/websterengine/verifyfixer.go
+@@ -263,6 +263,7 @@ func FixVerifyAwait(deps FixVerifyDeps, rec *VerifyFixerState, wait time.Duratio
+ 	strand := fixerRecord(rec)
+ 	strand.ReplyPath = VerifyFixReplyPath(deps.Geom.ScratchDir)
+ 	waited, err := awaitFixerStrand(gatefixer.Deps{
++		Starter:    deps.Starter,
+ 		Stopper:    deps.Stopper,
+ 		Reed:       deps.Reed,
+ 		Engines:    deps.Engines,
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index d0c5b73d6..5f724fac3 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -46,7 +46,9 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+ - shuttle's `Wait`,
+ - the load turn's API-error hold in `internal/shuttleengine/loadturn.go`:
+   it wakes once per back-off, from 30 seconds doubling to five minutes while the API keeps failing the load;
+-  between turns it reads the events file and reed's status every `pollInterval`, floored at one second like every poll,
++  between turns it reads the events file and reed's status every `pollInterval`, floored at one second like every poll;
++  while the load waits out a usage limit it wakes every `pollInterval`, floored at one second, to read reed's status,
++  until the limit's capped reset, which may lie seven days out,
+ - webster's long poll,
+ - `lym shed status --watch`,
+ - the gate test's CPU watchdog in `internal/gaterun/watchdog.go`:
