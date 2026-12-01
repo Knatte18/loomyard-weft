@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,100 @@
       "output": "",
       "at": "2026-12-01T09:02:30Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-tick-judges-all-runs/_lym/landing/summary.md",
+      "at": "2026-12-01T10:10:48Z",
+      "started_at": "2026-12-01T09:02:30Z",
+      "gate_attempts": 3,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T09:12:00.51385572Z",
+          "end": "2026-12-01T09:12:00.537282928Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T09:24:54.949755909Z",
+          "end": "2026-12-01T09:24:54.98143204Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T09:44:09.909053274Z",
+          "end": "2026-12-01T09:44:09.933495276Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T10:02:45.490447981Z",
+          "end": "2026-12-01T10:02:45.548753706Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T09:12:00.68069618Z",
+          "end": "2026-12-01T09:23:20.445822221Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-01T09:23:21.249156758Z",
+          "end": "2026-12-01T09:24:33.664154667Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T09:24:55.278384766Z",
+          "end": "2026-12-01T09:43:49.470550866Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-01T09:44:00.399579762Z",
+          "end": "2026-12-01T09:44:01.403097505Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T09:44:10.222112947Z",
+          "end": "2026-12-01T10:02:24.383785415Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-01T10:02:25.087512243Z",
+          "end": "2026-12-01T10:02:45.201105954Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T10:02:45.712879335Z",
+          "end": "2026-12-01T10:09:39.33677666Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-01T10:09:39.510805348Z",
+          "end": "2026-12-01T10:09:39.51760817Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-01T10:09:39.5684219Z",
+          "end": "2026-12-01T10:09:39.908410911Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-01T10:09:39.962074071Z",
+          "end": "2026-12-01T10:09:39.962245561Z"
+        }
+      ]
     }
   ],
   "product": {
