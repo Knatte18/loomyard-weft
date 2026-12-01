@@ -1,6 +1,6 @@
 # P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server
 
-Rendered 2026-12-01 17:03 UTC; every age below is as of then.
+Rendered 2026-12-01 17:04 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-farm`](design-gate-farm.md) · Age 2d · Owner `neve`
@@ -38,4 +38,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E5 |  | **Record root apt-get answers on Septim for the farm tests** | [`farm-apt-get-recordings`](design-farm-apt-get-recordings.md) | T37 | 3m<br>3m | gate |
+| E5 |  | **Record root apt-get answers on Septim for the farm tests** | [`farm-apt-get-recordings`](design-farm-apt-get-recordings.md) | T37 | 4m<br>4m | gate |

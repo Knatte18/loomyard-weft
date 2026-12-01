@@ -1,6 +1,6 @@
 # Card gate passes a card that breaks a repository-wide guard, found only at the batch gate
 
-`card-gate-skips-repo-wide-guards` · Task · bug, gate, webster · running · Describe
+`card-gate-skips-repo-wide-guards` · Task · bug, gate, webster · running · PR-Review
 
 ## Seen
 
