@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-01T16:18:42Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-engine-tests-collapse/_lym/landing/summary.md",
+      "at": "2026-12-01T16:41:45Z",
+      "started_at": "2026-12-01T16:18:42Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T16:36:42.214142564Z",
+          "end": "2026-12-01T16:36:42.229286485Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T16:36:42.286329333Z",
+          "end": "2026-12-01T16:41:41.415667556Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-01T16:41:41.722981248Z",
+          "end": "2026-12-01T16:41:41.739231052Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-01T16:41:41.82795496Z",
+          "end": "2026-12-01T16:41:42.012796792Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-01T16:41:42.35564153Z",
+          "end": "2026-12-01T16:41:42.355997275Z"
+        }
+      ]
     }
   ],
   "product": {
