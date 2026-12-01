@@ -1,48 +1,52 @@
-# Bound gatecli's heavy test trees; farm tests name why a run stayed local
+# gatecli tests: bound heavy process trees, show farm fallback causes
 
-## Memory of `internal/gatecli`'s test binary
+The gate's memory guard killed `internal/gatecli`'s test binary in several runs with no test failed.
+The suspected cause is the heavy process trees its parallel tests hold together; no peak was measured.
+Several farm tests also asserted a farm host without saying why they got none.
+This change bounds how many heavy process trees the tests hold at once and makes the farm tests report the cause of a fallback.
 
-The memory guard counts a Go test binary together with every process it starts.
-With `-parallel=12`, the tests of `internal/gatecli` held 4.2 to 9.6 GB together and were killed at a 4096 MB limit.
-Those tests start gate helper processes, farm servers with real Go builds, and listeners.
-Each farm rig also read the 76 MB `lym` binary and the farm server binary into the test's heap to install them.
+## Memory
 
-- `internal/gatecli/heavytree_test.go` adds one bound per test binary on heavy process trees: six units at once.
-  `startGate` takes one unit for its test, and a test that runs a farm server takes two.
-  The farm server tests are `newFarmRig`'s, `TestFarmListenAuthenticatesTheFarm` and `TestStartScriptInstallsAndStartsTheServer`.
-  A test takes its units all at once and frees them after its own cleanup.
-  A test that holds units, or runs inside a test that does, takes none,
-  so no parent can hold units its own parallel subtests wait for.
-- `lymbin.CopyExecutable` streams a binary to its destination under the fork lock.
-  `InstallFarm`, `PutFirstOnPath`, `newFarmRig` and `TestFarmPair` use it instead of reading the binary into memory.
+- `internal/gatecli/heavytree_test.go` adds a per-binary bound on heavy process trees.
+  A test that starts `lym gate test` processes takes one unit; a test that runs a farm server takes two.
+  The bound hands out six units, and a test takes all its units at once and frees them when it ends.
+  Among the tests that call `holdHeavyTree`, the `-parallel` count no longer sets how much their trees hold together; a test that does not call it still runs under `-parallel` alone.
+- A test that holds units, or runs inside a test that does, takes none, so a parent waiting on its subtests cannot starve them.
+- Tests that start gate processes or a farm now call `holdHeavyTree`: `newFarmRig`, `startGate`, the runner and detached-run cases, the `RunGate` observer subtest, the farm pair, start-script and listen tests.
+  `TestRunFarmAttempt` takes four units (two farm weights) because its drains rows start a second farm beside the shared one.
+- Where a test waits against a clock (the detached-run claim bound, the runner lease), the unit is taken before the clock starts, so a wait for a free unit is not timed.
+- `lymbin.CopyExecutable` streams a binary into place instead of reading it whole.
+  `newFarmRig`, `TestFarmPair`, `PutFirstOnPath` and `InstallFarm` use it, so parallel tests no longer each hold a copy of the `lym` or farm binary in memory.
+  It keeps the fork lock held while `dst` is open for writing, which avoids "text file busy" on a start of `dst`.
+  `InstallFarm` and `PutFirstOnPath` are also called by tests in `internal/farmserve`, `internal/farmlisten`, `internal/websterengine`, `internal/webstercli` and `internal/loomshed`, which take the new copy too.
 
-The bound trades wall time for memory: the heavy tests of the package now run at most six units at once instead of twelve.
-No peak figure under the bound was taken, since the guard reports a tree's memory only when it kills it.
+## Farm fallback
 
-## Farm tests that fall back to this machine
-
-No defect in the route was found that a test fails on.
-The lease request carries no timeout, and the listener start waits up to 30 s, so no short dial or grant bound sends a call here.
-The one short bound on the path is the farm connection's 15 s silence limit.
-A stall under memory pressure drops the farm, and a call in the redial gap reads "no farm is connected" and runs locally.
-That bound is left as it is, since the sighting does not establish it.
-
-- Every farm test that asserts a farm host now prints the inner gate call's output when it gets a local run.
-  That output holds the line naming why the run stayed on this machine.
-  `TestFarmRunPassIsCarried` prints its first call's output, which ran the tier, beside the second's.
-  `TestRunFarmFallsBackAndRerunsLocally` prints its stderr when a farm run's phases differ.
-- `TestFarmRunMatchesLocal` waits for an empty farm before each farm call.
-  Each call's lease carries an expected run time from the runs on record,
-  and the machine choice sends the next call here while the farm still reports that holder.
-  The other tests that assert a farm host lease with no expected run time, so the choice ties and picks the farm without a wait.
+- The route's own dial and grant timeouts were not changed: the fallback did not reproduce, and no test fails on the merge base.
+- `TestDir`'s farm-host cases now wait for an empty farm (no holders, empty queue) before each call that expects the farm.
+  A tier with runs on record goes to the farm only while the farm is no later than this machine, so a holder still in the farm's queue would send the call here.
+- `waitFarmStatus` has a 30-second deadline and fails with the last `gate status` output, where it polled until the test's own timeout.
+- Farm tests that assert a farm host now print the inner gate call's output (or its stderr) when the assertion fails: `TestBlocksOnTheFarm`, `TestFarmRunStalledClientIsCancelled`, `TestSeesTheWorktree`, `TestFarmRunPassIsCarried` and `TestRunFarmFallsBackAndRerunsLocally`.
+  `TestFarmRunPassIsCarried` keeps both calls' output.
 
 ## Design decisions
 
-- Neither defect has a test that fails before the change: the memory peak depends on parallel load,
-  and the fallback did not reproduce.
-- Lowering the hub's `gate.memory_quit_mb` back to 4096 is a hub-wide setting outside this change, made after it lands.
+- The diff adds no test that reproduces either problem.
+  The memory guard reports a peak only when it kills, and the fallback does not reproduce statically,
+  so no test fails before the change.
+- The bound is on units of process trees, not on a count of tests, because a farm test holds a farm server whose runs build and test Go code beside the calls that reach it.
+
+## To check by hand
+
+- The gate's `gate.memory_quit_mb` setting lives in the gate config outside this repository, and this diff leaves it unchanged.
+  It was raised to 6144 MB from 4096 to unblock landings; the intent is to lower it back to 4096.
+  No measurement shows the package's tiers under 4096 MB.
+  Run `lym gate test --tier 2 ./internal/gatecli` under load, then lower the cap.
+- The six-unit bound and the one and two unit weights are unmeasured choices; check them against the peak of that run.
+- Not every timed window is moved after `holdHeavyTree`: a test whose clock starts before it can spend its time waiting on the bound.
+  The tests are not listed here; look for a deadline or lease set before a `holdHeavyTree` call.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
+**Blast radius:** lymbin
