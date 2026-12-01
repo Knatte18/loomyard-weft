@@ -216,7 +216,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/fabric-engine-redesign/_lym/reviews/discussion/round-3-bouncer-ledger.md",
       "at": "2026-12-01T19:59:25Z",
-      "started_at": "2026-12-01T19:58:55Z"
+      "started_at": "2026-12-01T19:58:55Z",
+      "class": "operator-step",
+      "settle": "operator",
+      "halts_at_row": 1,
+      "halt": "Discussion-Bouncer/20261201T195925.433995932Z-3"
     }
   ],
   "product": {
