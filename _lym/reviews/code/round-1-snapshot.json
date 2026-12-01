@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "5da40c4efde382497fb35443cfaf5f9aa70d8c5d",
+  "added_decisions": [
+    {
+      "title": "Sections 3 and 4 narrowed to what main lacks",
+      "digest": "8cc8e813de2d5f5774d9a699e9bc9adae3b38d89b1f76ec7c827323a3fd9453e"
+    }
+  ]
+}
