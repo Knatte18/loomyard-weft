@@ -363,6 +363,12 @@ Rationale: The operator has asked several times to cut fabric's test suite, and 
 
 ## Open risks
 
+<!-- lym:carry-over Plan-Review -->
+- Plan-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/plan/round-2-review.md; fixer report: _lym/reviews/plan/round-2-fixer-report.md.
+  - card4-anchor-refusal-rows-dropped (class consistency, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Plan-Review -->
+
 ## Acceptance criteria
 
 - Review: no file outside fabric imports `internal/fabricengine` while using only names `internal/fabriclayout` (new) holds, `internal/fabricengine` keeps no alias of a moved name, and every scan, owner map and PATTERN background naming a moved symbol names its new home (D1, D7).
