@@ -1,6 +1,6 @@
 # P9 A board entry names the Claude account its run uses, inherited through the board's projects
 
-Rendered 2026-12-01 16:15 UTC; every age below is as of then.
+Rendered 2026-12-01 16:17 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 7h · Owner `neve`
