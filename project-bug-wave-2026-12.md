@@ -1,6 +1,6 @@
 # P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package
 
-Rendered 2026-12-01 17:44 UTC; every age below is as of then.
+Rendered 2026-12-01 17:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 2h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Fixer and reviewer stencils close their red-check, throwaway-repository, records-git, merge-base and before-checkout gaps** | [`fixer-stencil-rules`](design-fixer-stencil-rules.md) | darn | Code-Burler-Fix | neve | 8h<br>2h | burler, stencil, process, webster |
+| T10 | **Fixer and reviewer stencils close their red-check, throwaway-repository, records-git, merge-base and before-checkout gaps** | [`fixer-stencil-rules`](design-fixer-stencil-rules.md) | darn | Code-Bouncer | neve | 8h<br>2h | burler, stencil, process, webster |
 
 ## Ready (2)
 
