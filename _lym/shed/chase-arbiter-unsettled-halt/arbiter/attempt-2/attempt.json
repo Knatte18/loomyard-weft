@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-01T21:28:37.289648332+01:00",
+  "deadline": "2026-12-01T21:58:37.289648332+01:00",
+  "strand_guid": "37811ea13c8735c7ea03bd49492a661b",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/chase-arbiter-unsettled-halt/_lym/shed/chase-arbiter-unsettled-halt/drive-reports/drive-envelope-20261201-212836-f531.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/chase-arbiter-unsettled-halt/_lym/shed/chase-arbiter-unsettled-halt/drive-reports/drive-report-20261201-212836-8708.md",
+  "snapshot": {
+    "head": "7a2f37c5a215b39024bccac43a8c83bbbec4189b",
+    "branch": "chase-arbiter-unsettled-halt",
+    "dirty": {}
+  }
+}
