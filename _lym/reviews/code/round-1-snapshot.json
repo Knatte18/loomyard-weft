@@ -7,5 +7,6 @@
       "title": "No test seam: the fix is stencil instruction text",
       "digest": "bedeb62082b0a8ccea04875a0a40bab71bebdccc9f0dce595615f7d1522f66be"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
