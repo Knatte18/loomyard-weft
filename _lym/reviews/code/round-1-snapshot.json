@@ -19,5 +19,6 @@
       "title": "Tiers with memory_mb and --copies calls stay local until D11",
       "digest": "34704dfe55b138ab43ec24bdf1060abe15b5f328a22fb111e30009a25d91482e"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
