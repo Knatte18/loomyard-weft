@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-account-rows-at-launch.md)
 
-Depends on: [`claude-numbered-accounts`](design-claude-numbered-accounts.md)
-
 Filed from the Sketch `board-entry-claude-account`.
 
 Takes: claude-numbered-accounts' registered-number reader, login check and D8 pick; today's worktree chain, hubgeom.TaskSettingChain, and dobbyengine's lookups in tasksetting.go, which project-chain-settings later rebuilds on the board's project chain; hubgeom.EngineWorktree and the shuttleengine.Worktree struct (internal/shuttleengine/worktree.go).
