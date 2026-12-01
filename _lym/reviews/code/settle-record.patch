@@ -1,0 +1,2317 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index a860bc999..4d296e22d 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -73,6 +73,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/farmserve/freespace.go",
+ 	"internal/farmlisten/accept.go",
+ 	"internal/farmlisten/drain.go",
++	"internal/farmserve/handoff.go",
+ }
+ 
+ // oneShotMarker opens the comment that lets a sub-second literal through on its own line, followed by the reason.
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index f0ebc7bdd..4ddef649a 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -5,10 +5,14 @@
+ // The directory of its own executable is its install directory.
+ // It first sets its core file size to 1, soft and hard, so neither it nor any process it starts writes a core dump.
+ // A server not run as root keeps a lower hard limit, such as the 0 of a `ulimit -c 0` shell, as both limits instead.
+-// It then runs every start probe of the machine and refuses to start on one that fails, naming each cause.
++// It then takes the install directory's lock.
++// Holding it, it runs every start probe of the machine and refuses to start on one that fails, naming each cause.
+ // Once its RAM root is ready it logs to a file there, and before that to its standard error.
+-// It exits 3 when another server already serves that directory.
++// A start that finds the lock held hands its pairing to the running server and exits 0 once that server serves it.
++// When that server speaks another handshake version, it drains, and the start waits for it to exit and then serves.
++// It exits 3 when the running server's handoff socket does not answer.
+ // It exits 4 when the machine fails a start probe, and 1 on any other failure.
++// It also exits 0 once it has drained for a later start.
+ //
+ // `lymfarm --probe` checks the binary and the machine without starting a server.
+ // It runs the handshake between a farm end and a caller end of this binary over a fixed test token.
+@@ -42,6 +46,7 @@
+ // the swap table, the mount table and the WSL settings.
+ // `-test-closed-port <address>` replaces the closed loopback port they connect to,
+ // and `-test-refuse-within <duration>` the bound on its refusal.
++// `-test-handshake-version <n>` makes the server speak, and the probe print, handshake version n instead of its own.
+ package main
+ 
+ import (
+@@ -68,8 +73,8 @@ import (
+ 
+ // The modes of the program.
+ const (
+-	serveMode    = "serve"
+-	probeMode    = "--probe"
++	serveMode    = farmwire.ServeMode
++	probeMode    = farmwire.ProbeMode
+ 	runMode      = farmserve.RunnerMode
+ 	commandsMode = farmserve.CommandsMode
+ )
+@@ -89,9 +94,9 @@ const (
+ 	exitUsage   = 2
+ 	exitRunning = 3
+ 	// exitMachine says the machine failed a start probe.
+-	exitMachine = 4
++	exitMachine = farmwire.ProbeMachineExit
+ 	// exitBinary says the binary failed its own self-check.
+-	exitBinary = 5
++	exitBinary = farmwire.ProbeBinaryExit
+ )
+ 
+ func main() {
+@@ -163,7 +168,7 @@ func probeCommand(args []string) {
+ 		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+ 		os.Exit(exitMachine)
+ 	}
+-	fmt.Println(farmwire.HandshakeVersion)
++	fmt.Println(opts.HandshakeVersion)
+ }
+ 
+ // serveOptions returns the options of a server from the flags in args, whose first element is the mode word or flag.
+@@ -190,15 +195,17 @@ func serveOptions(args []string) farmserve.Options {
+ 	flags.StringVar(&probes.WSLConf, "test-wsl-conf", probes.WSLConf, "")
+ 	flags.StringVar(&probes.ClosedPort, "test-closed-port", probes.ClosedPort, "")
+ 	flags.DurationVar(&probes.RefuseWithin, "test-refuse-within", probes.RefuseWithin, "")
++	handshakeVersion := flags.Int("test-handshake-version", farmwire.HandshakeVersion, "")
+ 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
+ 		exitUnknown(args)
+ 	}
+ 	opts := farmserve.Options{
+-		RAMRoot:     lymdirs.FarmRAMRootDir,
+-		RAMRootSize: lymdirs.FarmRAMRootSize,
+-		Slots:       farmserve.DefaultSlots(runtime.NumCPU()),
+-		Steps:       farmserve.DefaultMountSteps(),
+-		Probes:      probes,
++		RAMRoot:          lymdirs.FarmRAMRootDir,
++		RAMRootSize:      lymdirs.FarmRAMRootSize,
++		Slots:            farmserve.DefaultSlots(runtime.NumCPU()),
++		Steps:            farmserve.DefaultMountSteps(),
++		Probes:           probes,
++		HandshakeVersion: *handshakeVersion,
+ 	}
+ 	if *testRoot != "" {
+ 		opts.RAMRoot, opts.NonRoot, opts.Steps = filepath.Join(*testRoot, testRAMRootName), true, testSteps
+@@ -260,15 +267,16 @@ func runAttempt(runDir string) error {
+ 
+ // serve runs the serve mode of opts from the directory of this executable, which serves as its runner too.
+ // It refuses to start on a machine that fails a start probe, and otherwise runs until a signal ends it.
++// A start that finds another server running hands it the pairing instead.
+ func serve(opts farmserve.Options) error {
+ 	executable, err := os.Executable()
+ 	if err != nil {
+ 		return fmt.Errorf("find the executable: %w", err)
+ 	}
+ 	opts.RunnerBinary = executable
+-	if err := farmserve.ProbeMachine(opts); err != nil {
+-		return err
+-	}
++	probed := opts
++	opts.Probe = func() error { return farmserve.ProbeMachine(probed) }
++	opts.Notices = os.Stderr
+ 	buildID, err := farmserve.BuildID(executable)
+ 	if err != nil {
+ 		return fmt.Errorf("read the executable: %w", err)
+diff --git a/docs/overview.md b/docs/overview.md
+index 3b84f8e1a..35a2f3ea5 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -313,8 +313,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/gatecli/             the gate CLI command (`lym gate test`, the tier runner: the hub's test tiers over a scope, slotted, bounded, counted and logged; `lym gate status`, the holders of the hub's gate slots, the worktree's waits and the farm; `lym gate farm`, the hub's gate farm; `lym gate report`, the machine's run records totalled per slug, gate key and host; `lym gate red-first`, the tests the worktree's diff adds or changes, run once on the merge base's code)
+ ├── internal/gaterun/             the machinery of one tier attempt that `lym gate test` and the farm server share: the tied child shell, the CPU watchdog, the memory guard, the process cap, the memory cap lines, the prebuilt `lym` and the stray-file check
+ ├── internal/farmwire/            the protocol between the farm server and its caller: the handshake, the authenticated frames, the frozen messages, the lease, run and queue messages and the stored pairing
+-├── internal/farmserve/           the farm side: the serve mode's lock, stored pairings, connection to each paired caller, slot queue, runs and in-memory root, and the runner mode that runs one attempt
+-├── internal/farmlisten/          the caller's farm listener: the one farm it holds, the unix socket it relays gate calls' runs over, its state record and its lock
++├── internal/farmserve/           the farm side: the serve mode's lock and handoff socket, stored pairings, connection to each paired caller, slot queue, runs and in-memory root, and the runner mode that runs one attempt
++├── internal/farmlisten/          the caller's farm listener: the one farm it holds, the bootstrap request it answers, the unix socket it relays gate calls' runs over, its state record and its lock
+ ├── internal/helpcli/             the help CLI command (`lym help [<command>...]`, `lym help index`)
+ ├── internal/shortcutcli/         the top-level operator shortcuts (`lym a`, `lym s`, `lym p`, `lym r`) from one embedded file
+ ├── internal/idecli/              the ide CLI command
+@@ -1011,6 +1011,8 @@ User-facing modules each get one `lym <module>` namespace:
+   and with `--guards` the verb also runs every `//lym:guard` test of the module under the command of the tier its file belongs to).
+   `lym gate card-verify <card id>` runs a plan card's `**Verify:**` line through the shared `internal/cardverify` runner and exits with the line's code.
+   `lym gate farm pair` creates the hub's farm token, writes `gate.farm.listen`, starts the listener and prints the one command to paste on the farm machine.
++  The command's start script runs the installed `lymfarm` once its probe passes, and otherwise fetches it from the listener by its SHA-256 and checks it first;
++  a start that finds a farm server running hands that server its pairing.
+   `lym gate farm listen` serves the hub's farm on the `gate.farm.listen` address, holding the connection of one farm that proves it holds the hub's token
+   and relaying gate calls' runs to it over a unix socket in the hub,
+   and `lym gate status` shows each held slot's host and whether that farm is up.
+diff --git a/internal/farmlisten/accept.go b/internal/farmlisten/accept.go
+index 6e03f6fa5..17dd84403 100644
+--- a/internal/farmlisten/accept.go
++++ b/internal/farmlisten/accept.go
+@@ -82,11 +82,24 @@ func accept(ctx context.Context, listener net.Listener, farms *hub) error {
+ 	}
+ }
+ 
+-// serve proves the peer on raw, reads its Hello, sends it the candidates and holds it until the connection ends.
++// serve answers a bootstrap request on raw.
++// Any other peer it proves on raw, reads its Hello, sends it the candidates and holds it until the connection ends.
+ // A peer that arrives while another farm is held is closed instead.
+ func (h *hub) serve(ctx context.Context, raw net.Conn) {
+ 	remote := raw.RemoteAddr().String()
+-	conn, err := farmwire.Handshake(ctx, raw, farmwire.RoleCaller, h.opts.Token, rand.Reader, h.opts.Timing)
++	closeOnEnd := context.AfterFunc(ctx, func() { raw.Close() })
++	defer closeOnEnd()
++	routed, bootstrap, err := h.route(raw)
++	if err != nil {
++		logger.Debug("farmlisten: a connection sent no opening", "remote", remote, "err", err)
++		raw.Close()
++		return
++	}
++	if bootstrap {
++		h.serveBootstrap(routed)
++		return
++	}
++	conn, err := farmwire.Handshake(ctx, routed, farmwire.RoleCaller, h.opts.Token, rand.Reader, h.opts.Timing)
+ 	if errors.Is(err, farmwire.ErrProof) {
+ 		line := fmt.Sprintf("farmlisten: %s failed the proof of the farm token and was closed", remote)
+ 		logger.Warn(line)
+diff --git a/internal/farmlisten/bootstrap.go b/internal/farmlisten/bootstrap.go
+new file mode 100644
+index 000000000..8a4fb19e3
+--- /dev/null
++++ b/internal/farmlisten/bootstrap.go
+@@ -0,0 +1,83 @@
++// bootstrap.go tells a bootstrap request from a farm's handshake on the listener's address.
++// It answers the request with the farm server binary the request names.
++
++package farmlisten
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"io"
++	"net"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// bootstrapBound bounds the whole answer to one bootstrap request, the binary's bytes included.
++const bootstrapBound = 5 * time.Minute
++
++// bootstrapDigestLine is the length of what follows a bootstrap request's opening: a SHA-256 in hex and a newline.
++const bootstrapDigestLine = 2*sha256.Size + 1
++
++// replayedConn is a connection whose reads first return bytes already read from it.
++type replayedConn struct {
++	net.Conn
++	reader io.Reader
++}
++
++// Read implements io.Reader by reading the replayed bytes before the connection's own.
++func (c *replayedConn) Read(p []byte) (int, error) { return c.reader.Read(p) }
++
++// route reads the opening of raw within the silence bound and reports whether it opens a bootstrap request.
++// For a request it returns raw, past its opening.
++// Otherwise it returns a connection that yields the opening again, for the handshake.
++// The handshake's challenge is random, so it opens as a bootstrap request with no practical chance.
++func (h *hub) route(raw net.Conn) (net.Conn, bool, error) {
++	opening := make([]byte, len(farmwire.BootstrapRequest))
++	if err := raw.SetReadDeadline(time.Now().Add(h.opts.Timing.Silence)); err != nil {
++		return nil, false, err
++	}
++	if _, err := io.ReadFull(raw, opening); err != nil {
++		return nil, false, err
++	}
++	if string(opening) == farmwire.BootstrapRequest {
++		return raw, true, nil
++	}
++	if err := raw.SetReadDeadline(time.Time{}); err != nil {
++		return nil, false, err
++	}
++	return &replayedConn{Conn: raw, reader: io.MultiReader(bytes.NewReader(opening), raw)}, false, nil
++}
++
++// serveBootstrap answers the bootstrap request on conn, past its opening, and closes conn.
++// It writes the kept farm server binary of the digest the request names, so a start script can fetch it.
++// A digest it keeps no binary of, or a request not whole within the silence bound, gets no answer.
++func (h *hub) serveBootstrap(conn net.Conn) {
++	defer conn.Close()
++	remote := conn.RemoteAddr().String()
++	line := make([]byte, bootstrapDigestLine)
++	if _, err := io.ReadFull(conn, line); err != nil {
++		logger.Debug("farmlisten: a bootstrap request was not whole", "remote", remote, "err", err)
++		return
++	}
++	digest := string(line[:len(line)-1])
++	if line[len(line)-1] != '\n' || !farmwire.IsHex256(digest) || h.opts.Binaries == "" {
++		logger.Warn("farmlisten: a bootstrap request names no farm server binary the hub keeps", "remote", remote)
++		return
++	}
++	binary, err := os.Open(filepath.Join(h.opts.Binaries, digest))
++	if err != nil {
++		logger.Warn("farmlisten: a bootstrap request names no farm server binary the hub keeps",
++			"remote", remote, "sha256", digest, "err", err)
++		return
++	}
++	defer binary.Close()
++	if err := conn.SetDeadline(time.Now().Add(bootstrapBound)); err != nil {
++		return
++	}
++	written, err := io.Copy(conn, binary)
++	logger.Info("farmlisten: answered a bootstrap request", "remote", remote, "sha256", digest, "bytes", written, "err", err)
++}
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index c97c03e79..4827a647e 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -9,6 +9,18 @@
+ // A second one that connects meanwhile, of the same machine or another, is closed.
+ // A farm that lost its connection is dropped once the connection fails, after which its redial is held.
+ //
++// # Bootstrap request
++//
++// The listener's address also answers the bootstrap request, through which a farm's start script fetches the server.
++// A connection whose opening bytes are the request's is answered with the kept binary of the digest it names,
++// and any other connection goes on to the handshake.
++// The listener so reads a peer's opening bytes before it sends its own challenge;
++// a farm sends its challenge without waiting for the listener's, as the handshake has each end do.
++// The request carries no token, so the listener serves only the binaries a pairing of the hub named.
++// They are kept in the hub's farm directory under their SHA-256.
++// The listener answers nothing for another digest.
++// The start script checks the binary's digest before it runs it.
++//
+ // # Runs
+ //
+ // A run is leased from the held farm, sent to it with its tree, and its output relayed back to the gate client.
+diff --git a/internal/farmlisten/run.go b/internal/farmlisten/run.go
+index 4c1be8d82..8a0b69c2b 100644
+--- a/internal/farmlisten/run.go
++++ b/internal/farmlisten/run.go
+@@ -33,6 +33,10 @@ type Options struct {
+ 	Candidates func() []string
+ 	// Paths are the listener's files.
+ 	Paths Paths
++	// Binaries is the directory that keeps the farm server binaries a pairing of the hub named.
++	// Each is kept under its SHA-256 in hex.
++	// The bootstrap request is answered from it; empty answers none.
++	Binaries string
+ 	// Register records the running listener process; it is called once the lock is held.
+ 	Register func() error
+ 	// Timing is the timing of every connection.
+diff --git a/internal/farmlisten/run_test.go b/internal/farmlisten/run_test.go
+index ca2a26f18..ce61bd64b 100644
+--- a/internal/farmlisten/run_test.go
++++ b/internal/farmlisten/run_test.go
+@@ -173,6 +173,42 @@ func TestRun(t *testing.T) {
+ 		}
+ 	})
+ 
++	binaries := t.TempDir()
++	kept := strings.Repeat("ab", 32)
++	if err := os.WriteFile(filepath.Join(binaries, kept), []byte("kept binary"), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	for _, tt := range []struct {
++		name    string
++		request string
++		want    string
++	}{
++		{"AKeptDigestIsAnsweredWithItsBinary", farmwire.BootstrapRequest + kept + "\n", "kept binary"},
++		{"AnotherDigestGetsNoAnswer", farmwire.BootstrapRequest + strings.Repeat("cd", 32) + "\n", ""},
++		{"ADigestThatIsNoHexGetsNoAnswer", farmwire.BootstrapRequest + "../" + kept[3:] + "\n", ""},
++		{"ADigestLineWithNoNewlineGetsNoAnswer", farmwire.BootstrapRequest + kept + "x", ""},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			opts, _ := startOnFreePort(t, farmlisten.NewPaths(t.TempDir()), func(opts *farmlisten.Options) {
++				opts.Binaries = binaries
++			})
++			raw, err := net.Dial("tcp", opts.Addr)
++			if err != nil {
++				t.Fatal(err)
++			}
++			t.Cleanup(func() { raw.Close() })
++
++			if _, err := io.WriteString(raw, tt.request); err != nil {
++				t.Fatal(err)
++			}
++
++			if got, err := io.ReadAll(raw); err != nil || string(got) != tt.want {
++				t.Errorf("answer to %q = %q, %v; want %q and the connection closed", tt.request, got, err, tt.want)
++			}
++		})
++	}
++
+ 	t.Run("AFarmIsRecordedSentTheCandidatesAndDroppedWhenItLeaves", func(t *testing.T) {
+ 		t.Parallel()
+ 		address, paths := listening(t)
+diff --git a/internal/farmlisten/server_linux_test.go b/internal/farmlisten/server_linux_test.go
+index 6e0dc2684..27e1fe36b 100644
+--- a/internal/farmlisten/server_linux_test.go
++++ b/internal/farmlisten/server_linux_test.go
+@@ -51,7 +51,12 @@ func TestServerDialsTheNextCandidateAndFollowsAMovedListener(t *testing.T) {
+ 	closed := freeAddress(t)
+ 	pathsA, pathsB := farmlisten.NewPaths(t.TempDir()), farmlisten.NewPaths(t.TempDir())
+ 	// The second listener starts first, since the first one's candidates name its address.
+-	optsB, _ := startOnFreePort(t, pathsB, func(opts *farmlisten.Options) {
++	optsB, stopB := startOnFreePort(t, pathsB, func(opts *farmlisten.Options) {
++		own := opts.Addr
++		opts.Candidates = func() []string { return []string{own} }
++	})
++	pathsC := farmlisten.NewPaths(t.TempDir())
++	optsC, _ := startOnFreePort(t, pathsC, func(opts *farmlisten.Options) {
+ 		own := opts.Addr
+ 		opts.Candidates = func() []string { return []string{own} }
+ 	})
+@@ -67,18 +72,23 @@ func TestServerDialsTheNextCandidateAndFollowsAMovedListener(t *testing.T) {
+ 	stopA()
+ 	waitState(t, pathsB, held)
+ 
++	// The hub's next pairing names another listener of the same token, which the running server dials once it loses B.
++	moved := farmkit.Pairing(t, farmToken, filepath.Dir(binary), optsC.Addr)
+ 	var secondStderr bytes.Buffer
+-	second := lymbin.StartFarm(t, serveArgv(t, binary), pairing, &secondStderr)
++	second := lymbin.StartFarm(t, serveArgv(t, binary), moved, &secondStderr)
+ 	pid := strconv.Itoa(first.Process.Pid)
+-	if status := exitStatus(t, second); status != 3 {
+-		t.Errorf("second serve exit status = %d; want 3, stderr %s", status, secondStderr.String())
++	if status := exitStatus(t, second); status != 0 {
++		t.Errorf("second serve exit status = %d; want 0, stderr %s", status, secondStderr.String())
+ 	}
+-	for _, want := range []string{"pid " + pid, "kill " + pid} {
++	for _, want := range []string{"pid " + pid, "serves the pairing of hub hub from now on"} {
+ 		if !strings.Contains(secondStderr.String(), want) {
+ 			t.Errorf("second serve stderr = %q; want it to name %q", secondStderr.String(), want)
+ 		}
+ 	}
+ 
++	stopB()
++	waitState(t, pathsC, held)
++
+ 	var unknownStderr bytes.Buffer
+ 	unknown := lymbin.StartFarm(t, []string{binary, "nonsense"}, nil, &unknownStderr)
+ 	if status := exitStatus(t, unknown); status != 2 || !strings.Contains(unknownStderr.String(), "serve") {
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index 537edfc2d..1883b86de 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -49,7 +49,7 @@ func (d *dialer) serveRuns(ctx context.Context, conn *farmwire.Conn) error {
+ 	defer cancel()
+ 	c := &connection{
+ 		dialer: d, conn: conn, mux: farmwire.NewMux(conn), ctx: ctx,
+-		caller: fmt.Sprintf("%s#%d", d.pairing.Hub, d.connections),
++		caller: fmt.Sprintf("%s#%d", d.hub, d.connections),
+ 		runs:   map[uint32]*callerRun{},
+ 	}
+ 	changed, unwatch := d.sched.watch()
+@@ -98,7 +98,7 @@ func (c *connection) control(frame farmwire.Frame) {
+ func (c *connection) requestLease(body []byte) {
+ 	var request farmwire.LeaseRequest
+ 	if err := json.Unmarshal(body, &request); err != nil {
+-		logger.Warn("farmserve: ignored a lease request that does not decode", "hub", c.dialer.pairing.Hub, "err", err)
++		logger.Warn("farmserve: ignored a lease request that does not decode", "hub", c.dialer.hub, "err", err)
+ 		return
+ 	}
+ 	run := &callerRun{}
+@@ -128,7 +128,7 @@ func (c *connection) answerLease(run *callerRun, answer farmwire.LeaseAnswer) {
+ 	if answer.Granted {
+ 		created, err := c.dialer.root.newRun()
+ 		if err != nil {
+-			logger.Warn("farmserve: a granted run got no directory", "hub", c.dialer.pairing.Hub, "err", err)
++			logger.Warn("farmserve: a granted run got no directory", "hub", c.dialer.hub, "err", err)
+ 			c.dialer.sched.release(c.caller, answer.RunID)
+ 			answer.Granted, answer.Slots, answer.Refusal = false, 0, err.Error()
+ 		}
+@@ -158,7 +158,7 @@ func (c *connection) answerLease(run *callerRun, answer farmwire.LeaseAnswer) {
+ func (c *connection) startRun(runID uint32, body []byte) {
+ 	var request farmwire.RunRequest
+ 	if err := json.Unmarshal(body, &request); err != nil {
+-		logger.Warn("farmserve: a run request does not decode", "hub", c.dialer.pairing.Hub, "run", runID, "err", err)
++		logger.Warn("farmserve: a run request does not decode", "hub", c.dialer.hub, "run", runID, "err", err)
+ 		c.cancelRun(runID)
+ 		// Sent aside, since a send can block on the peer.
+ 		c.dialer.running.Go(func() { c.sendRunEnd(runID, farmwire.RunResult{}, false) })
+@@ -256,6 +256,6 @@ func (c *connection) send(frameType farmwire.FrameType, runID uint32, message an
+ // sendFrame sends frame. A failed send is only logged, since it leaves the caller nothing to be told.
+ func (c *connection) sendFrame(frame farmwire.Frame) {
+ 	if err := c.conn.Send(frame); err != nil {
+-		logger.Debug("farmserve: a frame was not sent", "hub", c.dialer.pairing.Hub, "type", frame.Type, "run", frame.RunID, "err", err)
++		logger.Debug("farmserve: a frame was not sent", "hub", c.dialer.hub, "type", frame.Type, "run", frame.RunID, "err", err)
+ 	}
+ }
+diff --git a/internal/farmserve/dial.go b/internal/farmserve/dial.go
+index 730d051ec..cebe67b1e 100644
+--- a/internal/farmserve/dial.go
++++ b/internal/farmserve/dial.go
+@@ -22,7 +22,11 @@ const redialFloor = time.Second
+ 
+ // dialer is the state of one pairing's dial loop.
+ type dialer struct {
+-	opts    Options
++	opts Options
++	// hub is the pairing's hub, which never changes for one dial loop.
++	hub string
++	// mu guards pairing and token, which a candidate list or a handoff of the hub's pairing replaces.
++	mu      sync.Mutex
+ 	pairing farmwire.Pairing
+ 	token   []byte
+ 	// proofWarned is set once a failed proof was warned about, until a handshake completes.
+@@ -38,15 +42,44 @@ type dialer struct {
+ 	running sync.WaitGroup
+ }
+ 
+-// dialLoop holds a connection to the pairing's caller until ctx ends, and returns once its runs have ended too.
+-// While no candidate completes the handshake it waits from the backoff's first value, doubling to its maximum.
+-func dialLoop(ctx context.Context, opts Options, sched *scheduler, root *ramRoot, pairing farmwire.Pairing) {
+-	// The pairing parser has checked that the token is hex.
++// newDialer returns the dial loop state of pairing, whose runs take sched's slots and root's directories.
++func newDialer(opts Options, sched *scheduler, root *ramRoot, pairing farmwire.Pairing) *dialer {
++	return &dialer{opts: opts, hub: pairing.Hub, pairing: pairing, token: pairingToken(pairing), sched: sched, root: root}
++}
++
++// pairingToken returns the token of pairing, which the pairing parser has checked is hex.
++func pairingToken(pairing farmwire.Pairing) []byte {
+ 	token, err := hex.DecodeString(pairing.Token)
+ 	if err != nil {
+ 		panic(err)
+ 	}
+-	d := &dialer{opts: opts, pairing: pairing, token: token, sched: sched, root: root}
++	return token
++}
++
++// current returns the pairing the next pass dials by and its token.
++func (d *dialer) current() (farmwire.Pairing, []byte) {
++	d.mu.Lock()
++	defer d.mu.Unlock()
++	return d.pairing, d.token
++}
++
++// replace stores pairing as its hub's and makes it the one the next pass dials by.
++// A connection already held goes on under the token it was made with, and so do its runs.
++func (d *dialer) replace(pairing farmwire.Pairing) error {
++	token := pairingToken(pairing)
++	d.mu.Lock()
++	defer d.mu.Unlock()
++	if err := storePairing(d.opts.InstallDir, pairing); err != nil {
++		return err
++	}
++	d.pairing, d.token = pairing, token
++	return nil
++}
++
++// loop holds a connection to the pairing's caller until ctx ends, and returns once its runs have ended too.
++// While no candidate completes the handshake it waits from the backoff's first value, doubling to its maximum.
++func (d *dialer) loop(ctx context.Context) {
++	opts := d.opts
+ 	defer d.running.Wait()
+ 	backoff := opts.Backoff.First
+ 	for ctx.Err() == nil {
+@@ -83,23 +116,24 @@ func (d *dialer) wait(ctx context.Context, duration time.Duration) bool {
+ // It also returns the time that connection's dial started.
+ // It returns a nil connection when no candidate completes the handshake.
+ func (d *dialer) pass(ctx context.Context) (*farmwire.Conn, time.Time) {
+-	for _, address := range d.pairing.Candidates {
++	pairing, token := d.current()
++	for _, address := range pairing.Candidates {
+ 		if ctx.Err() != nil {
+ 			break
+ 		}
+ 		started := d.opts.Now()
+ 		raw, err := d.opts.Dial(ctx, "tcp", address)
+ 		if err != nil {
+-			logger.Debug("farmserve: a candidate refused the dial", "hub", d.pairing.Hub, "address", address, "err", err)
++			logger.Debug("farmserve: a candidate refused the dial", "hub", d.hub, "address", address, "err", err)
+ 			continue
+ 		}
+-		conn, err := farmwire.Handshake(ctx, raw, farmwire.RoleFarm, d.token, rand.Reader, d.opts.Timing)
++		conn, err := farmwire.Handshake(ctx, raw, farmwire.RoleFarm, token, rand.Reader, d.opts.Timing)
+ 		if err != nil {
+ 			d.logFailedHandshake(address, err)
+ 			continue
+ 		}
+ 		d.proofWarned = false
+-		logger.Info("farmserve: connected", "hub", d.pairing.Hub, "address", address)
++		logger.Info("farmserve: connected", "hub", d.hub, "address", address)
+ 		return conn, started
+ 	}
+ 	return nil, time.Time{}
+@@ -109,10 +143,10 @@ func (d *dialer) pass(ctx context.Context) (*farmwire.Conn, time.Time) {
+ func (d *dialer) logFailedHandshake(address string, err error) {
+ 	if errors.Is(err, farmwire.ErrProof) && !d.proofWarned {
+ 		d.proofWarned = true
+-		logger.Warn("farmserve: a candidate does not hold the pairing's token", "hub", d.pairing.Hub, "address", address, "err", err)
++		logger.Warn("farmserve: a candidate does not hold the pairing's token", "hub", d.hub, "address", address, "err", err)
+ 		return
+ 	}
+-	logger.Debug("farmserve: a handshake failed", "hub", d.pairing.Hub, "address", address, "err", err)
++	logger.Debug("farmserve: a handshake failed", "hub", d.hub, "address", address, "err", err)
+ }
+ 
+ // serve says Hello over conn and serves the caller's runs over it until it ends or ctx does.
+@@ -130,21 +164,23 @@ func (d *dialer) serve(ctx context.Context, conn *farmwire.Conn) {
+ 	if err = conn.Send(farmwire.Frame{Type: farmwire.FrameHello, Body: hello}); err == nil {
+ 		err = d.serveRuns(ctx, conn)
+ 	}
+-	logger.Info("farmserve: the connection ended", "hub", d.pairing.Hub, "err", err)
++	logger.Info("farmserve: the connection ended", "hub", d.hub, "err", err)
+ }
+ 
+ // replaceCandidates makes the addresses of a candidates message the pairing's own, in memory and on disk.
+ func (d *dialer) replaceCandidates(body []byte) {
+ 	var message farmwire.Candidates
+ 	if err := json.Unmarshal(body, &message); err != nil || len(message.Addresses) == 0 {
+-		logger.Warn("farmserve: ignored a candidate list that names no address", "hub", d.pairing.Hub, "err", err)
++		logger.Warn("farmserve: ignored a candidate list that names no address", "hub", d.hub, "err", err)
+ 		return
+ 	}
++	d.mu.Lock()
++	defer d.mu.Unlock()
+ 	if slices.Equal(message.Addresses, d.pairing.Candidates) {
+ 		return
+ 	}
+ 	d.pairing.Candidates = message.Addresses
+ 	if err := storePairing(d.opts.InstallDir, d.pairing); err != nil {
+-		logger.Warn("farmserve: the new candidate list is used but not stored", "hub", d.pairing.Hub, "err", err)
++		logger.Warn("farmserve: the new candidate list is used but not stored", "hub", d.hub, "err", err)
+ 	}
+ }
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 8ad8434de..94288d374 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -20,11 +20,19 @@
+ // The probes read their files and the closed port through one set, which tests point at recordings.
+ // SelfCheck runs the handshake between a farm end and a caller end of the binary over a fixed test token.
+ //
+-// # Lock and pid file
++// # Lock, handoff and drain
+ //
+ // One server runs per install directory.
+-// Run takes an exclusive lock there before it reads anything, and then writes its pid to a file beside the lock.
+-// A start that finds the lock held reads no pairing and returns ErrRunning.
++// Run takes an exclusive lock there before anything else.
++// It then runs the start probes and writes its pid to a file beside the lock.
++// It listens on a handoff socket in the install directory, which only its owner, root, may connect to.
++// A start that finds the lock held reads its pairing and hands it to the running server over that socket, and then ends.
++// The running server stores the pairing and serves it beside its others, so none of its live runs is cut;
++// a pairing of a hub it serves already replaces that hub's for the next dial.
++// A handoff of another handshake version makes the running server drain instead:
++// it refuses every queued and later lease, and ends once no run holds slots.
++// The handing start waits for the lock meanwhile, and then serves as any start does.
++// A start whose handoff the socket answers on none of its tries, a second apart, returns ErrRunning.
+ // The error names the holder's pid and the command that stops it.
+ //
+ // # RAM root
+diff --git a/internal/farmserve/handoff.go b/internal/farmserve/handoff.go
+new file mode 100644
+index 000000000..1e3a608be
+--- /dev/null
++++ b/internal/farmserve/handoff.go
+@@ -0,0 +1,208 @@
++// handoff.go holds both ends of the handoff socket.
++// A start that finds the server lock held hands its pairing to the running server.
++// The running server joins the pairing or drains for a server of another handshake version.
++
++package farmserve
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"net"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// handoffAttempts bounds how often a start tries the running server's handoff socket, one handoffRetry apart.
++// The running server listens on it only once its start probes pass, which takes seconds.
++const (
++	handoffAttempts = 60
++	handoffRetry    = time.Second
++)
++
++// handoffDrainCeiling is the longest wait between the tries of a start whose running server drains.
++// The wait starts at handoffRetry and doubles while that server goes on draining.
++const handoffDrainCeiling = 8 * time.Second
++
++// handoffBound bounds one handoff's exchange, at either end.
++const handoffBound = 30 * time.Second
++
++// handoffSocket returns the handoff socket's path in installDir.
++func handoffSocket(installDir string) string {
++	return filepath.Join(installDir, lymdirs.FarmHandoffSocketName)
++}
++
++// handOff hands pairing to the server that holds the lock at lockPath, over its handoff socket.
++// It returns no lock and no error once that server has joined the pairing.
++// When that server drains instead, it keeps handing over and waits longer between tries.
++// It returns the lock held once the lock is free, so this start serves.
++// It returns no lock once the server that then runs joins the pairing, and an error once that server refuses it.
++// It returns ErrRunning, naming the holder, when the socket answers none of handoffAttempts tries.
++// It takes the lock at once when the holder has ended meanwhile.
++func handOff(ctx context.Context, opts Options, pairing farmwire.Pairing, lockPath, pidPath string) (*lock.FileLock, error) {
++	handoff := farmwire.Handoff{HandshakeVersion: pairing.HandshakeVersion, Pairing: pairing}
++	var last error
++	wait := handoffRetry
++	draining := false
++	for attempt := 0; draining || attempt < handoffAttempts; attempt++ {
++		if attempt > 0 {
++			select {
++			case <-ctx.Done():
++				return nil, ctx.Err()
++			case <-opts.After(wait):
++			}
++		}
++		held, free, err := lock.TryAcquireWriteLock(lockPath)
++		if err != nil {
++			return nil, fmt.Errorf("farmserve: lock %s: %w", lockPath, err)
++		}
++		if free {
++			return held, nil
++		}
++		answer, err := sendHandoff(ctx, handoffSocket(opts.InstallDir), handoff)
++		if err != nil {
++			last = err
++			continue
++		}
++		holder := describeHolder(lockPath, pidPath)
++		switch {
++		case answer.Joined:
++			fmt.Fprintf(opts.Notices, "lymfarm: the farm server already running here, %s, serves the pairing of hub %s from now on\n",
++				holder, pairing.Hub)
++			return nil, nil
++		case answer.Draining:
++			if !draining {
++				fmt.Fprintf(opts.Notices, "lymfarm: the farm server already running here, %s, speaks another handshake version; "+
++					"this server starts once that one has ended its active runs and exited\n", holder)
++				draining = true
++			} else {
++				wait = min(2*wait, handoffDrainCeiling)
++			}
++		default:
++			return nil, fmt.Errorf("farmserve: the farm server already running here, %s, refused the pairing: %s", holder, answer.Refusal)
++		}
++	}
++	return nil, fmt.Errorf("%w; its handoff socket answered no try: %v", runningError(lockPath, pidPath), last)
++}
++
++// sendHandoff sends handoff over the socket at path and returns the running server's answer.
++func sendHandoff(ctx context.Context, path string, handoff farmwire.Handoff) (farmwire.HandoffAnswer, error) {
++	var dialer net.Dialer
++	conn, err := dialer.DialContext(ctx, "unix", path)
++	if err != nil {
++		return farmwire.HandoffAnswer{}, err
++	}
++	defer conn.Close()
++	if err := conn.SetDeadline(time.Now().Add(handoffBound)); err != nil {
++		return farmwire.HandoffAnswer{}, err
++	}
++	if err := json.NewEncoder(conn).Encode(handoff); err != nil {
++		return farmwire.HandoffAnswer{}, fmt.Errorf("farmserve: send the handoff: %w", err)
++	}
++	var answer farmwire.HandoffAnswer
++	if err := json.NewDecoder(conn).Decode(&answer); err != nil {
++		return farmwire.HandoffAnswer{}, fmt.Errorf("farmserve: read the answer to the handoff: %w", err)
++	}
++	return answer, nil
++}
++
++// listenHandoff listens on the handoff socket of installDir, which only its owner may connect to.
++// The caller holds the server lock, so a file already at the socket's path is a dead server's and is removed.
++func listenHandoff(installDir string) (net.Listener, error) {
++	path := handoffSocket(installDir)
++	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return nil, err
++	}
++	listener, err := net.Listen("unix", path)
++	if err != nil {
++		return nil, err
++	}
++	if err := os.Chmod(path, 0o600); err != nil {
++		listener.Close()
++		return nil, err
++	}
++	return listener, nil
++}
++
++// serveHandoffs takes each handoff listener accepts, one at a time, until the server ends.
++// It blocks on accept with no timed wake and spawns nothing.
++func (s *server) serveHandoffs(listener net.Listener) {
++	defer listener.Close()
++	stop := context.AfterFunc(s.ctx, func() { listener.Close() })
++	defer stop()
++	for {
++		conn, err := listener.Accept()
++		if err != nil {
++			if s.ctx.Err() == nil {
++				logger.Warn("farmserve: a later start can no longer hand this server its pairing", "err", err)
++			}
++			return
++		}
++		s.takeHandoff(conn)
++	}
++}
++
++// takeHandoff reads one handoff from conn, acts on it and answers, within handoffBound.
++func (s *server) takeHandoff(conn net.Conn) {
++	defer conn.Close()
++	if err := conn.SetDeadline(time.Now().Add(handoffBound)); err != nil {
++		return
++	}
++	answer := s.answerHandoff(conn)
++	if err := json.NewEncoder(conn).Encode(answer); err != nil {
++		logger.Warn("farmserve: the answer to a handoff was not sent", "err", err)
++	}
++}
++
++// answerHandoff reads one handoff from r and acts on it.
++// A pairing of this server's handshake version joins the server, which serves it from now on.
++// A handoff of another version makes the server drain, so the handing start runs once this server has exited.
++func (s *server) answerHandoff(r io.Reader) farmwire.HandoffAnswer {
++	handoff, err := farmwire.DecodeHandoff(r)
++	if err != nil {
++		return farmwire.HandoffAnswer{Refusal: err.Error() + "; way forward: paste a fresh `lym gate farm pair` command"}
++	}
++	if handoff.HandshakeVersion != s.opts.HandshakeVersion {
++		s.drain(handoff.HandshakeVersion)
++		return farmwire.HandoffAnswer{Draining: true}
++	}
++	if err := checkServable(handoff.Pairing, s.opts.HandshakeVersion); err != nil {
++		return farmwire.HandoffAnswer{Refusal: err.Error()}
++	}
++	if err := s.join(handoff.Pairing); err != nil {
++		return farmwire.HandoffAnswer{Refusal: err.Error()}
++	}
++	logger.Info("farmserve: joined a handed pairing", "hub", handoff.Pairing.Hub)
++	return farmwire.HandoffAnswer{Joined: true}
++}
++
++// drain makes the server grant nothing new and end once no run holds slots.
++// version is the handshake version of the server that waits to start.
++func (s *server) drain(version int) {
++	s.mu.Lock()
++	if s.draining {
++		s.mu.Unlock()
++		return
++	}
++	s.draining = true
++	s.mu.Unlock()
++	// Outside mu, since the scheduler sends each queued lease its refusal over that caller's connection.
++	logger.Info("farmserve: draining for a server of another handshake version", "version", version)
++	idle := s.sched.drain()
++	s.loops.Go(func() {
++		select {
++		case <-idle:
++			s.stop()
++		case <-s.ctx.Done():
++		}
++	})
++}
+diff --git a/internal/farmserve/handoff_integration_linux_test.go b/internal/farmserve/handoff_integration_linux_test.go
+new file mode 100644
+index 000000000..a66846144
+--- /dev/null
++++ b/internal/farmserve/handoff_integration_linux_test.go
+@@ -0,0 +1,145 @@
++// handoff_integration_linux_test.go starts a second built farm server over the install directory of one that runs.
++
++package farmserve
++
++import (
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"syscall"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// startSecond starts the server installed at binary over the running one's install directory, with flags.
++// It hands the server a pairing of hub "two" and version with a listener of its own.
++// It returns that listener's files, the started server and a reader of its stderr.
++func startSecond(t *testing.T, binary string, version int, flags ...string) (farmlisten.Paths, *exec.Cmd, func() string) {
++	t.Helper()
++	second, _ := farmkit.StartOnFreePort(t, farmkit.ShortPaths(t))
++	pairing, err := json.Marshal(farmwire.Pairing{
++		Hub: "two", Token: hex.EncodeToString(farmkit.Token), SHA256: strings.Repeat("a", 64), HandshakeVersion: version,
++		InstallDir: filepath.Dir(binary), Candidates: []string{second.Addr},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	stderr, err := os.Create(filepath.Join(t.TempDir(), "stderr"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { stderr.Close() })
++	argv := append(append([]string{binary, "serve", "-test-root", farmkit.ShortDir(t)}, farmkit.ProbeFlags(t)...), flags...)
++	server := lymbin.StartFarm(t, argv, pairing, stderr)
++	return second.Paths, server, func() string {
++		data, err := os.ReadFile(stderr.Name())
++		if err != nil {
++			t.Fatal(err)
++		}
++		return string(data)
++	}
++}
++
++// running reports whether the process cmd started has not exited.
++func running(cmd *exec.Cmd) bool {
++	return syscall.Kill(cmd.Process.Pid, 0) == nil
++}
++
++// exitCode waits for cmd, bounded by sessionDeadline, and returns its exit code.
++func exitCode(t *testing.T, cmd *exec.Cmd) int {
++	t.Helper()
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		_ = cmd.Wait()
++	}()
++	select {
++	case <-done:
++		return cmd.ProcessState.ExitCode()
++	case <-time.After(sessionDeadline):
++		t.Fatal("the farm server did not exit")
++		return -1
++	}
++}
++
++func TestHandoff(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	bin := lymbin.BuildFarm(t)
++	connected := func(s farmlisten.State) bool { return len(s.Farms) == 1 }
++
++	t.Run("ASecondStartJoinsItsPairingToTheRunningServerAndExitsLeavingItsLiveRun", func(t *testing.T) {
++		t.Parallel()
++		binary := lymbin.InstallFarm(t, bin)
++		first := farmkit.ConnectFarm(t, binary, 1, lymbin.StartFarm)
++		lease := leaseOn(t, first)
++		runDir := filepath.Dir(lease.Answer().Tree)
++		marker := filepath.Join(t.TempDir(), "live")
++		request := commandRequest(lease.Answer().Tree, heldSleep("live", marker)+` wait`)
++		request.TimeoutSeconds, request.GraceSeconds = 600, 600
++		runOn(lease, request, noTree)
++		live := startedAs(readMarker(t, marker))
++		waitUntil(t, "the live run's start", func() bool { return len(farmkit.ProcessesWhere(t, live)) > 0 })
++
++		secondPaths, second, read := startSecond(t, binary, farmwire.HandshakeVersion)
++
++		if code := exitCode(t, second); code != 0 || !strings.Contains(read(), "serves the pairing of hub two") {
++			t.Errorf("second start = exit %d, stderr %q; want exit 0 naming the joined pairing", code, read())
++		}
++		farmkit.WaitState(t, secondPaths, connected)
++		if info, err := os.Stat(handoffSocket(filepath.Dir(binary))); err != nil || info.Mode().Perm() != 0o600 {
++			t.Errorf("stat of the handoff socket = %v, %v; want mode 0600", info, err)
++		}
++		// The run directory sits in the RAM root, which the running server's mount namespace alone holds.
++		if _, err := os.Stat(filepath.Join("/proc", strconv.Itoa(first.Server.Process.Pid), "root", runDir)); err != nil {
++			t.Errorf("stat of the live run's directory = %v; want it kept", err)
++		}
++		if len(farmkit.ProcessesWhere(t, live)) == 0 {
++			t.Error("the live run's command ended at the second start")
++		}
++	})
++
++	t.Run("AHandoffOfAnotherHandshakeVersionDrainsTheRunningServerAndStartsOnceItExits", func(t *testing.T) {
++		t.Parallel()
++		binary := lymbin.InstallFarm(t, bin)
++		first := farmkit.ConnectFarm(t, binary, 1, lymbin.StartFarm)
++		lease := leaseOn(t, first)
++
++		secondPaths, second, read := startSecond(t, binary, farmwire.HandshakeVersion+1,
++			"-test-handshake-version", strconv.Itoa(farmwire.HandshakeVersion+1))
++
++		waitUntil(t, "the second start's wait for the drain", func() bool {
++			return strings.Contains(read(), "speaks another handshake version")
++		})
++		// The running server's granted lease holds a slot, so it goes on and the second start waits.
++		if record, _, err := farmlisten.ReadState(secondPaths); err != nil || len(record.Farms) != 0 || !running(first.Server) {
++			t.Errorf("second listener state = %+v, %v, first server running %v; want no farm while the first server drains",
++				record, err, running(first.Server))
++		}
++		// A draining server turns a start of its own handshake version away as well.
++		_, third, readThird := startSecond(t, binary, farmwire.HandshakeVersion)
++		if code := exitCode(t, third); code != 1 || !strings.Contains(readThird(), "the farm server is ending") {
++			t.Errorf("third start = exit %d, stderr %q; want exit 1 naming that the farm server is ending", code, readThird())
++		}
++		if err := lease.Release(); err != nil {
++			t.Fatalf("Release() error = %v", err)
++		}
++		if code := exitCode(t, first.Server); code != 0 {
++			t.Errorf("drained server = exit %d; want 0", code)
++		}
++		farmkit.WaitState(t, secondPaths, connected)
++		if !running(second) {
++			t.Errorf("second server ended; stderr %q", read())
++		}
++	})
++}
+diff --git a/internal/farmserve/pairings.go b/internal/farmserve/pairings.go
+index 28dc86ee2..7619f0d1e 100644
+--- a/internal/farmserve/pairings.go
++++ b/internal/farmserve/pairings.go
+@@ -18,30 +18,34 @@ import (
+ // pairingSuffix ends the name of a stored pairing's file.
+ const pairingSuffix = ".json"
+ 
+-// storeNewPairing reads one pairing from r and stores it in installDir, replacing its hub's earlier one.
+-// A pairing it cannot serve is refused and nothing is stored.
+-func storeNewPairing(installDir string, r io.Reader) error {
++// readNewPairing reads one pairing from r and refuses one that a server of handshake version cannot serve.
++func readNewPairing(r io.Reader, version int) (farmwire.Pairing, error) {
+ 	pairing, err := farmwire.DecodePairing(r)
+ 	if err != nil {
+-		return err
++		return farmwire.Pairing{}, err
+ 	}
+-	if pairing.HandshakeVersion != farmwire.HandshakeVersion {
++	return pairing, checkServable(pairing, version)
++}
++
++// checkServable returns an error naming the field of pairing that a server of handshake version cannot serve.
++func checkServable(pairing farmwire.Pairing, version int) error {
++	if pairing.HandshakeVersion != version {
+ 		return fmt.Errorf("farmserve: pairing field handshake_version is %d, and this lymfarm speaks %d; "+
+ 			"way forward: paste the command `lym gate farm pair` prints from a lym installed beside this lymfarm",
+-			pairing.HandshakeVersion, farmwire.HandshakeVersion)
++			pairing.HandshakeVersion, version)
+ 	}
+ 	// The hub name becomes a file name, so it must not reach outside the pairings directory.
+ 	if pairing.Hub != filepath.Base(pairing.Hub) || pairing.Hub == ".." || pairing.Hub == "." {
+ 		return fmt.Errorf("farmserve: pairing field hub %q is not a plain name", pairing.Hub)
+ 	}
+-	if err := os.MkdirAll(pairingsDir(installDir), 0o700); err != nil {
+-		return fmt.Errorf("farmserve: create the pairings directory: %w", err)
+-	}
+-	return storePairing(installDir, pairing)
++	return nil
+ }
+ 
+-// storePairing writes pairing as its hub's file, readable by its owner alone.
++// storePairing writes pairing as its hub's file, readable by its owner alone, creating the pairings directory.
+ func storePairing(installDir string, pairing farmwire.Pairing) error {
++	if err := os.MkdirAll(pairingsDir(installDir), 0o700); err != nil {
++		return fmt.Errorf("farmserve: create the pairings directory: %w", err)
++	}
+ 	path := filepath.Join(pairingsDir(installDir), pairing.Hub+pairingSuffix)
+ 	if err := state.WriteJSON(path, path+".lock", pairing); err != nil {
+ 		return fmt.Errorf("farmserve: store the pairing of hub %s: %w", pairing.Hub, err)
+diff --git a/internal/farmserve/scheduler.go b/internal/farmserve/scheduler.go
+index f0ea45032..24109d1eb 100644
+--- a/internal/farmserve/scheduler.go
++++ b/internal/farmserve/scheduler.go
+@@ -45,8 +45,16 @@ type scheduler struct {
+ 	holders []lease
+ 	// watchers are signalled when the holders or the queue change.
+ 	watchers map[chan struct{}]bool
++	// idle is made once the scheduler drains, and closed once no run holds slots after that; nil while it does not drain.
++	idle       chan struct{}
++	idleClosed bool
+ }
+ 
++// drainRefusal is the refusal of every request a draining scheduler answers.
++const drainRefusal = "the farm server is draining: it ends once its active runs do, " +
++	"since a farm server of another handshake version starts on the farm machine; " +
++	"way forward: a later run takes the new server once it has connected"
++
+ // newScheduler returns a scheduler of slots slots.
+ // freeMB yields the free space of the directory the runs work in, and now the time a report names.
+ func newScheduler(slots int, freeMB func() (int64, error), now func() time.Time) *scheduler {
+@@ -102,7 +110,8 @@ func (s *scheduler) grant() {
+ 	for _, held := range s.holders {
+ 		free -= held.slots
+ 	}
+-	for len(s.queue) > 0 && s.queue[0].slots <= free {
++	// A draining scheduler refuses the whole queue, whatever slots each request asks for.
++	for len(s.queue) > 0 && (s.idle != nil || s.queue[0].slots <= free) {
+ 		head := s.queue[0]
+ 		s.queue = s.queue[1:]
+ 		answer := farmwire.LeaseAnswer{RunID: head.key.runID, Refusal: s.refusal()}
+@@ -114,6 +123,10 @@ func (s *scheduler) grant() {
+ 		}
+ 		answers = append(answers, func() { head.answer(answer) })
+ 	}
++	if s.idle != nil && !s.idleClosed && len(s.holders) == 0 {
++		close(s.idle)
++		s.idleClosed = true
++	}
+ 	for watcher := range s.watchers {
+ 		select {
+ 		case watcher <- struct{}{}:
+@@ -126,8 +139,25 @@ func (s *scheduler) grant() {
+ 	}
+ }
+ 
++// drain makes the scheduler refuse every queued request and every later one, while its granted runs go on.
++// It returns a channel that is closed once no run holds slots.
++func (s *scheduler) drain() <-chan struct{} {
++	s.mu.Lock()
++	if s.idle == nil {
++		s.idle = make(chan struct{})
++	}
++	idle := s.idle
++	s.mu.Unlock()
++	s.grant()
++	return idle
++}
++
+ // refusal returns why no run can be granted now, and "" when one can.
++// The caller holds mu.
+ func (s *scheduler) refusal() string {
++	if s.idle != nil {
++		return drainRefusal
++	}
+ 	free, err := s.freeMB()
+ 	if err != nil {
+ 		return fmt.Sprintf("the farm has no usable RAM root: %v; "+
+diff --git a/internal/farmserve/scheduler_test.go b/internal/farmserve/scheduler_test.go
+index a7913326a..a63235d4e 100644
+--- a/internal/farmserve/scheduler_test.go
++++ b/internal/farmserve/scheduler_test.go
+@@ -47,6 +47,38 @@ func TestScheduler(t *testing.T) {
+ 		}
+ 	}
+ 
++	t.Run("ADrainRefusesTheQueueAndLaterRequestsAndIdlesOnceTheGrantedRunsEnd", func(t *testing.T) {
++		t.Parallel()
++		s, log := schedulerOf(1, 8000, nil), &answerLog{}
++		log.ask(s, 1, 1, 0)
++		log.ask(s, 2, 1, 0)
++
++		idle := s.drain()
++		log.ask(s, 3, 1, 9)
++
++		checkGrants(t, log, 1)
++		var refused []uint32
++		for _, answer := range log.answers {
++			if answer.Refusal == drainRefusal {
++				refused = append(refused, answer.RunID)
++			}
++		}
++		if !slices.Equal(refused, []uint32{2, 3}) {
++			t.Errorf("runs refused for the drain = %v; want [2 3]", refused)
++		}
++		select {
++		case <-idle:
++			t.Fatal("the drain idled while run 1 held its slot")
++		default:
++		}
++		s.release("hub", 1)
++		select {
++		case <-idle:
++		default:
++			t.Error("the drain did not idle once run 1 released its slot")
++		}
++	})
++
+ 	t.Run("ASecondRequestWaitsForTheRelease", func(t *testing.T) {
+ 		t.Parallel()
+ 		s, log := schedulerOf(1, 8000, nil), &answerLog{}
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index e1a2b3173..59817fc26 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -53,6 +53,12 @@ type Options struct {
+ 	Steps MountSteps
+ 	// Probes are the files and the address the start probes read.
+ 	Probes Probes
++	// Probe runs the start probes once the lock is held; nil runs none.
++	Probe func() error
++	// HandshakeVersion is the version of the protocol's frozen part this server speaks; 0 means farmwire.HandshakeVersion.
++	HandshakeVersion int
++	// Notices takes the lines a start that finds another server running prints for the operator; nil discards them.
++	Notices io.Writer
+ 	// Dial opens a connection to a candidate address; nil dials over the network.
+ 	Dial func(ctx context.Context, network, address string) (net.Conn, error)
+ 	// Timing is the timing of every connection.
+@@ -87,16 +93,22 @@ func BuildID(path string) (string, error) {
+ 	return gaterun.FileSHA256(path)
+ }
+ 
+-// Run serves until ctx ends.
+-// It takes the install directory's lock, and then mounts and empties the RAM root.
++// Run serves until ctx ends, or until a drain has no active run left.
++// It takes the install directory's lock before anything else, and then runs opts.Probe.
++// It mounts and empties the RAM root.
+ // It stores the pairing opts yields and holds a connection per stored pairing.
+ // Over each connection it runs that caller's runs, and all runs share the farm's slots.
++// It listens on the handoff socket, through which a later start joins a pairing or makes this server drain.
+ // Outside the non-root mode it keeps the install directory to root alone.
+ // It also makes the runner binary executable for the run user and creates the Go directory, which every user may read.
+ // It then makes the run user.
+ // A RAM root it cannot create, mount or give the run user is warned about, and it serves without one.
+ // A RAM root it keeps then gets the server's log lines, and its runners' standard error, in a log of its own.
+-// It returns ErrRunning, with the way to stop the holder, when another server has the lock.
++// When another server holds the lock, Run reads the pairing and hands it to that server.
++// It returns nil once that server joined it.
++// When that server drains instead, it keeps handing over until it serves,
++// or the server that then runs joins the pairing, which returns nil, or refuses it.
++// It returns ErrRunning, with the way to stop the holder, when that server's handoff socket answers no try.
+ // It returns an error naming the field for a pairing it cannot serve,
+ // and an error wrapping ctx's error when ctx ends before the pairing is read.
+ func Run(ctx context.Context, opts Options) error {
+@@ -109,6 +121,12 @@ func Run(ctx context.Context, opts Options) error {
+ 	if opts.Now == nil {
+ 		opts.Now = time.Now
+ 	}
++	if opts.HandshakeVersion == 0 {
++		opts.HandshakeVersion = farmwire.HandshakeVersion
++	}
++	if opts.Notices == nil {
++		opts.Notices = io.Discard
++	}
+ 
+ 	lockPath := filepath.Join(opts.InstallDir, lymdirs.FarmServerLockName)
+ 	pidPath := filepath.Join(opts.InstallDir, lymdirs.FarmServerPidName)
+@@ -116,10 +134,24 @@ func Run(ctx context.Context, opts Options) error {
+ 	if err != nil {
+ 		return fmt.Errorf("farmserve: lock %s: %w", lockPath, err)
+ 	}
++	// A start that hands its pairing over reads it first; one that holds the lock reads it once the root is ready.
++	var handed *farmwire.Pairing
+ 	if !ok {
+-		return runningError(lockPath, pidPath)
++		pairing, err := readPairingUntilDone(ctx, opts)
++		if err != nil {
++			return err
++		}
++		if held, err = handOff(ctx, opts, pairing, lockPath, pidPath); held == nil {
++			return err
++		}
++		handed = &pairing
+ 	}
+ 	defer held.Release()
++	if opts.Probe != nil {
++		if err := opts.Probe(); err != nil {
++			return err
++		}
++	}
+ 	if !opts.NonRoot {
+ 		prepareInstallDirs(opts.InstallDir, opts.RunnerBinary)
+ 	}
+@@ -134,26 +166,105 @@ func Run(ctx context.Context, opts Options) error {
+ 	// Deferred after the lock's release, so it runs before it and never removes a later holder's file.
+ 	defer os.Remove(pidPath)
+ 
+-	input, closeInput := readerUntilDone(ctx, opts.Pairing)
+-	defer closeInput()
+-	if err := storeNewPairing(opts.InstallDir, input); err != nil {
++	if handed == nil {
++		pairing, err := readPairingUntilDone(ctx, opts)
++		if err != nil {
++			return err
++		}
++		handed = &pairing
++	}
++	if err := storePairing(opts.InstallDir, *handed); err != nil {
+ 		return err
+ 	}
+ 	stored, err := loadPairings(opts.InstallDir)
+ 	if err != nil {
+ 		return err
+ 	}
++	serveStored(ctx, opts, root, stored)
++	return nil
++}
++
++// readPairingUntilDone reads the pairing opts yields and refuses one this server cannot serve.
++// It returns an error wrapping ctx's error when ctx ends first.
++func readPairingUntilDone(ctx context.Context, opts Options) (farmwire.Pairing, error) {
++	input, closeInput := readerUntilDone(ctx, opts.Pairing)
++	defer closeInput()
++	return readNewPairing(input, opts.HandshakeVersion)
++}
++
++// server is a running farm server's dial loops, with the slots and the RAM root their runs share.
++type server struct {
++	opts  Options
++	sched *scheduler
++	root  *ramRoot
++	// ctx ends the server, and stop ends ctx.
++	ctx  context.Context
++	stop context.CancelFunc
++	// loops counts the dial loops and the server's other goroutines.
++	loops sync.WaitGroup
+ 
++	// mu guards dialers, draining and closed.
++	mu      sync.Mutex
++	dialers map[string]*dialer
++	// draining is set once the server drains for a server of another handshake version.
++	draining bool
++	// closed is set once ctx has ended, after which no dial loop starts.
++	closed bool
++}
++
++// serveStored holds a connection per stored pairing and takes the handoffs of later starts.
++// It runs until ctx ends or a drain does, and returns once every dial loop and the runs of each have ended.
++func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farmwire.Pairing) {
+ 	freeMB := func() (int64, error) { return 0, fmt.Errorf("farmserve: no RAM root at %q", opts.RAMRoot) }
+ 	if root != nil {
+ 		freeMB = root.freeMB
+ 	}
+-	sched := newScheduler(opts.Slots, freeMB, opts.Now)
+-	var loops sync.WaitGroup
++	serving, stop := context.WithCancel(ctx)
++	defer stop()
++	s := &server{
++		opts: opts, sched: newScheduler(opts.Slots, freeMB, opts.Now), root: root,
++		ctx: serving, stop: stop, dialers: map[string]*dialer{},
++	}
++	s.mu.Lock()
+ 	for _, pairing := range stored {
+-		loops.Go(func() { dialLoop(ctx, opts, sched, root, pairing) })
++		s.startLocked(pairing)
+ 	}
+-	loops.Wait()
++	s.mu.Unlock()
++	if listener, err := listenHandoff(opts.InstallDir); err != nil {
++		logger.Warn("farmserve: a later start cannot hand this server its pairing; "+
++			"way forward: start the farm again once this server has ended", "err", err)
++	} else {
++		s.loops.Go(func() { s.serveHandoffs(listener) })
++	}
++	<-serving.Done()
++	s.mu.Lock()
++	s.closed = true
++	s.mu.Unlock()
++	s.loops.Wait()
++}
++
++// startLocked starts the dial loop of pairing, which is stored already; the caller holds mu.
++func (s *server) startLocked(pairing farmwire.Pairing) {
++	d := newDialer(s.opts, s.sched, s.root, pairing)
++	s.dialers[pairing.Hub] = d
++	s.loops.Go(func() { d.loop(s.ctx) })
++}
++
++// join stores pairing and serves it from now on, beside the server's other pairings.
++// A pairing of a hub the server serves replaces that hub's for its next dial, and the runs of its held connection go on.
++func (s *server) join(pairing farmwire.Pairing) error {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if s.closed || s.draining {
++		return errors.New("farmserve: the farm server is ending; way forward: start the farm again once it has exited")
++	}
++	if d := s.dialers[pairing.Hub]; d != nil {
++		return d.replace(pairing)
++	}
++	if err := storePairing(s.opts.InstallDir, pairing); err != nil {
++		return err
++	}
++	s.startLocked(pairing)
+ 	return nil
+ }
+ 
+@@ -234,14 +345,33 @@ func readerUntilDone(ctx context.Context, r io.Reader) (io.Reader, func()) {
+ 
+ // runningError wraps ErrRunning with the holder pidPath names, or with lockPath when it names none.
+ func runningError(lockPath, pidPath string) error {
+-	holder, pid := "the lock "+lockPath+" is held", "<pid>"
+-	if data, err := os.ReadFile(pidPath); err == nil {
+-		if number, err := strconv.Atoi(strings.TrimSpace(string(data))); err == nil {
+-			pid = strconv.Itoa(number)
+-			holder = "pid " + pid + " holds the lock"
+-		}
++	pid := holderPid(pidPath)
++	holder := "pid " + pid + " holds the lock"
++	if pid == "" {
++		pid, holder = "<pid>", "the lock "+lockPath+" is held"
+ 	}
+ 	return fmt.Errorf("%w: %s; way forward: stop that server with `%s kill %s` from Windows, "+
+-		"then start the farm again from its shortcut, which reads the pairing a newer pasted command wrote",
++		"then start the farm again from its shortcut",
+ 		ErrRunning, holder, farmwire.WSLAsRoot, pid)
+ }
++
++// describeHolder names the server that holds the lock at lockPath: its pid, which pidPath holds, or the lock.
++func describeHolder(lockPath, pidPath string) string {
++	if pid := holderPid(pidPath); pid != "" {
++		return "pid " + pid
++	}
++	return "the holder of " + lockPath
++}
++
++// holderPid returns the pid the pid file at pidPath holds, or "" when it holds none.
++func holderPid(pidPath string) string {
++	data, err := os.ReadFile(pidPath)
++	if err != nil {
++		return ""
++	}
++	number, err := strconv.Atoi(strings.TrimSpace(string(data)))
++	if err != nil {
++		return ""
++	}
++	return strconv.Itoa(number)
++}
+diff --git a/internal/farmserve/serve_test.go b/internal/farmserve/serve_test.go
+index 42648f333..2e7cfcb13 100644
+--- a/internal/farmserve/serve_test.go
++++ b/internal/farmserve/serve_test.go
+@@ -161,14 +161,6 @@ func storeOnly(t *testing.T, installDir string, pairing io.Reader) error {
+ 	return farmserve.Run(ctx, opts)
+ }
+ 
+-// readFlag records whether it was read.
+-type readFlag struct{ read bool }
+-
+-func (r *readFlag) Read([]byte) (int, error) {
+-	r.read = true
+-	return 0, io.EOF
+-}
+-
+ func TestRun(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -178,7 +170,7 @@ func TestRun(t *testing.T) {
+ 		pid     string
+ 		wantErr []string
+ 	}{
+-		{"AHeldLockNamesTheHolder", "4242\n", []string{"pid 4242", "wsl -d Ubuntu -u root -- kill 4242"}},
++		{"AHeldLockWhoseHandoffSocketNeverAnswersNamesTheHolder", "4242\n", []string{"pid 4242", "wsl -d Ubuntu -u root -- kill 4242"}},
+ 		{"AHeldLockWithNoPidFileNamesTheLock", "", []string{lymdirs.FarmServerLockName, "wsl -d Ubuntu -u root -- kill "}},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -194,20 +186,34 @@ func TestRun(t *testing.T) {
+ 					t.Fatal(err)
+ 				}
+ 			}
+-			pairing := &readFlag{}
++			opts := options(dir, pairingJSON(t, "hub", tokenOne, 1, "a:1"))
++			probed := false
++			opts.Probe = func() error {
++				probed = true
++				return nil
++			}
++			// Every try at the handoff socket follows the last at once.
++			opts.After = func(time.Duration) <-chan time.Time {
++				ready := make(chan time.Time, 1)
++				ready <- time.Time{}
++				return ready
++			}
+ 
+-			err = farmserve.Run(context.Background(), options(dir, pairing))
++			err = farmserve.Run(context.Background(), opts)
+ 
+ 			if !errors.Is(err, farmserve.ErrRunning) {
+ 				t.Fatalf("Run() error = %v; want ErrRunning", err)
+ 			}
+-			for _, want := range tt.wantErr {
++			for _, want := range append(tt.wantErr, "handoff socket answered no try") {
+ 				if !strings.Contains(err.Error(), want) {
+ 					t.Errorf("Run() error = %q; want it to name %q", err, want)
+ 				}
+ 			}
+-			if pairing.read {
+-				t.Error("Run() read the pairing while another server held the lock")
++			if probed {
++				t.Error("Run() ran the start probe while another server held the lock; want none")
++			}
++			if _, err := os.Stat(filepath.Join(dir, lymdirs.FarmPairingsDirName)); !os.IsNotExist(err) {
++				t.Errorf("pairings directory stat error = %v; want nothing stored beside the running server", err)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 596c58563..0fe541745 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -60,11 +60,19 @@
+ // Hello is the farm's first frame after the proofs, and Candidates is the caller's address list, sent on every connect.
+ // UpdateRequest names a farm server binary by its SHA-256, and UpdateChunk carries one piece of it.
+ // Pairing is what a farm stores of one hub, and Handoff hands a pairing to a server that already runs.
+-// DecodePairing is the one parser of a stored pairing.
++// HandoffAnswer says whether that server joined the pairing or drains for a server of another handshake version.
++// DecodePairing is the one parser of a stored pairing, and DecodeHandoff checks a handoff's pairing the same way.
+ //
+-// The handshake, Pairing, Handoff and these messages are the frozen part of the protocol:
+-// their shape never changes in a later build.
+-// HandshakeVersion is the version of that part, carried by Pairing and Handoff.
++// # Start script
++//
++// A start script stays on the farm machine across builds, so what it relies on is frozen too:
++// the server's modes, the probe mode's exit codes and the bootstrap request.
++// The bootstrap request is one text line on the listener's address, which carries no token,
++// and its answer is the raw bytes of the farm server binary it names by SHA-256.
++//
++// The handshake, Pairing, Handoff, HandoffAnswer and the start script's part are frozen, as are these messages.
++// Their shape never changes in a later build.
++// HandshakeVersion is the version of the frozen part, carried by Pairing and Handoff.
+ // Hello carries ProtocolVersion alone,
+ // so a protocol bump leaves every stored pairing and every handoff decodable.
+ package farmwire
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 923f2801d..b1be8c7fc 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -65,3 +65,14 @@ type Handoff struct {
+ 	HandshakeVersion int     `json:"handshake_version"`
+ 	Pairing          Pairing `json:"pairing"`
+ }
++
++// HandoffAnswer is the running farm server's answer to a Handoff.
++type HandoffAnswer struct {
++	// Joined says the running server stored the pairing and serves it from now on.
++	Joined bool `json:"joined"`
++	// Draining says the running server speaks another handshake version:
++	// it grants nothing new and exits once its active runs end.
++	Draining bool `json:"draining"`
++	// Refusal says why the running server took neither step, with the way forward.
++	Refusal string `json:"refusal,omitempty"`
++}
+diff --git a/internal/farmwire/pairing.go b/internal/farmwire/pairing.go
+index a177b868d..ac7e777b0 100644
+--- a/internal/farmwire/pairing.go
++++ b/internal/farmwire/pairing.go
+@@ -1,5 +1,6 @@
+-// pairing.go declares a farm's stored pairing with one hub and its sole parser,
+-// and the command line that opens a run on the farm machine.
++// pairing.go declares a farm's stored pairing with one hub, with its sole parser and the parser of a handoff.
++// It also declares the command line that opens a run on the farm machine.
++// It declares what a start script relies on too: the server's modes, probe exit codes and the bootstrap request.
+ 
+ package farmwire
+ 
+@@ -11,6 +12,26 @@ import (
+ 	"path"
+ )
+ 
++// The farm server's modes and probe exit codes that a start script relies on.
++// A start script stays on the farm machine across builds, so none of them changes in a later build.
++const (
++	// ServeMode starts the server, which reads its pairing from stdin.
++	ServeMode = "serve"
++	// ProbeMode checks the binary and the machine, and prints the binary's handshake version once both pass.
++	ProbeMode = "--probe"
++	// ProbeMachineExit is the probe mode's exit code when the machine fails a start probe.
++	ProbeMachineExit = 4
++	// ProbeBinaryExit is the probe mode's exit code when the binary fails its own self-check.
++	ProbeBinaryExit = 5
++)
++
++// BootstrapRequest opens the one line a start script sends the listener's address to fetch a farm server binary.
++// The binary's SHA-256 in hex and a newline follow it.
++// The listener answers with the binary's bytes and then closes the connection.
++// It closes the connection with no answer when it keeps no binary of that digest.
++// The request carries no token, and its form never changes in a later build.
++const BootstrapRequest = "lymfarm-bootstrap "
++
+ // Pairing is what a farm needs to serve one hub.
+ type Pairing struct {
+ 	// Hub is the hub's short name.
+@@ -40,28 +61,52 @@ func DecodePairing(r io.Reader) (Pairing, error) {
+ 	if err := json.NewDecoder(r).Decode(&pairing); err != nil {
+ 		return Pairing{}, fmt.Errorf("farmwire: decode the pairing: %w", err)
+ 	}
++	if err := checkPairing(pairing); err != nil {
++		return Pairing{}, err
++	}
++	return pairing, nil
++}
++
++// DecodeHandoff reads one Handoff from r and refuses one whose pairing is incomplete, naming the field.
++// A handshake version other than HandshakeVersion decodes as it is, for the running server to act on.
++func DecodeHandoff(r io.Reader) (Handoff, error) {
++	var handoff Handoff
++	if err := json.NewDecoder(r).Decode(&handoff); err != nil {
++		return Handoff{}, fmt.Errorf("farmwire: decode the handoff: %w", err)
++	}
++	if handoff.HandshakeVersion <= 0 {
++		return Handoff{}, fmt.Errorf("farmwire: handoff field handshake_version is missing or not positive")
++	}
++	if err := checkPairing(handoff.Pairing); err != nil {
++		return Handoff{}, err
++	}
++	return handoff, nil
++}
++
++// checkPairing returns an error naming the first field of pairing that is missing or malformed.
++func checkPairing(pairing Pairing) error {
+ 	switch {
+ 	case pairing.HandshakeVersion <= 0:
+-		return Pairing{}, fmt.Errorf("farmwire: pairing field handshake_version is missing or not positive")
+-	case !isHex(pairing.Token):
+-		return Pairing{}, fmt.Errorf("farmwire: pairing field token is not %d hex digits", hexDigits)
+-	case !isHex(pairing.SHA256):
+-		return Pairing{}, fmt.Errorf("farmwire: pairing field sha256 is not %d hex digits", hexDigits)
++		return fmt.Errorf("farmwire: pairing field handshake_version is missing or not positive")
++	case !IsHex256(pairing.Token):
++		return fmt.Errorf("farmwire: pairing field token is not %d hex digits", hexDigits)
++	case !IsHex256(pairing.SHA256):
++		return fmt.Errorf("farmwire: pairing field sha256 is not %d hex digits", hexDigits)
+ 	case pairing.Hub == "":
+-		return Pairing{}, fmt.Errorf("farmwire: pairing field hub is empty")
++		return fmt.Errorf("farmwire: pairing field hub is empty")
+ 	case pairing.InstallDir == "":
+-		return Pairing{}, fmt.Errorf("farmwire: pairing field install_dir is empty")
++		return fmt.Errorf("farmwire: pairing field install_dir is empty")
+ 	// The farm runs Linux, so its paths are slash paths on whatever machine reads the pairing.
+ 	case !path.IsAbs(pairing.InstallDir):
+-		return Pairing{}, fmt.Errorf("farmwire: pairing field install_dir %q is not absolute", pairing.InstallDir)
++		return fmt.Errorf("farmwire: pairing field install_dir %q is not absolute", pairing.InstallDir)
+ 	case len(pairing.Candidates) == 0:
+-		return Pairing{}, fmt.Errorf("farmwire: pairing field candidates is empty")
++		return fmt.Errorf("farmwire: pairing field candidates is empty")
+ 	}
+-	return pairing, nil
++	return nil
+ }
+ 
+-// isHex reports whether text is exactly hexDigits hex digits.
+-func isHex(text string) bool {
++// IsHex256 reports whether text is 256 bits in hex, as a token and a SHA-256 are, with no other character.
++func IsHex256(text string) bool {
+ 	_, err := hex.DecodeString(text)
+ 	return len(text) == hexDigits && err == nil
+ }
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index f45000c75..30b73d17c 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -25,12 +25,23 @@ func validPairing() farmwire.Pairing {
+ 	}
+ }
+ 
++// handoffJSON renders a handoff of version carrying pairing.
++func handoffJSON(t *testing.T, version int, pairing farmwire.Pairing) string {
++	t.Helper()
++	encoded, err := json.Marshal(farmwire.Handoff{HandshakeVersion: version, Pairing: pairing})
++	if err != nil {
++		t.Fatal(err)
++	}
++	return string(encoded)
++}
++
+ //lym:seam internal/farmwire#Pairing
+ //lym:seam internal/farmwire#Hello
+ //lym:seam internal/farmwire#Candidates
+ //lym:seam internal/farmwire#UpdateRequest
+ //lym:seam internal/farmwire#UpdateChunk
+ //lym:seam internal/farmwire#Handoff
++//lym:seam internal/farmwire#HandoffAnswer
+ //lym:seam internal/farmwire#LeaseRequest
+ //lym:seam internal/farmwire#LeaseAnswer
+ //lym:seam internal/farmwire#TierCommand
+@@ -86,6 +97,44 @@ func TestDecodePairing(t *testing.T) {
+ 		})
+ 	}
+ 
++	for _, tt := range []struct {
++		name    string
++		handoff string
++		// wantErr is part of the refusal; empty means the handoff decodes.
++		wantErr string
++	}{
++		{"AnotherHandshakeVersionDecodes", handoffJSON(t, farmwire.HandshakeVersion+1, validPairing()), ""},
++		{"NoVersion", handoffJSON(t, 0, validPairing()), "handoff field handshake_version"},
++		{"AnIncompletePairing", handoffJSON(t, farmwire.HandshakeVersion, farmwire.Pairing{Hub: "ly"}), "pairing field"},
++		{"NoJSON", "{", "decode the handoff"},
++	} {
++		t.Run("Handoff"+tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			got, err := farmwire.DecodeHandoff(strings.NewReader(tt.handoff))
++
++			if tt.wantErr == "" {
++				want := farmwire.Handoff{HandshakeVersion: farmwire.HandshakeVersion + 1, Pairing: validPairing()}
++				if err != nil || !reflect.DeepEqual(got, want) {
++					t.Errorf("DecodeHandoff(%s) = %+v, %v; want %+v", tt.handoff, got, err, want)
++				}
++				return
++			}
++			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++				t.Errorf("DecodeHandoff(%s) error = %v; want a refusal naming %q", tt.handoff, err, tt.wantErr)
++			}
++		})
++	}
++
++	// A start script written by an earlier build calls a later one, so what it relies on is fixed.
++	t.Run("StartScriptContract", func(t *testing.T) {
++		t.Parallel()
++		got := []any{farmwire.ServeMode, farmwire.ProbeMode, farmwire.ProbeMachineExit, farmwire.ProbeBinaryExit, farmwire.BootstrapRequest}
++		if want := []any{"serve", "--probe", 4, 5, "lymfarm-bootstrap "}; !slices.Equal(got, want) {
++			t.Errorf("start script contract = %v; want %v", got, want)
++		}
++	})
++
+ 	// Both ends of a connection may be different builds, so each frame type's number is fixed.
+ 	t.Run("FrameTypeValues", func(t *testing.T) {
+ 		t.Parallel()
+@@ -113,6 +162,7 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.UpdateRequest{}, []string{"sha256"}},
+ 			{farmwire.UpdateChunk{}, []string{"offset", "data", "last"}},
+ 			{farmwire.Handoff{}, []string{"handshake_version", "pairing"}},
++			{farmwire.HandoffAnswer{}, []string{"joined", "draining", "refusal,omitempty"}},
+ 			{farmwire.LeaseRequest{}, []string{"run_id", "slots", "priority", "expected_seconds", "worktree", "tier"}},
+ 			{farmwire.LeaseAnswer{}, []string{"run_id", "granted", "slots", "machine", "tree", "refusal"}},
+ 			{farmwire.TierCommand{}, []string{"line", "dir"}},
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index b4bc0a8ee..4aadac57c 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -381,8 +381,11 @@
+ // It refuses when the listener cannot bind, exits or records nothing within its start bound.
+ // The command writes a start script on the farm machine, creates a desktop shortcut and runs it.
+ // The token, the digest and the candidate addresses are only inside that start script.
+-// The script hands the pairing to the server on stdin, and its own arguments after the server's mode word.
+-// A farm server already running keeps its pairing until it is stopped and started again.
++// The script hands the pairing to the server on stdin, and its own arguments to the server's probe and serve modes.
++// It runs the installed server, or else the kept previous one, once its probe passes.
++// Otherwise it fetches the server from a candidate by its SHA-256, and runs it once its digest and probe check out.
++// A farm server already running takes a handed pairing beside its others.
++// It drains instead for a server of another handshake version.
+ // Bound: pair writes the machine layer's address, the token and the kept binary, and starts only the listener.
+ // Bound: the token lets its holder run commands on the farm machine, and PowerShell history may keep the command.
+ //
+@@ -398,7 +401,8 @@
+ // Each address carries the port.
+ // The hidden `--candidate` flag replaces that list.
+ // Bound: the flag only changes where a farm dials next, and each address still has to pass the token proof.
+-// Bound: every connection must pass that proof before it is told anything.
++// Bound: every connection but a bootstrap request must pass that proof before it is told anything.
++// Bound: a bootstrap request carries no token, and gets only a kept farm server binary of the digest it names.
+ // A wildcard address answers on every interface.
+ // It relays gate calls' runs over a unix socket in the hub's farm directory.
+ // It drains before it exits: it refuses new leases and ends once its active runs have.
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index b6a3eba94..42a025b71 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -158,7 +158,8 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 			}
+ 			return own
+ 		},
+-		Paths: farmPaths(location),
++		Paths:    farmPaths(location),
++		Binaries: farmServerBinDir(location),
+ 		Register: func() error {
+ 			return runproc.Register(fabriclayout.RunProcDir(location.HubPath), runproc.HubOwner, runproc.SelfRecord(runproc.RoleFarmListener))
+ 		},
+@@ -280,6 +281,11 @@ func farmTokenPath(location *lymcwd.Location) string {
+ 	return filepath.Join(fabriclayout.HubScratchDir(location.HubPath), lymdirs.FarmDirName, lymdirs.FarmTokenFileName)
+ }
+ 
++// farmServerBinDir returns the directory of location's hub that keeps farm server binaries, each under its SHA-256.
++func farmServerBinDir(location *lymcwd.Location) string {
++	return filepath.Join(fabriclayout.HubScratchDir(location.HubPath), lymdirs.FarmDirName, lymdirs.FarmServerBinDirName)
++}
++
+ // farmStatus returns the farm object of `lym gate status` from the listener's state record.
+ // It says whether the farm is up, and why not with the way forward.
+ // A farm that is up adds its slot count, the runs that hold them and the count of queued requests.
+diff --git a/internal/gatecli/farm_integration_linux_test.go b/internal/gatecli/farm_integration_linux_test.go
+index e48c8c012..486261270 100644
+--- a/internal/gatecli/farm_integration_linux_test.go
++++ b/internal/gatecli/farm_integration_linux_test.go
+@@ -160,7 +160,8 @@ func endProcess(t *testing.T, cmd *exec.Cmd, signal syscall.Signal) {
+ 	}
+ }
+ 
+-// reflectingClient answers the listener at address with the listener's own challenge and proof.
++// reflectingClient sends the listener at address a challenge of its own and answers with the listener's own proof.
++// The listener sends its challenge only once a peer's opening bytes have told it from a bootstrap request.
+ // It returns the error of the read that follows them.
+ func reflectingClient(t *testing.T, address string) error {
+ 	t.Helper()
+@@ -172,15 +173,19 @@ func reflectingClient(t *testing.T, address string) error {
+ 	if err := conn.SetDeadline(time.Now().Add(time.Minute)); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	// The challenge and the proof are both 32 bytes.
+-	for range 2 {
+-		received := make([]byte, farmwire.ChallengeBytes)
+-		if _, err := io.ReadFull(conn, received); err != nil {
+-			t.Fatalf("read from the listener: %v", err)
+-		}
+-		if _, err := conn.Write(received); err != nil {
+-			t.Fatalf("write to the listener: %v", err)
+-		}
++	if _, err := conn.Write(make([]byte, farmwire.ChallengeBytes)); err != nil {
++		t.Fatalf("write to the listener: %v", err)
++	}
++	if _, err := io.ReadFull(conn, make([]byte, farmwire.ChallengeBytes)); err != nil {
++		t.Fatalf("read the listener's challenge: %v", err)
++	}
++	// The proof is as long as a challenge.
++	proof := make([]byte, farmwire.ChallengeBytes)
++	if _, err := io.ReadFull(conn, proof); err != nil {
++		t.Fatalf("read the listener's proof: %v", err)
++	}
++	if _, err := conn.Write(proof); err != nil {
++		t.Fatalf("write to the listener: %v", err)
+ 	}
+ 	n, err := conn.Read(make([]byte, 1))
+ 	if n != 0 {
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 3cfb28e71..85bffb362 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -65,8 +65,7 @@ const (
+ )
+ 
+ // runningFarmNote is what pair says beside the command it prints.
+-const runningFarmNote = "A farm server that is already running keeps the pairing it holds: the command's start then exits, naming that server's pid and the `kill` step.\n" +
+-	"To give it a changed port or token, stop that server, then start the farm from its shortcut.\n" +
++const runningFarmNote = "A farm server that is already running takes this pairing beside the ones it serves, and the command's start then exits.\n" +
+ 	"Paste this into PowerShell on the farm machine:"
+ 
+ // farmPairCmd builds `lym gate farm pair`.
+@@ -78,6 +77,8 @@ func farmPairCmd() *cobra.Command {
+ 		Long: `pair prints one PowerShell command to paste on the farm machine.
+ It creates the hub's farm token when there is none, keeps the lymfarm installed beside lym, writes ` + keyName(gateslot.FarmListenKey) + ` and starts the hub's listener.
+ The command writes a start script in the farm's Linux distribution, creates a desktop shortcut for it and runs it once.
++Each start runs the installed lymfarm, or else the kept previous one, once its probe passes, and otherwise fetches it from this hub's listener by its SHA-256.
++A start that finds a farm server running hands it the pairing, which that server then serves beside its others.
+ The token lets its holder run commands on the farm machine, and PowerShell history may keep the command.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, _ []string) error {
+@@ -169,8 +170,7 @@ func runFarmPair(ctx context.Context, out io.Writer, seams pairSeams) int {
+ 	if err != nil {
+ 		return refuse("%v", err)
+ 	}
+-	binDir := filepath.Join(fabriclayout.HubScratchDir(location.HubPath), lymdirs.FarmDirName, lymdirs.FarmServerBinDirName)
+-	digest, err := keepFarmServer(binary, binDir)
++	digest, err := keepFarmServer(binary, farmServerBinDir(location))
+ 	if err != nil {
+ 		return refuse("keep the farm server: %v; way forward: re-run the same command", err)
+ 	}
+@@ -433,19 +433,97 @@ func awaitFarmListener(paths farmlisten.Paths, pid int, exited <-chan error, bou
+ 	}
+ }
+ 
++// startFetchSeconds bounds a start script's fetch of the farm server from one candidate.
++const startFetchSeconds = 300
++
++// startScriptRun is the start script's logic past the values a pairing fills in.
++// It runs the installed server, or else the previous one, once its probe passes on the pairing's handshake version.
++// Otherwise it fetches the server from the first candidate that answers the bootstrap request.
++// It checks the digest and the probe of what it fetched, and only then installs and runs it.
++// A probe that fails on the machine stops the script before any fetch, and a fetch that fails a check is deleted.
++const startScriptRun = `args=("$@")
++partial=
++trap '[ -z "$partial" ] || rm -f "$partial"' EXIT
++
++# stop prints its cause, keeps the window open until a key is pressed and exits with the code $2.
++stop() {
++	echo "lymfarm: $1" >&2
++	{ read -r -s -n 1 -p 'Press a key to close this window.' </dev/tty && echo; } 2>/dev/null
++	exit "$2"
++}
++
++# probe runs the probe of the binary $1 with the script's arguments.
++# It succeeds when the probe passes and prints the pairing's handshake version.
++# A probe that fails on the machine stops the script.
++probe() {
++	local printed
++	printed=$("$1" "$probe_mode" "${args[@]}")
++	case $? in
++	0) [ "$printed" = "$version" ] ;;
++	"$machine_exit") stop "the machine failed a start probe of $1; way forward: fix each cause named above, then start the farm again" "$machine_exit" ;;
++	*) return 1 ;;
++	esac
++}
++
++for binary in "$server" "$previous"; do
++	if [ -x "$binary" ] && probe "$binary"; then
++		exec "$binary" "$serve_mode" "${args[@]}" <<<"$pairing"
++	fi
++done
++
++for candidate in "${candidates[@]}"; do
++	host=${candidate%:*}
++	port=${candidate##*:}
++	host=${host#\[}
++	host=${host%\]}
++	partial=$(mktemp "$dir/$fetch_template") || stop "cannot create a file in $dir" 1
++	if timeout "$fetch_seconds" bash -c 'exec 3<>"/dev/tcp/$1/$2" && printf "%s%s\n" "$3" "$4" >&3 && cat <&3' \
++		fetch "$host" "$port" "$request" "$sha256" >"$partial" 2>/dev/null &&
++		read -r fetched _ < <(sha256sum "$partial") && [ "$fetched" = "$sha256" ] &&
++		chmod 0700 "$partial" && probe "$partial"; then
++		mv -f "$partial" "$server" && exec "$server" "$serve_mode" "${args[@]}" <<<"$pairing"
++	fi
++	rm -f "$partial"
++done
++stop "no candidate answered with the farm server of SHA-256 $sha256: ${candidates[*]}; way forward: check that the hub's machine is up and its farm listener runs, which 'lym gate farm pair' there starts, then start the farm again" 1
++`
++
+ // renderStartScript returns the bash script that starts the farm server with pairing on its stdin,
+ // so no part of the pairing is ever in a command line.
+-// The script hands its own arguments to the server after the mode word.
++// The script hands its own arguments to the server's probe and serve modes.
+ func renderStartScript(pairing farmwire.Pairing) string {
+ 	document, err := json.Marshal(pairing)
+ 	if err != nil {
+ 		panic(err)
+ 	}
+-	server := shell.Posix().Quote(path.Join(pairing.InstallDir, selfexec.FarmBinaryName))
+-	return "#!/usr/bin/env bash\n" +
+-		"exec " + server + ` serve "$@" <<'PAIRING'` + "\n" +
+-		string(document) + "\n" +
+-		"PAIRING\n"
++	quote := shell.Posix().Quote
++	candidates := make([]string, len(pairing.Candidates))
++	for i, candidate := range pairing.Candidates {
++		candidates[i] = quote(candidate)
++	}
++	values := []string{
++		"#!/usr/bin/env bash",
++		"# Starts the farm server of hub " + pairing.Hub + ", fetching it from the hub when no installed one passes its probe.",
++		"set -u",
++		"dir=" + quote(pairing.InstallDir),
++		"server=" + quote(path.Join(pairing.InstallDir, selfexec.FarmBinaryName)),
++		"previous=" + quote(path.Join(pairing.InstallDir, lymdirs.FarmPreviousServerName)),
++		"sha256=" + quote(pairing.SHA256),
++		"version=" + strconv.Itoa(pairing.HandshakeVersion),
++		"request=" + quote(farmwire.BootstrapRequest),
++		"serve_mode=" + quote(farmwire.ServeMode),
++		"probe_mode=" + quote(farmwire.ProbeMode),
++		"machine_exit=" + strconv.Itoa(farmwire.ProbeMachineExit),
++		"fetch_seconds=" + strconv.Itoa(startFetchSeconds),
++		"fetch_template=" + quote(lymdirs.FarmFetchPrefix+"XXXXXX"),
++		"candidates=(" + strings.Join(candidates, " ") + ")",
++		"pairing=$(cat <<'PAIRING'",
++		string(document),
++		"PAIRING",
++		")",
++		"",
++	}
++	return strings.Join(values, "\n") + "\n" + startScriptRun
+ }
+ 
+ // renderInstallProgram returns the bash program that writes pairing's start script into its install directory.
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index 14664342a..10e17a60d 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -4,6 +4,7 @@ package gatecli
+ 
+ import (
+ 	"bytes"
++	"crypto/sha256"
+ 	"encoding/hex"
+ 	"encoding/json"
+ 	"errors"
+@@ -15,6 +16,7 @@ import (
+ 	"path/filepath"
+ 	"strconv"
+ 	"strings"
++	"syscall"
+ 	"testing"
+ 	"time"
+ 
+@@ -29,6 +31,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -56,58 +59,263 @@ func requireMode(t *testing.T, path string, want fs.FileMode) {
+ 	}
+ }
+ 
+-func TestStartScriptInstallsAndStartsTheServer(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
+-	installDir := filepath.Dir(binary)
++// writeExecutable writes data to path as an executable file.
++// No process forks while the file is open for writing:
++// a child forked then holds the write until it execs, and a start of the file fails with "text file busy".
++func writeExecutable(t *testing.T, path string, data []byte) {
++	t.Helper()
++	syscall.ForkLock.RLock()
++	err := os.WriteFile(path, data, 0o700)
++	syscall.ForkLock.RUnlock()
++	if err != nil {
++		t.Fatal(err)
++	}
++}
++
++// startScriptRig is a listener on loopback that answers the bootstrap request with the built farm server,
++// and the start script of a pairing with it over an install directory that holds no server.
++type startScriptRig struct {
++	paths   farmlisten.Paths
++	pairing farmwire.Pairing
++	// built is the farm server binary, whose SHA-256 the pairing names.
++	built []byte
++	// kept is the file the listener answers the bootstrap request of the pairing's digest from.
++	kept string
++	// script is the start script the install program wrote.
++	script string
++}
++
++// newStartScriptRig starts the listener and writes the start script through the install program.
++func newStartScriptRig(t *testing.T) startScriptRig {
++	t.Helper()
++	built, err := os.ReadFile(lymbin.BuildFarm(t))
++	if err != nil {
++		t.Fatal(err)
++	}
++	digest := sha256.Sum256(built)
++	binaries := t.TempDir()
++	kept := filepath.Join(binaries, hex.EncodeToString(digest[:]))
++	if err := os.WriteFile(kept, built, 0o600); err != nil {
++		t.Fatal(err)
++	}
+ 	token := bytes.Repeat([]byte{7}, 32)
+-	paths := farmlisten.NewPaths(t.TempDir())
++	paths := farmkit.ShortPaths(t)
+ 	opts, _ := farmkit.StartOnFreePort(t, paths, func(opts *farmlisten.Options) {
+ 		own := opts.Addr
+ 		opts.Token = token
+ 		opts.Candidates = func() []string { return []string{own} }
++		opts.Binaries = binaries
+ 	})
+-	address := opts.Addr
+ 	pairing := farmwire.Pairing{
+-		Hub: "hub", Token: hex.EncodeToString(token), SHA256: strings.Repeat("a", 64),
+-		HandshakeVersion: farmwire.HandshakeVersion, InstallDir: installDir, Candidates: []string{address},
++		Hub: "hub", Token: hex.EncodeToString(token), SHA256: hex.EncodeToString(digest[:]),
++		HandshakeVersion: farmwire.HandshakeVersion, InstallDir: farmkit.ShortDir(t), Candidates: []string{opts.Addr},
+ 	}
+-
+ 	runInstallProgram(t, pairing)
++	script := filepath.Join(pairing.InstallDir, lymdirs.FarmStartScriptPrefix+pairing.Hub)
++	return startScriptRig{paths: paths, pairing: pairing, built: built, kept: kept, script: script}
++}
++
++// start runs the start script in the test mode, with start probes that pass unless flags points them elsewhere.
++// The script hands its arguments to the server's probe and serve modes.
++// It returns the started script and a reader of its stderr.
++func (r startScriptRig) start(t *testing.T, flags ...string) (*exec.Cmd, func() string) {
++	t.Helper()
++	stderr, read := captureStderr(t)
++	argv := append(append([]string{"bash", r.script, "-test-root", t.TempDir()}, farmkit.ProbeFlags(t)...), flags...)
++	return lymbin.StartFarm(t, argv, nil, stderr), read
++}
+ 
+-	script := filepath.Join(installDir, lymdirs.FarmStartScriptPrefix+pairing.Hub)
+-	requireMode(t, script, 0o700)
+-	data, err := os.ReadFile(script)
+-	if err != nil || bytes.ContainsRune(data, '\r') {
+-		t.Errorf("start script = %q, %v; want no carriage return", data, err)
++// installed returns the path of the server the script installs.
++func (r startScriptRig) installed() string {
++	return filepath.Join(r.pairing.InstallDir, selfexec.FarmBinaryName)
++}
++
++// requireInstalled checks that the installed server is the built one and no fetched file is left beside it.
++func (r startScriptRig) requireInstalled(t *testing.T) {
++	t.Helper()
++	if data, err := os.ReadFile(r.installed()); err != nil || !bytes.Equal(data, r.built) {
++		t.Errorf("installed server = %d bytes, %v; want the %d bytes of the built one", len(data), err, len(r.built))
+ 	}
+-	if _, err := os.Stat(filepath.Join(installDir, lymdirs.FarmServerPidName)); !errors.Is(err, fs.ErrNotExist) {
+-		t.Errorf("stat of the pid file = %v; want no server started by the install program", err)
++	if fetched, _ := filepath.Glob(filepath.Join(r.pairing.InstallDir, lymdirs.FarmFetchPrefix+"*")); len(fetched) != 0 {
++		t.Errorf("files left of a fetch = %q; want none", fetched)
+ 	}
++}
+ 
+-	stderr, read := captureStderr(t)
+-	// The script hands its arguments to the server, so it runs in the test mode with start probes that pass.
+-	argv := append([]string{"bash", script, "-test-root", t.TempDir()}, farmkit.ProbeFlags(t)...)
+-	server := lymbin.StartFarm(t, argv, nil, stderr)
+-	eventually(t, "the started server reaches the listener", func() bool {
+-		record, found, err := farmlisten.ReadState(paths)
++// waitExit waits for cmd, bounded at a minute, and returns its exit code.
++func waitExit(t *testing.T, cmd *exec.Cmd) int {
++	t.Helper()
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		_ = cmd.Wait()
++	}()
++	select {
++	case <-done:
++		return cmd.ProcessState.ExitCode()
++	case <-time.After(time.Minute):
++		t.Fatal("the start script did not exit")
++		return -1
++	}
++}
++
++func TestStartScript(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	connected := func(s farmlisten.State) bool { return len(s.Farms) == 1 }
++
++	t.Run("AStartWithNoServerFetchesAndStartsItAndALaterStartReusesIt", func(t *testing.T) {
++		t.Parallel()
++		rig := newStartScriptRig(t)
++		requireMode(t, rig.script, 0o700)
++		if data, err := os.ReadFile(rig.script); err != nil || bytes.ContainsRune(data, '\r') {
++			t.Errorf("start script = %q, %v; want no carriage return", data, err)
++		}
++		if _, err := os.Stat(filepath.Join(rig.pairing.InstallDir, lymdirs.FarmServerPidName)); !errors.Is(err, fs.ErrNotExist) {
++			t.Errorf("stat of the pid file = %v; want no server started by the install program", err)
++		}
++
++		first, read := rig.start(t)
++		farmkit.WaitState(t, rig.paths, connected)
++
++		rig.requireInstalled(t)
++		cmdline, err := os.ReadFile("/proc/" + strconv.Itoa(first.Process.Pid) + "/cmdline")
+ 		if err != nil {
++			t.Fatalf("read the command line: %v; stderr %s", err, read())
++		}
++		if !strings.Contains(string(cmdline), farmwire.ServeMode) || strings.Contains(string(cmdline), rig.pairing.Token) {
++			t.Errorf("server command line = %q; want the serve mode and no token", cmdline)
++		}
++
++		// The server leads its session, so its group takes every process it started.
++		_ = syscall.Kill(-first.Process.Pid, syscall.SIGKILL)
++		_ = first.Wait()
++		farmkit.WaitState(t, rig.paths, func(s farmlisten.State) bool { return len(s.Farms) == 0 })
++		// With no binary to answer the bootstrap request, only the installed server can connect.
++		if err := os.Remove(rig.kept); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		return found && len(record.Farms) == 1
++		_, readAgain := rig.start(t)
++		farmkit.WaitState(t, rig.paths, connected)
++		if text := readAgain(); strings.Contains(text, "no candidate answered") {
++			t.Errorf("second start stderr = %q; want the installed server started", text)
++		}
+ 	})
+-	cmdline, err := os.ReadFile("/proc/" + strconv.Itoa(server.Process.Pid) + "/cmdline")
+-	if err != nil {
+-		t.Fatalf("read the command line: %v; stderr %s", err, read())
+-	}
+-	if !strings.Contains(string(cmdline), "serve") || strings.Contains(string(cmdline), pairing.Token) {
+-		t.Errorf("server command line = %q; want the serve mode and no token", cmdline)
+-	}
+ 
+-	pairing.InstallDir = filepath.Join(t.TempDir(), "missing")
+-	runInstallProgram(t, pairing)
+-	requireMode(t, pairing.InstallDir, 0o700)
++	t.Run("AnInstalledServerThatFailsItsProbeOnTheBinaryIsFetchedAgain", func(t *testing.T) {
++		t.Parallel()
++		rig := newStartScriptRig(t)
++		// A cut copy of the server fails to start at all, as a crashed binary does.
++		writeExecutable(t, rig.installed(), rig.built[:len(rig.built)/2])
++
++		rig.start(t)
++
++		farmkit.WaitState(t, rig.paths, connected)
++		rig.requireInstalled(t)
++	})
++
++	t.Run("AnInstalledServerThatFailsItsProbeStartsTheKeptPreviousOne", func(t *testing.T) {
++		t.Parallel()
++		rig := newStartScriptRig(t)
++		writeExecutable(t, rig.installed(), rig.built[:len(rig.built)/2])
++		writeExecutable(t, filepath.Join(rig.pairing.InstallDir, lymdirs.FarmPreviousServerName), rig.built)
++		// With no binary to answer the bootstrap request, only the kept previous server can connect.
++		if err := os.Remove(rig.kept); err != nil {
++			t.Fatal(err)
++		}
++
++		_, read := rig.start(t)
++
++		farmkit.WaitState(t, rig.paths, connected)
++		if text := read(); strings.Contains(text, "no candidate answered") {
++			t.Errorf("start stderr = %q; want the kept previous server started with no fetch", text)
++		}
++	})
++
++	t.Run("AnInstalledServerWhoseProbePrintsAnotherHandshakeVersionIsFetchedAgain", func(t *testing.T) {
++		t.Parallel()
++		rig := newStartScriptRig(t)
++		// The probe passes, but names a version the pairing does not.
++		writeExecutable(t, rig.installed(), []byte("#!/bin/sh\necho "+strconv.Itoa(farmwire.HandshakeVersion+1)+"\n"))
++
++		rig.start(t)
++
++		farmkit.WaitState(t, rig.paths, connected)
++		rig.requireInstalled(t)
++	})
++
++	t.Run("AFetchedAnswerThatFailsItsCheckGivesWayToTheNextCandidate", func(t *testing.T) {
++		t.Parallel()
++		rig := newStartScriptRig(t)
++		decoyBinaries := t.TempDir()
++		if err := os.WriteFile(filepath.Join(decoyBinaries, rig.pairing.SHA256), []byte("other bytes"), 0o600); err != nil {
++			t.Fatal(err)
++		}
++		decoy, _ := farmkit.StartOnFreePort(t, farmkit.ShortPaths(t), func(opts *farmlisten.Options) {
++			opts.Binaries = decoyBinaries
++		})
++		// The script path derives from the hub and the install directory, so the new script replaces the rig's.
++		pairing := rig.pairing
++		pairing.Candidates = append([]string{decoy.Addr}, pairing.Candidates...)
++		runInstallProgram(t, pairing)
++
++		rig.start(t)
++
++		farmkit.WaitState(t, rig.paths, connected)
++		rig.requireInstalled(t)
++	})
++
++	t.Run("AnInstalledServerThatFailsItsProbeOnTheMachineStopsTheScriptWithNoFetch", func(t *testing.T) {
++		t.Parallel()
++		rig := newStartScriptRig(t)
++		writeExecutable(t, rig.installed(), rig.built)
++		// A fetch would now end in a refusal of its own, which the stderr would name.
++		if err := os.Remove(rig.kept); err != nil {
++			t.Fatal(err)
++		}
++
++		script, read := rig.start(t, "-test-swaps", farmkit.Probes(t).NeveSwaps)
++
++		code := waitExit(t, script)
++		text := read()
++		if code != farmwire.ProbeMachineExit || !strings.Contains(text, "lists the swap /swapfile") ||
++			!strings.Contains(text, "failed a start probe of "+rig.installed()) || strings.Contains(text, "no candidate answered") {
++			t.Errorf("start script = exit %d, stderr %q; want exit %d naming the swap and the installed server, and no fetch",
++				code, text, farmwire.ProbeMachineExit)
++		}
++	})
++
++	t.Run("ABootstrapAnswerOfAnotherDigestIsDeletedAndNeverExecuted", func(t *testing.T) {
++		t.Parallel()
++		rig := newStartScriptRig(t)
++		marker := filepath.Join(t.TempDir(), "executed")
++		writeExecutable(t, rig.kept, []byte("#!/bin/sh\ntouch '"+marker+"'\n"))
++
++		script, read := rig.start(t)
++
++		if code, text := waitExit(t, script), read(); code != 1 || !strings.Contains(text, "no candidate answered") {
++			t.Errorf("start script = exit %d, stderr %q; want exit 1 naming that no candidate answered", code, text)
++		}
++		if _, err := os.Stat(marker); !errors.Is(err, fs.ErrNotExist) {
++			t.Errorf("stat of the marker = %v; want the answer never executed", err)
++		}
++		entries, err := os.ReadDir(rig.pairing.InstallDir)
++		if err != nil || len(entries) != 1 || entries[0].Name() != filepath.Base(rig.script) {
++			t.Errorf("install directory = %v, %v; want the start script alone", entries, err)
++		}
++	})
++
++	t.Run("TheInstallProgramCreatesAMissingInstallDirectoryForRootAlone", func(t *testing.T) {
++		t.Parallel()
++		pairing := farmwire.Pairing{
++			Hub: "hub", Token: strings.Repeat("07", 32), SHA256: strings.Repeat("a", 64),
++			HandshakeVersion: farmwire.HandshakeVersion, InstallDir: filepath.Join(t.TempDir(), "missing"),
++			Candidates: []string{"127.0.0.1:1"},
++		}
++
++		runInstallProgram(t, pairing)
++
++		requireMode(t, pairing.InstallDir, 0o700)
++	})
+ }
+ 
+ func TestFarmPair(t *testing.T) {
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index da73f0ea3..4066f8f5f 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -201,6 +201,13 @@ const FarmServerPidName = "lymfarm.pid"
+ // A newly started farm server reaches the running one over it.
+ const FarmHandoffSocketName = "handoff.sock"
+ 
++// FarmPreviousServerName is the file under the farm's install directory that keeps the farm server an update replaced.
++// A start script tries it when the installed server fails its probe.
++const FarmPreviousServerName = "lymfarm.previous"
++
++// FarmFetchPrefix opens the temporary name a start script fetches the farm server to in the farm's install directory.
++const FarmFetchPrefix = ".fetch-"
++
+ // FarmPairingsDirName is the directory under the farm's install directory that holds one stored pairing per hub.
+ const FarmPairingsDirName = "pairings"
+ 
+diff --git a/internal/testkit/farmkit/farmkit.go b/internal/testkit/farmkit/farmkit.go
+index 575f75b2e..dafc5e409 100644
+--- a/internal/testkit/farmkit/farmkit.go
++++ b/internal/testkit/farmkit/farmkit.go
+@@ -41,8 +41,9 @@ func FreeAddress(t testing.TB) string {
+ 	return address
+ }
+ 
+-// shortDir returns a new directory with a short path, removed with the test.
+-func shortDir(t testing.TB) string {
++// ShortDir returns a new directory with a short path, removed with the test,
++// so a unix socket path below it stays within the system's limit.
++func ShortDir(t testing.TB) string {
+ 	t.Helper()
+ 	dir, err := lymtemp.MkdirTemp("k")
+ 	if err != nil {
+@@ -55,7 +56,7 @@ func shortDir(t testing.TB) string {
+ // ShortPaths returns listener files short enough for a socket path, under the directories below.
+ func ShortPaths(t testing.TB, below ...string) farmlisten.Paths {
+ 	t.Helper()
+-	return farmlisten.NewPaths(filepath.Join(append([]string{shortDir(t)}, below...)...))
++	return farmlisten.NewPaths(filepath.Join(append([]string{ShortDir(t)}, below...)...))
+ }
+ 
+ // ListenerOptions returns the options of a listener on address that tells its farms to dial candidates.
+@@ -234,7 +235,7 @@ func ConnectFarm[P any](
+ ) Farm[P] {
+ 	t.Helper()
+ 	opts, _ := StartOnFreePort(t, ShortPaths(t), configure...)
+-	testRoot, err := filepath.EvalSymlinks(shortDir(t))
++	testRoot, err := filepath.EvalSymlinks(ShortDir(t))
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/internal/testkit/lymbin/lymbin.go b/internal/testkit/lymbin/lymbin.go
+index 6f64d428a..abb163332 100644
+--- a/internal/testkit/lymbin/lymbin.go
++++ b/internal/testkit/lymbin/lymbin.go
+@@ -256,13 +256,19 @@ func compileFarm() (string, error) {
+ }
+ 
+ // InstallFarm copies the farm server binary bin into a fresh temp install directory and returns the installed path.
++// The directory's path is short, so the server's handoff socket in it stays within the system's limit.
+ func InstallFarm(tb testing.TB, bin string) string {
+ 	tb.Helper()
+ 	data, err := os.ReadFile(bin)
+ 	if err != nil {
+ 		tb.Fatal(err)
+ 	}
+-	installed := filepath.Join(tb.TempDir(), filepath.Base(bin))
++	dir, err := lymtemp.MkdirTemp("f")
++	if err != nil {
++		tb.Fatal(err)
++	}
++	tb.Cleanup(func() { os.RemoveAll(dir) })
++	installed := filepath.Join(dir, filepath.Base(bin))
+ 	// No process forks while the file is open for writing:
+ 	// a child forked then holds the write until it execs, and a start of the installed file fails with "text file busy".
+ 	syscall.ForkLock.RLock()
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index d0c5b73d6..fe7051ed2 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -139,6 +139,10 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   an `internal/fswatch` event on the gate config or the farm token file also wakes it,
+   never within a second of the previous read;
+   it spawns nothing,
++- the farm server's handoff in `internal/farmserve/handoff.go`:
++  its accept loop blocks on accept with no timed wake and spawns nothing;
++  a handing start's wait for a draining server wakes from one second, doubling to eight seconds while that server drains,
++  and spawns nothing,
+ - the wait for a replaced farm listener's drain in `internal/gatecli/pair.go`:
+   it wakes only while that listener drains,
+   from one second doubling to eight seconds while the listener's lock stays held;
