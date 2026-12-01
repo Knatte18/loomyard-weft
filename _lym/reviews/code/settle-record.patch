@@ -1,0 +1,397 @@
+diff --git a/internal/gatecli/detachfront_integration_test.go b/internal/gatecli/detachfront_integration_test.go
+index cd73b05f7..1c03d9fce 100644
+--- a/internal/gatecli/detachfront_integration_test.go
++++ b/internal/gatecli/detachfront_integration_test.go
+@@ -557,6 +557,8 @@ func TestGateTest_DetachedRun(t *testing.T) {
+ 		t.Parallel()
+ 		rig := newDetachRig(t)
+ 
++		// The unit is taken before the clock starts, so a wait for a free unit is not timed.
++		holdHeavyTree(t, gateTreeUnits)
+ 		// The claim bound outlasts the minute the test allows, so a call that waits it out fails however loaded the machine.
+ 		started := time.Now()
+ 		g := rig.call("5s", []string{helperLaunchEnv + "=error", helperClaimBoundEnv + "=10m"}, "./pkg")
+diff --git a/internal/gatecli/farm_integration_linux_test.go b/internal/gatecli/farm_integration_linux_test.go
+index c7aff3c6f..c4bb2d398 100644
+--- a/internal/gatecli/farm_integration_linux_test.go
++++ b/internal/gatecli/farm_integration_linux_test.go
+@@ -87,7 +87,7 @@ func waitFarmStatus(t *testing.T, bin, dir string, holds func(farmStatusDoc) boo
+ 	t.Helper()
+ 	var last string
+ 	var status farmStatusDoc
+-	eventually(t, "gate status shows what the test waits for", func() bool {
++	satisfied := func() bool {
+ 		out, code, err := lymbin.Run(bin, dir, time.Minute, "gate", "status")
+ 		if err != nil || code != 0 {
+ 			t.Fatalf("gate status = exit %d, %v, %s", code, err, out)
+@@ -104,7 +104,12 @@ func waitFarmStatus(t *testing.T, bin, dir string, holds func(farmStatusDoc) boo
+ 		}
+ 		t.Logf("gate status output with no farm object: %s", last)
+ 		return false
+-	})
++	}
++	for deadline := time.Now().Add(30 * time.Second); !satisfied(); time.Sleep(10 * time.Millisecond) {
++		if time.Now().After(deadline) {
++			t.Fatalf("timed out waiting for gate status to show what the test waits for; last output: %s", last)
++		}
++	}
+ 	return status
+ }
+ 
+@@ -206,6 +211,7 @@ func (c *flipConn) Write(p []byte) (int, error) {
+ func TestFarmListenAuthenticatesTheFarm(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
++	holdHeavyTree(t, farmTreeUnits)
+ 	lym := lymbin.Build(t)
+ 	built := lymbin.BuildFarm(t)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index bf7ef998d..79f6f0bd5 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -362,6 +362,8 @@ func TestRunFarmAttempt(t *testing.T) {
+ 			check: noVerdict("sent no result within"),
+ 		},
+ 	}
++	// A drains row starts a second farm while the shared one runs.
++	holdHeavyTree(t, 2*farmTreeUnits)
+ 	shared := newFarmRig(t)
+ 	shared.startFarm(t)
+ 	for _, tt := range tests {
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 2c0955f30..cc5c99fdd 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -246,7 +246,7 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 			}
+ 			if tt.wantLocal == 0 {
+ 				if want := []string{"slots tier6 " + rig.machine, "running tier6"}; !slices.Equal(phases, want) {
+-					t.Errorf("phases = %q; want %q", phases, want)
++					t.Errorf("phases = %q; want %q; stderr %s", phases, want, stderr.String())
+ 				}
+ 			}
+ 			records, err := gateslot.ReadRunRecords(exe.runLogDir)
+@@ -260,7 +260,7 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 			}
+ 			if len(records) == 2 {
+ 				if records[0].Host != rig.machine || records[0].RunnerCrash != tt.wantCrash || !records[1].Rerun || records[1].RunnerCrash != tt.wantCrash {
+-					t.Errorf("records = %+v; want the farm's on %s and a rerun, with runner crash %q", records, rig.machine, tt.wantCrash)
++					t.Errorf("records = %+v; want the farm's on %s and a rerun, with runner crash %q; stderr %s", records, rig.machine, tt.wantCrash, stderr.String())
+ 				}
+ 				if got := records[1].SlotWaitSeconds(); got != 1 {
+ 					t.Errorf("rerun's slot wait = %v s; want the 1 s it waited for its local slots", got)
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index c5f267bfb..5b24bd500 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -95,18 +95,10 @@ func newShortHub(t *testing.T) *hubforge.Hub {
+ // newFarmRig builds the binaries and a hub whose gate config declares tier0 over ./pkg.
+ func newFarmRig(t *testing.T) *farmRig {
+ 	t.Helper()
+-	built, err := os.ReadFile(lymbin.Build(t))
+-	if err != nil {
+-		t.Fatal(err)
+-	}
++	holdHeavyTree(t, farmTreeUnits)
+ 	farm := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
+ 	lym := filepath.Join(filepath.Dir(farm), "lym")
+-	syscall.ForkLock.RLock()
+-	err = os.WriteFile(lym, built, 0o755)
+-	syscall.ForkLock.RUnlock()
+-	if err != nil {
+-		t.Fatal(err)
+-	}
++	lymbin.CopyExecutable(t, lymbin.Build(t), lym)
+ 	h := newShortHub(t)
+ 	// A short path, since unix socket paths of a run lie below the test root.
+ 	testDir, err := lymtemp.MkdirTemp("t-")
+@@ -360,7 +352,8 @@ func TestBlocksOnTheFarm(t *testing.T) {
+ 	records := rig.records(t)
+ 	if len(records) != 2 || records[0].Outcome != gateslot.OutcomeNoVerdict || records[0].Host != rig.machine || records[0].Failed != 0 ||
+ 		records[1].Outcome != "passed" || !records[1].Rerun || records[1].Host != "" {
+-		t.Errorf("records = %+v; want a no-verdict one on %s with no failed test, then a passing local rerun", records, rig.machine)
++		t.Errorf("records = %+v; want a no-verdict one on %s with no failed test, then a passing local rerun; the gate call printed:\n%s",
++			records, rig.machine, got.out)
+ 	}
+ }
+ 
+@@ -390,9 +383,9 @@ func TestFarmRunStalledClientIsCancelled(t *testing.T) {
+ 		t.Errorf("run beside the stalled one = %+v with output %q; want its whole output and exit 3", got, besideOutput.String())
+ 	}
+ 
+-	rig.mustGate(t, 0, "--tier", "0")
++	out := rig.mustGate(t, 0, "--tier", "0")
+ 	if records := rig.records(t); len(records) != 1 || records[0].Outcome != "passed" || records[0].Host != rig.machine {
+-		t.Errorf("records = %+v; want one passing run on %s", records, rig.machine)
++		t.Errorf("records = %+v; want one passing run on %s; the gate call printed:\n%s", records, rig.machine, out)
+ 	}
+ }
+ 
+@@ -783,7 +776,7 @@ func TestSeesTheWorktree(t *testing.T) {
+ 		t.Errorf("stat of the stray file in the caller's worktree = %v; want it absent", err)
+ 	}
+ 	if records := rig.records(t); len(records) != 1 || records[0].Host != rig.machine || records[0].Passed != 1 {
+-		t.Errorf("records = %+v; want one run on %s with its test passed", records, rig.machine)
++		t.Errorf("records = %+v; want one run on %s with its test passed; the gate call printed:\n%s", records, rig.machine, out)
+ 	}
+ 	// The RAM root is mounted in the server's own namespace, which its root directory in /proc reaches.
+ 	serverRoot := filepath.Join("/proc", strconv.Itoa(server.Process.Pid), "root")
+@@ -806,12 +799,13 @@ func TestFarmRunPassIsCarried(t *testing.T) {
+ 	gitkit.Git(t, rig.prime, "commit", "-m", "fixture")
+ 	rig.startFarm(t)
+ 
+-	rig.mustGate(t, 0, "--tier", "0")
+-	out := rig.mustGate(t, 0, "--tier", "0")
++	first := rig.mustGate(t, 0, "--tier", "0")
++	second := rig.mustGate(t, 0, "--tier", "0")
+ 
+ 	records := rig.records(t)
+ 	if len(records) != 2 || records[0].Host != rig.machine || records[0].Carried || !records[1].Carried {
+-		t.Errorf("records = %+v after %s; want a run on %s, then a carried tier", records, out, rig.machine)
++		t.Errorf("records = %+v; want a run on %s, then a carried tier; the first gate call printed:\n%s\nthe second:\n%s",
++			records, rig.machine, first, second)
+ 	}
+ }
+ 
+@@ -930,6 +924,11 @@ func TestDir(t *testing.T) {
+ 	// outcome is what a tier's run gives: its log without elapsed times and its record's verdict.
+ 	outcome := func(tier, wantCode int, wantHost string) (string, gateslot.RunRecord) {
+ 		t.Helper()
++		if wantHost != "" {
++			// A tier with runs on record goes to the farm only while the farm is no later than this machine:
++			// a holder of the run before that has not yet left the farm's queue would send the call here.
++			waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return len(s.Holders) == 0 && s.Queue == 0 })
++		}
+ 		out := rig.mustGate(t, wantCode, "--tier", strconv.Itoa(tier))
+ 		log, err := os.ReadFile(summaryLogPath(t, out, tier))
+ 		if err != nil {
+diff --git a/internal/gatecli/heavytree_test.go b/internal/gatecli/heavytree_test.go
+new file mode 100644
+index 000000000..eeff19bfa
+--- /dev/null
++++ b/internal/gatecli/heavytree_test.go
+@@ -0,0 +1,78 @@
++// heavytree_test.go bounds how many of this binary's tests hold a heavy process tree at once.
++// The gate's memory guard counts the test binary and every process it starts against one limit.
++// This bound, not the -parallel count, sets how much those trees hold together.
++
++package gatecli
++
++import (
++	"strings"
++	"sync"
++	"testing"
++)
++
++// The units of heavy process trees this binary's tests hold at once, and what each kind of test takes.
++// A test that starts `lym gate test` processes takes gateTreeUnits.
++// One that runs a farm server, whose runs build and test Go code beside the calls that reach it, takes farmTreeUnits.
++const (
++	heavyTreeUnits = 6
++	gateTreeUnits  = 1
++	farmTreeUnits  = 2
++)
++
++// heavyTrees is the binary's one bound on heavy process trees.
++var heavyTrees = newTreeBound(heavyTreeUnits)
++
++// treeBound hands out units of heavy process trees to tests, all of one test's units at once.
++// It is safe for concurrent use.
++type treeBound struct {
++	mu      sync.Mutex
++	changed *sync.Cond
++	free    int
++	// holders names each test that holds units.
++	holders map[string]bool
++}
++
++// newTreeBound returns a bound of units free units.
++func newTreeBound(units int) *treeBound {
++	bound := &treeBound{free: units, holders: map[string]bool{}}
++	bound.changed = sync.NewCond(&bound.mu)
++	return bound
++}
++
++// holdHeavyTree waits until units are free and holds them until t ends.
++// A test that holds units already, or runs inside a test that does, takes none:
++// a wait there could leave every unit with tests that wait on their own subtests.
++func holdHeavyTree(t *testing.T, units int) {
++	t.Helper()
++	heavyTrees.hold(t, units)
++}
++
++// hold takes units for t, or none when t or a test enclosing it holds some, and frees them when t ends.
++func (b *treeBound) hold(t *testing.T, units int) {
++	t.Helper()
++	b.mu.Lock()
++	defer b.mu.Unlock()
++	for name := t.Name(); ; {
++		if b.holders[name] {
++			return
++		}
++		cut := strings.LastIndex(name, "/")
++		if cut < 0 {
++			break
++		}
++		name = name[:cut]
++	}
++	for b.free < units {
++		b.changed.Wait()
++	}
++	b.free -= units
++	name := t.Name()
++	b.holders[name] = true
++	t.Cleanup(func() {
++		b.mu.Lock()
++		defer b.mu.Unlock()
++		delete(b.holders, name)
++		b.free += units
++		b.changed.Broadcast()
++	})
++}
+diff --git a/internal/gatecli/pair_integration_linux_test.go b/internal/gatecli/pair_integration_linux_test.go
+index e334541b5..4870c26fe 100644
+--- a/internal/gatecli/pair_integration_linux_test.go
++++ b/internal/gatecli/pair_integration_linux_test.go
+@@ -59,6 +59,7 @@ func requireMode(t *testing.T, path string, want fs.FileMode) {
+ func TestStartScriptInstallsAndStartsTheServer(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
++	holdHeavyTree(t, farmTreeUnits)
+ 	binary := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
+ 	installDir := filepath.Dir(binary)
+ 	token := bytes.Repeat([]byte{7}, 32)
+@@ -111,15 +112,10 @@ func TestStartScriptInstallsAndStartsTheServer(t *testing.T) {
+ func TestFarmPair(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	built, err := os.ReadFile(lymbin.Build(t))
+-	if err != nil {
+-		t.Fatal(err)
+-	}
++	holdHeavyTree(t, gateTreeUnits)
+ 	installLym := func(dir string) string {
+ 		path := filepath.Join(dir, "lym")
+-		if err := os.WriteFile(path, built, 0o755); err != nil {
+-			t.Fatal(err)
+-		}
++		lymbin.CopyExecutable(t, lymbin.Build(t), path)
+ 		return path
+ 	}
+ 	farm := lymbin.InstallFarm(t, lymbin.BuildFarm(t))
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 331db759e..29f1c5d18 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -1504,6 +1504,7 @@ func TestGateTest_Scopes(t *testing.T) {
+ 	t.Run("RunGate tells its observer each tier it starts and ends, a carried tier ends with no start and a blocked tier ends with its blocked record", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScopesHub(t)
++		holdHeavyTree(t, gateTreeUnits)
+ 		recordPath := filepath.Join(t.TempDir(), "standin.json")
+ 		standInEnv := map[string]string{helperEnv: helperRoleStandIn, helperRecordEnv: recordPath}
+ 		// writeGate declares the finalize key over gateTiers, with tier1 exiting tier1Exit.
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index 36cac8f06..ac03bd754 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -392,6 +392,7 @@ type runningGate struct {
+ // startGate starts the test binary in the gate role and returns it running.
+ func startGate(t *testing.T, run gateRun) *runningGate {
+ 	t.Helper()
++	holdHeavyTree(t, gateTreeUnits)
+ 
+ 	g := &runningGate{record: filepath.Join(t.TempDir(), "standin.json")}
+ 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+@@ -2821,6 +2822,8 @@ func TestGateRunner(t *testing.T) {
+ 	// It starts the runner over that directory.
+ 	startRunner := func(t *testing.T, length time.Duration, env ...string) (*runningGate, detachRun) {
+ 		t.Helper()
++		// The unit is taken before the lease starts counting, so a wait for a free unit cannot spend the lease.
++		holdHeavyTree(t, gateTreeUnits)
+ 		run := detachRun{dir: t.TempDir()}
+ 		data, err := json.Marshal(detachRequest{Verb: verbTest, Args: []string{"./pkg"}, Cwd: prime})
+ 		if err != nil {
+diff --git a/internal/testkit/lymbin/lymbin.go b/internal/testkit/lymbin/lymbin.go
+index 6f64d428a..ab78ab18c 100644
+--- a/internal/testkit/lymbin/lymbin.go
++++ b/internal/testkit/lymbin/lymbin.go
+@@ -14,6 +14,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"io"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+@@ -204,18 +205,12 @@ func Build(tb testing.TB) string {
+ func PutFirstOnPath(t *testing.T) {
+ 	t.Helper()
+ 	built := Build(t)
+-	data, err := os.ReadFile(built)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+ 	dir := t.TempDir()
+ 	name := "lym"
+ 	if runtime.GOOS == "windows" {
+ 		name += ".exe"
+ 	}
+-	if err := os.WriteFile(filepath.Join(dir, name), data, 0o755); err != nil {
+-		t.Fatal(err)
+-	}
++	CopyExecutable(t, built, filepath.Join(dir, name))
+ 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+ }
+ 
+@@ -258,20 +253,40 @@ func compileFarm() (string, error) {
+ // InstallFarm copies the farm server binary bin into a fresh temp install directory and returns the installed path.
+ func InstallFarm(tb testing.TB, bin string) string {
+ 	tb.Helper()
+-	data, err := os.ReadFile(bin)
+-	if err != nil {
++	installed := filepath.Join(tb.TempDir(), filepath.Base(bin))
++	CopyExecutable(tb, bin, installed)
++	return installed
++}
++
++// CopyExecutable copies the file src to dst, creating dst with mode 0o755 or truncating an existing dst in place.
++// It streams the file, so a parallel test that installs a binary holds no copy of it in memory.
++// No process forks while dst is open for writing:
++// a child forked then holds the write until it execs, and a start of dst fails with "text file busy".
++func CopyExecutable(tb testing.TB, src, dst string) {
++	tb.Helper()
++	if err := copyExecutable(src, dst); err != nil {
+ 		tb.Fatal(err)
+ 	}
+-	installed := filepath.Join(tb.TempDir(), filepath.Base(bin))
+-	// No process forks while the file is open for writing:
+-	// a child forked then holds the write until it execs, and a start of the installed file fails with "text file busy".
++}
++
++// copyExecutable copies src to dst with mode 0o755 under the fork lock.
++func copyExecutable(src, dst string) error {
++	in, err := os.Open(src)
++	if err != nil {
++		return err
++	}
++	defer in.Close()
+ 	syscall.ForkLock.RLock()
+-	err = os.WriteFile(installed, data, 0o755)
+-	syscall.ForkLock.RUnlock()
++	defer syscall.ForkLock.RUnlock()
++	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o755)
+ 	if err != nil {
+-		tb.Fatal(err)
++		return err
+ 	}
+-	return installed
++	if _, err := io.Copy(out, in); err != nil {
++		out.Close()
++		return fmt.Errorf("lymbin: copy %s to %s: %w", src, dst, err)
++	}
++	return out.Close()
+ }
+ 
+ // BuildWithLDFlags returns the `lym` binary built with the given linker flags.
