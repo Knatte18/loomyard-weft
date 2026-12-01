@@ -1,20 +1,20 @@
 {
   "stop": {
-    "id": "20261201T084400.501937877Z-2",
+    "id": "20261201T084439.929959345Z-3",
     "stop_key": {
       "current_producer": "Darn-Write",
       "history_length": 8,
       "state": "blocked"
     },
     "history_index": 7,
-    "class": "stale-build",
+    "class": "unnamed",
     "facts": {
-      "class": "stale-build",
-      "settle": "orch",
-      "halts_at_row": 2,
-      "halt": "Darn-Write/20261201T084400.501937877Z-2"
+      "class": "unnamed",
+      "settle": "operator",
+      "halts_at_row": 3,
+      "halt": "Darn-Write/20261201T084439.929959345Z-3"
     }
   },
-  "open": false,
-  "opened": 2
+  "open": true,
+  "opened": 3
 }

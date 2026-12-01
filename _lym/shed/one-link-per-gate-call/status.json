@@ -163,7 +163,11 @@
       ],
       "budget_exempt": true,
       "repeats": 1,
-      "last_at": "2026-12-01T08:44:39Z"
+      "last_at": "2026-12-01T08:44:39Z",
+      "class": "unnamed",
+      "settle": "operator",
+      "halts_at_row": 3,
+      "halt": "Darn-Write/20261201T084439.929959345Z-3"
     }
   ],
   "product": {

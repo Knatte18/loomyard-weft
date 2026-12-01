@@ -1,0 +1,23 @@
+verdict: hand-back
+reason: >-
+  The blocked stop at Darn-Write (producer step 6 of 13, trace 58eba254abf8862f, envelope
+  drive-envelope-20261201-094439-7ca4.json) is a scope and design call, not a fault a re-launch can clear.
+  The writer made no repository change. It says the one-link-per-gate-call goal needs a config edit in the
+  hub's gate.yaml, which lives outside this repository: tiers.tier1 covers [0] with LYM_TEST_TIER 0-1, and
+  tiers.tier2 covers [0, 1] with LYM_TEST_TIER 0-2 plus a -timeout=20m GOFLAGS. It declined a conditional
+  covers in gatecli/tierrun.go because that file is in flight elsewhere. It states nothing lands in the repo
+  and the task closes once the hub runs green. The stop's own merge-danger note marks the call two-way and
+  names the way forward as recording the answer with lym loom decision add, or filing a board note for a new
+  task, then lym loom resume. Whether to accept the config-only design, whether the hub's gate.yaml edit
+  stands, and whether to close the task are for the run's parent. A resume at Darn-Write would only re-run
+  a writer that has already concluded no code change is needed.
+  The stop's verify gate also ran nothing ("loomshed: verify gate ran nothing, the tree-scoped command is
+  empty", driver.log line 14), so the claim that the hub runs green has not been checked here.
+question: >-
+  Darn-Write stopped (blocked, no repo change) with the proposal: one link per test call comes from a hub
+  gate.yaml edit only (tier1 covers [0], LYM_TEST_TIER 0-1; tier2 covers [0, 1], LYM_TEST_TIER 0-2, -timeout=20m),
+  with no change to gatecli/tierrun.go. Do you accept this config-only design, and has the hub's gate.yaml
+  been edited to match? If so, will you record the decision with lym loom decision add, close the task, and
+  then lym loom resume? Or should the call be filed as a board note for a new task? The verify gate also ran
+  nothing ("tree-scoped command is empty", driver.log line 14), so please confirm the hub runs green with the
+  edited gate.yaml before closing.
