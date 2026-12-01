@@ -8,7 +8,7 @@
      Every required marker but the paths renders as `none` when it has nothing to say.
      parent_directive, pattern_directive and friction_directive are optional and render as nothing when inactive.
      There are no {{if}} or {{range}} conditionals in this file.
-lym-stencil: sha256=cc55482b740d3e6ec14f75b2bb8d173187aa591b3d4448c79acba345f044c364 build=3630becca2d2b517d0dd7281811906b15fcad403 time=2026-11-29T14:28:25Z -->
+lym-stencil: sha256=91cd0ae36c999bc3675bb9809414c106a476959de7f852009ee500e0049c101e build=77320b323655869aa665deacdd1e8224fa99ca03 time=2026-12-01T17:11:19Z -->
 
 # Weaver batch implementer — starting COLD, inheriting nothing
 
@@ -125,7 +125,8 @@ The hub's tiers and gate lists follow:
 Run it once after the last card's commit, as a foreground Bash call, and fix what it reports.
 It runs every card's own packages together, so a later card's change that breaks an earlier card's tests shows there.
 A failure in them is yours to fix even when an earlier batch caused it.
-The packages that depend on your cards' packages, the repository's guard tests and the main packages are not yours to run:
+It runs the repository's guard tests of its own tiers too, so a break of one is yours to fix.
+The packages that depend on your cards' packages, a higher tier's guard tests and the main packages are not yours to run:
 the plan-level verify runs them once, after the last batch.
 A gate call that exits with code `75` and answers `done: false` is not a failure: run the same command again.
 
