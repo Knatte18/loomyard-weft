@@ -1,6 +1,6 @@
 # Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size
 
-`fabric-engine-redesign` · Task · enhancement, fabric · draft
+`fabric-engine-redesign` · Task · enhancement, fabric
 
 Depends on: [`fabric-engine-tests-collapse`](design-fabric-engine-tests-collapse.md)
 
