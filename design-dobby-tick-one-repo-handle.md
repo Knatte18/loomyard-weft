@@ -2,8 +2,6 @@
 
 `dobby-tick-one-repo-handle` · Note · enhancement, dobby, fabric
 
-Depends on: [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md)
-
 ## Seen (2026-12-01)
 
 `dobby-tick-judges-all-runs` narrowed dobby's tick to re-read only the runs that changed, but left two of its record's Goal points unbuilt, deferred at Code-Review:

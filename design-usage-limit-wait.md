@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-usage-limit-wait.md)
 
-Depends on: [`account-rows-at-launch`](design-account-rows-at-launch.md), [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md)
+Depends on: [`account-rows-at-launch`](design-account-rows-at-launch.md)
 
 Filed from the Sketch `board-entry-claude-account`.
 
