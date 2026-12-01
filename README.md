@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 14:29 UTC; every age below is as of then.
+Rendered 2026-12-01 14:30 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -67,10 +67,6 @@ The findings and fixes that bring gate, test and verify time back down
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (0)
 
 [`fabric-core`](design-fabric-core.md) · Age 4d · Owner `neve`
-
-## [P5 Tapestry chains plan the next task while the one before still builds](project-plan-ahead-chains.md) (0)
-
-[`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 3d · Owner `neve`
 
 ## [P6 Intake motifs: run watch, landed records, closed area](project-intake-motifs.md) (1)
 
