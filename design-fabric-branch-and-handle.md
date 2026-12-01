@@ -2,6 +2,8 @@
 
 `fabric-branch-and-handle` · Task · bug, enhancement, fabric, batten, dobby · draft
 
+Depends on: [`fabric-engine-redesign`](design-fabric-engine-redesign.md), [`beam-config-migrate`](design-beam-config-migrate.md)
+
 Makes fabric remove every branch a pair made, keep another run's unpushed landing commit on the parent,
 and open one repository handle per run listing.
 
