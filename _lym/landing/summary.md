@@ -1,55 +1,56 @@
-# fabricengine: drop tests fabriccore covers, cap fixture builder calls
+# Collapse fabricengine scenario tests and cap their builder calls
 
-The engine's tests still re-proved, over real repositories, decisions that `internal/fabriccore` now asserts as table rows over made-up snapshots.
-This change deletes those tests and rows, and adds a test that caps the fixture builder calls in `internal/fabricengine`'s test files, so new rule tests go to the core instead.
+The fabric restructure asked the engine's real-repository tests to shrink to one `tier1` test per action kind and one seam test per flow shape.
+That was not built: `internal/fabricengine` kept its scenario tests, and `internal/fabriccore` gained table rows for the same rules beside them.
+Fabric's `tier1` time fell 35% in the last measurement (`docs/research/speed/fabric-core-remeasure-2026-12-01.md`), short of the 50% target.
+
+This change deletes the engine tests and subtests whose rule a `fabriccore` row now decides.
+It aims to keep the tests that pin a git effect, a flow, a guard, a lock or an interleaving; not every remaining test fits that shape yet.
+It also adds a test that caps the fixture builder calls in the engine's tests, so the suite does not regrow.
 
 ## What changes
 
-- **Deleted engine tests.** Each deleted test, subtest or table row asserted a refusal, a verdict or an action list that a named `fabriccore` row already asserts.
-  Examples: the add, checkout and clone refusals, the push-side retry and owed classes, the cleanup and teardown failure paths, the hub-pull stop verdicts and the run-ahead reads.
-  Helpers, fixtures and `export_test.go` accessors left without a caller went with them.
-  A table or subtest group left with one case was flattened into a plain test body.
-- **Builder-call cap.** `TestEngineTests_StayWithinTheBuilderCallCap` (`internal/fabricengine/builderbudget_test.go`, `tier0`) parses every test file of the package.
-  It counts calls to `internal/hubforge` and `internal/gitkit` functions, leaving out `HermeticGitEnv`, and fails above `builderCallCap`.
-  The failure names the heaviest files and the way forward: a table row in `internal/fabriccore`, or an extension of the engine's existing test of the action kind or flow shape.
-  `TestBuilderCalls` pins the counter over import aliases, non-call references and the excluded function.
-- **Docs.** `internal/fabricengine/doc.go`'s test layout and `pattern/PATTERN-fabric-core.md`'s Tests section state the deletion rule and the cap.
+- About fifty test files of `internal/fabricengine` lose scenario tests and subtests.
+  The package goes from 499 to 473 top-level tests, and about 3 000 lines go, mostly subtests and per-rule setup.
+- Many remaining tests are trimmed toward the git effect or flow they pin.
+- `export_test.go` loses `WeftForTest` and `CommitWeftWithTrailersForTest`, which only the deleted tests used.
+  `commitWeftOnlyForTest` no longer takes trailers.
+- `builderbudget_test.go` is new.
+  `TestEngineTests_StayWithinTheBuilderCallCap` parses the package's test files and counts calls into `internal/hubforge` and `internal/gitkit`, except `HermeticGitEnv`, which only sets the environment.
+  It fails above `builderCallCap` and names the five heaviest files.
+  `TestBuilderCalls` pins the counter over made-up sources.
+- The cap is 2035 calls, which is the count at the branch tip.
+  The same counter, `HermeticGitEnv` excluded, gives about 2 190 before this change.
+- `internal/fabricengine/doc.go`, `pattern/PATTERN-fabric-core.md` and `pattern/PATTERN-single-repo-hub.md` state the new split:
+  a rule is a core table row, and an engine test pins an effect, a flow, a guard, a lock or an interleaving.
+  `PATTERN-single-repo-hub.md` now cites `TestPrimaryWeftBranch` in `internal/fabriccore` for the primary weft branch rule, since the engine test it named is deleted.
 
-## Figures
-
-Counted from the tree before and after this change:
-
-| | Before | After |
-|---|---|---|
-| Top-level `Test` functions in `internal/fabricengine` | 499 | 470, two of them the new cap tests |
-| `hubforge` and `gitkit` calls in its test files, `HermeticGitEnv` left out | 2,195 | 2,026 |
-| Lines of its test files | | 3,184 deleted, 353 added |
-
-No test time was measured, so this description makes no claim about `tier1` time.
+No production code changes.
 
 ## Design decisions
 
-- **What was kept.** A test stays when no core row asserts what it pins. That covers:
-  - a git effect of an action kind;
-  - an end-to-end flow;
-  - a guard of `destroy.go`, a lock or an interleaving;
-  - a read no core rule decides, such as porcelain parsing, reflog facts or the snapshot reader;
-  - a rule decision that has no core row.
+- The cap is a count over the AST, not a time budget, so it is deterministic and fails with the files to look at.
+- The patterns describe the engine's tests as "a git effect, a flow, a guard, a lock or an interleaving" rather than "one test per action kind".
+  Several action kinds keep more than one test where each pins a distinct effect or guard.
+- A rule with no core row covering it keeps its engine test; the deletions follow core coverage, not a target count.
 
-  Most of the package falls in these classes, so the cut is far smaller than one test per action kind and flow shape would give.
-  Cutting further needs the rules without a core row to move into `internal/fabriccore` first.
-- **Close calls kept.** Some tests assert a decision a core row covers, but they are also the only test of the engine's real git read behind that decision. These stay:
-  - the reconcile rows for a dirty weft fast-forward and for an anchor stop read at origin's tip;
-  - the push row for an uncommitted change on a replayed path;
-  - the cleanup test for a detached warp head;
-  - the reconcile test for a pair that vanished mid-walk;
-  - the test that a divergent warp binding record is left unwritten;
-  - the merge-continue test for staged content with no live merge.
-- **`structuraldirs_test.go` kept in part.** Only its assertion that `.lym` is a reserved hub name remains, since no other test asserts it.
-- **Cap value.** `builderCallCap` is the count of this tree, 2,026, so the cap holds today's suite and stops it from growing.
-  Lowering it after a later cut is an edit of the one constant.
+## To check by hand
+
+- Whether a rule an engine test used to guard is left uncovered by every `fabriccore` row.
+  The deleted tests were matched to rows by hand, so scan the deleted subtests in the diff against `internal/fabriccore`.
+- The one-test-per-action-kind goal is not fully reached.
+  Some action kinds keep several real-repository tests, so check that each remaining test pins something a core row cannot.
+- The doc and cap header claim a test shape (a git effect, a flow, a guard, a lock or an interleaving) that not every remaining test fits.
+  Check the claim in `internal/fabricengine/doc.go` and in the `builderbudget_test.go` header against the files.
+- `PATTERN-single-repo-hub.md` and `PATTERN-fabric-core.md` must not name a deleted test.
+  Search their test names against the tree.
+- Two design questions stay open.
+  Is the split of deletions between engine and core right where a core row covers only part of a deleted test?
+  Does `builderCallCap` leave room for a legitimate new effect test without inviting a rule test?
+- The change did not re-measure fabric's `tier1` time, so the effect on the 35% figure is unmeasured.
+  Run the speed measurement from `docs/research/speed/` before claiming a further cut.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** `fabricengine`
+**Blast radius:** fabricengine
