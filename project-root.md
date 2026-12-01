@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-01 15:03 UTC; every age below is as of then.
+Rendered 2026-12-01 15:04 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -68,7 +68,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 7m<br>4m | heddle, codex |
 | B35 |  | **Self-check fork's throwaway repository: location is ambiguous and the fork cannot remove it** | [`self-check-repo-location`](design-self-check-repo-location.md) |  | 7m<br>7m | burler, stencil |
 | B36 |  | **Fixer's never-git-on-_lym rule is not enforced and leaves no way to size the records branch** | [`fixer-git-on-records-unguarded`](design-fixer-git-on-records-unguarded.md) |  | 7m<br>7m | burler, stencil, process |
-| B37 |  | **Code-review fixer cannot take a measurement a finding asks for at the merge base** | [`fixer-no-merge-base-measure`](design-fixer-no-merge-base-measure.md) |  | 6m<br>6m | burler, stencil |
+| B37 |  | **Code-review fixer cannot take a measurement a finding asks for at the merge base** | [`fixer-no-merge-base-measure`](design-fixer-no-merge-base-measure.md) |  | 7m<br>7m | burler, stencil |
 | B38 |  | **Darn-Write stuck after gate attempts never admits lym drift amend** | [`darn-stuck-refuses-drift-amend`](design-darn-stuck-refuses-drift-amend.md) |  | 6m<br>6m | darn, drift |
 | B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | T11 | 6m<br>6m | dobby |
 
