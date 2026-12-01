@@ -1,6 +1,6 @@
 # The fabric restructure grew fabric code instead of moving it
 
-`fabric-core-net-code-growth` · Task · bug, fabric, testkit · starting · Open-Window
+`fabric-core-net-code-growth` · Task · bug, fabric, testkit · starting · Seed-IDE
 
 ## Seen (2026-11-30)
 
