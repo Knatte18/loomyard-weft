@@ -118,6 +118,12 @@ Rationale: The operator gave SSH access to Septim's WSL, so the orch recorded th
   Beside the answers go the outputs of `apt-get --version | head -1`, `grep VERSION= /etc/os-release`, `uname -r`, `date -u` and `cat /etc/wsl.conf`, the last so the `wsl.conf` recording holds the file's own lines.
   The operator pastes each file to the parent, as for the added Septim entry, and the parent commits them verbatim under `internal/farmserve/testdata/apt-get/` (new) on the task branch.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - apt-get-simulate-install-contract-unbuilt (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D8: a `tier0` test pins the provisioning rule over hello values (Go version exact, missing packages, git and tmux floors), the package-name rule and the rendered `apt-get` argv and environment; a `tier1` test shows a missing Go version is sent and used by the next run, including a `GOROOT` whose `src` is a relative link to a directory outside it, and that a missing package is installed through the installer seam's recorded stand-in before any grant.
