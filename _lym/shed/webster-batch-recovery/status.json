@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-01T18:16:30Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/webster-batch-recovery/_lym/landing/summary.md",
+      "at": "2026-12-01T18:33:47Z",
+      "started_at": "2026-12-01T18:16:30Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T18:29:43.694897464Z",
+          "end": "2026-12-01T18:29:43.722637803Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T18:29:43.819563849Z",
+          "end": "2026-12-01T18:33:38.138435421Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-01T18:33:38.304021924Z",
+          "end": "2026-12-01T18:33:46.151368542Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-01T18:33:46.349493994Z",
+          "end": "2026-12-01T18:33:46.473060104Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-01T18:33:46.514447285Z",
+          "end": "2026-12-01T18:33:46.516069925Z"
+        }
+      ]
     }
   ],
   "product": {
