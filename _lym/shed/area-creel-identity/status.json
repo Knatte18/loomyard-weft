@@ -1,13 +1,13 @@
 {
   "current_producer": "Finalize",
-  "state": "blocked",
-  "error": "landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; log: /home/knatte/Code/loomyard-LYMHUB/area-creel-identity/.lym/verify/verify-13.log; fixer commits: b2c3cbb373c18a32c5040b385512580570c7a50c..bd35f9e5f4a785c687cdf93cb445ff73eea0c4a5; way forward: fix the failure on the task branch, then `lym loom resume`",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
     "last": "Finalize → stuck",
-    "wait": "landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; log: /home/knatte/Code/loomyard-LYMHUB/area-creel-identity/.lym/verify/verify-13.log; fixer commits: b2c3cbb373c18a32c5040b385512580570c7a50c..bd35f9e5f4a785c687cdf93cb445ff73eea0c4a5; way forward: fix the failure on the task branch, then `lym loom resume`"
+    "wait": ""
   },
   "history": [
     {
