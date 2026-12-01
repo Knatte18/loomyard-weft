@@ -2020,6 +2020,27 @@
       "body": "Imported from [issue #356](https://github.com/Knatte18/loomyard/issues/356).\n\n## Seen\n\nThe Landlock allow list in `docs/research/platform/landlock-area-2026-11-23.md` grants `~/.claude` and `~/.claude.json` read-only and has the area use its own Claude config directory through `CLAUDE_CONFIG_DIR`.\nIt was written before `claude.accounts` (`docs/reference/claude-accounts.md`): lym now sets `CLAUDE_CONFIG_DIR` per account, each account has its own login in `\u003cconfig_dir\u003e/.credentials.json`, and a session writes to its account directory (transcripts, history, `.claude.json`, and the OAuth token on refresh).\n\nTwo consequences the research does not cover:\n\n- An area-only copy of an account directory carries a copy of the login.\n  A copy of `.credentials.json` shares one refresh token with the original, so the first refresh by either side can log the other out.\n  Each account directory needs its own `/login`, or the real directory is granted write.\n- The account directories link `plugins` and `settings.json` to `~/.claude`, and the hooks in `settings.json` and the plugins run inside every agent session.\n  Landlock resolves a rule by the object it names, so a write grant on an account directory does not grant a write through the link, and a read grant on the targets keeps the persistence exit closed.\n  That holds only if the grant names the link targets read-only and nothing broader.\n\n## Idea\n\n- Add the account directories to the area's derived paths, from `claude.accounts` and the worktree's resolved account, with write access to the directory a session runs under and read-only access to the linked `plugins` and `settings.json` targets.\n- Decide how the credentials file is written: one write grant on the account directory, or on the file alone if Claude Code does not replace it by rename in the same directory (not checked).\n- Say in the area's docs that an agent reads its own account's token whatever the area does, since the session needs it; the area keeps it from reading the other accounts' directories, `gh` and SSH keys.\n- Probe one Claude Code session under the area's ruleset on Neve, with a token refresh, before the allow list is final.\n",
       "created": "2026-12-01T14:56:34Z",
       "revised": "2026-12-01T14:56:34Z"
+    },
+    {
+      "id": 2059,
+      "handle": "E19",
+      "slug": "area-per-role-rulesets",
+      "title": "Landlock area: per-role rulesets nested in the hub domain",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle",
+        "reed"
+      ],
+      "issues": [
+        355
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #355](https://github.com/Knatte18/loomyard/issues/355).\n\n## Seen\n\nThe Landlock area in `docs/research/platform/landlock-area-2026-11-23.md` is one domain per hub: the hub root is granted with every right, so every agent of the hub can write every worktree, `_bolt` and `.lym` state.\nA reviewer, a read-only probe and an implementer therefore have the same reach.\n\nLandlock nests: a ruleset applied inside a domain can only narrow it, and the research measured that a nested ruleset cannot widen the first.\nIts scopes (signals, abstract sockets) admit the same domain or one nested in it, so a role's narrower domain stays reachable from the hub domain's processes (orch, dobby).\n\n## Idea\n\nAdd a second, per-role layer on top of the hub domain.\n\n- The pane command of a strand becomes a launcher, `lym area exec --role \u003crole\u003e -- \u003cagent argv\u003e`, that applies a role ruleset nested in the hub domain, then execs the agent.\n  The tmux server and the hub domain stay as the research has them.\n- Role rulesets, as a start: a reviewer or read-only role gets the hub root read-only plus its scratch directory; an implementer gets write access to its own worktree and read access to the rest.\n- Bound to state in the task: worktrees share the prime's `.git` (objects, refs, each worktree's git dir), so an implementer needs write access to it, and one implementer can still alter another worktree's branch through shared refs.\n  A per-worktree write rule narrows the working files, not the git state.\n  The note must say what the rule does and does not claim.\n- Roles come from `agents.yaml`, so the rules can sit beside each role's other settings.\n",
+      "created": "2026-12-01T14:56:38Z",
+      "revised": "2026-12-01T14:56:38Z"
     }
   ],
   "prime_owner": "neve",
