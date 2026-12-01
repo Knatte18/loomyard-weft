@@ -12,6 +12,10 @@ That was not built: each part kept engine scenario tests for "the rule each alon
 `internal/fabriccore` has 83 tests with about 1 450 table rows and no git.
 `docs/research/speed/fabric-core-remeasure-2026-12-01.md` measured fixture git processes down 16% and fabric `tier1` time down 35%, short of the half.
 
+## Operator decision (2026-12-01)
+
+Fabric is to be cut: its run time, its tests above all, must come down.
+
 ## Idea
 
 Delete every engine scenario test whose rule a `fabriccore` row now covers, keeping about one real-repository test per action kind and one per flow shape, as D6 asked.

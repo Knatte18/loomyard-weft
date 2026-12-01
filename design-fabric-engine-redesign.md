@@ -17,6 +17,10 @@ Each verb kept its own reader and runners over the old helpers, and `internal/fa
 Engine call sites of `gitexec.Run*` and `gitrepo.New` went from 330 to 363; `pull.go`'s Fetch sites from 2 to 4, with IsAncestor, `upstreamSHAAt` and CurrentSHA unchanged.
 The thin engine the Sketch named was never planned as a step: D1 and D4 keep locks, guards, readers, the `Fabric` and `Topology` handles and the public verbs in the engine.
 
+## Operator decision (2026-12-01)
+
+Fabric is to be cut: its run time, its tests above all, must come down, and the engine's git behaviour may change to get there.
+
 ## Idea
 
 Redesign the engine as a thin git adapter under the core's rules, and let git behaviour change, which the restructure forbade:
