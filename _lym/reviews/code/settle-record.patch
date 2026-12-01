@@ -1,0 +1,1640 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index c6dc264a2..407481f90 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -37,6 +37,7 @@
+ - `PATTERN-run-records` — Writing a run's friction note, usage record or project record: only its one writer, `internal/friction`, shed's usage writer or `lym loom decision add` or `replace`. (test) — [background](pattern/PATTERN-run-records.md)
+ - `PATTERN-tolerant-records` — Go-written JSON records: never refuse an unknown key; rewrite via `internal/state`. (test) — [background](pattern/PATTERN-tolerant-records.md)
+ - `PATTERN-gate-slot` — Running or clearing a gate: in held `internal/gateslot` slots, verify via `verifytree.Verify`; a cold fixer only via `gatefixer`, judged by Go's re-run. (test) — [background](pattern/PATTERN-gate-slot.md)
++- `PATTERN-gate-farm` — Sending a gate tier run to a farm: only via `farmlisten` and `farmserve` over `farmwire`, dialling out; of the caller's files only the tree, excludes, builds, toolchain and modules travel, beside run settings; a run stays in RAM and loopback-only, `/run` masked, vsock refused. (test) — [background](pattern/PATTERN-gate-farm.md)
+ - `PATTERN-sole-parsers` — Parsing an on-disk format its background lists, or classifying a plan ref: only its sole parser. (test) — [background](pattern/PATTERN-sole-parsers.md)
+ 
+ ## Agents and prompts
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 0db221e84..17c4ad7b7 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -3,17 +3,20 @@
+ //
+ // `lymfarm serve` reads one pairing from stdin and serves every stored pairing until SIGINT or SIGTERM.
+ // The directory of its own executable is its install directory.
++// It first sets its core file size to 1, soft and hard, so neither it nor any process it starts writes a core dump.
++// Once its RAM root is ready it logs to a file there, and before that to its standard error.
+ // It exits 3 when another server already serves that directory, and 1 on any other failure.
+ //
+ // `lymfarm run [flags] <run directory>` runs one attempt in that directory.
+ // It runs as the init of the PID namespace the server starts it in.
+ // Its flags, which the server writes, name the run user and the mount steps.
+-// It takes the mount steps, starts `lymfarm commands <run directory>` to run the attempt, and reaps every orphan.
++// It takes the mount steps and installs the run's seccomp filter.
++// It then starts `lymfarm commands <run directory>` to run the attempt, and reaps every orphan.
+ // The commands process reads the request from stdin.
+ // It writes the commands' output to stdout and the result as JSON to file descriptor 3.
+ // Stdin that ends once the request is read ends the run, which then writes no result.
+ // Both modes exit 0 once the run is over, a failing command's run included, and 1 when they cannot run the request;
+-// `run` also exits 1 when a mount step fails.
++// `run` also exits 1 when a mount step or the filter fails.
+ //
+ // Every mode exits 2 on a command line it does not know.
+ //
+@@ -122,6 +125,10 @@ func serveCommand(args []string) {
+ 			opts.Slots = *testSlots
+ 		}
+ 	}
++	if err := farmserve.LimitCoreDumps(opts.NonRoot); err != nil {
++		fmt.Fprintln(os.Stderr, "lymfarm:", err)
++		os.Exit(exitFailure)
++	}
+ 	if err := serve(opts); err != nil {
+ 		fmt.Fprintln(os.Stderr, "lymfarm:", err)
+ 		if errors.Is(err, farmserve.ErrRunning) {
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index 31a13f171..537edfc2d 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -179,7 +179,7 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 		dir: run.dir,
+ 		launch: launch{
+ 			binary: c.dialer.opts.RunnerBinary, user: c.dialer.root.owner,
+-			nonRoot: c.dialer.opts.NonRoot, steps: c.dialer.opts.Steps,
++			nonRoot: c.dialer.opts.NonRoot, steps: c.dialer.opts.Steps, log: c.dialer.root.log,
+ 		},
+ 		output: farmwire.NewRunWriter(c.conn, runID),
+ 		freeMB: c.dialer.sched.freeMB,
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 71935d64f..c78770d9e 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -19,6 +19,12 @@
+ // A resize below what it holds is refused by the kernel and leaves the old size.
+ // Each run has a directory of its own in the root, deleted whole when the run is over.
+ // A server that cannot mount the root, such as one not run as root, serves without it.
++// A hard core file size limit below 1 stops it first, except in the test-only non-root mode.
++// Once the root is ready, the server's log lines and its runners' standard error go to a file in it.
++// Lines before that go to the server's standard error.
++// The logger's durable trace sink writes only inside a lym worktree.
++// A server started from its install directory never runs in one.
++// The log names connections, slots, updates and installs, never a command's output.
+ //
+ // # Run user
+ //
+@@ -75,6 +81,19 @@
+ // As its PID namespace's init it takes the mount steps, which PrepareRunNamespace holds.
+ // They mount a fresh /proc and an empty tmpfs over each masked path.
+ // They remount / and every disk mount read-only with bind remounts, and bring loopback up.
++// It then sets its core file size to 1, soft and hard, as the server sets its own.
++// The kernel ignores a limit of 0 for a core dump piped to a helper but aborts any dump at 1.
++// A runner that may not raise its hard limit ends before any command.
++// Only the test-only non-root mode keeps a hard limit below 1 as both limits instead.
++// It then sets no_new_privs and installs a seccomp filter, which every process of the run inherits.
++// The filter refuses a vsock socket, the transport to the Windows host.
++// It also refuses io_uring_setup, whose rings can create sockets past the filter.
++// It refuses every system call of a foreign ABI as well.
++// The filter is built for amd64 and arm64; on another architecture the runner ends before any command.
++// Bound: no test issues a call of another audit architecture, such as i386's int 0x80.
++// A Go program cannot make such a call without assembly.
++// On amd64 a probe row issues an x32 call.
++// It keeps the core file size at 1: a command that sets it, such as `ulimit -c 0`, succeeds and leaves it at 1.
+ // It then starts the commands' process as the run user with no supplementary group.
+ // It reaps every orphan of the namespace.
+ // A step that fails ends the runner before any command.
+@@ -83,7 +102,18 @@
+ // Each read-only path the test names is first bound onto itself, standing in for a disk mount.
+ // The commands' process reads one run request from its input and runs the request's commands in the run's tree.
+ // The commands run under the guards and the timeout the request sends, with its grace added.
+-// It replaces each command's HOME, TMPDIR, PATH, Go caches and run markers, so none points outside the run.
++// A command's environment starts from a PATH of Go's directory and the distribution's program directories.
++// It then takes the entries the caller sent.
++// Those hold every variable the gate set.
++// Any other entry is there only when the caller's session does not hold it unchanged.
++// The attempt's final override set then sets HOME, the XDG directories under it, TMPDIR and GOTMPDIR.
++// It sets the Go caches, the run marker and the run's slot too, so none of these points outside the run.
++// It also sets GOPROXY to a file proxy of the module cache, GOSUMDB off, GOTOOLCHAIN local and GOTELEMETRY off.
++// It removes the session bus variables, which a sent entry could still carry.
++// A command that sees one starts in a scope of that bus, which the farm has none of.
++// It appends `-mod=readonly` to GOFLAGS.
++// A sent entry or a tier env entry for any of these is overridden.
++// The spawn lines of the build and the commands name the tier alone, with no directory, path or command.
+ // The Go build and module caches sit in the RAM root, so every run shares them.
+ // It holds the one slot of a pool in the run's directory.
+ // The run's tree is a bare repository in no hub, so a nested gate call there takes no slot,
+diff --git a/internal/farmserve/export_linux_test.go b/internal/farmserve/export_linux_test.go
+index 1fe88d9f0..3854d01b5 100644
+--- a/internal/farmserve/export_linux_test.go
++++ b/internal/farmserve/export_linux_test.go
+@@ -8,6 +8,9 @@ import "syscall"
+ // RunnerAttributes returns the attributes with which the non-root mode starts a runner in namespaces of its own.
+ func RunnerAttributes() *syscall.SysProcAttr { return runnerAttributes(true, true) }
+ 
++// NonRootRunnerFlag is the runner argument with which the non-root mode starts a runner.
++const NonRootRunnerFlag = "-" + runnerFlagStandIns
++
+ var (
+ 	StartedAs = startedAs
+ 	WaitUntil = waitUntil
+diff --git a/internal/farmserve/launch.go b/internal/farmserve/launch.go
+index 45659799a..e1881bc56 100644
+--- a/internal/farmserve/launch.go
++++ b/internal/farmserve/launch.go
+@@ -48,6 +48,7 @@ type InitOptions struct {
+ 	Steps MountSteps
+ 	// StandIns bind-mounts each path of Steps.ReadOnly onto itself before the steps,
+ 	// so a test directory stands in for a disk mount.
++	// It marks the test-only non-root mode, in which a core file size hard limit below 1 is kept instead of refused.
+ 	StandIns bool
+ 	// User is the identity the commands drop to; nil keeps the init's own.
+ 	User *RunUser
+@@ -97,6 +98,8 @@ type launch struct {
+ 	// Each path of steps.ReadOnly is bind-mounted onto itself first.
+ 	nonRoot bool
+ 	steps   MountSteps
++	// log takes the runner's standard error; nil leaves it the server's.
++	log *os.File
+ }
+ 
+ // args returns the runner mode's command line, after the binary, for the run directory runDir.
+diff --git a/internal/farmserve/namespace_linux.go b/internal/farmserve/namespace_linux.go
+index b8187dab5..060ece08a 100644
+--- a/internal/farmserve/namespace_linux.go
++++ b/internal/farmserve/namespace_linux.go
+@@ -200,6 +200,7 @@ func bringLoopbackUp() error {
+ 
+ // RunInit is a runner's first process, the init of the PID namespace the server starts it in.
+ // It binds the stand-ins opts asks for and takes the namespace steps.
++// It then sets the core file size to 1 and installs the run's seccomp filter, which the run's every process inherits.
+ // It then starts the commands' process of the run in opts.RunDir.
+ // The process runs as opts.User with no supplementary group when one is given.
+ // It reaps every process of the namespace that ends, and returns the commands' process's exit code once that one ends;
+@@ -216,6 +217,13 @@ func RunInit(opts InitOptions) (int, error) {
+ 	if err := PrepareRunNamespace(opts.Steps); err != nil {
+ 		return 0, err
+ 	}
++	// The limit goes first, since the filter keeps any later call from changing it.
++	if err := LimitCoreDumps(opts.StandIns); err != nil {
++		return 0, err
++	}
++	if err := installRunFilter(); err != nil {
++		return 0, err
++	}
+ 	cmd := exec.Command(selfExecutable, CommandsMode, opts.RunDir)
+ 	cmd.Stdin, cmd.Stdout, cmd.Stderr = opts.Input, opts.Output, os.Stderr
+ 	cmd.ExtraFiles = []*os.File{opts.Result}
+diff --git a/internal/farmserve/namespace_other.go b/internal/farmserve/namespace_other.go
+index f10b48cb0..1897a9e75 100644
+--- a/internal/farmserve/namespace_other.go
++++ b/internal/farmserve/namespace_other.go
+@@ -14,3 +14,6 @@ func PrepareRunNamespace(MountSteps) error { return errNoNamespaces }
+ 
+ // RunInit refuses, since a runner's namespaces need Linux.
+ func RunInit(InitOptions) (int, error) { return 0, errNoNamespaces }
++
++// LimitCoreDumps sets nothing, since the core file size it bounds is Linux's.
++func LimitCoreDumps(bool) error { return nil }
+diff --git a/internal/farmserve/ramroot.go b/internal/farmserve/ramroot.go
+index 2f72de9f9..44a413bb4 100644
+--- a/internal/farmserve/ramroot.go
++++ b/internal/farmserve/ramroot.go
+@@ -12,6 +12,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+@@ -28,6 +29,22 @@ type ramRoot struct {
+ 	dir string
+ 	// owner is the run user, who owns the directories every run shares; nil leaves them the server's.
+ 	owner *RunUser
++	// log is the server's log in the root, which its runners write to as well; nil until openLog opens it.
++	log *os.File
++}
++
++// openLog opens the server's log in the root, readable by root alone, and sends the server's own log lines there.
++// Lines logged before it is called go to the server's standard error.
++// The logger's durable trace sink is untouched.
++// It writes only inside a lym worktree, which a farm server started from its install directory never runs in.
++func (r *ramRoot) openLog() error {
++	file, err := os.OpenFile(filepath.Join(r.dir, lymdirs.FarmLogName), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o600)
++	if err != nil {
++		return fmt.Errorf("farmserve: open the log in the RAM root: %w", err)
++	}
++	r.log = file
++	logger.SetOutput(file)
++	return nil
+ }
+ 
+ // sharedDirNames returns the directories of the root that every run shares and a sweep keeps:
+diff --git a/internal/farmserve/ramroot_integration_linux_test.go b/internal/farmserve/ramroot_integration_linux_test.go
+index 56dbbbfb5..be053ae1a 100644
+--- a/internal/farmserve/ramroot_integration_linux_test.go
++++ b/internal/farmserve/ramroot_integration_linux_test.go
+@@ -4,15 +4,22 @@ package farmserve_test
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"io"
+ 	"os"
++	"os/exec"
+ 	"path/filepath"
+ 	"slices"
++	"strconv"
+ 	"strings"
++	"syscall"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -111,7 +118,8 @@ func TestServerReusesItsRAMRoot(t *testing.T) {
+ 		if got := mounts[start]; len(got) != 1 || !strings.Contains(got[0], " - tmpfs ") {
+ 			t.Errorf("mounts after start %s = %q; want one tmpfs\n%s", start, got, output.String())
+ 		}
+-		if got, want := entries[start], []string{lymdirs.FarmGoCacheDirName}; !slices.Equal(got, want) {
++		want := []string{lymdirs.FarmGoCacheDirName, lymdirs.FarmLogName}
++		if got := entries[start]; !slices.Equal(got, want) {
+ 			t.Errorf("entries after start %s = %q; want %q", start, got, want)
+ 		}
+ 	}
+@@ -119,3 +127,74 @@ func TestServerReusesItsRAMRoot(t *testing.T) {
+ 		t.Errorf("third server stderr = %q; want the refused resize", log)
+ 	}
+ }
++
++func TestServerLogsToItsRAMRoot(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	bin := lymbin.BuildFarm(t)
++	var standardError bytes.Buffer
++	farm := farmkit.ConnectFarm(t, lymbin.InstallFarm(t, bin), 1,
++		func(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
++			withInfo := append([]string{"env", "LYM_LOG_LEVEL=info"}, argv...)
++			return lymbin.StartFarm(tb, withInfo, stdin, io.MultiWriter(stderr, &standardError))
++		})
++	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++	defer cancel()
++	lease, err := gateslot.RequestFarmLease(ctx, farm.Paths.Socket, farmwire.LeaseRequest{Slots: 1, Tier: "tier1"})
++	if err != nil {
++		t.Fatalf("RequestFarmLease() error = %v", err)
++	}
++	t.Cleanup(func() { _ = lease.Release() })
++	request := farmwire.RunRequest{
++		Tier:           "tier1",
++		Commands:       []farmwire.TierCommand{{Line: "true", Dir: lease.Answer().Tree}},
++		PipeWaitDelay:  100 * time.Millisecond,
++		TimeoutSeconds: 60,
++		GraceSeconds:   60,
++	}
++	if _, ok, err := lease.Run(ctx, request, func(io.Writer) error { return nil }, io.Discard); err != nil || !ok {
++		t.Fatalf("Run() = %v, %v; want a result", ok, err)
++	}
++
++	t.Run("TheServersCoreFileSizeIsOne", func(t *testing.T) {
++		// A shell that ran `ulimit -c 0` may have handed this test a hard limit of 0, which no unprivileged server raises.
++		var own syscall.Rlimit
++		if err := syscall.Getrlimit(syscall.RLIMIT_CORE, &own); err != nil {
++			t.Fatal(err)
++		}
++		if own.Max < 1 {
++			t.Skip("needs a hard core file size limit of at least 1, which this test's own limit of 0 denies the server")
++		}
++		limits, err := os.ReadFile("/proc/" + strconv.Itoa(farm.Server.Process.Pid) + "/limits")
++		if err != nil {
++			t.Fatal(err)
++		}
++		for line := range strings.Lines(string(limits)) {
++			if !strings.HasPrefix(line, "Max core file size") {
++				continue
++			}
++			if fields := strings.Fields(line); len(fields) < 6 || fields[4] != "1" || fields[5] != "1" {
++				t.Errorf("limits line = %q; want a soft and a hard core file size of 1", line)
++			}
++		}
++	})
++
++	// The tmpfs of the RAM root is mounted in the server's mount namespace alone, which its root link reaches.
++	pid := strconv.Itoa(farm.Server.Process.Pid)
++	logFile, err := os.ReadFile(filepath.Join("/proc", pid, "root", farm.TestRoot, "ram", lymdirs.FarmLogName))
++	if err != nil {
++		t.Fatal(err)
++	}
++	// The server leads its session, so its group takes the runner and every other process it started.
++	_ = syscall.Kill(-farm.Server.Process.Pid, syscall.SIGKILL)
++	_ = farm.Server.Wait()
++	// The first line is the server's own, the second the runner's, which the server gave the log as its standard error.
++	for _, line := range []string{"farmserve: connected", "spawning tier command"} {
++		if !strings.Contains(string(logFile), line) {
++			t.Errorf("the log in the RAM root = %q; want a line holding %q", logFile, line)
++		}
++		if strings.Contains(standardError.String(), line) {
++			t.Errorf("the server's standard error = %q; want no line holding %q", standardError.String(), line)
++		}
++	}
++}
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index b8ca54e86..35af515dc 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -24,6 +24,20 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ )
+ 
++// distroPath holds the directories of the farm distribution's own programs, which a run's PATH holds after Go's.
++const distroPath = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
++
++// moduleDownloadDirName is the directory under a Go module cache that holds the downloaded modules.
++// They are laid out as a module proxy serves them.
++const moduleDownloadDirName = "cache/download"
++
++// sessionBusEnv names the variables that reach a user session bus, which no build or command of a run gets.
++var sessionBusEnv = []string{"XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"}
++
++// runGoFlags are appended to the GOFLAGS of every build and command of a run.
++// They keep module mode read-only, so no run rewrites its tree's go.mod or go.sum.
++var runGoFlags = []string{"-mod=readonly"}
++
+ // RunnerOptions is what one runner works with.
+ type RunnerOptions struct {
+ 	// RunDir is the run's directory, whose parent is the RAM root.
+@@ -72,12 +86,14 @@ func RunRunner(ctx context.Context, opts RunnerOptions) error {
+ }
+ 
+ // runRequest runs request in the run directory of opts, holding the run's one slot.
++// Each command's environment starts from a PATH of Go's directory and the distribution's, then takes the sent entries.
++// The attempt's final override set then gives it the run's settings, the run marker and the run's slot.
++// It also appends runGoFlags to its GOFLAGS, so neither a sent entry nor the tier's env undoes any of these.
+ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunRequest) (farmwire.RunResult, error) {
+-	path := os.Getenv("PATH")
+ 	goBinary, err := exec.LookPath("go")
+ 	if err != nil {
+ 		return farmwire.RunResult{Refusal: fmt.Sprintf("farm runner: no go binary on PATH %q: %v; "+
+-			"way forward: install Go on the farm machine and put it on the farm server's PATH", path, err)}, nil
++			"way forward: install Go on the farm machine and put it on the farm server's PATH", os.Getenv("PATH"), err)}, nil
+ 	}
+ 	temp, err := lymtemp.Dir()
+ 	if err != nil {
+@@ -103,25 +119,22 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 	}()
+ 
+ 	root := filepath.Dir(opts.RunDir)
+-	// The caches sit in the RAM root, so runs of trees at different paths share them.
+-	buildEnv := []string{
+-		"HOME=" + opts.Home,
+-		"TMPDIR=" + temp,
+-		"PATH=" + path,
+-		// No go env file, of the caller's or of this machine, sets a Go setting.
+-		"GOENV=off",
+-		"GOCACHE=" + filepath.Join(root, lymdirs.FarmGoCacheDirName),
+-		"GOMODCACHE=" + filepath.Join(root, lymdirs.FarmGoModCacheDirName),
++	baseEnv := []string{"PATH=" + filepath.Dir(goBinary) + string(filepath.ListSeparator) + distroPath}
++	final := gaterun.FinalEnv{
++		Set: slices.Concat(runSettings(opts.Home, temp, root),
++			// This process's pid, as its PID namespace numbers it, marks the processes of this run alone for the process cap.
++			[]string{gaterun.EnclosingGateEnv + "=" + strconv.Itoa(os.Getpid())},
++			lease.InheritEnv(nil)),
++		Unset:   sessionBusEnv,
++		GoFlags: runGoFlags,
+ 	}
+-	// This process's pid, as its PID namespace numbers it, marks the processes of this run alone for the process cap.
+-	commandEntries := append(slices.Clone(buildEnv), gaterun.EnclosingGateEnv+"="+strconv.Itoa(os.Getpid()))
+ 
+ 	commands := make([]gaterun.Command, len(request.Commands))
+ 	for i, sent := range request.Commands {
+ 		commands[i] = gaterun.Command{
+ 			Line: sent.Line,
+ 			Dir:  sent.Dir,
+-			Env:  lease.InheritEnv(replaceEnv(request.Env, commandEntries)),
++			Env:  replaceEnv(baseEnv, request.Env),
+ 		}
+ 	}
+ 	attempt := gaterun.Attempt{
+@@ -135,20 +148,47 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 			MemoryQuit:     request.MemoryQuitBytes,
+ 			MemoryGuarding: request.MemoryGuarding,
+ 		},
+-		Timeout: time.Duration(request.TimeoutSeconds+request.GraceSeconds) * time.Second,
+-		Root:    tree,
++		Timeout:      time.Duration(request.TimeoutSeconds+request.GraceSeconds) * time.Second,
++		Root:         tree,
++		Final:        final,
++		TierOnlyLogs: true,
+ 	}
+ 	if request.Prebuild {
+ 		attempt.BuildRoot = tree
+ 		attempt.GoBinary = goBinary
+ 		attempt.Parallel = request.PrebuildParallel
+ 		attempt.StoreDir = filepath.Join(root, lymdirs.FarmPrebuiltDirName)
+-		attempt.BuildEnv = buildEnv
++		attempt.BuildEnv = baseEnv
+ 		attempt.BuildFlags = buildvcs.StampFlags(buildvcs.Identity{Revision: request.Revision, Modified: request.Modified})
+ 	}
+ 	return wireResult(gaterun.RunAttempt(ctx, attempt, opts.Output)), nil
+ }
+ 
++// runSettings returns the entries a run sets over every build and command, so none points outside the run:
++// HOME and the XDG directories under it, the temp directory temp, and the Go settings.
++// The Go caches sit in the RAM root at root, so runs of trees at different paths share them.
++// Modules come from the module cache alone, served as a file proxy, with no checksum database and no other toolchain.
++func runSettings(home, temp, root string) []string {
++	moduleCache := filepath.Join(root, lymdirs.FarmGoModCacheDirName)
++	return []string{
++		"HOME=" + home,
++		"XDG_CONFIG_HOME=" + filepath.Join(home, ".config"),
++		"XDG_CACHE_HOME=" + filepath.Join(home, ".cache"),
++		"XDG_DATA_HOME=" + filepath.Join(home, ".local", "share"),
++		"XDG_STATE_HOME=" + filepath.Join(home, ".local", "state"),
++		"TMPDIR=" + temp,
++		"GOTMPDIR=" + temp,
++		// No go env file, of the caller's or of this machine, sets a Go setting.
++		"GOENV=off",
++		"GOCACHE=" + filepath.Join(root, lymdirs.FarmGoCacheDirName),
++		"GOMODCACHE=" + moduleCache,
++		"GOPROXY=file://" + filepath.Join(moduleCache, moduleDownloadDirName),
++		"GOSUMDB=off",
++		"GOTOOLCHAIN=local",
++		"GOTELEMETRY=off",
++	}
++}
++
+ // replaceEnv returns sent without the variables that replacements names, followed by replacements.
+ func replaceEnv(sent, replacements []string) []string {
+ 	replaced := map[string]bool{}
+diff --git a/internal/farmserve/runner_integration_linux_test.go b/internal/farmserve/runner_integration_linux_test.go
+index 5aca86479..6e12e1521 100644
+--- a/internal/farmserve/runner_integration_linux_test.go
++++ b/internal/farmserve/runner_integration_linux_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"runtime"
+ 	"strconv"
+ 	"strings"
+ 	"syscall"
+@@ -39,6 +40,8 @@ type runnerProcess struct {
+ 	stdin  io.WriteCloser
+ 	stdout io.ReadCloser
+ 	result *os.File
++	// log holds what the runner wrote to its standard error, whole once finish returns.
++	log *bytes.Buffer
+ }
+ 
+ // newRunDirectory lays out a run directory under ramRoot, with a git repository as its tree.
+@@ -63,10 +66,11 @@ func startRunner(t *testing.T, bin, runDir string, env ...string) *runnerProcess
+ 	t.Helper()
+ 	ctx, cancel := context.WithTimeout(context.Background(), runnerDeadline)
+ 	t.Cleanup(cancel)
+-	cmd := exec.CommandContext(ctx, bin, farmserve.RunnerMode, runDir)
++	cmd := exec.CommandContext(ctx, bin, farmserve.RunnerMode, farmserve.NonRootRunnerFlag, runDir)
+ 	cmd.SysProcAttr = farmserve.RunnerAttributes()
+ 	cmd.Env = append(os.Environ(), env...)
+-	cmd.Stderr = os.Stderr
++	log := &bytes.Buffer{}
++	cmd.Stderr = io.MultiWriter(os.Stderr, log)
+ 	stdin, err := cmd.StdinPipe()
+ 	if err != nil {
+ 		t.Fatal(err)
+@@ -92,7 +96,7 @@ func startRunner(t *testing.T, bin, runDir string, env ...string) *runnerProcess
+ 			_ = cmd.Wait()
+ 		}
+ 	})
+-	return &runnerProcess{cmd: cmd, stdin: stdin, stdout: stdout, result: result}
++	return &runnerProcess{cmd: cmd, stdin: stdin, stdout: stdout, result: result, log: log}
+ }
+ 
+ // send writes request to the runner's input and leaves the input open.
+@@ -140,9 +144,14 @@ func runRequestOf(runDir, line string, env ...string) farmwire.RunRequest {
+ // completedRun runs request through a runner over runDir and returns its output and its result.
+ func completedRun(t *testing.T, bin, runDir string, request farmwire.RunRequest, env ...string) (string, farmwire.RunResult) {
+ 	t.Helper()
+-	runner := startRunner(t, bin, runDir, env...)
+-	runner.send(t, request)
+-	output, encoded, err := runner.finish(t)
++	return startRunner(t, bin, runDir, env...).complete(t, request)
++}
++
++// complete sends request to the runner and returns the run's output and its result once the runner ends.
++func (r *runnerProcess) complete(t *testing.T, request farmwire.RunRequest) (string, farmwire.RunResult) {
++	t.Helper()
++	r.send(t, request)
++	output, encoded, err := r.finish(t)
+ 	if err != nil {
+ 		t.Fatalf("runner: %v\n%s", err, output)
+ 	}
+@@ -185,36 +194,172 @@ func TestRunnerMode(t *testing.T) {
+ 		t.Parallel()
+ 		ramRoot := t.TempDir()
+ 		runDir := newRunDirectory(t, ramRoot, "ab12")
++		goBinary, err := exec.LookPath("go")
++		if err != nil {
++			t.Fatal(err)
++		}
++		// The sent PATH replaces the runner's base PATH, and `env` needs /usr/bin.
++		sentPath := filepath.Dir(goBinary) + ":/usr/bin:/bin"
+ 		// The shell's parent is the runner's commands process, whose pid marks the run's processes.
+-		line := `printf '%s\n' "$HOME" "$TMPDIR" "$GOCACHE" "$GOMODCACHE" "$PATH" "$GOENV" ` +
+-			`"$LYM_GATE_TEST_PID" "$PPID" "$LYM_GATE_SLOT" "$SENT_ONLY"; if [ -e /proc/$$/fd/3 ]; then echo fd3-open; fi`
+-
+-		output, result := completedRun(t, bin, runDir, runRequestOf(runDir, line,
+-			"HOME=/elsewhere", "GOCACHE=/elsewhere", "PATH=/elsewhere", "LYM_GATE_TEST_PID=1", "SENT_ONLY=kept"))
+-
+-		got := strings.Split(strings.TrimSuffix(output, "\n"), "\n")
+-		if result.ExitCode != 0 || len(got) != 10 {
+-			t.Fatalf("run = exit %d, output %q; want exit 0 and ten lines", result.ExitCode, output)
+-		}
+-		want := map[int]string{
+-			0: filepath.Join(runDir, "home"),
+-			2: filepath.Join(ramRoot, "gocache"),
+-			3: filepath.Join(ramRoot, "gomodcache"),
+-			4: os.Getenv("PATH"),
+-			5: "off",
+-			6: got[7],
+-			9: "kept",
+-		}
+-		for line, value := range want {
+-			if got[line] != value {
+-				t.Errorf("output line %d = %q; want %q", line, got[line], value)
++		line := `env; echo "PPID=$PPID"; if [ -e /proc/$$/fd/3 ]; then echo fd3-open; fi`
++		// The runner's own environment stands in for the caller's session, which no command sees.
++		runner := startRunner(t, bin, runDir, "SESSION_ONLY=1", "LYM_LOG_LEVEL=info")
++
++		output, result := runner.complete(t, runRequestOf(runDir, line,
++			"HOME=/elsewhere", "GOCACHE=/elsewhere", "LYM_GATE_TEST_PID=1", "SENT_ONLY=kept",
++			"GOFLAGS=-count=1 -trimpath", "XDG_RUNTIME_DIR=/run/user/1000", "PATH="+sentPath))
++
++		if result.ExitCode != 0 {
++			t.Fatalf("run = exit %d, output %q; want exit 0", result.ExitCode, output)
++		}
++		vars := map[string]string{}
++		for entry := range strings.Lines(output) {
++			name, value, _ := strings.Cut(strings.TrimSuffix(entry, "\n"), "=")
++			vars[name] = value
++		}
++		home := filepath.Join(runDir, "home")
++		moduleCache := filepath.Join(ramRoot, "gomodcache")
++		want := map[string]string{
++			"HOME":              home,
++			"XDG_CONFIG_HOME":   filepath.Join(home, ".config"),
++			"XDG_CACHE_HOME":    filepath.Join(home, ".cache"),
++			"XDG_DATA_HOME":     filepath.Join(home, ".local", "share"),
++			"XDG_STATE_HOME":    filepath.Join(home, ".local", "state"),
++			"GOTMPDIR":          vars["TMPDIR"],
++			"GOENV":             "off",
++			"GOCACHE":           filepath.Join(ramRoot, "gocache"),
++			"GOMODCACHE":        moduleCache,
++			"GOPROXY":           "file://" + filepath.Join(moduleCache, "cache", "download"),
++			"GOSUMDB":           "off",
++			"GOTOOLCHAIN":       "local",
++			"GOTELEMETRY":       "off",
++			"GOFLAGS":           "-count=1 -trimpath -mod=readonly",
++			"PATH":              sentPath,
++			"LYM_GATE_TEST_PID": vars["PPID"],
++			"SENT_ONLY":         "kept",
++		}
++		for name, value := range want {
++			if got, set := vars[name]; !set || got != value {
++				t.Errorf("%s = %q (set %t); want %q", name, got, set, value)
+ 			}
+ 		}
+-		if under := filepath.Join(runDir, "tmp") + "/"; !strings.HasPrefix(got[1], under) {
+-			t.Errorf("TMPDIR = %q; want a path under %s", got[1], under)
++		for _, name := range []string{"SESSION_ONLY", "XDG_RUNTIME_DIR", "fd3-open"} {
++			if _, set := vars[name]; set {
++				t.Errorf("the command's output holds %s; want none", name)
++			}
++		}
++		if vars["LYM_GATE_TEST_PID"] == "1" {
++			t.Errorf("LYM_GATE_TEST_PID = the sent 1; want the run's own marker")
++		}
++		if under := filepath.Join(runDir, "tmp") + "/"; !strings.HasPrefix(vars["TMPDIR"], under) {
++			t.Errorf("TMPDIR = %q; want a path under %s", vars["TMPDIR"], under)
++		}
++		if under := filepath.Join(runDir, "pool") + "/"; !strings.HasPrefix(vars["LYM_GATE_SLOT"], under) || !strings.HasSuffix(vars["LYM_GATE_SLOT"], ".lock") {
++			t.Errorf("LYM_GATE_SLOT = %q; want a lock under %s", vars["LYM_GATE_SLOT"], under)
++		}
++
++		log := runner.log.String()
++		spawn := ""
++		for logLine := range strings.Lines(log) {
++			if strings.Contains(logLine, "spawning tier command") {
++				spawn = logLine
++			}
++		}
++		if !strings.Contains(spawn, "tier1") || strings.Contains(spawn, runDir) || strings.Contains(spawn, "fd3-open") {
++			t.Errorf("the spawn line = %q; want one that names tier1 and neither the tree nor the command", spawn)
++		}
++		if strings.Contains(log, "SENT_ONLY") {
++			t.Errorf("the runner's log holds the command's output:\n%s", log)
++		}
++	})
++
++	t.Run("TheFilterAndTheCoreLimitBoundEveryCommand", func(t *testing.T) {
++		t.Parallel()
++		runDir := newRunDirectory(t, t.TempDir(), "ab12")
++		probe := filepath.Join(runDir, lymdirs.FarmRunTreeName, "probe")
++		build := exec.Command("go", "build", "-o", probe, filepath.Join("testdata", "seccompprobe", "main.go"))
++		build.Env = append(os.Environ(), "CGO_ENABLED=0")
++		if output, err := build.CombinedOutput(); err != nil {
++			t.Fatalf("build the probe: %v\n%s", err, output)
++		}
++		// /proc/self/limits names the soft and the hard limit in bytes, which `ulimit -c` would round to blocks.
++		line := `ulimit -c 0; echo "ulimit=$?"; awk '/^Max core file size/ {print "core=" $5 " " $6}' /proc/self/limits; ./probe`
++
++		output, result := completedRun(t, bin, runDir, runRequestOf(runDir, line))
++
++		ulimitLine, rest, _ := strings.Cut(output, "\n")
++		coreLine, probeLines, _ := strings.Cut(rest, "\n")
++		wantProbe := "vsock=refused\nio_uring_setup=refused\nprlimit64-with-old=refused\n" +
++			"prlimit64-skip=allowed\nprlimit64-read=allowed\n"
++		if runtime.GOARCH == "amd64" {
++			wantProbe += "x32=refused\n"
++		}
++		wantProbe += "core-limit-kept=true\n"
++		if result.ExitCode != 0 || probeLines != wantProbe {
++			t.Errorf("run = exit %d, probe output %q; want exit 0 and %q", result.ExitCode, probeLines, wantProbe)
++		}
++
++		t.Run("TheCoreLimitStillReadsOneAfterACommandSetsItToZero", func(t *testing.T) {
++			// A shell that ran `ulimit -c 0` may have handed this test a hard limit of 0, which no unprivileged runner raises.
++			var own syscall.Rlimit
++			if err := syscall.Getrlimit(syscall.RLIMIT_CORE, &own); err != nil {
++				t.Fatal(err)
++			}
++			if own.Max < 1 {
++				t.Skip("needs a hard core file size limit of at least 1, which this test's own limit of 0 denies the runner")
++			}
++			if ulimitLine != "ulimit=0" || coreLine != "core=1 1" {
++				t.Errorf("after ulimit -c 0: %q, %q; want ulimit=0 and core=1 1", ulimitLine, coreLine)
++			}
++		})
++	})
++
++	t.Run("APrebuildBuildsLymWithTheRunsOwnSettings", func(t *testing.T) {
++		t.Parallel()
++		ramRoot := t.TempDir()
++		runDir := newRunDirectory(t, ramRoot, "ab12")
++		tree := filepath.Join(runDir, lymdirs.FarmRunTreeName)
++		// The package imports nothing, since the run's module proxy holds no module.
++		if err := os.MkdirAll(filepath.Join(tree, "cmd", "lym"), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		for file, content := range map[string]string{
++			"go.mod":          "module farmrun.test\n\ngo 1.22\n",
++			"cmd/lym/main.go": "package main\n\nfunc main() {}\n",
++		} {
++			if err := os.WriteFile(filepath.Join(tree, file), []byte(content), 0o644); err != nil {
++				t.Fatal(err)
++			}
++		}
++		goBinary, err := exec.LookPath("go")
++		if err != nil {
++			t.Fatal(err)
++		}
++		request := runRequestOf(runDir, `echo "prebuilt=$LYM_PREBUILT_LYM"`)
++		request.Prebuild, request.PrebuildParallel, request.Revision = true, 1, "abc123"
++		runner := startRunner(t, bin, runDir, "LYM_LOG_LEVEL=info")
++
++		output, result := runner.complete(t, request)
++
++		if result.ExitCode != 0 || result.Refusal != "" {
++			t.Fatalf("run = %+v, output %q; want exit 0 and no refusal", result, output)
++		}
++		store := filepath.Join(ramRoot, lymdirs.FarmPrebuiltDirName)
++		if want := "prebuilt=" + store + "/lym-"; !strings.HasPrefix(output, want) {
++			t.Errorf("output = %q; want it to start with %q", output, want)
++		}
++		// Only the run's own settings give the build a cache, since the build's environment holds no HOME.
++		if entries, err := os.ReadDir(filepath.Join(ramRoot, lymdirs.FarmGoCacheDirName)); err != nil || len(entries) == 0 {
++			t.Errorf("the Go cache in the RAM root = %v, %v; want the build's entries", entries, err)
++		}
++		spawn := ""
++		for logLine := range strings.Lines(runner.log.String()) {
++			if strings.Contains(logLine, "spawning go build of lym") {
++				spawn = logLine
++			}
+ 		}
+-		if under := filepath.Join(runDir, "pool") + "/"; !strings.HasPrefix(got[8], under) || !strings.HasSuffix(got[8], ".lock") {
+-			t.Errorf("LYM_GATE_SLOT = %q; want a lock under %s", got[8], under)
++		if !strings.Contains(spawn, "tier1") || strings.Contains(spawn, runDir) || strings.Contains(spawn, goBinary) {
++			t.Errorf("the build's spawn line = %q; want one that names tier1 and neither the tree nor the go binary", spawn)
+ 		}
+ 	})
+ 
+diff --git a/internal/farmserve/runsession.go b/internal/farmserve/runsession.go
+index c11c65c53..ad509804e 100644
+--- a/internal/farmserve/runsession.go
++++ b/internal/farmserve/runsession.go
+@@ -178,6 +178,9 @@ func (s *runSession) startRunner(request farmwire.RunRequest, resultWriter *os.F
+ 		cmd.SysProcAttr = runnerAttributes(s.launch.nonRoot, nested)
+ 		cmd.Stdout = s.output
+ 		cmd.Stderr = os.Stderr
++		if s.launch.log != nil {
++			cmd.Stderr = s.launch.log
++		}
+ 		cmd.ExtraFiles = []*os.File{resultWriter}
+ 		cmd.WaitDelay = request.PipeWaitDelay
+ 		stdin, err := cmd.StdinPipe()
+diff --git a/internal/farmserve/sandbox_filter_linux.go b/internal/farmserve/sandbox_filter_linux.go
+new file mode 100644
+index 000000000..ce2e1565a
+--- /dev/null
++++ b/internal/farmserve/sandbox_filter_linux.go
+@@ -0,0 +1,178 @@
++//go:build linux && (amd64 || arm64)
++
++// sandbox_filter_linux.go holds the seccomp filter a run's processes inherit from their runner.
++// It is built for amd64 and arm64 alone, the architectures whose native ABI the filter names.
++
++package farmserve
++
++import (
++	"fmt"
++	"runtime"
++	"unsafe"
++
++	"golang.org/x/sys/unix"
++)
++
++// The offsets of a system call's fields in the data a seccomp filter reads.
++// An argument is 64 bits wide, and on a little-endian machine its low half comes first.
++const (
++	seccompNumberOffset       = 0
++	seccompArchitectureOffset = 4
++	seccompArgumentsOffset    = 16
++	seccompArgumentSize       = 8
++	seccompHighHalfOffset     = 4
++)
++
++// installRunFilter sets no_new_privs and installs the run's seccomp filter on every thread of this process.
++// Every process this process starts afterwards inherits both.
++// The filter refuses with EPERM a socket of the vsock family, which reaches the Windows host.
++// It refuses io_uring_setup and every system call of a foreign ABI as well.
++// The rings of io_uring_setup can create sockets past the filter.
++// It keeps the core file size where LimitCoreDumps set it:
++// a setrlimit of that limit, and a prlimit64 that sets it and reads nothing back, return 0 without running.
++// A prlimit64 that sets it and asks for the old limit fails with EPERM, so no caller reads an old limit never written.
++func installRunFilter() error {
++	program := runFilter()
++	// no_new_privs is a mark of the calling thread, and the filter's synchronisation hands it to the others.
++	runtime.LockOSThread()
++	defer runtime.UnlockOSThread()
++	if err := unix.Prctl(unix.PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0); err != nil {
++		return fmt.Errorf("farmserve: set no_new_privs: %w", err)
++	}
++	fprog := unix.SockFprog{Len: uint16(len(program)), Filter: &program[0]}
++	thread, _, errno := unix.Syscall(unix.SYS_SECCOMP, unix.SECCOMP_SET_MODE_FILTER, unix.SECCOMP_FILTER_FLAG_TSYNC,
++		uintptr(unsafe.Pointer(&fprog)))
++	if errno != 0 {
++		return fmt.Errorf("farmserve: install the run's seccomp filter: %w", errno)
++	}
++	// A thread the filter could not reach is named by its id, with no errno.
++	if thread != 0 {
++		return fmt.Errorf("farmserve: install the run's seccomp filter: thread %d refused it", thread)
++	}
++	return nil
++}
++
++// runFilter returns the run's seccomp filter as a classic BPF program.
++func runFilter() []unix.SockFilter {
++	var p filterProgram
++	p.load(seccompArchitectureOffset)
++	p.jumpIfEqual(nativeAuditArch, "", "refuse")
++	p.load(seccompNumberOffset)
++	if foreignSyscallBit != 0 {
++		p.jumpIfSet(foreignSyscallBit, "refuse", "")
++	}
++	p.jumpIfEqual(unix.SYS_IO_URING_SETUP, "refuse", "")
++	p.jumpIfEqual(unix.SYS_SOCKET, "socket", "")
++	p.jumpIfEqual(unix.SYS_SETRLIMIT, "setrlimit", "")
++	p.jumpIfEqual(unix.SYS_PRLIMIT64, "prlimit64", "allow")
++
++	p.label("socket")
++	p.loadArgument(0, false)
++	p.jumpIfEqual(unix.AF_VSOCK, "refuse", "allow")
++
++	p.label("setrlimit")
++	p.loadArgument(0, false)
++	p.jumpIfEqual(unix.RLIMIT_CORE, "skip", "allow")
++
++	p.label("prlimit64")
++	p.loadArgument(1, false)
++	p.jumpIfEqual(unix.RLIMIT_CORE, "", "allow")
++	// A null new limit makes the call a read.
++	p.loadArgument(2, false)
++	p.jumpIfEqual(0, "", "sets")
++	p.loadArgument(2, true)
++	p.jumpIfEqual(0, "allow", "sets")
++	p.label("sets")
++	p.loadArgument(3, false)
++	p.jumpIfEqual(0, "", "refuse")
++	p.loadArgument(3, true)
++	p.jumpIfEqual(0, "skip", "refuse")
++
++	p.label("skip")
++	// An errno of 0 makes the call return 0 without running.
++	p.ret(unix.SECCOMP_RET_ERRNO)
++	p.label("refuse")
++	p.ret(unix.SECCOMP_RET_ERRNO | uint32(unix.EPERM))
++	p.label("allow")
++	p.ret(unix.SECCOMP_RET_ALLOW)
++	return p.assemble()
++}
++
++// filterProgram builds a classic BPF program whose jumps name labels, resolved once every label is placed.
++// A jump target of "" is the next instruction, and every jump goes forward.
++type filterProgram struct {
++	instructions []unix.SockFilter
++	labels       map[string]int
++	jumps        []labelledJump
++}
++
++// labelledJump is the conditional jump at instruction index at, with the labels it goes to.
++type labelledJump struct {
++	at              int
++	ifTrue, ifFalse string
++}
++
++// load loads the 32-bit word at offset of the system call's data.
++func (p *filterProgram) load(offset uint32) {
++	p.instructions = append(p.instructions, unix.SockFilter{Code: unix.BPF_LD | unix.BPF_W | unix.BPF_ABS, K: offset})
++}
++
++// loadArgument loads the low or the high half of the system call's argument at index.
++func (p *filterProgram) loadArgument(index uint32, high bool) {
++	offset := seccompArgumentsOffset + index*seccompArgumentSize
++	if high {
++		offset += seccompHighHalfOffset
++	}
++	p.load(offset)
++}
++
++// jumpIfEqual jumps to ifTrue when the loaded word equals value, else to ifFalse.
++func (p *filterProgram) jumpIfEqual(value uint32, ifTrue, ifFalse string) {
++	p.jump(unix.BPF_JMP|unix.BPF_JEQ|unix.BPF_K, value, ifTrue, ifFalse)
++}
++
++// jumpIfSet jumps to ifTrue when the loaded word has a bit of mask set, else to ifFalse.
++func (p *filterProgram) jumpIfSet(mask uint32, ifTrue, ifFalse string) {
++	p.jump(unix.BPF_JMP|unix.BPF_JSET|unix.BPF_K, mask, ifTrue, ifFalse)
++}
++
++// jump appends the conditional jump code over value, whose offsets assemble resolves.
++func (p *filterProgram) jump(code uint16, value uint32, ifTrue, ifFalse string) {
++	p.jumps = append(p.jumps, labelledJump{at: len(p.instructions), ifTrue: ifTrue, ifFalse: ifFalse})
++	p.instructions = append(p.instructions, unix.SockFilter{Code: code, K: value})
++}
++
++// ret ends the program with the seccomp action value.
++func (p *filterProgram) ret(value uint32) {
++	p.instructions = append(p.instructions, unix.SockFilter{Code: unix.BPF_RET | unix.BPF_K, K: value})
++}
++
++// label names the next instruction.
++func (p *filterProgram) label(name string) {
++	if p.labels == nil {
++		p.labels = map[string]int{}
++	}
++	p.labels[name] = len(p.instructions)
++}
++
++// assemble returns the program with every jump's offsets resolved.
++// It panics on a label never placed or a jump that does not go forward within reach.
++// Only a change to runFilter causes either.
++func (p *filterProgram) assemble() []unix.SockFilter {
++	offset := func(at int, name string) uint8 {
++		if name == "" {
++			return 0
++		}
++		target, placed := p.labels[name]
++		distance := target - at - 1
++		if !placed || distance < 0 || distance > 255 {
++			panic(fmt.Sprintf("farmserve: the seccomp filter's jump at %d cannot reach %q", at, name))
++		}
++		return uint8(distance)
++	}
++	for _, jump := range p.jumps {
++		p.instructions[jump.at].Jt = offset(jump.at, jump.ifTrue)
++		p.instructions[jump.at].Jf = offset(jump.at, jump.ifFalse)
++	}
++	return p.instructions
++}
+diff --git a/internal/farmserve/sandbox_linux.go b/internal/farmserve/sandbox_linux.go
+new file mode 100644
+index 000000000..e45e34fa1
+--- /dev/null
++++ b/internal/farmserve/sandbox_linux.go
+@@ -0,0 +1,34 @@
++// sandbox_linux.go holds the core dump limit a run's processes inherit from their runner.
++
++package farmserve
++
++import (
++	"errors"
++	"fmt"
++
++	"golang.org/x/sys/unix"
++)
++
++// coreDumpLimit is the core file size, in bytes, of the server, its runners and every process of a run.
++// The kernel ignores a limit of 0 for a core dump piped to a helper, but aborts any dump at a limit of 1.
++const coreDumpLimit = 1
++
++// LimitCoreDumps sets the core file size of this process to coreDumpLimit, soft and hard.
++// Neither it nor any process it starts then writes a core dump.
++// A process that may not raise its hard limit fails with that error, as root never does.
++// The test-only non-root mode sets keepLowerHardLimit.
++// Then a hard limit below coreDumpLimit is kept as both limits instead.
++func LimitCoreDumps(keepLowerHardLimit bool) error {
++	limit := unix.Rlimit{Cur: coreDumpLimit, Max: coreDumpLimit}
++	err := unix.Setrlimit(unix.RLIMIT_CORE, &limit)
++	if keepLowerHardLimit && errors.Is(err, unix.EPERM) {
++		var current unix.Rlimit
++		if readErr := unix.Getrlimit(unix.RLIMIT_CORE, &current); readErr == nil && current.Max < coreDumpLimit {
++			err = unix.Setrlimit(unix.RLIMIT_CORE, &unix.Rlimit{Cur: current.Max, Max: current.Max})
++		}
++	}
++	if err != nil {
++		return fmt.Errorf("farmserve: set the core file size to %d: %w", coreDumpLimit, err)
++	}
++	return nil
++}
+diff --git a/internal/farmserve/sandbox_linux_amd64.go b/internal/farmserve/sandbox_linux_amd64.go
+new file mode 100644
+index 000000000..f2275a41d
+--- /dev/null
++++ b/internal/farmserve/sandbox_linux_amd64.go
+@@ -0,0 +1,11 @@
++// sandbox_linux_amd64.go names the native system call ABI of x86-64 for the run's seccomp filter.
++
++package farmserve
++
++import "golang.org/x/sys/unix"
++
++// nativeAuditArch is the architecture the seccomp filter sees for a system call of the native ABI.
++const nativeAuditArch = unix.AUDIT_ARCH_X86_64
++
++// foreignSyscallBit marks the number of an x32 system call, which shares the native architecture's value.
++const foreignSyscallBit = 0x40000000
+diff --git a/internal/farmserve/sandbox_linux_arm64.go b/internal/farmserve/sandbox_linux_arm64.go
+new file mode 100644
+index 000000000..558ae34ac
+--- /dev/null
++++ b/internal/farmserve/sandbox_linux_arm64.go
+@@ -0,0 +1,11 @@
++// sandbox_linux_arm64.go names the native system call ABI of arm64 for the run's seccomp filter.
++
++package farmserve
++
++import "golang.org/x/sys/unix"
++
++// nativeAuditArch is the architecture the seccomp filter sees for a system call of the native ABI.
++const nativeAuditArch = unix.AUDIT_ARCH_AARCH64
++
++// foreignSyscallBit marks the number of a foreign system call sharing the native architecture's value; arm64 has none.
++const foreignSyscallBit = 0
+diff --git a/internal/farmserve/sandbox_linux_other.go b/internal/farmserve/sandbox_linux_other.go
+new file mode 100644
+index 000000000..3ae2e6881
+--- /dev/null
++++ b/internal/farmserve/sandbox_linux_other.go
+@@ -0,0 +1,17 @@
++//go:build linux && !amd64 && !arm64
++
++// sandbox_linux_other.go lets the package build for a Linux architecture the run's seccomp filter is not built for.
++
++package farmserve
++
++import (
++	"fmt"
++	"runtime"
++)
++
++// installRunFilter returns an error, since the run's seccomp filter is built for amd64 and arm64 alone.
++// A runner on any other architecture then ends before any command.
++func installRunFilter() error {
++	return fmt.Errorf("farmserve: the run's seccomp filter is not built for %s; "+
++		"way forward: run the farm on amd64 or arm64", runtime.GOARCH)
++}
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index 241a861f8..f82ea2dea 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -93,6 +93,7 @@ func BuildID(path string) (string, error) {
+ // It also makes the runner binary executable for the run user and creates the Go directory, which every user may read.
+ // It then makes the run user.
+ // A RAM root it cannot create, mount or give the run user is warned about, and it serves without one.
++// A RAM root it keeps then gets the server's log lines, and its runners' standard error, in a log of its own.
+ // It returns ErrRunning, with the way to stop the holder, when another server has the lock.
+ // It returns an error naming the field for a pairing it cannot serve,
+ // and an error wrapping ctx's error when ctx ends before the pairing is read.
+@@ -168,7 +169,7 @@ func prepareRAMRoot(opts Options) *ramRoot {
+ 		logger.Warn("farmserve: the RAM root keeps leftovers of an earlier server", "err", err)
+ 	}
+ 	if opts.NonRoot {
+-		return root
++		return withLog(root)
+ 	}
+ 	owner, err := ensureRunUser()
+ 	if err != nil {
+@@ -183,6 +184,16 @@ func prepareRAMRoot(opts Options) *ramRoot {
+ 			"dir", opts.RAMRoot, "err", err)
+ 		return nil
+ 	}
++	return withLog(root)
++}
++
++// withLog opens root's log and returns root, so the server's lines go to a root only once the server keeps it.
++// A log that cannot be opened is warned about, and the server logs to its standard error.
++func withLog(root *ramRoot) *ramRoot {
++	// After the sweep, which would remove it.
++	if err := root.openLog(); err != nil {
++		logger.Warn("farmserve: the server logs to its standard error", "err", err)
++	}
+ 	return root
+ }
+ 
+diff --git a/internal/farmserve/testdata/seccompprobe/main.go b/internal/farmserve/testdata/seccompprobe/main.go
+new file mode 100644
+index 000000000..0289d69f5
+--- /dev/null
++++ b/internal/farmserve/testdata/seccompprobe/main.go
+@@ -0,0 +1,62 @@
++// Command seccompprobe makes each system call a farm run's seccomp filter refuses or skips and prints how it ended:
++// `refused` for EPERM, `allowed` for a call that returned 0, and the error otherwise.
++// It ends with whether the core file size is what it was at the start.
++package main
++
++import (
++	"fmt"
++	"runtime"
++	"syscall"
++	"unsafe"
++)
++
++// The numbers the syscall package does not name on every architecture.
++const (
++	afVsock      = 40
++	rlimitCore   = 4
++	ioUringSetup = 425
++	// x32Getpid is getpid in the x32 ABI of amd64.
++	x32Getpid = 0x40000000 | 39
++)
++
++func main() {
++	var params [120]byte
++	// lower asks for a core file size of 0, which a process may always set: only a filter refuses or skips it.
++	var lower, old [2]uint64
++	var before syscall.Rlimit
++	if err := syscall.Getrlimit(rlimitCore, &before); err != nil {
++		fmt.Printf("getrlimit=%v\n", err)
++		return
++	}
++	calls := []struct {
++		name string
++		trap uintptr
++		args [4]uintptr
++	}{
++		{"vsock", syscall.SYS_SOCKET, [4]uintptr{afVsock, syscall.SOCK_STREAM}},
++		{"io_uring_setup", ioUringSetup, [4]uintptr{1, uintptr(unsafe.Pointer(&params))}},
++		{"prlimit64-with-old", syscall.SYS_PRLIMIT64,
++			[4]uintptr{0, rlimitCore, uintptr(unsafe.Pointer(&lower)), uintptr(unsafe.Pointer(&old))}},
++		{"prlimit64-skip", syscall.SYS_PRLIMIT64, [4]uintptr{0, rlimitCore, uintptr(unsafe.Pointer(&lower))}},
++		{"prlimit64-read", syscall.SYS_PRLIMIT64, [4]uintptr{0, rlimitCore, 0, uintptr(unsafe.Pointer(&old))}},
++	}
++	if runtime.GOARCH == "amd64" {
++		calls = append(calls, struct {
++			name string
++			trap uintptr
++			args [4]uintptr
++		}{"x32", x32Getpid, [4]uintptr{}})
++	}
++	for _, call := range calls {
++		_, _, errno := syscall.RawSyscall6(call.trap, call.args[0], call.args[1], call.args[2], call.args[3], 0, 0)
++		outcome := "allowed"
++		switch {
++		case errno == syscall.EPERM:
++			outcome = "refused"
++		case errno != 0:
++			outcome = errno.Error()
++		}
++		fmt.Printf("%s=%s\n", call.name, outcome)
++	}
++	fmt.Printf("core-limit-kept=%t\n", old == [2]uint64{before.Cur, before.Max})
++}
+diff --git a/internal/farmwire/route_enforcement_test.go b/internal/farmwire/route_enforcement_test.go
+new file mode 100644
+index 000000000..b821dff9d
+--- /dev/null
++++ b/internal/farmwire/route_enforcement_test.go
+@@ -0,0 +1,52 @@
++// route_enforcement_test.go enforces `PATTERN-gate-farm`:
++// a gate tier run reaches a farm only through the farm's server and the hub's listener, which speak this protocol,
++// and a farm runner masks /run.
++
++package farmwire_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmserve"
++	"github.com/Knatte18/loomyard/internal/testkit/scankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// farmwirePackage is the protocol package, as a slash path relative to the module root.
++const farmwirePackage = "internal/farmwire"
++
++// farmRoutePackages are the packages whose production files may import the protocol:
++// the farm's server and its program, and the hub's listener;
++// the gate that asks for a farm run and its lease, and their test kit.
++var farmRoutePackages = []string{
++	"cmd/lymfarm",
++	"internal/farmlisten",
++	"internal/farmserve",
++	"internal/gatecli",
++	"internal/gateslot",
++	"internal/testkit/farmkit",
++}
++
++// TestFarmRunRoute verifies that no package outside farmRoutePackages imports the farm protocol,
++// and that a farm runner's default mount steps mask /run, where the host's daemons keep their sockets.
++//
++//lym:guard
++func TestFarmRunRoute(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	var failures []string
++	for pkg, imports := range scankit.ImportGraph(t) {
++		if slices.Contains(imports, farmwirePackage) && !slices.Contains(farmRoutePackages, pkg) {
++			failures = append(failures, pkg)
++		}
++	}
++	if len(failures) > 0 {
++		slices.Sort(failures)
++		t.Errorf("`PATTERN-gate-farm` violated: %v import %s; a gate tier run reaches a farm only through %v",
++			failures, farmwirePackage, farmRoutePackages)
++	}
++	if masks := farmserve.DefaultMountSteps().Masks; !slices.Contains(masks, "/run") {
++		t.Errorf("`PATTERN-gate-farm` violated: the farm runner's masks %q leave /run, and its host sockets, open", masks)
++	}
++}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index ce298d71e..5263ce71f 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -429,6 +429,11 @@
+ // The tier must set neither `gate.tiers.<tier>.shared_build` nor `gate.tiers.<tier>.memory_mb`.
+ // A run on a temp checkout stays local too.
+ // So red-first runs never go: the Go form's overlay file and the C# form's checkout are on this machine alone.
++// A run sent to the farm carries the environment the call builds for its tier.
++// Each variable the gate sets goes by name, whatever the session holds, and the last entry of a name wins:
++// the env module's, the tier's, the build-server switches, the run marker and the rewritten `GOFLAGS`.
++// Any other entry goes only when the session does not hold it unchanged.
++// So no variable of the session alone reaches the farm.
+ // Any failure before the run starts prints one line naming the cause and runs the tier on local slots.
+ // A farm attempt with no verdict keeps its own record and is rerun once on local slots.
+ // So is one that failed on a shortage, a runner crash or slice pressure.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 3840349f5..68ee9f579 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+ // farmDroppedEnv names the variables that reach a user session bus, which no farm command gets:
+@@ -82,13 +83,16 @@ func (t worktreeTree) Write(w io.Writer) error {
+ // farmRunRequest renders the commands of run against the caller's worktree and builds the request a farm runs them from.
+ // env is the call's environment, and treeDir is the directory on the farm that the worktree is unpacked into.
+ // It returns the request and the commands as rendered for the caller, which a run record names.
+-// In the request, a run directory and an env value under the worktree are rewritten under treeDir,
+-// and no command gets a variable that reaches a user session bus.
++// In the request, a run directory and an env value under the worktree are rewritten under treeDir.
++// The sent env carries every variable the gate sets for the call, by name, whatever the session holds,
++// and the last entry of a name wins, as it does for a local command.
++// Of the other entries it leaves out those the session's environment holds unchanged.
++// No command gets a variable that reaches a user session bus.
+ // A non-empty third result is why the tier must run on this machine, with no request.
+ // The request leaves the exclude patterns to the caller.
+ func farmRunRequest(ctx context.Context, run tierRun, env []string, request testRequest, treeDir string, identity buildvcs.Identity) (farmwire.RunRequest, []string, string) {
+ 	commandEnv := tierCommandEnv(run, env, request)
+-	sentEnv := farmEnv(commandEnv, request.root, treeDir)
++	sentEnv := farmEnv(commandEnv, gateSetEnvNames(run, request), request.sessionEnv, request.root, treeDir)
+ 	var commands []string
+ 	var sent []farmwire.TierCommand
+ 	for _, invocation := range run.invocations {
+@@ -154,15 +158,48 @@ func pathOnFarm(root, treeDir, file string) (string, bool) {
+ 	return path.Join(treeDir, filepath.ToSlash(relative)), true
+ }
+ 
+-// farmEnv returns env as a farm command gets it:
+-// without the farmDroppedEnv variables, and with every value that names a path under root rewritten under treeDir.
+-func farmEnv(env []string, root, treeDir string) []string {
++// gateSetEnvNames returns the names of the variables the gate sets for a call of run itself.
++// They are the hub env module's, the tier's and the build-server switches.
++// They are also the `GOFLAGS` the tier's test cache rewrites, the run marker and the prebuilt binary's.
++func gateSetEnvNames(run tierRun, request testRequest) []string {
++	names := []string{"GOFLAGS", enclosingGateEnv, gateslot.PrebuiltLymEnv}
++	for _, switchOff := range proc.BuildServerOffEnv {
++		names = append(names, switchOff.Name)
++	}
++	for _, entry := range slices.Concat(request.hubEnv.Entries(), renderTierEnv(run.tier)) {
++		name, _, _ := strings.Cut(entry, "=")
++		names = append(names, name)
++	}
++	return names
++}
++
++// farmEnv returns env as a farm command gets it.
++// It sends the last entry of each name in gateSet, whatever session holds.
++// Of the other entries it leaves out those session holds unchanged.
++// It leaves out the farmDroppedEnv variables, and rewrites every value that names a path under root to sit under treeDir.
++func farmEnv(env, gateSet, session []string, root, treeDir string) []string {
++	inherited := make(map[string]bool, len(session))
++	for _, entry := range session {
++		inherited[entry] = true
++	}
++	last := make(map[string]int, len(env))
++	for i, entry := range env {
++		name, _, _ := strings.Cut(entry, "=")
++		last[name] = i
++	}
+ 	sent := make([]string, 0, len(env))
+-	for _, entry := range env {
++	for i, entry := range env {
+ 		name, value, _ := strings.Cut(entry, "=")
+ 		if slices.Contains(farmDroppedEnv, name) {
+ 			continue
+ 		}
++		if slices.Contains(gateSet, name) {
++			if last[name] != i {
++				continue
++			}
++		} else if inherited[entry] {
++			continue
++		}
+ 		if farmPath, inside := pathOnFarm(root, treeDir, value); inside {
+ 			entry = name + "=" + farmPath
+ 		}
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index a0b5b1bfe..3536cd253 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/envconfig"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -24,18 +25,34 @@ func TestFarmRunRequest(t *testing.T) {
+ 	const treeDir = "/farm/tree"
+ 	other := t.TempDir()
+ 	env := []string{
++		"SESSION_ONLY=1",
+ 		"X=" + filepath.Join(root, "a"),
+ 		"Y=" + other,
+ 		"XDG_RUNTIME_DIR=/run/user/1000",
+ 		"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus",
++		"HUB_SAME=1",
++		"SHADOW=b",
++		"MSBUILDDISABLENODEREUSE=1",
+ 	}
+ 	identity := buildvcs.Identity{Revision: "abc123", Modified: true}
+ 	run := tierRun{
+-		number:      1,
+-		tier:        gateslot.Tier{Command: "go test {targets}", TimeoutMin: 2},
++		number: 1,
++		tier: gateslot.Tier{
++			Command: "go test {targets}", TimeoutMin: 2,
++			Env: map[string]string{"LYM_TEST_TIER": "0-1", "SHADOW": "a"},
++		},
+ 		invocations: []invocation{{dir: "sub", targets: []string{"./a"}}},
+ 	}
+-	request := testRequest{root: root, timeoutUnit: time.Minute, farmGrace: 30 * time.Second, watching: false}
++	// The session holds SESSION_ONLY, and the hub env's, the build-server's and the tier's entries, all unchanged.
++	// Only SESSION_ONLY is no gate-set name, so only it is left out.
++	// Its Y differs from the call's, and the hub's SHADOW is overridden by the tier's, which equals the session's.
++	request := testRequest{
++		root: root, timeoutUnit: time.Minute, farmGrace: 30 * time.Second, watching: false,
++		hubEnv: envconfig.Config{Vars: map[string]string{"HUB_SAME": "1", "SHADOW": "b"}},
++		sessionEnv: []string{
++			"SESSION_ONLY=1", "Y=/session", "HUB_SAME=1", "MSBUILDDISABLENODEREUSE=1", "LYM_TEST_TIER=0-1", "SHADOW=a",
++		},
++	}
+ 
+ 	got, commands, reason := farmRunRequest(context.Background(), run, env, request, treeDir, identity)
+ 
+@@ -46,7 +63,9 @@ func TestFarmRunRequest(t *testing.T) {
+ 	if sent.Dir != "/farm/tree/sub" || sent.Line != commands[0] {
+ 		t.Errorf("sent command = %q in %q; want %q in /farm/tree/sub", sent.Line, sent.Dir, commands[0])
+ 	}
+-	wantEnv := []string{"X=/farm/tree/a", "Y=" + other, "GOFLAGS=-count=1"}
++	wantEnv := []string{
++		"X=/farm/tree/a", "Y=" + other, "HUB_SAME=1", "MSBUILDDISABLENODEREUSE=1", "LYM_TEST_TIER=0-1", "SHADOW=a", "GOFLAGS=-count=1",
++	}
+ 	if !slices.Equal(got.Env, wantEnv) {
+ 		t.Errorf("sent env = %q; want %q", got.Env, wantEnv)
+ 	}
+diff --git a/internal/gaterun/attempt.go b/internal/gaterun/attempt.go
+index 321176934..7b5669dbb 100644
+--- a/internal/gaterun/attempt.go
++++ b/internal/gaterun/attempt.go
+@@ -44,6 +44,11 @@ type Attempt struct {
+ 	BuildEnv []string
+ 	// BuildFlags are further flags of the build.
+ 	BuildFlags []string
++	// Final is applied last to the environment of every command, and to BuildEnv when that is not nil.
++	Final FinalEnv
++	// TierOnlyLogs makes the spawn lines of the build and the commands name the tier alone.
++	// They then hold no directory, path or command line.
++	TierOnlyLogs bool
+ }
+ 
+ // AttemptResult is how one attempt ended.
+@@ -71,6 +76,7 @@ type AttemptResult struct {
+ // It writes the commands' output and the guards' lines to output.
+ // It stops at the first command that exits non-zero, that a guard stopped or that the context ended.
+ // A command finds the prebuilt binary through gateslot.PrebuiltLymEnv.
++// The attempt's final override set applies to each command's environment after that entry.
+ // A failed build and a shell that could not start are reported as a Refusal.
+ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptResult {
+ 	before, listed := UntrackedFiles(attempt.Root)
+@@ -84,8 +90,16 @@ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptR
+ 	var result AttemptResult
+ 	var prebuiltEntry string
+ 	if attempt.BuildRoot != "" {
++		buildEnv := attempt.BuildEnv
++		if buildEnv != nil {
++			buildEnv = attempt.Final.Apply(buildEnv)
++		}
++		spawnTier := ""
++		if attempt.TierOnlyLogs {
++			spawnTier = attempt.Tier
++		}
+ 		started := time.Now()
+-		bin, cleanup, err := PrebuildLym(bounded, attempt.GoBinary, attempt.BuildRoot, attempt.Parallel, attempt.StoreDir, attempt.Guards.PipeWaitDelay, attempt.BuildEnv, attempt.BuildFlags)
++		bin, cleanup, err := prebuildLym(bounded, attempt.GoBinary, attempt.BuildRoot, attempt.Parallel, attempt.StoreDir, attempt.Guards.PipeWaitDelay, buildEnv, attempt.BuildFlags, spawnTier)
+ 		result.PrebuildSeconds = time.Since(started).Seconds()
+ 		if err != nil {
+ 			if bounded.Err() != nil {
+@@ -112,9 +126,11 @@ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptR
+ 	for _, command := range attempt.Commands {
+ 		command.Tier = attempt.Tier
+ 		command.Output = shared
++		command.TierOnlyLog = attempt.TierOnlyLogs
+ 		if prebuiltEntry != "" {
+ 			command.Env = append(slices.Clone(command.Env), prebuiltEntry)
+ 		}
++		command.Env = attempt.Final.Apply(command.Env)
+ 		outcome := RunCommand(bounded, command, guards)
+ 		result.Started = outcome.Started
+ 		result.Stops = outcome.Stops
+diff --git a/internal/gaterun/command.go b/internal/gaterun/command.go
+index fc3018a67..c20b3f536 100644
+--- a/internal/gaterun/command.go
++++ b/internal/gaterun/command.go
+@@ -31,6 +31,8 @@ type Command struct {
+ 	// SessionCapKey is the full name of the config key that caps the memory of the calling session.
+ 	// The line of a kill at that cap names it.
+ 	SessionCapKey string
++	// TierOnlyLog makes the spawn line name the tier alone, with no directory or command line.
++	TierOnlyLog bool
+ }
+ 
+ // Guards are the bounds a command runs under.
+@@ -98,7 +100,11 @@ func RunCommand(ctx context.Context, command Command, guards Guards) Outcome {
+ 	cmd.Env = command.Env
+ 	cmd.Stdout = command.Output
+ 	cmd.Stderr = command.Output
+-	logger.Info("gate test: spawning tier command", "tier", command.Tier, "dir", command.Dir, "command", command.Line)
++	if command.TierOnlyLog {
++		logger.Info("gate test: spawning tier command", "tier", command.Tier)
++	} else {
++		logger.Info("gate test: spawning tier command", "tier", command.Tier, "dir", command.Dir, "command", command.Line)
++	}
+ 
+ 	var outcome Outcome
+ 	watchCtx, stopWatching := context.WithCancel(ctx)
+diff --git a/internal/gaterun/doc.go b/internal/gaterun/doc.go
+index cef6254f2..7df6086a7 100644
+--- a/internal/gaterun/doc.go
++++ b/internal/gaterun/doc.go
+@@ -61,6 +61,13 @@
+ // It writes the commands' output and the guards' lines to one writer.
+ // It hands back the facts only the running machine observes, among them the exit code and what the guards stopped.
+ //
++// An attempt's final override set, FinalEnv, is the last say over the environment of its build and commands.
++// It sets and removes variables and appends go flags to GOFLAGS.
++// It applies after the tier's env and the test cache flag that opens GOFLAGS, so neither undoes it.
++// An attempt may also have the spawn lines of its build and commands name the tier alone.
++// They then hold no directory, path or command line.
++// So a log of a machine that runs other hubs' trees names none of them.
++//
+ // # CPU watchdog
+ //
+ // While a command runs, the watchdog samples its child tree through `proc.TreeSample`.
+diff --git a/internal/gaterun/finalenv.go b/internal/gaterun/finalenv.go
+new file mode 100644
+index 000000000..b92ef5055
+--- /dev/null
++++ b/internal/gaterun/finalenv.go
+@@ -0,0 +1,53 @@
++// finalenv.go holds the override set an attempt applies last to the environment of its build and its commands.
++
++package gaterun
++
++import "strings"
++
++// goFlagsEnvName is the variable whose flags every go command of a child adds to its own.
++const goFlagsEnvName = "GOFLAGS"
++
++// FinalEnv is the last say over the environment of an attempt's build and commands.
++// It applies after the tier's env and the test cache flag the gate opens GOFLAGS with,
++// so no entry of theirs undoes it.
++type FinalEnv struct {
++	// Set holds entries that replace every entry of the same name.
++	Set []string
++	// Unset names variables removed from the environment.
++	Unset []string
++	// GoFlags are appended to the GOFLAGS value a child sees.
++	GoFlags []string
++}
++
++// Apply returns a copy of env with the override set applied.
++// The copy holds env's entries but those Set or Unset name, in their order.
++// With GoFlags it then holds one GOFLAGS entry: the value of env's last GOFLAGS entry, which a child sees, then GoFlags.
++// The entries of Set come last.
++func (f FinalEnv) Apply(env []string) []string {
++	dropped := map[string]bool{}
++	for _, entry := range f.Set {
++		name, _, _ := strings.Cut(entry, "=")
++		dropped[name] = true
++	}
++	for _, name := range f.Unset {
++		dropped[name] = true
++	}
++	if len(f.GoFlags) > 0 {
++		dropped[goFlagsEnvName] = true
++	}
++	applied := make([]string, 0, len(env)+len(f.Set)+1)
++	var goFlags []string
++	for _, entry := range env {
++		name, value, _ := strings.Cut(entry, "=")
++		if name == goFlagsEnvName {
++			goFlags = strings.Fields(value)
++		}
++		if !dropped[name] {
++			applied = append(applied, entry)
++		}
++	}
++	if len(f.GoFlags) > 0 {
++		applied = append(applied, goFlagsEnvName+"="+strings.Join(append(goFlags, f.GoFlags...), " "))
++	}
++	return append(applied, f.Set...)
++}
+diff --git a/internal/gaterun/finalenv_test.go b/internal/gaterun/finalenv_test.go
+new file mode 100644
+index 000000000..2979e96d1
+--- /dev/null
++++ b/internal/gaterun/finalenv_test.go
+@@ -0,0 +1,61 @@
++// finalenv_test.go pins how an attempt's final override set rewrites an environment.
++
++package gaterun_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gaterun"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestFinalEnvApply(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name  string
++		final gaterun.FinalEnv
++		env   []string
++		want  []string
++	}{
++		{
++			name:  "SetReplacesEveryEntryOfItsName",
++			final: gaterun.FinalEnv{Set: []string{"HOME=/run/home"}},
++			env:   []string{"HOME=/a", "X=1", "HOME=/b"},
++			want:  []string{"X=1", "HOME=/run/home"},
++		},
++		{
++			name:  "UnsetRemovesTheVariable",
++			final: gaterun.FinalEnv{Unset: []string{"XDG_RUNTIME_DIR"}},
++			env:   []string{"XDG_RUNTIME_DIR=/run/user/1000", "X=1"},
++			want:  []string{"X=1"},
++		},
++		{
++			name:  "GoFlagsFollowTheLastGOFLAGSEntry",
++			final: gaterun.FinalEnv{GoFlags: []string{"-mod=readonly"}},
++			env:   []string{"GOFLAGS=-v", "X=1", "GOFLAGS=-count=1 -trimpath"},
++			want:  []string{"X=1", "GOFLAGS=-count=1 -trimpath -mod=readonly"},
++		},
++		{
++			name:  "GoFlagsStandAloneWithNoGOFLAGS",
++			final: gaterun.FinalEnv{GoFlags: []string{"-mod=readonly"}},
++			env:   []string{"X=1"},
++			want:  []string{"X=1", "GOFLAGS=-mod=readonly"},
++		},
++		{
++			name:  "AnEmptySetLeavesTheEnvironment",
++			final: gaterun.FinalEnv{},
++			env:   []string{"GOFLAGS=-v", "X=1"},
++			want:  []string{"GOFLAGS=-v", "X=1"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := tt.final.Apply(tt.env); !slices.Equal(got, tt.want) {
++				t.Errorf("%+v.Apply(%q) = %q; want %q", tt.final, tt.env, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/gaterun/prebuild.go b/internal/gaterun/prebuild.go
+index 6e781fde0..55cc894b8 100644
+--- a/internal/gaterun/prebuild.go
++++ b/internal/gaterun/prebuild.go
+@@ -46,6 +46,12 @@ const prebuiltNamePrefix = "lym-"
+ // A non-nil env is the build's whole environment; nil leaves it the process's.
+ // buildFlags are further flags of `go build`, put after `-trimpath`.
+ func PrebuildLym(ctx context.Context, goBinary, root string, parallel int, storeDir string, pipeWait time.Duration, env []string, buildFlags []string) (bin string, cleanup func(), err error) {
++	return prebuildLym(ctx, goBinary, root, parallel, storeDir, pipeWait, env, buildFlags, "")
++}
++
++// prebuildLym is PrebuildLym whose spawn line names spawnTier alone when spawnTier is not empty.
++// The line then holds no binary, path or argument.
++func prebuildLym(ctx context.Context, goBinary, root string, parallel int, storeDir string, pipeWait time.Duration, env []string, buildFlags []string, spawnTier string) (bin string, cleanup func(), err error) {
+ 	if info, statErr := os.Stat(filepath.Join(root, "cmd", "lym")); statErr != nil || !info.IsDir() {
+ 		return "", func() {}, nil
+ 	}
+@@ -63,7 +69,11 @@ func PrebuildLym(ctx context.Context, goBinary, root string, parallel int, store
+ 	})
+ 	cmd.WaitDelay = pipeWait
+ 	cmd.Env = env
+-	logger.Info("gate test: spawning go build of lym", "binary", goBinary, "args", strings.Join(cmd.Args[1:], " "))
++	if spawnTier != "" {
++		logger.Info("gate test: spawning go build of lym", "tier", spawnTier)
++	} else {
++		logger.Info("gate test: spawning go build of lym", "binary", goBinary, "args", strings.Join(cmd.Args[1:], " "))
++	}
+ 	var out bytes.Buffer
+ 	cmd.Stdout, cmd.Stderr = &out, &out
+ 	buildErr := RunAtLowPriority(cmd)
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 6898eb309..da73f0ea3 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -235,3 +235,6 @@ const FarmGoCacheDirName = "gocache"
+ 
+ // FarmGoModCacheDirName is the directory under the farm's RAM root that holds the Go module cache every run shares.
+ const FarmGoModCacheDirName = "gomodcache"
++
++// FarmLogName is the file under the farm's RAM root that holds the log of the farm server and its runners.
++const FarmLogName = "lymfarm.log"
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+new file mode 100644
+index 000000000..48b6d7eee
+--- /dev/null
++++ b/pattern/PATTERN-gate-farm.md
+@@ -0,0 +1,20 @@
++# PATTERN-gate-farm
++
++A gate tier run sent to a farm reaches it only through the farm's server and the hub's listener, over one protocol,
++and the farm bounds what the run can reach.
++
++## Farm run
++
++Rule: Sending a gate tier run to a farm: only via `farmlisten` and `farmserve` over `farmwire`, dialling out; of the caller's files only the tree, excludes, builds, toolchain and modules travel, beside run settings; a run stays in RAM and loopback-only, `/run` masked, vsock refused. (test)
++
++Each clause below names what holds it.
++
++- Only via `farmlisten` and `farmserve` over `farmwire`: `TestFarmRunRoute` in `internal/farmwire` holds it.
++  Besides the two ends and the farm's program, its allowed list admits the packages that take part in the route:
++  `internal/gatecli` asks for a run, `internal/gateslot` holds the lease and talks to the listener,
++  and `internal/testkit/farmkit` drives both ends in tests.
++- `/run` masked: `TestFarmRunRoute` also holds that the runner's default mount steps mask `/run`.
++- Vsock refused and a run's caches and environment kept in the run: `TestRunnerMode` in `internal/farmserve`,
++  which runs in `tier1`, holds them.
++- Loopback only: `TestRunnerNamespacesAndMounts` in `internal/farmserve` holds that a runner's network namespace has loopback alone.
++- Dialling out, and which of the caller's files travel: held by review alone; no test enforces them.
