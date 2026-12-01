@@ -1,6 +1,6 @@
 {
   "stop": {
-    "id": "20261201T133823.059662616Z-1",
+    "id": "20261201T133840.018290467Z-2",
     "stop_key": {
       "current_producer": "Finalize",
       "history_length": 17,
@@ -9,5 +9,5 @@
     "facts": {}
   },
   "open": false,
-  "opened": 1
+  "opened": 2
 }

@@ -1,14 +1,13 @@
 {
   "current_producer": "Finalize",
-  "state": "failed",
-  "error": "landingshed: Finalize: origin was unreachable, so who owns this run could not be judged; the landing's re-step judges it once origin answers",
-  "transient": "git-transport",
+  "state": "running",
+  "error": "",
   "pending_by": "operator",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
     "last": "PR-Review → done",
-    "wait": "landingshed: Finalize: origin was unreachable, so who owns this run could not be judged; the landing's re-step judges it once origin answers"
+    "wait": ""
   },
   "history": [
     {
