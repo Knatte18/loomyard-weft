@@ -29,6 +29,12 @@ Delete it, so fabric's total production and test code ends below its size before
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-01): No bug fixed: the task deletes duplicated engine code
+
+Decision: The red-first check does not apply: the task removes fabric engine code that fabriccore duplicates and fixes no failing behaviour, so no test fails on the merge base before the change.
+
+Rationale: The entry's bug label marks the restructure's code growth as a defect, but the fix is a deletion with behaviour unchanged; the existing tests are the guard that behaviour stays the same.
+
 ## Constraints
 
 ## Auto-mode assumptions
