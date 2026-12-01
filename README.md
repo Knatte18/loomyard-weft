@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Changed paths pick review depth and gate scope** | [`risk-tier-by-paths`](design-risk-tier-by-paths.md) | darn | Code-Burler-Fix | neve | 2h<br>26m | gate, burler, config |
+| T28 | **Changed paths pick review depth and gate scope** | [`risk-tier-by-paths`](design-risk-tier-by-paths.md) | darn | Code-Burler-Fix | neve | 2h<br>27m | gate, burler, config |
 
 ### Layer E (1)
 
@@ -82,7 +82,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E14 |  | **Fabric rules into core, engine kept to broad tests**<br>• Remaining engine rules become fabriccore rows; fabricengine keeps a few broad catch-most tests (operator decision). | [`fabric-rules-core-rest`](design-fabric-rules-core-rest.md) | T6 | 9m<br>9m | fabric, pattern |
+| E14 |  | **Fabric rules into core, engine kept to broad tests**<br>• Remaining engine rules become fabriccore rows; fabricengine keeps a few broad catch-most tests (operator decision). | [`fabric-rules-core-rest`](design-fabric-rules-core-rest.md) | T6 | 10m<br>9m | fabric, pattern |
 
 ## [P5 Bug and enhancement wave of 2026-12-01: notes bundled into darn tasks by package](project-bug-wave-2026-12.md) (10)
 
@@ -92,7 +92,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Code-Bouncer escalations settle on one decision by the right decider, and a failed arbiter spawn is reported at once** | [`circling-decision-routes`](design-circling-decision-routes.md) | darn | Code-Bouncer | neve | 1d<br>3h | shed, stencil, loom, arbiter |
+| T15 | **Code-Bouncer escalations settle on one decision by the right decider, and a failed arbiter spawn is reported at once** | [`circling-decision-routes`](design-circling-decision-routes.md) | darn | Describe | neve | 1d<br>3h | shed, stencil, loom, arbiter |
 | T18 | **Webster report, record-batch and recover-batch accept what an agent writes and let a parent decision clear a failed batch** | [`webster-batch-recovery`](design-webster-batch-recovery.md) | darn | Code-Burler-Review | neve | 9h<br>3h | webster |
 
 ### Ready (1)
