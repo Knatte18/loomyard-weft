@@ -2,7 +2,7 @@
 
 `gate-filter-report-fixes` · Task · bug, gate, dotnet
 
-Depends on: [`gatecli-tests-memory-farm`](design-gatecli-tests-memory-farm.md), [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md), [`farm-self-update`](design-farm-self-update.md)
+Depends on: [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md), [`farm-self-update`](design-farm-self-update.md)
 
 Lets `lym gate test` select one test of any tier, an `[Explicit]` test included,
 and makes its failure and memory-kill lines show every finding and the processes that held the memory.
