@@ -1302,7 +1302,7 @@
       "isolated": false,
       "brief": "",
       "body": "The check that a decision record dropped no entry (`recordHistory`, `internal/loomcli/projectrecord.go`) walks the records branch's history in-process through go-git, twice.\n`lym loom validate-discussion` took 37.6 s of wall and 44.6 CPU-s on 13 156 commits; the discussion rows, Darn-Write's guard and `lym loom decision add` run the same check.\n\nFix idea: bound both walks at the run's first records commit, or ask `git` (`git log -- \u003cpath\u003e` took 0.14 s).\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-11-30T20:14:53Z",
       "released": "2026-11-30T20:14:53Z",
@@ -1369,7 +1369,7 @@
       "isolated": false,
       "brief": "",
       "body": "The busy hub's `creel daemon` used about 10 % of a CPU in both measured windows, two thirds of it in processes it started; two quieter hubs' daemons used about 7 CPU-s per 570 s each.\nBy reading the code, listing the strands asks each worktree with strands for its tmux status, every 1 to 8 s while mail pends and every 30 to 50 s from the sweep.\n\nFix idea: list the strands with one tmux listing of the hub's server.\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-11-30T20:14:51Z",
       "released": "2026-11-30T20:14:52Z",
@@ -1484,6 +1484,26 @@
       "body": "## Seen (2026-12-01)\n\nlym records the usage windows of each Claude account from the status line of a session on that account, under `_bolt/.lym/claude/`.\nOnly `lym claude account show` prints them, and only for the windows an account reported.\nOn Neve, account 1 is on a plan with no five-hour limit while account 2 has one, and nothing shows that difference.\n\n## Idea\n\nShow every numbered account, and `default`, in `lym batten overview` and `lym beam status`: per account, each usage window its plan has, the percentage used, when it resets, and when the reading was taken.\nName a window the plan of an account lacks as absent, rather than leaving it out, so a plan with no five-hour limit reads as such.\nMark a reading older than its window as stale.\n",
       "created": "2026-12-01T07:16:21Z",
       "revised": "2026-12-01T07:16:24Z"
+    },
+    {
+      "id": 2002,
+      "handle": "F2",
+      "slug": "account-number-same-login",
+      "title": "A Claude account number means the same login on every machine",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "claude"
+      ],
+      "issues": [],
+      "depends_on": [
+        "board-entry-claude-account"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nThe board is shared by every machine of a hub, but a Claude account number in an entry's `account` field is resolved on each machine through that machine's own registration.\nSo `account: 1` may be a team account on one machine and a private one on another,\nand work moved to another machine, or done by a second person with lym, can run under a login its project must not reach.\nToday one operator works the hubs, so it does not bite yet.\n\n## Idea\n\nNot decided; one option worked out:\n\n- The hub's committed `claude` config names, per number, the login it must be: the `organizationUuid` from the account's `.claude.json` (no email or name, which are personal).\n- Each machine maps the number to its own directory, as today.\n- Before every launch lym reads the directory's `organizationUuid` and refuses the launch when it differs from the hub's, naming the number and directory; no fallback.\n- `lym claude account register \u003cn\u003e \u003cdir\u003e` writes the id on the first machine and checks it on the others.\n",
+      "created": "2026-12-01T08:11:47Z",
+      "revised": "2026-12-01T08:11:48Z"
     }
   ],
   "prime_owner": "neve",
