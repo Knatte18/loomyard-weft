@@ -80,3 +80,49 @@ on which the host-exit part adds verbs.
 - internal/battenshed
 - internal/heddleengine (the glossary)
 - README.md, docs and pattern
+
+## Landlock area: per-role rulesets nested in the hub domain
+
+Imported from [issue #355](https://github.com/Knatte18/loomyard/issues/355).
+
+### Seen
+
+The Landlock area in `docs/research/platform/landlock-area-2026-11-23.md` is one domain per hub: the hub root is granted with every right, so every agent of the hub can write every worktree, `_bolt` and `.lym` state.
+A reviewer, a read-only probe and an implementer therefore have the same reach.
+
+Landlock nests: a ruleset applied inside a domain can only narrow it, and the research measured that a nested ruleset cannot widen the first.
+Its scopes (signals, abstract sockets) admit the same domain or one nested in it, so a role's narrower domain stays reachable from the hub domain's processes (orch, dobby).
+
+### Idea
+
+Add a second, per-role layer on top of the hub domain.
+
+- The pane command of a strand becomes a launcher, `lym area exec --role <role> -- <agent argv>`, that applies a role ruleset nested in the hub domain, then execs the agent.
+  The tmux server and the hub domain stay as the research has them.
+- Role rulesets, as a start: a reviewer or read-only role gets the hub root read-only plus its scratch directory; an implementer gets write access to its own worktree and read access to the rest.
+- Bound to state in the task: worktrees share the prime's `.git` (objects, refs, each worktree's git dir), so an implementer needs write access to it, and one implementer can still alter another worktree's branch through shared refs.
+  A per-worktree write rule narrows the working files, not the git state.
+  The note must say what the rule does and does not claim.
+- Roles come from `agents.yaml`, so the rules can sit beside each role's other settings.
+
+## Landlock area: refuse a tmux server that runs outside the area's domain
+
+Imported from [issue #354](https://github.com/Knatte18/loomyard/issues/354).
+
+### Seen
+
+`docs/research/platform/landlock-area-2026-11-23.md` puts the Landlock domain on the hub's tmux server: `lym area exec -- tmux ...` restricts itself, then execs tmux, and every pane inherits.
+The panes are children of the tmux server, not of lym, so the domain they get is the one the server was started in.
+
+`ensureServerAndSessionLocked` in `internal/reedengine/lifecycle.go` returns early when the session is up and usable (`if up { if usable { return false, nil, nil } ...`).
+So when a hub's tmux server already runs outside a domain, for example one started by `lym s`, an older lym or a VS Code terminal, a later start with the area on reuses it.
+Every pane of that server is unrestricted, and nothing says so.
+The same holds for a server that outlives an edit of the allow-list file.
+
+### Idea
+
+- `lym area start` refuses when the hub's tmux socket answers and the server is not the area's own, and names the way forward: stop the server, then start the area.
+- Every verb that reaches the hub's server with the area on (`reed attach`, window open, strand spawn) checks first that the server is the area's, and refuses with the same way forward when it is not.
+- The check cannot read a Landlock domain from `/proc` that the research knows of.
+  Ask the server instead: the boot writes a marker only the area's wrapper can set (a server option or an environment variable that tmux holds), plus a self-check verb run in a pane that tries one denied write and reports.
+- The research's recommendation list has no task for this; it belongs with "One domain per hub".
