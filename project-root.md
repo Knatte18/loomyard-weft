@@ -64,7 +64,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) |  | 5h<br>5h | fabric |
 | B31 |  | **Retired claude.accounts left every session on the default login** | [`retired-accounts-silent-default`](design-retired-accounts-silent-default.md) |  | 3h<br>11m | claude, config |
 | B32 |  | **A before checkout is released before code review, so a measurement that review fixes make stale cannot be redone** | [`before-checkout-freed-early`](design-before-checkout-freed-early.md) |  | 1m<br>1m | webster, burler, stencil |
-| B33 |  | **Drift baseline capture child misses 30s start window and outlives the halt** | [`drift-capture-child-outlives`](design-drift-capture-child-outlives.md) |  | 0m<br>0m | drift |
+| B33 |  | **Drift baseline capture child misses 30s start window and outlives the halt** | [`drift-capture-child-outlives`](design-drift-capture-child-outlives.md) |  | 1m<br>1m | drift |
 | B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 0m<br>0m | heddle, codex |
 | B35 |  | **Self-check fork's throwaway repository: location is ambiguous and the fork cannot remove it** | [`self-check-repo-location`](design-self-check-repo-location.md) |  | 0m<br>0m | burler, stencil |
 | B36 |  | **Fixer's never-git-on-_lym rule is not enforced and leaves no way to size the records branch** | [`fixer-git-on-records-unguarded`](design-fixer-git-on-records-unguarded.md) |  | 0m<br>0m | burler, stencil, process |
@@ -92,9 +92,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E14 |  | **Bolt README Settings shows gate slots, farm and the Claude accounts as table rows** | [`readme-settings-accounts-gate`](design-readme-settings-accounts-gate.md) | T24 | 3h<br>3h | board, claude, gate |
 | E15 |  | **Pick the Claude account whose quota would go unused first, weighing each reset time** | [`account-pick-by-reset`](design-account-pick-by-reset.md) | T24 | 3h<br>3h | claude, batten |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | T11 | 1m<br>1m | claude, gate, testkit |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 0m<br>0m | tools |
-| E18 |  | **Landlock area: allow list for per-account Claude config directories** | [`area-claude-account-dirs`](design-area-claude-account-dirs.md) |  | 0m<br>0m | claude, shuttle |
-| E19 |  | **Landlock area: per-role rulesets nested in the hub domain** | [`area-per-role-rulesets`](design-area-per-role-rulesets.md) |  | 0m<br>0m | shuttle, reed |
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 1m<br>1m | tools |
+| E18 |  | **Landlock area: allow list for per-account Claude config directories** | [`area-claude-account-dirs`](design-area-claude-account-dirs.md) |  | 1m<br>1m | claude, shuttle |
+| E19 |  | **Landlock area: per-role rulesets nested in the hub domain** | [`area-per-role-rulesets`](design-area-per-role-rulesets.md) |  | 1m<br>1m | shuttle, reed |
 | E20 |  | **Landlock area: refuse a tmux server that runs outside the area's domain** | [`area-refuse-outside-tmux`](design-area-refuse-outside-tmux.md) |  | 0m<br>0m | reed |
 
 ## Features (4)
