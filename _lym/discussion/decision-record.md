@@ -1,0 +1,38 @@
+## Goal
+
+```markdown
+## Seen (2026-11-30)
+
+Line counts of the Go files in the fabric packages, from the commit before `3fbf277ca` (the foundation part) to `c600b32ab` (six of seven parts landed):
+
+| Package | Test lines | Production lines |
+|---|---|---|
+| `internal/fabricengine` | 58 594 → 50 123 | 35 871 → 36 105 |
+| `internal/fabriccore` (new) | 0 → 7 918 | 0 → 10 391 |
+| `internal/fabriclayout` (new) | 0 → 728 | 0 → 2 297 |
+| `internal/fabriccli` | 6 774 → 7 841 | 4 571 → 4 930 |
+| Sum | 65 368 → 66 610 | 40 442 → 53 723 |
+
+Fabric's test code grew by about 1 200 lines, against the restructure's added entry "The restructure cuts fabric's test code, it does not only move it".
+Its production code grew by about 13 300 lines: `fabricengine` kept its size while `fabriccore` and `fabriclayout` were added beside it,
+so the rules the parts moved into the core appear to still stand in the engine, or the engine gained an executor layer as large as what it gave up.
+The operator holds this growth wrong: a move into the core must shrink the engine by about what the core gains.
+
+## Idea
+
+After the last part and the test cut land, find what in `internal/fabricengine` the core now duplicates:
+rule code the core decides that the engine still decides, adapters and seams that only translate between the two, and dead paths no `main` reaches.
+Delete it, so fabric's total production and test code ends below its size before the restructure, and state the before and after counts in the change description.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
