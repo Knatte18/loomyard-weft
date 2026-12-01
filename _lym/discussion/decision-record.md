@@ -167,6 +167,12 @@ Rationale: Operator: the account that runs a worktree belongs to the machine; a 
 
 - None.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - dobby-tick-board-read-per-run (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D2: a `tier1` `hubgeom` test pins the chain for a task under a plain project under a beam under P0, a done beam, a slug the board lacks, and a project loop, and for a beam absent on this machine the pass-over for `beam.autonomy` and the refusal naming the beam for `beam.account`.
