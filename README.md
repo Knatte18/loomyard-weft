@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 08:31 UTC; every age below is as of then.
+Rendered 2026-12-01 08:32 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Bound the dropped-entry check's walk of the records history** | [`record-history-check-cpu`](design-record-history-check-cpu.md) | darn · light | Darn-Write | neve | 13h<br>12h | loom |
+| T12 | **Bound the dropped-entry check's walk of the records history** | [`record-history-check-cpu`](design-record-history-check-cpu.md) | darn · light | Code-Bouncer | neve | 13h<br>12h | loom |
 | T13 | **Link each test binary once per gate call**<br>• 24 % of package launches repeat a package another tier of the same call already linked | [`one-link-per-gate-call`](design-one-link-per-gate-call.md) | darn · solid | Darn-Write | neve | 14h<br>14h | gate |
 | T15 | **The dobby logs a kept landed pair as removed and retries it** | [`teardown-logs-kept-pair-removed`](design-teardown-logs-kept-pair-removed.md) | darn · speed | Darn-Write | neve | 13h<br>12h | dobby |
 
@@ -185,19 +185,19 @@ The findings and fixes that bring gate, test and verify time back down
 
 ## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (7)
 
-[`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 2m · Owner `neve`
+[`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 3m · Owner `neve`
 
 ### Draft (7)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Numbered Claude accounts, claude.registered_accounts, the most-quota-left pick and the account status line** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light |  |  | 2m<br>2m | claude |
-| T6 | `draft` **beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show** | [`account-rows-at-launch`](design-account-rows-at-launch.md)<br>[Sketch](decision-account-rows-at-launch.md) | darn · solid | T2 |  | 2m<br>2m | claude, shuttle, dobby, cwd, config |
-| T11 | `draft` **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | T6<br>T18 |  | 2m<br>2m | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
-| T23 | `draft` **The board entry's account field: values, upsert and promote, the owner-machine registration check and its refusals** | [`entry-account-field`](design-entry-account-field.md)<br>[Sketch](decision-entry-account-field.md) | darn · light | T2 |  | 2m<br>2m | board, config, profiles |
-| T24 | `draft` **Per-task settings inherited up the board's project chain, with a plain project's run_settings** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T23<br>T6<br>T11<br>T18 |  | 2m<br>2m | cwd, dobby, batten, board, pattern |
-| T25 | `draft` **A task worktree takes its account row when batten or adopt makes it, and its teardown drops the row** | [`account-at-worktree-create`](design-account-at-worktree-create.md)<br>[Sketch](decision-account-at-worktree-create.md) | darn · light | T24 |  | 2m<br>2m | batten, landing |
-| T26 | `draft` **The board's account column, lym board list --text's resolved account, the accounts doc and the glossary line** | [`account-board-column-docs`](design-account-board-column-docs.md)<br>[Sketch](decision-account-board-column-docs.md) | darn · light | T24 |  | 2m<br>2m | board, cwd, docs, heddle |
+| T2 | `draft` **Numbered Claude accounts, claude.registered_accounts, the most-quota-left pick and the account status line** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light |  |  | 3m<br>3m | claude |
+| T6 | `draft` **beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show** | [`account-rows-at-launch`](design-account-rows-at-launch.md)<br>[Sketch](decision-account-rows-at-launch.md) | darn · solid | T2 |  | 3m<br>3m | claude, shuttle, dobby, cwd, config |
+| T11 | `draft` **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | T6<br>T18 |  | 3m<br>3m | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
+| T23 | `draft` **The board entry's account field: values, upsert and promote, the owner-machine registration check and its refusals** | [`entry-account-field`](design-entry-account-field.md)<br>[Sketch](decision-entry-account-field.md) | darn · light | T2 |  | 3m<br>3m | board, config, profiles |
+| T24 | `draft` **Per-task settings inherited up the board's project chain, with a plain project's run_settings** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T23<br>T6<br>T11<br>T18 |  | 3m<br>3m | cwd, dobby, batten, board, pattern |
+| T25 | `draft` **A task worktree takes its account row when batten or adopt makes it, and its teardown drops the row** | [`account-at-worktree-create`](design-account-at-worktree-create.md)<br>[Sketch](decision-account-at-worktree-create.md) | darn · light | T24 |  | 3m<br>3m | batten, landing |
+| T26 | `draft` **The board's account column, lym board list --text's resolved account, the accounts doc and the glossary line** | [`account-board-column-docs`](design-account-board-column-docs.md)<br>[Sketch](decision-account-board-column-docs.md) | darn · light | T24 |  | 3m<br>3m | board, cwd, docs, heddle |
 
 ## [P0 Root: entries under no project](project-root.md) (26)
 
@@ -242,7 +242,7 @@ Owner `neve`
 | E1 |  | **Drop merge-in from the settable beam.pull_request values** | [`pull-request-drop-merge-in`](design-pull-request-drop-merge-in.md) |  | 22h<br>13h | config, landing |
 | E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 14h<br>12h | gate, landing |
 | E3 |  | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 2d<br>1d | weaver |
-| E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  | 15h<br>15h | config, loom, weaver, webster |
+| E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  | 16h<br>15h | config, loom, weaver, webster |
 | E5 | L | **Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code** | [`weaver-onto-shed-rows`](design-weaver-onto-shed-rows.md) | F4 | 2d<br>2d | weaver, shed |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 22h<br>15h | webster |
 
@@ -250,6 +250,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T25<br>T26 | 20m<br>2m | claude |
-| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T25<br>T26 | 1h<br>2m | claude, batten |
+| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T25<br>T26 | 20m<br>3m | claude |
+| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T25<br>T26 | 1h<br>3m | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 2d<br>14h | shed, weaver |
