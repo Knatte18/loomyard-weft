@@ -2103,6 +2103,49 @@
       "body": "Imported from [issue #352](https://github.com/Knatte18/loomyard/issues/352).\n\n**What happened.**\nA self-check fork of a code-review fixer made a throwaway repository under `.scratch`.\nIt was then denied removing it, and the directory `.scratch/follow.\u003csuffix\u003e`, holding a `.git`, was left behind.\n\nThe fork boilerplate (`contracts/stencils/burler/burler-fix-self-check.md`) says:\n\n\u003e never write, edit or delete a file outside a throwaway repository you created as below\n\u003e\n\u003e you may change state only in a throwaway repository you create outside the target\n\n**Why it is abnormal.**\n- \"Outside the target\" names no location. `.scratch` lies inside the worktree by path, so a fork can take it as an allowed place or a forbidden one.\n- The engine edit directive tells agents to put scratch files under `.scratch/`, and also says never to create a git worktree, clone or checkout there. It does not mention `git init`.\n- The fork could create the repository but not remove it, so it leaves litter.\n\n**What to do.**\nName the directory where a fork may create a throwaway repository, consistently with the edit directive.\nLet the fork, or the fixer after it, remove what the fork created there.\n\nProvenance: task `record-history-check-cpu`, note `burler-code-r1.md`.\n",
       "created": "2026-12-01T14:56:50Z",
       "revised": "2026-12-01T14:56:50Z"
+    },
+    {
+      "id": 2063,
+      "handle": "B36",
+      "slug": "fixer-git-on-records-unguarded",
+      "title": "Fixer's never-git-on-_lym rule is not enforced and leaves no way to size the records branch",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "burler",
+        "stencil",
+        "process"
+      ],
+      "issues": [
+        351
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #351](https://github.com/Knatte18/loomyard/issues/351).\n\n**What happened.**\nA code-review fixer ran a read-only `git -C _lym rev-list --count` to size the records branch, and the command ran.\nThe agent itself reported this as a rule slip.\nThe fix step's rule (`contracts/stencils/burler/burler-step-fix.md`) says:\n\n\u003e You must never push,\n\u003e and you must never run any git command against a `_lym` path\n\n**Why it is abnormal.**\nThe rule is stated in prompt text, and nothing refused the command.\nThe note names a need, sizing the records branch, and no sanctioned way to meet it.\n\n**What to do.**\nDecide whether read-only git on `_lym` is allowed for a fixer.\nIf it is, say so in the rule.\nIf it is not, have the shell guard refuse it, and offer a `lym` verb that reports what a fixer may need to know about the records branch.\n\nProvenance: task `record-history-check-cpu`, note `burler-code-r1.md`.\n",
+      "created": "2026-12-01T14:56:54Z",
+      "revised": "2026-12-01T14:56:54Z"
+    },
+    {
+      "id": 2064,
+      "handle": "B37",
+      "slug": "fixer-no-merge-base-measure",
+      "title": "Code-review fixer cannot take a measurement a finding asks for at the merge base",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "burler",
+        "stencil"
+      ],
+      "issues": [
+        350
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #350](https://github.com/Knatte18/loomyard/issues/350).\n\n**What happened.**\nIn a code-review round, a finding asked the fixer for a measurement taken at the merge base.\nA fixer may make no second checkout, so it could not build the merge-base binary.\nThe figure was taken only because the installed `lym` happened to match the merge base in the sources of the measured verb.\n\n**Why it is abnormal.**\nA review can raise a finding that the fixer has no sanctioned way to satisfy.\nWhether it can be answered then depends on which `lym` build is installed on the machine.\n\n**What to do.**\nEither give the round a sanctioned way to obtain a merge-base build or baseline figure,\nor tell reviewers not to raise findings that need one, and tell the fixer how to record such a finding.\n\nProvenance: task `record-history-check-cpu`, note `burler-code-r1.md`.\n",
+      "created": "2026-12-01T14:56:58Z",
+      "revised": "2026-12-01T14:56:58Z"
     }
   ],
   "prime_owner": "neve",
