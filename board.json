@@ -2006,6 +2006,24 @@
       "body": "## Seen (2026-12-01)\n\n`dobby-tick-judges-all-runs` narrowed dobby's tick to re-read only the runs that changed, but left two of its record's Goal points unbuilt, deferred at Code-Review:\none repository handle per tick, since `gitrepo.New` still runs per fabric read of a run listing;\nand a profile before and after the narrowed tick.\n\n## Idea\n\nMeasure one run listing on a hub before and after, as `docs/research/hub-services-cpu-profile.md` did (CPU-seconds and git process count).\nIf git handle setup still shows, open one repository handle per listing in `NewRunListing` and pass it to the fabric reads the run reader makes (`taskBranchOnOrigin`, `childOnOrigin`, `parkedOnOrigin`, `codeTip`, `originParentHolds`, `localParentHolds`), changing those `fabricengine` signatures where they take no handle today.\n",
       "created": "2026-12-01T10:44:08Z",
       "revised": "2026-12-01T10:44:09Z"
+    },
+    {
+      "id": 2043,
+      "handle": "B33",
+      "slug": "trailer-commits-of-dead",
+      "title": "fabriccore.TrailerCommitsOf is reached by no main package",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01, upkeep checks)\n\n`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) fails on main:\n`internal/fabriccore.TrailerCommitsOf` (`internal/fabriccore/trailer.go`) is reached by no `main` package.\nOnly `internal/fabriccore/trailer_test.go` calls it.\n\n`7a38ba6ea` (`fabric-core-records-guards`) added it.\n`fabricengine.TrailerCommits` instead reads the carrying commits through git, as `73d4e0898` (`record-history-check-cpu`) made it, and filters them itself.\nThat the two landings together left the function without a caller is an inference from the two commits.\n\n## Idea\n\nRemove `TrailerCommitsOf` with the test rows that check only it, and `LoggedCommit` if nothing else uses it.\nOr give it its first caller, by having `fabricengine.TrailerCommits` use a core rule for its filter loop.\n",
+      "created": "2026-12-01T10:58:51Z",
+      "revised": "2026-12-01T10:58:51Z"
     }
   ],
   "prime_owner": "neve",
