@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Make a dobby tick judge only the runs that changed** | [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md) | darn | Drift-Recheck | neve | 15h<br>3h | dobby |
+| T18 | **Make a dobby tick judge only the runs that changed** | [`dobby-tick-judges-all-runs`](design-dobby-tick-judges-all-runs.md) | darn | Describe | neve | 15h<br>3h | dobby |
 
 ### Layer A (2)
 
@@ -77,7 +77,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Fabric core: anchors, records store, commit, trailers and index move to the core; import guards, PATTERN close-out and remeasure** | [`fabric-core-records-guards`](design-fabric-core-records-guards.md)<br>[Sketch](decision-fabric-core-records-guards.md) | jacquard · solid | landing · Finalize | neve | 4d<br>2d | fabric, testkit, pattern, docs |
+| T28 | **Fabric core: anchors, records store, commit, trailers and index move to the core; import guards, PATTERN close-out and remeasure** | [`fabric-core-records-guards`](design-fabric-core-records-guards.md)<br>[Sketch](decision-fabric-core-records-guards.md) | jacquard · solid | Friction-Reflect | neve | 4d<br>2d | fabric, testkit, pattern, docs |
 
 ### Layer B (1)
 
@@ -250,7 +250,7 @@ Owner `neve`
 | B29 |  | **implementer: test baseline taken from new code instead of the old-code run the card asked for** | [`implementer-baseline-new-code`](design-implementer-baseline-new-code.md) |  | 1h<br>1h | webster |
 | B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) |  | 1h<br>1h | fabric |
 | B31 |  | **A config write can drain a live farm listener** | [`config-write-drains-farm`](design-config-write-drains-farm.md) |  | 21m<br>21m | config, gate |
-| B32 |  | **gatecli tests exceed the 4 GB gate memory cap** | [`gatecli-tier1-memory-cap`](design-gatecli-tier1-memory-cap.md) |  | 21m<br>7m | gate |
+| B32 |  | **gatecli tests exceed the 4 GB gate memory cap** | [`gatecli-tier1-memory-cap`](design-gatecli-tier1-memory-cap.md) |  | 21m<br>8m | gate |
 
 ### Enhancements (13)
 
