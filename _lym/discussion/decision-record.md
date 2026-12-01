@@ -102,4 +102,18 @@ Provenance: task `fabric-core-add-clone`, notes `webster-master.md`.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - baseline-stop-needs-parent-unresumable (class design, severity MEDIUM, open in rounds 1)
+  - cli-recheck-outcomes-untested (class design, severity MEDIUM, open in rounds 1)
+  - failed-attempt-signature-changes-dropped (class design, severity MEDIUM, open in rounds 1)
+  - last-failure-clause-text-unasserted (class design, severity MEDIUM, open in rounds 1)
+  - merge-danger-door-and-blast-radius (class consistency, severity MEDIUM, open in rounds 1)
+  - recheck-error-loses-fingerprint-rebaseline (class design, severity MEDIUM, open in rounds 1)
+  - recheck-passes-on-dirty-worktree (class design, severity MEDIUM, open in rounds 1)
+  - signature-changes-reach-only-next-batch (class scope, severity MEDIUM, open in rounds 1)
+  - weaver-signature-changes-no-reader (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
