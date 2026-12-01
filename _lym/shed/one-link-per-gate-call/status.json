@@ -1,13 +1,12 @@
 {
   "current_producer": "Run-Shed",
-  "state": "running",
-  "error": "",
-  "pending_by": "shed",
+  "state": "failed",
+  "error": "run \"one-link-per-gate-call\" cannot act: a pause covers the run; way forward: run `lym tender resume one-link-per-gate-call`, then run \"lym batten run one-link-per-gate-call\" again",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
     "last": "Run-Shed → bounced to Run-Shed",
-    "wait": ""
+    "wait": "run \"one-link-per-gate-call\" cannot act: a pause covers the run; way forward: run `lym tender resume one-link-per-gate-call`, then run \"lym batten run one-link-per-gate-call\" again"
   },
   "history": [
     {
@@ -69,8 +68,24 @@
       "budget_exempt": true,
       "routed_to": "Run-Shed",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Darn-Write",
+      "at": "2026-12-01T08:44:52Z",
+      "started_at": "2026-12-01T08:44:52Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "by": "shed",
+      "machine": "neve"
     }
   ],
+  "cancel": {
+    "started_at": "2026-12-01T09:45:02+01:00",
+    "machine": "neve",
+    "remove": true
+  },
   "pause_intent": {
     "by": "ly:orch",
     "at": "2026-12-01T09:44:48+01:00"

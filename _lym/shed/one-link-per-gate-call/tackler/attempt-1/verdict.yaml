@@ -1,0 +1,9 @@
+verdict: resume
+reason: >-
+  The stop is a bootstrap refusal (trace 0de6dce8d9b19453, steps/0de6dce8d9b19453.stderr.log line 1):
+  "run one-link-per-gate-call cannot act: a pause covers the run". The pause that caused it has cleared.
+  `lym tender status` (read-only, run 2026-12-01T09:43) shows "live": [] and "holds": {"held": [], "waiting": []},
+  so no pause entry covers the run now. No earlier resume of this stop exists (attempts empty, history length 7),
+  so this is the first resume. The stop's own way forward is a plain re-launch: `lym batten run one-link-per-gate-call`
+  after the pause is lifted. No goto is needed because the stop is bootstrap, not blocked.
+  I did not run `lym tender resume` myself; the run must be re-launched by the parent or the driver.
