@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 16:22 UTC; every age below is as of then.
+Rendered 2026-12-01 16:23 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -208,7 +208,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | Code-Bouncer | neve | 7h<br>7h | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
+| T11 | **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | Describe | neve | 7h<br>7h | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
 
 ### Layer A (1)
 
