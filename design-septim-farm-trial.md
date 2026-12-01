@@ -1,6 +1,6 @@
 # Septim farm trial
 
-`septim-farm-trial` · Note · research, gate
+`septim-farm-trial` · Note · farm, gate, research
 
 The trial of the gate farm on Septim, which only the operator can start (D21 of the farm's design).
 

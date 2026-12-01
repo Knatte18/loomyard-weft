@@ -1,6 +1,6 @@
 # One desktop shortcut on Septim sets up SSH into the farm WSL
 
-`septim-ssh-shortcut` · Note · enhancement, gate
+`septim-ssh-shortcut` · Note · enhancement, farm, gate
 
 ## Seen (2026-12-01)
 

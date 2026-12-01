@@ -1,6 +1,6 @@
 # A loaded farm stays connected, and a farm host runs tiers with its own parallel settings
 
-`farm-silence-and-parallel` · Task · bug, enhancement, gate
+`farm-silence-and-parallel` · Task · bug, enhancement, farm, gate
 
 Depends on: [`farm-self-update`](design-farm-self-update.md)
 

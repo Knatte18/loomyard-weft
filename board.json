@@ -356,10 +356,11 @@
       "title": "The operator's Septim setup doc, the overview's farm keys and the glossary's farm line",
       "kind": "task",
       "labels": [
-        "feature",
         "docs",
-        "heddle",
-        "gate"
+        "farm",
+        "feature",
+        "gate",
+        "heddle"
       ],
       "issues": [],
       "recipe": "darn",
@@ -370,7 +371,7 @@
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: Every code part of the project, landed. D19 whole: docs/gate-farm.md with the .wslconfig and wsl.conf settings, the Windows hibernation and fast-startup settings, the pairing step and its pasted command, the desktop shortcut and the caller's inbound port, and the statement that the farm installs its own packages, toolchain and updates and refuses to start while swap, a mounted Windows drive or interop is on, with the cause in the shortcut's window; docs/overview.md naming gate.farm.enabled and gate.farm.listen; internal/gateslot/doc.go listing the farm lease as a slot form. D20 whole: the glossary line for farm.\nDelivers: The one place the operator reads to set Septim up, and the farm term in the glossary.\nExports: none.\n\nThe part changes these packages:\n\n- docs (about 250 changed lines)\n- internal/heddleengine (about 2 changed lines)\n- internal/gateslot (about 10 changed lines)\n",
       "created": "2026-11-29T15:02:54Z",
-      "revised": "2026-11-29T15:02:54Z",
+      "revised": "2026-12-01T20:25:37Z",
       "released": "2026-11-30T17:02:35Z",
       "profile": "docs",
       "project": "gate-farm",
@@ -443,8 +444,9 @@
       "title": "Septim farm trial",
       "kind": "note",
       "labels": [
-        "research",
-        "gate"
+        "farm",
+        "gate",
+        "research"
       ],
       "issues": [],
       "depends_on": [],
@@ -452,7 +454,7 @@
       "brief": "The operator-started trial of the gate farm on Septim and what it measures",
       "body": "The trial of the gate farm on Septim, which only the operator can start (D21 of the farm's design).\n\nIt measures:\n\n- The pairing from a fresh base distro, including that `sha256sum` is present in it.\n  Since `farm-pair-bootstrap` landed, one pasted `lym gate farm pair` command pairs a fresh distro: the start script fetches `lymfarm` by digest over the LAN and checks it.\n  The trial runs that paste on the real Windows and WSL2 pair, the desktop shortcut, the fetch across the LAN and the \"Press a key to close this window.\" wait, which its tests did not run.\n- The start probes on a Septim set up as D19 says.\n- Two concurrent runs, with their peak memory beside a full RAM root.\n- A night idle and a wake from sleep.\n- Verdict parity with Neve on one tree.\n- A listing of what changed on WSL2's disk across a run.\n- Whether `/mnt/wslg` is still mounted once `guiApplications=false` is set.\n- A comparison of a real `apt-get update` and install run as root, a held-lock answer included, with their recordings.\n- Name resolution of the caller from inside WSL2.\n- The listener lock probe on Windows.\n",
       "created": "2026-11-30T10:18:06Z",
-      "revised": "2026-12-01T20:24:38Z",
+      "revised": "2026-12-01T20:25:38Z",
       "project": "gate-farm"
     },
     {
@@ -1159,6 +1161,7 @@
       "kind": "note",
       "labels": [
         "enhancement",
+        "farm",
         "gate"
       ],
       "issues": [],
@@ -1167,7 +1170,7 @@
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nReaching WSL2 on Septim from Neve over SSH took the operator many hand steps across a root WSL shell and an admin PowerShell:\ninstalling `openssh-server` on port 2222 with Neve's key for root, and a `netsh interface portproxy` from Windows to WSL's NAT address.\nMirrored networking cannot replace the port proxy, since the farm needs NAT.\nUnder NAT, WSL's address changes at each restart, so the port proxy goes stale after a reboot.\nWSL also shuts its VM down soon after its last process ends:\non 2026-12-01 one SSH call ran right after the shortcut, and every later connection was reset, with the port proxy pointing at nothing.\n\n## Idea\n\nThe farm's Septim setup puts one desktop shortcut on Windows that does all of it, elevating itself:\nit installs and starts sshd in the farm distro, adds the hub machine's key,\nand points the port proxy and the firewall rule at WSL's current address.\nClicking it again after a reboot refreshes the port proxy, or a logon task does so on its own.\nIt keeps the VM up, such as through `vmIdleTimeout=-1` in `.wslconfig` or a kept-alive process in the distro, so sshd stays reachable.\n",
       "created": "2026-12-01T17:11:39Z",
-      "revised": "2026-12-01T18:20:02Z",
+      "revised": "2026-12-01T20:25:37Z",
       "project": "gate-farm"
     },
     {
@@ -1322,6 +1325,7 @@
       "labels": [
         "bug",
         "enhancement",
+        "farm",
         "gate"
       ],
       "issues": [],
@@ -1332,7 +1336,7 @@
       "brief": "",
       "body": "Keeps a loaded farm connected instead of sending its calls local,\nand lets a farm host run tiers with its own parallel settings.\n\n## The silence bound may drop a loaded farm\n\n### Seen (2026-12-01)\n\n`gatecli-tests-memory-farm` could not reproduce why a farm call fell back to this machine under load.\nIts writer found no short dial or grant timeout on the route: the lease request has no timeout and the listener start bound is 30 s.\nThe one short bound left is the farm connection's 15 s silence in `farmwire.DefaultTiming`.\nA stall under memory pressure can drop the farm, and a call in the redial gap reads \"no farm is connected\" and runs locally.\n\n### Idea\n\nCheck whether the 15 s silence bound drops a live but loaded farm, and whether a call in the redial gap should wait for the redial rather than fall back.\n\n## A farm host runs tiers with the hub machine's parallel settings\n\n### Seen (2026-12-01)\n\nSeptim's gate measure (`docs/research/gate/septim-gate-measure.md`) ran with Neve's tier environment, `-p=4` and `GOMAXPROCS=4`.\nSeptim has 16 threads and used about 6 of them; `tier1` took 136 s against Neve's 170–237 s, and `tier2` 80 s against 82–100 s.\nThe tier settings are sized for the hub machine and travel unchanged to a farm host.\n\n### Idea\n\nA farm host carries its own parallel settings for each tier, `-p` and `GOMAXPROCS`, beside its registration,\ndefaulting to its thread count rather than the hub machine's tier values.\nA new measure on Septim with those settings is left to R1 `septim-farm-trial`, since the run cannot rely on Septim being up.\n",
       "created": "2026-12-01T14:29:47Z",
-      "revised": "2026-12-01T20:07:21Z",
+      "revised": "2026-12-01T20:25:36Z",
       "released": "2026-12-01T20:07:28Z",
       "project": "gate-farm"
     },
