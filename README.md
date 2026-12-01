@@ -204,7 +204,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T2<br>T6<br>T11<br>T18 |  | 22m<br>12m | cwd, dobby, batten, board, pattern, landing, docs, heddle |
 
-## [P0 Root: entries under no project](project-root.md) (35)
+## [P0 Root: entries under no project](project-root.md) (36)
 
 Owner `neve`
 
@@ -227,7 +227,7 @@ Owner `neve`
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 22h<br>19h | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-### Bugs (16)
+### Bugs (17)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
@@ -247,6 +247,7 @@ Owner `neve`
 | B14 |  | **Fixer red-check rule lets a batched commit carry the deliberate code break** | [`redcheck-commit-carries-break`](design-redcheck-commit-carries-break.md) | 0m<br>0m | burler, stencil |
 | B15 |  | **recover-batch still fails create-not-done after the parent recorded --drops-create** | [`recover-batch-drops-create-fails`](design-recover-batch-drops-create-fails.md) | 0m<br>0m | webster |
 | B16 |  | **record-batch refuses a NEEDS_PARENT report with an unquoted need and drops the question** | [`record-batch-unquoted-need`](design-record-batch-unquoted-need.md) | 0m<br>0m | webster |
+| B17 |  | **Autonomy rename left unattended in every worktree's beam.yaml** | [`autonomy-rename-worktrees`](design-autonomy-rename-worktrees.md) | 0m<br>0m | reconcile, config |
 
 ### Enhancements (11)
 

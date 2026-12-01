@@ -1772,6 +1772,27 @@
       "body": "Imported from [issue #320](https://github.com/Knatte18/loomyard/issues/320).\n\n`lym webster record-batch` refused a batch report as malformed YAML, and the NEEDS_PARENT question it carried never reached the parent.\n\nWhat happened:\nthe batch agent's report wrote its `need` field as a bare YAML scalar containing `: `.\n`record-batch` refused it with:\n\n```\nrunplan: report _lym/webster/reports/01-rheology-at-state.yaml: yaml: line 3: mapping values are not allowed in this context; way forward: `lym webster recover-batch 1` archives the malformed report and re-drives the batch\n```\n\nThe batch then needed a recovery run (spending one of the batch's recoveries) only to re-file the same need, quoted.\n\nWhy it is abnormal:\nthe report is written by an agent as free text, and a free-text `need` with a colon is likely.\nThe refusal discards a question meant for the parent, and the recovery is expensive for a quoting slip.\n\nWhat to do:\neither make the report parser tolerant of a bare scalar in `need`, or have the report-writing guidance and the refusal say to quote free-text fields.\nBetter still, have `record-batch` reject the report back to the same agent so it can fix the quoting without a full recovery.\n\nProvenance: task `cuttings-cell-state-rheology`; notes `webster-refusal-record-batch.md`, `01-rheology-at-state-recovery.md`.\n",
       "created": "2026-12-01T08:51:50Z",
       "revised": "2026-12-01T08:51:50Z"
+    },
+    {
+      "id": 2024,
+      "handle": "B17",
+      "slug": "autonomy-rename-worktrees",
+      "title": "Autonomy rename left unattended in every worktree's beam.yaml",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "reconcile",
+        "config"
+      ],
+      "issues": [
+        317
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #317](https://github.com/Knatte18/loomyard/issues/317).\n\nAfter `bc7ba275d` (rename `beam.autonomy` level `unattended` to `full`) landed and deployed on one machine at 09:57 local, DOBBY refused `beam.autonomy` for every run in flight, so their notices carried `autonomy: false`.\n\nThe change says reconcile rewrites the hub's `beam.yaml` once per hub, and a per-machine marker rewrites the local `beam.yaml` of every worktree but the prime.\nNeither happened, and no reconcile notice reached the orch.\n`autonomy: unattended` stayed in `_lym/config/beam.yaml` (the worktree layer, a symlink into each `-weft` records worktree) of the prime and of five task worktrees: farm-core-connect, landing-batch-gather-window, severe-halt-post-stall-chase, hub-wide-max-runs, stale-overview-help-leftovers.\n\nDOBBY's refusal named `lym config beam --set autonomy=...` \"in that worktree, or in the task's run_settings\".\nThe orch fixed it by hand with `lym config beam --layer worktree --set autonomy=full` in each of those worktrees (and a `--layer local` override first).\n\nExpected: the migration rewrites the worktree-layer `_lym/config/beam.yaml` of every task worktree, or the reconcile notice names each file with its command.\n",
+      "created": "2026-12-01T08:51:54Z",
+      "revised": "2026-12-01T08:51:54Z"
     }
   ],
   "prime_owner": "neve",
