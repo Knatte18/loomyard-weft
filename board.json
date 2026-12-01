@@ -342,28 +342,6 @@
       "revised": "2026-11-30T17:38:12Z"
     },
     {
-      "id": 1800,
-      "handle": "E5",
-      "slug": "weaver-onto-shed-rows",
-      "title": "Weaver runs each batch as a Shed row of the new kind and drops its own stop, re-entry, resume and lock code",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "weaver",
-        "shed"
-      ],
-      "issues": [],
-      "priority": "low",
-      "depends_on": [
-        "shed-dynamic-rows"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (operator, 2026-11-28)\n\nAbout 15–20% of Weaver's production code repeats in concept what Shed does: its stop and re-entry glue, part of its resume and its run lock.\nIt exists because Shed had no row that repeats or unfolds from a list.\n\n## Idea\n\nOnce Shed has that row kind and it has proven itself, move Weaver onto it:\neach batch becomes a pass or an unfolded row with Weaver as a thin producer,\nand Weaver's own stop record, re-entry, in-row resume and run lock give way to Shed's.\nThe model ladder, batch partitioning, verify fixer, in-flight strand probing and reset stay Weaver's, since Shed has no counterpart for them.\n\n## Bounds\n\n- Weaver's behaviour seen from the run stays the same: the same batches, ladder, journal, summary and outcome.\n- A bench against today's Weaver on the same plans checks it before Weaver's own loop is removed.\n",
-      "created": "2026-11-28T11:46:46Z",
-      "revised": "2026-11-28T15:18:13Z"
-    },
-    {
       "id": 1843,
       "handle": "E3",
       "slug": "weaver-parallel-cards",

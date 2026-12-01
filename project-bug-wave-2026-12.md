@@ -3,7 +3,7 @@
 Rendered 2026-12-01 15:03 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 1m · Owner `neve`
+[`bug-wave-2026-12`](design-bug-wave-2026-12.md) · Age 2m · Owner `neve`
 
 Groups the darn tasks bundled from the board's bug and enhancement notes on 2026-12-01, each bundle holding notes whose fixes touch the same packages (operator, 2026-12-01).
 
