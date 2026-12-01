@@ -2,6 +2,8 @@
 
 `beam-pull-request-modes` · Task · bug, enhancement, config, landing, batten · draft
 
+Depends on: [`project-chain-settings`](design-project-chain-settings.md), [`beam-config-migrate`](design-beam-config-migrate.md)
+
 Drops `merge-in` from the settable `beam.pull_request` values and makes `lym beam ready` wait at the beam's pull request when the parent's mode is `review`.
 
 ## Drop merge-in from the settable beam.pull_request values

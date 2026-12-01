@@ -1113,13 +1113,15 @@
         342
       ],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "gate-filter-report-fixes"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Makes the cold gate fixer update a stale allowlist entry, or report the choice, instead of changing product behaviour to satisfy a guard.\n\n## cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry\n\nImported from [issue #342](https://github.com/Knatte18/loomyard/issues/342).\n\n**What happened:** a card gate failed on the uncontained-write guard in `cmd/lym`, because an earlier card had moved an allowlisted write to a new file.\nThe cold gate fixer made the gate pass by changing the behaviour of the write.\nThat change was later reverted, and the allowlist entry was moved to the new file instead.\n\n**Why it is abnormal:** a fixer changed product behaviour to satisfy a guard, when the guard's allowlist entry was merely stale.\n\n**What to do:** give the cold fixer the commits of earlier cards, and tell it to prefer updating a moved allowlist entry over changing behaviour, or to report the choice instead of making it.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n",
       "status": "draft",
       "created": "2026-12-01T09:01:27Z",
-      "revised": "2026-12-01T15:06:40Z",
+      "revised": "2026-12-01T15:06:57Z",
       "project": "bug-wave-2026-12"
     },
     {
@@ -1581,13 +1583,16 @@
         361
       ],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "project-chain-settings",
+        "beam-config-migrate"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Drops `merge-in` from the settable `beam.pull_request` values and makes `lym beam ready` wait at the beam's pull request when the parent's mode is `review`.\n\n## Drop merge-in from the settable beam.pull_request values\n\n### Seen\n\n`beam.pull_request` accepts `merge-in` as a settable value (`internal/beamsetting/beamsetting.go`, `PullRequestValues()`), beside `review`, `off` and `trail`.\nIt lands without squash.\n\n### Operator decision (2026-11-30)\n\n`merge-in` was never approved and goes as a setting:\n\n- LoomYard never merges without squash, and the operator never asked for it.\n- It cannot be set together with `trail`, so it clashes with the values that are kept.\n\n### Idea\n\nRemove `merge-in` from the values a user can set in any config layer, and refuse it with a message naming the kept values.\nKeep the true merge internal, for the merge task of `lym beam merge-parent` only, where dropping it would make the beam's pull request conflict again.\nA config that holds `merge-in` today is reported by `lym config reconcile`.\n\n## lym beam ready merges the beam PR at once, even when the parent's pull_request is review\n\nImported from [issue #361](https://github.com/Knatte18/loomyard/issues/361).\n\n### What happened\n\nA beam's members had all landed and its pull request to the parent branch was open.\nThe operator wrote, in their language, \"the beam is done and can start its landing\", meaning: the landing may begin, and the beam's pull request waits for them to review it.\nThe orch ran `lym beam ready \u003cbeam\u003e`.\nThe beam's dobby landed the beam at once: it squash-merged the beam's pull request on GitHub, with the operator's credentials and no review, before the operator had looked at it.\n\nThe parent (the prime) has `beam.pull_request: review`.\n`landingshed.ResolvePullRequest` marks every beam's landing `MergeAtOnce`, whatever the mode: \"A beam always lands by squash on GitHub with no review.\"\n\n### Why this is a trap\n\n- \"Ready\" reads as \"ready for review\", not \"approved, merge now\".\n  Nothing in the verb's name says it merges into the parent branch.\n- It breaks what `pull_request: review` means everywhere else.\n  A task landing under `review` waits at its pull request until the operator approves or merges it; a beam landing into the same parent does not wait, so the parent's most consequential merge is the one with no review gate.\n- An orch that relays the operator's \"start the landing\" has no verb that starts the landing and stops at the pull request.\n\n### Proposal\n\n1. When the parent's `pull_request` is `review`, `lym beam ready` opens or updates the beam's pull request and waits, as a task's landing does, until the operator approves or merges it on GitHub or ends the review on their word.\n   `trail` and `off` keep today's merge at once.\n2. Rename the verb, or add one, so its name says it merges, such as `lym beam land` or `lym beam approve`, and keep `ready` for \"ready for review\" if it stays.\n3. `lym beam ready`'s help and its way-forward line state that it merges the beam's pull request into the parent at once.\n",
       "status": "draft",
       "created": "2026-11-30T10:05:46Z",
-      "revised": "2026-12-01T15:06:29Z",
+      "revised": "2026-12-01T15:06:59Z",
       "project": "bug-wave-2026-12"
     },
     {
@@ -1608,14 +1613,15 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "project-chain-settings"
+        "project-chain-settings",
+        "beam-config-migrate"
       ],
       "isolated": false,
       "brief": "",
       "body": "Migrates retired Claude account keys, picks the account whose quota would go unused first,\nand shows the accounts, gate slots and farm as rows of the Bolt README's Settings table.\n\n## Retired claude.accounts left every session on the default login\n\n### Seen (2026-12-01)\n\nAfter `claude-numbered-accounts` landed (`98729944f`), every new Claude session on Neve ran on the default login.\nThe machine layer still held the retired `claude.accounts` (with weights) and `claude.account_pins`, which now read as absent,\nand `claude.registered_accounts` was empty, so `lym claude account show` resolved account none in the prime and every task worktree.\nNothing but a WARN log line said so, and no run stopped.\n\nThe orch registered accounts 1 and 2 by hand with `lym config claude --layer machine --set registered_accounts.\u003cn\u003e.windows...`,\nunset the retired keys, and set the running task worktrees to account 2 with `lym claude account set 2`.\nBoth accounts then showed 0 % used, so the most-quota pick has no usage to go on until the status line records some.\nNeve's retired keys are gone; the migration is for every other machine that still holds them.\n\n### Built since\n\n`account-rows-at-launch` (`6702002d6`) settles each worktree's account row at every Claude launch.\nA fixed number the hub no longer registers refuses the launch, naming the ways forward, and no path falls back to the default login.\nA launch on `default` still happens when `beam.account` says `default`, so an empty `registered_accounts` with retired keys left is not refused by itself.\n\n### Idea\n\nWhen the retired keys are present and `registered_accounts` is empty, migrate them: register each `~/.claude-account\u003cn\u003e` the old list named, keeping its windows.\nSeed each account's usage on registration, so the first pick is not blind.\n\n## Pick the Claude account whose quota would go unused first, weighing each reset time\n\n### Seen (2026-12-01)\n\n`claude-numbered-accounts` gives a new worktree the registered account with the most quota left.\nThe accounts' windows reset at different times, so that pick is unfair:\nan account with 40 % left that resets in thirty minutes loses that 40 % unused,\nwhile the pick spends an account with 60 % left that must last four more hours.\nThe operator pointed this out.\n\n### Idea\n\nPick by quota that would otherwise go unused: weigh each account's headroom against the time left to its reset,\nfor both the five-hour and the seven-day window, and prefer the account whose headroom expires soonest while it stays under its thresholds.\nAn account whose plan lacks a window counts that window as unlimited.\nShow the pick's reason where `lym claude account show` prints the accounts.\n\n## Bolt README Settings shows gate slots, farm and the Claude accounts as table rows\n\n### Seen (2026-12-01)\n\nThe Bolt README's Settings section is where the operator looks for the hub's live settings.\nIts table shows each beam's autonomy, pull-request setting, window and run caps;\ngate slots and the default recipe and profiles sit on a loose line below it.\nNothing there names the Claude accounts: after `claude-numbered-accounts` landed, every session ran on the default login for a while and the README gave no sign (the retired-accounts section above).\n\n### Idea\n\nGive the Settings section the hub settings the operator steers by, as table rows rather than a loose line:\n\n- gate slots, and whether the farm is on with its host;\n- each registered Claude account on the rendering machine: its number, its five-hour and seven-day use with reset times and the age of the reading, and the account a new worktree gets now;\n- a warning row when no account is registered, or when a retired account key is still set.\n\nA per-entry account column is out of scope here.\n",
       "status": "draft",
       "created": "2026-12-01T11:29:00Z",
-      "revised": "2026-12-01T15:06:30Z",
+      "revised": "2026-12-01T15:07:00Z",
       "project": "bug-wave-2026-12"
     },
     {

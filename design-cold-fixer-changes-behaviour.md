@@ -2,6 +2,8 @@
 
 `cold-fixer-changes-behaviour` · Task · bug, gate · draft
 
+Depends on: [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md)
+
 Makes the cold gate fixer update a stale allowlist entry, or report the choice, instead of changing product behaviour to satisfy a guard.
 
 ## cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry
