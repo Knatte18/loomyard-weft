@@ -1,0 +1,823 @@
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 8ec4d2843..0cc79a84f 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -104,7 +104,10 @@
+ // dobbyreads.go holds the reads of what a worktree's dobby drives.
+ // They are exported for the dobby's own wiring and for the overview.
+ // `DobbyRuns`, `DobbyLandings` and `DobbyTasks` read over a `DobbyParents` cache.
+-// `DobbyViewReader` builds the dobby's view from outside its process.
++// `DobbyRuns` also acts on each run this machine owns: it starts the pair's pusher and settles the run's code tip.
++// `DobbyViewReader` builds the dobby's view from outside its process and acts on no run.
++// It draws a live dobby's runs from the dobby's listing record while that record was written by the live dobby's process.
++// It reads the runs of any other dobby, and of one whose listing record is absent or not its own, from their files.
+ //
+ // "lym batten run <slug>" is one pass: it runs the run to its next halt or yield and exits.
+ // Its parent worktree's dobby starts it, or it is started by hand.
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index c8919dc61..ec154576d 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -273,6 +273,23 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ 	return DobbyRunsOf(prime, geom, parents, pauseRecord, startPusher, slugs)
+ }
+ 
++// readDobbyRuns builds the RunView of every batten run whose parent worktree is geom's, as DobbyRuns reads it.
++// It starts no pusher and settles no code tip, so it acts on no run.
++func readDobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents, pauseRecord string) ([]dobbyengine.RunView, error) {
++	slugs, err := shedrun.List(prime)
++	if err != nil {
++		return nil, err
++	}
++	return dobbyRunViews(prime, geom, parents, pauseRecord, nil, slugs)
++}
++
++// runActs is what a run listing does to each run this machine owns with its pair here:
++// it hands the pair to startPusher, then settles the run's code tip through codeTip.
++type runActs struct {
++	startPusher func(runpusher.Target) (bool, error)
++	codeTip     codeTipDeps
++}
++
+ // DobbyRunsOf builds the RunView of each batten run among slugs whose parent worktree is geom's.
+ // A slug that names no such run is left out.
+ // The pause coverage is read from the record at pauseRecord.
+@@ -285,6 +302,7 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ // It then settles its code tip:
+ // a tip missing from origin is pushed or, past its grace, given up, and a code branch origin moved past is brought level.
+ // A run whose code tip does not settle is left out of the call, with one Warn per episode.
++// A run whose verdict waited on its code tip is judged again once the tip settled, and its view carries that judgment.
+ // A run's place against its Land row is read from its status,
+ // and a landed run carries the landing commit its landing recorded, empty when none is readable.
+ // Whether its child ran the motif recipe is read from the run's child-recipe record.
+@@ -304,6 +322,12 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ // That is read from the child's status in the task worktree,
+ // and a read that fails leaves the run unreached, with one Warn, so the run stays paused.
+ func DobbyRunsOf(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents, pauseRecord string, startPusher func(runpusher.Target) (bool, error), slugs []string) ([]dobbyengine.RunView, error) {
++	return dobbyRunViews(prime, geom, parents, pauseRecord, &runActs{startPusher: startPusher, codeTip: hubCodeTipDeps(prime)}, slugs)
++}
++
++// dobbyRunViews builds the RunView of each batten run among slugs whose parent worktree is geom's, as DobbyRunsOf does.
++// A nil acts starts no pusher and settles no code tip, and leaves in every run whose records read.
++func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents, pauseRecord string, acts *runActs, slugs []string) ([]dobbyengine.RunView, error) {
+ 	runs, err := battenRunsWhere(prime, parents, slugs, func(parent string) bool { return parent == geom.Slug })
+ 	if err != nil {
+ 		return nil, err
+@@ -322,7 +346,6 @@ func DobbyRunsOf(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dob
+ 	}
+ 	dependencies := boardengine.NewDependencies(entries)
+ 	now := time.Now()
+-	codeTip := hubCodeTipDeps(prime)
+ 	listing := pairteardown.NewRunListing(prime, parents.Of, entryOf)
+ 	views := make([]dobbyengine.RunView, 0, len(runs))
+ 	for _, run := range runs {
+@@ -435,13 +458,21 @@ func DobbyRunsOf(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dob
+ 		} else {
+ 			unreadableRunWait.Recover(slug, "battencli: a run's network wait reads again", "slug", slug)
+ 		}
+-		if !inputs.OwnedElsewhere && view.PairPresent {
+-			restartPusher(pair, slug, startPusher)
+-			if err := settleCodeTip(codeTip, slug, verdict, now); err != nil {
++		if acts != nil && !inputs.OwnedElsewhere && view.PairPresent {
++			restartPusher(pair, slug, acts.startPusher)
++			if err := settleCodeTip(acts.codeTip, slug, verdict, now); err != nil {
+ 				unsettledCodeTip.Fail(slug, "battencli: a run's code tip does not settle and the run is left out of this tick", "slug", slug, "error", err)
+ 				continue
+ 			}
+ 			unsettledCodeTip.Recover(slug, "battencli: a run's code tip settles again", "slug", slug)
++			if verdict.Reason == runfsm.ReasonCodeTip {
++				// The settle may have fetched the tip onto origin, so the verdict is judged again from what it left.
++				// A read that fails keeps the first judgment.
++				if records, inputs, err := listing.Read(slug); err == nil {
++					reading, verdict := runfsm.Judge(records, inputs, runfsm.Aside{})
++					view.Run, view.Verdict = reading.State, verdict
++				}
++			}
+ 		}
+ 		views = append(views, view)
+ 	}
+@@ -784,7 +815,8 @@ func (r *DobbyViewReader) Label() string {
+ // Read builds the dobby's View at now from its liveness, state record, beam.yaml, runs, board and pause record.
+ // The view also carries beam.hub_max_runs and counts it against the runs the hub's other dobbies drive.
+ // When those do not read, the view omits the hub cap and shows each task awaiting a turn as held on it, with one Warn.
+-// It writes nothing; it takes the dobby's lock and each driver lock for an instant to learn whether it is held.
++// It writes nothing and acts on no run;
++// it takes the dobby's lock and each driver lock for an instant to learn whether it is held.
+ func (r *DobbyViewReader) Read(now time.Time) (dobbyengine.View, error) {
+ 	alive, err := dobbyengine.Live(r.geom)
+ 	if err != nil {
+@@ -798,7 +830,7 @@ func (r *DobbyViewReader) Read(now time.Time) (dobbyengine.View, error) {
+ 	if err != nil {
+ 		return dobbyengine.View{}, fmt.Errorf("load beam.yaml: %w", err)
+ 	}
+-	runs, err := DobbyRuns(r.prime, r.geom, r.parents, r.pauseRecord, runpusher.StartIfAhead)
++	runs, err := r.runs(alive, record)
+ 	if err != nil {
+ 		return dobbyengine.View{}, fmt.Errorf("list the runs: %w", err)
+ 	}
+@@ -831,3 +863,28 @@ func (r *DobbyViewReader) Read(now time.Time) (dobbyengine.View, error) {
+ 		Now:       now,
+ 	}), nil
+ }
++
++// runs returns the RunView of every run the dobby drives.
++// alive reports whether the dobby is live, and record is the dobby's state record, which names its process.
++// A live dobby's runs are those its listing record holds when the process record names wrote that record.
++// Each has its driver lock probed again, so no run is read and judged again here.
++// Every other dobby's runs are read from their files without acting on any.
++// That covers a dobby that is not live and a listing record that is absent, undecodable or written by another process.
++func (r *DobbyViewReader) runs(alive bool, record dobbyengine.State) ([]dobbyengine.RunView, error) {
++	if alive {
++		listing, found, err := dobbyengine.ReadListing(r.geom.ListingPath)
++		if err != nil {
++			return nil, fmt.Errorf("read the dobby's listing record: %w", err)
++		}
++		if found && listing.PID == record.PID && listing.StartTicks == record.StartTicks {
++			listed := listing.Runs
++			for i := range listed {
++				if listed[i].DriverLockHeld, err = lockHeld(shedrun.DriverLock(r.prime, listed[i].Slug)); err != nil {
++					return nil, fmt.Errorf("read the driver lock of %s: %w", listed[i].Slug, err)
++				}
++			}
++			return listed, nil
++		}
++	}
++	return readDobbyRuns(r.prime, r.geom, r.parents, r.pauseRecord)
++}
+diff --git a/internal/battencli/dobbyruns_integration_test.go b/internal/battencli/dobbyruns_integration_test.go
+index 925dfaf51..1e1a1d7e0 100644
+--- a/internal/battencli/dobbyruns_integration_test.go
++++ b/internal/battencli/dobbyruns_integration_test.go
+@@ -1,5 +1,7 @@
+ // dobbyruns_integration_test.go pins what DobbyRuns reads of a run:
+ // its history, reason, kept cancel, hand-over mark, owner, Bolt hold, pause hold, network wait and park.
++// It also pins where DobbyViewReader takes the runs from:
++// a live dobby's listing record while the live dobby wrote it, else the run files.
+ // Each case runs its statuses and board over its own hubforge hub.
+ 
+ package battencli
+@@ -12,10 +14,14 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/google/go-cmp/cmp"
++
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -288,6 +294,7 @@ func TestDobbyRuns_ReadsWhatAParkedRunsSlotRestsOn(t *testing.T) {
+ }
+ 
+ // TestDobbyRuns_StartsThePusherOfOnlyAPairThisMachineOwns asks for the pusher of an owned run's pair and of no other.
++// A read-only listing lists the owned run and acts on none.
+ func TestDobbyRuns_StartsThePusherOfOnlyAPairThisMachineOwns(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -299,9 +306,12 @@ func TestDobbyRuns_StartsThePusherOfOnlyAPairThisMachineOwns(t *testing.T) {
+ 		name     string
+ 		members  string
+ 		markMade bool
++		// readOnly lists the run through readDobbyRuns, which takes no pusher at all.
++		readOnly bool
+ 		want     []string
+ 	}{
+ 		{name: "RunOwnedHereStartsThePusherOfItsPair", want: []string{"subject/subject"}},
++		{name: "ReadOnlyListingOfARunOwnedHereStartsNone", readOnly: true},
+ 		{name: "RunOwnedByAnotherMachineStartsNone", members: ownedByRegisteredMachine, markMade: true},
+ 	}
+ 	for _, tt := range tests {
+@@ -333,10 +343,21 @@ func TestDobbyRuns_StartsThePusherOfOnlyAPairThisMachineOwns(t *testing.T) {
+ 				return false, nil
+ 			}
+ 
+-			_, err := DobbyRuns(h.Location, dobbyengine.Geometry{BoardDir: h.BoardDir()}, NewDobbyParents(h.Location), filepath.Join(t.TempDir(), "pause.json"), start)
++			geom, pausePath := dobbyengine.Geometry{BoardDir: h.BoardDir()}, filepath.Join(t.TempDir(), "pause.json")
++
++			var views []dobbyengine.RunView
++			var err error
++			if tt.readOnly {
++				views, err = readDobbyRuns(h.Location, geom, NewDobbyParents(h.Location), pausePath)
++			} else {
++				views, err = DobbyRuns(h.Location, geom, NewDobbyParents(h.Location), pausePath, start)
++			}
+ 
+ 			if err != nil {
+-				t.Fatalf("DobbyRuns() error = %v; want nil", err)
++				t.Fatalf("listing the runs error = %v; want nil", err)
++			}
++			if len(views) != 1 || views[0].Slug != "subject" {
++				t.Errorf("listed runs = %+v; want the run subject alone", views)
+ 			}
+ 			if !slices.Equal(started, tt.want) {
+ 				t.Errorf("pushers asked for = %q; want %q", started, tt.want)
+@@ -344,3 +365,115 @@ func TestDobbyRuns_StartsThePusherOfOnlyAPairThisMachineOwns(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestDobbyViewReader_DrawsALiveDobbysRunsFromItsListing reads the prime's dobby's runs over one listing record.
++// The record names a run no run file holds, so only a read that draws from the record shows it,
++// and a read that falls back to the run files shows the one run file the hub holds.
++func TestDobbyViewReader_DrawsALiveDobbysRunsFromItsListing(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	const entry = `{"id":0,"slug":"subject","title":"S","kind":"task","labels":["bug"],"status":"draft"}`
++	const dobbyPID, dobbyTicks = 4242, "ticks-1"
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	hubforge.AddPair(t, h, "subject")
++	for path, content := range map[string]string{
++		shedrun.SeedFile(h.Location, "subject"):   `{"recipe":"batten","driver":"go"}`,
++		shedrun.StatusFile(h.Location, "subject"): `{"state":"running","current_producer":"Run-Shed"}`,
++	} {
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			t.Fatalf("create %s: %v", filepath.Dir(path), err)
++		}
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatalf("write %s: %v", path, err)
++		}
++	}
++	writeHubBoard(t, h, `{"version":1,"entries":[`+entry+`]}`)
++	geom, err := hubgeom.DobbyGeometry(h.Location, h.Location.WorktreeName)
++	if err != nil {
++		t.Fatalf("DobbyGeometry() error = %v; want nil", err)
++	}
++	if err := dobbyengine.UpdateState(geom.StatePath, func(s *dobbyengine.State) error {
++		s.PID, s.StartTicks = dobbyPID, dobbyTicks
++		return nil
++	}); err != nil {
++		t.Fatalf("write the state record: %v", err)
++	}
++	listed := dobbyengine.RunView{
++		Slug: "listed-only", State: "running", Producer: "Plan",
++		Verdict: runfsm.Verdict{Answer: runfsm.AnswerWait, Reason: runfsm.ReasonPushOwed, PushOwedError: "dial tcp: i/o timeout"},
++	}
++	writeListing := func(pid int, ticks string) {
++		t.Helper()
++		listing := dobbyengine.Listing{PID: pid, StartTicks: ticks, Runs: []dobbyengine.RunView{listed}}
++		if err := state.WriteJSON(geom.ListingPath, geom.ListingPath+".lock", listing); err != nil {
++			t.Fatalf("write the listing record: %v", err)
++		}
++	}
++	writeListing(dobbyPID, dobbyTicks)
++	reader, err := NewDobbyViewReader(h.Location, h.Location.WorktreeName)
++	if err != nil {
++		t.Fatalf("NewDobbyViewReader() error = %v; want nil", err)
++	}
++	readSlugs := func() []string {
++		t.Helper()
++		view, err := reader.Read(time.Now())
++		if err != nil {
++			t.Fatalf("Read() error = %v; want nil", err)
++		}
++		var slugs []string
++		for _, run := range view.Runs {
++			slugs = append(slugs, run.Slug)
++		}
++		return slugs
++	}
++	wantFromFiles := []string{"subject"}
++
++	if got := readSlugs(); !slices.Equal(got, wantFromFiles) {
++		t.Errorf("Read() runs of a dobby that is not live = %q; want %q, read from the run files", got, wantFromFiles)
++	}
++
++	held, err := lock.AcquireWriteLock(geom.LockPath)
++	if err != nil {
++		t.Fatalf("hold the dobby's lock: %v", err)
++	}
++	t.Cleanup(func() { _ = held.Release() })
++	driverLockPath := shedrun.DriverLock(h.Location, "listed-only")
++	if err := os.MkdirAll(filepath.Dir(driverLockPath), 0o755); err != nil {
++		t.Fatalf("create %s: %v", filepath.Dir(driverLockPath), err)
++	}
++	driverHeld, err := lock.AcquireWriteLock(driverLockPath)
++	if err != nil {
++		t.Fatalf("hold the driver lock of the listed run: %v", err)
++	}
++	t.Cleanup(func() { _ = driverHeld.Release() })
++	want := []dobbyengine.ViewRun{{Slug: "listed-only", State: "running", Producer: "Plan", PassInFlight: true, PushOwed: true, PushOwedError: "dial tcp: i/o timeout"}}
++	view, err := reader.Read(time.Now())
++	if err != nil {
++		t.Fatalf("Read() error = %v; want nil", err)
++	}
++	if diff := cmp.Diff(want, view.Runs); diff != "" {
++		t.Errorf("Read() runs of a live dobby mismatch (-want +got):\n%s", diff)
++	}
++
++	writeListing(dobbyPID+1, dobbyTicks)
++	if got := readSlugs(); !slices.Equal(got, wantFromFiles) {
++		t.Errorf("Read() runs of a live dobby over a listing another process wrote = %q; want %q, read from the run files", got, wantFromFiles)
++	}
++	writeListing(dobbyPID, "ticks-0")
++	if got := readSlugs(); !slices.Equal(got, wantFromFiles) {
++		t.Errorf("Read() runs of a live dobby over a listing an earlier start wrote = %q; want %q, read from the run files", got, wantFromFiles)
++	}
++	if err := os.WriteFile(geom.ListingPath, []byte("{not json"), 0o644); err != nil {
++		t.Fatalf("write %s: %v", geom.ListingPath, err)
++	}
++	if got := readSlugs(); !slices.Equal(got, wantFromFiles) {
++		t.Errorf("Read() runs of a live dobby over an undecodable listing = %q; want %q, read from the run files", got, wantFromFiles)
++	}
++	if err := os.Remove(geom.ListingPath); err != nil {
++		t.Fatalf("remove the listing record: %v", err)
++	}
++	if got := readSlugs(); !slices.Equal(got, wantFromFiles) {
++		t.Errorf("Read() runs of a live dobby with no listing = %q; want %q, read from the run files", got, wantFromFiles)
++	}
++}
+diff --git a/internal/battencli/overview.go b/internal/battencli/overview.go
+index 8a0796e93..322a8778d 100644
+--- a/internal/battencli/overview.go
++++ b/internal/battencli/overview.go
+@@ -25,7 +25,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/output"
+-	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -208,8 +207,6 @@ type DobbyRunCells struct {
+ 	childStatus func(slug string) (string, error)
+ 	// childPair returns the task worktree location of slug; a test replaces it.
+ 	childPair func(slug string) (*lymcwd.Location, error)
+-	// verdict returns the act rule's verdict for slug, judged with nothing set aside; a test replaces it.
+-	verdict func(slug string) (runfsm.Verdict, error)
+ 
+ 	battenCaches map[string]*statuspane.StatusCache
+ 	childCaches  map[string]*statuspane.StatusCache
+@@ -237,39 +234,26 @@ func NewDobbyRunCells(prime *lymcwd.Location, pauseRecord string) *DobbyRunCells
+ 	}
+ 	r.childPair = r.resolveChildPair
+ 	r.childStatus = r.resolveChildStatus
+-	r.verdict = func(slug string) (runfsm.Verdict, error) {
+-		records, inputs, err := pairteardown.ReadRun(prime, slug)
+-		if err != nil {
+-			return runfsm.Verdict{}, err
+-		}
+-		_, verdict := runfsm.Judge(records, inputs, runfsm.Aside{})
+-		return verdict, nil
+-	}
+ 	return r
+ }
+ 
+-// owes words what the act rule waits on for slug when it is an owed push or a code tip origin lacks.
+-// It is empty for any other verdict, and for one that does not read, which logs at Debug.
+-func (r *DobbyRunCells) owes(slug string) string {
+-	verdict, err := r.verdict(slug)
+-	if err != nil {
+-		logger.Debug("batten: reading a run's verdict for the overview failed", "slug", slug, "err", err)
+-		return ""
+-	}
+-	switch verdict.Reason {
+-	case runfsm.ReasonPushOwed:
+-		if verdict.PushOwedError == "" {
++// runOwes words what the act rule of run waits on when the view says it is an owed push or a code tip origin lacks.
++// It is empty when the run waits on neither.
++func runOwes(run dobbyengine.ViewRun) string {
++	switch {
++	case run.PushOwed:
++		if run.PushOwedError == "" {
+ 			return overviewPushOwed
+ 		}
+-		return overviewPushOwed + ": " + firstLine(verdict.PushOwedError)
+-	case runfsm.ReasonCodeTip:
+-		tip := verdict.CodeTip
++		return overviewPushOwed + ": " + firstLine(run.PushOwedError)
++	case run.CodeTipOwed != "":
++		tip := run.CodeTipOwed
+ 		if len(tip) > overviewCodeTipLength {
+ 			tip = tip[:overviewCodeTipLength]
+ 		}
+ 		owes := fmt.Sprintf(overviewCodeTipFormat, tip)
+-		if verdict.CodeTipMachine != "" {
+-			owes += ", owed by " + verdict.CodeTipMachine
++		if run.CodeTipMachine != "" {
++			owes += ", owed by " + run.CodeTipMachine
+ 		}
+ 		return owes
+ 	}
+@@ -279,7 +263,7 @@ func (r *DobbyRunCells) owes(slug string) string {
+ // Of returns the RunCells of each of runs at now, by slug.
+ // A status that fails to read once keeps the cells of its previous read;
+ // a pause record that does not read covers nothing.
+-// A run whose cells read also carries what its act rule waits on in Owes.
++// A run whose cells read also carries in Owes what its act rule waits on, as its view run says.
+ func (r *DobbyRunCells) Of(runs []dobbyengine.ViewRun, now time.Time) map[string]RunCells {
+ 	record, err := pauserecord.Read(r.pauseRecord)
+ 	if err != nil {
+@@ -297,7 +281,7 @@ func (r *DobbyRunCells) Of(runs []dobbyengine.ViewRun, now time.Time) map[string
+ 			runCells.State = overviewState(run.Batten.Status)
+ 		}
+ 		if !runCells.Unreadable {
+-			runCells.Owes = r.owes(viewRun.Slug)
++			runCells.Owes = runOwes(viewRun)
+ 		}
+ 		cells[viewRun.Slug] = runCells
+ 	}
+diff --git a/internal/battencli/overview_test.go b/internal/battencli/overview_test.go
+index 4422921e5..85158291c 100644
+--- a/internal/battencli/overview_test.go
++++ b/internal/battencli/overview_test.go
+@@ -22,7 +22,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+-	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/statuspane"
+@@ -325,11 +324,6 @@ func viewRuns(slugs ...string) []dobbyengine.ViewRun {
+ 	return runs
+ }
+ 
+-// actVerdict is a verdict seam answering that every run may act, so a test reads no run records.
+-func actVerdict(string) (runfsm.Verdict, error) {
+-	return runfsm.Verdict{Answer: runfsm.AnswerAct}, nil
+-}
+-
+ func TestDobbyRunCells_ReadsTheRunsFromDisk(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -360,23 +354,16 @@ func TestDobbyRunCells_ReadsTheRunsFromDisk(t *testing.T) {
+ 	pauseRecordPath := filepath.Join(t.TempDir(), "pause.json")
+ 	cells := NewDobbyRunCells(prime, pauseRecordPath)
+ 	cells.childStatus = func(string) (string, error) { return childStatusPath, nil }
+-	// run-a owes a push, run-b a code tip, and the verdict of future-key does not read.
+ 	const owesPush, owesTip = "push owed: dial tcp: i/o timeout", "code tip 0123456789ab missing on origin, owed by oslo"
+-	cells.verdict = func(slug string) (runfsm.Verdict, error) {
+-		switch slug {
+-		case "run-a":
+-			return runfsm.Verdict{Answer: runfsm.AnswerWait, Reason: runfsm.ReasonPushOwed, PushOwedError: "dial tcp: i/o timeout"}, nil
+-		case "run-b":
+-			return runfsm.Verdict{Answer: runfsm.AnswerWait, Reason: runfsm.ReasonCodeTip, CodeTip: "0123456789abcdef0123", CodeTipMachine: "oslo"}, nil
+-		}
+-		return runfsm.Verdict{}, errors.New("records unreadable")
+-	}
+ 	childPair := locationkit.Location(t.TempDir(), "run-a", ".")
+ 	cells.childPair = func(string) (*lymcwd.Location, error) { return childPair, nil }
+ 	if err := shedrun.WriteSeed(childPair, shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeTapestry, Driver: shedrun.DriverGo}); err != nil {
+ 		t.Fatal(err)
+ 	}
++	// run-a owes a push and run-b a code tip; future-key owes nothing.
+ 	runs := viewRuns("run-a", "run-b", "future-key")
++	runs[0].PushOwed, runs[0].PushOwedError = true, "dial tcp: i/o timeout"
++	runs[1].CodeTipOwed, runs[1].CodeTipMachine = "0123456789abcdef0123", "oslo"
+ 
+ 	check := func(read string, want map[string]RunCells) {
+ 		t.Helper()
+@@ -448,7 +435,6 @@ func TestDobbyRunCells_ReadsTheRunsFromDisk(t *testing.T) {
+ 	seedless := locationkit.Location(t.TempDir(), "run-c", ".")
+ 	cells2 := NewDobbyRunCells(prime2, pauseRecordPath)
+ 	cells2.childStatus = func(string) (string, error) { return childStatusPath, nil }
+-	cells2.verdict = actVerdict
+ 	cells2.childPair = func(slug string) (*lymcwd.Location, error) {
+ 		if slug == "run-d" {
+ 			return nil, errors.New("no pair")
+@@ -480,7 +466,6 @@ func TestDobbyRunCells_ReadsTheRunsFromDisk(t *testing.T) {
+ 		writeOverviewStatus(t, shedrun.StatusFile(prime3, slug), row.status, minutesAgo(100))
+ 	}
+ 	wordCells := NewDobbyRunCells(prime3, pauseRecordPath)
+-	wordCells.verdict = actVerdict
+ 	gotWords := wordCells.Of(viewRuns(slugs...), overviewNow)
+ 	for slug, row := range words {
+ 		if gotWords[slug].State != row.want {
+@@ -524,7 +509,6 @@ func TestDobbyRunCells_ResolvesTheChildPairAgainInEachRunShedSpell(t *testing.T)
+ 		writeOverviewStatus(t, shedrun.StatusFile(locationkit.Location(hub, slug, anchorRel), shedrun.SelfRunID), shedengine.Status{State: shedengine.StateRunning, CurrentProducer: producer}, modTime)
+ 	}
+ 	cells := NewDobbyRunCells(prime, filepath.Join(t.TempDir(), "pause.json"))
+-	cells.verdict = actVerdict
+ 	check := func(read string, want RunCells) {
+ 		t.Helper()
+ 		if diff := cmp.Diff(map[string]RunCells{slug: want}, cells.Of(viewRuns(slug), overviewNow)); diff != "" {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 866b4ca1b..eede749eb 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -56,6 +56,9 @@
+ //     Any other tick reads again only the runs whose status files, batten's or the child's, changed or whose pass exited.
+ //     It keeps the last listing's view of every other run, so a change of one run does not judge every run again.
+ //     A change the watch does not see, such as a ref a fetch moved, reaches an unchanged run at the next probe tick.
++//   - Each listing is written to the Listing record at Geometry.ListingPath when it differs from the one last written.
++//     A reader outside the process draws a live dobby's runs from that record instead of judging every run again,
++//     but only while the record's PID and start ticks name the process its state record names.
+ //   - A run gets a pass only while batten's state is running and its Verdict is act.
+ //     A run never gets a pass while one of its passes is in flight, and a held driver lock reads as in flight.
+ //     A halted or paused run gets no pass until the orch or the operator resumes it with a hand pass,
+diff --git a/internal/dobbyengine/geometry.go b/internal/dobbyengine/geometry.go
+index dccc5b26b..d15daf723 100644
+--- a/internal/dobbyengine/geometry.go
++++ b/internal/dobbyengine/geometry.go
+@@ -24,6 +24,8 @@ const (
+ 	LockFileName = "dobby.lock"
+ 	// StateFileName is the State record's file in the worktree's `.lym/beam/` directory.
+ 	StateFileName = "state.json"
++	// ListingFileName is the Listing record's file in the worktree's `.lym/beam/` directory.
++	ListingFileName = "listing.json"
+ 	// TidyDirName is the directory of the board-tidy reports in the worktree's `.lym/beam/` directory.
+ 	TidyDirName = "tidy"
+ 	// DescribeDirName is the directory of the describer agent's drafts in the worktree's `.lym/beam/` directory.
+@@ -49,6 +51,8 @@ type Geometry struct {
+ 	LockPath string
+ 	// StatePath is the State record under the worktree's `.lym/beam/` directory.
+ 	StatePath string
++	// ListingPath is the Listing record under the worktree's `.lym/beam/` directory.
++	ListingPath string
+ 	// LogPath is the daemon's log file under the worktree's `.lym/beam/` directory.
+ 	LogPath string
+ 	// OutPath is the file under the worktree's `.lym/beam/` directory that the detached dobby's stdout and stderr go to.
+diff --git a/internal/dobbyengine/listing.go b/internal/dobbyengine/listing.go
+new file mode 100644
+index 000000000..7c8f41053
+--- /dev/null
++++ b/internal/dobbyengine/listing.go
+@@ -0,0 +1,54 @@
++// listing.go declares the record of the run listing a dobby's tick read, which readers outside its process draw from.
++
++package dobbyengine
++
++import (
++	"errors"
++	"os"
++	"reflect"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// Listing is the record of the runs a dobby's last scheduling tick listed, each as the tick judged it.
++// Done runs are included.
++// A reader outside the dobby's process draws a live dobby's runs from it instead of reading and judging every run again.
++// It does so only while PID and StartTicks name the process the dobby's state record names.
++// A record an earlier process or another binary wrote says nothing of the runs now.
++// It is a machine-local cache that the live dobby's next listing rewrites.
++type Listing struct {
++	// PID and StartTicks identify the dobby process that wrote the record, as its state record does.
++	PID        int       `json:"pid"`
++	StartTicks string    `json:"start_ticks,omitempty"`
++	Runs       []RunView `json:"runs"`
++}
++
++// ReadListing reads the listing record at path and reports whether it was found.
++// An absent file and a file that does not decode both read as not found; the latter logs at Debug.
++func ReadListing(path string) (Listing, bool, error) {
++	listing, found, err := state.ReadJSON[Listing](path, lockPath(path))
++	if errors.Is(err, state.ErrDecode) {
++		logger.Debug("dobbyengine: the listing record does not decode and reads as absent", "path", path, "error", err)
++		return Listing{}, false, nil
++	}
++	return listing, found, err
++}
++
++// recordListing writes runs as the listing record at Geometry.ListingPath, stamped with this process.
++// It writes only when runs differ from the listing last written.
++// An empty ListingPath records nothing.
++// A write that fails is logged once per episode and holds nothing back; the next tick writes the listing again.
++func (d *daemon) recordListing(runs []RunView) {
++	if d.geom.ListingPath == "" || (d.listingWritten && reflect.DeepEqual(runs, d.writtenListing)) {
++		return
++	}
++	if err := state.WriteJSON(d.geom.ListingPath, lockPath(d.geom.ListingPath), Listing{PID: os.Getpid(), StartTicks: d.startTicks, Runs: runs}); err != nil {
++		d.listingWrite.Fail("dobbyengine: the listing record was not written; readers draw an older listing", "worktree", d.geom.WorktreeName, "error", err)
++		d.listingWritten = false
++		return
++	}
++	d.listingWrite.Recover("dobbyengine: the listing record is written again", "worktree", d.geom.WorktreeName)
++	d.writtenListing, d.listingWritten = slices.Clone(runs), true
++}
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index a1f0e7120..890385b27 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -447,6 +447,11 @@ type daemon struct {
+ 	// listingKept reports whether listedRuns holds the listing of the last tick, which then scheduled,
+ 	// so the next tick may read again only the runs that changed.
+ 	listingKept bool
++	// writtenListing is the listing the listing record last received, and listingWritten whether that write succeeded.
++	writtenListing []RunView
++	listingWritten bool
++	// listingWrite is the failure episode of the listing record's writes.
++	listingWrite logger.Episode
+ 	// changed takes what the file watch saw change since its last call; nil while no watch is open.
+ 	changed func() WatchChanges
+ 	// landed is the slugs whose landing the tick's landing count read, nil while Deps.Landings is nil.
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 516ac71cd..10e45a1ba 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -225,6 +225,7 @@ type passEnd struct {
+ }
+ 
+ // drivePasses reads exited passes, owes full passes, and spawns the pass each listed run's trigger calls for.
++// It records the listing it read in the listing record.
+ // A run batten does not read running gets the full pass its lifted pause episode owes, as planLiftPass decides.
+ // A listed run whose verdict hands it over while its pair is here owes the catch-up from origin.
+ // Right after the listing, the bolt-hold entries of the runs the catch-up covers are synced with the hold.
+@@ -240,6 +241,7 @@ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 	}
+ 	d.logRunChanges(now, runs)
+ 	d.listedRuns = slices.Clone(runs)
++	d.recordListing(d.listedRuns)
+ 	d.oweHandOverCatchUp(d.listedRuns)
+ 	d.syncBoltHold(ctx)
+ 	runs = slices.DeleteFunc(runs, func(run RunView) bool {
+diff --git a/internal/dobbyengine/passes_test.go b/internal/dobbyengine/passes_test.go
+index 14d975151..faf084c20 100644
+--- a/internal/dobbyengine/passes_test.go
++++ b/internal/dobbyengine/passes_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"maps"
++	"os"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+@@ -553,6 +554,61 @@ func TestDrivePasses_ReadsAgainOnlyTheRunsThatChanged(t *testing.T) {
+ 	}
+ }
+ 
++func TestDrivePasses_RecordsTheListingItRead(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	h := newPassHarness(t, haltedRun("a", "Plan"), haltedRun("b", "Plan"))
++	h.d.geom.ListingPath = filepath.Join(t.TempDir(), ListingFileName)
++	h.d.startTicks = "ticks-1"
++	check := func(read string, want map[string]string) {
++		t.Helper()
++		recorded, found, err := ReadListing(h.d.geom.ListingPath)
++		if err != nil || !found {
++			t.Fatalf("ReadListing() %s = _, %v, %v; want the record", read, found, err)
++		}
++		if recorded.PID != os.Getpid() || recorded.StartTicks != "ticks-1" {
++			t.Errorf("recorded stamp %s = %d, %q; want this process, %d, \"ticks-1\"", read, recorded.PID, recorded.StartTicks, os.Getpid())
++		}
++		got := map[string]string{}
++		for _, run := range recorded.Runs {
++			got[run.Slug] = run.Producer
++		}
++		if !maps.Equal(got, want) {
++			t.Errorf("recorded producers %s = %v; want %v", read, got, want)
++		}
++	}
++
++	h.tick(true)
++	check("after the first tick", map[string]string{"a": "Plan", "b": "Plan"})
++
++	h.fake.runs[0].Producer = "Land"
++	h.fake.runs = h.fake.runs[:1]
++	h.tick(true)
++	check("after a tick that read a change", map[string]string{"a": "Land"})
++
++	// A tick whose runs are unchanged writes nothing, so a removed record stays removed.
++	if err := os.Remove(h.d.geom.ListingPath); err != nil {
++		t.Fatalf("remove the listing record: %v", err)
++	}
++	h.tick(true)
++	if _, found, err := ReadListing(h.d.geom.ListingPath); err != nil || found {
++		t.Errorf("ReadListing() after a tick with unchanged runs = _, %v, %v; want not found, as nothing was written", found, err)
++	}
++
++	// A write that fails is retried by the next tick, though the runs did not change since the failed one.
++	goodPath := h.d.geom.ListingPath
++	blocker := filepath.Join(t.TempDir(), "blocker")
++	if err := os.WriteFile(blocker, nil, 0o644); err != nil {
++		t.Fatalf("write %s: %v", blocker, err)
++	}
++	h.d.geom.ListingPath = filepath.Join(blocker, ListingFileName)
++	h.fake.runs[0].Producer = "Plan"
++	h.tick(true)
++	h.d.geom.ListingPath = goodPath
++	h.tick(true)
++	check("after the retry of a failed write", map[string]string{"a": "Plan"})
++}
++
+ func runningRun(slug string) RunView {
+ 	return RunView{Slug: slug, State: runStateRunning, Run: runfsm.Running, Verdict: actVerdict, Producer: producerRunShed}
+ }
+diff --git a/internal/dobbyengine/view.go b/internal/dobbyengine/view.go
+index 1491d01d0..ba9bd857a 100644
+--- a/internal/dobbyengine/view.go
++++ b/internal/dobbyengine/view.go
+@@ -7,6 +7,8 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"time"
++
++	"github.com/Knatte18/loomyard/internal/runfsm"
+ )
+ 
+ // View is one reading of a dobby: whether it is alive, its beam.max_runs and, when read, beam.hub_max_runs.
+@@ -51,6 +53,13 @@ type ViewRun struct {
+ 	FailingPassCount int       `json:"failing_pass_count,omitempty"`
+ 	// LandNotice reports whether beam.land_notice read on for the run while the dobby saw it ahead of its Land row.
+ 	LandNotice bool `json:"land_notice,omitempty"`
++	// PushOwed reports whether the run's act rule waits on an owed push, and PushOwedError is that push's last error.
++	PushOwed      bool   `json:"push_owed,omitempty"`
++	PushOwedError string `json:"push_owed_error,omitempty"`
++	// CodeTipOwed is the code tip origin lacks that the run's act rule waits on, empty when it waits on none.
++	// CodeTipMachine is the machine that owes that tip, empty when the record does not say.
++	CodeTipOwed    string `json:"code_tip_owed,omitempty"`
++	CodeTipMachine string `json:"code_tip_machine,omitempty"`
+ }
+ 
+ // WaitingTask is one released task a dobby has not started, with everything that holds it back.
+@@ -113,6 +122,7 @@ type ViewInput struct {
+ 
+ // BuildView returns the View of the dobby in.
+ // The runs are the listed ones that are not done; a done run takes a slot only while its driver lock is held.
++// Each run carries the owed push or the missing code tip its verdict waits on.
+ // The kept pairs are those of the listed cancelled runs whose cancel kept a pair that still stands.
+ // A task waits while it is released to the worktree and not started.
+ // Its reasons are the conditions the dobby's start step checks, in the start step's own order for beam.max_runs.
+@@ -133,13 +143,20 @@ func BuildView(in ViewInput) View {
+ 	slices.SortFunc(runs, func(a, b RunView) int { return strings.Compare(a.Slug, b.Slug) })
+ 	for _, run := range runs {
+ 		rs := in.Record.Runs[run.Slug]
+-		view.Runs = append(view.Runs, ViewRun{
++		viewRun := ViewRun{
+ 			Slug: run.Slug, State: run.State, Producer: run.Producer,
+ 			PassInFlight: run.DriverLockHeld, LastPassExit: rs.LastPassExit,
+ 			FullPassOwed: rs.FullPassOwed, OwnedElsewhere: rs.OwnedElsewhere,
+ 			FailingPassError: rs.FailingPassError, FailingPassCount: rs.FailingPassCount,
+ 			LandNotice: in.Record.LandNotices[run.Slug].Requested,
+-		})
++		}
++		switch run.Verdict.Reason {
++		case runfsm.ReasonPushOwed:
++			viewRun.PushOwed, viewRun.PushOwedError = true, run.Verdict.PushOwedError
++		case runfsm.ReasonCodeTip:
++			viewRun.CodeTipOwed, viewRun.CodeTipMachine = run.Verdict.CodeTip, run.Verdict.CodeTipMachine
++		}
++		view.Runs = append(view.Runs, viewRun)
+ 		if keptPair(run) {
+ 			view.Kept = append(view.Kept, KeptPair{Slug: run.Slug, Since: run.KeptSince})
+ 		}
+diff --git a/internal/dobbyengine/view_test.go b/internal/dobbyengine/view_test.go
+index e18ad858c..4a2879d12 100644
+--- a/internal/dobbyengine/view_test.go
++++ b/internal/dobbyengine/view_test.go
+@@ -8,6 +8,7 @@ import (
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
++	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -288,6 +289,22 @@ func TestBuildView(t *testing.T) {
+ 			},
+ 			want: View{Alive: true, MaxRuns: 2, Runs: []ViewRun{}, Waiting: []WaitingTask{}, CatchUp: &CatchUpWait{Reason: CatchUpWaitOrigin, Detail: "fetch failed", At: now}},
+ 		},
++		{
++			name: "ARunCarriesTheOwedPushOrCodeTipItsVerdictWaitsOn",
++			mutate: func(in *ViewInput) {
++				push, tip, other := runningRun("push"), runningRun("tip"), runningRun("other")
++				push.Verdict = runfsm.Verdict{Answer: runfsm.AnswerWait, Reason: runfsm.ReasonPushOwed, PushOwedError: "dial tcp: i/o timeout"}
++				tip.Verdict = runfsm.Verdict{Answer: runfsm.AnswerWait, Reason: runfsm.ReasonCodeTip, CodeTip: "0123abcd", CodeTipMachine: "oslo"}
++				// A verdict that waits on anything else carries neither, whatever push error it copied.
++				other.Verdict = runfsm.Verdict{Answer: runfsm.AnswerWait, Reason: runfsm.ReasonPaused, PushOwedError: "stale"}
++				in.Runs = []RunView{push, tip, other}
++			},
++			want: View{Alive: true, MaxRuns: 2, Runs: []ViewRun{
++				{Slug: "other", State: runStateRunning, Producer: producerRunShed},
++				{Slug: "push", State: runStateRunning, Producer: producerRunShed, PushOwed: true, PushOwedError: "dial tcp: i/o timeout"},
++				{Slug: "tip", State: runStateRunning, Producer: producerRunShed, CodeTipOwed: "0123abcd", CodeTipMachine: "oslo"},
++			}, Waiting: []WaitingTask{}},
++		},
+ 		{
+ 			name:   "ADeadDobbyReadsNotAlive",
+ 			mutate: func(in *ViewInput) { in.Alive = false },
+diff --git a/internal/hubgeom/dobbygeom.go b/internal/hubgeom/dobbygeom.go
+index 5ed85f746..3d8e4918f 100644
+--- a/internal/hubgeom/dobbygeom.go
++++ b/internal/hubgeom/dobbygeom.go
+@@ -59,6 +59,7 @@ func DobbyGeometry(prime *lymcwd.Location, worktree string) (dobbyengine.Geometr
+ 		Slug:          slug,
+ 		LockPath:      filepath.Join(beamDir, dobbyengine.LockFileName),
+ 		StatePath:     filepath.Join(beamDir, dobbyengine.StateFileName),
++		ListingPath:   filepath.Join(beamDir, dobbyengine.ListingFileName),
+ 		LogPath:       filepath.Join(beamDir, dobbyengine.LogFileName),
+ 		OutPath:       filepath.Join(beamDir, dobbyengine.OutFileName),
+ 		PrimeLogPath:  filepath.Join(DobbyBeamDir(prime), dobbyengine.LogFileName),
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 25d1e578a..fe4cd3d46 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -20,7 +20,7 @@ Every never-tracked file lives under `.lym`, at the mirrored subpath of the `_ly
+ - `.lym` holds only caches.
+   The cancel and pause intents live in the batten record, and the pull-request record and the fixer attempt counts live in the pair's tracked records.
+   Everything else run-related under `.lym` is a cache:
+-  the merge record, the driver park marker and resume report, batten's per-row marks, the dobby's `beam/state.json`,
++  the merge record, the driver park marker and resume report, batten's per-row marks, the dobby's `beam/state.json` and `beam/listing.json`,
+   shuttle run directories, reed state, loom scratch, gate and verify records, the parent lock, the run process registry,
+   the creel journal, adopt check views, failed-push records, the hibernate request, the pause record,
+   the push ledger, the Go driver's network wait record, the merge-in base file,
