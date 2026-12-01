@@ -74,6 +74,12 @@ This section covers only that report; chasing an arbiter left without a driver i
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-01): Sections 3 and 4 narrowed to what main lacks
+
+Decision: Section 3 (a refused --in-scope writes no circling decision) gets no code change; the change description names the tests that already pin it, TestRecordInScopeContinue among them. Section 4 (arbiter spawn failure): the driver's hand-back after an arbiter call error adds a line telling the parent the arbiter did not judge the stop and why, sent with the relayed escalation notice; nothing else of section 4 changes.
+
+Rationale: 41f21291a already makes a refused --in-scope write nothing, and 782ee4c57 already hands back at once on an arbiter start failure; the one gap left is that the parent's notice never says the arbiter failed to start. The arbiter-racing-the-orch path behind F4 is outside the entry's Idea.
+
 ## Constraints
 
 ## Auto-mode assumptions
