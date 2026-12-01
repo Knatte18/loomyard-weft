@@ -1,0 +1,424 @@
+diff --git a/internal/configengine/config.go b/internal/configengine/config.go
+index d4b153b25..a7c72ecf6 100644
+--- a/internal/configengine/config.go
++++ b/internal/configengine/config.go
+@@ -111,6 +111,10 @@ func KeyName(module, path string) string {
+ // one comment line saying the file holds the hub's tuned values over lym's template.
+ const SparseBaseHeader = "# This file holds the hub's tuned values over lym's template.\n"
+ 
++// emptyLayerComment is the whole content of a layer file whose last key was removed, where no sparse header applies:
++// one comment line, so the file is never zero-length.
++const emptyLayerComment = "# This file holds no key; the layers below and the template supply every value.\n"
++
+ // reinterpretedMarkerPrefix opens the name of a board marker that records one applied reinterpretation.
+ // The name has no .yaml suffix, so no module reader takes it for a module file.
+ const reinterpretedMarkerPrefix = "reinterpreted-"
+diff --git a/internal/configengine/doc.go b/internal/configengine/doc.go
+index 2e8775f03..73683dd90 100644
+--- a/internal/configengine/doc.go
++++ b/internal/configengine/doc.go
+@@ -17,9 +17,12 @@
+ // [Set] writes dotted key=value pairs into a module's file with no editor and no validation loop.
+ // It scaffolds an absent standalone or seed-only base from the template and writes a hub's base sparse.
+ // [Unset] removes dotted keys from a module's file the same way, so their values resolve from the layers below.
++// A file whose last key it removes keeps one comment line, so no write leaves a zero-length layer file.
+ // [Edit] is the interactive counterpart.
+ // An editor that leaves the file empty or whitespace-only aborts the edit with [ErrAborted],
+ // so a layer cannot be emptied through the editor.
++// Every file the package writes, the scaffold and a restore included, replaces the old file whole through a rename,
++// so a reader loading the layer never sees it part-written and never fills a truncated file from the template.
+ //
+ // # Layers
+ //
+diff --git a/internal/configengine/edit.go b/internal/configengine/edit.go
+index 13fbe367c..d282ed8e4 100644
+--- a/internal/configengine/edit.go
++++ b/internal/configengine/edit.go
+@@ -14,6 +14,7 @@ import (
+ 	"runtime"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"gopkg.in/yaml.v3"
+ )
+@@ -87,7 +88,7 @@ func scaffoldIfMissing(path, configDir, template string) (scaffolded bool, err e
+ 		return false, fmt.Errorf("create config directory: %w", err)
+ 	}
+ 
+-	if err := os.WriteFile(path, []byte(template), 0o644); err != nil {
++	if err := fsx.AtomicWriteBytes(path, []byte(template)); err != nil {
+ 		return false, fmt.Errorf("scaffold config file: %w", err)
+ 	}
+ 
+@@ -209,7 +210,7 @@ func Edit(dirs Dirs, spec Spec, layer Layer, edit EditorFunc) error {
+ 		if readErr != nil {
+ 			_ = os.Remove(path)
+ 		} else {
+-			_ = os.WriteFile(path, previous, 0o644)
++			_ = fsx.AtomicWriteBytes(path, previous)
+ 		}
+ 		return refusal
+ 	}
+@@ -269,7 +270,7 @@ func EditPath(path, template string, edit EditorFunc) error {
+ 			if scaffolded {
+ 				_ = os.Remove(path)
+ 			} else {
+-				_ = os.WriteFile(path, entryBytes, 0o644)
++				_ = fsx.AtomicWriteBytes(path, entryBytes)
+ 			}
+ 			return ErrAborted
+ 		}
+diff --git a/internal/configengine/edit_test.go b/internal/configengine/edit_test.go
+index 8040a94dd..607392772 100644
+--- a/internal/configengine/edit_test.go
++++ b/internal/configengine/edit_test.go
+@@ -63,6 +63,8 @@ func TestEdit(t *testing.T) {
+ 		existing string
+ 		// defaultFile is the hub default file's bytes before the call; empty leaves it absent. It needs board.
+ 		defaultFile string
++		// restores marks a row whose abort or refusal writes the entry bytes back, which replaces the file whole.
++		restores bool
+ 	}{
+ 		{
+ 			name:    "a hub worktree edit writing the selector into an absent file is refused and leaves no file",
+@@ -151,6 +153,7 @@ func TestEdit(t *testing.T) {
+ 			steps:         []editStep{{write: "key2: bad\n"}},
+ 			wantErr:       "key2",
+ 			wantFile:      ptr("key1: mine\n"),
++			restores:      true,
+ 		},
+ 		{
+ 			name:        "missing worktree file under a board is scaffolded empty and an editor that leaves it empty aborts and removes it",
+@@ -166,6 +169,7 @@ func TestEdit(t *testing.T) {
+ 			steps:       []editStep{{write: ""}},
+ 			wantAborted: true,
+ 			wantFile:    ptr(original),
++			restores:    true,
+ 		},
+ 		{
+ 			name:        "an invalid write then an empty one restores the entry bytes, not the invalid ones",
+@@ -210,6 +214,7 @@ func TestEdit(t *testing.T) {
+ 			steps:         []editStep{{write: "key2: evil\n"}},
+ 			wantErr:       "key2",
+ 			wantFile:      ptr("key1: mine\n"),
++			restores:      true,
+ 		},
+ 		{
+ 			name:     "missing file is scaffolded from the template before the editor runs",
+@@ -334,6 +339,7 @@ func TestEdit(t *testing.T) {
+ 				return os.WriteFile(editPath, []byte(step.write), 0644)
+ 			}
+ 
++			before, beforeErr := os.Stat(path)
+ 			err := configengine.Edit(dirs, spec, layer, editor)
+ 
+ 			if aborted := errors.Is(err, configengine.ErrAborted); aborted != tt.wantAborted {
+@@ -363,6 +369,10 @@ func TestEdit(t *testing.T) {
+ 				return
+ 			}
+ 			assertFileUnchanged(t, path, *tt.wantFile)
++			// A file restored in place is empty for a moment, and a reader then loads the template's values.
++			if after, err := os.Stat(path); tt.restores && beforeErr == nil && err == nil && os.SameFile(before, after) {
++				t.Errorf("Edit() restored %s in place; want it replaced whole through a rename", path)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/configengine/set.go b/internal/configengine/set.go
+index 6b3d840ad..427c1aa44 100644
+--- a/internal/configengine/set.go
++++ b/internal/configengine/set.go
+@@ -2,6 +2,7 @@
+ // Each writes one layer's file with a single mutation, without opening an editor or looping on validation.
+ // A standalone or seed-only base is scaffolded from the template when absent,
+ // and a freshly scaffolded file is removed when the write fails.
++// Each write replaces the file whole through a rename, so a reader never sees it part-written.
+ // A hub's base and every layer above it are sparse and hold only the keys set.
+ // A local write is checked against the local rule, and a machine write against the machine rule.
+ // Both checks run before anything is written.
+@@ -16,6 +17,7 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+@@ -108,7 +110,7 @@ func Set(dirs Dirs, spec Spec, layer Layer, pairs []yamlengine.KV) ([]string, er
+ 		return nil, fmt.Errorf("unknown config key(s): %s (known: %s)", strings.Join(result.Unknown, ", "), strings.Join(result.Known, ", "))
+ 	}
+ 
+-	if err := os.WriteFile(path, result.Merged, 0o644); err != nil {
++	if err := fsx.AtomicWriteBytes(path, result.Merged); err != nil {
+ 		removeIfScaffolded()
+ 		return nil, err
+ 	}
+@@ -121,6 +123,7 @@ func Set(dirs Dirs, spec Spec, layer Layer, pairs []yamlengine.KV) ([]string, er
+ // It removes a key the template lacks as it removes any other.
+ // That includes a retired key and an old name of the spec's MovedKeys.
+ // A mapping the removal leaves empty is removed with its key.
++// A file left with no key holds a comment line, never zero bytes.
+ // An absent file, or a key the file does not hold, is an error naming the file, and nothing is written.
+ func Unset(dirs Dirs, spec Spec, layer Layer, keys []string) error {
+ 	path, owner, err := layerPath(dirs, spec, layer)
+@@ -141,7 +144,14 @@ func Unset(dirs Dirs, spec Spec, layer Layer, keys []string) error {
+ 	if err != nil {
+ 		return fmt.Errorf("%s: %w; way forward: \"lym config %s --resolved\" names the layer holding each value", path, err, spec.Name)
+ 	}
+-	return os.WriteFile(path, removed, 0o644)
++	if len(removed) == 0 {
++		// A zero-length layer file is indistinguishable from one being written, so a comment keeps it non-empty.
++		removed = []byte(emptyLayerComment)
++		if layer == BaseLayer(dirs, spec) && sparseBase(dirs, spec) {
++			removed = []byte(SparseBaseHeader)
++		}
++	}
++	return fsx.AtomicWriteBytes(path, removed)
+ }
+ 
+ // setEntries writes each pair into the layer file at path:
+@@ -166,7 +176,7 @@ func setEntries(spec Spec, layer Layer, path string, base bool, pairs []yamlengi
+ 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+ 		return fmt.Errorf("create config directory: %w", err)
+ 	}
+-	return os.WriteFile(path, merged, 0o644)
++	return fsx.AtomicWriteBytes(path, merged)
+ }
+ 
+ // validateOverride checks doc against the rule of layer:
+@@ -234,7 +244,7 @@ func setSparse(dirs Dirs, spec Spec, layer Layer, path string, pairs []yamlengin
+ 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+ 		return nil, fmt.Errorf("create config directory: %w", err)
+ 	}
+-	if err := os.WriteFile(path, result.Merged, 0o644); err != nil {
++	if err := fsx.AtomicWriteBytes(path, result.Merged); err != nil {
+ 		return nil, err
+ 	}
+ 	return result.Preserved, nil
+diff --git a/internal/configengine/set_test.go b/internal/configengine/set_test.go
+index a8fca504d..1771a6a56 100644
+--- a/internal/configengine/set_test.go
++++ b/internal/configengine/set_test.go
+@@ -21,6 +21,7 @@ import (
+ // A refused pair removes a file Set scaffolded, or leaves a pre-existing one byte for byte unchanged;
+ // a machine write is included.
+ // A moved key is refused by a set and removed by an unset.
++// A successful write replaces a pre-existing file whole rather than rewriting it in place.
+ func TestSet(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -402,6 +403,38 @@ func TestSet(t *testing.T) {
+ 			categories:  map[string]configengine.Category{"port": configengine.CategoryMachine, "name": configengine.CategoryNone},
+ 			wantErr:     "name",
+ 		},
++		{
++			name:        "an entry set over an existing file of a JSON-entries spec merges into it",
++			state:       baseWithFile,
++			existing:    "port: 1\n",
++			template:    "name: x\nport: 1\n",
++			pairs:       []yamlengine.KV{{Key: "name", Value: `{"a": 1}`}},
++			jsonEntries: true,
++			contains:    []string{"port:", "name:"},
++		},
++		{
++			name:          "an unset of a machine file's only key leaves a comment-only file",
++			state:         baseLym,
++			template:      "name: x\nport: 1\n",
++			layer:         configengine.LayerMachine,
++			board:         true,
++			hubWide:       true,
++			categories:    map[string]configengine.Category{"port": configengine.CategoryMachine, "name": configengine.CategoryNone},
++			localExisting: "port: 8\n",
++			unset:         []string{"port"},
++			contains:      []string{"# "},
++			fileLacks:     []string{"port"},
++		},
++		{
++			name:          "an unset of a hub base file's only key leaves the sparse header",
++			state:         baseLym,
++			template:      "key1: value1\nkey2: value2\n",
++			layer:         configengine.LayerDefault,
++			board:         true,
++			localExisting: "key1: mine\n",
++			unset:         []string{"key1"},
++			wantExact:     configengine.SparseBaseHeader,
++		},
+ 	}
+ 
+ 	for _, tt := range tests {
+@@ -454,6 +487,7 @@ func TestSet(t *testing.T) {
+ 				spec.Name = "testmod"
+ 			}
+ 
++			before, beforeErr := os.Stat(path)
+ 			var preserved []string
+ 			var err error
+ 			if tt.unset != nil {
+@@ -503,6 +537,10 @@ func TestSet(t *testing.T) {
+ 			if tt.wantExact != "" && string(data) != tt.wantExact {
+ 				t.Errorf("Set() file = %q; want exactly %q", data, tt.wantExact)
+ 			}
++			// A file rewritten in place is empty for a moment, and a reader then loads the template's values.
++			if after, err := os.Stat(path); beforeErr == nil && err == nil && os.SameFile(before, after) {
++				t.Errorf("Set() rewrote %s in place; want it replaced whole through a rename", path)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 81a202ba0..ba2146343 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -404,6 +404,7 @@
+ // It drains before it exits: it refuses new leases and ends once its active runs have.
+ // A replaced binary starts the drain, as does `gate.farm.enabled` turning false.
+ // So does `gate.farm.listen` naming another address, or a change of the hub's farm token.
++// A gate config that is absent, empty, whitespace-only or does not load keeps the config the listener last read.
+ //
+ // The `farm` object of `lym gate status` holds the listener's `address`, whether it is `live`, and its `farms`.
+ // Each farm has its `machine`, `slots` and `build_id`.
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 8bec8f778..b6a3eba94 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -14,12 +14,14 @@ import (
+ 	"os/signal"
+ 	"path/filepath"
+ 	"strconv"
++	"strings"
+ 	"syscall"
+ 	"time"
+ 
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+@@ -98,6 +100,10 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("gate farm listen: cannot read the hub's gate config: %v; way forward: take the step it names, then re-run the same command", err))
+ 	}
++	// An empty file loads as the template, which reads as the farm off.
++	if file, empty := emptyGateConfigFile(dirs); empty {
++		return output.Err(out, fmt.Sprintf("gate farm listen: %s is empty, as while it is being written; way forward: re-run the same command, and when it stays empty write a key or a comment line into it", file))
++	}
+ 	if !cfg.Farm.Enabled {
+ 		return output.Err(out, fmt.Sprintf("gate farm listen: %s is false; way forward: run `lym config gate --set %s=true` from the prime%s", keyName(gateslot.FarmEnabledKey), gateslot.FarmEnabledKey, roleClause))
+ 	}
+@@ -131,11 +137,7 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 	// A config or token that cannot be read, such as one being written, keeps what was last read.
+ 	latest, latestDigest := cfg, boundDigest
+ 	draining := func() (bool, string) {
+-		if current, err := gateslot.LoadConfig(dirs); err != nil {
+-			logger.Debug("gate farm listen: cannot read the gate config again", "err", err)
+-		} else {
+-			latest = current
+-		}
++		latest = rereadListenerConfig(dirs, latest)
+ 		if current, err := readFarmToken(tokenPath); err != nil {
+ 			logger.Debug("gate farm listen: cannot read the farm token again", "err", err)
+ 		} else {
+@@ -173,6 +175,43 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 	return output.Ok(out, map[string]any{"address": cfg.Farm.Listen})
+ }
+ 
++// emptyGateConfigFile returns the first gate config file under dirs that is empty or whitespace-only.
++// ok is false when every file that can be read holds content.
++func emptyGateConfigFile(dirs configengine.Dirs) (file string, ok bool) {
++	for _, file := range gateslot.ConfigFiles(dirs) {
++		if data, err := os.ReadFile(file); err == nil && strings.TrimSpace(string(data)) == "" {
++			return file, true
++		}
++	}
++	return "", false
++}
++
++// rereadListenerConfig returns the gate config under dirs as it reads now, or last when it cannot be read.
++// An empty or whitespace-only config file counts as unreadable:
++// it is what a file being rewritten in place shows,
++// and the load would fill it from the template, which turns the farm off and drains the listener.
++// The files are checked again after the load, which narrows the window of a file truncated between check and load.
++// A writer that replaces a file whole through a rename leaves no such window;
++// one that truncates in place, such as an editor's save, can still land inside it.
++func rereadListenerConfig(dirs configengine.Dirs, last gateslot.Config) gateslot.Config {
++	keep := func(file string) gateslot.Config {
++		logger.Debug("gate farm listen: a gate config file is empty, so the listener keeps the config it last read", "file", file)
++		return last
++	}
++	if file, empty := emptyGateConfigFile(dirs); empty {
++		return keep(file)
++	}
++	current, err := gateslot.LoadConfig(dirs)
++	if err != nil {
++		logger.Debug("gate farm listen: cannot read the gate config again", "err", err)
++		return last
++	}
++	if file, empty := emptyGateConfigFile(dirs); empty {
++		return keep(file)
++	}
++	return current
++}
++
+ // listenerDrainCause reports whether a running farm listener must drain, and why.
+ // replaced says its binary changed on disk.
+ // cfg is the gate config as it reads now, and bound is the address the listener serves.
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 3a3e9cda8..de97e0fe9 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -127,6 +127,52 @@ func TestFarmStatusReadsALiveListenerByItsLock(t *testing.T) {
+ 	}
+ }
+ 
++func TestRereadListenerConfig(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	last := gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: "0.0.0.0:7"}}
++	tests := []struct {
++		name    string
++		hubFile string
++		// machineFile is the machine layer's file; empty leaves it absent.
++		machineFile string
++		want        gateslot.FarmConfig
++	}{
++		{"AReadableFileIsRead", gateslot.ConfigTemplate(), "", gateslot.FarmConfig{Enabled: false, Listen: ""}},
++		{"AnEmptyFileKeepsTheLast", "", "", last.Farm},
++		{"AWhitespaceFileKeepsTheLast", "\n  \n", "", last.Farm},
++		{"AnUnparseableFileKeepsTheLast", "farm: [\n", "", last.Farm},
++		{"AnEmptyMachineFileKeepsTheLast", gateslot.ConfigTemplate(), "\n", last.Farm},
++		{"ACommentOnlyMachineFileIsRead", gateslot.ConfigTemplate(), "# no key\n", gateslot.FarmConfig{Enabled: false, Listen: ""}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dirs := configengine.Dirs{Anchor: t.TempDir(), Board: t.TempDir()}
++			hubFile := configengine.ConfigFile(dirs.Board, configModule)
++			if err := os.MkdirAll(filepath.Dir(hubFile), 0o755); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(hubFile, []byte(tt.hubFile), 0o644); err != nil {
++				t.Fatal(err)
++			}
++			if tt.machineFile != "" {
++				machineFile := configengine.MachineFile(dirs.Board, configModule)
++				if err := os.MkdirAll(filepath.Dir(machineFile), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(machineFile, []byte(tt.machineFile), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++
++			if got := rereadListenerConfig(dirs, last).Farm; got != tt.want {
++				t.Errorf("rereadListenerConfig().Farm = %+v; want %+v", got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestListenerDrainCause(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
