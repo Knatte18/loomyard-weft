@@ -1,6 +1,6 @@
 # A board entry names the Claude account its run uses, inherited through projects
 
-`board-entry-claude-account` · Task · feature, board, claude, batten, dobby · halted · Discussion-Bouncer
+`board-entry-claude-account` · Task · feature, board, claude, batten, dobby · running · Discussion-Burler-Review
 
 ## Seen (2026-12-01)
 
