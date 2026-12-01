@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 07:03 UTC; every age below is as of then.
+Rendered 2026-12-01 07:04 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -242,5 +242,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A board entry names the Claude account its run uses** | [`board-entry-claude-account`](design-board-entry-claude-account.md) | 6m<br>6m | board, claude, batten |
+| F2 |  | **A board entry names the Claude account its run uses** | [`board-entry-claude-account`](design-board-entry-claude-account.md) | 7m<br>0m | board, claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 2d<br>13h | shed, weaver |
