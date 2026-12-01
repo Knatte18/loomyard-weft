@@ -1,6 +1,6 @@
 # Plan review checks cards against what governs them, and the plan fix loop escalates instead of spinning
 
-`plan-review-loop` · Task · bug, enhancement, burler, stencil, loom, config · draft
+`plan-review-loop` · Task · bug, enhancement, burler, stencil, loom, config
 
 Depends on: [`fixer-stencil-rules`](design-fixer-stencil-rules.md), [`circling-decision-routes`](design-circling-decision-routes.md), [`usage-limit-wait`](design-usage-limit-wait.md)
 
