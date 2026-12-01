@@ -104,6 +104,12 @@ Rationale: The record has gatefixer.Await extend its deadline by the recorded wa
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 3: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-3-review.md; fixer report: _lym/reviews/code/round-3-fixer-report.md.
+  - failed-record-write-splits-memory-and-disk-waits (class design, severity MEDIUM, open in rounds 1, 2, 3)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D9: a `tier0` `shuttleengine` test with a fake clock pins that a run on a fixed account at a usage limit neither counts nor re-sends the turn before the reset, re-sends it once after the reset, and does not end as `OutcomeAPIError`;
