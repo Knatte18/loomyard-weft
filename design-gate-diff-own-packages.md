@@ -2,6 +2,8 @@
 
 `gate-diff-own-packages` · Task · enhancement, gate, config · draft
 
+Depends on: [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md)
+
 ## Seen (2026-12-01)
 
 Gate run records of 2026-11-30 and 2026-12-01 (`_bolt/.lym/gate/runs/`):
