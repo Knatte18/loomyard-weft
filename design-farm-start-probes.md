@@ -1,6 +1,6 @@
 # The farm server's start probes and lymfarm --probe
 
-`farm-start-probes` · Task · feature, gate · running · Describe
+`farm-start-probes` · Task · feature, gate · running · PR-Review
 
 Decision record: [Sketch](decision-farm-start-probes.md)
 
