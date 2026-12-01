@@ -1,6 +1,6 @@
 # The farm runner's network, PID and mount namespaces, masks, read-only mounts and uid drop
 
-`farm-runner-namespaces` · Task · feature, gate · starting · Open-IDE
+`farm-runner-namespaces` · Task · feature, gate · running · Record-Write
 
 Decision record: [Sketch](decision-farm-runner-namespaces.md)
 
