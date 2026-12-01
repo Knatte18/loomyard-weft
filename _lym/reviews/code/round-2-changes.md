@@ -1,0 +1,15 @@
+docs/reference/claude-accounts.md
+internal/claudecli/cli_test.go
+internal/dobbyengine/config_test.go
+internal/dobbyengine/template.yaml
+internal/shuttleengine/claudeengine/accountenv.go
+internal/shuttleengine/claudeengine/accountrow.go
+internal/shuttleengine/claudeengine/accountrow_test.go
+internal/shuttleengine/claudeengine/accountswitch_test.go
+internal/shuttleengine/claudeengine/accountverbs_test.go
+internal/shuttleengine/claudeengine/doc.go
+internal/shuttleengine/claudeengine/resume.go
+internal/shuttleengine/claudeengine/resume_test.go
+internal/shuttleengine/claudeengine/transcriptread.go
+internal/shuttleengine/hold.go
+pattern/PATTERN-config-layers.md

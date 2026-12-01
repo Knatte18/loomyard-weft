@@ -1,0 +1,23 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "bacc3677c4355c1653fad74c4e595cf1e5bf458e",
+  "added_decisions": [
+    {
+      "title": "Accounts are registered per hub",
+      "digest": "6fc907ce22e42e962a541037cb2b8959b4f33287aa49c991d6ea77f31d180e23"
+    },
+    {
+      "title": "Every session shows the account line",
+      "digest": "255026d5cdbda54aa7f34c35a9bd225c8ea01ed755cb85079495576255d2b8aa"
+    },
+    {
+      "title": "Old account keys read as absent with a warning",
+      "digest": "ade5b9a914625666280f585fffff528e91a5a7cbea9d019e09db9e7b2c213a6c"
+    },
+    {
+      "title": "A worktree's account is machine-local and resolved anew on takeover",
+      "digest": "ba8ef81376024f58efd0e9e692b534d5027a1e5964e20a8c3e70965111e36299"
+    }
+  ]
+}
