@@ -1,0 +1,1112 @@
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index c9c44dfb0..c8919dc61 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -76,19 +76,21 @@ type dobbyRun struct {
+ 
+ // dobbyParentRuns lists the batten runs of the prime whose parent worktree is geom's, whatever each run's state.
+ func dobbyParentRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents) ([]dobbyRun, error) {
+-	return battenRunsWhere(prime, parents, func(parent string) bool { return parent == geom.Slug })
++	slugs, err := shedrun.List(prime)
++	if err != nil {
++		return nil, err
++	}
++	return battenRunsWhere(prime, parents, slugs, func(parent string) bool { return parent == geom.Slug })
+ }
+ 
+-// battenRunsWhere lists the batten runs of the prime whose parent worktree's slug keep accepts, "" for the prime.
++// battenRunsWhere lists the batten runs of the prime among slugs whose parent worktree's slug keep accepts.
++// The prime's own slug is "".
+ // It reads them from the prime's local status files, whatever each run's state.
++// A slug with no batten run in the prime is left out.
+ // A run whose seed or parent cannot be read is left out with one Warn, so one broken run never stops the rest.
+ // An invalid anchor marker in a run's pair is not skipped like a read failure:
+ // the call returns an error naming the pair and wrapping lymcwd.ErrInvalidAnchor.
+-func battenRunsWhere(prime *lymcwd.Location, parents *DobbyParents, keep func(parent string) bool) ([]dobbyRun, error) {
+-	slugs, err := shedrun.List(prime)
+-	if err != nil {
+-		return nil, err
+-	}
++func battenRunsWhere(prime *lymcwd.Location, parents *DobbyParents, slugs []string, keep func(parent string) bool) ([]dobbyRun, error) {
+ 	var runs []dobbyRun
+ 	for _, slug := range slugs {
+ 		seed, found, err := shedrun.ReadSeed(prime, slug)
+@@ -135,7 +137,11 @@ func HubSlots(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyP
+ 	if err != nil {
+ 		return dobbyengine.HubSlots{}, fmt.Errorf("load the prime's beam.yaml: %w", err)
+ 	}
+-	runs, err := battenRunsWhere(prime, parents, func(parent string) bool { return parent != geom.Slug })
++	slugs, err := shedrun.List(prime)
++	if err != nil {
++		return dobbyengine.HubSlots{}, err
++	}
++	runs, err := battenRunsWhere(prime, parents, slugs, func(parent string) bool { return parent != geom.Slug })
+ 	if err != nil {
+ 		return dobbyengine.HubSlots{}, err
+ 	}
+@@ -258,8 +264,20 @@ func readDriverWait(view *dobbyengine.RunView, l *lymcwd.Location, runID string)
+ }
+ 
+ // DobbyRuns builds the RunView of every batten run whose parent worktree is geom's.
++// The runs are listed from the prime's run directories and each is read as a run named to DobbyRunsOf is.
++func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents, pauseRecord string, startPusher func(runpusher.Target) (bool, error)) ([]dobbyengine.RunView, error) {
++	slugs, err := shedrun.List(prime)
++	if err != nil {
++		return nil, err
++	}
++	return DobbyRunsOf(prime, geom, parents, pauseRecord, startPusher, slugs)
++}
++
++// DobbyRunsOf builds the RunView of each batten run among slugs whose parent worktree is geom's.
++// A slug that names no such run is left out.
+ // The pause coverage is read from the record at pauseRecord.
+ // Each run also carries its FSM state and the act rule's verdict, judged with nothing set aside.
++// Every run's records and act inputs are read against one reading of the board, the owners and this machine's name.
+ // A run whose records or act inputs do not read is left out of the call, with one Warn per episode.
+ // A run this machine owns, with its pair here, is first handed to startPusher for its pair.
+ // startPusher decides whether the pair needs a pusher.
+@@ -285,8 +303,8 @@ func readDriverWait(view *dobbyengine.RunView, l *lymcwd.Location, runID string)
+ // A paused run also carries whether its work already reached its parent.
+ // That is read from the child's status in the task worktree,
+ // and a read that fails leaves the run unreached, with one Warn, so the run stays paused.
+-func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents, pauseRecord string, startPusher func(runpusher.Target) (bool, error)) ([]dobbyengine.RunView, error) {
+-	runs, err := dobbyParentRuns(prime, geom, parents)
++func DobbyRunsOf(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents, pauseRecord string, startPusher func(runpusher.Target) (bool, error), slugs []string) ([]dobbyengine.RunView, error) {
++	runs, err := battenRunsWhere(prime, parents, slugs, func(parent string) bool { return parent == geom.Slug })
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -305,6 +323,7 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ 	dependencies := boardengine.NewDependencies(entries)
+ 	now := time.Now()
+ 	codeTip := hubCodeTipDeps(prime)
++	listing := pairteardown.NewRunListing(prime, parents.Of, entryOf)
+ 	views := make([]dobbyengine.RunView, 0, len(runs))
+ 	for _, run := range runs {
+ 		slug := run.slug
+@@ -329,7 +348,7 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ 		}
+ 		outcome := battenrecipe.LandOutcomeOf(run.status)
+ 		view.PastLand, view.Landed = outcome != battenrecipe.LandOutcomeAhead, outcome == battenrecipe.LandOutcomeLanded
+-		records, inputs, err := pairteardown.ReadRun(prime, slug)
++		records, inputs, err := listing.Read(slug)
+ 		if err != nil {
+ 			unreadableRunRecords.Fail(slug, "battencli: a run's records and act inputs are unreadable and the run is left out of this tick", "slug", slug, "error", err)
+ 			continue
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index f893bc8cd..d5baaab81 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -414,7 +414,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		Now:   time.Now,
+ 		Awake: pauserecord.MonotonicAwake(),
+ 		Sleep: sleepContext,
+-		Watch: func() (<-chan struct{}, func(), error) {
++		Watch: func() (<-chan struct{}, func() dobbyengine.WatchChanges, func(), error) {
+ 			return openDobbyWatch(dobbyWatchDirs(prime, pause.RecordPath, boardDir, hibernateRequestPath))
+ 		},
+ 		CheckBinary:   selfexec.New().CheckWith,
+@@ -451,6 +451,13 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 			}
+ 			return runs, err
+ 		},
++		RunsOf: func(slugs []string) ([]dobbyengine.RunView, error) {
++			runs, err := battencli.DobbyRunsOf(prime, geom, parents, pause.RecordPath, startPusher, slugs)
++			for _, run := range runs {
++				autonomy.level(run.Slug)
++			}
++			return runs, err
++		},
+ 		ClearDoneRun: func(slug string) (bool, error) { return battencli.ClearDoneRun(prime, slug) },
+ 		SpawnPass: func(slug string, continuePass, noReopen bool) (<-chan dobbyengine.PassExit, error) {
+ 			return spawnPass(geom, passArgs(slug, continuePass, noReopen, false))
+diff --git a/internal/beamcli/dobbypairanchor_test.go b/internal/beamcli/dobbypairanchor_test.go
+index 9df68e838..d96e0362f 100644
+--- a/internal/beamcli/dobbypairanchor_test.go
++++ b/internal/beamcli/dobbypairanchor_test.go
+@@ -109,11 +109,14 @@ func TestDobbyRuns_PairAtItsOwnAnchor(t *testing.T) {
+ 
+ 		requestPath := filepath.Join(h.Path, "hibernate", "request.json")
+ 		dirs := dobbyWatchDirs(prime, pauseRecord, h.BoardDir(), requestPath)()
+-		if names := dirs[filepath.Dir(requestPath)]; len(names) != 1 || names[0] != "request.json" {
+-			t.Errorf("dobbyWatchDirs() = %v; want the hibernate request's directory with its file name", dirs)
++		if request := dirs[filepath.Dir(requestPath)]; !slices.Equal(request.names, []string{"request.json"}) || request.slug != "" {
++			t.Errorf("dobbyWatchDirs() = %v; want the hibernate request's directory with its file name, naming no run", dirs)
+ 		}
+-		if _, listed := dirs[filepath.Dir(movedStatus)]; !listed {
+-			t.Errorf("dobbyWatchDirs() = %v; want the moved pair's status directory %s", dirs, filepath.Dir(movedStatus))
++		if moved, listed := dirs[filepath.Dir(movedStatus)]; !listed || moved.slug != "moved" {
++			t.Errorf("dobbyWatchDirs() = %v; want the moved pair's status directory %s naming the run moved", dirs, filepath.Dir(movedStatus))
++		}
++		if battenDir := dirs[filepath.Dir(shedrun.StatusFile(prime, "moved"))]; battenDir.slug != "moved" {
++			t.Errorf("dobbyWatchDirs() = %v; want the run directory of moved naming the run moved", dirs)
+ 		}
+ 		if _, listed := dirs[filepath.Dir(brokenStatus)]; !listed {
+ 			t.Errorf("dobbyWatchDirs() = %v; want the other pair's status directory %s", dirs, filepath.Dir(brokenStatus))
+diff --git a/internal/beamcli/dobbywatch.go b/internal/beamcli/dobbywatch.go
+index f3054fc0d..85e9ec82f 100644
+--- a/internal/beamcli/dobbywatch.go
++++ b/internal/beamcli/dobbywatch.go
+@@ -1,14 +1,17 @@
+ // dobbywatch.go opens dobby's file watch.
+ // It runs one fswatch watcher per directory of interest and merges their events into one channel the loop reads.
++// It keeps which runs changed, so a tick reads again only those.
+ // The watch re-syncs its watchers as runs appear.
+ 
+ package beamcli
+ 
+ import (
+ 	"path/filepath"
++	"slices"
+ 	"sync"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fswatch"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -16,25 +19,33 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
++// watchedDir is one directory dobby watches.
++type watchedDir struct {
++	// names are the file names to watch in the directory; an empty list means every entry.
++	names []string
++	// slug is the run whose status file the directory holds, empty for a directory whose change may touch every run.
++	slug string
++}
++
+ // dobbyWatchDirs returns a function that lists the directories dobby watches.
+-// Each directory maps to the file names to watch in it; an empty list means every entry.
+ // The listed directories are the prime's batten runs directory, where a new run appears;
+ // each run's directory, for batten's own status file;
+ // each task pair's status directory, for the child's status file;
+ // the board directory, for `board.json`;
+ // the hub's pause record directory;
+ // and the hibernate request's directory.
++// A run's directory and its pair's status directory name the run; every other directory names none.
+ // The request's directory is left out when hibernateRequestPath is empty.
+ // A beam's dobby carries no request, so it is set up that way.
+-func dobbyWatchDirs(prime *lymcwd.Location, pauseRecordPath, boardDir, hibernateRequestPath string) func() map[string][]string {
+-	return func() map[string][]string {
+-		dirs := map[string][]string{
+-			shedrun.RunsRoot(prime):       nil,
+-			boardDir:                      {boardengine.BoardFileRel()},
+-			filepath.Dir(pauseRecordPath): {pauserecord.RecordFileName},
++func dobbyWatchDirs(prime *lymcwd.Location, pauseRecordPath, boardDir, hibernateRequestPath string) func() map[string]watchedDir {
++	return func() map[string]watchedDir {
++		dirs := map[string]watchedDir{
++			shedrun.RunsRoot(prime):       {},
++			boardDir:                      {names: []string{boardengine.BoardFileRel()}},
++			filepath.Dir(pauseRecordPath): {names: []string{pauserecord.RecordFileName}},
+ 		}
+ 		if hibernateRequestPath != "" {
+-			dirs[filepath.Dir(hibernateRequestPath)] = []string{filepath.Base(hibernateRequestPath)}
++			dirs[filepath.Dir(hibernateRequestPath)] = watchedDir{names: []string{filepath.Base(hibernateRequestPath)}}
+ 		}
+ 		slugs, err := shedrun.List(prime)
+ 		if err != nil {
+@@ -43,23 +54,23 @@ func dobbyWatchDirs(prime *lymcwd.Location, pauseRecordPath, boardDir, hibernate
+ 		}
+ 		for _, slug := range slugs {
+ 			battenStatus := shedrun.StatusFile(prime, slug)
+-			dirs[filepath.Dir(battenStatus)] = []string{filepath.Base(battenStatus)}
++			dirs[filepath.Dir(battenStatus)] = watchedDir{names: []string{filepath.Base(battenStatus)}, slug: slug}
+ 			pair, err := pairLocation(prime, slug)
+ 			if err != nil {
+ 				logger.Warn("beamcli: locating a pair for the watch failed; the pair is left out", "slug", slug, "error", err)
+ 				continue
+ 			}
+ 			childStatus := shedrun.StatusFile(pair, shedrun.SelfRunID)
+-			dirs[filepath.Dir(childStatus)] = []string{filepath.Base(childStatus)}
++			dirs[filepath.Dir(childStatus)] = watchedDir{names: []string{filepath.Base(childStatus)}, slug: slug}
+ 		}
+ 		return dirs
+ 	}
+ }
+ 
+-// watchSet merges the events of many fswatch watchers into one channel.
++// watchSet merges the events of many fswatch watchers into one channel and keeps what changed until taken.
+ // It opens a watcher for each directory that list returns, as it appears.
+ type watchSet struct {
+-	list    func() map[string][]string
++	list    func() map[string]watchedDir
+ 	out     chan struct{}
+ 	resync  chan struct{}
+ 	done    chan struct{}
+@@ -68,40 +79,46 @@ type watchSet struct {
+ 	mu       sync.Mutex
+ 	watchers map[string]*fswatch.Watcher
+ 	closed   bool
++	// changedAll and changedRuns are what changed since the last take: a change that may touch every run,
++	// and the runs whose status files changed.
++	changedAll  bool
++	changedRuns map[string]bool
+ }
+ 
+ // openDobbyWatch opens a watcher for every directory that list returns and that exists.
+-// It returns the merged event channel and the function that releases the watchers.
++// It returns the merged event channel, the function that takes what changed since its last call,
++// and the function that releases the watchers.
+ // A directory that does not exist yet, or that cannot be watched, is tried again at the next event.
+ // When none opens, the error of the last attempt is returned, and the loop's timer drives alone.
+-func openDobbyWatch(list func() map[string][]string) (<-chan struct{}, func(), error) {
++func openDobbyWatch(list func() map[string]watchedDir) (<-chan struct{}, func() dobbyengine.WatchChanges, func(), error) {
+ 	set := &watchSet{
+-		list:     list,
+-		out:      make(chan struct{}, 1),
+-		resync:   make(chan struct{}, 1),
+-		done:     make(chan struct{}),
+-		watchers: map[string]*fswatch.Watcher{},
++		list:        list,
++		out:         make(chan struct{}, 1),
++		resync:      make(chan struct{}, 1),
++		done:        make(chan struct{}),
++		watchers:    map[string]*fswatch.Watcher{},
++		changedRuns: map[string]bool{},
+ 	}
+ 	if err := set.sync(); err != nil && len(set.watchers) == 0 {
+-		return nil, nil, err
++		return nil, nil, nil, err
+ 	}
+ 	set.workers.Add(1)
+ 	go set.resyncLoop()
+-	return set.out, set.close, nil
++	return set.out, set.take, set.close, nil
+ }
+ 
+ // sync opens a watcher for every listed directory that has none, and returns the last failure to open one.
+ func (s *watchSet) sync() error {
+ 	var last error
+-	for dir, names := range s.list() {
++	for dir, watched := range s.list() {
+ 		s.mu.Lock()
+-		_, watched := s.watchers[dir]
++		_, open := s.watchers[dir]
+ 		closed := s.closed
+ 		s.mu.Unlock()
+-		if watched || closed {
++		if open || closed {
+ 			continue
+ 		}
+-		watcher, err := fswatch.Watch(dir, names...)
++		watcher, err := fswatch.Watch(dir, watched.names...)
+ 		if err != nil {
+ 			last = err
+ 			continue
+@@ -115,15 +132,24 @@ func (s *watchSet) sync() error {
+ 		s.watchers[dir] = watcher
+ 		s.mu.Unlock()
+ 		s.workers.Add(1)
+-		go s.forward(watcher)
++		go s.forward(watcher, watched.slug)
+ 	}
+ 	return last
+ }
+ 
+-// forward turns each event of watcher into one signal on the merged channel and one re-sync request.
+-func (s *watchSet) forward(watcher *fswatch.Watcher) {
++// forward records each event of watcher as a change of the run slug, or of every run for an empty slug.
++// It then sends one signal on the merged channel and one re-sync request.
++// The change is recorded before the signal, so the tick the signal wakes takes it.
++func (s *watchSet) forward(watcher *fswatch.Watcher, slug string) {
+ 	defer s.workers.Done()
+ 	for range watcher.Events() {
++		s.mu.Lock()
++		if slug == "" {
++			s.changedAll = true
++		} else {
++			s.changedRuns[slug] = true
++		}
++		s.mu.Unlock()
+ 		select {
+ 		case s.out <- struct{}{}:
+ 		default:
+@@ -135,6 +161,20 @@ func (s *watchSet) forward(watcher *fswatch.Watcher) {
+ 	}
+ }
+ 
++// take returns what changed since its last call and forgets it.
++func (s *watchSet) take() dobbyengine.WatchChanges {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	changes := dobbyengine.WatchChanges{All: s.changedAll}
++	for slug := range s.changedRuns {
++		changes.Slugs = append(changes.Slugs, slug)
++	}
++	slices.Sort(changes.Slugs)
++	s.changedAll = false
++	clear(s.changedRuns)
++	return changes
++}
++
+ // resyncLoop opens the watchers a new directory needs, once per request, until the set is closed.
+ func (s *watchSet) resyncLoop() {
+ 	defer s.workers.Done()
+diff --git a/internal/beamcli/dobbywatch_test.go b/internal/beamcli/dobbywatch_test.go
+new file mode 100644
+index 000000000..c9520f305
+--- /dev/null
++++ b/internal/beamcli/dobbywatch_test.go
+@@ -0,0 +1,77 @@
++// dobbywatch_test.go pins that dobby's file watch reports which runs changed, over real directories.
++
++package beamcli
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestOpenDobbyWatch_ReportsTheRunsThatChanged(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	runDir, boardDir := t.TempDir(), t.TempDir()
++	events, take, closeWatch, err := openDobbyWatch(func() map[string]watchedDir {
++		return map[string]watchedDir{
++			runDir:   {names: []string{"status.json"}, slug: "a"},
++			boardDir: {names: []string{"board.json"}},
++		}
++	})
++	if err != nil {
++		t.Fatalf("openDobbyWatch() error = %v; want none", err)
++	}
++	t.Cleanup(closeWatch)
++
++	// awaitChanges gathers what the watch reports at each signal until done accepts it.
++	awaitChanges := func(t *testing.T, done func(dobbyengine.WatchChanges) bool) dobbyengine.WatchChanges {
++		t.Helper()
++		var gathered dobbyengine.WatchChanges
++		deadline := time.After(10 * time.Second)
++		for !done(gathered) {
++			select {
++			case <-events:
++				taken := take()
++				gathered.All = gathered.All || taken.All
++				for _, slug := range taken.Slugs {
++					if !slices.Contains(gathered.Slugs, slug) {
++						gathered.Slugs = append(gathered.Slugs, slug)
++					}
++				}
++			case <-deadline:
++				t.Fatalf("watch changes = %+v; want the change the test made", gathered)
++			}
++		}
++		return gathered
++	}
++
++	// replaceFile puts a file at path through a rename, so the watch sees one event for it, never a create and a write.
++	replaceFile := func(t *testing.T, path string) {
++		t.Helper()
++		staged := path + ".staged"
++		if err := os.WriteFile(staged, []byte("{}"), 0o644); err != nil {
++			t.Fatalf("stage %s: %v", path, err)
++		}
++		if err := os.Rename(staged, path); err != nil {
++			t.Fatalf("replace %s: %v", path, err)
++		}
++	}
++
++	replaceFile(t, filepath.Join(runDir, "status.json"))
++	runChange := awaitChanges(t, func(c dobbyengine.WatchChanges) bool { return len(c.Slugs) > 0 })
++	if runChange.All || !slices.Equal(runChange.Slugs, []string{"a"}) {
++		t.Errorf("changes after the run's status write = %+v; want the run a alone", runChange)
++	}
++
++	replaceFile(t, filepath.Join(boardDir, "board.json"))
++	boardChange := awaitChanges(t, func(c dobbyengine.WatchChanges) bool { return c.All })
++	if len(boardChange.Slugs) != 0 {
++		t.Errorf("changes after the board write = %+v; want no run, as the run's change was taken before", boardChange)
++	}
++}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 182cb4e26..866b4ca1b 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -50,6 +50,12 @@
+ //
+ //   - Each tick lists the runs whose parent worktree is this dobby's, from the prime's local batten status files.
+ //     It never reads the board for this, so a run whose task Land pruned is still driven through its teardown.
++//   - A probe tick reads every run, and so does a tick that owes every run a full pass,
++//     one after a tick that held its scheduling, failed to list or left out a run it had listed,
++//     and one after a change of `board.json`, the pause records, the hibernate request or the runs directory.
++//     Any other tick reads again only the runs whose status files, batten's or the child's, changed or whose pass exited.
++//     It keeps the last listing's view of every other run, so a change of one run does not judge every run again.
++//     A change the watch does not see, such as a ref a fetch moved, reaches an unchanged run at the next probe tick.
+ //   - A run gets a pass only while batten's state is running and its Verdict is act.
+ //     A run never gets a pass while one of its passes is in flight, and a held driver lock reads as in flight.
+ //     A halted or paused run gets no pass until the orch or the operator resumes it with a hand pass,
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 2ca6852cc..a1f0e7120 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -45,6 +45,15 @@ type TickInput struct {
+ 	OwesAll bool
+ }
+ 
++// WatchChanges is what the file watch saw change since the loop last asked.
++type WatchChanges struct {
++	// All reports a change that may touch every run.
++	// That is a change of `board.json`, the pause records, the hibernate request or the runs directory.
++	All bool
++	// Slugs names the runs whose own status files changed, batten's or the child's.
++	Slugs []string
++}
++
+ // Deps holds every seam the loop reads, as the hub wiring supplies them.
+ type Deps struct {
+ 	// Now is the wall clock.
+@@ -53,10 +62,12 @@ type Deps struct {
+ 	Awake func() time.Duration
+ 	// Sleep waits d, or returns early when ctx is cancelled.
+ 	Sleep func(ctx context.Context, d time.Duration)
+-	// Watch opens the file watch over the prime's batten runs and status directories, `board.json`, and the pause records.
+-	// Its channel delivers one value per change; closeWatch releases it.
++	// Watch opens the file watch over the prime's batten runs and status directories.
++	// It also watches `board.json`, the pause records and the hibernate request.
++	// Its channel delivers one value per change, changed takes what changed since its last call, and closeWatch releases it.
++	// A nil changed reads every change as one that may touch every run.
+ 	// A nil Watch, or one that returns an error, leaves the timer alone to drive the loop.
+-	Watch func() (events <-chan struct{}, closeWatch func(), err error)
++	Watch func() (events <-chan struct{}, changed func() WatchChanges, closeWatch func(), err error)
+ 	// Owner returns the machine recorded as this beam's owner, the prime owner for the prime, empty when none is recorded.
+ 	// It also returns whether that owner reads as a machine other than this one, which the hub wiring judges.
+ 	Owner func() (owner string, elsewhere bool, err error)
+@@ -102,6 +113,9 @@ type Deps struct {
+ 	// Runs lists the batten runs whose parent is this dobby's worktree, read from the prime's status files, not the board.
+ 	// A run's parent is named by its pair's origin record, the prime for none; a run whose task Land pruned stays listed.
+ 	Runs func() ([]RunView, error)
++	// RunsOf lists the runs among slugs as Runs lists them, leaving out a slug that names no run of this dobby's worktree.
++	// A nil RunsOf has every tick list every run.
++	RunsOf func(slugs []string) ([]RunView, error)
+ 	// ClearDoneRun removes the records, scratch and task branch of slug's run from the prime.
+ 	// It does so when the run's batten status reads done.
+ 	// It reports false with no error when the run's lock is held or the run no longer reads done.
+@@ -327,11 +341,11 @@ func (d *daemon) run(ctx context.Context, reexec bool) error {
+ 
+ 	var events <-chan struct{}
+ 	if d.deps.Watch != nil {
+-		watched, closeWatch, err := d.deps.Watch()
++		watched, changed, closeWatch, err := d.deps.Watch()
+ 		if err != nil {
+ 			logger.Warn("dobbyengine: the file watch did not open; the timer alone drives the loop", "error", err)
+ 		} else {
+-			events = watched
++			events, d.changed = watched, changed
+ 			defer closeWatch()
+ 		}
+ 	}
+@@ -430,6 +444,11 @@ type daemon struct {
+ 	gateHoldPosts logger.EpisodeSet
+ 	// listedRuns is the run listing of the tick's pass step, done runs included.
+ 	listedRuns []RunView
++	// listingKept reports whether listedRuns holds the listing of the last tick, which then scheduled,
++	// so the next tick may read again only the runs that changed.
++	listingKept bool
++	// changed takes what the file watch saw change since its last call; nil while no watch is open.
++	changed func() WatchChanges
+ 	// landed is the slugs whose landing the tick's landing count read, nil while Deps.Landings is nil.
+ 	landed []string
+ 	// doneRunClears guards each failing clear of a done run by its slug.
+@@ -772,6 +791,9 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 		d.pushSummary(ctx, now)
+ 	}
+ 	scheduling := moving == "" && !d.adoptHolds && !catchingUp
++	if !scheduling {
++		d.listingKept = false
++	}
+ 	if scheduling {
+ 		if err := d.drivePasses(ctx, now); err != nil {
+ 			return err
+diff --git a/internal/dobbyengine/loop_test.go b/internal/dobbyengine/loop_test.go
+index 8c3e9d1a3..ce552a412 100644
+--- a/internal/dobbyengine/loop_test.go
++++ b/internal/dobbyengine/loop_test.go
+@@ -260,7 +260,7 @@ func TestRun_LockOwnerAndWakeups(t *testing.T) {
+ 		for range 5 {
+ 			events <- struct{}{}
+ 		}
+-		h.deps.Watch = func() (<-chan struct{}, func(), error) { return events, func() {}, nil }
++		h.deps.Watch = func() (<-chan struct{}, func() WatchChanges, func(), error) { return events, nil, func() {}, nil }
+ 		if err := h.run(t); err != nil {
+ 			t.Fatalf("Run() = %v; want nil", err)
+ 		}
+@@ -299,7 +299,9 @@ func TestRun_LockOwnerAndWakeups(t *testing.T) {
+ 	t.Run("a watch that fails to open still ticks on the timer", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newLoopHarness(t, 3)
+-		h.deps.Watch = func() (<-chan struct{}, func(), error) { return nil, nil, errors.New("no inotify") }
++		h.deps.Watch = func() (<-chan struct{}, func() WatchChanges, func(), error) {
++			return nil, nil, nil, errors.New("no inotify")
++		}
+ 		if err := h.run(t); err != nil {
+ 			t.Fatalf("Run() = %v; want nil", err)
+ 		}
+@@ -311,6 +313,44 @@ func TestRun_LockOwnerAndWakeups(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a tick after a watch change naming one run reads that run alone", func(t *testing.T) {
++		t.Parallel()
++		h := newLoopHarness(t, 2)
++		events := make(chan struct{}, 1)
++		events <- struct{}{}
++		// The first tick takes nothing; the second takes the change naming a.
++		takes := 0
++		h.deps.Watch = func() (<-chan struct{}, func() WatchChanges, func(), error) {
++			changed := func() WatchChanges {
++				takes++
++				if takes == 2 {
++					return WatchChanges{Slugs: []string{"a"}}
++				}
++				return WatchChanges{}
++			}
++			return events, changed, func() {}, nil
++		}
++		fullListings := 0
++		var namedReads [][]string
++		h.deps.Runs = func() ([]RunView, error) { fullListings++; return []RunView{haltedRun("a", "Plan")}, nil }
++		h.deps.RunsOf = func(slugs []string) ([]RunView, error) {
++			namedReads = append(namedReads, slices.Clone(slugs))
++			return []RunView{haltedRun("a", "Plan")}, nil
++		}
++		var fullListingsAtTick []int
++		h.perTick = func(int) error { fullListingsAtTick = append(fullListingsAtTick, fullListings); return nil }
++
++		if err := h.run(t); err != nil {
++			t.Fatalf("Run() = %v; want nil", err)
++		}
++		if len(fullListingsAtTick) != 2 || fullListingsAtTick[1] != fullListingsAtTick[0] {
++			t.Errorf("full listings at the end of each tick = %v; want none during the second tick", fullListingsAtTick)
++		}
++		if len(namedReads) != 1 || !slices.Equal(namedReads[0], []string{"a"}) {
++			t.Errorf("named reads = %q; want one naming a", namedReads)
++		}
++	})
++
+ 	t.Run("a state record holding the dobby's own pid reads as a re-exec and another pid as a start", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, tt := range []struct {
+diff --git a/internal/dobbyengine/loop_worktreegone_test.go b/internal/dobbyengine/loop_worktreegone_test.go
+index c0157b039..ed399413c 100644
+--- a/internal/dobbyengine/loop_worktreegone_test.go
++++ b/internal/dobbyengine/loop_worktreegone_test.go
+@@ -53,7 +53,7 @@ func newGoneRig(t *testing.T, slug string, startTidy *TidyState) *goneRig {
+ 	}
+ 	r.h.deps.Log = func(path, line string, rotate bool) { _ = AppendLog(path, line, rotate) }
+ 	r.h.deps.PrimeTidyShuttle = r.shuttle
+-	r.h.deps.Watch = func() (<-chan struct{}, func(), error) { return r.events, func() {}, nil }
++	r.h.deps.Watch = func() (<-chan struct{}, func() WatchChanges, func(), error) { return r.events, nil, func() {}, nil }
+ 	r.h.checkBinary = func(func(), func(error)) { r.checks++ }
+ 	if startTidy != nil {
+ 		r.setTidy(t, startTidy)
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index c31ddcc6a..516ac71cd 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -234,7 +234,7 @@ type passEnd struct {
+ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 	d.tickCtx = ctx
+ 	d.collectExits(now)
+-	runs, err := d.deps.Runs()
++	runs, err := d.listRuns()
+ 	if err != nil {
+ 		return fmt.Errorf("list the runs: %w", err)
+ 	}
+@@ -292,6 +292,79 @@ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 	return nil
+ }
+ 
++// listRuns lists the runs the tick plans for.
++// A probe tick lists every run.
++// So does a tick that owes every run a full pass.
++// So does one whose last tick left no listing to build on.
++// So does one after a watch change that may touch every run.
++// Any other tick reads again only the runs a watch change or a pass exit named.
++// It keeps the last listing's view of every other run, so a change of one run does not judge every run again.
++// A failed listing leaves none to build on, and neither does a read that leaves out a run the last listing held:
++// that run has left or failed to read for a moment, and a listing of every run tells which.
++func (d *daemon) listRuns() ([]RunView, error) {
++	changes := WatchChanges{All: true}
++	if d.changed != nil {
++		changes = d.changed()
++	}
++	if d.deps.RunsOf == nil || d.probeDue || d.owesAll || !d.listingKept || changes.All {
++		runs, err := d.deps.Runs()
++		d.listingKept = err == nil
++		return runs, err
++	}
++	named := slices.Clone(changes.Slugs)
++	for slug := range d.exitsRead {
++		named = append(named, slug)
++	}
++	slices.Sort(named)
++	named = slices.Compact(named)
++	if len(named) == 0 {
++		return slices.Clone(d.listedRuns), nil
++	}
++	fresh, err := d.deps.RunsOf(named)
++	if err != nil {
++		d.listingKept = false
++		return nil, err
++	}
++	if dropsHeldRun(d.listedRuns, named, fresh) {
++		d.listingKept = false
++	}
++	return mergeListing(d.listedRuns, named, fresh), nil
++}
++
++// dropsHeldRun reports whether a run of kept that named names is missing from fresh.
++func dropsHeldRun(kept []RunView, named []string, fresh []RunView) bool {
++	return slices.ContainsFunc(kept, func(run RunView) bool {
++		return slices.Contains(named, run.Slug) && !slices.ContainsFunc(fresh, func(read RunView) bool { return read.Slug == run.Slug })
++	})
++}
++
++// mergeListing returns kept with each run of fresh in place of its kept view.
++// It leaves out each run of named that fresh lacks.
++// A run of fresh that kept lacks goes at the end.
++func mergeListing(kept []RunView, named []string, fresh []RunView) []RunView {
++	unplaced := make(map[string]RunView, len(fresh))
++	for _, run := range fresh {
++		unplaced[run.Slug] = run
++	}
++	merged := make([]RunView, 0, len(kept)+len(fresh))
++	for _, run := range kept {
++		if view, read := unplaced[run.Slug]; read {
++			merged = append(merged, view)
++			delete(unplaced, run.Slug)
++			continue
++		}
++		if !slices.Contains(named, run.Slug) {
++			merged = append(merged, run)
++		}
++	}
++	for _, run := range fresh {
++		if _, left := unplaced[run.Slug]; left {
++			merged = append(merged, run)
++		}
++	}
++	return merged
++}
++
+ // runLabel is the state a run's log lines name: the run's FSM state.
+ // A state other than running and landed also names the producer.
+ func runLabel(run RunView) string {
+diff --git a/internal/dobbyengine/passes_test.go b/internal/dobbyengine/passes_test.go
+index 07592cb31..14d975151 100644
+--- a/internal/dobbyengine/passes_test.go
++++ b/internal/dobbyengine/passes_test.go
+@@ -5,6 +5,8 @@ package dobbyengine
+ 
+ import (
+ 	"context"
++	"errors"
++	"maps"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+@@ -250,6 +252,16 @@ func (h *passHarness) tick(probe bool) {
+ 	}
+ }
+ 
++// failingTick advances the clock one probe interval and runs one tick that must fail, a probe tick when probe is set.
++func (h *passHarness) failingTick(probe bool) {
++	h.t.Helper()
++	h.clock.sleep(context.Background(), 10*time.Second)
++	h.d.probeDue = probe
++	if err := h.d.tick(context.Background(), h.clock.now()); err == nil {
++		h.t.Fatalf("tick() = nil; want the listing's error")
++	}
++}
++
+ func (h *passHarness) state() RunState {
+ 	h.t.Helper()
+ 	return h.stateOf("task")
+@@ -355,6 +367,192 @@ func TestLog_ChangesOnly(t *testing.T) {
+ 	})
+ }
+ 
++// haltedRun is a run batten blocked at producer, which no trigger gives a pass.
++func haltedRun(slug, producer string) RunView {
++	return RunView{Slug: slug, State: runStateBlocked, Run: runfsm.Halted, Producer: producer}
++}
++
++// narrowedHarness is a pass harness whose listing reads named runs through RunsOf and whose watch reports changes.
++// Its changes are taken by the tick's listing, and runsOfErr fails RunsOf while set.
++type narrowedHarness struct {
++	*passHarness
++	changes   WatchChanges
++	runsOfErr error
++}
++
++func newNarrowedHarness(t *testing.T, runs ...RunView) *narrowedHarness {
++	t.Helper()
++	h := &narrowedHarness{passHarness: newPassHarness(t, runs...)}
++	h.d.changed = func() WatchChanges {
++		taken := h.changes
++		h.changes = WatchChanges{}
++		return taken
++	}
++	h.d.deps.RunsOf = func(slugs []string) ([]RunView, error) {
++		if h.runsOfErr != nil {
++			return nil, h.runsOfErr
++		}
++		return slices.DeleteFunc(h.fake.listed(), func(run RunView) bool { return !slices.Contains(slugs, run.Slug) }), nil
++	}
++	return h
++}
++
++// producers returns the producer of each run the last tick listed, by slug.
++func (h *narrowedHarness) producers() map[string]string {
++	listed := map[string]string{}
++	for _, run := range h.d.listedRuns {
++		listed[run.Slug] = run.Producer
++	}
++	return listed
++}
++
++// moveEveryRun moves every fake run to producer, so a listing that reads a run again shows it there.
++func (h *narrowedHarness) moveEveryRun(producer string) {
++	for i := range h.fake.runs {
++		h.fake.runs[i].Producer = producer
++	}
++}
++
++func TestDrivePasses_ReadsAgainOnlyTheRunsThatChanged(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name    string
++		probe   bool
++		changes WatchChanges
++		gone    bool
++		want    map[string]string
++	}{
++		{"AChangeNamingOneRunReadsThatRunAlone", false, WatchChanges{Slugs: []string{"a"}}, false, map[string]string{"a": "Land", "b": "Plan"}},
++		{"AChangeThatMayTouchEveryRunReadsEveryRun", false, WatchChanges{All: true}, false, map[string]string{"a": "Land", "b": "Land"}},
++		{"AProbeTickReadsEveryRun", true, WatchChanges{}, false, map[string]string{"a": "Land", "b": "Land"}},
++		{"ATickWithNoChangeKeepsEveryView", false, WatchChanges{}, false, map[string]string{"a": "Plan", "b": "Plan"}},
++		{"ANamedRunNoLongerListedLeavesTheListing", false, WatchChanges{Slugs: []string{"a"}}, true, map[string]string{"b": "Plan"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newNarrowedHarness(t, haltedRun("a", "Plan"), haltedRun("b", "Plan"))
++			h.tick(true)
++
++			h.moveEveryRun("Land")
++			if tt.gone {
++				h.fake.runs = h.fake.runs[1:]
++			}
++			h.changes = tt.changes
++			h.tick(tt.probe)
++
++			if got := h.producers(); !maps.Equal(got, tt.want) {
++				t.Errorf("listed producers = %v; want %v", got, tt.want)
++			}
++		})
++	}
++
++	t.Run("a pass exit names its run", func(t *testing.T) {
++		t.Parallel()
++		h := newNarrowedHarness(t, runningRun("a"), haltedRun("b", "Plan"))
++		h.tick(true)
++		if len(h.fake.spawnsOf("a")) != 1 {
++			t.Fatalf("passes of a after the probe tick = %v; want one", h.fake.spawnsOf("a"))
++		}
++
++		h.moveEveryRun("Land")
++		h.tick(false)
++
++		if got, want := h.producers(), map[string]string{"a": "Land", "b": "Plan"}; !maps.Equal(got, want) {
++			t.Errorf("listed producers = %v; want %v", got, want)
++		}
++	})
++
++	t.Run("a failed listing has the next tick read every run", func(t *testing.T) {
++		t.Parallel()
++		h := newNarrowedHarness(t, haltedRun("a", "Plan"), haltedRun("b", "Plan"))
++		h.tick(true)
++
++		h.runsOfErr = errors.New("unreadable")
++		h.changes = WatchChanges{Slugs: []string{"a"}}
++		h.failingTick(false)
++
++		h.runsOfErr = nil
++		h.moveEveryRun("Land")
++		h.tick(false)
++
++		if got, want := h.producers(), map[string]string{"a": "Land", "b": "Land"}; !maps.Equal(got, want) {
++			t.Errorf("listed producers = %v; want %v", got, want)
++		}
++	})
++
++	t.Run("a named run the read leaves out is listed again by the next tick", func(t *testing.T) {
++		t.Parallel()
++		h := newNarrowedHarness(t, haltedRun("a", "Plan"), haltedRun("b", "Plan"))
++		h.tick(true)
++
++		h.d.deps.RunsOf = func([]string) ([]RunView, error) { return nil, nil }
++		h.moveEveryRun("Land")
++		h.changes = WatchChanges{Slugs: []string{"a"}}
++		h.tick(false)
++		if got, want := h.producers(), map[string]string{"b": "Plan"}; !maps.Equal(got, want) {
++			t.Fatalf("listed producers after the read left a out = %v; want %v", got, want)
++		}
++
++		h.tick(false)
++		if got, want := h.producers(), map[string]string{"a": "Land", "b": "Land"}; !maps.Equal(got, want) {
++			t.Errorf("listed producers after the next tick = %v; want %v", got, want)
++		}
++	})
++
++	t.Run("a named run the last listing lacked joins the kept runs", func(t *testing.T) {
++		t.Parallel()
++		h := newNarrowedHarness(t, haltedRun("a", "Plan"), haltedRun("b", "Plan"))
++		h.tick(true)
++
++		h.fake.runs = append(h.fake.runs, haltedRun("c", "Land"))
++		h.changes = WatchChanges{Slugs: []string{"c"}}
++		h.tick(false)
++
++		if got, want := h.producers(), map[string]string{"a": "Plan", "b": "Plan", "c": "Land"}; !maps.Equal(got, want) {
++			t.Errorf("listed producers = %v; want %v", got, want)
++		}
++	})
++
++	// Each row leaves a tick owing a listing of every run, and a change naming one run follows it.
++	fullReads := []struct {
++		name    string
++		arrange func(h *narrowedHarness)
++	}{
++		{"ATickThatOwesEveryRunAFullPass", func(h *narrowedHarness) { h.d.owesAll = true }},
++		{"NoWatchToTakeChangesFrom", func(h *narrowedHarness) { h.d.changed = nil }},
++		{"ATickThatHeldItsScheduling", func(h *narrowedHarness) {
++			h.d.adoptHolds = true
++			h.tick(false)
++			h.d.adoptHolds = false
++		}},
++		{"AFullListingThatFailed", func(h *narrowedHarness) {
++			listAll := h.d.deps.Runs
++			h.d.deps.Runs = func() ([]RunView, error) { return nil, errors.New("unreadable") }
++			h.failingTick(true)
++			h.d.deps.Runs = listAll
++		}},
++	}
++	for _, tt := range fullReads {
++		t.Run("ReadsEveryRunAfter"+tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newNarrowedHarness(t, haltedRun("a", "Plan"), haltedRun("b", "Plan"))
++			h.tick(true)
++			tt.arrange(h)
++
++			h.moveEveryRun("Land")
++			h.changes = WatchChanges{Slugs: []string{"a"}}
++			h.tick(false)
++
++			if got, want := h.producers(), map[string]string{"a": "Land", "b": "Land"}; !maps.Equal(got, want) {
++				t.Errorf("listed producers = %v; want %v", got, want)
++			}
++		})
++	}
++}
++
+ func runningRun(slug string) RunView {
+ 	return RunView{Slug: slug, State: runStateRunning, Run: runfsm.Running, Verdict: actVerdict, Producer: producerRunShed}
+ }
+diff --git a/internal/envconfig/config.go b/internal/envconfig/config.go
+index c2fda48f1..b9dbd7612 100644
+--- a/internal/envconfig/config.go
++++ b/internal/envconfig/config.go
+@@ -30,8 +30,8 @@ const configModule = "env"
+ // varsKey is the per-name map of variable name to value.
+ const varsKey = "vars"
+ 
+-// reservedPrefix starts the names of lym's own variables, which the module may not set.
+-const reservedPrefix = "LYM_"
++// ReservedPrefix starts the names of lym's own variables, which the module may not set.
++const ReservedPrefix = "LYM_"
+ 
+ // reservedPath is the search path variable, which the module may not set.
+ // A strand pane's prelude prepends the spawning lym directory to it, and a module value would replace that entry.
+@@ -82,8 +82,8 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	}
+ 	for _, name := range slices.Sorted(maps.Keys(cfg.Vars)) {
+ 		upper := strings.ToUpper(name)
+-		if !namePattern.MatchString(name) || upper == reservedPath || strings.HasPrefix(upper, reservedPrefix) {
+-			return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is no variable lym may export: a name is letters, digits and underscores, starts with no digit, is not %s and never starts with %s, in any letter case; way forward: remove it with lym config env, from the prime for the hub file or with --layer machine for this machine's file", configengine.KeyName(configModule, varsKey+"."+name), reservedPath, reservedPrefix))
++		if !namePattern.MatchString(name) || upper == reservedPath || strings.HasPrefix(upper, ReservedPrefix) {
++			return Config{}, configengine.MarkInvalid(fmt.Errorf("config key %q is no variable lym may export: a name is letters, digits and underscores, starts with no digit, is not %s and never starts with %s, in any letter case; way forward: remove it with lym config env, from the prime for the hub file or with --layer machine for this machine's file", configengine.KeyName(configModule, varsKey+"."+name), reservedPath, ReservedPrefix))
+ 		}
+ 	}
+ 	if cfg.Vars == nil {
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 2525b6804..1ef087cfa 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -25,6 +25,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/envconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+@@ -220,8 +221,15 @@ func (r *farmRig) awaitState(t *testing.T, what string, holds func(farmlisten.St
+ }
+ 
+ // callEnv keeps a call these tests start from reading as an agent's or as one inside an enclosing slot.
++// It also clears every lym variable the test process inherited, so the session that runs the tests steers no call.
+ func callEnv(extra ...string) []string {
+-	return append([]string{agentname.StrandNameEnv + "=", gateslot.InheritEnv + "="}, extra...)
++	env := []string{agentname.StrandNameEnv + "=", gateslot.InheritEnv + "="}
++	for _, entry := range os.Environ() {
++		if name, _, _ := strings.Cut(entry, "="); strings.HasPrefix(name, envconfig.ReservedPrefix) {
++			env = append(env, name+"=")
++		}
++	}
++	return append(env, extra...)
+ }
+ 
+ // gate runs `lym gate test` with args in the prime and returns its output and exit code.
+@@ -928,6 +936,7 @@ func main() {
+ `)
+ 		rig.declareTier(t, "tier6", `command: "\"$LYM_PREBUILT_LYM\"", prebuilt_lym: true`)
+ 		head := strings.TrimSpace(gitkit.Git(t, rig.prime, "rev-parse", "HEAD"))
++		rig.awaitState(t, "the farm is connected", func(s farmlisten.State) bool { return len(s.Farms) == 1 })
+ 
+ 		out := rig.mustGate(t, 0, "--tier", "6")
+ 
+@@ -940,7 +949,7 @@ func main() {
+ 			t.Errorf("log = %q; want %q", log, want)
+ 		}
+ 		if records := rig.records(t); records[len(records)-1].Host != rig.machine {
+-			t.Errorf("tier6 record = %+v; want a run on %s", records[len(records)-1], rig.machine)
++			t.Errorf("tier6 record = %+v; want a run on %s; the gate call printed:\n%s", records[len(records)-1], rig.machine, out)
+ 		}
+ 	})
+ }
+diff --git a/internal/pairteardown/doc.go b/internal/pairteardown/doc.go
+index ec974d808..95e8df5e6 100644
+--- a/internal/pairteardown/doc.go
++++ b/internal/pairteardown/doc.go
+@@ -125,6 +125,8 @@
+ // Otherwise it reads the record at origin's records branch tip.
+ // A record that does not decode reads as holding no mark, with a warning, so a cancel can still end the run.
+ // Every other reader then sees that run unparked too.
++// A RunListing reads many runs of one moment as ReadRun does.
++// It reads them against one reading of the board's entries, the owners and this machine's name.
+ // ReadRunPulled is ReadRun behind a pull of the hub's Bolt, so a hold another machine wrote is read.
+ // An unreachable origin reads the local Bolt; any other failed pull is an error and reads nothing.
+ //
+diff --git a/internal/pairteardown/runread.go b/internal/pairteardown/runread.go
+index 713a8fc4e..908f80418 100644
+--- a/internal/pairteardown/runread.go
++++ b/internal/pairteardown/runread.go
+@@ -7,6 +7,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"os"
++	"sync"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battenshed"
+@@ -95,6 +96,36 @@ func ReadRunPulled(prime *lymcwd.Location, slug string) (runfsm.Records, runfsm.
+ 	return ReadRun(prime, slug)
+ }
+ 
++// RunListing reads runs of one hub as ReadRun does, all against one reading:
++// the board's entries its caller read, one reading of the owners taken at its first read, and one of this machine's name.
++// A caller that reads many runs at one moment, as a run listing does, reads the board once instead of once per run.
++// It is safe for concurrent use.
++type RunListing struct {
++	reader runReader
++}
++
++// NewRunListing returns a listing over the hub of prime.
++// entries holds the hub's board entries by slug, as the caller read them once for the whole listing,
++// and the listing never writes to it; a slug it lacks reads as no board entry.
++// parentOf names the slug each pair was forked from, "" for the prime, as hubgeom.ParentOf reads it.
++// A caller passes its own cache of those answers, since a pair's parent never changes.
++func NewRunListing(prime *lymcwd.Location, parentOf func(slug string) (string, error), entries map[string]boardengine.Task) *RunListing {
++	reader := hubRunReader(prime)
++	reader.board = func(slug string) (*string, bool, error) {
++		task, found := entries[slug]
++		return task.Status, found, nil
++	}
++	reader.owners = sync.OnceValues(reader.owners)
++	reader.identity = sync.OnceValues(reader.identity)
++	reader.parentOf = parentOf
++	return &RunListing{reader: reader}
++}
++
++// Read reads the tracked records and the act rule's inputs of the run of slug, as ReadRun does.
++func (l *RunListing) Read(slug string) (runfsm.Records, runfsm.Inputs, error) {
++	return l.reader.read(slug)
++}
++
+ // hubRunReader wires a runReader over the hub of prime.
+ func hubRunReader(prime *lymcwd.Location) runReader {
+ 	boardDir := fabriclayout.BoardDir(prime.HubPath)
+diff --git a/internal/pairteardown/runread_integration_test.go b/internal/pairteardown/runread_integration_test.go
+index 9241aac8c..8757d5947 100644
+--- a/internal/pairteardown/runread_integration_test.go
++++ b/internal/pairteardown/runread_integration_test.go
+@@ -97,6 +97,47 @@ func TestReadRunPulled(t *testing.T) {
+ 	})
+ }
+ 
++func TestRunListing_ReadsEveryRunAgainstItsFirstBoltReading(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	boardkit.InstallReplay(t)
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	const slug = "listed"
++	hubforge.AddPair(t, h, slug)
++	writeStatus(t, h.Location, slug, shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Run-Shed"})
++	parentOf := func(slug string) (string, error) { return hubgeom.ParentOf(h.Location, slug) }
++
++	noEntries := map[string]boardengine.Task{}
++
++	listing := pairteardown.NewRunListing(h.Location, parentOf, noEntries)
++	if _, inputs, err := listing.Read(slug); err != nil || inputs.Held {
++		t.Fatalf("Read() before the hold = Held %v, %v; want not held", inputs.Held, err)
++	}
++	hold := boardengine.Hold{
++		Kind: boardengine.HoldKindAdopt, Machine: "oslo", At: time.Now().UTC(),
++		Subjects: []boardengine.HoldSubject{{Subject: "root"}},
++	}
++	if written, err := boardengine.WriteHold(h.BoardDir(), hold); err != nil || !written.Wrote {
++		t.Fatalf("WriteHold() = %+v, %v; want the hold written", written, err)
++	}
++
++	if _, inputs, err := listing.Read(slug); err != nil || inputs.Held {
++		t.Errorf("Read() on the same listing after the hold = Held %v, %v; want not held, as its owners were read before", inputs.Held, err)
++	}
++	_, inputs, err := pairteardown.NewRunListing(h.Location, parentOf, noEntries).Read(slug)
++	if err != nil || !inputs.Held || inputs.HoldMachine != "oslo" {
++		t.Errorf("Read() on a new listing = Held %v, HoldMachine %q, %v; want held by oslo", inputs.Held, inputs.HoldMachine, err)
++	}
++
++	done := boardengine.StatusDone
++	entries := map[string]boardengine.Task{slug: {Slug: slug, Status: &done}}
++	records, _, err := pairteardown.NewRunListing(h.Location, parentOf, entries).Read(slug)
++	if err != nil || !records.BoardDone || records.Released {
++		t.Errorf("Read() with a done board entry = BoardDone %v, Released %v, %v; want done and not released", records.BoardDone, records.Released, err)
++	}
++}
++
+ func TestReadRun_ReadsTheSameStateWithoutTheCache(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
