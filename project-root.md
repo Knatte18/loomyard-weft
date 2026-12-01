@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 1d<br>1d | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-## Bugs (9)
+## Bugs (8)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -39,7 +39,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 22h<br>22h | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  | 20h<br>9m | termwindow, desktop |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  | 6h<br>6h | darn, shuttle, loom |
-| B28 |  | **cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) |  | 6h<br>6h | gate |
 | B34 |  | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 9m<br>7m | heddle, codex |
 | B39 |  | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | T11 | 9m<br>9m | dobby |
 
@@ -48,17 +47,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **A whole tier0 run on main beside narrowed landings**<br>• Finalize narrows tier0 on a moved parent, and nothing runs tier0 whole on main on a schedule | [`main-whole-tier0-run`](design-main-whole-tier0-run.md) |  | 21h<br>19h | gate, landing |
-| E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 2d<br>1m | weaver |
+| E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  | 2d<br>2m | weaver |
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) |  | 22h<br>22h | config, loom, weaver, webster |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  | 6h<br>6h | reed, testkit |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 1d<br>22h | webster |
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  | 6h<br>6h | stencil, loom |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | T11 | 10m<br>10m | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 10m<br>10m | tools |
-| E18 |  | **Landlock area: allow list for per-account Claude config directories** | [`area-claude-account-dirs`](design-area-claude-account-dirs.md) |  | 9m<br>9m | claude, shuttle |
-| E19 |  | **Landlock area: per-role rulesets nested in the hub domain** | [`area-per-role-rulesets`](design-area-per-role-rulesets.md) |  | 9m<br>9m | shuttle, reed |
+| E18 |  | **Landlock area: allow list for per-account Claude config directories** | [`area-claude-account-dirs`](design-area-claude-account-dirs.md) |  | 10m<br>10m | claude, shuttle |
+| E19 |  | **Landlock area: per-role rulesets nested in the hub domain** | [`area-per-role-rulesets`](design-area-per-role-rulesets.md) |  | 10m<br>10m | shuttle, reed |
 | E20 |  | **Landlock area: refuse a tmux server that runs outside the area's domain** | [`area-refuse-outside-tmux`](design-area-refuse-outside-tmux.md) |  | 9m<br>9m | reed |
-| E21 |  | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) |  | 2m<br>2m | board |
+| E21 |  | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) |  | 3m<br>3m | board |
 
 ## Features (4)
 

@@ -10,7 +10,7 @@ Groups the darn tasks bundled from the board's bug and enhancement notes on 2026
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Draft (10)
+## Draft (11)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -24,3 +24,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T22 | `draft` **beam.pull_request loses merge-in, and lym beam ready waits at the pull request under review** | [`beam-pull-request-modes`](design-beam-pull-request-modes.md) | darn |  |  | 1d<br>0m | config, landing, batten |
 | T23 | `draft` **Claude accounts: migrate retired keys, pick by quota about to expire, show accounts in the README Settings** | [`claude-account-followups`](design-claude-account-followups.md) | darn | T24 |  | 3h<br>0m | claude, config, batten, board, gate |
 | T25 | `draft` **Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing** | [`fabric-branch-and-handle`](design-fabric-branch-and-handle.md) | darn |  |  | 1d<br>0m | fabric, batten, dobby |
+| T26 | `draft` **Cold gate fixer updates a stale allowlist entry instead of changing behaviour** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | darn |  |  | 6h<br>0m | gate |

@@ -1,6 +1,10 @@
-# cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry
+# Cold gate fixer updates a stale allowlist entry instead of changing behaviour
 
-`cold-fixer-changes-behaviour` · Note · bug, gate
+`cold-fixer-changes-behaviour` · Task · bug, gate · draft
+
+Makes the cold gate fixer update a stale allowlist entry, or report the choice, instead of changing product behaviour to satisfy a guard.
+
+## cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry
 
 Imported from [issue #342](https://github.com/Knatte18/loomyard/issues/342).
 
