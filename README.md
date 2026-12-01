@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 13:54 UTC; every age below is as of then.
+Rendered 2026-12-01 13:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -72,7 +72,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **The fabric restructure grew fabric code instead of moving it** | [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md) | darn | Code-Bouncer | neve | 17h<br>17h | fabric, testkit |
+| T22 | **The fabric restructure grew fabric code instead of moving it** | [`fabric-core-net-code-growth`](design-fabric-core-net-code-growth.md) | darn | Code-Burler-Review | neve | 17h<br>17h | fabric, testkit |
 
 ## [P5 Tapestry chains plan the next task while the one before still builds](project-plan-ahead-chains.md) (0)
 
