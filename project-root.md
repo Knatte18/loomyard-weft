@@ -53,7 +53,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B18 |  | **Arbiter never spawned for two review escalations after a deploy** | [`arbiter-not-spawned-after-deploy`](design-arbiter-not-spawned-after-deploy.md) | 3h<br>3h | arbiter |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) | 3h<br>3h | darn, shuttle, loom |
 | B20 |  | **Drift-Recheck halts on a renamed test whose check the judge says still applies** | [`drift-recheck-renamed-test`](design-drift-recheck-renamed-test.md) | 3h<br>3h | drift |
-| B21 |  | **Farm integration tests fall back to local under load** | [`farm-tests-fallback-under-load`](design-farm-tests-fallback-under-load.md) | 2h<br>5m | gate |
+| B21 |  | **Farm integration tests fall back to local under load** | [`farm-tests-fallback-under-load`](design-farm-tests-fallback-under-load.md) | 2h<br>6m | gate |
 | B22 |  | **Plan review passes cards that misstate a file's contents or conflict with overview decisions and PATTERN files** | [`plan-review-card-vs-overview`](design-plan-review-card-vs-overview.md) | 3h<br>2h | loom, stencil, burler |
 | B23 |  | **lym gate test: [Explicit] test cannot be selected under a tier filter** | [`gate-explicit-under-tier-filter`](design-gate-explicit-under-tier-filter.md) | 3h<br>3h | gate, dotnet |
 | B24 |  | **Memory guard over-limit kill line does not say which processes held the memory** | [`memory-guard-kill-no-holders`](design-memory-guard-kill-no-holders.md) | 3h<br>3h | gate |
@@ -84,14 +84,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E11 |  | **Test-diff size goal unreachable under the plan's own keep list surfaces only in a code fix round** | [`test-size-goal-unreachable`](design-test-size-goal-unreachable.md) |  | 3h<br>2h | burler, stencil |
 | E12 |  | **A mid-round parent ruling turns a plan burler fix round into a plan rewrite** | [`ruling-turns-fix-into-rewrite`](design-ruling-turns-fix-into-rewrite.md) |  | 3h<br>3h | burler, loom |
 | E13 |  | **Dobby tick: one repository handle per listing, profiled** | [`dobby-tick-one-repo-handle`](design-dobby-tick-one-repo-handle.md) |  | 1h<br>1h | dobby, fabric |
-| E14 |  | **Bolt README Settings shows gate slots, farm and the Claude accounts as table rows** | [`readme-settings-accounts-gate`](design-readme-settings-accounts-gate.md) | T24 | 35m<br>34m | board, claude, gate |
-| E15 |  | **Pick the Claude account whose quota would go unused first, weighing each reset time** | [`account-pick-by-reset`](design-account-pick-by-reset.md) | T24 | 35m<br>34m | claude, batten |
+| E14 |  | **Bolt README Settings shows gate slots, farm and the Claude accounts as table rows** | [`readme-settings-accounts-gate`](design-readme-settings-accounts-gate.md) | T24 | 35m<br>35m | board, claude, gate |
+| E15 |  | **Pick the Claude account whose quota would go unused first, weighing each reset time** | [`account-pick-by-reset`](design-account-pick-by-reset.md) | T24 | 35m<br>35m | claude, batten |
 
 ## Features (4)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T24 | 3h<br>5m | claude |
-| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T24 | 4h<br>5m | claude, batten |
+| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T24 | 3h<br>6m | claude |
+| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T24 | 4h<br>6m | claude, batten |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 3d<br>18h | shed, weaver |
 | F5 |  | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) |  | 3h<br>3h | fabric, shuttle |
