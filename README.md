@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 10:25 UTC; every age below is as of then.
+Rendered 2026-12-01 10:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -39,7 +39,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T28<br>T8<br>T22 |  | 1d<br>13h | gate, fabric |
+| T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T28<br>T8<br>T22 |  | 1d<br>14h | gate, fabric |
 
 ## [P2 Ideas borrowed from comparable agent orchestrators](project-borrowed-orchestrator-ideas.md) (1)
 
@@ -172,7 +172,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | halted · Code-Bouncer | neve | 1h<br>1h | claude, board, config, profiles |
+| T2 | **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light | Code-Burler-Review | neve | 1h<br>1h | claude, board, config, profiles |
 
 ### Layer A (1)
 
@@ -239,7 +239,7 @@ Owner `neve`
 | B18 |  | **Arbiter never spawned for two review escalations after a deploy** | [`arbiter-not-spawned-after-deploy`](design-arbiter-not-spawned-after-deploy.md) | 1h<br>1h | arbiter |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) | 1h<br>1h | darn, shuttle, loom |
 | B20 |  | **Drift-Recheck halts on a renamed test whose check the judge says still applies** | [`drift-recheck-renamed-test`](design-drift-recheck-renamed-test.md) | 1h<br>1h | drift |
-| B21 |  | **Farm integration tests fall back to local under load** | [`farm-tests-fallback-under-load`](design-farm-tests-fallback-under-load.md) | 40m<br>14m | gate |
+| B21 |  | **Farm integration tests fall back to local under load** | [`farm-tests-fallback-under-load`](design-farm-tests-fallback-under-load.md) | 42m<br>15m | gate |
 | B22 |  | **Plan review passes cards that misstate a file's contents or conflict with overview decisions and PATTERN files** | [`plan-review-card-vs-overview`](design-plan-review-card-vs-overview.md) | 1h<br>1h | loom, stencil, burler |
 | B23 |  | **lym gate test: [Explicit] test cannot be selected under a tier filter** | [`gate-explicit-under-tier-filter`](design-gate-explicit-under-tier-filter.md) | 1h<br>1h | gate, dotnet |
 | B24 |  | **Memory guard over-limit kill line does not say which processes held the memory** | [`memory-guard-kill-no-holders`](design-memory-guard-kill-no-holders.md) | 1h<br>1h | gate |
