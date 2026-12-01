@@ -95,7 +95,78 @@ Duplicates across lenses are merged below.
 
 ## Review rounds
 
-_No rounds yet._
+Rounds 1 and 2 are recorded in their review and fixer-report files under `_lym/reviews/discussion/`.
+
+### Round 3 — per-file sizing of D1's engine target
+
+Measured at `0e4f21e36` over the non-test `.go` files of `internal/fabricengine`, splitting each file into its top-level declarations, each from its doc comment to the next declaration's doc comment.
+A line is a comment line when its trimmed text opens with `//`.
+
+| Class | Files | Lines | Comment lines | Code and blank lines |
+|---|---|---|---|---|
+| Files holding a runner map, with `snapshotread.go` and `originjudge.go` | 28 | 13,689 | 2,411 | 11,278 |
+| — of which methods of a per-verb run type, unexported | | | | 4,825 |
+| — of which other unexported functions | | | | 4,225 |
+| — of which exported declarations, unexported types, vars and consts, package and imports | | | | 2,228 |
+| `doc.go` | 1 | 757 | 756 | 1 |
+| Every other file | 111 | 20,138 | 4,547 | 15,591 |
+| Engine | 140 | 34,584 | 7,714 | 26,870 |
+
+The per-verb run types are `addSteps`, `AnchorChange`'s unexported methods, `boltPullSteps`, `checkoutSteps`, `cleanupRun`, `remoteWarpRun`, `cloneSteps`, `codeTipSettleSteps`, `commitSteps`, `handOverSteps`, `hubPullSteps`, `mergeRun`, `reconcileReader`, `pruneRun`, `pullSteps`, `pushJob`, `reconcileRun`, `teardownRun`, `removeRun`, `replaySteps`, `snapshotReader`, `takeoverLanding`, `takeOverSteps` and `discardSteps`.
+
+The floor, with every assumption but D6's kept comments in the target's favour:
+
+- the other 111 files keep every code and blank line, 15,591, and 40 percent of their comment lines, 1,819, under D6's contract-and-reason rule;
+- `doc.go` keeps 60 lines;
+- the runner files keep only their exported declarations, unexported types, vars and consts, package and imports, 2,228, with no comment;
+- the shared reader and runner registry add no line.
+
+That floor is 19,698 lines.
+The named moves out of the other files take it down by about 1,435:
+D4's parsers about 375, D5's rules about 235, and about 825 of the 1,179 code and blank lines of the read helper files (`recordsreads.go`, `originreads.go`, `pusherreads.go`, `recordsprobe.go`, `snapshotuncommitted.go`, `codereads.go`, `upstreamrun.go`, `ancestors.go`) that the shared reader replaces.
+The D4 and D5 lines in runner files, about 160, are already out of the floor.
+At about 18,260, the floor still misses 17,500 by about 760 lines before the shared reader and registry, which the turn-1 explorers sized at about 3,000 lines, add anything.
+
+A central estimate keeps half of the runner files' unexported helpers as the bodies of shared runners and reads, and takes the explorers' 2,000 dead helper lines from the other files, a figure no file list backs:
+
+| Part | Lines after the cut |
+|---|---|
+| Runner files, net of their D4 and D5 lines | 5,233 |
+| Other files, `doc.go` included, net of D4, D5, the read helpers and 2,000 dead helper lines | 14,035 |
+| Shared reader, runner registry and token store | 3,000 |
+| Engine | about 22,300 |
+
+Fabric's figure is then about 22,300 + 20,101 + 600 + 1,000 to 1,500, 44,000 to 44,500 lines.
+That is above both 40,000 and the pre-restructure 40,442.
+Cutting every remaining comment line takes off about 2,800 more, which leaves the engine near 19,400.
+From the central estimate, reaching 17,500 takes about 4,800 more lines out, or about 1,900 once every comment line is gone.
+They would come from files whose code D2 to D8 keep: git effects, locks, the guard, junction and scratch wiring, and records commits.
+
+### Round 4 — the central estimate's runner-files row rechecked
+
+The round-3 row of 5,233 lines for the runner files does not follow from its stated inputs.
+Kept exported and type-level lines, 2,228, plus half of the 9,050 unexported helper lines (4,825 + 4,225), 4,525,
+less the runner files' D4 and D5 lines, about 160, come to about 6,590.
+The other rows stand: the other files keep 15,591 code and blank lines less 375, 235, 825 and 2,000,
+plus 1,819 comment lines and `doc.go`'s 60, which is 14,035.
+
+| Part | Lines after the cut |
+|---|---|
+| Runner files, net of their D4 and D5 lines | about 6,590 |
+| Other files, `doc.go` included, net of D4, D5, the read helpers and 2,000 dead helper lines | 14,035 |
+| Shared reader, runner registry and token store | 3,000 |
+| Engine | about 23,600 |
+
+Fabric's figure is then about 23,600 + 20,101 + 600 + 1,000 to 1,500, 45,300 to 45,800 lines.
+The comment lines left in the measured files are the 1,879 kept in the other files and `doc.go`;
+the runner files' row keeps none.
+Round 3's "about 2,800" names no source beyond these 1,879;
+comment lines in the estimated 3,000 lines of reader, registry and token store are not counted here.
+Cutting the 1,879 leaves the engine near 21,700.
+Reaching 17,500 from this central estimate takes about 6,100 more lines out.
+Once those comment lines are gone, it takes about 4,200.
+These replace round 3's 1,900 and 4,800, which rested on the 5,233 row and, for the 1,900, on the 2,800 comment figure.
+The floor of about 18,260 does not use the row and stands.
 
 ## Question ledger
 

@@ -242,6 +242,12 @@ Decision: D1's line targets stay as D1's table and the D1 criterion state them: 
 
 Rationale: The board entry's title and the record's Goal make fabric shrinking below its pre-restructure size, 40,442 lines, the task's outcome, and the entry asks for reachable targets sized before any run. Lowering the targets to at most 20,100 engine and 42,300 fabric lines, the round-2 finding F1's choice (a), lands fabric above 40,442 and gives up that outcome, a change of what the task is for that neither the entry nor a recorded operator decision makes. F1's choice (b) keeps the entry's outcome and closes the finding by naming the gap's source in the record instead of leaving it to the plan. Keeping every cut inside the engine holds the Scope section and D9.
 
+### Added after Discussion (parent, 2026-12-01): D1's line targets follow the measured floor
+
+Decision: Operator decision (2026-12-01, in chat to the orch): D1's line targets become about 22,000 lines for internal/fabricengine and about 44,000 for fabric as a whole, as the support log's measurement shows; the plan cuts further wherever it can without giving up what D2 to D8 keep. The per-file table is not required in the record.
+
+Rationale: The support log measures a floor of about 18,260 engine lines and a central estimate of about 22,300 under D2 to D8; the earlier 17,500 and 40,000 targets are unreachable without giving up decisions the record keeps, and two more review rounds did not close the gap. The operator chose to adjust the targets rather than the design.
+
 ## Constraints
 
 - PATTERN-fabric-core: the core runs no git and does no I/O, and the engine takes the verb's locks, guards destructive actions, keeps the mutation record and alone maps an error to its class.
