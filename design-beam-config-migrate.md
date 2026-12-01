@@ -2,6 +2,8 @@
 
 `beam-config-migrate` · Task · bug, config, reconcile, board · draft
 
+Depends on: [`project-chain-settings`](design-project-chain-settings.md)
+
 Makes config reconcile report and migrate stale or misplaced `beam.yaml` values instead of failing a load or leaving them silent,
 and makes the walk that moves beam keys off the board drop a key only once the prime's upstream holds it.
 
