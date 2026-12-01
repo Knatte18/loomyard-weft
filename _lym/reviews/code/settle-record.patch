@@ -1,0 +1,2743 @@
+diff --git a/cmd/lymfarm/main.go b/cmd/lymfarm/main.go
+index 189c9ccae..be9b286c5 100644
+--- a/cmd/lymfarm/main.go
++++ b/cmd/lymfarm/main.go
+@@ -41,6 +41,7 @@
+ // `-test-root <dir>` selects that mode, puts the RAM root at `<dir>/ram` and the Go directory at `<dir>/go`.
+ // The mode makes no run user, and starts each runner in a user namespace of its own when the kernel allows one.
+ // Beside it `-test-size <size>` replaces the root's size, and `-test-slots <n>` the number of run slots.
++// `-test-bound <MB>` replaces the bound on what the root's caches hold.
+ // `-test-mask <path>`, repeatable, replaces the runners' masked paths, which are none without it.
+ // `-test-read-only <path>`, repeatable, names a path each runner binds onto itself and remounts read-only.
+ // `-test-swaps <path>`, `-test-mounts <path>` and `-test-wsl-conf <path>` replace the files the start probes read:
+@@ -186,6 +187,7 @@ func serveOptions(args []string) farmserve.Options {
+ 	testRoot := flags.String("test-root", "", "")
+ 	testSize := flags.String("test-size", "", "")
+ 	testSlots := flags.Int("test-slots", 0, "")
++	testBound := flags.Int64("test-bound", 0, "")
+ 	var testSteps farmserve.MountSteps
+ 	flags.Func("test-mask", "", func(path string) error {
+ 		testSteps.Masks = append(testSteps.Masks, path)
+@@ -226,6 +228,7 @@ func serveOptions(args []string) farmserve.Options {
+ 		if *testSlots > 0 {
+ 			opts.Slots = *testSlots
+ 		}
++		opts.CacheBoundMB = *testBound
+ 	}
+ 	return opts
+ }
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index f08562a62..f09eb374b 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -33,6 +33,10 @@
+ // # Runs
+ //
+ // A run is leased from the held farm, sent to it with its tree, and its output relayed back to the gate client.
++// WorktreeModules reads the module versions a worktree's go.sum names, which a lease request carries.
++// ModuleSource writes the files of the versions a grant names as missing from this machine's module cache.
++// They form the stream that opens the run's data.
++// It runs `go mod download` first for those the cache lacks, and fails for one that download does not fetch.
+ // A farm that speaks another protocol version is held but given no lease.
+ // The output a client has not yet taken is buffered per run.
+ // A run whose buffer passes its bound is cancelled, so one stalled client never stalls the connection.
+diff --git a/internal/farmlisten/modules.go b/internal/farmlisten/modules.go
+new file mode 100644
+index 000000000..281a39e08
+--- /dev/null
++++ b/internal/farmlisten/modules.go
+@@ -0,0 +1,240 @@
++// modules.go gathers the modules a farm lacks from this machine's Go module cache.
++// It writes them as the stream that opens a run's data.
++
++package farmlisten
++
++import (
++	"archive/tar"
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// goSumName is the file of a Go module that names the module versions its builds may need.
++const goSumName = "go.sum"
++
++// goModSuffix ends the version of a go.sum line that names a module version's go.mod alone.
++const goModSuffix = "/go.mod"
++
++// WorktreeModules returns the module versions the go.sum at the root of the worktree at root names.
++// Each version appears once, in the file's order.
++// A version whose every line names its go.mod alone is GoModOnly.
++// A worktree with no go.sum names none.
++func WorktreeModules(root string) ([]farmwire.Module, error) {
++	data, err := os.ReadFile(filepath.Join(root, goSumName))
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, fmt.Errorf("farmlisten: read the worktree's go.sum: %w", err)
++	}
++	var modules []farmwire.Module
++	at := map[[2]string]int{}
++	for line := range strings.Lines(string(data)) {
++		// A go.sum line is a module path, a version and a hash; any other line names nothing.
++		fields := strings.Fields(line)
++		if len(fields) != 3 {
++			continue
++		}
++		version, goModOnly := strings.CutSuffix(fields[1], goModSuffix)
++		key := [2]string{fields[0], version}
++		if index, seen := at[key]; seen {
++			modules[index].GoModOnly = modules[index].GoModOnly && goModOnly
++			continue
++		}
++		at[key] = len(modules)
++		modules = append(modules, farmwire.Module{Path: fields[0], Version: version, GoModOnly: goModOnly})
++	}
++	return modules, nil
++}
++
++// ModuleSource is this machine's go command and the worktree it runs in.
++// A farm that lacks some of a run's modules is sent them from this machine's module cache.
++type ModuleSource struct {
++	// Go is the go command; empty means the go on PATH.
++	Go string
++	// Dir is the worktree the go command runs in.
++	Dir string
++	// Env is the go command's environment; nil means this process's.
++	Env []string
++}
++
++// ModuleArchive is the tar stream of the module cache files a farm lacks, whose length is known before it is written.
++type ModuleArchive struct {
++	// downloads is the download directory of the module cache the files are read from.
++	downloads string
++	// files are the slash paths of the files under downloads.
++	files []string
++	size  int64
++}
++
++// Archive returns the stream of the files of missing that travel and that this machine's module cache holds.
++// A module whose needed files the cache lacks is first downloaded with `go mod download`.
++// It returns an error naming the modules whose needed files the cache still lacks, or the go command that failed.
++func (s ModuleSource) Archive(ctx context.Context, missing []farmwire.Module) (*ModuleArchive, error) {
++	if len(missing) == 0 {
++		return &ModuleArchive{}, nil
++	}
++	cache, err := s.run(ctx, "env", "GOMODCACHE")
++	if err != nil {
++		return nil, err
++	}
++	downloads := filepath.Join(strings.TrimSpace(cache), filepath.FromSlash(farmwire.ModuleDownloadDir))
++	if lacking := lackingModules(downloads, missing); len(lacking) > 0 {
++		args := []string{"mod", "download"}
++		for _, module := range lacking {
++			args = append(args, module.Path+"@"+module.Version)
++		}
++		if _, err := s.run(ctx, args...); err != nil {
++			return nil, err
++		}
++		if lacking := lackingModules(downloads, missing); len(lacking) > 0 {
++			return nil, fmt.Errorf("farmlisten: this machine's module cache %s lacks %s, which `go mod download` did not fetch",
++				downloads, moduleNames(lacking))
++		}
++	}
++	archive := &ModuleArchive{downloads: downloads}
++	for _, module := range missing {
++		for _, suffix := range farmwire.ModuleFileSuffixes() {
++			name, _ := module.CacheFile(suffix)
++			if isRegularFile(filepath.Join(downloads, filepath.FromSlash(name))) {
++				archive.files = append(archive.files, name)
++			}
++		}
++	}
++	measured := &countingWriter{writer: io.Discard}
++	if err := archive.write(measured); err != nil {
++		return nil, err
++	}
++	archive.size = measured.written
++	return archive, nil
++}
++
++// run runs the go command with args in the worktree and returns its standard output.
++// A command that fails returns an error carrying its standard error.
++func (s ModuleSource) run(ctx context.Context, args ...string) (string, error) {
++	program := s.Go
++	if program == "" {
++		program = "go"
++	}
++	cmd := exec.CommandContext(ctx, program, args...)
++	cmd.Dir, cmd.Env = s.Dir, s.Env
++	var stderr bytes.Buffer
++	cmd.Stderr = &stderr
++	logger.Info("farmlisten: spawn go", "args", strings.Join(args, " "))
++	out, err := cmd.Output()
++	logger.Info("farmlisten: go ended", "args", strings.Join(args, " "), "err", err)
++	if err != nil {
++		return "", fmt.Errorf("farmlisten: run `go %s`: %w: %s", strings.Join(args, " "), err, strings.TrimSpace(stderr.String()))
++	}
++	return string(out), nil
++}
++
++// Size returns the length of the stream Write writes.
++func (a *ModuleArchive) Size() int64 {
++	return a.size
++}
++
++// Write writes the stream to w; an archive of no file writes nothing.
++// It fails when a file changed since the archive was made, since the stream would no longer have its length.
++func (a *ModuleArchive) Write(w io.Writer) error {
++	if len(a.files) == 0 {
++		return nil
++	}
++	counted := &countingWriter{writer: w}
++	if err := a.write(counted); err != nil {
++		return err
++	}
++	if counted.written != a.size {
++		return fmt.Errorf("farmlisten: the module stream took %d bytes, not the %d it was measured at", counted.written, a.size)
++	}
++	return nil
++}
++
++// write writes the files to w as a tar stream of regular files, each under its slash path.
++// Every header holds the same fields on every call, so the stream's length depends on the files alone.
++func (a *ModuleArchive) write(w io.Writer) error {
++	archive := tar.NewWriter(w)
++	for _, name := range a.files {
++		if err := writeModuleFile(archive, filepath.Join(a.downloads, filepath.FromSlash(name)), name); err != nil {
++			return err
++		}
++	}
++	return archive.Close()
++}
++
++// writeModuleFile writes the file at source to archive as name.
++func writeModuleFile(archive *tar.Writer, source, name string) error {
++	file, err := os.Open(source)
++	if err != nil {
++		return fmt.Errorf("farmlisten: open %s: %w", source, err)
++	}
++	defer file.Close()
++	info, err := file.Stat()
++	if err != nil {
++		return fmt.Errorf("farmlisten: read %s: %w", source, err)
++	}
++	header := &tar.Header{Name: name, Typeflag: tar.TypeReg, Mode: 0o644, Size: info.Size(), ModTime: time.Unix(0, 0)}
++	if err := archive.WriteHeader(header); err != nil {
++		return err
++	}
++	if _, err := io.Copy(archive, file); err != nil {
++		return fmt.Errorf("farmlisten: send %s: %w", source, err)
++	}
++	return nil
++}
++
++// lackingModules returns the modules of wanted whose needed files the download directory downloads lacks.
++// A module whose path or version names no file there lacks them.
++func lackingModules(downloads string, wanted []farmwire.Module) []farmwire.Module {
++	var lacking []farmwire.Module
++	for _, module := range wanted {
++		for _, suffix := range module.NeededSuffixes() {
++			name, ok := module.CacheFile(suffix)
++			if !ok || !isRegularFile(filepath.Join(downloads, filepath.FromSlash(name))) {
++				lacking = append(lacking, module)
++				break
++			}
++		}
++	}
++	return lacking
++}
++
++// moduleNames returns the modules as `path@version`, joined by commas.
++func moduleNames(modules []farmwire.Module) string {
++	names := make([]string, len(modules))
++	for i, module := range modules {
++		names[i] = module.Path + "@" + module.Version
++	}
++	return strings.Join(names, ", ")
++}
++
++// isRegularFile reports whether path names a regular file, following a link.
++func isRegularFile(path string) bool {
++	info, err := os.Stat(path)
++	return err == nil && info.Mode().IsRegular()
++}
++
++// countingWriter counts what it writes to writer.
++type countingWriter struct {
++	writer  io.Writer
++	written int64
++}
++
++// Write implements io.Writer.
++func (c *countingWriter) Write(p []byte) (int, error) {
++	n, err := c.writer.Write(p)
++	c.written += int64(n)
++	return n, err
++}
+diff --git a/internal/farmlisten/relay_test.go b/internal/farmlisten/relay_test.go
+index 0d81a4110..947d2a017 100644
+--- a/internal/farmlisten/relay_test.go
++++ b/internal/farmlisten/relay_test.go
+@@ -24,7 +24,7 @@ func TestLeaseOfAFarmOfAnotherProtocolIsRefused(t *testing.T) {
+ 	if relay != nil || err == nil {
+ 		t.Fatalf("lease() = %+v, %v; want a refusal", relay, err)
+ 	}
+-	for _, want := range []string{"speaks protocol 1", "this listener protocol 3", "`lym gate farm pair`"} {
++	for _, want := range []string{"speaks protocol 1", "this listener protocol 4", "`lym gate farm pair`"} {
+ 		if !strings.Contains(err.Error(), want) {
+ 			t.Errorf("lease() error = %q; want it to name %q", err, want)
+ 		}
+diff --git a/internal/farmlisten/socket_test.go b/internal/farmlisten/socket_test.go
+index 17c078c47..cd683d50e 100644
+--- a/internal/farmlisten/socket_test.go
++++ b/internal/farmlisten/socket_test.go
+@@ -92,8 +92,8 @@ func TestSocket(t *testing.T) {
+ 
+ 		answer := message.LeaseAnswer
+ 		if answer == nil || answer.Granted || !strings.Contains(answer.Refusal, "protocol 1") ||
+-			!strings.Contains(answer.Refusal, "protocol 3") {
+-			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 3", answer)
++			!strings.Contains(answer.Refusal, "protocol 4") {
++			t.Errorf("answer = %+v; want a refusal naming protocols 1 and 4", answer)
+ 		}
+ 	})
+ 
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index a59dd406e..1807b41b0 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -30,7 +30,7 @@ func TestDownReason(t *testing.T) {
+ 		{"Draining", farmlisten.State{Farms: connected, Draining: true, DrainCause: "a new binary"}, true,
+ 			"draining: a new binary; way forward: once it has ended, a later `lym gate test` call starts a new listener"},
+ 		{"SocketCause", farmlisten.State{Farms: connected, SocketCause: "no socket"}, true, "no socket"},
+-		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 3"},
++		{"AnotherProtocol", farmlisten.State{Farms: otherProtocol}, true, "the farm on septim speaks protocol 1 and this lym protocol 4"},
+ 		{"AFailedInstall", farmlisten.State{Farms: down}, true, "the farm on septim takes no run of this hub: the farm could not install jq"},
+ 		{"Up", farmlisten.State{Farms: connected}, true, ""},
+ 	}
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index 490b05501..82eaa8a66 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -235,7 +235,7 @@ func (c *connection) queueLease(request farmwire.LeaseRequest, run *callerRun) {
+ 		defer c.mu.Unlock()
+ 		// A cancelled request is gone from the runs, and its cancel releases what was granted.
+ 		if c.runs[request.RunID] == run {
+-			c.dialer.running.Go(func() { c.answerLease(run, answer) })
++			c.dialer.running.Go(func() { c.answerLease(run, request, answer) })
+ 		}
+ 	})
+ 	c.mu.Lock()
+@@ -246,8 +246,9 @@ func (c *connection) queueLease(request farmwire.LeaseRequest, run *callerRun) {
+ 	}
+ }
+ 
+-// answerLease sends the scheduler's answer for run, with a new run directory when it is a grant.
+-func (c *connection) answerLease(run *callerRun, answer farmwire.LeaseAnswer) {
++// answerLease sends the scheduler's answer to run's request.
++// A grant comes with a new run directory and the modules of the request the root's module cache lacks.
++func (c *connection) answerLease(run *callerRun, request farmwire.LeaseRequest, answer farmwire.LeaseAnswer) {
+ 	answer.Machine = c.dialer.opts.Machine
+ 	var dir runDir
+ 	if answer.Granted {
+@@ -256,6 +257,8 @@ func (c *connection) answerLease(run *callerRun, answer farmwire.LeaseAnswer) {
+ 			logger.Warn("farmserve: a granted run got no directory", "hub", c.dialer.hub, "err", err)
+ 			c.dialer.sched.release(c.caller, answer.RunID)
+ 			answer.Granted, answer.Slots, answer.Refusal = false, 0, err.Error()
++		} else {
++			answer.MissingModules = missingModules(moduleDownloads(c.dialer.root.dir), request.Modules)
+ 		}
+ 		dir = created
+ 	}
+@@ -306,9 +309,10 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 			binary: c.dialer.opts.RunnerBinary, user: c.dialer.root.owner, goDir: c.dialer.opts.GoDir,
+ 			nonRoot: c.dialer.opts.NonRoot, steps: c.dialer.opts.Steps, log: c.dialer.root.log,
+ 		},
+-		output: farmwire.NewRunWriter(c.conn, runID),
+-		freeMB: c.dialer.sched.freeMB,
+-		after:  c.dialer.opts.After,
++		output:  farmwire.NewRunWriter(c.conn, runID),
++		modules: moduleCacheDir(c.dialer.root.dir),
++		freeMB:  c.dialer.sched.freeMB,
++		after:   c.dialer.opts.After,
+ 		release: func() {
+ 			c.mux.Unregister(runID)
+ 			c.mu.Lock()
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 21262581d..34205dfa4 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -80,8 +80,19 @@
+ // One queue holds the slot requests of every caller, so the farm's slot count holds across them.
+ // A request waits behind those of a higher priority and those of its own that arrived before it.
+ // It is granted once it is first and its slots are free, and a grant comes with a new run directory.
+-// A farm whose RAM root is short of free space answers busy, and one with no root refuses, instead of granting.
+-// The Go caches in the root only grow, so a root they fill stays busy until they are removed.
++// A farm with no RAM root refuses instead of granting.
++// The Go build and module caches, the prebuilt binaries and the log share one bound, DefaultCacheBoundMB by default.
++// A grant that finds them over it holds every new grant until no run holds slots.
++// So does a grant that finds the root's free space under its floor.
++// The queue report names the hold meanwhile.
++// A trim then removes their least recently used items until they hold three quarters of the bound.
++// It never removes a binary a live process runs.
++// A file's last use is its modification time, which Go's build cache and the prebuilt binaries set on a use.
++// A module the module cache holds extracted is one item, removed whole, and the log is emptied in place.
++// Bound: an extracted module counts as used when it was extracted, since Go marks no later use of it.
++// After the trim a root whose free space is still under its floor answers busy; any other is granted.
++// A grant names the modules of the request that the module cache's download directory lacks.
++// A module needed whole lacks its go.mod or its zip there; any other lacks its go.mod.
+ // Each caller is sent the queue's state when it connects and whenever it changes.
+ //
+ // # Provisioning
+@@ -108,6 +119,9 @@
+ //
+ // A started run's data frames are the tar stream of its tree, ended by an empty run end frame.
+ // They are spooled to disk, so an unpack that lags never holds back the other runs' frames.
++// When the request names a module stream, that stream comes first, of the length it names.
++// Its files are kept in the module cache's download directory, and a file the cache holds already stays.
++// A module stream that holds anything but a module version's files, or ends short, refuses the tree.
+ // The unpack writes only below the run's tree, whatever the stream holds, and the tree becomes an empty repository.
+ // A runner then runs the request, and its result is the body of the run end frame the farm sends.
+ // A run that has no result gets an empty one: its tree was refused, its runner did not start or gave none,
+diff --git a/internal/farmserve/modules.go b/internal/farmserve/modules.go
+new file mode 100644
+index 000000000..1dceb7f3c
+--- /dev/null
++++ b/internal/farmserve/modules.go
+@@ -0,0 +1,178 @@
++// modules.go keeps the modules callers send in the RAM root's module cache:
++// which of a run's modules the cache lacks, and the install of those a run's data carries.
++
++package farmserve
++
++import (
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"math/rand/v2"
++	"os"
++	"path"
++	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// stagedModulesName is the directory under a run's temporary directory that the run's module stream is unpacked into.
++const stagedModulesName = "modules"
++
++// moduleCacheDir returns the module cache directory in the RAM root at root.
++func moduleCacheDir(root string) string {
++	return filepath.Join(root, lymdirs.FarmGoModCacheDirName)
++}
++
++// moduleDownloads returns the download directory of the module cache in the RAM root at root.
++func moduleDownloads(root string) string {
++	return filepath.Join(moduleCacheDir(root), filepath.FromSlash(farmwire.ModuleDownloadDir))
++}
++
++// missingModules returns the modules of wanted whose needed files the download directory dir lacks.
++// A module whose path or version names no file there counts as missing.
++func missingModules(dir string, wanted []farmwire.Module) []farmwire.Module {
++	var missing []farmwire.Module
++	for _, module := range wanted {
++		for _, suffix := range module.NeededSuffixes() {
++			name, ok := module.CacheFile(suffix)
++			if !ok || !isRegularFile(filepath.Join(dir, filepath.FromSlash(name))) {
++				missing = append(missing, module)
++				break
++			}
++		}
++	}
++	return missing
++}
++
++// receiveModules unpacks stream, a tar stream of module files, under staging.
++// It copies them into the download directory of the module cache at cache.
++// A file the download directory already holds is kept.
++// Each directory and file it creates there is given to owner when owner is set, so the run user's builds can use them.
++// It acts through a handle on cache that cannot leave it.
++// The run user writes the download directory.
++// It therefore refuses a stream whose file lies below a path there that is no directory, a symlink included.
++// It refuses an entry that is no module file, and a stream that does not end at size bytes.
++func receiveModules(stream io.Reader, size int64, staging, cache string, owner *RunUser) error {
++	counted := &countingReader{reader: io.LimitReader(stream, size)}
++	if err := os.Mkdir(staging, 0o700); err != nil {
++		return err
++	}
++	defer os.RemoveAll(staging)
++	if err := unpackFiles(counted, staging); err != nil {
++		return err
++	}
++	if counted.read != size {
++		return fmt.Errorf("the module stream ended after %d of its %d bytes", counted.read, size)
++	}
++	// A server with no owner creates no shared directories at start, so the first install makes the cache.
++	if err := os.MkdirAll(cache, 0o755); err != nil {
++		return err
++	}
++	root, err := os.OpenRoot(cache)
++	if err != nil {
++		return err
++	}
++	defer root.Close()
++	return filepath.WalkDir(staging, func(staged string, entry fs.DirEntry, err error) error {
++		if err != nil || entry.IsDir() {
++			return err
++		}
++		relative, err := filepath.Rel(staging, staged)
++		if err != nil {
++			return err
++		}
++		if !farmwire.IsModuleFile(filepath.ToSlash(relative)) {
++			return fmt.Errorf("%q is no module file", filepath.ToSlash(relative))
++		}
++		name := path.Join(farmwire.ModuleDownloadDir, filepath.ToSlash(relative))
++		if err := makeOwnedDirs(root, path.Dir(name), owner); err != nil {
++			return err
++		}
++		return installFile(root, staged, name, owner)
++	})
++}
++
++// makeOwnedDirs creates the directory dir, a slash path below root, and each of its missing parents.
++// Each directory it creates is given to owner when owner is set.
++// It returns an error naming the path when a component exists and is no directory.
++func makeOwnedDirs(root *os.Root, dir string, owner *RunUser) error {
++	built := ""
++	for _, component := range strings.Split(dir, "/") {
++		built = path.Join(built, component)
++		info, err := root.Lstat(built)
++		switch {
++		case errors.Is(err, fs.ErrNotExist):
++			if err := root.Mkdir(built, 0o755); err != nil {
++				if errors.Is(err, fs.ErrExist) {
++					continue
++				}
++				return err
++			}
++			if err := ownPath(root, built, owner); err != nil {
++				return err
++			}
++		case err != nil:
++			return err
++		case !info.IsDir():
++			return fmt.Errorf("%q in the module cache is no directory, so no module file goes below it", built)
++		}
++	}
++	return nil
++}
++
++// installFile copies the staged file at staged to name, a slash path below root, and gives it to owner when owner is set.
++// The copy is made under a temporary name and renamed into place, so a run that reads name never sees a part of the file.
++// A file name already holds is kept.
++// A copy that fails leaves no file at name or under the temporary name.
++func installFile(root *os.Root, staged, name string, owner *RunUser) error {
++	if _, err := root.Lstat(name); err == nil {
++		return nil
++	}
++	source, err := os.Open(staged)
++	if err != nil {
++		return err
++	}
++	defer source.Close()
++	temporary := fmt.Sprintf("%s.part%d", name, rand.Uint64())
++	target, err := root.OpenFile(temporary, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
++	if err != nil {
++		return err
++	}
++	_, copyErr := io.Copy(target, source)
++	err = errors.Join(copyErr, target.Close())
++	if err == nil {
++		err = ownPath(root, temporary, owner)
++	}
++	if err == nil {
++		err = root.Rename(temporary, name)
++	}
++	if err != nil {
++		return errors.Join(err, root.Remove(temporary))
++	}
++	return nil
++}
++
++// ownPath gives owner the file at name, a slash path below root, never following a symlink.
++// It does nothing when owner is nil.
++func ownPath(root *os.Root, name string, owner *RunUser) error {
++	if owner == nil {
++		return nil
++	}
++	return root.Lchown(name, int(owner.UID), int(owner.GID))
++}
++
++// countingReader counts what it reads from reader.
++type countingReader struct {
++	reader io.Reader
++	read   int64
++}
++
++// Read implements io.Reader.
++func (c *countingReader) Read(p []byte) (int, error) {
++	n, err := c.reader.Read(p)
++	c.read += int64(n)
++	return n, err
++}
+diff --git a/internal/farmserve/modules_test.go b/internal/farmserve/modules_test.go
+new file mode 100644
+index 000000000..6a596a029
+--- /dev/null
++++ b/internal/farmserve/modules_test.go
+@@ -0,0 +1,120 @@
++// modules_test.go covers the install of a run's module stream into the module cache.
++
++package farmserve
++
++import (
++	"archive/tar"
++	"bytes"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// moduleStream returns a tar stream of the files, a map from entry name to content.
++func moduleStream(t *testing.T, files map[string]string) []byte {
++	t.Helper()
++	var stream bytes.Buffer
++	writer := tar.NewWriter(&stream)
++	for name, content := range files {
++		if err := writer.WriteHeader(&tar.Header{Name: name, Mode: 0o644, Size: int64(len(content)), Typeflag: tar.TypeReg}); err != nil {
++			t.Fatal(err)
++		}
++		if _, err := writer.Write([]byte(content)); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if err := writer.Close(); err != nil {
++		t.Fatal(err)
++	}
++	return stream.Bytes()
++}
++
++func TestReceiveModules(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const modFile = "example.com/m/@v/v1.0.0.mod"
++	tests := []struct {
++		name  string
++		files map[string]string
++		// extraBytes is added to the stream's length to give the length the caller names.
++		extraBytes int64
++		// prepare lays out the module cache before the install; it may return a directory the install must leave empty.
++		prepare func(t *testing.T, cache string) (untouched string)
++		// wantErr is what the error holds; empty means the install succeeds.
++		wantErr string
++		// wantFile is the content the file modFile holds in the download directory afterwards; empty means it is absent.
++		wantFile string
++	}{
++		{name: "AModuleFileIsInstalled", files: map[string]string{modFile: "module m"}, wantFile: "module m"},
++		{name: "AModuleCacheThatDoesNotExistIsCreated", files: map[string]string{modFile: "module m"}, wantFile: "module m",
++			prepare: func(t *testing.T, cache string) string {
++				if err := os.Remove(cache); err != nil {
++					t.Fatal(err)
++				}
++				return ""
++			}},
++		{name: "AFileTheCacheHoldsIsKept", files: map[string]string{modFile: "new"}, wantFile: "old",
++			prepare: func(t *testing.T, cache string) string {
++				path := filepath.Join(cache, "cache", "download", "example.com", "m", "@v", "v1.0.0.mod")
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(path, []byte("old"), 0o644); err != nil {
++					t.Fatal(err)
++				}
++				return ""
++			}},
++		{name: "AnEntryThatIsNoModuleFileIsRefused", files: map[string]string{"example.com/m/@v/list": "v1.0.0"},
++			wantErr: `"example.com/m/@v/list" is no module file`},
++		{name: "AStreamEndingShortOfItsLengthIsRefused", files: map[string]string{modFile: "module m"}, extraBytes: 512,
++			wantErr: "the module stream ended after"},
++		{name: "ASymlinkInTheModulePathIsRefusedAndNothingIsWrittenThroughIt", files: map[string]string{modFile: "module m"},
++			wantErr: "is no directory",
++			prepare: func(t *testing.T, cache string) string {
++				elsewhere := t.TempDir()
++				download := filepath.Join(cache, "cache", "download")
++				if err := os.MkdirAll(download, 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Symlink(elsewhere, filepath.Join(download, "example.com")); err != nil {
++					t.Fatal(err)
++				}
++				return elsewhere
++			}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			cache := t.TempDir()
++			untouched := ""
++			if tt.prepare != nil {
++				untouched = tt.prepare(t, cache)
++			}
++			stream := moduleStream(t, tt.files)
++
++			err := receiveModules(bytes.NewReader(stream), int64(len(stream))+tt.extraBytes,
++				filepath.Join(t.TempDir(), "staging"), cache, nil)
++
++			if (tt.wantErr == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), tt.wantErr)) {
++				t.Fatalf("receiveModules() error = %v; want one holding %q", err, tt.wantErr)
++			}
++			got, readErr := os.ReadFile(filepath.Join(cache, "cache", "download", "example.com", "m", "@v", "v1.0.0.mod"))
++			if tt.wantFile == "" && untouched == "" {
++				if readErr == nil {
++					t.Errorf("the refused stream left the file with %q", got)
++				}
++			} else if tt.wantFile != "" && string(got) != tt.wantFile {
++				t.Errorf("the module file = %q, %v; want %q", got, readErr, tt.wantFile)
++			}
++			if untouched != "" {
++				entries, err := os.ReadDir(untouched)
++				if err != nil || len(entries) != 0 {
++					t.Errorf("the directory the symlink names = %v, %v; want it empty", entries, err)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/farmserve/ramroot.go b/internal/farmserve/ramroot.go
+index 44a413bb4..6e7aa4a82 100644
+--- a/internal/farmserve/ramroot.go
++++ b/internal/farmserve/ramroot.go
+@@ -27,6 +27,8 @@ const (
+ // ramRoot is a directory with a tmpfs mounted at it, which holds the files of the server's runs.
+ type ramRoot struct {
+ 	dir string
++	// boundMB bounds what the Go caches, the prebuilt binaries and the log hold together, in MB.
++	boundMB int64
+ 	// owner is the run user, who owns the directories every run shares; nil leaves them the server's.
+ 	owner *RunUser
+ 	// log is the server's log in the root, which its runners write to as well; nil until openLog opens it.
+@@ -53,18 +55,33 @@ func sharedDirNames() []string {
+ 	return []string{lymdirs.FarmPrebuiltDirName, lymdirs.FarmGoCacheDirName, lymdirs.FarmGoModCacheDirName}
+ }
+ 
+-// openRAMRoot creates dir and has a tmpfs of size mounted at it.
++// openRAMRoot creates dir and has a tmpfs of size mounted at it, whose caches boundMB bounds.
+ // A tmpfs already mounted there is resized and kept, so no second one is stacked over it.
+-func openRAMRoot(dir, size string) (*ramRoot, error) {
++func openRAMRoot(dir, size string, boundMB int64) (*ramRoot, error) {
+ 	if err := os.MkdirAll(dir, 0o755); err != nil {
+ 		return nil, fmt.Errorf("farmserve: create the RAM root: %w", err)
+ 	}
+ 	if err := mountTmpfs(dir, size); err != nil {
+ 		return nil, fmt.Errorf("farmserve: mount the RAM root %s: %w", dir, err)
+ 	}
+-	return &ramRoot{dir: dir}, nil
++	return &ramRoot{dir: dir, boundMB: boundMB}, nil
+ }
+ 
++// noRoot is the gauge of a server with no RAM root, which grants nothing.
++type noRoot struct {
++	// dir is the RAM root the server could not keep.
++	dir string
++}
++
++func (n noRoot) pressure() (string, error) { return "", n.err() }
++
++func (n noRoot) trim() {}
++
++func (n noRoot) freeMB() (int64, error) { return 0, n.err() }
++
++// err says the server has no RAM root.
++func (n noRoot) err() error { return fmt.Errorf("farmserve: no RAM root at %q", n.dir) }
++
+ // sweep removes what an earlier server's runs left in the root.
+ // The prebuilt binaries and the Go caches stay.
+ func (r *ramRoot) sweep() error {
+diff --git a/internal/farmserve/ramroot_integration_linux_test.go b/internal/farmserve/ramroot_integration_linux_test.go
+index 1ad80eb9e..d11d72686 100644
+--- a/internal/farmserve/ramroot_integration_linux_test.go
++++ b/internal/farmserve/ramroot_integration_linux_test.go
+@@ -5,7 +5,9 @@ package farmserve_test
+ import (
+ 	"bytes"
+ 	"context"
++	"errors"
+ 	"io"
++	"io/fs"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+@@ -16,6 +18,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -201,3 +204,106 @@ func TestServerLogsToItsRAMRoot(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// connectWithFlags connects a built farm server of slots run slots, started with flags beside the kit's own.
++func connectWithFlags(t *testing.T, slots int, flags ...string) farmkit.Farm[*exec.Cmd] {
++	t.Helper()
++	return farmkit.ConnectFarm(t, lymbin.InstallFarm(t, lymbin.BuildFarm(t)), slots,
++		func(tb testing.TB, argv []string, stdin []byte, stderr io.Writer) *exec.Cmd {
++			return lymbin.StartFarm(tb, append(argv, flags...), stdin, stderr)
++		})
++}
++
++// awaitPath waits until a file is at path.
++func awaitPath(t *testing.T, path string) {
++	t.Helper()
++	for deadline := time.Now().Add(time.Minute); ; time.Sleep(10 * time.Millisecond) {
++		if _, err := os.Stat(path); err == nil {
++			return
++		}
++		if time.Now().After(deadline) {
++			t.Fatalf("no file at %s within a minute", path)
++		}
++	}
++}
++
++func TestServerTrimsItsCachesBeforeAGrantOverTheirBound(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	farm := connectWithFlags(t, 2, "-test-bound", "1")
++	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++	defer cancel()
++	first, err := gateslot.RequestFarmLease(ctx, farm.Paths.Socket, farmwire.LeaseRequest{Slots: 1, Tier: "tier1"})
++	if err != nil {
++		t.Fatalf("RequestFarmLease() error = %v", err)
++	}
++	t.Cleanup(func() { _ = first.Release() })
++	marks := t.TempDir()
++	started, release := filepath.Join(marks, "started"), filepath.Join(marks, "release")
++	// The run puts 2 MB in the build cache, over the bound of 1 MB, and holds its slot until the test releases it.
++	line := `mkdir -p "$GOCACHE" && head -c 2097152 /dev/zero > "$GOCACHE/blob" && echo up > '` + started +
++		`' && while [ ! -e '` + release + `' ]; do sleep 0.1; done`
++	request := farmwire.RunRequest{
++		Tier: "tier1", Commands: []farmwire.TierCommand{{Line: line, Dir: first.Answer().Tree}},
++		PipeWaitDelay: 100 * time.Millisecond, TimeoutSeconds: 60, GraceSeconds: 60,
++	}
++	ran := make(chan error, 1)
++	go func() {
++		result, ok, err := first.Run(ctx, request, func(io.Writer) error { return nil }, io.Discard)
++		if err == nil && (!ok || result.ExitCode != 0) {
++			err = errors.New("the run gave no passing result")
++		}
++		ran <- err
++	}()
++	awaitPath(t, started)
++
++	granted := make(chan error, 1)
++	go func() {
++		second, err := gateslot.RequestFarmLease(ctx, farm.Paths.Socket, farmwire.LeaseRequest{Slots: 1, Tier: "tier1"})
++		if err == nil {
++			err = second.Release()
++		}
++		granted <- err
++	}()
++	held := farmkit.WaitState(t, farm.Paths, func(s farmlisten.State) bool { return s.Queue != nil && s.Queue.Hold != "" })
++	select {
++	case err := <-granted:
++		t.Fatalf("the second lease was answered with %v while the first run held its slot; want it held for a trim", err)
++	default:
++	}
++	if err := os.WriteFile(release, nil, 0o644); err != nil {
++		t.Fatal(err)
++	}
++
++	if err := <-ran; err != nil {
++		t.Fatalf("first run: %v", err)
++	}
++	if err := <-granted; err != nil {
++		t.Fatalf("second lease: %v; want a grant once the first run ended", err)
++	}
++	if !strings.HasPrefix(held.Queue.Hold, "trim: the caches hold 2 MB, over their bound of 1 MB") {
++		t.Errorf("queue report hold = %q; want the trim and its cause", held.Queue.Hold)
++	}
++	// The RAM root is mounted in the server's own namespace, which its root directory in /proc reaches.
++	blob := filepath.Join("/proc", strconv.Itoa(farm.Server.Process.Pid), "root", farm.TestRoot, "ram",
++		lymdirs.FarmGoCacheDirName, "blob")
++	if _, err := os.Stat(blob); !errors.Is(err, fs.ErrNotExist) {
++		t.Errorf("stat of the build cache's blob after the grant = %v; want it trimmed", err)
++	}
++}
++
++func TestServerAnswersBusyWhenATrimLeavesItShortOfFreeSpace(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	// A RAM root of 64 MB is always under the free-space floor, which no trim can lift.
++	farm := connectWithFlags(t, 1, "-test-size", "64m")
++	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++	defer cancel()
++
++	_, err := gateslot.RequestFarmLease(ctx, farm.Paths.Socket, farmwire.LeaseRequest{Slots: 1, Tier: "tier1"})
++
++	var refusal *gateslot.FarmRefusal
++	if !errors.As(err, &refusal) || !strings.HasPrefix(refusal.Reason, "busy: ") || !strings.Contains(refusal.Reason, "after a trim") {
++		t.Errorf("RequestFarmLease() error = %v; want a busy refusal after a trim", err)
++	}
++}
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index cd569d3da..9442533ad 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -27,10 +27,6 @@ import (
+ // distroPath holds the directories of the farm distribution's own programs, which a run's PATH holds after Go's.
+ const distroPath = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ 
+-// moduleDownloadDirName is the directory under a Go module cache that holds the downloaded modules.
+-// They are laid out as a module proxy serves them.
+-const moduleDownloadDirName = "cache/download"
+-
+ // sessionBusEnv names the variables that reach a user session bus, which no build or command of a run gets.
+ var sessionBusEnv = []string{"XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"}
+ 
+@@ -206,7 +202,7 @@ func runSettings(home, temp, root string) []string {
+ 		"GOENV=off",
+ 		"GOCACHE=" + filepath.Join(root, lymdirs.FarmGoCacheDirName),
+ 		"GOMODCACHE=" + moduleCache,
+-		"GOPROXY=file://" + filepath.Join(moduleCache, moduleDownloadDirName),
++		"GOPROXY=file://" + filepath.Join(moduleCache, filepath.FromSlash(farmwire.ModuleDownloadDir)),
+ 		"GOSUMDB=off",
+ 		"GOTOOLCHAIN=local",
+ 		"GOTELEMETRY=off",
+diff --git a/internal/farmserve/runsession.go b/internal/farmserve/runsession.go
+index 8fd6f5ab8..eb6d28d88 100644
+--- a/internal/farmserve/runsession.go
++++ b/internal/farmserve/runsession.go
+@@ -34,6 +34,8 @@ type runSession struct {
+ 	launch launch
+ 	// output takes what the runner writes to its stdout.
+ 	output io.Writer
++	// modules is the module cache the modules a run sends are kept in.
++	modules string
+ 	// freeMB yields the free space of the directory the run works in.
+ 	freeMB func() (int64, error)
+ 	// after waits as time.After does between two readings of the free space.
+@@ -78,12 +80,19 @@ func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree
+ 	return result, ok
+ }
+ 
+-// layOutTree unpacks tree and makes the unpacked directory a repository with the request's exclude patterns.
++// layOutTree keeps the modules that open tree in the module cache, when the request names a module stream.
++// It then unpacks the rest of tree and makes the unpacked directory a repository with the request's exclude patterns.
+ func (s *runSession) layOutTree(ctx context.Context, request farmwire.RunRequest, tree io.Reader) error {
+ 	if closer, ok := tree.(io.Closer); ok {
+ 		stop := context.AfterFunc(ctx, func() { _ = closer.Close() })
+ 		defer stop()
+ 	}
++	if request.ModuleBytes > 0 {
++		staging := filepath.Join(s.dir.path, lymdirs.FarmRunTmpName, stagedModulesName)
++		if err := receiveModules(tree, request.ModuleBytes, staging, s.modules, s.launch.user); err != nil {
++			return fmt.Errorf("keep the modules: %w", err)
++		}
++	}
+ 	unpack := s.unpack
+ 	if unpack == nil {
+ 		unpack = unpackTar
+diff --git a/internal/farmserve/runsession_integration_linux_test.go b/internal/farmserve/runsession_integration_linux_test.go
+index cde3e8cd2..52b9ac22c 100644
+--- a/internal/farmserve/runsession_integration_linux_test.go
++++ b/internal/farmserve/runsession_integration_linux_test.go
+@@ -55,7 +55,7 @@ func newLeasedSession(t *testing.T, runner string) leasedSession {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	sched := newScheduler(1, func() (int64, error) { return 1 << 20, nil }, time.Now)
++	sched := newScheduler(1, &fakeRoot{free: 1 << 20}, time.Now)
+ 	sched.request("hub", farmwire.LeaseRequest{RunID: 1}, func(farmwire.LeaseAnswer) {})
+ 	return leasedSession{
+ 		runSession: &runSession{
+diff --git a/internal/farmserve/scheduler.go b/internal/farmserve/scheduler.go
+index 24109d1eb..6c12c9b6d 100644
+--- a/internal/farmserve/scheduler.go
++++ b/internal/farmserve/scheduler.go
+@@ -1,4 +1,5 @@
+ // scheduler.go holds the farm's lease queue: which runs hold its slots, which wait for them, and in what order.
++// It also holds new grants back while the RAM root's caches wait for a trim.
+ 
+ package farmserve
+ 
+@@ -32,18 +33,37 @@ type lease struct {
+ 	answer func(farmwire.LeaseAnswer)
+ }
+ 
++// rootGauge is the RAM root as the scheduler weighs it before a grant.
++type rootGauge interface {
++	// pressure returns why the root's caches must be trimmed before a grant, "" when they need not be.
++	// An error says the farm has no usable RAM root.
++	pressure() (string, error)
++	// trim removes the caches' least recently used items, down to the trim's target.
++	trim()
++	// freeMB returns the root's free space in MB.
++	freeMB() (int64, error)
++}
++
+ // scheduler hands out the farm's slots to the runs of every caller, a higher priority first and then by arrival.
++// Before a grant it weighs the RAM root.
++// Caches over their bound, or free space under its floor, hold every new grant until no run holds slots;
++// a trim then runs, and only free space still under its floor refuses the request, as busy.
+ // It is safe for concurrent use.
+ type scheduler struct {
+-	slots  int
+-	freeMB func() (int64, error)
+-	now    func() time.Time
++	slots int
++	root  rootGauge
++	now   func() time.Time
+ 
+ 	mu sync.Mutex
+ 	// queue holds the waiting requests in the order they are granted.
+ 	queue   []lease
+ 	holders []lease
+-	// watchers are signalled when the holders or the queue change.
++	// hold names the trim new grants wait for, "" while none waits.
++	hold string
++	// trimming is set while a trim runs.
++	// trimmed is set once a trim ran, until the next weighing of the queue's head.
++	trimming, trimmed bool
++	// watchers are signalled when the holders, the queue or the hold change.
+ 	watchers map[chan struct{}]bool
+ 	// idle is made once the scheduler drains, and closed once no run holds slots after that; nil while it does not drain.
+ 	idle       chan struct{}
+@@ -55,16 +75,17 @@ const drainRefusal = "the farm server is draining: it ends once its active runs
+ 	"since a farm server of another handshake version starts on the farm machine; " +
+ 	"way forward: a later run takes the new server once it has connected"
+ 
+-// newScheduler returns a scheduler of slots slots.
+-// freeMB yields the free space of the directory the runs work in, and now the time a report names.
+-func newScheduler(slots int, freeMB func() (int64, error), now func() time.Time) *scheduler {
+-	return &scheduler{slots: slots, freeMB: freeMB, now: now, watchers: map[chan struct{}]bool{}}
++// newScheduler returns a scheduler of slots slots, which weighs root before a grant.
++// now tells the time a report names.
++func newScheduler(slots int, root rootGauge, now func() time.Time) *scheduler {
++	return &scheduler{slots: slots, root: root, now: now, watchers: map[chan struct{}]bool{}}
+ }
+ 
+ // request queues caller's request and grants it once it is first in the queue and enough slots are free.
+ // A count of 0, or above the farm's, asks for every slot.
+ // answer is called once, with the grant or the refusal, unless the request is cancelled while it waits.
+ // It is called outside the scheduler's lock, on the goroutine whose call decided it, so it must not block.
++// A trim the request waits for may run on the calling goroutine.
+ func (s *scheduler) request(caller string, request farmwire.LeaseRequest, answer func(farmwire.LeaseAnswer)) {
+ 	slots := request.Slots
+ 	if slots <= 0 || slots > s.slots {
+@@ -93,6 +114,7 @@ func (s *scheduler) cancel(caller string, runID uint32) {
+ 
+ // release frees the slots of caller's granted run runID and grants what then fits.
+ // A run that holds none is left alone.
++// A trim the queue waits for may run on the calling goroutine.
+ func (s *scheduler) release(caller string, runID uint32) {
+ 	key := leaseKey{caller, runID}
+ 	s.mu.Lock()
+@@ -102,19 +124,79 @@ func (s *scheduler) release(caller string, runID uint32) {
+ }
+ 
+ // grant answers the requests at the head of the queue for as long as the head's slots are free.
+-// It then signals the watchers.
++// A head held for a trim stays queued; once no run holds slots, the trim runs on the calling goroutine,
++// and the queue is weighed again.
+ func (s *scheduler) grant() {
++	for {
++		trim, again := s.grantHeads(s.measure())
++		if trim {
++			s.root.trim()
++			s.mu.Lock()
++			s.trimming, s.trimmed = false, true
++			s.mu.Unlock()
++		}
++		if !trim && !again {
++			return
++		}
++	}
++}
++
++// measurement is the RAM root's pressure as measure read it.
++type measurement struct {
++	pressure string
++	err      error
++	// taken is whether the pressure was read; pressure and err are set only then.
++	taken bool
++}
++
++// measure reads the RAM root's pressure when a weighing of the queue's head needs it:
++// the scheduler does not drain or trim, and the head's slots are free.
++// The root's caches are walked, so it never runs under the lock.
++func (s *scheduler) measure() measurement {
++	s.mu.Lock()
++	free := s.slots
++	for _, held := range s.holders {
++		free -= held.slots
++	}
++	needed := len(s.queue) > 0 && s.idle == nil && !s.trimming && s.queue[0].slots <= free
++	s.mu.Unlock()
++	if !needed {
++		return measurement{}
++	}
++	pressure, err := s.root.pressure()
++	return measurement{pressure: pressure, err: err, taken: true}
++}
++
++// grantHeads answers the heads of the queue that grant answers in one pass, and signals the watchers.
++// measured is the root's pressure, read before the pass.
++// It reports true when the caller is to run a trim, which it has marked as running.
++// It also reports true for again when the queue's head needed a measurement that measured did not take.
++// The caller then measures again.
++func (s *scheduler) grantHeads(measured measurement) (trim, again bool) {
+ 	var answers []func()
+ 	s.mu.Lock()
+ 	free := s.slots
+ 	for _, held := range s.holders {
+ 		free -= held.slots
+ 	}
++	var verdict admission
++	weighed := false
+ 	// A draining scheduler refuses the whole queue, whatever slots each request asks for.
+ 	for len(s.queue) > 0 && (s.idle != nil || s.queue[0].slots <= free) {
++		if !weighed {
++			// A weighing that a drain or a running trim answers needs no pressure.
++			if !measured.taken && s.idle == nil && !s.trimming {
++				again = true
++				break
++			}
++			verdict, weighed = s.weigh(measured), true
++		}
++		if verdict.hold != "" {
++			break
++		}
+ 		head := s.queue[0]
+ 		s.queue = s.queue[1:]
+-		answer := farmwire.LeaseAnswer{RunID: head.key.runID, Refusal: s.refusal()}
++		answer := farmwire.LeaseAnswer{RunID: head.key.runID, Refusal: verdict.refusal}
+ 		if answer.Refusal == "" {
+ 			answer.Granted, answer.Slots = true, head.slots
+ 			free -= head.slots
+@@ -123,6 +205,18 @@ func (s *scheduler) grant() {
+ 		}
+ 		answers = append(answers, func() { head.answer(answer) })
+ 	}
++	switch {
++	case verdict.hold != "":
++		s.hold = verdict.hold
++		trim = len(s.holders) == 0 && !s.trimming
++		s.trimming = s.trimming || trim
++	case (weighed || len(s.queue) == 0) && !s.trimming:
++		s.hold = ""
++		// A trim's mark lasts only for the queue the trim ran for.
++		if len(s.queue) == 0 {
++			s.trimmed = false
++		}
++	}
+ 	if s.idle != nil && !s.idleClosed && len(s.holders) == 0 {
+ 		close(s.idle)
+ 		s.idleClosed = true
+@@ -137,6 +231,53 @@ func (s *scheduler) grant() {
+ 	for _, answer := range answers {
+ 		answer()
+ 	}
++	return trim, again
++}
++
++// admission is how the head of the queue is answered: held for a trim, refused, or granted when both are empty.
++type admission struct {
++	hold, refusal string
++}
++
++// weigh returns how the head of the queue is answered now, by the root's pressure as measured gives it.
++// The caller holds mu.
++// A drain refuses it, and so does a RAM root that cannot be read.
++// Caches over their bound, or free space under its floor, hold it for a trim.
++// Right after a trim, only free space still under its floor refuses it, as busy.
++func (s *scheduler) weigh(measured measurement) admission {
++	if s.idle != nil {
++		return admission{refusal: drainRefusal}
++	}
++	if s.trimming {
++		return admission{hold: s.hold}
++	}
++	trimmed := s.trimmed
++	s.trimmed = false
++	switch {
++	case measured.err != nil:
++		return admission{refusal: noRootRefusal(measured.err)}
++	case measured.pressure == "":
++		return admission{}
++	case !trimmed:
++		return admission{hold: "trim: " + measured.pressure + "; new runs wait for the active runs to end"}
++	}
++	free, err := s.root.freeMB()
++	if err != nil {
++		return admission{refusal: noRootRefusal(err)}
++	}
++	if free < minFreeMB {
++		return admission{refusal: fmt.Sprintf("busy: the farm's RAM root has %d MB free after a trim, under %d MB; "+
++			"way forward: a later run is granted once the farm's other runs free their space; "+
++			"when it stays busy, remove the `%s` and `%s` directories in the RAM root",
++			free, minFreeMB, lymdirs.FarmGoCacheDirName, lymdirs.FarmGoModCacheDirName)}
++	}
++	return admission{}
++}
++
++// noRootRefusal returns the refusal of a farm whose RAM root cannot be read, err saying why.
++func noRootRefusal(err error) string {
++	return fmt.Sprintf("the farm has no usable RAM root: %v; "+
++		"way forward: start the farm from its shortcut, which runs the server as root", err)
+ }
+ 
+ // drain makes the scheduler refuse every queued request and every later one, while its granted runs go on.
+@@ -152,26 +293,12 @@ func (s *scheduler) drain() <-chan struct{} {
+ 	return idle
+ }
+ 
+-// refusal returns why no run can be granted now, and "" when one can.
+-// The caller holds mu.
+-func (s *scheduler) refusal() string {
+-	if s.idle != nil {
+-		return drainRefusal
+-	}
+-	free, err := s.freeMB()
+-	if err != nil {
+-		return fmt.Sprintf("the farm has no usable RAM root: %v; "+
+-			"way forward: start the farm from its shortcut, which runs the server as root", err)
+-	}
+-	if free < minFreeMB {
+-		return fmt.Sprintf("busy: the farm's RAM root has %d MB free, under %d MB; "+
+-			"way forward: remove the `%s` and `%s` directories in the RAM root",
+-			free, minFreeMB, lymdirs.FarmGoCacheDirName, lymdirs.FarmGoModCacheDirName)
+-	}
+-	return ""
++// freeMB returns the RAM root's free space in MB.
++func (s *scheduler) freeMB() (int64, error) {
++	return s.root.freeMB()
+ }
+ 
+-// watch returns a channel that holds a signal once the holders or the queue changed since it was last received,
++// watch returns a channel that holds a signal once the holders, the queue or the hold changed since it was last received,
+ // and the function that ends the watch.
+ func (s *scheduler) watch() (<-chan struct{}, func()) {
+ 	changed := make(chan struct{}, 1)
+@@ -185,7 +312,8 @@ func (s *scheduler) watch() (<-chan struct{}, func()) {
+ 	}
+ }
+ 
+-// report returns the farm's slot count, the runs that hold slots and the requests that wait, in grant order.
++// report returns the farm's slot count, the runs that hold slots, the requests that wait, in grant order,
++// and the trim new grants wait for.
+ func (s *scheduler) report() farmwire.QueueReport {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+@@ -199,5 +327,5 @@ func (s *scheduler) report() farmwire.QueueReport {
+ 		}
+ 		return described
+ 	}
+-	return farmwire.QueueReport{Slots: s.slots, Holders: describe(s.holders), Queued: describe(s.queue)}
++	return farmwire.QueueReport{Slots: s.slots, Holders: describe(s.holders), Queued: describe(s.queue), Hold: s.hold}
+ }
+diff --git a/internal/farmserve/scheduler_test.go b/internal/farmserve/scheduler_test.go
+index a63235d4e..e0e9e760f 100644
+--- a/internal/farmserve/scheduler_test.go
++++ b/internal/farmserve/scheduler_test.go
+@@ -1,9 +1,10 @@
+-// scheduler_test.go covers the farm's lease queue over a fake free space and clock.
++// scheduler_test.go covers the farm's lease queue over a fake RAM root and clock.
+ 
+ package farmserve
+ 
+ import (
+ 	"errors"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -13,6 +14,41 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// fakeRoot is a RAM root gauge whose free space and caches the test sets.
++// It is safe for concurrent reads; a test changes it only while no other goroutine uses it.
++type fakeRoot struct {
++	free    int64
++	freeErr error
++	// over says the caches are over their bound, until a trim.
++	over bool
++	// trims counts the trims.
++	trims int
++	// onTrim, when set, is called inside each trim, after the caches are no longer over their bound.
++	onTrim func()
++}
++
++func (f *fakeRoot) pressure() (string, error) {
++	switch {
++	case f.freeErr != nil:
++		return "", f.freeErr
++	case f.free < minFreeMB:
++		return "the free space is under its floor", nil
++	case f.over:
++		return "the caches are over their bound", nil
++	}
++	return "", nil
++}
++
++func (f *fakeRoot) trim() {
++	f.trims++
++	f.over = false
++	if f.onTrim != nil {
++		f.onTrim()
++	}
++}
++
++func (f *fakeRoot) freeMB() (int64, error) { return f.free, f.freeErr }
++
+ // answerLog records the answers of a scheduler in the order they came.
+ type answerLog struct{ answers []farmwire.LeaseAnswer }
+ 
+@@ -37,8 +73,9 @@ func TestScheduler(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	started := time.Unix(100, 0)
++	clock := func() time.Time { return started }
+ 	schedulerOf := func(slots int, free int64, freeErr error) *scheduler {
+-		return newScheduler(slots, func() (int64, error) { return free, freeErr }, func() time.Time { return started })
++		return newScheduler(slots, &fakeRoot{free: free, freeErr: freeErr}, clock)
+ 	}
+ 	checkGrants := func(t *testing.T, log *answerLog, want ...uint32) {
+ 		t.Helper()
+@@ -114,24 +151,26 @@ func TestScheduler(t *testing.T) {
+ 			log.ask(s, 1, tt.slots, 0)
+ 
+ 			want := farmwire.LeaseAnswer{RunID: 1, Granted: true, Slots: 2}
+-			if len(log.answers) != 1 || log.answers[0] != want {
++			if len(log.answers) != 1 || !reflect.DeepEqual(log.answers[0], want) {
+ 				t.Errorf("answers = %+v; want %+v", log.answers, want)
+ 			}
+ 		})
+ 	}
+ 
+ 	for _, tt := range []struct {
+-		name    string
+-		free    int64
+-		freeErr error
+-		want    []string
++		name      string
++		free      int64
++		freeErr   error
++		want      []string
++		wantTrims int
+ 	}{
+-		{"ShortFreeSpaceAnswersBusy", 4000, nil, []string{"busy", "4000 MB", "gocache", "gomodcache"}},
+-		{"AnUnreadableRootRefuses", 0, errors.New("no RAM root at /srv/lf"), []string{"RAM root at /srv/lf", "way forward"}},
++		{"FreeSpaceShortAfterATrimAnswersBusy", 4000, nil, []string{"busy", "4000 MB free after a trim", "gocache", "gomodcache"}, 1},
++		{"AnUnreadableRootRefuses", 0, errors.New("no RAM root at /srv/lf"), []string{"RAM root at /srv/lf", "way forward"}, 0},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			s, log := schedulerOf(2, tt.free, tt.freeErr), &answerLog{}
++			root := &fakeRoot{free: tt.free, freeErr: tt.freeErr}
++			s, log := newScheduler(2, root, clock), &answerLog{}
+ 
+ 			log.ask(s, 1, 1, 0)
+ 
+@@ -143,12 +182,85 @@ func TestScheduler(t *testing.T) {
+ 					t.Errorf("refusal = %q; want it to hold %q", log.answers[0].Refusal, want)
+ 				}
+ 			}
+-			if held := s.report().Holders; len(held) != 0 {
+-				t.Errorf("holders = %+v; want none", held)
++			if root.trims != tt.wantTrims {
++				t.Errorf("trims = %d; want %d", root.trims, tt.wantTrims)
++			}
++			if report := s.report(); len(report.Holders) != 0 || report.Hold != "" {
++				t.Errorf("report = %+v; want no holder and no hold", report)
+ 			}
+ 		})
+ 	}
+ 
++	t.Run("AGrantOverTheBoundWaitsForTheHoldersAndATrim", func(t *testing.T) {
++		t.Parallel()
++		root := &fakeRoot{free: 8000}
++		s, log := newScheduler(2, root, clock), &answerLog{}
++		log.ask(s, 1, 1, 0)
++		root.over = true
++
++		log.ask(s, 2, 1, 0)
++
++		checkGrants(t, log, 1)
++		if hold := s.report().Hold; !strings.HasPrefix(hold, "trim: the caches are over their bound") || root.trims != 0 {
++			t.Errorf("hold = %q after %d trims; want a trim hold and no trim while run 1 holds its slot", hold, root.trims)
++		}
++
++		s.release("hub", 1)
++
++		checkGrants(t, log, 1, 2)
++		if hold := s.report().Hold; hold != "" || root.trims != 1 {
++			t.Errorf("hold = %q after %d trims; want one trim and no hold", hold, root.trims)
++		}
++	})
++
++	t.Run("ARequestDuringATrimIsHeldAndStartsNoSecondTrim", func(t *testing.T) {
++		t.Parallel()
++		root := &fakeRoot{free: 8000}
++		s, log := newScheduler(2, root, clock), &answerLog{}
++		log.ask(s, 1, 1, 0)
++		root.over = true
++		log.ask(s, 2, 1, 0)
++		root.onTrim = func() {
++			log.ask(s, 3, 1, 0)
++			if got := log.granted(); !slices.Equal(got, []uint32{1}) {
++				t.Errorf("granted runs during the trim = %v; want [1]", got)
++			}
++			if hold := s.report().Hold; !strings.HasPrefix(hold, "trim: ") {
++				t.Errorf("hold during the trim = %q; want a trim hold", hold)
++			}
++		}
++
++		s.release("hub", 1)
++
++		checkGrants(t, log, 1, 2, 3)
++		if root.trims != 1 {
++			t.Errorf("trims = %d; want 1", root.trims)
++		}
++	})
++
++	t.Run("ATrimsMarkLastsOnlyForTheQueueItRanFor", func(t *testing.T) {
++		t.Parallel()
++		root := &fakeRoot{free: 8000}
++		s, log := newScheduler(2, root, clock), &answerLog{}
++		log.ask(s, 1, 1, 0)
++		root.over = true
++		log.ask(s, 2, 1, 0)
++		// The held request is cancelled while the trim runs, and the caches are over their bound again after it.
++		root.onTrim = func() {
++			root.onTrim = nil
++			s.cancel("hub", 2)
++			root.over = true
++		}
++		s.release("hub", 1)
++
++		log.ask(s, 3, 1, 0)
++
++		checkGrants(t, log, 1, 3)
++		if root.trims != 2 {
++			t.Errorf("trims = %d; want a second trim for the request that found the caches over their bound", root.trims)
++		}
++	})
++
+ 	t.Run("ACancelledQueuedRequestIsNeverGranted", func(t *testing.T) {
+ 		t.Parallel()
+ 		s, log := schedulerOf(1, 8000, nil), &answerLog{}
+diff --git a/internal/farmserve/serve.go b/internal/farmserve/serve.go
+index a673c144d..d9085501d 100644
+--- a/internal/farmserve/serve.go
++++ b/internal/farmserve/serve.go
+@@ -37,6 +37,9 @@ type Options struct {
+ 	RAMRoot string
+ 	// RAMRootSize is the size of that mount, in the form the tmpfs mount option takes.
+ 	RAMRootSize string
++	// CacheBoundMB bounds what the root's Go caches, prebuilt binaries and log hold together, in MB;
++	// 0 means DefaultCacheBoundMB.
++	CacheBoundMB int64
+ 	// Pairing yields the one pairing this start stores.
+ 	Pairing io.Reader
+ 	// BuildID, Machine and Slots are what the server tells each caller about itself.
+@@ -149,6 +152,9 @@ func Run(ctx context.Context, opts Options) error {
+ 	if opts.ToolLines == nil {
+ 		opts.ToolLines = readToolLines
+ 	}
++	if opts.CacheBoundMB == 0 {
++		opts.CacheBoundMB = DefaultCacheBoundMB
++	}
+ 
+ 	lockPath := filepath.Join(opts.InstallDir, lymdirs.FarmServerLockName)
+ 	pidPath := filepath.Join(opts.InstallDir, lymdirs.FarmServerPidName)
+@@ -239,14 +245,14 @@ type server struct {
+ // serveStored holds a connection per stored pairing and takes the handoffs of later starts.
+ // It runs until ctx ends or a drain does, and returns once every dial loop and the runs of each have ended.
+ func serveStored(ctx context.Context, opts Options, root *ramRoot, stored []farmwire.Pairing) {
+-	freeMB := func() (int64, error) { return 0, fmt.Errorf("farmserve: no RAM root at %q", opts.RAMRoot) }
++	var gauge rootGauge = noRoot{dir: opts.RAMRoot}
+ 	if root != nil {
+-		freeMB = root.freeMB
++		gauge = root
+ 	}
+ 	serving, stop := context.WithCancel(ctx)
+ 	defer stop()
+ 	s := &server{
+-		opts: opts, sched: newScheduler(opts.Slots, freeMB, opts.Now), root: root,
++		opts: opts, sched: newScheduler(opts.Slots, gauge, opts.Now), root: root,
+ 		machine: &machine{
+ 			goDir: opts.GoDir, dpkgStatus: opts.DpkgStatus, readTools: opts.ToolLines,
+ 			installer: &installer{program: opts.AptGet, after: opts.After, now: opts.Now},
+@@ -300,7 +306,7 @@ func (s *server) join(pairing farmwire.Pairing) error {
+ // Outside the non-root mode it then makes the run user and gives it the root's shared directories.
+ // A mount or a run user that fails is warned about and yields nil, so the server still serves, granting no run.
+ func prepareRAMRoot(opts Options) *ramRoot {
+-	root, err := openRAMRoot(opts.RAMRoot, opts.RAMRootSize)
++	root, err := openRAMRoot(opts.RAMRoot, opts.RAMRootSize, opts.CacheBoundMB)
+ 	if err != nil {
+ 		logger.Warn("farmserve: serving with no RAM root; way forward: start the farm from its shortcut, "+
+ 			"which runs the server as root", "err", err)
+diff --git a/internal/farmserve/trim.go b/internal/farmserve/trim.go
+new file mode 100644
+index 000000000..ce4efc236
+--- /dev/null
++++ b/internal/farmserve/trim.go
+@@ -0,0 +1,258 @@
++// trim.go bounds the caches of the RAM root: what they hold, and the trim that removes their least recently used items.
++
++package farmserve
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++)
++
++// DefaultCacheBoundMB is the bound, in MB, on what the Go caches, the prebuilt binaries and the log hold together.
++const DefaultCacheBoundMB = 8192
++
++// trimTargetQuarters is how many quarters of the bound a trim brings the caches down to.
++const trimTargetQuarters = 3
++
++// The kinds of item a trim removes.
++const (
++	// itemFile is a file, removed whole.
++	itemFile = iota
++	// itemModuleDir is a module the module cache holds extracted, removed whole once its read-only directories are opened.
++	itemModuleDir
++	// itemLog is the server's log, which stays open and is emptied in place.
++	itemLog
++)
++
++// cacheItem is one thing a trim may remove.
++type cacheItem struct {
++	path  string
++	kind  int
++	bytes int64
++	// lastUse is the item's modification time.
++	// The build cache and the prebuilt binaries mark a use by setting it; an extracted module is marked when extracted.
++	lastUse time.Time
++	// inUse marks a binary a live process runs, which a trim never removes.
++	inUse bool
++}
++
++// chooseTrim returns the items a trim removes to bring what items hold to three quarters of boundBytes or under:
++// the least recently used first, never one in use.
++// It returns none when they already hold no more than that.
++func chooseTrim(items []cacheItem, boundBytes int64) []cacheItem {
++	target := boundBytes * trimTargetQuarters / 4
++	var held int64
++	for _, item := range items {
++		held += item.bytes
++	}
++	ordered := slices.Clone(items)
++	slices.SortStableFunc(ordered, func(a, b cacheItem) int { return a.lastUse.Compare(b.lastUse) })
++	var chosen []cacheItem
++	for _, item := range ordered {
++		if held <= target {
++			break
++		}
++		if item.inUse {
++			continue
++		}
++		chosen = append(chosen, item)
++		held -= item.bytes
++	}
++	return chosen
++}
++
++// pressure returns why the caches must be trimmed before the next grant, "" when they need not be:
++// the root's free space under its floor, or the caches over their bound.
++// It returns an error when the root's free space cannot be read.
++func (r *ramRoot) pressure() (string, error) {
++	free, err := r.freeMB()
++	if err != nil {
++		return "", err
++	}
++	if free < minFreeMB {
++		return fmt.Sprintf("the RAM root has %d MB free, under its floor of %d MB", free, minFreeMB), nil
++	}
++	items, err := r.cacheItems(nil)
++	if err != nil {
++		logger.Warn("farmserve: the caches were not measured, so no trim runs", "err", err)
++		return "", nil
++	}
++	if held := totalBytes(items) >> 20; held > r.boundMB {
++		return fmt.Sprintf("the caches hold %d MB, over their bound of %d MB", held, r.boundMB), nil
++	}
++	return "", nil
++}
++
++// trim removes the caches' least recently used items until they hold three quarters of their bound or less.
++// It never removes a binary a live process runs.
++// A removal that fails is logged.
++func (r *ramRoot) trim() {
++	items, err := r.cacheItems(runningBinaries())
++	if err != nil {
++		logger.Warn("farmserve: the caches were not listed, so nothing is trimmed", "err", err)
++		return
++	}
++	chosen := chooseTrim(items, r.boundMB<<20)
++	var freed int64
++	for _, item := range chosen {
++		if err := removeItem(item); err != nil && !errors.Is(err, fs.ErrNotExist) {
++			logger.Warn("farmserve: a trim left an item behind", "path", item.path, "err", err)
++			continue
++		}
++		freed += item.bytes
++	}
++	logger.Info("farmserve: trimmed the caches", "items", len(chosen), "freed_mb", freed>>20,
++		"held_mb", (totalBytes(items)-freed)>>20, "bound_mb", r.boundMB)
++}
++
++// cacheItems returns what the caches hold.
++// Its items are each file of the Go build cache, of the prebuilt binaries and of the module cache's downloads.
++// They also include each module the module cache holds extracted, and the log.
++// running names the binaries live processes run, which are marked in use.
++func (r *ramRoot) cacheItems(running map[string]bool) ([]cacheItem, error) {
++	var items []cacheItem
++	for _, name := range []string{lymdirs.FarmGoCacheDirName, lymdirs.FarmPrebuiltDirName} {
++		files, err := fileItems(filepath.Join(r.dir, name))
++		if err != nil {
++			return nil, err
++		}
++		items = append(items, files...)
++	}
++	modules, err := moduleCacheItems(filepath.Join(r.dir, lymdirs.FarmGoModCacheDirName))
++	if err != nil {
++		return nil, err
++	}
++	items = append(items, modules...)
++	if info, err := os.Stat(filepath.Join(r.dir, lymdirs.FarmLogName)); err == nil {
++		items = append(items, cacheItem{
++			path: filepath.Join(r.dir, lymdirs.FarmLogName), kind: itemLog, bytes: info.Size(), lastUse: info.ModTime(),
++		})
++	}
++	for i := range items {
++		items[i].inUse = running[items[i].path]
++	}
++	return items, nil
++}
++
++// fileItems returns an item of each regular file below dir, none for a dir that does not exist.
++// A file removed while the walk runs is left out.
++func fileItems(dir string) ([]cacheItem, error) {
++	var items []cacheItem
++	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
++		if errors.Is(err, fs.ErrNotExist) {
++			return nil
++		}
++		if err != nil {
++			return err
++		}
++		if !entry.Type().IsRegular() {
++			return nil
++		}
++		info, err := entry.Info()
++		if errors.Is(err, fs.ErrNotExist) {
++			return nil
++		}
++		if err != nil {
++			return err
++		}
++		items = append(items, cacheItem{path: path, kind: itemFile, bytes: info.Size(), lastUse: info.ModTime()})
++		return nil
++	})
++	return items, err
++}
++
++// moduleCacheItems returns the items of the module cache at dir:
++// a module it holds extracted is one item.
++// It lies in a directory outside the download directory whose name holds `@`.
++// Any other file, each file of the download directory included, is one item.
++// Each file of an extracted module is read together with it, since one missing file would break the module.
++func moduleCacheItems(dir string) ([]cacheItem, error) {
++	var items []cacheItem
++	downloads := filepath.Join(dir, filepath.FromSlash(farmwire.ModuleDownloadDir))
++	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
++		if errors.Is(err, fs.ErrNotExist) {
++			return nil
++		}
++		if err != nil {
++			return err
++		}
++		belowDownloads := path == downloads || strings.HasPrefix(path, downloads+string(filepath.Separator))
++		if entry.IsDir() && path != dir && strings.Contains(entry.Name(), "@") && !belowDownloads {
++			info, err := entry.Info()
++			if err != nil {
++				return err
++			}
++			files, err := fileItems(path)
++			if err != nil {
++				return err
++			}
++			items = append(items, cacheItem{path: path, kind: itemModuleDir, bytes: totalBytes(files), lastUse: info.ModTime()})
++			return filepath.SkipDir
++		}
++		if !entry.Type().IsRegular() {
++			return nil
++		}
++		info, err := entry.Info()
++		if errors.Is(err, fs.ErrNotExist) {
++			return nil
++		}
++		if err != nil {
++			return err
++		}
++		items = append(items, cacheItem{path: path, kind: itemFile, bytes: info.Size(), lastUse: info.ModTime()})
++		return nil
++	})
++	return items, err
++}
++
++// totalBytes returns what items hold together.
++func totalBytes(items []cacheItem) int64 {
++	var total int64
++	for _, item := range items {
++		total += item.bytes
++	}
++	return total
++}
++
++// removeItem removes item as its kind says.
++func removeItem(item cacheItem) error {
++	switch item.kind {
++	case itemLog:
++		return os.Truncate(item.path, 0)
++	case itemModuleDir:
++		// Go extracts a module read-only, and a directory must be writable for its entries to be removed.
++		_ = filepath.WalkDir(item.path, func(path string, entry fs.DirEntry, err error) error {
++			if err == nil && entry.IsDir() {
++				_ = os.Chmod(path, 0o755)
++			}
++			return nil
++		})
++		return os.RemoveAll(item.path)
++	}
++	return os.Remove(item.path)
++}
++
++// runningBinaries returns the executables of the live processes the server can see, as their links in /proc name them.
++// A process that ended, or whose link may not be read, is left out.
++func runningBinaries() map[string]bool {
++	running := map[string]bool{}
++	links, err := filepath.Glob("/proc/[0-9]*/exe")
++	if err != nil {
++		return running
++	}
++	for _, link := range links {
++		if target, err := os.Readlink(link); err == nil {
++			running[target] = true
++		}
++	}
++	return running
++}
+diff --git a/internal/farmserve/trim_test.go b/internal/farmserve/trim_test.go
+new file mode 100644
+index 000000000..0c9d9d8ea
+--- /dev/null
++++ b/internal/farmserve/trim_test.go
+@@ -0,0 +1,161 @@
++// trim_test.go covers which cache items a trim removes, and how each kind of item is removed.
++
++package farmserve
++
++import (
++	"bytes"
++	"errors"
++	"io/fs"
++	"maps"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestChooseTrim(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	at := func(minute int) time.Time { return time.Unix(int64(minute)*60, 0) }
++	// Every row's bound is 80 bytes, so a trim's target is the literal 60.
++	tests := []struct {
++		name  string
++		items []cacheItem
++		want  []string
++	}{
++		{"TheLeastRecentlyUsedGoUntilTheTargetHolds", []cacheItem{
++			{path: "new", bytes: 30, lastUse: at(3)},
++			{path: "old", bytes: 40, lastUse: at(1)},
++			{path: "mid", bytes: 30, lastUse: at(2)},
++		}, []string{"old"}},
++		{"ABinaryInUseStays", []cacheItem{
++			{path: "new", bytes: 30, lastUse: at(3)},
++			{path: "old", bytes: 40, lastUse: at(1), inUse: true},
++			{path: "mid", bytes: 30, lastUse: at(2)},
++		}, []string{"mid", "new"}},
++		{"NothingGoesUnderTheTarget", []cacheItem{
++			{path: "old", bytes: 20, lastUse: at(1)},
++			{path: "new", bytes: 30, lastUse: at(2)},
++		}, nil},
++		{"HoldingLessThanTheBoundButMoreThanTheTargetTrims", []cacheItem{
++			{path: "new", bytes: 25, lastUse: at(3)},
++			{path: "old", bytes: 20, lastUse: at(1)},
++			{path: "mid", bytes: 25, lastUse: at(2)},
++		}, []string{"old"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var got []string
++			for _, item := range chooseTrim(tt.items, 80) {
++				got = append(got, item.path)
++			}
++			if !slices.Equal(got, tt.want) {
++				t.Errorf("chooseTrim(bound 80) = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
++
++// makeWritable opens every directory below dir for writing, so t's cleanup can remove the read-only modules.
++func makeWritable(dir string) {
++	_ = filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
++		if err == nil && entry.IsDir() {
++			_ = os.Chmod(path, 0o755)
++		}
++		return nil
++	})
++}
++
++// writeAged writes size bytes to the file at path, below directories it creates, and sets its modification time to when.
++func writeAged(t *testing.T, path string, size int, when time.Time) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, bytes.Repeat([]byte{'x'}, size), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Chtimes(path, when, when); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestTrimRemovesEveryKindOfItem(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	at := func(minute int) time.Time { return time.Unix(int64(minute)*60, 0) }
++	dir := t.TempDir()
++	// Registered after TempDir, so it runs before TempDir's removal.
++	t.Cleanup(func() { makeWritable(dir) })
++	moduleDir := filepath.Join(dir, lymdirs.FarmGoModCacheDirName, "example.com", "m@v1.0.0")
++	cacheFile := filepath.Join(dir, lymdirs.FarmGoCacheDirName, "ab", "entry")
++	prebuiltFile := filepath.Join(dir, lymdirs.FarmPrebuiltDirName, "runner")
++	logFile := filepath.Join(dir, lymdirs.FarmLogName)
++	// The bound is 1 MB, so the target is 768 KB: the log alone holds more, so the trim reaches it last.
++	writeAged(t, filepath.Join(moduleDir, "m.go"), 100<<10, at(1))
++	if err := os.Chtimes(moduleDir, at(1), at(1)); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Chmod(moduleDir, 0o555); err != nil {
++		t.Fatal(err)
++	}
++	writeAged(t, cacheFile, 100<<10, at(2))
++	writeAged(t, prebuiltFile, 100<<10, at(3))
++	writeAged(t, logFile, 800<<10, at(4))
++
++	(&ramRoot{dir: dir, boundMB: 1}).trim()
++
++	for _, gone := range []string{moduleDir, cacheFile, prebuiltFile} {
++		if _, err := os.Stat(gone); !errors.Is(err, fs.ErrNotExist) {
++			t.Errorf("stat of %s after the trim = %v; want it removed", gone, err)
++		}
++	}
++	if info, err := os.Stat(logFile); err != nil || info.Size() != 0 {
++		t.Errorf("stat of the log after the trim = %v, %v; want it present and empty", info, err)
++	}
++}
++
++func TestModuleCacheItemsKeepsEachDownloadedFileAnItem(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	dir := t.TempDir()
++	at := time.Unix(60, 0)
++	modFile := filepath.Join(dir, "cache", "download", "example.com", "m", "@v", "v1.0.0.mod")
++	zipFile := filepath.Join(dir, "cache", "download", "example.com", "m", "@v", "v1.0.0.zip")
++	extracted := filepath.Join(dir, "example.com", "m@v1.0.0")
++	writeAged(t, modFile, 10, at)
++	writeAged(t, zipFile, 10, at)
++	writeAged(t, filepath.Join(extracted, "m.go"), 10, at)
++
++	items, err := moduleCacheItems(dir)
++	if err != nil {
++		t.Fatalf("moduleCacheItems() error = %v", err)
++	}
++
++	got := map[string]int{}
++	for _, item := range items {
++		got[item.path] = item.kind
++	}
++	want := map[string]int{modFile: itemFile, zipFile: itemFile, extracted: itemModuleDir}
++	if !maps.Equal(got, want) {
++		t.Errorf("moduleCacheItems() kinds by path = %v; want %v", got, want)
++	}
++}
++
++func TestRunningBinariesHoldsTheTestProcessExecutable(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	executable, err := os.Executable()
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	if !runningBinaries()[executable] {
++		t.Errorf("runningBinaries() lacks %s, the executable of this live process", executable)
++	}
++}
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index 2b6e06ad6..cf2d0af69 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -51,6 +51,12 @@
+ // A RunRequest then starts the run, and the caller may cancel it at any point.
+ // A QueueReport tells the caller who holds and who waits for the farm's slots.
+ // Every frame of a run carries its run id.
++//
++// A LeaseRequest names the module versions of the caller's go.sum, and a grant names those the farm's module cache lacks.
++// The run's data then opens with a tar stream of those versions' files.
++// Its layout is that of a module cache's download directory, and the RunRequest names its length.
++// The tree's tar stream follows it.
++// Module.CacheFile names a version's file in that layout.
+ // The messages travel as JSON, and a listener's unix socket wraps them in a SocketMessage.
+ // A change to their shape bumps ProtocolVersion.
+ //
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index 554ba3bc3..8fef32dc5 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -3,7 +3,7 @@
+ package farmwire
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 3
++const ProtocolVersion = 4
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+diff --git a/internal/farmwire/module.go b/internal/farmwire/module.go
+new file mode 100644
+index 000000000..738b37506
+--- /dev/null
++++ b/internal/farmwire/module.go
+@@ -0,0 +1,90 @@
++// module.go declares a module version a run may need, and where a Go module cache keeps that version's files.
++
++package farmwire
++
++import (
++	"io/fs"
++	"path"
++	"slices"
++	"strings"
++)
++
++// ModuleDownloadDir is the slash path, under a Go module cache, of its download directory.
++// It holds the downloaded module versions laid out as a module proxy serves them.
++const ModuleDownloadDir = "cache/download"
++
++// moduleVersionDir is the directory of a module's versions under a module cache's download directory.
++const moduleVersionDir = "@v"
++
++// The suffixes of the files a module cache's download directory keeps of one module version.
++const (
++	ModuleInfoSuffix    = ".info"
++	ModuleModSuffix     = ".mod"
++	ModuleZipSuffix     = ".zip"
++	ModuleZipHashSuffix = ".ziphash"
++)
++
++// ModuleFileSuffixes returns the suffixes of the files of one module version that travel to a farm.
++func ModuleFileSuffixes() []string {
++	return []string{ModuleInfoSuffix, ModuleModSuffix, ModuleZipSuffix, ModuleZipHashSuffix}
++}
++
++// Module is one module version a run's builds may need from the farm's module cache.
++type Module struct {
++	Path    string `json:"path"`
++	Version string `json:"version"`
++	// GoModOnly says the run needs the version's go.mod alone, as a go.sum line of the go.mod names it.
++	GoModOnly bool `json:"go_mod_only"`
++}
++
++// NeededSuffixes returns the suffixes of the module's files a build needs: the go.mod,
++// and the zip too unless the go.mod alone is needed.
++func (m Module) NeededSuffixes() []string {
++	if m.GoModOnly {
++		return []string{ModuleModSuffix}
++	}
++	return []string{ModuleModSuffix, ModuleZipSuffix}
++}
++
++// CacheFile returns the slash path, under a module cache's download directory, of the module's file with suffix.
++// An upper-case letter of the path or version is written as `!` and its lower case, as Go lays the cache out.
++// It reports false for a module whose path or version would name a file outside its own directory there.
++func (m Module) CacheFile(suffix string) (string, bool) {
++	if m.Path == "" || m.Version == "" || strings.ContainsAny(m.Path+m.Version, `!\`) || strings.Contains(m.Version, "/") {
++		return "", false
++	}
++	name := escapeModuleText(m.Path) + "/" + moduleVersionDir + "/" + escapeModuleText(m.Version) + suffix
++	if !fs.ValidPath(name) {
++		return "", false
++	}
++	return name, true
++}
++
++// IsModuleFile reports whether the slash path name is a module version's file under a download directory:
++// a valid path below a module's version directory, with a name that ends in one of ModuleFileSuffixes.
++func IsModuleFile(name string) bool {
++	if !fs.ValidPath(name) {
++		return false
++	}
++	dir, base := path.Split(name)
++	dir = strings.TrimSuffix(dir, "/")
++	if path.Base(dir) != moduleVersionDir || path.Dir(dir) == "." {
++		return false
++	}
++	return slices.ContainsFunc(ModuleFileSuffixes(), func(suffix string) bool {
++		return len(base) > len(suffix) && strings.HasSuffix(base, suffix)
++	})
++}
++
++// escapeModuleText writes each upper-case ASCII letter of text as `!` and its lower case.
++func escapeModuleText(text string) string {
++	var escaped strings.Builder
++	for _, r := range text {
++		if 'A' <= r && r <= 'Z' {
++			escaped.WriteByte('!')
++			r += 'a' - 'A'
++		}
++		escaped.WriteRune(r)
++	}
++	return escaped.String()
++}
+diff --git a/internal/farmwire/module_test.go b/internal/farmwire/module_test.go
+new file mode 100644
+index 000000000..3ca7f5322
+--- /dev/null
++++ b/internal/farmwire/module_test.go
+@@ -0,0 +1,64 @@
++// module_test.go covers where a module cache keeps a module version's files, and which paths name such a file.
++
++package farmwire_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestModuleCacheFile(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		module farmwire.Module
++		want   string
++		wantOK bool
++	}{
++		{"UpperCaseIsEscaped", farmwire.Module{Path: "github.com/BurntSushi/toml", Version: "v1.2.0"},
++			"github.com/!burnt!sushi/toml/@v/v1.2.0.zip", true},
++		{"APathThatLeavesTheDirectory", farmwire.Module{Path: "../x", Version: "v1.0.0"}, "", false},
++		{"AVersionWithASlash", farmwire.Module{Path: "example.com/m", Version: "v1/../../x"}, "", false},
++		{"AnEscapeInThePath", farmwire.Module{Path: "example.com/!m", Version: "v1.0.0"}, "", false},
++		{"NoVersion", farmwire.Module{Path: "example.com/m"}, "", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, ok := tt.module.CacheFile(farmwire.ModuleZipSuffix)
++			if got != tt.want || ok != tt.wantOK {
++				t.Errorf("CacheFile(.zip) = %q, %v; want %q, %v", got, ok, tt.want, tt.wantOK)
++			}
++		})
++	}
++}
++
++func TestIsModuleFile(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		path string
++		want bool
++	}{
++		{"AZip", "example.com/m/@v/v1.0.0.zip", true},
++		{"AZipHash", "example.com/m/@v/v1.0.0.ziphash", true},
++		{"AVersionList", "example.com/m/@v/list", false},
++		{"ALockFile", "example.com/m/@v/v1.0.0.lock", false},
++		{"NoModulePath", "@v/v1.0.0.mod", false},
++		{"OutsideAVersionDirectory", "example.com/m/v1.0.0.mod", false},
++		{"AParentStep", "example.com/../@v/v1.0.0.mod", false},
++		{"ASuffixAlone", "example.com/m/@v/.mod", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := farmwire.IsModuleFile(tt.path); got != tt.want {
++				t.Errorf("IsModuleFile(%q) = %v; want %v", tt.path, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index b6bf50123..d854e9e27 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -170,13 +170,17 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.UpdateChunk{}, []string{"offset", "data", "last"}},
+ 			{farmwire.Handoff{}, []string{"handshake_version", "pairing"}},
+ 			{farmwire.HandoffAnswer{}, []string{"joined", "draining", "refusal,omitempty"}},
+-			{farmwire.LeaseRequest{}, []string{"run_id", "slots", "priority", "expected_seconds", "worktree", "tier"}},
+-			{farmwire.LeaseAnswer{}, []string{"run_id", "granted", "slots", "machine", "tree", "refusal"}},
++			{farmwire.LeaseRequest{}, []string{
++				"run_id", "slots", "priority", "expected_seconds", "worktree", "tier", "modules",
++			}},
++			{farmwire.LeaseAnswer{}, []string{
++				"run_id", "granted", "slots", "machine", "tree", "refusal", "missing_modules",
++			}},
+ 			{farmwire.TierCommand{}, []string{"line", "dir"}},
+ 			{farmwire.RunRequest{}, []string{
+ 				"tier", "commands", "env", "busy_quit_seconds", "memory_quit_bytes", "sample_period_ns", "watching",
+ 				"memory_guarding", "pipe_wait_delay_ns", "timeout_seconds", "grace_seconds", "prebuild",
+-				"prebuild_parallel", "revision", "modified", "info_exclude", "excludes_file", "go_version",
++				"prebuild_parallel", "revision", "modified", "info_exclude", "excludes_file", "go_version", "module_bytes",
+ 			}},
+ 			{farmwire.GuardKill{}, []string{"line", "slice_pressure"}},
+ 			{farmwire.RunResult{}, []string{
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index b37e1b1df..567a82707 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -18,6 +18,8 @@ type LeaseRequest struct {
+ 	Worktree string `json:"worktree"`
+ 	// Tier is the label of the run's test tier, which the farm's queue report shows.
+ 	Tier string `json:"tier"`
++	// Modules are the module versions the caller's go.sum names, which the run's builds may need.
++	Modules []Module `json:"modules"`
+ }
+ 
+ // LeaseAnswer is the farm's grant or refusal of a lease request.
+@@ -32,6 +34,9 @@ type LeaseAnswer struct {
+ 	Tree string `json:"tree"`
+ 	// Refusal is why the lease was not granted; a farm short of free space says it is busy.
+ 	Refusal string `json:"refusal"`
++	// MissingModules are the modules of the request that the farm's module cache lacks.
++	// The caller sends them at the start of the run's data.
++	MissingModules []Module `json:"missing_modules"`
+ }
+ 
+ // TierCommand is one rendered shell command of a run.
+@@ -81,6 +86,9 @@ type RunRequest struct {
+ 	// GoVersion is the Go version the run's builds and commands use, from the farm's Go directory;
+ 	// empty uses the go on the farm server's PATH.
+ 	GoVersion string `json:"go_version"`
++	// ModuleBytes is the length of the tar stream of module cache files that opens the run's data, before its tree;
++	// 0 when no module travels.
++	ModuleBytes int64 `json:"module_bytes"`
+ }
+ 
+ // GuardKill is one kill by the farm's memory guard.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 0a283fad0..db8f89d0a 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -431,7 +431,7 @@
+ // A draining listener is a reason too, given with its cause.
+ // A live listener that turned a second farm away adds `refused`, with that farm's `machine`, `at` and `way_forward`.
+ // A farm that is up adds its `slots` and its `holders` from the farm's queue report.
+-// It also adds `queue`, the count of queued requests.
++// It also adds `queue`, the count of queued requests, and `hold` while the farm holds new runs back for a trim.
+ // Each holder has its `host`, the farm's machine, its `worktree`, `tier`, `started` and `expected_seconds`.
+ //
+ // The farm is on when the hub sets `gate.farm.enabled` and the machine's `gate.farm.listen` is non-empty.
+@@ -458,7 +458,12 @@
+ // the env module's, the tier's, the build-server switches, the run marker and the rewritten `GOFLAGS`.
+ // Any other entry goes only when the session does not hold it unchanged.
+ // So no variable of the session alone reaches the farm.
++// A farm request names the module versions of the worktree's go.sum, and the grant names those the farm lacks.
++// The run sends their files from this machine's module cache before the tree.
++// It first runs `go mod download` for those the cache lacks.
++// A request whose module list passes the farm's frame cap stays local.
+ // Any failure before the run starts prints one line naming the cause and runs the tier on local slots.
++// A module that this machine can neither find nor download is such a failure.
+ // A farm attempt with no verdict keeps its own record and is rerun once on local slots.
+ // So is one that failed on a shortage, a runner crash or slice pressure.
+ // That rerun is the tier's one rerun in the call.
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 990e5532b..c9e45de40 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -340,6 +340,9 @@ func farmStatus(location *lymcwd.Location) (map[string]any, error) {
+ 			})
+ 		}
+ 		queued = len(record.Queue.Queued)
++		if record.Queue.Hold != "" {
++			status["hold"] = record.Queue.Hold
++		}
+ 	}
+ 	status["slots"], status["holders"], status["queue"] = farm.Slots, holders, queued
+ 	return status, nil
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 191771446..6d75c7f5d 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -127,6 +128,55 @@ func TestFarmStatusReadsALiveListenerByItsLock(t *testing.T) {
+ 	}
+ }
+ 
++func TestFarmStatusNamesTheHoldOfTheFarmsQueue(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		hold string
++	}{
++		{"AQueueReportWithAHold", "trim: the caches hold 9000 MB, over their bound of 8192 MB"},
++		{"AQueueReportWithNoHold", ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir, err := lymtemp.MkdirTemp("h")
++			if err != nil {
++				t.Fatal(err)
++			}
++			t.Cleanup(func() {
++				if err := os.RemoveAll(dir); err != nil {
++					t.Errorf("remove the hub directory: %v", err)
++				}
++			})
++			location := &lymcwd.Location{HubPath: filepath.Join(dir, "h")}
++			paths := farmPaths(location)
++			farmkit.StartOnFreePort(t, paths)
++			record, found, err := farmlisten.ReadState(paths)
++			if err != nil || !found {
++				t.Fatalf("ReadState() = %v, %v; want the listener's record", found, err)
++			}
++			// The listener rewrites its record only when a farm connects or its queue changes, which no farm does here.
++			record.Farms = []farmlisten.Farm{{Machine: "farm-one", Protocol: farmwire.ProtocolVersion, Slots: 2}}
++			record.Queue = &farmwire.QueueReport{Slots: 2, Hold: tt.hold}
++			if err := state.WriteJSON(paths.State, paths.State+".lock", record); err != nil {
++				t.Fatal(err)
++			}
++
++			got, err := farmStatus(location)
++
++			if err != nil || got["up"] != true {
++				t.Fatalf("farmStatus() = %v, %v; want a farm that is up", got, err)
++			}
++			hold, present := got["hold"]
++			if present != (tt.hold != "") || (present && hold != tt.hold) {
++				t.Errorf("farmStatus() hold = %v, present %v; want %q, present only when the queue report holds one", hold, present, tt.hold)
++			}
++		})
++	}
++}
++
+ func TestRereadListenerConfig(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 68ee9f579..1011efbfc 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -18,6 +18,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -49,11 +50,19 @@ type farmTree interface {
+ 	Excludes() (info, global []string, err error)
+ 	// Write writes the worktree's files to w as a tar stream.
+ 	Write(w io.Writer) error
++	// Modules returns the stream of the module cache files of missing.
++	// This machine's module cache holds them, or `go mod download` fetches them into it.
++	// It returns an error when one of them can be neither.
++	Modules(ctx context.Context, missing []farmwire.Module) (*farmlisten.ModuleArchive, error)
+ }
+ 
+ // worktreeTree is the farmTree of the git worktree at root.
+ type worktreeTree struct {
+ 	root string
++	// goBinary is the go command that finds and fetches the modules; empty means the go on PATH.
++	goBinary string
++	// env is that go command's environment; nil means this process's.
++	env []string
+ }
+ 
+ // Identity implements farmTree.
+@@ -80,6 +89,11 @@ func (t worktreeTree) Write(w io.Writer) error {
+ 	return gitrepo.New(t.root).WriteWorktreeTar(w)
+ }
+ 
++// Modules implements farmTree.
++func (t worktreeTree) Modules(ctx context.Context, missing []farmwire.Module) (*farmlisten.ModuleArchive, error) {
++	return farmlisten.ModuleSource{Go: t.goBinary, Dir: t.root, Env: t.env}.Archive(ctx, missing)
++}
++
+ // farmRunRequest renders the commands of run against the caller's worktree and builds the request a farm runs them from.
+ // env is the call's environment, and treeDir is the directory on the farm that the worktree is unpacked into.
+ // It returns the request and the commands as rendered for the caller, which a run record names.
+@@ -233,6 +247,11 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 		return tierResult{fallback: localReason}
+ 	}
+ 	farmRequest.InfoExclude, farmRequest.ExcludesFile = info, global
++	modules, err := tree.Modules(ctx, answer.MissingModules)
++	if err != nil {
++		return tierResult{fallback: fmt.Sprintf("the farm lacks modules this machine cannot send it: %v", err)}
++	}
++	farmRequest.ModuleBytes = modules.Size()
+ 	// The request travels as one frame, so one over the cap could never reach the farm.
+ 	encoded, err := json.Marshal(farmRequest)
+ 	if err != nil {
+@@ -268,6 +287,9 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	var transfer time.Duration
+ 	sendTree := func(w io.Writer) error {
+ 		sending := time.Now()
++		if err := modules.Write(w); err != nil {
++			return fmt.Errorf("send the modules the farm lacks: %w", err)
++		}
+ 		if err := tree.Write(w); err != nil {
+ 			return fmt.Errorf("send the worktree to the farm: %w", err)
+ 		}
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index dad7b9b4d..55773bc1c 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -5,10 +5,12 @@ package gatecli
+ 
+ import (
+ 	"context"
++	"encoding/json"
+ 	"fmt"
+ 	"os"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -64,6 +66,10 @@ func (e *execution) placeTier(run tierRun) placement {
+ 	if err != nil {
+ 		return placement{cause: err.Error()}
+ 	}
++	modules, cause := e.farmModules(run)
++	if cause != "" {
++		return placement{cause: cause}
++	}
+ 	records, err := gateslot.ReadRunRecords(e.runLogDir)
+ 	if err != nil {
+ 		logger.Warn("gate test: could not read the run records, so the machine choice knows no run times", "dir", e.runLogDir, "cause", err)
+@@ -86,7 +92,7 @@ func (e *execution) placeTier(run tierRun) placement {
+ 				}
+ 				printLine(e.request.stderr, moveLine(run, choice, view.machine, farmUp))
+ 			}
+-			current = e.startWait(run, choice, view.machine)
++			current = e.startWait(run, choice, view.machine, modules)
+ 		}
+ 		select {
+ 		case grant := <-current.done:
+@@ -145,9 +151,30 @@ func (e *execution) localQueue() (gateslot.LocalQueue, error) {
+ 	return gateslot.LocalQueue{Slots: limits.Slots, Holders: holders, Waiters: waiters}, nil
+ }
+ 
++// farmModules returns the module versions the worktree's go.sum names, which a farm request carries.
++// A non-empty cause says why the run cannot go to the farm: a go.sum that cannot be read,
++// or a request that would not fit in one frame.
++func (e *execution) farmModules(run tierRun) ([]farmwire.Module, string) {
++	modules, err := farmlisten.WorktreeModules(e.request.root)
++	if err != nil {
++		return nil, err.Error()
++	}
++	probe := farmwire.LeaseRequest{Slots: run.tier.Slots, Worktree: e.request.root, Tier: tierName(run.number), Modules: modules}
++	encoded, err := json.Marshal(probe)
++	if err != nil {
++		panic(err)
++	}
++	// The listener relays the request to the farm as one frame.
++	if len(encoded) > farmwire.MaxFrameBytes {
++		return nil, fmt.Sprintf("the lease request naming the %d modules of the worktree's go.sum takes %d bytes, over the farm's cap of %d bytes",
++			len(modules), len(encoded), farmwire.MaxFrameBytes)
++	}
++	return modules, ""
++}
++
+ // startWait starts run's wait for slots on the machine choice names, with a wait record and a phase that name it.
+-// A farm request sends the run time the choice expects there.
+-func (e *execution) startWait(run tierRun, choice gateslot.Choice, farmMachine string) *machineWait {
++// A farm request sends the run time the choice expects there, and the module versions modules names.
++func (e *execution) startWait(run tierRun, choice gateslot.Choice, farmMachine string, modules []farmwire.Module) *machineWait {
+ 	ctx, cancel := context.WithCancel(e.ctx)
+ 	wait := &machineWait{machine: choice.Machine, cancel: cancel, done: make(chan machineGrant, 1)}
+ 	tier := tierName(run.number)
+@@ -168,7 +195,7 @@ func (e *execution) startWait(run tierRun, choice gateslot.Choice, farmMachine s
+ 	if choice.Machine == gateslot.MachineFarm {
+ 		request := farmwire.LeaseRequest{
+ 			Slots: run.tier.Slots, Priority: int(e.priority), ExpectedSeconds: wholeSeconds(choice.FarmRunTime),
+-			Worktree: e.request.root, Tier: tier,
++			Worktree: e.request.root, Tier: tier, Modules: modules,
+ 		}
+ 		leaser := e.leaser()
+ 		go func() {
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+new file mode 100644
+index 000000000..546a08e3e
+--- /dev/null
++++ b/internal/gatecli/farmchoice_test.go
+@@ -0,0 +1,51 @@
++// farmchoice_test.go covers the modules a farm request carries.
++
++package gatecli
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestFarmModules(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		moduleLines int
++		wantModules int
++		// wantCause is what the cause holds; empty means the run may go to the farm.
++		wantCause string
++	}{
++		{"AGoSumThatFitsOneFrameIsSent", 3, 3, ""},
++		{"AGoSumPastTheFrameCapKeepsTheRunLocal", 4000, 0, "over the farm's cap of " + strconv.Itoa(farmwire.MaxFrameBytes) + " bytes"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			var goSum strings.Builder
++			for i := range tt.moduleLines {
++				fmt.Fprintf(&goSum, "example.com/module%d v1.0.0 h1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n", i)
++			}
++			if err := os.WriteFile(filepath.Join(root, "go.sum"), []byte(goSum.String()), 0o644); err != nil {
++				t.Fatal(err)
++			}
++			e := &execution{request: testRequest{root: root}}
++
++			modules, cause := e.farmModules(tierRun{number: 1})
++
++			if len(modules) != tt.wantModules || (tt.wantCause == "") != (cause == "") || !strings.Contains(cause, tt.wantCause) {
++				t.Errorf("farmModules() = %d modules, cause %q; want %d modules and a cause holding %q",
++					len(modules), cause, tt.wantModules, tt.wantCause)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/farmmodules_integration_linux_test.go b/internal/gatecli/farmmodules_integration_linux_test.go
+new file mode 100644
+index 000000000..376617583
+--- /dev/null
++++ b/internal/gatecli/farmmodules_integration_linux_test.go
+@@ -0,0 +1,205 @@
++// farmmodules_integration_linux_test.go runs `lym gate test` on a farm that lacks the modules of the fixture's go.sum.
++// The modules come from a module proxy the test lays out in a directory.
++
++package gatecli
++
++import (
++	"archive/zip"
++	"io"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"golang.org/x/mod/sumdb/dirhash"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// proxyVersion is the one version of each module the test's proxy serves.
++const proxyVersion = "v1.0.0"
++
++// writeProxyModule lays out the module at path, whose one package returns value, in the module proxy directory proxy.
++// It returns the module's two go.sum lines.
++func writeProxyModule(t *testing.T, proxy, path, value string) string {
++	t.Helper()
++	dir := filepath.Join(proxy, filepath.FromSlash(path), "@v")
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	name := filepath.Base(path)
++	goMod := "module " + path + "\n\ngo 1.24\n"
++	files := map[string]string{
++		"go.mod":     goMod,
++		name + ".go": "package " + name + "\n\nfunc Value() string { return \"" + value + "\" }\n",
++	}
++	archivePath := filepath.Join(dir, proxyVersion+".zip")
++	archiveFile, err := os.Create(archivePath)
++	if err != nil {
++		t.Fatal(err)
++	}
++	archive := zip.NewWriter(archiveFile)
++	for file, content := range files {
++		entry, err := archive.Create(path + "@" + proxyVersion + "/" + file)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err := io.WriteString(entry, content); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if err := archive.Close(); err != nil {
++		t.Fatal(err)
++	}
++	if err := archiveFile.Close(); err != nil {
++		t.Fatal(err)
++	}
++	for file, content := range map[string]string{
++		"list":                 proxyVersion + "\n",
++		proxyVersion + ".info": `{"Version":"` + proxyVersion + `","Time":"2026-01-01T00:00:00Z"}`,
++		proxyVersion + ".mod":  goMod,
++	} {
++		if err := os.WriteFile(filepath.Join(dir, file), []byte(content), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++	zipHash, err := dirhash.HashZip(archivePath, dirhash.Hash1)
++	if err != nil {
++		t.Fatal(err)
++	}
++	modHash, err := dirhash.Hash1([]string{"go.mod"}, func(string) (io.ReadCloser, error) {
++		return io.NopCloser(strings.NewReader(goMod)), nil
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	return path + " " + proxyVersion + " " + zipHash + "\n" + path + " " + proxyVersion + "/go.mod " + modHash + "\n"
++}
++
++// moduleCacheDir returns a new module cache directory, removed with the test once its read-only modules are opened.
++func moduleCacheDir(t *testing.T) string {
++	t.Helper()
++	dir := t.TempDir()
++	// Registered after TempDir, so it runs before TempDir's removal.
++	t.Cleanup(func() {
++		_ = filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
++			if err == nil && entry.IsDir() {
++				_ = os.Chmod(path, 0o755)
++			}
++			return nil
++		})
++	})
++	return dir
++}
++
++// copyProxyModule copies the files the module proxy proxy serves of the module at path into the module cache cache.
++func copyProxyModule(t *testing.T, proxy, cache, path string) {
++	t.Helper()
++	from := filepath.Join(proxy, filepath.FromSlash(path), "@v")
++	to := filepath.Join(cache, "cache", "download", filepath.FromSlash(path), "@v")
++	if err := os.MkdirAll(to, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	for _, suffix := range []string{".info", ".mod", ".zip"} {
++		content, err := os.ReadFile(filepath.Join(from, proxyVersion+suffix))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(filepath.Join(to, proxyVersion+suffix), content, 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++}
++
++func TestFarmRunGetsTheModulesItLacks(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	rig := newFarmRig(t)
++	proxy := t.TempDir()
++	oneSums, twoSums := writeProxyModule(t, proxy, "example.com/one", "one"), writeProxyModule(t, proxy, "example.com/two", "two")
++	// uses makes the fixture's one test depend on the module example.com/<name>, whose go.sum lines are sums.
++	uses := func(name, sums string) {
++		rig.write(t, "go.mod", farmFixtureModule+"\nrequire example.com/"+name+" "+proxyVersion+"\n")
++		rig.write(t, "go.sum", sums)
++		rig.write(t, "pkg/p_test.go", `package pkg
++
++import (
++	"testing"
++
++	"example.com/`+name+`"
++)
++
++func TestUses(t *testing.T) {
++	if `+name+`.Value() != "`+name+`" {
++		t.Error("the module gave the wrong value")
++	}
++}
++`)
++	}
++	rig.startFarm(t)
++	// gate runs a tier0 call that waits until the farm is idle, so a run already on record still goes to the farm.
++	gate := func(t *testing.T, want int, env ...string) string {
++		t.Helper()
++		waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return len(s.Holders) == 0 && s.Queue == 0 })
++		out, code, err := rig.gate(callEnv(append(env, "GOSUMDB=off", "GOFLAGS=")...), "--tier", "0")
++		if err != nil || code != want {
++			t.Fatalf("gate test = exit %d, %v, %s; want exit %d", code, err, out, want)
++		}
++		return out
++	}
++	lastRecordHost := func(t *testing.T, out string) string {
++		t.Helper()
++		records := rig.records(t)
++		last := records[len(records)-1]
++		if last.Outcome != "passed" || last.Passed != 1 {
++			t.Errorf("last record = %+v; want a passing run of its one test; the gate call printed:\n%s", last, out)
++		}
++		return last.Host
++	}
++
++	// The subtests share the rig's one farm and run in order.
++	// A later one relies on the module an earlier one left on the farm.
++	t.Run("AModuleTheCallerHoldsIsSent", func(t *testing.T) {
++		uses("one", oneSums)
++		cache := moduleCacheDir(t)
++		copyProxyModule(t, proxy, cache, "example.com/one")
++
++		// With no proxy to download from, the module can only come from this machine's cache.
++		out := gate(t, 0, "GOMODCACHE="+cache, "GOPROXY=off")
++
++		if host := lastRecordHost(t, out); host != rig.machine {
++			t.Errorf("the run went to %q; want the farm %s; the gate call printed:\n%s", host, rig.machine, out)
++		}
++	})
++
++	t.Run("AModuleTheCallerLacksIsDownloadedAndSent", func(t *testing.T) {
++		// The farm holds example.com/one from the run before, and lacks example.com/two.
++		uses("two", oneSums+twoSums)
++		cache := moduleCacheDir(t)
++
++		out := gate(t, 0, "GOMODCACHE="+cache, "GOPROXY=file://"+proxy)
++
++		if host := lastRecordHost(t, out); host != rig.machine {
++			t.Errorf("the run went to %q; want the farm %s; the gate call printed:\n%s", host, rig.machine, out)
++		}
++		if _, err := os.Stat(filepath.Join(cache, "cache", "download", "example.com", "two", "@v", proxyVersion+".zip")); err != nil {
++			t.Errorf("stat of the downloaded module in this machine's cache: %v; want it there", err)
++		}
++	})
++
++	t.Run("AModuleTheCallerCannotGetRunsTheTierHere", func(t *testing.T) {
++		// The go.sum names a version the proxy does not serve, which the build itself never needs.
++		uses("two", oneSums+twoSums+"example.com/ghost "+proxyVersion+"/go.mod h1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n")
++		cache := moduleCacheDir(t)
++
++		out := gate(t, 0, "GOMODCACHE="+cache, "GOPROXY=file://"+proxy)
++
++		if host := lastRecordHost(t, out); host != "" {
++			t.Errorf("the run went to %q; want this machine; the gate call printed:\n%s", host, out)
++		}
++		if want := "runs on this machine, not the farm: the farm lacks modules this machine cannot send it"; !strings.Contains(out, want) {
++			t.Errorf("gate test = %s; want it to hold %q", out, want)
++		}
++	})
++}
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 938359129..f0d6d2aee 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -124,7 +124,8 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait) runEnd
+ 	if e.request.observer.Started != nil {
+ 		e.request.observer.Started(run.number)
+ 	}
+-	result := runFarmAttempt(e.ctx, e.out, run, e.env, e.request, lease, worktreeTree{root: e.request.root})
++	tree := worktreeTree{root: e.request.root, goBinary: e.request.goBinary, env: e.env}
++	result := runFarmAttempt(e.ctx, e.out, run, e.env, e.request, lease, tree)
+ 	if result.fallback != "" {
+ 		return runEnd{fallback: result.fallback}
+ 	}
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index cc5c99fdd..c1faeefcd 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"context"
+ 	"io"
+ 	"os"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -220,7 +221,7 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 					t.Errorf("wait record host = %q; want %s", waitHost, rig.machine)
+ 				}
+ 				want := farmwire.LeaseRequest{Slots: slots, Priority: 2, Worktree: rig.prime, Tier: "tier6"}
+-				if leaser.requested != want {
++				if !reflect.DeepEqual(leaser.requested, want) {
+ 					t.Errorf("lease request = %+v; want %+v", leaser.requested, want)
+ 				}
+ 			}
