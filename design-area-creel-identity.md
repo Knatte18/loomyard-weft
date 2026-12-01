@@ -1,6 +1,6 @@
 # creel across an area: the creel root, the inside test, the area registry and the hub directory
 
-`area-creel-identity` · Task · feature, creel, cwd, pattern · draft
+`area-creel-identity` · Task · feature, creel, cwd, pattern
 
 Decision record: [Sketch](decision-area-creel-identity.md)
 
