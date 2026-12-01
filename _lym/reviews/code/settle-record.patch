@@ -1,0 +1,597 @@
+diff --git a/internal/fabricengine/anchorchange_integration_test.go b/internal/fabricengine/anchorchange_integration_test.go
+index 7ebf6d565..55f008772 100644
+--- a/internal/fabricengine/anchorchange_integration_test.go
++++ b/internal/fabricengine/anchorchange_integration_test.go
+@@ -30,16 +30,35 @@ import (
+ // anchorKill is what the kill hook panics with, standing in for a process that dies in the middle of a change.
+ type anchorKill struct{ afterCommit bool }
+ 
++// anchorMover is the slug of the pair anchorMoverTemplate adds, the pair most rows move.
++const anchorMover = "mover"
++
+ // anchorTemplate is the "." hub whose prime warp tracks sub/ and other/ in unpushed commits, with no pair added.
+ var anchorTemplate = hubforge.Registration{
+-	Key:  "fabricengine-anchor",
++	Key:   "fabricengine-anchor",
++	Base:  hubforge.Shape{Anchor: "."},
++	Build: commitAnchorTargets,
++}
++
++// anchorMoverTemplate is anchorTemplate's hub with the pair anchorMover forked after sub/ and other/ were committed.
++// A copy costs a file copy where adding the pair in each row costs a run of git processes.
++var anchorMoverTemplate = hubforge.Registration{
++	Key:  "fabricengine-anchor-mover",
+ 	Base: hubforge.Shape{Anchor: "."},
+ 	Build: func(tb testing.TB, h *hubforge.Hub) {
+-		gitkit.CommitFile(tb, h.PrimeWorktree(), "sub/.keep", "", "track sub")
+-		gitkit.CommitFile(tb, h.PrimeWorktree(), "other/.keep", "", "track other")
++		commitAnchorTargets(tb, h)
++		hubforge.AddPair(tb, h, anchorMover)
+ 	},
+ }
+ 
++// commitAnchorTargets commits sub/ and other/ on the prime warp, the directories a pair's anchor may move to.
++func commitAnchorTargets(tb testing.TB, h *hubforge.Hub) {
++	tb.Helper()
++
++	gitkit.CommitFile(tb, h.PrimeWorktree(), "sub/.keep", "", "track sub")
++	gitkit.CommitFile(tb, h.PrimeWorktree(), "other/.keep", "", "track other")
++}
++
+ // newAnchorHub returns a copy of anchorTemplate.
+ func newAnchorHub(t *testing.T) *hubforge.Hub {
+ 	t.Helper()
+@@ -47,6 +66,13 @@ func newAnchorHub(t *testing.T) *hubforge.Hub {
+ 	return hubforge.CopyRegistered(t, &anchorTemplate)
+ }
+ 
++// newMoverHub returns a copy of anchorMoverTemplate.
++func newMoverHub(t *testing.T) *hubforge.Hub {
++	t.Helper()
++
++	return hubforge.CopyRegistered(t, &anchorMoverTemplate)
++}
++
+ // beginAnchorChange begins the change of slug's anchor to target from the anchor the hub records for slug.
+ func beginAnchorChange(t *testing.T, h *hubforge.Hub, slug, target string) (*fabricengine.AnchorChange, error) {
+ 	t.Helper()
+@@ -221,12 +247,11 @@ func requireAnchorRefusal(t *testing.T, h *hubforge.Hub, slug, target string, wa
+ func TestAnchorChange(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	const mover = "mover"
++	const mover = anchorMover
+ 
+ 	t.Run("A pair moves to sub with its content and wiring", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorHub(t)
+-		hubforge.AddPair(t, h, mover)
++		h := newMoverHub(t)
+ 		hubforge.AddPair(t, h, "stayer")
+ 		weft := h.PairRecordsSibling(mover)
+ 		if err := os.WriteFile(filepath.Join(weft, lymdirs.DotLymDirName, "kept.txt"), []byte("kept\n"), 0o644); err != nil {
+@@ -288,8 +313,7 @@ func TestAnchorChange(t *testing.T) {
+ 
+ 	t.Run("A move drops the old anchor's scratch exclude line once no worktree still has an entry there", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorHub(t)
+-		hubforge.AddPair(t, h, mover)
++		h := newMoverHub(t)
+ 		hubforge.ReanchorPair(t, h, h.Location.WorktreeName, "sub")
+ 		// The re-anchored prime keeps its scratch link at the old anchor, and an entry there keeps the line.
+ 		if err := fslink.Remove(filepath.Join(h.PrimeWorktree(), ".scratch")); err != nil {
+@@ -349,8 +373,7 @@ func TestAnchorChange(t *testing.T) {
+ 			t.Parallel()
+ 			// Each row only refuses, which changes nothing, so the rows share one hub;
+ 			// they run in turn on it rather than in parallel.
+-			h := newAnchorHub(t)
+-			hubforge.AddPair(t, h, mover)
++			h := newMoverHub(t)
+ 			for _, tt := range []struct {
+ 				name   string
+ 				target string
+@@ -470,8 +493,7 @@ func TestAnchorChange(t *testing.T) {
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+-				h := newAnchorHub(t)
+-				hubforge.AddPair(t, h, mover)
++				h := newMoverHub(t)
+ 				tt.setup(t, h, h.PairRecordsSibling(mover), h.PairCodeWorktree(mover))
+ 				requireAnchorRefusal(t, h, mover, tt.target, tt.want, tt.record)
+ 			})
+@@ -480,8 +502,7 @@ func TestAnchorChange(t *testing.T) {
+ 
+ 	t.Run("Close after Begin removes a record it wrote and keeps one it found", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorHub(t)
+-		hubforge.AddPair(t, h, mover)
++		h := newMoverHub(t)
+ 		weft := h.PairRecordsSibling(mover)
+ 
+ 		c, err := beginAnchorChange(t, h, mover, "sub")
+@@ -508,8 +529,7 @@ func TestAnchorChange(t *testing.T) {
+ 
+ 	t.Run("A failure before the move commit leaves the pair wired where it was", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorHub(t)
+-		hubforge.AddPair(t, h, mover)
++		h := newMoverHub(t)
+ 		weft := h.PairRecordsSibling(mover)
+ 		head := gitkit.RevParse(t, weft, "HEAD")
+ 		hookErr := errors.New("injected failure before the commit")
+@@ -542,8 +562,7 @@ func TestAnchorChange(t *testing.T) {
+ 
+ 	t.Run("A failure to take the weft write lock leaves the pair wired where it was", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorHub(t)
+-		hubforge.AddPair(t, h, mover)
++		h := newMoverHub(t)
+ 		weft := h.PairRecordsSibling(mover)
+ 		head := gitkit.RevParse(t, weft, "HEAD")
+ 		lockErr := errors.New("injected failure taking the lock")
+@@ -571,8 +590,7 @@ func TestAnchorChange(t *testing.T) {
+ 
+ 	t.Run("A failure after the move commit leaves the record, and a re-run of the same target finishes at sub", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorHub(t)
+-		hubforge.AddPair(t, h, mover)
++		h := newMoverHub(t)
+ 		weft := h.PairRecordsSibling(mover)
+ 		hookErr := errors.New("injected failure after the commit")
+ 		failing := true
+@@ -608,8 +626,7 @@ func TestAnchorChange(t *testing.T) {
+ 
+ 	t.Run("A failing read of the commit after the move commit keeps the record and does not roll back", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorHub(t)
+-		hubforge.AddPair(t, h, mover)
++		h := newMoverHub(t)
+ 		weft := h.PairRecordsSibling(mover)
+ 		readErr := errors.New("injected failure reading the commit")
+ 		fabricengine.SetWeftHeadSHAForTest(h.Topology, func(string) (string, error) { return "", readErr })
+@@ -634,8 +651,7 @@ func TestAnchorChange(t *testing.T) {
+ 
+ 	t.Run("A restore that fails keeps the record, and the re-run refuses over both .lym directories", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorHub(t)
+-		hubforge.AddPair(t, h, mover)
++		h := newMoverHub(t)
+ 		weft := h.PairRecordsSibling(mover)
+ 		fabricengine.SetAnchorFailHookForTest(h.Topology, func(afterCommit bool) error {
+ 			if afterCommit {
+@@ -677,8 +693,7 @@ func TestAnchorChange(t *testing.T) {
+ 
+ 	t.Run("A re-run after a kill before the commit finishes at sub keeping the file in .lym", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorHub(t)
+-		hubforge.AddPair(t, h, mover)
++		h := newMoverHub(t)
+ 		weft := h.PairRecordsSibling(mover)
+ 		writeFile(t, filepath.Join(weft, lymdirs.DotLymDirName, "kept.txt"), "kept\n")
+ 		killAt(h, false)
+@@ -703,8 +718,7 @@ func TestAnchorChange(t *testing.T) {
+ 
+ 	t.Run("A re-run after a kill between the commit and the wiring finishes at sub keeping the file in .lym", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newAnchorHub(t)
+-		hubforge.AddPair(t, h, mover)
++		h := newMoverHub(t)
+ 		weft := h.PairRecordsSibling(mover)
+ 		writeFile(t, filepath.Join(weft, lymdirs.DotLymDirName, "kept.txt"), "kept\n")
+ 		killAt(h, true)
+diff --git a/internal/fabricengine/commit_integration_test.go b/internal/fabricengine/commit_integration_test.go
+index 9b27e8066..55413acd4 100644
+--- a/internal/fabricengine/commit_integration_test.go
++++ b/internal/fabricengine/commit_integration_test.go
+@@ -32,9 +32,9 @@ import (
+ // A second commit asserts the result fields and the recorded mutations of the two sides.
+ func TestCommit_ResultFields(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: SwapPushRecorderForTest sets the package-level spawnDetachedPushFn.
++	t.Parallel()
+ 	f, warpPath, weftPath := fabricengine.NewCommitFixtureForTest(t)
+-	fabricengine.SwapPushRecorderForTest(t)
++	fabricengine.RegisterPushRecorderForTest(t, filepath.Dir(warpPath))
+ 	files := []string{"README", "_lym/config.yaml"}
+ 
+ 	fabricengine.WriteWarpFileForTest(t, warpPath, "README", "first warp change")
+@@ -85,11 +85,12 @@ func TestCommit_ResultFields(t *testing.T) {
+ // Its subtests check the push request, and that an unresolvable prime spawns no push and lands no commit.
+ func TestCommit_InvokesPushRecorder(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: SwapPushRecorderForTest sets the package-level spawnDetachedPushFn.
++	t.Parallel()
+ 	t.Run("PrimePushesRecordsSideOnly", func(t *testing.T) {
++		t.Parallel()
+ 		// The plain fixture is a single repo, so its warp worktree is the prime.
+ 		f, warpPath, weftPath := fabricengine.NewCommitFixtureForTest(t)
+-		recorder := fabricengine.SwapPushRecorderForTest(t)
++		recorder := fabricengine.RegisterPushRecorderForTest(t, filepath.Dir(warpPath))
+ 
+ 		fabricengine.WriteWarpFileForTest(t, warpPath, "README", "warp change")
+ 		fabricengine.WriteWeftConfigContentForTest(t, weftPath, "weft change")
+@@ -114,6 +115,7 @@ func TestCommit_InvokesPushRecorder(t *testing.T) {
+ 	})
+ 
+ 	t.Run("TaskPairPushesBothSides", func(t *testing.T) {
++		t.Parallel()
+ 		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
+ 		pairLocation, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(hubforge.TemplatePairSlug))
+ 		if err != nil {
+@@ -123,7 +125,7 @@ func TestCommit_InvokesPushRecorder(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("Open: %v", err)
+ 		}
+-		recorder := fabricengine.SwapPushRecorderForTest(t)
++		recorder := fabricengine.RegisterPushRecorderForTest(t, h.Path)
+ 
+ 		fabricengine.WriteWarpFileForTest(t, h.PairCodeWorktree(hubforge.TemplatePairSlug), "pair-file.txt", "warp change")
+ 
+@@ -141,8 +143,9 @@ func TestCommit_InvokesPushRecorder(t *testing.T) {
+ 	})
+ 
+ 	t.Run("UnresolvablePrimeFailsBeforeCommitting", func(t *testing.T) {
++		t.Parallel()
+ 		f, warpPath, _ := fabricengine.NewCommitFixtureForTest(t)
+-		recorder := fabricengine.SwapPushRecorderForTest(t)
++		recorder := fabricengine.RegisterPushRecorderForTest(t, filepath.Dir(warpPath))
+ 		// An anchor naming a subdirectory absent from the worktree makes the worktree list read fail in the anchor path.
+ 		writeFabricAnchor(t, warpPath, "absent/subdir")
+ 		headBefore := gitkit.RevParse(t, warpPath, "HEAD")
+@@ -198,12 +201,12 @@ func newUnbornWeftRepo(t *testing.T) string {
+ // The call lands an empty commit as weft's root commit, carrying its Warp-SHA and Snapshot trailers.
+ func TestCommit_UnbornWeftHEAD_WithTags_LandsAsRootCommit(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: SwapPushRecorderForTest sets the package-level spawnDetachedPushFn.
++	t.Parallel()
+ 	warpPath := fabricengine.NewPlainWarpRepoForTest(t)
+ 	weftPath := newUnbornWeftRepo(t)
+ 	fabricengine.SeedFabricConfigForTest(t, warpPath)
+ 	f := fabricengine.NewFabricForTest(t, warpPath, weftPath)
+-	fabricengine.SwapPushRecorderForTest(t)
++	fabricengine.RegisterPushRecorderForTest(t, filepath.Dir(warpPath))
+ 
+ 	warpHEAD := fabricengine.CurrentSHAForTest(t, warpPath)
+ 
+@@ -238,9 +241,9 @@ func TestCommit_UnbornWeftHEAD_WithTags_LandsAsRootCommit(t *testing.T) {
+ // An invalid tag on an otherwise empty call fails before anything is staged or committed, on either side.
+ func TestCommit_InvalidTag_OtherwiseEmpty_NothingCommitted(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: it swaps the package-level `spawnDetachedPushFn` hook, so it must not run in parallel.
++	t.Parallel()
+ 	f, warpPath, _ := fabricengine.NewCommitFixtureForTest(t)
+-	fabricengine.SwapPushRecorderForTest(t)
++	fabricengine.RegisterPushRecorderForTest(t, filepath.Dir(warpPath))
+ 
+ 	preWarpSHA := fabricengine.CurrentSHAForTest(t, warpPath)
+ 	preWeftSHA, err := fabricengine.WeftForTest(f).CurrentSHA()
+@@ -271,10 +274,11 @@ func TestCommit_InvalidTag_OtherwiseEmpty_NothingCommitted(t *testing.T) {
+ // The warp commit carries none of them, and an invalid trailer commits nothing on either side.
+ func TestCommitWithTrailers(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: SwapPushRecorderForTest sets the package-level spawnDetachedPushFn.
++	t.Parallel()
+ 	t.Run("TrailersEndTheWeftMessageOnly", func(t *testing.T) {
++		t.Parallel()
+ 		f, warpPath, weftPath := fabricengine.NewCommitFixtureForTest(t)
+-		fabricengine.SwapPushRecorderForTest(t)
++		fabricengine.RegisterPushRecorderForTest(t, filepath.Dir(warpPath))
+ 		fabricengine.WriteWarpFileForTest(t, warpPath, "README", "warp change")
+ 		fabricengine.WriteWeftConfigContentForTest(t, weftPath, "weft change")
+ 
+@@ -298,8 +302,9 @@ func TestCommitWithTrailers(t *testing.T) {
+ 	})
+ 
+ 	t.Run("UnchangedWeftFilesStillLandACommitCarryingTheTrailers", func(t *testing.T) {
+-		f, _, weftPath := fabricengine.NewCommitFixtureForTest(t)
+-		fabricengine.SwapPushRecorderForTest(t)
++		t.Parallel()
++		f, warpPath, weftPath := fabricengine.NewCommitFixtureForTest(t)
++		fabricengine.RegisterPushRecorderForTest(t, filepath.Dir(warpPath))
+ 		preWeftSHA := fabricengine.CurrentSHAForTest(t, weftPath)
+ 
+ 		trailers := []fabriclayout.Trailer{{Key: fabriclayout.TransitionTrailerKey, Value: "run-1"}}
+@@ -318,8 +323,9 @@ func TestCommitWithTrailers(t *testing.T) {
+ 	})
+ 
+ 	t.Run("AnInvalidTrailerCommitsNothing", func(t *testing.T) {
++		t.Parallel()
+ 		f, warpPath, weftPath := fabricengine.NewCommitFixtureForTest(t)
+-		fabricengine.SwapPushRecorderForTest(t)
++		fabricengine.RegisterPushRecorderForTest(t, filepath.Dir(warpPath))
+ 		fabricengine.WriteWarpFileForTest(t, warpPath, "README", "warp change")
+ 		fabricengine.WriteWeftConfigContentForTest(t, weftPath, "weft change")
+ 		preWarpSHA := fabricengine.CurrentSHAForTest(t, warpPath)
+@@ -349,9 +355,9 @@ func TestCommitWithTrailers(t *testing.T) {
+ // The warp commit that already landed stands and is still pushed.
+ func TestCommit_DirtyWeftIndex_UnchangedContentWithTags_SurfacesPartialCommitError(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: it swaps the package-level `spawnDetachedPushFn` hook, so it must not run in parallel.
++	t.Parallel()
+ 	f, warpPath, weftPath := fabricengine.NewCommitFixtureForTest(t)
+-	recorder := fabricengine.SwapPushRecorderForTest(t)
++	recorder := fabricengine.RegisterPushRecorderForTest(t, filepath.Dir(warpPath))
+ 
+ 	fabricengine.WriteWarpFileForTest(t, warpPath, "README", "warp change")
+ 
+@@ -429,7 +435,7 @@ func TestCommitWeft_PathspecMatchesNothing_WithTags_LandsEmptyCommit(t *testing.
+ // Nothing lands on either side.
+ func TestCommit_SecretPath_RefusedAndCommitsNothing(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: it swaps the package-level `spawnDetachedPushFn` hook, so it must not run in parallel.
++	t.Parallel()
+ 	tests := []struct {
+ 		name    string
+ 		path    string
+@@ -444,8 +450,9 @@ func TestCommit_SecretPath_RefusedAndCommitsNothing(t *testing.T) {
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
+ 			f, warpPath, weftPath := fabricengine.NewCommitFixtureForTest(t)
+-			fabricengine.SwapPushRecorderForTest(t)
++			fabricengine.RegisterPushRecorderForTest(t, filepath.Dir(warpPath))
+ 			if tt.hubFabricKeys != "" {
+ 				fabricConfig := configengine.ConfigFile(fabriclayout.BoardDir(filepath.Dir(warpPath)), "fabric")
+ 				content := "branch_prefix: \"\"\npathspec: _lym _extra\n" + tt.hubFabricKeys
+diff --git a/internal/fabricengine/commit_partial_integration_test.go b/internal/fabricengine/commit_partial_integration_test.go
+index 4965303c2..bc534962c 100644
+--- a/internal/fabricengine/commit_partial_integration_test.go
++++ b/internal/fabricengine/commit_partial_integration_test.go
+@@ -21,9 +21,9 @@ import (
+ // The durable warp commit must still be pushed.
+ func TestCommit_PartialFailure_WarpLandsWeftCommitFails(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: swapPushRecorder sets the package-level spawnDetachedPushFn.
++	t.Parallel()
+ 	f, warpPath, weftPath := newCommitFixture(t)
+-	recorder := swapPushRecorder(t)
++	recorder := registerPushRecorder(t, filepath.Dir(warpPath))
+ 
+ 	writeWarpFile(t, warpPath, "README", "warp change")
+ 	writeWeftConfigContent(t, weftPath, "weft change")
+@@ -72,9 +72,9 @@ func TestCommit_PartialFailure_WarpLandsWeftCommitFails(t *testing.T) {
+ // Fabric.Commit returns before the push step when the warp commit fails.
+ func TestCommit_PartialFailure_WarpCommitFails(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: swapPushRecorder sets the package-level spawnDetachedPushFn.
++	t.Parallel()
+ 	f, warpPath, weftPath := newCommitFixture(t)
+-	recorder := swapPushRecorder(t)
++	recorder := registerPushRecorder(t, filepath.Dir(warpPath))
+ 
+ 	writeWarpFile(t, warpPath, "README", "warp change")
+ 	writeWeftConfigContent(t, weftPath, "weft change")
+@@ -121,9 +121,9 @@ func TestCommit_PartialFailure_WarpCommitFails(t *testing.T) {
+ // The one-shot rebuild runs only on a hit whose weft SHA no longer exists.
+ func TestCommit_PartialFailure_CommittedButUnrecorded(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: swapPushRecorder sets the package-level spawnDetachedPushFn.
++	t.Parallel()
+ 	f, warpPath, weftPath := newCommitFixture(t)
+-	recorder := swapPushRecorder(t)
++	recorder := registerPushRecorder(t, filepath.Dir(warpPath))
+ 
+ 	writeWarpFile(t, warpPath, "README", "warp change")
+ 	writeWeftConfigContent(t, weftPath, "weft change")
+diff --git a/internal/fabricengine/export_test.go b/internal/fabricengine/export_test.go
+index ce86c9f8d..35eda3feb 100644
+--- a/internal/fabricengine/export_test.go
++++ b/internal/fabricengine/export_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"strings"
+ 	"sync"
+ 	"testing"
+ 	"time"
+@@ -429,11 +430,12 @@ type pushCall struct {
+ type pushRecorder struct {
+ 	mu    sync.Mutex
+ 	calls []pushCall
+-	// Err is returned by the swapped push seam, nil unless a test sets it.
++	// Err is returned for each recorded push, nil unless a test sets it.
+ 	Err error
+ }
+ 
+-func (r *pushRecorder) record(req fabriclayout.PushSpawn) {
++// record appends req to the recorded calls and returns Err.
++func (r *pushRecorder) record(req fabriclayout.PushSpawn) error {
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	r.calls = append(r.calls, pushCall{
+@@ -444,6 +446,47 @@ func (r *pushRecorder) record(req fabriclayout.PushSpawn) {
+ 		ParentLocked: req.ParentLocked,
+ 		WorkDir:      req.WorkDir,
+ 	})
++	return r.Err
++}
++
++// pushRecorders maps each fixture root a test registered to that test's recorder.
++var (
++	pushRecordersMu sync.Mutex
++	pushRecorders   = map[string]*pushRecorder{}
++)
++
++// init routes the push seam through recordOrSpawnPush for the whole test binary,
++// so a test records the pushes of its own fixture while other tests run beside it.
++func init() {
++	spawnDetachedPushFn = recordOrSpawnPush
++}
++
++// recordOrSpawnPush records req with the recorder whose root holds its records or code path.
++// A request no recorder covers is spawned as in production.
++func recordOrSpawnPush(req fabriclayout.PushSpawn) error {
++	if recorder := pushRecorderFor(req); recorder != nil {
++		return recorder.record(req)
++	}
++	return SpawnDetachedPush(req)
++}
++
++// pushRecorderFor returns the recorder whose root holds req's records or code path, or nil when none does.
++func pushRecorderFor(req fabriclayout.PushSpawn) *pushRecorder {
++	pushRecordersMu.Lock()
++	defer pushRecordersMu.Unlock()
++
++	for root, recorder := range pushRecorders {
++		for _, path := range []string{req.WeftPath, req.WarpPath} {
++			if path == "" {
++				continue
++			}
++			rel, err := filepath.Rel(root, path)
++			if err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
++				return recorder
++			}
++		}
++	}
++	return nil
+ }
+ 
+ // Reset forgets everything recorded so far.
+@@ -466,24 +509,32 @@ func PushSpawnCommandForTest(call pushCall) []string {
+ 	return args
+ }
+ 
+-// SwapPushRecorderForTest re-exports swapPushRecorder to tests outside package fabricengine.
+-var SwapPushRecorderForTest = swapPushRecorder
++// RegisterPushRecorderForTest re-exports registerPushRecorder to tests outside package fabricengine.
++var RegisterPushRecorderForTest = registerPushRecorder
+ 
+-// swapPushRecorder replaces spawnDetachedPushFn with a recorder that captures each push instead of spawning it.
+-// The swap lasts for the duration of the test and is undone on cleanup.
+-// Tests that call it must not use t.Parallel().
+-func swapPushRecorder(t *testing.T) *pushRecorder {
++// registerPushRecorder returns a recorder that captures, instead of spawning, each push of a worktree under root.
++// root is a directory the test owns, such as its hub's path, so tests that each pass their own root run in parallel.
++// The recorder covers root under its link-resolved spelling too, and is dropped on cleanup.
++func registerPushRecorder(t *testing.T, root string) *pushRecorder {
+ 	t.Helper()
+ 
+ 	recorder := &pushRecorder{}
+-	original := spawnDetachedPushFn
+-	spawnDetachedPushFn = func(req fabriclayout.PushSpawn) error {
+-		recorder.record(req)
+-		recorder.mu.Lock()
+-		defer recorder.mu.Unlock()
+-		return recorder.Err
++	roots := []string{root}
++	if resolved, err := filepath.EvalSymlinks(root); err == nil && resolved != root {
++		roots = append(roots, resolved)
+ 	}
+-	t.Cleanup(func() { spawnDetachedPushFn = original })
++	pushRecordersMu.Lock()
++	defer pushRecordersMu.Unlock()
++	for _, root := range roots {
++		pushRecorders[root] = recorder
++	}
++	t.Cleanup(func() {
++		pushRecordersMu.Lock()
++		defer pushRecordersMu.Unlock()
++		for _, root := range roots {
++			delete(pushRecorders, root)
++		}
++	})
+ 	return recorder
+ }
+ 
+diff --git a/internal/fabricengine/reconcile_migrates_markers_integration_test.go b/internal/fabricengine/reconcile_migrates_markers_integration_test.go
+index 9b49cc072..a87bfedfe 100644
+--- a/internal/fabricengine/reconcile_migrates_markers_integration_test.go
++++ b/internal/fabricengine/reconcile_migrates_markers_integration_test.go
+@@ -3,7 +3,6 @@
+ // The same derivation is shown for a weft branch Add adopts.
+ //
+ // Package fabricengine_test; shares the single TestMain in testmain_test.go.
+-// The tests are serial: they swap the package push seam with SwapPushRecorderForTest.
+ 
+ package fabricengine_test
+ 
+@@ -60,12 +59,13 @@ func reconcileWithoutPairErrors(t *testing.T, h *hubforge.Hub) fabriclayout.Reco
+ // It also covers the same derivation on Add's adopt path.
+ func TestReconcile_RecordsMarkersOfMarkerlessWefts(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Serial: SwapPushRecorderForTest sets the package-level spawnDetachedPushFn.
++	t.Parallel()
+ 	pair := hubforge.TemplatePairSlug
+ 
+ 	t.Run("MarkerlessWeftsGetTheirContentsAnchorPrimeFirst", func(t *testing.T) {
++		t.Parallel()
+ 		h := hubforge.CopyHub(t, migrationShape)
+-		recorder := fabricengine.SwapPushRecorderForTest(t)
++		recorder := fabricengine.RegisterPushRecorderForTest(t, h.Path)
+ 		prime := h.Location.WorktreeName
+ 		primeWeft, pairWeft := h.PrimeRecords(), h.PairRecordsSibling(pair)
+ 
+@@ -119,8 +119,9 @@ func TestReconcile_RecordsMarkersOfMarkerlessWefts(t *testing.T) {
+ 	})
+ 
+ 	t.Run("UnwireKeepsTheRecordedMarker", func(t *testing.T) {
++		t.Parallel()
+ 		h := hubforge.CopyHub(t, migrationShape)
+-		fabricengine.SwapPushRecorderForTest(t)
++		fabricengine.RegisterPushRecorderForTest(t, h.Path)
+ 		pairWeft := h.PairRecordsSibling(pair)
+ 
+ 		dropCommittedMarker(t, pairWeft)
+@@ -141,6 +142,7 @@ func TestReconcile_RecordsMarkersOfMarkerlessWefts(t *testing.T) {
+ 	})
+ 
+ 	t.Run("AddAdoptsABranchWithNoUsableMarkerAtItsContentsAnchor", func(t *testing.T) {
++		t.Parallel()
+ 		tests := []struct {
+ 			name string
+ 			// rewrite plants the pushed branch's state on a clone of the weft bare.
+@@ -156,6 +158,7 @@ func TestReconcile_RecordsMarkersOfMarkerlessWefts(t *testing.T) {
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
+ 				const slug = "adopted"
+ 				h := removedPair(t, slug)
+ 				weftBranch := fabriclayout.RecordsBranchName(slug)
+diff --git a/internal/fabricengine/spawn_status_integration_test.go b/internal/fabricengine/spawn_status_integration_test.go
+index 9da5b5a66..f171b9bf3 100644
+--- a/internal/fabricengine/spawn_status_integration_test.go
++++ b/internal/fabricengine/spawn_status_integration_test.go
+@@ -28,14 +28,15 @@ const firstAttemptDeadline = 2 * time.Minute
+ 
+ // TestSpawnStatusPush covers the request SpawnStatusPush builds from the prime and a task pair.
+ // It also covers what a commit starts.
+-// It runs serially because SwapPushRecorderForTest replaces the package-level spawnDetachedPushFn.
++// Its rows share one hub and one recorder, so they run in turn.
+ func TestSpawnStatusPush(t *testing.T) {
+ 	tiergate.Require(t, 1)
++	t.Parallel()
+ 	pairSlug := hubforge.TemplatePairSlug
+ 
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{pairSlug}})
+ 	boardDir := fabriclayout.BoardDir(h.Location.HubPath)
+-	recorder := fabricengine.SwapPushRecorderForTest(t)
++	recorder := fabricengine.RegisterPushRecorderForTest(t, h.Path)
+ 
+ 	resolve := func(t *testing.T, worktree string) *lymcwd.Location {
+ 		t.Helper()
+diff --git a/internal/fabricengine/teardownlock_integration_test.go b/internal/fabricengine/teardownlock_integration_test.go
+index 9004b060f..589048325 100644
+--- a/internal/fabricengine/teardownlock_integration_test.go
++++ b/internal/fabricengine/teardownlock_integration_test.go
+@@ -205,7 +205,7 @@ func TestRemove_TeardownLockAgainstThePairsPush(t *testing.T) {
+ 	t.Run("FailedRemoveSpawnsNoPushAndReleasesTheLock", func(t *testing.T) {
+ 		h := newPairHub(t)
+ 		t.Cleanup(fabricengine.SetRemoveAfterLockHookForTest(func() error { return errors.New("injected failure after the teardown lock") }))
+-		recorder := fabricengine.SwapPushRecorderForTest(t)
++		recorder := fabricengine.RegisterPushRecorderForTest(t, h.Path)
+ 
+ 		if _, err := h.Topology.Remove(h.Location, slug, false, false, ""); err == nil {
+ 			t.Fatalf("Remove with a failure after the lock = nil error; want the injected failure")
+@@ -224,7 +224,7 @@ func TestRemove_TeardownLockAgainstThePairsPush(t *testing.T) {
+ 	t.Run("FailedRemoveAfterTheTaskTeardownSpawnsNoPush", func(t *testing.T) {
+ 		h := newPairHub(t)
+ 		gitkit.MustRun(t, mustRecordsRepoRoot(t, h.Location), "git", "worktree", "lock", h.PairRecordsSibling(slug))
+-		recorder := fabricengine.SwapPushRecorderForTest(t)
++		recorder := fabricengine.RegisterPushRecorderForTest(t, h.Path)
+ 
+ 		if _, err := h.Topology.Remove(h.Location, slug, false, false, ""); err == nil {
+ 			t.Fatalf("Remove with a locked records worktree = nil error; want the weft teardown failure")
