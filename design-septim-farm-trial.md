@@ -2,8 +2,6 @@
 
 `septim-farm-trial` · Note · research, gate
 
-Depends on: [`farm-provisioning`](design-farm-provisioning.md)
-
 The trial of the gate farm on Septim, which only the operator can start (D21 of the farm's design).
 
 It measures:

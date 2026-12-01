@@ -326,31 +326,6 @@
       "record_body_sha256": "8143b16a029730c923519a6737a654e590130d2b4586b8f59507eff205737814"
     },
     {
-      "id": 1918,
-      "handle": "T37",
-      "slug": "farm-provisioning",
-      "title": "The caller provisions the farm: its Go distribution and the OS packages a tier run needs",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-core-connect's hello and connection, farm-tier-run's grant path, farm-start-probes' readers and recordings. D8 whole: the hello's Go version, git and tmux lines and packages; the caller's GOROOT sent once with every link resolved and kept in the Go directory by version; the caller naming gcc, git, tmux and jq for loomyard; the install through the installer seam before any grant, with apt-get update and the install argv and environment D8 gives, the 300 s lock bound as a named constant and the update retried every 5 s while a lock is held; the package-name rule; a failed install marking the farm down for that caller. The apt-get stand-in and its tier1 contract test as the Constraints give them. The root apt-get recordings must be committed under internal/farmserve/testdata/apt-get/ before this part's run writes the D8 tests; a run that finds them missing asks its parent for them, as the Auto-mode assumptions say.\nDelivers: A farm on a fresh base distro brought to the caller's exact Go version and the tier run's OS packages with no hand install.\nExports: the installer seam and the provisioning state in the hello.\n\nThe part changes these packages:\n\n- internal/farmserve (about 800 changed lines)\n- internal/farmlisten (about 400 changed lines)\n- internal/farmwire (about 100 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-29T15:02:54Z",
-      "revised": "2026-11-29T15:02:54Z",
-      "released": "2026-11-30T17:02:35Z",
-      "profile": "light",
-      "project": "gate-farm",
-      "discussed": true,
-      "record_body_sha256": "ccb425f684801f8fc546d0309e2a55d4df082427f70bc7d1d3f1b925d7136c75"
-    },
-    {
       "id": 1919,
       "handle": "T38",
       "slug": "farm-caches-modules",
@@ -362,13 +337,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-provisioning"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-tier-run's grant, RAM root and queue report, farm-runner-seccomp-env's GOPROXY and GOSUMDB settings. D13 whole: one GOCACHE in the RAM root shared by every run; the 8192 MB bound over the cache, the prebuilt binaries and the logs; a grant over the bound, or under the free-space floor, holding new grants until active runs end and trimming least recently used files, never a binary in use, to three quarters of the bound; the hold in the farm's queue report; the caller sending the cache/download entries of go.sum modules the farm lacks, after go mod download of those its own cache lacks, and running the tier locally when one still cannot be sent. Of D10 it builds the trim before the free-space answer: when short the server trims, and answers busy while still short.\nDelivers: Warm, bounded caches on the farm and module-complete runs with no module source on Septim.\nExports: the trim and the module request in the farm protocol.\n\nThe part changes these packages:\n\n- internal/farmserve (about 700 changed lines)\n- internal/farmlisten (about 250 changed lines)\n- internal/gatecli (about 350 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-11-29T15:02:54Z",
       "revised": "2026-11-29T15:02:54Z",
       "released": "2026-11-30T17:02:35Z",
@@ -501,9 +474,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-provisioning"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "The operator-started trial of the gate farm on Septim and what it measures",
       "body": "The trial of the gate farm on Septim, which only the operator can start (D21 of the farm's design).\n\nIt measures:\n\n- The pairing from a fresh base distro, including that `sha256sum` is present in it.\n  Since `farm-pair-bootstrap` landed, one pasted `lym gate farm pair` command pairs a fresh distro: the start script fetches `lymfarm` by digest over the LAN and checks it.\n  The trial runs that paste on the real Windows and WSL2 pair, the desktop shortcut, the fetch across the LAN and the \"Press a key to close this window.\" wait, which its tests did not run.\n- The start probes on a Septim set up as D19 says.\n- Two concurrent runs, with their peak memory beside a full RAM root.\n- A night idle and a wake from sleep.\n- Verdict parity with Neve on one tree.\n- A listing of what changed on WSL2's disk across a run.\n- Whether `/mnt/wslg` is still mounted once `guiApplications=false` is set.\n- A comparison of a real `apt-get update` and install run as root, a held-lock answer included, with their recordings.\n- Name resolution of the caller from inside WSL2.\n- The listener lock probe on Windows.\n",
@@ -1555,9 +1526,7 @@
         "gate"
       ],
       "issues": [],
-      "depends_on": [
-        "farm-provisioning"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again.",
       "body": "## Seen (2026-12-01)\n\nSeptim's gate measure (`docs/research/gate/septim-gate-measure.md`) ran with Neve's tier environment, `-p=4` and `GOMAXPROCS=4`.\nSeptim has 16 threads and used about 6 of them; `tier1` took 136 s against Neve's 170–237 s, and `tier2` 80 s against 82–100 s.\nThe tier settings are sized for the hub machine and travel unchanged to a farm host.\n\n## Idea\n\nA farm host carries its own parallel settings for each tier, `-p` and `GOMAXPROCS`, beside its registration,\ndefaulting to its thread count rather than the hub machine's tier values.\nMeasure `tier1` and `tier2` on Septim again with those settings, the build cache warm and `jq` installed,\nand record the figures in the same report.\n",

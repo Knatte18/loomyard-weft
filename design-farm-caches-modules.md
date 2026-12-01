@@ -1,10 +1,8 @@
 # The farm's build and module caches stay in RAM under one bound, and the caller sends the modules a run needs
 
-`farm-caches-modules` · Task · feature, gate · starting · Worktree-Create
+`farm-caches-modules` · Task · feature, gate · running · Darn-Write
 
 Decision record: [Sketch](decision-farm-caches-modules.md)
-
-Depends on: [`farm-provisioning`](design-farm-provisioning.md)
 
 Filed from the Sketch `remote-gate-farm`.
 
