@@ -16,7 +16,7 @@ Gate slots `2` · Default recipe `darn` · Default profiles: darn `light`, jacqu
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P1 Cut gate, test and verify time](project-gate-time-down.md) (2)
+## [P1 Cut gate, test and verify time](project-gate-time-down.md) (3)
 
 [`gate-time-down`](design-gate-time-down.md) · Age 1d · Owner `neve`
 
@@ -33,6 +33,12 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | darn | T20<br>T26 |  |  | 3h<br>3h | gate |
+
+### Enhancements (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E13 |  | **Fewer, broader tests: patterns, rubrics and a per-package time budget** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) |  | 0m<br>0m | pattern, gate, testkit, stencil, burler, loom |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (4)
 
@@ -104,7 +110,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Keep each landed run's findings, asks and fixer reports in its archive tag, with an index row and lym report landed** | [`keep-landed-run-records`](design-keep-landed-run-records.md)<br>[Sketch](decision-keep-landed-run-records.md) | jacquard · solid | T22 |  |  | 5d<br>4h | landing, fabric, report, loom, burler, shed, cwd, git, testkit, pattern |
+| T17 | **Keep each landed run's findings, asks and fixer reports in its archive tag, with an index row and lym report landed** | [`keep-landed-run-records`](design-keep-landed-run-records.md)<br>[Sketch](decision-keep-landed-run-records.md) | jacquard · solid | T22 |  |  | 5d<br>5h | landing, fabric, report, loom, burler, shed, cwd, git, testkit, pattern |
 
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (2)
 

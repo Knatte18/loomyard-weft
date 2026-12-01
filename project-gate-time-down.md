@@ -32,3 +32,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | darn | T20<br>T26 |  |  | 3h<br>3h | gate |
+
+## Enhancements (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E13 |  | **Fewer, broader tests: patterns, rubrics and a per-package time budget** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) |  | 0m<br>0m | pattern, gate, testkit, stencil, burler, loom |
