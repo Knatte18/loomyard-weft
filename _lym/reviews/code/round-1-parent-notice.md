@@ -1,0 +1,1 @@
+Review segment of task `split-loomcli-tests` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/split-loomcli-tests/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept split-loomcli-tests" or "lym loom circling continue split-loomcli-tests".
