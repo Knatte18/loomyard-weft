@@ -37,7 +37,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B4 |  | **Risk budget code meets the segment, key-name and refusal patterns**<br>• Three pattern gaps risk-tier-by-paths landed with: a repeated segment literal, literal key names, untested refusals. | [`risk-budget-pattern-gaps`](design-risk-budget-pattern-gaps.md) | T28 |  | 19m<br>19m | loom, gate |
+| B4 |  | **Risk budget code meets the segment, key-name and refusal patterns**<br>• Three pattern gaps risk-tier-by-paths landed with: a repeated segment literal, literal key names, untested refusals. | [`risk-budget-pattern-gaps`](design-risk-budget-pattern-gaps.md) | T28 |  | 20m<br>20m | loom, gate |
 
 ## Enhancements (1)
 
