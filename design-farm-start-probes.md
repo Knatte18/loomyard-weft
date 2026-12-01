@@ -1,6 +1,6 @@
 # The farm server's start probes and lymfarm --probe
 
-`farm-start-probes` · Task · feature, gate · starting · Worktree-Create
+`farm-start-probes` · Task · feature, gate · starting · Seed-Child
 
 Decision record: [Sketch](decision-farm-start-probes.md)
 
