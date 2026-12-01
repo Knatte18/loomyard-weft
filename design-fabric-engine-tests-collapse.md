@@ -1,6 +1,6 @@
 # Collapse fabricengine scenario tests to one per action kind and flow shape
 
-`fabric-engine-tests-collapse` · Task · enhancement, fabric, testkit, gate · landing · Finalize
+`fabric-engine-tests-collapse` · Task · enhancement, fabric, testkit, gate · running · Friction-Reflect
 
 ## Seen (2026-12-01)
 
