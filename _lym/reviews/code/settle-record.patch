@@ -1,0 +1,716 @@
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 6d7d3ef87..c026958c9 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -61,6 +61,9 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"StageTrackedChanges",
+ 	"NewPathsIn",
+ 	"AddedFilesInCommits",
++	"FirstParentSHAs",
++	"FirstParentPathCommits",
++	"FirstParentMessagesContaining",
+ }
+ 
+ // gitrepoBoundaryMinScannedFiles is the vacuous-scan floor for this guard's single-directory walk of internal/gitrepo.
+diff --git a/internal/fabricengine/committedfile.go b/internal/fabricengine/committedfile.go
+index 0567281b1..f84982e61 100644
+--- a/internal/fabricengine/committedfile.go
++++ b/internal/fabricengine/committedfile.go
+@@ -1,4 +1,4 @@
+-// committedfile.go reads one anchored file as committed, at HEAD or at every commit that touched it.
++// committedfile.go reads one anchored file as committed, at HEAD or at every first-parent commit that changed it.
+ // A caller never names the side of the pair that holds the file.
+ // Uncommitted edits to the working-tree copy never show.
+ 
+@@ -56,58 +56,22 @@ func CommittedAnchoredFile(l *lymcwd.Location, relPath string) (data []byte, fou
+ // every other failure is an error naming the path.
+ // It is read-only, so the Fabric Git Invariant exempts it from the commit seam.
+ func AnchoredFileFirstParentHistory(l *lymcwd.Location, relPath string) ([]fabriclayout.AnchoredFileVersion, error) {
+-	all, err := recordsFirstParentCommits(l)
++	repo, line, err := recordsFirstParentLine(l)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("fabricengine: list history for %s: %w", relPath, err)
+ 	}
+ 	versions := []fabriclayout.AnchoredFileVersion{}
+-	if len(all) == 0 {
++	if len(line) == 0 {
+ 		return versions, nil
+ 	}
+-	positions := make(map[string]int, len(all))
+-	for i, commit := range all {
+-		positions[commit.SHA] = len(all) - 1 - i
+-	}
+ 
+-	repo := gitrepo.New(RecordsWorktree(l))
+ 	scoped := filepath.ToSlash(fabriclayout.ScopedPathspec(l.AnchorRel, []string{relPath})[0])
+-	changed, err := repo.Log(all[0].SHA, gitrepo.LogQuery{FirstParent: true, PathPrefix: scoped})
++	changed, err := repo.FirstParentPathCommits(line[0], scoped)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("fabricengine: list commits that changed %s: %w", relPath, err)
+ 	}
+-	for _, commit := range changed {
+-		data, err := repo.FileAtRevision(commit.SHA, scoped)
+-		if err != nil {
+-			if errors.Is(err, gitrepo.ErrPathNotAtRevision) {
+-				continue
+-			}
+-			return nil, fmt.Errorf("fabricengine: read %s at %s: %w", relPath, commit.SHA, err)
+-		}
+-		versions = append(versions, fabriclayout.AnchoredFileVersion{SHA: commit.SHA, Position: positions[commit.SHA], Data: data})
+-	}
+-	return versions, nil
+-}
+-
+-// CommittedAnchoredFileHistory returns relPath's contents at every commit that touched it, newest first.
+-// It is unaffected by any uncommitted edit to the working-tree copy.
+-//
+-// relPath is anchor-relative, and the commit target is the records worktree that l resolves to.
+-// A commit that deleted the path holds no contents and is skipped.
+-//
+-// A path with no history, or an unborn HEAD, returns an empty slice and a nil error;
+-// every other failure is an error naming the path.
+-// It is read-only, so the Fabric Git Invariant exempts it from the commit seam.
+-func CommittedAnchoredFileHistory(l *lymcwd.Location, relPath string) ([][]byte, error) {
+-	repo := gitrepo.New(RecordsWorktree(l))
+-	scoped := filepath.ToSlash(fabriclayout.ScopedPathspec(l.AnchorRel, []string{relPath})[0])
+-
+-	revisions, err := repo.PathRevisions(scoped, 0)
+-	if err != nil {
+-		return nil, fmt.Errorf("fabricengine: list revisions for %s: %w", relPath, err)
+-	}
+-
+-	versions := make([][]byte, 0, len(revisions))
+-	for _, sha := range revisions {
++	positions := firstParentPositions(line)
++	for _, sha := range changed {
+ 		data, err := repo.FileAtRevision(sha, scoped)
+ 		if err != nil {
+ 			if errors.Is(err, gitrepo.ErrPathNotAtRevision) {
+@@ -115,7 +79,7 @@ func CommittedAnchoredFileHistory(l *lymcwd.Location, relPath string) ([][]byte,
+ 			}
+ 			return nil, fmt.Errorf("fabricengine: read %s at %s: %w", relPath, sha, err)
+ 		}
+-		versions = append(versions, data)
++		versions = append(versions, fabriclayout.AnchoredFileVersion{SHA: sha, Position: positions[sha], Data: data})
+ 	}
+ 	return versions, nil
+ }
+diff --git a/internal/fabricengine/committedfile_integration_test.go b/internal/fabricengine/committedfile_integration_test.go
+index 0dfd961f9..a3bc1f32d 100644
+--- a/internal/fabricengine/committedfile_integration_test.go
++++ b/internal/fabricengine/committedfile_integration_test.go
+@@ -1,5 +1,5 @@
+ // committedfile_integration_test.go covers committed anchored-file reads and their histories.
+-// The subjects are CommittedAnchoredFile, CommittedAnchoredFileHistory and AnchoredFileFirstParentHistory.
++// The subjects are CommittedAnchoredFile and AnchoredFileFirstParentHistory.
+ // The tests run against a wired hub fixture.
+ //
+ // It is in package fabricengine_test and shares the single TestMain in testmain_test.go.
+@@ -75,6 +75,22 @@ func TestAnchoredFileFirstParentHistory(t *testing.T) {
+ 		if got[0].Position-got[1].Position != 1 || got[1].Position-got[2].Position != 2 {
+ 			t.Errorf("positions = %d, %d, %d; want gaps of 1 and 2 (the unrelated commit counts)", got[0].Position, got[1].Position, got[2].Position)
+ 		}
++
++		// The versions are the committed bytes, so an uncommitted edit of the file changes none of them.
++		writeAnchored(t, l, rel, "edited")
++		edited, err := fabricengine.AnchoredFileFirstParentHistory(l, rel)
++		// The next step removes the file through git, which refuses a modified one.
++		writeAnchored(t, l, rel, "third")
++		if err != nil {
++			t.Fatalf("AnchoredFileFirstParentHistory over an edited file error = %v", err)
++		}
++		var data []string
++		for _, version := range edited {
++			data = append(data, string(version.Data))
++		}
++		if wantData := []string{"third", "second", "first"}; !slices.Equal(data, wantData) {
++			t.Errorf("versions over an edited file = %q; want %q", data, wantData)
++		}
+ 	})
+ 
+ 	t.Run("DeletionCommitIsSkipped", func(t *testing.T) {
+@@ -91,7 +107,7 @@ func TestAnchoredFileFirstParentHistory(t *testing.T) {
+ 	})
+ }
+ 
+-// TestCommittedAnchoredFile runs the single-revision outcomes and the history read over one hub.
++// TestCommittedAnchoredFile runs the single-revision outcomes over one hub.
+ // The steps run in order and touch disjoint paths.
+ func TestCommittedAnchoredFile(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -135,41 +151,4 @@ func TestCommittedAnchoredFile(t *testing.T) {
+ 			t.Errorf("CommittedAnchoredFile = (%q, %v); want (\"committed\", true)", data, found)
+ 		}
+ 	})
+-
+-	// A never-committed path has an empty history;
+-	// two committed versions come back newest first, without the edited working copy.
+-	t.Run("HistoryHoldsCommittedVersions", func(t *testing.T) {
+-		const rel = "_lym/committedfile-history-probe.txt"
+-		onDisk := filepath.Join(fabricengine.RecordsWorktree(l), l.AnchorRel, rel)
+-
+-		empty, err := fabricengine.CommittedAnchoredFileHistory(l, rel)
+-		if err != nil || len(empty) != 0 {
+-			t.Fatalf("CommittedAnchoredFileHistory before any commit = (%q, %v); want empty and nil error", empty, err)
+-		}
+-
+-		for _, content := range []string{"first", "second"} {
+-			if err := os.WriteFile(onDisk, []byte(content), 0o644); err != nil {
+-				t.Fatalf("WriteFile: %v", err)
+-			}
+-			rec := fabricengine.NewMutations(l.HubPath)
+-			if _, committed, err := fabricengine.CommitAnchoredPaths(rec, l, []string{rel}, "history probe "+content, fabricengine.SyncOptions{}); err != nil || !committed {
+-				t.Fatalf("CommitAnchoredPaths(%q) committed = %v, err = %v", content, committed, err)
+-			}
+-		}
+-		if err := os.WriteFile(onDisk, []byte("edited"), 0o644); err != nil {
+-			t.Fatalf("WriteFile: %v", err)
+-		}
+-
+-		versions, err := fabricengine.CommittedAnchoredFileHistory(l, rel)
+-		if err != nil {
+-			t.Fatalf("CommittedAnchoredFileHistory error = %v", err)
+-		}
+-		got := make([]string, len(versions))
+-		for i, v := range versions {
+-			got[i] = string(v)
+-		}
+-		if want := []string{"second", "first"}; !slices.Equal(got, want) {
+-			t.Errorf("CommittedAnchoredFileHistory = %q; want %q", got, want)
+-		}
+-	})
+ }
+diff --git a/internal/fabricengine/trailercommit.go b/internal/fabricengine/trailercommit.go
+index 640b60475..0a8b3273c 100644
+--- a/internal/fabricengine/trailercommit.go
++++ b/internal/fabricengine/trailercommit.go
+@@ -108,23 +108,32 @@ func messageWithTrailers(l *lymcwd.Location, msg string, trailers []fabriclayout
+ 	return message, nil
+ }
+ 
+-// recordsFirstParentCommits returns every first-parent commit of the records branch from HEAD, newest first.
+-// A commit's first-parent position is len(commits)-1-index.
+-// A records branch with no commit yields nil and no error.
+-func recordsFirstParentCommits(l *lymcwd.Location) ([]gitrepo.LogCommit, error) {
++// recordsFirstParentLine returns the records branch's handle and the SHAs of its first-parent chain from HEAD.
++// The SHAs run newest first.
++// A records branch with no commit yields no SHAs and no error.
++func recordsFirstParentLine(l *lymcwd.Location) (*gitrepo.Repo, []string, error) {
+ 	repo := gitrepo.New(RecordsWorktree(l))
+ 	head, err := repo.CurrentSHA()
+ 	if err != nil {
+ 		if errors.Is(err, gitrepo.ErrNoCommits) {
+-			return nil, nil
++			return repo, nil, nil
+ 		}
+-		return nil, fmt.Errorf("fabricengine: resolve the weft HEAD: %w", err)
++		return nil, nil, fmt.Errorf("fabricengine: resolve the weft HEAD: %w", err)
+ 	}
+-	commits, err := repo.Log(head, gitrepo.LogQuery{FirstParent: true})
++	line, err := repo.FirstParentSHAs(head)
+ 	if err != nil {
+-		return nil, fmt.Errorf("fabricengine: walk the weft history: %w", err)
++		return nil, nil, fmt.Errorf("fabricengine: walk the weft history: %w", err)
+ 	}
+-	return commits, nil
++	return repo, line, nil
++}
++
++// firstParentPositions maps each SHA of a first-parent chain, newest first, to its first-parent steps from the root.
++func firstParentPositions(line []string) map[string]int {
++	positions := make(map[string]int, len(line))
++	for i, sha := range line {
++		positions[sha] = len(line) - 1 - i
++	}
++	return positions
+ }
+ 
+ // TrailerCommits returns every first-parent commit of the records branch whose message carries key.
+@@ -134,19 +143,27 @@ func recordsFirstParentCommits(l *lymcwd.Location) ([]gitrepo.LogCommit, error)
+ // A records branch with no commit yet returns nil and no error.
+ // The walk follows first parents, so a merge's side branches are not read.
+ func TrailerCommits(l *lymcwd.Location, key string) ([]fabriclayout.TrailerCommit, error) {
+-	commits, err := recordsFirstParentCommits(l)
++	repo, line, err := recordsFirstParentLine(l)
++	if err != nil {
++		return nil, fmt.Errorf("fabricengine: list commits for trailer %q: %w", key, err)
++	}
++	if len(line) == 0 {
++		return nil, nil
++	}
++	carriers, err := repo.FirstParentMessagesContaining(line[0], key+":")
+ 	if err != nil {
+ 		return nil, fmt.Errorf("fabricengine: list commits for trailer %q: %w", key, err)
+ 	}
+ 
++	positions := firstParentPositions(line)
+ 	var found []fabriclayout.TrailerCommit
+-	for i, commit := range commits {
++	for _, commit := range carriers {
+ 		value, ok := parseTrailerValue(commit.Message, key)
+ 		if !ok {
+ 			continue
+ 		}
+ 		warpSHA, _ := parseTrailerValue(commit.Message, fabriclayout.WarpSHATrailerKey)
+-		found = append(found, fabriclayout.TrailerCommit{SHA: commit.SHA, Value: value, CodeHead: warpSHA, Position: len(commits) - 1 - i})
++		found = append(found, fabriclayout.TrailerCommit{SHA: commit.SHA, Value: value, CodeHead: warpSHA, Position: positions[commit.SHA]})
+ 	}
+ 	return found, nil
+ }
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 6b8848a66..60cd3af5f 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -19,6 +19,9 @@
+ //   - moves HEAD before its dirty check on Checkout and Pull, so a rejection leaves a half-applied state;
+ //   - never invokes a git credential helper and ships no rebase.
+ //
++// The walks of a first-parent history by path or message run git too:
++// go-git decodes every commit and diffs whole trees, which grows to tens of seconds on a long history.
++//
+ // goGit never calls git.PlainOpen or sets DetectDotGit, and keeps KeepDescriptors false:
+ //
+ //   - PlainOpen on a linked worktree returns no error but reports every ref in the shared common dir as absent.
+diff --git a/internal/gitrepo/firstparentreads.go b/internal/gitrepo/firstparentreads.go
+new file mode 100644
+index 000000000..c32d207de
+--- /dev/null
++++ b/internal/gitrepo/firstparentreads.go
+@@ -0,0 +1,71 @@
++// firstparentreads.go holds the walks of a first-parent history that run git instead of go-git.
++// go-git decodes every commit in process and diffs whole trees to find a path's changes,
++// so its walk of a history of many thousand commits takes tens of seconds where git's takes a fraction of one.
++
++package gitrepo
++
++import (
++	"fmt"
++	"strings"
++)
++
++// CommitMessage is one commit's SHA and its full message.
++type CommitMessage struct {
++	SHA     string
++	Message string
++}
++
++// FirstParentSHAs returns the SHAs of tip's first-parent chain, tip first and the root last.
++// tip must be a valid hex object name, else ErrInvalidSHA.
++func (r *Repo) FirstParentSHAs(tip string) ([]string, error) {
++	if !validSHA(tip) {
++		return nil, ErrInvalidSHA
++	}
++
++	stdout, err := r.runChecked("rev-list", "--first-parent", tip)
++	if err != nil {
++		return nil, fmt.Errorf("gitrepo: rev-list --first-parent %s in %s: %w", tip, r.path, err)
++	}
++	return strings.Fields(stdout), nil
++}
++
++// FirstParentPathCommits returns the SHAs of the commits of tip's first-parent chain that change relPath, newest first.
++// A commit changes the path when the path, or a file under it, differs from the commit's first parent;
++// a deletion counts, and a root commit changes every path it holds.
++// relPath is slash-separated and repo-relative, and is matched literally, never as a glob.
++// tip must be a valid hex object name, else ErrInvalidSHA.
++func (r *Repo) FirstParentPathCommits(tip, relPath string) ([]string, error) {
++	if !validSHA(tip) {
++		return nil, ErrInvalidSHA
++	}
++
++	// A user's log.showSignature would print signature lines among the SHAs.
++	stdout, err := r.runChecked("log", "--first-parent", "--no-show-signature", "--format=%H", tip, "--", ":(literal)"+relPath)
++	if err != nil {
++		return nil, fmt.Errorf("gitrepo: log --first-parent %s -- %s in %s: %w", tip, relPath, r.path, err)
++	}
++	return strings.Fields(stdout), nil
++}
++
++// FirstParentMessagesContaining returns the commits of tip's first-parent chain whose message contains text.
++// The commits run newest first.
++// The match is literal and case-sensitive, and text that spans a line break matches nothing.
++// tip must be a valid hex object name, else ErrInvalidSHA.
++func (r *Repo) FirstParentMessagesContaining(tip, text string) ([]CommitMessage, error) {
++	if !validSHA(tip) {
++		return nil, ErrInvalidSHA
++	}
++
++	// -z ends each commit's SHA and message with a NUL, which no commit message holds.
++	// A user's log.showSignature would print signature lines ahead of each SHA.
++	stdout, err := r.runChecked("log", "--first-parent", "--no-show-signature", "--fixed-strings", "--grep="+text, "--format=%H%x00%B", "-z", tip)
++	if err != nil {
++		return nil, fmt.Errorf("gitrepo: log --first-parent --grep %q %s in %s: %w", text, tip, r.path, err)
++	}
++	fields := strings.Split(stdout, "\x00")
++	var commits []CommitMessage
++	for i := 0; i+1 < len(fields); i += 2 {
++		commits = append(commits, CommitMessage{SHA: fields[i], Message: fields[i+1]})
++	}
++	return commits, nil
++}
+diff --git a/internal/gitrepo/firstparentreads_integration_test.go b/internal/gitrepo/firstparentreads_integration_test.go
+new file mode 100644
+index 000000000..f488f56db
+--- /dev/null
++++ b/internal/gitrepo/firstparentreads_integration_test.go
+@@ -0,0 +1,128 @@
++// firstparentreads_integration_test.go covers the first-parent history walks by SHA, path and message.
++// The walks run over a real repository whose main line merges a side branch.
++// A second repository holds a signed commit, and its config shows signatures.
++
++package gitrepo_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestFirstParentReads walks a main line of root, m1, a merge of a side commit, m2 and m3.
++// The side commit edits dir/b.txt and carries the searched text, so a read that leaves the first-parent chain shows it.
++// The signed-commit case reads a repository of its own.
++func TestFirstParentReads(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	dir, repo := newRepo(t)
++	writeFile(t, dir, "a.txt", "root")
++	commitAll(t, dir, "root")
++	root := resolveRevOrFatal(t, dir, "HEAD")
++
++	gitkit.Git(t, dir, "checkout", "-b", "side")
++	if err := os.Mkdir(filepath.Join(dir, "dir"), 0o755); err != nil {
++		t.Fatalf("Mkdir: %v", err)
++	}
++	writeFile(t, dir, "dir/b.txt", "side")
++	commitAll(t, dir, "side\n\nKey: side")
++	gitkit.Git(t, dir, "checkout", "main")
++
++	writeFile(t, dir, "other.txt", "m1")
++	commitAll(t, dir, "m1\n\nKey: one")
++	m1 := resolveRevOrFatal(t, dir, "HEAD")
++	gitkit.Git(t, dir, "merge", "--no-ff", "-m", "merge side", "side")
++	merge := resolveRevOrFatal(t, dir, "HEAD")
++	writeFile(t, dir, "dir/b.txt", "main")
++	commitAll(t, dir, "m2")
++	m2 := resolveRevOrFatal(t, dir, "HEAD")
++	gitkit.Git(t, dir, "rm", "-q", "dir/b.txt")
++	gitkit.Git(t, dir, "commit", "-m", "m3\n\nkey: lower case")
++	m3 := resolveRevOrFatal(t, dir, "HEAD")
++
++	t.Run("SHAsFollowTheMainLineOnly", func(t *testing.T) {
++		t.Parallel()
++		got, err := repo.FirstParentSHAs(m3)
++		if want := []string{m3, m2, merge, m1, root}; err != nil || !slices.Equal(got, want) {
++			t.Errorf("FirstParentSHAs(m3) = (%v, %v); want (%v, nil)", got, err, want)
++		}
++	})
++
++	t.Run("PathCommits", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name string
++			path string
++			want []string
++		}{
++			{"AFileTakesTheMergeAndTheDeletion_NotTheSideCommit", "dir/b.txt", []string{m3, m2, merge}},
++			{"ADirectoryCountsTheChangesUnderIt", "dir", []string{m3, m2, merge}},
++			{"TheRootCommitChangesEveryPathItHolds", "a.txt", []string{root}},
++			{"AGlobIsMatchedLiterally", "*.txt", nil},
++			{"ANeverTouchedPathHasNone", "never.txt", nil},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				got, err := repo.FirstParentPathCommits(m3, tt.path)
++				if err != nil || !slices.Equal(got, tt.want) {
++					t.Errorf("FirstParentPathCommits(m3, %q) = (%v, %v); want (%v, nil)", tt.path, got, err, tt.want)
++				}
++			})
++		}
++	})
++
++	t.Run("MessagesContainingMatchCaseAndTheMainLineOnly", func(t *testing.T) {
++		t.Parallel()
++		got, err := repo.FirstParentMessagesContaining(m3, "Key:")
++		if want := []gitrepo.CommitMessage{{SHA: m1, Message: "m1\n\nKey: one\n"}}; err != nil || !slices.Equal(got, want) {
++			t.Errorf("FirstParentMessagesContaining(m3, Key:) = (%q, %v); want (%q, nil)", got, err, want)
++		}
++	})
++
++	// log.showSignature makes git log print its signature check on stdout, ahead of the formatted commit.
++	t.Run("ASignedCommitParsesUnderLogShowSignature", func(t *testing.T) {
++		t.Parallel()
++		signedDir, signedRepo := newRepo(t)
++		key := filepath.Join(t.TempDir(), "signing-key")
++		gitkit.MustRun(t, signedDir, "ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key)
++		gitkit.Git(t, signedDir, "config", "gpg.format", "ssh")
++		gitkit.Git(t, signedDir, "config", "user.signingkey", key)
++		gitkit.Git(t, signedDir, "config", "log.showSignature", "true")
++		writeFile(t, signedDir, "a.txt", "signed")
++		gitkit.Git(t, signedDir, "add", ".")
++		gitkit.Git(t, signedDir, "commit", "-S", "-m", "signed\n\nKey: signed")
++		tip := resolveRevOrFatal(t, signedDir, "HEAD")
++
++		got, err := signedRepo.FirstParentPathCommits(tip, "a.txt")
++		if want := []string{tip}; err != nil || !slices.Equal(got, want) {
++			t.Errorf("FirstParentPathCommits(tip, a.txt) = (%q, %v); want (%q, nil)", got, err, want)
++		}
++		commits, err := signedRepo.FirstParentMessagesContaining(tip, "Key:")
++		if want := []gitrepo.CommitMessage{{SHA: tip, Message: "signed\n\nKey: signed\n"}}; err != nil || !slices.Equal(commits, want) {
++			t.Errorf("FirstParentMessagesContaining(tip, Key:) = (%q, %v); want (%q, nil)", commits, err, want)
++		}
++	})
++
++	t.Run("AnInvalidTipIsRefused", func(t *testing.T) {
++		t.Parallel()
++		const tip = "--all"
++		if _, err := repo.FirstParentSHAs(tip); !errors.Is(err, gitrepo.ErrInvalidSHA) {
++			t.Errorf("FirstParentSHAs(%q) error = %v; want ErrInvalidSHA", tip, err)
++		}
++		if _, err := repo.FirstParentPathCommits(tip, "a.txt"); !errors.Is(err, gitrepo.ErrInvalidSHA) {
++			t.Errorf("FirstParentPathCommits(%q) error = %v; want ErrInvalidSHA", tip, err)
++		}
++		if _, err := repo.FirstParentMessagesContaining(tip, "Key:"); !errors.Is(err, gitrepo.ErrInvalidSHA) {
++			t.Errorf("FirstParentMessagesContaining(%q) error = %v; want ErrInvalidSHA", tip, err)
++		}
++	})
++}
+diff --git a/internal/loomcli/projectrecord.go b/internal/loomcli/projectrecord.go
+index ab2831f11..469ceaa16 100644
+--- a/internal/loomcli/projectrecord.go
++++ b/internal/loomcli/projectrecord.go
+@@ -94,7 +94,7 @@ func parseRecordReplaced(value string) (path, sum string, ok bool) {
+ 
+ // recordHistory returns the seam that reads the committed versions of record in location's worktree, newest first.
+ // They are the versions the dropped-entry check holds the record to.
+-// With no replace trailer naming the record's path, those are every committed version, read along the path walk.
++// With no replace trailer naming the record's path, those are every version its first-parent history holds.
+ // Otherwise they run from the cut of the newest such trailer onward, as cutAtReplace finds it,
+ // so an entry a replace dropped is no longer held to the record.
+ // A trailer whose sha256 matches no version at or before its commit cuts nothing, and the history is read whole.
+@@ -105,35 +105,29 @@ func recordHistory(location *lymcwd.Location, record runRecord) func() ([][]byte
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		return recordHistoryFrom(filepath.ToSlash(record.rel), trailers,
+-			func() ([]fabriclayout.AnchoredFileVersion, error) {
+-				return fabricengine.AnchoredFileFirstParentHistory(location, record.rel)
+-			},
+-			func() ([][]byte, error) { return fabricengine.CommittedAnchoredFileHistory(location, record.rel) })
++		versions, err := fabricengine.AnchoredFileFirstParentHistory(location, record.rel)
++		if err != nil {
++			return nil, err
++		}
++		return recordHistoryFrom(filepath.ToSlash(record.rel), trailers, versions), nil
+ 	}
+ }
+ 
+ // recordHistoryFrom returns the versions of the record at rel that the dropped-entry check holds it to, newest first.
+-// trailers are the replace trailer commits, newest first.
+-// When one names rel, readVersions supplies the versions to cut.
+-// If the cut is found, the result is the versions from the cut onward.
+-// Otherwise they are the whole history readWhole returns; readVersions is read only when a trailer names rel.
+-func recordHistoryFrom(
+-	rel string,
+-	trailers []fabriclayout.TrailerCommit,
+-	readVersions func() ([]fabriclayout.AnchoredFileVersion, error),
+-	readWhole func() ([][]byte, error),
+-) ([][]byte, error) {
++// trailers are the replace trailer commits and versions the record's first-parent history, both newest first.
++// When a trailer names rel and its cut is found, the result is the versions from the cut onward;
++// otherwise it is every version.
++func recordHistoryFrom(rel string, trailers []fabriclayout.TrailerCommit, versions []fabriclayout.AnchoredFileVersion) [][]byte {
+ 	if trailer, found := newestReplaceOf(rel, trailers); found {
+-		versions, err := readVersions()
+-		if err != nil {
+-			return nil, err
+-		}
+ 		if cut, found := cutAtReplace(trailer, versions); found {
+-			return cut, nil
++			return cut
+ 		}
+ 	}
+-	return readWhole()
++	whole := make([][]byte, 0, len(versions))
++	for _, version := range versions {
++		whole = append(whole, version.Data)
++	}
++	return whole
+ }
+ 
+ // newestReplaceOf returns the newest of trailers whose Lym-Record-Replaced value names the record at rel.
+diff --git a/internal/loomcli/recordhistory_test.go b/internal/loomcli/recordhistory_test.go
+index af7c392d1..74fa3f852 100644
+--- a/internal/loomcli/recordhistory_test.go
++++ b/internal/loomcli/recordhistory_test.go
+@@ -4,7 +4,6 @@
+ package loomcli
+ 
+ import (
+-	"bytes"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -45,23 +44,23 @@ func TestRecordHistoryCut(t *testing.T) {
+ 		record   string
+ 		versions []fabriclayout.AnchoredFileVersion
+ 		trailers []fabriclayout.TrailerCommit
+-		// wantCut is whether the history is cut; wantDropped lists the titles the check reports dropped from the read history.
+-		wantCut     bool
++		// wantHistory is the versions the check reads, and wantDropped the titles it reports dropped from them.
++		wantHistory []string
+ 		wantDropped []string
+ 	}{
+ 		{
+-			name:     "AReplaceThatDropsAnEntry_ReportsNoDrop",
+-			record:   historyX,
+-			versions: []fabriclayout.AnchoredFileVersion{historyVersion(4, historyX), historyVersion(2, historyWithE)},
+-			trailers: []fabriclayout.TrailerCommit{replaceTrailerAt(4, historyRel, historyX)},
+-			wantCut:  true,
++			name:        "AReplaceThatDropsAnEntry_ReportsNoDrop",
++			record:      historyX,
++			versions:    []fabriclayout.AnchoredFileVersion{historyVersion(4, historyX), historyVersion(2, historyWithE)},
++			trailers:    []fabriclayout.TrailerCommit{replaceTrailerAt(4, historyRel, historyX)},
++			wantHistory: []string{historyX},
+ 		},
+ 		{
+-			name:     "ReplacedBytesLandedBeforeTheTrailerCommit_ReportsNoDrop",
+-			record:   historyX,
+-			versions: []fabriclayout.AnchoredFileVersion{historyVersion(3, historyX), historyVersion(1, historyWithE)},
+-			trailers: []fabriclayout.TrailerCommit{replaceTrailerAt(5, historyRel, historyX)},
+-			wantCut:  true,
++			name:        "ReplacedBytesLandedBeforeTheTrailerCommit_ReportsNoDrop",
++			record:      historyX,
++			versions:    []fabriclayout.AnchoredFileVersion{historyVersion(3, historyX), historyVersion(1, historyWithE)},
++			trailers:    []fabriclayout.TrailerCommit{replaceTrailerAt(5, historyRel, historyX)},
++			wantHistory: []string{historyX},
+ 		},
+ 		{
+ 			name:   "AnEntryAddedAfterTheReplaceThenDropped_IsReported",
+@@ -70,7 +69,7 @@ func TestRecordHistoryCut(t *testing.T) {
+ 				historyVersion(8, historyX), historyVersion(6, historyY), historyVersion(4, historyX), historyVersion(2, historyWithE),
+ 			},
+ 			trailers:    []fabriclayout.TrailerCommit{replaceTrailerAt(4, historyRel, historyX)},
+-			wantCut:     true,
++			wantHistory: []string{historyX, historyY, historyX},
+ 			wantDropped: []string{"Y"},
+ 		},
+ 		{
+@@ -80,14 +79,16 @@ func TestRecordHistoryCut(t *testing.T) {
+ 				historyVersion(8, historyX), historyVersion(6, historyY), historyVersion(3, historyX), historyVersion(1, historyWithE),
+ 			},
+ 			trailers:    []fabriclayout.TrailerCommit{replaceTrailerAt(4, historyRel, historyX)},
+-			wantCut:     true,
++			wantHistory: []string{historyX, historyY, historyX},
+ 			wantDropped: []string{"Y"},
+ 		},
+ 		{
+-			name:     "ATrailerNamingAnotherRecord_CutsNothing",
+-			record:   historyX,
+-			versions: []fabriclayout.AnchoredFileVersion{historyVersion(4, historyX), historyVersion(2, historyWithE)},
+-			trailers: []fabriclayout.TrailerCommit{replaceTrailerAt(4, "_lym/projects/the-beam/decision-record.md", historyX)},
++			name:        "ATrailerNamingAnotherRecord_CutsNothing",
++			record:      historyX,
++			versions:    []fabriclayout.AnchoredFileVersion{historyVersion(4, historyX), historyVersion(2, historyWithE)},
++			trailers:    []fabriclayout.TrailerCommit{replaceTrailerAt(4, "_lym/projects/the-beam/decision-record.md", historyX)},
++			wantHistory: []string{historyX, historyWithE},
++			wantDropped: []string{"E"},
+ 		},
+ 		{
+ 			name:     "TheNewestTrailerOfThisRecordCuts_PastAnotherRecordsNewerOne",
+@@ -96,45 +97,28 @@ func TestRecordHistoryCut(t *testing.T) {
+ 			trailers: []fabriclayout.TrailerCommit{
+ 				replaceTrailerAt(6, "_lym/projects/the-beam/decision-record.md", historyWithE), replaceTrailerAt(4, historyRel, historyX),
+ 			},
+-			wantCut: true,
++			wantHistory: []string{historyX},
+ 		},
+ 		{
+-			name:     "ATrailerWhoseSumMatchesNoEarlierVersion_CutsNothing",
+-			record:   historyX,
+-			versions: []fabriclayout.AnchoredFileVersion{historyVersion(6, historyX), historyVersion(2, historyWithE)},
+-			trailers: []fabriclayout.TrailerCommit{replaceTrailerAt(4, historyRel, historyX)},
++			name:        "ATrailerWhoseSumMatchesNoEarlierVersion_CutsNothing",
++			record:      historyX,
++			versions:    []fabriclayout.AnchoredFileVersion{historyVersion(6, historyX), historyVersion(2, historyWithE)},
++			trailers:    []fabriclayout.TrailerCommit{replaceTrailerAt(4, historyRel, historyX)},
++			wantHistory: []string{historyX, historyWithE},
++			wantDropped: []string{"E"},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			whole := make([][]byte, 0, len(tt.versions))
+-			for _, version := range tt.versions {
+-				whole = append(whole, version.Data)
+-			}
+-			readWhole := false
+-			history, err := recordHistoryFrom(historyRel, tt.trailers,
+-				func() ([]fabriclayout.AnchoredFileVersion, error) { return tt.versions, nil },
+-				func() ([][]byte, error) { readWhole = true; return whole, nil })
+-			if err != nil {
+-				t.Fatalf("recordHistoryFrom() error = %v; want nil", err)
+-			}
+-			if cut := !readWhole; cut != tt.wantCut {
+-				t.Fatalf("cut = %t; want %t", cut, tt.wantCut)
+-			}
+-			if !tt.wantCut && !slices.EqualFunc(history, whole, bytes.Equal) {
+-				t.Fatalf("history = %q; want the whole history %q", history, whole)
++			history := recordHistoryFrom(historyRel, tt.trailers, tt.versions)
++			if !slices.EqualFunc(history, tt.wantHistory, func(got []byte, want string) bool { return string(got) == want }) {
++				t.Fatalf("recordHistoryFrom() = %q; want %q", history, tt.wantHistory)
+ 			}
+ 			var dropped []string
+ 			for _, finding := range discussionparser.CheckAddedDecisionsKept([]byte(tt.record), history) {
+ 				dropped = append(dropped, finding.Detail)
+ 			}
+-			if !tt.wantCut {
+-				if len(dropped) != 1 {
+-					t.Errorf("findings = %q; want the uncut history to report the dropped entry E", dropped)
+-				}
+-				return
+-			}
+ 			if len(dropped) != len(tt.wantDropped) {
+ 				t.Fatalf("findings = %q; want drops of %q", dropped, tt.wantDropped)
+ 			}
+diff --git a/internal/shuttleengine/claudeengine/sessionname_test.go b/internal/shuttleengine/claudeengine/sessionname_test.go
+index ebbdefe56..f59c239aa 100644
+--- a/internal/shuttleengine/claudeengine/sessionname_test.go
++++ b/internal/shuttleengine/claudeengine/sessionname_test.go
+@@ -12,10 +12,12 @@ import (
+ )
+ 
+ // writeSessionTranscript writes lines as session sid's transcript under a temp HOME.
++// It unsets the process's own config directory, so that HOME's is the only one a read finds.
+ // It returns the workdir the transcript belongs to.
+ func writeSessionTranscript(t *testing.T, sid string, lines ...string) string {
+ 	t.Helper()
+ 	t.Setenv("HOME", t.TempDir())
++	t.Setenv(claudeConfigDirEnv, "")
+ 	workdir := filepath.Join(t.TempDir(), "work")
+ 	dir := homeProjectDir(t, workdir)
+ 	if err := os.MkdirAll(dir, 0o755); err != nil {
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index 512bae2cd..3aecd12d4 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -10,6 +10,11 @@ Rule: Running git: `gitexec.Run`/`runChecked`, raw only at pinned `//gitexec:raw
+ Go-git and the `dotgit` geometry read own local reads;
+ `gitexec` owns anything that authenticates to a remote or mutates the working tree.
+ 
++- A local read also runs git where go-git lacks the mode, as first-parent blame,
++  or where its walk grows with the history, as a first-parent walk by path or message.
++  Go-git decodes each commit and diffs whole trees, so a long history costs it tens of seconds.
++  Each such method is pinned in `cmd/lym/gitrepoboundary_test.go`, like every other CLI-bound method.
++
+ - The parity oracle `internal/gitrepo/internal/gitoracle` never imports `gitrepo`.
+   It imports only the standard library and `gitexec`, and its leaf test enforces it.
+ 
