@@ -1425,6 +1425,7 @@
       "isolated": false,
       "brief": "",
       "body": "The reed watchdog's name repair reads each live strand's whole transcript every 10 to 60 s (`internal/shuttleengine/claudeengine/sessionname.go`).\nWith a 194 MB orch transcript it read 1.2 to 1.8 GB per ten minutes, at up to 141 % of a CPU in bursts.\n\nFix idea: keep the offset and latest name per session and read only what was appended, or skip a transcript whose size and time are unchanged.\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-11-30T20:14:50Z",
       "released": "2026-11-30T20:14:51Z",
