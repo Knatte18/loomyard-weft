@@ -1369,7 +1369,7 @@
       "isolated": false,
       "brief": "",
       "body": "The dobby logs `teardown \u003cslug\u003e: pair removed` for a landed pair it kept: 333 lines in under eight hours for `darn-asks-parent-deferred-428132`, still on disk, and 238 for `plan-ahead-plan-inputs`.\nBy reading the code, `tearDownLeftover` (`internal/beamcli/dobbydeps.go`) returns nil when `landedPairStays` keeps the pair, which the dobby reads as removed: it retries every probe interval with no backoff and regenerates the hub workspace file each time.\nNo test has confirmed this.\n\nFix idea: report the pair as kept with its reason and back off as a failed teardown does.\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-11-30T20:14:54Z",
       "released": "2026-11-30T20:14:55Z",
