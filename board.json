@@ -1108,7 +1108,7 @@
       "isolated": false,
       "brief": "",
       "body": "`batten overview` used 10 to 12 % of a CPU under both measured loads.\nEach poll (1 to 8 s) lists and judges every run as the dobby does, then judges each run again for what it owes.\nThat listing also settles code tips and starts pushers, so a display pane acts on runs, and `lym beam status` says it starts nothing while building the same view.\n\nFix idea: draw from what the dobby already read and recorded, and read without acting.\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-11-30T20:18:11Z",
       "released": "2026-11-30T20:18:57Z",
