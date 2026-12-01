@@ -1215,7 +1215,7 @@
       "isolated": false,
       "brief": "",
       "body": "On a busy hub `beam dobby` works in bursts of about 1.2 CPU-s every 7 s, 16 % of a CPU with its children.\nOne run listing with four runs and two leftover pairs took 1.84 CPU-s and 31 `git` processes.\nEvery watched change makes a tick judge every run again, load `board.json` several times and open new go-git handles (`gitrepo.New` per read).\n\nFix idea: judge again only the runs whose files or refs changed, and reuse one repository handle and one board read per tick. Profile first to split the cost.\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n\nSince `ce54d6a2f` a tick also runs when a pass the dobby spawned exits, besides watched changes and the probe timer; the design counts that wake.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-12-01T06:54:32Z",
       "released": "2026-11-30T16:58:26Z",
