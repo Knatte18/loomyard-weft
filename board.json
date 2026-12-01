@@ -339,7 +339,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-tier-run's grant, RAM root and queue report, farm-runner-seccomp-env's GOPROXY and GOSUMDB settings. D13 whole: one GOCACHE in the RAM root shared by every run; the 8192 MB bound over the cache, the prebuilt binaries and the logs; a grant over the bound, or under the free-space floor, holding new grants until active runs end and trimming least recently used files, never a binary in use, to three quarters of the bound; the hold in the farm's queue report; the caller sending the cache/download entries of go.sum modules the farm lacks, after go mod download of those its own cache lacks, and running the tier locally when one still cannot be sent. Of D10 it builds the trim before the free-space answer: when short the server trims, and answers busy while still short.\nDelivers: Warm, bounded caches on the farm and module-complete runs with no module source on Septim.\nExports: the trim and the module request in the farm protocol.\n\nThe part changes these packages:\n\n- internal/farmserve (about 700 changed lines)\n- internal/farmlisten (about 250 changed lines)\n- internal/gatecli (about 350 changed lines)\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-11-29T15:02:54Z",
       "revised": "2026-11-29T15:02:54Z",
       "released": "2026-11-30T17:02:35Z",
