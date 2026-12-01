@@ -1,12 +1,12 @@
 {
   "current_producer": "Finalize",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "landingshed: Finalize: run the fixer session: seatengine: seat \"fixer\": editdirective: stencilstore: stencil \"engine/claude/edit-directive\" was written by lym build df850992324ba0a91e4266cafa0675550e8f13b7, which is newer than the running build ae8ad96600064f94a1925095726eede770fafab9, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
     "last": "PR-Review → done",
-    "wait": ""
+    "wait": "landingshed: Finalize: run the fixer session: seatengine: seat \"fixer\": editdirective: stencilstore: stencil \"engine/claude/edit-directive\" was written by lym build df850992324ba0a91e4266cafa0675550e8f13b7, which is newer than the running build ae8ad96600064f94a1925095726eede770fafab9, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board"
   },
   "history": [
     {
