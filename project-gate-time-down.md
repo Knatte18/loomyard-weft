@@ -1,9 +1,9 @@
 # P1 Cut gate, test and verify time
 
-Rendered 2026-12-01 12:16 UTC; every age below is as of then.
+Rendered 2026-12-01 13:38 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-time-down`](design-gate-time-down.md) · Age 18h · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 20h · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
@@ -25,12 +25,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Study why Finalize took about 45 minutes a run on 2026-12-01** | [`finalize-time-study`](design-finalize-time-study.md) | darn · docs |  | 1 | 0m<br>0m | gate, landing |
-| T9 | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | darn |  | 2 | 3h<br>0m | gate, webster |
+| T8 | **Study why Finalize took about 45 minutes a run on 2026-12-01** | [`finalize-time-study`](design-finalize-time-study.md) | darn · docs |  | 1 | 1h<br>1h | gate, landing |
+| T9 | **Card gate passes a card that breaks a repository-wide guard, found only at the batch gate** | [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md) | darn |  | 2 | 4h<br>1h | gate, webster |
 
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **gatecli tests stay under the gate memory cap and keep their farm host under load** | [`gatecli-tests-memory-farm`](design-gatecli-tests-memory-farm.md) | darn | T20 |  | 2h<br>4m | gate |
-| T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T22 |  | 1d<br>15h | gate, fabric |
+| T2 | **gatecli tests stay under the gate memory cap and keep their farm host under load** | [`gatecli-tests-memory-farm`](design-gatecli-tests-memory-farm.md) | darn | T20 |  | 3h<br>1h | gate |
+| T10 | **Gate wall time is one package long: cut fabricengine tests serial tail** | [`split-slow-test-packages`](design-split-slow-test-packages.md) | darn · light | T22 |  | 2d<br>17h | gate, fabric |
