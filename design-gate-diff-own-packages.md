@@ -1,6 +1,6 @@
 # Run gates before Finalize over changed packages only
 
-`gate-diff-own-packages` · Task · enhancement, gate, config · running · Code-Bouncer
+`gate-diff-own-packages` · Task · enhancement, gate, config · halted · Code-Bouncer
 
 ## Seen (2026-12-01)
 
