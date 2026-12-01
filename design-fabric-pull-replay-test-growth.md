@@ -1,6 +1,6 @@
 # Cut the fabric test code that fabric-core-pull-replay grew
 
-`fabric-pull-replay-test-growth` · Task · enhancement, fabric, testkit · running · Friction-Reflect
+`fabric-pull-replay-test-growth` · Task · enhancement, fabric, testkit · done
 
 ## Seen (2026-11-30)
 
