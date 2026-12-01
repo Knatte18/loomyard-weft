@@ -1,6 +1,6 @@
 # The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included
 
-`chase-arbiter-unsettled-halt` · Task · feature, dobby, shuttle, batten · running · Code-Burler-Fix
+`chase-arbiter-unsettled-halt` · Task · feature, dobby, shuttle, batten · running · Code-Bouncer
 
 Decision record: [Sketch](decision-chase-arbiter-unsettled-halt.md)
 
