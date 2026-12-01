@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-01T07:25:57Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/creel-daemon-idle-cpu/_lym/landing/summary.md",
+      "at": "2026-12-01T07:44:46Z",
+      "started_at": "2026-12-01T07:25:57Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T07:34:18.437278885Z",
+          "end": "2026-12-01T07:34:18.452052512Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T07:34:18.502968946Z",
+          "end": "2026-12-01T07:44:01.329641743Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-01T07:44:01.458316677Z",
+          "end": "2026-12-01T07:44:01.462540405Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-01T07:44:01.499387393Z",
+          "end": "2026-12-01T07:44:01.808445315Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-01T07:44:01.845837727Z",
+          "end": "2026-12-01T07:44:01.845973071Z"
+        }
+      ]
     }
   ],
   "product": {
