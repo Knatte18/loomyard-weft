@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,90 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/claude-numbered-accounts/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-01T10:24:16Z",
+      "started_at": "2026-12-01T09:56:25Z",
+      "gate_attempts": 3,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T10:11:06.701405035Z",
+          "end": "2026-12-01T10:11:06.720660048Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T10:11:32.335397449Z",
+          "end": "2026-12-01T10:11:32.360008113Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T10:11:49.818362896Z",
+          "end": "2026-12-01T10:11:49.839292166Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-01T10:17:50.472829731Z",
+          "end": "2026-12-01T10:17:50.512757385Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T10:11:06.792324781Z",
+          "end": "2026-12-01T10:11:07.336254602Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-01T10:11:07.987361023Z",
+          "end": "2026-12-01T10:11:32.120995817Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T10:11:32.421443195Z",
+          "end": "2026-12-01T10:11:32.959864991Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-01T10:11:33.44493638Z",
+          "end": "2026-12-01T10:11:49.543696056Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T10:11:49.978789957Z",
+          "end": "2026-12-01T10:16:16.077670387Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-01T10:16:16.680656117Z",
+          "end": "2026-12-01T10:17:50.254084959Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-01T10:17:50.624353868Z",
+          "end": "2026-12-01T10:24:15.140863009Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-01T10:24:15.381595853Z",
+          "end": "2026-12-01T10:24:15.383213176Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
