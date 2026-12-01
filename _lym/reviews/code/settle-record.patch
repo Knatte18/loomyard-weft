@@ -1,0 +1,2377 @@
+diff --git a/internal/creelcli/delivery.go b/internal/creelcli/delivery.go
+index 0cad858cc..59cb425cd 100644
+--- a/internal/creelcli/delivery.go
++++ b/internal/creelcli/delivery.go
+@@ -28,11 +28,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ )
+ 
+-// worktreeOps is the five calls made on one worktree:
+-// reed's status, and a shuttle runner's idle probe, send, command and interrupt.
++// worktreeOps is the four calls made on one worktree's strand through a shuttle runner:
++// the idle probe, send, command and interrupt.
+ type worktreeOps interface {
+-	// Status reports the worktree's strands and whether each is live.
+-	Status() (reedengine.StatusResult, error)
+ 	// SessionIdle reports whether the strand with the guid can take typed input.
+ 	SessionIdle(guid string) (shuttleengine.IdleProbe, error)
+ 	// Send types text into the strand with the guid and confirms it landed.
+@@ -43,12 +41,24 @@ type worktreeOps interface {
+ 	Interrupt(guid string) error
+ }
+ 
+-// hubDelivery is creelengine.Delivery over one hub:
+-// the worktrees git lists, each worktree's reed state and a shuttle runner built per call.
++// serverListing is one listing of the hub's tmux server, which reads the liveness of any worktree's strands.
++type serverListing interface {
++	// SessionStrands reports the liveness of each strand of st.
++	// st is the reed state of the worktree whose session is named session.
++	SessionStrands(session string, st *reedengine.ReedState) []reedengine.StrandLiveness
++}
++
++// hubDelivery is creelengine.Delivery over one hub.
++// It reads the worktrees git lists and each worktree's reed state.
++// It takes one listing of the hub's tmux server per strand listing.
++// It builds a shuttle runner per call.
+ type hubDelivery struct {
+ 	hubPath string
+ 	// wire builds the worktreeOps of a resolved worktree; a test replaces it with a stub.
+ 	wire func(location *lymcwd.Location) (worktreeOps, error)
++	// listServer lists the tmux server of the hub, reached through the resolved worktree.
++	// A test wraps it to count its calls or to change the worktree before one.
++	listServer func(location *lymcwd.Location) (serverListing, error)
+ 	// skippedMu guards skipped, since the delivery workers list the strands concurrently.
+ 	skippedMu sync.Mutex
+ 	// skipped holds the worktree paths with a logged skip, until the path resolves again or the listing drops it.
+@@ -63,6 +73,17 @@ func newHubDelivery(hubPath string, enginesFor func(shuttleengine.Config, config
+ 		wire: func(location *lymcwd.Location) (worktreeOps, error) {
+ 			return wireShuttle(location, enginesFor, outside)
+ 		},
++		listServer: func(location *lymcwd.Location) (serverListing, error) {
++			reed, _, err := wireReed(location, outside)
++			if err != nil {
++				return nil, err
++			}
++			panes, err := reed.ListServerPanes()
++			if err != nil {
++				return nil, err
++			}
++			return panes, nil
++		},
+ 	}
+ }
+ 
+@@ -81,11 +102,26 @@ type shuttleOps struct {
+ 	runner *shuttleengine.Runner
+ }
+ 
++// wireReed builds the reed engine of the worktree at location from its reed config and geometry.
++// It returns that geometry too.
++// The engine reaches what outside sets in place of the real thing.
++func wireReed(location *lymcwd.Location, outside reedengine.Outside) (*reedengine.Engine, reedengine.Geometry, error) {
++	reedCfg, err := reedengine.LoadConfig(fabricengine.ConfigDirs(location), "reed")
++	if err != nil {
++		return nil, reedengine.Geometry{}, err
++	}
++	reedGeom, err := hubgeom.ReedGeometry(location)
++	if err != nil {
++		return nil, reedengine.Geometry{}, err
++	}
++	return reedengine.NewOver(reedCfg, reedGeom, shuttleengines.EnvScrub(), outside), reedGeom, nil
++}
++
+ // wireShuttle builds the reed engine and shuttle runner of the worktree at location, from its configs and geometry.
+ // The reed engine reaches what outside sets in place of the real thing.
+ func wireShuttle(location *lymcwd.Location, enginesFor func(shuttleengine.Config, configengine.Dirs) (shuttleengine.EngineSet, error), outside reedengine.Outside) (shuttleOps, error) {
+ 	configDirs := fabricengine.ConfigDirs(location)
+-	reedCfg, err := reedengine.LoadConfig(configDirs, "reed")
++	reed, reedGeom, err := wireReed(location, outside)
+ 	if err != nil {
+ 		return shuttleOps{}, err
+ 	}
+@@ -93,10 +129,6 @@ func wireShuttle(location *lymcwd.Location, enginesFor func(shuttleengine.Config
+ 	if err != nil {
+ 		return shuttleOps{}, err
+ 	}
+-	reedGeom, err := hubgeom.ReedGeometry(location)
+-	if err != nil {
+-		return shuttleOps{}, err
+-	}
+ 	engines, err := enginesFor(shuttleCfg, configDirs)
+ 	if err != nil {
+ 		return shuttleOps{}, err
+@@ -105,15 +137,12 @@ func wireShuttle(location *lymcwd.Location, enginesFor func(shuttleengine.Config
+ 	if err != nil {
+ 		return shuttleOps{}, err
+ 	}
+-	reed := reedengine.NewOver(reedCfg, reedGeom, shuttleengines.EnvScrub(), outside)
+ 	runner := shuttleengine.NewRunner(reed, engines, reedGeom.AnchorPath, reedGeom.WorktreeRoot, shuttleCfg)
+ 	// The pause record is the hub's, with no slug, so each send judges its target by the target's own strand name.
+ 	runner.SetPause(pauserecord.Geometry{RecordPath: pauseGeom.RecordPath})
+ 	return shuttleOps{reed: reed, runner: runner}, nil
+ }
+ 
+-func (o shuttleOps) Status() (reedengine.StatusResult, error) { return o.reed.Status() }
+-
+ func (o shuttleOps) SessionIdle(guid string) (shuttleengine.IdleProbe, error) {
+ 	return o.runner.SessionIdle(guid)
+ }
+@@ -200,17 +229,32 @@ var errWorktreeGone = errors.New("creel: the worktree is gone")
+ const worktreeGoneMessage = "creel: skipped a worktree that no longer resolves"
+ 
+ // Strands lists every strand reed persists in any worktree of the hub.
++// It reads every strand's liveness from one listing of the hub's tmux server.
++// The listing is taken at the first worktree that persists a strand.
++// No server is listed when no worktree persists one.
+ // A worktree that no longer resolves as a worktree is skipped, and its strands get no delivery until it resolves again.
+ // That holds when the resolve fails as not a git repository.
+-// It also holds when the worktree's directory is gone and the reed state read, the wire or the reed status fails.
++// It also holds when the worktree's directory is gone and the reed state read or the server listing fails.
+ // Any other resolve failure fails the call.
+-// A state read, wire or status failure with the directory present fails it too, naming the worktree.
++// A state read or listing failure with the directory present fails it too, naming the worktree.
+ // So an unreadable strand is never mistaken for an absent one.
+ func (d *hubDelivery) Strands() ([]creelengine.Strand, error) {
+ 	entries, err := fabricengine.List(d.primeWorktree())
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	var listing serverListing
++	listServerOnce := func(location *lymcwd.Location) (serverListing, error) {
++		if listing != nil {
++			return listing, nil
++		}
++		found, err := d.listServer(location)
++		if err != nil {
++			return nil, err
++		}
++		listing = found
++		return listing, nil
++	}
+ 	var strands []creelengine.Strand
+ 	listed := make(map[string]bool, len(entries))
+ 	for _, entry := range entries {
+@@ -218,7 +262,7 @@ func (d *hubDelivery) Strands() ([]creelengine.Strand, error) {
+ 			continue
+ 		}
+ 		listed[entry.Path] = true
+-		found, err := d.worktreeStrands(entry)
++		found, err := d.worktreeStrands(entry, listServerOnce)
+ 		if errors.Is(err, errWorktreeGone) {
+ 			d.noteSkippedWorktree(entry.Path, err)
+ 			continue
+@@ -320,8 +364,9 @@ func (d *hubDelivery) primeWorktree() string {
+ 	return filepath.Join(d.hubPath, strings.TrimSuffix(filepath.Base(d.hubPath), fabriclayout.HubSuffix))
+ }
+ 
+-// worktreeStrands reads the strands persisted in one worktree and their liveness from its reed status.
+-func (d *hubDelivery) worktreeStrands(entry fabriclayout.WorktreeEntry) ([]creelengine.Strand, error) {
++// worktreeStrands reads the strands persisted in one worktree.
++// It reads their liveness from the server listing listServer returns.
++func (d *hubDelivery) worktreeStrands(entry fabriclayout.WorktreeEntry, listServer func(location *lymcwd.Location) (serverListing, error)) ([]creelengine.Strand, error) {
+ 	location, err := lymcwd.ResolveWorktree(entry.Path)
+ 	if errors.Is(err, lymcwd.ErrNotAGitRepo) {
+ 		return nil, fmt.Errorf("%w: resolve worktree %s: %w", errWorktreeGone, entry.Path, err)
+@@ -336,20 +381,13 @@ func (d *hubDelivery) worktreeStrands(entry fabriclayout.WorktreeEntry) ([]creel
+ 	if reedState == nil || len(reedState.Strands) == 0 {
+ 		return nil, nil
+ 	}
+-	ops, err := d.wire(location)
++	listing, err := listServer(location)
+ 	if err != nil {
+-		return nil, worktreeStepError(entry.Path, "wire", err)
+-	}
+-	status, err := ops.Status()
+-	switch {
+-	case errors.Is(err, reedengine.ErrNoSession):
+-		status = reedengine.StatusResult{}
+-	case err != nil:
+-		return nil, worktreeStepError(entry.Path, "read the reed status of", err)
++		return nil, worktreeStepError(entry.Path, "list the tmux server through", err)
+ 	}
+-	statusByGUID := make(map[string]reedengine.StrandStatus, len(status.Strands))
+-	for _, strandStatus := range status.Strands {
+-		statusByGUID[strandStatus.GUID] = strandStatus
++	livenessByGUID := make(map[string]reedengine.StrandLiveness, len(reedState.Strands))
++	for _, liveness := range listing.SessionStrands(reedengine.SessionName(location.WorktreePath()), reedState) {
++		livenessByGUID[liveness.GUID] = liveness
+ 	}
+ 	var slug string
+ 	if !entry.Main {
+@@ -357,14 +395,14 @@ func (d *hubDelivery) worktreeStrands(entry fabriclayout.WorktreeEntry) ([]creel
+ 	}
+ 	strands := make([]creelengine.Strand, 0, len(reedState.Strands))
+ 	for _, persisted := range reedState.Strands {
+-		strandStatus := statusByGUID[persisted.GUID]
++		liveness := livenessByGUID[persisted.GUID]
+ 		strands = append(strands, creelengine.Strand{
+ 			Name:       persisted.Name,
+ 			GUID:       persisted.GUID,
+ 			Worktree:   entry.Path,
+ 			Slug:       slug,
+-			Live:       strandStatus.Live,
+-			PanePID:    strandStatus.PanePID,
++			Live:       liveness.Live,
++			PanePID:    liveness.PanePID,
+ 			CreelHooks: persisted.CreelHooks,
+ 		})
+ 	}
+diff --git a/internal/creelcli/delivery_test.go b/internal/creelcli/delivery_test.go
+index d9bf53338..becfdc151 100644
+--- a/internal/creelcli/delivery_test.go
++++ b/internal/creelcli/delivery_test.go
+@@ -1,13 +1,16 @@
+ // delivery_test.go covers the hub delivery over a hubforge hub with a pair.
+-// It seeds reed states on disk and replaces the worktree wiring with a stub.
++// It seeds reed states on disk, replaces the worktree wiring with a stub and answers tmux from recordings.
+ 
+ package creelcli
+ 
+ import (
+ 	"errors"
+ 	"fmt"
++	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
++	"slices"
+ 	"sort"
+ 	"strings"
+ 	"sync"
+@@ -25,19 +28,20 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/reedengine/render"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shuttlefake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxrec"
+ )
+ 
+ const pairSlug = hubforge.TemplatePairSlug
+ 
+ // stubOps answers each worktreeOps call as scripted.
+ type stubOps struct {
+-	status       reedengine.StatusResult
+-	statusErr    error
+ 	idle         bool
+ 	tooShort     bool
+ 	draft        bool
+@@ -47,18 +51,6 @@ type stubOps struct {
+ 	sendErr      error
+ 	commandErr   error
+ 	interruptErr error
+-	// onStatus, when set, runs first in Status, so a test can change the worktree between the resolve and the status step.
+-	onStatus func()
+-	// onWire, when set, runs when the worktree is wired, and wireErr is what the wiring then answers.
+-	onWire  func()
+-	wireErr error
+-}
+-
+-func (s *stubOps) Status() (reedengine.StatusResult, error) {
+-	if s.onStatus != nil {
+-		s.onStatus()
+-	}
+-	return s.status, s.statusErr
+ }
+ 
+ func (s *stubOps) SessionIdle(string) (shuttleengine.IdleProbe, error) {
+@@ -205,17 +197,58 @@ func newStubbedDelivery(hub *hubforge.Hub, stubs map[string]*stubOps) *hubDelive
+ 		if !ok {
+ 			return nil, fmt.Errorf("no stub for %s", location.WorktreePath())
+ 		}
+-		if stub.onWire != nil {
+-			stub.onWire()
+-		}
+-		if stub.wireErr != nil {
+-			return nil, stub.wireErr
+-		}
+ 		return stub, nil
+ 	}
+ 	return delivery
+ }
+ 
++// recordedStrandPID is the pane pid a replay answers for the running strand of the recorded listing.
++const recordedStrandPID = 1<<30 + 4
++
++// runningStrand is a strand bound to the pane the recorded listing shows running, in a window of its own.
++func runningStrand(name, guid string) reedengine.Strand {
++	return reedengine.Strand{Name: name, GUID: guid, PaneID: "%2", Display: render.Display{Anchor: render.AnchorOwnWindow}}
++}
++
++// replayRunningStrand returns the Outside whose server-wide pane listing shows a running strand in session.
++// It cuts the session-start-stop recording to its first listing of a started session and the pane age read after it.
++func replayRunningStrand(t *testing.T, session string) reedengine.Outside {
++	t.Helper()
++	const name = "session-start-stop"
++	recording, err := tmuxrec.Embedded(name)
++	if err != nil {
++		t.Fatalf("Embedded(%q) = %v", name, err)
++	}
++	if recording.Source.OS != runtime.GOOS {
++		t.Skipf("no recording %s made on %s", name, runtime.GOOS)
++	}
++	listing := slices.IndexFunc(recording.Calls, func(call tmuxrec.Call) bool {
++		return call.Err == "" && len(call.Args) > 1 && call.Args[0] == "list-panes" && call.Args[1] == "-a"
++	})
++	if listing < 0 {
++		t.Fatalf("recording %s holds no successful server-wide pane listing", name)
++	}
++	recording.Calls = recording.Calls[listing : listing+2]
++	replay := tmuxrec.NewReplay(name, recording, tmuxrec.Bindings{"{session}": session})
++	t.Cleanup(func() {
++		if unanswered := replay.Unanswered(); len(unanswered) > 0 {
++			t.Errorf("recording %s holds no answer to %q", name, unanswered)
++		}
++	})
++	return replay.Outside(nil)
++}
++
++// countListings wraps the delivery's server listing and returns the number of calls made to it so far.
++func countListings(delivery *hubDelivery) *int {
++	listings := new(int)
++	listServer := delivery.listServer
++	delivery.listServer = func(location *lymcwd.Location) (serverListing, error) {
++		*listings++
++		return listServer(location)
++	}
++	return listings
++}
++
+ // seedReedState persists the strands (name to guid) in the reed state of the worktree at path.
+ func seedReedState(t *testing.T, path string, strands map[string]string) {
+ 	t.Helper()
+@@ -276,24 +309,28 @@ func TestHubDelivery(t *testing.T) {
+ 		return hub, hub.PrimeWorktree(), hub.PairCodeWorktree(pairSlug)
+ 	}
+ 
+-	t.Run("Strands lists the prime and the pair with slugs, liveness and pane pids", func(t *testing.T) {
++	t.Run("Strands lists the prime and the pair with slugs, liveness and pane pids from one server listing", func(t *testing.T) {
+ 		t.Parallel()
+ 		hub, prime, pair := newHub(t)
+ 		seedReedState(t, prime, map[string]string{"ly:orch": "guid-orch"})
+-		seedReedState(t, pair, map[string]string{"ly:pair:impl": "guid-impl", "ly:pair:dormant": "guid-dormant"})
+-		delivery := newStubbedDelivery(hub, map[string]*stubOps{
+-			prime: {status: reedengine.StatusResult{Strands: []reedengine.StrandStatus{{GUID: "guid-orch", Live: true, PanePID: 11}}}},
+-			pair:  {status: reedengine.StatusResult{Strands: []reedengine.StrandStatus{{GUID: "guid-impl", Live: true, PanePID: 22}, {GUID: "guid-dormant"}}}},
++		seedReedStrands(t, pair, []reedengine.Strand{
++			runningStrand("ly:pair:impl", "guid-impl"),
++			{Name: "ly:pair:dormant", GUID: "guid-dormant"},
+ 		})
++		delivery := newHubDelivery(hub.Path, nil, replayRunningStrand(t, reedengine.SessionName(pair)))
++		listings := countListings(delivery)
+ 
+ 		got, err := delivery.Strands()
+ 		if err != nil {
+ 			t.Fatalf("Strands() = %v", err)
+ 		}
++		if *listings != 1 {
++			t.Errorf("Strands() listed the tmux server %d times; want 1 for both worktrees", *listings)
++		}
+ 		want := []creelengine.Strand{
+-			{Name: "ly:orch", GUID: "guid-orch", Worktree: prime, Live: true, PanePID: 11},
++			{Name: "ly:orch", GUID: "guid-orch", Worktree: prime},
+ 			{Name: "ly:pair:dormant", GUID: "guid-dormant", Worktree: pair, Slug: pairSlug},
+-			{Name: "ly:pair:impl", GUID: "guid-impl", Worktree: pair, Slug: pairSlug, Live: true, PanePID: 22},
++			{Name: "ly:pair:impl", GUID: "guid-impl", Worktree: pair, Slug: pairSlug, Live: true, PanePID: recordedStrandPID},
+ 		}
+ 		sortStrands(got)
+ 		if diff := cmp.Diff(want, got); diff != "" {
+@@ -330,7 +367,7 @@ func TestHubDelivery(t *testing.T) {
+ 			{Name: "ly:hand", GUID: "guid-hand"},
+ 			{Name: "ly:unmarked", GUID: "guid-unmarked", Provider: "claude"},
+ 		})
+-		delivery := newStubbedDelivery(hub, map[string]*stubOps{prime: {}})
++		delivery := newHubDelivery(hub.Path, nil, tmuxrec.PlayOutside(t, "session-not-started", reedengine.SessionName(prime)))
+ 
+ 		got, err := delivery.Strands()
+ 		if err != nil {
+@@ -351,25 +388,36 @@ func TestHubDelivery(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("Strands reads a worktree without a session as dormant and fails on another status error", func(t *testing.T) {
++	t.Run("Strands reads a strand the server listing lacks as dormant and fails on a listing error", func(t *testing.T) {
+ 		t.Parallel()
+-		hub, prime, pair := newHub(t)
++		hub, _, pair := newHub(t)
+ 		seedReedState(t, pair, map[string]string{"ly:pair:impl": "guid-impl"})
+-		stubs := map[string]*stubOps{
+-			prime: {},
+-			pair:  {statusErr: fmt.Errorf("status: %w", reedengine.ErrNoSession)},
+-		}
+-		delivery := newStubbedDelivery(hub, stubs)
++		delivery := newHubDelivery(hub.Path, nil, tmuxrec.PlayOutside(t, "session-not-started", reedengine.SessionName(pair)))
+ 
+ 		got, err := delivery.Strands()
+ 		if err != nil || len(got) != 1 || got[0].Live {
+-			t.Fatalf("Strands() with no session = (%+v, %v); want one dormant strand", got, err)
++			t.Fatalf("Strands() with no listed pane = (%+v, %v); want one dormant strand", got, err)
+ 		}
+ 
+-		stubs[pair].statusErr = errors.New("tmux exploded")
++		// The listing loads the reed config, so an unreadable config directory of the hub fails it.
++		permkit.Chmod(t, configengine.ConfigDir(hub.BoardDir()), 0)
+ 		_, err = delivery.Strands()
+-		if err == nil || !strings.Contains(err.Error(), pair) {
+-			t.Errorf("Strands() with a failing status error = %v; want one naming %s", err, pair)
++		if !errors.Is(err, fs.ErrPermission) || !strings.Contains(err.Error(), "list the tmux server through worktree "+pair) {
++			t.Errorf("Strands() with a failing listing = %v; want a permission failure naming %s", err, pair)
++		}
++	})
++
++	t.Run("Strands lists no server when no worktree persists a strand", func(t *testing.T) {
++		t.Parallel()
++		hub, _, _ := newHub(t)
++		delivery := newHubDelivery(hub.Path, nil, reedengine.Outside{})
++		listings := countListings(delivery)
++
++		if got, err := delivery.Strands(); err != nil || len(got) != 0 {
++			t.Errorf("Strands() = (%+v, %v); want no strand and nil", got, err)
++		}
++		if *listings != 0 {
++			t.Errorf("Strands() listed the tmux server %d times; want none", *listings)
+ 		}
+ 	})
+ 
+@@ -736,19 +784,16 @@ func TestHubDelivery_SkipsAWorktreeThatNoLongerResolves(t *testing.T) {
+ 
+ 	tests := []struct {
+ 		name string
+-		// arrange breaks the pair and returns the stubs of the worktrees.
+-		arrange      func(t *testing.T, prime, pair string) map[string]*stubOps
++		// arrange breaks the pair.
++		arrange      func(t *testing.T, pair string)
+ 		wantLevel    string
+ 		wantInLog    []string
+ 		wantNotInLog []string
+-		// directoryGone marks a row that removes the worktree: git lists it prunable, so the second call never skips.
+-		directoryGone bool
+ 	}{
+ 		{
+ 			name: "AnEmptyGitDirectoryWarnsAndNamesTheCauseOnly",
+-			arrange: func(t *testing.T, prime, pair string) map[string]*stubOps {
++			arrange: func(t *testing.T, pair string) {
+ 				replaceGitEntry(t, pair, nil)
+-				return map[string]*stubOps{prime: {}, pair: {}}
+ 			},
+ 			wantLevel:    "WARN",
+ 			wantInLog:    []string{".git is a directory, not a worktree link"},
+@@ -756,66 +801,27 @@ func TestHubDelivery_SkipsAWorktreeThatNoLongerResolves(t *testing.T) {
+ 		},
+ 		{
+ 			name: "AGitfileNamingAnExistingEmptyDirectoryWarnsAndNamesTheRepairStep",
+-			arrange: func(t *testing.T, prime, pair string) map[string]*stubOps {
++			arrange: func(t *testing.T, pair string) {
+ 				replaceGitEntry(t, pair, gitdirLine(t.TempDir()))
+-				return map[string]*stubOps{prime: {}, pair: {}}
+ 			},
+ 			wantLevel: "WARN",
+ 			wantInLog: []string{"git worktree repair PAIR"},
+ 		},
+ 		{
+ 			name: "AGitfileNamingAMissingDirectoryIsATeardownAtInfo",
+-			arrange: func(t *testing.T, prime, pair string) map[string]*stubOps {
++			arrange: func(t *testing.T, pair string) {
+ 				replaceGitEntry(t, pair, gitdirLine(filepath.Join(t.TempDir(), "gone")))
+-				return map[string]*stubOps{prime: {}, pair: {}}
+ 			},
+ 			wantLevel:    "INFO",
+ 			wantNotInLog: []string{"git worktree repair"},
+ 		},
+-		{
+-			name: "ADirectoryRemovedBetweenTheResolveAndTheStatusIsATeardownAtInfo",
+-			arrange: func(t *testing.T, prime, pair string) map[string]*stubOps {
+-				seedReedState(t, pair, map[string]string{"ly:pair:impl": "guid-impl"})
+-				return map[string]*stubOps{
+-					prime: {},
+-					pair: {
+-						statusErr: errors.New("tmux exploded"),
+-						onStatus: func() {
+-							if err := os.RemoveAll(pair); err != nil {
+-								t.Errorf("RemoveAll(%q) = %v", pair, err)
+-							}
+-						},
+-					},
+-				}
+-			},
+-			wantLevel: "INFO", directoryGone: true,
+-		},
+-		{
+-			name: "ADirectoryRemovedWhileWiringIsATeardownAtInfo",
+-			arrange: func(t *testing.T, prime, pair string) map[string]*stubOps {
+-				seedReedState(t, pair, map[string]string{"ly:pair:impl": "guid-impl"})
+-				return map[string]*stubOps{
+-					prime: {},
+-					pair: {
+-						wireErr: errors.New("wire failed"),
+-						onWire: func() {
+-							if err := os.RemoveAll(pair); err != nil {
+-								t.Errorf("RemoveAll(%q) = %v", pair, err)
+-							}
+-						},
+-					},
+-				}
+-			},
+-			wantLevel: "INFO", directoryGone: true,
+-		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			hub, prime, pair := newHub(t)
+-			seedReedState(t, prime, map[string]string{"ly:orch": "guid-orch"})
+-			stubs := tt.arrange(t, prime, pair)
+-			stubs[prime] = &stubOps{status: reedengine.StatusResult{Strands: []reedengine.StrandStatus{{GUID: "guid-orch", Live: true, PanePID: 11}}}}
+-			delivery := newStubbedDelivery(hub, stubs)
++			seedReedStrands(t, prime, []reedengine.Strand{runningStrand("ly:orch", "guid-orch")})
++			tt.arrange(t, pair)
++			delivery := newHubDelivery(hub.Path, nil, replayRunningStrand(t, reedengine.SessionName(prime)))
+ 			logs := logcapture.CaptureVerbose(t)
+ 			logger.SetVerbosity(2)
+ 
+@@ -824,7 +830,7 @@ func TestHubDelivery_SkipsAWorktreeThatNoLongerResolves(t *testing.T) {
+ 				if err != nil {
+ 					t.Fatalf("Strands() call %d = %v; want the skip to leave the call whole", call, err)
+ 				}
+-				want := []creelengine.Strand{{Name: "ly:orch", GUID: "guid-orch", Worktree: prime, Live: true, PanePID: 11}}
++				want := []creelengine.Strand{{Name: "ly:orch", GUID: "guid-orch", Worktree: prime, Live: true, PanePID: recordedStrandPID}}
+ 				if diff := cmp.Diff(want, got); diff != "" {
+ 					t.Errorf("Strands() call %d mismatch (-want +got):\n%s", call, diff)
+ 				}
+@@ -840,12 +846,8 @@ func TestHubDelivery_SkipsAWorktreeThatNoLongerResolves(t *testing.T) {
+ 					t.Errorf("%s skip lines over two calls = %d; want %d\nlog: %s", level, got, wantCount, output)
+ 				}
+ 			}
+-			wantDebug := 1
+-			if tt.directoryGone {
+-				wantDebug = 0
+-			}
+-			if got := countLines(output, "DEBUG"); got != wantDebug {
+-				t.Errorf("DEBUG skip lines over two calls = %d; want %d", got, wantDebug)
++			if got := countLines(output, "DEBUG"); got != 1 {
++				t.Errorf("DEBUG skip lines over two calls = %d; want 1", got)
+ 			}
+ 			for _, want := range tt.wantInLog {
+ 				if want = strings.ReplaceAll(want, "PAIR", pair); !strings.Contains(output, want) {
+@@ -860,6 +862,35 @@ func TestHubDelivery_SkipsAWorktreeThatNoLongerResolves(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("ADirectoryRemovedWhileListingIsATeardownAtInfo", func(t *testing.T) {
++		hub, _, pair := newHub(t)
++		seedReedState(t, pair, map[string]string{"ly:pair:impl": "guid-impl"})
++		delivery := newHubDelivery(hub.Path, nil, reedengine.Outside{})
++		listServer := delivery.listServer
++		delivery.listServer = func(location *lymcwd.Location) (serverListing, error) {
++			if err := os.RemoveAll(pair); err != nil {
++				t.Errorf("RemoveAll(%q) = %v", pair, err)
++			}
++			return listServer(location)
++		}
++		logs := logcapture.CaptureVerbose(t)
++		logger.SetVerbosity(2)
++
++		for call := 1; call <= 2; call++ {
++			if got, err := delivery.Strands(); err != nil || len(got) != 0 {
++				t.Fatalf("Strands() call %d = (%+v, %v); want the skip to leave the call whole", call, got, err)
++			}
++		}
++
++		// Git lists a removed worktree as prunable, so the second call never reaches it.
++		output := logs.String()
++		for level, want := range map[string]int{"WARN": 0, "INFO": 1, "DEBUG": 0} {
++			if got := countLines(output, level); got != want {
++				t.Errorf("%s skip lines over two calls = %d; want %d\nlog: %s", level, got, want, output)
++			}
++		}
++	})
++
+ 	t.Run("AnUnusableRecordedAnchorFailsTheCall", func(t *testing.T) {
+ 		hub, prime, pair := newHub(t)
+ 		anchorFile := filepath.Join(hub.PrimeRecords(), lymcwd.AnchorFileName)
+diff --git a/internal/creelcli/doc.go b/internal/creelcli/doc.go
+index 625bcc424..4f6292a07 100644
+--- a/internal/creelcli/doc.go
++++ b/internal/creelcli/doc.go
+@@ -67,5 +67,7 @@
+ // Shuttle's busy and not-confirmed answers map onto the engine's ErrBusy and ErrNotLanded.
+ // ErrBusy means nothing was typed, so a requeue types the line again.
+ // Bound: an inject left beside a draft is not retyped; a foreign-text or recordless one is lost rather than typed twice.
++// The strand listing reads every strand's liveness from one listing of the hub's tmux server.
++// It lists no server when no worktree persists a strand.
+ // The strand listing skips a worktree that no longer resolves, so its strands get no delivery until it does.
+ package creelcli
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index 9c888c8ce..db429635c 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -85,6 +85,9 @@
+ // Every pane on Windows reads live.
+ // An engine that never takes the foreground reads dead, and a shell-only pane younger than the launch grace reads live.
+ // StrandStatus.Down names which of these conditions a strand that is not live fails.
++// ListServerPanes lists every pane of every session on the hub's server in one tmux call,
++// and its SessionStrands reads any worktree's strand liveness from that listing as the status read judges it.
++// A caller watching every worktree's strands lists the server once instead of reading each worktree's status.
+ //
+ // # Revival
+ //
+diff --git a/internal/reedengine/reconcile.go b/internal/reedengine/reconcile.go
+index 27491f140..bd5ea6959 100644
+--- a/internal/reedengine/reconcile.go
++++ b/internal/reedengine/reconcile.go
+@@ -172,8 +172,8 @@ func clearAllPaneBindings(st *ReedState) {
+ // reed's own construction paths keep that true, since every strand pane is created new in a window of its own.
+ // A table that breaks the rule is corrupt, not one reed produced:
+ // a stale reed.json restored over a newer session, a hand-edited file, or a partially restored backup.
+-// Every table reaches this package through LoadState.
+-// The repair therefore runs at that one load point, rather than at each place a duplicate would do damage.
++// The repair runs where a table is taken in, rather than at each place a duplicate would do damage:
++// at the state load, and on the copy a server-wide pane listing judges.
+ //
+ // Two shapes of damage follow from a shared pane id:
+ //   - A strand sharing Selvage's pane id makes one pane answer to two owners, so the strand reports
+diff --git a/internal/reedengine/serverpanes.go b/internal/reedengine/serverpanes.go
+new file mode 100644
+index 000000000..4bfc5ac9c
+--- /dev/null
++++ b/internal/reedengine/serverpanes.go
+@@ -0,0 +1,195 @@
++// serverpanes.go reads strand liveness for every worktree on reed's tmux server from one server-wide pane listing.
++// A caller that watches all of a hub's strands lists the server once instead of reading each worktree's status.
++
++package reedengine
++
++import (
++	"slices"
++	"strconv"
++	"strings"
++)
++
++// serverPaneFormat is the server-wide listing format of serverPane.
++// The session name leads, cut from the rest by paneTailSeparator.
++// Then come the session id, the server pid and the session's creation time, which name the session's incarnation.
++// The window id, the active-window flag, the strands-window flag and the own-window flag follow them.
++// Then come the pane id, the dead flag and the pid.
++// The tail joins the pane title, the current command and the start command with paneTailSeparator.
++const serverPaneFormat = "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++
++// noCurrentTarget is the tmux error of a server that holds no session, so a listing has no window to start from.
++const noCurrentTarget = "no current target"
++
++// serverPane is one pane of the server-wide listing.
++type serverPane struct {
++	Session string
++	// Generation is the incarnation of the pane's session.
++	Generation PaneGeneration
++	// ActiveWindow reports that the pane's window is its session's current window.
++	ActiveWindow bool
++	// StrandsWindow reports that the pane's window carries the strands-window marker.
++	StrandsWindow bool
++	Pane          windowPane
++}
++
++// parseServerPanes parses a serverPaneFormat listing, skipping a line it cannot parse.
++func parseServerPanes(out string) []serverPane {
++	var panes []serverPane
++	for _, line := range strings.Split(out, "\n") {
++		session, rest, found := strings.Cut(strings.TrimSpace(line), paneTailSeparator)
++		if !found {
++			continue
++		}
++		fields := strings.SplitN(rest, " ", 11)
++		if len(fields) < 10 {
++			continue
++		}
++		pid, err := strconv.Atoi(fields[9])
++		if err != nil {
++			continue
++		}
++		pane := serverPane{
++			Session: session,
++			Generation: PaneGeneration{
++				SessionName:   session,
++				TmuxSessionID: fields[0],
++				ServerPID:     fields[1],
++				Created:       fields[2],
++			},
++			ActiveWindow:  fields[4] == "1",
++			StrandsWindow: fields[5] == "1",
++			Pane: windowPane{
++				WindowID: fields[3],
++				Own:      fields[6] == "1",
++				PaneID:   fields[7],
++				Dead:     fields[8] == "1",
++				PID:      pid,
++			},
++		}
++		if len(fields) == 11 {
++			pane.Pane.Title, pane.Pane.CurrentCommand, pane.Pane.StartCommand = splitPaneTail(fields[10])
++		}
++		panes = append(panes, pane)
++	}
++	return panes
++}
++
++// ServerPanes is one listing of every pane in every session of reed's tmux server.
++type ServerPanes struct {
++	panes []serverPane
++	// engineAlive returns the ids of the present panes whose strand's engine still runs.
++	engineAlive func(present []LivePane) map[string]bool
++}
++
++// StrandLiveness is whether a strand's engine runs, as a server listing shows it.
++type StrandLiveness struct {
++	GUID string
++	Live bool
++	// PanePID is the process id of the strand's pane process, 0 when the pane is absent or dead.
++	PanePID int
++}
++
++// ListServerPanes lists every pane of every session on this engine's tmux server in one tmux call.
++// A server that is not running, or that holds no session, lists no pane.
++// It takes no lock and reads no state, so one listing serves the strands of every worktree on the server.
++func (e *Engine) ListServerPanes() (ServerPanes, error) {
++	listing := ServerPanes{engineAlive: e.engineAliveIDSet}
++	out, err := e.tmux.output("list-panes", "-a", "-F", serverPaneFormat)
++	switch {
++	case IsNoServer(err), err != nil && strings.Contains(err.Error(), noCurrentTarget):
++		return listing, nil
++	case err != nil:
++		return ServerPanes{}, err
++	}
++	listing.panes = parseServerPanes(out)
++	return listing, nil
++}
++
++// SessionStrands reports the liveness of each strand of st.
++// st is the reed state of the worktree whose session is named session.
++// It judges each strand as the engine's status read does, from the listing alone.
++// A strand is live when its engine still runs in its pane and the pane sits where the strand belongs.
++// That place is the session's strands window, or anywhere in the session for an own-window strand.
++// The strands window is the window of the recorded shell pane.
++// Without that pane it is the window carrying the strands marker, and without a marker the session's current window.
++// Pane ids recorded against another incarnation of the session bind no strand, since tmux reuses them.
++// Nor does an id the shell pane or an earlier strand already claims.
++// st is not changed.
++// A nil st reports no strand.
++func (p ServerPanes) SessionStrands(session string, st *ReedState) []StrandLiveness {
++	if st == nil {
++		return nil
++	}
++	var sessionPanes []serverPane
++	for _, pane := range p.panes {
++		if pane.Session == session {
++			sessionPanes = append(sessionPanes, pane)
++		}
++	}
++	var current PaneGeneration
++	if len(sessionPanes) > 0 {
++		current = sessionPanes[0].Generation
++	}
++	st = bindingsHeldIn(st, current)
++	strandsWindow := strandsWindowOf(st, sessionPanes)
++	var live []LivePane
++	windows := make([]windowPane, 0, len(sessionPanes))
++	for _, pane := range sessionPanes {
++		windows = append(windows, pane.Pane)
++		if pane.Pane.WindowID == strandsWindow {
++			live = append(live, pane.Pane.livePane())
++		}
++	}
++	present := presentPanes(st.Strands, live, windows)
++	alive := p.engineAlive(present)
++	runningPIDs := make(map[string]int, len(present))
++	for _, pane := range present {
++		if !pane.Dead {
++			runningPIDs[pane.ID] = pane.PID
++		}
++	}
++	strands := make([]StrandLiveness, len(st.Strands))
++	for i, s := range st.Strands {
++		strands[i] = StrandLiveness{GUID: s.GUID, Live: alive[s.PaneID], PanePID: runningPIDs[s.PaneID]}
++	}
++	return strands
++}
++
++// bindingsHeldIn returns a copy of st holding only the pane bindings valid in the session incarnation current.
++// Bindings recorded against another incarnation are all cleared; a state with no recorded incarnation keeps them.
++// A pane named by two owners stays with the shell pane, or else with the first strand.
++func bindingsHeldIn(st *ReedState, current PaneGeneration) *ReedState {
++	held := *st
++	held.Strands = slices.Clone(st.Strands)
++	if st.PaneGeneration.Recorded() && !st.PaneGeneration.SameIncarnation(current) {
++		clearAllPaneBindings(&held)
++		clearSelvagePaneBinding(&held)
++	}
++	clearConflictingPaneBindings(&held)
++	return &held
++}
++
++// strandsWindowOf returns the id of the window holding the strands among one session's panes, empty when it has none.
++// It is the window of st's recorded shell pane when the session lists that pane.
++// Otherwise it is the first window carrying the strands marker.
++// With no marked window it is the session's current window.
++func strandsWindowOf(st *ReedState, sessionPanes []serverPane) string {
++	for _, paneID := range recordedPaneIDs(st) {
++		for _, pane := range sessionPanes {
++			if pane.Pane.PaneID == paneID {
++				return pane.Pane.WindowID
++			}
++		}
++	}
++	for _, pane := range sessionPanes {
++		if pane.StrandsWindow {
++			return pane.Pane.WindowID
++		}
++	}
++	for _, pane := range sessionPanes {
++		if pane.ActiveWindow {
++			return pane.Pane.WindowID
++		}
++	}
++	return ""
++}
+diff --git a/internal/reedengine/serverpanes_test.go b/internal/reedengine/serverpanes_test.go
+new file mode 100644
+index 000000000..c5145b0fc
+--- /dev/null
++++ b/internal/reedengine/serverpanes_test.go
+@@ -0,0 +1,227 @@
++// serverpanes_test.go pins the liveness one server-wide pane listing reports for a worktree's strands.
++
++package reedengine
++
++import (
++	"errors"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/reedengine/render"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// ownWindow places a strand in a window of its own.
++var ownWindow = render.Display{Anchor: render.AnchorOwnWindow}
++
++func TestListServerPanes_ReadsEachStrandsLivenessFromOneListing(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	e := newTestEngine(t)
++	fake := installFakeTmux(t, e)
++	fake.answer(serverListVerb, strings.Join([]string{
++		"worktree\t$0 100 200 @0 1 0 0 %1 0 4321 shell",
++		"worktree\t$0 100 200 @0 1 0 0 %2 0 4322 t",
++		"worktree\t$0 100 200 @1 0 0 0 %3 0 4323 t",
++		"worktree\t$0 100 200 @3 0 0 1 %5 0 4325 t",
++		"worktree\t$0 100 200 @3 0 0 1 %6 1 4326 t",
++		"worktree\t$0 100 200 @4 0 0 1 %7 0 4327 t\tbash\t/bin/bash",
++		"worktree\t$0 100 200 @5 0 0 1 %8 0 4328 t\tclaude\t/bin/bash",
++		"worktree\t$0 100 200 @6 0 0 1 %10 0 4330 ly pair impl\tbash\t/bin/bash",
++		"worktree\t$0 100 200 @7 0 0 1 %11 0 4331 \tbash\t/bin/bash",
++		"worktree\tgarbage",
++		"other\t$1 100 200 @9 1 0 1 %9 0 4329 t",
++	}, "\n"), nil)
++	e.paneAge = func(int) (time.Duration, bool) { return 31 * time.Second, true }
++	st := &ReedState{
++		SelvagePaneID: "%1",
++		Strands: []Strand{
++			{GUID: "shell-window", PaneID: "%2"},
++			{GUID: "other-window", PaneID: "%3"},
++			{GUID: "own", PaneID: "%5", Display: ownWindow},
++			{GUID: "dead", PaneID: "%6", Display: ownWindow},
++			{GUID: "shell-only", PaneID: "%7", Display: ownWindow},
++			{GUID: "engine", PaneID: "%8", Display: ownWindow},
++			{GUID: "other-session", PaneID: "%9", Display: ownWindow},
++			{GUID: "unbound", Display: ownWindow},
++			{GUID: "title-with-spaces", PaneID: "%10", Display: ownWindow},
++			{GUID: "empty-title", PaneID: "%11", Display: ownWindow},
++		},
++	}
++
++	listing, err := e.ListServerPanes()
++	if err != nil {
++		t.Fatalf("ListServerPanes() = %v", err)
++	}
++
++	want := []StrandLiveness{
++		{GUID: "shell-window", Live: true, PanePID: 4322},
++		{GUID: "other-window"},
++		{GUID: "own", Live: true, PanePID: 4325},
++		{GUID: "dead"},
++		{GUID: "shell-only", PanePID: 4327},
++		{GUID: "engine", Live: true, PanePID: 4328},
++		{GUID: "other-session"},
++		{GUID: "unbound"},
++		{GUID: "title-with-spaces", PanePID: 4330},
++		{GUID: "empty-title", PanePID: 4331},
++	}
++	if diff := cmp.Diff(want, listing.SessionStrands("worktree", st)); diff != "" {
++		t.Errorf("SessionStrands(worktree) mismatch (-want +got):\n%s", diff)
++	}
++	wantAbsent := []StrandLiveness{{GUID: "shell-window"}, {GUID: "own"}}
++	absentState := &ReedState{Strands: []Strand{{GUID: "shell-window", PaneID: "%2"}, {GUID: "own", PaneID: "%5", Display: ownWindow}}}
++	if diff := cmp.Diff(wantAbsent, listing.SessionStrands("absent", absentState)); diff != "" {
++		t.Errorf("SessionStrands(absent) mismatch (-want +got):\n%s", diff)
++	}
++	if got := listing.SessionStrands("worktree", nil); got != nil {
++		t.Errorf("SessionStrands(worktree, nil) = %+v; want nil", got)
++	}
++	if got := fake.Count(serverListVerb); got != 1 {
++		t.Errorf("server-wide pane listings = %d; want 1", got)
++	}
++}
++
++func TestListServerPanes_FindsTheStrandsWindow(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name    string
++		listing string
++		selvage string
++		// wantLive says whether the strand bound to %2, which sits in window @1, reads live.
++		wantLive bool
++	}{
++		{
++			"TheRecordedShellPanesWindow",
++			"worktree\t$0 100 200 @0 1 1 0 %1 0 4321 t\nworktree\t$0 100 200 @1 0 0 0 %2 0 4322 t\nworktree\t$0 100 200 @1 0 0 0 %3 0 4323 shell",
++			"%3", true,
++		},
++		{
++			"TheMarkedWindowWhenTheShellPaneIsNotListed",
++			"worktree\t$0 100 200 @0 1 0 0 %1 0 4321 t\nworktree\t$0 100 200 @1 0 1 0 %2 0 4322 t",
++			"%7", true,
++		},
++		{
++			"TheCurrentWindowWithNoShellPaneOrMarker",
++			"worktree\t$0 100 200 @0 0 0 0 %1 0 4321 t\nworktree\t$0 100 200 @1 1 0 0 %2 0 4322 t",
++			"", true,
++		},
++		{
++			"NotAnUnmarkedWindowThatIsNotCurrent",
++			"worktree\t$0 100 200 @0 1 0 0 %1 0 4321 t\nworktree\t$0 100 200 @1 0 0 0 %2 0 4322 t",
++			"", false,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			e := newTestEngine(t)
++			fake := installFakeTmux(t, e)
++			fake.answer(serverListVerb, tt.listing, nil)
++			listing, err := e.ListServerPanes()
++			if err != nil {
++				t.Fatalf("ListServerPanes() = %v", err)
++			}
++			st := &ReedState{SelvagePaneID: tt.selvage, Strands: []Strand{{GUID: "g", PaneID: "%2"}}}
++
++			got := listing.SessionStrands("worktree", st)
++
++			if len(got) != 1 || got[0].Live != tt.wantLive {
++				t.Errorf("SessionStrands() = %+v; want the strand live = %v", got, tt.wantLive)
++			}
++		})
++	}
++}
++
++func TestListServerPanes_HoldsOnlyTheBindingsTheStatusReadKeeps(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	recorded := PaneGeneration{SessionName: "worktree", TmuxSessionID: "$0", ServerPID: "100", Created: "200"}
++	otherSession, otherServer, otherCreated := recorded, recorded, recorded
++	otherSession.TmuxSessionID = "$1"
++	otherServer.ServerPID = "101"
++	otherCreated.Created = "201"
++	bound := []Strand{{GUID: "g", PaneID: "%2"}}
++	live := StrandLiveness{GUID: "g", Live: true, PanePID: 4322}
++	tests := []struct {
++		name       string
++		generation PaneGeneration
++		selvage    string
++		strands    []Strand
++		want       []StrandLiveness
++	}{
++		{"TheListedIncarnation", recorded, "", bound, []StrandLiveness{live}},
++		{"AnotherSessionID", otherSession, "", bound, []StrandLiveness{{GUID: "g"}}},
++		{"AnotherServer", otherServer, "", bound, []StrandLiveness{{GUID: "g"}}},
++		{"AnotherCreationTime", otherCreated, "", bound, []StrandLiveness{{GUID: "g"}}},
++		{"TheShellPanesID", recorded, "%2", bound, []StrandLiveness{{GUID: "g"}}},
++		{
++			"AnIDAnEarlierStrandClaims", recorded, "",
++			[]Strand{{GUID: "g", PaneID: "%2"}, {GUID: "second", PaneID: "%2"}},
++			[]StrandLiveness{live, {GUID: "second"}},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			e := newTestEngine(t)
++			fake := installFakeTmux(t, e)
++			fake.answer(serverListVerb, "worktree\t$0 100 200 @0 1 1 0 %2 0 4322 t", nil)
++			listing, err := e.ListServerPanes()
++			if err != nil {
++				t.Fatalf("ListServerPanes() = %v", err)
++			}
++			st := &ReedState{PaneGeneration: tt.generation, SelvagePaneID: tt.selvage, Strands: slices.Clone(tt.strands)}
++
++			got := listing.SessionStrands("worktree", st)
++
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("SessionStrands() mismatch (-want +got):\n%s", diff)
++			}
++			if diff := cmp.Diff(tt.strands, st.Strands); diff != "" || st.SelvagePaneID != tt.selvage {
++				t.Errorf("SessionStrands() changed the caller's state (-before +after):\n%s", diff)
++			}
++		})
++	}
++}
++
++func TestListServerPanes_ReadsAnEmptyServerAsNoPane(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name    string
++		err     error
++		wantErr bool
++	}{
++		{"NoServerRunning", errors.New("exit status 1: no server running on /tmp/tmux-1000/lym-hub"), false},
++		{"AnAbsentSocket", errors.New("exit status 1: error connecting to /tmp/tmux-1000/lym-hub (No such file or directory)"), false},
++		{"NoSession", errors.New("exit status 1: no current target"), false},
++		{"AnotherFailure", errors.New("exit status 1: server exited unexpectedly"), true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			e := newTestEngine(t)
++			fake := installFakeTmux(t, e)
++			fake.answer(serverListVerb, "", tt.err)
++
++			listing, err := e.ListServerPanes()
++
++			if gotErr := err != nil; gotErr != tt.wantErr {
++				t.Fatalf("ListServerPanes() = %v; want an error = %v", err, tt.wantErr)
++			}
++			if err != nil {
++				return
++			}
++			st := &ReedState{Strands: []Strand{{GUID: "g", PaneID: "%2"}}}
++			if diff := cmp.Diff([]StrandLiveness{{GUID: "g"}}, listing.SessionStrands("worktree", st)); diff != "" {
++				t.Errorf("SessionStrands() mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/internal/reedengine/state.go b/internal/reedengine/state.go
+index bf225fd78..9fd03df7c 100644
+--- a/internal/reedengine/state.go
++++ b/internal/reedengine/state.go
+@@ -81,6 +81,7 @@ type ReedState struct {
+ 	// A persisted pane id cannot be told apart from a live pane belonging to something else without it.
+ 	// Tmux pane ids are server-global and restart at %0 on every server rebirth.
+ 	// See generation.go for the two guards built on it.
++	// The server-wide pane listing also ignores the bindings of another incarnation.
+ 	// A zero value means the state predates this field or has no bindings yet.
+ 	// Such a state is adopted rather than treated as a mismatch.
+ 	PaneGeneration PaneGeneration `json:"paneGeneration"`
+diff --git a/internal/shuttleengine/claudeengine/sessionname_test.go b/internal/shuttleengine/claudeengine/sessionname_test.go
+index ebbdefe56..71e9552b3 100644
+--- a/internal/shuttleengine/claudeengine/sessionname_test.go
++++ b/internal/shuttleengine/claudeengine/sessionname_test.go
+@@ -12,10 +12,12 @@ import (
+ )
+ 
+ // writeSessionTranscript writes lines as session sid's transcript under a temp HOME.
++// It clears CLAUDE_CONFIG_DIR, so the caller's own config directory is never the one read.
+ // It returns the workdir the transcript belongs to.
+ func writeSessionTranscript(t *testing.T, sid string, lines ...string) string {
+ 	t.Helper()
+ 	t.Setenv("HOME", t.TempDir())
++	t.Setenv(claudeConfigDirEnv, "")
+ 	workdir := filepath.Join(t.TempDir(), "work")
+ 	dir := homeProjectDir(t, workdir)
+ 	if err := os.MkdirAll(dir, 0o755); err != nil {
+diff --git a/internal/testkit/tmuxrec/record.go b/internal/testkit/tmuxrec/record.go
+index 37b1bbc07..03930d208 100644
+--- a/internal/testkit/tmuxrec/record.go
++++ b/internal/testkit/tmuxrec/record.go
+@@ -161,7 +161,7 @@ func (r *Recorder) Recording(command string, session *Session, readings []Readin
+ 	}
+ 	placeheld := make([]Reading, len(readings))
+ 	for i, reading := range readings {
+-		placeheld[i] = Reading{Step: reading.Step, Err: placehold(bindings.placehold(reading.Err))}
++		placeheld[i] = Reading{Step: reading.Step, Err: placehold(bindings.placehold(reading.Err)), Listed: reading.Listed}
+ 		for _, strand := range reading.Strands {
+ 			placeheld[i].Strands = append(placeheld[i].Strands, strand)
+ 		}
+diff --git a/internal/testkit/tmuxrec/recordings_realtmux_test.go b/internal/testkit/tmuxrec/recordings_realtmux_test.go
+index 6acc38bfc..4a28c52ab 100644
+--- a/internal/testkit/tmuxrec/recordings_realtmux_test.go
++++ b/internal/testkit/tmuxrec/recordings_realtmux_test.go
+@@ -74,6 +74,7 @@ func TestRecordings_RealTmux(t *testing.T) {
+ 			}
+ 
+ 			got := scenario.run(t, &world{session: session, endProcess: endProcess, wait: func() { time.Sleep(paneEndPoll) }})
++			checkListingAgrees(t, got)
+ 
+ 			rec, err := recorder.Recording(recordCommand, session, got)
+ 			if err != nil {
+diff --git a/internal/testkit/tmuxrec/recordings_test.go b/internal/testkit/tmuxrec/recordings_test.go
+index 42619998c..b45a89207 100644
+--- a/internal/testkit/tmuxrec/recordings_test.go
++++ b/internal/testkit/tmuxrec/recordings_test.go
+@@ -32,6 +32,7 @@ func TestRecordings_Replay(t *testing.T) {
+ 
+ 			got := scenario.run(t, &world{session: session, endProcess: func(int) {}, wait: func() {}})
+ 
++			checkListingAgrees(t, got)
+ 			if diff := cmp.Diff(rec.Readings, got); diff != "" {
+ 				t.Errorf("readings over the replay mismatch (-recorded +got):\n%s", diff)
+ 			}
+diff --git a/internal/testkit/tmuxrec/scenarios_test.go b/internal/testkit/tmuxrec/scenarios_test.go
+index 0695347a9..ce2065680 100644
+--- a/internal/testkit/tmuxrec/scenarios_test.go
++++ b/internal/testkit/tmuxrec/scenarios_test.go
+@@ -6,6 +6,9 @@ import (
+ 	"errors"
+ 	"testing"
+ 
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxrec"
+ )
+@@ -23,10 +26,16 @@ type world struct {
+ 	wait func()
+ }
+ 
+-// reading reads reed's strand table as the scenario's step.
++// reading reads, as the scenario's step, the liveness one server-wide pane listing reports and reed's strand table.
+ func reading(w *world, step string) tmuxrec.Reading {
+-	status, err := w.session.Reed.Status()
+ 	got := tmuxrec.Reading{Step: step}
++	listed, err := listedStrands(w)
++	if err != nil {
++		got.Err = err.Error()
++		return got
++	}
++	got.Listed = listed
++	status, err := w.session.Reed.Status()
+ 	if err != nil {
+ 		got.Err = err.Error()
+ 		return got
+@@ -37,6 +46,45 @@ func reading(w *world, step string) tmuxrec.Reading {
+ 	return got
+ }
+ 
++// listedStrands reads the liveness of the strands of reed's state from one server-wide pane listing.
++func listedStrands(w *world) ([]tmuxrec.ListedStrand, error) {
++	st, err := reedengine.LoadState(w.session.StateDir)
++	if err != nil {
++		return nil, err
++	}
++	listing, err := w.session.Reed.ListServerPanes()
++	if err != nil {
++		return nil, err
++	}
++	var listed []tmuxrec.ListedStrand
++	for _, strand := range listing.SessionStrands(w.session.Reed.SessionName(), st) {
++		listed = append(listed, tmuxrec.ListedStrand{GUID: strand.GUID, Live: strand.Live})
++	}
++	return listed, nil
++}
++
++// checkListingAgrees fails t for each reading whose server listing reads a strand's liveness unlike reed's strand table.
++// A reading that failed holds no strand table and is passed over.
++func checkListingAgrees(t *testing.T, readings []tmuxrec.Reading) {
++	t.Helper()
++	for _, reading := range readings {
++		if reading.Err != "" {
++			continue
++		}
++		status := map[string]bool{}
++		for _, strand := range reading.Strands {
++			status[strand.GUID] = strand.Live
++		}
++		listed := map[string]bool{}
++		for _, strand := range reading.Listed {
++			listed[strand.GUID] = strand.Live
++		}
++		if diff := cmp.Diff(status, listed); diff != "" {
++			t.Errorf("step %s: the server listing's liveness mismatch (-strand table +listing):\n%s", reading.Step, diff)
++		}
++	}
++}
++
+ // notStarted is the error a reading records for a start whose provider never came up.
+ const notStarted = "the provider did not start"
+ 
+diff --git a/internal/testkit/tmuxrec/testdata/session-ends.json b/internal/testkit/tmuxrec/testdata/session-ends.json
+index c74086ef4..39f107300 100644
+--- a/internal/testkit/tmuxrec/testdata/session-ends.json
++++ b/internal/testkit/tmuxrec/testdata/session-ends.json
+@@ -1,12 +1,24 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-11-28",
++    "date": "2026-12-01",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+   "startup_timeout_s": 30,
+   "calls": [
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "err": "exit status 1: no current target",
++      "exit": 1
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -71,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1795886975\n"
++      "out": "{pid:1} 1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -125,7 +137,7 @@
+         "#{window_id} #{pane_id} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 %0 bash\n"
++      "out": "@0 %0 tmux\n"
+     },
+     {
+       "kind": "tmux",
+@@ -135,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1795886975\n"
++      "out": "{pid:1} 1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -474,7 +486,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -575,7 +587,7 @@
+         "#{window_id} #{window_index} #{?#{@lym_hidden},1,0} #{?#{@lym_shell_check_failed},1,0} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 0 0 0 bash\n"
++      "out": "@0 0 0 0 tmux\n"
+     },
+     {
+       "kind": "tmux",
+@@ -678,7 +690,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -986,7 +998,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1029,7 +1041,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 250,
++      "age_ms": 369,
+       "known": true
+     },
+     {
+@@ -1050,7 +1062,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1101,6 +1113,23 @@
+       "capture": true,
+       "out": "{user}@{host}:{hub}/{session}$ . '{hub}/{session}/.lym/reed/launch/guid-1.sh'\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+     },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796111755 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 419,
++      "known": true
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -1119,7 +1148,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1162,7 +1191,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 299,
++      "age_ms": 449,
+       "known": true
+     },
+     {
+@@ -1183,7 +1212,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1226,7 +1255,24 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 320,
++      "age_ms": 489,
++      "known": true
++    },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @1 1 0 1 %2 1 {pid:4} tr:pr-reviewer\tbash\t{shell}\n{session}\t$0 {pid:1} 1796111755 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 500,
+       "known": true
+     },
+     {
+@@ -1247,7 +1293,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1290,7 +1336,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 340,
++      "age_ms": 529,
+       "known": true
+     },
+     {
+@@ -1311,7 +1357,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1354,7 +1400,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 369,
++      "age_ms": 559,
+       "known": true
+     },
+     {
+@@ -1375,7 +1421,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1473,6 +1519,23 @@
+       "capture": true,
+       "out": "@0 0 - %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 630,
++      "known": true
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -1491,7 +1554,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1534,7 +1597,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 450,
++      "age_ms": 669,
+       "known": true
+     }
+   ],
+@@ -1552,6 +1615,12 @@
+           "name": "tr:pr-reviewer",
+           "live": true
+         }
++      ],
++      "listed": [
++        {
++          "guid": "guid-1",
++          "live": true
++        }
+       ]
+     },
+     {
+@@ -1562,6 +1631,12 @@
+           "name": "tr:pr-reviewer",
+           "live": false
+         }
++      ],
++      "listed": [
++        {
++          "guid": "guid-1",
++          "live": false
++        }
+       ]
+     },
+     {
+diff --git a/internal/testkit/tmuxrec/testdata/session-not-started.json b/internal/testkit/tmuxrec/testdata/session-not-started.json
+index ab50af1d5..875d4d458 100644
+--- a/internal/testkit/tmuxrec/testdata/session-not-started.json
++++ b/internal/testkit/tmuxrec/testdata/session-not-started.json
+@@ -1,12 +1,24 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-11-28",
++    "date": "2026-12-01",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+   "startup_timeout_s": 0,
+   "calls": [
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "err": "exit status 1: no current target",
++      "exit": 1
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -71,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1795886975\n"
++      "out": "{pid:1} 1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -125,7 +137,7 @@
+         "#{window_id} #{pane_id} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 %0 tmux\n"
++      "out": "@0 %0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -135,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1795886975\n"
++      "out": "{pid:1} 1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -474,7 +486,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -575,7 +587,7 @@
+         "#{window_id} #{window_index} #{?#{@lym_hidden},1,0} #{?#{@lym_shell_check_failed},1,0} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 0 0 0 tmux\n"
++      "out": "@0 0 0 0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -678,7 +690,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -986,7 +998,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1029,7 +1041,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 260,
++      "age_ms": 459,
+       "known": true
+     },
+     {
+@@ -1050,7 +1062,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1119,7 +1131,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1217,6 +1229,23 @@
+       "capture": true,
+       "out": "@0 0 - %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 619,
++      "known": true
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -1235,7 +1264,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1278,7 +1307,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 399,
++      "age_ms": 659,
+       "known": true
+     }
+   ],
+diff --git a/internal/testkit/tmuxrec/testdata/session-paste.json b/internal/testkit/tmuxrec/testdata/session-paste.json
+index b2775e4f6..7c0a55f94 100644
+--- a/internal/testkit/tmuxrec/testdata/session-paste.json
++++ b/internal/testkit/tmuxrec/testdata/session-paste.json
+@@ -1,12 +1,24 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-11-28",
++    "date": "2026-12-01",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+   "startup_timeout_s": 30,
+   "calls": [
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "err": "exit status 1: no current target",
++      "exit": 1
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -71,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1795886975\n"
++      "out": "{pid:1} 1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -135,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1795886975\n"
++      "out": "{pid:1} 1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -474,7 +486,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -678,7 +690,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -986,7 +998,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1029,7 +1041,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 250,
++      "age_ms": 539,
+       "known": true
+     },
+     {
+@@ -1050,7 +1062,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1101,6 +1113,23 @@
+       "capture": true,
+       "out": "{user}@{host}:{hub}/{session}$ . '{hub}/{session}/.lym/reed/launch/guid-1.sh'\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+     },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796111755 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 589,
++      "known": true
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -1119,7 +1148,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1162,7 +1191,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 299,
++      "age_ms": 630,
+       "known": true
+     },
+     {
+@@ -1183,7 +1212,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1246,6 +1275,23 @@
+       ],
+       "stdin": "Read the review comments.\nThen answer each one."
+     },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796111755 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 679,
++      "known": true
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -1264,7 +1310,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1307,7 +1353,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 340,
++      "age_ms": 719,
+       "known": true
+     },
+     {
+@@ -1328,7 +1374,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1371,7 +1417,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 359,
++      "age_ms": 750,
+       "known": true
+     },
+     {
+@@ -1392,7 +1438,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1490,6 +1536,23 @@
+       "capture": true,
+       "out": "@0 0 - %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 869,
++      "known": true
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -1508,7 +1571,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1551,7 +1614,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 520,
++      "age_ms": 900,
+       "known": true
+     }
+   ],
+@@ -1569,6 +1632,12 @@
+           "name": "tr:pr-reviewer",
+           "live": true
+         }
++      ],
++      "listed": [
++        {
++          "guid": "guid-1",
++          "live": true
++        }
+       ]
+     },
+     {
+@@ -1579,6 +1648,12 @@
+           "name": "tr:pr-reviewer",
+           "live": true
+         }
++      ],
++      "listed": [
++        {
++          "guid": "guid-1",
++          "live": true
++        }
+       ]
+     },
+     {
+diff --git a/internal/testkit/tmuxrec/testdata/session-start-stop.json b/internal/testkit/tmuxrec/testdata/session-start-stop.json
+index 2d07a65c4..4303214e4 100644
+--- a/internal/testkit/tmuxrec/testdata/session-start-stop.json
++++ b/internal/testkit/tmuxrec/testdata/session-start-stop.json
+@@ -1,12 +1,24 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-11-28",
++    "date": "2026-12-01",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+   "startup_timeout_s": 30,
+   "calls": [
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "err": "exit status 1: no current target",
++      "exit": 1
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -71,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1795886975\n"
++      "out": "{pid:1} 1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -125,7 +137,7 @@
+         "#{window_id} #{pane_id} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 %0 tmux\n"
++      "out": "@0 %0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -135,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1795886975\n"
++      "out": "{pid:1} 1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -474,7 +486,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -575,7 +587,7 @@
+         "#{window_id} #{window_index} #{?#{@lym_hidden},1,0} #{?#{@lym_shell_check_failed},1,0} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 0 0 0 tmux\n"
++      "out": "@0 0 0 0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -678,7 +690,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -986,7 +998,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1029,7 +1041,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 239,
++      "age_ms": 420,
+       "known": true
+     },
+     {
+@@ -1050,7 +1062,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1101,6 +1113,23 @@
+       "capture": true,
+       "out": "{user}@{host}:{hub}/{session}$ . '{hub}/{session}/.lym/reed/launch/guid-1.sh'\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+     },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796111755 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 489,
++      "known": true
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -1119,7 +1148,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1162,7 +1191,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 289,
++      "age_ms": 520,
+       "known": true
+     },
+     {
+@@ -1183,7 +1212,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1226,7 +1255,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 309,
++      "age_ms": 589,
+       "known": true
+     },
+     {
+@@ -1247,7 +1276,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1345,6 +1374,23 @@
+       "capture": true,
+       "out": "@0 0 - %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 739,
++      "known": true
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -1363,7 +1409,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1406,7 +1452,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 409,
++      "age_ms": 780,
+       "known": true
+     },
+     {
+@@ -1452,7 +1498,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1760,7 +1806,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1803,7 +1849,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 619,
++      "age_ms": 989,
+       "known": true
+     },
+     {
+@@ -1824,7 +1870,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1875,6 +1921,23 @@
+       "capture": true,
+       "out": "{user}@{host}:{hub}/{session}$ . '{hub}/{session}/.lym/reed/launch/guid-2.sh'\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+     },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @2 1 0 1 %3 0 {pid:5} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796111755 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 1040,
++      "known": true
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -1893,7 +1956,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1936,7 +1999,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 679,
++      "age_ms": 1069,
+       "known": true
+     },
+     {
+@@ -1957,7 +2020,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2000,7 +2063,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 699,
++      "age_ms": 1099,
+       "known": true
+     },
+     {
+@@ -2021,7 +2084,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2119,6 +2182,23 @@
+       "capture": true,
+       "out": "@0 0 - %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
++    {
++      "kind": "tmux",
++      "args": [
++        "list-panes",
++        "-a",
++        "-F",
++        "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
++      ],
++      "capture": true,
++      "out": "{session}\t$0 {pid:1} 1796111755 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++    },
++    {
++      "kind": "pane-age",
++      "pid": "{pid:3}",
++      "age_ms": 1190,
++      "known": true
++    },
+     {
+       "kind": "tmux",
+       "args": [
+@@ -2137,7 +2217,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1795886975\n"
++      "out": "$0|{pid:1}|1796111755\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2180,7 +2260,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 779,
++      "age_ms": 1209,
+       "known": true
+     }
+   ],
+@@ -2198,6 +2278,12 @@
+           "name": "tr:pr-reviewer",
+           "live": true
+         }
++      ],
++      "listed": [
++        {
++          "guid": "guid-1",
++          "live": true
++        }
+       ]
+     },
+     {
+@@ -2212,6 +2298,12 @@
+           "name": "tr:pr-reviewer",
+           "live": true
+         }
++      ],
++      "listed": [
++        {
++          "guid": "guid-2",
++          "live": true
++        }
+       ]
+     },
+     {
+diff --git a/internal/testkit/tmuxrec/tmuxrec.go b/internal/testkit/tmuxrec/tmuxrec.go
+index 464900636..5bd3565d8 100644
+--- a/internal/testkit/tmuxrec/tmuxrec.go
++++ b/internal/testkit/tmuxrec/tmuxrec.go
+@@ -154,10 +154,18 @@ type StrandReading struct {
+ 	Retiring bool   `json:"retiring,omitempty"`
+ }
+ 
++// ListedStrand is what one server-wide pane listing reported for one strand.
++type ListedStrand struct {
++	GUID string `json:"guid"`
++	Live bool   `json:"live"`
++}
++
+ // Reading is what reed reported at one step of a scenario.
+ type Reading struct {
+ 	Step    string          `json:"step"`
+ 	Strands []StrandReading `json:"strands"`
++	// Listed is what one server-wide pane listing reported for the strands of reed's state.
++	Listed []ListedStrand `json:"listed,omitempty"`
+ 	// Err is the text of the error the step failed with.
+ 	Err string `json:"err,omitempty"`
+ }
