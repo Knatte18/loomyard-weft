@@ -1,6 +1,6 @@
 # P1 Cut gate, test and verify time
 
-Rendered 2026-12-01 20:19 UTC; every age below is as of then.
+Rendered 2026-12-01 20:20 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-time-down`](design-gate-time-down.md) · Age 1d · Owner `neve`
@@ -25,7 +25,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Risk rank lays the whole review profile, and the risk budget code meets its patterns** | [`risk-budget-full-profile`](design-risk-budget-full-profile.md) | darn |  | 1 |  | 1h<br>3m | loom, gate, profiles |
+| T6 | **Risk rank lays the whole review profile, and the risk budget code meets its patterns** | [`risk-budget-full-profile`](design-risk-budget-full-profile.md) | darn |  | 1 |  | 1h<br>4m | loom, gate, profiles |
 
 ## Layer C (1)
 
@@ -37,6 +37,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E13 |  | **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) |  |  | 4m<br>2m | pattern, gate, testkit, stencil, burler, loom |
+| E13 |  | **Patterns and review rubrics ask for few broad tests, never one per case** | [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md) |  |  | 4m<br>0m | pattern, gate, testkit, stencil, burler, loom |
 | E14 |  | **The gate fails a Go test package over its 60 s time budget** | [`test-package-time-budget`](design-test-package-time-budget.md) |  |  | 2m<br>2m | gate, testkit |
 | E15 |  | **Cut the Go test packages over one minute to broad tests** | [`cut-slow-test-packages`](design-cut-slow-test-packages.md) | E13 |  | 2m<br>2m | testkit |

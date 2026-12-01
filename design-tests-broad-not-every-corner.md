@@ -21,8 +21,9 @@ Each cutting run grew tests back in the same run, because the rules and reviews 
 
 ## Idea
 
-- Rewrite the test rules in the patterns, `PATTERN-refusal-way-forward`, `PATTERN-test-speed`, `PATTERN-fabric-core`'s Tests section and any other that asks for one test per case,
+- Rewrite the test rules in the patterns, `PATTERN-refusal-way-forward`, `PATTERN-test-speed` and any other that asks for one test per case,
   to the operator decision above: one broad test reaches many behaviours and refusals, and no rule asks for a test per refusal, branch or key.
+  `PATTERN-fabric-core`'s Tests section is left to the Sketch `fabric-engine-redesign`, which rewrites it with the engine's test cut.
 - Rewrite the review rubrics (`loom-rubric-code-review`, `loom-rubric-plan-review`, `loom-rubric-discussion-review`, `burler-fix-check-rubric`, `harden-rubric-review`)
   so a missing test for a single case is never BLOCKING, and a review may ask to merge or drop narrow tests.
 
