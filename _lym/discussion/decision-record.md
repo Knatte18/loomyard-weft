@@ -99,6 +99,13 @@ Rationale: The operator upgraded Septim from 24.04.5 after the earlier recording
 
 - The 10 % margin, the 20-record median and the 8 MiB per-run buffer are first values, unmeasured on a two-machine queue.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - latest-twenty-row-cannot-fail (class design, severity MEDIUM, open in rounds 1)
+  - wait-loop-move-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D15: a `tier0` table test pins the chooser: a free slow machine against a busy fast one, the per-gate-key median and its fallbacks, the exclusion of no-verdict records, the local queue read from priority tickets, an Other-priority call behind Other-priority waiters, a crashed waiter's unheld ticket left uncounted, the tie to the farm, the 10 % move margin, no farm candidate, and the detached front's cap counting a call toward a host only when every tier it ran to a verdict ran there and taking the longer host median.
