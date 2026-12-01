@@ -1573,14 +1573,15 @@
         "webster"
       ],
       "issues": [
-        328
+        328,
+        341
       ],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #328](https://github.com/Knatte18/loomyard/issues/328).\n\n## What happened\n\nA plan card told the implementer to write a test using a name that a repository-wide vocabulary guard rejects in that package.\nThe card gate passed, because it runs tier0 over the card's own packages only.\nThe break surfaced later, at the batch gate's guard step.\nThe fix added a new helper that later cards in the same plan also had to use.\n\n## Why it is abnormal\n\nA card can pass its own gate while breaking a guard that the batch gate is certain to run.\nThe failure then arrives after the card is considered done, and neither plan writing nor plan review flagged the conflict.\n\n## What to do\n\nRun the cheap repository-wide guards in the card gate as well as the batch gate,\nor have plan writing and plan review check the names a card prescribes against those guards.\n\nProvenance: task `fabric-core-pull-replay`, note `01-shed-status-bytes-test.md`.\n",
+      "body": "Imported from [issue #328](https://github.com/Knatte18/loomyard/issues/328).\n\n## What happened\n\nA plan card told the implementer to write a test using a name that a repository-wide vocabulary guard rejects in that package.\nThe card gate passed, because it runs tier0 over the card's own packages only.\nThe break surfaced later, at the batch gate's guard step.\nThe fix added a new helper that later cards in the same plan also had to use.\n\n## Why it is abnormal\n\nA card can pass its own gate while breaking a guard that the batch gate is certain to run.\nThe failure then arrives after the card is considered done, and neither plan writing nor plan review flagged the conflict.\n\n## What to do\n\nRun the cheap repository-wide guards in the card gate as well as the batch gate,\nor have plan writing and plan review check the names a card prescribes against those guards.\n\nProvenance: task `fabric-core-pull-replay`, note `01-shed-status-bytes-test.md`.\n\n\n## From issue #341\n\nImported from [issue #341](https://github.com/Knatte18/loomyard/issues/341).\n\n**What happened:** a card moved a scratch-directory write to a new file, which broke the uncontained-write guard test in `cmd/lym`.\nThat card's gate passed.\nThe next card's gate found the failure.\n\n**Why it is abnormal:** the failure was charged to a card that did not cause it, and was handed to a fixer with no context on the change.\n\n**What to do:** have each card gate run the repository-wide guard tests, including those that live outside the packages the card touches.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n",
       "created": "2026-12-01T08:49:57Z",
-      "revised": "2026-12-01T08:49:57Z"
+      "revised": "2026-12-01T08:50:01Z"
     }
   ],
   "prime_owner": "neve",

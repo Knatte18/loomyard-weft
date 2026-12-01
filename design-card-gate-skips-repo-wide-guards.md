@@ -22,3 +22,18 @@ Run the cheap repository-wide guards in the card gate as well as the batch gate,
 or have plan writing and plan review check the names a card prescribes against those guards.
 
 Provenance: task `fabric-core-pull-replay`, note `01-shed-status-bytes-test.md`.
+
+
+## From issue #341
+
+Imported from [issue #341](https://github.com/Knatte18/loomyard/issues/341).
+
+**What happened:** a card moved a scratch-directory write to a new file, which broke the uncontained-write guard test in `cmd/lym`.
+That card's gate passed.
+The next card's gate found the failure.
+
+**Why it is abnormal:** the failure was charged to a card that did not cause it, and was handed to a fixer with no context on the change.
+
+**What to do:** have each card gate run the repository-wide guard tests, including those that live outside the packages the card touches.
+
+Provenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.
