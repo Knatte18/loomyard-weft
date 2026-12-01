@@ -1,6 +1,8 @@
 # Gate run record shows a memory guard kill
 
-`gate-record-guard-kill` · Note · enhancement, gate
+`gate-record-guard-kill` · Task · enhancement, gate · draft
+
+Depends on: [`gate-filter-report-fixes`](design-gate-filter-report-fixes.md)
 
 ## Seen (2026-12-01)
 
