@@ -1,6 +1,6 @@
 {
   "stop": {
-    "id": "20261201T180535.995509695Z-1",
+    "id": "20261201T181756.251155467Z-2",
     "stop_key": {
       "current_producer": "Darn-Write",
       "history_length": 5,
@@ -10,9 +10,9 @@
     "facts": {
       "class": "stale-build",
       "settle": "orch",
-      "halt": "Darn-Write/20261201T180535.995509695Z-1"
+      "halt": "Darn-Write/20261201T181756.251155467Z-2"
     }
   },
-  "open": false,
-  "opened": 1
+  "open": true,
+  "opened": 2
 }
