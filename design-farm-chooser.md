@@ -1,6 +1,6 @@
 # The expected-finish chooser between the caller's slots and the farm's
 
-`farm-chooser` · Task · feature, gate · starting · Seed-Child
+`farm-chooser` · Task · feature, gate · starting · Open-IDE
 
 Decision record: [Sketch](decision-farm-chooser.md)
 
