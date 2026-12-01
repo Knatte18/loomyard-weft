@@ -1,0 +1,14 @@
+{
+  "verdict": "hand-on",
+  "reason": "Budget escalation at Code-Bouncer round 1. The facts settle the call as a continue:\nevery input read, the live gate is green, and the one open BLOCKING ledger entry\n(loomcli-serial-tests-without-parallel-or-state-comment) is not deferred by the fixer\nreport, which marks F1 fixed. So the accept is closed and the continue is open.\nThe continue verb refused, saying a decision is already recorded for the round:\n\"loom: circling continue: a decision is already recorded for the escalated round at\nCode-Bouncer; way forward: the decision for this round is recorded and stays; run\n\\\"lym loom resume\\\" in the task worktree to resume the run\".\nI could not find that recorded decision. It is not in status.json, the review\ndirectory or the hub journal, so I cannot tell whether it is an accept or a continue,\nor who recorded it. A refusal from a repair verb makes me hand on. I made no commit\nand recorded no decision.",
+  "question": "The round 1 budget escalation of split-loomcli-tests at Code-Bouncer should be settled\nas a continue. One BLOCKING entry is open and not deferred, the accept is closed, the\ncontinue is open and the live gate is green. But `lym loom circling continue\nsplit-loomcli-tests` refused: \"a decision is already recorded for the escalated round\nat Code-Bouncer; ... run \\\"lym loom resume\\\" in the task worktree to resume the run\".\nWhich decision is recorded for this round, and who recorded it? If it is a continue,\nresume the run with `lym loom resume`. If it is an accept, note that full autonomy\nbars accepting a round with an open BLOCKING finding, so the accept would need\nreversing before the run goes on.",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue split-loomcli-tests"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/split-loomcli-tests/_lym/shed/split-loomcli-tests/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/split-loomcli-tests/_lym/shed/split-loomcli-tests/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}

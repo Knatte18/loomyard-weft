@@ -1,0 +1,27 @@
+verdict: hand-on
+reason: |-
+  Budget escalation at Code-Bouncer round 1. The facts settle the call as a continue:
+  every input read, the live gate is green, and the one open BLOCKING ledger entry
+  (loomcli-serial-tests-without-parallel-or-state-comment) is not deferred by the fixer
+  report, which marks F1 fixed. So the accept is closed and the continue is open.
+  The continue verb refused, saying a decision is already recorded for the round:
+  "loom: circling continue: a decision is already recorded for the escalated round at
+  Code-Bouncer; way forward: the decision for this round is recorded and stays; run
+  \"lym loom resume\" in the task worktree to resume the run".
+  I could not find that recorded decision. It is not in status.json, the review
+  directory or the hub journal, so I cannot tell whether it is an accept or a continue,
+  or who recorded it. A refusal from a repair verb makes me hand on. I made no commit
+  and recorded no decision.
+verbs:
+  - |-
+    lym loom circling continue split-loomcli-tests
+question: |-
+  The round 1 budget escalation of split-loomcli-tests at Code-Bouncer should be settled
+  as a continue. One BLOCKING entry is open and not deferred, the accept is closed, the
+  continue is open and the live gate is green. But `lym loom circling continue
+  split-loomcli-tests` refused: "a decision is already recorded for the escalated round
+  at Code-Bouncer; ... run \"lym loom resume\" in the task worktree to resume the run".
+  Which decision is recorded for this round, and who recorded it? If it is a continue,
+  resume the run with `lym loom resume`. If it is an accept, note that full autonomy
+  bars accepting a round with an open BLOCKING finding, so the accept would need
+  reversing before the run goes on.
