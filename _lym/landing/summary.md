@@ -1,72 +1,73 @@
-# Creel across a closed area: socket root, inside test and area registry
+# creel across an area: socket root, inside test, area registry
 
-This change lays the creel groundwork a hub's closed area rests on, ahead of the area's boot.
-Each daemon can now tell a peer inside another hub's area from its own peers, and reaches every hub through records only the host writes.
+Every hub's creel socket moves, a new `internal/areaengine` package tells whether a process runs inside a hub's closed area, and the machine record of hubs moves into a hub directory beside a new area registry.
+No area runs yet, so the daemon's refusal and the new record placement are in place before any area needs them.
+Nothing here starts an area; nothing here changes how a hub without an area behaves, except where its socket and machine record sit.
 
 ## What changes
 
-- **New package `internal/areaengine`.**
-  It names a hub's area by its hub key, `reedengine.ServerName` of the hub's canonical path.
-  It also names the area file `<user config dir>/lym/area-<hub key>.yaml` and the scopes `lym-area-<hub key>.scope` and `lym-area-<hub key>-<pane|run|attach>-<pid>.scope`.
-  A scope belongs to a hub only when its whole name has one of those forms.
-  - The inside test reads `/proc/<pid>/status` and `/proc/<pid>/cgroup` and nothing else.
-    A process is inside a hub's area when `Seccomp_filters` is 1 or more and its cgroup is a scope of that area, read with a trailing ` (deleted)` removed.
-  - `ScopeHoldsProcess` reports whether any process still sits in a scope of an area.
-- **Creel socket move.**
-  Every hub's socket moves from `creel-<shortname>-<h>.sock` directly in the lym temp root to `creel.sock` alone in `<lym temp root>/creel/<shortname>-<h>/`.
-  The daemon creates the creel root and the hub's directory 0700 through the new `lymtemp.MkdirPrivate`, and refuses either unless it is a real directory owned by the user.
-  `hubgeom.CreelGeometry` derives the new path, and `CreelGeometryAt` builds a geometry from a recorded shortname and socket path without reading any file.
-- **Cross-hub-only refusal**, in the same change as the socket move.
-  The daemon serves only `deliver` and `confirm` to these peers:
-  - a peer the inside test puts in another hub's area (`Options.OtherArea`);
-  - a peer whose `/proc` entries cannot be read;
-  - a peer whose process exited before the daemon read its request, reaped or not.
-
-  The daemon takes the peer's `SO_PEERPIDFD` beside `SO_PEERCRED` and polls it after every `/proc` read of the peer, the ancestry walk included.
-  A pid reused after the sender exits therefore never stands for the sender.
-- **Hub directory and area registry (`internal/hubregistry`).**
-  - The machine record `hubs.json` and its lock move into `<per-user lym state dir>/hubs/`, beside the new area registry `area-hubs.json` and its lock.
-  - An entry now carries the hub's creel socket path and repository name.
-  - The API is a `Records` value with `Record`, `RecordArea`, `AreaHubs`, `Find`, `Lookup` and `Live`, plus `HubDir`.
-  - `Open` learns from the process's own `/proc` entries whether it runs inside an area.
-  - An area hub's entry alone names its shortname, socket path and repository, never its Bolt shortname file or its origin remote.
-  - Every reader leaves out, and every writer drops, an area entry whose area file is gone while no scope of its area holds a process.
-  - Inside an area every machine-record entry is taken as recorded, since no other hub's files are read there.
-  - Outside an area a reader also takes an older binary's `<state dir>/hubs.json` for hubs the new record lacks.
-- **Daemon wiring (`internal/creelcli`).**
-  - Each daemon records its shortname, socket path and repository name, except inside an area, where the hub directory is read-only.
-  - Inside an area a client or daemon takes its own hub's socket path and shortname from its area-registry entry, and every other hub's from the records.
-  - Outside an area an area hub's geometry and repository come from its area-registry entry.
-  - `HubDirectory.Startable` stops the outbound worker from starting another hub's daemon inside an area, and an area hub's daemon outside one.
-    The worker retries until that hub's own daemon answers.
-- **PATTERN backgrounds.**
-  `PATTERN-agent-addressing`'s Across hubs rule now says an area hub's repository name comes from its area-registry entry, never its origin remote.
-  `PATTERN-lym-files`' creel socket sentence names `creel/<shortname>-<h>/creel.sock`.
+- **Socket placement.**
+  The creel socket moves from `creel-<shortname>-<h>.sock` in the lym temp root to `creel.sock` alone in `<lym temp root>/creel/<shortname>-<h>/`.
+  `hubgeom.CreelSocketPath` builds the path, and `hubgeom.MakeCreelSocketDir` creates the creel root and the hub's directory 0700.
+  Both are refused unless they are real directories of the user, through the new `lymtemp.MkdirPrivate`, which applies the check the lym root gets.
+  One granted root then covers every hub's socket, including hubs added later.
+- **Inside test (`areaengine`).**
+  It exports the hub key (`reedengine.ServerName` of the canonical hub path), the area file path, a scope-name builder and parser, and the inside test.
+  A process is inside a hub's area when `Seccomp_filters` in `/proc/<pid>/status` is 1 or more and its `/proc/<pid>/cgroup` names a scope of that hub's area.
+  A scope matches only by its whole name, `lym-area-<hub key>.scope` or `lym-area-<hub key>-<pane|run|attach>-<pid>.scope`, after a trailing ` (deleted)` is removed.
+  A hub whose key another hub's key extends never counts the other's scope.
+  The test reads no supervisor record.
+- **Peer checks in `creelengine`.**
+  The daemon still resolves its peer from `SO_PEERCRED` and now also takes `SO_PEERPIDFD`.
+  After its `/proc` reads it takes the peer as gone when the pidfd polls `POLLIN` or `POLLHUP`, so a reused pid never stands for an exited sender.
+  A kernel that hands out no pidfd skips the poll.
+  A peer inside another hub's area, or whose process is gone or unreadable, is served `deliver` and `confirm` only, and every other verb is refused.
+  Senders within a hub resolve as before.
+- **Hub directory and area registry (`hubregistry`).**
+  The machine record `hubs.json`, its lock, the area registry `area-hubs.json` and its lock move into `<per-user lym state dir>/hubs/`, which holds nothing else.
+  A reader inside an area takes the shared lock on a read-only descriptor.
+  A reader outside an area also takes the entries the new record lacks from an old `<state dir>/hubs.json`, for daemons of older binaries.
+  An in-area daemon skips its own machine-record write.
+  Each daemon writes its shortname, socket path and repository name into its entry.
+- **Area hubs.**
+  A hub the area registry lists is an area hub.
+  `hubregistry.Lookup`, the confirm's geometry and `RepositoryName` read its registry entry, never its Bolt shortname file or its prime's `.git/config`.
+  Inside an area every hub's path, shortname, repository and socket path come from host-written records alone.
+  Every reader and writer drops a hub's entry once its area file is gone and no scope of its area holds a process; until then the registry keeps the entry.
+  No host verb refuses a hub with a kept entry yet, and no refusal names `lym area stop`; that refusal is not built here.
+  The registry writer is exported for `lym area start`; no verb calls it yet.
+- **Outbound worker.**
+  The worker starts a receiving hub's daemon only when the hub directory reports it startable.
+  Inside an area it never starts another hub's daemon, and outside one it never starts an area hub's; it retries meanwhile.
+- **Callers.**
+  `creelcli`, `machinecli`, `slackcli` and `reedcli` take their geometry and hub lookups through the new placement and records.
+- **Docs.**
+  `PATTERN-agent-addressing`'s Across hubs rule gains that an area hub's repository name comes from its area-registry entry, never its origin remote.
+  `PATTERN-lym-files`' creel socket sentence moves to `creel/<shortname>-<h>/creel.sock`.
+  `docs/overview.md` lists the new package and the changed `hubregistry` role.
 
 ## Design decisions
 
-- **A bounded lock wait for the old placement.**
-  After a deploy, a new client finds no socket at the new path while the old daemon still listens at the old path.
-  The old daemon also holds the hub's single-instance lock until its binary-replaced poll, so a new daemon would lose the start and the client would give up.
-  `Run` therefore waits up to `PlacementLockWait`, two poll intervals, for a held lock while no daemon answers on its own socket.
-  It adds no lock.
-  A daemon that finds another answering on its socket still returns `ErrDaemonRunning` at once.
-- **A kernel before Linux 6.5 skips the liveness poll.**
-  Such a kernel hands out no `SO_PEERPIDFD` (`ENOPROTOOPT`), so the daemon skips the poll there rather than refuse every local verb.
-- **The supervisor-side writers are not wired.**
-  The registry writer `RecordArea` and the area file path exist, but `lym area start` and `lym area init`, their only callers, belong to the area's core change.
-  The host verbs that refuse over an area hub, and `lym machine start` skipping area hubs, belong there too.
-  `Live` marks an area hub's entry with `Area` so those callers can tell it apart.
-- **Ambiguous scope names.**
-  `ParseScope` reads a name that fits both a supervisor scope and a kind scope of a shorter key as the kind scope.
-  The refusal itself never parses a key: it matches the peer's scope against the daemon's own key with `IsScopeOf`.
-- **Tests at lower tiers than a booted area.**
-  No area boots before the core change lands, so the behaviours are pinned below `tier2`.
-  - The inside test and the scope check run at `tier0` over a fake `/proc` tree of recorded file formats, held to the real `/proc/self` by a contract test.
-  - The refusal runs through `Options.OtherArea`.
-  - The exited-sender refusal runs at `tier1`: a helper process connects, hands the connection over and exits, reaped and unreaped, and the parent writes the request.
-  - The old-placement handover runs at `tier0` with two in-process daemons sharing one lock.
-  The `tier2` acceptance criteria that need a real area stay with the core change.
+- The socket move and the inside-test refusal land together, so no daemon binds under the creel root without the refusal.
+  A daemon of an older binary binds the old path, which an area is never granted.
+- After a deploy a new client finds no socket under the creel root and starts a daemon while the old one still listens.
+  The old one exits on its binary-replaced poll, so a hub has two daemons for at most one poll.
+  A daemon that finds the hub lock held while nothing answers on its own socket waits up to `PlacementLockWait` (two polls) for the lock instead of failing the start.
+  No new lock is added.
+- Trust between hubs is unchanged: every hub is reachable, and authority goes only to the orchs of hubs `creel.trusted_hubs` lists.
+  An area hub's confirm proves only that mail came from inside that area, under the repository its area file names.
+- `areaengine` reads no area file's content and starts no area; it only names areas and reads `/proc`.
+
+## To check by hand
+
+- The tests that need a booted area, a Landlock ABI 9 kernel or a real attach client were not run against a real area, which does not exist yet.
+  The refusal of an orphaned attach-client command, of a survivor of a killed supervisor and of a sender that exited with its scope removed
+  rests on `/proc` and cgroup fixtures and on a helper-process pidfd test.
+- `SO_PEERPIDFD` needs Linux 6.5.
+  That it hands out a process pidfd that polls on exit, and that a removed scope's cgroup path gains ` (deleted)`, was read from documentation, not measured on the target kernel.
+- The host-side refusal naming `lym area stop` for a hub whose area file is gone while a scope of its area still holds a process is not built.
+  Only the registry's keeping and later dropping of the entry is.
+- Check the deploy overlap by hand: with a daemon of the old binary running, a new client starts the new daemon, and one daemon answers after the old one's poll.
 
 ## Merge danger
 
