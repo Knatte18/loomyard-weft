@@ -1,6 +1,8 @@
 # Gate reuses a pass of the same tree
 
-`gate-reuse-same-tree` · Note · enhancement, gate, landing
+`gate-reuse-same-tree` · Task · enhancement, gate, landing · draft
+
+Depends on: [`gate-diff-own-packages`](design-gate-diff-own-packages.md)
 
 ## Seen (2026-12-01)
 
