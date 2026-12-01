@@ -357,31 +357,6 @@
       "record_body_sha256": "8143b16a029730c923519a6737a654e590130d2b4586b8f59507eff205737814"
     },
     {
-      "id": 1917,
-      "handle": "T36",
-      "slug": "farm-pair-bootstrap",
-      "title": "Pairing end to end: the start script fetches and probes lymfarm, and a running server joins new pairings",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-core-connect's pair command, start script and server lock; farm-start-probes' --probe exit codes; farm-tier-run's run directories. Of D2 it builds the start script's run logic: CR stripping, the installed server's --probe and exec, the kept previous binary tried the same way, the stop with the cause and a key press on a machine failure, and the fetch over /dev/tcp from the first candidate that answers through the listener's bootstrap request, written to a temporary name, checked with sha256sum and --probe before the rename and exec, and deleted on a failed check; the bootstrap request serving only binaries a pairing of this hub named; the pairing handed on stdin; the root-only handoff socket through which a start finding the lock held hands its pairing to the running server and exits; and the drain of a running server handed a pairing of another handshake version, with the handing start waiting for the lock.\nDelivers: One pasted command pairs a fresh distro: the start script fetches, checks and starts lymfarm, later starts reuse it, and a new pairing or a second start joins the running server without sweeping its live runs.\nExports: the listener's bootstrap request and the server's handoff socket.\n\nThe part changes these packages:\n\n- internal/farmserve (about 500 changed lines)\n- internal/farmlisten (about 200 changed lines)\n- internal/gatecli (about 450 changed lines)\n- cmd/lymfarm (about 50 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-29T15:02:54Z",
-      "revised": "2026-11-29T15:02:54Z",
-      "released": "2026-11-30T17:02:35Z",
-      "profile": "light",
-      "project": "gate-farm",
-      "discussed": true,
-      "record_body_sha256": "5559b3dc9fd042df432e9c7027cd1609f46cdc5ca2304303361ed73d3f454c12"
-    },
-    {
       "id": 1918,
       "handle": "T37",
       "slug": "farm-provisioning",
@@ -393,9 +368,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-pair-bootstrap"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-core-connect's hello and connection, farm-tier-run's grant path, farm-start-probes' readers and recordings. D8 whole: the hello's Go version, git and tmux lines and packages; the caller's GOROOT sent once with every link resolved and kept in the Go directory by version; the caller naming gcc, git, tmux and jq for loomyard; the install through the installer seam before any grant, with apt-get update and the install argv and environment D8 gives, the 300 s lock bound as a named constant and the update retried every 5 s while a lock is held; the package-name rule; a failed install marking the farm down for that caller. The apt-get stand-in and its tier1 contract test as the Constraints give them. The root apt-get recordings must be committed under internal/farmserve/testdata/apt-get/ before this part's run writes the D8 tests; a run that finds them missing asks its parent for them, as the Auto-mode assumptions say.\nDelivers: A farm on a fresh base distro brought to the caller's exact Go version and the tier run's OS packages with no hand install.\nExports: the installer seam and the provisioning state in the hello.\n\nThe part changes these packages:\n\n- internal/farmserve (about 800 changed lines)\n- internal/farmlisten (about 400 changed lines)\n- internal/farmwire (about 100 changed lines)\n",
