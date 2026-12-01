@@ -369,6 +369,16 @@ Rationale: The operator has asked several times to cut fabric's test suite, and 
   - card4-anchor-refusal-rows-dropped (class consistency, severity MEDIUM, open in rounds 1, 2)
 <!-- /lym:carry-over Plan-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - fabric-test-code-grows (class scope, severity MEDIUM, open in rounds 1)
+  - moveweft-undo-error-replaces-cause (class design, severity MEDIUM, open in rounds 1)
+  - originnamespaceat-test-loosened-no-trailer (class design, severity MEDIUM, open in rounds 1)
+  - remeasure-doc-not-final-tree (class design, severity MEDIUM, open in rounds 1)
+  - treeanchor-anchoredfileat-assertions-removed (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: no file outside fabric imports `internal/fabricengine` while using only names `internal/fabriclayout` (new) holds, `internal/fabricengine` keeps no alias of a moved name, and every scan, owner map and PATTERN background naming a moved symbol names its new home (D1, D7).
