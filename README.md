@@ -70,7 +70,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Move fabricengine rules into fabriccore rows, then cut their engine tests** | [`fabric-rules-into-core`](design-fabric-rules-into-core.md) | darn | Code-Bouncer | neve | 1h<br>1h | fabric, testkit |
+| T6 | **Move fabricengine rules into fabriccore rows, then cut their engine tests** | [`fabric-rules-into-core`](design-fabric-rules-into-core.md) | darn | halted · Code-Bouncer | neve | 1h<br>1h | fabric, testkit |
 
 ### Draft (1)
 
@@ -176,7 +176,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 1h<br>12m | gate |
-| E13 |  | **Farm host runs tiers with its own -p and GOMAXPROCS**<br>• A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again. | [`farm-own-parallel-settings`](design-farm-own-parallel-settings.md) | T37 | 0m<br>0m | gate |
+| E13 |  | **Farm host runs tiers with its own -p and GOMAXPROCS**<br>• A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again. | [`farm-own-parallel-settings`](design-farm-own-parallel-settings.md) | T37 | 1m<br>1m | gate |
 
 ## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (1)
 
@@ -237,9 +237,9 @@ Owner `neve`
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  | 9h<br>9h | reed, testkit |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  | 1d<br>1d | webster |
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) |  | 9h<br>9h | stencil, loom |
-| E9 |  | **Let a config reinterpretation move a whole-entry pin forward to a new default** | [`reinterpret-forward-to-default`](design-reinterpret-forward-to-default.md) |  | 32m<br>32m | docs, config, pattern |
+| E9 |  | **Let a config reinterpretation move a whole-entry pin forward to a new default** | [`reinterpret-forward-to-default`](design-reinterpret-forward-to-default.md) |  | 33m<br>33m | docs, config, pattern |
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  | 1h<br>1h | report, gate |
-| E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) | T24 | 17m<br>17m | board, claude |
+| E12 |  | **The board always shows the account a running task uses** | [`board-shows-picked-account`](design-board-shows-picked-account.md) | T24 | 18m<br>18m | board, claude |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  | 3h<br>3h | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 3h<br>3h | tools |
 | E21 |  | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) |  | 3h<br>3h | board |
