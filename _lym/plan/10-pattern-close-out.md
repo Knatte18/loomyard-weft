@@ -9,8 +9,8 @@
 - `cmd/lym#testOnlyCodeAllowed`
 
 **Uses:**
-- `plan:internal/fabriccore#TestFabricTests_ImportNothingAboveFabric`
-- `plan:internal/fabriccore#TestFabricProduction_ImportsNothingAboveFabric`
+- `internal/fabriccore#TestFabricTests_ImportNothingAboveFabric`
+- `internal/fabriccore#TestFabricProduction_ImportsNothingAboveFabric`
 
 **Intent:**
 The two PATTERN changes the decision record declares land here, beside the guards they cite (D9).

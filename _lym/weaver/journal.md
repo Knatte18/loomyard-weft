@@ -105,3 +105,16 @@ Reads:
 - `internal/fabricengine/transitionplant_helper_test.go`: plantRunTransition, which commits a transition with its trailers and no status record
 - `internal/fabriccli/requiredseams_integration_test.go`: the installed seam adapter tests, the machine read through the real codec included
 - `internal/fabricengine/livestate_matrix_test.go` lines 19-60: anchors and the per-anchor verb template registration
+
+## Batch 09-import-guards, attempt 1
+
+Both import guards pass on the tree and live in internal/fabriccore/imports_enforcement_test.go.
+A new test import in fabricengine, fabriccore or fabriclayout of a package above fabric now fails them at tier0.
+The commit subjects are `9: import-guards` and `10: pattern-close-out`; each card's Commit wording is in the body.
+Card 9's gate comment lint rejected the new file's wrapped header and its cold fixer reworded it.
+Only tier0 ran (card and batch gates); the new tests are all tier0.
+
+Reads:
+- `internal/fabriccore/imports_enforcement_test.go`: the fabric package and cut module lists, aboveFabric, barredTestImports, importPath and the two guards
+- `internal/testkit/scankit/scankit.go`: ImportGraph, TestFileImports and Closure beside the walk and floor helpers
+- `pattern/PATTERN-fabric-core.md`: the background of the fabric core rule

@@ -1,7 +1,7 @@
 {
   "runGuid": "24d1df5a44b4eeb77dedca808da376c4",
   "planRecordsCommit": "02fe3abc6ef4c1b6fb7e0e97c9dcd812fb242499",
-  "planFingerprint": "9c3f137992142bc80fec9c64539421b0e42f8bc742b484e19558ed92c9ee33bd",
+  "planFingerprint": "c664abc366b4c6ef4fb7179faefdd30d40811aa1133308b1cbbda7c2d26e4b90",
   "planFileHashes": {
     "00-overview.md": "393408af40373d324d4a57dfc95210d0ab092b94c0f207d80a0bd5df2ca49995",
     "01-trailer-and-correspondence-rules.md": "65709910d861be6dad0201cce54a9473bc57df3c45c323617197ad28ccda20ab",
@@ -12,8 +12,8 @@
     "06-records-reads-rules.md": "34bc9482794965db2e2bfe3703f3ce6d2976ad06780c6ed261731080bd0a09d9",
     "07-above-fabric-test-imports.md": "fa138bcab2634d2bca10ec6d566ceea75749900de40e651aec4db637753682da",
     "08-cross-verb-test-cut.md": "4a03ff09b8a06b67020d822d2304b3d3c319c3957be8b5ac9d8b44a0c1a686ff",
-    "09-import-guards.md": "f84714d423dbfdeed38d8af34bcbda1aa0cc7a8a62732c6c30b630878858ada9",
-    "10-pattern-close-out.md": "26172fff104b8dabcafc019b22e8399b37d4b460a72766fc30a9f9684d9a0372",
+    "09-import-guards.md": "cfd628d4765f746c0e48ab5ec9b57f010efb84771b2563636a5b64e09acd6a8c",
+    "10-pattern-close-out.md": "70c60d43edef64b8dda3fe97c5b128bffe1f2b82226094719114b85847ec9444",
     "11-remeasure-doc.md": "86e584fe284c1618d711fec9df736cd830d6a7cac068cf927c3293fcc95a5df1"
   },
   "planOverviewFrameHash": "9b97d399579efb0cc83863b96280bca7f410aa97708617eef7c24d61c6035acb",
@@ -566,6 +566,34 @@
       "cardShas": [
         "427e6ebf9d6721d3753ca4260113bff14fa3ba36"
       ]
+    },
+    "9": {
+      "slug": "import-guards",
+      "cards": [
+        "09-import-guards",
+        "10-pattern-close-out"
+      ],
+      "cardHashes": {
+        "09-import-guards": "cfd628d4765f746c0e48ab5ec9b57f010efb84771b2563636a5b64e09acd6a8c",
+        "10-pattern-close-out": "70c60d43edef64b8dda3fe97c5b128bffe1f2b82226094719114b85847ec9444"
+      },
+      "startSha": "427e6ebf9d6721d3753ca4260113bff14fa3ba36",
+      "kind": "strand",
+      "spawnedAt": "2026-12-01T08:43:23Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-import-guards",
+        "status": "done",
+        "head_sha": "5f9dda8db3a28b47edae72db62f2411ddfc1b349",
+        "deviations": [
+          "internal/fabriccore/imports_enforcement_test.go",
+          "internal/testkit/scankit/scankit.go"
+        ]
+      },
+      "cardShas": [
+        "5f9dda8db3a28b47edae72db62f2411ddfc1b349"
+      ]
     }
   },
   "attempts": [
@@ -638,6 +666,16 @@
       "strandName": "ly:fabric-core-records-guards:weaver",
       "outcome": "done",
       "beganAt": "2026-12-01T08:39:28Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/fabric-core-records-guards/_lym/weaver/reports/09-import-guards-a1.yaml",
+      "strandGuid": "d9fd945c0c01b52eb2e040f40dc1dadf",
+      "strandName": "ly:fabric-core-records-guards:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-01T08:43:23Z"
     }
   ],
   "batchEnds": {
@@ -647,7 +685,8 @@
     "4": "693c4e4fcc5ef81384148a286d5406b23b4e0c03",
     "5": "857ea707d77c69de07d531acc761770303707e1d",
     "6": "26fecb91ef5fb6ab60b1c59355b91bd1d470a615",
-    "7": "427e6ebf9d6721d3753ca4260113bff14fa3ba36"
+    "7": "427e6ebf9d6721d3753ca4260113bff14fa3ba36",
+    "9": "5f9dda8db3a28b47edae72db62f2411ddfc1b349"
   },
-  "lastEnd": "427e6ebf9d6721d3753ca4260113bff14fa3ba36"
+  "lastEnd": "5f9dda8db3a28b47edae72db62f2411ddfc1b349"
 }

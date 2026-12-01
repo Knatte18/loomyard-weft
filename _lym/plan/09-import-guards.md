@@ -1,16 +1,16 @@
 # Card 9 — import-guards
 
 **Create:**
-- `plan:internal/testkit/scankit#ImportGraph` -> `func ImportGraph(t testing.TB) map[string][]string`
-- `plan:internal/testkit/scankit#TestFileImports` -> `func TestFileImports(t testing.TB, pkgDir string) map[string][]string`
-- `plan:internal/testkit/scankit#Closure` -> `func Closure(graph map[string][]string, roots ...string) map[string]bool`
-- `plan:internal/testkit/scankit#TestClosure` -> `func TestClosure(t *testing.T)`
-- `plan:internal/fabriccore#aboveFabric` -> `func aboveFabric(graph map[string][]string, fabric, cut []string) map[string]bool`
-- `plan:internal/fabriccore#barredTestImports` -> `func barredTestImports(graph map[string][]string, imports map[string][]string, above map[string]bool) []string`
-- `plan:internal/fabriccore#importPath` -> `func importPath(graph map[string][]string, from, to string) []string`
-- `plan:internal/fabriccore#TestAboveFabric` -> `func TestAboveFabric(t *testing.T)`
-- `plan:internal/fabriccore#TestFabricTests_ImportNothingAboveFabric` -> `func TestFabricTests_ImportNothingAboveFabric(t *testing.T)`
-- `plan:internal/fabriccore#TestFabricProduction_ImportsNothingAboveFabric` -> `func TestFabricProduction_ImportsNothingAboveFabric(t *testing.T)`
+- `internal/testkit/scankit#ImportGraph`
+- `internal/testkit/scankit#TestFileImports`
+- `internal/testkit/scankit#Closure`
+- `internal/testkit/scankit#TestClosure`
+- `internal/fabriccore#aboveFabric`
+- `internal/fabriccore#barredTestImports`
+- `internal/fabriccore#importPath`
+- `internal/fabriccore#TestAboveFabric`
+- `internal/fabriccore#TestFabricTests_ImportNothingAboveFabric`
+- `internal/fabriccore#TestFabricProduction_ImportsNothingAboveFabric`
 
 **Uses:**
 - `internal/testkit/scankit#Walk`

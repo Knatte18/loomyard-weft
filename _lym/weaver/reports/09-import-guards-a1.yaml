@@ -1,0 +1,15 @@
+status: OK
+head_sha: 5f9dda8db3a28b47edae72db62f2411ddfc1b349
+journal: |
+  Both import guards pass on the tree and live in internal/fabriccore/imports_enforcement_test.go.
+  A new test import in fabricengine, fabriccore or fabriclayout of a package above fabric now fails them at tier0.
+  The commit subjects are `9: import-guards` and `10: pattern-close-out`; each card's Commit wording is in the body.
+  Card 9's gate comment lint rejected the new file's wrapped header and its cold fixer reworded it.
+  Only tier0 ran (card and batch gates); the new tests are all tier0.
+reads:
+  - path: internal/fabriccore/imports_enforcement_test.go
+    holds: the fabric package and cut module lists, aboveFabric, barredTestImports, importPath and the two guards
+  - path: internal/testkit/scankit/scankit.go
+    holds: ImportGraph, TestFileImports and Closure beside the walk and floor helpers
+  - path: pattern/PATTERN-fabric-core.md
+    holds: the background of the fabric core rule
