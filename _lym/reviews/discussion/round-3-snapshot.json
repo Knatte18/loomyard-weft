@@ -1,0 +1,14 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "147594295ed0c25101034b04a98387fd241d8cd9c23562e8a9714b34dbe85fde",
+  "added_decisions": [
+    {
+      "title": "D1 keeps its line targets and names the cuts that reach them",
+      "digest": "843f85c1972e18fdab147a98c56fda04b4116ece01cfd7f6361b49e59c493593"
+    }
+  ]
+}
