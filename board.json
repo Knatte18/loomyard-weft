@@ -1681,12 +1681,15 @@
         "testkit"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "area-creel-identity",
+        "area-seccomp-core"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\n`area-creel-identity`'s Code-Review round 1, finding F3: `internal/areaengine/testdata` holds status and cgroup files recorded from the real kernel,\nbut no recording exists of an area scope (`lym-area-\u003ckey\u003e-\u003ckind\u003e-\u003cpid\u003e.scope`),\nof a removed scope under an unreaped process (ending ` (deleted)`), or of a cgroup with no v2 line.\nNo area had booted on the machine to record them from,\nso those cases stay hand-written constants in `internal/areaengine/inside_test.go`,\nand the row for a process in a scope of the key with its file absent is not written.\n\n## Idea\n\nOnce an area boots, record those three cgroup cases into `internal/areaengine/testdata`,\nreplace the hand-written constants with the recordings, and add the missing row.\n",
       "created": "2026-12-01T16:41:39Z",
-      "revised": "2026-12-01T16:41:39Z"
+      "revised": "2026-12-01T16:41:40Z"
     }
   ],
   "prime_owner": "neve",
