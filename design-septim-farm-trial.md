@@ -9,6 +9,8 @@ The trial of the gate farm on Septim, which only the operator can start (D21 of 
 It measures:
 
 - The pairing from a fresh base distro, including that `sha256sum` is present in it.
+  Since `farm-pair-bootstrap` landed, one pasted `lym gate farm pair` command pairs a fresh distro: the start script fetches `lymfarm` by digest over the LAN and checks it.
+  The trial runs that paste on the real Windows and WSL2 pair, the desktop shortcut, the fetch across the LAN and the "Press a key to close this window." wait, which its tests did not run.
 - The start probes on a Septim set up as D19 says.
 - Two concurrent runs, with their peak memory beside a full RAM root.
 - A night idle and a wake from sleep.
