@@ -1,0 +1,25 @@
+verdict: hand-on
+reason: |-
+  Review segment Code-Bouncer, round 2, cause decision, at or past the hard cap. The brief records live_red false, unreadable false and refusal none.
+  F2 (BLOCKING, consistency) is closed: round-2-verification.md confirms commit 102d8dc3c routes CheckAccountNumber's way forward through registeredAccountsKey.
+  F1 (BLOCKING, decision, design-wrong) is still open in round-2-bouncer-ledger.md as transcript-search-lost-after-retired-accounts-unset. Under full autonomy the accept verb refuses a round with an open BLOCKING entry, so I may not accept.
+  The record does settle which way F1 should go. Both D4 and the board entry's Delivers line say the transcript search covers "an account.json config_dir of a session launched before this change", and D4 says such a session "is also searched in the directory its account.json records as config_dir". That is F1's option (b). Option (a), accepting the gap, goes against the record. The code in transcriptread.go knownConfigDirs/addAccountConfigDirs never reads account.json. It reads the retired accounts list (retiredAccountConfigDirs) instead, so following the load warning's own --unset accounts drops ~/.claude-work and similar directories from the search, exactly as F1 says.
+  I cannot get that fix made from here:
+  - The scope closed at the first Code-Review round, so `lym loom decision add` refuses.
+  - `lym loom circling continue --in-scope F1` is only allowed below the hard cap, and this round is at or past it.
+  - Building the route myself is not one focused change. The Claude engine holds no run-directory root, and the reviewer notes that Runner.checkResume hands it only the pane cwd, so the change needs new plumbing. Where to look is also unsettled. I checked: a finished shuttle run cleans up its run directory (envelope trace "run finished ... cleanedUp=true"; only the live run's directory is left under .lym/shuttle). Persistent account.json records sit under each worktree's *-weft/.lym/shuttle-open/<id>/ for opened sessions, such as orchs. So the set of directories to scan is a design choice that neither the record nor the board entry makes.
+  I ran no repair verb and made no commit.
+verbs:
+  - |-
+    lym board get '{"slug":"claude-numbered-accounts"}'
+  - |-
+    lym loom status
+question: |-
+  claude-numbered-accounts is halted at Code-Bouncer round 2, cause decision, at or past the hard cap. F2 is verified fixed.
+  F1 (BLOCKING, design-wrong) is still open, so under full autonomy the accept verb refuses. Continue is closed at the hard cap, and the closed scope blocks `lym loom decision add`.
+  The record settles what F1 should get. D4 and the board entry's Delivers line ask the transcript search to cover the account.json config_dir of a session launched before this change. The code does not do this: it searches the retired `accounts` list's config_dir values instead. Once the operator runs the warning's own `lym config claude --layer machine --unset accounts`, sessions launched before the change on, for example, ~/.claude-work are no longer found for resume, CarryTranscript or LocateSessions.
+  Building the account.json route needs a design call. Finished shuttle run directories are cleaned up, so their account.json records are gone. The records that persist are under <worktree>-weft/.lym/shuttle-open/<id>/account.json for opened sessions. The engine would also need a run-directory or shuttle-open root plumbed into knownConfigDirs.
+  How do you want to close F1?
+  (a) Unblock the segment so the record's account.json route gets built in this task. That means lifting the hard cap for one more round or taking the run back, ruling F1 in scope (`lym loom circling continue claude-numbered-accounts --in-scope F1`), and telling the fixer which directories to scan for account.json. The shuttle-open directories are the likely answer.
+  (b) Drop the record's account.json clause for this task. File it as a board note for a new task, and have the operator accept the round with the open F1 (the accept refuses under full autonomy, so this needs the autonomy lowered or an operator accept). Ideally, also add a sentence to warnRetiredAccountKeys and docs/reference/claude-accounts.md warning that unsetting `accounts` stops the search of those directories.
+  My recommendation is (a): the record asks for the route explicitly, and (b) narrows the delivered D4.
