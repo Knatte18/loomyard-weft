@@ -1,0 +1,22 @@
+# Relevant files
+
+- `internal/fabricengine/executor.go` `runRule`, `outcomeClassOf`, `keepingLastError`, `keepingFirstError` — the loop D2 and D3 reshape
+- `internal/fabricengine/pull.go` `pullSteps` — a typical per-verb steps struct, reader and runner map; pull's repeated reads
+- `internal/fabricengine/originreconcile.go` `originTargets`, `branchStopWayForward` — rules D5 moves into the core
+- `internal/fabricengine/recordsgit.go` `weftPathspecFilter`, `entryMatchesWeft` — the pushed-path filter D5 moves
+- `internal/fabricengine/junction.go` `namesWiredInSiblingWorktrees`, `siblingWorktreePaths` — the sibling junction census D5 moves
+- `internal/fabricengine/scratchlink.go` `scratchLinkedInSibling` — the census's counterpart
+- `internal/fabricengine/destroy.go` `checkSeedPush`, `seedPushOutcomeUnknown`, `withdrawUnansweredSeedPush`, `seedPushCause` — the seed-push outcome D5 moves; the destruction gate D3 keeps
+- `internal/fabricengine/reconcile.go` `settleWeftMarker`, `reconcileWarpBinding`, `checkJunctionHealth` — rule-like choices D5 moves
+- `internal/fabricengine/remove.go` `siblingDirtOutsideRecords`, `removeSibling` — the sibling-dirty refusal D5 moves
+- `internal/fabricengine/worktreelist.go` `parseWorktreePorcelain`, `listFromPorcelain` — a git output parser D4 moves out
+- `internal/fabricengine/dirtiness.go` `parseTrackedDirtyPaths` — a status parser D4 moves out
+- `internal/fabricengine/doc.go` — 757 lines that D6 cuts
+- `internal/fabricengine/builderbudget_test.go` `builderCallCap`, `TestEngineTests_StayWithinTheBuilderCallCap` — the cap D7 lowers
+- `internal/gitrepo/gogit.go` `readGoGit` — the in-process read path D2 uses
+- `internal/dotgit/worktrees.go` `ListWorktrees` — in-process worktree, ref and config reads
+- `internal/gitkit/gitkit.go` `FixtureGitEnv` — the fixture marker D1's process count leaves out
+- `pattern/PATTERN-fabric-core.md` — the Tests rule D10 rewrites
+- `pattern/PATTERN-gitrepo-client-boundary.md` — the client boundary D4 and D10 extend
+- `docs/research/speed/fabric-core-remeasure-2026-12-01.md` — before figures and the trace2 fixture method
+- `docs/research/speed/fabricengine-spawns-2026-11-09.md` — the per-subcommand spawn method and the read-only production shapes
