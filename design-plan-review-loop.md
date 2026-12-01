@@ -1,6 +1,6 @@
 # Plan review checks cards against what governs them, and the plan fix loop escalates instead of spinning
 
-`plan-review-loop` · Task · bug, enhancement, burler, stencil, loom, config · running · Code-Burler-Fix
+`plan-review-loop` · Task · bug, enhancement, burler, stencil, loom, config · running · Code-Bouncer
 
 Makes plan review check each card against the facts and rules that govern it,
 and makes the plan fix loop hand a finding it cannot close, or a ruling that recasts cards, to the parent or to Plan-Write instead of spinning.
