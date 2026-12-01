@@ -507,31 +507,6 @@
       "record_body_sha256": "833861faa10f1f629e1a161ed1bcb21b53762249080e67ec585f67c67c88c887"
     },
     {
-      "id": 1916,
-      "handle": "T35",
-      "slug": "farm-chooser",
-      "title": "The expected-finish chooser between the caller's slots and the farm's",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-tier-run's farm lease, queue report, RunRecord.Host and no-verdict outcome. D15 whole: the pure chooser in internal/gateslot; the expected run time as the median WallSec of the last 20 verdict records on that host for the tier and gate key, with its fallbacks; the local queue simulated from free slots, holders' starts and the priority tickets; every waiter, PriorityOther included, holding a ticket that gains its tier and gate key; a rank-0 ticket outranking nobody; only tickets a live waiter holds counted, and an unheld ticket of any rank removed past the stale-ticket age; Holder gaining the gate key; the farm's figure from its queue report with trim and update holds; the estimate before acquiring and once a second while waiting; the farm on a tie; the 10 % move margin with the left request cancelled; a started run never moving; and the detached front's wait cap counting a call toward a host only when every verdict tier ran there, taking the longer host median.\nDelivers: Each tier run queues where it is expected to finish first and moves when the other machine gets 10 % ahead.\nExports: the chooser function in internal/gateslot.\n\nThe part changes these packages:\n\n- internal/gateslot (about 700 changed lines)\n- internal/gatecli (about 450 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-29T15:02:54Z",
-      "revised": "2026-11-29T15:02:54Z",
-      "released": "2026-11-30T17:02:35Z",
-      "profile": "light",
-      "project": "gate-farm",
-      "discussed": true,
-      "record_body_sha256": "7319a045bb8e2e5a2134ae87d939a63931fb010b6abcf7e79203ae8a50c92e21"
-    },
-    {
       "id": 1917,
       "handle": "T36",
       "slug": "farm-pair-bootstrap",
@@ -544,8 +519,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-start-probes",
-        "farm-chooser"
+        "farm-start-probes"
       ],
       "isolated": false,
       "brief": "",
@@ -651,8 +625,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farm-self-update",
-        "farm-chooser"
+        "farm-self-update"
       ],
       "isolated": false,
       "brief": "",

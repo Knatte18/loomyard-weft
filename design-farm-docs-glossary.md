@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-farm-docs-glossary.md)
 
-Depends on: [`farm-self-update`](design-farm-self-update.md), [`farm-chooser`](design-farm-chooser.md)
+Depends on: [`farm-self-update`](design-farm-self-update.md)
 
 Filed from the Sketch `remote-gate-farm`.
 

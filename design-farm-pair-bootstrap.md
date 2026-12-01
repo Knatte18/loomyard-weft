@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-farm-pair-bootstrap.md)
 
-Depends on: [`farm-start-probes`](design-farm-start-probes.md), [`farm-chooser`](design-farm-chooser.md)
+Depends on: [`farm-start-probes`](design-farm-start-probes.md)
 
 Filed from the Sketch `remote-gate-farm`.
 
