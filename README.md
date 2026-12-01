@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 07:28 UTC; every age below is as of then.
+Rendered 2026-12-01 07:29 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -103,12 +103,6 @@ The findings and fixes that bring gate, test and verify time back down
 
 [`plan-ahead-chains`](design-plan-ahead-chains.md) · Age 2d · Owner `neve`
 
-### Done (1)
-
-| # | Entry | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- |
-| T25 | **The dobby starts a jacquard task ahead of a dependency whose plan is approved, one parked run per chain** | [`plan-ahead-start`](design-plan-ahead-start.md)<br>[Sketch](decision-plan-ahead-start.md) | 1d<br>11h | dobby, shed, batten |
-
 ## [P6 Intake motifs: run watch, landed records, closed area](project-intake-motifs.md) (1)
 
 `intake-motifs` · Age 4d · Owner `neve`
@@ -198,7 +192,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md) | motif | starting · Worktree-Create | neve | 31m<br>1m | board, claude, batten, dobby |
+| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md) | motif | Discussion-Write | neve | 32m<br>2m | board, claude, batten, dobby |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 1d<br>22h |  |
 
 ### Research (2)

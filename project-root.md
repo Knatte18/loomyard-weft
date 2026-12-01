@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-01 07:28 UTC; every age below is as of then.
+Rendered 2026-12-01 07:29 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md) | motif | starting · Worktree-Create | neve | 31m<br>1m | board, claude, batten, dobby |
+| T1 | **A board entry names the Claude account its run uses, inherited through projects** | [`board-entry-claude-account`](design-board-entry-claude-account.md) | motif | Discussion-Write | neve | 32m<br>2m | board, claude, batten, dobby |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve | 1d<br>22h |  |
 
 ## Research (2)

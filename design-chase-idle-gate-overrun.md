@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-chase-idle-gate-overrun.md)
 
-Depends on: [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md), [`plan-ahead-start`](design-plan-ahead-start.md)
+Depends on: [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)
 
 Filed from the Sketch `full-autonomy-dobby-check`.
 
