@@ -44,6 +44,12 @@ Make the other farm integration tests that assert a farm host print the inner ga
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-01): No test seam: memory peak and farm fallback have no failing test on the merge base
+
+Decision: Red-first does not apply. The memory peak is bounded per test binary (heavytree units, gate test 1, farm test 2) and lymbin streams binary copies; no test fails before the fix. The farm fallback flake has no reachable seam: the farm tests now print the inner gate output naming the fallback cause, and TestFarmRunMatchesLocal waits for an empty farm before each farm call.
+
+Rationale: The run found no test that fails on the merge base for either defect; the memory guard reports a peak only when it kills, and the fallback did not reproduce statically.
+
 ## Constraints
 
 ## Auto-mode assumptions
