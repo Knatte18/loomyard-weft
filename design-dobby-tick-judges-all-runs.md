@@ -1,6 +1,6 @@
 # Make a dobby tick judge only the runs that changed
 
-`dobby-tick-judges-all-runs` · Task · enhancement, dobby · running · Friction-Reflect
+`dobby-tick-judges-all-runs` · Task · enhancement, dobby · done
 
 On a busy hub `beam dobby` works in bursts of about 1.2 CPU-s every 7 s, 16 % of a CPU with its children.
 One run listing with four runs and two leftover pairs took 1.84 CPU-s and 31 `git` processes.
