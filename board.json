@@ -2073,6 +2073,27 @@
       "body": "## Seen (2026-12-01)\n\nThe memory guard killed `internal/gatecli`'s test binary in hub gate runs of seven worktrees today, at 13s or so into tier1 or tier2, with no test failed:\nfarm-tier-run 9626 MB and 5009 MB, fabric-core-records-guards 4980, farm-chooser 4889, farm-runner-namespaces 4488, dobby-tick-judges-all-runs 4285, claude-numbered-accounts 4195; the cap was `gate.memory_quit_mb` 4096.\nRun alone, `lym gate test --tier 2 ./internal/gatecli` passes in about 50s.\nThe orch raised `gate.memory_quit_mb` to 6144 in the hub's `gate.yaml` the same day to unblock landings.\n\n## Idea\n\nFind what in `internal/gatecli`'s tests holds that much memory (farm rigs, built binaries, parallel subtests), and cut it or split the package so its tiers stay under 4096 MB; then lower the cap again.\n",
       "created": "2026-12-01T10:27:42Z",
       "revised": "2026-12-01T10:40:55Z"
+    },
+    {
+      "id": 2042,
+      "handle": "E13",
+      "slug": "dobby-tick-one-repo-handle",
+      "title": "Dobby tick: one repository handle per listing, profiled",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [
+        "dobby-tick-judges-all-runs"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\n`dobby-tick-judges-all-runs` narrowed dobby's tick to re-read only the runs that changed, but left two of its record's Goal points unbuilt, deferred at Code-Review:\none repository handle per tick, since `gitrepo.New` still runs per fabric read of a run listing;\nand a profile before and after the narrowed tick.\n\n## Idea\n\nMeasure one run listing on a hub before and after, as `docs/research/hub-services-cpu-profile.md` did (CPU-seconds and git process count).\nIf git handle setup still shows, open one repository handle per listing in `NewRunListing` and pass it to the fabric reads the run reader makes (`taskBranchOnOrigin`, `childOnOrigin`, `parkedOnOrigin`, `codeTip`, `originParentHolds`, `localParentHolds`), changing those `fabricengine` signatures where they take no handle today.\n",
+      "created": "2026-12-01T10:44:08Z",
+      "revised": "2026-12-01T10:44:09Z"
     }
   ],
   "prime_owner": "neve",
