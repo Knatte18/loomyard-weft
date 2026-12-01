@@ -1,6 +1,6 @@
 # The fabric restructure grew fabric code instead of moving it
 
-`fabric-core-net-code-growth` · Task · bug, fabric, testkit · running · Code-Burler-Review
+`fabric-core-net-code-growth` · Task · bug, fabric, testkit · running · Code-Burler-Fix
 
 ## Seen (2026-11-30)
 
