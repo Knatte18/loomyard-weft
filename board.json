@@ -1617,6 +1617,27 @@
       "created": "2026-12-01T18:31:36Z",
       "revised": "2026-12-01T18:31:37Z",
       "project": "gate-farm"
+    },
+    {
+      "id": 2097,
+      "handle": "E14",
+      "slug": "fabric-rules-core-rest",
+      "title": "Move the remaining fabric rules into fabriccore",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [
+        "fabric-rules-into-core"
+      ],
+      "isolated": false,
+      "brief": "Rules fabric-rules-into-core left in the engine become fabriccore rows; cut the engine tests they cover.",
+      "body": "## Seen (2026-12-01)\n\n`fabric-rules-into-core` moved part of the fabric rules into `internal/fabriccore` as table rows,\nand its Code-Review round 1 (F3) found rules still in the engine, with top-level engine tests falling only from 472 to 462.\nIts change description lists the rules left in the engine:\n\n- origin target selection for a reconcile;\n- the pushed-path filter of a records commit;\n- the sibling junction census;\n- the git output parsers;\n- the seed-push outcome.\n\n## Idea\n\nMove those rules into `internal/fabriccore` as table rows,\nthen delete the engine tests those rows cover, keeping one real-repository test per action kind and flow shape.\nOnly what a new row decides may lose its engine test, as PATTERN-fabric-core's Tests rule says.\n",
+      "created": "2026-12-01T18:32:51Z",
+      "revised": "2026-12-01T18:32:52Z",
+      "project": "fabric-core"
     }
   ],
   "prime_owner": "neve",

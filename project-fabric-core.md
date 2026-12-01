@@ -21,3 +21,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | `draft` **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md) | motif | T6 |  | 6h<br>1h | fabric |
+
+## Enhancements (1)
+
+| # | Prio | Note | Slug | After | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E14 |  | **Move the remaining fabric rules into fabriccore**<br>• Rules fabric-rules-into-core left in the engine become fabriccore rows; cut the engine tests they cover. | [`fabric-rules-core-rest`](design-fabric-rules-core-rest.md) | T6 | 0m<br>0m | fabric |
