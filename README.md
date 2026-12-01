@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 06:34 UTC; every age below is as of then.
+Rendered 2026-12-01 06:35 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -26,7 +26,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Cut the serial tail of internal/loomcli tests in tier2** | [`split-loomcli-tests`](design-split-loomcli-tests.md) | darn · light | Code-Bouncer | neve | 10h<br>10h | gate, loom |
+| T1 | **Cut the serial tail of internal/loomcli tests in tier2** | [`split-loomcli-tests`](design-split-loomcli-tests.md) | darn · light | halted · Code-Bouncer | neve | 10h<br>10h | gate, loom |
 | T13 | **Link each test binary once per gate call**<br>• 24 % of package launches repeat a package another tier of the same call already linked | [`one-link-per-gate-call`](design-one-link-per-gate-call.md) | darn · solid | Darn-Write | neve | 12h<br>12h | gate |
 
 ### Ready (2)
