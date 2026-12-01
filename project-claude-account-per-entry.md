@@ -1,6 +1,6 @@
 # P9 A board entry names the Claude account its run uses, inherited through the board's projects
 
-Rendered 2026-12-01 19:30 UTC; every age below is as of then.
+Rendered 2026-12-01 19:32 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 11h · Owner `neve`
@@ -12,6 +12,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## Done (1)
 
-| # | Entry | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- |
-| T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | 11h<br>3h | cwd, dobby, batten, board, pattern, landing, docs, heddle |
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T24 | **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) |  | 11h<br>3h | cwd, dobby, batten, board, pattern, landing, docs, heddle |
