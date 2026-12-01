@@ -1,6 +1,6 @@
 # The farm server's start probes and lymfarm --probe
 
-`farm-start-probes` · Task · feature, gate · running · Friction-Reflect
+`farm-start-probes` · Task · feature, gate · done
 
 Decision record: [Sketch](decision-farm-start-probes.md)
 
