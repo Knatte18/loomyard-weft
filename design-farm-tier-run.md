@@ -1,6 +1,6 @@
 # A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records
 
-`farm-tier-run` · Task · feature, gate, git, reconcile · running · Describe
+`farm-tier-run` · Task · feature, gate, git, reconcile · running · PR-Review
 
 Decision record: [Sketch](decision-farm-tier-run.md)
 
