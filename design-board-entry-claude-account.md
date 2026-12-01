@@ -1,6 +1,6 @@
 # A board entry names the Claude account its run uses, inherited through projects
 
-`board-entry-claude-account` · Note · feature, board, claude, batten
+`board-entry-claude-account` · Note · feature, board, claude, batten, dobby
 
 ## Seen (2026-12-01)
 
