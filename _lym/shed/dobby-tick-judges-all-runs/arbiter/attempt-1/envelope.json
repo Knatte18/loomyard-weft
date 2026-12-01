@@ -1,0 +1,14 @@
+{
+  "verdict": "hand-on",
+  "reason": "The stop is a review escalation of Code-Bouncer round 1, cause decision, below the hard cap. Its only BLOCKING finding, F1, is closed: the ledger marks duplicate-lym-prefix-constant resolved, and the verification confirms commit 6568cb6a1. Its two decision findings both ask for something the decision record's Goal, which copies the board entry, already asks for. F4 is the Goal's \"reuse one repository handle ... per tick\". F5 is its \"Profile first to split the cost\". The research doc docs/research/hub-services-cpu-profile.md shows that the figures can be measured without a CPU profile hook, through /proc counters and read verbs run under time. So my ruling was to continue with F4 and F5 in scope.\nThat verb refused, because a circling decision for round 1 already exists. _lym/reviews/code/round-1-circling-decision.md was written at 11:44:12, after the escalation at 11:43:43 and before my call, by some session other than this arbiter. It reads decision continue, cause decision, settled false, automatic false, and it has no in_scope list. A refusal from a repair verb makes me hand on.\nThe refusal, quoted: loom: circling continue: a decision is already recorded for the escalated round at Code-Bouncer; way forward: the decision for this round is recorded and stays; run \"lym loom resume\" in the task worktree to resume the run\nI made no commit and no other change.",
+  "question": "Round 1 of Code-Review for dobby-tick-judges-all-runs already has a plain continue, recorded at 11:44:12 with no in_scope list (_lym/reviews/code/round-1-circling-decision.md). The arbiter did not record it. Do you keep it, or withdraw it and record `lym loom circling continue dobby-tick-judges-all-runs --in-scope F4 --in-scope F5` instead?\nMy ruling is the second. The decision record's Goal already asks for both findings:\n- F4 asks to reuse one repository handle per tick in place of a gitrepo.New per read.\n- F5 asks to profile, giving before and after CPU-seconds and git process counts for a run listing, measured the way docs/research/hub-services-cpu-profile.md measured them.\nThe plain continue sends neither finding to round 2's fixer. Fresh reviewers would have to raise them again, and when they do, the round escalates on cause decision again.\nEither way, resume the run with `lym loom resume` once the round's decision is final. F1, the round's only BLOCKING finding, is already closed.",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue dobby-tick-judges-all-runs --in-scope F4 --in-scope F5"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-tick-judges-all-runs/_lym/shed/dobby-tick-judges-all-runs/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-tick-judges-all-runs/_lym/shed/dobby-tick-judges-all-runs/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}

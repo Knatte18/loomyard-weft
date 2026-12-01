@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-01T11:43:44.287879706+01:00",
+  "deadline": "2026-12-01T12:13:44.287879706+01:00",
+  "strand_guid": "04b763b74fae544919d53e84489ba5e1",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-tick-judges-all-runs/_lym/shed/dobby-tick-judges-all-runs/drive-reports/drive-envelope-20261201-114343-0c31.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-tick-judges-all-runs/_lym/shed/dobby-tick-judges-all-runs/drive-reports/drive-report-20261201-114343-ea24.md",
+  "snapshot": {
+    "head": "dbc6fa865f8cc8ff91cbb2c37c98b289d1b46a60",
+    "branch": "dobby-tick-judges-all-runs",
+    "dirty": {}
+  }
+}
