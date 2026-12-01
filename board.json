@@ -1560,6 +1560,27 @@
       "body": "## Seen (2026-12-01)\n\nRaddle split the Sketch `board-entry-claude-account` into seven darn tasks under one project.\nMost of them change the same packages, so they could only run one after another, and each paid a run's fixed cost.\nThe operator merged them into four by hand before release, and ruled that raddle files far too many tasks to run unattended (operator, 2026-12-01).\nRaddle also filed straight away, with no wait for the operator's approval of the split.\n\n## Idea\n\nTune the raddle stencil to fewer and larger parts, as the board policy asks for tasks:\nmerge parts that change the same packages, or that must run in series anyway, into one part;\nsplit only where parts can run in parallel on different packages, or where one part would exceed what one run builds.\nWeigh each part's fixed run cost against its size in the proposal, and state why each split stands.\n",
       "created": "2026-12-01T08:37:22Z",
       "revised": "2026-12-01T08:37:22Z"
+    },
+    {
+      "id": 2014,
+      "handle": "B8",
+      "slug": "card-gate-skips-repo-wide-guards",
+      "title": "Card gate passes a card that breaks a repository-wide guard, found only at the batch gate",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "webster"
+      ],
+      "issues": [
+        328
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #328](https://github.com/Knatte18/loomyard/issues/328).\n\n## What happened\n\nA plan card told the implementer to write a test using a name that a repository-wide vocabulary guard rejects in that package.\nThe card gate passed, because it runs tier0 over the card's own packages only.\nThe break surfaced later, at the batch gate's guard step.\nThe fix added a new helper that later cards in the same plan also had to use.\n\n## Why it is abnormal\n\nA card can pass its own gate while breaking a guard that the batch gate is certain to run.\nThe failure then arrives after the card is considered done, and neither plan writing nor plan review flagged the conflict.\n\n## What to do\n\nRun the cheap repository-wide guards in the card gate as well as the batch gate,\nor have plan writing and plan review check the names a card prescribes against those guards.\n\nProvenance: task `fabric-core-pull-replay`, note `01-shed-status-bytes-test.md`.\n",
+      "created": "2026-12-01T08:49:57Z",
+      "revised": "2026-12-01T08:49:57Z"
     }
   ],
   "prime_owner": "neve",
