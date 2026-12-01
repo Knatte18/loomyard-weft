@@ -1386,7 +1386,13 @@
       "brief": "",
       "body": "Groups the entries filed from the Sketch `board-entry-claude-account`: claude-numbered-accounts, account-rows-at-launch, usage-limit-wait, entry-account-field, project-chain-settings, account-at-worktree-create, account-board-column-docs.\n",
       "created": "2026-12-01T08:29:06Z",
-      "revised": "2026-12-01T08:29:06Z",
+      "revised": "2026-12-01T08:39:20Z",
+      "order": [
+        "claude-numbered-accounts",
+        "account-rows-at-launch",
+        "usage-limit-wait",
+        "project-chain-settings"
+      ],
       "discussed": true,
       "record_body_sha256": "32ccbe4af8c86126e5a4b15ba495356ecb06f8911d0302dd890ef9569bfc3997"
     },
