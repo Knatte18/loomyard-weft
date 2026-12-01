@@ -1,43 +1,42 @@
-# fabricengine tests: fewer git spawns, more tests in parallel
+# fabricengine: run the slowest integration tests in parallel
 
-`internal/fabricengine` sets how long its test run takes, and two things drag on it:
-the git processes its hub fixtures start, and the top-level tests that cannot run in parallel.
-Go runs every serial top-level test first, one after another, before it starts any parallel one.
-This change cuts both, without changing what any test asserts.
+`internal/fabricengine` was the slowest package of the integration suite in the 2026-11-29 bench (`docs/research/gate/septim-gate-bench.md`: 65 of 69 s),
+and an earlier shard report (`docs/research/speed/fabricengine-shards-2026-11-09/report.md`, on a loaded machine) found most of its wall in serial top-level tests.
+Neither figure is from the current code.
+Two things kept tests out of the parallel phase or made them slow: a push recorder that replaced a process-wide seam, and a per-row cost of git processes in `TestAnchorChange`.
+This change removes both, in test code only.
+No production code changes.
 
-## TestAnchorChange copies its pair from a template
+## What changes
 
-Almost every row of `TestAnchorChange` copied the anchor hub and then added the pair `mover` to it with `hubforge.AddPair`.
-Each of those adds starts its own run of git processes, ending in a push of both new branches.
-A second registration, `anchorMoverTemplate`, builds the same hub once per test binary.
-It commits `sub/` and `other/` on the prime and then forks `mover`, in the same order the rows used,
-so every row's start state is the one it had before.
-The rows that moved `mover` now copy that template, which costs a file copy.
-The no-op row and the integration rows keep the hub with no pair, since they fork their pairs after re-anchoring the prime.
-
-## The push recorder is scoped to a fixture
-
-`swapPushRecorder` replaced the package-level `spawnDetachedPushFn` for the whole process.
-So every test that recorded a push had to be serial: the three partial-commit tests, seven commit tests, `TestSpawnStatusPush` and `TestReconcile_RecordsMarkersOfMarkerlessWefts`.
-Now the test binary's `init` in `export_test.go` sets the seam once, to a dispatcher.
-`swapPushRecorder(t, root)` registers a recorder for a directory the test owns: its hub's path, or the parent of the commit fixture's warp checkout.
-The dispatcher sends a push to the recorder whose root holds the request's records or code path,
-and spawns any other push through `SpawnDetachedPush` as before.
-The recorder is dropped on cleanup.
-Those tests, and their rows that each build their own fixture, now call `t.Parallel`.
-`TestSpawnStatusPush`'s rows still share one hub and one recorder, so they run in turn inside the parallel test.
-`TestRemove_TeardownLockAgainstThePairsPush` passes its hub's root too, and stays serial for its other process-wide hooks.
-The offline rows of `TestCoalesceFlagged_PendingFlags` still swap the variable directly inside a serial test, and they restore the dispatcher.
+- The push recorder no longer swaps `spawnDetachedPushFn` for the whole process.
+  `export_test.go` now points the seam at `recordOrSpawnPush` once, in `init`.
+  A test registers a recorder for a directory it owns with `RegisterPushRecorderForTest(t, root)`.
+  A push whose weft or warp path lies under that root is recorded, and every other push is spawned as in production.
+  The root is also registered under its link-resolved spelling, and the registration is dropped on cleanup.
+  `SwapPushRecorderForTest` is renamed `RegisterPushRecorderForTest`, since it no longer swaps anything.
+- The commit, partial-commit, status-push and marker-reconcile tests are now `t.Parallel()` at the top level,
+  and the rows of the commit and marker-reconcile tests are parallel too, including the `AddAdoptsABranchWithNoUsableMarkerAtItsContentsAnchor` rows.
+  Every test or row that records pushes registers a recorder under its own fixture root, so the recorders do not see one another's pushes.
+  The `AddAdopts…` rows record no pushes and register nothing.
+  The rows of `TestSpawnStatusPush` share one hub and one recorder, so they still run in turn.
+- `TestAnchorChange` rows that moved the pair `mover` each added it to a fresh hub copy, which cost a run of git processes per row.
+  A registered template, `anchorMoverTemplate`, now holds the pair, forked after `sub/` and `other/` were committed as before,
+  so each row copies it with `newMoverHub`.
+- The teardown-lock tests only switch to `RegisterPushRecorderForTest`; they gain no `t.Parallel()`.
 
 ## Design decisions
 
-- No package split. The earlier shard measurement showed that more processes did not shorten the wall,
-  and a split comes only after these levers, and only if a measurement on a quiet machine shows it helps.
-- No production code changes. The seam stays a package variable, and only the test binary routes it,
-  so this adds no per-instance hook to `Fabric` or `Topology` for a test's sake.
-- No timing figures are claimed here. The effect on the package's wall needs a measurement on a quiet machine.
-- Still serial: the tests that install the network gate, the pause gate, the logger output, the run-record paths or package-level hooks such as the tag-push, teardown and seed-push hooks.
-  Moving those hooks onto the `Topology`, as the anchor hooks already are, is the next lever and is not part of this change.
+- A registry keyed by directory, not a per-test seam swap, because the seam is a package-level variable and a swap serialises every test that records.
+- The registry matches a request by whether its weft or warp path lies under a registered root.
+  A test that records pushes must therefore keep its fixtures under the root it registers.
+- Splitting the package is left out: the serial phase is cut first, as an earlier shard experiment on a loaded machine pointed at fewer git processes and fewer serial tests rather than more shards.
+
+## To check by hand
+
+No before and after timing of the package was taken for this change, so the speed-up is not measured.
+Compare `internal/fabricengine`'s integration wall time with and without the change on a quiet machine,
+and run it with `-race` and a high `-count` to look for a recorder that catches another test's push.
 
 ## Merge danger
 
