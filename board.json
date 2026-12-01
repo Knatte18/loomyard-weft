@@ -1356,7 +1356,7 @@
       "body": "## Operator decision (2026-12-01)\n\nTests stop covering every corner one by one.\nThe repository keeps fewer, broader catch-most tests;\na test of its own is kept only for a case that broke before or that guards something critical.\nThe operator owns the patterns and approves rewriting them to say so.\n\n## Seen (2026-12-01)\n\nGo test time in gate runs grew over the last two to three weeks, and repeated runs to cut it, seven tapestries on `fabricengine` among them, never brought it down.\nEach cutting run grew tests back in the same run, because the rules and reviews ask for one test per case:\n\n- `PATTERN-refusal-way-forward` asks that every new refusal land with a test that reaches it and asserts its message.\n- The review rubrics turn a missing test into a BLOCKING finding,\n  as in `risk-tier-by-paths`'s round 2 F18, two refusals without a message test.\n- A fixer answers such a finding by adding a test.\n\n## Idea\n\n- Rewrite the test rules in the patterns, `PATTERN-refusal-way-forward`, `PATTERN-test-speed` and any other that asks for one test per case,\n  to the operator decision above: one broad test reaches many behaviours and refusals, and no rule asks for a test per refusal, branch or key.\n  `PATTERN-fabric-core`'s Tests section is left to the Sketch `fabric-engine-redesign`, which rewrites it with the engine's test cut.\n- Rewrite the review rubrics (`loom-rubric-code-review`, `loom-rubric-plan-review`, `loom-rubric-discussion-review`, `burler-fix-check-rubric`, `harden-rubric-review`)\n  so a missing test for a single case is never BLOCKING, and a review may ask to merge or drop narrow tests.\n\nThis changes text only, no Go code, and runs before the other test-time work so later runs stop growing narrow tests.\n",
       "created": "2026-12-01T20:15:40Z",
       "revised": "2026-12-01T20:20:02Z",
-      "released": "2026-12-01T20:21:00Z",
+      "released": "2026-11-30T17:02:34Z",
       "project": "gate-time-down"
     },
     {
@@ -1416,9 +1416,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\nSince 4dc99a25d (2026-11-30) tier2 also runs the tier0 and tier1 tests (`covers: [0, 1]`), so Finalize runs one tier of about 315 s where it ran three.\ntier0 has the Go test result cache back since c8da29a65 (`test_cache: true`), but tier2 has none,\nso Finalize, which now runs only tier2, reruns every tier0 and tier1 test that an earlier gate of the same tree already passed.\n\n## Idea\n\nLet a tier that covers lower tiers use the test result cache for the covered tiers' tests,\nor run the covered tiers with their own cache settings inside the covering tier's call,\nso Finalize gets the cache hits tier0 already has.\n",
-      "status": "draft",
       "created": "2026-12-01T20:20:37Z",
       "revised": "2026-12-01T20:20:37Z",
+      "released": "2026-12-01T20:21:02Z",
       "project": "gate-time-down"
     }
   ],
