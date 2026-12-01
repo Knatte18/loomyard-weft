@@ -149,6 +149,12 @@ Provenance: task `parked-run-state`, note `burler-code-r1.md`.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-01): No test seam: the fix is stencil instruction text
+
+Decision: The red-first check does not apply: every gap the entry names is closed by instruction text in stencils and the orch role, with no code path changed, so no test can fail on the merge base and pass after.
+
+Rationale: Only agent behaviour under the new prompt text changes; a test pinning stencil wording would pin human-read text.
+
 ## Constraints
 
 ## Auto-mode assumptions
