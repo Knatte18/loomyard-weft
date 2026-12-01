@@ -1,0 +1,753 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index 6ad5654cb..f66fadd58 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -128,14 +128,16 @@ gates:
+   batch: {tiers: [0], scope: card}
+   webster: {tiers: [0], scope: diff}
+   webster-fix: {tiers: [0], scope: diff}
+-  darn-write: {tiers: [0], scope: diff}
+-  code-burler-fix: {tiers: [0], scope: diff}
++  darn-write: {tiers: [0], scope: own}
++  code-burler-fix: {tiers: [0], scope: own}
+   pr-review: {tiers: [0], scope: diff}
+   parent-align: {tiers: [0], scope: all}
+   finalize: {tiers: [0], scope: all}
+   adopt: {tiers: [0], scope: all}
+ ```
+ 
++Under the dotnet scoper, scope `own` runs as scope `diff`.
++
+ A landing key may list more tiers than the card keys, such as one that runs the slow category.
+ 
+ Parent-Align is then the one planned whole-solution run per task, since it is the first gate over the merged parent.
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 35507e318..fee62ba89 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -159,7 +159,7 @@ func Modules() []Module {
+ 		{Name: "drift", Template: driftengine.ConfigTemplate, OpenMaps: driftengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(driftengine.LoadConfig), CheckDirs: driftengine.CheckDirs, Spec: driftengine.ConfigSpec},
+ 		{Name: "env", Template: envconfig.ConfigTemplate, PerNameMaps: envconfig.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(envconfig.LoadConfig), Spec: envconfig.ConfigSpec},
+ 		{Name: "fabric", Template: fabricengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(fabricengine.LoadConfig), Spec: fabricengine.ConfigSpec},
+-		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}}, Spec: gateslot.ConfigSpec},
++		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}}, Spec: gateslot.ConfigSpec},
+ 		{Name: hardenshed.ConfigModule, Template: hardenshed.ConfigTemplate, OpenMaps: hardenshed.ConfigOpenMaps(), HubWide: true, CheckValues: hardenshed.CheckValues, CheckLoad: checkLoadNamed(hardenshed.LoadConfig, hardenshed.ConfigModule), Spec: hardenshed.ConfigSpec},
+ 		{Name: "heddle", Template: heddleengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(heddleengine.LoadConfig), Spec: heddleengine.ConfigSpec},
+ 		{Name: "hibernate", Template: hibernateconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(hibernateconfig.LoadConfig), Spec: hibernateconfig.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 0695a3a3a..0fb8c2b2b 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -15,6 +15,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+@@ -46,6 +47,25 @@ func TestLookup_BeamCarriesThePullRequestModesReinterpretationAfterThePerTaskOne
+ 	}
+ }
+ 
++// TestLookup_GateCarriesTheOwnScopeReinterpretationAfterTheRetiredCopiesOne pins a registration of the gate module.
++// Dropping either leaves a hub's gate.yaml holding the retired copies key or the writer keys at scope diff.
++func TestLookup_GateCarriesTheOwnScopeReinterpretationAfterTheRetiredCopiesOne(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	module, ok := Lookup("gate")
++	if !ok {
++		t.Fatal("Lookup(gate) found = false; want true")
++	}
++	var ids []string
++	for _, change := range module.Reinterpretations {
++		ids = append(ids, change.ID)
++	}
++	want := []string{gateslot.RetiredCopiesReinterpretationID, gateslot.OwnScopeReinterpretationID}
++	if !slices.Equal(ids, want) {
++		t.Errorf("Lookup(gate).Reinterpretations IDs = %q; want %q", ids, want)
++	}
++}
++
+ // TestLookup_BatcherRetiresActiveAndChecksEveryProfile pins a registration of the batcher module.
+ // Dropping the reinterpretation leaves a hub whose batcher.yaml sets active refusing every load.
+ // The load check builds every profile, so it refuses a broken one no implementer names.
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 51cf0e023..93a0f2528 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -88,7 +88,7 @@ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, reru
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `test runs the tiers of gate.tiers in ascending order, going on past a failed one unless --stop-on-fail.
+ --gate K runs the tiers and the scope that key K of ` + keyName(gatesKey) + ` names, and goes with none of --tier, --upto, --all and --base.
+-Scope card needs --card <id> per card, scope all runs every tier whole bar --diff and --tier0-base, scope diff the default diff scope.
++Scope card needs --card <id> per card, all runs every tier whole bar --diff and --tier0-base, diff the diff scope, own the changed packages alone.
+ Scope marked runs only the key's //lym:only tests.
+ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:only tests.
+ <targets> beside --gate replace the scope, or narrow scope marked.
+@@ -96,7 +96,7 @@ While ` + keyName(scoperKey) + ` is go, a --gate call skips other keys' //lym:on
+ --upto N adds every declared tier from 0 through N, bar a manual one, which --tier alone runs.
+ Each tier takes the gate slots it asks for, bounded by its ` + tierKeyName("<tier>", tierTimeoutMinLeaf) + `.
+ Without --wait, an agent strand's call runs in a detached runner it starts or joins and answers done false with exit 75 once its keep-warm cap passes:
+-run the same command again in a turn that does nothing else, so the prompt cache stays warm; it prints the result once the run ended.
++run the same command again in a turn that does nothing else, so the prompt cache stays warm; it then prints the result.
+ With --wait, and with no strand, tiers run in this process.
+ The exit code is the first failing run's own, or 0.
+ Each tier's stderr summary shows its slot wait as wait and its run time without it as wall.
+diff --git a/internal/gatecli/copies_test.go b/internal/gatecli/copies_test.go
+index 6fd82335e..c9bf2fc90 100644
+--- a/internal/gatecli/copies_test.go
++++ b/internal/gatecli/copies_test.go
+@@ -149,7 +149,7 @@ func TestRunTierCopies(t *testing.T) {
+ 	}{
+ 		{name: "KeyNamingTwoTiersIsRefused", tiers: []int{0, 1}, scope: "diff", wantRefusal: "set the key to one tier below tier3 with lym config gate --set from the prime"},
+ 		{name: "KeyNamingTheBilledTierIsRefused", tiers: []int{3}, scope: "diff", wantRefusal: "set the key to one tier below tier3 with lym config gate --set from the prime"},
+-		{name: "KeyOfScopeMarkedIsRefused", tiers: []int{1}, scope: gateslot.ScopeMarked, wantRefusal: "drop --copies, or name a key of scope diff or all"},
++		{name: "KeyOfScopeMarkedIsRefused", tiers: []int{1}, scope: gateslot.ScopeMarked, wantRefusal: "drop --copies, or name a key of scope diff, own or all"},
+ 		{name: "KeyNamingOneLowerTierPasses", tiers: []int{1}, scope: "diff"},
+ 	}
+ 	for _, tt := range keyTests {
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 65561a084..f39f15723 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -159,6 +159,9 @@
+ // Under the `none` scoper each scoped form is whole, so a tier takes its `all_targets`, and no guard step is planned.
+ // Under the `go` scoper a computed or `--base` scope is `impactset.DeriveTargets` of the base-to-working-tree diff.
+ // It falls back to whole wherever the derivation does, naming the reason on stderr.
++// A `--gate` key of scope `own` takes `impactset.DeriveChangedTargets` instead: the changed packages alone.
++// Its guard step takes the guard tests of the packages that depend on them, and a key of scope `all` runs those packages.
++// Under the `dotnet` and `none` scopers scope `own` is scope `diff`.
+ // A `--card` scope is the cards' packages and, per module, every package whose build or tests reach one of them.
+ // So a test outside the cards that asserts on what they change runs in the same call;
+ // a module `go list` cannot list keeps the cards' packages alone, which the call names on stderr.
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 4e065fc24..fed2bc14a 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -498,7 +498,7 @@ func gateKeyRefusal(cfg gateslot.Config, request testRequest) string {
+ 		return fmt.Sprintf("gate test: --%s runs tier0 of a key of scope all over the diff from a revision, and --gate %q has scope %s; way forward: drop --%s, or name a key of scope all, then re-run the same command", gateslot.Tier0BaseFlag, request.gate, key.Scope, gateslot.Tier0BaseFlag)
+ 	}
+ 	if request.copies > 0 && key.Scope == gateslot.ScopeMarked {
+-		return fmt.Sprintf("gate test: --copies runs copies of a listed tier's run, and --gate %q has scope marked, whose tests run only in the guard step, which runs no copies; way forward: drop --copies, or name a key of scope diff or all, then re-run the same command", request.gate)
++		return fmt.Sprintf("gate test: --copies runs copies of a listed tier's run, and --gate %q has scope marked, whose tests run only in the guard step, which runs no copies; way forward: drop --copies, or name a key of scope diff, own or all, then re-run the same command", request.gate)
+ 	}
+ 	if request.copies > 0 && (len(key.Tiers) > 1 || slices.Contains(key.Tiers, gateslot.BilledTier)) {
+ 		return fmt.Sprintf("gate test: --copies runs one tier below tier%d, and --gate %q names tiers %v; way forward: set the key to one tier below tier3 with lym config gate --set from the prime%s", gateslot.BilledTier, request.gate, key.Tiers, roleClause)
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index f86c6b166..2b554ffb8 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -110,7 +110,8 @@ func (s scope) forTier(number int) scope {
+ }
+ 
+ // withGateScope returns request with the scope form its --gate key names in place of the scope flags.
+-// A key of scope all is the --all form, or the computed form under --diff, and a key of scope diff is the computed form.
++// A key of scope all is the --all form, or the computed form under --diff.
++// A key of scope diff or own is the computed form.
+ // A key of scope card keeps the --card ids; the other scopes drop them.
+ // Explicit targets replace the key's scope, bar scope marked, and a call with no key is returned unchanged.
+ func withGateScope(cfg gateslot.Config, request testRequest) testRequest {
+@@ -121,7 +122,7 @@ func withGateScope(cfg gateslot.Config, request testRequest) testRequest {
+ 	case "all":
+ 		request.all = !request.diff
+ 		request.cards = nil
+-	case "diff", gateslot.ScopeMarked:
++	case "diff", gateslot.ScopeOwn, gateslot.ScopeMarked:
+ 		request.cards = nil
+ 	}
+ 	return request
+@@ -177,6 +178,8 @@ func runTiers(cfg gateslot.Config, numbers []int) []int {
+ // Under the dotnet scoper dotnetScope derives them.
+ // Under the go scoper a computed or --base scope is the impacted set of the diff from its base.
+ // The set is derived once per base and shared by the tiers that land on it.
++// Under a --gate key of scope own the set is the changed packages alone, and request.stderr says so;
++// the guard step then takes the guard tests of the packages that depend on them.
+ // Each derivation is named on request.stderr.
+ // A base group whose diff is inert-only under gate.inert_paths gets the empty share and is not derived.
+ // It leaves the guard tests to the module scan, as a whole tier does.
+@@ -310,6 +313,12 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 	}
+ 
+ 	groups, wholeTiers := diffBaseGroups(cfg, location, root, request, form, green)
++	derive := impactset.DeriveTargets
++	ownScope := request.gate != "" && cfg.Gates[request.gate].Scope == gateslot.ScopeOwn
++	if ownScope {
++		derive = impactset.DeriveChangedTargets
++	}
++	ownLinePrinted := false
+ 	shares := map[int]tierScope{}
+ 	var guards map[string][]impactset.GuardTest
+ 	narrowed := false
+@@ -324,12 +333,12 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 			}
+ 			continue
+ 		}
+-		targets, err := impactset.DeriveTargets(ctx, root, group.base)
++		targets, err := derive(ctx, root, group.base)
+ 		if err != nil {
+ 			if impactset.IsGuardScanError(err) {
+ 				return scope{}, errors.New(guardScanRefusal(root, err))
+ 			}
+-			return scope{}, fmt.Errorf("gate test: cannot derive the impacted set of the diff from %s: %w; way forward: re-run the same command", group.base, err)
++			return scope{}, fmt.Errorf("gate test: cannot derive the scope of the diff from %s: %w; way forward: re-run the same command", group.base, err)
+ 		}
+ 		printLine(request.stderr, fmt.Sprintf("gate test: diff scope from %s for %s", group.base, tierNames(group.tiers)))
+ 		share := tierScope{whole: true}
+@@ -338,6 +347,10 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 			printLine(request.stderr, "gate test: the scope falls back to whole: "+targets.Fallback)
+ 		} else {
+ 			narrowed = true
++			if ownScope && !ownLinePrinted {
++				ownLinePrinted = true
++				printLine(request.stderr, fmt.Sprintf("gate test: --gate %s has scope %s, so it runs the changed packages alone; a key of scope all runs the packages that depend on them", request.gate, gateslot.ScopeOwn))
++			}
+ 			share = tierScope{modules: make([]moduleTargets, len(targets.Modules)), skip: skipNames(targets.Unwatched)}
+ 			for i, module := range targets.Modules {
+ 				share.modules[i] = moduleTargets{dir: module.Dir, targets: module.Packages}
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index d6161910e..3cdc3bd9f 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -471,8 +471,8 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "computed" || run.GateKey != "finalize" {
+ 			t.Errorf("tier0 run record = %+v; want the computed scope of the finalize key", run)
+ 		}
+-		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "darn-write", "--diff"), `--gate "darn-write" has scope diff`, "way forward")
+-		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "darn-write", "--tier0-base", f.mergeBase), `--gate "darn-write" has scope diff`, "way forward")
++		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "pr-review", "--diff"), `--gate "pr-review" has scope diff`, "way forward")
++		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "pr-review", "--tier0-base", f.mergeBase), `--gate "pr-review" has scope diff`, "way forward")
+ 	})
+ 
+ 	t.Run("--tier0-base runs tier0 of a key of scope all over the diff from that revision and the key's other tiers whole", func(t *testing.T) {
+@@ -1123,11 +1123,40 @@ func TestGateTest_Scopes(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("--gate with scope own runs the changed package alone, and the guard step takes a dependent package's guard test", func(t *testing.T) {
++		t.Parallel()
++		f := newScopesHub(t)
++		config := scopesConfigWith(t, "go", func(cfg map[string]any) {
++			cfg["gates"] = map[string]any{"darn-write": map[string]any{"tiers": []int{0}, "scope": "own"}}
++		})
++		if err := os.WriteFile(f.configPath, config, 0o644); err != nil {
++			t.Fatal(err)
++		}
++		// The guard test lands on the parent branch first, so the diff from the merge base leaves the user package alone.
++		gitkit.CommitFile(t, f.prime, "user/u_test.go", "package user\n\nimport \"testing\"\n\n//lym:guard\nfunc TestUserGuard(t *testing.T) {}\n", "add a guard test")
++		gitkit.Git(t, f.pair, "merge", "--ff-only", "-q", "main")
++		f.edit(t, "lib/lib.go", "package lib\n\nfunc One() int { return 6 }\n")
++		g := f.gate(t, f.pair, nil, "--gate", "darn-write")
++		f.wantArgs(t, g, []string{"./lib"}, []string{"./guardpkg", "./user", "-run", "^(TestGuard|TestUserGuard)$"})
++		if line := "gate test: --gate darn-write has scope own, so it runs the changed packages alone"; !strings.Contains(g.stdout.String(), line) {
++			t.Errorf("stdout = %q; want it to hold %q", g.stdout.String(), line)
++		}
++		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "computed" || run.GateKey != "darn-write" {
++			t.Errorf("tier0 run record = %+v; want the computed scope form and gate key darn-write", run)
++		}
++
++		withCard := f.gate(t, f.pair, nil, "--gate", "darn-write", "--card", "1")
++		f.wantArgs(t, withCard, []string{"./lib"}, []string{"./guardpkg", "./user", "-run", "^(TestGuard|TestUserGuard)$"})
++		if run, _ := runRecordOf(t, withCard.stdout.String(), 0); run.ScopeForm != "computed" {
++			t.Errorf("tier0 run record with --card = %+v; want the computed scope form", run)
++		}
++	})
++
+ 	t.Run("--gate with scope diff runs whole on a whole fallback, and takes all_targets under the none scoper", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newScopesHub(t)
+ 		f.edit(t, "nested/n.go", "package nested\n\nvar Changed = 2\n")
+-		g := f.gate(t, f.pair, nil, "--gate", "darn-write")
++		g := f.gate(t, f.pair, nil, "--gate", "pr-review")
+ 		f.wantArgs(t, g, []string{"./..."})
+ 		if !strings.Contains(g.stdout.String(), "falls back to whole: nested/n.go is neither a Markdown file nor under a Go package directory") {
+ 			t.Errorf("stdout = %q; want the whole fallback", g.stdout.String())
+@@ -1135,10 +1164,10 @@ func TestGateTest_Scopes(t *testing.T) {
+ 
+ 		f.writeScoper(t, "none")
+ 		f.edit(t, "lib/lib.go", "package lib\n\nfunc One() int { return 11 }\n")
+-		g = f.gate(t, f.pair, nil, "--gate", "darn-write")
++		g = f.gate(t, f.pair, nil, "--gate", "pr-review")
+ 		f.wantArgs(t, g, []string{"./..."})
+-		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "computed" || run.GateKey != "darn-write" {
+-			t.Errorf("tier run record = %+v; want the computed scope form and gate key darn-write", run)
++		if run, _ := runRecordOf(t, g.stdout.String(), 0); run.ScopeForm != "computed" || run.GateKey != "pr-review" {
++			t.Errorf("tier run record = %+v; want the computed scope form and gate key pr-review", run)
+ 		}
+ 	})
+ 
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index a20e3bba1..1ccb02ba9 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -573,11 +573,11 @@ func decodeGates(entries map[string]yaml.Node) (map[string]GateKey, error) {
+ 			if name != CardGateKey && name != BatchGateKey {
+ 				return nil, guidedError{fmt.Errorf("config key %q: scope card is only for the card and batch keys; fix it with \"lym config gate\" from the prime%s", path, roleClause)}
+ 			}
+-		case scopeDiff, scopeAll, ScopeMarked:
++		case scopeDiff, ScopeOwn, scopeAll, ScopeMarked:
+ 		case retiredScopeCoverage:
+ 			return nil, guidedError{fmt.Errorf("config key %q: scope coverage is retired, since the gate no longer selects tests from the coverage maps; set %s to diff with \"lym config gate\" from the prime%s", path, path+".scope", roleClause)}
+ 		default:
+-			return nil, guidedError{fmt.Errorf("config key %q: scope %q; want card, diff, all or marked; fix it with \"lym config gate\" from the prime%s", path, key.Scope, roleClause)}
++			return nil, guidedError{fmt.Errorf("config key %q: scope %q; want card, diff, own, all or marked; fix it with \"lym config gate\" from the prime%s", path, key.Scope, roleClause)}
+ 		}
+ 		for _, lint := range key.Lints {
+ 			if lint != LintComments && lint != LintPattern && lint != LintTiers {
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index ea71703ca..cca24bffc 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -77,8 +77,8 @@ var templateDefaults = Config{
+ 		"finalize":        {Tiers: []int{0}, Scope: "all"},
+ 		"adopt":           {Tiers: []int{0}, Scope: "all"},
+ 		"webster-fix":     {Tiers: []int{0}, Scope: "diff"},
+-		"darn-write":      {Tiers: []int{0}, Scope: "diff"},
+-		"code-burler-fix": {Tiers: []int{0}, Scope: "diff"},
++		"darn-write":      {Tiers: []int{0}, Scope: "own"},
++		"code-burler-fix": {Tiers: []int{0}, Scope: "own"},
+ 		"pr-review":       {Tiers: []int{0}, Scope: "diff"},
+ 		"upkeep":          {Tiers: []int{0}, Scope: "marked"},
+ 
+@@ -326,7 +326,7 @@ func TestLoadConfig(t *testing.T) {
+ 			}), "",
+ 		},
+ 		{"scope card on a key but card and batch", baseKeys + "gates:\n  parent-align: {tiers: [0], scope: card}\n", Config{}, `config key "gate.gates.parent-align": scope card is only for the card and batch keys` + fixIt},
+-		{"an unknown scope", baseKeys + "gates:\n  parent-align: {tiers: [0], scope: some}\n", Config{}, `config key "gate.gates.parent-align": scope "some"; want card, diff, all or marked` + fixIt},
++		{"an unknown scope", baseKeys + "gates:\n  parent-align: {tiers: [0], scope: some}\n", Config{}, `config key "gate.gates.parent-align": scope "some"; want card, diff, own, all or marked` + fixIt},
+ 		{
+ 			"the retired scope coverage names the migrating way forward", baseKeys + "gates:\n  webster-fix: {tiers: [0], scope: coverage}\n", Config{},
+ 			`config key "gate.gates.webster-fix": scope coverage is retired, since the gate no longer selects tests from the coverage maps; set gate.gates.webster-fix.scope to diff with "lym config gate" from the prime` + roleClause,
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index f375b156b..ac88f1dd6 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -120,7 +120,9 @@
+ // `gate.tiers` is an open map keyed `tier0`, `tier1`, and so on, each a Tier.
+ // `gate.gates` is a per-name map from a gate key to a GateKey,
+ // so a hub file that sets one key keeps the template's value for every other.
+-// A GateKey's scope is `card`, `diff`, `all` or ScopeMarked, and only the `card` and `batch` keys take `card`.
++// A GateKey's scope is `card`, `diff`, ScopeOwn, `all` or ScopeMarked, and only the `card` and `batch` keys take `card`.
++// The template gives ScopeOwn to the `darn-write` and `code-burler-fix` keys.
++// Their runs reach Finalize's whole-tree gate, which runs the packages that depend on a change.
+ // UpkeepGateKey names the key of the upkeep run, whose template scope is ScopeMarked.
+ // A GateKey may hold `lints`, which run after its tiers.
+ // It may also hold a `fixer` on the `card` key only.
+diff --git a/internal/gateslot/reinterpret.go b/internal/gateslot/reinterpret.go
+index d8d5a0ad8..17de94ca8 100644
+--- a/internal/gateslot/reinterpret.go
++++ b/internal/gateslot/reinterpret.go
+@@ -1,4 +1,5 @@
+ // reinterpret.go carries a hub's gate.yaml across the retirement of the harden-live-copies gate key.
++// It also carries the file across the move of the darn-write and code-burler-fix keys to scope own.
+ 
+ package gateslot
+ 
+@@ -83,6 +84,56 @@ func RetireHardenLiveCopies(existing []byte, _ []configengine.HubWorktree) (rewr
+ 		nil
+ }
+ 
++// OwnScopeReinterpretationID names the change that moved the darn-write and code-burler-fix keys to ScopeOwn.
++const OwnScopeReinterpretationID = "gate-writer-keys-scope-own"
++
++// ownScopeKeys are the gate keys whose template scope moved from diff to ScopeOwn.
++var ownScopeKeys = []string{"darn-write", "code-burler-fix"}
++
++// MoveWriterKeysToOwnScope moves a hub gate.yaml's darn-write and code-burler-fix keys to the template's ScopeOwn.
++// A hub that tuned such a key's tiers holds the whole entry, scope diff included.
++// The template's new scope therefore never reaches it.
++// Each of those entries whose scope is diff gets scope own, keeping every other value.
++// An entry of any other scope is the hub's own choice and is left as it is.
++// A file with no such entry is returned unchanged.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func MoveWriterKeysToOwnScope(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var document yaml.Node
++	if err := yaml.Unmarshal(existing, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the gate config: %w", err)
++	}
++	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	gates := mappingValue(document.Content[0], "gates")
++	if gates == nil || gates.Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	for _, key := range ownScopeKeys {
++		entry := mappingValue(gates, key)
++		if entry == nil || entry.Kind != yaml.MappingNode {
++			continue
++		}
++		if scope := mappingValue(entry, "scope"); scope != nil && scope.Value == scopeDiff {
++			scope.Value = ScopeOwn
++			rewrote = append(rewrote, fmt.Sprintf("set gates.%s.scope from %s to %s: the key's call runs the changed packages alone, and finalize runs the packages that depend on them", key, scopeDiff, ScopeOwn))
++		}
++	}
++	if len(rewrote) == 0 {
++		return existing, nil, nil, nil
++	}
++	var out bytes.Buffer
++	encoder := yaml.NewEncoder(&out)
++	encoder.SetIndent(2)
++	if err := encoder.Encode(&document); err != nil {
++		return nil, nil, nil, fmt.Errorf("write the gate config: %w", err)
++	}
++	if err := encoder.Close(); err != nil {
++		return nil, nil, nil, fmt.Errorf("write the gate config: %w", err)
++	}
++	return out.Bytes(), rewrote, nil, nil
++}
++
+ // decodeGateKey returns the gates entry decoded and whether it decoded.
+ // When the entry does not decode it returns the zero GateKey, which names no tiers and no scope, and false.
+ func decodeGateKey(entry *yaml.Node) (GateKey, bool) {
+diff --git a/internal/gateslot/reinterpret_test.go b/internal/gateslot/reinterpret_test.go
+index 7a6fcb2da..5ccd931ea 100644
+--- a/internal/gateslot/reinterpret_test.go
++++ b/internal/gateslot/reinterpret_test.go
+@@ -1,4 +1,4 @@
+-// reinterpret_test.go covers RetireHardenLiveCopies over hub gate.yaml bytes.
++// reinterpret_test.go covers RetireHardenLiveCopies and MoveWriterKeysToOwnScope over hub gate.yaml bytes.
+ 
+ package gateslot_test
+ 
+@@ -138,3 +138,93 @@ func TestRetireHardenLiveCopies(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestMoveWriterKeysToOwnScope pins which darn-write and code-burler-fix entries the rewrite moves to scope own.
++func TestMoveWriterKeysToOwnScope(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	darnLine := "set gates.darn-write.scope from diff to own: the key's call runs the changed packages alone, and finalize runs the packages that depend on them"
++	fixLine := "set gates.code-burler-fix.scope from diff to own: the key's call runs the changed packages alone, and finalize runs the packages that depend on them"
++	tests := []struct {
++		name          string
++		input         string
++		wantUnchanged bool
++		wantGates     map[string]gateslot.GateKey
++		wantRewrote   []string
++		// wantKeptReports says whether the rewritten darn-write entry still holds its reports key.
++		wantKeptReports bool
++	}{
++		{
++			name:            "DiffEntriesMoveKeepingTheirOtherValues",
++			wantKeptReports: true,
++			input: "scoper: go\ngates:\n    darn-write: {tiers: [0, 1], scope: diff, reports: []}\n    code-burler-fix: {tiers: [0, 1], scope: diff}\n" +
++				"    pr-review: {tiers: [0], scope: diff}\n",
++			wantGates: map[string]gateslot.GateKey{
++				"darn-write":      {Tiers: []int{0, 1}, Scope: "own"},
++				"code-burler-fix": {Tiers: []int{0, 1}, Scope: "own"},
++				"pr-review":       {Tiers: []int{0}, Scope: "diff"},
++			},
++			wantRewrote: []string{darnLine, fixLine},
++		},
++		{
++			name:  "AnEntryOfAnotherScopeStays",
++			input: "gates:\n  darn-write: {tiers: [0], scope: all}\n  code-burler-fix: {tiers: [0], scope: diff}\n",
++			wantGates: map[string]gateslot.GateKey{
++				"darn-write":      {Tiers: []int{0}, Scope: "all"},
++				"code-burler-fix": {Tiers: []int{0}, Scope: "own"},
++			},
++			wantRewrote: []string{fixLine},
++		},
++		{
++			name:          "NoWriterEntryIsUnchanged",
++			input:         "gates:\n  pr-review: {tiers: [0], scope: diff}\n",
++			wantUnchanged: true,
++		},
++		{
++			name:          "NoGatesIsUnchanged",
++			input:         "scoper: go\n",
++			wantUnchanged: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, rewrote, flagged, err := gateslot.MoveWriterKeysToOwnScope([]byte(tt.input), nil)
++			if err != nil {
++				t.Fatalf("MoveWriterKeysToOwnScope() error = %v; want nil", err)
++			}
++			if tt.wantUnchanged {
++				if string(got) != tt.input {
++					t.Errorf("MoveWriterKeysToOwnScope() rewrote the file to %q; want it unchanged", got)
++				}
++			} else {
++				var decoded struct {
++					Gates map[string]gateslot.GateKey `yaml:"gates"`
++				}
++				if err := yaml.Unmarshal(got, &decoded); err != nil {
++					t.Fatalf("rewritten file does not parse: %v", err)
++				}
++				if diff := cmp.Diff(tt.wantGates, decoded.Gates); diff != "" {
++					t.Errorf("MoveWriterKeysToOwnScope() gates mismatch (-want +got):\n%s", diff)
++				}
++				if tt.wantKeptReports {
++					var raw struct {
++						Gates map[string]map[string]any `yaml:"gates"`
++					}
++					if err := yaml.Unmarshal(got, &raw); err != nil {
++						t.Fatalf("rewritten file does not parse: %v", err)
++					}
++					if _, kept := raw.Gates["darn-write"]["reports"]; !kept {
++						t.Errorf("MoveWriterKeysToOwnScope() dropped gates.darn-write.reports: %q", got)
++					}
++				}
++			}
++			if diff := cmp.Diff(tt.wantRewrote, rewrote); diff != "" {
++				t.Errorf("MoveWriterKeysToOwnScope() rewrote mismatch (-want +got):\n%s", diff)
++			}
++			if len(flagged) != 0 {
++				t.Errorf("MoveWriterKeysToOwnScope() flagged %q; want none", flagged)
++			}
++		})
++	}
++}
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 4165609a2..51e998f7a 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -14,8 +14,8 @@ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may ad
+ # One key of a declared tier is set alone with its dotted path: lym config gate --set tiers.tier0.env.LYM_TEST_TIER=0
+ tiers: {}
+ 
+-# gate.gates maps a gate key to the tiers that site runs and the scope it runs them over, written {tiers: [<n>...], scope: card|diff|all|marked}.
+-# The keys lym reads: card and batch (scope card: card runs the cards' packages alone, then the guard tests of the tiers it lists or they cover; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, parent-align, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --diff takes the diff from the merge base, and one it narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole), webster-fix, darn-write, code-burler-fix, harden-burler-fix, harden-live and pr-review (scope diff, the diff from the merge base), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
++# gate.gates maps a gate key to the tiers that site runs and the scope it runs them over, written {tiers: [<n>...], scope: card|diff|own|all|marked}.
++# The keys lym reads: card and batch (scope card: card runs the cards' packages alone, then the guard tests of the tiers it lists or they cover; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, parent-align, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --diff takes the diff from the merge base, and one it narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole), webster-fix, harden-burler-fix, harden-live and pr-review (scope diff, the packages the diff from the merge base changes and every package whose build or tests reach them), darn-write and code-burler-fix (scope own, the packages that diff changes alone, leaving the packages that depend on them to finalize; the guard step still runs every guard test outside them), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
+ # Under the go scoper a Go test marked //lym:only <key>... runs only in a --gate call whose key the marker names, and a call without --gate; every other key's call skips it.
+ # Scope marked runs only the tests marked for the key, each under its file's tier whatever tiers the key lists, so gate.gates.upkeep needs no tier1 to run marked tier1 tests; a manual tier's marked tests run only when the key lists that tier or one that covers it; a marked test of a manual tier the key names in neither way or of a tier the hub does not declare, and a key no test is marked for, refuse the call.
+ # The two harden keys name tier 0, the tier a key may name before the hub declares more, so a hardener run needs no gate write; a hub whose live tests sit in a higher tier may point harden-live at one tier below tier3, since the run's concurrent copies call runs that same key.
+@@ -34,8 +34,8 @@ gates:
+   finalize: {tiers: [0], scope: all}
+   adopt: {tiers: [0], scope: all}
+   webster-fix: {tiers: [0], scope: diff}
+-  darn-write: {tiers: [0], scope: diff}
+-  code-burler-fix: {tiers: [0], scope: diff}
++  darn-write: {tiers: [0], scope: own}
++  code-burler-fix: {tiers: [0], scope: own}
+   harden-live: {tiers: [0], scope: diff}
+   harden-burler-fix: {tiers: [0], scope: diff}
+   pr-review: {tiers: [0], scope: diff}
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 9e54c5cd8..8018ced78 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -118,7 +118,7 @@ const DefaultTestTimeoutMin = 20
+ type GateKey struct {
+ 	// Tiers are the tier numbers the key runs, in order.
+ 	Tiers []int `yaml:"tiers"`
+-	// Scope is card, diff, all or ScopeMarked.
++	// Scope is card, diff, ScopeOwn, all or ScopeMarked.
+ 	Scope string `yaml:"scope"`
+ 	// Lints are the lint steps the key's call runs after its tiers, in order, each LintComments, LintPattern or LintTiers;
+ 	// empty runs none.
+@@ -156,6 +156,9 @@ const (
+ 	scopeCard = "card"
+ 	scopeDiff = "diff"
+ 	scopeAll  = "all"
++	// ScopeOwn runs the packages the diff from the merge base changes, without the packages that depend on them.
++	// A key of scope all, run once per task at landing, is left to run those.
++	ScopeOwn = "own"
+ 	// ScopeMarked runs only the tests whose `//lym:only` marker names the key, each under its file's tier.
+ 	ScopeMarked = "marked"
+ )
+diff --git a/internal/impactset/derive.go b/internal/impactset/derive.go
+index 3fc12b01a..73868fefa 100644
+--- a/internal/impactset/derive.go
++++ b/internal/impactset/derive.go
+@@ -73,8 +73,9 @@ func listPackages(ctx context.Context, worktree string) ([]pkg, error) {
+ }
+ 
+ // impactedFor returns the impacted set of the changed paths over the graph.
++// Under changedOnly it returns the changed packages alone.
+ // When the diff cannot be narrowed to packages, it returns a nil set and the reason as fallback.
+-func impactedFor(graph moduleGraph, changedPaths []string) (set map[string]bool, fallback string) {
++func impactedFor(graph moduleGraph, changedPaths []string, changedOnly bool) (set map[string]bool, fallback string) {
+ 	changed := map[string]bool{}
+ 	for _, changedPath := range changedPaths {
+ 		if changedPath == "go.mod" || changedPath == "go.sum" {
+@@ -88,6 +89,9 @@ func impactedFor(graph moduleGraph, changedPaths []string) (set map[string]bool,
+ 			changed[importPath] = true
+ 		}
+ 	}
++	if changedOnly {
++		return changed, ""
++	}
+ 	return graph.impactedSet(changed), ""
+ }
+ 
+diff --git a/internal/impactset/doc.go b/internal/impactset/doc.go
+index 1a948d8bb..7d11ee098 100644
+--- a/internal/impactset/doc.go
++++ b/internal/impactset/doc.go
+@@ -31,6 +31,10 @@
+ // The context is checked before each git read, and cancelling it kills a stalled `go list`;
+ // a local git read already in flight runs to its end.
+ //
++// DeriveChangedTargets derives the same Targets with the set kept to the packages the diff changes.
++// No package that reaches one of them joins, and a `cmd/lym` change adds no package that builds the binary.
++// The guard tests of the packages it leaves out land in Guards.
++//
+ // DependentPackages widens a named set of a module's packages, such as a plan card's, over the same graph and rules.
+ // It adds every package whose build or tests reach one of them, and keeps a named package the module does not hold yet.
+ //
+diff --git a/internal/impactset/targets.go b/internal/impactset/targets.go
+index 0b93c3430..dd73c3907 100644
+--- a/internal/impactset/targets.go
++++ b/internal/impactset/targets.go
+@@ -14,7 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ )
+ 
+-// Targets is the impacted set of a diff from a base to the working tree.
++// Targets is the target set of a diff from a base to the working tree: its impacted set, or its changed packages alone.
+ type Targets struct {
+ 	// Whole is set when the diff cannot be narrowed to a set, and Fallback says why.
+ 	Whole    bool
+@@ -55,6 +55,21 @@ type ModuleTargets struct {
+ // A *GuardScanError reports a test file the guard or watch scan cannot accept.
+ // ctx bounds the derivation: it is checked before each git read, and a cancelled ctx kills a stalled `go list`.
+ func DeriveTargets(ctx context.Context, worktree, base string) (Targets, error) {
++	return deriveTargetSet(ctx, worktree, base, false)
++}
++
++// DeriveChangedTargets derives the packages the diff between base and the working tree in worktree changes.
++// It leaves out the packages whose build or tests reach them.
++// A change to the `cmd/lym` main package adds no package whose tests build the binary.
++// Guards then holds the guard tests of every package outside the changed ones, those of their dependents included.
++// Its diff, fallbacks to Whole, errors and ctx bound match the impacted set's over the same worktree and base.
++func DeriveChangedTargets(ctx context.Context, worktree, base string) (Targets, error) {
++	return deriveTargetSet(ctx, worktree, base, true)
++}
++
++// deriveTargetSet derives the target set of the diff between base and the working tree in worktree.
++// changedOnly keeps the set to the changed packages; otherwise it holds the impacted set.
++func deriveTargetSet(ctx context.Context, worktree, base string, changedOnly bool) (Targets, error) {
+ 	if _, err := os.Stat(filepath.Join(worktree, "go.mod")); err != nil {
+ 		return wholeTargets("", "no go.mod at the worktree root"), nil
+ 	}
+@@ -94,7 +109,7 @@ func DeriveTargets(ctx context.Context, worktree, base string) (Targets, error)
+ 		return Targets{}, err
+ 	}
+ 
+-	targets := targetsFor(graph, changedPaths, guards, watched)
++	targets := targetsFor(graph, changedPaths, guards, watched, changedOnly)
+ 	targets.Base = resolvedBase
+ 	return targets, nil
+ }
+@@ -131,11 +146,12 @@ func ChangedPaths(ctx context.Context, worktree, base string) ([]string, error)
+ 	return paths, nil
+ }
+ 
+-// targetsFor is the pure core of the impacted-set derivation:
+-// the changed paths' impacted set over the graph, as root-module targets, or a Whole fallback.
++// targetsFor is the pure core of the target-set derivation:
++// the changed paths' set over the graph, as root-module targets, or a Whole fallback.
++// The set is the changed packages alone under changedOnly, and the impacted set otherwise.
+ // guards and watched map a package directory to its guard tests and its watched tests.
+-func targetsFor(graph moduleGraph, changedPaths []string, guards map[string][]GuardTest, watched map[string][]WatchedTest) Targets {
+-	set, fallback := impactedFor(graph, changedPaths)
++func targetsFor(graph moduleGraph, changedPaths []string, guards map[string][]GuardTest, watched map[string][]WatchedTest, changedOnly bool) Targets {
++	set, fallback := impactedFor(graph, changedPaths, changedOnly)
+ 	if fallback != "" {
+ 		return wholeTargets("", fallback)
+ 	}
+diff --git a/internal/impactset/targets_test.go b/internal/impactset/targets_test.go
+index 4045194dc..43d8935b6 100644
+--- a/internal/impactset/targets_test.go
++++ b/internal/impactset/targets_test.go
+@@ -43,13 +43,38 @@ func TestTargetsFor(t *testing.T) {
+ 	builtByEAndF := []string{"internal/e", "internal/f"}
+ 
+ 	tests := []struct {
+-		name    string
+-		graph   *moduleGraph
+-		changed []string
+-		guards  map[string][]GuardTest
+-		watched map[string][]WatchedTest
+-		want    Targets
++		name        string
++		graph       *moduleGraph
++		changed     []string
++		guards      map[string][]GuardTest
++		watched     map[string][]WatchedTest
++		changedOnly bool
++		want        Targets
+ 	}{
++		{
++			name:        "the changed-only set holds the changed package alone, and a dependent package's guards go to the guard list",
++			changed:     []string{"internal/a/a.go"},
++			guards:      map[string][]GuardTest{"internal/a": {{Name: "TestGuardA", Tier: 1}}, "internal/b": {{Name: "TestGuardB", Tier: 0}}},
++			changedOnly: true,
++			want: Targets{
++				Modules:      root("./internal/a"),
++				Guards:       map[string][]GuardTest{"internal/b": {{Name: "TestGuardB", Tier: 0}}},
++				InsideGuards: map[string][]GuardTest{"internal/a": {{Name: "TestGuardA", Tier: 1}}},
++				BinaryTests:  binaryTests,
++			},
++		},
++		{
++			name:        "the changed-only set of a cmd/lym change adds no package that builds the binary",
++			changed:     []string{"cmd/lym/main.go"},
++			changedOnly: true,
++			want:        Targets{Modules: root("./cmd/lym"), Guards: map[string][]GuardTest{}, BinaryTests: binaryTests},
++		},
++		{
++			name:        "the changed-only set still falls back on a go.mod change",
++			changed:     []string{"internal/a/a.go", "go.mod"},
++			changedOnly: true,
++			want:        Targets{Whole: true, Fallback: "go.mod changed"},
++		},
+ 		{
+ 			name:    "one changed package yields it and its reverse dependencies, tmux and llm test imports included, and splits the guards at the set",
+ 			changed: []string{"internal/a/a.go"},
+@@ -212,7 +237,7 @@ func TestTargetsFor(t *testing.T) {
+ 			if tt.graph != nil {
+ 				graph = *tt.graph
+ 			}
+-			if got := targetsFor(graph, tt.changed, tt.guards, tt.watched); !reflect.DeepEqual(got, tt.want) {
++			if got := targetsFor(graph, tt.changed, tt.guards, tt.watched, tt.changedOnly); !reflect.DeepEqual(got, tt.want) {
+ 				t.Errorf("targetsFor() = %+v; want %+v", got, tt.want)
+ 			}
+ 		})
+diff --git a/internal/loomcli/landingdeps_verify_test.go b/internal/loomcli/landingdeps_verify_test.go
+index 1e252a8c9..6abf5cee9 100644
+--- a/internal/loomcli/landingdeps_verify_test.go
++++ b/internal/loomcli/landingdeps_verify_test.go
+@@ -33,7 +33,7 @@ func gateConfigWithTwoTiers() string {
+ 	return strings.NewReplacer(
+ 		"tiers: {}", tiers,
+ 		"  finalize: {tiers: [0], scope: all}", "  finalize: {tiers: [0, 1], scope: all}",
+-		"  code-burler-fix: {tiers: [0], scope: diff}", "  code-burler-fix: {tiers: [0, 1], scope: diff}",
++		"  code-burler-fix: {tiers: [0], scope: own}", "  code-burler-fix: {tiers: [0, 1], scope: own}",
+ 	).Replace(gateslot.ConfigTemplate())
+ }
+ 
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index 31b92ce5d..d8ddc4e5c 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -395,7 +395,7 @@ func TestWire_DarnRecipe(t *testing.T) {
+ 			},
+ 			{
+ 				name:       "a darn-write key that lists an undeclared tier fails the table",
+-				gateConfig: strings.Replace(gateConfigWithTwoTiers(), "  darn-write: {tiers: [0], scope: diff}", "  darn-write: {tiers: [0, 7], scope: diff}", 1),
++				gateConfig: strings.Replace(gateConfigWithTwoTiers(), "  darn-write: {tiers: [0], scope: own}", "  darn-write: {tiers: [0, 7], scope: own}", 1),
+ 				wantErr:    "gates.darn-write lists tier7, which the hub does not declare",
+ 			},
+ 		}
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index c9f7fa5df..2db2f479c 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -55,7 +55,7 @@ No site spells a tier list, a scope or a test command.
+ | `webster` | Webster's end gate, and Weaver's plan-level verify | `all` |
+ | `parent-align`, `finalize` | Parent-Align and Finalize | `all` |
+ | `adopt` | `lym adopt check <subject>`, in-process through `gatecli.RunGate` in the subject's worktree | `all` |
+-| `darn-write`, `code-burler-fix` | darn's writer and the Code-Burler-Fix rows | `diff` |
++| `darn-write`, `code-burler-fix` | darn's writer and the Code-Burler-Fix rows | `own` |
+ | `harden-burler-fix` | Harden-Burler-Fix's `verify` gate | `diff` |
+ | `harden-live` | Harden-Burler-Fix's `live` gate: its merge-bar run and its concurrent copies | `diff` |
+ | `pr-review` | PR-Review's gate over the agent's commits | `diff` |
