@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "50f2bc4e24600b7b9565baaa4177f648a471422c",
+  "added_decisions": [
+    {
+      "title": "Measurement gate calls",
+      "digest": "56d961ac9ab699a7299a8b4544414e07a1cb1f80e7fbfacd9c775ab239fcad6f"
+    }
+  ]
+}
