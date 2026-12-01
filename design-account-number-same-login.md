@@ -23,6 +23,7 @@ Today one operator works the hubs, so it does not bite yet.
 Not decided; one option worked out:
 
 - The hub's committed `claude` config names, per number, the login it must be: the `organizationUuid` from the account's `.claude.json`, which holds no email or name.
-- Each machine maps the number to its own directory, as today.
+- Each machine's directory for a number is `~/.claude-account<n>`, derived from the number since `98729944f`,
+  and `claude.registered_accounts` on the machine layer lists the numbers the hub may use there.
 - Before every launch lym reads the directory's `organizationUuid` and refuses the launch when it differs from the hub's, naming the number and directory; no fallback.
-- `lym claude account register <n> <dir>` writes the id on the first machine and checks it on the others.
+- A verb such as `lym claude account register <n>` writes the id on the first machine and checks it on the others.
