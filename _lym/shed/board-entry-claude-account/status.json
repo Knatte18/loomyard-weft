@@ -1,14 +1,31 @@
 {
-  "current_producer": "Discussion-Write",
+  "current_producer": "Discussion-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Write",
-    "last": "",
+    "now": "Discussion-Bouncer",
+    "last": "Discussion-Write → done",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Discussion-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/board-entry-claude-account/_lym/discussion/decision-record.md",
+      "at": "2026-12-01T07:42:01Z",
+      "started_at": "2026-12-01T07:29:18Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-12-01T07:41:07.640528299Z",
+          "end": "2026-12-01T07:42:00.550485399Z"
+        }
+      ]
+    }
+  ],
   "product": {
     "slug": "board-entry-claude-account",
     "parent": "main",
