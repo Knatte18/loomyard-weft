@@ -42,7 +42,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light | Code-Bouncer | neve |  | 1d<br>4h | dobby, shuttle, batten |
+| T3 | **The dobby chases an arbiter left without a driver and a halt with no settling action, batten-row halts included** | [`chase-arbiter-unsettled-halt`](design-chase-arbiter-unsettled-halt.md)<br>[Sketch](decision-chase-arbiter-unsettled-halt.md) | darn · light | Code-Burler-Review | neve |  | 1d<br>4h | dobby, shuttle, batten |
 
 ### Layer A (1)
 
@@ -155,7 +155,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **areaengine.Scope is reached by no main package**<br>• Upkeep test flags internal/areaengine.Scope as dead production code | [`areaengine-scope-unreached`](design-areaengine-scope-unreached.md) | darn |  | 2 |  | 52m<br>52m | creel, cwd |
+| T8 | **areaengine.Scope is reached by no main package**<br>• Upkeep test flags internal/areaengine.Scope as dead production code | [`areaengine-scope-unreached`](design-areaengine-scope-unreached.md) | darn |  | 2 |  | 53m<br>53m | creel, cwd |
 
 ### Draft (1)
 
