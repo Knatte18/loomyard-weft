@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-01 06:38 UTC; every age below is as of then.
+Rendered 2026-12-01 06:39 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 14h<br>14h | shuttle, pattern |
 | B11 |  | **A parked run holds no hub slot, and its resume takes one under both caps** | [`parked-run-hub-slot`](design-parked-run-hub-slot.md) | 13h<br>13h | dobby, batten |
 | B12 |  | **A paused parked run can be resumed** | [`paused-parked-run-resume`](design-paused-parked-run-resume.md) | 13h<br>13h | dobby, tender |
-| B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 11h<br>11h | desktop, termwindow |
+| B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 12h<br>12h | desktop, termwindow |
 | B15 |  | **Remove the unreached gateslot.WithTestCacheOff** | [`gate-with-test-cache-off-dead`](design-gate-with-test-cache-off-dead.md) | 10h<br>10h | gate |
 
 ## Enhancements (6)
@@ -57,4 +57,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 2d<br>12h | shed, weaver |
+| F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 2d<br>13h | shed, weaver |
