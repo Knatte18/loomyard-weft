@@ -1873,6 +1873,25 @@
       "revised": "2026-12-01T14:36:10Z",
       "released": "2026-12-01T14:36:53Z",
       "project": "fabric-core"
+    },
+    {
+      "id": 2052,
+      "handle": "B12",
+      "slug": "placement-skips-free-desktop",
+      "title": "Window placement skips a desktop that still has room in its grid",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "termwindow",
+        "desktop"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nUnder `beam.window_placement: next`, a run's new window went to desktop 4 while desktop 3 still had room in its tiling grid.\nThe operator found the placement unreliable enough to turn it off: the prime's `beam.window_placement` is now `off`,\nso a new window opens where KWin puts it and `desktop.window_command` (the operator's own tiling script) places it, as before placement.\n\n## Idea\n\nFind why placement judges a desktop full that has room: the grid count against `desktop.tiling`'s minimum tile size, the windows it counts per desktop, and where it starts from the parent orch's desktop.\nAdd a test with a recorded desktop layout that has room, which the placement must fill before the next desktop.\n",
+      "created": "2026-12-01T14:46:42Z",
+      "revised": "2026-12-01T14:46:44Z"
     }
   ],
   "prime_owner": "neve",
