@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-chase-arbiter-unsettled-halt.md)
 
-Depends on: [`usage-limit-wait`](design-usage-limit-wait.md), [`circling-decision-routes`](design-circling-decision-routes.md)
+Depends on: [`usage-limit-wait`](design-usage-limit-wait.md), [`circling-decision-routes`](design-circling-decision-routes.md), [`project-chain-settings`](design-project-chain-settings.md)
 
 Filed from the Sketch `full-autonomy-dobby-check`.
 
