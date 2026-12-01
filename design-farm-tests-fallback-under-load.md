@@ -7,7 +7,8 @@
 In `dobby-tick-judges-all-runs`, `internal/gatecli` `TestFarmRunPassIsCarried` once ran its inner gate call on this machine instead of the farm, while two other worktrees ran tier2.
 It passed on its re-runs.
 The farm route seems to fall back to local under load, so a test that asserts a farm host goes red intermittently.
-The same run also needed `5007da2cb`, which clears inherited lym variables in the farm tests' gate calls, because a darn session's environment turned the farm route off.
+In `fabric-core-records-guards`, `PrebuiltCarriesTheCallersIdentity` ran its tier6 on this machine once in a Code round gate and passed 3 of 3 on re-runs; that run added the inner call's output to the test's failure message.
+The first run also needed `5007da2cb`, which clears inherited lym variables in the farm tests' gate calls, because a darn session's environment turned the farm route off.
 
 ## Idea
 
