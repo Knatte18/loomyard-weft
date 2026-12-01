@@ -1,6 +1,6 @@
 # Risk rank lays the whole review profile, and the risk budget code meets its patterns
 
-`risk-budget-full-profile` · Task · enhancement, bug, loom, gate, profiles · running · Darn-Write
+`risk-budget-full-profile` · Task · enhancement, bug, loom, gate, profiles · running · Code-Bouncer
 
 Makes a change's risk rank lay the whole `loom.code` block of its review profile,
 and brings the risk budget code `risk-tier-by-paths` added in line with the segment, key-name and refusal patterns.
