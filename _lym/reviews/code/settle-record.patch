@@ -1,0 +1,1259 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index be806cd61..c6c2109a1 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -290,7 +290,9 @@ The line names the slug, the round, the ask number, the task worktree, the round
+ the deadline and the answer verb with its `--ask` filled in.
+ The review holds the findings the round ruled on, and the fixer report what its fixer did with each.
+ Hand the review to a one-shot fork, as for a decision record, with the same findings file and the answer verb alone:
+-the task's scope is closed at Code-Review, so `lym loom decision add` refuses, and the fork names a call beyond the record in its report for you to file as a board note.
++the task's scope is closed at Code-Review, and the fork names a call beyond the record in its report.
++A `bug` entry's `No test seam` or `No bug fixed` entry is still recorded with `lym loom decision add <slug> --by parent`;
++file every other call as a board note, since the verb refuses it.
+ The fork reads the task's diff, the named review and fixer report, and the run's decision record,
+ and answers `--satisfied` when the change and those rulings stand, or gives each finding it wants fixed.
+ The round's Bouncer waits for your answer and keeps every finding you give:
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 8b3ac37f0..fb634de04 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -190,7 +190,9 @@ producers:
+       escalate_decisions: true
+       # scope_closed says the segment runs after the task's scope closed at its first round, so a
+       # decision escalation is answered by ruling findings in scope or filing a note, never by a
+-      # decision-record entry, which "lym loom decision add" refuses here.
++      # decision-record entry, which "lym loom decision add" refuses here. The one exception is a
++      # finding that asks only for a bug entry's "No test seam" or "No bug fixed" entry, which the
++      # verb still takes.
+       scope_closed: true
+       # blocking_escalates escalates a spent budget with an open BLOCKING finding, for the arbiter or the
+       # run's parent to settle, instead of passing it to the auto-accept; a finding the fixer
+diff --git a/contracts/recipes/jacquard-recipe.yaml b/contracts/recipes/jacquard-recipe.yaml
+index a083d23c2..0f5378188 100644
+--- a/contracts/recipes/jacquard-recipe.yaml
++++ b/contracts/recipes/jacquard-recipe.yaml
+@@ -435,7 +435,9 @@ producers:
+       escalate_decisions: true
+       # scope_closed says the segment runs after the task's scope closed at its first round, so a
+       # decision escalation is answered by ruling findings in scope or filing a note, never by a
+-      # decision-record entry, which "lym loom decision add" refuses here.
++      # decision-record entry, which "lym loom decision add" refuses here. The one exception is a
++      # finding that asks only for a bug entry's "No test seam" or "No bug fixed" entry, which the
++      # verb still takes.
+       scope_closed: true
+       # blocking_escalates escalates a spent budget with an open BLOCKING finding, for the arbiter or the
+       # run's parent to settle, instead of passing it to the auto-accept; a finding the fixer
+diff --git a/contracts/recipes/sampler-recipe.yaml b/contracts/recipes/sampler-recipe.yaml
+index 5ea605602..79be5ecb5 100644
+--- a/contracts/recipes/sampler-recipe.yaml
++++ b/contracts/recipes/sampler-recipe.yaml
+@@ -145,7 +145,9 @@ producers:
+       escalate_decisions: true
+       # scope_closed says the segment runs after the task's scope closed at its first round, so a
+       # decision escalation is answered by ruling findings in scope or filing a note, never by a
+-      # decision-record entry, which "lym loom decision add" refuses here.
++      # decision-record entry, which "lym loom decision add" refuses here. The one exception is a
++      # finding that asks only for a bug entry's "No test seam" or "No bug fixed" entry, which the
++      # verb still takes.
+       scope_closed: true
+       # blocking_escalates escalates a spent budget with an open BLOCKING finding, for the arbiter or the
+       # run's parent to settle, instead of passing it to the auto-accept; a finding the fixer
+diff --git a/contracts/stencils/bouncer/bouncer-fragment-decide-operator.md b/contracts/stencils/bouncer/bouncer-fragment-decide-operator.md
+new file mode 100644
+index 000000000..e76de641b
+--- /dev/null
++++ b/contracts/stencils/bouncer/bouncer-fragment-decide-operator.md
+@@ -0,0 +1,7 @@
++<!-- This is the decide step of the Bouncer's escalation brief for a round only the operator settles.
++     renderEscalation picks it over the other decide fragments, fills its marker {{.slug}} and passes the result as the brief's decide_options marker, after the step's number. -->
++
++While the task's `beam.autonomy` is `full`, or cannot be read, run no circling verb and skip the resume step below.
++This round is at or past the perch's hard cap and holds what no accept passes at that level:
++report back to your parent session, which relays the operator's two ways forward named above, and the run stays `awaiting`.
++Once the level reads lower than `full`, `lym loom circling accept {{.slug}}` ends the segment unconverged on this round.
+diff --git a/contracts/stencils/bouncer/bouncer-fragment-decision.md b/contracts/stencils/bouncer/bouncer-fragment-decision.md
+index 79ec3639a..accf7115b 100644
+--- a/contracts/stencils/bouncer/bouncer-fragment-decision.md
++++ b/contracts/stencils/bouncer/bouncer-fragment-decision.md
+@@ -29,4 +29,4 @@ A `continue` runs another round whose fresh reviewers re-review the artifact, so
+ 
+ {{.decide_verbs}}
+ 
+-Then resume the run with `lym loom resume`.
++After a circling verb, resume the run with `lym loom resume`.
+diff --git a/contracts/stencils/bouncer/bouncer-template-escalation.md b/contracts/stencils/bouncer/bouncer-template-escalation.md
+index 1e017bccc..e9b086a74 100644
+--- a/contracts/stencils/bouncer/bouncer-template-escalation.md
++++ b/contracts/stencils/bouncer/bouncer-template-escalation.md
+@@ -1,7 +1,7 @@
+ <!-- This is the Bouncer's escalation brief: what a one-shot fork of the run's parent session reads when a review segment cannot settle a question itself.
+      Go renders it into the Bouncer run directory (round-<N>-escalation.md) and the parent notice points at it.
+      Every marker below is a top-level {{.X}} substitution, and there are no {{if}}/{{range}} conditionals anywhere in this file.
+-     Go interpolates only paths, round, cause, segment and slug, plus the decide fragment it picks by the hard cap; the wording lives here and nowhere else.
++     Go interpolates only paths, round, cause, segment and slug, plus the decide fragment it picks by the hard cap and the operator-only mark; the wording lives here and nowhere else.
+      cause_detail is the one optional marker, filled through stencil.FillOptional: it renders the cause's detail, and nothing for a cause that carries none. -->
+ 
+ # Escalation — review segment `{{.segment}}`, round {{.round}}
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index a0bc5b547..d1bdca5e6 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -50,7 +50,7 @@ Check whether landed work, another board entry or another run overtook or contra
+ - Read `lym board list`, every entry that touches the task and every board note titled `Decision for {{.slug}}:` for it, and `lym loom peers` for the runs in flight and the parent's commits since the fork.
+ - An ordinary misalignment you settle yourself.
+ - When the entry is plainly outdated, and no `Added after Discussion` entry in the record answers it, you stop:
+-  - The exception: once a Code-Review round has run on this task, its scope is closed and the record takes no new entry.
++  - The exception: once a Code-Review round has run on this task, its scope is closed and the record takes no correction of the entry.
+     A parent's answer, or a `Decision for {{.slug}}:` note, that says the scope is closed and the call is filed for a new task settles the point:
+     make what the record as it stands asks, leave the filed part to that task, and name the note in the change description's design decisions.
+   - With a parent, send it a message with `lym creel post --parent --expect-reply "<text>"` naming what overtook or contradicts the entry.
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index 95cbe1302..d6e19d808 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -120,7 +120,7 @@ Do not flag any of the following as a finding:
+   A deviation from the amended board entry that the change description names as an unrecorded parent correction is never fixed by revert.
+   File it as class `decision` at severity MEDIUM.
+   Its fix text tells the fixer to leave the code in place and defer the finding to the run's parent, since its only sound change, a ruling on the correction, is the parent's and lies outside the fixer's write surface.
+-  The record takes no new entry once this review has begun, so the parent files a correction the record lacks as a board note for a new task.
++  The record takes no new correction once this review has begun, so the parent files a correction the record lacks as a board note for a new task.
+ - **A step that edits the task's own board entry, with a decision record alone.**
+   A step that changes this task's own board entry's body or scope is a finding, because the run's board lock refuses such a change.
+   A step writing another entry, the entry's status or its `run_settings`, or changing board-module code is not flagged by this bullet.
+diff --git a/contracts/stencils/markers_test.go b/contracts/stencils/markers_test.go
+index 70405cf1b..e5927e03d 100644
+--- a/contracts/stencils/markers_test.go
++++ b/contracts/stencils/markers_test.go
+@@ -89,6 +89,7 @@ func TestStencils_TopLevelMarkers(t *testing.T) {
+ 		{"bouncer-template-escalation", BouncerTemplateEscalation, []string{"cause", "cause_detail", "decide_options", "decision_record_path", "judge_stencil_path", "ledger_path", "review_path", "round", "segment", "slug", "verdict_path", "worktree"}},
+ 		{"bouncer-template-verify", BouncerTemplateVerify, []string{"edit_directive", "fixed_findings", "fixer_report_path", "ledger_entries", "ledger_path", "parent_directive", "review_path", "round", "verification_path", "worktree"}},
+ 		{"bouncer-fragment-decide-capped", BouncerFragmentDecideCapped, []string{"slug"}},
++		{"bouncer-fragment-decide-operator", BouncerFragmentDecideOperator, []string{"slug"}},
+ 		{"bouncer-fragment-parent-review", BouncerFragmentParentReview, nil},
+ 		{"bouncer-fragment-decision", BouncerFragmentDecision, []string{"answer_route", "blocking_findings", "decide_verbs", "decision_findings", "refusal"}},
+ 		{"harden-template-seed", HardenTemplateSeed, []string{"artifacts", "edit_directive", "focus_example_lists", "focus_list_rules", "focus_path", "parent_directive", "round", "rubric", "seed_brief"}},
+diff --git a/contracts/stencils/stencils.go b/contracts/stencils/stencils.go
+index 62f87add4..63f416606 100644
+--- a/contracts/stencils/stencils.go
++++ b/contracts/stencils/stencils.go
+@@ -397,10 +397,17 @@ var BouncerFragmentDecideOpen []byte
+ 
+ // BouncerFragmentDecideCapped is the Bouncer's shipped-default decide step of the escalation brief:
+ // it applies to a round at or past its perch's hard cap and fills the brief's decide_options marker.
++// A round only the operator settles takes another fragment.
+ //
+ //go:embed bouncer/bouncer-fragment-decide-capped.md
+ var BouncerFragmentDecideCapped []byte
+ 
++// BouncerFragmentDecideOperator is the Bouncer's shipped-default decide step of the escalation brief:
++// it applies to a round only the operator settles and fills the brief's decide_options marker.
++//
++//go:embed bouncer/bouncer-fragment-decide-operator.md
++var BouncerFragmentDecideOperator []byte
++
+ // BouncerFragmentDecision is the Bouncer's shipped-default decision detail of the escalation brief:
+ // it fills the brief's cause_detail marker for cause decision.
+ //
+@@ -1041,6 +1048,7 @@ var entries = []registryEntry{
+ 	{"bouncer-template-escalation", &BouncerTemplateEscalation},
+ 	{"bouncer-fragment-decide-open", &BouncerFragmentDecideOpen},
+ 	{"bouncer-fragment-decide-capped", &BouncerFragmentDecideCapped},
++	{"bouncer-fragment-decide-operator", &BouncerFragmentDecideOperator},
+ 	{"bouncer-fragment-decision", &BouncerFragmentDecision},
+ 	{"bouncer-fragment-parent-review", &BouncerFragmentParentReview},
+ 	{"bouncer-template-parent-notice", &BouncerTemplateParentNotice},
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index 5c2336455..04d2eb61b 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -147,6 +147,7 @@ func tacklerFor(dirs configengine.Dirs, recipe string, reg modelspec.Registry) (
+ // So the arbiter, not the tackler, judges these stops first:
+ // a blocked stop at the webster row and a landing escalate, before either reaches the parent.
+ // No other stop is marked.
++// An undecided review escalation its Bouncer recorded as the operator's alone is marked for the driver to relay at once.
+ func loomArbiterSeam(arbiterDeps shedarbiter.Deps, runID string) *sheddriver.ArbiterSeam {
+ 	seam := shedarbiter.Seam(arbiterDeps, runID, func(producer string) bool {
+ 		return arbiterstop.EscalationEligible(producer, arbiterDeps.Stop)
+@@ -161,6 +162,13 @@ func loomArbiterSeam(arbiterDeps shedarbiter.Deps, runID string) *sheddriver.Arb
+ 		cause, _, pending, err := arbiterDeps.Stop.PendingEscalation(producer)
+ 		return pending && cause == shedadapters.EscalationBudget, err
+ 	}
++	seam.AwaitsOperator = func(producer string) (bool, error) {
++		if arbiterDeps.Stop.EscalationFacts == nil {
++			return false, nil
++		}
++		facts, found, err := arbiterDeps.Stop.EscalationFacts(producer)
++		return found && facts.Decision == "" && facts.AwaitsOperator, err
++	}
+ 	return seam
+ }
+ 
+diff --git a/internal/loomcli/drivewiring_test.go b/internal/loomcli/drivewiring_test.go
+index e2185f840..9049c9365 100644
+--- a/internal/loomcli/drivewiring_test.go
++++ b/internal/loomcli/drivewiring_test.go
+@@ -143,6 +143,37 @@ func TestLoomArbiterSeam_BudgetEscalation(t *testing.T) {
+ 	}
+ }
+ 
++// TestLoomArbiterSeam_AwaitsOperator pins that only a marked escalation with no recorded decision awaits the operator.
++func TestLoomArbiterSeam_AwaitsOperator(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	reading := func(facts shedadapters.EscalationFacts, found bool) func(string) (shedadapters.EscalationFacts, bool, error) {
++		return func(string) (shedadapters.EscalationFacts, bool, error) { return facts, found, nil }
++	}
++	marked := shedadapters.EscalationFacts{AwaitsOperator: true}
++	decided := shedadapters.EscalationFacts{AwaitsOperator: true, Decision: shedadapters.CirclingAccept}
++	tests := []struct {
++		name    string
++		reading func(string) (shedadapters.EscalationFacts, bool, error)
++		want    bool
++	}{
++		{name: "a marked round with no decision", reading: reading(marked, true), want: true},
++		{name: "a marked round with a recorded decision", reading: reading(decided, true)},
++		{name: "no escalation found", reading: reading(marked, false)},
++		{name: "no facts reader"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			seam := loomArbiterSeam(shedarbiter.Deps{Stop: arbiterstop.Readers{EscalationFacts: tt.reading}}, "run-1")
++			if got, err := seam.AwaitsOperator(loomshed.NameWebster); got != tt.want || err != nil {
++				t.Errorf("AwaitsOperator() = (%t, %v); want (%t, nil)", got, err, tt.want)
++			}
++		})
++	}
++}
++
+ // TestGoDriverSeams_LabelShed covers the Go driver's goto and step seams.
+ // The goto labels the entry it appends with the shed label.
+ // The step sets the shed label as the pending label before the loop is spawned.
+diff --git a/internal/shedadapters/bouncer.go b/internal/shedadapters/bouncer.go
+index 6437ace39..0f18c0e9f 100644
+--- a/internal/shedadapters/bouncer.go
++++ b/internal/shedadapters/bouncer.go
+@@ -16,12 +16,16 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/burlerengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/editdirective"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/parentdirective"
+ 	"github.com/Knatte18/loomyard/internal/pattern"
++	"github.com/Knatte18/loomyard/internal/reviewbudget"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -32,6 +36,19 @@ import (
+ // bouncerEngineLabel is the short engine label this producer's log lines and error text carry.
+ const bouncerEngineLabel = "bouncer"
+ 
++// autonomyKeyName is the full name of the autonomy level's config key, as the escalation texts name it.
++var autonomyKeyName = configengine.KeyName(beamsetting.Module, beamsetting.AutonomyKey)
++
++// amendAllowanceModule is the config module that holds the run-wide amendment allowance.
++const amendAllowanceModule = "loom"
++
++// amendAllowanceKeyName is the full name of the amendment allowance's config key, as the escalation texts name it.
++var amendAllowanceKeyName = configengine.KeyName(amendAllowanceModule, reviewbudget.RunAmendKey)
++
++// acceptOrContinueOffer closes a cause detail that offers both circling verbs.
++// A round only the operator settles has it removed.
++const acceptOrContinueOffer = ": accept them, or continue for another round"
++
+ // bouncerJudgeRole is the base of the shuttleengine.Spec.Role every judge pass carries.
+ // It is a constant so the judge spawn and the entry-time probe for a live judge describe the same run.
+ // It keeps a logged attach attributable to the pass that started it.
+@@ -152,7 +169,8 @@ type BouncerConfig struct {
+ 	Bounces func() (count, budget int, ok bool, err error)
+ 	// HardCap is the perch's hard cap as a round number, counted from 1 in the segment's current generation.
+ 	// A round numbered HardCap or higher is never continued: a recorded continue is moved aside.
+-	// Such a round re-escalates with cause hard-cap, and every escalation there offers only accept; 0 means no hard cap.
++	// Such a round re-escalates with cause hard-cap; 0 means no hard cap.
++	// Every escalation there offers only accept, or no verb at all for a round only the operator settles.
+ 	HardCap int
+ 	// AutoAccept lets a spent budget settle as an accept, where the soft-cap rule would otherwise run.
+ 	// It accepts only a CONTINUE or CIRCLING verdict this call's judge just wrote at the soft cap;
+@@ -171,6 +189,7 @@ type BouncerConfig struct {
+ 	// FullAutonomy reports, at each settle, whether the run's autonomy level is full or cannot be read.
+ 	// While it answers true the Bouncer settles as with BlockingEscalates set.
+ 	// Neither the auto-accept nor the soft-cap rule's accept then passes a round with an open BLOCKING ledger entry.
++	// At or past the hard cap, such a round's escalation is recorded as the operator's alone.
+ 	// Nil is the absent value and reads false.
+ 	FullAutonomy func() bool
+ 	// EscalateDecisions makes a judged round escalate with cause decision, whatever the judge ruled.
+@@ -178,8 +197,9 @@ type BouncerConfig struct {
+ 	// The arbiter settles it where the board entry and the decision record answer it; otherwise the run's parent does.
+ 	// A parent's recorded accept passes over those findings and carries them forward; a continue runs another round.
+ 	EscalateDecisions bool
+-	// ScopeClosed marks a segment that runs after the task's scope closed, where no decision enters the record.
+-	// Its decision escalation names two routes in place of recording each answer as a decision:
++	// ScopeClosed marks a segment that runs after the task's scope closed.
++	// Only a bug entry's no-test-seam or no-bug-fixed entry still enters the record there.
++	// Its decision escalation names two routes in place of recording each other answer as a decision:
+ 	// ruling a finding in scope through the continue verb's --in-scope, and filing every other call as a board note.
+ 	ScopeClosed bool
+ 	// CirclingCheckpoint is the first round a CIRCLING verdict is legal in.
+@@ -1585,7 +1605,7 @@ func (b *Bouncer) blockingEscalationDetail(round int, leftOut burlerengine.Class
+ 	if len(keys) == 0 {
+ 		return "", false
+ 	}
+-	detail = fmt.Sprintf("the spent budget leaves BLOCKING findings open (%s), which no automatic accept passes: accept them, or continue for another round", strings.Join(keys, ", "))
++	detail = fmt.Sprintf("the spent budget leaves BLOCKING findings open (%s), which no automatic accept passes%s", strings.Join(keys, ", "), acceptOrContinueOffer)
+ 	if note != "" {
+ 		detail += "; " + note
+ 	}
+@@ -1680,21 +1700,32 @@ func (b *Bouncer) escalateWith(round int, cause EscalationCause, detail string,
+ // A round that already carries an escalation record rewrites nothing;
+ // it returns the same Awaiting, built from the record's cause and notice.
+ // Otherwise it renders the brief and the one-line notice, and writes the record through writeEscalation.
+-// The record carries the marks state returns, which is called only for a new record.
++// The record carries the marks state returns, which is called only for a new record,
++// and the mark of a round that awaits the operator alone, as awaitsOperator decides.
+ // The brief carries the detail in its cause_detail marker.
++// For a round that awaits the operator, the brief, notice and Reason name the operator's ways forward, not an accept.
++// A re-call reads that mark back from the record.
+ // A new record with cause circling, budget or hard-cap first calls the OnHalt seam, so a campaign reaps as it halts.
+ // A failing OnHalt warns and adds its way forward to the detail, and the escalation goes on.
+ // A failed render warns and degrades to the plain Reason with no notice, while the record frontmatter is still written.
+ // It calls ensureFocus(round + 1) so a continue resumes into a prepared round.
+ func (b *Bouncer) escalateRecording(round int, cause EscalationCause, detail string, state func() escalationState, ptr shedengine.OutputPointer) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	unreadableRecord := func(err error) (shedengine.Outcome, shedengine.OutputPointer, error) {
++		return shedengine.Stuck, shedengine.OutputPointer{Reason: fmt.Sprintf("shedadapters: bouncer escalation record for round %d is unreadable: %v; way forward: fix or delete the file the error names, then run `lym loom start`, which re-escalates the round", round, err)}, nil
++	}
+ 	recordedCause, notice, exists, err := readEscalation(b.cfg.RunDir, round)
+ 	if err != nil {
+-		return shedengine.Stuck, shedengine.OutputPointer{Reason: fmt.Sprintf("shedadapters: bouncer escalation record for round %d is unreadable: %v; way forward: fix or delete the file the error names, then run `lym loom start`, which re-escalates the round", round, err)}, nil
++		return unreadableRecord(err)
+ 	}
+ 
+ 	briefPath := ""
++	awaitsOperator := false
+ 	if exists {
+-		cause = recordedCause
++		header, _, err := readEscalationHeader(b.cfg.RunDir, round)
++		if err != nil {
++			return unreadableRecord(err)
++		}
++		cause, awaitsOperator = recordedCause, header.AwaitsOperator
+ 		briefPath = escalationPath(b.cfg.RunDir, round)
+ 	} else {
+ 		if b.cfg.OnHalt != nil && (cause == EscalationCircling || cause == EscalationBudget || cause == EscalationHardCap) {
+@@ -1704,11 +1735,18 @@ func (b *Bouncer) escalateRecording(round int, cause EscalationCause, detail str
+ 				detail = strings.TrimSpace(detail + " " + haltNote)
+ 			}
+ 		}
+-		brief, renderedNotice, rerr := b.renderEscalation(round, cause, detail)
++		recorded := state()
++		recorded.awaitsOperator = b.awaitsOperator(round, recorded)
++		awaitsOperator = recorded.awaitsOperator
++		if awaitsOperator {
++			detail = strings.Replace(detail, acceptOrContinueOffer, "", 1)
++			detail = strings.TrimSpace(detail + " " + b.operatorSettles("This round", "`") + ".")
++		}
++		brief, renderedNotice, rerr := b.renderEscalation(round, cause, detail, awaitsOperator)
+ 		if rerr != nil {
+ 			logger.Warn("shedadapters: bouncer escalation render failed; escalating with the plain Reason", "producer", b.cfg.Name, "engine", bouncerEngineLabel, "round", round, "cause", rerr)
+ 		}
+-		if err := writeEscalation(b.cfg.RunDir, round, cause, brief, renderedNotice, state()); err != nil {
++		if err := writeEscalation(b.cfg.RunDir, round, cause, brief, renderedNotice, recorded); err != nil {
+ 			return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): %w; way forward: make the named path writable, then run `lym loom start`, which re-escalates the round", b.cfg.Name, bouncerEngineLabel, err)
+ 		}
+ 		notice = renderedNotice
+@@ -1718,7 +1756,62 @@ func (b *Bouncer) escalateRecording(round int, cause EscalationCause, detail str
+ 	}
+ 
+ 	b.ensureFocus(round + 1)
+-	return shedengine.Awaiting, shedengine.OutputPointer{Path: ptr.Path, Reason: b.escalationReason(round, cause, briefPath), ParentNotice: notice}, nil
++	return shedengine.Awaiting, shedengine.OutputPointer{Path: ptr.Path, Reason: b.escalationReason(round, cause, briefPath, awaitsOperator), ParentNotice: notice}, nil
++}
++
++// awaitsOperator reports whether round's new escalation, whose record carries recorded, is the operator's alone.
++// No continue runs at or past the hard cap.
++// No accept passes there either while two conditions hold.
++// The first is that the run's autonomy is full or cannot be read.
++// The second is an open BLOCKING ledger entry, an unreadable ledger, a red live gate or an unread input in the round.
++// An unreadable review or earlier circling decision is such an input.
++// Such a round therefore awaits the operator, who can change either condition.
++func (b *Bouncer) awaitsOperator(round int, recorded escalationState) bool {
++	if !b.atHardCap(round) || b.cfg.FullAutonomy == nil || !b.cfg.FullAutonomy() {
++		return false
++	}
++	if recorded.unreadable || recorded.liveRed {
++		return true
++	}
++	// The accept refusal also counts these two reads as inputs of the round.
++	if _, err := deferredBlockingFindings(b.cfg.RunDir, round); err != nil {
++		return true
++	}
++	if _, err := budgetContinueSpent(b.cfg.RunDir, round); err != nil {
++		return true
++	}
++	keys, err := b.openBlockingKeys(round, "")
++	return err != nil || len(keys) > 0
++}
++
++// operatorSettles renders why a round that awaits the operator does so, with subject naming the round,
++// and the operator's two ways to settle it, each verb enclosed in quote.
++func (b *Bouncer) operatorSettles(subject, quote string) string {
++	verbSuffix := ""
++	if b.cfg.Slug != "" {
++		verbSuffix = " " + b.cfg.Slug
++	}
++	return fmt.Sprintf("%s is at or past the perch's hard cap and holds what no accept passes while %s is full or cannot be read, so only the operator settles it: "+
++		"set %s for the task to a readable level other than full for this one accept and run %slym loom circling accept%s%s, "+
++		"or raise %s and run %slym loom circling continue%s%s",
++		subject, autonomyKeyName, autonomyKeyName, quote, verbSuffix, quote, b.bindingCapName(), quote, verbSuffix, quote)
++}
++
++// bindingCapName names what the operator raises to let a round past the hard cap run.
++// In an amendment the allowance binds when it holds the cap below the perch's own, and both bind where they are equal.
++func (b *Bouncer) bindingCapName() string {
++	const perchCap = "the perch's hard cap"
++	if _, amendment := b.amendment(); !amendment {
++		return perchCap
++	}
++	allowanceCap := b.cfg.AmendAllowance + 1
++	switch {
++	case b.cfg.HardCap == 0 || allowanceCap < b.cfg.HardCap:
++		return amendAllowanceKeyName
++	case allowanceCap == b.cfg.HardCap:
++		return "both " + perchCap + " and " + amendAllowanceKeyName
++	}
++	return perchCap
+ }
+ 
+ // escalationState reads what a new escalation record of round carries:
+@@ -1738,16 +1831,21 @@ func (b *Bouncer) escalationState(round int, unreadable bool) escalationState {
+ }
+ 
+ // renderEscalation renders round's escalation brief and parent notice stencils.
+-// The brief's decide step is the capped fragment at or past the hard cap and the open one otherwise.
++// The brief's decide step is the operator fragment when awaitsOperator is set.
++// Otherwise it is the capped fragment at or past the hard cap and the open one below it.
+ // The brief's cause_detail marker carries detail and renders as nothing when detail is empty.
+-// The notice interpolates the slug and the brief path, then ends with the cause's way forward on the same line.
+-func (b *Bouncer) renderEscalation(round int, cause EscalationCause, detail string) (brief, notice string, err error) {
++// The notice interpolates the slug and the brief path, then ends with the cause's way forward on the same line,
++// or the operator's when awaitsOperator is set.
++func (b *Bouncer) renderEscalation(round int, cause EscalationCause, detail string, awaitsOperator bool) (brief, notice string, err error) {
+ 	briefTemplate, err := stencilstore.Read(b.cfg.StencilsDir, "bouncer-template-escalation")
+ 	if err != nil {
+ 		return "", "", fmt.Errorf("read escalation brief stencil: %w", err)
+ 	}
+ 	fragmentName := "bouncer-fragment-decide-open"
+-	if b.atHardCap(round) {
++	switch {
++	case awaitsOperator:
++		fragmentName = "bouncer-fragment-decide-operator"
++	case b.atHardCap(round):
+ 		fragmentName = "bouncer-fragment-decide-capped"
+ 	}
+ 	fragmentTemplate, err := stencilstore.Read(b.cfg.StencilsDir, fragmentName)
+@@ -1786,23 +1884,29 @@ func (b *Bouncer) renderEscalation(round int, cause EscalationCause, detail stri
+ 	if err != nil {
+ 		return "", "", fmt.Errorf("fill parent notice stencil: %w", err)
+ 	}
+-	return string(briefBytes), strings.TrimSpace(string(noticeBytes)) + " " + b.noticeWayForward(round, cause), nil
++	return string(briefBytes), strings.TrimSpace(string(noticeBytes)) + " " + b.noticeWayForward(round, cause, awaitsOperator), nil
+ }
+ 
+ // noticeWayForward returns the clause of the parent notice that names how to settle round's escalation of cause.
++// A round that awaits the operator names the operator's two ways forward, whatever the cause.
+ // For cause decision on an open scope, it opens with recording each answer through `lym loom decision add`.
+-// On a segment whose scope is closed, it opens with ruling findings in scope and filing other calls as board notes.
++// On a segment whose scope is closed, it opens with the bug-entry titles the record still takes.
++// It then names ruling findings in scope and filing other calls as board notes.
+ // Every cause then names the accept and continue verbs, and at or past the hard cap the accept verb alone.
+-func (b *Bouncer) noticeWayForward(round int, cause EscalationCause) string {
++func (b *Bouncer) noticeWayForward(round int, cause EscalationCause, awaitsOperator bool) string {
++	if awaitsOperator {
++		return "Way forward: " + b.operatorSettles("the round", `"`) + "."
++	}
+ 	decide := fmt.Sprintf(`"lym loom circling accept %s" or "lym loom circling continue %s"`, b.cfg.Slug, b.cfg.Slug)
+ 	if b.atHardCap(round) {
+ 		decide = fmt.Sprintf(`"lym loom circling accept %s"`, b.cfg.Slug)
+ 	}
++	closedScope := fmt.Sprintf(`the task's scope is closed, so only a bug entry's "%s" or "%s" entry is still recorded, with "lym loom decision add %s --by parent"`, gateslot.NoTestSeamTitle, gateslot.NoBugFixedTitle, b.cfg.Slug)
+ 	switch {
+ 	case cause == EscalationDecision && b.cfg.ScopeClosed && !b.atHardCap(round):
+-		return fmt.Sprintf(`Way forward: the task's scope is closed, so no decision enters the record: rule each finding the record already asks for in scope with "lym loom circling continue %s --in-scope <finding-id>", which hands it to the next round's fixer, file every other call as a board note for a new task, and decide with %s.`, b.cfg.Slug, decide)
++		return fmt.Sprintf(`Way forward: %s: rule each finding the record already asks for in scope with "lym loom circling continue %s --in-scope <finding-id>", which hands it to the next round's fixer, file every other call as a board note for a new task, and decide with %s.`, closedScope, b.cfg.Slug, decide)
+ 	case cause == EscalationDecision && b.cfg.ScopeClosed:
+-		return fmt.Sprintf(`Way forward: the task's scope is closed, so no decision enters the record: file each call as a board note for a new task, then decide with %s.`, decide)
++		return fmt.Sprintf(`Way forward: %s: file every other call as a board note for a new task, then decide with %s.`, closedScope, decide)
+ 	case cause == EscalationDecision:
+ 		return fmt.Sprintf(`Way forward: record each answer with "lym loom decision add %s --by parent", one entry per answered finding, then decide with %s.`, b.cfg.Slug, decide)
+ 	}
+@@ -1814,9 +1918,11 @@ func (b *Bouncer) noticeWayForward(round int, cause EscalationCause) string {
+ // It also names the verbs that record the decision and the resume command.
+ // The circling verbs take the slug, while the resume command addresses the cwd worktree's own run.
+ // At or past the hard cap, whatever the cause, the decide clause names accept alone.
++// For a round that awaits the operator, it names the operator's two ways forward instead.
+ // For cause decision the decide clause opens with recording the answer through `lym loom decision add`.
+-// On a segment whose scope is closed, it opens with filing each call the record does not ask for as a board note.
+-func (b *Bouncer) escalationReason(round int, cause EscalationCause, briefPath string) string {
++// On a segment whose scope is closed, it opens with recording a bug entry's finding through that verb.
++// It then names filing each other call the record does not ask for as a board note.
++func (b *Bouncer) escalationReason(round int, cause EscalationCause, briefPath string, awaitsOperator bool) string {
+ 	verbSuffix := ""
+ 	if b.cfg.Slug != "" {
+ 		verbSuffix = " " + b.cfg.Slug
+@@ -1828,10 +1934,15 @@ func (b *Bouncer) escalationReason(round int, cause EscalationCause, briefPath s
+ 	recordAnswer := ""
+ 	switch {
+ 	case cause == EscalationDecision && b.cfg.ScopeClosed:
+-		recordAnswer = "file each call the record does not ask for as a board note for a new task, since the task's scope is closed, then "
++		recordAnswer = fmt.Sprintf("record a finding that asks only for a bug entry's `%s` or `%s` entry with `lym loom decision add%s --by parent`, "+
++			"file every other call the record does not ask for as a board note for a new task, since the task's scope is closed, then ",
++			gateslot.NoTestSeamTitle, gateslot.NoBugFixedTitle, verbSuffix)
+ 	case cause == EscalationDecision:
+ 		recordAnswer = fmt.Sprintf("record the answer with `lym loom decision add%s`, then ", verbSuffix)
+ 	}
++	if awaitsOperator {
++		return reason + fmt.Sprintf("; %s; %srun `lym loom resume` in the task worktree to resume", b.operatorSettles("the round", "`"), recordAnswer)
++	}
+ 	if b.atHardCap(round) {
+ 		return reason + fmt.Sprintf("; the round is at or past the perch's hard cap, so it can only be accepted: %sdecide with `lym loom circling accept%s`, then run `lym loom resume` in the task worktree to resume", recordAnswer, verbSuffix)
+ 	}
+diff --git a/internal/shedadapters/bouncer_decision_test.go b/internal/shedadapters/bouncer_decision_test.go
+index 373732c50..ca7587f0e 100644
+--- a/internal/shedadapters/bouncer_decision_test.go
++++ b/internal/shedadapters/bouncer_decision_test.go
+@@ -291,16 +291,21 @@ func TestBouncer_DecisionEscalation(t *testing.T) {
+ 
+ 		ptr := shedfake.RequireOutcome(t, b, shedengine.Awaiting)
+ 		requireReasonContains(t, ptr.Reason, "cause: decision", "board note for a new task", "lym loom circling continue my-task")
+-		if strings.Contains(ptr.Reason, "lym loom decision add") {
+-			t.Errorf("Reason = %q; want no decision entry named", ptr.Reason)
++		if strings.Contains(ptr.Reason, "record the answer with") {
++			t.Errorf("Reason = %q; want no decision entry as the answer's route", ptr.Reason)
+ 		}
+-		for _, want := range []string{"the task's scope is closed", `"lym loom circling continue my-task --in-scope <finding-id>"`, "board note"} {
++		requireReasonContains(t, ptr.Reason, "a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add my-task --by parent`")
++		for _, want := range []string{"the task's scope is closed", `a bug entry's "No test seam" or "No bug fixed" entry is still recorded, with "lym loom decision add my-task --by parent"`, `"lym loom circling continue my-task --in-scope <finding-id>"`, "board note"} {
+ 			if !strings.Contains(ptr.ParentNotice, want) {
+ 				t.Errorf("ParentNotice = %q; want it to contain %q", ptr.ParentNotice, want)
+ 			}
+ 		}
+ 		brief := requireDecisionEscalation(t, cfg)
+-		for _, want := range []string{"D1", "`lym loom decision add` refuses", "lym loom circling continue my-task --in-scope <finding-id>", "`lym board upsert` and kind note"} {
++		for _, want := range []string{
++			"D1", "`lym loom decision add` refuses every entry but a bug entry's",
++			"a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add my-task --by parent`",
++			"lym loom circling continue my-task --in-scope <finding-id>", "`lym board upsert` and kind note",
++		} {
+ 			if !strings.Contains(brief, want) {
+ 				t.Errorf("escalation brief = %q; want it to contain %q", brief, want)
+ 			}
+@@ -647,11 +652,15 @@ func TestBouncer_DecisionEscalation(t *testing.T) {
+ 					t.Errorf("escalation text = %q; want the accept verb alone and no in-scope ruling", got)
+ 				}
+ 			}
+-			if !strings.Contains(ptr.ParentNotice, "file each call as a board note") {
+-				t.Errorf("ParentNotice = %q; want every call filed as a board note", ptr.ParentNotice)
++			for _, want := range []string{`a bug entry's "No test seam" or "No bug fixed" entry is still recorded`, "file every other call as a board note"} {
++				if !strings.Contains(ptr.ParentNotice, want) {
++					t.Errorf("ParentNotice = %q; want it to contain %q", ptr.ParentNotice, want)
++				}
+ 			}
+-			if !strings.Contains(brief, "File every call as a board note") {
+-				t.Errorf("escalation brief = %q; want every call filed as a board note", brief)
++			for _, want := range []string{"File every other call as a board note", "lym loom decision add my-task --by parent"} {
++				if !strings.Contains(brief, want) {
++					t.Errorf("escalation brief = %q; want it to contain %q, every call but a bug entry's filed as a board note", brief, want)
++				}
+ 			}
+ 		})
+ 		t.Run("a continue settled after the cap is lowered", func(t *testing.T) {
+diff --git a/internal/shedadapters/bouncer_escalation_test.go b/internal/shedadapters/bouncer_escalation_test.go
+index 1085138fe..c034305f6 100644
+--- a/internal/shedadapters/bouncer_escalation_test.go
++++ b/internal/shedadapters/bouncer_escalation_test.go
+@@ -110,7 +110,7 @@ func requireNoEscalation(t *testing.T, cfg *BouncerConfig) {
+ }
+ 
+ // requireEscalationState fails the test unless round 2's escalation record carries the wanted marks.
+-// The marks are unreadable and live_red.
++// The marks are unreadable, live_red and awaits_operator.
+ func requireEscalationState(t *testing.T, cfg *BouncerConfig, want escalationState) {
+ 	t.Helper()
+ 	header, exists, err := readEscalationHeader(cfg.RunDir, 2)
+@@ -120,8 +120,9 @@ func requireEscalationState(t *testing.T, cfg *BouncerConfig, want escalationSta
+ 	if header.Unreadable == nil || header.LiveRed == nil {
+ 		t.Fatalf("escalation record marks = (unreadable %v, live_red %v); want both keys present", header.Unreadable, header.LiveRed)
+ 	}
+-	if *header.Unreadable != want.unreadable || *header.LiveRed != want.liveRed {
+-		t.Errorf("escalation record marks = (unreadable %v, live_red %v); want (%v, %v)", *header.Unreadable, *header.LiveRed, want.unreadable, want.liveRed)
++	if *header.Unreadable != want.unreadable || *header.LiveRed != want.liveRed || header.AwaitsOperator != want.awaitsOperator {
++		t.Errorf("escalation record marks = (unreadable %v, live_red %v, awaits_operator %v); want (%v, %v, %v)",
++			*header.Unreadable, *header.LiveRed, header.AwaitsOperator, want.unreadable, want.liveRed, want.awaitsOperator)
+ 	}
+ }
+ 
+@@ -482,8 +483,9 @@ func TestBouncer_AutoAccept(t *testing.T) {
+ 		liveRed func(round int) (bool, error)
+ 		// fullAutonomy is BouncerConfig.FullAutonomy; nil is absent.
+ 		fullAutonomy func() bool
+-		// wantUnreadable and wantLiveRed are the marks the escalation record of a wantCause row must carry.
+-		wantUnreadable, wantLiveRed bool
++		// wantUnreadable, wantLiveRed and wantAwaitsOperator are the marks the escalation record of a wantCause row must carry.
++		// A row wanting wantAwaitsOperator also wants its Reason and notice to name the operator's ways forward.
++		wantUnreadable, wantLiveRed, wantAwaitsOperator bool
+ 		// wantDetail and wantDetailAlso are text the escalation brief must carry.
+ 		wantDetail, wantDetailAlso string
+ 		// wantSettled expects a settled accept on disk whose automatic value is wantAutomaticValue.
+@@ -510,6 +512,9 @@ func TestBouncer_AutoAccept(t *testing.T) {
+ 			wantOutcome: shedengine.Awaiting, wantCause: EscalationBudget, wantDetail: "BLOCKING findings open (hard)"},
+ 		{name: "FullAutonomy answering true accepts a ledger with no open BLOCKING entry", verdict: "CONTINUE", harvest: true, autoAccept: true, fullAutonomy: func() bool { return true }, bounces: spentBounces,
+ 			wantOutcome: shedengine.Done, wantSettled: true, wantAutomaticValue: true},
++		{name: "FullAutonomy answering true at the hard cap leaves a round with an open BLOCKING entry to the operator", verdict: "CONTINUE", harvest: true, fullAutonomy: func() bool { return true }, hardCap: 2, bounces: belowBounces,
++			ledger:      []evidenceEntry{{"alpha", "resolved", "design", "MEDIUM"}, {"hard", "open", "scope", "BLOCKING"}},
++			wantOutcome: shedengine.Awaiting, wantCause: EscalationBudget, wantDetail: "BLOCKING findings open (hard)", wantDetailAlso: "only the operator settles it", wantAwaitsOperator: true},
+ 		{name: "FullAutonomy answering false leaves an open BLOCKING entry to the auto-accept", verdict: "CONTINUE", harvest: true, autoAccept: true, fullAutonomy: func() bool { return false }, bounces: spentBounces,
+ 			ledger:      []evidenceEntry{{"alpha", "resolved", "design", "MEDIUM"}, {"hard", "open", "scope", "BLOCKING"}},
+ 			wantOutcome: shedengine.Done, wantSettled: true, wantAutomaticValue: true},
+@@ -658,7 +663,20 @@ func TestBouncer_AutoAccept(t *testing.T) {
+ 			}
+ 			if tt.wantCause != "" {
+ 				requireEscalation(t, &cfg, tt.wantCause)
+-				requireEscalationState(t, &cfg, escalationState{unreadable: tt.wantUnreadable, liveRed: tt.wantLiveRed})
++				requireEscalationState(t, &cfg, escalationState{unreadable: tt.wantUnreadable, liveRed: tt.wantLiveRed, awaitsOperator: tt.wantAwaitsOperator})
++			}
++			if tt.wantAwaitsOperator {
++				for _, got := range []string{ptr.Reason, ptr.ParentNotice} {
++					if !strings.Contains(got, "only the operator settles it") || !strings.Contains(got, "beam.autonomy") || strings.Contains(got, "can only be accepted") {
++						t.Errorf("escalation text = %q; want the operator's ways forward in place of the accept-only offer", got)
++					}
++				}
++				if again := shedfake.RequireOutcome(t, b, shedengine.Awaiting); again.Reason != ptr.Reason {
++					t.Errorf("re-called Reason = %q; want %q, read back from the record", again.Reason, ptr.Reason)
++				}
++				if brief, err := os.ReadFile(escalationPath(cfg.RunDir, 2)); err != nil || strings.Contains(string(brief), "can only be accepted") || strings.Contains(string(brief), "accept them, or continue") {
++					t.Errorf("escalation brief = %q, %v; want no accept-only offer and no offer of both verbs", brief, err)
++				}
+ 			}
+ 			if tt.wantDetail != "" {
+ 				if brief, err := os.ReadFile(escalationPath(cfg.RunDir, 2)); err != nil || !strings.Contains(string(brief), tt.wantDetail) {
+@@ -712,6 +730,133 @@ func TestBouncer_AutoAccept(t *testing.T) {
+ 	}
+ }
+ 
++// TestBouncer_HardCapAwaitsOperator covers the operator-only mark of new escalations at the hard cap.
++// Every row runs under full autonomy.
++// A marked round's brief offers no accept, and its Reason names the cap the operator raises.
++func TestBouncer_HardCapAwaitsOperator(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const perchCap = "or raise the perch's hard cap and run"
++	openBlocking := []evidenceEntry{{"hard", "open", "scope", "BLOCKING"}}
++	tests := []struct {
++		name    string
++		cause   EscalationCause
++		hardCap int
++		// amendAllowance, when positive, makes the generation an amendment with that allowance.
++		amendAllowance int
++		// ledger is round 2's ledger; nil holds one open MEDIUM entry.
++		ledger  []evidenceEntry
++		liveRed func(round int) (bool, error)
++		// badLedger, badReview and badEarlierDecision each make one of the round's inputs unparseable.
++		badLedger, badReview, badEarlierDecision bool
++		want                                     escalationState
++		// wantRaise is the way forward over the cap a marked round's Reason names.
++		wantRaise string
++	}{
++		{name: "a clean ledger and a green live gate settle without the mark", cause: EscalationCircling, hardCap: 2,
++			liveRed: func(int) (bool, error) { return false, nil }},
++		{name: "an escalation raised over an unread input", cause: EscalationBudget, hardCap: 2,
++			want: escalationState{unreadable: true, awaitsOperator: true}, wantRaise: perchCap},
++		{name: "a red live gate", cause: EscalationCircling, hardCap: 2,
++			liveRed: func(int) (bool, error) { return true, nil },
++			want:    escalationState{liveRed: true, awaitsOperator: true}, wantRaise: perchCap},
++		{name: "a live gate that cannot be read", cause: EscalationCircling, hardCap: 2,
++			liveRed: func(int) (bool, error) { return false, errors.New("report file vanished") },
++			want:    escalationState{unreadable: true, awaitsOperator: true}, wantRaise: perchCap},
++		{name: "an unparseable ledger", cause: EscalationCircling, hardCap: 2, badLedger: true,
++			want: escalationState{awaitsOperator: true}, wantRaise: perchCap},
++		{name: "an unparseable review", cause: EscalationCircling, hardCap: 2, badReview: true,
++			want: escalationState{awaitsOperator: true}, wantRaise: perchCap},
++		{name: "an unparseable earlier decision", cause: EscalationCircling, hardCap: 2, badEarlierDecision: true,
++			want: escalationState{awaitsOperator: true}, wantRaise: perchCap},
++		{name: "a decision escalation over an open BLOCKING entry", cause: EscalationDecision, hardCap: 2, ledger: openBlocking,
++			want: escalationState{awaitsOperator: true}, wantRaise: perchCap},
++		{name: "an amendment whose allowance holds the cap", cause: EscalationCircling, amendAllowance: 1, ledger: openBlocking,
++			want: escalationState{awaitsOperator: true}, wantRaise: "or raise loom.review.amend_max_bounces and run"},
++		{name: "an amendment whose allowance equals the perch's cap", cause: EscalationCircling, hardCap: 2, amendAllowance: 1, ledger: openBlocking,
++			want: escalationState{awaitsOperator: true}, wantRaise: "or raise both the perch's hard cap and loom.review.amend_max_bounces and run"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			cfg := newBouncerFixture(t, withNestedRunDir(), withShuttle(&shedfake.Shuttle{}), withEscalationInputs()).Config
++			cfg.CirclingCheckpoint = 2
++			cfg.FullAutonomy = func() bool { return true }
++			cfg.HardCap = tt.hardCap
++			cfg.AmendAllowance = tt.amendAllowance
++			cfg.LiveRed = tt.liveRed
++			layoutBouncerRun(t, cfg, []bouncerJudgeFixture{
++				{round: 1, report: bouncerReport(1), verdict: bouncerVerdictContent("CONTINUE"), ledger: bouncerLedgerContent(1)},
++				{round: 2, report: bouncerReport(2), verdict: bouncerVerdictContent("CONTINUE"), ledger: bouncerLedgerContent(2)},
++			})
++			ledger := tt.ledger
++			if ledger == nil {
++				ledger = []evidenceEntry{{"alpha", "open", "design", "MEDIUM"}}
++			}
++			writeEvidenceLedger(t, cfg.RunDir, 2, ledger...)
++			files := map[string]string{roundReviewPath(cfg.RunDir, 2): bouncerReport(2)}
++			if tt.cause == EscalationDecision {
++				files[filepath.Join(cfg.RunDir, cfg.ReportName(2))] = decisionReviewContent(reviewFixtureFinding{"D1", "LOW", "decision"})
++			}
++			if tt.badLedger {
++				files[ledgerPath(cfg.RunDir, 2)] = "not a ledger\n"
++			}
++			if tt.badReview {
++				files[roundReviewPath(cfg.RunDir, 2)] = "not a review\n"
++			}
++			if tt.badEarlierDecision {
++				files[circlingDecisionPath(cfg.RunDir, 1)] = "accept\n"
++			}
++			for path, content := range files {
++				if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++					t.Fatalf("WriteFile(%s) = %v; want nil", path, err)
++				}
++			}
++			if tt.amendAllowance > 0 {
++				if err := writeGenerationRecord(cfg.RunDir, generationRecord{Number: 2, Amendment: true, Base: "base-1"}); err != nil {
++					t.Fatalf("writeGenerationRecord() = %v; want nil", err)
++				}
++			}
++			b, err := NewBouncer(cfg)
++			if err != nil {
++				t.Fatalf("NewBouncer(...) error = %v; want nil", err)
++			}
++
++			escalate := func() (shedengine.Outcome, shedengine.OutputPointer, error) {
++				if tt.cause == EscalationDecision {
++					return b.escalateDecision(2, "", false, shedengine.OutputPointer{})
++				}
++				return b.escalate(2, tt.cause, shedengine.OutputPointer{})
++			}
++			outcome, ptr, err := escalate()
++			if err != nil || outcome != shedengine.Awaiting {
++				t.Fatalf("escalation = %q, %v; want awaiting, nil", outcome, err)
++			}
++
++			requireEscalationState(t, &cfg, tt.want)
++			brief, err := os.ReadFile(escalationPath(cfg.RunDir, 2))
++			if err != nil {
++				t.Fatalf("ReadFile(escalation brief) = %v; want nil", err)
++			}
++			if !tt.want.awaitsOperator {
++				if !strings.Contains(string(brief), "can only be accepted") || strings.Contains(ptr.Reason, "only the operator settles it") {
++					t.Errorf("brief = %q, Reason = %q; want the accept-only offer", brief, ptr.Reason)
++				}
++				return
++			}
++			if strings.Contains(string(brief), "can only be accepted") || strings.Contains(string(brief), "to proceed") {
++				t.Errorf("escalation brief = %q; want no accept offered", brief)
++			}
++			if tt.cause == EscalationDecision && (!strings.Contains(string(brief), "- none while `beam.autonomy` is full or cannot be read") || strings.Contains(string(brief), "Then resume the run")) {
++				t.Errorf("escalation brief = %q; want the decision detail to offer no verb at full autonomy and no unconditional resume", brief)
++			}
++			if !strings.Contains(ptr.Reason, tt.wantRaise) {
++				t.Errorf("Reason = %q; want it to contain %q", ptr.Reason, tt.wantRaise)
++			}
++		})
++	}
++}
++
+ // TestBouncer_BlockingEscalatesAnUnreadableLedger pins the escalation of a spent budget over an unreadable ledger.
+ // The round escalates to the parent with cause budget, and the detail says the ledger could not be read.
+ func TestBouncer_BlockingEscalatesAnUnreadableLedger(t *testing.T) {
+diff --git a/internal/shedadapters/bouncerdecision.go b/internal/shedadapters/bouncerdecision.go
+index aabc6e54a..ccbabb31c 100644
+--- a/internal/shedadapters/bouncerdecision.go
++++ b/internal/shedadapters/bouncerdecision.go
+@@ -17,6 +17,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/burlerengine"
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/stencil"
+@@ -224,7 +225,7 @@ func (b *Bouncer) holdAcceptOverOpenEntries(round int, keys []string, ptr sheden
+ 		b.ensureFocus(round + 1)
+ 		return shedengine.Stuck, ptr, nil
+ 	}
+-	detail := fmt.Sprintf("the recorded accept rules only on decision findings and leaves BLOCKING findings open (%s), which no automatic accept passes: accept them, or continue for another round", strings.Join(keys, ", "))
++	detail := fmt.Sprintf("the recorded accept rules only on decision findings and leaves BLOCKING findings open (%s), which no automatic accept passes%s", strings.Join(keys, ", "), acceptOrContinueOffer)
+ 	if err := b.retireContinue(round); err != nil {
+ 		return "", shedengine.OutputPointer{}, fmt.Errorf("shedadapters: %s (%s): retire the accept decision of round %d held by open BLOCKING entries: %w; way forward: make the named path writable, then run `lym loom start`, which re-escalates the round", b.cfg.Name, bouncerEngineLabel, round, err)
+ 	}
+@@ -322,30 +323,38 @@ func oneLine(text string) string {
+ 
+ // answerRoute renders how the parent's answer to the decision findings is recorded before the outcome.
+ // An open scope records each answer as a decision entry.
+-// A closed scope rules a finding the record already asks for in scope and files every other call as a board note.
+-// At or past the hard cap no further round exists to take a ruling, so a closed scope files every call as a note.
++// A closed scope still records a finding that asks only for a bug entry's no-test-seam or no-bug-fixed entry.
++// The decision verb takes those two after the scope closes.
++// It rules a finding the record already asks for in scope and files every other call as a board note.
++// At or past the hard cap no further round exists to take a ruling, so a closed scope files every other call as a note.
+ func (b *Bouncer) answerRoute(round int) string {
+ 	if !b.cfg.ScopeClosed {
+-		return fmt.Sprintf("Record the answer with `lym loom decision add %s`, then record the segment's outcome with exactly one of:", b.cfg.Slug)
++		return fmt.Sprintf("Record the answer with `lym loom decision add %s`.\nThe verbs that record the segment's outcome:", b.cfg.Slug)
+ 	}
+-	calls := "Rule each finding the decision record already asks for in scope by passing its id to `--in-scope` on the continue verb below; the next round's fixer then takes it.\n" +
+-		"File every other call"
++	calls := "Rule each finding the decision record already asks for in scope by passing its id to `--in-scope` on the continue verb below; the next round's fixer then takes it.\n"
+ 	if b.atHardCap(round) {
+-		calls = "File every call"
++		calls = ""
+ 	}
+-	return "The task's scope closed before this segment, so no decision enters the record, and `lym loom decision add` refuses.\n" +
+-		calls + " as a board note for a new task with `lym board upsert` and kind note.\n" +
+-		"Then record the segment's outcome with exactly one of:"
++	return "The task's scope closed before this segment, so `lym loom decision add` refuses every entry but a bug entry's.\n" +
++		fmt.Sprintf("Record a finding that asks only for a bug entry's `%s` or `%s` entry with `lym loom decision add %s --by parent`.\n", gateslot.NoTestSeamTitle, gateslot.NoBugFixedTitle, b.cfg.Slug) +
++		calls + "File every other call as a board note for a new task with `lym board upsert` and kind note.\n" +
++		"The verbs that record the segment's outcome:"
+ }
+ 
+ // decideVerbs renders the verb lines that record the segment's outcome for round.
+ // Below the hard cap it offers continue and accept; at or past it, only accept.
++// A round at or past the hard cap that awaits the operator is offered no verb at full autonomy.
++// Its lines offer accept only once the level reads lower.
+ // On a segment whose scope is closed the continue line names its --in-scope flag.
+ func (b *Bouncer) decideVerbs(round int) string {
+ 	verbSuffix := ""
+ 	if b.cfg.Slug != "" {
+ 		verbSuffix = " " + b.cfg.Slug
+ 	}
++	if b.atHardCap(round) && b.awaitsOperator(round, b.escalationState(round, false)) {
++		return fmt.Sprintf("- none while `%s` is full or cannot be read: only the operator settles this round, so report back to your parent session\n"+
++			"- `lym loom circling accept%s`, once that level reads lower than full", autonomyKeyName, verbSuffix)
++	}
+ 	accept := fmt.Sprintf("- `lym loom circling accept%s` to proceed", verbSuffix)
+ 	if b.atHardCap(round) {
+ 		return accept
+diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
+index 0976f1f4a..56e6c945b 100644
+--- a/internal/shedadapters/doc.go
++++ b/internal/shedadapters/doc.go
+@@ -177,6 +177,10 @@
+ // So does a BouncerConfig.FullAutonomy that answers true.
+ // A spent budget over such an entry escalates with cause budget, so no automatic accept passes the round.
+ // The escalation record also marks an escalation raised over an input that could not be read, and a red live gate.
++// It marks too a round only the operator settles, one that no accept or continue passes.
++// Such a round is at or past the hard cap while FullAutonomy answers true.
++// It also holds an open BLOCKING entry, a red live gate or an unread input.
++// That round's Reason, notice and brief name the operator's ways forward in place of an accept.
+ // ReadEscalationFacts reads those marks.
+ // It also reads the round's open BLOCKING entries and the BLOCKING findings its fixer deferred.
+ // It reports too whether the segment's one continue past a spent budget is spent.
+@@ -192,6 +196,7 @@
+ // BuildRoundContext marks them on the next round's prior findings, so that round's fixer takes them.
+ // BouncerConfig.ScopeClosed marks a segment after the task's scope closed.
+ // Its decision escalation names that ruling and a board note in place of a decision-record entry.
++// The exception is a bug entry's no-test-seam or no-bug-fixed entry, which the record still takes.
+ // A decision halt is a recorded accept held by a refusal at the budget and the hard cap.
+ // It archives the judge outputs and halts the run with a Reason opening with DecisionHaltPrefix.
+ // Drift-Verify opens the Reason of its decision halts with the same prefix.
+diff --git a/internal/shedadapters/escalation.go b/internal/shedadapters/escalation.go
+index 901f8f50a..327034f8f 100644
+--- a/internal/shedadapters/escalation.go
++++ b/internal/shedadapters/escalation.go
+@@ -41,13 +41,15 @@ func (c EscalationCause) valid() bool {
+ var ErrEscalationMalformed = errors.New("shedadapters: escalation record is malformed")
+ 
+ // escalationHeader mirrors an escalation file's YAML frontmatter.
+-// Unreadable and LiveRed carry the round's escalationState.
+-// Every record is written with both keys, so a nil one marks a record that never recorded the state.
++// Unreadable, LiveRed and AwaitsOperator carry the round's escalationState.
++// Every record is written with the first two keys, so a nil one marks a record that never recorded the state.
++// AwaitsOperator is written only when set, so a record that lacks it awaits no operator.
+ type escalationHeader struct {
+-	Round      int    `yaml:"round"`
+-	Cause      string `yaml:"cause"`
+-	Unreadable *bool  `yaml:"unreadable"`
+-	LiveRed    *bool  `yaml:"live_red"`
++	Round          int    `yaml:"round"`
++	Cause          string `yaml:"cause"`
++	Unreadable     *bool  `yaml:"unreadable"`
++	LiveRed        *bool  `yaml:"live_red"`
++	AwaitsOperator bool   `yaml:"awaits_operator,omitempty"`
+ }
+ 
+ // escalationState is what the Bouncer knew of a round's inputs when it escalated the round.
+@@ -57,6 +59,9 @@ type escalationState struct {
+ 	unreadable bool
+ 	// liveRed reports that the round's live gate was red.
+ 	liveRed bool
++	// awaitsOperator reports that only the operator settles the round:
++	// it is at or past the hard cap in a run at full autonomy and holds what no accept passes there.
++	awaitsOperator bool
+ }
+ 
+ // writeEscalation writes round's escalation brief file and, when notice is non-empty, its parent notice file.
+@@ -66,7 +71,7 @@ func writeEscalation(runDir string, round int, cause EscalationCause, brief, not
+ 	if !cause.valid() {
+ 		return fmt.Errorf("shedadapters: escalation cause must be %q, %q, %q, %q or %q, got %q", EscalationCircling, EscalationBudget, EscalationHardCap, EscalationDecision, EscalationStalemate, cause)
+ 	}
+-	headerBytes, err := yaml.Marshal(escalationHeader{Round: round, Cause: string(cause), Unreadable: &state.unreadable, LiveRed: &state.liveRed})
++	headerBytes, err := yaml.Marshal(escalationHeader{Round: round, Cause: string(cause), Unreadable: &state.unreadable, LiveRed: &state.liveRed, AwaitsOperator: state.awaitsOperator})
+ 	if err != nil {
+ 		return fmt.Errorf("bouncer: render escalation frontmatter: %w", err)
+ 	}
+diff --git a/internal/shedadapters/escalationfacts.go b/internal/shedadapters/escalationfacts.go
+index 0299eb8d6..c39d12811 100644
+--- a/internal/shedadapters/escalationfacts.go
++++ b/internal/shedadapters/escalationfacts.go
+@@ -25,6 +25,9 @@ type EscalationFacts struct {
+ 	Unreadable string
+ 	// LiveRed reports that the round's live gate was red when the Bouncer escalated it.
+ 	LiveRed bool
++	// AwaitsOperator reports that the Bouncer recorded the round as the operator's alone:
++	// at or past its perch's hard cap in a run at full autonomy, holding what no accept passes there.
++	AwaitsOperator bool
+ 	// OpenBlocking lists the keys of the round's ledger entries open at severity BLOCKING, in ledger order.
+ 	OpenBlocking []string
+ 	// Deferred lists the BLOCKING findings of the round's review that the round's fixer report marks deferred.
+@@ -72,6 +75,7 @@ func ReadEscalationFacts(runDir string) (facts EscalationFacts, found bool, err
+ 		Cause:           EscalationCause(header.Cause),
+ 		Decision:        decision,
+ 		LiveRed:         header.LiveRed != nil && *header.LiveRed,
++		AwaitsOperator:  header.AwaitsOperator,
+ 		ReviewPath:      roundReviewPath(runDir, round),
+ 		LedgerPath:      ledgerPath(runDir, round),
+ 		FixerReportPath: roundFixerReportPath(runDir, round),
+diff --git a/internal/shedadapters/escalationfacts_test.go b/internal/shedadapters/escalationfacts_test.go
+index b709bab1f..ccd296999 100644
+--- a/internal/shedadapters/escalationfacts_test.go
++++ b/internal/shedadapters/escalationfacts_test.go
+@@ -241,6 +241,14 @@ func TestReadEscalationFacts(t *testing.T) {
+ 			wantFound: true,
+ 			want:      standard(func(f *EscalationFacts) { f.LiveRed = true }),
+ 		},
++		{
++			name: "a record marked as awaiting the operator reports it",
++			layout: func(t *testing.T, dir string) {
++				writeFactsRound(t, dir, 1, EscalationBudget, escalationState{awaitsOperator: true})
++			},
++			wantFound: true,
++			want:      standard(func(f *EscalationFacts) { f.AwaitsOperator = true }),
++		},
+ 		{
+ 			name: "a record without the input marks reads as unread",
+ 			layout: func(t *testing.T, dir string) {
+diff --git a/internal/sheddriver/doc.go b/internal/sheddriver/doc.go
+index d67d7d41d..7f964367e 100644
+--- a/internal/sheddriver/doc.go
++++ b/internal/sheddriver/doc.go
+@@ -35,6 +35,8 @@
+ //   - a blocked stop whose reason starts with the bounce-budget-exhausted prefix:
+ //     re-step within the settlement table's bound, which grants one more budget, and hand back past it;
+ //   - a blocked stop whose reason starts with the precondition-unmet prefix: hand back;
++//   - at full autonomy, an awaiting review escalation `ArbiterSeam.AwaitsOperator` marks as the operator's alone:
++//     relay the notice and hand back under the operator-step class, with no arbiter;
+ //   - an awaiting stop the arbiter would admit: the arbiter decides;
+ //   - an awaiting stop with a parent notice: relay the notice and hand back;
+ //   - any other awaiting stop: hand back;
+@@ -133,6 +135,8 @@
+ // While a batten watches the run, the batten announces a plain stop.
+ // The driver still names a blocked stop the tackler or the arbiter was asked to judge.
+ // Batten still sends its own notice once the run parks, so the parent hears both at such a stop.
++// An arbiter call that fails, as when the arbiter does not start, hands back with a question to the parent.
++// The question names why the arbiter did not judge the stop, and goes beside any parent notice relayed.
+ // A done run that reported friction `failed` is reported but never parked.
+ //
+ // # The tackler
+diff --git a/internal/sheddriver/drive.go b/internal/sheddriver/drive.go
+index b10beb442..d0ea5bc26 100644
+--- a/internal/sheddriver/drive.go
++++ b/internal/sheddriver/drive.go
+@@ -203,6 +203,10 @@ type ArbiterSeam struct {
+ 	// BudgetEscalation reports whether the awaiting stop at producer is a review escalation of cause budget.
+ 	// The stop's class names such an escalation; nil marks none.
+ 	BudgetEscalation func(producer string) (bool, error)
++	// AwaitsOperator reports whether the awaiting stop at producer is a review escalation recorded as the operator's alone.
++	// Such a round is at or past its perch's hard cap and holds what no accept passes at full autonomy.
++	// The driver reads it only at full autonomy, and nil marks none.
++	AwaitsOperator func(producer string) (bool, error)
+ 	// FileNote files note on the board, creating it or rewriting the entry of the same slug.
+ 	// The driver calls it for an arbiter resume whose outcome carries a note, before the run goes on.
+ 	FileNote func(note ArbiterNote) error
+@@ -781,10 +785,26 @@ func (d *goDriver) tackle(ctx context.Context, stop Stop) (next Stop, exit bool,
+ 	return Stop{}, true, d.handBackAs(stop, h, "the tackler handed the stop back")
+ }
+ 
++// withoutHandBackClause returns text without its clause that sends the reader to the run's parent.
++// The clause runs to the next semicolon, and whatever follows is kept.
++func withoutHandBackClause(text string) string {
++	before, after, found := strings.Cut(text, "; "+HandBackWayForward)
++	if !found {
++		return text
++	}
++	if next := strings.Index(after, ";"); next >= 0 {
++		return before + after[next:]
++	}
++	return before
++}
++
+ // arbitrate asks the arbiter to judge stop and acts on its verdict, holding any pause first.
+ // A resume leaves the attempt the next step consumes;
+ // at an awaiting stop it also leaves the outcome notice that step sends once it has consumed the attempt.
+ // A refusal or a hand-on hands back, and at an awaiting stop relays its parent notice.
++// A refusal, a failed spawn among them, also asks the parent to decide the stop.
++// The question names why the arbiter did not judge it, so the parent learns of the failure at once.
++// It leaves out the error's way forward that sends its reader to that parent, and keeps the rest of the error.
+ // With no arbiter wired it hands back at once, relaying the same notice.
+ // The moved-run and spawn-record rules are the tackler's.
+ func (d *goDriver) arbitrate(ctx context.Context, stop Stop, caseBriefPath string) (next Stop, exit bool, err error) {
+@@ -812,7 +832,12 @@ func (d *goDriver) arbitrate(ctx context.Context, stop Stop, caseBriefPath strin
+ 		if settled, handOverErr := d.handOverOnNewerBoardCopy(ctx, stop, "arbiter", err); settled {
+ 			return Stop{}, true, handOverErr
+ 		}
+-		return Stop{}, true, d.handBackAs(stop, driveHandBack{Relay: relay, Rules: []string{"the arbiter refused the stop: " + err.Error()}}, "the arbiter refused the stop")
++		h := driveHandBack{
++			Relay:    relay,
++			Question: fmt.Sprintf("The arbiter did not judge this stop (%s); decide it yourself and report the choice in the stop report.", withoutHandBackClause(err.Error())),
++			Rules:    []string{"the arbiter refused the stop: " + err.Error()},
++		}
++		return Stop{}, true, d.handBackAs(stop, h, "the arbiter refused the stop")
+ 	}
+ 	if outcome.AttemptDir != before {
+ 		d.settle(stop, shedrun.SettlerArbiter, shedrun.SettleSpawn, "arbiter spawned", fmt.Sprintf("attempt-%d", outcome.Attempt))
+@@ -1038,6 +1063,13 @@ func (d *goDriver) facts(stop Stop) (driveFacts, error) {
+ 		}
+ 		facts.BudgetEscalation = budget && err == nil
+ 	}
++	if key.State == string(shedengine.StateAwaiting) && d.deps.Arbiter != nil && d.deps.Arbiter.AwaitsOperator != nil && d.level() == stopclass.LevelFull {
++		awaits, err := d.deps.Arbiter.AwaitsOperator(key.CurrentProducer)
++		if err != nil {
++			logger.Warn("sheddriver: drive: whether the escalation awaits the operator is unreadable; reading it as one the arbiter may judge", "run", d.deps.RunID, "row", key.CurrentProducer, "error", err)
++		}
++		facts.AwaitsOperator = awaits && err == nil
++	}
+ 	if key.State == string(shedengine.StateBlocked) && d.deps.Arbiter != nil && d.deps.Arbiter.JudgesFirst != nil {
+ 		// A status-built stop carries the halt text in Error.
+ 		reason := stop.Reason
+diff --git a/internal/sheddriver/drive_test.go b/internal/sheddriver/drive_test.go
+index 290c7f019..f606e1f15 100644
+--- a/internal/sheddriver/drive_test.go
++++ b/internal/sheddriver/drive_test.go
+@@ -279,8 +279,10 @@ func TestGoDriver_Settle(t *testing.T) {
+ 		// wantNotice is a line Notify must have received, and wantNoNotice a substring none of its lines may hold.
+ 		wantNotice   string
+ 		wantNoNotice string
+-		wantHandBack bool
+-		wantExit     Exit
++		// wantLinesHold, when set, holds one substring per line Notify received, in order.
++		wantLinesHold []string
++		wantHandBack  bool
++		wantExit      Exit
+ 		// wantOrder, when set, is the order of the parent notice, the lock release and the successor spawn.
+ 		wantOrder []string
+ 		// wantBuild, when set, is the build the last settle record names.
+@@ -459,9 +461,11 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			wantReportHas: map[int][]string{2: {"tackler_max_spawns: 0"}},
+ 		},
+ 		{
+-			name:  "an arbiter off refusal at an awaiting stop with a notice still relays it",
+-			steps: []func(*testing.T) []byte{awaiting("review is ready")}, escalation: true, orchRecorded: true, arbiterErr: errors.New("arbiter: arbiter_max_spawns: 0 turns the arbiter off"),
+-			wantCalls: []string{"step", "arbiter:"}, wantActions: []string{shedrun.SettleHandBack}, wantReports: 2, wantParked: true, wantNotifies: 1, wantHandBack: true, wantExit: ExitHandBack,
++			name:  "an arbiter off refusal at an awaiting stop with a notice relays it and tells the parent the arbiter did not judge the stop",
++			steps: []func(*testing.T) []byte{awaiting("review is ready")}, escalation: true, orchRecorded: true, arbiterErr: errors.New("arbiter: arbiter_max_spawns: 0 turns the arbiter off; way forward: report the stop to the run's parent in the stop report, and `lym loom status <run-id>` shows the stop; stopping its strand also failed"),
++			wantCalls: []string{"step", "arbiter:"}, wantActions: []string{shedrun.SettleHandBack}, wantReports: 2, wantParked: true, wantNotifies: 2, wantHandBack: true, wantExit: ExitHandBack,
++			wantReportHas: map[int][]string{2: {"The arbiter did not judge this stop (arbiter: arbiter_max_spawns: 0 turns the arbiter off; stopping its strand also failed)"}},
++			wantLinesHold: []string{"review is ready", "The arbiter did not judge this stop (arbiter: arbiter_max_spawns: 0 turns the arbiter off; stopping its strand also failed); decide it yourself"},
+ 		},
+ 		{
+ 			name:  "a resume whose consume is refused as moved is acted on as a new stop",
+@@ -1323,6 +1327,9 @@ func TestGoDriver_Settle(t *testing.T) {
+ 			if notified != tt.wantNotifies {
+ 				t.Errorf("Notify reached %d times; want %d", notified, tt.wantNotifies)
+ 			}
++			if tt.wantLinesHold != nil && !slices.EqualFunc(lines, tt.wantLinesHold, strings.Contains) {
++				t.Errorf("Notify lines = %q; want them to hold %q in order", lines, tt.wantLinesHold)
++			}
+ 			if tt.wantNotice != "" && !slices.Contains(lines, tt.wantNotice) {
+ 				t.Errorf("Notify lines = %q; want one equal to %q", lines, tt.wantNotice)
+ 			}
+diff --git a/internal/sheddriver/driverules.go b/internal/sheddriver/driverules.go
+index c03618353..ec73ffdce 100644
+--- a/internal/sheddriver/driverules.go
++++ b/internal/sheddriver/driverules.go
+@@ -185,6 +185,9 @@ type driveFacts struct {
+ 	EscalationPending bool
+ 	// BudgetEscalation is true when the awaiting stop is a review escalation of cause budget.
+ 	BudgetEscalation bool
++	// AwaitsOperator is true when the run is at full autonomy and two things hold of the awaiting stop.
++	// It is a review escalation, and its Bouncer recorded it as the operator's alone.
++	AwaitsOperator bool
+ 	// Watched is true when a live batten watches the run.
+ 	Watched bool
+ 	// BuildChanged is true when the on-disk build differs from the last step's.
+@@ -294,6 +297,8 @@ func decideDrive(stop Stop, facts driveFacts) driveDecision {
+ 		return driveDecision{Action: driveActionHandBack, Rule: "a bounce-budget-exhausted halt past the settlement table's bound: hand back"}
+ 	case preconditionUnmet(stop):
+ 		return driveDecision{Action: driveActionHandBack, Rule: "a precondition-unmet halt: hand back, no tackler settles it"}
++	case state == string(shedengine.StateAwaiting) && facts.AwaitsOperator:
++		return driveDecision{Action: driveActionRelayHandBack, Rule: "a review escalation at or past its perch's hard cap that no accept passes at full autonomy: relay it to the operator, with no arbiter"}
+ 	case state == string(shedengine.StateAwaiting) && facts.EscalationPending:
+ 		return driveDecision{Action: driveActionArbiter, Rule: "an awaiting review escalation: the arbiter decides"}
+ 	case state == string(shedengine.StateAwaiting) && stop.ParentNotice != "":
+diff --git a/internal/sheddriver/driverules_test.go b/internal/sheddriver/driverules_test.go
+index ce005b4ce..8c228613d 100644
+--- a/internal/sheddriver/driverules_test.go
++++ b/internal/sheddriver/driverules_test.go
+@@ -85,6 +85,7 @@ func TestDecideDrive(t *testing.T) {
+ 		{name: "precondition halt on a changed build still hands back", stop: preconditionHaltStop, facts: driveFacts{BuildChanged: true}, want: driveActionHandBack},
+ 		{name: "blocked stop containing the precondition prefix past its start goes to the tackler", stop: Stop{OK: true, State: "blocked", LoopState: "blocked", Reason: "halted: " + preconditionHaltReason, CurrentProducer: "Plan-Write", HistoryLength: 3}, want: driveActionTackler},
+ 		{name: "awaiting with a pending escalation", stop: awaitingStop("a notice"), facts: driveFacts{EscalationPending: true}, want: driveActionArbiter},
++		{name: "awaiting with an escalation only the operator settles skips the arbiter", stop: awaitingStop("a notice"), facts: driveFacts{EscalationPending: true, AwaitsOperator: true}, want: driveActionRelayHandBack},
+ 		{name: "awaiting with a parent notice", stop: awaitingStop("a notice"), want: driveActionRelayHandBack},
+ 		{name: "awaiting with nothing to relay", stop: awaitingStop(""), want: driveActionHandBack},
+ 		{name: "blocked stop goes to the tackler", stop: blockedStop, want: driveActionTackler},
+diff --git a/internal/sheddriver/stopidentity.go b/internal/sheddriver/stopidentity.go
+index aa18e7b35..075495118 100644
+--- a/internal/sheddriver/stopidentity.go
++++ b/internal/sheddriver/stopidentity.go
+@@ -33,6 +33,7 @@ type StopRecordPaths struct {
+ // A stop of a class the rule table settles within the table's bound keeps that class, re-stepped or handed back.
+ // Otherwise a network failure and a re-step of an interrupted step are waits outside the table,
+ // and an awaiting stop that is no review escalation is a wait by design.
++// A review escalation that awaits the operator alone is an operator step, whatever its cause.
+ func classOf(stop Stop, decision driveDecision, facts driveFacts) stopclass.Class {
+ 	state := stop.Key().State
+ 	switch {
+@@ -50,6 +51,8 @@ func classOf(stop Stop, decision driveDecision, facts driveFacts) stopclass.Clas
+ 		return stopclass.ClassLanding
+ 	case budgetExhausted(stop):
+ 		return stopclass.ClassBounceBudget
++	case state == string(shedengine.StateAwaiting) && facts.AwaitsOperator:
++		return stopclass.ClassOperatorStep
+ 	// The cause decides before eligibility does, so an admitted budget escalation keeps its own class.
+ 	case state == string(shedengine.StateAwaiting) && facts.BudgetEscalation:
+ 		return stopclass.ClassBudgetEscalation
+@@ -134,7 +137,8 @@ func (d *goDriver) trackStop(stop Stop, class stopclass.Class) {
+ 
+ // ensureTracked gives stop an identity when the driver reached it without deciding it, as a hand-back of a failure does.
+ // A stop this driver already tracks keeps its identity and class, and a stop with no state gets none.
+-// A stop it takes over from the record keeps a recorded escalation class, since that class rests on facts not read here.
++// A stop it takes over from the record keeps a recorded escalation or operator-step class.
++// Those classes rest on facts not read here.
+ // Any other recorded class is classified afresh, so a class this binary does not know is never read.
+ func (d *goDriver) ensureTracked(stop Stop) {
+ 	key := stop.Key()
+@@ -144,7 +148,7 @@ func (d *goDriver) ensureTracked(stop Stop) {
+ 	d.loadStops()
+ 	if d.stops.Open && d.stops.Stop.StopKey == key {
+ 		switch stopclass.Class(d.stops.Stop.Class) {
+-		case stopclass.ClassReviewEscalation, stopclass.ClassBudgetEscalation:
++		case stopclass.ClassReviewEscalation, stopclass.ClassBudgetEscalation, stopclass.ClassOperatorStep:
+ 			d.tracked, d.trackedKey = true, key
+ 			return
+ 		}
+diff --git a/internal/sheddriver/stopidentity_test.go b/internal/sheddriver/stopidentity_test.go
+index e2c32ce47..152e050f1 100644
+--- a/internal/sheddriver/stopidentity_test.go
++++ b/internal/sheddriver/stopidentity_test.go
+@@ -286,6 +286,13 @@ func handsOnArbiter(pending, budget bool, budgetErr error) *ArbiterSeam {
+ 	}
+ }
+ 
++// awaitsOperatorArbiter is a hands-on arbiter at a budget escalation its Bouncer recorded as the operator's alone.
++func awaitsOperatorArbiter() *ArbiterSeam {
++	seam := handsOnArbiter(true, true, nil)
++	seam.AwaitsOperator = func(string) (bool, error) { return true, nil }
++	return seam
++}
++
+ // newerBuildSeam is a hand-over seam that reads a changed build.
+ // readableOnce makes the on-disk build unreadable after its first reading.
+ func newerBuildSeam(readableOnce bool) *HandOverSeam {
+@@ -340,6 +347,10 @@ func TestGoDriver_HandBackClassOfAStop(t *testing.T) {
+ 			wantClass: stopclass.ClassBudgetEscalation, wantSettle: "orch", wantHalts: 1, wantIndex: historyIndex(1)},
+ 		{name: "a budget escalation the arbiter admits keeps its cause's class", envelope: awaitingEnvelope, status: awaiting, arbiter: handsOnArbiter(true, true, nil),
+ 			wantClass: stopclass.ClassBudgetEscalation, wantSettle: "orch", wantHalts: 1, wantIndex: historyIndex(1)},
++		{name: "an escalation only the operator settles reaches the operator at full autonomy", level: stopclass.LevelFull, envelope: awaitingEnvelope, status: awaiting, arbiter: awaitsOperatorArbiter(),
++			wantClass: stopclass.ClassOperatorStep, wantSettle: "operator", wantHalts: 1, wantIndex: historyIndex(1)},
++		{name: "below full autonomy such an escalation keeps its cause's class", level: stopclass.LevelOn, envelope: awaitingEnvelope, status: awaiting, arbiter: awaitsOperatorArbiter(),
++			wantClass: stopclass.ClassBudgetEscalation, wantSettle: "orch", wantHalts: 1, wantIndex: historyIndex(1)},
+ 		{name: "an awaiting stop that is no escalation is a wait by design", envelope: awaitingEnvelope, status: awaiting, arbiter: handsOnArbiter(false, false, nil), wantIndex: historyIndex(1)},
+ 		{name: "an unreadable escalation cause reads as no budget escalation", envelope: awaitingEnvelope, status: awaiting, arbiter: handsOnArbiter(false, true, errors.New("unreadable")), wantIndex: historyIndex(1)},
+ 		{name: "an awaiting stop whose facts cannot be read is unnamed and counts", envelope: awaitingEnvelope, status: awaiting,
+@@ -408,25 +419,37 @@ func TestGoDriver_HandBackClassOfAStop(t *testing.T) {
+ }
+ 
+ // TestGoDriver_RestartKeepsARecordedEscalationClass pins the class of an escalation a restarted driver cannot read.
+-// The driver hands the open escalation back under the class the stop record holds.
++// The driver hands the open escalation back under the class the stop record holds, an operator step among them.
+ func TestGoDriver_RestartKeepsARecordedEscalationClass(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	root := t.TempDir()
+-	key := StopKey{CurrentProducer: "Build", HistoryLength: 2, State: "awaiting"}
+-	seedHaltRecords(t, root, &shedrun.StopRecord{Stop: shedrun.RecordedStop{ID: "seeded-1", StopKey: key, HistoryIndex: historyIndex(1), Class: string(stopclass.ClassReviewEscalation)}, Open: true, Opened: 1}, nil)
++	tests := []struct {
++		name  string
++		class stopclass.Class
++	}{
++		{name: "a review escalation", class: stopclass.ClassReviewEscalation},
++		{name: "an operator step", class: stopclass.ClassOperatorStep},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			key := StopKey{CurrentProducer: "Build", HistoryLength: 2, State: "awaiting"}
++			seedHaltRecords(t, root, &shedrun.StopRecord{Stop: shedrun.RecordedStop{ID: "seeded-1", StopKey: key, HistoryIndex: historyIndex(1), Class: string(tt.class)}, Open: true, Opened: 1}, nil)
+ 
+-	outcome := driveHaltRun(t, root, haltRun{initial: haltStatus(shedengine.StateAwaiting, shedengine.Awaiting), openAttemptsErr: errors.New("attempts unreadable"), level: stopclass.LevelOff})
++			outcome := driveHaltRun(t, root, haltRun{initial: haltStatus(shedengine.StateAwaiting, shedengine.Awaiting), openAttemptsErr: errors.New("attempts unreadable"), level: stopclass.LevelOff})
+ 
+-	last := outcome.settle[len(outcome.settle)-1]
+-	if last.Action != shedrun.SettleHandBack || last.Class != string(stopclass.ClassReviewEscalation) {
+-		t.Errorf("last settle record = %+v; want a hand-back of class review-escalation", last)
+-	}
+-	want := shedengine.HaltFacts{Class: string(stopclass.ClassReviewEscalation), Settle: "orch", HaltsAtRow: 1, Halt: "Build/seeded-1"}
+-	if outcome.record.Stop.Facts != want {
+-		t.Errorf("facts on the stop record = %+v; want %+v", outcome.record.Stop.Facts, want)
++			last := outcome.settle[len(outcome.settle)-1]
++			if last.Action != shedrun.SettleHandBack || last.Class != string(tt.class) {
++				t.Errorf("last settle record = %+v; want a hand-back of class %s", last, tt.class)
++			}
++			want := shedengine.HaltFacts{Class: string(tt.class), Settle: "orch", HaltsAtRow: 1, Halt: "Build/seeded-1"}
++			if outcome.record.Stop.Facts != want {
++				t.Errorf("facts on the stop record = %+v; want %+v", outcome.record.Stop.Facts, want)
++			}
++			checkHandBackStamp(t, outcome)
++		})
+ 	}
+-	checkHandBackStamp(t, outcome)
+ }
+ 
+ // TestGoDriver_FailedArbiterAttemptKeepsTheEscalation pins the hand-back when the arbiter's attempt is refused.
+diff --git a/internal/stopclass/stopclass.go b/internal/stopclass/stopclass.go
+index de2c7f4b4..3fa73b790 100644
+--- a/internal/stopclass/stopclass.go
++++ b/internal/stopclass/stopclass.go
+@@ -39,7 +39,8 @@ const (
+ 	// ClassOwnerHalt is a halt for the run's owner machine or a takeover.
+ 	ClassOwnerHalt Class = "owner-halt"
+ 	// ClassOperatorStep is a step only the operator can take, or a halt with no settling action open.
+-	// The orch classifies it.
++	// The orch classifies it, with one exception that the driver classes itself.
++	// The exception is a review escalation at full autonomy that no accept or continue passes.
+ 	ClassOperatorStep Class = "operator-step"
+ 	// ClassUnnamed is a stop no other class names, which the stop tackler takes first.
+ 	ClassUnnamed Class = "unnamed"
