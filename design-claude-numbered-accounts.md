@@ -1,6 +1,6 @@
 # Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field
 
-`claude-numbered-accounts` · Task · feature, claude, board, config, profiles · draft
+`claude-numbered-accounts` · Task · feature, claude, board, config, profiles
 
 Decision record: [Sketch](decision-claude-numbered-accounts.md)
 
