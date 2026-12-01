@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 22h<br>20h | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-## Bugs (29)
+## Bugs (30)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B11 |  | **gate test: tier 2 is hard-wired as the tmux tier, so a non-Go hub's run agent cannot run one test of its own tier 2** | [`gate-tier2-hardwired-tmux-tier`](design-gate-tier2-hardwired-tmux-tier.md) | 10m<br>10m | gate, dotnet |
 | B12 |  | **config: non-atomic config write may let a reader load template defaults mid-write** | [`config-write-non-atomic`](design-config-write-non-atomic.md) | 10m<br>10m | config |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 14h<br>14h | desktop, termwindow |
-| B14 |  | **Fixer red-check rule lets a batched commit carry the deliberate code break** | [`redcheck-commit-carries-break`](design-redcheck-commit-carries-break.md) | 10m<br>9m | burler, stencil |
+| B14 |  | **Fixer red-check rule lets a batched commit carry the deliberate code break** | [`redcheck-commit-carries-break`](design-redcheck-commit-carries-break.md) | 10m<br>10m | burler, stencil |
 | B15 |  | **recover-batch still fails create-not-done after the parent recorded --drops-create** | [`recover-batch-drops-create-fails`](design-recover-batch-drops-create-fails.md) | 9m<br>9m | webster |
 | B16 |  | **record-batch refuses a NEEDS_PARENT report with an unquoted need and drops the question** | [`record-batch-unquoted-need`](design-record-batch-unquoted-need.md) | 9m<br>9m | webster |
 | B17 |  | **Autonomy rename left unattended in every worktree's beam.yaml** | [`autonomy-rename-worktrees`](design-autonomy-rename-worktrees.md) | 9m<br>9m | reconcile, config |
@@ -62,6 +62,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B27 |  | **gate: failure report cuts the findings list at seven lines** | [`gate-report-cuts-findings`](design-gate-report-cuts-findings.md) | 0m<br>0m | gate |
 | B28 |  | **cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | 0m<br>0m | gate |
 | B29 |  | **implementer: test baseline taken from new code instead of the old-code run the card asked for** | [`implementer-baseline-new-code`](design-implementer-baseline-new-code.md) | 0m<br>0m | webster |
+| B30 |  | **fabric remove after fabric checkout leaves the pair's own slug branch and records branches behind** | [`fabric-remove-leaves-branches`](design-fabric-remove-leaves-branches.md) | 0m<br>0m | fabric |
 
 ## Enhancements (12)
 
