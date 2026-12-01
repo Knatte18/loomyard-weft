@@ -1,0 +1,19 @@
+verdict: resume
+reason: |-
+  The stop is a Code-Review escalation at round 1 with cause decision, and the circling decision for that round is already on file.
+  Another session wrote _lym/reviews/code/round-1-circling-decision.md at 20:04:25, after this attempt spawned at 20:04:07.
+  It records decision continue, cause decision, with F5 in scope.
+  The verb refuses a second decision for the round: "a decision is already recorded for the escalated round at Code-Bouncer; way forward: the decision for this round is recorded and stays; run \"lym loom resume\" in the task worktree to resume the run".
+  The recorded continue matches what the round needs.
+  The verifier closed the only BLOCKING finding, F1 (ledger key codebudgetzero-no-risk-overlay, resolved).
+  The judge's verdict is CONTINUE over the open MEDIUM design findings F2, F3, F4, F7 and F8.
+  Round 1 is below the hard cap.
+  The board entry asks for F5: a change confined to low-risk paths takes the changed packages alone.
+  My own ruling would also have put F6 in scope.
+  The board entry says the changed paths pick the run's review profile.
+  The code takes only loom.code.max_bounces and hard_max_bounces from that profile, and the decision record has no entry that narrows it.
+  The recorded decision leaves F6 out, and only the run's parent can change that call.
+  I made no commit and the worktree is unchanged, so a plain re-launch is safe and carries the recorded continue into round 2.
+verbs:
+  - |-
+    lym loom circling continue risk-tier-by-paths --in-scope F5 --in-scope F6

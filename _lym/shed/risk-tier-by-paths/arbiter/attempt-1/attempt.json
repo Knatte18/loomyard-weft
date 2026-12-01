@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-01T20:04:07.839642737+01:00",
+  "deadline": "2026-12-01T20:34:07.839642737+01:00",
+  "strand_guid": "3f73277a99930dc2a0dfc0e6d038f6d5",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/risk-tier-by-paths/_lym/shed/risk-tier-by-paths/drive-reports/drive-envelope-20261201-200407-28b7.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/risk-tier-by-paths/_lym/shed/risk-tier-by-paths/drive-reports/drive-report-20261201-200407-9565.md",
+  "snapshot": {
+    "head": "78e78dcc7d9df601a0b258f9247cefaee97802ee",
+    "branch": "risk-tier-by-paths",
+    "dirty": {}
+  }
+}
