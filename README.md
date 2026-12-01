@@ -168,7 +168,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing pusher stops on a pruned run and leaves main unpushed**<br>• A stale ledger landing whose board entry was pruned fails DoneWrite and blocks every later push of main. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) | darn | PR-Review | neve |  | 1h<br>48m | landing, deploy |
+| T2 | **Landing pusher stops on a pruned run and leaves main unpushed**<br>• A stale ledger landing whose board entry was pruned fails DoneWrite and blocks every later push of main. | [`land-pusher-skips-main`](design-land-pusher-skips-main.md) | darn | landing · Finalize | neve |  | 1h<br>48m | landing, deploy |
 | T32 | **darn-asks-parent-for-test-run: BLOCKING findings deferred at Code-Bouncer round 1** | [`darn-asks-parent-deferred-428132`](design-darn-asks-parent-deferred-428132.md) | darn · light | Friction-Reflect | neve |  | 1d<br>1d |  |
 
 ### Ready (1)
