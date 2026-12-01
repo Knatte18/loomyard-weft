@@ -63,7 +63,7 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- |
 | E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) | 1m<br>1m | report, gate |
 
-## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (5)
+## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (4)
 
 [`self-healing-autonomy`](design-self-healing-autonomy.md) · Age 3d · Owner `neve`
 
@@ -84,12 +84,6 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section** | [`chase-precedence-ladder`](design-chase-precedence-ladder.md)<br>[Sketch](decision-chase-precedence-ladder.md) | darn · solid | T4 |  | 23h<br>23h | dobby, orch |
-
-### Enhancements (1)
-
-| # | Prio | Note | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| E9 | L | **Hold a task after three failed runs** | [`cross-run-quarantine`](design-cross-run-quarantine.md) | 1m<br>1m | dobby, board |
 
 ### Features (1)
 
@@ -273,7 +267,7 @@ Owner `neve`
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) | 2d<br>1h | weaver |
 | E4 |  | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) | 1d<br>1d | config, loom, weaver, webster |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) | 8h<br>8h | reed, testkit |
-| E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | 1d<br>23h | webster |
+| E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | 1d<br>1d | webster |
 | E8 |  | **Raddle splits a Sketch into too many tasks** | [`raddle-fewer-larger-parts`](design-raddle-fewer-larger-parts.md) | 8h<br>8h | stencil, loom |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) | 1h<br>1h | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) | 1h<br>1h | tools |

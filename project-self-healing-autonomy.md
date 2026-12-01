@@ -28,12 +28,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **The stall chase's precedence: severe and slow kinds, covers that last while their stall stands, and the orch role's Chases section** | [`chase-precedence-ladder`](design-chase-precedence-ladder.md)<br>[Sketch](decision-chase-precedence-ladder.md) | darn · solid | T4 |  | 23h<br>23h | dobby, orch |
 
-## Enhancements (1)
-
-| # | Prio | Note | Slug | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| E9 | L | **Hold a task after three failed runs** | [`cross-run-quarantine`](design-cross-run-quarantine.md) | 1m<br>1m | dobby, board |
-
 ## Features (1)
 
 | # | Prio | Note | Slug | After | Age<br>Revised | Labels |

@@ -1673,27 +1673,6 @@
       "project": "gate-time-down"
     },
     {
-      "id": 2086,
-      "handle": "E9",
-      "slug": "cross-run-quarantine",
-      "title": "Hold a task after three failed runs",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "board"
-      ],
-      "issues": [],
-      "priority": "low",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-01)\n\nThe orchestrator survey of October 2026 (Bernstein) holds a task that failed three times across runs, unless the failures were the host's.\nIn lym, a task whose run fails can be started again by a fresh run with nothing counting the earlier failures.\n\n## Idea\n\nThe board counts a task's failed runs, leaving out stops lym classes as the host's or infrastructure's.\nAt three, dobby starts no further run of it and the task is held for its parent with the failures named.\n",
-      "created": "2026-12-01T16:37:46Z",
-      "revised": "2026-12-01T16:37:53Z",
-      "project": "self-healing-autonomy"
-    },
-    {
       "id": 2087,
       "handle": "E10",
       "slug": "unverified-completion-rate",
