@@ -35,6 +35,12 @@ Decision: The red-first check does not apply: the task removes fabric engine cod
 
 Rationale: The entry's bug label marks the restructure's code growth as a defect, but the fix is a deletion with behaviour unchanged; the existing tests are the guard that behaviour stays the same.
 
+### Added after Discussion (parent, 2026-12-01): Make the confident behaviour-neutral cuts and drop the size goal
+
+Decision: The task makes the confident behaviour-neutral deletions the audit found in internal/fabricengine (about 1k production lines: forwarders, copied structs, duplicated helpers, dead functions such as FirstParentCommits, CodeTreeAt, PushWeft and TrailerCommitsOf, the dead remote branch in removeWeftWorktree, the engine's finalize narrowing the core already decides, and doc narration of core rules), trims the tests that cover only deleted code, and states fabric's before and after production and test line counts in the change description. The goal that fabric ends below its pre-restructure size is dropped; the speculative cuts stay out.
+
+Rationale: Operator decision in chat, 2026-12-01: the audit showed the size goal needs about 14.3k production lines cut while only about 1-1.5k are behaviour-neutral; a deeper engine redesign is a separate board note.
+
 ## Constraints
 
 ## Auto-mode assumptions
