@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | R1 |  | **Septim farm trial**<br>• The operator-started trial of the gate farm on Septim and what it measures | [`septim-farm-trial`](design-septim-farm-trial.md) | T37 | 22h<br>20h | gate |
 | R4 |  | **Antigravity CLI engine spike**<br>• Hands-on spike of agy in a tmux pane: screens, hooks, transcript, login | [`antigravity-engine-spike`](design-antigravity-engine-spike.md) |  | 13d<br>13d | shuttle |
 
-## Bugs (27)
+## Bugs (29)
 
 | # | Prio | Note | Slug | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
@@ -60,6 +60,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B25 |  | **A decision record can assign a run a hub-wide config write that its task session is refused** | [`decision-assigns-hubwide-write`](design-decision-assigns-hubwide-write.md) | 0m<br>0m | config, loom |
 | B26 |  | **Plan fix loop re-defers a carried finding the fixer cannot close** | [`plan-fix-loop-redefers-finding`](design-plan-fix-loop-redefers-finding.md) | 0m<br>0m | burler, loom |
 | B27 |  | **gate: failure report cuts the findings list at seven lines** | [`gate-report-cuts-findings`](design-gate-report-cuts-findings.md) | 0m<br>0m | gate |
+| B28 |  | **cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry** | [`cold-fixer-changes-behaviour`](design-cold-fixer-changes-behaviour.md) | 0m<br>0m | gate |
+| B29 |  | **implementer: test baseline taken from new code instead of the old-code run the card asked for** | [`implementer-baseline-new-code`](design-implementer-baseline-new-code.md) | 0m<br>0m | webster |
 
 ## Enhancements (12)
 

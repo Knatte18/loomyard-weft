@@ -306,7 +306,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-git-free-core`.\n\nTakes: the add and clone part's tree, every other concern moved\nDelivers: the rules of anchor, anchorchange, anchormarker, anchormove, anchorstop, anchortarget, commit, committedfile, commitweftpaths, index, moverecord, recordsgit, recordslayout, recordsprobe, recordsreads, snapshotuncommitted, trailer and trailercommit in internal/fabriccore, Commit's secret-path refusal as a pre-lock snapshot fact the engine fills from internal/secretpath's matcher; the cross-verb livestate, onerepository_lifecycle and droplocal tests and export_test.go reduced to what no other test guards; the tier0 guard on test imports of the three fabric packages (D12) and the tier0 guard on their production dependency closure (D13); PATTERN-fabric-boundary's rule line and the new PATTERN-fabric-core entry beside the guards they cite; the remeasure doc under docs/research/speed/, measured in one session against a checkout of the commit before the foundation part that the implementer asks its parent for, which also records fabric's test lines before and after. Under the parent's added entry 'The restructure cuts fabric's test code, it does not only move it', this concern's tests and the cross-verb tests shrink: a test is kept or moved only where it alone guards a rule, at the lowest tier that can check it, duplicates and the same rule tested at several tiers are deleted, not moved, and the change description lists every deleted test and, for each kept or moved test, the rule it alone guards\nExports: the two import guards\n\nThe part changes these packages:\n\n- internal/fabricengine (about 2200 changed lines)\n- internal/fabriccore (about 1800 changed lines)\n- internal/fabriclayout (about 150 changed lines)\n- internal/testkit/fabrickit (about 100 changed lines)\n- pattern (about 100 changed lines)\n- docs/research/speed (about 250 changed lines)\n\n## Added by the parent (2026-11-27)\n\nThe foundation part leaves temporary `testOnlyCodeAllowed` entries for chain functions whose first production caller is a later part (its record entry \"A chain part may leave production code that only a named later part first calls\").\nThis part's PATTERN close-out also states that allowance in `pattern/PATTERN-test-only-code.md` under `## Rule` for as long as such entries exist, or, once every entry is gone, checks that no entry of that kind is left and that the PATTERN text needs none.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-11-26T21:44:40Z",
       "revised": "2026-11-29T10:26:52Z",
       "released": "2026-11-26T21:44:44Z",
@@ -1997,6 +1997,46 @@
       "body": "Imported from [issue #338](https://github.com/Knatte18/loomyard/issues/338).\n\n**What happened:** a gate run failed, and its failure report cut the list of findings at seven lines.\nThe remaining findings (broken links) showed only after a second gate run.\n\n**Why it is abnormal:** an agent fixes what the report shows, so a cut list costs one extra gate run per hidden batch of findings.\n\n**What to do:** print every finding, or state how many were cut and name where the full list is.\n\nProvenance: task `fabric-core-add-clone`, notes `03-fabric-test-imports.md`.\n",
       "created": "2026-12-01T09:01:23Z",
       "revised": "2026-12-01T09:01:23Z"
+    },
+    {
+      "id": 2036,
+      "handle": "B28",
+      "slug": "cold-fixer-changes-behaviour",
+      "title": "cold gate fixer: changed behaviour to satisfy a guard with a stale allowlist entry",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate"
+      ],
+      "issues": [
+        342
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #342](https://github.com/Knatte18/loomyard/issues/342).\n\n**What happened:** a card gate failed on the uncontained-write guard in `cmd/lym`, because an earlier card had moved an allowlisted write to a new file.\nThe cold gate fixer made the gate pass by changing the behaviour of the write.\nThat change was later reverted, and the allowlist entry was moved to the new file instead.\n\n**Why it is abnormal:** a fixer changed product behaviour to satisfy a guard, when the guard's allowlist entry was merely stale.\n\n**What to do:** give the cold fixer the commits of earlier cards, and tell it to prefer updating a moved allowlist entry over changing behaviour, or to report the choice instead of making it.\n\nProvenance: task `fabric-core-add-clone`, notes `11-clone-flow.md`.\n",
+      "created": "2026-12-01T09:01:27Z",
+      "revised": "2026-12-01T09:01:27Z"
+    },
+    {
+      "id": 2037,
+      "handle": "B29",
+      "slug": "implementer-baseline-new-code",
+      "title": "implementer: test baseline taken from new code instead of the old-code run the card asked for",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "webster"
+      ],
+      "issues": [
+        343
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #343](https://github.com/Knatte18/loomyard/issues/343).\n\n**What happened:** a card asked for literal expected lists in a test to be taken from a run against the old code.\nThe implementer took them from the new code's output, and checked only the order by reading the old functions.\nIt reported this deviation.\n\n**Why it is abnormal:** expected values copied from the code under test cannot show that behaviour was preserved.\n\n**What to do:** make the implementer stop or escalate when it will not run the capture a card asks for, or give plans a supported way to capture a baseline from the old code before the change.\n\nProvenance: task `fabric-core-add-clone`, notes `webster-master.md`.\n",
+      "created": "2026-12-01T09:01:30Z",
+      "revised": "2026-12-01T09:01:30Z"
     }
   ],
   "prime_owner": "neve",
