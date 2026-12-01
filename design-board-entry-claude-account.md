@@ -1,6 +1,6 @@
 # A board entry names the Claude account its run uses, inherited through projects
 
-`board-entry-claude-account` · Task · feature, board, claude, batten, dobby
+`board-entry-claude-account` · Task · feature, board, claude, batten, dobby · starting · Worktree-Create
 
 ## Seen (2026-12-01)
 
