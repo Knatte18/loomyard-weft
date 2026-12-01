@@ -1,6 +1,6 @@
 # Fabric removes every branch a pair made, keeps another run's landing commit, and opens one repository handle per run listing
 
-`fabric-branch-and-handle` · Task · bug, enhancement, fabric, batten, dobby · draft
+`fabric-branch-and-handle` · Task · bug, enhancement, fabric, batten, dobby
 
 Depends on: [`fabric-engine-redesign`](design-fabric-engine-redesign.md), [`beam-config-migrate`](design-beam-config-migrate.md)
 

@@ -1,6 +1,6 @@
 # Claude accounts: migrate retired keys, pick by quota about to expire, show accounts in the README Settings
 
-`claude-account-followups` · Task · bug, enhancement, claude, config, batten, board, gate · draft
+`claude-account-followups` · Task · bug, enhancement, claude, config, batten, board, gate
 
 Depends on: [`project-chain-settings`](design-project-chain-settings.md), [`beam-config-migrate`](design-beam-config-migrate.md)
 

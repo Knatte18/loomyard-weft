@@ -1,6 +1,6 @@
 # beam.pull_request loses merge-in, and lym beam ready waits at the pull request under review
 
-`beam-pull-request-modes` · Task · bug, enhancement, config, landing, batten · draft
+`beam-pull-request-modes` · Task · bug, enhancement, config, landing, batten
 
 Depends on: [`project-chain-settings`](design-project-chain-settings.md), [`beam-config-migrate`](design-beam-config-migrate.md)
 
