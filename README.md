@@ -177,20 +177,18 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T40 | **The operator's Septim setup doc, the overview's farm keys and the glossary's farm line** | [`farm-docs-glossary`](design-farm-docs-glossary.md)<br>[Sketch](decision-farm-docs-glossary.md) | darn · docs | T39<br>T35 |  | 1d<br>1d | docs, heddle, gate |
 
-## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (6)
+## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (4)
 
-[`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 9m · Owner `neve`
+[`claude-account-per-entry`](design-claude-account-per-entry.md) · Age 10m · Owner `neve`
 
-### Draft (6)
+### Draft (4)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light |  |  | 9m<br>0m | claude, board, config, profiles |
-| T6 | `draft` **beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show** | [`account-rows-at-launch`](design-account-rows-at-launch.md)<br>[Sketch](decision-account-rows-at-launch.md) | darn · solid | T2 |  | 9m<br>9m | claude, shuttle, dobby, cwd, config |
-| T11 | `draft` **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | T6<br>T18 |  | 9m<br>9m | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
-| T24 | `draft` **Per-task settings inherited up the board's project chain, with a plain project's run_settings** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T6<br>T11<br>T18 |  | 9m<br>0m | cwd, dobby, batten, board, pattern |
-| T25 | `draft` **A task worktree takes its account row when batten or adopt makes it, and its teardown drops the row** | [`account-at-worktree-create`](design-account-at-worktree-create.md)<br>[Sketch](decision-account-at-worktree-create.md) | darn · light | T24 |  | 9m<br>9m | batten, landing |
-| T26 | `draft` **The board's account column, lym board list --text's resolved account, the accounts doc and the glossary line** | [`account-board-column-docs`](design-account-board-column-docs.md)<br>[Sketch](decision-account-board-column-docs.md) | darn · light | T24 |  | 9m<br>9m | board, cwd, docs, heddle |
+| T2 | `draft` **Numbered Claude accounts, the most-quota-left pick, the account status line and the board entry's account field** | [`claude-numbered-accounts`](design-claude-numbered-accounts.md)<br>[Sketch](decision-claude-numbered-accounts.md) | darn · light |  |  | 10m<br>0m | claude, board, config, profiles |
+| T6 | `draft` **beam.account as a per-task setting, per-worktree account rows applied at every Claude launch, and lym claude account set and show** | [`account-rows-at-launch`](design-account-rows-at-launch.md)<br>[Sketch](decision-account-rows-at-launch.md) | darn · solid | T2 |  | 10m<br>10m | claude, shuttle, dobby, cwd, config |
+| T11 | `draft` **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | T6<br>T18 |  | 10m<br>10m | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
+| T24 | `draft` **Per-task settings up the board's project chain, the account row at worktree creation, and the board's account column and docs** | [`project-chain-settings`](design-project-chain-settings.md)<br>[Sketch](decision-project-chain-settings.md) | darn · solid | T6<br>T11<br>T18 |  | 10m<br>0m | cwd, dobby, batten, board, pattern, landing, docs, heddle |
 
 ## [P0 Root: entries under no project](project-root.md) (25)
 
@@ -245,8 +243,8 @@ Owner `neve`
 
 ### Features (3)
 
-| # | Prio | Note | Slug | After | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | T25<br>T26 | 27m<br>9m | claude |
-| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | T25<br>T26 | 1h<br>9m | claude, batten |
-| F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 2d<br>15h | shed, weaver |
+| # | Prio | Note | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) | 27m<br>0m | claude |
+| F3 |  | **Show the quota use of each Claude account where the operator looks** | [`account-quota-in-overview`](design-account-quota-in-overview.md) | 1h<br>0m | claude, batten |
+| F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) | 2d<br>15h | shed, weaver |

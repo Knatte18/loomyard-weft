@@ -2,8 +2,6 @@
 
 `account-number-same-login` · Note · feature, claude
 
-Depends on: [`account-at-worktree-create`](design-account-at-worktree-create.md), [`account-board-column-docs`](design-account-board-column-docs.md)
-
 ## Seen (2026-12-01)
 
 The board is shared by every machine of a hub, but a Claude account number in an entry's `account` field is resolved on each machine through that machine's own registration.
