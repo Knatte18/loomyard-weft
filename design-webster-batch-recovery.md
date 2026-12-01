@@ -2,6 +2,8 @@
 
 `webster-batch-recovery` · Task · bug, enhancement, webster · draft
 
+Depends on: [`card-gate-skips-repo-wide-guards`](design-card-gate-skips-repo-wide-guards.md), [`fixer-stencil-rules`](design-fixer-stencil-rules.md)
+
 Makes Webster's implementer report, `record-batch` and `recover-batch` accept what an agent writes,
 lets a parent decision clear a failed batch without a reset, and keeps the implementer to the baseline a card asks for.
 

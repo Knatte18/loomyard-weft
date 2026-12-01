@@ -2,6 +2,8 @@
 
 `drift-halt-fixes` · Task · bug, drift, darn · draft
 
+Depends on: [`usage-limit-wait`](design-usage-limit-wait.md)
+
 Removes Drift halts that need no human:
 Drift-Recheck follows a renamed test, a slow capture child is retried and reaped, and `lym drift amend` is admitted while Darn-Write is stuck.
 
