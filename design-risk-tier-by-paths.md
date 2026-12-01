@@ -1,6 +1,6 @@
 # Changed paths pick review depth and gate scope
 
-`risk-tier-by-paths` · Task · enhancement, gate, burler, config · draft
+`risk-tier-by-paths` · Task · enhancement, gate, burler, config
 
 Depends on: [`gate-reuse-same-tree`](design-gate-reuse-same-tree.md)
 
