@@ -486,33 +486,6 @@
       "record_body_sha256": "8143b16a029730c923519a6737a654e590130d2b4586b8f59507eff205737814"
     },
     {
-      "id": 1912,
-      "handle": "T9",
-      "slug": "farm-tier-run",
-      "title": "A tier run on the farm: farm lease and queue, the tree into a RAM root, the runner, fallback and the host in records",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "gate",
-        "git",
-        "reconcile"
-      ],
-      "issues": [],
-      "recipe": "jacquard",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-core-connect's farmwire mux and frozen handshake, its listener and server connection, the executor seam and internal/gaterun's attempt API. Of D3 it builds the 8 MiB per-run buffer and the cancel of a run whose client does not drain it. D4 whole but the runproc registration: the unix socket under the hub's gate directory carrying the farmwire protocol version, one authenticated farm at a time, the single-instance start by a gate call, the drain on a replaced binary or a key turned off, and the bind failure shown in lym gate status. Of D6: a tier run goes to the farm only when both keys are set and the listener reports a farm up. Of D10 every clause but D13's trim before the free-space answer: the RAM root tmpfs at /srv/lf with size=16g, its reuse with a remount, the run directory with tree and its siblings, the lymtemp root in tmp, the internal/gitrepo tar stream of tracked and untracked unignored files with both exclude sets, git init with no commit, deletion after the run, the sweep once the lock is held, and the 4096 MB check answering busy. D12 whole but the PID-namespace kill, which farm-runner-namespaces builds; until then the runner ends its process tree through gaterun's process group. The test-only non-root mode and its user and mount namespace helper of the Constraints start here, since the server now mounts the RAM root. The runner sets HOME and TMPDIR from the run's siblings per D10; D11's full environment is farm-runner-seccomp-env's. D14 whole but the end of a runner through its PID namespace. D16, D17 and D18 whole. A tier shell's systemd scope from gate-runs-low-cpuweight-scope finds no scope starter inside the runner and keeps its nice fallback.\nDelivers: A go-json tier run of an opted-in hub goes to the farm when a farm is up, runs its rendered commands there under gaterun's guards on a RAM copy of the worktree, and streams output and one result message back to the caller's counter; any pre-run failure runs it locally, a no-verdict or retried attempt reruns once locally under a local lease; the record carries Host and transfer seconds, lym gate status shows the farm and each holder's host, and lym gate report splits by host.\nExports: the farm lease in internal/gateslot and its request over the listener socket; the farm queue report (holders' starts, expected run times, holds) that farm-chooser reads; gateslot.RunRecord.Host; the run request and result frames; the runner mode of lymfarm; the gaterun runner entry that farm-runner-seccomp-env gives its override set.\n\nThe part changes these packages:\n\n- internal/gatecli (about 1300 changed lines)\n- internal/gateslot (about 400 changed lines)\n- internal/farmlisten (about 900 changed lines)\n- internal/farmserve (about 1200 changed lines)\n- internal/farmwire (about 250 changed lines)\n- cmd/lymfarm (about 150 changed lines)\n- internal/gaterun (about 200 changed lines)\n- internal/gitrepo (about 200 changed lines)\n- internal/buildvcs (about 60 changed lines)\n",
-      "status": "done",
-      "created": "2026-11-29T15:02:54Z",
-      "revised": "2026-11-29T15:02:54Z",
-      "released": "2026-11-30T17:02:35Z",
-      "profile": "solid",
-      "project": "gate-farm",
-      "discussed": true,
-      "record_body_sha256": "ac07d284854d5a1b4c7b2b4f5a566a435ba8226fedc7e6e28d237b07c85c0f33"
-    },
-    {
       "id": 1913,
       "handle": "T19",
       "slug": "farm-runner-namespaces",
@@ -524,9 +497,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-tier-run"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-tier-run's runner start and queue. Of D11 it builds the run user, the runner started as root with CLONE_NEWNET and CLONE_NEWPID clone flags and CLONE_NEWNS through Unshareflags, the fresh /proc, the 256 MB tmpfs masks over /run, /mnt/wsl, /mnt/wslg, /tmp, /var/tmp and /dev/shm from one named list the probes' injected set replaces, the bind remount of / read-only, the /proc/mounts walk remounting every other non-memory, non-kernel mount and every injected path read-only and skipping unreachable entries, loopback up, the drop to the run user's uid and gid with no supplementary groups behind the privilege seam, orphan reaping as init, the root-only install directory, the world-readable Go directory and run directories of mode 0700 owned by the run user. The non-root mode's nested user namespace, its fallback to the server's user namespace (which the implementation run reports to its parent when it is taken) and the bind-mounted stand-in for a second disk mount, as the Constraints give them. Of D12 it builds the end of a run by killing its PID namespace's init and freeing the slot only once the namespace is empty; of D14 the farm ending a cancelled or lost run's runner that way. The seccomp filter, no_new_privs, RLIMIT_CORE and the environment are farm-runner-seccomp-env's.\nDelivers: Every farm run in its own network, PID and mount namespaces, loopback only, with masked host sockets and read-only disk mounts, ended whole when cancelled.\nExports: the runner's namespace and mount steps as one function farm-start-probes runs as its start probe.\n\nThe part changes these packages:\n\n- internal/farmserve (about 1100 changed lines)\n- cmd/lymfarm (about 60 changed lines)\n",
@@ -604,9 +575,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "farm-tier-run"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `remote-gate-farm`.\n\nTakes: farm-tier-run's farm lease, queue report, RunRecord.Host and no-verdict outcome. D15 whole: the pure chooser in internal/gateslot; the expected run time as the median WallSec of the last 20 verdict records on that host for the tier and gate key, with its fallbacks; the local queue simulated from free slots, holders' starts and the priority tickets; every waiter, PriorityOther included, holding a ticket that gains its tier and gate key; a rank-0 ticket outranking nobody; only tickets a live waiter holds counted, and an unheld ticket of any rank removed past the stale-ticket age; Holder gaining the gate key; the farm's figure from its queue report with trim and update holds; the estimate before acquiring and once a second while waiting; the farm on a tie; the 10 % move margin with the left request cancelled; a started run never moving; and the detached front's wait cap counting a call toward a host only when every verdict tier ran there, taking the longer host median.\nDelivers: Each tier run queues where it is expected to finish first and moves when the other machine gets 10 % ahead.\nExports: the chooser function in internal/gateslot.\n\nThe part changes these packages:\n\n- internal/gateslot (about 700 changed lines)\n- internal/gatecli (about 450 changed lines)\n",
