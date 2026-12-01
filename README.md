@@ -89,7 +89,7 @@ The findings and fixes that bring gate, test and verify time back down
 | T13 | **Plan review checks cards against what governs them, and the plan fix loop escalates instead of spinning** | [`plan-review-loop`](design-plan-review-loop.md) | darn | landing · Finalize | neve |  | 10h<br>4h | burler, stencil, loom, config |
 | T18 | **Webster report, record-batch and recover-batch accept what an agent writes and let a parent decision clear a failed batch** | [`webster-batch-recovery`](design-webster-batch-recovery.md) | darn | landing · Finalize | neve |  | 10h<br>4h | webster |
 | T19 | **Drift halts that need no human: renamed tests followed, slow capture child retried and reaped, amend admitted while Darn-Write is stuck** | [`drift-halt-fixes`](design-drift-halt-fixes.md) | darn | Code-Burler-Fix | neve |  | 10h<br>4h | drift, darn |
-| T21 | **Config reconcile reports and migrates stale or misplaced beam values, and the board drops a moved key only once the prime holds it** | [`beam-config-migrate`](design-beam-config-migrate.md) | darn | starting · Open-IDE | neve |  | 1d<br>4h | config, reconcile, board |
+| T21 | **Config reconcile reports and migrates stale or misplaced beam values, and the board drops a moved key only once the prime holds it** | [`beam-config-migrate`](design-beam-config-migrate.md) | darn | Darn-Write | neve |  | 1d<br>4h | config, reconcile, board |
 
 ### Layer A (3)
 
@@ -159,7 +159,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 2h<br>58m | gate |
-| E13 |  | **Farm host runs tiers with its own -p and GOMAXPROCS**<br>• A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again. | [`farm-own-parallel-settings`](design-farm-own-parallel-settings.md) |  | 46m<br>46m | gate |
+| E13 |  | **Farm host runs tiers with its own -p and GOMAXPROCS**<br>• A farm host takes parallel settings sized to its own threads, not the hub machine tier values; measure Septim again. | [`farm-own-parallel-settings`](design-farm-own-parallel-settings.md) |  | 47m<br>47m | gate |
 
 ## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (0)
 

@@ -1,6 +1,6 @@
 # Config reconcile reports and migrates stale or misplaced beam values, and the board drops a moved key only once the prime holds it
 
-`beam-config-migrate` · Task · bug, config, reconcile, board · starting · Open-IDE
+`beam-config-migrate` · Task · bug, config, reconcile, board · running · Darn-Write
 
 Depends on: [`project-chain-settings`](design-project-chain-settings.md)
 
