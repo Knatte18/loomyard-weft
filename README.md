@@ -164,7 +164,7 @@ The findings and fixes that bring gate, test and verify time back down
 | T14 | `draft` **Stage 1 of the closed area: supervisor, Landlock ABI 9 ruleset and socket grants, attach client and the in-area engines, token and relay** | [`area-seccomp-core`](design-area-seccomp-core.md)<br>[Sketch](decision-area-seccomp-core.md) | tapestry · solid | T7 |  | 5d<br>2h | reed, shuttle, claude, codex, creel, dobby, slack, process, cwd, git, cli, docs, pattern, batten |
 | T16 | `draft` **Stage 2 of the closed area: window, hibernate and deploy as supervisor verbs, and lym ide refused inside** | [`area-host-exits`](design-area-host-exits.md)<br>[Sketch](decision-area-host-exits.md) | darn · solid | T14 |  | 5d<br>2h | termwindow, hibernate, batten, ide, deploy, reed, claude, shuttle |
 
-## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (6)
+## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (5)
 
 [`gate-farm`](design-gate-farm.md) · Age 2d · Owner `neve`
 
@@ -192,12 +192,11 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T40 | **The operator's Septim setup doc, the overview's farm keys and the glossary's farm line** | [`farm-docs-glossary`](design-farm-docs-glossary.md)<br>[Sketch](decision-farm-docs-glossary.md) | darn · docs | T39 |  | 2d<br>2d | docs, heddle, gate |
 
-### Enhancements (2)
+### Enhancements (1)
 
-| # | Prio | Note | Slug | After | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E5 |  | **Record root apt-get answers on Septim for the farm tests** | [`farm-apt-get-recordings`](design-farm-apt-get-recordings.md) | T37 | 14m<br>14m | gate |
-| E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 2m<br>2m | gate |
+| # | Prio | Note | Slug | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) | 2m<br>2m | gate |
 
 ## [P9 A board entry names the Claude account its run uses, inherited through the board's projects](project-claude-account-per-entry.md) (1)
 

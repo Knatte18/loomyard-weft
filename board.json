@@ -1637,27 +1637,6 @@
       "revised": "2026-12-01T16:41:40Z"
     },
     {
-      "id": 2089,
-      "handle": "E5",
-      "slug": "farm-apt-get-recordings",
-      "title": "Record root apt-get answers on Septim for the farm tests",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [
-        "farm-provisioning"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-01)\n\n`farm-provisioning` runs without root apt-get recordings from Septim, so `internal/farmserve/testdata/apt-get/` does not exist,\nand its D8 tests do not cover apt-get's update, held-lock and install answers; the D21 trial alone exercises them.\n\n## Idea\n\nRecord as root in WSL2 on Septim (Ubuntu 26.04, without jq), each as `\u003ccommand\u003e \u003estdout 2\u003estderr; echo $? \u003eexit` in its own directory:\n\n1. `apt-get update`\n2. Held-lock answers: `apt-get update` and `DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=0 install -y --no-install-recommends jq`,\n   while a second root shell holds the locks with `apt-get -o 'APT::Update::Pre-Invoke::=sleep 120' update`\n   and then `apt-get -o 'DPkg::Pre-Invoke::=sleep 120' install --reinstall -y base-files`.\n3. The same install with `DPkg::Lock::Timeout=300`.\n\nBeside them: `apt-get --version | head -1`, `grep VERSION= /etc/os-release`, `uname -r`, `date -u`, `cat /etc/wsl.conf`.\nCommit them under `internal/farmserve/testdata/apt-get/` and write the D8 tests that read them, the held-lock retry included.\n",
-      "created": "2026-12-01T16:59:39Z",
-      "revised": "2026-12-01T16:59:39Z",
-      "project": "gate-farm"
-    },
-    {
       "id": 2090,
       "handle": "E9",
       "slug": "fabric-rules-into-core",
