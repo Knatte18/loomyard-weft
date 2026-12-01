@@ -1233,9 +1233,7 @@
         "dobby"
       ],
       "issues": [],
-      "depends_on": [
-        "teardown-logs-kept-pair-removed"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "On a busy hub `beam dobby` works in bursts of about 1.2 CPU-s every 7 s, 16 % of a CPU with its children.\nOne run listing with four runs and two leftover pairs took 1.84 CPU-s and 31 `git` processes.\nEvery watched change makes a tick judge every run again, load `board.json` several times and open new go-git handles (`gitrepo.New` per read).\n\nFix idea: judge again only the runs whose files or refs changed, and reuse one repository handle and one board read per tick. Profile first to split the cost.\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n\nSince `ce54d6a2f` a tick also runs when a pass the dobby spawned exits, besides watched changes and the probe timer; the design counts that wake.\n",
@@ -1243,29 +1241,6 @@
       "created": "2026-11-30T19:14:29Z",
       "revised": "2026-12-01T06:54:32Z",
       "released": "2026-11-30T16:58:26Z",
-      "project": "gate-time-down"
-    },
-    {
-      "id": 1994,
-      "handle": "T15",
-      "slug": "teardown-logs-kept-pair-removed",
-      "title": "The dobby logs a kept landed pair as removed and retries it",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The dobby logs `teardown \u003cslug\u003e: pair removed` for a landed pair it kept: 333 lines in under eight hours for `darn-asks-parent-deferred-428132`, still on disk, and 238 for `plan-ahead-plan-inputs`.\nBy reading the code, `tearDownLeftover` (`internal/beamcli/dobbydeps.go`) returns nil when `landedPairStays` keeps the pair, which the dobby reads as removed: it retries every probe interval with no backoff and regenerates the hub workspace file each time.\nNo test has confirmed this.\n\nFix idea: report the pair as kept with its reason and back off as a failed teardown does.\n\nEvidence: `docs/research/hub-services-cpu-profile.md`.\n",
-      "status": "done",
-      "created": "2026-11-30T19:14:29Z",
-      "revised": "2026-11-30T20:14:54Z",
-      "released": "2026-11-30T20:14:55Z",
-      "profile": "speed",
       "project": "gate-time-down"
     },
     {
@@ -1919,6 +1894,27 @@
       "body": "Imported from [issue #331](https://github.com/Knatte18/loomyard/issues/331).\n\n## What happened\n\nDuring a plan review fix round (round 1), the parent's ruling on one finding arrived while the other findings were being validated.\nThe ruling changed the design shape of several cards.\nMost of the round went into redesigning those cards from the engine code instead of fixing the review's findings,\nand fixes for other findings had to be rewritten into the new card text.\nThe fixer's self-check then caught two design faults that the rewrite introduced, one of them a deadlock.\n\n## Why it is abnormal\n\nA burler round is sized for fixing findings, but here it carried a plan rewrite.\nThe rewrite got the fixer's self-check where a fresh plan would have gone through plan writing.\n\n## What to do\n\nWhen a ruling recasts several cards, route the run back to a fresh Plan-Write pass instead of finishing it inside the burler round,\nor give the fixer a way to ask for that.\n\nProvenance: task `fabric-core-pull-replay`, note `burler-plan-r1.md`.\n",
       "created": "2026-12-01T08:52:13Z",
       "revised": "2026-12-01T08:52:13Z"
+    },
+    {
+      "id": 2031,
+      "handle": "B23",
+      "slug": "gate-explicit-under-tier-filter",
+      "title": "lym gate test: [Explicit] test cannot be selected under a tier filter",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "dotnet"
+      ],
+      "issues": [
+        332
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #332](https://github.com/Knatte18/loomyard/issues/332).\n\nA measurement class marked `[Explicit]` is skipped when run through `lym gate test --tier tier2`.\nThe tier's own `TestCategory` filter is ANDed with the name filter, so NUnit does not treat the run as selecting the explicit class alone.\nThe first gate run reported that no test ran; the measurement ran only after the agent dropped `[Explicit]` from the class.\n\nThis is abnormal because the repository's pattern for a measurement harness is an `[Explicit]` class, and the gate gives no way to run one: the run silently selects nothing.\nSuggested fix: let `lym gate test` run a name-filtered explicit test without the tier's category filter, or report that the filter excluded an explicit test instead of a bare \"no test ran\".\n\nProvenance: task bound-downward-stand-loops, note Darn-Write.md.",
+      "created": "2026-12-01T08:52:17Z",
+      "revised": "2026-12-01T08:52:17Z"
     }
   ],
   "prime_owner": "neve",

@@ -2,8 +2,6 @@
 
 `dobby-tick-judges-all-runs` · Task · enhancement, dobby · starting · Worktree-Create
 
-Depends on: [`teardown-logs-kept-pair-removed`](design-teardown-logs-kept-pair-removed.md)
-
 On a busy hub `beam dobby` works in bursts of about 1.2 CPU-s every 7 s, 16 % of a CPU with its children.
 One run listing with four runs and two leftover pairs took 1.84 CPU-s and 31 `git` processes.
 Every watched change makes a tick judge every run again, load `board.json` several times and open new go-git handles (`gitrepo.New` per read).
