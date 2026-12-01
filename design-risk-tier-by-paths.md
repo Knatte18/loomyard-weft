@@ -1,6 +1,6 @@
 # Changed paths pick review depth and gate scope
 
-`risk-tier-by-paths` · Task · enhancement, gate, burler, config
+`risk-tier-by-paths` · Task · enhancement, gate, burler, config · starting · Worktree-Create
 
 ## Seen (2026-12-01)
 
