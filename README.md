@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-01 14:42 UTC; every age below is as of then.
+Rendered 2026-12-01 14:43 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -72,13 +72,13 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Collapse fabricengine scenario tests to one per action kind and flow shape** | [`fabric-engine-tests-collapse`](design-fabric-engine-tests-collapse.md) | darn | T10 |  | 9m<br>6m | fabric, testkit, gate |
+| T6 | **Collapse fabricengine scenario tests to one per action kind and flow shape** | [`fabric-engine-tests-collapse`](design-fabric-engine-tests-collapse.md) | darn | T10 |  | 10m<br>7m | fabric, testkit, gate |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md) | motif | T6 |  | 2h<br>5m | fabric |
+| T12 | **Redesign fabricengine into a thin git adapter so fabric shrinks below its pre-restructure size** | [`fabric-engine-redesign`](design-fabric-engine-redesign.md) | motif | T6 |  | 2h<br>6m | fabric |
 
 ## [P6 Intake motifs: run watch, landed records, closed area](project-intake-motifs.md) (1)
 
@@ -149,7 +149,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | Code-Burler-Fix | neve | 6h<br>6h | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
+| T11 | **A run whose account switch answers no waits out the usage limit, and every caller that bounds a run extends its deadline by the wait** | [`usage-limit-wait`](design-usage-limit-wait.md)<br>[Sketch](decision-usage-limit-wait.md) | darn · solid | Code-Bouncer | neve | 6h<br>6h | shuttle, claude, shed, arbiter, dobby, gate, loom, batten |
 
 ### Layer A (1)
 
@@ -171,7 +171,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn |  |  | 22h<br>6h | loom, dobby, batten, tender |
+| T1 | `draft` **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn |  |  | 23h<br>6h | loom, dobby, batten, tender |
 
 ### Research (2)
 
@@ -191,8 +191,8 @@ Owner `neve`
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | 1d<br>1d | loom |
 | B6 |  | **Orch and arbiter both decide the same review escalation** | [`inscope-refusal-still-records`](design-inscope-refusal-still-records.md) | 1d<br>1d | loom |
 | B7 |  | **Moving beam keys off the board can race the prime commit across machines** | [`beam-move-board-drop-order`](design-beam-move-board-drop-order.md) | 1d<br>1d | config, board |
-| B8 |  | **The farm connection silence bound may drop a loaded farm and send calls local** | [`farm-silence-drops-loaded-farm`](design-farm-silence-drops-loaded-farm.md) | 12m<br>12m | gate |
-| B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 22h<br>22h | config |
+| B8 |  | **The farm connection silence bound may drop a loaded farm and send calls local** | [`farm-silence-drops-loaded-farm`](design-farm-silence-drops-loaded-farm.md) | 13m<br>13m | gate |
+| B9 |  | **A beam value left in the default file can still fail a config load** | [`default-beam-value-fails-load`](design-default-beam-value-fails-load.md) | 23h<br>23h | config |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) | 22h<br>22h | shuttle, pattern |
 | B11 |  | **gate test: tier 2 is hard-wired as the tmux tier, so a non-Go hub's run agent cannot run one test of its own tier 2** | [`gate-tier2-hardwired-tmux-tier`](design-gate-tier2-hardwired-tmux-tier.md) | 5h<br>5h | gate, dotnet |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) | 20h<br>20h | desktop, termwindow |
