@@ -1,6 +1,6 @@
 # Move fabricengine rules into fabriccore rows, then cut their engine tests
 
-`fabric-rules-into-core` · Task · enhancement, fabric, testkit · halted · Code-Bouncer
+`fabric-rules-into-core` · Task · enhancement, fabric, testkit · running · Drift-Recheck
 
 ## Seen (2026-12-01)
 
