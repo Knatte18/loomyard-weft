@@ -1,6 +1,6 @@
 # Code-Bouncer escalations settle on one decision by the right decider, and a failed arbiter spawn is reported at once
 
-`circling-decision-routes` · Task · bug, shed, stencil, loom, arbiter · starting · Seed-Child
+`circling-decision-routes` · Task · bug, shed, stencil, loom, arbiter · starting · Seed-IDE
 
 Makes each Code-Bouncer escalation settle on one decision by the right decider:
 the closed-scope brief names the bug-entry exception, a hard-cap round under `full` goes to the operator,
