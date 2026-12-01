@@ -59,9 +59,5 @@
       "routed_to": "Run-Shed",
       "machine": "neve"
     }
-  ],
-  "pause_intent": {
-    "by": "ly:orch",
-    "at": "2026-12-01T18:11:09+01:00"
-  }
+  ]
 }
