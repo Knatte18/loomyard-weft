@@ -1,6 +1,6 @@
 # The farm server's start probes and lymfarm --probe
 
-`farm-start-probes` · Task · feature, gate · running · Code-Bouncer
+`farm-start-probes` · Task · feature, gate · halted · Code-Bouncer
 
 Decision record: [Sketch](decision-farm-start-probes.md)
 
