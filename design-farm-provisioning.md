@@ -1,6 +1,6 @@
 # The caller provisions the farm: its Go distribution and the OS packages a tier run needs
 
-`farm-provisioning` · Task · feature, gate · starting · Open-IDE
+`farm-provisioning` · Task · feature, gate · running · Drift-Baseline
 
 Decision record: [Sketch](decision-farm-provisioning.md)
 
