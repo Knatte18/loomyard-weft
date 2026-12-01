@@ -1495,6 +1495,26 @@
       "revised": "2026-11-30T20:24:51Z",
       "released": "2026-11-30T20:25:53Z",
       "project": "fabric-core"
+    },
+    {
+      "id": 2000,
+      "handle": "F2",
+      "slug": "board-entry-claude-account",
+      "title": "A board entry names the Claude account its run uses",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "board",
+        "claude",
+        "batten"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-01)\n\nA task worktree gets its Claude account when it is made, picked by `claude.accounts` weight and headroom, and switches on a usage limit.\n`claude.account_pins` pins the hub or its prime and beams to one account, and `lym claude account set \u003caccount\u003e` changes one worktree after it exists.\nNothing lets the operator choose the account for a task before its run starts, so steering a costly run to a fresh account means waiting for its worktree and switching it by hand.\n\n## Idea\n\nAn optional `account` field on a board entry, like `profile`, naming one of the machine's `claude.accounts` by number or name, shown as a column in `lym board list --text` and the README.\nThe run's worktree takes that account instead of the weighted pick, and keeps the switch on a usage limit unless the entry says the account is strict.\nAn entry with no `account` keeps the weighted pick.\n`claude.accounts` stays machine-local, so a board value names an account another machine may lack: there the field is ignored with a logged notice.\n",
+      "created": "2026-12-01T06:56:56Z",
+      "revised": "2026-12-01T06:56:56Z"
     }
   ],
   "prime_owner": "neve",
