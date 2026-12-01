@@ -25,4 +25,15 @@ and one touching a high-risk path takes the deeper review and the packages that 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F16 (class consistency, severity BLOCKING, open in rounds 2)
+  - F17 (class consistency, severity BLOCKING, open in rounds 2)
+  - F18 (class design, severity BLOCKING, open in rounds 2)
+  - F20 (class decision, severity MEDIUM, open in rounds 2)
+  - low-risk-leaves-gate-scope (class design, severity MEDIUM, open in rounds 1, 2)
+  - profile-budget-only-two-keys (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
