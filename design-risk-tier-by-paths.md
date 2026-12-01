@@ -1,6 +1,6 @@
 # Changed paths pick review depth and gate scope
 
-`risk-tier-by-paths` · Task · enhancement, gate, burler, config · running · PR-Review
+`risk-tier-by-paths` · Task · enhancement, gate, burler, config · landing · Finalize
 
 ## Seen (2026-12-01)
 
