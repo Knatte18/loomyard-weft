@@ -1,0 +1,1313 @@
+diff --git a/contracts/stencils/friction/friction-template-reflection.md b/contracts/stencils/friction/friction-template-reflection.md
+index 6a1da70d0..733e54750 100644
+--- a/contracts/stencils/friction/friction-template-reflection.md
++++ b/contracts/stencils/friction/friction-template-reflection.md
+@@ -45,7 +45,7 @@ intake filters later.
+ 
+ For a `loom-halt` or `loom-crash-resume` note, file an issue only when the notes, the reason or the trace show a lym problem behind the event.
+ A halt caused by the task's own code, or a review segment that did not converge, is dropped; a process signal such as a spent budget or an escalation is not a defect.
+-A `build-skew` halt is dropped too: the run's lym was older than a board stencil it read,
++A `build-skew` halt is dropped too: the run's lym was older than a board stencil or a config it read,
+ which is a binary to update and not a lym defect;
+ the driver hands such a run to a fresh driver when a newer build is on disk.
+ A `transient-stop` halt is dropped too: an infrastructure failure that lym classed transient, which a re-step can clear.
+diff --git a/internal/configengine/doc.go b/internal/configengine/doc.go
+index 73683dd90..ef080a2a1 100644
+--- a/internal/configengine/doc.go
++++ b/internal/configengine/doc.go
+@@ -113,4 +113,12 @@
+ // The layer merge and the template fill need no declaration.
+ // The local and machine layers judge a path under a per-name map against the template entry holding the rest of it.
+ // This holds whatever the name.
++//
++// # Build skew
++//
++// [ConfigWriterPath] names the file the hub-wide reconcile writes once its hub-wide commit lands.
++// The file names the lym build that last committed the hub-wide config.
++// [RefusalOfNewerBuild] turns a module's config refusal into a [NewerBuildError].
++// It does so only when that build is newer than the running one, since a newer build may write a value only it reads.
++// The way forward is the current binary, and a caller classes the stop as a build skew, never as a config at fault.
+ package configengine
+diff --git a/internal/configengine/newerbuild.go b/internal/configengine/newerbuild.go
+new file mode 100644
+index 000000000..dc0d9f453
+--- /dev/null
++++ b/internal/configengine/newerbuild.go
+@@ -0,0 +1,99 @@
++// newerbuild.go names the config writer file of a hub, the build that last committed its hub-wide config on this machine.
++// A config refusal on a hub a newer build wrote is told apart from a config at fault through it.
++
++package configengine
++
++import (
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/buildvcs"
++)
++
++// buildStampName is the build stamp's file name in the scratch dir of the hub-wide config.
++const buildStampName = "build-stamp.json"
++
++// BuildStampPath returns the build stamp file of the hub whose board dir is boardDir.
++// The hub-wide reconcile writes it, naming the lym build that last reconciled the hub's config on this machine.
++// It tells the walk whether the hub is current, and classes no refusal.
++func BuildStampPath(boardDir string) string {
++	return filepath.Join(ScratchDir(boardDir), buildStampName)
++}
++
++// configWriterName is the config writer file's name in the scratch dir of the hub-wide config.
++const configWriterName = "config-writer.json"
++
++// ConfigWriterPath returns the config writer file of the hub whose board dir is boardDir.
++// The hub-wide reconcile writes the running build's identity there once its hub-wide commit lands.
++// The file names the build that last committed the hub's config on this machine.
++// It does so whether or not the walk that followed the commit finished.
++func ConfigWriterPath(boardDir string) string {
++	return filepath.Join(ScratchDir(boardDir), configWriterName)
++}
++
++// NewerBuildError is a config refusal on a hub whose config a lym build newer than the running one reconciled.
++// The newer build may have written a value only it reads, so the config needs no fix:
++// the step that refused it runs again on the current lym binary.
++type NewerBuildError struct {
++	// ReconciledBy is the label of the build that last reconciled the hub's config.
++	ReconciledBy string
++	// Running is the label of the running build.
++	Running string
++	// Err is the refusal.
++	Err error
++}
++
++// Error names the refusal, both builds and the way forward.
++func (e *NewerBuildError) Error() string {
++	return fmt.Sprintf("%v; this refusal is a build skew: lym build %s, newer than the running build %s, last reconciled the hub's config and may have written a value only it reads, so the config needs no fix; way forward: run the step again on the current lym binary, updating that binary first when it is older than build %s",
++		e.Err, e.ReconciledBy, e.Running, e.ReconciledBy)
++}
++
++// Unwrap returns the refusal.
++func (e *NewerBuildError) Unwrap() error { return e.Err }
++
++// RefusalOfNewerBuild returns the config refusal err as a *NewerBuildError when a newer build reconciled the hub.
++// The hub is the one whose board dir dirs names, and the build is the one its config writer file names.
++// That build is newer when its revision differs from running's and its commit time is after running's.
++// It returns err unchanged when dirs name no board or running has no commit time.
++// It also returns err unchanged when the config writer file is absent or does not parse.
++func RefusalOfNewerBuild(dirs Dirs, running buildvcs.Identity, err error) error {
++	if dirs.Board == "" {
++		return err
++	}
++	writer, newer := newerConfigWriter(dirs.Board, running)
++	if !newer {
++		return err
++	}
++	return &NewerBuildError{ReconciledBy: writer.Label(), Running: running.Label(), Err: err}
++}
++
++// ConfigWriterIsNewer reports whether the config writer file of the hub at boardDir names a build newer than running.
++// A caller about to replace the file keeps it when this holds, so a build older than the file's never erases it.
++func ConfigWriterIsNewer(boardDir string, running buildvcs.Identity) bool {
++	_, newer := newerConfigWriter(boardDir, running)
++	return newer
++}
++
++// newerConfigWriter returns the build the config writer file of boardDir names, and whether it is newer than running.
++// That build is newer when its revision differs from running's and its commit time is after running's.
++// It reports false when running has no commit time or the file is absent or does not parse.
++func newerConfigWriter(boardDir string, running buildvcs.Identity) (buildvcs.Identity, bool) {
++	if running.Time.IsZero() {
++		return buildvcs.Identity{}, false
++	}
++	data, err := os.ReadFile(ConfigWriterPath(boardDir))
++	if err != nil {
++		return buildvcs.Identity{}, false
++	}
++	var writer buildvcs.Identity
++	if json.Unmarshal(data, &writer) != nil {
++		return buildvcs.Identity{}, false
++	}
++	if writer.Revision == "" || writer.Revision == running.Revision || !writer.Time.After(running.Time) {
++		return buildvcs.Identity{}, false
++	}
++	return writer, true
++}
+diff --git a/internal/configengine/newerbuild_test.go b/internal/configengine/newerbuild_test.go
+new file mode 100644
+index 000000000..6cf363f35
+--- /dev/null
++++ b/internal/configengine/newerbuild_test.go
+@@ -0,0 +1,106 @@
++// newerbuild_test.go covers how a config refusal is classed against the config writer file a hub's reconcile left.
++
++package configengine_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestConfigWriterIsNewer(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	running := buildvcs.Identity{Revision: "aaaaaaaaaaaaaaaa", Time: time.Date(2026, 12, 1, 18, 0, 0, 0, time.UTC)}
++	tests := []struct {
++		name string
++		// writer is the config writer file's content; empty writes no file.
++		writer string
++		want   bool
++	}{
++		{name: "NewerBuildWrote", writer: `{"vcs_revision":"bbbbbbbbbbbbbbbb","vcs_time":"2026-12-01T19:00:00Z"}`, want: true},
++		{name: "RunningBuildWrote", writer: `{"vcs_revision":"aaaaaaaaaaaaaaaa","vcs_time":"2026-12-01T19:00:00Z"}`},
++		{name: "OlderBuildWrote", writer: `{"vcs_revision":"bbbbbbbbbbbbbbbb","vcs_time":"2026-12-01T17:00:00Z"}`},
++		{name: "NoWriterFile"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			board := t.TempDir()
++			if tt.writer != "" {
++				path := configengine.ConfigWriterPath(board)
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(path, []byte(tt.writer), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++
++			if got := configengine.ConfigWriterIsNewer(board, running); got != tt.want {
++				t.Errorf("ConfigWriterIsNewer() = %t; want %t", got, tt.want)
++			}
++		})
++	}
++}
++
++func TestRefusalOfNewerBuild(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	running := buildvcs.Identity{Revision: "aaaaaaaaaaaaaaaa", Time: time.Date(2026, 12, 1, 18, 0, 0, 0, time.UTC)}
++	tests := []struct {
++		name string
++		// stamp is the config writer file's content; empty writes no file.
++		stamp   string
++		running buildvcs.Identity
++		noBoard bool
++		want    bool
++	}{
++		{name: "NewerBuildReconciled", stamp: `{"build_key":"k","vcs_revision":"bbbbbbbbbbbbbbbb","vcs_modified":false,"vcs_time":"2026-12-01T19:00:00Z"}`, running: running, want: true},
++		{name: "RunningBuildReconciled", stamp: `{"vcs_revision":"aaaaaaaaaaaaaaaa","vcs_time":"2026-12-01T19:00:00Z"}`, running: running},
++		{name: "OlderBuildReconciled", stamp: `{"vcs_revision":"bbbbbbbbbbbbbbbb","vcs_time":"2026-12-01T17:00:00Z"}`, running: running},
++		{name: "NoStamp", running: running},
++		{name: "StampDoesNotParse", stamp: "{", running: running},
++		{name: "RunningBuildHasNoCommitTime", stamp: `{"vcs_revision":"bbbbbbbbbbbbbbbb","vcs_time":"2026-12-01T19:00:00Z"}`, running: buildvcs.Identity{Revision: "aaaaaaaaaaaaaaaa"}},
++		{name: "NoBoard", stamp: `{"vcs_revision":"bbbbbbbbbbbbbbbb","vcs_time":"2026-12-01T19:00:00Z"}`, running: running, noBoard: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			board := t.TempDir()
++			if tt.stamp != "" {
++				path := configengine.ConfigWriterPath(board)
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(path, []byte(tt.stamp), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			dirs := configengine.Dirs{Board: board}
++			if tt.noBoard {
++				dirs.Board = ""
++			}
++			refusal := errors.New(`config key "gate.gates.x": scope "newer"`)
++
++			got := configengine.RefusalOfNewerBuild(dirs, tt.running, refusal)
++
++			var newer *configengine.NewerBuildError
++			if errors.As(got, &newer) != tt.want {
++				t.Fatalf("RefusalOfNewerBuild() = %v; want a NewerBuildError %t", got, tt.want)
++			}
++			if !errors.Is(got, refusal) {
++				t.Errorf("RefusalOfNewerBuild() = %v; want the refusal kept in its chain", got)
++			}
++			if tt.want && (newer.ReconciledBy != "bbbbbbbbbbbb" || newer.Running != "aaaaaaaaaaaa") {
++				t.Errorf("NewerBuildError builds = (%q, %q); want (%q, %q)", newer.ReconciledBy, newer.Running, "bbbbbbbbbbbb", "aaaaaaaaaaaa")
++			}
++		})
++	}
++}
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 8e25c5cd4..20941015e 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -103,7 +103,9 @@ type Module struct {
+ }
+ 
+ // Reinterpretation records one change a binary made to what a value in a module's hub base file means.
+-// It carries the rewrite that keeps the meaning each hub gave the value.
++// It carries the rewrite that keeps the meaning each hub gave the value, or flags a value it cannot settle.
++// A value a hub holds only through a whole per-name entry was never chosen by that hub.
++// Such a value may instead move forward to the new template default, the rewrite reporting each move.
+ type Reinterpretation struct {
+ 	// ID names the change; once applied, the hub-wide reconcile records it as a board marker, so each hub applies it once.
+ 	ID string
+diff --git a/internal/configreg/doc.go b/internal/configreg/doc.go
+index 441756866..02dc75aef 100644
+--- a/internal/configreg/doc.go
++++ b/internal/configreg/doc.go
+@@ -28,6 +28,9 @@
+ //
+ // A binary that changes what a value in a module's hub base file means declares a Reinterpretation on that module.
+ // It is an ID and a rewrite that keeps what the hub meant, or flags a value it cannot settle with a way forward.
++// A value the hub pinned only by holding a whole per-name entry was never chosen by the hub.
++// That happens when the hub tuned another key of that entry.
++// Such a value may instead move forward to the template's new default, and the rewrite reports each such move.
+ // The hub-wide reconcile applies each once per hub behind a board marker carrying its ID.
+ // It tells the hub's orch what it rewrote or flagged.
+ package configreg
+diff --git a/internal/gatecli/cardfixer.go b/internal/gatecli/cardfixer.go
+index a3df3163c..9ec756916 100644
+--- a/internal/gatecli/cardfixer.go
++++ b/internal/gatecli/cardfixer.go
+@@ -165,7 +165,7 @@ func newCardFixer(request detachRequest) (cardFixerKit, bool, error) {
+ 	if !inHub {
+ 		return cardFixerKit{}, false, nil
+ 	}
+-	_, _, cfg, refusal := loadGate(request.Cwd)
++	_, _, cfg, refusal, _ := loadGate(request.Cwd)
+ 	if refusal != "" {
+ 		return cardFixerKit{}, false, errors.New(refusal)
+ 	}
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index b33853bca..902c7b63d 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -348,6 +348,10 @@
+ // Every verb acts on code, so a directory in a records worktree resolves to the code worktree it pairs with.
+ // Inside a hub the config is `gateslot.LoadConfig` over the hub, this machine's override included.
+ // An absent gate.yaml, an invalid one and a hub with no tier are refused with a way forward.
++// A present config that does not load also closes the call's stderr with `gateslot.ConfigRefusalLine`,
++// so a site reads the call as one that ran no test.
++// The call loads the config once, at its start: its slot waits keep the limits of that load when a later read fails.
++// A gate.yaml another lym build rewrites during the call therefore never fails it.
+ // Outside every hub, in a git worktree whose hub carries no board, the run is unslotted.
+ // It reads the worktree's own gate.yaml.
+ // With none, or in no git worktree, the call is refused naming `lym config gate`.
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 3f88952a9..9149ae03e 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -63,7 +63,10 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	preCtx, cancelPre := context.WithTimeout(runCtx, request.preTierCeiling)
+ 	defer cancelPre()
+ 
+-	location, inHub, cfg, refusal := loadGate(dir)
++	location, inHub, cfg, refusal, loadErr := loadGate(dir)
++	if loadErr != nil {
++		printLine(request.stderr, gateslot.ConfigRefusalLine(loadErr.Error()))
++	}
+ 	if refusal != "" {
+ 		return output.Err(out, refusal)
+ 	}
+@@ -162,6 +165,9 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	}
+ 	if inHub {
+ 		exe.pool = hubgeom.GateSlots(location)
++		// The slot waits keep the limits of the config loaded above when a later read fails.
++		// That happens after a newer lym build reconciles the hub's gate.yaml during the call.
++		exe.pool.KeepLimits(cfg.Limits())
+ 		exe.request.prebuiltStore = exe.pool.PrebuiltDir()
+ 		exe.slug = originSlug(location)
+ 		exe.priority = gateslot.SlotPriority(request.gate, holdsParentLock(location, exe.slug))
+@@ -546,33 +552,38 @@ func configDirs(location *lymcwd.Location, inHub bool) configengine.Dirs {
+ // loadGate resolves the worktree that contains dir and loads its gate config.
+ // Inside a hub the config is the hub's, with this machine's override; outside every hub it is the worktree's own.
+ // A refusal is returned as its message, with the other results unset.
+-func loadGate(dir string) (location *lymcwd.Location, inHub bool, cfg gateslot.Config, refusal string) {
++// loadErr is the load's error when a gate config is present and does not load, and nil otherwise.
++func loadGate(dir string) (location *lymcwd.Location, inHub bool, cfg gateslot.Config, refusal string, loadErr error) {
+ 	location, inHub, err := resolveHub(dir)
+ 	if err != nil {
+-		return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: %v; way forward: re-run the same command", err)
++		return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: %v; way forward: re-run the same command", err), nil
+ 	}
+ 	if !inHub {
+ 		location, err = lymcwd.ResolveWorktree(dir)
+ 		if errors.Is(err, lymcwd.ErrNotAGitRepo) {
+-			return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: %s is in no git worktree, so no gate.yaml applies; way forward: run \"lym config gate\" in a git worktree to write its own gate.yaml, then run the same command from there%s", dir, roleClause)
++			return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: %s is in no git worktree, so no gate.yaml applies; way forward: run \"lym config gate\" in a git worktree to write its own gate.yaml, then run the same command from there%s", dir, roleClause), nil
+ 		}
+ 		if err != nil {
+-			return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: resolve the worktree of %s: %v; way forward: re-run the same command", dir, err)
++			return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: resolve the worktree of %s: %v; way forward: re-run the same command", dir, err), nil
+ 		}
+ 		cfg, err = gateslot.LoadConfig(configDirs(location, false))
+ 		if err != nil {
+-			return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: cannot read the worktree's gate config: %v; way forward: take the step it names, then re-run the same command", err)
++			refusal := fmt.Sprintf("gate test: cannot read the worktree's gate config: %v; way forward: take the step it names, then re-run the same command", err)
++			if errors.Is(err, gateslot.ErrConfigAbsent) {
++				return nil, false, gateslot.Config{}, refusal, nil
++			}
++			return nil, false, gateslot.Config{}, refusal, err
+ 		}
+-		return location, false, cfg, ""
++		return location, false, cfg, "", nil
+ 	}
+ 	cfg, err = gateslot.LoadConfig(configDirs(location, true))
+ 	if errors.Is(err, gateslot.ErrConfigAbsent) {
+-		return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: the hub has no gate config: %v; way forward: run \"lym fabric reconcile\", then re-run the same command; a session lym refuses the verb from reports status: FAILED and the orch runs it", err)
++		return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: the hub has no gate config: %v; way forward: run \"lym fabric reconcile\", then re-run the same command; a session lym refuses the verb from reports status: FAILED and the orch runs it", err), nil
+ 	}
+ 	if err != nil {
+-		return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: cannot read the hub's gate config: %v; way forward: take the step it names, then re-run the same command", err)
++		return nil, false, gateslot.Config{}, fmt.Sprintf("gate test: cannot read the hub's gate config: %v; way forward: take the step it names, then re-run the same command", err), err
+ 	}
+-	return location, true, cfg, ""
++	return location, true, cfg, "", nil
+ }
+ 
+ // preTierExpiry returns the refusal for the work before the first tier outliving request.preTierCeiling at step.
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index ac03bd754..9a9ee55a5 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -2327,6 +2327,9 @@ func TestGateTest_Scenario(t *testing.T) {
+ 		env   []string
+ 		// wantError lists text the refusal must hold, given the row's hub.
+ 		wantError func(f *scenarioHub) []string
++		// wantConfigRefusal is whether the call closes its stderr with the config refusal line.
++		// It does so for a gate config that is present but does not load.
++		wantConfigRefusal bool
+ 	}{
+ 		{
+ 			name: "an absent gate.yaml names lym fabric reconcile",
+@@ -2346,7 +2349,8 @@ func TestGateTest_Scenario(t *testing.T) {
+ 				f.writeConfig(t, []byte("slots: 0\n"))
+ 				return func() { f.writeConfig(t, f.defaultConfig) }
+ 			},
+-			wantError: func(*scenarioHub) []string { return []string{`fix it with "lym config gate" from the prime`} },
++			wantError:         func(*scenarioHub) []string { return []string{`fix it with "lym config gate" from the prime`} },
++			wantConfigRefusal: true,
+ 		},
+ 		{
+ 			name: "a machine tier_parallel below 1 names both files and both ways forward",
+@@ -2374,6 +2378,7 @@ func TestGateTest_Scenario(t *testing.T) {
+ 					"a session that is not the prime takes none of these steps; it reports status: FAILED and the orch runs them",
+ 				}
+ 			},
++			wantConfigRefusal: true,
+ 		},
+ 		{
+ 			name: "a hub with no tier names lym config gate",
+@@ -2461,8 +2466,11 @@ func TestGateTest_Scenario(t *testing.T) {
+ 				OK    bool   `json:"ok"`
+ 				Error string `json:"error"`
+ 			}
+-			if err := json.Unmarshal(g.stdout.Bytes(), &envelope); err != nil {
+-				t.Fatalf("stdout %q is not a JSON envelope: %v", g.stdout.String(), err)
++			// The gate helper hands the verb's stdout as its error stream,
++			// so a refusal on a gate config that does not load puts its config refusal line before the envelope.
++			outputLines := strings.Split(strings.TrimSpace(g.stdout.String()), "\n")
++			if err := json.Unmarshal([]byte(outputLines[len(outputLines)-1]), &envelope); err != nil {
++				t.Fatalf("stdout %q does not end in a JSON envelope: %v", g.stdout.String(), err)
+ 			}
+ 			if code != 1 || envelope.OK {
+ 				t.Errorf("gate = exit %d, %+v; want exit 1 and ok false", code, envelope)
+@@ -2472,6 +2480,9 @@ func TestGateTest_Scenario(t *testing.T) {
+ 					t.Errorf("gate error = %q; want it to hold %q", envelope.Error, want)
+ 				}
+ 			}
++			if _, refused := gateslot.FindConfigRefusal(g.stdout.String()); refused != tc.wantConfigRefusal {
++				t.Errorf("config refusal line in stdout %q = %t; want %t", g.stdout.String(), refused, tc.wantConfigRefusal)
++			}
+ 			if _, err := os.Stat(g.record); err == nil {
+ 				t.Error("the stand-in ran although the gate refused")
+ 			}
+@@ -2526,6 +2537,9 @@ func TestGateTest_Scenario(t *testing.T) {
+ 		if code != 1 || !strings.Contains(g.stdout.String(), `lym config gate`) {
+ 			t.Errorf("gate = exit %d, stdout %q; want exit 1 and a refusal naming lym config gate", code, g.stdout.String())
+ 		}
++		if _, refused := gateslot.FindConfigRefusal(g.stdout.String()); refused {
++			t.Errorf("stdout %q holds a config refusal line; want none for a worktree with no gate.yaml", g.stdout.String())
++		}
+ 	})
+ 
+ 	t.Run("a directory in no git worktree names lym config gate run in one", func(t *testing.T) {
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 21d2954be..b0c839610 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -16,6 +16,7 @@ import (
+ 
+ 	"gopkg.in/yaml.v3"
+ 
++	"github.com/Knatte18/loomyard/internal/buildvcs"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+@@ -322,6 +323,8 @@ func ConfigFiles(dirs configengine.Dirs) []string {
+ // Its absence names `lym config gate` as the way to write it.
+ // Every other failure names each file that can hold the value and its way forward;
+ // each gate site that wraps it carries the clause.
++// A failure on a hub that a lym build newer than the running one reconciled is a *configengine.NewerBuildError.
++// Its way forward is the current binary instead of a config fix.
+ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	spec := ConfigSpec()
+ 	files := ConfigFiles(dirs)
+@@ -344,20 +347,30 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 	}
+ 	resolved, err := configengine.Load(dirs, spec)
+ 	if err != nil {
+-		return Config{}, withConfigWayForward(err, files, local)
++		return Config{}, classRefusal(dirs, err, files, local, true)
+ 	}
+ 	_, machineLayerApplies := configengine.LayerFile(dirs, spec, configengine.LayerMachine)
+ 	cfg, err := decodeConfig(resolved, machineLayerApplies)
+ 	if err != nil {
+ 		var guided guidedError
+-		if errors.As(err, &guided) {
+-			return Config{}, err
+-		}
+-		return Config{}, withConfigWayForward(err, files, local)
++		return Config{}, classRefusal(dirs, err, files, local, !errors.As(err, &guided))
+ 	}
+ 	return cfg, nil
+ }
+ 
++// classRefusal returns the config refusal err as a *configengine.NewerBuildError when a newer build reconciled the hub.
++// Its way forward is the current binary, so it carries no config fix.
++// Any other refusal is returned with the config's way forward appended when needsWayForward is set.
++// Otherwise it is returned as it is.
++func classRefusal(dirs configengine.Dirs, err error, files []string, local string, needsWayForward bool) error {
++	refused := configengine.RefusalOfNewerBuild(dirs, buildvcs.Running(), err)
++	var newer *configengine.NewerBuildError
++	if errors.As(refused, &newer) || !needsWayForward {
++		return refused
++	}
++	return withConfigWayForward(err, files, local)
++}
++
+ // LoadRefuseRaw returns the gate.refuse_raw list of the gate config under dirs, for a session launch's shell guard.
+ // A launch runs no gate, so a key it does not read never refuses it:
+ // when the full load fails past the layer merge, the list is read from the merged stack alone,
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 79387a24a..1895b31bf 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -12,6 +12,8 @@
+ // A tier run's record also carries the environment marker of the processes the run starts.
+ // Limits is a closure read at every attempt.
+ // A lowered count takes effect on the next acquire, while a running holder of a higher slot finishes.
++// A read that fails falls back to the limits the pool last read or was told through Pool.KeepLimits, with a warning,
++// so a gate config another lym build rewrites during a call never fails that call's slot wait.
+ // Acquire imposes no deadline: a caller wanting a bound passes a deadline context.
+ // Polling gives no FIFO order among waiters.
+ //
+@@ -173,6 +175,7 @@
+ // # Watchdog and timeout lines
+ //
+ // The gate prints a line after a CPU-watchdog quit, a tier or build timeout, a runner crash or a memory pressure stop.
++// It prints one too when a call runs no test because its gate config did not load.
+ // Each such line has one renderer.
+ // It also has one finder.
+ // A site therefore tells a runtime's crash, or a memory limit other load filled, from a failing test.
+diff --git a/internal/gateslot/pool.go b/internal/gateslot/pool.go
+index 5d6b4013f..8f083367a 100644
+--- a/internal/gateslot/pool.go
++++ b/internal/gateslot/pool.go
+@@ -13,6 +13,7 @@ import (
+ 	"sort"
+ 	"strconv"
+ 	"strings"
++	"sync/atomic"
+ 	"time"
+ 
+ 	"gopkg.in/yaml.v3"
+@@ -105,6 +106,17 @@ type Pool struct {
+ 	Limits func() (Limits, error)
+ 	// Poll is the pause between attempts while every slot is held; zero means two seconds.
+ 	Poll time.Duration
++	// kept is the limits a failed read of Limits falls back to: the last read that succeeded, or KeepLimits's.
++	kept atomic.Pointer[Limits]
++	// warnedKept is whether the fallback to kept has been warned about since the last read that succeeded.
++	warnedKept atomic.Bool
++}
++
++// KeepLimits tells the pool the limits its caller loaded at its start.
++// A later read of Limits that fails falls back to them, or to a newer read that succeeded, with a warning.
++// A config another lym build rewrites during a call therefore never fails the call's slot wait.
++func (p *Pool) KeepLimits(limits Limits) {
++	p.kept.Store(&limits)
+ }
+ 
+ // Lease is the slots one holder holds, in ascending slot order.
+@@ -268,14 +280,25 @@ func (p *Pool) prepare(h *Holder) (time.Duration, error) {
+ }
+ 
+ // readLimits returns the current limits, refusing a count of slots below 1.
++// A failed read returns the kept limits when the pool has some, and the read's error otherwise.
++// The fallback warns once per run of failed reads, so a long slot wait polls without repeating the warning.
+ func (p *Pool) readLimits() (Limits, error) {
+ 	limits, err := p.Limits()
+ 	if err != nil {
+-		return Limits{}, fmt.Errorf("read gate limits: %w", err)
++		kept := p.kept.Load()
++		if kept == nil {
++			return Limits{}, fmt.Errorf("read gate limits: %w", err)
++		}
++		if p.warnedKept.CompareAndSwap(false, true) {
++			logger.Warn("gate slot: the gate limits did not read, so the wait keeps the limits it read last", "slots", kept.Slots, "error", err)
++		}
++		return *kept, nil
+ 	}
+ 	if limits.Slots < 1 {
+ 		return Limits{}, fmt.Errorf("gate limits name %d slots; want at least 1", limits.Slots)
+ 	}
++	p.kept.Store(&limits)
++	p.warnedKept.Store(false)
+ 	return limits, nil
+ }
+ 
+diff --git a/internal/gateslot/pool_test.go b/internal/gateslot/pool_test.go
+index 4b05d9638..84e7fc281 100644
+--- a/internal/gateslot/pool_test.go
++++ b/internal/gateslot/pool_test.go
+@@ -183,6 +183,62 @@ func TestAcquire_ReadsLimitsAtEveryAcquire(t *testing.T) {
+ 	}
+ }
+ 
++func TestAcquire_FailedLimitsReadFallsBackToKeptLimits(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// kept is what KeepLimits tells the pool before the reads; nil tells nothing.
++		kept *Limits
++		// readFirst lets one read succeed with two slots before the reads start failing.
++		readFirst bool
++		wantErr   bool
++	}{
++		{name: "NothingKept", wantErr: true},
++		{name: "KeptAtStart", kept: &Limits{Slots: 1}},
++		{name: "LastSuccessfulRead", readFirst: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			failing := !tt.readFirst
++			pool := newPool(t, func() (Limits, error) {
++				if failing {
++					return Limits{}, errors.New("config key \"gate.gates.x\": scope \"newer\"")
++				}
++				return Limits{Slots: 2}, nil
++			})
++			if tt.kept != nil {
++				pool.KeepLimits(*tt.kept)
++			}
++			if tt.readFirst {
++				lease, err := pool.Acquire(shortContext(t), Holder{Site: "before"})
++				if err != nil {
++					t.Fatal(err)
++				}
++				if err := lease.Release(); err != nil {
++					t.Fatal(err)
++				}
++				failing = true
++			}
++
++			lease, err := pool.Acquire(shortContext(t), Holder{Site: "after"})
++			if tt.wantErr {
++				if err == nil || !strings.Contains(err.Error(), "read gate limits") {
++					t.Errorf("Acquire() error = %v; want the failed read of the gate limits", err)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("Acquire() error = %v; want a slot under the kept limits", err)
++			}
++			if err := lease.Release(); err != nil {
++				t.Fatal(err)
++			}
++		})
++	}
++}
++
+ func TestHolders_NamesLiveHoldersAndDropsRecordsOfFreeLocks(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 4b6f268d2..f1e640243 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -39,8 +39,27 @@ const (
+ 	runnerCrashPrefix = "lym gate test: runner crash: "
+ 
+ 	memoryPressurePrefix = "lym gate test: memory pressure stop: "
++
++	configRefusalPrefix = "lym gate test: config refusal: "
+ )
+ 
++// ConfigRefusalLine renders the line a gate call closes with when it ran no test because its gate config did not load.
++// cause is the load's error, written on the line with every run of whitespace as one space.
++// A site reads the line as a call that judged no code, since a call that cannot read its config runs no test.
++func ConfigRefusalLine(cause string) string {
++	return configRefusalPrefix + strings.Join(strings.Fields(cause), " ")
++}
++
++// FindConfigRefusal returns the cause the first config refusal line in log names, and false when log holds none.
++func FindConfigRefusal(log string) (cause string, ok bool) {
++	for _, line := range strings.Split(log, "\n") {
++		if cause, found := strings.CutPrefix(strings.TrimRight(line, "\r"), configRefusalPrefix); found {
++			return cause, true
++		}
++	}
++	return "", false
++}
++
+ // TimeoutKeyName returns the full name of the gate.yaml key bounding the run named tier, a tier or the build.
+ func TimeoutKeyName(tier string) string {
+ 	if tier == buildTierName {
+diff --git a/internal/gateslot/watchdogline_test.go b/internal/gateslot/watchdogline_test.go
+index f3f10b469..9cfeca9f1 100644
+--- a/internal/gateslot/watchdogline_test.go
++++ b/internal/gateslot/watchdogline_test.go
+@@ -80,6 +80,12 @@ func TestWatchdogLine(t *testing.T) {
+ 		{"RunnerCrash_a memory pressure line is no crash", FindRunnerCrash, pressureLine + "\n", "", false},
+ 		{"MemoryPressure_the pressure line after the closing line of failed runs", FindMemoryPressureStop, "signal: killed\n" + FailedRunsPrefix + "tier1 (exit 1)\r\n" + pressureLine + "\r\n", "tier1 (exit 1), guard tier1 (exit 1)", true},
+ 		{"MemoryPressure_a crash line is no memory pressure stop", FindMemoryPressureStop, crashLine + "\n", "", false},
++		{
++			"ConfigRefusal_the refusal line names its cause on one line", FindConfigRefusal,
++			"{\"error\":\"gate test: cannot read the hub's gate config\"}\r\n" + ConfigRefusalLine("config key \"gate.gates.x\": scope \"newer\";\n  fix it") + "\r\n",
++			"config key \"gate.gates.x\": scope \"newer\"; fix it", true,
++		},
++		{"ConfigRefusal_a crash line is no config refusal", FindConfigRefusal, crashLine + "\n", "", false},
+ 	}
+ 	for _, tt := range closingTests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/hubgeom/gateslots.go b/internal/hubgeom/gateslots.go
+index 65e83aa60..350201472 100644
+--- a/internal/hubgeom/gateslots.go
++++ b/internal/hubgeom/gateslots.go
+@@ -15,7 +15,9 @@ import (
+ // GateSlots returns the gate-slot pool of l's hub.
+ // Its slot directory is the Bolt checkout's.
+ // Its limits are read strictly from the Bolt checkout's gate.yaml and this machine's override at every acquire.
+-// A gate config that cannot be loaded surfaces at acquire as an error naming each file in the stack.
++// While the pool holds no kept limits, a gate config that cannot be loaded surfaces at acquire.
++// It surfaces as an error naming each file in the stack.
++// Once it holds some, from an earlier read or from Pool.KeepLimits, the acquire uses them and logs a warning.
+ func GateSlots(l *lymcwd.Location) *gateslot.Pool {
+ 	boltDir := fabriclayout.BoltDir(l.HubPath)
+ 	return &gateslot.Pool{
+diff --git a/internal/hubreconcile/ensure_integration_test.go b/internal/hubreconcile/ensure_integration_test.go
+index b0535d810..f8a148209 100644
+--- a/internal/hubreconcile/ensure_integration_test.go
++++ b/internal/hubreconcile/ensure_integration_test.go
+@@ -46,6 +46,15 @@ func runningKey() string {
+ 	return hubreconcile.BuildKey(buildvcs.Running(), configreg.Fingerprint())
+ }
+ 
++// removeConfigWriter removes the config writer file a hub's forging may have left, so a walk's write of it shows.
++func removeConfigWriter(t *testing.T, geom hubreconcile.Geometry) {
++	t.Helper()
++
++	if err := os.Remove(configengine.ConfigWriterPath(geom.BoardDir)); err != nil && !errors.Is(err, os.ErrNotExist) {
++		t.Fatalf("remove config writer file: %v", err)
++	}
++}
++
+ // stampKey returns the build key the hub's stamp holds, and whether a stamp exists.
+ func stampKey(t *testing.T, geom hubreconcile.Geometry) (string, bool) {
+ 	t.Helper()
+@@ -362,6 +371,7 @@ func TestEnsure_MidMergePairIsLeftAloneAndRetried(t *testing.T) {
+ 			h := newStaleHub(t)
+ 			geom := geometryOf(h)
+ 			clear := tc.mark(t, h)
++			removeConfigWriter(t, geom)
+ 
+ 			if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
+ 				t.Fatalf("Ensure: %v", err)
+@@ -370,6 +380,9 @@ func TestEnsure_MidMergePairIsLeftAloneAndRetried(t *testing.T) {
+ 			if _, found := stampKey(t, geom); found {
+ 				t.Errorf("stamp written while a worktree was skipped")
+ 			}
++			if _, err := os.Stat(configengine.ConfigWriterPath(geom.BoardDir)); err != nil {
++				t.Errorf("config writer file after a walk that skipped a worktree: %v; want it written once the hub-wide commit landed", err)
++			}
+ 
+ 			clear()
+ 			if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
+@@ -777,6 +790,7 @@ func TestEnsure_UnreachableBoardRemoteSkipsHubWideConfigAndLeavesStampAbsent(t *
+ 	deleteBoardLoomDefault(t, h)
+ 	commitOldRunSettings(t, h)
+ 	gitkit.Git(t, h.BoardDir(), "remote", "set-url", "origin", filepath.Join(t.TempDir(), "missing.git"))
++	removeConfigWriter(t, geom)
+ 	before := commitCount(t, h.BoardDir())
+ 
+ 	if err := hubreconcile.Ensure(geom, hubreconcile.Options{}); err != nil {
+@@ -793,6 +807,9 @@ func TestEnsure_UnreachableBoardRemoteSkipsHubWideConfigAndLeavesStampAbsent(t *
+ 	if _, found := stampKey(t, geom); found {
+ 		t.Errorf("stamp written although the hub-wide config was skipped")
+ 	}
++	if _, err := os.Stat(configengine.ConfigWriterPath(geom.BoardDir)); err == nil {
++		t.Errorf("config writer file written although the hub-wide config was skipped")
++	}
+ 	if got := boardRunSettings(t, h); !strings.Contains(got, "code_max_bounces") {
+ 		t.Errorf("entry run_settings = %s; want the old key kept, since a skipped hub-wide write runs no carry", got)
+ 	}
+diff --git a/internal/hubreconcile/hubreconcile.go b/internal/hubreconcile/hubreconcile.go
+index ef3c3aa5c..2c3bb7197 100644
+--- a/internal/hubreconcile/hubreconcile.go
++++ b/internal/hubreconcile/hubreconcile.go
+@@ -25,7 +25,7 @@ type Geometry struct {
+ 
+ // StampPath returns the build stamp file, in the untracked scratch dir of the hub-wide config.
+ func (g Geometry) StampPath() string {
+-	return filepath.Join(configengine.ScratchDir(g.BoardDir), "build-stamp.json")
++	return configengine.BuildStampPath(g.BoardDir)
+ }
+ 
+ // carriedMarker returns the untracked marker, beside the build stamp.
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index 8c2f642dc..5dc44c67e 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -4,6 +4,7 @@
+ package hubreconcile
+ 
+ import (
++	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+@@ -13,6 +14,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/buildvcs"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+ 	"github.com/Knatte18/loomyard/internal/configsync"
+@@ -310,6 +312,7 @@ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktree
+ 	if res.Skipped != "" {
+ 		return true, false, nil, nil
+ 	}
++	recordConfigWriter(boardDir)
+ 	notifyReinterpretations(boardDir, label, notices)
+ 	notifyTemplateFollowed(boardDir, label, followed)
+ 	if err := spawnBoardSync(boardDir); err != nil {
+@@ -318,6 +321,25 @@ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktree
+ 	return false, beamDeferred, movedKeys, nil
+ }
+ 
++// recordConfigWriter writes the running build's identity to the config writer file of the hub at boardDir.
++// A file that names a newer build is kept, so a build older than the one that wrote the hub's config never erases it.
++// A failed write is logged and leaves the file as it was,
++// so a refusal on the hub's config stays classed as a config at fault until the next hub-wide commit.
++func recordConfigWriter(boardDir string) {
++	running := buildvcs.Running()
++	if configengine.ConfigWriterIsNewer(boardDir, running) {
++		return
++	}
++	data, err := json.MarshalIndent(running, "", "  ")
++	if err == nil {
++		err = fsx.AtomicWriteBytes(configengine.ConfigWriterPath(boardDir), append(data, '\n'))
++	}
++	if err != nil {
++		logger.Warn("hubreconcile: the config writer file was not written, so a newer build's config refusal is not told apart from a config at fault",
++			"board", boardDir, "error", err)
++	}
++}
++
+ // renderHeddleOverview renders the heddle overview in boardDir afresh and reports whether its bytes changed.
+ // The shipped entries it lists change with a lym build while heddle.json stays as it is,
+ // so the walk a new build runs is what renews it.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 5e58b479c..4b8cad090 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -116,8 +116,11 @@
+ // When a pull request is wanted, Finalize merges it on GitHub under the lock instead of landing by a local push.
+ //
+ // Each row gates the merged tree through internal/verifytree under its own told gate key.
+-// A gate whose result is a runner crash or a memory pressure stop judged no code:
++// A gate whose result is a runner crash, a memory pressure stop or a gate config refusal judged no code:
+ // the row halts with LandingStopPrefix, spawns no fixer and writes no landing failure record.
++// A gate call that ran no test because its gate config did not load runs once more first, on the current lym binary.
++// A newer build may have reconciled the config during the first call.
++// A rerun that refuses again halts the same way.
+ // A gate whose only failures are test packages over their time budget halts the same way, with no rerun:
+ // cutting tests to a time is the writer's design call, which the run's parent settles by sending the run back.
+ // A failure beside budget findings takes the flaky rerun, and a rerun that passes halts on the findings alone.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 6ff494614..f95206405 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -1306,7 +1306,7 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ //
+ // A failing gate spawns the fixer while the entry has attempts left under landing.finalize_fix_attempts.
+ // The attempts are read from the attempt record under the row's entry.
+-// A gate whose result is a runner crash or a memory pressure stop judged no code;
++// A gate whose result is a runner crash, a memory pressure stop or a gate config refusal judged no code;
+ // it halts with the gate's LandingStopPrefix reason, spawning no fixer and spending no attempt.
+ // So does a gate whose only failures are test packages over their time budget.
+ // A pass after the lock was taken again spends from the same attempts,
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index 2a59114a4..32b9e4f19 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -63,8 +63,9 @@ const (
+ 	// fixerEndPushed is a session during which the task branch's remote ref was deleted or moved.
+ 	// A move counts only when the new tip holds commits that the task head after the session lacks.
+ 	fixerEndPushed fixerEnd = "pushed"
+-	// fixerEndGateHalt is a landing gate after a turn whose result no turn mends:
+-	// a runner crash or a memory pressure stop, which judged no code, or failures that are all over a time budget.
++	// fixerEndGateHalt is a landing gate after a turn whose result no turn mends.
++	// That is a result that judged no code, a runner crash, a memory pressure stop or a gate config refusal.
++	// It is also a result whose failures are all over a time budget.
+ 	fixerEndGateHalt fixerEnd = "gate-halt"
+ )
+ 
+diff --git a/internal/landingshed/parentalign.go b/internal/landingshed/parentalign.go
+index 14d7b648e..c4027fecf 100644
+--- a/internal/landingshed/parentalign.go
++++ b/internal/landingshed/parentalign.go
+@@ -122,7 +122,7 @@ func NewParentAlign(deps Deps) (*ParentAlign, error) {
+ // After the merge and the `landing` gate it aligns:
+ // it runs the merge fixer when the parent brought in commits or the gate fails,
+ // and every halt of that alignment is a Stuck with Halt whose reason opens with LandingStopPrefix.
+-// A gate whose result is a runner crash or a memory pressure stop judged no code:
++// A gate whose result is a runner crash, a memory pressure stop or a gate config refusal judged no code:
+ // it halts the same way before any alignment, with no fixer.
+ // So does a gate whose only failures are test packages over their time budget.
+ // A fixer's escalate opens with EscalateStopPrefix on a tapestry, jacquard, darn or sampler run.
+diff --git a/internal/landingshed/prreview.go b/internal/landingshed/prreview.go
+index e094fa334..3fb09e7f1 100644
+--- a/internal/landingshed/prreview.go
++++ b/internal/landingshed/prreview.go
+@@ -720,7 +720,8 @@ func gateRefusalReason(number int, head, reason string) string {
+ // and a failure pushes nothing and mails its reason to the PR-Review session once per head.
+ // The record keeps the mailed head, which `lym loom pr-continue` clears so that the next wake gates it again.
+ // A failure that mailable rules out, and one whose post fails, halts the row instead and records no mailed head.
+-// A runner crash or a memory pressure stop judges no code, so it halts the row naming it and mails nothing;
++// A runner crash, a memory pressure stop or a gate config refusal judges no code.
++// It halts the row naming it and mails nothing;
+ // the resume gates the head again.
+ // A result whose only failures are test packages over their time budget halts the same way, naming the packages.
+ // A head moved or a tree dirtied during the gate discards the verdict.
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index ed628b985..5ee2b7325 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -361,13 +361,18 @@ func (g verifyGate) runMarked(ctx context.Context, producer string, site verifyt
+ // It returns a non-empty Stuck reason naming the gate when the call fails or the tree is dirty.
+ // It returns a non-nil error for an infrastructure fault or a cancellation.
+ // It returns ("", false, nil) when the producer may proceed.
+-// halting is set when the failed call's result is unjudged, a runner crash or a memory pressure stop.
++// halting is set when the failed call's result is unjudged.
++// That is a runner crash, a memory pressure stop or a gate config refusal.
+ // It is also set when the result is budget-only, its only failures being test packages over their time budget.
+ // The reason is then a halt reason opening with `LandingStopPrefix`,
+ // and the producer halts with it instead of spawning a fixer.
+ // A pass, and a skip over a tree already recorded as passed, remove a landing failure record an earlier failed call left.
+ // A gate told onFlakyPass runs a failure once more on the same head when its report lists tier and guard runs alone.
+ // It then judges the rerun's result in its place.
++// A call that ran no test because its gate config did not load also runs once more, whatever the gate was told,
++// and the rerun's result is judged in its place:
++// the rerun starts on the current lym binary, which reads a config a newer build reconciled during the first call.
++// A rerun that refuses again halts the row as an unjudged result, so no fixer turn is spent on it.
+ func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch string) (reason string, halting bool, result verifytree.Result, err error) {
+ 	command, site, ok, err := g.gateCall(producer, "landingshed: post-merge verify skipped because no verify command is configured", "parentBranch", parentBranch)
+ 	if !ok {
+@@ -378,6 +383,12 @@ func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch stri
+ 	if err != nil {
+ 		return "", false, result, fmt.Errorf("landingshed: %s: %w", producer, err)
+ 	}
++	if result.Status == verifytree.StatusFailed && result.ConfigRefused {
++		logger.Warn("landingshed: the verify ran no test because its gate config did not load; it runs once more before the row is judged", "producer", producer, "detail", result.Detail, "log", result.Log)
++		if result, err = g.runMarked(ctx, producer, site, command); err != nil {
++			return "", false, result, fmt.Errorf("landingshed: %s: %w", producer, err)
++		}
++	}
+ 	if g.onFlakyPass != nil {
+ 		if result, err = g.rerunTestFailure(ctx, producer, site, command, result); err != nil {
+ 			return "", false, result, fmt.Errorf("landingshed: %s: %w", producer, err)
+@@ -453,7 +464,8 @@ func (g verifyGate) rerunTestFailure(ctx context.Context, producer string, site
+ // It returns the reason the gate refuses the head, written for whoever made the commit to act on in a new one.
+ // It returns an error for an infrastructure fault or a cancellation, and ("", false, nil) on a pass or a skip.
+ // A dirty result returns the dirty reason.
+-// halting is set when the failed call's result is unjudged, a runner crash or a memory pressure stop.
++// halting is set when the failed call's result is unjudged.
++// That is a runner crash, a memory pressure stop or a gate config refusal.
+ // It is also set when the result is budget-only, its only failures being test packages over their time budget.
+ // No commit of a fix mends any of them, so the reason is a halt reason opening with `LandingStopPrefix`.
+ // The caller halts the row with that reason as it stands.
+diff --git a/internal/landingshed/verifygate_test.go b/internal/landingshed/verifygate_test.go
+index 4e6a20304..0322ae80c 100644
+--- a/internal/landingshed/verifygate_test.go
++++ b/internal/landingshed/verifygate_test.go
+@@ -390,6 +390,7 @@ func TestVerifyGate_CheckMapsVerifyResult(t *testing.T) {
+ // It also pins the log each outcome of the rerun is judged on, and that an error of the rerun is the gate's error.
+ // A first result carrying budget findings halts on its own log when the rerun passes,
+ // and a rerun of the whole call drops the call's verified-tree entry first.
++// A call refused on its gate config runs once more whatever the gate was told, and halts when it refuses again.
+ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -410,6 +411,7 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 	timedOut := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, TimedOut: true, Detail: "gate tier0 exceeded timeout_min 30m0s and was killed"}
+ 	crashed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 134, RunnerCrash: true, Detail: "tier0 (exit 134, SIGABRT)"}
+ 	cannotStart := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: -1, Detail: "exec: sh not found"}
++	configRefused := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, ConfigRefused: true, Detail: `gate test ran no test, as its gate config did not load: scope "newer"`}
+ 	skipped := verifytree.Result{Status: verifytree.StatusSkipped}
+ 	budgetOnly := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow"}
+ 	mixed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow", OtherFailuresStand: true}
+@@ -451,6 +453,18 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 		{name: "a timed-out failure is not rerun", log: goFailure, results: []verifytree.Result{timedOut}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1},
+ 		{name: "a gate told no flaky sink runs no rerun", log: goFailure, results: []verifytree.Result{failed}, noSink: true, wantCommands: []string{gateLandingCall}, wantReasonLog: 1},
+ 		{name: "a runner crash is not rerun", log: goFailure, results: []verifytree.Result{crashed}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1, wantHalting: true},
++		{
++			name: "a call refused on its gate config runs once more, and a pass there passes the gate", log: "FAIL\n",
++			results: []verifytree.Result{configRefused, passed}, wantCommands: []string{gateLandingCall, gateLandingCall},
++		},
++		{
++			name: "a call refused on its gate config runs once more even with no flaky sink", log: "FAIL\n",
++			results: []verifytree.Result{configRefused, passed}, noSink: true, wantCommands: []string{gateLandingCall, gateLandingCall},
++		},
++		{
++			name: "a call whose gate config refuses again halts on the rerun's log with no fixer", log: "FAIL\n",
++			results: []verifytree.Result{configRefused, configRefused}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2, wantHalting: true,
++		},
+ 		{name: "a budget-only failure is not rerun and halts", log: goFailure, results: []verifytree.Result{budgetOnly}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1, wantHalting: true},
+ 		{
+ 			name: "budget findings beside a Go test failure whose tests pass alone halt on the first log and drop nothing", log: goFailure,
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 6e136e856..d17b8d78b 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -10,9 +10,11 @@
+ // A `blocked` or `failed` halt and an interrupted stop write their Go halt note and spawn no reflection,
+ // so no stop holds the driver lock for a friction session and `lym loom resume` never waits on one.
+ // An interrupted stop's note carries the `interrupted-stop` anomaly kind, never `producer-hard-failure`.
+-// A failed halt on a board stencil that a newer lym build wrote carries `build-skew`:
+-// the run's lym was older than a board stencil it read, which is a binary to update and not a lym defect;
+-// the driver hands such a run to a fresh driver when a newer build is on disk.
++// A failed halt carries `build-skew` when it is on a board stencil that a newer lym build wrote.
++// So does one on a config refusal of a hub such a build reconciled.
++// In both, the run's lym was older than a board stencil or a config it read.
++// That is a binary to update and not a lym defect.
++// The driver hands such a run to a fresh driver when a newer build is on disk.
+ // A failed halt whose status records a transient class carries `transient-stop`:
+ // an infrastructure failure classed transient, which a re-step can clear and which is no producer defect.
+ // A step loop re-steps it once, except a board-claim, agent-start, strand-lost or fixer-fork failure of a Go-driven run.
+diff --git a/internal/loomcli/halt.go b/internal/loomcli/halt.go
+index cb9dda8b1..1a7faff34 100644
+--- a/internal/loomcli/halt.go
++++ b/internal/loomcli/halt.go
+@@ -13,6 +13,7 @@ import (
+ 	"os"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/friction"
+ 	"github.com/Knatte18/loomyard/internal/frictionengine"
+ 	"github.com/Knatte18/loomyard/internal/haltnote"
+@@ -33,6 +34,7 @@ type haltNote struct {
+ 	// Interrupted is true for the halt of a step that ended without an envelope.
+ 	Interrupted bool
+ 	// BuildSkew is true for a failed halt on a board stencil that a lym build newer than the running one wrote.
++	// It is also true for one on a config refusal of a hub such a build reconciled.
+ 	BuildSkew bool
+ 	// Transient is true for a failed halt whose status records a transient class.
+ 	Transient bool
+@@ -103,7 +105,8 @@ func (c *loomCLI) reflectHalt(n haltNote) string {
+ // Otherwise it is one only when the status file reads `failed` with a persisted error equal to err.Error().
+ // That is how shedengine persists the producer-error and unrecognised-outcome arms.
+ // A stale `failed` status left by an earlier invocation therefore never writes a second note.
+-// The halt is a build skew when err's chain holds a board stencil that a newer lym build wrote.
++// The halt is a build skew when err's chain holds a board stencil that a newer lym build wrote,
++// or a config refusal of a hub such a build reconciled.
+ // It is transient when the status records a transient class.
+ // A network-class stop is no halt while a Go driver holds the run's driver lock, since that driver waits it out.
+ func (c *loomCLI) failedHalt(err error) (haltNote, bool) {
+@@ -127,13 +130,14 @@ func (c *loomCLI) failedHalt(err error) (haltNote, bool) {
+ 		}
+ 	}
+ 	var skew *stencilstore.NewerBoardCopyError
++	var newerConfig *configengine.NewerBuildError
+ 	return haltNote{
+ 		Producer:  st.CurrentProducer,
+ 		State:     shedengine.StateFailed,
+ 		Reason:    st.Error,
+ 		History:   st.History,
+ 		TraceFile: logger.TraceFile(),
+-		BuildSkew: errors.As(err, &skew),
++		BuildSkew: errors.As(err, &skew) || errors.As(err, &newerConfig),
+ 		Transient: st.Transient != "",
+ 	}, true
+ }
+diff --git a/internal/loomcli/halt_test.go b/internal/loomcli/halt_test.go
+index 7fff86327..045c91b8d 100644
+--- a/internal/loomcli/halt_test.go
++++ b/internal/loomcli/halt_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/frictionengine"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+@@ -555,6 +556,7 @@ func TestStep_EscalationHaltSkipsReflectionAndKeepsBothNotes(t *testing.T) {
+ // TestStep_ProducerErrorWritesTheHaltNoteAndNoReflection drives step with a producer that returns an error.
+ // The error envelope reports friction skipped, the halt note is on disk and no reflection ran.
+ // The note's anomaly kind is a build skew for a board stencil a newer lym build wrote.
++// It is also a build skew for a config refusal of a hub such a build reconciled.
+ // It is a transient stop for an error marked transient, and a producer failure otherwise.
+ func TestStep_ProducerErrorWritesTheHaltNoteAndNoReflection(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -572,6 +574,12 @@ func TestStep_ProducerErrorWritesTheHaltNoteAndNoReflection(t *testing.T) {
+ 				&stencilstore.NewerBoardCopyError{Stencil: "burler-assist-consolidation", WrittenBy: "newer", Running: "running"}),
+ 			wantAnomaly: "anomaly: build-skew",
+ 		},
++		{
++			name: "ConfigRefusalOnAHubANewerBuildReconciled",
++			err: fmt.Errorf("shedadapters: Darn-Write (seats): loomshed: verify gate: read the verify command: %w",
++				&configengine.NewerBuildError{ReconciledBy: "newer", Running: "running", Err: errors.New(`config key "gate.gates.code-burler-fix": scope "own"`)}),
++			wantAnomaly: "anomaly: build-skew",
++		},
+ 		{
+ 			name: "GitHubAPIFailureMarkedTransient",
+ 			err: shedengine.MarkTransient(shedengine.TransientGitHubAPI,
+diff --git a/internal/loomengine/anomaly.go b/internal/loomengine/anomaly.go
+index 6c9ffdb42..215d68945 100644
+--- a/internal/loomengine/anomaly.go
++++ b/internal/loomengine/anomaly.go
+@@ -27,7 +27,7 @@ const (
+ 	AnomalyBudgetExhausted AnomalyKind = "bounce-budget-exhausted"
+ 	// AnomalyProducerFailure marks a failed halt, an engine-level producer error.
+ 	AnomalyProducerFailure AnomalyKind = "producer-hard-failure"
+-	// AnomalyBuildSkew marks a failed halt of a step whose lym build is older than a board stencil it read.
++	// AnomalyBuildSkew marks a failed halt of a step whose lym build is older than a board stencil or a config it read.
+ 	// The driver hands such a run to a fresh driver when a newer build is on disk,
+ 	// so no producer is at fault.
+ 	AnomalyBuildSkew AnomalyKind = "build-skew"
+@@ -89,7 +89,8 @@ func DetectCrashResume(entry EntryObservation) bool {
+ 
+ // ClassifyHalt names the kind of a run's final halt, and reports whether one applies.
+ // It reads the final state, the reason the state was persisted with, and whether the stop was interrupted.
+-// buildSkew reports whether the failure is a board stencil that a lym build newer than the running one wrote.
++// buildSkew reports whether the failure is a board stencil that a lym build newer than the running one wrote,
++// or a config refusal of a hub such a build reconciled.
+ // transient reports whether the failure carries a transient class.
+ // At most one kind fires, since the cases partition the state.
+ // A blocked state with shedengine.ReasonBounceBudgetExhausted is budget-exhausted.
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index befcaf2c8..265176488 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -14,7 +14,8 @@
+ // A failed command whose log holds a tier timeout line is a failed result with TimedOut set.
+ // One whose log holds the runner crash line is a failed result with RunnerCrash set.
+ // One whose log holds the memory pressure line is a failed result with MemoryPressure set.
+-// Either judged no code, which Result.Unjudged reports.
++// One whose log holds the gate's config refusal line is a failed result with ConfigRefused set.
++// Each judged no code, which Result.Unjudged reports.
+ // A site stops on an unjudged result rather than hand it to a fixer.
+ // A failed command whose log holds the budget line carries the over-budget packages in Result.BudgetFindings.
+ // Result.BudgetOnly reports a result whose only failures they are.
+diff --git a/internal/verifytree/verify.go b/internal/verifytree/verify.go
+index 7cc480fa4..9ffdcbe8b 100644
+--- a/internal/verifytree/verify.go
++++ b/internal/verifytree/verify.go
+@@ -110,6 +110,10 @@ type Result struct {
+ 	// It means the memory guard stopped runs, their one rerun included, for a memory limit other load filled,
+ 	// and no failed run judged the code.
+ 	MemoryPressure bool
++	// ConfigRefused is set when the failed command's log holds the gate's config refusal line;
++	// the status stays StatusFailed.
++	// It means a gate call ran no test because its gate config did not load.
++	ConfigRefused bool
+ 	// BudgetFindings names, joined by ", ", the test packages the failed command's log finds over their time budget.
+ 	// It is empty when the log holds no budget line.
+ 	BudgetFindings string
+@@ -122,20 +126,26 @@ type Result struct {
+ }
+ 
+ // Unjudged reports whether the failed command judged no code, so no change to the code mends it and no fixer gets it.
+-func (r Result) Unjudged() bool { return r.RunnerCrash || r.MemoryPressure }
++func (r Result) Unjudged() bool { return r.RunnerCrash || r.MemoryPressure || r.ConfigRefused }
+ 
+ // UnjudgedStop says what stopped an unjudged result, as words that follow a possessive such as "the verify command's".
+ func (r Result) UnjudgedStop() string {
+-	if r.MemoryPressure {
++	switch {
++	case r.MemoryPressure:
+ 		return "run was stopped for a memory limit other load filled, as was its one rerun"
++	case r.ConfigRefused:
++		return "gate call ran no test, as its gate config did not load"
+ 	}
+ 	return "test runner crashed in its run and its one rerun"
+ }
+ 
+ // UnjudgedAdvice is the clause that closes the way forward of running an unjudged result's command again.
+ func (r Result) UnjudgedAdvice() string {
+-	if r.MemoryPressure {
++	switch {
++	case r.MemoryPressure:
+ 		return "the other load has to end before that run"
++	case r.ConfigRefused:
++		return "when the config refuses again, take the step its refusal in the output names, the current lym binary for a build skew"
+ 	}
+ 	return "when the runner crashes again, find the runtime's own fault in the output"
+ }
+@@ -395,6 +405,7 @@ func parsePorcelainZ(out string) []string {
+ // One whose log holds no timeout line but the gate's runner crash line is marked RunnerCrash instead.
+ // Detail names the crashed runs.
+ // One with neither line but the gate's memory pressure line is marked MemoryPressure, and Detail names the stopped runs.
++// One with none of those lines but the gate's config refusal line is marked ConfigRefused, and Detail names the cause.
+ // A failed command whose log holds the gate's budget line carries its packages in BudgetFindings.
+ // That holds whatever else marks it.
+ // OtherFailuresStand says whether the line states another failure beside them.
+@@ -522,6 +533,9 @@ func runAndRecord(ctx context.Context, p Paths, site Site, command, tree, commit
+ 		if !failed.TimedOut && !failed.RunnerCrash {
+ 			failed.MemoryPressure, failed.Detail = memoryPressureDetail(logPath)
+ 		}
++		if !failed.TimedOut && !failed.RunnerCrash && !failed.MemoryPressure {
++			failed.ConfigRefused, failed.Detail = configRefusalDetail(logPath)
++		}
+ 		failed.BudgetFindings, failed.OtherFailuresStand = budgetFindings(logPath)
+ 		return failed, false, nil
+ 	}
+@@ -637,6 +651,20 @@ func memoryPressureDetail(logPath string) (bool, string) {
+ 	return true, "gate test stopped for a memory limit other load filled: " + runs
+ }
+ 
++// configRefusalDetail reports whether the log at logPath holds the gate's config refusal line.
++// When it does, the detail names the refusal's cause.
++func configRefusalDetail(logPath string) (bool, string) {
++	data, err := os.ReadFile(logPath)
++	if err != nil {
++		return false, ""
++	}
++	cause, ok := gateslot.FindConfigRefusal(string(data))
++	if !ok {
++		return false, ""
++	}
++	return true, "gate test ran no test, as its gate config did not load: " + cause
++}
++
+ // budgetFindings returns the packages the gate's budget line in the log at logPath names.
+ // It also reports whether the line states another failure beside them.
+ // An unreadable log, or one with no budget line, names none.
+diff --git a/internal/verifytree/verify_crash_integration_test.go b/internal/verifytree/verify_crash_integration_test.go
+index fa322d950..af914108d 100644
+--- a/internal/verifytree/verify_crash_integration_test.go
++++ b/internal/verifytree/verify_crash_integration_test.go
+@@ -1,5 +1,5 @@
+-// verify_crash_integration_test.go covers how Verify reads the gate's crash, memory pressure, timeout and budget lines.
+-// It reads them from a failed command's log, over real shell processes.
++// verify_crash_integration_test.go covers how Verify reads a failed gate command's log.
++// It reads the crash, memory pressure, config refusal, timeout and budget lines over real shell processes.
+ 
+ package verifytree
+ 
+@@ -28,6 +28,7 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 		wantCrash       bool
+ 		wantTimedOut    bool
+ 		wantPressure    bool
++		wantRefused     bool
+ 		wantDetail      string
+ 		wantBudget      string
+ 		wantOthersStand bool
+@@ -35,6 +36,7 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 	}{
+ 		{name: "a crash line", logLines: []string{crashLine}, exit: "134", wantCrash: true, wantDetail: "tier1 (exit 134, SIGABRT)"},
+ 		{name: "a memory pressure line", logLines: []string{gateslot.MemoryPressureLine("tier1 (exit 1)")}, exit: "1", wantPressure: true, wantDetail: "tier1 (exit 1)"},
++		{name: "a config refusal line", logLines: []string{gateslot.ConfigRefusalLine(`config key "gate.gates.x": scope "newer"`)}, exit: "1", wantRefused: true, wantDetail: `scope "newer"`},
+ 		{name: "a timeout line beside a crash line is a timeout", logLines: []string{timeoutLine, crashLine}, exit: "1", wantTimedOut: true, wantDetail: "tier2"},
+ 		{name: "neither line", logLines: []string{"FAIL"}, exit: "3"},
+ 		{name: "a budget line with no other failure", logLines: []string{"budget findings: example.com/m/slow; other failures: none; way forward: cut the tests"}, exit: "1", wantBudget: "example.com/m/slow", wantBudgetOnly: true},
+@@ -57,8 +59,9 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 			if res.Status != StatusFailed || res.RunnerCrash != tt.wantCrash || res.TimedOut != tt.wantTimedOut {
+ 				t.Errorf("Verify() = status %q, runner crash %v, timed out %v; want %q, %v, %v", res.Status, res.RunnerCrash, res.TimedOut, StatusFailed, tt.wantCrash, tt.wantTimedOut)
+ 			}
+-			if res.MemoryPressure != tt.wantPressure || res.Unjudged() != (tt.wantCrash || tt.wantPressure) {
+-				t.Errorf("Verify() = memory pressure %v, unjudged %v; want %v, %v", res.MemoryPressure, res.Unjudged(), tt.wantPressure, tt.wantCrash || tt.wantPressure)
++			wantUnjudged := tt.wantCrash || tt.wantPressure || tt.wantRefused
++			if res.MemoryPressure != tt.wantPressure || res.ConfigRefused != tt.wantRefused || res.Unjudged() != wantUnjudged {
++				t.Errorf("Verify() = memory pressure %v, config refused %v, unjudged %v; want %v, %v, %v", res.MemoryPressure, res.ConfigRefused, res.Unjudged(), tt.wantPressure, tt.wantRefused, wantUnjudged)
+ 			}
+ 			if !strings.Contains(res.Detail, tt.wantDetail) || (tt.wantDetail == "" && res.Detail != "") {
+ 				t.Errorf("Verify() detail = %q; want it to name %q", res.Detail, tt.wantDetail)
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 8ea76aeb6..f131ae9ed 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -138,7 +138,7 @@ type verifyOutcome struct {
+ 	// Findings is the failure rendered for a fixer, or the halt's reason; empty when the verify passed.
+ 	Findings string
+ 	// Halts reports that no fixer can mend the verify, so the row stops on Findings:
+-	// it judged no code, by a runner crash or a memory pressure stop,
++	// it judged no code, by a runner crash, a memory pressure stop or a gate config refusal,
+ 	// or its only failures are test packages over their time budget.
+ 	Halts bool
+ }
+diff --git a/internal/webstercli/verify.go b/internal/webstercli/verify.go
+index 7b06b569b..9ffb4b14f 100644
+--- a/internal/webstercli/verify.go
++++ b/internal/webstercli/verify.go
+@@ -4,8 +4,9 @@
+ // A passing or skipped run is an ok envelope.
+ // A dirty tree or a failing command is an error envelope carrying a `findings` key;
+ // the gate-parity test maps that shape onto a stuck verdict.
+-// A command that judged no code, by a runner crash or a memory pressure stop, is an error envelope too;
+-// it names those runs and says to run the verb again rather than fix the code.
++// A command that judged no code is an error envelope too.
++// That is a runner crash, a memory pressure stop or a gate config refusal.
++// The envelope names those runs and says to run the verb again rather than fix the code.
+ // A command whose only failures are test packages over their time budget is an error envelope too;
+ // it names those packages under `findings.budget_findings`, and the way forward is to cut their tests.
+ 
+diff --git a/internal/websterengine/verifygate.go b/internal/websterengine/verifygate.go
+index 719e25af1..d1d0b4880 100644
+--- a/internal/websterengine/verifygate.go
++++ b/internal/websterengine/verifygate.go
+@@ -224,7 +224,7 @@ type verifyGateSeams struct {
+ // otherwise it runs that call through verifytree.Verify, told geom.VerifyHold on the first run and the rerun alike;
+ // on a failure it reruns once, and a failure whose rerun passes is flaky and passes the gate.
+ // A run that timed out or hung, as classifyHang reads its log and exit code, is not re-run: it fails at once.
+-// A run whose result is a runner crash or a memory pressure stop judged no code:
++// A run whose result is a runner crash, a memory pressure stop or a gate config refusal judged no code:
+ // it fails `Terminal` at once, on the first run or the rerun, naming those runs,
+ // and no fixer gets it, no attempt is spent and no report is written.
+ // A run whose only failures are test packages over their time budget fails `Terminal` the same way, naming them.
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index 7da0ce575..c3927e25b 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -177,4 +177,14 @@ Rule: Writing a hub base file, from any package: only the units the hub tuned, n
+ 
+ ## Config reinterpretation
+ 
+-Rule: Changing a hub config value's meaning: a binary carries a `configreg.Reinterpretation` on its module that rewrites the value to its old meaning, or flags it with a way forward; only `hubreconcile`'s walk applies it, once per hub behind its board marker, and mails the prime orch. Moving a key ships a move table on the module's `ConfigSpec`, which `configsync` applies on every reconcile and `hubreconcile`'s walk carries to the board's `run_settings`. A value no layer admits any more is renamed in the board's `run_settings` by that walk too, on every walk, with no marker, and in each walked worktree's own tracked file, committed with that worktree's reconcile. The per-task beam settings that the hub's default `beam.yaml` still holds are handled by `hubreconcile`'s own walk step on every walk, with no marker, as the per-task section describes.
++Rule: Changing a hub config value's meaning: a binary carries a `configreg.Reinterpretation` on its module that rewrites the value to its old meaning, moves a value the hub pinned only by holding a whole per-name entry forward to the new template default and reports each move, or flags it with a way forward; only `hubreconcile`'s walk applies it, once per hub behind its board marker, and mails the prime orch. Moving a key ships a move table on the module's `ConfigSpec`, which `configsync` applies on every reconcile and `hubreconcile`'s walk carries to the board's `run_settings`. A value no layer admits any more is renamed in the board's `run_settings` by that walk too, on every walk, with no marker, and in each walked worktree's own tracked file, committed with that worktree's reconcile. The per-task beam settings that the hub's default `beam.yaml` still holds are handled by `hubreconcile`'s own walk step on every walk, with no marker, as the per-task section describes.
++
++A hub pins a value only by holding a whole per-name entry when it tuned another key of that entry, such as a gate key's tiers.
++The entry then carries the template's old value of every other key with it, and the template's new default never reaches it.
++A reinterpretation may move such a value forward to the new default, since the hub never chose it;
++a value the hub chose keeps its meaning or is flagged.
++
++A newer build's reconcile can write a value an older build still running on the machine does not know.
++That older build's refusal is a build skew, not a config at fault:
++`configengine.RefusalOfNewerBuild` marks a refusal on a hub whose config writer file names a newer build as the last to commit its hub-wide config,
++and its way forward is the current binary.
