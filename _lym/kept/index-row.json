@@ -1,0 +1,16 @@
+{
+  "slug": "fabric-core-last-rules",
+  "handle": "T18",
+  "title": "The engine's remaining rules move into fabriccore as table rows over read facts",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fa3bcbd4d35e9c54e1114a9c80439d94e3954b31",
+  "landing_time": "2026-12-02T18:22:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
