@@ -57,3 +57,24 @@ Reads:
 - `internal/landingshed/finalize_pr.go` lines 499-510: the one production Merge call in mergeOnGitHub's retry loop
 - `internal/gitrepo/blobread.go` lines 196-226, 507-525: FilesUnderDirAtRevision and dirTreeAtRevision, which TreeEntriesUnderDirAtRevision sits beside
 - `internal/gitrepo/blobread_integration_test.go` lines 43-66, 189-211: TestHistoryReads setup and its step table
+
+## Batch 07-finalize-index-row, attempt 1
+
+Card 7 is committed; its card gate (tier0 card and guard) is green, and tier1 of internal/loomcli, internal/landingshed,
+internal/testkit/envkit and internal/battencli passed whole, TestFinalize_IndexRowOverRealParents included.
+The landing record and index row logic is in the new internal/landingshed/landingrecord.go (keepTaskTip, settleLanding, writeIndexRow);
+the call sites are one-line hooks in mergeParent, landUnderLock, landHeld, landPrefix, mergeOnGitHub and pushParent.
+The loomcli side is the new internal/loomcli/landingindexrow.go (indexRowBase, driftVerdictWord, keptRecordPaths).
+KeptRecords always lists the index row itself, since the caller writes it next; without that a resumed row would differ from the first by one entry.
+The other kept records count only when they exist on disk, and each path is anchor-relative with the _lym/ prefix, as shedrun's own test writes it.
+A batch member's ledger landing holds back the records commit it was marked at, so its row sits in a later commit of the records branch;
+the tier1 rows read the row from the records branch head.
+The hand-merge row drives the merge-in fast-forward through beforeSync, since a parent that already holds the work skips the merge-in.
+The tier0 halt rows stop on a handed-over run and on an unresolved merge-in rather than a failing gate; both end before pushParent.
+
+Reads:
+- `internal/landingshed/finalize.go` lines 1578-1660: mergeParent, where keepTaskTip sits right after keepMergeInBase
+- `internal/landingshed/finalize.go` lines 700-750: landUnderLock's parent-side merge and its landing hand-off, where settleLanding is called
+- `internal/landingshed/finalize_queue.go` lines 131-195: landHeld and ownLandingCommit
+- `internal/landingshed/finalize_pr.go` lines 473-560: mergeOnGitHub, whose merge loop now keeps the SHA GitHub returns
+- `internal/loomcli/finalize_queue_integration_test.go` lines 59-160: queueHub fixture and its helpers; the new index row helpers and test sit before TestFinalizeQueue_LandsABatch

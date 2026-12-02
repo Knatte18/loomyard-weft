@@ -1,14 +1,14 @@
 # Card 7 — finalize-index-row
 
 **Create:**
-- `plan:internal/landingshed#Finalize.keepTaskTip` -> `func (fz *Finalize) keepTaskTip(earlier MergeRecord) error`
-- `plan:internal/landingshed#Finalize.settleLanding` -> `func (fz *Finalize) settleLanding(made string) error`
-- `plan:internal/landingshed#Finalize.writeIndexRow` -> `func (fz *Finalize) writeIndexRow() error`
-- `plan:internal/loomcli#indexRowBase` -> `func indexRowBase(l *lymcwd.Location, recipe string) func() (shedrun.IndexRow, error)`
-- `plan:internal/loomcli#driftVerdictWord` -> `func driftVerdictWord(records driftengine.Records) string`
-- `plan:internal/loomcli#TestDriftVerdictWord` -> `func TestDriftVerdictWord(t *testing.T)`
-- `plan:internal/landingshed#TestFinalize_LandingRecordAndIndexRow` -> `func TestFinalize_LandingRecordAndIndexRow(t *testing.T)`
-- `plan:internal/loomcli#TestFinalize_IndexRowOverRealParents` -> `func TestFinalize_IndexRowOverRealParents(t *testing.T)`
+- `internal/landingshed#Finalize.keepTaskTip`
+- `internal/landingshed#Finalize.settleLanding`
+- `internal/landingshed#Finalize.writeIndexRow`
+- `internal/loomcli#indexRowBase`
+- `internal/loomcli#driftVerdictWord`
+- `internal/loomcli#TestDriftVerdictWord`
+- `internal/landingshed#TestFinalize_LandingRecordAndIndexRow`
+- `internal/loomcli#TestFinalize_IndexRowOverRealParents`
 
 **Edit:**
 - `internal/landingshed#Finalize.mergeParent`

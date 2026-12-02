@@ -1,7 +1,7 @@
 {
   "runGuid": "f04ad4b94034aa308551dccef1c57617",
   "planRecordsCommit": "9096b8b38d9463191db8a1e4bac8357c3d20a659",
-  "planFingerprint": "75120db1789d2e3c3790a63ade70bed769dba39b74a06c5357801c09951c2d14",
+  "planFingerprint": "213dc6cd3722027e72c0cabbc62c24d13408d913cdfa782f5b793087468d4389",
   "planFileHashes": {
     "00-overview.md": "d352d1c82e82f81f35f25430dc8ba44745878b0507c685405240428ff93dd639",
     "01-kept-directory.md": "a97d203aa7be9b1c5da5b7d13d917dda645b9bfa75ec3c0c5fb8d8c7f7cb7f8d",
@@ -10,7 +10,7 @@
     "04-kept-landing-fixer-reports.md": "cf13efacdcdf9fc366d60f4a8bb9ca36c3d57da17c5cba4a5070a982e6b774b7",
     "05-merge-returns-sha.md": "02d2472e867e6b474432865325d92e07760cb87d2fc3b533310682fc69e0a829",
     "06-find-landing.md": "f5e7b3ddc31943d0d6144b1c4446f1914de4a3ecadfe884dda93b661b0e41511",
-    "07-finalize-index-row.md": "cd988f9ad9cb5b136e5ec71ff2acd41933c047cca2180b69e1835fc31cf16912",
+    "07-finalize-index-row.md": "ad8fd84b554d16ed420ba6a62f536dccd1e6e37f2162f50602d35dbc86366eeb",
     "08-tree-entries.md": "56e59f13d85cb174d7b8589286f4ff0052f4eb6256bb40da5ec949db83fa04c9",
     "09-report-landed.md": "5b4f415578567716dfad7584f4048ae1cd73a575aa3d169387ce74771c268930",
     "10-pattern-retention.md": "991ac182fdcc9827ed783536a602d7d94248f1aaa22f914670a2d27c90a480c1"
@@ -443,6 +443,34 @@
       "cardShas": [
         "be981f577bec659fd3247d9024fb77e314c66586"
       ]
+    },
+    "7": {
+      "slug": "finalize-index-row",
+      "cards": [
+        "07-finalize-index-row"
+      ],
+      "cardHashes": {
+        "07-finalize-index-row": "ad8fd84b554d16ed420ba6a62f536dccd1e6e37f2162f50602d35dbc86366eeb"
+      },
+      "startSha": "be981f577bec659fd3247d9024fb77e314c66586",
+      "kind": "strand",
+      "spawnedAt": "2026-12-02T09:33:35Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-finalize-index-row",
+        "status": "done",
+        "head_sha": "35837d4ce83f9bd70db3923a4e998a967e41dea4",
+        "deviations": [
+          "internal/landingshed/finalize_landingrecord_test.go",
+          "internal/landingshed/landingrecord.go",
+          "internal/loomcli/finalize_queue_integration_test.go",
+          "internal/loomcli/landingindexrow.go"
+        ]
+      },
+      "cardShas": [
+        "35837d4ce83f9bd70db3923a4e998a967e41dea4"
+      ]
     }
   },
   "attempts": [
@@ -485,13 +513,24 @@
       "strandName": "ly:keep-landed-run-records:weaver",
       "outcome": "done",
       "beganAt": "2026-12-02T09:29:39Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/keep-landed-run-records/_lym/weaver/reports/07-finalize-index-row-a1.yaml",
+      "strandGuid": "8cb53b3e96152f494a89d7fbf85ccd30",
+      "strandName": "ly:keep-landed-run-records:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-02T09:33:35Z"
     }
   ],
   "batchEnds": {
     "1": "fe9101dc8e6072317dab87554187a5595c9c4426",
     "2": "8018cd7019ea61ac34601b0458ffaa393c19db1f",
     "3": "e8cceb3a948f63c08f94bc403bf312ec8c2bee40",
-    "5": "be981f577bec659fd3247d9024fb77e314c66586"
+    "5": "be981f577bec659fd3247d9024fb77e314c66586",
+    "7": "35837d4ce83f9bd70db3923a4e998a967e41dea4"
   },
-  "lastEnd": "be981f577bec659fd3247d9024fb77e314c66586"
+  "lastEnd": "35837d4ce83f9bd70db3923a4e998a967e41dea4"
 }
