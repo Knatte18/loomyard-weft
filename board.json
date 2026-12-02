@@ -1195,7 +1195,7 @@
       "status": "draft",
       "created": "2026-12-02T11:21:58Z",
       "revised": "2026-12-02T11:21:58Z",
-      "profile": "solid",
+      "profile": "light",
       "project": "gate-time-down",
       "discussed": true,
       "record_body_sha256": "650e37bd7dd592cd899e9ef2fe549e7c04f2ea86055ef6d8d74ee2d5d9fb015a"
@@ -1222,7 +1222,7 @@
       "status": "draft",
       "created": "2026-12-02T11:21:58Z",
       "revised": "2026-12-02T11:21:58Z",
-      "profile": "solid",
+      "profile": "light",
       "project": "gate-time-down",
       "discussed": true,
       "record_body_sha256": "cf461f4739fcf99c2c1e5a4c7d3e2efadb9e8ee47b37a91756996a2f4200e881"
