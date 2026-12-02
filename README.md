@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 19:26 UTC; every age below is as of then.
+Rendered 2026-12-02 19:27 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 13% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 55% used, resets Dec 2 22:00 UTC, read 0m ago · 7d 7% used, resets Dec 9 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: five_hour: 45% headroom, resets in 2h33m, 17.6%/h |
+| New worktree's account | `account2`: five_hour: 45% headroom, resets in 2h33m, 17.7%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -175,7 +175,7 @@ The findings and fixes that bring gate, test and verify time back down
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **A farm takes a new server build without the 10-minute gap**<br>• Drop DefaultUpdateEvery: a deploy reaches the farm as soon as its runs drain | [`farm-update-no-gap`](design-farm-update-no-gap.md) | darn · light | Code-Burler-Fix | neve | `auto → B` | 20m<br>14m | farm, gate |
-| T9 | **Diagnose what the farm tmux fix leaves open**<br>• Whole tmux-tier packages on the farm after the SHELL/locale fix, the unrun tests, the idle binary and lymfarm signal 11 | [`farm-tmux-rest-diagnose`](design-farm-tmux-rest-diagnose.md) | darn · docs | landing · Finalize | neve | `auto → B` | 57m<br>57m | gate, farm |
+| T9 | **Diagnose what the farm tmux fix leaves open**<br>• Whole tmux-tier packages on the farm after the SHELL/locale fix, the unrun tests, the idle binary and lymfarm signal 11 | [`farm-tmux-rest-diagnose`](design-farm-tmux-rest-diagnose.md) | darn · docs | Friction-Reflect | neve | `auto → B` | 57m<br>57m | gate, farm |
 
 ### Bugs (1)
 
