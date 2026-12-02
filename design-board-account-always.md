@@ -1,6 +1,6 @@
 # Every board view shows the account a running task uses
 
-`board-account-always` · Task · enhancement, board, claude · draft
+`board-account-always` · Task · enhancement, board, claude
 
 ## Seen (2026-12-02)
 
