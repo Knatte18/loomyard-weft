@@ -1,0 +1,16 @@
+{
+  "slug": "fabric-reader-first",
+  "handle": "T19",
+  "title": "One snapshot reader keyed on fabriccore's fields, used by add, clone, checkout, detach, cleanup, prune, remove, takeover and reconcile",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "13a9cfabe216b921f7380b631c0c1708fd246564",
+  "landing_time": "2026-12-02T20:02:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
