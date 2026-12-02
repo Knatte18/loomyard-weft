@@ -1,0 +1,4368 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 8795f7049..fa1039d0c 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -23,7 +23,7 @@
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, from a phased snapshot to an action list, no git or I/O, tested at tier0; `fabricengine` reads and runs them under the verb's locks; fabric's tests import no module above fabric; seams speak fabric's vocabulary. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — Running a hub as one repository: a code store and a records store of one origin, records and the board under origin's `refs/lym/`, mapped by the records store's refspecs; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+ - `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: through `gitexec` and `gitrepo`, raw only at pinned sites; fetch, pull and push under the remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+-- `PATTERN-pair-remote` — Detached pushes of lym's branches: one background pusher per target, records before code, owed pushes retried quietly; a push whose result its caller reads stays synchronous; a pair's remote steps hold the slug's teardown lock; teardown only via `internal/pairteardown`. (test) — [background](pattern/PATTERN-pair-remote.md)
++- `PATTERN-pair-remote` — Pushing run records, tearing down a pair or deleting an archive tag: the code branch follows the records side via the background pusher no transition waits for; remote steps hold the slug's teardown lock; teardown only via `internal/pairteardown`; archive tags are never deleted. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+ - `PATTERN-landing` — Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy. — [background](pattern/PATTERN-landing.md)
+ - `PATTERN-github-auth` — Calling GitHub: auth and gh only via internal/githubclient; only lym selfreport create files an issue; only PR-Review, Finalize, `lym beam pr`, `lym beam ready` under `review` and pair teardown open, reopen, merge or close a pull request; neither beam verb merges. (test)
+@@ -34,7 +34,7 @@
+ - `PATTERN-shed-driver` — Driving or stopping a shed run: verbs in `shedverbs`, the loop in `sheddriver`, paths in `shedrun`, shared machinery in shed; one stop chain; transient marks only via `shedengine`. (test) — [background](pattern/PATTERN-shed-driver.md)
+ - `PATTERN-run-fsm` — Reading or acting on a run's lifecycle state: only `internal/runfsm`'s states and act rule; a transition commits and the run acts at once, a background pusher bringing every commit to origin in order; a run whose record holds another machine's takeover hands over, never replays. — [background](pattern/PATTERN-run-fsm.md)
+ - `PATTERN-dobby-runs` — Starting or holding a board task's run: only its parent's dobby, started with its orch bar `lym adopt --no-orch`; front tasks only via `fronttask`; an adopt holds the hub through Bolt's holds until an adopt's check is green. — [background](pattern/PATTERN-dobby-runs.md)
+-- `PATTERN-run-records` — Writing a run's friction note, usage record or project record: only its one writer, `internal/friction`, shed's usage writer or `lym loom decision add` or `replace`. (test) — [background](pattern/PATTERN-run-records.md)
++- `PATTERN-run-records` — Writing a run's friction note, usage or project record: only its one writer (`internal/friction`, shed's usage writer, `lym loom decision add` or `replace`); findings, ask answers, fixer and fix review reports, the landing record and the index row are tracked. (test) — [background](pattern/PATTERN-run-records.md)
+ - `PATTERN-tolerant-records` — Go-written JSON records: never refuse an unknown key; rewrite via `internal/state`. (test) — [background](pattern/PATTERN-tolerant-records.md)
+ - `PATTERN-gate-slot` — Running or clearing a gate: in held `internal/gateslot` slots, verify via `verifytree.Verify`; a cold fixer only via `gatefixer`, judged by Go's re-run. (test) — [background](pattern/PATTERN-gate-slot.md)
+ - `PATTERN-gate-farm` — Sending a gate tier run to a farm: only via `farmlisten` and `farmserve` over `farmwire`, dialling out; of the caller's files only the tree, excludes, builds, toolchain and modules travel, beside run settings; a run stays in RAM and loopback-only, `/run` masked, vsock refused. (test) — [background](pattern/PATTERN-gate-farm.md)
+diff --git a/docs/overview.md b/docs/overview.md
+index ef7c77cc4..bdd742756 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -174,6 +174,7 @@ This separation keeps code commits focused on project code and delegates lym inf
+ | `.env` | Records worktree | Records | Git-ignored per-machine environment variable overrides (KEY=value format) |
+ | `_lym/raddle/` | Records worktree | Records | A raddle run's directory: its proposal, cold proposal, approval record, state, staged store files and part records, reached through the `_lym` junction like every other `_lym` subtree |
+ | `_lym/usage/` | Records worktree | Records | A run's usage records: one file per agent session, the run's `run.json` and its `landed.json`, reached through the `_lym` junction like every other `_lym` subtree |
++| `_lym/kept/` | Records worktree | Records | A run's kept records: the asks copies, the landing fixer reports, the landing record and the index row |
+ | `_bolt/` | Hub | Board | The Bolt checkout, a second records worktree, checked out on the code repo's own unsuffixed default branch (the records main branch in the common case) — never a separate clone, never a per-task records branch |
+ | Source | Code worktree | Code | Project source code |
+ 
+@@ -252,6 +253,8 @@ A slash-free gitignore pattern matches at any depth.
+ On a subpath-anchored monorepo it would silently untrack same-named directories lym never wired.
+ `.lym` additionally seeds `.lym/` into the **records** repo's own `.git/info/exclude` at wiring time.
+ Records-side scratch then never shows as untracked dirt.
++It seeds the kept directory's `.tmp-*` temp names there too, as `**/_lym/kept/**/.tmp-*`,
++so a status commit never stages an atomic write's temp file.
+ Reads and writes through a junction are transparent to the CLI.
+ Code that writes to `_lym/config/loom.yaml` writes into the records repo without awareness of the indirection.
+ 
+@@ -324,7 +327,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/reedcli/             the reed CLI command
+ ├── internal/reedengine/          the reed domain kernel (overlay + strand bookkeeping)
+ ├── internal/reedengine/render/   pure display-vocabulary leaf (Anchor, Display, ValidateDisplay)
+-├── internal/reportcli/           the report CLI command (`lym report convergence`, the read-only convergence report, `lym report timing`, the read-only timing report, `lym report cost`, the read-only cost report, `lym report raddle`, the read-only predicted-against-actual cost of each filed Sketch, and `lym report replies`, the read-only count of creel's expected replies, prime only)
++├── internal/reportcli/           the report CLI command (`lym report convergence`, the read-only convergence report, `lym report timing`, the read-only timing report, `lym report cost`, the read-only cost report, `lym report raddle`, the read-only predicted-against-actual cost of each filed Sketch, `lym report replies`, the read-only count of creel's expected replies, and `lym report landed`, which lists archived runs and extracts one run's kept records, prime only)
+ ├── internal/reportengine/        the report domain kernel (finished runs, wakes, stops, repairs, review rounds and landings for convergence, per-run time, waits, attempts and stop settlers for timing, per-cell dollars, hours and cost fits from the runs' usage records for cost, each filed Sketch's predicted cost against its parts' actual cost from the raddle store for raddle, read from git objects, and the per-role count of creel's expected replies, read from the creel log)
+ ├── internal/retrocli/            the retro CLI command (`lym retro`, filing and releasing the darn task that audits landed runs from their transcripts, prime only)
+ ├── internal/retroengine/         the retro domain kernel (the last retro's stamp, the landed runs a retro covers under its cap, and the retro task's body and board fields)
+@@ -895,7 +898,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Its `on_land` action runs once it lands or its entry is removed by hand with `lym board remove`, from a closed action table and on the subject's owner machine only.
+   The verbs call each owning module's function in-process, and `internal/dobbyengine` holds the daemon.
+   ✅ Implemented. See the `internal/beamcli` package documentation.
+-- **report** — the read-only convergence, timing, cost, raddle and replies reports (`internal/reportcli` + `internal/reportengine` + `internal/reportconfig`; `lym report convergence [--since <date>] [--fresh-days <n>] [--format json|markdown]`, `lym report timing [--since <date>] [--by day|week] [--format json|markdown]`, `lym report cost [--since <date>] [--format json|markdown]`, `lym report raddle [--format json|markdown]` and `lym report replies`, prime only).
++- **report** — the read-only convergence, timing, cost, raddle and replies reports (`internal/reportcli` + `internal/reportengine` + `internal/reportconfig`; `lym report convergence [--since <date>] [--fresh-days <n>] [--format json|markdown]`, `lym report timing [--since <date>] [--by day|week] [--format json|markdown]`, `lym report cost [--since <date>] [--format json|markdown]`, `lym report raddle [--format json|markdown]`, `lym report replies` and `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]`, prime only).
+   The convergence report says, per finished run and per ISO week, what woke the orch, what stopped and repaired runs, how many review rounds each segment took and how landings fared.
+   The timing report says where run time went, per run, per phase and per day or week, with machine sleep, waits and the time a run stood paused apart, and who settled each stop.
+   The cost report says, per recipe, profile and stored-record flag, what landed runs cost in dollars and hours, read from the usage records each run keeps, with a fixed cost and a cost per 100 changed lines fitted over the runs that landed code;
+diff --git a/internal/burlerengine/doc.go b/internal/burlerengine/doc.go
+index 67fa877b9..d1d754b11 100644
+--- a/internal/burlerengine/doc.go
++++ b/internal/burlerengine/doc.go
+@@ -49,7 +49,9 @@
+ // # Parent-review asks
+ //
+ // RunOpts.ParentAsk names the round's ask to its parent orch.
+-// Asks live in a never-tracked record that ParentReviewFilesOf locates.
++// Asks live in a machine-local record that ParentReviewFilesOf locates.
++// Every write also mirrors the record and each report under the kept directory (ParentReviewFiles.Kept),
++// and a read or write that finds no live record seeds it from that mirror.
+ // An ask moves only from pending-post to open and from either to an end state:
+ // done, timeout, no-parent, undelivered or not-sent.
+ // An ended ask may be cleared (ClearParentAsk): a cleared ask answers nothing, and the seat that made it asks again.
+diff --git a/internal/burlerengine/parentreview.go b/internal/burlerengine/parentreview.go
+index 617e0baeb..848c761ad 100644
+--- a/internal/burlerengine/parentreview.go
++++ b/internal/burlerengine/parentreview.go
+@@ -1,12 +1,16 @@
+-// parentreview.go keeps a run's parent-review asks: the never-tracked record of each ask to the parent orch,
++// parentreview.go keeps a run's parent-review asks: the record of each ask to the parent orch,
+ // and the parent's report for each answered one.
++// The live record and reports are never tracked; every write also mirrors them under the kept directory,
++// and a missing live record is seeded from that mirror.
+ // Every state move is forward-only and runs under the record's one lock, so an answer and a timeout never both land.
+ 
+ package burlerengine
+ 
+ import (
++	"bytes"
+ 	"errors"
+ 	"fmt"
++	"io/fs"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -131,26 +135,43 @@ func (r ParentAskRecord) LatestOfSeed(seed string) (ParentAsk, bool) {
+ }
+ 
+ // ParentReviewFiles locates a run's parent-review files: the ask record, its lock and the directory holding the reports.
+-// None is tracked.
++// None of those live files is tracked.
++// Kept is the directory of their tracked copies, `asks.json` and `ask-<n>.report.yaml`, the live files' own names;
++// an empty Kept keeps no copy and seeds nothing.
+ type ParentReviewFiles struct {
+ 	Dir    string
+ 	Record string
+ 	Lock   string
++	Kept   string
+ }
+ 
+ // parentReviewLockName is the name of the ask record's lock in the checkout's lock directory.
+ const parentReviewLockName = "parent-review.lock"
+ 
++// parentAskRecordName is the file name of the ask record, live and copied.
++const parentAskRecordName = "asks.json"
++
+ // ParentReviewFilesOf returns the parent-review files of the run whose worktree is anchored at anchorPath.
+ func ParentReviewFilesOf(anchorPath string) ParentReviewFiles {
+ 	dir := filepath.Join(anchorPath, lymdirs.DotLymDirName, lymdirs.ParentReviewDirName)
+ 	return ParentReviewFiles{
+ 		Dir:    dir,
+-		Record: filepath.Join(dir, "asks.json"),
++		Record: filepath.Join(dir, parentAskRecordName),
+ 		Lock:   lock.TrackedLockPath(anchorPath, parentReviewLockName),
++		Kept:   filepath.Join(anchorPath, lymdirs.LymDirName, lymdirs.KeptDirName, lymdirs.KeptAsksDirName),
+ 	}
+ }
+ 
++// keptRecordPath returns the path of the tracked copy of the ask record.
++func (f ParentReviewFiles) keptRecordPath() string {
++	return filepath.Join(f.Kept, parentAskRecordName)
++}
++
++// keptReportPath returns the path of the tracked copy of the report for the ask numbered number.
++func (f ParentReviewFiles) keptReportPath(number int) string {
++	return filepath.Join(f.Kept, filepath.Base(f.ReportPath(number)))
++}
++
+ // ReportPath returns the path of the parent's report for the ask numbered number, beside the ask record.
+ func (f ParentReviewFiles) ReportPath(number int) string {
+ 	return filepath.Join(f.Dir, fmt.Sprintf("ask-%d.report.yaml", number))
+@@ -194,15 +215,148 @@ func ReadParentReport(path string) (ParentReport, error) {
+ }
+ 
+ // ReadParentAsks reads the run's ask record; found is false when the run never recorded an ask.
++// A run with no live record but a tracked copy reads the copy, which it first restores as the live record.
+ func ReadParentAsks(files ParentReviewFiles) (ParentAskRecord, bool, error) {
+-	return state.ReadJSON[ParentAskRecord](files.Record, files.Lock)
++	record, found, err := state.ReadJSON[ParentAskRecord](files.Record, files.Lock)
++	if err != nil || found {
++		return record, found, err
++	}
++	return seedParentAsks(files)
++}
++
++// updateParentAsks runs mutate as one locked read-modify-write of the live ask record and mirrors the result.
++// A missing live record with a tracked copy is seeded from the copy before mutate sees it:
++// each tracked report is written back to its live path and every report path of the record names the live one.
++// An errParentAskUnchanged from mutate writes nothing, except that a seeded record is still written.
++// Before the live record is written, every report copy and then the record copy are written.
++// Both come from the value about to be written.
++// So a copy of the record never names a done ask whose report copy is missing.
++// Any failure leaves the live record as it stood.
++func updateParentAsks(files ParentReviewFiles, mutate func(record ParentAskRecord, found bool) (ParentAskRecord, error)) error {
++	return state.UpdateJSON(files.Record, files.Lock, func(record ParentAskRecord, found bool) (ParentAskRecord, error) {
++		seeded := false
++		if !found && files.Kept != "" {
++			copied, copyFound, err := readKeptParentAsks(files)
++			if err != nil {
++				return record, err
++			}
++			if copyFound {
++				if err := restoreParentReports(files, &copied); err != nil {
++					return record, err
++				}
++				record, found, seeded = copied, true, true
++			}
++		}
++		next, err := mutate(record, found)
++		if seeded && errors.Is(err, errParentAskUnchanged) {
++			next, err = record, nil
++		}
++		if err != nil {
++			return next, err
++		}
++		if err := keepParentAsks(files, next); err != nil {
++			return next, err
++		}
++		return next, nil
++	})
++}
++
++// readKeptParentAsks reads the tracked copy of the ask record; found is false when no copy stands.
++// A copy that does not decode is an error naming it and the way forward.
++func readKeptParentAsks(files ParentReviewFiles) (ParentAskRecord, bool, error) {
++	path := files.keptRecordPath()
++	record, found, err := state.ReadJSON[ParentAskRecord](path, lock.TrackedFileLockPath(path, ".lock"))
++	if err != nil {
++		return ParentAskRecord{}, false, fmt.Errorf("read the parent-review ask copy %s: %w; way forward: restore it from the records branch with git, or remove it to start the asks afresh", path, err)
++	}
++	return record, found, nil
++}
++
++// restoreParentReports writes each tracked report copy of record back to its live path.
++// It points every report of record at its live path.
++// A report with no copy still points at its live path.
++func restoreParentReports(files ParentReviewFiles, record *ParentAskRecord) error {
++	for i := range record.Asks {
++		ask := &record.Asks[i]
++		if ask.Report == "" {
++			continue
++		}
++		live := files.ReportPath(ask.Number)
++		content, err := os.ReadFile(files.keptReportPath(ask.Number))
++		switch {
++		case errors.Is(err, fs.ErrNotExist):
++		case err != nil:
++			return fmt.Errorf("read the parent report copy %s: %w", files.keptReportPath(ask.Number), err)
++		default:
++			if err := fsx.AtomicWriteBytes(live, content); err != nil {
++				return fmt.Errorf("restore the parent report %s from its copy: %w", live, err)
++			}
++		}
++		ask.Report = live
++	}
++	return nil
++}
++
++// seedParentAsks restores the live ask record from its tracked copy and returns it; found is false when no copy stands.
++// It serves a read that found no live record.
++func seedParentAsks(files ParentReviewFiles) (ParentAskRecord, bool, error) {
++	if files.Kept == "" {
++		return ParentAskRecord{}, false, nil
++	}
++	if _, err := os.Stat(files.keptRecordPath()); errors.Is(err, fs.ErrNotExist) {
++		return ParentAskRecord{}, false, nil
++	}
++	var seeded ParentAskRecord
++	err := updateParentAsks(files, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
++		seeded = record
++		return record, errParentAskUnchanged
++	})
++	if err != nil && !errors.Is(err, errParentAskUnchanged) {
++		return ParentAskRecord{}, false, fmt.Errorf("burler: seed the parent-review asks from their copy: %w", err)
++	}
++	return seeded, true, nil
++}
++
++// keepParentAsks writes the tracked copies of record: the report of every ask whose live report stands, then the record.
++// A done ask whose live report is gone keeps the report copy that stands.
++// A report copy whose bytes already stand is not rewritten.
++// A live report that cannot be read and a failed copy write are errors naming the path and the way forward.
++// The copies are written under their own locks, never under the record's lock, which the caller holds.
++func keepParentAsks(files ParentReviewFiles, record ParentAskRecord) error {
++	if files.Kept == "" {
++		return nil
++	}
++	for _, ask := range record.Asks {
++		if ask.Report == "" {
++			continue
++		}
++		live, err := os.ReadFile(ask.Report)
++		if errors.Is(err, fs.ErrNotExist) {
++			continue
++		}
++		if err != nil {
++			return fmt.Errorf("read the parent report %s to copy it: %w; way forward: clear what blocks that path, then run the step again", ask.Report, err)
++		}
++		target := files.keptReportPath(ask.Number)
++		if kept, err := os.ReadFile(target); err == nil && bytes.Equal(kept, live) {
++			continue
++		}
++		if err := state.WriteFile(target, lock.TrackedFileLockPath(target, ".lock"), live); err != nil {
++			return fmt.Errorf("copy the parent report to %s: %w; way forward: clear what blocks that path, then run the step again", target, err)
++		}
++	}
++	target := files.keptRecordPath()
++	if err := state.WriteJSON(target, lock.TrackedFileLockPath(target, ".lock"), record); err != nil {
++		return fmt.Errorf("copy the parent-review ask record to %s: %w; way forward: clear what blocks that path, then run the step again", target, err)
++	}
++	return nil
+ }
+ 
+ // RecordParentAsk appends ask as the run's next ask, numbered one past the latest, and returns it as recorded.
+ // Its state is the caller's.
+ // It is pending-post for an ask about to be posted, and no-parent or not-sent for one that never goes out.
+ func RecordParentAsk(files ParentReviewFiles, ask ParentAsk) (ParentAsk, error) {
+-	err := state.UpdateJSON(files.Record, files.Lock, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
++	err := updateParentAsks(files, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
+ 		ask.Number = 1
+ 		if latest, ok := record.Latest(); ok {
+ 			ask.Number = latest.Number + 1
+@@ -222,7 +376,7 @@ var errParentAskUnchanged = errors.New("burler: the parent-review ask is unchang
+ // MarkParentAskPosted moves the ask numbered number from pending-post to open once its mail went out.
+ // An ask past pending-post is left as it stands, and so is a number the run holds no ask for.
+ func MarkParentAskPosted(files ParentReviewFiles, number int) error {
+-	err := state.UpdateJSON(files.Record, files.Lock, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
++	err := updateParentAsks(files, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
+ 		for i := range record.Asks {
+ 			if record.Asks[i].Number == number && record.Asks[i].State == ParentAskPendingPost {
+ 				record.Asks[i].State = ParentAskOpen
+@@ -241,7 +395,7 @@ func MarkParentAskPosted(files ParentReviewFiles, number int) error {
+ // An ask already ended is left as it stands.
+ // It returns the ask as it then stands; found is false when the run holds no such ask, and nothing is written then.
+ func EndParentAsk(files ParentReviewFiles, number int, end ParentAskState, reason string) (ask ParentAsk, found bool, err error) {
+-	err = state.UpdateJSON(files.Record, files.Lock, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
++	err = updateParentAsks(files, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
+ 		for i := range record.Asks {
+ 			if record.Asks[i].Number != number {
+ 				continue
+@@ -268,7 +422,7 @@ func EndParentAsk(files ParentReviewFiles, number int, end ParentAskState, reaso
+ // An ask already cleared is no error.
+ // The caller passes an ask it found present and ended; a record that lacks the number is an error naming it.
+ func ClearParentAsk(files ParentReviewFiles, number int) error {
+-	err := state.UpdateJSON(files.Record, files.Lock, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
++	err := updateParentAsks(files, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
+ 		for i := range record.Asks {
+ 			if record.Asks[i].Number != number {
+ 				continue
+@@ -294,7 +448,7 @@ func ClearParentAsk(files ParentReviewFiles, number int) error {
+ // It returns the copy's path, empty when this call copied nothing.
+ func SettleParentAsk(files ParentReviewFiles, number int, reviewPath string) (string, error) {
+ 	var copied string
+-	err := state.UpdateJSON(files.Record, files.Lock, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
++	err := updateParentAsks(files, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
+ 		for i := range record.Asks {
+ 			ask := &record.Asks[i]
+ 			if ask.Number != number {
+@@ -364,7 +518,7 @@ func (r *ParentAnswerRefusal) Error() string {
+ func AnswerParentAsk(files ParentReviewFiles, number int, now time.Time, findings []ParentFinding) (ParentAsk, error) {
+ 	var refusal *ParentAnswerRefusal
+ 	var answered ParentAsk
+-	err := state.UpdateJSON(files.Record, files.Lock, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
++	err := updateParentAsks(files, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
+ 		latest, ok := record.Latest()
+ 		switch {
+ 		case !ok:
+@@ -419,7 +573,7 @@ func writeParentReport(path string, number int, findings []ParentFinding) error
+ // It returns the latest ask as it then stands.
+ // found is false when the run holds no ask, and nothing is written then.
+ func ExpireParentAsk(files ParentReviewFiles, now time.Time) (ask ParentAsk, found bool, err error) {
+-	err = state.UpdateJSON(files.Record, files.Lock, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
++	err = updateParentAsks(files, func(record ParentAskRecord, _ bool) (ParentAskRecord, error) {
+ 		latest, ok := record.Latest()
+ 		if !ok {
+ 			return record, errParentAskUnchanged
+diff --git a/internal/burlerengine/parentreview_integration_test.go b/internal/burlerengine/parentreview_integration_test.go
+new file mode 100644
+index 000000000..284f4cb24
+--- /dev/null
++++ b/internal/burlerengine/parentreview_integration_test.go
+@@ -0,0 +1,66 @@
++// parentreview_integration_test.go proves the tracked copies of the parent-review ask record match the live files.
++// It covers a write by a second process.
++
++package burlerengine_test
++
++import (
++	"encoding/json"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/burlerengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestParentAsks_KeptCopiesAcrossProcesses verifies a write by another process leaves the copies equal to the live files.
++// This process records an ask and answers it, then records a second ask that the re-executed test binary expires.
++func TestParentAsks_KeptCopiesAcrossProcesses(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	anchor := t.TempDir()
++	files := burlerengine.ParentReviewFilesOf(anchor)
++	if _, err := burlerengine.RecordParentAsk(files, liveParentAsk); err != nil {
++		t.Fatalf("RecordParentAsk() first ask error = %v", err)
++	}
++	if _, err := burlerengine.AnswerParentAsk(files, 1, parentAskBase, twoParentFindings); err != nil {
++		t.Fatalf("AnswerParentAsk() error = %v", err)
++	}
++	if _, err := burlerengine.RecordParentAsk(files, liveParentAsk); err != nil {
++		t.Fatalf("RecordParentAsk() second ask error = %v", err)
++	}
++
++	child := exec.Command(os.Args[0])
++	child.Env = append(os.Environ(), burlerengine.ExpireParentAskAnchorEnv+"="+anchor)
++	if output, err := child.CombinedOutput(); err != nil {
++		t.Fatalf("the second process failed: %v\n%s", err, output)
++	}
++
++	live, found, err := burlerengine.ReadParentAsks(files)
++	if err != nil || !found {
++		t.Fatalf("ReadParentAsks() = found %v, error %v; want the record", found, err)
++	}
++	if latest, _ := live.Latest(); latest.Number != 2 || latest.State != burlerengine.ParentAskTimeout {
++		t.Fatalf("latest ask = %+v; want ask 2 expired by the second process", latest)
++	}
++	data, err := os.ReadFile(filepath.Join(files.Kept, "asks.json"))
++	if err != nil {
++		t.Fatalf("read the record copy: %v", err)
++	}
++	var kept burlerengine.ParentAskRecord
++	if err := json.Unmarshal(data, &kept); err != nil {
++		t.Fatalf("decode the record copy: %v", err)
++	}
++	if !reflect.DeepEqual(kept, live) {
++		t.Errorf("record copy = %+v; want the live record %+v", kept, live)
++	}
++	wantReport, err := os.ReadFile(files.ReportPath(1))
++	if err != nil {
++		t.Fatalf("read the live report: %v", err)
++	}
++	if got, err := os.ReadFile(filepath.Join(files.Kept, "ask-1.report.yaml")); err != nil || string(got) != string(wantReport) {
++		t.Errorf("report copy = %q, %v; want the live report %q", got, err, wantReport)
++	}
++}
+diff --git a/internal/burlerengine/parentreview_test.go b/internal/burlerengine/parentreview_test.go
+index 268d62b05..f985eaab2 100644
+--- a/internal/burlerengine/parentreview_test.go
++++ b/internal/burlerengine/parentreview_test.go
+@@ -6,6 +6,7 @@
+ package burlerengine_test
+ 
+ import (
++	"encoding/json"
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
+@@ -591,6 +592,91 @@ func TestParentCopyPath(t *testing.T) {
+ 	}
+ }
+ 
++// TestParentAsks_KeptCopies verifies the tracked copies of the ask record and its reports.
++// A deleted live record is seeded from the copy, a round settle reads the seeded report path,
++// and a blocked report copy fails the update before the record copy names the ask done.
++func TestParentAsks_KeptCopies(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("a deleted live record is seeded from the copy and asks number on", func(t *testing.T) {
++		t.Parallel()
++		files, answered := answeredParentAsk(t, twoParentFindings)
++		reportCopy := filepath.Join(files.Kept, "ask-1.report.yaml")
++		want, err := os.ReadFile(answered.Report)
++		if err != nil {
++			t.Fatalf("read the report: %v", err)
++		}
++		if err := os.Remove(files.Record); err != nil {
++			t.Fatalf("remove the live record: %v", err)
++		}
++
++		record, found, err := burlerengine.ReadParentAsks(files)
++		if err != nil || !found || len(record.Asks) != 1 || record.Asks[0].State != burlerengine.ParentAskDone || record.Asks[0].Report != files.ReportPath(1) {
++			t.Fatalf("ReadParentAsks() = %+v, %v, %v; want the done ask 1 with report %s", record, found, err, files.ReportPath(1))
++		}
++		next, err := burlerengine.RecordParentAsk(files, liveParentAsk)
++		if err != nil || next.Number != 2 {
++			t.Errorf("RecordParentAsk() = number %d, %v; want number 2", next.Number, err)
++		}
++		if got, err := os.ReadFile(reportCopy); err != nil || string(got) != string(want) {
++			t.Errorf("report copy = %q, %v; want it unchanged %q", got, err, want)
++		}
++	})
++
++	t.Run("a settle after the live record and report are deleted copies the report from the copy", func(t *testing.T) {
++		t.Parallel()
++		files, answered := answeredParentAsk(t, twoParentFindings)
++		want, err := os.ReadFile(answered.Report)
++		if err != nil {
++			t.Fatalf("read the report: %v", err)
++		}
++		for _, path := range []string{files.Record, answered.Report} {
++			if err := os.Remove(path); err != nil {
++				t.Fatalf("remove %s: %v", path, err)
++			}
++		}
++		reviewPath := filepath.Join(t.TempDir(), "round-1-review.md")
++
++		copied, err := burlerengine.SettleParentAsk(files, 1, reviewPath)
++		if err != nil {
++			t.Fatalf("SettleParentAsk() error = %v", err)
++		}
++		if copied != burlerengine.ParentCopyPath(reviewPath) {
++			t.Errorf("SettleParentAsk() = %q; want %q", copied, burlerengine.ParentCopyPath(reviewPath))
++		}
++		if got, err := os.ReadFile(copied); err != nil || string(got) != string(want) {
++			t.Errorf("copy beside the review = %q, %v; want the report %q", got, err, want)
++		}
++	})
++
++	t.Run("a blocked report copy fails the answer and leaves the record copy as it stood", func(t *testing.T) {
++		t.Parallel()
++		files := recordParentAsks(t, liveParentAsk)
++		blocked := filepath.Join(files.Kept, "ask-1.report.yaml")
++		if err := os.MkdirAll(blocked, 0o755); err != nil {
++			t.Fatalf("block the report copy: %v", err)
++		}
++
++		_, err := burlerengine.AnswerParentAsk(files, 1, parentAskBase, twoParentFindings)
++
++		if err == nil || !strings.Contains(err.Error(), blocked) {
++			t.Fatalf("AnswerParentAsk() error = %v; want an error naming %s", err, blocked)
++		}
++		data, readErr := os.ReadFile(filepath.Join(files.Kept, "asks.json"))
++		if readErr != nil {
++			t.Fatalf("read the record copy: %v", readErr)
++		}
++		var kept burlerengine.ParentAskRecord
++		if err := json.Unmarshal(data, &kept); err != nil {
++			t.Fatalf("decode the record copy: %v", err)
++		}
++		if len(kept.Asks) != 1 || kept.Asks[0].State != burlerengine.ParentAskOpen {
++			t.Errorf("record copy = %+v; want ask 1 still open", kept)
++		}
++	})
++}
++
+ // parentReviewFinding returns the review-file frontmatter entry of one finding tagged origin with parentIDs.
+ func parentReviewFinding(id, origin, parentIDs string) string {
+ 	return "  - id: " + id + "\n    severity: LOW\n    class: design\n    location: a.go:1\n    summary: s\n    fix: f\n" +
+diff --git a/internal/burlerengine/testmain_test.go b/internal/burlerengine/testmain_test.go
+index 842a2ec9a..853ef0e5e 100644
+--- a/internal/burlerengine/testmain_test.go
++++ b/internal/burlerengine/testmain_test.go
+@@ -2,21 +2,49 @@
+ // gitkit.HermeticGitEnv() runs once before any test.
+ // It keeps burlerengine's git-spawning fixtures from inheriting the operator's global gitconfig.
+ // The binary also runs under tmux isolation through tmuxkit.Main.
++// Started with ExpireParentAskAnchorEnv set, it is a second writer process of the parent-review ask record.
++// That process runs no test.
+ 
+ package burlerengine
+ 
+ import (
++	"fmt"
+ 	"os"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
++// ExpireParentAskAnchorEnv names the environment variable that makes the test binary expire a parent-review ask.
++// The ask is the latest of the run anchored at the variable's value.
++// The binary then exits without running a test.
++const ExpireParentAskAnchorEnv = "BURLERENGINE_TEST_EXPIRE_PARENT_ASK_ANCHOR"
++
++// expireLatestParentAsk expires the latest parent-review ask of the run anchored at anchorPath, long past any deadline.
++// It returns the process exit code: zero when it found an ask and the update succeeded.
++func expireLatestParentAsk(anchorPath string) int {
++	_, found, err := ExpireParentAsk(ParentReviewFilesOf(anchorPath), time.Date(3000, 1, 1, 0, 0, 0, 0, time.UTC))
++	if err != nil {
++		fmt.Fprintln(os.Stderr, err)
++		return 1
++	}
++	if !found {
++		fmt.Fprintln(os.Stderr, "the run holds no parent-review ask")
++		return 1
++	}
++	return 0
++}
++
+ // TestMain runs gitkit.HermeticGitEnv() before any test in the package spawns git.
+ // It then runs the tests under tmuxkit.Main.
++// With ExpireParentAskAnchorEnv set it only expires that run's latest parent-review ask.
+ func TestMain(m *testing.M) {
++	if anchorPath := os.Getenv(ExpireParentAskAnchorEnv); anchorPath != "" {
++		os.Exit(expireLatestParentAsk(anchorPath))
++	}
+ 	gitkit.HermeticGitEnv()
+ 	// The test binary is no lym, so a launch the tests prepare names a stand-in lym path in the python guard hook.
+ 	claudeengine.LymBinary = func() (string, error) { return "/stub/lym", nil }
+diff --git a/internal/fabricengine/builderbudget_test.go b/internal/fabricengine/builderbudget_test.go
+index 554a2af80..8558b152f 100644
+--- a/internal/fabricengine/builderbudget_test.go
++++ b/internal/fabricengine/builderbudget_test.go
+@@ -21,7 +21,7 @@ import (
+ // builderCallCap is the most fixture builder calls this package's test files may hold together.
+ // A rule is tested as a table row in internal/fabriccore, which builds no repository,
+ // so a new engine test of a rule raises the count and fails the cap.
+-const builderCallCap = 2001
++const builderCallCap = 2005
+ 
+ // builderPackages are the import paths whose exported functions build or drive real repositories.
+ var builderPackages = []string{
+diff --git a/internal/fabricengine/parenttips.go b/internal/fabricengine/parenttips.go
+index 58456f0fd..6945b566f 100644
+--- a/internal/fabricengine/parenttips.go
++++ b/internal/fabricengine/parenttips.go
+@@ -1,5 +1,6 @@
+ // parenttips.go holds the code-side reads a parent-merge needs.
+-// They are a branch's tips and their relation, the paths between two commits, and the holds-work test.
++// They are a branch's tips and their relation, the paths between two commits, the holds-work test,
++// and the search for the commit that landed a task on a branch.
+ // It also holds FastForwardPair, the fast-forward-only move of a pair to its upstream.
+ 
+ package fabricengine
+@@ -9,10 +10,12 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+@@ -231,6 +234,115 @@ func (f *Fabric) HoldsWork(base, source string) (bool, error) {
+ 	return merged == baseTree, nil
+ }
+ 
++// LandingSearch is the answer of FindLanding.
++// Commit is the landing commit.
++// None says why no commit was found, one of LandingNoNetChange and LandingNotFound, and is empty when Commit is set.
++type LandingSearch struct {
++	Commit string
++	None   string
++}
++
++// The reasons FindLanding finds no landing commit.
++const (
++	// LandingNoNetChange is the reason when the task's commits add nothing to their merge base with the parent.
++	LandingNoNetChange = "the task's commits add no net code change against their merge base with the parent"
++	// LandingNotFound is the reason when no commit on the parent's first-parent history holds the task's work.
++	LandingNotFound = "no commit on the parent branch's first-parent history holds the task's work"
++)
++
++// FindLanding finds the commit that landed the task whose last commit is keptTip on the local parent branch.
++// It reads the pair's code repository and writes nothing.
++// It answers the oldest commit on the branch's first-parent history that has keptTip as an ancestor.
++// When none has, as after a squash landing, it answers another commit.
++// That commit is the oldest first-parent commit that holds the task's work while its first parent does not.
++// A task that adds no net change against its merge base with the branch answers LandingNoNetChange.
++// A task no commit holds answers LandingNotFound.
++// Each of those two answers carries no commit.
++// Only the commits the branch gained since the task forked are tested, never the branch's whole age.
++// A ref or commit that does not resolve is an error naming it.
++func (f *Fabric) FindLanding(parentBranch, keptTip string) (LandingSearch, error) {
++	failed := func(step string, err error) (LandingSearch, error) {
++		return LandingSearch{}, fmt.Errorf("fabricengine: find the landing of %s on %s: %s: %w", keptTip, parentBranch, step, err)
++	}
++	parentTip, err := f.code.RefSHA("refs/heads/" + parentBranch)
++	if err != nil {
++		return failed("parent branch", err)
++	}
++	keptSHA, err := f.code.ResolveSHA(keptTip)
++	if err != nil {
++		return failed("kept tip", err)
++	}
++	base, err := f.code.MergeBase(keptSHA, parentTip)
++	if err != nil {
++		return failed("merge base", err)
++	}
++	history, err := f.code.Log(parentTip, gitrepo.LogQuery{FirstParent: true})
++	if err != nil {
++		return failed("history", err)
++	}
++	// The list ends at the first commit the merge base reaches, which need not be the merge base itself:
++	// every commit below it is an ancestor of the merge base and cannot qualify.
++	end := len(history) - 1
++	for i, commit := range history {
++		reached, err := f.code.IsAncestor(commit.SHA, base)
++		if err != nil {
++			return failed("ancestry", err)
++		}
++		if reached {
++			end = i
++			break
++		}
++	}
++	oldestFirst := slices.Clone(history[:end+1])
++	slices.Reverse(oldestFirst)
++
++	for _, commit := range oldestFirst {
++		holds, err := f.code.IsAncestor(keptSHA, commit.SHA)
++		if err != nil {
++			return failed("ancestry", err)
++		}
++		if holds {
++			return LandingSearch{Commit: commit.SHA}, nil
++		}
++	}
++
++	noNetChange, err := f.HoldsWork(base, keptSHA)
++	if err != nil {
++		return failed("holds-work", err)
++	}
++	if noNetChange {
++		return LandingSearch{None: LandingNoNetChange}, nil
++	}
++	previousHolds, err := f.HoldsWork(oldestFirst[0].SHA, keptSHA)
++	if err != nil {
++		return failed("holds-work", err)
++	}
++	for _, commit := range oldestFirst[1:] {
++		holds, err := f.HoldsWork(commit.SHA, keptSHA)
++		if err != nil {
++			return failed("holds-work", err)
++		}
++		if holds && !previousHolds {
++			return LandingSearch{Commit: commit.SHA}, nil
++		}
++		previousHolds = holds
++	}
++	return LandingSearch{None: LandingNotFound}, nil
++}
++
++// CommitTime returns the committer time of the commit sha in the pair's code repository, in UTC.
++// A sha that is no commit is an error.
++func (f *Fabric) CommitTime(sha string) (time.Time, error) {
++	commits, err := f.code.Log(sha, gitrepo.LogQuery{Limit: 1})
++	if err != nil {
++		return time.Time{}, fmt.Errorf("fabricengine: commit time of %s: %w", sha, err)
++	}
++	if len(commits) == 0 {
++		return time.Time{}, fmt.Errorf("fabricengine: commit time of %s: no commit read", sha)
++	}
++	return commits[0].Committed.UTC(), nil
++}
++
+ // ConflictsWith reports whether merging ref into the pair's code HEAD stops on a conflict.
+ // The merge runs in memory and changes no worktree, index or ref.
+ // A ref that does not resolve is an error naming it.
+diff --git a/internal/fabricengine/parenttips_integration_test.go b/internal/fabricengine/parenttips_integration_test.go
+index cc41fabfc..d9a7ca468 100644
+--- a/internal/fabricengine/parenttips_integration_test.go
++++ b/internal/fabricengine/parenttips_integration_test.go
+@@ -1,5 +1,5 @@
+ // parenttips_integration_test.go proves the code-side reads a parent merge needs:
+-// ReadParentTips, ChangedPaths and HoldsWork.
++// ReadParentTips, ChangedPaths, HoldsWork and FindLanding.
+ // It also covers FastForwardPair's fast-forward-only move.
+ // It reuses buildReconcileFixture from pull_integration_test.go.
+ 
+@@ -12,6 +12,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -519,6 +520,96 @@ func TestHoldsWork(t *testing.T) {
+ 	check("conflicting source", "main", clashTip, false)
+ }
+ 
++// TestFindLanding covers the landing commit of a task merged with a merge commit and of one squashed.
++// Each has a commit on top.
++// It also covers a task that adds no net change and a task never merged.
++// It also reads the merge commit's time.
++func TestFindLanding(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	// step is one git command, or the commit of one file when file is set.
++	type step struct {
++		args []string
++		file string
++	}
++	branch := step{args: []string{"checkout", "-b", "feature"}}
++	onMain := step{args: []string{"checkout", "main"}}
++	featureWork := step{file: "feature.txt"}
++	otherWork := step{file: "other.txt"}
++	tests := []struct {
++		name  string
++		steps []step
++		// wantRev names the commit the landing search should answer once the steps ran, empty when it finds none.
++		wantRev  string
++		wantNone string
++	}{
++		{
++			name:    "MergeCommitWithACommitOnTop",
++			steps:   []step{branch, featureWork, onMain, {args: []string{"merge", "--no-ff", "-m", "merge feature", "feature"}}, otherWork},
++			wantRev: "HEAD~1",
++		},
++		{
++			name: "SquashCommitWithACommitOnTop",
++			steps: []step{branch, featureWork, onMain, {args: []string{"merge", "--squash", "feature"}},
++				{args: []string{"commit", "-m", "squash feature"}}, otherWork},
++			wantRev: "HEAD~1",
++		},
++		{
++			name:     "TaskWhoseCommitsRevertThemselves",
++			steps:    []step{branch, featureWork, {args: []string{"revert", "--no-edit", "HEAD"}}, onMain},
++			wantNone: fabricengine.LandingNoNetChange,
++		},
++		{
++			name:     "TaskNeverMerged",
++			steps:    []step{branch, featureWork, onMain, otherWork},
++			wantNone: fabricengine.LandingNotFound,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			f, warpPath, _, _, _, _ := buildReconcileFixture(t, t.TempDir(), 1)
++			for _, s := range tt.steps {
++				if s.file != "" {
++					gitkit.CommitFile(t, warpPath, s.file, s.file, "add "+s.file)
++				} else {
++					gitkit.Git(t, warpPath, s.args...)
++				}
++			}
++			rev := func(name string) string {
++				if name == "" {
++					return ""
++				}
++				return gitkit.RevParse(t, warpPath, name)
++			}
++			keptTip, wantCommit := rev("feature"), rev(tt.wantRev)
++
++			got, err := f.FindLanding("main", keptTip)
++			if err != nil {
++				t.Fatalf("FindLanding() error = %v", err)
++			}
++			if got.Commit != wantCommit || got.None != tt.wantNone {
++				t.Errorf("FindLanding() = %+v; want commit %q and reason %q", got, wantCommit, tt.wantNone)
++			}
++			if wantCommit == "" {
++				return
++			}
++			wantTime, err := time.Parse(time.RFC3339, gitkit.Git(t, warpPath, "show", "-s", "--format=%cI", wantCommit))
++			if err != nil {
++				t.Fatalf("parse the committer time git prints: %v", err)
++			}
++			gotTime, err := f.CommitTime(wantCommit)
++			if err != nil {
++				t.Fatalf("CommitTime() error = %v", err)
++			}
++			if !gotTime.Equal(wantTime) || gotTime.Location() != time.UTC {
++				t.Errorf("CommitTime(%s) = %v; want %v in UTC", wantCommit, gotTime, wantTime.UTC())
++			}
++		})
++	}
++}
++
+ // TestFastForwardPair_MovesBehindPairToUpstream asserts that the code side lands on the upstream tip.
+ // The weft is advanced and recorded when its upstream also moved.
+ // A weft with a move record stays where it is, while the code side still moves.
+diff --git a/internal/fabricengine/recordsgit.go b/internal/fabricengine/recordsgit.go
+index 2e7a8e03b..31967a5ca 100644
+--- a/internal/fabricengine/recordsgit.go
++++ b/internal/fabricengine/recordsgit.go
+@@ -71,7 +71,8 @@ func HoldRecordsWriteLock(recordsWorktreePath string, wait time.Duration) (relea
+ }
+ 
+ // seedWeftArtifactExcludes adds the weft repo's never-tracked operational artifacts to its .git/info/exclude.
+-// They are the .weft/ lock directory and the lymdirs.DotLymDirName directory.
++// They are the .weft/ lock directory, the lymdirs.DotLymDirName directory and the kept directory's .tmp-* temp files.
++// The temp-file line opens with **/ so it matches under every anchor, since _lym can sit below an anchor subdirectory.
+ // Each missing entry is appended line-exact and idempotently.
+ // Exclude is used instead of a committed .gitignore: it needs no commit and no new file in the weft root.
+ // Without these excludes, a weft worktree reports the artifacts as untracked dirt, which makes it look dirty.
+@@ -80,7 +81,8 @@ func HoldRecordsWriteLock(recordsWorktreePath string, wait time.Duration) (relea
+ // It cannot untrack files that a prior sync already committed.
+ func seedWeftArtifactExcludes(weftPath string) error {
+ 	_, _, err := mutateGitExclude(weftPath, func(content string) (string, error) {
+-		return fabriccore.WithExcludeLines(content, []string{fabriclayout.RecordsLockDirName + "/", lymdirs.DotLymDirName + "/"}), nil
++		keptTempLine := "**/" + lymdirs.LymDirName + "/" + lymdirs.KeptDirName + "/**/.tmp-*"
++		return fabriccore.WithExcludeLines(content, []string{fabriclayout.RecordsLockDirName + "/", lymdirs.DotLymDirName + "/", keptTempLine}), nil
+ 	})
+ 	if err != nil {
+ 		return fmt.Errorf("fabricengine: seed weft artifact excludes in %s: %w", weftPath, err)
+diff --git a/internal/fabricengine/weftgit_exclude_test.go b/internal/fabricengine/weftgit_exclude_test.go
+index f2f3ae200..9ec470bd1 100644
+--- a/internal/fabricengine/weftgit_exclude_test.go
++++ b/internal/fabricengine/weftgit_exclude_test.go
+@@ -114,7 +114,7 @@ func TestCommitWeft_SeedsFabricArtifactsOnlyAndIsIdempotent(t *testing.T) {
+ 		t.Fatalf("read info/exclude: %v", err)
+ 	}
+ 
+-	wantLines := []string{".weft/", lymdirs.DotLymDirName + "/"}
++	wantLines := []string{".weft/", lymdirs.DotLymDirName + "/", "**/" + lymdirs.LymDirName + "/" + lymdirs.KeptDirName + "/**/.tmp-*"}
+ 	gotLines := nonEmptyExcludeLines(string(first))
+ 	if len(gotLines) != len(wantLines) {
+ 		t.Fatalf("info/exclude entries = %v; want exactly the entries of %v", gotLines, wantLines)
+@@ -179,6 +179,8 @@ func TestCommitWeft_MachineLocalArtifactsNeverEnterWeftTreeAtNestedAnchor(t *tes
+ 
+ 	lymDir := filepath.Join(weftPath, anchorRel, lymdirs.LymDirName)
+ 	mustWriteFile(t, filepath.Join(lymDir, "webster", "state.json"), "{}")
++	mustWriteFile(t, filepath.Join(lymDir, lymdirs.KeptDirName, lymdirs.KeptAsksDirName, ".tmp-123"), "tmp")
++	mustWriteFile(t, filepath.Join(lymDir, lymdirs.KeptDirName, lymdirs.KeptAsksDirName, "asks.json"), "{}")
+ 
+ 	pathspec := fabriclayout.ScopedPathspec(anchor, []string{lymdirs.LymDirName})
+ 	if _, err := f.Commit(pathspec, fabriclayout.DefaultCommitMessage, nil, fabricengine.SyncOptions{}); err != nil {
+@@ -192,7 +194,12 @@ func TestCommitWeft_MachineLocalArtifactsNeverEnterWeftTreeAtNestedAnchor(t *tes
+ 		t.Errorf("git ls-files at anchor=%q does not track durable %q; want it committed\nfull ls-files:\n%s", anchor, durable, tracked)
+ 	}
+ 
+-	for _, forbidden := range []string{".lock", "pause", "prompts"} {
++	keptAsks := lymRel + "/" + lymdirs.KeptDirName + "/" + lymdirs.KeptAsksDirName + "/asks.json"
++	if !strings.Contains(tracked, keptAsks) {
++		t.Errorf("git ls-files at anchor=%q does not track kept %q; want it committed\nfull ls-files:\n%s", anchor, keptAsks, tracked)
++	}
++
++	for _, forbidden := range []string{".lock", "pause", "prompts", ".tmp-"} {
+ 		if strings.Contains(tracked, forbidden) {
+ 			t.Errorf("git ls-files tracks a %q-named entry; want none\nfull ls-files:\n%s", forbidden, tracked)
+ 		}
+diff --git a/internal/gitrepo/blobread.go b/internal/gitrepo/blobread.go
+index f770eff16..8818939ac 100644
+--- a/internal/gitrepo/blobread.go
++++ b/internal/gitrepo/blobread.go
+@@ -225,6 +225,79 @@ func (r *Repo) FilesUnderDirAtRevision(rev, dir string) ([]string, error) {
+ 	})
+ }
+ 
++// TreeEntryKind names what a tree entry stores.
++type TreeEntryKind string
++
++// The kinds of a tree entry.
++const (
++	// TreeEntryFile is a regular file.
++	TreeEntryFile TreeEntryKind = "file"
++	// TreeEntryExecutable is a regular file with the executable bit set.
++	TreeEntryExecutable TreeEntryKind = "executable"
++	// TreeEntrySymlink is a symbolic link.
++	TreeEntrySymlink TreeEntryKind = "symlink"
++	// TreeEntrySubmodule is a submodule (gitlink) entry.
++	TreeEntrySubmodule TreeEntryKind = "submodule"
++)
++
++// TreeEntry is one non-directory entry of a tree: its slash path relative to the directory read, and what it stores.
++type TreeEntry struct {
++	Path string
++	Kind TreeEntryKind
++}
++
++// TreeEntriesUnderDirAtRevision returns every non-directory entry in dir's whole subtree in rev's tree, sorted by path.
++// Symbolic links and submodules are listed with their kind, which FilesUnderDirAtRevision leaves out.
++// dir is slash-separated and repo-relative;
++// "" or "." names the root.
++// An absent directory gives an empty result, not an error.
++// An invalid rev returns ErrInvalidSHA.
++func (r *Repo) TreeEntriesUnderDirAtRevision(rev, dir string) ([]TreeEntry, error) {
++	if !validSHA(rev) {
++		return nil, ErrInvalidSHA
++	}
++
++	return readGoGit(r, func(repo *git.Repository) ([]TreeEntry, error) {
++		tree, err := dirTreeAtRevision(repo, rev, dir)
++		if err != nil || tree == nil {
++			return nil, err
++		}
++
++		var entries []TreeEntry
++		walker := object.NewTreeWalker(tree, true, nil)
++		defer walker.Close()
++		for {
++			name, entry, err := walker.Next()
++			if errors.Is(err, io.EOF) {
++				break
++			}
++			if err != nil {
++				return nil, fmt.Errorf("gitrepo: walk %s at %s: %w", dir, rev, err)
++			}
++			if kind, ok := treeEntryKindOf(entry.Mode); ok {
++				entries = append(entries, TreeEntry{Path: name, Kind: kind})
++			}
++		}
++		sort.Slice(entries, func(i, j int) bool { return entries[i].Path < entries[j].Path })
++		return entries, nil
++	})
++}
++
++// treeEntryKindOf maps a tree entry's mode to its kind; a directory has none.
++func treeEntryKindOf(mode filemode.FileMode) (TreeEntryKind, bool) {
++	switch mode {
++	case filemode.Regular, filemode.Deprecated:
++		return TreeEntryFile, true
++	case filemode.Executable:
++		return TreeEntryExecutable, true
++	case filemode.Symlink:
++		return TreeEntrySymlink, true
++	case filemode.Submodule:
++		return TreeEntrySubmodule, true
++	}
++	return "", false
++}
++
+ // WriteTreeAtRevision writes every regular and executable file of rev's tree under dest.
+ // Each lands at its path below the tree's root.
+ // It reads the stored blobs, so the working tree's copies never reach dest.
+diff --git a/internal/gitrepo/blobread_integration_test.go b/internal/gitrepo/blobread_integration_test.go
+index 15b888ca8..f9623fdda 100644
+--- a/internal/gitrepo/blobread_integration_test.go
++++ b/internal/gitrepo/blobread_integration_test.go
+@@ -209,6 +209,50 @@ func TestHistoryReads(t *testing.T) {
+ 				t.Errorf("FilesUnderDirAtRevision(invalid SHA, pkg) error = %v; want ErrInvalidSHA", err)
+ 			}
+ 		}},
++		// TreeEntriesUnderDirAtRevision lists every non-directory entry of the subtree with its kind, sorted.
++		// It includes the symlink and submodule entries the file lists leave out.
++		// An absent directory is empty and a malformed revision is ErrInvalidSHA.
++		{"TreeEntriesUnderDirAtRevision lists every entry with its kind", func(t *testing.T) {
++			kindDir, kindRepo := newRepo(t)
++			if err := os.MkdirAll(filepath.Join(kindDir, "pkg", "sub"), 0o755); err != nil {
++				t.Fatalf("mkdir pkg/sub: %v", err)
++			}
++			writeFile(t, kindDir, "pkg/plain.txt", "plain")
++			writeFile(t, kindDir, "pkg/sub/run.sh", "#!/bin/sh")
++			gitkit.Git(t, kindDir, "add", ".")
++			gitkit.Git(t, kindDir, "update-index", "--chmod=+x", "pkg/sub/run.sh")
++			blob := gitkit.Git(t, kindDir, "hash-object", "-w", "pkg/plain.txt")
++			gitkit.Git(t, kindDir, "update-index", "--add", "--cacheinfo", "120000,"+blob+",pkg/link")
++			gitkit.Git(t, kindDir, "update-index", "--add", "--cacheinfo", "160000,"+shaC+",pkg/module")
++			gitkit.Git(t, kindDir, "commit", "-m", "entries of every kind")
++			shaKinds := requireCurrentSHA(t, kindRepo)
++
++			got, err := kindRepo.TreeEntriesUnderDirAtRevision(shaKinds, "pkg")
++			if err != nil {
++				t.Fatalf("TreeEntriesUnderDirAtRevision(kinds, pkg) error = %v; want nil", err)
++			}
++			want := []gitrepo.TreeEntry{
++				{Path: "link", Kind: gitrepo.TreeEntrySymlink},
++				{Path: "module", Kind: gitrepo.TreeEntrySubmodule},
++				{Path: "plain.txt", Kind: gitrepo.TreeEntryFile},
++				{Path: "sub/run.sh", Kind: gitrepo.TreeEntryExecutable},
++			}
++			if !reflect.DeepEqual(got, want) {
++				t.Errorf("TreeEntriesUnderDirAtRevision(kinds, pkg) = %v; want %v", got, want)
++			}
++
++			got, err = repo.TreeEntriesUnderDirAtRevision(shaB, "pkg")
++			if err != nil {
++				t.Fatalf("TreeEntriesUnderDirAtRevision(B, pkg) error = %v; want nil (absent directory)", err)
++			}
++			if len(got) != 0 {
++				t.Errorf("TreeEntriesUnderDirAtRevision(B, pkg) = %v; want empty (pkg is absent at B)", got)
++			}
++
++			if _, err := repo.TreeEntriesUnderDirAtRevision("not-a-sha!!", "pkg"); !errors.Is(err, gitrepo.ErrInvalidSHA) {
++				t.Errorf("TreeEntriesUnderDirAtRevision(invalid SHA, pkg) error = %v; want ErrInvalidSHA", err)
++			}
++		}},
+ 		// A commit reached by two branches and a tag is found once;
+ 		// an absent subject finds nothing.
+ 		{"CommitsWithSubject finds a commit once however many refs reach it", func(t *testing.T) {
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 42366030a..e40f6fe81 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+@@ -84,6 +85,11 @@ type Deps struct {
+ 	// RecordsDir is the told absolute tracked directory that holds the fixer attempt records and the landing wait record.
+ 	// The run's transition commit stages it, so a spent count and a landing wait reach the pair's records.
+ 	RecordsDir string
++	// KeptDir is the told absolute kept directory, which the run's status commit stages.
++	// The landing fixer's and the fix review's reports are copied into it.
++	//
++	// Empty means no copy is kept.
++	KeptDir string
+ 
+ 	// PushSkipped is the told decision to push nothing, so a landing records no pending push.
+ 	PushSkipped bool
+@@ -317,6 +323,19 @@ type Deps struct {
+ 	// A finalize step that read no such parent head in its process, as one resumed past the merge, does not call it.
+ 	RecordLandedSize func(from, to string) error
+ 
++	// FindLanding finds the commit that landed the run on the parent branch from keptTip, the last commit of the task.
++	// It reads the task pair's code repository and writes nothing.
++	// Nil keeps no landing commit for a landing the finalize step did not make itself.
++	FindLanding func(keptTip string) (fabricengine.LandingSearch, error)
++	// CommitTime returns the committer time of the commit sha, which the index row holds as the landing time.
++	// Nil writes no index row.
++	CommitTime func(sha string) (time.Time, error)
++	// IndexRowBase returns the index row with the fields the finalize step does not know:
++	// the board handle and title, the recipe, the drift verdict and the kept records.
++	// Every source is durable, so a resumed landing answers the same.
++	// Nil writes no index row.
++	IndexRowBase func() (shedrun.IndexRow, error)
++
+ 	// ConfigChanges returns the task's changes to its own per-worktree config files since its fork point.
+ 	// The finalize step calls it before its own first merge of the parent into the task, for the changes and their base.
+ 	// That base is the fork point or the parent tip an earlier merge brought in.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index c84808533..363e58978 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -719,13 +719,21 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 		// A true merge never squashes, since a squash would drop the merged commit from the parent's history.
+ 		// A merge that does not squash never fast-forwards, so it leaves a commit that carries the landing message.
+ 		mergeOpts := fabriclayout.MergeOptions{Squash: (fz.deps.Config.Squash || landing.atOnce) && !landing.trueMerge, NoFastForward: true, Message: landingMessage}
+-		_, mergeErr := parentHandle.Merge(fz.deps.TaskBranch, mergeOpts)
++		mergeResult, mergeErr := parentHandle.Merge(fz.deps.TaskBranch, mergeOpts)
+ 		if mergeErr == nil {
+ 			// The landing has happened on the local parent, and its push is handed to the parent's pusher.
+ 			// A beam's spent pull request record is dropped once that hand-off answers Done.
+ 			// The parent's head right after the merge goes to both landing records.
+ 			// On a pass whose merge commits, it is the run's own landing commit.
+ 			landed, headErr := parentHandle.HeadSHA()
++			// A merge that reports it was up to date made no commit, so its landing commit is found in the parent's history.
++			made := ""
++			if !mergeResult.AlreadyUpToDate && headErr == nil {
++				made = landed
++			}
++			if err := fz.settleLanding(made); err != nil {
++				return fz.keptRecordFailure(ctx, "keep the landing commit", err)
++			}
+ 			fz.recordLanding(landed, fz.parentHeadMerged, headErr)
+ 			end := fz.pushParent(ctx, landed, headErr, notice)
+ 			if end.err == nil && end.outcome == shedengine.Done && landing.dropBeamRecord {
+@@ -1211,6 +1219,10 @@ func (fz *Finalize) pushParent(ctx context.Context, landed string, headErr error
+ 	if end := fz.handedOverStop(ctx); end != nil {
+ 		return end
+ 	}
++	// The row is written before the records commit that carries it to the run's records and its archive tag.
++	if err := fz.writeIndexRow(); err != nil {
++		return fz.keptRecordFailure(ctx, "write the index row", err)
++	}
+ 	if fz.deps.PushSkipped || fz.deps.LandLocally == nil {
+ 		if end := fz.pushRecords(); end != nil {
+ 			return end
+@@ -1512,7 +1524,7 @@ func (fz *Finalize) judgeFixerChange(ctx context.Context, rec FixerAttempts) *en
+ 	}
+ 	fz.freeLock()
+ 	for {
+-		review, err := runFixReview(fz.deps, fz.gate, finalizeName, rec.Baseline, head, capReason)
++		review, err := runFixReview(fz.deps, fz.gate, finalizeName, rec.Entry, rec.Baseline, head, capReason)
+ 		if err != nil {
+ 			return fail(ctx, finalizeName, err)
+ 		}
+@@ -1611,6 +1623,9 @@ func (fz *Finalize) mergeParent(ctx context.Context, tip string) *ending {
+ 	if err := fz.keepMergeInBase(before.taskHead); err != nil {
+ 		return &ending{err: err}
+ 	}
++	if err := fz.keepTaskTip(before.earlier); err != nil {
++		return fz.keptRecordFailure(ctx, "keep the task tip", err)
++	}
+ 	merge, err := fz.resolver.Resolve(ctx, fz.deps.ParentBranch, tip)
+ 	if err != nil {
+ 		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: merge-in against parent branch %q: %w", finalizeName, fz.deps.ParentBranch, err))
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 0bc76b11a..66cfff6b5 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -527,6 +527,9 @@ func (fz *Finalize) landPrefix(ctx context.Context, parent parentMerger, base st
+ 	removeMark()
+ 
+ 	own := prefix[0].Commit
++	if err := fz.settleLanding(own); err != nil {
++		return true, fz.keptRecordFailure(ctx, "keep the run's own chain commit as the landing commit", err)
++	}
+ 	diffBase, err := fz.deps.FirstParent(own)
+ 	if err != nil {
+ 		logger.Warn("landingshed: read the first parent of the landing commit failed", "producer", finalizeName, "cause", err)
+diff --git a/internal/landingshed/finalize_gate_test.go b/internal/landingshed/finalize_gate_test.go
+index bd50768ff..ebde2addc 100644
+--- a/internal/landingshed/finalize_gate_test.go
++++ b/internal/landingshed/finalize_gate_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/mergeresolve"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/parentlock"
+@@ -57,6 +58,7 @@ func newFinalizeGateFixture(t *testing.T) *finalizeGateFixture {
+ 		entry:  1,
+ 	}
+ 	deps.Slug = "me"
++	deps.KeptDir = filepath.Join(t.TempDir(), lymdirs.LymDirName, lymdirs.KeptDirName)
+ 	deps.Config.Fixer = "claude:opus"
+ 	deps.Config.FixerTimeoutMin = 5
+ 	deps.Config.FinalizeFixAttempts = 2
+@@ -890,6 +892,15 @@ func TestFinalize_GateAndFixer(t *testing.T) {
+ 		if ptr.Reroute {
+ 			t.Error("OutputPointer.Reroute = true; want Finalize never to reroute")
+ 		}
++		for name, want := range map[string]string{
++			finalizeName + "-e1-fix-review-1.md": rejectedReview,
++			finalizeName + "-e1-fix-review-2.md": approvedReview,
++		} {
++			got, err := os.ReadFile(filepath.Join(fx.deps.KeptDir, lymdirs.KeptLandingFixerDirName, name))
++			if err != nil || string(got) != want {
++				t.Errorf("kept fix review report %s = %q, %v; want %q", name, got, err, want)
++			}
++		}
+ 	})
+ 
+ 	t.Run("the fix review's end decides where an over-cap change goes", func(t *testing.T) {
+diff --git a/internal/landingshed/finalize_landingrecord_test.go b/internal/landingshed/finalize_landingrecord_test.go
+new file mode 100644
+index 000000000..af19e04be
+--- /dev/null
++++ b/internal/landingshed/finalize_landingrecord_test.go
+@@ -0,0 +1,358 @@
++// finalize_landingrecord_test.go covers the landing record and the index row Finalize keeps in the run's kept directory.
++// It runs over scripted seams and a temp directory as the kept directory.
++
++package landingshed
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/mergeresolve"
++	"github.com/Knatte18/loomyard/internal/pullrequest"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// landingRecordRun is a Finalize over scripted seams whose kept directory is a temp directory.
++type landingRecordRun struct {
++	t        *testing.T
++	deps     Deps
++	merger   *recordingParentMerger
++	resolver *recordingResolver
++	// held maps each commit the parent holds as an ancestor to true.
++	held map[string]bool
++	// searched holds the kept tips FindLanding was asked about, and found is what it answers.
++	searched []string
++	found    fabricengine.LandingSearch
++}
++
++func newLandingRecordRun(t *testing.T) *landingRecordRun {
++	t.Helper()
++	run := &landingRecordRun{
++		t:        t,
++		deps:     newTestDeps(t),
++		held:     map[string]bool{},
++		resolver: &recordingResolver{result: mergeresolve.Result{Outcome: mergeresolve.OutcomeResolved}},
++		merger:   &recordingParentMerger{results: []mergeCallResult{{result: fabriclayout.MergeResult{Committed: true}}}, headSHA: "land111"},
++	}
++	run.deps.Slug = "me"
++	run.deps.KeptDir = t.TempDir()
++	run.deps.IsAncestor = func(sha, _ string) (bool, error) { return run.held[sha], nil }
++	run.deps.FindLanding = func(keptTip string) (fabricengine.LandingSearch, error) {
++		run.searched = append(run.searched, keptTip)
++		return run.found, nil
++	}
++	run.deps.CommitTime = func(string) (time.Time, error) { return time.Date(2026, 3, 4, 5, 6, 7, 0, time.UTC), nil }
++	run.deps.IndexRowBase = func() (shedrun.IndexRow, error) {
++		return shedrun.IndexRow{Handle: "T1", Title: "A task", Recipe: "tapestry", KeptRecords: []string{"_lym/kept/index-row.json"}}, nil
++	}
++	return run
++}
++
++// finalize builds a Finalize over the run's deps as they stand.
++func (r *landingRecordRun) finalize() *Finalize {
++	return &Finalize{deps: r.deps, resolver: r.resolver, guard: newParentGuard(r.deps), parentOpener: func() (parentMerger, error) { return r.merger, nil }}
++}
++
++// requireDone runs one Finalize call and fails unless it is Done.
++func (r *landingRecordRun) requireDone() {
++	r.t.Helper()
++	shedfake.RequireOutcome(r.t, r.finalize(), shedengine.Done)
++}
++
++// upToDate makes every later parent-side merge report that it was up to date.
++func (r *landingRecordRun) upToDate() {
++	r.merger = &recordingParentMerger{results: []mergeCallResult{{result: fabriclayout.MergeResult{AlreadyUpToDate: true}}}, headSHA: "parent-head"}
++}
++
++func (r *landingRecordRun) rowPath() string { return filepath.Join(r.deps.KeptDir, "index-row.json") }
++
++// rowBytes returns the bytes of the index row file.
++func (r *landingRecordRun) rowBytes() []byte {
++	r.t.Helper()
++	data, err := os.ReadFile(r.rowPath())
++	if err != nil {
++		r.t.Fatalf("read the index row: %v", err)
++	}
++	return data
++}
++
++// row returns the index row the run wrote.
++func (r *landingRecordRun) row() shedrun.IndexRow {
++	r.t.Helper()
++	row, err := shedrun.ParseIndexRow(r.rowBytes())
++	if err != nil {
++		r.t.Fatalf("ParseIndexRow() error = %v", err)
++	}
++	return row
++}
++
++// record returns the landing record the run wrote, and fails when none stands.
++func (r *landingRecordRun) record() shedrun.LandingRecord {
++	r.t.Helper()
++	rec, found, err := shedrun.ReadLandingRecord(r.deps.KeptDir)
++	if err != nil || !found {
++		r.t.Fatalf("ReadLandingRecord() = %+v, %v, %v; want a record", rec, found, err)
++	}
++	return rec
++}
++
++// requireNoRow fails when the run wrote an index row.
++func (r *landingRecordRun) requireNoRow() {
++	r.t.Helper()
++	if _, err := os.Stat(r.rowPath()); !os.IsNotExist(err) {
++		r.t.Errorf("index row stat error = %v; want the file absent", err)
++	}
++}
++
++func TestFinalize_LandingRecordAndIndexRow(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	// wantRow is the row of a run on parent branch main whose landing fields the row under test sets.
++	wantRow := func(set func(*shedrun.IndexRow)) shedrun.IndexRow {
++		row := shedrun.IndexRow{Slug: "me", Handle: "T1", Title: "A task", Recipe: "tapestry", ParentBranch: "main", KeptRecords: []string{"_lym/kept/index-row.json"}}
++		set(&row)
++		return row
++	}
++	requireRow := func(t *testing.T, run *landingRecordRun, want shedrun.IndexRow) {
++		t.Helper()
++		if diff := cmp.Diff(want, run.row()); diff != "" {
++			t.Errorf("index row mismatch (-want +got):\n%s", diff)
++		}
++	}
++
++	t.Run("AMergeThatCommitsNamesTheParentHeadAndItsTime", func(t *testing.T) {
++		t.Parallel()
++		run := newLandingRecordRun(t)
++
++		run.requireDone()
++
++		requireRow(t, run, wantRow(func(r *shedrun.IndexRow) { r.LandingCommit, r.LandingTime = "land111", "2026-03-04T05:06:07Z" }))
++		if diff := cmp.Diff(shedrun.LandingRecord{KeptTip: "task-head", LandingCommit: "land111"}, run.record()); diff != "" {
++			t.Errorf("landing record mismatch (-want +got):\n%s", diff)
++		}
++	})
++
++	t.Run("AnUpToDateSecondCallWithACommitTheParentHoldsLeavesTheRowAndNeverSearches", func(t *testing.T) {
++		t.Parallel()
++		run := newLandingRecordRun(t)
++		run.requireDone()
++		first := string(run.rowBytes())
++		run.held["land111"] = true
++		run.upToDate()
++
++		run.requireDone()
++
++		if got := string(run.rowBytes()); got != first {
++			t.Errorf("index row = %q; want the first call's %q byte for byte", got, first)
++		}
++		if len(run.searched) != 0 {
++			t.Errorf("FindLanding asked about %v; want no search", run.searched)
++		}
++	})
++
++	t.Run("ARecordedCommitTheParentNoLongerHoldsIsReplacedByTheSearch", func(t *testing.T) {
++		t.Parallel()
++		run := newLandingRecordRun(t)
++		if err := shedrun.WriteLandingRecord(run.deps.KeptDir, shedrun.LandingRecord{KeptTip: "kept1", LandingCommit: "gone"}); err != nil {
++			t.Fatalf("WriteLandingRecord() error = %v", err)
++		}
++		run.held["task-head"] = true
++		run.found = fabricengine.LandingSearch{Commit: "found222"}
++		run.upToDate()
++
++		run.requireDone()
++
++		requireRow(t, run, wantRow(func(r *shedrun.IndexRow) { r.LandingCommit, r.LandingTime = "found222", "2026-03-04T05:06:07Z" }))
++		if diff := cmp.Diff([]string{"kept1"}, run.searched); diff != "" {
++			t.Errorf("FindLanding kept tips mismatch (-want +got):\n%s", diff)
++		}
++	})
++
++	t.Run("ASearchThatFindsNoNetChangeGivesARowWithNoCommitAndNoTimeCarryingTheReason", func(t *testing.T) {
++		t.Parallel()
++		run := newLandingRecordRun(t)
++		run.found = fabricengine.LandingSearch{None: "no net change"}
++		run.upToDate()
++
++		run.requireDone()
++
++		requireRow(t, run, wantRow(func(r *shedrun.IndexRow) { r.NoLanding = "no net change" }))
++		if diff := cmp.Diff([]string{"task-head"}, run.searched); diff != "" {
++			t.Errorf("FindLanding kept tips mismatch (-want +got):\n%s", diff)
++		}
++	})
++
++	t.Run("ALandingThroughThePullRequestRecordsTheMergeCommitGitHubAnswersAndTheRecordedURL", func(t *testing.T) {
++		t.Parallel()
++		run := newLandingRecordRun(t)
++		run.upToDate()
++		run.held["squash333"] = true
++		const url = "https://github.com/acme/widgets/pull/7"
++		const credit = "Created using\n - LoomYard\n - Test Author <test@example.com>"
++		api := &fakePullRequestAPI{
++			scripts: map[string][]scriptedCall{"Create": {{ref: pullrequest.Ref{Number: 7, URL: url}}}, "Merge": {{sha: "squash333"}}},
++			title:   "A landing title",
++			body:    "A landing body.\n\n" + credit,
++		}
++		dir := t.TempDir()
++		now := prReviewFixtureNow
++		run.deps.PullRequest = PullRequestDeps{
++			RecordPath:     filepath.Join(dir, "pull-request.json"),
++			RecordLockPath: filepath.Join(dir, "pull-request.lock"),
++			CommitRecord:   (&commitRecorder{}).commit,
++			Mode:           func() (string, error) { return "trail", nil },
++			Origin:         func() (Origin, error) { return Origin{URL: "https://github.com/acme/widgets.git", Upstream: true}, nil },
++			TaskHasCommits: func() (bool, error) { return true, nil },
++			API:            func(string) (pullrequest.API, error) { return api, nil },
++			PushTask:       func() error { return nil },
++			Now:            func() time.Time { return now },
++			Sleep:          func(_ context.Context, d time.Duration) error { now = now.Add(d); return nil },
++		}
++
++		run.requireDone()
++
++		requireRow(t, run, wantRow(func(r *shedrun.IndexRow) {
++			r.LandingCommit, r.LandingTime, r.PullRequestURL = "squash333", "2026-03-04T05:06:07Z", url
++		}))
++		if len(run.searched) != 0 {
++			t.Errorf("FindLanding asked about %v; want no search for a commit GitHub reported", run.searched)
++		}
++	})
++
++	t.Run("ABeamLandingHoldsTheBeamsPullRequestURL", func(t *testing.T) {
++		t.Parallel()
++		run := newLandingRecordRun(t)
++		if err := shedrun.WriteLandingRecord(run.deps.KeptDir, shedrun.LandingRecord{KeptTip: "kept1", LandingCommit: "land111"}); err != nil {
++			t.Fatalf("WriteLandingRecord() error = %v", err)
++		}
++		run.deps.PullRequest.BeamRecord = func() (BeamPullRequest, bool, error) {
++			return BeamPullRequest{Number: 9, URL: "https://github.com/acme/widgets/pull/9"}, true, nil
++		}
++
++		if err := run.finalize().writeIndexRow(); err != nil {
++			t.Fatalf("writeIndexRow() error = %v", err)
++		}
++
++		requireRow(t, run, wantRow(func(r *shedrun.IndexRow) {
++			r.LandingCommit, r.LandingTime, r.PullRequestURL = "land111", "2026-03-04T05:06:07Z", "https://github.com/acme/widgets/pull/9"
++		}))
++	})
++
++	t.Run("AHeldLandingWhoseQueueEntryNamesItsOwnCommitRecordsThatCommit", func(t *testing.T) {
++		t.Parallel()
++		run := newLandingRecordRun(t)
++		run.held["own444"] = true
++		run.deps.Queue = &landingqueue.Store{Dir: t.TempDir(), Branch: "main"}
++		entry := landingqueue.Entry{Slug: "me", Pair: "/p/me", RunID: "r1", PID: os.Getpid(), TaskHead: "task-head", JoinedAt: time.Now().UTC()}
++		if err := run.deps.Queue.Join(entry); err != nil {
++			t.Fatalf("Join() error = %v", err)
++		}
++		if err := run.deps.Queue.SetOutcome("me", landingqueue.OutcomeLanded, "own444"); err != nil {
++			t.Fatalf("SetOutcome() error = %v", err)
++		}
++
++		end := run.finalize().landHeld(context.Background(), "")
++
++		if end.err != nil || end.outcome != shedengine.Done {
++			t.Fatalf("landHeld() = %+v; want Done", end)
++		}
++		requireRow(t, run, wantRow(func(r *shedrun.IndexRow) { r.LandingCommit, r.LandingTime = "own444", "2026-03-04T05:06:07Z" }))
++	})
++
++	t.Run("AnEndBeforeTheHandOffWritesNoRow", func(t *testing.T) {
++		t.Parallel()
++		for _, tt := range []struct {
++			name    string
++			arrange func(*landingRecordRun)
++		}{
++			{"AHandOverToAnotherMachine", func(r *landingRecordRun) {
++				r.deps.OwnedElsewhere = func() (string, string, bool, error) { return "desk", "me", true, nil }
++				r.deps.HandOver = func(string, string) error { return fmt.Errorf("handed over: %w", fabricengine.ErrHandedOver) }
++			}},
++			{"AMergeInThatStopsOnAConflict", func(r *landingRecordRun) {
++				r.resolver.result = mergeresolve.Result{Outcome: mergeresolve.OutcomeStuck, Reason: "conflict"}
++			}},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				run := newLandingRecordRun(t)
++				tt.arrange(run)
++
++				outcome, _, err := run.finalize().Call(context.Background())
++
++				if err != nil || outcome != shedengine.Stuck {
++					t.Fatalf("Call() = %q, %v; want Stuck", outcome, err)
++				}
++				run.requireNoRow()
++			})
++		}
++	})
++
++	t.Run("TheKeptTipFollowsTheMergeInsAndNoOtherCommit", func(t *testing.T) {
++		t.Parallel()
++		for _, tt := range []struct {
++			name string
++			// earlier is the merge record the last merge-in wrote.
++			earlier MergeRecord
++			// taskHead is the task branch's tip at the merge-in.
++			taskHead string
++			// held lists the commits the parent holds.
++			held []string
++			want string
++		}{
++			{"ATipEqualToTheLastMergeCommitStays", MergeRecord{MergeCommit: "merge1"}, "merge1", nil, "kept0"},
++			{"ATipEqualToTheTaskHeadOfAnUpToDateMergeStays", MergeRecord{UpToDate: true, TaskHead: "head1"}, "head1", nil, "kept0"},
++			{"ATipTheParentHoldsStays", MergeRecord{MergeCommit: "merge1"}, "after-ff", []string{"after-ff"}, "kept0"},
++			{"AFixerCommitAfterTheMergeInMovesIt", MergeRecord{MergeCommit: "merge1"}, "fixer1", nil, "fixer1"},
++		} {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				run := newLandingRecordRun(t)
++				for _, sha := range tt.held {
++					run.held[sha] = true
++				}
++				run.deps.TaskHead = func() (string, error) { return tt.taskHead, nil }
++				if err := shedrun.WriteLandingRecord(run.deps.KeptDir, shedrun.LandingRecord{KeptTip: "kept0"}); err != nil {
++					t.Fatalf("WriteLandingRecord() error = %v", err)
++				}
++
++				if err := run.finalize().keepTaskTip(tt.earlier); err != nil {
++					t.Fatalf("keepTaskTip() error = %v", err)
++				}
++
++				if got := run.record().KeptTip; got != tt.want {
++					t.Errorf("kept tip = %q; want %q", got, tt.want)
++				}
++			})
++		}
++	})
++
++	t.Run("AMergeRecordAnotherRowWroteDoesNotKeepTheTaskTipOutOfAnEmptyLandingRecord", func(t *testing.T) {
++		t.Parallel()
++		run := newLandingRecordRun(t)
++		if err := WriteMergeRecord(run.deps.MergeRecordPath, MergeRecord{ParentBranch: "main", MergedTip: testParentTip, MergeCommit: "task-head"}); err != nil {
++			t.Fatalf("WriteMergeRecord() error = %v", err)
++		}
++
++		if end := run.finalize().mergeParent(context.Background(), ""); end != nil {
++			t.Fatalf("mergeParent() = %+v; want nil", end)
++		}
++
++		if got := run.record().KeptTip; got != "task-head" {
++			t.Errorf("kept tip = %q; want the task tip, which equals the other row's merge commit", got)
++		}
++	})
++}
+diff --git a/internal/landingshed/finalize_pr.go b/internal/landingshed/finalize_pr.go
+index caabb102f..c38349855 100644
+--- a/internal/landingshed/finalize_pr.go
++++ b/internal/landingshed/finalize_pr.go
+@@ -499,9 +499,11 @@ func (fz *Finalize) mergeOnGitHub(ctx context.Context, parentHandle parentMerger
+ 	squash := fz.deps.Config.Squash || landing.atOnce
+ 	deadline := pr.Now().Add(prMergeRetryWindow)
+ 	wait := prWaitFloor
++	mergedSHA := ""
+ 	for {
+-		err := landing.api.Merge(ctx, landing.record.Number, head, squash, pullRequestCommitTitle(title, landing.record.Number), message)
++		sha, err := landing.api.Merge(ctx, landing.record.Number, head, squash, pullRequestCommitTitle(title, landing.record.Number), message)
+ 		if err == nil {
++			mergedSHA = sha
+ 			break
+ 		}
+ 		var refusal *pullrequest.MergeRefusal
+@@ -530,6 +532,12 @@ func (fz *Finalize) mergeOnGitHub(ctx context.Context, parentHandle parentMerger
+ 		return halt(ctx, finalizeName, LandingStopPrefix+fz.mergeRefusalReason(landing, refusal, state))
+ 	}
+ 
++	// The merge commit GitHub reports is the landing commit, and the parent-side merge that follows finds nothing to add.
++	if mergedSHA != "" {
++		if err := fz.settleLanding(mergedSHA); err != nil {
++			return fz.keptRecordFailure(ctx, "keep the pull request's merge commit as the landing commit", err)
++		}
++	}
+ 	if _, err := fz.deps.ReadParentTips(true); err != nil {
+ 		if terr := transientFailure(ctx, finalizeName, "fetch the parent's upstream after the merge", err); terr != nil {
+ 			return &ending{err: terr}
+diff --git a/internal/landingshed/finalize_queue.go b/internal/landingshed/finalize_queue.go
+index aed68274b..3943f72f4 100644
+--- a/internal/landingshed/finalize_queue.go
++++ b/internal/landingshed/finalize_queue.go
+@@ -148,6 +148,13 @@ func (fz *Finalize) landHeld(ctx context.Context, notice string) *ending {
+ 	if own {
+ 		base = commit + "^1"
+ 	}
++	made, err := fz.ownCommitToSettle(commit, own)
++	if err == nil {
++		err = fz.settleLanding(made)
++	}
++	if err != nil {
++		return fz.keptRecordFailure(ctx, "keep the landing commit", err)
++	}
+ 	fz.recordLanding(commit, base, nil)
+ 	return fz.pushParent(ctx, commit, nil, notice)
+ }
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index 357cf3b12..de7eb093d 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+@@ -229,6 +230,36 @@ func archiveStaleReport(reportPath string, now time.Time, row, what string) erro
+ 	return nil
+ }
+ 
++// keepLandingReport copies the report at reportPath into the kept directory.
++// The copy is the next one of row's entry and kind.
++// It returns the report's file info as copied.
++// last is the file info an earlier call returned, nil for none.
++// A report whose modification time and size equal last's is not copied again.
++// An absent report, an empty KeptDir and a failed copy keep nothing and return last.
++// A report is a record and never changes the run's verdict; a failed copy is logged.
++func keepLandingReport(deps Deps, row string, entry int, kind, reportPath string, last fs.FileInfo) fs.FileInfo {
++	if deps.KeptDir == "" {
++		return last
++	}
++	info, err := os.Stat(reportPath)
++	if err != nil {
++		return last
++	}
++	if last != nil && info.ModTime().Equal(last.ModTime()) && info.Size() == last.Size() {
++		return last
++	}
++	content, err := os.ReadFile(reportPath)
++	if err != nil {
++		logger.Warn("landingshed: a report to keep could not be read", "row", row, "kind", kind, "path", reportPath, "cause", err)
++		return last
++	}
++	if _, err := shedrun.KeepLandingReport(deps.KeptDir, row, entry, kind, content); err != nil {
++		logger.Warn("landingshed: a report could not be kept", "row", row, "kind", kind, "path", reportPath, "cause", err)
++		return last
++	}
++	return info
++}
++
+ // sessionRef names a finished session for a halt reason by its engine and session id.
+ // Those outlive the run directory, which the session runner removes after a done outcome;
+ // the run directory is named too while it still exists, as after a timeout.
+@@ -269,6 +300,8 @@ type fixerSession struct {
+ 	turnLimit    time.Duration
+ 	turnStart    time.Time
+ 	outcome      fixerOutcome
++	// lastReport is the report's file info at its last copy, nil before any copy.
++	lastReport fs.FileInfo
+ 
+ 	// end is the halting end the closure decided, "" while the run is fixed or undecided.
+ 	end fixerEnd
+@@ -315,6 +348,7 @@ func (s *fixerSession) judge() (shuttleengine.GateResult, error) {
+ 	if s.decided != nil {
+ 		return *s.decided, nil
+ 	}
++	s.lastReport = keepLandingReport(s.run.deps, s.run.row, s.rec.Entry, shedrun.LandingReportFixer, s.outcome.reportPath, s.lastReport)
+ 	gate := s.run.gate
+ 	if gate.now().Sub(s.turnStart) > s.turnLimit {
+ 		return s.halt(fixerEndTimeout, "the fixer's turn ran past "+keyName(fixerTimeoutMinKey))
+diff --git a/internal/landingshed/fixerrun_test.go b/internal/landingshed/fixerrun_test.go
+index 36bac0679..cfe5f457e 100644
+--- a/internal/landingshed/fixerrun_test.go
++++ b/internal/landingshed/fixerrun_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"io/fs"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -15,6 +16,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -135,6 +137,8 @@ type fixerRunFixture struct {
+ 	ancestors   map[string]bool
+ 	ancestorErr error
+ 	headErr     error
++	// reportWrites counts the calls of writeReport.
++	reportWrites int
+ }
+ 
+ const (
+@@ -169,6 +173,7 @@ func newFixerRunFixture(t *testing.T) *fixerRunFixture {
+ 		GateKey:            "parent-align",
+ 		ScratchDir:         scratch,
+ 		RecordsDir:         t.TempDir(),
++		KeptDir:            filepath.Join(t.TempDir(), lymdirs.LymDirName, lymdirs.KeptDirName),
+ 		StencilsDir:        stencilsDir,
+ 		DecisionRecordPath: filepath.Join(scratch, "decision-record.md"),
+ 		MergeRecordPath:    MergeRecordPath(scratch),
+@@ -190,11 +195,35 @@ func (fx *fixerRunFixture) reportPath() string {
+ 	return filepath.Join(fx.deps.ScratchDir, fixerTestRow+"-fixer-report.md")
+ }
+ 
++// writeReport writes the fixer's report and gives it a modification time later than any earlier write's.
++// A real turn's rewrite has one, so the copy step never mistakes a rewrite for an untouched report.
+ func (fx *fixerRunFixture) writeReport(t *testing.T, content string) {
+ 	t.Helper()
+ 	if err := os.WriteFile(fx.reportPath(), []byte(content), 0o644); err != nil {
+ 		t.Fatalf("write fixer report: %v", err)
+ 	}
++	fx.reportWrites++
++	stamp := gateMarkStart.Add(time.Duration(fx.reportWrites) * time.Second)
++	if err := os.Chtimes(fx.reportPath(), stamp, stamp); err != nil {
++		t.Fatalf("stamp fixer report: %v", err)
++	}
++}
++
++// keptNames returns the names of the files in the landing fixer subdirectory of the fixture's kept directory, sorted.
++func (fx *fixerRunFixture) keptNames(t *testing.T) []string {
++	t.Helper()
++	entries, err := os.ReadDir(filepath.Join(fx.deps.KeptDir, lymdirs.KeptLandingFixerDirName))
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil
++	}
++	if err != nil {
++		t.Fatalf("read the landing fixer directory: %v", err)
++	}
++	var names []string
++	for _, entry := range entries {
++		names = append(names, entry.Name())
++	}
++	return names
+ }
+ 
+ func (fx *fixerRunFixture) execute(t *testing.T, rec FixerAttempts) (fixerOutcome, FixerAttempts, error) {
+@@ -222,6 +251,8 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 		wantFindings []string
+ 		wantReason   []string
+ 		avoidReason  []string
++		// wantKept is the names the landing fixer subdirectory of the kept directory holds after the run.
++		wantKept []string
+ 		// keepRunDir has the session report a run directory that exists, which the reason must then name;
+ 		// otherwise the reported run directory is absent and the reason must not name one.
+ 		keepRunDir bool
+@@ -251,6 +282,7 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 			},
+ 			wantEnd: fixerEndSpent, wantSpent: fixerTestCap, wantTurns: 2,
+ 			wantReason: []string{LandingStopPrefix, "verify-", "`lym loom resume`"},
++			wantKept:   []string{"Parent-Align-e1-fixer-1.md", "Parent-Align-e1-fixer-2.md"},
+ 		},
+ 		{
+ 			name:  "a resumed record with one turn left runs exactly one turn",
+@@ -466,6 +498,11 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 			if outcome.reportPath != fx.reportPath() {
+ 				t.Errorf("run() report path = %q; want %q", outcome.reportPath, fx.reportPath())
+ 			}
++			if tt.wantKept != nil {
++				if got := fx.keptNames(t); !reflect.DeepEqual(got, tt.wantKept) {
++					t.Errorf("kept landing reports = %v; want %v", got, tt.wantKept)
++				}
++			}
+ 			for _, want := range tt.wantFindings {
+ 				if found := strings.Join(fx.seats.findings, "\n"); !strings.Contains(found, want) {
+ 					t.Errorf("re-prompt findings = %q; want them to contain %q", found, want)
+@@ -515,6 +552,39 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("a given-back turn and a removed attempt record never renumber or overwrite a kept report", func(t *testing.T) {
++		t.Parallel()
++		fx := newFixerRunFixture(t)
++		second := fixedReport + "- c2 second run\n"
++		third := fixedReport + "- c3 third run\n"
++		for _, content := range []string{escalateReport, second, third} {
++			fx.seats.turns = []func(){func() { fx.writeReport(t, content) }}
++			if content == second {
++				if err := RemoveFixerAttempts(FixerAttemptsPath(fx.deps.RecordsDir, fixerTestRow)); err != nil {
++					t.Fatalf("RemoveFixerAttempts() error = %v; want nil", err)
++				}
++			}
++			if _, _, err := fx.execute(t, FixerAttempts{Entry: 1}); err != nil {
++				t.Fatalf("run() error = %v; want nil", err)
++			}
++		}
++
++		want := map[string]string{
++			"Parent-Align-e1-fixer-1.md": escalateReport,
++			"Parent-Align-e1-fixer-2.md": second,
++			"Parent-Align-e1-fixer-3.md": third,
++		}
++		if got := fx.keptNames(t); len(got) != len(want) {
++			t.Errorf("kept landing reports = %v; want the names %v", got, want)
++		}
++		for name, content := range want {
++			got, err := os.ReadFile(filepath.Join(fx.deps.KeptDir, lymdirs.KeptLandingFixerDirName, name))
++			if err != nil || string(got) != content {
++				t.Errorf("kept report %s = %q, %v; want %q", name, got, err, content)
++			}
++		}
++	})
++
+ 	t.Run("the table's gate holds the turns left and its timeout bounds all of them", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newFixerRunFixture(t)
+diff --git a/internal/landingshed/fixreview.go b/internal/landingshed/fixreview.go
+index 9ffc9271b..b901e8d42 100644
+--- a/internal/landingshed/fixreview.go
++++ b/internal/landingshed/fixreview.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/seatengine"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+@@ -190,7 +191,7 @@ type fixReviewOutcome struct {
+ // runFixReview runs the fix review over the fixer's commits, baseline..head, inside row, and returns how it ended.
+ // capReason is why the change is over the caps.
+ // A session that fails to start is an error marked transient.
+-func runFixReview(deps Deps, gate verifyGate, row, baseline, head, capReason string) (fixReviewOutcome, error) {
++func runFixReview(deps Deps, gate verifyGate, row string, entry int, baseline, head, capReason string) (fixReviewOutcome, error) {
+ 	reportPath := filepath.Join(deps.ScratchDir, row+"-fix-review.md")
+ 	fixerReport := filepath.Join(deps.ScratchDir, row+"-fixer-report.md")
+ 	if _, err := os.Stat(fixerReport); err != nil {
+@@ -230,6 +231,7 @@ func runFixReview(deps Deps, gate verifyGate, row, baseline, head, capReason str
+ 		return fixReviewOutcome{}, fmt.Errorf("landingshed: %s: run the fix review session: %w", row, runErr)
+ 	}
+ 
++	keepLandingReport(deps, row, entry, shedrun.LandingReportFixReview, reportPath, nil)
+ 	outcome := fixReviewOutcome{reportPath: reportPath, session: sessionRef(result.Chair)}
+ 	defer func() {
+ 		logger.Info("landingshed: fix review ended", "row", row, "end", string(outcome.end), "range", baseline+".."+head)
+diff --git a/internal/landingshed/landingrecord.go b/internal/landingshed/landingrecord.go
+new file mode 100644
+index 000000000..22764ffec
+--- /dev/null
++++ b/internal/landingshed/landingrecord.go
+@@ -0,0 +1,196 @@
++// landingrecord.go keeps Finalize's landing record and index row in the run's kept directory.
++// The record holds the task tip kept before each merge-in and the commit that landed the run;
++// the row summarises a landed run and is written once the landing commit is final.
++
++package landingshed
++
++import (
++	"context"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/pullrequest"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++// keptRecordFailure ends the call as a failed stop for a landing record or index row that could not be kept.
++// Every field of both comes from durable records, so the resumed landing writes the same.
++func (fz *Finalize) keptRecordFailure(ctx context.Context, what string, err error) *ending {
++	return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: %s: %w; way forward: run `lym loom resume`, which writes it again from the run's durable records", finalizeName, what, err))
++}
++
++// parentHoldsCommit reports whether commit is the parent branch's head or one of its ancestors.
++// An empty commit and a nil Deps.IsAncestor are held by nothing.
++func (fz *Finalize) parentHoldsCommit(commit string) (bool, error) {
++	if commit == "" || fz.deps.IsAncestor == nil {
++		return false, nil
++	}
++	return fz.deps.IsAncestor(commit, "refs/heads/"+fz.deps.ParentBranch)
++}
++
++// keepTaskTip writes the task branch's tip into the landing record as its kept tip, before a merge-in.
++// earlier is the merge record the last merge-in wrote.
++// A record with no kept tip always takes the tip.
++// A record that holds one keeps it when the task's tip is the commit the last merge-in left.
++// It also keeps it when the tip is an ancestor of the parent branch.
++// That is the case after a merge-in that fast-forwarded onto a hand merge.
++// So a commit made after a merge-in moves the kept tip, and a repeated merge-in never does.
++// With no kept directory told it keeps nothing.
++func (fz *Finalize) keepTaskTip(earlier MergeRecord) error {
++	if fz.deps.KeptDir == "" {
++		return nil
++	}
++	head, err := fz.deps.TaskHead()
++	if err != nil {
++		return fmt.Errorf("landingshed: %s: read the task head: %w", finalizeName, err)
++	}
++	rec, _, err := shedrun.ReadLandingRecord(fz.deps.KeptDir)
++	if err != nil {
++		return fmt.Errorf("landingshed: %s: %w", finalizeName, err)
++	}
++	if rec.KeptTip != "" {
++		stands := (earlier.MergeCommit != "" && head == earlier.MergeCommit) || (earlier.UpToDate && head == earlier.TaskHead)
++		if !stands {
++			if stands, err = fz.parentHoldsCommit(head); err != nil {
++				return fmt.Errorf("landingshed: %s: test whether the parent holds the task tip: %w", finalizeName, err)
++			}
++		}
++		if stands {
++			return nil
++		}
++	}
++	rec.KeptTip = head
++	if err := shedrun.WriteLandingRecord(fz.deps.KeptDir, rec); err != nil {
++		return fmt.Errorf("landingshed: %s: %w", finalizeName, err)
++	}
++	return nil
++}
++
++// settleLanding settles the landing record's landing commit.
++// made is a commit Finalize knows landed the run, empty when it knows none.
++// A non-empty made becomes the landing commit.
++// With none, a landing commit the parent holds is kept, and otherwise the commit is found from the kept tip,
++// or the task's tip when the record holds no kept tip.
++// A commit that search finds none of records why it has none.
++// With no kept directory or no search told it settles nothing for an empty made.
++func (fz *Finalize) settleLanding(made string) error {
++	if fz.deps.KeptDir == "" {
++		return nil
++	}
++	rec, _, err := shedrun.ReadLandingRecord(fz.deps.KeptDir)
++	if err != nil {
++		return fmt.Errorf("landingshed: %s: %w", finalizeName, err)
++	}
++	if made != "" {
++		rec.LandingCommit, rec.NoLanding = made, ""
++		return fz.writeLandingRecord(rec)
++	}
++	held, err := fz.parentHoldsCommit(rec.LandingCommit)
++	if err != nil {
++		return fmt.Errorf("landingshed: %s: test whether the parent holds the recorded landing commit: %w", finalizeName, err)
++	}
++	if held || fz.deps.FindLanding == nil {
++		return nil
++	}
++	tip := rec.KeptTip
++	if tip == "" {
++		if tip, err = fz.deps.TaskHead(); err != nil {
++			return fmt.Errorf("landingshed: %s: read the task head: %w", finalizeName, err)
++		}
++	}
++	search, err := fz.deps.FindLanding(tip)
++	if err != nil {
++		return fmt.Errorf("landingshed: %s: find the landing commit: %w", finalizeName, err)
++	}
++	rec.LandingCommit, rec.NoLanding = search.Commit, search.None
++	return fz.writeLandingRecord(rec)
++}
++
++// writeLandingRecord writes rec as the run's landing record.
++func (fz *Finalize) writeLandingRecord(rec shedrun.LandingRecord) error {
++	if err := shedrun.WriteLandingRecord(fz.deps.KeptDir, rec); err != nil {
++		return fmt.Errorf("landingshed: %s: %w", finalizeName, err)
++	}
++	return nil
++}
++
++// ownCommitToSettle returns the commit a landing of a run the parent already holds settles as its landing commit.
++// It is commit when commit is the run's own and the landing record names no landing commit the parent holds.
++// It is empty otherwise.
++func (fz *Finalize) ownCommitToSettle(commit string, own bool) (string, error) {
++	if !own || fz.deps.KeptDir == "" {
++		return "", nil
++	}
++	rec, _, err := shedrun.ReadLandingRecord(fz.deps.KeptDir)
++	if err != nil {
++		return "", fmt.Errorf("landingshed: %s: %w", finalizeName, err)
++	}
++	held, err := fz.parentHoldsCommit(rec.LandingCommit)
++	if err != nil {
++		return "", fmt.Errorf("landingshed: %s: test whether the parent holds the recorded landing commit: %w", finalizeName, err)
++	}
++	if held {
++		return "", nil
++	}
++	return commit, nil
++}
++
++// writeIndexRow writes the run's index row into the kept directory.
++// The row takes the facts Finalize does not know from Deps.IndexRowBase.
++// It takes the slug and parent branch from Deps.
++// It takes the landing commit and its committer time, or why there is none, from the landing record.
++// It takes the pull request's URL from the run's pull request record, or the beam's record when it holds none.
++// It writes nothing with no kept directory, no base or no commit time told.
++func (fz *Finalize) writeIndexRow() error {
++	if fz.deps.KeptDir == "" || fz.deps.IndexRowBase == nil || fz.deps.CommitTime == nil {
++		return nil
++	}
++	row, err := fz.deps.IndexRowBase()
++	if err != nil {
++		return fmt.Errorf("landingshed: %s: read the index row's base: %w", finalizeName, err)
++	}
++	row.Slug, row.ParentBranch = fz.deps.Slug, fz.deps.ParentBranch
++	rec, _, err := shedrun.ReadLandingRecord(fz.deps.KeptDir)
++	if err != nil {
++		return fmt.Errorf("landingshed: %s: %w", finalizeName, err)
++	}
++	if rec.LandingCommit != "" {
++		committed, err := fz.deps.CommitTime(rec.LandingCommit)
++		if err != nil {
++			return fmt.Errorf("landingshed: %s: read the time of landing commit %s: %w", finalizeName, rec.LandingCommit, err)
++		}
++		row.LandingCommit, row.LandingTime = rec.LandingCommit, committed.UTC().Format(time.RFC3339)
++	} else {
++		row.NoLanding = rec.NoLanding
++	}
++	if row.PullRequestURL, err = fz.pullRequestURL(); err != nil {
++		return fmt.Errorf("landingshed: %s: read the pull request's URL: %w", finalizeName, err)
++	}
++	if err := shedrun.WriteIndexRow(fz.deps.KeptDir, row); err != nil {
++		return fmt.Errorf("landingshed: %s: %w", finalizeName, err)
++	}
++	return nil
++}
++
++// pullRequestURL returns the URL of the run's pull request, empty when it has none.
++// The run's own pull request record is read first, and the beam's landing record after it.
++func (fz *Finalize) pullRequestURL() (string, error) {
++	pr := fz.deps.PullRequest
++	if pr.RecordPath != "" {
++		rec, found, err := pullrequest.ReadRecord(pr.RecordPath, pr.RecordLockPath)
++		if err != nil {
++			return "", err
++		}
++		if found && rec.URL != "" {
++			return rec.URL, nil
++		}
++	}
++	if pr.BeamRecord == nil {
++		return "", nil
++	}
++	beam, recorded, err := pr.BeamRecord()
++	if err != nil || !recorded {
++		return "", err
++	}
++	return beam.URL, nil
++}
+diff --git a/internal/landingshed/prreview_test.go b/internal/landingshed/prreview_test.go
+index 22ce7d4a9..76d21b622 100644
+--- a/internal/landingshed/prreview_test.go
++++ b/internal/landingshed/prreview_test.go
+@@ -34,6 +34,7 @@ type scriptedCall struct {
+ 	ref    pullrequest.Ref
+ 	found  bool
+ 	status pullrequest.Status
++	sha    string
+ 	err    error
+ }
+ 
+@@ -126,8 +127,9 @@ func (f *fakePullRequestAPI) Close(_ context.Context, number int, comment string
+ 	return f.next("Close", fmt.Sprintf("%d %s", number, comment)).err
+ }
+ 
+-func (f *fakePullRequestAPI) Merge(_ context.Context, number int, expectedHead string, squash bool, title, message string) error {
+-	return f.next("Merge", fmt.Sprintf("%d|%s|%v|%s|%s", number, expectedHead, squash, title, message)).err
++func (f *fakePullRequestAPI) Merge(_ context.Context, number int, expectedHead string, squash bool, title, message string) (string, error) {
++	s := f.next("Merge", fmt.Sprintf("%d|%s|%v|%s|%s", number, expectedHead, squash, title, message))
++	return s.sha, s.err
+ }
+ 
+ func (f *fakePullRequestAPI) Reopen(_ context.Context, number int) error {
+diff --git a/internal/landingshed/seam_enforcement_test.go b/internal/landingshed/seam_enforcement_test.go
+index e9cb714bf..78094d916 100644
+--- a/internal/landingshed/seam_enforcement_test.go
++++ b/internal/landingshed/seam_enforcement_test.go
+@@ -38,6 +38,7 @@ var landingshedAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/logger",
+ 	"github.com/Knatte18/loomyard/internal/seatengine",
+ 	"github.com/Knatte18/loomyard/internal/shedengine",
++	"github.com/Knatte18/loomyard/internal/shedrun",
+ 	"github.com/Knatte18/loomyard/internal/shedtransient", // classifies a failed push as a transient hard error
+ 	"github.com/Knatte18/loomyard/internal/summaryparser",
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor",
+diff --git a/internal/loomcli/finalize_queue_integration_test.go b/internal/loomcli/finalize_queue_integration_test.go
+index f4bec2fc6..e47ae0da8 100644
+--- a/internal/loomcli/finalize_queue_integration_test.go
++++ b/internal/loomcli/finalize_queue_integration_test.go
+@@ -14,11 +14,14 @@ import (
+ 	"os/exec"
+ 	"path/filepath"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"sync"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/google/go-cmp/cmp"
++
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -940,6 +943,219 @@ func beforeSync(deps *landingshed.Deps, act func()) {
+ 	}
+ }
+ 
++// keptRowBytes returns the bytes of the index row in the kept directory of slug.
++func (q *queueHub) keptRowBytes(slug string) []byte {
++	q.t.Helper()
++	data, err := os.ReadFile(filepath.Join(q.location(slug).AnchorPath(), filepath.FromSlash(shedrun.IndexRowRel())))
++	if err != nil {
++		q.t.Fatalf("read the index row of %s: %v", slug, err)
++	}
++	return data
++}
++
++// commitTime returns the committer time of commit in the RFC 3339 form the index row holds.
++func (q *queueHub) commitTime(commit string) string {
++	q.t.Helper()
++	seconds, err := strconv.ParseInt(gitkit.Git(q.t, q.h.PrimeWorktree(), "log", "-1", "--format=%ct", commit), 10, 64)
++	if err != nil {
++		q.t.Fatalf("parse the committer time of %s: %v", commit, err)
++	}
++	return time.Unix(seconds, 0).UTC().Format(time.RFC3339)
++}
++
++// wantRow returns the index row of the run slug whose landing commit is commit, with every other landing field empty.
++func (q *queueHub) wantRow(slug, commit string) shedrun.IndexRow {
++	q.t.Helper()
++	task, found, err := q.board().GetTask(slug)
++	if err != nil || !found {
++		q.t.Fatalf("GetTask(%s) = %+v, %v, %v; want the seeded entry", slug, task, found, err)
++	}
++	return shedrun.IndexRow{
++		Slug: slug, Handle: task.Handle, Title: task.Title, Recipe: shedrun.RecipeTapestry, ParentBranch: q.branch,
++		LandingCommit: commit, LandingTime: q.commitTime(commit),
++		KeptRecords: []string{"_lym/landing", "_lym/kept/landing.json", "_lym/kept/index-row.json"},
++	}
++}
++
++// requireRow fails unless the index row of slug is want in its kept directory and in the head of its records branch.
++// A batch member's landing holds back the records commit it was marked at,
++// and the row's commit follows it on that branch.
++func (q *queueHub) requireRow(slug string, want shedrun.IndexRow) {
++	q.t.Helper()
++	kept, err := shedrun.ParseIndexRow(q.keptRowBytes(slug))
++	if err != nil {
++		q.t.Fatalf("ParseIndexRow(kept) error = %v", err)
++	}
++	if diff := cmp.Diff(want, kept); diff != "" {
++		q.t.Errorf("kept index row of %s mismatch (-want +got):\n%s", slug, diff)
++	}
++	records := gitkit.RevParse(q.t, q.h.PairRecordsSibling(slug), "HEAD")
++	held, err := shedrun.ParseIndexRow([]byte(gitkit.Git(q.t, q.h.PairRecordsSibling(slug), "show", records+":"+shedrun.IndexRowRel())))
++	if err != nil {
++		q.t.Fatalf("ParseIndexRow(records commit %s) error = %v", records, err)
++	}
++	if diff := cmp.Diff(want, held); diff != "" {
++		q.t.Errorf("index row of %s in its records commit mismatch (-want +got):\n%s", slug, diff)
++	}
++}
++
++// squashOntoParent squash-merges the task branch of slug into the parent's checkout, as an operator does by hand.
++// It returns the squash commit.
++func (q *queueHub) squashOntoParent(slug string) string {
++	q.t.Helper()
++	gitkit.Git(q.t, q.h.PrimeWorktree(), "merge", "--squash", q.branches[slug])
++	gitkit.Git(q.t, q.h.PrimeWorktree(), "commit", "-q", "-m", "squash "+slug)
++	return q.primeHead()
++}
++
++// TestFinalize_IndexRowOverRealParents lands runs over real parents and reads the index row each landing keeps.
++func TestFinalize_IndexRowOverRealParents(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	t.Run("APlainLandingNamesItsCommitAndCarriesTheRowInItsRecordsCommit", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one")
++		head := q.taskHead("one")
++
++		q.requireDone(q.deps("one", true, "true"))
++
++		q.requireRow("one", q.wantRow("one", q.primeHead()))
++		kept, found, err := shedrun.ReadLandingRecord(shedrun.KeptDir(q.location("one")))
++		if err != nil || !found || kept.KeptTip != head {
++			t.Errorf("landing record = %+v, %v, %v; want the kept tip %s", kept, found, err, head)
++		}
++	})
++
++	t.Run("AResumeAfterAnotherRunLandedLeavesAByteIdenticalRow", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one", "two")
++		q.requireDone(q.deps("one", true, "true"))
++		landed := q.primeHead()
++		first := q.keptRowBytes("one")
++		q.requireDone(q.deps("two", true, "true"))
++
++		q.requireDone(q.deps("one", true, "true"))
++
++		if got := q.keptRowBytes("one"); string(got) != string(first) {
++			t.Errorf("index row after the resume = %s; want %s byte for byte", got, first)
++		}
++		q.requireRow("one", q.wantRow("one", landed))
++	})
++
++	t.Run("AResumeWhoseMergeMakesANewCommitRecordsThatCommit", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one")
++		stale := strings.Repeat("1", 40)
++		record := shedrun.LandingRecord{KeptTip: q.taskHead("one"), LandingCommit: stale}
++		if err := shedrun.WriteLandingRecord(shedrun.KeptDir(q.location("one")), record); err != nil {
++			t.Fatalf("WriteLandingRecord() error = %v", err)
++		}
++
++		q.requireDone(q.deps("one", true, "true"))
++
++		q.requireRow("one", q.wantRow("one", q.primeHead()))
++	})
++
++	t.Run("AHandMergeWithAnotherRunsCommitOnTopThatFinalizeMergesIntoTheTaskNamesTheHandMerge", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one")
++		deps := q.deps("one", true, "true")
++		var handMerge string
++		// The operator lands the task by hand, and another run lands on top, between the unlocked merge-in and the locked one.
++		beforeSync(&deps, func() {
++			handMerge = q.merge("one", q.h.PrimeWorktree())
++			q.commitOnParent("other.txt", "other\n")
++			q.pushParent()
++		})
++
++		q.requireDone(deps)
++
++		if handMerge == "" {
++			t.Fatal("the hand merge was never made")
++		}
++		q.requireRow("one", q.wantRow("one", handMerge))
++	})
++
++	t.Run("AHandSquashAfterAMergeInHaltedOnItsGateIsNamedByTheResumeThatLandsThroughTheHeldParent", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one")
++		q.commitOnParent("parent.txt", "parent\n")
++		q.pushParent()
++		if outcome, pointer, err := q.call(q.deps("one", true, "false")); err != nil || outcome != shedengine.Stuck {
++			t.Fatalf("Call() = %q, %+v, %v; want Stuck at the gate", outcome, pointer, err)
++		}
++		squash := q.squashOntoParent("one")
++		q.pushParent()
++
++		q.requireDone(q.deps("one", true, "true"))
++
++		q.requireRow("one", q.wantRow("one", squash))
++	})
++
++	t.Run("ABatchOfTwoRunsNamesEachRunsOwnChainCommit", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one", "two")
++		q.join("two", true)
++
++		q.requireDone(q.leader("one", 5, "true"))
++		q.requireDone(q.deps("two", true, "true"))
++
++		q.requireRow("one", q.wantRow("one", q.rev("HEAD~1")))
++		q.requireRow("two", q.wantRow("two", q.rev("HEAD")))
++	})
++
++	t.Run("AnAdopterFirstSquashWithAnotherCommitOnTopNamesTheSquash", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one")
++		squash := q.squashOntoParent("one")
++		q.commitOnParent("other.txt", "other\n")
++		q.pushParent()
++
++		q.requireDone(q.deps("one", true, "true"))
++
++		q.requireRow("one", q.wantRow("one", squash))
++	})
++
++	t.Run("ATrailLandingThroughItsPullRequestNamesTheSquashOnOriginAndHoldsTheURL", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t, "one")
++		q.setPullRequestMode("one", beamsetting.PullRequestTrail)
++		// GitHub's squash lands on origin alone, so the local parent lacks it until the landing fast-forwards.
++		squash := q.squashOntoParent("one")
++		q.pushParent()
++		gitkit.Git(t, q.h.PrimeWorktree(), "reset", "-q", "--hard", "HEAD~1")
++		const url = "https://github.com/acme/widgets/pull/7"
++		api := &prkit.API{}
++		api.Script(prkit.MethodCreate, prkit.Answer{Ref: pullrequest.Ref{Number: 7, URL: url}})
++		api.Script(prkit.MethodMerge, prkit.Answer{MergeSHA: squash})
++		deps := q.deps("one", true, "true")
++		githubOrigin(&deps, api)
++
++		q.requireDone(deps)
++
++		want := q.wantRow("one", squash)
++		want.PullRequestURL = url
++		q.requireRow("one", want)
++	})
++
++	t.Run("ATaskWhoseCommitsLeaveNoNetChangeGivesARowWithNoCommitAndNoTimeThatSaysSo", func(t *testing.T) {
++		t.Parallel()
++		q := newQueueHub(t)
++		q.addRun("one", "", false)
++		pair := q.h.PairCodeWorktree("one")
++		gitkit.CommitFile(t, pair, "scratch.txt", "scratch\n", "add scratch")
++		gitkit.Git(t, pair, "rm", "-q", "scratch.txt")
++		gitkit.Git(t, pair, "commit", "-q", "-m", "remove scratch")
++
++		q.requireDone(q.deps("one", true, "true"))
++
++		want := q.wantRow("one", q.primeHead())
++		want.LandingCommit, want.LandingTime, want.NoLanding = "", "", fabricengine.LandingNoNetChange
++		q.requireRow("one", want)
++	})
++}
++
+ // TestFinalizeQueue_LandsABatch covers which runs a leader's batch takes and how it gates and lands them.
+ // Its conflicting fast-forward row runs the conflict session on shedfake.MergeShuttle.
+ // Its AFailedBatchGateLeavesTheWorktreeOnItsUnmovedBranch row runs a fixer turn on spentFixerSeats.
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 0dfef4bd5..c82613225 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -127,6 +127,7 @@ func landingDeps(
+ 		StencilsDir:         geom.StencilsDir,
+ 		ScratchDir:          loomengine.LoomScratchDir(l),
+ 		RecordsDir:          loomengine.LoomDurableDir(l),
++		KeptDir:             shedrun.KeptDir(l),
+ 		PushSkipped:         pushSkipped,
+ 		EscalateJudgedFirst: recipeIsLoom(recipe),
+ 		OpenFabric: func() (*fabricengine.Fabric, error) {
+@@ -143,6 +144,7 @@ func landingDeps(
+ 		// The commit discards the (sha, committed) pair and returns the error alone.
+ 		// A second call over an already-committed, clean path is therefore a no-op, not a failure.
+ 		// The pathspec is shedrun.StatusRel(l, shedrun.SelfRunID).
++		// It gains shedrun.KeptDirRel() when the kept directory holds a file.
+ 		// It is never a hand-built join naming the _lym literal, which the Lymdirs Single-Declarer Invariant forbids.
+ 		CommitStatus: func() error {
+ 			_, _, err := commitRunStatus(l, seedSlug(l.WorktreeName))
+@@ -299,6 +301,22 @@ func landingDeps(
+ 			}
+ 			return shedrun.WriteLandedSize(shedrun.UsageDir(l), shedrun.LandedSizeRecord{LinesAdded: size.LinesAdded, LinesDeleted: size.LinesDeleted, FilesChanged: size.FilesChanged})
+ 		},
++		// FindLanding and CommitTime read over the task pair, whose code repository holds the parent branch.
++		FindLanding: func(keptTip string) (fabricengine.LandingSearch, error) {
++			f, err := fabricengine.Open(l)
++			if err != nil {
++				return fabricengine.LandingSearch{}, err
++			}
++			return f.FindLanding(parentBranch, keptTip)
++		},
++		CommitTime: func(sha string) (time.Time, error) {
++			f, err := fabricengine.Open(l)
++			if err != nil {
++				return time.Time{}, err
++			}
++			return f.CommitTime(sha)
++		},
++		IndexRowBase: indexRowBase(l, recipe),
+ 		// ConfigChanges reads the task's changes to its per-worktree config files since its fork point.
+ 		// A hub-wide module's file is never read: its worktree copy is not the one in force.
+ 		ConfigChanges: func() (fabriclayout.ConfigChanges, error) {
+@@ -1066,8 +1084,14 @@ func runHandOver(l *lymcwd.Location, slug string) func(owner, subject string) er
+ }
+ 
+ // commitRunStatus commits loom's status file of the run slug in the records of l, with no push.
++// It stages the kept directory beside the status file when that directory holds a file,
++// so the commit a landing holds back carries the landing record and the index row.
+ func commitRunStatus(l *lymcwd.Location, slug string) (sha string, committed bool, err error) {
+-	return fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), l, []string{shedrun.StatusRel(l, shedrun.SelfRunID)}, fmt.Sprintf("loom: status checkpoint for %s", slug), fabricengine.EnvSyncOptions())
++	paths := []string{shedrun.StatusRel(l, shedrun.SelfRunID)}
++	if shedrun.HoldsFile(shedrun.KeptDir(l)) {
++		paths = append(paths, shedrun.KeptDirRel())
++	}
++	return fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), l, paths, fmt.Sprintf("loom: status checkpoint for %s", slug), fabricengine.EnvSyncOptions())
+ }
+ 
+ // errNoParentPair is the failure of a landing step for a run whose hub records no parent pair.
+diff --git a/internal/loomcli/landingindexrow.go b/internal/loomcli/landingindexrow.go
+new file mode 100644
+index 000000000..59c5604a2
+--- /dev/null
++++ b/internal/loomcli/landingindexrow.go
+@@ -0,0 +1,104 @@
++// landingindexrow.go builds the part of a landed run's index row that Finalize does not know:
++// the board entry's handle and title, the recipe, the drift verdict and the kept records.
++
++package loomcli
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++// The words an index row's drift verdict takes; no word is kept for a run no Drift row ran for.
++const (
++	driftVerdictOff      = "off"
++	driftVerdictDeferred = "deferred"
++	driftVerdictNotRun   = "not run"
++	driftVerdictPassed   = "passed"
++	driftVerdictFailed   = "failed"
++)
++
++// indexRowBase returns the reader of the index row's base for the run of the worktree l whose recipe is recipe.
++// The board's handle and title are empty when the board holds no entry of the run,
++// and a failed board or drift read is logged and leaves its fields empty, so no landing is stopped by it.
++// Every source is durable, so a resumed landing reads the same.
++func indexRowBase(l *lymcwd.Location, recipe string) func() (shedrun.IndexRow, error) {
++	return func() (shedrun.IndexRow, error) {
++		row := shedrun.IndexRow{Recipe: recipe}
++		if board, err := boardengine.OpenHub(l.HubPath); err != nil {
++			logger.Warn("loomcli: open the board for the index row failed, so its handle and title stay empty", "cause", err)
++		} else if task, found, err := board.GetTask(seedSlug(l.WorktreeName)); err != nil {
++			logger.Warn("loomcli: read the board entry for the index row failed, so its handle and title stay empty", "cause", err)
++		} else if found {
++			row.Handle, row.Title = task.Handle, task.Title
++		}
++		if records, err := driftengine.ReadRecords(driftRecordsDeps(l)); err != nil {
++			logger.Warn("loomcli: read the drift records for the index row failed, so its drift verdict stays empty", "cause", err)
++		} else {
++			row.DriftVerdict = driftVerdictWord(records)
++		}
++		kept, err := keptRecordPaths(l)
++		if err != nil {
++			return shedrun.IndexRow{}, err
++		}
++		row.KeptRecords = kept
++		return row, nil
++	}
++}
++
++// driftVerdictWord returns the word the index row holds for a run's drift records.
++// It is empty when no scope was recorded, since no Drift row ran.
++// Otherwise it is off, deferred, not run, passed or failed, from the scope record and its last check.
++func driftVerdictWord(records driftengine.Records) string {
++	scope := records.Scope
++	switch {
++	case !records.ScopeFound:
++		return ""
++	case scope.Scope == driftengine.ScopeOff:
++		return driftVerdictOff
++	case scope.Deferred:
++		return driftVerdictDeferred
++	case scope.LastCheck.At == "" && scope.LastCheck.Head == "":
++		return driftVerdictNotRun
++	case scope.LastCheck.Passed:
++		return driftVerdictPassed
++	}
++	return driftVerdictFailed
++}
++
++// keptRecordPaths returns the slash-separated, worktree-anchor-relative path of each kept record the run holds.
++// The decision record, the reviews, landing and drift directories count when they exist.
++// So do the kept asks and landing fixer subdirectories and the landing record.
++// The index row always counts, since the caller writes it next.
++func keptRecordPaths(l *lymcwd.Location) ([]string, error) {
++	candidates := []string{
++		loomengine.DiscussionDecisionRecordRel(),
++		loomengine.LoomReviewsDirRel(),
++		loomengine.LandingDirRel(),
++		driftengine.DirRel(),
++		filepath.Join(shedrun.KeptDirRel(), lymdirs.KeptAsksDirName),
++		filepath.Join(shedrun.KeptDirRel(), lymdirs.KeptLandingFixerDirName),
++		shedrun.LandingRecordRel(),
++	}
++	var held []string
++	for _, rel := range candidates {
++		if _, err := os.Stat(filepath.Join(l.AnchorPath(), rel)); err != nil {
++			if errors.Is(err, fs.ErrNotExist) {
++				continue
++			}
++			return nil, fmt.Errorf("loomcli: look for the kept record %s: %w", rel, err)
++		}
++		held = append(held, filepath.ToSlash(rel))
++	}
++	return append(held, shedrun.IndexRowRel()), nil
++}
+diff --git a/internal/loomcli/landingindexrow_test.go b/internal/loomcli/landingindexrow_test.go
+new file mode 100644
+index 000000000..2ac1d7b2c
+--- /dev/null
++++ b/internal/loomcli/landingindexrow_test.go
+@@ -0,0 +1,38 @@
++// landingindexrow_test.go covers the drift verdict word an index row holds.
++
++package loomcli
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestDriftVerdictWord(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name    string
++		records driftengine.Records
++		want    string
++	}{
++		{"NoScopeRecorded", driftengine.Records{}, ""},
++		{"OffScope", driftengine.Records{ScopeFound: true, Scope: driftengine.ScopeRecord{Scope: driftengine.ScopeOff}}, "off"},
++		{"DeferredCheck", driftengine.Records{ScopeFound: true, Scope: driftengine.ScopeRecord{Scope: driftengine.ScopeFull, Deferred: true}}, "deferred"},
++		{"NoCheckRun", driftengine.Records{ScopeFound: true, Scope: driftengine.ScopeRecord{Scope: driftengine.ScopeFull}}, "not run"},
++		{"PassedCheck", driftengine.Records{ScopeFound: true, Scope: driftengine.ScopeRecord{Scope: driftengine.ScopeFull,
++			LastCheck: driftengine.CheckResult{Head: "abc", Passed: true}}}, "passed"},
++		{"FailedCheck", driftengine.Records{ScopeFound: true, Scope: driftengine.ScopeRecord{Scope: driftengine.ScopeFull,
++			LastCheck: driftengine.CheckResult{Head: "abc"}}}, "failed"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := driftVerdictWord(tt.records); got != tt.want {
++				t.Errorf("driftVerdictWord() = %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 14bc8ff10..d6171de1a 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -94,6 +94,7 @@ type commitStatusDeps struct {
+ // The status file is always included.
+ // The settle records and the driver's stop record each join when their file exists.
+ // The reviews directory, the durable directory and the usage directory each join when they hold a file.
++// The kept directory joins the same way.
+ // The driver records join per directory (drive reports, arbiter, tackler) when each holds a file.
+ // The pull request record joins when its file exists.
+ // The durable directory is staged whole rather than its friction directory alone:
+@@ -128,6 +129,9 @@ func statusCommitPathspec(location *lymcwd.Location, runID string) []string {
+ 	if shedrun.HoldsFile(shedrun.UsageDir(location)) {
+ 		paths = append(paths, shedrun.UsageDirRel())
+ 	}
++	if shedrun.HoldsFile(shedrun.KeptDir(location)) {
++		paths = append(paths, shedrun.KeptDirRel())
++	}
+ 	if _, err := os.Stat(shedrun.PullRequestRecord(location, runID)); err == nil {
+ 		paths = append(paths, shedrun.PullRequestRecordRel(location, runID))
+ 	}
+diff --git a/internal/loomcli/wiring_commitstatus_test.go b/internal/loomcli/wiring_commitstatus_test.go
+index 84336373f..2a505c7f6 100644
+--- a/internal/loomcli/wiring_commitstatus_test.go
++++ b/internal/loomcli/wiring_commitstatus_test.go
+@@ -248,6 +248,7 @@ func TestStatusCommitPathspec(t *testing.T) {
+ 		// wantStop is whether the driver's stop record joins the pathspec.
+ 		wantStop  bool
+ 		wantUsage bool
++		wantKept  bool
+ 		// wantPullRequest is whether the pull request record joins the pathspec.
+ 		wantPullRequest bool
+ 	}{
+@@ -273,6 +274,13 @@ func TestStatusCommitPathspec(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "kept file",
++			setup: func(t *testing.T, loc *lymcwd.Location) {
++				writeFile(t, filepath.Join(shedrun.KeptDir(loc), "asks", "asks.json"), "{}\n")
++			},
++			wantKept: true,
++		},
+ 		{
+ 			name: "settle records",
+ 			setup: func(t *testing.T, loc *lymcwd.Location) {
+@@ -429,6 +437,9 @@ func TestStatusCommitPathspec(t *testing.T) {
+ 			if tt.wantUsage {
+ 				want = append(want, shedrun.UsageDirRel())
+ 			}
++			if tt.wantKept {
++				want = append(want, shedrun.KeptDirRel())
++			}
+ 			if tt.wantPullRequest {
+ 				want = append(want, shedrun.PullRequestRecordRel(location, shedrun.SelfRunID))
+ 			}
+diff --git a/internal/loomengine/config.go b/internal/loomengine/config.go
+index 8df050ddf..d1834138a 100644
+--- a/internal/loomengine/config.go
++++ b/internal/loomengine/config.go
+@@ -323,12 +323,12 @@ func LoomAmendmentRecord(l *lymcwd.Location) string {
+ }
+ 
+ // PathsOutsideRunRecords returns the absolute paths outside the run's own records directories, in input order.
+-// The records directories are the run's directory, the loom durable directory and the reviews directory:
+-// the ones the status commit stages.
++// The records directories are the ones the status commit stages.
++// They are the run's directory, the loom durable directory, the reviews directory and the kept directory.
+ // A path under one of them is run state a hand-over leaves to the next driver;
+ // a path that only shares a directory's name as a prefix is outside it.
+ func PathsOutsideRunRecords(l *lymcwd.Location, runID string, paths []string) []string {
+-	records := []string{shedrun.RunDir(l, runID), LoomDurableDir(l), LoomReviewsDir(l)}
++	records := []string{shedrun.RunDir(l, runID), LoomDurableDir(l), LoomReviewsDir(l), shedrun.KeptDir(l)}
+ 	var outside []string
+ 	for _, path := range paths {
+ 		inside := false
+diff --git a/internal/loomengine/config_test.go b/internal/loomengine/config_test.go
+index adbda12aa..c8af37a6f 100644
+--- a/internal/loomengine/config_test.go
++++ b/internal/loomengine/config_test.go
+@@ -1389,7 +1389,8 @@ func TestConfigTemplate_ImplementerDefaultsToWebsterAndAcceptsALocalValue(t *tes
+ }
+ 
+ // TestPathsOutsideRunRecords pins what PathsOutsideRunRecords drops:
+-// every path under the run directory, the loom durable directory or the reviews directory.
++// every path under the run directory, the loom durable directory, the reviews directory or the kept directory.
++// A kept file's temp name is dropped too.
+ // It keeps a code path and a path that only shares a records directory's name as a prefix.
+ // Every file of a raddle run is kept too, since none of those directories holds it.
+ func TestPathsOutsideRunRecords(t *testing.T) {
+@@ -1410,6 +1411,8 @@ func TestPathsOutsideRunRecords(t *testing.T) {
+ 		filepath.Join(runDir, "status.json"),
+ 		filepath.Join(LoomDurableDir(l), "friction", "note.md"),
+ 		filepath.Join(LoomReviewsDir(l), "round.yaml"),
++		filepath.Join(shedrun.KeptDir(l), lymdirs.KeptAsksDirName, "asks.json"),
++		filepath.Join(shedrun.KeptDir(l), lymdirs.KeptAsksDirName, ".tmp-1"),
+ 		codePath,
+ 		prefixOnly,
+ 	}, raddlePaths...))
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 3f602e5d3..dcdcf5f2c 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -134,6 +134,17 @@ const ReviewSnapshotDirName = "review-snapshot"
+ // It holds one file per agent session, plus the run's identity and its landed diff size.
+ const UsageDirName = "usage"
+ 
++// KeptDirName is the directory under a worktree's `_lym` that holds the run's kept records:
++// the asks copies, the landing fixer reports, the landing record and the index row.
++// It sits outside the reviews root, so no review walk reads it as a segment.
++const KeptDirName = "kept"
++
++// KeptAsksDirName is the directory under the kept directory that holds the copies of the parent asks.
++const KeptAsksDirName = "asks"
++
++// KeptLandingFixerDirName is the directory under the kept directory that holds the landing fixer and fix review reports.
++const KeptLandingFixerDirName = "landing-fixer"
++
+ // RaddleDirName is the directory under a worktree's `_lym` that holds a raddle run's files:
+ // the proposals, the approval, the run's state, the staged store and the part records.
+ // internal/lymdirs is the only place `raddle` is named under `_lym`.
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index fc79c9e64..ffc13c6a1 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -14,7 +14,7 @@
+ // PushLedgerDirName holds the ledger of owed pushes, one entry per push target.
+ // IgnoreCheckDirName holds the scratch repositories that ignore rules are checked in.
+ // HardenSandboxDirName names the directory under a worktree's `.lym` that holds a run's throwaway sandbox hubs.
+-// UsageDirName, RaddleDirName, WeaverDirName and HardenDirName are the exceptions:
++// UsageDirName, KeptDirName, RaddleDirName, WeaverDirName and HardenDirName are the exceptions:
+ // they sit under a worktree's tracked LymDirName.
+ // Each constant's doc comment says where its directory sits and what it holds.
+ package lymdirs
+diff --git a/internal/pairteardown/teardown_test.go b/internal/pairteardown/teardown_test.go
+index a34f8dc5e..caeed55cb 100644
+--- a/internal/pairteardown/teardown_test.go
++++ b/internal/pairteardown/teardown_test.go
+@@ -1577,7 +1577,7 @@ func (a *closeRecordingAPI) Close(_ context.Context, number int, comment string)
+ 	return a.closeErr
+ }
+ 
+-func (a *closeRecordingAPI) Merge(context.Context, int, string, bool, string, string) error {
++func (a *closeRecordingAPI) Merge(context.Context, int, string, bool, string, string) (string, error) {
+ 	panic("closeOpenPullRequest called Merge")
+ }
+ 
+diff --git a/internal/preflight/preflight.go b/internal/preflight/preflight.go
+index a43e0456a..6419945a4 100644
+--- a/internal/preflight/preflight.go
++++ b/internal/preflight/preflight.go
+@@ -22,6 +22,7 @@ import (
+ // A reflection moves the notes it covered into a timestamped archive sibling.
+ // The usage directory holds the usage record lym writes when each agent session ends,
+ // and a session can end between the run's records commit and the check.
++// The kept directory holds the copies of reports, asks and landing records lym writes at the same points.
+ // Those writes, deletions and moves stay uncommitted until a later records commit or the run's removal.
+ // The check ignores them because they are lym's own bookkeeping in flight, never work a run could lose.
+ // Counting them would let one halt's note cause the next halt.
+@@ -30,6 +31,7 @@ func runStateExemptRels() []string {
+ 	return []string{
+ 		shedrun.RunsRootRel(),
+ 		shedrun.UsageDirRel(),
++		shedrun.KeptDirRel(),
+ 		loomengine.LoomFrictionDirRel(),
+ 		loomengine.LoomFrictionArchivesRelPattern(),
+ 	}
+diff --git a/internal/preflight/preflight_integration_test.go b/internal/preflight/preflight_integration_test.go
+index 781bad7a3..ed136f695 100644
+--- a/internal/preflight/preflight_integration_test.go
++++ b/internal/preflight/preflight_integration_test.go
+@@ -432,8 +432,9 @@ func TestCheckResolved_Failures(t *testing.T) {
+ // TestCheckResolved_LymOwnStateIsExempt leaves lym's own state under `_lym` uncommitted.
+ // It asserts that the worktree-clean check passes over that state.
+ // The state is the files that lym's stop and settle paths write into a run's directory.
+-// It also holds a new friction note, a committed halt note that a reflection moved into an archive,
+-// and an agent session's usage record.
++// It also holds a new friction note.
++// It holds a committed halt note that a reflection moved into an archive.
++// It holds an agent session's usage record and a kept landing report.
+ // Fabric's own unscoped Clean must see the changes first, so the pass is never a gitignore's doing.
+ // A file under `_lym` outside the exempt state then still refuses.
+ // Each anchor builds its own hub, since a subpath anchor moves `_lym` below the worktree's root.
+@@ -478,6 +479,9 @@ func TestCheckResolved_LymOwnStateIsExempt(t *testing.T) {
+ 			if err := shedrun.WriteSessionUsage(shedrun.UsageDir(l), sessionUsage); err != nil {
+ 				t.Fatalf("WriteSessionUsage: %v", err)
+ 			}
++			if _, err := shedrun.KeepLandingReport(shedrun.KeptDir(l), "row", 1, shedrun.LandingReportFixer, []byte("{}\n")); err != nil {
++				t.Fatalf("KeepLandingReport: %v", err)
++			}
+ 
+ 			if clean, _, err := fabricengine.Clean(l); err != nil || clean {
+ 				t.Fatalf("fabricengine.Clean() = (%v, %v); want (false, nil) with the run state written", clean, err)
+diff --git a/internal/pullrequest/client.go b/internal/pullrequest/client.go
+index 0d9beaf11..49983e38a 100644
+--- a/internal/pullrequest/client.go
++++ b/internal/pullrequest/client.go
+@@ -128,8 +128,9 @@ type API interface {
+ 	// Comment posts one comment on a pull request.
+ 	Comment(ctx context.Context, number int, body string) error
+ 	// Merge merges a pull request whose head is expectedHead, squashing when squash is set.
++	// It returns the SHA of the merge commit GitHub made, and "" with every error.
+ 	// A merge GitHub refuses returns a *MergeRefusal.
+-	Merge(ctx context.Context, number int, expectedHead string, squash bool, title, message string) error
++	Merge(ctx context.Context, number int, expectedHead string, squash bool, title, message string) (string, error)
+ 	// RequiresPullRequest reports whether a repository rule active on branch requires a pull request.
+ 	// Such a rule makes GitHub refuse a direct push to branch.
+ 	RequiresPullRequest(ctx context.Context, branch string) (bool, error)
+@@ -433,27 +434,28 @@ func (c *Client) RequiredChecks(ctx context.Context, base, head string) ([]Check
+ 
+ // Merge merges a pull request whose head must equal expectedHead, squashing when squash is set.
+ // It uses title as the commit title and message as the commit message.
++// It returns the SHA of the merge commit GitHub reports, and "" with every error.
+ // Only HTTP 405 and 409 are read as a refusal.
+ // Any other failure is returned wrapped, so a caller can still judge whether it is transient.
+-func (c *Client) Merge(ctx context.Context, number int, expectedHead string, squash bool, title, message string) error {
++func (c *Client) Merge(ctx context.Context, number int, expectedHead string, squash bool, title, message string) (string, error) {
+ 	method := "merge"
+ 	if squash {
+ 		method = "squash"
+ 	}
+-	_, _, err := c.gh.PullRequests.Merge(ctx, c.owner, c.repo, number, message, &github.PullRequestOptions{
++	result, _, err := c.gh.PullRequests.Merge(ctx, c.owner, c.repo, number, message, &github.PullRequestOptions{
+ 		CommitTitle: title,
+ 		SHA:         expectedHead,
+ 		MergeMethod: method,
+ 	})
+ 	if err == nil {
+-		return nil
++		return result.GetSHA(), nil
+ 	}
+ 	var ghErr *github.ErrorResponse
+ 	if errors.As(err, &ghErr) && ghErr.Response != nil &&
+ 		(ghErr.Response.StatusCode == http.StatusMethodNotAllowed || ghErr.Response.StatusCode == http.StatusConflict) {
+-		return &MergeRefusal{Kind: classifyRefusal(ghErr.Message), Message: strings.TrimSpace(ghErr.Message)}
++		return "", &MergeRefusal{Kind: classifyRefusal(ghErr.Message), Message: strings.TrimSpace(ghErr.Message)}
+ 	}
+-	return fmt.Errorf("pullrequest: merge pull request #%d: %w", number, err)
++	return "", fmt.Errorf("pullrequest: merge pull request #%d: %w", number, err)
+ }
+ 
+ // classifyRefusal reads GitHub's refusal message as one RefusalKind.
+diff --git a/internal/pullrequest/client_test.go b/internal/pullrequest/client_test.go
+index 92abf9a3b..1a4177907 100644
+--- a/internal/pullrequest/client_test.go
++++ b/internal/pullrequest/client_test.go
+@@ -350,31 +350,41 @@ func TestClient_Calls(t *testing.T) {
+ 			{13, pullrequest.RefusalOther},
+ 		}
+ 		for _, tt := range tests {
+-			err := client.Merge(ctx, tt.number, "h", true, "t", "m")
++			sha, err := client.Merge(ctx, tt.number, "h", true, "t", "m")
+ 			var refusal *pullrequest.MergeRefusal
+ 			if !errors.As(err, &refusal) || refusal.Kind != tt.wantKind || refusal.Message == "" {
+ 				t.Errorf("Merge(%d) error = %v; want a %q refusal carrying GitHub's message", tt.number, err, tt.wantKind)
+ 			}
++			if sha != "" {
++				t.Errorf("Merge(%d) sha = %q; want \"\" with a refusal", tt.number, sha)
++			}
+ 		}
+-		if err := client.Merge(ctx, 14, "headsha", false, "the title", "the message"); err != nil {
++		sha, err := client.Merge(ctx, 14, "headsha", false, "the title", "the message")
++		if err != nil {
+ 			t.Fatalf("Merge(14) error: %v", err)
+ 		}
++		if sha != "m" {
++			t.Errorf("Merge(14) sha = %q; want %q", sha, "m")
++		}
+ 		sent := server.last(t)
+ 		want := map[string]any{"sha": "headsha", "merge_method": "merge", "commit_title": "the title", "commit_message": "the message"}
+ 		if sent.method != "PUT" || sent.path != pullsPath+"/14/merge" || !reflect.DeepEqual(sent.body, want) {
+ 			t.Errorf("Merge sent %s %s %v; want PUT %s/14/merge %v", sent.method, sent.path, sent.body, pullsPath, want)
+ 		}
+-		if err := client.Merge(ctx, 14, "headsha", true, "", ""); err != nil {
++		if _, err := client.Merge(ctx, 14, "headsha", true, "", ""); err != nil {
+ 			t.Fatalf("Merge(14, squash) error: %v", err)
+ 		}
+ 		if got := server.last(t).body["merge_method"]; got != "squash" {
+ 			t.Errorf("squash Merge sent merge_method %v; want squash", got)
+ 		}
+-		err := client.Merge(ctx, 99, "h", false, "t", "m")
++		sha, err = client.Merge(ctx, 99, "h", false, "t", "m")
+ 		var refusal *pullrequest.MergeRefusal
+ 		if err == nil || errors.As(err, &refusal) {
+ 			t.Errorf("Merge(99) error = %v; want a plain wrapped failure, not a refusal", err)
+ 		}
++		if sha != "" {
++			t.Errorf("Merge(99) sha = %q; want \"\" with a failure", sha)
++		}
+ 	})
+ 
+ 	t.Run("OpenRefusesNonGitHubOrigin", func(t *testing.T) {
+diff --git a/internal/reportcli/cli.go b/internal/reportcli/cli.go
+index 1c3d246ed..622617bc2 100644
+--- a/internal/reportcli/cli.go
++++ b/internal/reportcli/cli.go
+@@ -33,7 +33,7 @@ const (
+ )
+ 
+ // Command returns the cobra command for the report module.
+-// The bare `report` group holds the verbs convergence, timing, cost, raddle and replies.
++// The bare `report` group holds the verbs convergence, timing, cost, raddle, replies and landed.
+ func Command() *cobra.Command {
+ 	report := &cobra.Command{
+ 		Use:   "report",
+@@ -43,8 +43,9 @@ writes: convergence, which asks whether the orch's work converges, timing,
+ which asks where run time went, cost, which asks what landed runs cost in
+ dollars and hours, raddle, which asks what each filed Sketch's parts cost
+ against its proposal's prediction, and replies, which asks which roles often
+-need chasing for a reply. Every verb runs from the hub's prime worktree only
+-and changes nothing.`,
++need chasing for a reply, and landed, which lists and extracts landed runs'
++kept records. Every verb runs from the hub's prime worktree only and changes
++nothing.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+ 	report.AddCommand(convergenceCommand())
+@@ -52,6 +53,7 @@ and changes nothing.`,
+ 	report.AddCommand(costCommand())
+ 	report.AddCommand(raddleCommand())
+ 	report.AddCommand(repliesCommand())
++	report.AddCommand(landedCommand())
+ 	return report
+ }
+ 
+diff --git a/internal/reportcli/doc.go b/internal/reportcli/doc.go
+index 774873928..c5efe812a 100644
+--- a/internal/reportcli/doc.go
++++ b/internal/reportcli/doc.go
+@@ -5,6 +5,7 @@
+ //   - `lym report cost [--since <date>] [--format json|markdown]`, the cost report.
+ //   - `lym report raddle [--format json|markdown]`, the predicted-against-actual cost of each filed Sketch.
+ //   - `lym report replies`, the count of creel's expected replies.
++//   - `lym report landed [--slug <slug>] [--tag <tag>] [--extract <dir>]`, the archived runs and one run's kept records.
+ //
+ // Each verb validates its flags, resolves the prime's geometry and hands it to internal/reportengine.
+ // The engine does the computing, and its package documentation describes every figure.
+diff --git a/internal/reportcli/landed.go b/internal/reportcli/landed.go
+new file mode 100644
+index 000000000..70f559ee1
+--- /dev/null
++++ b/internal/reportcli/landed.go
+@@ -0,0 +1,211 @@
++// landed.go implements the `report landed` verb.
++// It lists the archived runs with the kept records each holds, and extracts one run's kept records into a directory.
++
++package reportcli
++
++import (
++	"fmt"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/reportengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/spf13/cobra"
++)
++
++// The states a listed run reports.
++const (
++	landedStateIndexed   = "indexed"
++	landedStateDerived   = "derived"
++	landedStateNotLanded = "not landed"
++)
++
++// landedLine is one run of the landed listing.
++// Row is the full index row and is set only when the verb is given a slug.
++type landedLine struct {
++	Slug          string            `json:"slug"`
++	Tag           string            `json:"tag"`
++	TipTime       string            `json:"tip_time"`
++	State         string            `json:"state"`
++	LandingTime   string            `json:"landing_time,omitempty"`
++	LandingCommit string            `json:"landing_commit,omitempty"`
++	Reason        string            `json:"reason,omitempty"`
++	KeptRecords   []string          `json:"kept_records"`
++	Row           *shedrun.IndexRow `json:"row,omitempty"`
++}
++
++// landedLineOf renders run as a listing line, with its full index row when withRow is set.
++func landedLineOf(run reportengine.LandedRun, withRow bool) landedLine {
++	line := landedLine{
++		Slug:        run.Slug,
++		Tag:         run.Tag,
++		TipTime:     run.TagTime.Format(time.RFC3339),
++		Reason:      run.Reason,
++		KeptRecords: run.KeptRecords,
++	}
++	if line.KeptRecords == nil {
++		line.KeptRecords = []string{}
++	}
++	switch {
++	case run.Row != nil:
++		line.State = landedStateIndexed
++		line.LandingTime, line.LandingCommit = run.Row.LandingTime, run.Row.LandingCommit
++		if line.Reason == "" {
++			line.Reason = run.Row.NoLanding
++		}
++		if withRow {
++			line.Row = run.Row
++		}
++	case run.Derived:
++		line.State = landedStateDerived
++		line.LandingCommit = run.Commit
++		if !run.Landed.IsZero() {
++			line.LandingTime = run.Landed.Format(time.RFC3339)
++		}
++	default:
++		line.State = landedStateNotLanded
++	}
++	return line
++}
++
++// landedCommand returns the `report landed` verb.
++func landedCommand() *cobra.Command {
++	var slug, tag, extract string
++	cmd := &cobra.Command{
++		Use:         "landed",
++		Short:       "list the archived runs with their kept records, and extract one run's kept records into a directory",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `landed lists every archived run of the hub's records repository, a run with an
++index row first and then newest tag first. A line shows the slug, the tag, the
++tag's time, the landing time and commit from the index row or its reason, and
++which kept records the run holds. A tag with no row whose history ended
++Finalize as Done is marked derived, and any other is marked not landed.
++
++  --slug <slug>       list that slug's runs with their full index rows
++  --tag <tag>         with --slug, the one archive tag of that slug to list or extract
++  --extract <dir>     with --slug, write the first run, or the --tag run, into
++                      <dir>: its decision record, plan, reviews, landing, drift
++                      and kept records at their _lym-relative paths
++
++An extract refuses a directory that is not new or empty, a symlink, the current
++directory or one that holds it. It reads only the archive tags the local records
++repository holds and writes only under <dir> and its .extract sibling.
++
++It runs from the hub's prime worktree only.
++
++Example:
++  lym report landed --slug my-task --extract /tmp/my-task-records`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			ctx := cmd.Context()
++			out := cmd.OutOrStdout()
++			fail := func(err error) error {
++				clihelp.SetExit(ctx, output.Err(out, err.Error()))
++				return nil
++			}
++
++			if slug == "" && (extract != "" || tag != "") {
++				return fail(fmt.Errorf("report: --extract and --tag need a slug: pass --slug <slug>"))
++			}
++			location, err := resolvePrime(ctx, "landed")
++			if err != nil {
++				return fail(err)
++			}
++			geometry, err := PrimeGeometry(location)
++			if err != nil {
++				return fail(err)
++			}
++			sources, err := reportengine.Open(geometry)
++			if err != nil {
++				return fail(err)
++			}
++			runs, err := reportengine.ListLanded(sources)
++			if err != nil {
++				return fail(err)
++			}
++
++			if slug == "" {
++				clihelp.SetExit(ctx, output.Ok(out, map[string]any{"runs": landedLines(runs, false)}))
++				return nil
++			}
++			chosen, err := runsOfSlug(runs, slug, tag)
++			if err != nil {
++				return fail(err)
++			}
++			if extract == "" {
++				clihelp.SetExit(ctx, output.Ok(out, map[string]any{"runs": landedLines(chosen, true)}))
++				return nil
++			}
++
++			cwd, err := lymcwd.CwdFrom(ctx)
++			if err != nil {
++				return fail(err)
++			}
++			result, err := reportengine.ExtractLanded(gitrepo.New(geometry.RecordsRepo), chosen[0], extract, cwd)
++			if err != nil {
++				return fail(err)
++			}
++			written, skipped := result.Written, result.Skipped
++			if written == nil {
++				written = []string{}
++			}
++			if skipped == nil {
++				skipped = []string{}
++			}
++			clihelp.SetExit(ctx, output.Ok(out, map[string]any{
++				"run":     landedLineOf(chosen[0], true),
++				"extract": extract,
++				"written": written,
++				"skipped": skipped,
++			}))
++			return nil
++		},
++	}
++	cmd.Flags().StringVar(&slug, "slug", "", "list the runs of this slug with their full index rows")
++	cmd.Flags().StringVar(&tag, "tag", "", "with --slug, the one archive tag of the slug to list or extract")
++	cmd.Flags().StringVar(&extract, "extract", "", "with --slug, the directory to write the run's records into")
++	return cmd
++}
++
++// landedLines renders every run as a listing line.
++func landedLines(runs []reportengine.LandedRun, withRow bool) []landedLine {
++	lines := make([]landedLine, len(runs))
++	for i, run := range runs {
++		lines[i] = landedLineOf(run, withRow)
++	}
++	return lines
++}
++
++// runsOfSlug returns the runs of slug in listing order, or only the run of tag when tag is not empty.
++// It refuses a slug with no archive tag and a tag that is not one of the slug's archive tags.
++func runsOfSlug(runs []reportengine.LandedRun, slug, tag string) ([]reportengine.LandedRun, error) {
++	var ofSlug []reportengine.LandedRun
++	for _, run := range runs {
++		if run.Slug == slug {
++			ofSlug = append(ofSlug, run)
++		}
++	}
++	if len(ofSlug) == 0 {
++		return nil, fmt.Errorf("report: the slug %q has no archive tag: `lym report landed` lists the slugs it has", slug)
++	}
++	if tag == "" {
++		return ofSlug, nil
++	}
++	for _, run := range ofSlug {
++		if run.Tag == tag {
++			return []reportengine.LandedRun{run}, nil
++		}
++	}
++	tags := make([]string, len(ofSlug))
++	for i, run := range ofSlug {
++		tags[i] = run.Tag
++	}
++	return nil, fmt.Errorf("report: --tag %q is not an archive tag of the slug %q (%s): `lym report landed --slug %s` lists the run's tags", tag, slug, strings.Join(tags, ", "), slug)
++}
+diff --git a/internal/reportcli/landed_integration_test.go b/internal/reportcli/landed_integration_test.go
+new file mode 100644
+index 000000000..d1a359b85
+--- /dev/null
++++ b/internal/reportcli/landed_integration_test.go
+@@ -0,0 +1,259 @@
++// landed_integration_test.go drives `lym report landed` through clihelp.ExecuteIn.
++// The hub is a hubforge hub holding two real archive tags.
++
++package reportcli
++
++import (
++	"bytes"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"sort"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/testkit/envelope"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// describePath summarises what sits at path: absent, a symlink, a file, or a directory with its sorted entry names.
++func describePath(t *testing.T, path string) string {
++	t.Helper()
++
++	info, err := os.Lstat(path)
++	if os.IsNotExist(err) {
++		return "absent"
++	}
++	if err != nil {
++		t.Fatalf("Lstat %s: %v", path, err)
++	}
++	switch {
++	case info.Mode()&os.ModeSymlink != 0:
++		return "symlink"
++	case !info.IsDir():
++		return "file"
++	}
++	entries, err := os.ReadDir(path)
++	if err != nil {
++		t.Fatalf("ReadDir %s: %v", path, err)
++	}
++	names := make([]string, len(entries))
++	for i, entry := range entries {
++		names[i] = entry.Name()
++	}
++	sort.Strings(names)
++	return "dir " + strings.Join(names, ",")
++}
++
++func TestLandedVerb(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++	slug := hubforge.TemplatePairSlug
++	pairRecords := h.PairRecordsSibling(slug)
++	prime := h.PrimeWorktree()
++
++	run := func(cwd string, args ...string) (string, int) {
++		var out bytes.Buffer
++		code := clihelp.ExecuteIn(Command(), cwd, &out, append([]string{"landed"}, args...))
++		return out.String(), code
++	}
++	tagCommit := func(message string) string {
++		gitkit.Git(t, pairRecords, "add", "-A", "_lym")
++		gitkit.Git(t, pairRecords, "commit", "-m", message)
++		tip := gitkit.Git(t, pairRecords, "rev-parse", "HEAD")
++		name := fabriclayout.ArchiveTagName(slug, tip)
++		gitkit.Git(t, pairRecords, "tag", name, tip)
++		return name
++	}
++
++	reviewRound := filepath.Join(filepath.FromSlash(loomengine.LoomReviewsDirRel()), "code", "round-1-review.md")
++	decisionRecord := filepath.FromSlash(loomengine.DiscussionDecisionRecordRel())
++	keptAsks := filepath.Join("_lym", "kept", "asks", "asks.json")
++	keptRow := filepath.Join("_lym", "kept", "index-row.json")
++	keptLink := filepath.Join("_lym", "kept", "link")
++	writeFile(t, filepath.Join(pairRecords, decisionRecord), "# Decision record\n")
++	writeFile(t, filepath.Join(pairRecords, reviewRound), "review\n")
++	writeFile(t, filepath.Join(pairRecords, keptAsks), "{}\n")
++	writeFile(t, filepath.Join(pairRecords, keptRow), `{"slug":"pair","landing_commit":"abc123","landing_time":"2026-01-05T00:00:00Z","kept_records":[]}`)
++	if err := os.Symlink("index-row.json", filepath.Join(pairRecords, keptLink)); err != nil {
++		t.Fatalf("Symlink: %v", err)
++	}
++	indexedTag := tagCommit("records: the run with an index row")
++	gitkit.Git(t, pairRecords, "rm", "-q", "--", filepath.ToSlash(keptRow))
++	plainTag := tagCommit("records: the run without an index row")
++
++	out, code := run(prime)
++	listing := envelope.RequireOK(t, out)
++	var listed []string
++	for _, item := range listing.Raw["runs"].([]any) {
++		line := item.(map[string]any)
++		if line["slug"] == slug {
++			listed = append(listed, line["tag"].(string))
++		}
++	}
++	if code != 0 || !reflect.DeepEqual(listed, []string{indexedTag, plainTag}) {
++		t.Fatalf("listing: exit %d, tags %v; want exit 0 and %v", code, listed, []string{indexedTag, plainTag})
++	}
++
++	out, code = run(prime, "--slug", slug)
++	bySlug := envelope.RequireOK(t, out)
++	lines := bySlug.Raw["runs"].([]any)
++	if first, _ := lines[0].(map[string]any); code != 0 || len(lines) != 2 || first["tag"] != indexedTag || first["row"] == nil {
++		t.Fatalf("--slug: exit %d, runs %v; want %s first with its full index row, then %s", code, lines, indexedTag, plainTag)
++	}
++
++	root := t.TempDir()
++	extracted := filepath.Join(root, "first")
++	out, code = run(prime, "--slug", slug, "--extract", extracted)
++	result := envelope.RequireOK(t, out)
++	if code != 0 {
++		t.Fatalf("--extract into a new dir: exit %d, output %s", code, out)
++	}
++	for _, rel := range []string{decisionRecord, reviewRound, keptAsks, keptRow} {
++		if _, err := os.Stat(filepath.Join(extracted, rel)); err != nil {
++			t.Errorf("extract lacks %s: %v", rel, err)
++		}
++	}
++	if _, err := os.Lstat(filepath.Join(extracted, keptLink)); !os.IsNotExist(err) {
++		t.Errorf("the symlink was created in the extract: %v", err)
++	}
++	if skipped := fmt.Sprint(result.Raw["skipped"]); !strings.Contains(skipped, filepath.ToSlash(keptLink)) {
++		t.Errorf("skipped = %s; want it to name %s", skipped, filepath.ToSlash(keptLink))
++	}
++
++	plainDir := filepath.Join(root, "plain")
++	if out, code = run(prime, "--slug", slug, "--tag", plainTag, "--extract", plainDir); code != 0 {
++		t.Fatalf("--tag extract: exit %d, output %s", code, out)
++	}
++	if got := describePath(t, filepath.Join(plainDir, "_lym", "kept")); got != "dir asks" {
++		t.Errorf("the run without an index row: kept directory = %q; want only asks", got)
++	}
++	if _, err := os.Stat(filepath.Join(plainDir, decisionRecord)); err != nil {
++		t.Errorf("the run without an index row lacks its decision record: %v", err)
++	}
++
++	emptyDir := filepath.Join(root, "empty")
++	if err := os.Mkdir(emptyDir, 0o755); err != nil {
++		t.Fatalf("Mkdir: %v", err)
++	}
++	if out, code = run(prime, "--slug", slug, "--extract", emptyDir); code != 0 {
++		t.Fatalf("--extract into an empty dir: exit %d, output %s", code, out)
++	}
++	if _, err := os.Stat(filepath.Join(emptyDir, decisionRecord)); err != nil {
++		t.Errorf("the empty directory did not receive the run: %v", err)
++	}
++
++	refusals := []struct {
++		name    string
++		dir     func(root string) string
++		prepare func(t *testing.T, dir string)
++		args    func(dir string) []string
++		want    string
++		// wantSibling says the message names the row's own extract sibling path instead of want.
++		wantSibling bool
++	}{
++		{
++			name:    "a non-empty dir",
++			prepare: func(t *testing.T, dir string) { writeFile(t, filepath.Join(dir, "keep.txt"), "x") },
++			args:    func(dir string) []string { return []string{"--slug", slug, "--extract", dir} },
++			want:    "empty or new directory",
++		},
++		{
++			name: "a symlink dir",
++			prepare: func(t *testing.T, dir string) {
++				target := dir + "-target"
++				if err := os.Mkdir(target, 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Symlink(target, dir); err != nil {
++					t.Fatal(err)
++				}
++			},
++			args: func(dir string) []string { return []string{"--slug", slug, "--extract", dir} },
++			want: "real directory",
++		},
++		{
++			name:    "a file dir",
++			prepare: func(t *testing.T, dir string) { writeFile(t, dir, "x") },
++			args:    func(dir string) []string { return []string{"--slug", slug, "--extract", dir} },
++			want:    "real directory",
++		},
++		{
++			name: "a slug with no archive tag",
++			args: func(dir string) []string { return []string{"--slug", "nothing", "--extract", dir} },
++			want: "lym report landed",
++		},
++		{
++			name: "a tag of another slug",
++			args: func(dir string) []string {
++				return []string{"--slug", slug, "--tag", fabriclayout.ArchiveTagPrefix + "other/abc123", "--extract", dir}
++			},
++			want: "lym report landed --slug " + slug,
++		},
++		{
++			name:    "a leftover sibling",
++			prepare: func(t *testing.T, dir string) { writeFile(t, filepath.Join(dir+".extract", "left.txt"), "x") },
++			args:    func(dir string) []string { return []string{"--slug", slug, "--extract", dir} },
++			want:    "remove it by its path",
++		},
++		{
++			name: "a leftover symlink sibling",
++			prepare: func(t *testing.T, dir string) {
++				if err := os.Symlink(root, dir+".extract"); err != nil {
++					t.Fatal(err)
++				}
++			},
++			args:        func(dir string) []string { return []string{"--slug", slug, "--extract", dir} },
++			wantSibling: true,
++		},
++		{
++			name: "the current directory",
++			dir:  func(string) string { return prime },
++			args: func(dir string) []string { return []string{"--slug", slug, "--extract", dir} },
++			want: "outside the current directory",
++		},
++		{
++			name: "a directory holding the current directory",
++			dir:  func(string) string { return filepath.Dir(prime) },
++			args: func(dir string) []string { return []string{"--slug", slug, "--extract", dir} },
++			want: "outside the current directory",
++		},
++		{
++			name: "extract without a slug",
++			args: func(dir string) []string { return []string{"--extract", dir} },
++			want: "--slug",
++		},
++	}
++	for i, tt := range refusals {
++		dir := filepath.Join(root, fmt.Sprintf("refused-%d", i))
++		if tt.dir != nil {
++			dir = tt.dir(root)
++		}
++		if tt.prepare != nil {
++			tt.prepare(t, dir)
++		}
++		before := []string{describePath(t, dir), describePath(t, dir+".extract")}
++
++		out, code := run(prime, tt.args(dir)...)
++
++		if code != 1 {
++			t.Errorf("%s: exit %d, output %s; want a refusal with exit 1", tt.name, code, out)
++		}
++		want := tt.want
++		if tt.wantSibling {
++			want = dir + ".extract"
++		}
++		envelope.RequireErr(t, out, want)
++		if after := []string{describePath(t, dir), describePath(t, dir+".extract")}; !reflect.DeepEqual(before, after) {
++			t.Errorf("%s: state changed from %v to %v; want no write", tt.name, before, after)
++		}
++	}
++}
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 4eecf9462..d740ac88f 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -1,4 +1,5 @@
+-// Package reportengine computes the read-only reports behind `lym report`: convergence, timing, cost, raddle and replies.
++// Package reportengine computes the read-only reports behind `lym report`.
++// They are convergence, timing, cost, raddle, replies and landed.
+ // Compute reports, per finished run and per ISO week:
+ // what woke the orch, what stopped and repaired runs, and how the parent branch's landings fared.
+ // Every figure comes from records lym already writes, read from git objects.
+@@ -188,6 +189,14 @@
+ // A reply whose reply-to names no marked message, and a name that is neither a strand nor a program, count nowhere.
+ // Roles come out in name order.
+ //
++// # Landed runs
++//
++// ListLanded lists every archive tag that names a run, a run with an index row first, then newest tag first.
++// A tag with no index row whose Finalize ended Done is derived from the landings join; any other is not landed.
++// ExtractLanded writes one run's records into a new or empty directory.
++// They are its decision record, plan, reviews, landing, drift and kept records.
++// It writes through a sibling directory renamed onto the target, creates no symlink or submodule, and writes no ref.
++//
+ // # Outputs
+ //
+ // The JSON envelope is the Report itself.
+diff --git a/internal/reportengine/landed.go b/internal/reportengine/landed.go
+new file mode 100644
+index 000000000..342afec63
+--- /dev/null
++++ b/internal/reportengine/landed.go
+@@ -0,0 +1,326 @@
++// landed.go lists the archived runs with the kept records each holds, and extracts one run's records into a directory.
++// The listing reads the archive tags of a snapshot.
++// The extract reads one tag's tree and writes only under the directory it is given.
++
++package reportengine
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"path"
++	"path/filepath"
++	"slices"
++	"sort"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++const (
++	// extractSiblingSuffix names the directory an extract is written into before it is renamed onto its target.
++	extractSiblingSuffix = ".extract"
++
++	// noFinalizeDoneReason is the reason of a tag with no index row whose Finalize never ended Done.
++	noFinalizeDoneReason = "Finalize never ended Done"
++)
++
++// LandedRun is one archive tag as the landed listing shows it.
++// TagCommit and TagTime are the tagged commit and its committer time.
++// Row is the run's index row, nil when the tag holds none or its row does not decode.
++// Derived marks a run with no index row whose Finalize ended Done.
++// Its Commit and Landed come from the landings join, and are empty when no landing joins the tag.
++// NotLanded marks a tag that holds no landed run.
++// Reason says why a run has no row or no landing.
++// KeptRecords holds the tree-relative slash path of each file the tag holds in the kept directory.
++type LandedRun struct {
++	Tag         string
++	Slug        string
++	TagCommit   string
++	TagTime     time.Time
++	Row         *shedrun.IndexRow
++	Derived     bool
++	NotLanded   bool
++	Reason      string
++	Commit      string
++	Landed      time.Time
++	KeptRecords []string
++}
++
++// ListLanded returns one LandedRun per archive tag of src that names a run.
++// Runs with an index row come first, then newest tag commit first, then by tag name.
++// A tag whose index row does not decode is listed with that error as its reason, and the listing goes on.
++// A tag with no row is derived when its history holds a Finalize entry that ended Done, and not landed otherwise.
++func ListLanded(src Sources) ([]LandedRun, error) {
++	var runs []LandedRun
++	var deriving []int
++	for _, tag := range src.Tags {
++		slug, named := fabriclayout.ArchiveTagSlug(tag.Name)
++		if !named {
++			continue
++		}
++		run := LandedRun{Tag: tag.Name, Slug: slug, TagCommit: tag.Commit, TagTime: tag.Committed.UTC()}
++		kept, err := keptRecordsAtTag(src.Records, tag)
++		if err != nil {
++			return nil, err
++		}
++		run.KeptRecords = kept
++
++		rowBytes, err := src.Records.FileAtRevision(tag.Commit, shedrun.IndexRowRel())
++		switch {
++		case err == nil:
++			row, parseErr := shedrun.ParseIndexRow(rowBytes)
++			if parseErr != nil {
++				run.Reason = parseErr.Error()
++			} else {
++				run.Row = &row
++			}
++		case errors.Is(err, gitrepo.ErrPathNotAtRevision):
++			derived, reason, classifyErr := classifyUnindexedTag(src, tag, slug)
++			if classifyErr != nil {
++				return nil, classifyErr
++			}
++			run.Derived, run.NotLanded, run.Reason = derived, !derived, reason
++			if derived {
++				deriving = append(deriving, len(runs))
++			}
++		default:
++			return nil, fmt.Errorf("reportengine: read %s at %s: %w", shedrun.IndexRowRel(), tag.Name, err)
++		}
++		runs = append(runs, run)
++	}
++
++	if len(deriving) > 0 {
++		report, err := Compute(src, Options{FreshDays: 1})
++		if err != nil {
++			return nil, err
++		}
++		landingOf := map[string]Landing{}
++		for _, landing := range report.Landings {
++			if landing.Tag != "" {
++				landingOf[landing.Tag] = landing
++			}
++		}
++		for _, index := range deriving {
++			landing, joined := landingOf[runs[index].Tag]
++			if !joined {
++				runs[index].Reason = "no landing commit joins the tag"
++				continue
++			}
++			runs[index].Commit, runs[index].Landed = landing.Commit, landing.Committed
++		}
++	}
++
++	sort.SliceStable(runs, func(i, j int) bool {
++		a, b := runs[i], runs[j]
++		if (a.Row != nil) != (b.Row != nil) {
++			return a.Row != nil
++		}
++		if !a.TagTime.Equal(b.TagTime) {
++			return a.TagTime.After(b.TagTime)
++		}
++		return a.Tag < b.Tag
++	})
++	return runs, nil
++}
++
++// classifyUnindexedTag decides whether a tag with no index row names a run that ended Done at Finalize.
++// It reports derived with an empty reason for such a run, and otherwise the reason the run is not landed.
++func classifyUnindexedTag(src Sources, tag gitrepo.TagRef, slug string) (derived bool, reason string, err error) {
++	_, status, reason, _, err := readLoomRecords(src.Records, tag, slug)
++	if err != nil {
++		return false, "", err
++	}
++	if reason != "" {
++		return false, reason, nil
++	}
++	finalizeDone := slices.ContainsFunc(status.History, func(entry shedengine.HistoryEntry) bool {
++		return entry.Producer == loomshed.NameFinalize && entry.Outcome == shedengine.Done
++	})
++	if !finalizeDone {
++		return false, noFinalizeDoneReason, nil
++	}
++	return true, "", nil
++}
++
++// keptRecordsAtTag returns the sorted slash path of each file the tag's tree holds in the kept directory.
++// Files in its subdirectories are included.
++func keptRecordsAtTag(records Reader, tag gitrepo.TagRef) ([]string, error) {
++	keptDir := filepath.ToSlash(shedrun.KeptDirRel())
++	files, err := records.FilesInDirAtRevision(tag.Commit, keptDir)
++	if err != nil {
++		return nil, fmt.Errorf("reportengine: list %s at %s: %w", keptDir, tag.Name, err)
++	}
++	var held []string
++	for _, name := range files {
++		held = append(held, path.Join(keptDir, name))
++	}
++	subdirs, err := records.SubdirsAtRevision(tag.Commit, keptDir)
++	if err != nil {
++		return nil, fmt.Errorf("reportengine: list %s at %s: %w", keptDir, tag.Name, err)
++	}
++	for _, subdir := range subdirs {
++		inner, err := records.FilesInDirAtRevision(tag.Commit, path.Join(keptDir, subdir))
++		if err != nil {
++			return nil, fmt.Errorf("reportengine: list %s/%s at %s: %w", keptDir, subdir, tag.Name, err)
++		}
++		for _, name := range inner {
++			held = append(held, path.Join(keptDir, subdir, name))
++		}
++	}
++	sort.Strings(held)
++	return held, nil
++}
++
++// TreeReader is the read set an extract needs over one git repository.
++type TreeReader interface {
++	TreeEntriesUnderDirAtRevision(rev, dir string) ([]gitrepo.TreeEntry, error)
++	FileAtRevision(rev, relPath string) ([]byte, error)
++}
++
++// ExtractResult lists what an extract did.
++// Written holds the slash path of each file written, relative to the extract directory.
++// Skipped holds each symlink and submodule entry the tag holds, which an extract never creates.
++type ExtractResult struct {
++	Written []string
++	Skipped []string
++}
++
++// extractedSubtrees are the tree-relative slash directories an extract writes, each where the tag holds it.
++func extractedSubtrees() []string {
++	return []string{
++		filepath.ToSlash(loomengine.DiscussionDirRel()),
++		filepath.ToSlash(planparser.PlanDirRel()),
++		filepath.ToSlash(loomengine.LoomReviewsDirRel()),
++		filepath.ToSlash(loomengine.LandingDirRel()),
++		filepath.ToSlash(driftengine.DirRel()),
++		filepath.ToSlash(shedrun.KeptDirRel()),
++	}
++}
++
++// ExtractLanded writes run's decision record, plan, reviews, landing, drift and kept records into dir.
++// Each lands at its path relative to the run's tree.
++// It writes regular and executable files only and lists the symlinks and submodules it left out.
++// It refuses dir when it is, or holds, cwd.
++// It also refuses dir when it is a symlink, not a directory, not empty, or has no existing parent.
++// Each refusal names the way forward.
++// It writes into the sibling directory named after dir with an extract suffix and renames that onto dir at the end.
++// A failure leaves dir as it was.
++// The one exception is a failed rename after an empty dir was removed, which leaves dir absent.
++// It reads only tree and writes nothing outside dir and that sibling.
++func ExtractLanded(tree TreeReader, run LandedRun, dir, cwd string) (ExtractResult, error) {
++	dir, err := filepath.Abs(dir)
++	if err != nil {
++		return ExtractResult{}, fmt.Errorf("reportengine: resolve %q: %w", dir, err)
++	}
++	cwd, err = filepath.Abs(cwd)
++	if err != nil {
++		return ExtractResult{}, fmt.Errorf("reportengine: resolve %q: %w", cwd, err)
++	}
++	dirExists, err := checkExtractTarget(dir, cwd)
++	if err != nil {
++		return ExtractResult{}, err
++	}
++
++	sibling := dir + extractSiblingSuffix
++	if err := os.Mkdir(sibling, 0o755); err != nil {
++		if errors.Is(err, os.ErrExist) {
++			return ExtractResult{}, fmt.Errorf("reportengine: the extract directory %s exists: remove it by its path, then run the extract again", sibling)
++		}
++		return ExtractResult{}, fmt.Errorf("reportengine: create %s: %w", sibling, err)
++	}
++	result, err := writeSubtrees(tree, run, sibling)
++	if err != nil {
++		_ = os.RemoveAll(sibling)
++		return ExtractResult{}, err
++	}
++	if dirExists {
++		if err := os.Remove(dir); err != nil {
++			_ = os.RemoveAll(sibling)
++			return ExtractResult{}, fmt.Errorf("reportengine: remove the empty directory %s: %w", dir, err)
++		}
++	}
++	if err := os.Rename(sibling, dir); err != nil {
++		_ = os.RemoveAll(sibling)
++		if dirExists {
++			return ExtractResult{}, fmt.Errorf("reportengine: rename %s onto %s failed and %s is now absent: run the extract again, which finds it new: %w", sibling, dir, dir, err)
++		}
++		return ExtractResult{}, fmt.Errorf("reportengine: rename %s onto %s: %w", sibling, dir, err)
++	}
++	return result, nil
++}
++
++// checkExtractTarget applies the refusals on dir, in order, and reports whether dir exists as an empty directory.
++// Both arguments are absolute.
++func checkExtractTarget(dir, cwd string) (bool, error) {
++	if relation, err := filepath.Rel(dir, cwd); err == nil && relation != ".." && !strings.HasPrefix(relation, ".."+string(filepath.Separator)) {
++		return false, fmt.Errorf("reportengine: %s is the current directory or holds it: pass a new directory or one outside the current directory", dir)
++	}
++	info, err := os.Lstat(dir)
++	switch {
++	case err == nil:
++		if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
++			return false, fmt.Errorf("reportengine: %s is a symlink or not a directory: pass a new or empty real directory", dir)
++		}
++		entries, readErr := os.ReadDir(dir)
++		if readErr != nil {
++			return false, fmt.Errorf("reportengine: read %s: %w", dir, readErr)
++		}
++		if len(entries) > 0 {
++			return false, fmt.Errorf("reportengine: %s is not empty: pass an empty or new directory", dir)
++		}
++		return true, nil
++	case errors.Is(err, os.ErrNotExist):
++		if parent, statErr := os.Stat(filepath.Dir(dir)); statErr != nil || !parent.IsDir() {
++			return false, fmt.Errorf("reportengine: the parent of %s does not exist: pass a directory whose parent exists", dir)
++		}
++		return false, nil
++	default:
++		return false, fmt.Errorf("reportengine: stat %s: %w", dir, err)
++	}
++}
++
++// writeSubtrees writes each fixed subtree of run's tag below root and returns what it wrote and skipped.
++func writeSubtrees(tree TreeReader, run LandedRun, root string) (ExtractResult, error) {
++	var result ExtractResult
++	for _, subtree := range extractedSubtrees() {
++		entries, err := tree.TreeEntriesUnderDirAtRevision(run.TagCommit, subtree)
++		if err != nil {
++			return ExtractResult{}, fmt.Errorf("reportengine: list %s at %s: %w", subtree, run.Tag, err)
++		}
++		for _, entry := range entries {
++			rel := path.Join(subtree, entry.Path)
++			var mode os.FileMode
++			switch entry.Kind {
++			case gitrepo.TreeEntryFile:
++				mode = 0o644
++			case gitrepo.TreeEntryExecutable:
++				mode = 0o755
++			default:
++				result.Skipped = append(result.Skipped, rel)
++				continue
++			}
++			content, err := tree.FileAtRevision(run.TagCommit, rel)
++			if err != nil {
++				return ExtractResult{}, fmt.Errorf("reportengine: read %s at %s: %w", rel, run.Tag, err)
++			}
++			target := filepath.Join(root, filepath.FromSlash(rel))
++			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
++				return ExtractResult{}, fmt.Errorf("reportengine: create the directory of %s: %w", target, err)
++			}
++			if err := os.WriteFile(target, content, mode); err != nil {
++				return ExtractResult{}, fmt.Errorf("reportengine: write %s: %w", target, err)
++			}
++			result.Written = append(result.Written, rel)
++		}
++	}
++	return result, nil
++}
+diff --git a/internal/reportengine/landed_test.go b/internal/reportengine/landed_test.go
+new file mode 100644
+index 000000000..2e183a3d6
+--- /dev/null
++++ b/internal/reportengine/landed_test.go
+@@ -0,0 +1,229 @@
++// landed_test.go tests the landed listing over a fake records repository, and the extract over a fake tree reader.
++
++package reportengine
++
++import (
++	"errors"
++	"os"
++	"path"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// keptFiles returns kept copies as an archived run holds them: an ask record, a landing fixer report and an index row.
++func keptFiles() map[string]string {
++	kept := filepath.ToSlash(shedrun.KeptDirRel())
++	return map[string]string{
++		path.Join(kept, "asks", "asks.json"):          "{}",
++		path.Join(kept, "landing-fixer", "report.md"): "fixed",
++		filepath.ToSlash(shedrun.IndexRowRel()):       `{"slug":"kept"}`,
++	}
++}
++
++// wantListed is what a row expects of one listed run.
++type wantListed struct {
++	tag          string
++	hasRow       bool
++	derived      bool
++	notLanded    bool
++	reasonPrefix string
++	commit       string
++	kept         []string
++}
++
++func TestListLanded(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	indexRow := map[string]string{shedrun.IndexRowRel(): `{"slug":"indexed","landing_commit":"abc"}`}
++	tests := []struct {
++		name  string
++		setup func(w *world)
++		want  []wantListed
++	}{
++		{
++			name: "a run with an index row and a derived landed run are both listed, the row first",
++			setup: func(w *world) {
++				w.parentCommit("L1", 10, "land")
++				w.boardCommit("bd", 1, boardTask("derived", "", "feature"))
++				w.exactRun("derived", "td", 120, "L1", finalizeDone)
++				w.tagWith("indexed", "ti", at(100), seedText("tapestry"), statusText(w.t, "Finalize"), mergeFiles(indexRow, keptFiles()))
++			},
++			want: []wantListed{
++				{tag: tagName("indexed", "ti"), hasRow: true, kept: []string{"_lym/kept/asks/asks.json", "_lym/kept/index-row.json", "_lym/kept/landing-fixer/report.md"}},
++				{tag: tagName("derived", "td"), derived: true, commit: "L1"},
++			},
++		},
++		{
++			name: "a cancelled run whose Finalize is Stuck is listed not landed with its reason",
++			setup: func(w *world) {
++				w.exactRun("cancelled", "tc", 120, "", finalizeStuck)
++			},
++			want: []wantListed{{tag: tagName("cancelled", "tc"), notLanded: true, reasonPrefix: noFinalizeDoneReason}},
++		},
++		{
++			name: "two tags of one slug list the one with an index row first, though it is older",
++			setup: func(w *world) {
++				w.tagWith("twice", "newer", at(100), seedText("tapestry"), statusText(w.t, "Plan-Write"), nil)
++				w.tagWith("twice", "older", at(90), seedText("tapestry"), statusText(w.t, "Finalize"), indexRow)
++			},
++			want: []wantListed{
++				{tag: tagName("twice", "older"), hasRow: true, kept: []string{"_lym/kept/index-row.json"}},
++				{tag: tagName("twice", "newer"), notLanded: true, reasonPrefix: noFinalizeReason()},
++			},
++		},
++		{
++			name: "a partial run keeps the reason it has as a partial run",
++			setup: func(w *world) {
++				w.tag("partial", "tp", at(100), "", statusText(w.t, "Finalize"))
++			},
++			want: []wantListed{{tag: tagName("partial", "tp"), notLanded: true, reasonPrefix: "the tag holds no seed"}},
++		},
++		{
++			name: "a tag whose index row does not decode is listed with that reason and the other tags are still listed",
++			setup: func(w *world) {
++				w.tagWith("bad", "tb", at(100), seedText("tapestry"), statusText(w.t, "Finalize"), map[string]string{shedrun.IndexRowRel(): "{"})
++				w.tagWith("good", "tg", at(90), seedText("tapestry"), statusText(w.t, "Finalize"), indexRow)
++			},
++			want: []wantListed{
++				{tag: tagName("good", "tg"), hasRow: true, kept: []string{"_lym/kept/index-row.json"}},
++				{tag: tagName("bad", "tb"), reasonPrefix: "shedrun: index row does not decode", kept: []string{"_lym/kept/index-row.json"}},
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			w := newWorld(t)
++			tt.setup(w)
++
++			runs, err := ListLanded(w.sources())
++
++			if err != nil {
++				t.Fatalf("ListLanded error = %v", err)
++			}
++			if len(runs) != len(tt.want) {
++				t.Fatalf("ListLanded() = %+v; want %d runs", runs, len(tt.want))
++			}
++			var got, want []wantListed
++			for i, run := range runs {
++				if !strings.HasPrefix(run.Reason, tt.want[i].reasonPrefix) || (tt.want[i].reasonPrefix == "" && run.Reason != "") {
++					t.Errorf("run %s reason = %q; want prefix %q", run.Tag, run.Reason, tt.want[i].reasonPrefix)
++				}
++				got = append(got, wantListed{tag: run.Tag, hasRow: run.Row != nil, derived: run.Derived, notLanded: run.NotLanded, commit: run.Commit, kept: run.KeptRecords})
++				expected := tt.want[i]
++				expected.reasonPrefix = ""
++				want = append(want, expected)
++			}
++			if !reflect.DeepEqual(got, want) {
++				t.Errorf("ListLanded() =\n%+v\nwant\n%+v", got, want)
++			}
++		})
++	}
++}
++
++// fakeTree is a TreeReader over literal entries keyed by directory and contents keyed by tree-relative path.
++// A read of a path in failing returns an error.
++type fakeTree struct {
++	entries  map[string][]gitrepo.TreeEntry
++	contents map[string]string
++	failing  map[string]bool
++}
++
++func (f fakeTree) TreeEntriesUnderDirAtRevision(rev, dir string) ([]gitrepo.TreeEntry, error) {
++	return f.entries[dir], nil
++}
++
++func (f fakeTree) FileAtRevision(rev, relPath string) ([]byte, error) {
++	if f.failing[relPath] {
++		return nil, errors.New("unreadable blob")
++	}
++	return []byte(f.contents[relPath]), nil
++}
++
++func TestExtractLanded(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tree := fakeTree{
++		entries: map[string][]gitrepo.TreeEntry{
++			"_lym/discussion": {{Path: "a.md", Kind: gitrepo.TreeEntryFile}, {Path: "b.md", Kind: gitrepo.TreeEntryFile}},
++			"_lym/kept": {
++				{Path: "index-row.json", Kind: gitrepo.TreeEntryFile},
++				{Path: "link", Kind: gitrepo.TreeEntrySymlink},
++				{Path: "run.sh", Kind: gitrepo.TreeEntryExecutable},
++				{Path: "sub", Kind: gitrepo.TreeEntrySubmodule},
++			},
++		},
++		contents: map[string]string{"_lym/discussion/a.md": "a", "_lym/discussion/b.md": "b", "_lym/kept/index-row.json": "{}", "_lym/kept/run.sh": "#!/bin/sh\n"},
++	}
++	failingSecond := tree
++	failingSecond.failing = map[string]bool{"_lym/discussion/b.md": true}
++
++	tests := []struct {
++		name         string
++		tree         fakeTree
++		existingDir  bool
++		wantErr      bool
++		wantWritten  []string
++		wantSkipped  []string
++		wantDirState string
++	}{
++		{
++			name:         "a run with a symlink and a submodule skips them and writes the rest",
++			tree:         tree,
++			wantWritten:  []string{"_lym/discussion/a.md", "_lym/discussion/b.md", "_lym/kept/index-row.json", "_lym/kept/run.sh"},
++			wantSkipped:  []string{"_lym/kept/link", "_lym/kept/sub"},
++			wantDirState: "extracted",
++		},
++		{name: "a read failing on the second file leaves no sibling and no directory", tree: failingSecond, wantErr: true, wantDirState: "absent"},
++		{name: "a read failing on the second file leaves an existing empty directory as it was", tree: failingSecond, existingDir: true, wantErr: true, wantDirState: "empty"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := filepath.Join(t.TempDir(), "out")
++			if tt.existingDir {
++				if err := os.Mkdir(dir, 0o755); err != nil {
++					t.Fatalf("Mkdir: %v", err)
++				}
++			}
++
++			result, err := ExtractLanded(tt.tree, LandedRun{Tag: "archive/x/abc", TagCommit: "abc"}, dir, t.TempDir())
++
++			if (err != nil) != tt.wantErr {
++				t.Fatalf("ExtractLanded error = %v; want error %v", err, tt.wantErr)
++			}
++			if _, statErr := os.Lstat(dir + extractSiblingSuffix); !errors.Is(statErr, os.ErrNotExist) {
++				t.Errorf("the sibling %s%s still exists after the call: %v", dir, extractSiblingSuffix, statErr)
++			}
++			switch tt.wantDirState {
++			case "absent":
++				if _, statErr := os.Lstat(dir); !errors.Is(statErr, os.ErrNotExist) {
++					t.Errorf("dir exists after a failed extract: %v", statErr)
++				}
++			case "empty":
++				if entries, readErr := os.ReadDir(dir); readErr != nil || len(entries) != 0 {
++					t.Errorf("dir = %v, %v; want an existing empty directory", entries, readErr)
++				}
++			case "extracted":
++				if !reflect.DeepEqual(result.Written, tt.wantWritten) || !reflect.DeepEqual(result.Skipped, tt.wantSkipped) {
++					t.Errorf("ExtractLanded() written %v skipped %v; want written %v skipped %v", result.Written, result.Skipped, tt.wantWritten, tt.wantSkipped)
++				}
++				script, statErr := os.Stat(filepath.Join(dir, "_lym", "kept", "run.sh"))
++				if statErr != nil || script.Mode().Perm()&0o100 == 0 {
++					t.Errorf("run.sh = %v, %v; want an executable file", script, statErr)
++				}
++				if _, statErr := os.Lstat(filepath.Join(dir, "_lym", "kept", "link")); !errors.Is(statErr, os.ErrNotExist) {
++					t.Errorf("the skipped symlink was created: %v", statErr)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/reportengine/rounds_test.go b/internal/reportengine/rounds_test.go
+index ad253a1ce..81cdad36f 100644
+--- a/internal/reportengine/rounds_test.go
++++ b/internal/reportengine/rounds_test.go
+@@ -214,7 +214,8 @@ func TestReadSegments_CodeSubdirAndItsArchivedGeneration(t *testing.T) {
+ 	w := newWorld(t)
+ 	w.fullRun("new", "tn", 100, nil, nil, mergeFiles(
+ 		reviewFiles("code", "round-1-review.md", "round-2-review.md"),
+-		reviewFiles("code-20261012T101500Z", "round-1-review.md")))
++		reviewFiles("code-20261012T101500Z", "round-1-review.md"),
++		keptFiles()))
+ 
+ 	report, err := Compute(w.sources(), Options{})
+ 	if err != nil {
+diff --git a/internal/reportengine/seam_enforcement_test.go b/internal/reportengine/seam_enforcement_test.go
+index cc70066a4..fefc9a361 100644
+--- a/internal/reportengine/seam_enforcement_test.go
++++ b/internal/reportengine/seam_enforcement_test.go
+@@ -32,6 +32,8 @@ var allowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/agentname",
+ 	"github.com/Knatte18/loomyard/internal/raddleparser",
+ 	"github.com/Knatte18/loomyard/internal/landingwait",
++	"github.com/Knatte18/loomyard/internal/planparser",
++	"github.com/Knatte18/loomyard/internal/driftengine",
+ 	"gopkg.in/yaml.v3",
+ }
+ 
+diff --git a/internal/shedrun/doc.go b/internal/shedrun/doc.go
+index 2016afce0..084153c7d 100644
+--- a/internal/shedrun/doc.go
++++ b/internal/shedrun/doc.go
+@@ -21,6 +21,7 @@
+ // These cover the loop's files, the arbiter, the Go driver and its tackler, the settle records and the stop record.
+ // The stop record gives each stop the driver steps an identity, which every settle record of that stop carries.
+ // They also cover the batten-watched marker, the stencil pins, the wake and row-notice records and the usage directory.
++// The kept directory is covered too, with the landing record and the index row a landed run keeps in it.
+ // Each has its own doc comment.
+ // Every record is written through internal/state and read tolerantly, so an unknown key is kept and never refused.
+ //
+diff --git a/internal/shedrun/kept.go b/internal/shedrun/kept.go
+new file mode 100644
+index 000000000..7095eb34b
+--- /dev/null
++++ b/internal/shedrun/kept.go
+@@ -0,0 +1,57 @@
++// kept.go declares the path of the kept directory a run keeps under its worktree's _lym/kept.
++// It holds the run's kept records: the asks copies, the landing fixer reports, the landing record and the index row.
++
++package shedrun
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// The kinds of landing report KeepLandingReport keeps.
++const (
++	// LandingReportFixer is the kind of a landing fixer turn's report.
++	LandingReportFixer = "fixer"
++	// LandingReportFixReview is the kind of a fix review session's report.
++	LandingReportFixReview = "fix-review"
++)
++
++// KeptDirRel returns the worktree-anchor-relative path of the kept directory.
++// It is the join of lymdirs.LymDirName and lymdirs.KeptDirName.
++func KeptDirRel() string {
++	return filepath.Join(lymdirs.LymDirName, lymdirs.KeptDirName)
++}
++
++// KeptDir returns the absolute path of the kept directory.
++// It is the anchor path of l joined with the kept directory's anchor-relative path.
++func KeptDir(l *lymcwd.Location) string {
++	return filepath.Join(l.AnchorPath(), KeptDirRel())
++}
++
++// KeepLandingReport writes content as <row>-e<entry>-<kind>-<seq>.md in the landing fixer subdirectory of keptDir.
++// It returns the written path.
++// seq is the lowest number from 1 whose name the subdirectory does not hold for that row, entry and kind,
++// so a copy never replaces an earlier one.
++func KeepLandingReport(keptDir, row string, entry int, kind string, content []byte) (string, error) {
++	dir := filepath.Join(keptDir, lymdirs.KeptLandingFixerDirName)
++	for seq := 1; ; seq++ {
++		path := filepath.Join(dir, fmt.Sprintf("%s-e%d-%s-%d.md", row, entry, kind, seq))
++		if _, err := os.Stat(path); err == nil {
++			continue
++		} else if !errors.Is(err, fs.ErrNotExist) {
++			return "", fmt.Errorf("shedrun: keep landing report %s: %w", path, err)
++		}
++		if err := state.WriteFile(path, lock.TrackedFileLockPath(path, usageLockSuffix), content); err != nil {
++			return "", fmt.Errorf("shedrun: keep landing report %s: %w", path, err)
++		}
++		return path, nil
++	}
++}
+diff --git a/internal/shedrun/landing.go b/internal/shedrun/landing.go
+new file mode 100644
+index 000000000..e56ecdbf1
+--- /dev/null
++++ b/internal/shedrun/landing.go
+@@ -0,0 +1,101 @@
++// landing.go declares the landing record and the index row a run keeps in its kept directory.
++// It holds each record's writer, the landing record's reader and the index row's sole parser.
++
++package shedrun
++
++import (
++	"encoding/json"
++	"fmt"
++	"path"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// Names of the files in the kept directory that hold the landing record and the index row.
++const (
++	landingRecordFileName = "landing.json"
++	indexRowFileName      = "index-row.json"
++)
++
++// LandingRecord is a run's landing record, written as landing.json in the kept directory.
++// KeptTip is the task branch's tip kept before the parent branch is merged in.
++// LandingCommit is the commit that landed the run on the parent branch, and is absent until the run has landed.
++// NoLanding holds why a settled record names no landing commit.
++type LandingRecord struct {
++	KeptTip       string `json:"kept_tip"`
++	LandingCommit string `json:"landing_commit,omitempty"`
++	NoLanding     string `json:"no_landing,omitempty"`
++}
++
++// IndexRow is a landed run's index row, written as index-row.json in the kept directory.
++// LandingTime is the RFC 3339 committer time of the landing commit.
++// NoLanding is the reason the row has no landing commit and no landing time.
++// KeptRecords holds the _lym-relative path of each kept record the run holds.
++type IndexRow struct {
++	Slug           string   `json:"slug"`
++	Handle         string   `json:"handle"`
++	Title          string   `json:"title"`
++	Recipe         string   `json:"recipe"`
++	ParentBranch   string   `json:"parent_branch"`
++	LandingCommit  string   `json:"landing_commit,omitempty"`
++	LandingTime    string   `json:"landing_time,omitempty"`
++	NoLanding      string   `json:"no_landing,omitempty"`
++	PullRequestURL string   `json:"pull_request_url,omitempty"`
++	DriftVerdict   string   `json:"drift_verdict,omitempty"`
++	KeptRecords    []string `json:"kept_records"`
++}
++
++// LandingRecordRel returns the slash-separated, worktree-anchor-relative path of the landing record.
++// This is the form a git tree read takes.
++func LandingRecordRel() string {
++	return path.Join(filepath.ToSlash(KeptDirRel()), landingRecordFileName)
++}
++
++// IndexRowRel returns the slash-separated, worktree-anchor-relative path of the index row.
++// This is the form a git tree read takes.
++func IndexRowRel() string {
++	return path.Join(filepath.ToSlash(KeptDirRel()), indexRowFileName)
++}
++
++// WriteLandingRecord writes rec as landing.json in keptDir, replacing the file.
++// It keeps any key of the file that LandingRecord does not declare.
++func WriteLandingRecord(keptDir string, rec LandingRecord) error {
++	return writeKeptRecord(filepath.Join(keptDir, landingRecordFileName), rec)
++}
++
++// WriteIndexRow writes row as index-row.json in keptDir, replacing the file.
++// It keeps any key of the file that IndexRow does not declare.
++func WriteIndexRow(keptDir string, row IndexRow) error {
++	return writeKeptRecord(filepath.Join(keptDir, indexRowFileName), row)
++}
++
++// ReadLandingRecord reads landing.json in keptDir and reports whether it was found.
++// A record that does not decode is an error.
++func ReadLandingRecord(keptDir string) (LandingRecord, bool, error) {
++	file := filepath.Join(keptDir, landingRecordFileName)
++	rec, found, err := state.ReadJSON[LandingRecord](file, lock.TrackedFileLockPath(file, usageLockSuffix))
++	if err != nil {
++		return LandingRecord{}, false, fmt.Errorf("shedrun: read landing record %s: %w", file, err)
++	}
++	return rec, found, nil
++}
++
++// ParseIndexRow decodes an index row from its bytes, the form a git tree read hands over.
++// A key the row does not declare is accepted.
++func ParseIndexRow(data []byte) (IndexRow, error) {
++	var row IndexRow
++	if err := json.Unmarshal(data, &row); err != nil {
++		return IndexRow{}, fmt.Errorf("shedrun: index row does not decode: %w", err)
++	}
++	return row, nil
++}
++
++// writeKeptRecord writes rec to file atomically through internal/state under the lock of a tracked file.
++func writeKeptRecord[T any](file string, rec T) error {
++	if err := state.WriteJSON(file, lock.TrackedFileLockPath(file, usageLockSuffix), rec); err != nil {
++		return fmt.Errorf("shedrun: write kept record %s: %w", file, err)
++	}
++	return nil
++}
+diff --git a/internal/shedrun/landing_test.go b/internal/shedrun/landing_test.go
+new file mode 100644
+index 000000000..27ea02a7c
+--- /dev/null
++++ b/internal/shedrun/landing_test.go
+@@ -0,0 +1,111 @@
++// landing_test.go round-trips the landing record and the index row through their writers, reader and parser.
++
++package shedrun
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestLandingRecords pins the kept landing records.
++// A landing record reads back as written, and an absent one reads as not found.
++// The index row parses back to the row written, and a second identical write leaves the same bytes.
++// A row with an unknown key parses.
++func TestLandingRecords(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	row := IndexRow{
++		Slug: "keep-runs", Handle: "h12", Title: "Keep runs", Recipe: "beam", ParentBranch: "main",
++		LandingCommit: "abc123", LandingTime: "2026-12-02T10:00:00Z", PullRequestURL: "https://example.test/pr/7",
++		DriftVerdict: "pass", KeptRecords: []string{"_lym/kept/landing.json"},
++	}
++	noLanding := IndexRow{Slug: "empty", Recipe: "beam", ParentBranch: "main", NoLanding: "no net change", KeptRecords: []string{}}
++
++	tests := []struct {
++		name string
++		run  func(t *testing.T, dir string)
++	}{
++		{"LandingRecord_RoundTrips", func(t *testing.T, dir string) {
++			want := LandingRecord{KeptTip: "tip1", LandingCommit: "land1"}
++			if err := WriteLandingRecord(dir, want); err != nil {
++				t.Fatalf("WriteLandingRecord() error: %v", err)
++			}
++			got, found, err := ReadLandingRecord(dir)
++			if err != nil || !found || got != want {
++				t.Errorf("ReadLandingRecord() = %+v, %v, %v; want %+v, true, nil", got, found, err, want)
++			}
++		}},
++		{"LandingRecord_AbsentIsNotFound", func(t *testing.T, dir string) {
++			got, found, err := ReadLandingRecord(dir)
++			if err != nil || found || got != (LandingRecord{}) {
++				t.Errorf("ReadLandingRecord() = %+v, %v, %v; want zero, false, nil", got, found, err)
++			}
++		}},
++		{"IndexRow_ParsesWhatWasWritten", func(t *testing.T, dir string) {
++			for _, want := range []IndexRow{row, noLanding} {
++				if err := WriteIndexRow(dir, want); err != nil {
++					t.Fatalf("WriteIndexRow() error: %v", err)
++				}
++				data, err := os.ReadFile(filepath.Join(dir, "index-row.json"))
++				if err != nil {
++					t.Fatalf("read index row: %v", err)
++				}
++				got, err := ParseIndexRow(data)
++				if err != nil || !reflect.DeepEqual(got, want) {
++					t.Errorf("ParseIndexRow() = %+v, %v; want %+v", got, err, want)
++				}
++			}
++		}},
++		{"IndexRow_SecondIdenticalWriteKeepsBytes", func(t *testing.T, dir string) {
++			file := filepath.Join(dir, "index-row.json")
++			if err := WriteIndexRow(dir, row); err != nil {
++				t.Fatalf("WriteIndexRow() error: %v", err)
++			}
++			first, err := os.ReadFile(file)
++			if err != nil {
++				t.Fatalf("read index row: %v", err)
++			}
++			if err := WriteIndexRow(dir, row); err != nil {
++				t.Fatalf("second WriteIndexRow() error: %v", err)
++			}
++			second, err := os.ReadFile(file)
++			if err != nil {
++				t.Fatalf("read index row again: %v", err)
++			}
++			if string(first) != string(second) {
++				t.Errorf("rewritten index row = %s; want the bytes %s", second, first)
++			}
++		}},
++		{"IndexRow_UnknownKeyIsAccepted", func(t *testing.T, dir string) {
++			data := `{"slug":"s","handle":"h","title":"t","recipe":"beam","parent_branch":"main","future_key":"x","kept_records":[]}`
++			got, err := ParseIndexRow([]byte(data))
++			want := IndexRow{Slug: "s", Handle: "h", Title: "t", Recipe: "beam", ParentBranch: "main", KeptRecords: []string{}}
++			if err != nil || !reflect.DeepEqual(got, want) {
++				t.Errorf("ParseIndexRow() = %+v, %v; want %+v", got, err, want)
++			}
++		}},
++		{"Rels_AreSlashSeparated", func(t *testing.T, dir string) {
++			if got := LandingRecordRel(); got != "_lym/kept/landing.json" {
++				t.Errorf("LandingRecordRel() = %q; want %q", got, "_lym/kept/landing.json")
++			}
++			if got := IndexRowRel(); got != "_lym/kept/index-row.json" {
++				t.Errorf("IndexRowRel() = %q; want %q", got, "_lym/kept/index-row.json")
++			}
++			if _, err := ParseIndexRow([]byte("{")); err == nil || !strings.Contains(err.Error(), "index row") {
++				t.Errorf("ParseIndexRow(bad) error = %v; want one naming the index row", err)
++			}
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			tt.run(t, filepath.Join(t.TempDir(), "kept"))
++		})
++	}
++}
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 087297972..76277adfe 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -87,6 +87,9 @@ var nilLegal = map[string]bool{
+ 	"Landing.MarkTaskDone":         true,
+ 	"Landing.RecordLanding":        true,
+ 	"Landing.RecordLandedSize":     true,
++	"Landing.FindLanding":          true,
++	"Landing.CommitTime":           true,
++	"Landing.IndexRowBase":         true,
+ 	"Landing.ConfigChanges":        true,
+ 	"Landing.Notify":               true,
+ 	"Landing.Reconcile":            true,
+diff --git a/internal/testkit/prkit/prkit.go b/internal/testkit/prkit/prkit.go
+index 8d703301e..5e65acac8 100644
+--- a/internal/testkit/prkit/prkit.go
++++ b/internal/testkit/prkit/prkit.go
+@@ -37,6 +37,8 @@ type Answer struct {
+ 	Status pullrequest.Status
+ 	// Checks is what RequiredChecks returns.
+ 	Checks []pullrequest.Check
++	// MergeSHA is the merge commit SHA Merge returns.
++	MergeSHA string
+ 	// Err is the error every method returns.
+ 	Err error
+ }
+@@ -137,9 +139,10 @@ func (a *API) Comment(_ context.Context, number int, body string) error {
+ 	return a.answer(MethodComment, number, body).Err
+ }
+ 
+-// Merge records the call and returns the next scripted error.
+-func (a *API) Merge(_ context.Context, number int, expectedHead string, squash bool, title, message string) error {
+-	return a.answer(MethodMerge, number, expectedHead, squash, title, message).Err
++// Merge records the call and answers with the next scripted MergeSHA and error.
++func (a *API) Merge(_ context.Context, number int, expectedHead string, squash bool, title, message string) (string, error) {
++	answer := a.answer(MethodMerge, number, expectedHead, squash, title, message)
++	return answer.MergeSHA, answer.Err
+ }
+ 
+ // RequiresPullRequest records the call and answers with the next scripted Found as its verdict.
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index 5055755d7..4a72ece5b 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -148,3 +148,12 @@ the rule constrains which directory a running process is driven from, which has
+ - `internal/battencli`'s path-derivation tests pin the status and lock paths to prime's anchor,
+   so a relocation under the managed worktree fails there.
+ - Neither proves the driver's own working directory, which stays a review obligation.
++
++## Archive tags are kept
++
++Rule: No code deletes an `archive/<slug>/*` tag, locally or on origin.
++`CleanupRemoteWarp` pushes the tags origin lacks and deletes none;
++`lym report landed` reads them.
++
++Held by review alone; no test enforces it.
++The code review reads each diff for a deletion of an `archive/` tag.
+diff --git a/pattern/PATTERN-run-records.md b/pattern/PATTERN-run-records.md
+index fd16bf06f..4ecda6f29 100644
+--- a/pattern/PATTERN-run-records.md
++++ b/pattern/PATTERN-run-records.md
+@@ -23,3 +23,15 @@ only shed's one usage writer, one file per session;
+ a cost report reads token counts and session costs only from those files, never from a review round's usage record.
+ 
+ Held by review alone; no test enforces it.
++
++## Kept run records
++
++Rule: A run's Code-Review findings, parent-review ask record and reports, landing fixer and fix review reports,
++landing record and index row are tracked records under `_lym/`.
++The copies live in the kept directory, `_lym/` + `lymdirs.KeptDirName`,
++which the status commit stages and whose `.tmp-*` names the records repository's exclude line keeps out.
++Each has its one writer:
++`internal/burlerengine`'s ask record update, `shedrun.KeepLandingReport`, `shedrun.WriteLandingRecord` and `shedrun.WriteIndexRow`.
++A review artifact added later, such as a Describe reviewer's findings, is kept in the run's tracked records too.
++
++Held by review alone; no test enforces it.
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index 91578cb60..ec558b986 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -20,6 +20,7 @@ Each on-disk format has one parser; consumers read only its model.
+ - The farm server's stored pairing: `internal/farmwire`, through `DecodePairing`.
+ - The farm listener's state record: `internal/farmlisten`, through `ReadState`.
+ - A run's landing wait record: `internal/landingwait`, through `Parse`, with `Append` its one writer.
++- A run's index row: `internal/shedrun`, through `ParseIndexRow`, with `WriteIndexRow` its one writer; the landing record through `ReadLandingRecord` and `WriteLandingRecord`.
+ 
+ A format another task adds joins this list with its sole parser.
+ 
