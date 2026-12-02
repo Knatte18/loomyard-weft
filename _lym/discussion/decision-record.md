@@ -26,4 +26,15 @@ so `lym gate report` and `lym report` can show fixer time, hand-backs and timeou
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F5 (class decision, severity MEDIUM, open in rounds 1)
+  - fixer-body-forbids-lym-reply (class design, severity MEDIUM, open in rounds 1)
+  - gate-report-not-extended (class decision, severity MEDIUM, open in rounds 1)
+  - kept-location-untested (class design, severity MEDIUM, open in rounds 1)
+  - old-scratch-fixer-orphaned (class design, severity MEDIUM, open in rounds 1)
+  - report-landed-shallow-listing (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
