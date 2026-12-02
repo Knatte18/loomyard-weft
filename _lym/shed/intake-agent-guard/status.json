@@ -273,7 +273,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/intake-agent-guard/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-02T19:29:11Z",
-      "started_at": "2026-12-02T19:28:46Z"
+      "started_at": "2026-12-02T19:28:46Z",
+      "class": "operator-step",
+      "settle": "operator",
+      "halts_at_row": 2,
+      "halt": "Code-Bouncer/20261202T192911.394351488Z-2"
     }
   ],
   "product": {
