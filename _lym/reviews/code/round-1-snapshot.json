@@ -1,0 +1,23 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "7c11b20bf0ba1c4b3c4376b2b3f57818e55b8a8b",
+  "added_decisions": [
+    {
+      "title": "Lettered accounts wait for config-version-skew",
+      "digest": "ec4a7e79bdd435e1c1cf9f54da6927c07ffeddc3e9f6c206298987b531f74276"
+    },
+    {
+      "title": "F15: the config-version-skew gap is closed by ordering the code parts, and its Open risks line goes",
+      "digest": "9d7d623217045b987f52b21d02c85fd5b668bb4230ec39d74ebdd94dc5bb7581"
+    },
+    {
+      "title": "One easily changed pick algorithm over named factors",
+      "digest": "30a5ea6f3b6f93a6d2300288bdd0a2b39862ddf916b785f00d26b037acdf3006"
+    },
+    {
+      "title": "The pick is tuned from config and explains each choice",
+      "digest": "5f5148cf79141b529f55090d901c5835906e2c69d563728d90a337e9bbc78de5"
+    }
+  ]
+}
