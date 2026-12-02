@@ -5,9 +5,15 @@
 ## Seen (2026-12-02)
 
 `intake-agent-guard` added hand-written GitHub answers: a `trustServer` in `internal/hubissues/hubissues_test.go`, and `GET /user` plus author logins in boardcli's `fakeInbox`.
-PATTERN-test-stand-ins asks for one GitHub stand-in; the orch accepted the gap (its review F3), since the operator rejected recorded replays as going stale.
+`dobby-intake-triage` fed its dobbyengine intake tests hand-written values through the List, Notes, EntriesCreated, Level and Post seams,
+in place of beamcli, hubissues, boardengine, hubgeom and orchcli,
+and no test reaches beamcli's `unrecordedOpenIssues` or `bugNotes`, where the trust verdict and the bug-note filter live.
+PATTERN-test-stand-ins asks for one GitHub stand-in and no stand-ins for other modules;
+the orch accepted both gaps, since the operator rejected recorded replays as going stale.
 The inventory `docs/research/no-fake-other-modules/mail-board.md` already lists the hubissues and boardcli rows for a later sweep.
 
 ## Idea
 
-The sweep of those rows covers the new `trustServer` and `fakeInbox` additions, and tests them against real GitHub on the network tier, as `prreview-real-github-test` does for the PR-review verb.
+The sweep of those rows covers the `trustServer` and `fakeInbox` additions and the dobby intake seams.
+It tests the GitHub reads against real GitHub on the network tier, as `prreview-real-github-test` does for the PR-review verb,
+and tests `unrecordedOpenIssues` and `bugNotes` over a board written through boardengine's own writer.
