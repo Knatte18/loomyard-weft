@@ -1,6 +1,6 @@
 # Gate run record shows a memory guard kill
 
-`gate-record-guard-kill` · Task · enhancement, gate · landing · Finalize
+`gate-record-guard-kill` · Task · enhancement, gate · running · Friction-Reflect
 
 ## Seen (2026-12-01)
 

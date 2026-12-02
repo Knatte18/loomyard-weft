@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 09:48 UTC; every age below is as of then.
+Rendered 2026-12-02 09:49 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -34,7 +34,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | darn | landing · Finalize | neve |  | 17h<br>17h | gate |
+| T11 | **Gate run record shows a memory guard kill** | [`gate-record-guard-kill`](design-gate-record-guard-kill.md) | darn | Friction-Reflect | neve |  | 17h<br>17h | gate |
 
 ### Sketches (1)
 
@@ -50,7 +50,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md) | motif |  | 5 |  | 1d<br>6m | claude, config, board, orch, desktop |
+| T22 | **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md) | motif |  | 5 |  | 1d<br>7m | claude, config, board, orch, desktop |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (1)
 
