@@ -52,7 +52,7 @@ Every lens returned a report.
 - board-scope 2 (model missing from the rate key): fixed, D8 keys by kind and model.
 - board-scope 3 (pacing switch and rate span as keys): fixed, D8 adds Machine keys for the switch, target and span.
 - board-scope 4 (departure from the Idea's key): fixed, D2's rationale says it.
-- board-scope 5 (T7 skew): fixed, named in Open risks.
+- board-scope 5 (T7 skew): fixed, named in Open risks; at round 2 the parent's decision ordered the letter-writing code parts after it, and the Open risks line went.
 - walkthrough 5 (several accounts per task): fixed, D14's rationale names the latest session's account.
 - leanness 1, 2: fixed, the background change sits in D11 and the glossary line in D3.
 - leanness 3, 4, 5, 6, 8, 9, 10, 11, 13: fixed, cut or folded.
@@ -82,7 +82,7 @@ _No rounds yet._
 
 - Q1 resolved (auto-pick): what replaces `default`? `auto` as the template default, legacy `default` reads as `auto` and is renamed by the walk.
 - Q2 resolved (auto-pick, revised at round 1 review): where do machine-wide registrations live? A record in its own directory under the per-user lym state directory, a sibling of the hubs directory, seeded once from the account directories.
-- Q3 resolved (auto-pick): where do letters and the map live? Letters in the hub's tracked default claude config, default `[A]`; the map as a Machine key in the hub's machine layer, a missing letter mapping to its position.
+- Q3 resolved (auto-pick, revised at round 2 review): where do letters and the map live? Letters in the hub's tracked default claude config, unset by default, so every letter whose number the registry holds counts; the map as a Machine key in the hub's machine layer, a missing letter mapping to its position.
 - Q4 resolved (auto-pick, revised at lens review): how are old numbers migrated? Read as the positional letter at load, renamed by `hubreconcile`'s walk in beam.yaml files and entries' `account` fields.
 - Q5 resolved (auto-pick): does register create the account directory? Yes, with the three shared links, each only when absent.
 - Q6 resolved (auto-pick, revised at lens review and round 1 review): how is a rate measured per kind? Equal share of each sample's rise among active launches; a key's summed share over the rate span divided by its active time there, keyed by kind and model, then kind, then the account, the first key with the minimum active time used.
