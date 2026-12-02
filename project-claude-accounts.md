@@ -12,4 +12,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md)<br>[Sketch](decision-claude-accounts-design.md) |  | 1d<br>26m | claude, config, board, orch, desktop |
+| S1 |  | **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md)<br>[Sketch](decision-claude-accounts-design.md) |  | 1d<br>27m | claude, config, board, orch, desktop |
