@@ -1,6 +1,6 @@
 # A machine-wide Claude account registry, lym claude login and run, and one desktop launcher per registered account
 
-`account-registry` · Task · feature, claude, cwd, shuttle, desktop
+`account-registry` · Task · feature, claude, cwd, shuttle, desktop · starting · Worktree-Create
 
 Decision record: [Sketch](decision-account-registry.md)
 
