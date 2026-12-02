@@ -1,6 +1,6 @@
 # P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server
 
-Rendered 2026-12-02 18:04 UTC; every age below is as of then.
+Rendered 2026-12-02 18:06 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Lane `fast` · Owner `neve`
@@ -14,13 +14,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) | darn · light | Describe | neve |  | 46m<br>20m | gate, farm |
+| T2 | **Each gate chooses where it runs: auto, local or farm** | [`gate-host-choice`](design-gate-host-choice.md) | darn · light | PR-Review | neve |  | 47m<br>21m | gate, farm |
 
 ## Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **tmux-tier tests fail in bulk on the farm**<br>• Real-tmux tests lose their servers under the farm runner on Septim; keep tier2 off the farm until fixed | [`farm-tmux-tier-fails`](design-farm-tmux-tier-fails.md) |  | 0m<br>0m | gate, farm |
+| B1 |  | **tmux-tier tests fail in bulk on the farm**<br>• Real-tmux tests lose their servers under the farm runner on Septim; keep tier2 off the farm until fixed | [`farm-tmux-tier-fails`](design-farm-tmux-tier-fails.md) |  | 1m<br>1m | gate, farm |
 
 ## Enhancements (2)
 
