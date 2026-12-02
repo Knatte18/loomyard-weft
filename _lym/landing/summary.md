@@ -1,55 +1,66 @@
-# lym pr review: a colleague's pull request in a review pair with an agent
+# Add `lym pr review` to check out a colleague's pull request in a pair
 
-Reviewing a pull request someone else opened took four steps by hand: a fetch in the prime, `lym fabric add`, `lym fabric checkout` onto the pull request's branch, and `lym shuttle open`.
-Those steps left a throwaway `<prefix><slug>` branch pushed to origin, a records branch named after the author's branch, and a pair the dobby reported as an orphan and tore down a day later.
-`lym pr review <number>` replaces them with one verb.
+Reviewing a pull request someone else opened took four hand-run steps:
+a fetch, `lym fabric add` (which forks and pushes a throwaway `<user>/<slug>` branch and its records branch),
+`lym fabric checkout <pr-branch>` (which creates a `<pr-branch>-weft` records branch), and `lym shuttle open`.
+It left an empty branch on origin, a records branch named after the author's branch, and a dobby orphan notice with a teardown after the grace period.
+The operator also had to check by hand that the warp tracked the remote branch rather than a new local fork.
+
+Closes #325
 
 ## What changes
 
-- **Fabric add over a named origin branch.**
-  `fabricengine.AddOptions.OriginBranch` makes the pair's code branch a local branch tracking that origin branch at its tip, in place of the slug's own branch.
-  Nothing is forked for it, whatever the tip's relation to the acting worktree's HEAD:
-  `fabriccore.JudgeWarpLeftover` adopts the tip of a named origin branch as it does a live pair's, instead of refusing it as a removed pair's leftover.
-  Origin lacking the branch is the new refusal `AddRefusalOriginBranchMissing`, returned as `*fabricengine.ErrOriginBranchMissing`, with nothing made.
-  The records branch forks from the acting worktree's as for any pair, and `Add` still pushes nothing.
-- **`internal/prreview`.**
-  `Review` reads the pull request from GitHub, refuses one that is closed, merged or from a fork, and refuses a pair `pr-<number>` that already stands.
-  It then makes that pair over the head branch, records it in a machine-local review-pair record under the hub's `.lym/review-pair/`, and opens the review agent.
-  The agent opens through a `lym shuttle open` child in the pair, with the role `pr-<number>-review` and the skills `agents.skills` gives `pr-reviewer`, followed by the hub's language skills.
-  An agent that does not open leaves the pair standing and names the open to run by hand.
-- **`internal/prcli`**, mounted in `cmd/lym/main.go`: the `lym pr` group and its `review <number> [--model <spec>]` verb.
-- **The dobby's orphan read.**
-  `battencli.DobbyOrphans` counts a recorded review pair whose pull request is open as no orphan.
-  Once the pull request closes or merges, the pair is an orphan, and the existing orphan teardown archives its tips and removes it after the grace.
-  A failed GitHub read keeps the pair and logs once per episode.
-  A hub with no review pair makes no GitHub call.
+`lym pr review <number>` reads the pull request from the GitHub repository behind origin and makes the pair `pr-<number>`.
+The pair's code branch is the pull request's head branch, a local branch tracking origin's at its tip.
+Nothing is forked and the add pushes nothing; the author's branch moves only when the operator pushes to it.
+The pair's records branch is named after the head branch and is adopted when origin already holds one of that name.
+The verb then opens a review agent in the pair, as `lym shuttle open` does, with the role `pr-<number>-review`,
+the skills `agents.skills` gives `pr-reviewer`, and the model `--model` names.
+An agent that does not open leaves the pair standing, and `agent_error` names the open to run by hand.
+
+The verb refuses, each time naming the way forward:
+
+- an origin that is not on GitHub, or no GitHub token;
+- a pull request that is closed or merged;
+- a pull request from a fork, whose branch origin does not hold;
+- a pair `pr-<number>` that already stands;
+- a local branch of the head branch's name;
+- uncommitted tracked changes in the prime.
+
+`lym pr remove <number> [--force]` ends the agent and removes the pair with no origin step.
+Its records are kept under a local set-aside tag, and a forced removal first keeps the uncommitted paths under a local snapshot tag.
+`lym fabric remove` would push the records branch to origin under the author's name, so the review pair never goes through it.
 
 ## Design decisions
 
-- The verb lives in a new `lym pr` module, not under `lym fabric`.
-  `PATTERN-fabric-boundary` keeps fabric free of shuttle, and opening the agent needs it.
-  Fabric gains only the general `OriginBranch` option.
-- The GitHub read goes through `githubclient` and go-github's read of one pull request, as `fabriccli/openprheads.go` does.
-  It does not go through `internal/pullrequest`, whose import the guard in `cmd/lym/ghguard_test.go` keeps to the code that opens, merges or closes pull requests.
-  `prreview` opens, edits, merges and closes no pull request.
-- The pair's records stay local: no push is spawned after the add, so origin gains neither a throwaway branch nor a records branch.
-  The author's branch moves only when the operator pushes to it.
-- A closed pull request's pair goes through the orphan teardown rather than a teardown of its own.
-  That teardown already archives tips origin lacks, leaves origin's branches alone and waits out a grace during which the operator can still look.
-  `lym fabric remove pr-<number>` removes the pair sooner.
-  The next review-pair record write then drops the removed pair's entry.
-- `lym shuttle open` takes no prompt, so the agent learns the pull request number from its strand role, `pr-<number>-review`, and from the pair it runs in.
-- A local branch already named like the head branch is refused with the existing `ErrBranchExists`, which names how to delete it.
-  Adopting it would hand the reviewer a stale branch instead of origin's head.
+- **Review-pair record.**
+  `internal/prreview` keeps a machine-local JSON record under a new `review-pair` directory of the hub's never-tracked `.lym` (`lymdirs.ReviewPairDirName`), one entry per pair by slug.
+  The record is written before the pair is made, so a dobby probe never sees the new pair as an orphan, and a failed add drops the entry.
+  A write also drops entries whose pair no longer stands.
+- **Dobby.**
+  `DobbyOrphans` treats a recorded pair whose pull request is open as named, like a board entry.
+  Once the pull request closes or merges the pair is an orphan, and its notice names `lym pr remove <number>`.
+  The teardown of a recorded orphan goes through the local removal with `force`, never the archive push an ordinary orphan gets.
+  A failed GitHub read, or a pull request left unread when the shared timeout ends, counts as open, so no pair is torn down on a guess.
+- **Add over a named origin branch.**
+  `fabricengine.AddOptions.OriginBranch` makes the pair's code branch a named origin branch, tracked at its tip, whatever that tip's relation to the acting worktree's HEAD.
+  `fabriccore.AddFacts.FromOrigin` and `JudgeWarpLeftover` adopt such a branch as a live pair's is adopted.
+  An origin that lacks the branch is refused with `ErrOriginBranchMissing` and a new `origin_branch_missing` refusal, and a local branch of that name with the existing `ErrBranchExists`.
+- **Pull requests the package reads only.**
+  `internal/prreview` reads one pull request through `githubclient` and opens, edits, merges and closes none.
+- **Sandbox coverage.**
+  `pr` is an excluded module in `cmd/lym/sandbox_coverage_test.go`: it reads the live GitHub API and opens an interactive agent, which no sandbox scenario may reach.
+  `internal/prreview` and `internal/pairteardown` cover it with their own tests.
 
-## Tests
+`docs/overview.md`, `pattern/PATTERN-cli-cobra.md` and `pattern/PATTERN-pair-remote.md` list the new packages and verbs.
 
-- `fabriccore`: `TestAddFlow` gains the `OriginBranchMissing` stop row, and the leftover judgement gains the named-origin-branch rows.
-- `fabricengine`: `TestAdd_WiresAPairAndRollsBackAFailedOne` gains a subtest that makes a pair over a diverged origin branch.
-  It checks the pair tracks the branch at origin's tip with nothing pushed, and that an absent origin branch is refused with nothing made.
-- `prreview`: tier-0 tables for the pull request mapping (same repository, fork, merged with its repository gone, closed) and for `OpenReviews`.
-  A tier-1 test drives `Review` on a hub whose origin holds a colleague's branch, with GitHub and the agent open faked.
-  It checks the pair, its upstream, the local-only records, the record and the agent's directory, role and skills, then the three refusals.
+## To check by hand
+
+- Run `lym pr review <number>` against a real open pull request of the hub's repository.
+  Check that the pair's warp is the head branch tracking origin at its head, that nothing new appears on origin, and that a review agent opens.
+  Then run `lym pr remove <number>` and check that origin gains no branch.
+- The tests of `internal/prreview` write GitHub's responses by hand instead of taking them from a recorded or shared fixture.
+  Check whether that duplicates a fixture other packages already use.
 
 ## Merge danger
 
