@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-farm-docs-glossary.md)
 
-Depends on: [`farm-self-update`](design-farm-self-update.md)
-
 Filed from the Sketch `remote-gate-farm`.
 
 Takes: Every code part of the project, landed. D19 whole: docs/gate-farm.md with the .wslconfig and wsl.conf settings, the Windows hibernation and fast-startup settings, the pairing step and its pasted command, the desktop shortcut and the caller's inbound port, and the statement that the farm installs its own packages, toolchain and updates and refuses to start while swap, a mounted Windows drive or interop is on, with the cause in the shortcut's window; docs/overview.md naming gate.farm.enabled and gate.farm.listen; internal/gateslot/doc.go listing the farm lease as a slot form. D20 whole: the glossary line for farm.

@@ -2,8 +2,6 @@
 
 `account-five-hour-pacing` · Note · enhancement, claude, dobby
 
-Depends on: [`claude-account-followups`](design-claude-account-followups.md)
-
 ## Seen (2026-12-01)
 
 Account 2 reached 50% of its five-hour window about one hour into the window, with five to six runs in flight.

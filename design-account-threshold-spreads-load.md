@@ -2,8 +2,6 @@
 
 `account-threshold-spreads-load` · Note · bug, claude
 
-Depends on: [`claude-account-followups`](design-claude-account-followups.md)
-
 ## Operator decisions
 
 - (2026-12-01) An account's window thresholds spread the load across accounts; they never block every account.

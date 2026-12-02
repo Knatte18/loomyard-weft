@@ -1,6 +1,6 @@
 # The gate fails a Go test package over its 60 s time budget
 
-`test-package-time-budget` · Task · enhancement, gate, testkit
+`test-package-time-budget` · Task · enhancement, gate, testkit · starting · Worktree-Create
 
 ## Seen (2026-12-01)
 

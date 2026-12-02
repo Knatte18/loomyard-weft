@@ -2,8 +2,6 @@
 
 `farm-silence-and-parallel` · Task · bug, enhancement, farm, gate
 
-Depends on: [`farm-self-update`](design-farm-self-update.md)
-
 Keeps a loaded farm connected instead of sending its calls local,
 and lets a farm host run tiers with its own parallel settings.
 
