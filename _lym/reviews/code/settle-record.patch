@@ -1,0 +1,933 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index ed5f680d7..b426a49cb 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -105,10 +105,12 @@ A tier run on the farm is sized by the farm machine, not by the caller's tier se
+ The farm names its hardware thread count when it connects,
+ and a run on it renders the tier's `{parallel}` with that count.
+ It also replaces a `GOMAXPROCS` the tier's env sets with that count; a tier that sets none keeps Go's default, the farm's thread count.
+-`gate.farm.tier_parallel` sets another count for a tier, and it takes a machine override:
++`gate.farm.tier_parallel` sets another count for a tier on one farm, under the farm machine's name, and it takes a machine override.
++The name is the farm's `machine` that `lym gate status` shows; a farm paired later takes none of another farm's counts.
++A layer's entry for a farm replaces that farm's whole tier mapping from the layer below, so a machine file sets every tier count it wants for that farm:
+ 
+ ```
+-lym config gate --layer machine --set farm.tier_parallel.tier1=8
++lym config gate --layer machine --set farm.tier_parallel.<farm machine>.tier1=8
+ ```
+ 
+ A run that falls back to the caller's machine, or is rerun there, keeps the caller's own settings.
+diff --git a/docs/overview.md b/docs/overview.md
+index d43f572ba..ef7c77cc4 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1017,7 +1017,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym gate card-verify <card id>` runs a plan card's `**Verify:**` line through the shared `internal/cardverify` runner and exits with the line's code.
+   `gate.farm.enabled`, false in the hub's template, lets the hub send tier runs to a farm,
+   and `gate.farm.listen` is the machine's farm listener address, which `lym gate farm pair` writes.
+-  A tier run on the farm takes the tier's `gate.farm.tier_parallel` count, or else the farm machine's thread count, as its parallel and as the `GOMAXPROCS` its env sets.
++  A tier run on the farm takes the tier's `gate.farm.tier_parallel.<farm machine>` count, or else the farm machine's thread count, as its parallel and as the `GOMAXPROCS` its env sets.
+   The operator's one-time setup of a farm machine is in [gate-farm.md](gate-farm.md).
+   `lym gate farm pair` creates the hub's farm token, writes `gate.farm.listen`, starts the listener and prints the one command to paste on the farm machine.
+   The command's start script runs the installed `lymfarm` once its probe passes, and otherwise fetches it from the listener by its SHA-256 and checks it first;
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index 72307a505..8e25c5cd4 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -159,7 +159,7 @@ func Modules() []Module {
+ 		{Name: "drift", Template: driftengine.ConfigTemplate, OpenMaps: driftengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(driftengine.LoadConfig), CheckDirs: driftengine.CheckDirs, Spec: driftengine.ConfigSpec},
+ 		{Name: "env", Template: envconfig.ConfigTemplate, PerNameMaps: envconfig.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(envconfig.LoadConfig), Spec: envconfig.ConfigSpec},
+ 		{Name: "fabric", Template: fabricengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(fabricengine.LoadConfig), Spec: fabricengine.ConfigSpec},
+-		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}, {ID: gateslot.RiskProfileSettingsReinterpretationID, Rewrite: gateslot.FlagRiskProfileSettings}}, Spec: gateslot.ConfigSpec},
++		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}, {ID: gateslot.RiskProfileSettingsReinterpretationID, Rewrite: gateslot.FlagRiskProfileSettings}, {ID: gateslot.FarmTierParallelPerFarmReinterpretationID, Rewrite: gateslot.FlagFarmTierParallelPerTier}}, Spec: gateslot.ConfigSpec},
+ 		{Name: hardenshed.ConfigModule, Template: hardenshed.ConfigTemplate, OpenMaps: hardenshed.ConfigOpenMaps(), HubWide: true, CheckValues: hardenshed.CheckValues, CheckLoad: checkLoadNamed(hardenshed.LoadConfig, hardenshed.ConfigModule), Spec: hardenshed.ConfigSpec},
+ 		{Name: "heddle", Template: heddleengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(heddleengine.LoadConfig), Spec: heddleengine.ConfigSpec},
+ 		{Name: "hibernate", Template: hibernateconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(hibernateconfig.LoadConfig), Spec: hibernateconfig.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 7b44ab43f..4f318e5f7 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -60,7 +60,7 @@ func TestLookup_GateCarriesTheOwnScopeReinterpretationAfterTheRetiredCopiesOne(t
+ 	for _, change := range module.Reinterpretations {
+ 		ids = append(ids, change.ID)
+ 	}
+-	want := []string{gateslot.RetiredCopiesReinterpretationID, gateslot.OwnScopeReinterpretationID, gateslot.RiskProfileSettingsReinterpretationID}
++	want := []string{gateslot.RetiredCopiesReinterpretationID, gateslot.OwnScopeReinterpretationID, gateslot.RiskProfileSettingsReinterpretationID, gateslot.FarmTierParallelPerFarmReinterpretationID}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(gate).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 91230454c..82f5de059 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -52,7 +52,10 @@
+ // A swapped start whose start probes fail puts the previous binary back and restarts as it.
+ // An update whose probe fails, or whose swapped start failed so, is refused for good, and its caller is told the cause.
+ // That refusal lasts until the caller's build changes.
+-// The install directory's update record keeps the last swap's time and the refused build across restarts.
++// An update the farm cannot receive or put in place, for a cause on the farm machine, is refused for a retry span.
++// The farm then closes that caller's connection, so its next one sends the update again.
++// The install directory's update record keeps the last swap's time and each build refused for good across restarts.
++// It keeps the latest refused builds within a bound, each with its own cause, and drops the oldest past it.
+ // An update asked for within the bound of the last swap is refused until the bound has passed;
+ // the farm then closes that caller's connection, so its next one asks again.
+ // An update asked for while another is taken is refused, and its connection is closed once that one ends.
+diff --git a/internal/farmserve/update.go b/internal/farmserve/update.go
+index 4fa33f02d..67683fd19 100644
+--- a/internal/farmserve/update.go
++++ b/internal/farmserve/update.go
+@@ -50,13 +50,48 @@ const shortBuildDigits = 12
+ const refusedWayForward = "the farm takes this build again only once the caller's build changes: " +
+ 	"fix each cause it names, then deploy a new lym and lymfarm"
+ 
++// maxRefusedBuilds bounds how many refused builds the update record keeps; a further refusal drops the oldest.
++const maxRefusedBuilds = 8
++
++// updateRetryAfter is how long the farm waits before it closes the caller's connection.
++// The wait follows a refusal caused on the farm machine.
++// The caller's next connection then sends the update again.
++const updateRetryAfter = 5 * time.Minute
++
+ // updateRecord is what the install directory keeps of the farm's updates across restarts.
+ type updateRecord struct {
+ 	// Swapped is when the farm last put an update in place.
+ 	Swapped time.Time `json:"swapped"`
+-	// Refused is the build id of the update the farm last refused for good, and Cause says why, with the way forward.
+-	Refused string `json:"refused,omitempty"`
+-	Cause   string `json:"cause,omitempty"`
++	// Refused are the builds the farm refused for good, oldest first, at most maxRefusedBuilds of them.
++	Refused []refusedBuild `json:"refused_builds,omitempty"`
++}
++
++// refusedBuild is one build the farm refused for good.
++type refusedBuild struct {
++	// Build is the build id of the refused update.
++	Build string `json:"build"`
++	// Cause says why the farm refused it, with the way forward.
++	Cause string `json:"cause"`
++}
++
++// refusal returns why the record refuses build for good, "" when it does not.
++func (r updateRecord) refusal(build string) string {
++	for _, refused := range r.Refused {
++		if refused.Build == build {
++			return refused.Cause
++		}
++	}
++	return ""
++}
++
++// refuse records build as refused for good, for cause.
++// A build refused before takes the new cause and becomes the newest; past maxRefusedBuilds the oldest are dropped.
++func (r *updateRecord) refuse(build, cause string) {
++	r.Refused = slices.DeleteFunc(r.Refused, func(refused refusedBuild) bool { return refused.Build == build })
++	r.Refused = append(r.Refused, refusedBuild{Build: build, Cause: cause})
++	if excess := len(r.Refused) - maxRefusedBuilds; excess > 0 {
++		r.Refused = r.Refused[excess:]
++	}
+ }
+ 
+ // updateRecordPath returns the update record's path in installDir.
+@@ -104,8 +139,8 @@ func removeUpdateLeftovers(installDir string) {
+ // An update the farm refused for good stays refused.
+ // One asked for within every of the last swap is refused until that time has passed, which it also returns.
+ func updateRefusal(record updateRecord, build string, now time.Time, every time.Duration) (refusal string, until time.Time) {
+-	if build == record.Refused {
+-		return record.Cause, time.Time{}
++	if cause := record.refusal(build); cause != "" {
++		return cause, time.Time{}
+ 	}
+ 	if next := record.Swapped.Add(every); now.Before(next) {
+ 		return fmt.Sprintf("the farm took an update at %s and takes at most one per %s, so it keeps its build for now; "+
+@@ -115,6 +150,14 @@ func updateRefusal(record updateRecord, build string, now time.Time, every time.
+ 	return "", time.Time{}
+ }
+ 
++// retryClause returns the way forward of a refusal whose cause lies on the farm machine, and the time the refusal lifts.
++// The farm closes the caller's connection at that time, so the caller's next connection sends the update again.
++func (u *updater) retryClause() (string, time.Time) {
++	at := u.opts.Now().Add(updateRetryAfter)
++	return fmt.Sprintf("the farm closes this caller's connection at %s, and its next connection sends the update again",
++		at.UTC().Format(time.RFC3339)), at
++}
++
+ // shortBuild returns the first hex digits of build id, as a message names it.
+ func shortBuild(id string) string {
+ 	return id[:min(len(id), shortBuildDigits)]
+@@ -189,8 +232,9 @@ func (u *updater) begin(c *connection, build string) (*incomingUpdate, string) {
+ 	}
+ 	file, err := os.CreateTemp(u.opts.InstallDir, lymdirs.FarmUpdatePrefix+"*")
+ 	if err != nil {
+-		return nil, fmt.Sprintf("the farm cannot receive an update: %v; "+
+-			"way forward: free space on the farm machine's disk, then start the farm again from its shortcut", err)
++		clause, at := u.retryClause()
++		c.closeAt(at)
++		return nil, fmt.Sprintf("the farm cannot receive an update: %v; way forward: free space on the farm machine's disk; %s", err, clause)
+ 	}
+ 	p := &incomingUpdate{
+ 		build: build, conn: c, path: file.Name(), file: file, digest: sha256.New(),
+@@ -281,13 +325,16 @@ func (u *updater) await(p *incomingUpdate, idle <-chan struct{}) {
+ 		u.giveUp(p, "")
+ 		return
+ 	}
+-	binary, refusal := u.swap(p)
++	binary, refusal, retryAt := u.swap(p)
+ 	if binary != "" {
+ 		u.restart(binary)
+ 		return
+ 	}
+ 	u.machine.releaseProvisions()
+ 	u.giveUp(p, refusal)
++	if !retryAt.IsZero() {
++		p.conn.closeAt(retryAt)
++	}
+ }
+ 
+ // giveUp ends p without putting it in place.
+@@ -350,17 +397,20 @@ func (u *updater) connected() {
+ // Once the probe passes, it puts p's at the installed server's path.
+ // It keeps the server's own binary as the previous one, unless that is the binary it runs as already.
+ // It returns the binary to restart as.
+-// Otherwise it returns why the farm refused the update, with the way forward, and records that refusal for good.
++// Otherwise it returns why the farm refused the update, with the way forward.
++// A failed probe's refusal is recorded for good.
++// A failed rename of the server's own binary or of the received one is not.
++// Then retryAt is when the caller's connection is to close for a retry.
+ // A server that ends during the probe returns neither.
+-func (u *updater) swap(p *incomingUpdate) (binary, refusal string) {
++func (u *updater) swap(p *incomingUpdate) (binary, refusal string, retryAt time.Time) {
+ 	if cause := u.probe(p.path); cause != "" {
+ 		if u.ctx.Err() != nil {
+-			return "", ""
++			return "", "", time.Time{}
+ 		}
+ 		refusal = "the farm refused lymfarm build " + shortBuild(p.build) + ": " + cause
+-		changeUpdateRecord(u.opts.InstallDir, func(record *updateRecord) { record.Refused, record.Cause = p.build, refusal })
++		changeUpdateRecord(u.opts.InstallDir, func(record *updateRecord) { record.refuse(p.build, refusal) })
+ 		logger.Warn("farmserve: refused an update", "build", p.build, "cause", cause)
+-		return "", refusal
++		return "", refusal, time.Time{}
+ 	}
+ 	own := u.opts.RunnerBinary
+ 	installed := filepath.Join(u.opts.InstallDir, selfexec.FarmBinaryName)
+@@ -369,8 +419,9 @@ func (u *updater) swap(p *incomingUpdate) (binary, refusal string) {
+ 	keepsOwn := own != previous
+ 	if keepsOwn {
+ 		if err := os.Rename(own, previous); err != nil {
++			clause, at := u.retryClause()
+ 			return "", fmt.Sprintf("the farm could not keep its own binary as the previous one: %v; "+
+-				"way forward: start the farm again from its shortcut, and this caller's next connection sends the update again", err)
++				"way forward: fix the cause on the farm machine; %s", err, clause), at
+ 		}
+ 	}
+ 	if err := os.Rename(p.path, installed); err != nil {
+@@ -379,13 +430,13 @@ func (u *updater) swap(p *incomingUpdate) (binary, refusal string) {
+ 				logger.Warn("farmserve: the server's own binary stays as the previous one", "path", previous, "err", restoreErr)
+ 			}
+ 		}
++		clause, at := u.retryClause()
+ 		return "", fmt.Sprintf("the farm could not put lymfarm build %s in place: %v; "+
+-			"way forward: start the farm again from its shortcut, and this caller's next connection sends the update again",
+-			shortBuild(p.build), err)
++			"way forward: fix the cause on the farm machine; %s", shortBuild(p.build), err, clause), at
+ 	}
+ 	changeUpdateRecord(u.opts.InstallDir, func(record *updateRecord) { record.Swapped = u.opts.Now() })
+ 	logger.Info("farmserve: put an update in place", "build", p.build, "previous", previous)
+-	return installed, ""
++	return installed, "", time.Time{}
+ }
+ 
+ // probe runs the binary at path in its probe mode with the server's own flags.
+@@ -430,7 +481,7 @@ func restorePrevious(opts Options, cause error) (string, error) {
+ 	}
+ 	refusal := fmt.Sprintf("the farm refused lymfarm build %s: its start probes failed once it was put in place: %v; "+
+ 		"way forward: %s", shortBuild(opts.BuildID), cause, refusedWayForward)
+-	changeUpdateRecord(opts.InstallDir, func(record *updateRecord) { record.Refused, record.Cause = opts.BuildID, refusal })
++	changeUpdateRecord(opts.InstallDir, func(record *updateRecord) { record.refuse(opts.BuildID, refusal) })
+ 	if err := os.Rename(previous, opts.RunnerBinary); err != nil {
+ 		return "", fmt.Errorf("farmserve: put the previous binary back: %w", err)
+ 	}
+diff --git a/internal/farmserve/update_integration_linux_test.go b/internal/farmserve/update_integration_linux_test.go
+index cfc4a062e..9f64d684e 100644
+--- a/internal/farmserve/update_integration_linux_test.go
++++ b/internal/farmserve/update_integration_linux_test.go
+@@ -5,6 +5,7 @@ package farmserve
+ import (
+ 	"bytes"
+ 	"context"
++	"crypto/sha256"
+ 	"encoding/hex"
+ 	"encoding/json"
+ 	"os"
+@@ -14,6 +15,7 @@ import (
+ 	"strings"
+ 	"syscall"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+@@ -135,6 +137,55 @@ func checkRuns(t *testing.T, paths farmlisten.Paths) {
+ 	}
+ }
+ 
++// TestACallerWhoseUpdateTheFarmCannotPutInPlaceIsClosedWhenTheRefusalLifts runs a real probe, a script that passes it,
++// so the update reaches the renames that fail on the farm machine.
++func TestACallerWhoseUpdateTheFarmCannotPutInPlaceIsClosedWhenTheRefusalLifts(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	now := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
++	installDir := t.TempDir()
++	u := updaterIn(t, installDir)
++	u.opts.Now = func() time.Time { return now }
++	// The server's own binary is absent, so keeping it as the previous one fails after the probe passes.
++	u.opts.RunnerBinary = filepath.Join(installDir, "absent-lymfarm")
++	binary, err := os.ReadFile(scriptRunner(t, "echo "+strconv.Itoa(u.opts.HandshakeVersion)))
++	if err != nil {
++		t.Fatal(err)
++	}
++	digest := sha256.Sum256(binary)
++	farmEnd, callerEnd := callerPair(t)
++	c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++	c.dialer.updates = u
++	c.dialer.opts.Now = u.opts.Now
++	lifted, waits := make(chan time.Time), make(chan time.Duration, 1)
++	c.dialer.opts.After = func(wait time.Duration) <-chan time.Time {
++		waits <- wait
++		return lifted
++	}
++	closed := closedBy(callerEnd)
++	p, refusal := u.begin(c, hex.EncodeToString(digest[:]))
++	if p == nil {
++		t.Fatalf("begin() refused: %q; want the update taken", refusal)
++	}
++	body, err := json.Marshal(farmwire.UpdateChunk{Offset: 0, Data: binary, Last: true})
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	u.receive(p, body)
++
++	if wait := awaited(t, waits, "wait for the refusal to lift"); wait != updateRetryAfter {
++		t.Errorf("wait for the refusal to lift = %v; want %v", wait, updateRetryAfter)
++	}
++	select {
++	case <-closed:
++		t.Fatal("the caller's connection closed before the refusal lifted; want it open")
++	default:
++	}
++	lifted <- now.Add(updateRetryAfter)
++	awaited(t, closed, "close of the caller's connection")
++}
++
+ func TestUpdate(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/internal/farmserve/update_test.go b/internal/farmserve/update_test.go
+index f6bc95ebc..743092f3b 100644
+--- a/internal/farmserve/update_test.go
++++ b/internal/farmserve/update_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"context"
+ 	"encoding/json"
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -88,9 +89,10 @@ func TestUpdateRefusal(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	swapped := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+-	build, refused := strings.Repeat("b", 64), strings.Repeat("c", 64)
++	build, refused, alsoRefused := strings.Repeat("b", 64), strings.Repeat("c", 64), strings.Repeat("d", 64)
+ 	cause := "the farm refused lymfarm build cccccccccccc: its probe failed"
+-	afterASwap := updateRecord{Swapped: swapped, Refused: refused, Cause: cause}
++	alsoCause := "the farm refused lymfarm build dddddddddddd: its start probes fail on this machine"
++	afterASwap := updateRecord{Swapped: swapped, Refused: []refusedBuild{{refused, cause}, {alsoRefused, alsoCause}}}
+ 	tests := []struct {
+ 		name   string
+ 		record updateRecord
+@@ -102,6 +104,7 @@ func TestUpdateRefusal(t *testing.T) {
+ 	}{
+ 		{"AFarmThatNeverSwappedTakesAnUpdate", updateRecord{}, build, swapped, "", time.Time{}},
+ 		{"ARefusedBuildStaysRefusedPastTheBound", afterASwap, refused, swapped.Add(time.Hour), cause, time.Time{}},
++		{"EachRefusedBuildNamesItsOwnCause", afterASwap, alsoRefused, swapped.Add(time.Hour), alsoCause, time.Time{}},
+ 		{"AnotherBuildWithinTheBoundWaitsForIt", afterASwap, build, swapped.Add(9 * time.Minute),
+ 			"takes at most one per 10m0s, so it keeps its build for now; way forward: it takes lymfarm build bbbbbbbbbbbb",
+ 			swapped.Add(10 * time.Minute)},
+@@ -120,6 +123,34 @@ func TestUpdateRefusal(t *testing.T) {
+ 	}
+ }
+ 
++func TestTheUpdateRecordKeepsEachRefusedBuildWithinItsBound(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	installDir := t.TempDir()
++	build := func(i int) string { return fmt.Sprintf("%064x", i) }
++	for i := range maxRefusedBuilds + 1 {
++		changeUpdateRecord(installDir, func(record *updateRecord) { record.refuse(build(i), fmt.Sprintf("cause %d", i)) })
++	}
++	changeUpdateRecord(installDir, func(record *updateRecord) { record.refuse(build(1), "cause 1 again") })
++
++	record := readUpdateRecord(installDir)
++
++	if cause := record.refusal(build(0)); cause != "" {
++		t.Errorf("refusal(oldest build) = %q; want it dropped past the bound of %d", cause, maxRefusedBuilds)
++	}
++	if cause := record.refusal(build(1)); cause != "cause 1 again" {
++		t.Errorf("refusal(build refused twice) = %q; want %q", cause, "cause 1 again")
++	}
++	for i := 2; i <= maxRefusedBuilds; i++ {
++		if cause, want := record.refusal(build(i)), fmt.Sprintf("cause %d", i); cause != want {
++			t.Errorf("refusal(build %d) = %q; want %q", i, cause, want)
++		}
++	}
++	if len(record.Refused) != maxRefusedBuilds {
++		t.Errorf("refused builds kept = %d; want %d", len(record.Refused), maxRefusedBuilds)
++	}
++}
++
+ func TestACallerOfAnotherBuildIsGrantedNoRun(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -133,7 +164,7 @@ func TestACallerOfAnotherBuildIsGrantedNoRun(t *testing.T) {
+ 		t.Parallel()
+ 		installDir := t.TempDir()
+ 		cause := "the farm refused lymfarm build bbbbbbbbbbbb: its probe failed"
+-		changeUpdateRecord(installDir, func(record *updateRecord) { record.Refused, record.Cause = other, cause })
++		changeUpdateRecord(installDir, func(record *updateRecord) { record.refuse(other, cause) })
+ 		farmEnd, callerEnd := callerPair(t)
+ 		c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
+ 		c.dialer.opts.BuildID = own
+@@ -275,38 +306,56 @@ func TestASecondCallerAskingForAnUpdateWhileOneIsPendingIsRefusedAndClosedOnceIt
+ 	awaited(t, closed, "close of the second caller's connection")
+ }
+ 
+-func TestACallerRefusedWithinTheBoundIsClosedWhenItEnds(t *testing.T) {
++func TestACallerRefusedForAWhileIsClosedWhenTheRefusalLifts(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	now := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+-	installDir := t.TempDir()
+-	changeUpdateRecord(installDir, func(record *updateRecord) { record.Swapped = now.Add(-9 * time.Minute) })
+-	u := updaterIn(t, installDir)
+-	u.opts.Now = func() time.Time { return now }
+-	farmEnd, callerEnd := callerPair(t)
+-	c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
+-	c.dialer.updates = u
+-	c.dialer.opts.BuildID = strings.Repeat("a", 64)
+-	c.dialer.opts.Now = u.opts.Now
+-	bound, waits := make(chan time.Time), make(chan time.Duration, 1)
+-	c.dialer.opts.After = func(wait time.Duration) <-chan time.Time {
+-		waits <- wait
+-		return bound
++	tests := []struct {
++		name string
++		// installDir returns the farm's install directory.
++		installDir func(t *testing.T) string
++		wantWait   time.Duration
++	}{
++		{"WithinTheBoundOfTheLastSwap", func(t *testing.T) string {
++			installDir := t.TempDir()
++			changeUpdateRecord(installDir, func(record *updateRecord) { record.Swapped = now.Add(-9 * time.Minute) })
++			return installDir
++		}, time.Minute},
++		{"WhoseUpdateTheFarmCannotReceive", func(t *testing.T) string {
++			return filepath.Join(t.TempDir(), "absent")
++		}, updateRetryAfter},
+ 	}
+-	closed := closedBy(callerEnd)
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			u := updaterIn(t, tt.installDir(t))
++			u.opts.Now = func() time.Time { return now }
++			farmEnd, callerEnd := callerPair(t)
++			c := connectionOn(farmEnd, &machine{goDir: t.TempDir()})
++			c.dialer.updates = u
++			c.dialer.opts.BuildID = strings.Repeat("a", 64)
++			c.dialer.opts.Now = u.opts.Now
++			lifted, waits := make(chan time.Time), make(chan time.Duration, 1)
++			c.dialer.opts.After = func(wait time.Duration) <-chan time.Time {
++				waits <- wait
++				return lifted
++			}
++			closed := closedBy(callerEnd)
+ 
+-	c.requestUpdate(updateRequestBody(t, strings.Repeat("b", 64)))
++			c.requestUpdate(updateRequestBody(t, strings.Repeat("b", 64)))
+ 
+-	if wait := awaited(t, waits, "wait for the bound's end"); wait != time.Minute {
+-		t.Errorf("wait for the bound's end = %v; want 1m0s", wait)
+-	}
+-	select {
+-	case <-closed:
+-		t.Fatal("the caller's connection closed before the bound ended; want it open")
+-	default:
++			if wait := awaited(t, waits, "wait for the refusal to lift"); wait != tt.wantWait {
++				t.Errorf("wait for the refusal to lift = %v; want %v", wait, tt.wantWait)
++			}
++			select {
++			case <-closed:
++				t.Fatal("the caller's connection closed before the refusal lifted; want it open")
++			default:
++			}
++			lifted <- now.Add(tt.wantWait)
++			awaited(t, closed, "close of the caller's connection")
++		})
+ 	}
+-	bound <- now.Add(time.Minute)
+-	awaited(t, closed, "close of the caller's connection")
+ }
+ 
+ func TestBeginRefusesWhileTheFarmDrains(t *testing.T) {
+@@ -337,8 +386,8 @@ func TestRestorePreviousWithNoPreviousBinaryRestoresNothing(t *testing.T) {
+ 	if binary != "" || err != nil {
+ 		t.Errorf("restorePrevious() = %q, %v; want no binary and no error", binary, err)
+ 	}
+-	if refused := readUpdateRecord(installDir).Refused; refused != "" {
+-		t.Errorf("refused build = %q; want none recorded", refused)
++	if refused := readUpdateRecord(installDir).Refused; len(refused) != 0 {
++		t.Errorf("refused builds = %v; want none recorded", refused)
+ 	}
+ }
+ 
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 0ddae7d7a..c053792a0 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -474,7 +474,8 @@
+ // Any other entry goes only when the session does not hold it unchanged.
+ // So no variable of the session alone reaches the farm.
+ // The tier runs on the farm with the farm's parallel.
+-// It is the tier's `gate.farm.tier_parallel` entry, or else the thread count the farm named when it connected.
++// It is the tier's `gate.farm.tier_parallel` entry for the machine the farm named when it connected.
++// Without that entry it is the thread count the farm named then.
+ // That count renders the tier's `{parallel}` for the commands and the prebuild alike.
+ // It also replaces a `GOMAXPROCS` the tier's env sets, and a tier that sets none keeps Go's default on the farm.
+ // A farm that names no thread count runs the tier with this machine's settings, and a rerun here always does.
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 623866fb0..921a978a6 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -181,7 +181,7 @@ func TestRereadListenerConfig(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	last := gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: "0.0.0.0:7"}}
+-	template := gateslot.FarmConfig{Enabled: false, Listen: "", Packages: []string{"gcc", "git", "tmux", "jq"}, TierParallel: map[string]int{}}
++	template := gateslot.FarmConfig{Enabled: false, Listen: "", Packages: []string{"gcc", "git", "tmux", "jq"}, TierParallel: map[string]map[string]int{}}
+ 	tests := []struct {
+ 		name    string
+ 		hubFile string
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 8ed976b26..605a245f8 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -165,12 +165,13 @@ func wholeSeconds(d time.Duration) int {
+ const goMaxProcsEnv = "GOMAXPROCS"
+ 
+ // farmTierRun returns run with the tier settings a farm runs it under, so the farm's size, not this machine's, bounds it.
+-// The farm's count is the tier's entry in farm, or else threads, the farm machine's thread count.
++// machine names the farm machine the run goes to, and threads is that machine's thread count.
++// The farm's count is the tier's entry for machine in farm, or else threads.
+ // The count becomes the tier's parallel, which its {parallel} renders.
+ // It also replaces a GOMAXPROCS the tier's env sets; a tier that sets none keeps Go's default, the farm's thread count.
+ // A run with neither count keeps this machine's settings; run itself is left unchanged.
+-func farmTierRun(run tierRun, farm gateslot.FarmConfig, threads int) tierRun {
+-	count, named := farm.TierParallel[tierName(run.number)]
++func farmTierRun(run tierRun, farm gateslot.FarmConfig, machine string, threads int) tierRun {
++	count, named := farm.TierParallel[machine][tierName(run.number)]
+ 	if !named {
+ 		count = threads
+ 	}
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index b4effc801..bcbb6c9ff 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -111,14 +111,15 @@ func TestFarmTierRun(t *testing.T) {
+ 	tests := []struct {
+ 		name         string
+ 		tierEnv      map[string]string
+-		tierParallel map[string]int
++		tierParallel map[string]map[string]int
+ 		threads      int
+ 		wantParallel int
+ 		wantEnv      []string
+ 	}{
+ 		{"TheFarmsThreadsSetParallelAndGOMAXPROCS", pinned, nil, 16, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
+-		{"AnEntryForTheTierBeatsTheThreads", pinned, map[string]int{"tier1": 6}, 16, 6, []string{"GOFLAGS=-p=6", "GOMAXPROCS=6"}},
+-		{"AnEntryForAnotherTierLeavesTheThreads", pinned, map[string]int{"tier2": 6}, 16, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
++		{"AnEntryForTheTierOnThisFarmBeatsTheThreads", pinned, map[string]map[string]int{"septim": {"tier1": 6}}, 16, 6, []string{"GOFLAGS=-p=6", "GOMAXPROCS=6"}},
++		{"AnEntryForAnotherTierLeavesTheThreads", pinned, map[string]map[string]int{"septim": {"tier2": 6}}, 16, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
++		{"AnEntryForAnotherFarmLeavesTheThreads", pinned, map[string]map[string]int{"octavia": {"tier1": 6}}, 16, 16, []string{"GOFLAGS=-p=16", "GOMAXPROCS=16"}},
+ 		{"AFarmThatNamesNoThreadsKeepsThisMachinesSettings", pinned, nil, 0, 4, []string{"GOFLAGS=-p=4", "GOMAXPROCS=4"}},
+ 		{"ATierThatSetsNoGOMAXPROCSIsGivenNone", map[string]string{"GOFLAGS": "-p={parallel}"}, nil, 16, 16, []string{"GOFLAGS=-p=16"}},
+ 	}
+@@ -128,7 +129,7 @@ func TestFarmTierRun(t *testing.T) {
+ 			run := tierRun{number: 1, tier: gateslot.Tier{Parallel: 4, Env: tt.tierEnv}}
+ 			before := renderTierEnv(run.tier)
+ 
+-			got := farmTierRun(run, gateslot.FarmConfig{TierParallel: tt.tierParallel}, tt.threads)
++			got := farmTierRun(run, gateslot.FarmConfig{TierParallel: tt.tierParallel}, "septim", tt.threads)
+ 
+ 			if env := renderTierEnv(got.tier); got.tier.Parallel != tt.wantParallel || !slices.Equal(env, tt.wantEnv) {
+ 				t.Errorf("farmTierRun() = parallel %d, env %q; want parallel %d, env %q", got.tier.Parallel, env, tt.wantParallel, tt.wantEnv)
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 263424368..ff8ea4f86 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -30,6 +30,8 @@ type placement struct {
+ 	cause string
+ 	// code is the exit code of a wait that ended with no slots and halts the call, 0 otherwise.
+ 	code int
++	// farmMachine names the farm machine a farm lease is of.
++	farmMachine string
+ 	// farmThreads is the thread count of the farm a farm lease is of, 0 when the farm names none.
+ 	farmThreads int
+ }
+@@ -288,13 +290,13 @@ func (e *execution) removeWait(wait *machineWait) {
+ 	}
+ }
+ 
+-// placed returns the placement a wait's end gives, with the thread count of the farm view names.
++// placed returns the placement a wait's end gives, with the machine name and thread count of the farm view names.
+ // A failed farm request gives its cause, and a failed local acquire the exit code of its refusal.
+ // Either gives exit code 1 once the call is cancelled.
+ func (e *execution) placed(grant machineGrant, view farmView) placement {
+ 	switch {
+ 	case grant.granted():
+-		return placement{local: grant.local, farm: grant.farm, farmThreads: view.threads}
++		return placement{local: grant.local, farm: grant.farm, farmMachine: view.machine, farmThreads: view.threads}
+ 	case e.ctx.Err() != nil:
+ 		return placement{code: 1}
+ 	case grant.fromFarm:
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 6ed676b31..517eff156 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -118,12 +118,13 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ }
+ 
+ // runFarm runs run on the farm under lease, which it releases, and returns how the run ended.
+-// wait is when the wait for the lease started, and threads is the farm machine's thread count, 0 when unknown.
++// wait is when the wait for the lease started.
++// machine names the farm machine, and threads is its thread count, 0 when unknown.
+ // The farm runs the tier with the farm's parallel, and a rerun here with this machine's.
+ // A runEnd with fallback set says nothing ran, and the lease is already released.
+ // An attempt with no verdict keeps its own record and is rerun once on this machine.
+ // So is one that ends in a shortage, a runner crash or a slice-pressure stop.
+-func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, threads int) runEnd {
++func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine string, threads int) runEnd {
+ 	release := sync.OnceFunc(func() {
+ 		if err := lease.Release(); err != nil {
+ 			logger.Warn("gate test: could not release the farm lease", "dir", e.request.root, "cause", err)
+@@ -139,7 +140,7 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, threads
+ 		e.request.observer.Started(run.number)
+ 	}
+ 	tree := worktreeTree{root: e.request.root, goBinary: e.request.goBinary, env: e.env}
+-	result := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, threads), e.env, e.request, lease, tree)
++	result := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads), e.env, e.request, lease, tree)
+ 	if result.fallback != "" {
+ 		return runEnd{fallback: result.fallback}
+ 	}
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 59b02fc0f..0a0039f86 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -744,7 +744,7 @@ func (e *execution) runGreenAware(run tierRun) runEnd {
+ 		case placed.code != 0:
+ 			return runEnd{code: placed.code, halt: true}
+ 		case placed.farm != nil:
+-			end = e.runFarm(run, placed.farm, wait, placed.farmThreads)
++			end = e.runFarm(run, placed.farm, wait, placed.farmMachine, placed.farmThreads)
+ 			cause = end.fallback
+ 			e.startReported = cause != ""
+ 		case placed.local != nil:
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index a7cb20c40..d5c6306d6 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -73,13 +73,13 @@ type FarmConfig struct {
+ 	Listen string `yaml:"listen"`
+ 	// Packages are the OS packages a tier run of the hub needs on the farm, which the farm installs when it lacks one.
+ 	Packages []string `yaml:"packages"`
+-	// TierParallel holds the farm's parallel for each tier it names, tier name to count.
+-	// A tier with no entry runs on the farm with the farm machine's thread count.
+-	TierParallel map[string]int `yaml:"tier_parallel"`
++	// TierParallel holds each farm's parallel for each tier it names: farm machine name to tier name to count.
++	// A tier with no entry for the farm a run goes to runs there with that farm machine's thread count.
++	TierParallel map[string]map[string]int `yaml:"tier_parallel"`
+ }
+ 
+ // farmFile is the gate.yaml farm mapping as it is spelled, before validation.
+-// A gate.farm.tier_parallel entry is a node because a scalar --set writes it as a string.
++// A gate.farm.tier_parallel entry is a node, decoded per farm machine, because a scalar --set writes a count as a string.
+ type farmFile struct {
+ 	Enabled      bool                 `yaml:"enabled"`
+ 	Listen       string               `yaml:"listen"`
+@@ -224,8 +224,9 @@ func ConfigSpec() configengine.Spec {
+ 		Template: []byte(ConfigTemplate()),
+ 		OpenMaps: ConfigOpenMaps(),
+ 		OpenMapShapes: map[string]*yamlengine.Shape{
+-			"tiers": yamlengine.ShapeOf(map[string]tierFile{}),
+-			"build": yamlengine.ShapeOf(buildFile{}),
++			"tiers":             yamlengine.ShapeOf(map[string]tierFile{}),
++			"build":             yamlengine.ShapeOf(buildFile{}),
++			FarmTierParallelKey: yamlengine.ShapeOf(map[string]map[string]yaml.Node{}),
+ 		},
+ 		PerNameMaps: ConfigPerNameMaps(),
+ 		HubWide:     true,
+@@ -464,22 +465,37 @@ func decodeConfig(data []byte, machineLayerApplies bool) (Config, error) {
+ 	}, nil
+ }
+ 
+-// decodeFarmTierParallel reads the gate.farm.tier_parallel entries, each a count of at least 1.
+-// A scalar --set writes the entries as strings.
+-// An entry for a tier the config does not declare is dropped with a warning that names the steps removing it.
+-func decodeFarmTierParallel(entries map[string]yaml.Node, tiers map[string]Tier, machineLayerApplies bool) (map[string]int, error) {
+-	counts := make(map[string]int, len(entries))
+-	for _, name := range sortedKeys(entries) {
+-		node := entries[name]
+-		count, err := strconv.Atoi(node.Value)
+-		if node.Kind != yaml.ScalarNode || err != nil || count < 1 {
+-			return nil, fmt.Errorf("config key %q: %q; want an integer of at least 1", keyName(FarmTierParallelKey+"."+name), node.Value)
++// decodeFarmTierParallel reads the gate.farm.tier_parallel entries:
++// per farm machine name, a mapping of tier name to a count of at least 1.
++// A scalar --set writes the counts as strings.
++// An entry for a tier the config does not declare is dropped with a warning that names the steps removing it,
++// and a farm left with no entry is left out.
++func decodeFarmTierParallel(entries map[string]yaml.Node, tiers map[string]Tier, machineLayerApplies bool) (map[string]map[string]int, error) {
++	counts := make(map[string]map[string]int, len(entries))
++	for _, farm := range sortedKeys(entries) {
++		farmKey := FarmTierParallelKey + "." + farm
++		node := entries[farm]
++		var perTier map[string]yaml.Node
++		if node.Kind != yaml.MappingNode || node.Decode(&perTier) != nil {
++			return nil, fmt.Errorf("config key %q: %q; want a mapping of tier name to count under the farm machine's name, such as %s",
++				keyName(farmKey), node.Value, keyName(FarmTierParallelKey+".<farm machine>.<tier>"))
++		}
++		farmCounts := make(map[string]int, len(perTier))
++		for _, name := range sortedKeys(perTier) {
++			tierNode := perTier[name]
++			count, err := strconv.Atoi(tierNode.Value)
++			if tierNode.Kind != yaml.ScalarNode || err != nil || count < 1 {
++				return nil, fmt.Errorf("config key %q: %q; want an integer of at least 1", keyName(farmKey+"."+name), tierNode.Value)
++			}
++			if _, declared := tiers[name]; !declared {
++				logger.Warn("gate config: a "+keyName(FarmTierParallelKey)+" entry names a tier the hub does not declare, so it is dropped", "farm", farm, "tier", name, "way_forward", undeclaredTierParallelWayForward(farmKey, name, machineLayerApplies))
++				continue
++			}
++			farmCounts[name] = count
+ 		}
+-		if _, declared := tiers[name]; !declared {
+-			logger.Warn("gate config: a "+keyName(FarmTierParallelKey)+" entry names a tier the hub does not declare, so it is dropped", "tier", name, "way_forward", undeclaredTierParallelWayForward(FarmTierParallelKey, name, machineLayerApplies))
+-			continue
++		if len(farmCounts) > 0 {
++			counts[farm] = farmCounts
+ 		}
+-		counts[name] = count
+ 	}
+ 	return counts, nil
+ }
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index c03353c45..bf40383c4 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -366,16 +366,20 @@ func TestLoadConfig(t *testing.T) {
+ 		{"scoper dotnet", baseKeys + "scoper: dotnet\n", hubWith(func(c *Config) { c.Scoper = "dotnet" }), ""},
+ 		{"farm enabled", baseKeys + "farm: {enabled: true}\n", hubWith(func(c *Config) { c.Farm.Enabled = true }), ""},
+ 		{
+-			"farm tier_parallel loads a count, and one a --set writes as a string",
+-			baseKeys + "tiers: {tier1: {command: x, timeout_min: 5, counter: vstest}, tier2: {command: x, timeout_min: 5, counter: vstest}}\nfarm: {tier_parallel: {tier1: 16, tier2: \"8\"}}\n",
++			"farm tier_parallel loads a count per farm machine, and one a --set writes as a string",
++			baseKeys + "tiers: {tier1: {command: x, timeout_min: 5, counter: vstest}, tier2: {command: x, timeout_min: 5, counter: vstest}}\nfarm: {tier_parallel: {septim: {tier1: 16, tier2: \"8\"}, octavia: {tier1: 4}}}\n",
+ 			hubWith(func(c *Config) {
+ 				c.Tiers["tier1"] = Tier{Command: "x", Parallel: 1, TimeoutMin: 5, Counter: "vstest", Slots: 1}
+ 				c.Tiers["tier2"] = Tier{Command: "x", Parallel: 1, TimeoutMin: 5, Counter: "vstest", Slots: 1}
+-				c.Farm.TierParallel = map[string]int{"tier1": 16, "tier2": 8}
++				c.Farm.TierParallel = map[string]map[string]int{"septim": {"tier1": 16, "tier2": 8}, "octavia": {"tier1": 4}}
+ 			}), "",
+ 		},
+-		{"farm tier_parallel for an undeclared tier loads and is dropped", baseKeys + "farm: {tier_parallel: {tier7: 2}}\n", hubWith(func(c *Config) {}), ""},
+-		{"farm tier_parallel 0", baseKeys + "farm: {tier_parallel: {tier1: 0}}\n", Config{}, `config key "gate.farm.tier_parallel.tier1": "0"; want an integer of at least 1` + fixIt},
++		{"farm tier_parallel for an undeclared tier loads and is dropped", baseKeys + "farm: {tier_parallel: {septim: {tier7: 2}}}\n", hubWith(func(c *Config) {}), ""},
++		{"farm tier_parallel 0", baseKeys + "farm: {tier_parallel: {septim: {tier1: 0}}}\n", Config{}, `config key "gate.farm.tier_parallel.septim.tier1": "0"; want an integer of at least 1` + fixIt},
++		{
++			"farm tier_parallel keyed by tier alone", baseKeys + "farm: {tier_parallel: {tier1: 8}}\n", Config{},
++			`config key "gate.farm.tier_parallel.tier1": "8"; want a mapping of tier name to count under the farm machine's name, such as gate.farm.tier_parallel.<farm machine>.<tier>` + fixIt,
++		},
+ 		{
+ 			"a risk mapping loads all four keys", baseKeys + `risk: {high_paths: ["core/*"], low_paths: ["*.md"], high_profile: wide, low_profile: speed}` + "\n",
+ 			hubWith(func(c *Config) {
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 1a9e4bf19..db5150977 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -109,8 +109,13 @@
+ // and its way forward unsets the key.
+ // `gate.farm.packages` is a guard key naming the OS packages a tier run needs on the farm.
+ // It is `[gcc, git, tmux, jq]` in the template, and the farm installs any it lacks before it grants a run.
+-// `gate.farm.tier_parallel` maps a tier name to the farm's parallel for that tier, a count of at least 1.
+-// It is empty in the template, and a tier with no entry runs on the farm with the farm machine's thread count.
++// `gate.farm.tier_parallel` maps a farm machine's name, as its Hello names it, to that farm's parallel per tier:
++// `gate.farm.tier_parallel.<farm machine>.<tier>`, a count of at least 1.
++// So a farm paired later never takes another farm's counts.
++// A layer's entry for a farm replaces that farm's whole tier mapping from the layer below,
++// so a machine file sets every tier count it wants for that farm.
++// It is empty in the template, and a tier with no entry for its farm runs there with the farm machine's thread count.
++// An entry under a farm machine that is no mapping of tiers is refused, naming the per-farm form.
+ // LoadConfig reads the file strictly and refuses a retired key naming it.
+ // It also refuses an invalid or inconsistent tier, build, gate key or bound naming the key and `lym config gate`.
+ // An absent hub file is ErrConfigAbsent with the way forward `lym fabric reconcile`.
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 65e72eeb3..cc7dd9e31 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -25,7 +25,7 @@ const FarmListenKey = "farm.listen"
+ // FarmPackagesKey is the gate.yaml key of the OS packages a tier run of the hub needs on the farm.
+ const FarmPackagesKey = "farm.packages"
+ 
+-// FarmTierParallelKey is the gate.yaml mapping of the farm's parallel for each tier it names.
++// FarmTierParallelKey is the gate.yaml mapping of each farm machine's parallel for each tier it names.
+ const FarmTierParallelKey = "farm.tier_parallel"
+ 
+ // The gate.yaml keys of the path risk ranking.
+diff --git a/internal/gateslot/reinterpret.go b/internal/gateslot/reinterpret.go
+index 2607f3569..bf913650c 100644
+--- a/internal/gateslot/reinterpret.go
++++ b/internal/gateslot/reinterpret.go
+@@ -1,6 +1,7 @@
+ // reinterpret.go carries a hub's gate.yaml across the retirement of the harden-live-copies gate key.
+ // It also carries the file across the move of the darn-write and code-burler-fix keys to scope own.
+ // It also carries the file across the widening of the risk profile keys from the bounce budget to every loom.code key.
++// It also flags a farm tier_parallel entry left in the shape that keyed counts by tier alone.
+ 
+ package gateslot
+ 
+@@ -180,6 +181,48 @@ func FlagRiskProfileSettings(existing []byte, _ []configengine.HubWorktree) (rew
+ 	return existing, nil, flagged, nil
+ }
+ 
++// FarmTierParallelPerFarmReinterpretationID names the change that keyed gate.farm.tier_parallel by farm machine.
++const FarmTierParallelPerFarmReinterpretationID = "gate-farm-tier-parallel-per-farm"
++
++// FlagFarmTierParallelPerTier flags each gate.farm.tier_parallel entry of a hub gate.yaml that is no mapping.
++// Such an entry is a count for a tier alone.
++// The key used to map a tier name to a count for every farm.
++// It now maps a farm machine's name to a mapping of tier name to count, and a file in the old shape fails to load.
++// The file is never rewritten, since the hub's file does not know the farm machine's name.
++// Each flagged line names the per-farm form as the way forward.
++// A file with no such entry is returned unchanged with nothing flagged.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func FlagFarmTierParallelPerTier(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var document yaml.Node
++	if err := yaml.Unmarshal(existing, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the gate config: %w", err)
++	}
++	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	farmKey, tierParallelKey, _ := strings.Cut(FarmTierParallelKey, ".")
++	farm := mappingValue(document.Content[0], farmKey)
++	if farm == nil || farm.Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	tierParallel := mappingValue(farm, tierParallelKey)
++	if tierParallel == nil || tierParallel.Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	for i := 0; i+1 < len(tierParallel.Content); i += 2 {
++		name, entry := tierParallel.Content[i].Value, tierParallel.Content[i+1]
++		if entry.Kind == yaml.MappingNode {
++			continue
++		}
++		flagged = append(flagged, fmt.Sprintf(
++			"%s holds %q, which is no mapping of tier name to count, and the key now names a farm machine whose value is one; "+
++				"way forward: when it is a count for the tier %q, move it under the farm machine's name, as %s, with `lym config gate` from the prime; "+
++				"otherwise remove the entry",
++			keyName(FarmTierParallelKey+"."+name), entry.Value, name, keyName(FarmTierParallelKey+".<farm machine>."+name)))
++	}
++	return existing, nil, flagged, nil
++}
++
+ // decodeGateKey returns the gates entry decoded and whether it decoded.
+ // When the entry does not decode it returns the zero GateKey, which names no tiers and no scope, and false.
+ func decodeGateKey(entry *yaml.Node) (GateKey, bool) {
+diff --git a/internal/gateslot/reinterpret_test.go b/internal/gateslot/reinterpret_test.go
+index 433a6b87a..7943b9020 100644
+--- a/internal/gateslot/reinterpret_test.go
++++ b/internal/gateslot/reinterpret_test.go
+@@ -182,6 +182,49 @@ func TestFlagRiskProfileSettings(t *testing.T) {
+ 	}
+ }
+ 
++// TestFlagFarmTierParallelPerTier pins which gate.farm.tier_parallel entries the reinterpretation flags.
++// It also pins that the file is never rewritten.
++func TestFlagFarmTierParallelPerTier(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const wayForward = ", with `lym config gate` from the prime; otherwise remove the entry"
++	tests := []struct {
++		name        string
++		input       string
++		wantFlagged []string
++	}{
++		{"ATierAloneIsFlagged", "farm:\n  tier_parallel:\n    tier1: 8\n", []string{"gate.farm.tier_parallel.tier1 holds \"8\", which is no mapping of tier name to count"}},
++		{"OnlyTheTierAloneIsFlaggedBesideAFarm", "farm:\n  tier_parallel:\n    septim: {tier2: 4}\n    tier1: 8\n", []string{"gate.farm.tier_parallel.tier1 holds \"8\""}},
++		{"ANullEntryIsFlagged", "farm:\n  tier_parallel:\n    septim:\n", []string{"gate.farm.tier_parallel.septim holds \"\", which is no mapping of tier name to count"}},
++		{"AFarmMappingIsUnflagged", "farm:\n  tier_parallel:\n    septim: {tier1: 8}\n", nil},
++		{"AnEmptyMappingIsUnflagged", "farm:\n  tier_parallel: {}\n", nil},
++		{"NoFarmIsUnflagged", "scoper: go\n", nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, rewrote, flagged, err := gateslot.FlagFarmTierParallelPerTier([]byte(tt.input), nil)
++			if err != nil {
++				t.Fatalf("FlagFarmTierParallelPerTier() error = %v; want nil", err)
++			}
++			if string(got) != tt.input {
++				t.Errorf("FlagFarmTierParallelPerTier() rewrote the file to %q; want it unchanged", got)
++			}
++			if len(rewrote) != 0 {
++				t.Errorf("FlagFarmTierParallelPerTier() rewrote %q; want none", rewrote)
++			}
++			if len(flagged) != len(tt.wantFlagged) {
++				t.Fatalf("FlagFarmTierParallelPerTier() flagged %d lines; want %d: %v", len(flagged), len(tt.wantFlagged), flagged)
++			}
++			for i, want := range tt.wantFlagged {
++				if !strings.Contains(flagged[i], want) || !strings.Contains(flagged[i], wayForward) {
++					t.Errorf("flagged line = %q; want it to hold %q and %q", flagged[i], want, wayForward)
++				}
++			}
++		})
++	}
++}
++
+ // TestMoveWriterKeysToOwnScope pins which darn-write and code-burler-fix entries the rewrite moves to scope own.
+ func TestMoveWriterKeysToOwnScope(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index ee1f692b3..4ea970ac3 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -75,4 +75,4 @@ farm:
+   enabled: false  # true lets the hub send tier runs to a farm
+   listen: ""  # this machine's farm listener address, host:port; lym gate farm pair writes it, and it takes a machine override
+   packages: [gcc, git, tmux, jq]  # the OS packages a tier run needs on the farm, which installs a missing one from its distribution
+-  tier_parallel: {}  # the farm's parallel for a tier, tier name to a count of at least 1, which renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on the farm; a tier with no entry takes the farm machine's thread count; it takes a machine override
++  tier_parallel: {}  # each farm's parallel for a tier, farm machine name to tier name to a count of at least 1, such as farm.tier_parallel.<farm machine>.tier1=8; it renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on that farm; a tier with no entry for its farm takes the farm machine's thread count; it takes a machine override, whose entry for a farm replaces that farm's whole mapping, so it sets every tier it wants for that farm
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index d3d99d975..3f602e5d3 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -227,7 +227,7 @@ const FarmFetchPrefix = ".fetch-"
+ const FarmUpdatePrefix = ".update-"
+ 
+ // FarmUpdateRecordName is the file under the farm's install directory that records the farm server's updates:
+-// when it last put one in place, and the build it last refused, with the cause.
++// when it last put one in place, and each build it refused for good, with its cause, within a bound.
+ const FarmUpdateRecordName = "update.json"
+ 
+ // FarmPairingsDirName is the directory under the farm's install directory that holds one stored pairing per hub.
