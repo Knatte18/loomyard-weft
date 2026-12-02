@@ -1,6 +1,6 @@
 # Webster batches by dependency and shared code, not only adjacent cards
 
-`webster-dag-style-batching` · Task · enhancement, webster · starting · Seed-IDE
+`webster-dag-style-batching` · Task · enhancement, webster · starting · Open-IDE
 
 ## Seen
 
