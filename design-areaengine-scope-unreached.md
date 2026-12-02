@@ -1,6 +1,6 @@
 # areaengine.Scope is reached by no main package
 
-`areaengine-scope-unreached` · Task · enhancement, creel, cwd · running · Darn-Write
+`areaengine-scope-unreached` · Task · enhancement, creel, cwd · running · Code-Bouncer
 
 ## Seen (2026-12-01)
 
