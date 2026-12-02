@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 10:57 UTC; every age below is as of then.
+Rendered 2026-12-02 11:00 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -17,9 +17,9 @@ As read on `neve`.
 | Farm | off |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `account1` | 5h not reported · 7d 96% used, resets Dec 2 13:00 UTC, read 0m ago |
-| `account2` | 5h 94% used, resets Dec 2 12:00 UTC, read 41m ago · 7d 48% used, resets Dec 2 16:00 UTC, read 41m ago |
-| New worktree's account | `account1`: seven_day: 4% headroom, resets in 2h03m, 2.0%/h |
+| `account1` | 5h not reported · 7d 97% used, resets Dec 2 13:00 UTC, read 0m ago |
+| `account2` | 5h 94% used, resets Dec 2 12:00 UTC, read 44m ago · 7d 48% used, resets Dec 2 16:00 UTC, read 44m ago |
+| New worktree's account | `account1`: seven_day: 3% headroom, resets in 2h00m, 1.5%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -34,7 +34,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The gate fails a Go test package over its 60 s time budget**<br>• `beam: autonomy false` | [`test-package-time-budget`](design-test-package-time-budget.md)<br>[Sketch](decision-test-package-time-budget.md) | raddle | Raddle-Write | neve |  | 14h<br>37m | gate, testkit |
+| T4 | **The gate fails a Go test package over its 60 s time budget**<br>• `beam: autonomy false` | [`test-package-time-budget`](design-test-package-time-budget.md)<br>[Sketch](decision-test-package-time-budget.md) | raddle | Raddle-Write | neve |  | 14h<br>40m | gate, testkit |
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (1)
 
@@ -64,7 +64,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Engine broad tests, part 2: the remaining flows, the destruction gate table, per-call trace2 directories and the cut to 60 tests** | [`fabric-tests-flows`](design-fabric-tests-flows.md)<br>[Sketch](decision-fabric-tests-flows.md) | darn · solid | Darn-Write | neve |  | 3h<br>3h | fabric |
+| T3 | **Engine broad tests, part 2: the remaining flows, the destruction gate table, per-call trace2 directories and the cut to 60 tests** | [`fabric-tests-flows`](design-fabric-tests-flows.md)<br>[Sketch](decision-fabric-tests-flows.md) | darn · solid | Code-Bouncer | neve |  | 3h<br>3h | fabric |
 
 ### Draft (8)
 
@@ -93,8 +93,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **Land pushes before its deploy, and a Finalize halt names the log of the failure it judged** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn |  |  |  | 1h<br>1h | batten, landing, deploy, gate |
-| T7 | `draft` **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) | darn |  |  |  | 16h<br>1h | config, gate, reconcile, docs, pattern |
+| T5 | `draft` **Land pushes before its deploy, and a Finalize halt names the log of the failure it judged** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn |  |  |  | 2h<br>1h | batten, landing, deploy, gate |
+| T7 | `draft` **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) | darn |  |  |  | 17h<br>1h | config, gate, reconcile, docs, pattern |
 | T8 | `draft` **One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision** | [`loom-stop-races`](design-loom-stop-races.md) | darn |  |  |  | 1d<br>1h | loom, darn, shuttle |
 | T9 | `draft` **Raddle files fewer, larger parts, and review lenses stop asking for a test row per branch** | [`raddle-and-lens-cost`](design-raddle-and-lens-cost.md) | darn |  |  |  | 1d<br>1h | stencil, loom, lenses |
 
@@ -129,8 +129,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) |  | 44m<br>43m | farm, docs |
-| F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) |  | 41m<br>30m | farm, dotnet |
+| F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) |  | 47m<br>47m | farm, docs |
+| F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) |  | 44m<br>34m | farm, dotnet |
 
 ## [P0 Root: entries under no project](project-root.md) (21)
 
@@ -172,7 +172,7 @@ Owner `neve`
 | E5 |  | **Overview shows the implementer row's batches: cards, done, time, left**<br>• The overview shows each batch of Webster or Weaver with its cards, state, duration and how many remain | [`implementer-batch-progress`](design-implementer-batch-progress.md) |  |  | 1h<br>1h | webster, weaver, cli |
 | E6 |  | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) |  |  | 1d<br>1d | reed, testkit |
 | E7 |  | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) |  |  | 2d<br>1d | webster |
-| E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  |  | 18h<br>41m | report, gate |
+| E10 | L | **Report landed runs no gate verified** | [`unverified-completion-rate`](design-unverified-completion-rate.md) |  |  | 18h<br>44m | report, gate |
 | E16 |  | **Record a usage-limited turn end so gatefixer tests drop their claudeengine stand-ins** | [`usage-limit-recording`](design-usage-limit-recording.md) |  |  | 20h<br>20h | claude, gate, testkit |
 | E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  |  | 20h<br>20h | tools |
 | E21 |  | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) |  |  | 19h<br>19h | board |
@@ -181,7 +181,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) |  | 1d<br>22h | claude |
+| F2 |  | **A Claude account number means the same login on every machine** | [`account-number-same-login`](design-account-number-same-login.md) |  | 1d<br>23h | claude |
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 3d<br>1d | shed, weaver |
 | F5 |  | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) |  | 1d<br>1d | fabric, shuttle |
 | F6 |  | **Heddle renders skills such as board-policy, with repository rules beside lym defaults**<br>• Move board-policy into heddle as a rendered skill so a hub keeps its own board rules, the motif rule first | [`heddle-renders-board-policy`](design-heddle-renders-board-policy.md) |  | 1h<br>1h | heddle, orch, board |
