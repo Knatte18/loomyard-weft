@@ -1,0 +1,684 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 4c1edc4a7..7320b5de2 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1039,7 +1039,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `gate.risk` ranks a task's change by the paths it touches:
+   a high-risk change widens the scope-`own` keys to the packages that depend on it,
+   a low-risk change narrows the scope-`diff` keys to the changed packages alone,
+-  and each level may name the run profile whose Code-Review budget the run takes.
++  and each level may name the run profile whose Code-Review settings, every `loom.code` key of its block, the run takes.
+   [dotnet-hub.md](dotnet-hub.md) sets a .NET hub up.
+   ✅ Implemented.
+   See the `internal/gatecli` package documentation.
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index fee62ba89..c639c7ccd 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -159,7 +159,7 @@ func Modules() []Module {
+ 		{Name: "drift", Template: driftengine.ConfigTemplate, OpenMaps: driftengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(driftengine.LoadConfig), CheckDirs: driftengine.CheckDirs, Spec: driftengine.ConfigSpec},
+ 		{Name: "env", Template: envconfig.ConfigTemplate, PerNameMaps: envconfig.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(envconfig.LoadConfig), Spec: envconfig.ConfigSpec},
+ 		{Name: "fabric", Template: fabricengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(fabricengine.LoadConfig), Spec: fabricengine.ConfigSpec},
+-		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}}, Spec: gateslot.ConfigSpec},
++		{Name: "gate", Template: gateslot.ConfigTemplate, OpenMaps: gateslot.ConfigOpenMaps(), PerNameMaps: gateslot.ConfigPerNameMaps(), HubWide: true, CheckLoad: checkLoad(gateslot.LoadConfig), CheckDirs: gateslot.CheckDirs, Reinterpretations: []Reinterpretation{{ID: gateslot.RetiredCopiesReinterpretationID, Rewrite: gateslot.RetireHardenLiveCopies}, {ID: gateslot.OwnScopeReinterpretationID, Rewrite: gateslot.MoveWriterKeysToOwnScope}, {ID: gateslot.RiskProfileSettingsReinterpretationID, Rewrite: gateslot.FlagRiskProfileSettings}}, Spec: gateslot.ConfigSpec},
+ 		{Name: hardenshed.ConfigModule, Template: hardenshed.ConfigTemplate, OpenMaps: hardenshed.ConfigOpenMaps(), HubWide: true, CheckValues: hardenshed.CheckValues, CheckLoad: checkLoadNamed(hardenshed.LoadConfig, hardenshed.ConfigModule), Spec: hardenshed.ConfigSpec},
+ 		{Name: "heddle", Template: heddleengine.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(heddleengine.LoadConfig), Spec: heddleengine.ConfigSpec},
+ 		{Name: "hibernate", Template: hibernateconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(hibernateconfig.LoadConfig), Spec: hibernateconfig.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 0fb8c2b2b..8c1fe1d42 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -60,7 +60,7 @@ func TestLookup_GateCarriesTheOwnScopeReinterpretationAfterTheRetiredCopiesOne(t
+ 	for _, change := range module.Reinterpretations {
+ 		ids = append(ids, change.ID)
+ 	}
+-	want := []string{gateslot.RetiredCopiesReinterpretationID, gateslot.OwnScopeReinterpretationID}
++	want := []string{gateslot.RetiredCopiesReinterpretationID, gateslot.OwnScopeReinterpretationID, gateslot.RiskProfileSettingsReinterpretationID}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(gate).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index d03474694..3c64c68b7 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -82,9 +82,9 @@ type RiskConfig struct {
+ 	HighPaths []string `yaml:"high_paths"`
+ 	// LowPaths are the patterns of paths a low-risk change stays inside.
+ 	LowPaths []string `yaml:"low_paths"`
+-	// HighProfile names the run profile a high-risk run takes its Code-Review budget from; empty keeps the run's own.
++	// HighProfile names the run profile a high-risk run takes its Code-Review settings from; empty keeps the run's own.
+ 	HighProfile string `yaml:"high_profile"`
+-	// LowProfile names the run profile a low-risk run takes its Code-Review budget from; empty keeps the run's own.
++	// LowProfile names the run profile a low-risk run takes its Code-Review settings from; empty keeps the run's own.
+ 	LowProfile string `yaml:"low_profile"`
+ }
+ 
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index f7f98e4a2..c696342c8 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -30,9 +30,9 @@ const (
+ 	RiskHighPathsKey = "risk.high_paths"
+ 	// RiskLowPathsKey lists the path patterns a low-risk change stays inside.
+ 	RiskLowPathsKey = "risk.low_paths"
+-	// RiskHighProfileKey names the run profile a high-risk run takes its Code-Review budget from.
++	// RiskHighProfileKey names the run profile a high-risk run takes its Code-Review settings from.
+ 	RiskHighProfileKey = "risk.high_profile"
+-	// RiskLowProfileKey names the run profile a low-risk run takes its Code-Review budget from.
++	// RiskLowProfileKey names the run profile a low-risk run takes its Code-Review settings from.
+ 	RiskLowProfileKey = "risk.low_profile"
+ )
+ 
+diff --git a/internal/gateslot/reinterpret.go b/internal/gateslot/reinterpret.go
+index 17de94ca8..2607f3569 100644
+--- a/internal/gateslot/reinterpret.go
++++ b/internal/gateslot/reinterpret.go
+@@ -1,5 +1,6 @@
+ // reinterpret.go carries a hub's gate.yaml across the retirement of the harden-live-copies gate key.
+ // It also carries the file across the move of the darn-write and code-burler-fix keys to scope own.
++// It also carries the file across the widening of the risk profile keys from the bounce budget to every loom.code key.
+ 
+ package gateslot
+ 
+@@ -7,6 +8,7 @@ import (
+ 	"bytes"
+ 	"fmt"
+ 	"slices"
++	"strings"
+ 
+ 	"gopkg.in/yaml.v3"
+ 
+@@ -134,6 +136,50 @@ func MoveWriterKeysToOwnScope(existing []byte, _ []configengine.HubWorktree) (re
+ 	return out.Bytes(), rewrote, nil, nil
+ }
+ 
++// RiskProfileSettingsReinterpretationID names the change that made a risk level's profile lay every loom.code key.
++const RiskProfileSettingsReinterpretationID = "gate-risk-profile-lays-code-settings"
++
++// FlagRiskProfileSettings flags each non-empty gate.risk.high_profile and gate.risk.low_profile of a hub gate.yaml.
++// Such a key used to give a run only the profile's Code-Review bounce budget.
++// It now gives every loom.code key of the profile's block for the run's recipe, models and fans included.
++// The file is never rewritten, since the hub's value is a valid choice under the new meaning.
++// Each flagged line names the way forward.
++// A file with no such value is returned unchanged with nothing flagged.
++// The worktrees argument is unused, as the rewrite judges the file alone.
++func FlagRiskProfileSettings(existing []byte, _ []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	var document yaml.Node
++	if err := yaml.Unmarshal(existing, &document); err != nil {
++		return nil, nil, nil, fmt.Errorf("parse the gate config: %w", err)
++	}
++	if document.Kind != yaml.DocumentNode || len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	risk := mappingValue(document.Content[0], RiskKey)
++	if risk == nil || risk.Kind != yaml.MappingNode {
++		return existing, nil, nil, nil
++	}
++	profileKeys := []struct {
++		level RiskLevel
++		path  string
++	}{{RiskHigh, RiskHighProfileKey}, {RiskLow, RiskLowProfileKey}}
++	for _, profileKey := range profileKeys {
++		level := profileKey.level
++		profile := mappingValue(risk, strings.TrimPrefix(profileKey.path, RiskKey+"."))
++		if profile == nil || profile.Kind != yaml.ScalarNode || profile.Tag == "!!null" || profile.Value == "" {
++			continue
++		}
++		flagged = append(flagged, fmt.Sprintf(
++			"%s names the profile %q, and a run of that level now takes every loom.code key of that profile's block for the run's recipe, "+
++				"such as %s and %s, in place of its own, not only %s and %s; "+
++				"way forward: drop the keys the level should not change from that profile's block with `lym config profiles` from the prime, "+
++				"or point the key at another profile",
++			RiskProfileKeyName(level), profile.Value,
++			configengine.KeyName("loom", "code.reviewer_model"), configengine.KeyName("loom", "code.reviewer_fan"),
++			configengine.KeyName("loom", "code.max_bounces"), configengine.KeyName("loom", "code.hard_max_bounces")))
++	}
++	return existing, nil, flagged, nil
++}
++
+ // decodeGateKey returns the gates entry decoded and whether it decoded.
+ // When the entry does not decode it returns the zero GateKey, which names no tiers and no scope, and false.
+ func decodeGateKey(entry *yaml.Node) (GateKey, bool) {
+diff --git a/internal/gateslot/reinterpret_test.go b/internal/gateslot/reinterpret_test.go
+index 5ccd931ea..433a6b87a 100644
+--- a/internal/gateslot/reinterpret_test.go
++++ b/internal/gateslot/reinterpret_test.go
+@@ -139,6 +139,49 @@ func TestRetireHardenLiveCopies(t *testing.T) {
+ 	}
+ }
+ 
++// TestFlagRiskProfileSettings pins which gate.risk profile values the reinterpretation flags.
++// It also pins that the file is never rewritten.
++func TestFlagRiskProfileSettings(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const wayForward = "drop the keys the level should not change from that profile's block with `lym config profiles` from the prime"
++	tests := []struct {
++		name        string
++		input       string
++		wantFlagged []string
++	}{
++		{"BothProfilesAreFlagged", "risk:\n  high_profile: wide\n  low_profile: speed\n", []string{"gate.risk.high_profile names the profile \"wide\"", "gate.risk.low_profile names the profile \"speed\""}},
++		{"OneProfileIsFlagged", "risk:\n  high_profile: \"\"\n  low_profile: light\n", []string{"gate.risk.low_profile names the profile \"light\""}},
++		{"EmptyProfilesAreUnflagged", "risk:\n  high_profile: \"\"\n  low_profile: \"\"\n", nil},
++		{"NullProfilesAreUnflagged", "risk:\n  high_profile: null\n  low_profile: ~\n", nil},
++		{"NoProfileKeysAreUnflagged", "risk:\n  high_paths: [\"a/*\"]\n", nil},
++		{"NoRiskIsUnflagged", "scoper: go\n", nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, rewrote, flagged, err := gateslot.FlagRiskProfileSettings([]byte(tt.input), nil)
++			if err != nil {
++				t.Fatalf("FlagRiskProfileSettings() error = %v; want nil", err)
++			}
++			if string(got) != tt.input {
++				t.Errorf("FlagRiskProfileSettings() rewrote the file to %q; want it unchanged", got)
++			}
++			if len(rewrote) != 0 {
++				t.Errorf("FlagRiskProfileSettings() rewrote %q; want none", rewrote)
++			}
++			if len(flagged) != len(tt.wantFlagged) {
++				t.Fatalf("FlagRiskProfileSettings() flagged %d lines; want %d: %v", len(flagged), len(tt.wantFlagged), flagged)
++			}
++			for i, want := range tt.wantFlagged {
++				if !strings.Contains(flagged[i], want) || !strings.Contains(flagged[i], wayForward) || !strings.Contains(flagged[i], "loom.code.reviewer_model") {
++					t.Errorf("flagged line = %q; want it to hold %q, %q and loom.code.reviewer_model", flagged[i], want, wayForward)
++				}
++			}
++		})
++	}
++}
++
+ // TestMoveWriterKeysToOwnScope pins which darn-write and code-burler-fix entries the rewrite moves to scope own.
+ func TestMoveWriterKeysToOwnScope(t *testing.T) {
+ 	tiergate.Require(t, 0)
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index e3afbf1cd..cc0ed21f6 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -56,7 +56,7 @@ inert_paths: []
+ # A change touching a file a high_paths pattern matches is high risk; one whose every file a low_paths pattern matches is low risk; any other change has no risk level.
+ # A high-risk change widens a gate key of scope own, such as darn-write and code-burler-fix, to the packages that depend on the changed ones.
+ # A low-risk change narrows a gate key of scope diff, such as pr-review and webster-fix, to the changed packages alone.
+-# high_profile and low_profile name the run profile whose Code-Review budget, loom.code.max_bounces and loom.code.hard_max_bounces in its block for the run's recipe, a run of that level takes in place of its own; "" keeps the run's own, and so does a profile holding no block for the recipe.
++# high_profile and low_profile name the run profile whose Code-Review settings, every loom.code key in its block for the run's recipe, such as loom.code.max_bounces, loom.code.hard_max_bounces, loom.code.reviewer_model and loom.code.reviewer_fan, a run of that level takes in place of its own; "" keeps the run's own, and so does a profile holding no block for the recipe.
+ risk:
+   high_paths: []
+   low_paths: []
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index ebf9c803f..9d549fc72 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -351,20 +351,23 @@
+ // A hub's `gate.risk` ranks the task's committed change, its diff from the merge base to HEAD, by the paths it touches.
+ // A moved file counts under both its old and its new path.
+ // The level's profile key may name a run profile.
+-// The run then takes the Code-Review bounce budget of that profile's block for its recipe.
+-// The budget the run's own config gives, its profile's and its run settings' included, gives way to it.
+-// The full wiring, the landing's check of whether Code-Review is off and `lym loom circling`'s hard cap read that budget.
++// The run then takes every `loom.code` key of that profile's block for its recipe:
++// the Code-Review bounce budget, reviewer and fixer models and fans, and the perch's other settings.
++// Each key the block holds replaces the run's own value of it.
++// That holds for a value the run's profile or run settings gave too.
++// The full wiring, the landing's check of whether Code-Review is off,
++// and `lym loom circling`'s hard cap read those settings.
+ // The level is never stored.
+ // Each `lym loom step` wires afresh, and a driver runs each step as its own process,
+-// so a commit that touches a high-risk path sets the budget of the steps that follow it.
+-// A `lym loom run` process keeps the budget it wired at its start.
++// so a commit that touches a high-risk path sets the Code-Review settings of the steps that follow it.
++// A `lym loom run` process keeps the settings it wired at its start.
+ // A process that wired Code-Review off therefore keeps the landing's check reading it off.
+-// A change that cannot be read keeps the run's own budget, with a warning in the log.
+-// A profile holding no block for the recipe leaves the run's budget as it is.
++// A change that cannot be read keeps the run's own settings, with a warning in the log.
++// A profile holding no block for the recipe leaves the run's settings as they are.
+ // Each of these fails the read, naming the key:
+ // an unknown profile;
+ // a block under the recipe's former name;
+-// a budget value that is no bounce count;
++// a `loom.code` value the loom config load would refuse, such as a budget that is no bounce count;
+ // a hard cap left below the soft one.
+ //
+ // # The recorded driver's one reading site
+diff --git a/internal/loomcli/riskbudget.go b/internal/loomcli/riskbudget.go
+index 793f5276c..9765b7451 100644
+--- a/internal/loomcli/riskbudget.go
++++ b/internal/loomcli/riskbudget.go
+@@ -1,5 +1,5 @@
+-// riskbudget.go lays a risk level's Code-Review budget over the run's loom config.
+-// The budget is that of the run profile gate.risk names for the level of the task's change.
++// riskbudget.go lays a risk level's Code-Review settings, its budget among them, over the run's loom config.
++// The settings are the loom.code keys of the run profile gate.risk names for the level of the task's change.
+ 
+ package loomcli
+ 
+@@ -18,7 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runprofile"
+ )
+ 
+-// withHubRiskBudget returns cfg with the Code-Review budget of the task's risk level.
++// withHubRiskBudget returns cfg with the Code-Review settings of the task's risk level.
+ // The level is ranked under the gate config the hub holds at the time of the call.
+ // hardCapRaise is the way forward that raises a hard cap the level's run profile sets, and empty otherwise.
+ // A hub with no gate.yaml names no risk profile, and any other load error is returned as is.
+@@ -30,10 +30,10 @@ func withHubRiskBudget(location *lymcwd.Location, recipe string, cfg loomengine.
+ 	return withRiskBudget(location, recipe, gate, cfg)
+ }
+ 
+-// withRiskBudget returns cfg with the Code-Review bounce budget of the run profile gate names for the task's risk level.
++// withRiskBudget returns cfg with the Code-Review settings of the run profile gate names for the task's risk level.
+ // The level ranks the task's committed change, its diff from the task's merge base to HEAD,
+ // so a call made after a commit ranks that commit too.
+-// The budget comes from the profile's block for recipe.
++// The settings are every loom.code key of the profile's block for recipe, the bounce budget among them.
+ // When that block sets the hard cap, hardCapRaise is the way forward that raises it, and it is empty otherwise.
+ // cfg comes back unchanged in each of these cases:
+ // a hub naming no risk profile;
+@@ -45,7 +45,7 @@ func withHubRiskBudget(location *lymcwd.Location, recipe string, cfg loomengine.
+ // Each of these is an error naming the way forward:
+ // an unknown profile;
+ // a block under recipe's former name;
+-// an invalid budget value;
++// a loom.code value the loom config load would refuse;
+ // a block that leaves the hard cap below the soft one.
+ func withRiskBudget(location *lymcwd.Location, recipe string, gate gateslot.Config, cfg loomengine.Config) (layered loomengine.Config, hardCapRaise string, err error) {
+ 	if gate.Risk.HighProfile == "" && gate.Risk.LowProfile == "" {
+@@ -54,7 +54,7 @@ func withRiskBudget(location *lymcwd.Location, recipe string, gate gateslot.Conf
+ 	paths, err := committedTaskPaths(location)
+ 	if err != nil {
+ 		// The budget guards no correctness, so a failed read keeps the run's own one and halts no verb.
+-		logger.Warn("loom: could not read the task's change to rank it under "+gateslot.RiskKeyName()+"; the run keeps its own Code-Review budget", "cause", err)
++		logger.Warn("loom: could not read the task's change to rank it under "+gateslot.RiskKeyName()+"; the run keeps its own Code-Review settings", "cause", err)
+ 		return cfg, "", nil
+ 	}
+ 	level := gate.RiskOf(paths)
+@@ -62,7 +62,8 @@ func withRiskBudget(location *lymcwd.Location, recipe string, gate gateslot.Conf
+ 	if name == "" {
+ 		return cfg, "", nil
+ 	}
+-	profiles, err := runprofile.Load(fabricengine.ConfigDirs(location))
++	dirs := fabricengine.ConfigDirs(location)
++	profiles, err := runprofile.Load(dirs)
+ 	if err != nil {
+ 		return cfg, "", err
+ 	}
+@@ -75,14 +76,14 @@ func withRiskBudget(location *lymcwd.Location, recipe string, gate gateslot.Conf
+ 		return cfg, "", fmt.Errorf("config key %q: %w", key, err)
+ 	}
+ 	if !held {
+-		logger.Info("loom: the risk level's run profile holds no block for the run's recipe, so the run keeps its own Code-Review budget", "risk", level, "profile", name, "recipe", recipe)
++		logger.Info("loom: the risk level's run profile holds no block for the run's recipe, so the run keeps its own Code-Review settings", "risk", level, "profile", name, "recipe", recipe)
+ 		return cfg, "", nil
+ 	}
+ 	block := configengine.KeyName(runprofile.ModuleName, name+"."+recipe)
+ 	invalid := func(err error) error {
+ 		return fmt.Errorf("config key %s.%w; way forward: fix it with \"lym config profiles\" from the hub's prime worktree, then re-run the verb", block, err)
+ 	}
+-	layered, err = loomengine.ApplyCodeBudget(cfg, settings)
++	layered, err = loomengine.ApplyCodeProfile(dirs, cfg, settings)
+ 	if err != nil {
+ 		return cfg, "", invalid(err)
+ 	}
+@@ -90,7 +91,7 @@ func withRiskBudget(location *lymcwd.Location, recipe string, gate gateslot.Conf
+ 		return cfg, "", fmt.Errorf("config key %s: leaves the Code-Review hard cap %d below its budget %d; way forward: set both caps in that block with \"lym config profiles\" from the hub's prime worktree, then re-run the verb", block, caps.Hard, caps.Soft)
+ 	}
+ 	// Laid over an empty config, the block shows the hard cap it sets itself.
+-	own, err := loomengine.ApplyCodeBudget(loomengine.Config{}, settings)
++	own, err := loomengine.ApplyCodeProfile(dirs, loomengine.Config{}, settings)
+ 	if err != nil {
+ 		return cfg, "", invalid(err)
+ 	}
+@@ -98,7 +99,7 @@ func withRiskBudget(location *lymcwd.Location, recipe string, gate gateslot.Conf
+ 		hardKey := loomengine.FullKeyName(reviewbudget.HardKey(string(loomengine.PerchCode)))
+ 		hardCapRaise = fmt.Sprintf(`run "lym config profiles --set %s.%s.%s=<n>" from the hub's prime worktree, since the run profile %s names sets the cap`, name, recipe, hardKey, key)
+ 	}
+-	logger.Info("loom: the run takes the Code-Review budget of its risk level's run profile", "risk", level, "profile", name, "recipe", recipe)
++	logger.Info("loom: the run takes the Code-Review settings of its risk level's run profile", "risk", level, "profile", name, "recipe", recipe)
+ 	return layered, hardCapRaise, nil
+ }
+ 
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 3d17a40a3..14bc8ff10 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -681,7 +681,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	} else if !errors.Is(err, gateslot.ErrConfigAbsent) {
+ 		return err
+ 	}
+-	// The risk level of the task's change sets the Code-Review budget before any reader of it.
++	// The risk level of the task's change sets the Code-Review settings before any reader of them.
+ 	if loomCfg, _, err = withRiskBudget(location, c.recipe, gateCfg, loomCfg); err != nil {
+ 		return err
+ 	}
+diff --git a/internal/loomengine/caps.go b/internal/loomengine/caps.go
+index 382ec113a..7e8ee64c5 100644
+--- a/internal/loomengine/caps.go
++++ b/internal/loomengine/caps.go
+@@ -3,8 +3,6 @@
+ package loomengine
+ 
+ import (
+-	"fmt"
+-
+ 	"github.com/Knatte18/loomyard/internal/reviewbudget"
+ )
+ 
+@@ -36,51 +34,6 @@ func reviewPerchNames() []string {
+ 	return names
+ }
+ 
+-// The leaf keys of a perch's bounce budget.
+-const (
+-	maxBouncesLeaf     = "max_bounces"
+-	hardMaxBouncesLeaf = "hard_max_bounces"
+-)
+-
+-// ApplyCodeBudget returns cfg with the Code-Review perch's bounce budget taken from settings.
+-// settings is a run profile's block for one recipe: module name to that module's keys.
+-// Each of the loom module's `code.max_bounces` and `code.hard_max_bounces` the block holds replaces cfg's value.
+-// That includes a null soft cap.
+-// A key the block leaves out, and a null hard cap, keep cfg's value.
+-// A value that is negative, or neither null nor an integer, is an error that starts with the key's path in the block.
+-func ApplyCodeBudget(cfg Config, settings map[string]any) (Config, error) {
+-	module, _ := settings[loomModule].(map[string]any)
+-	code, _ := module[string(PerchCode)].(map[string]any)
+-	soft, held, err := codeBudgetValue(code, maxBouncesLeaf)
+-	if err != nil {
+-		return Config{}, err
+-	}
+-	if held {
+-		cfg.Code.MaxBounces = soft
+-	}
+-	hard, _, err := codeBudgetValue(code, hardMaxBouncesLeaf)
+-	if err != nil {
+-		return Config{}, err
+-	}
+-	if hard != nil {
+-		cfg.Code.HardMaxBounces = *hard
+-	}
+-	return cfg, nil
+-}
+-
+-// codeBudgetValue returns the bounce count code holds at leaf, nil for a null one, and whether code holds the leaf.
+-func codeBudgetValue(code map[string]any, leaf string) (value *int, held bool, err error) {
+-	raw, held := code[leaf]
+-	if raw == nil {
+-		return nil, held, nil
+-	}
+-	number, isInt := raw.(int)
+-	if !isInt || number < 0 {
+-		return nil, held, fmt.Errorf("%s.%s.%s: want a non-negative integer or null, got %#v", loomModule, PerchCode, leaf, raw)
+-	}
+-	return &number, held, nil
+-}
+-
+ // Caps resolves p's soft and hard bounce caps.
+ // The soft cap is the perch's own `<perch>.max_bounces` when that is non-null, else `loom.review.max_bounces`.
+ // The hard cap is the perch's own `<perch>.hard_max_bounces` when that is above 0, else `loom.review.hard_max_bounces`.
+diff --git a/internal/loomengine/codeprofile.go b/internal/loomengine/codeprofile.go
+new file mode 100644
+index 000000000..20551a153
+--- /dev/null
++++ b/internal/loomengine/codeprofile.go
+@@ -0,0 +1,180 @@
++// codeprofile.go lays the Code-Review area of a run profile's block over a resolved loom config.
++
++package loomengine
++
++import (
++	"bytes"
++	"fmt"
++	"maps"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/burlerengine"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/lenses"
++	"github.com/Knatte18/loomyard/internal/modelspec"
++	"gopkg.in/yaml.v3"
++)
++
++// The leaf keys of a perch's bounce budget.
++const (
++	maxBouncesLeaf     = "max_bounces"
++	hardMaxBouncesLeaf = "hard_max_bounces"
++)
++
++// ApplyCodeProfile returns cfg with the Code-Review perch's keys taken from settings.
++// settings is a run profile's block for one recipe: module name to that module's keys.
++// Each key the block holds under the loom module's `code` area replaces cfg's value, a null soft cap included.
++// A key the block leaves out, and a null hard cap, keep cfg's value.
++// A value the loom config load would refuse is an error that starts with the key's path in the block:
++// an unknown key, a value of the wrong shape, a `code` area that is no mapping, or a negative bounce count.
++// A review_parent_timeout_min below 1 and a model-spec that does not parse are refused too.
++// So is a fan that lenses.yaml under dirs does not define.
++func ApplyCodeProfile(dirs configengine.Dirs, cfg Config, settings map[string]any) (Config, error) {
++	module, _ := settings[loomModule].(map[string]any)
++	raw := module[areaCode]
++	block, isMapping := raw.(map[string]any)
++	if raw != nil && !isMapping {
++		return Config{}, fmt.Errorf("%s: want a mapping, got %#v", FullKeyName(areaCode), raw)
++	}
++	laid := cfg.Code
++	for _, leaf := range slices.Sorted(maps.Keys(block)) {
++		if err := layCodeKey(&laid, leaf, block[leaf]); err != nil {
++			return Config{}, fmt.Errorf("%s: %w", codeKeyPath(leaf), err)
++		}
++	}
++	if timeout, held := block[leafReviewParentTimeoutMin]; held && timeout != nil && laid.ReviewParentTimeoutMin < 1 {
++		return Config{}, fmt.Errorf("%s: must be at least 1, got %d", codeKeyPath(leafReviewParentTimeoutMin), laid.ReviewParentTimeoutMin)
++	}
++	if err := checkLaidCodeModels(laid, block); err != nil {
++		return Config{}, err
++	}
++	if err := checkLaidCodeFans(dirs, laid, block); err != nil {
++		return Config{}, err
++	}
++	cfg.Code = laid
++	return cfg, nil
++}
++
++// codeKeyPath returns the path of the Code-Review perch's key leaf within a run profile block.
++func codeKeyPath(leaf string) string {
++	return FullKeyName(segmentKey(areaCode, leaf))
++}
++
++// layCodeKey sets code's key leaf to value, a value decoded from YAML.
++// A null hard cap keeps code's value.
++func layCodeKey(code *CodeConfig, leaf string, value any) error {
++	switch leaf {
++	case maxBouncesLeaf:
++		count, err := bounceCount(value)
++		if err != nil {
++			return err
++		}
++		code.MaxBounces = count
++		return nil
++	case hardMaxBouncesLeaf:
++		count, err := bounceCount(value)
++		if err != nil {
++			return err
++		}
++		if count != nil {
++			code.HardMaxBounces = *count
++		}
++		return nil
++	}
++	document, err := yaml.Marshal(map[string]any{leaf: value})
++	if err != nil {
++		return err
++	}
++	decoder := yaml.NewDecoder(bytes.NewReader(document))
++	decoder.KnownFields(true)
++	return decoder.Decode(code)
++}
++
++// bounceCount returns the bounce count value holds, nil for a null one.
++// A value that is negative, or neither null nor an integer, is an error.
++func bounceCount(value any) (*int, error) {
++	if value == nil {
++		return nil, nil
++	}
++	number, isInt := value.(int)
++	if !isInt || number < 0 {
++		return nil, fmt.Errorf("want a non-negative integer or null, got %#v", value)
++	}
++	return &number, nil
++}
++
++// checkLaidCodeModels refuses an entry that is no model-spec in a model key of code that block holds.
++// A reviewer or fixer list that is empty or one empty entry takes its fallback key and passes.
++// Any other empty entry of such a list is refused.
++// An empty entry of the assistant, judge and seed keys takes its fallback key and passes.
++func checkLaidCodeModels(code CodeConfig, block map[string]any) error {
++	models := []struct {
++		leaf  string
++		specs burlerengine.ModelSpecList
++		// emptyEntryPasses says whether an empty entry of a list that is set passes.
++		emptyEntryPasses bool
++	}{
++		{leafReviewerModel, code.ReviewerModel, false},
++		{leafFixerModel, code.FixerModel, false},
++		{leafAssistReviewerModel, code.AssistReviewerModel, true},
++		{leafJudge, burlerengine.ModelSpecList{code.Judge}, true},
++		{leafSeed, burlerengine.ModelSpecList{code.Seed}, true},
++	}
++	for _, model := range models {
++		if _, held := block[model.leaf]; !held {
++			continue
++		}
++		if !model.emptyEntryPasses && model.specs.Unset() {
++			continue
++		}
++		for i, spec := range model.specs {
++			if spec == "" && model.emptyEntryPasses {
++				continue
++			}
++			if _, err := modelspec.Parse(spec); err != nil {
++				return fmt.Errorf("%s entry %d: %w", codeKeyPath(model.leaf), i+1, err)
++			}
++		}
++	}
++	return nil
++}
++
++// checkLaidCodeFans refuses an empty list in a fan key of code that block holds,
++// and a fan lenses.yaml under dirs does not define.
++// An empty entry runs its round solo and passes.
++func checkLaidCodeFans(dirs configengine.Dirs, code CodeConfig, block map[string]any) error {
++	fanKeys := []struct {
++		leaf string
++		fans lenses.FanList
++	}{
++		{leafReviewerFan, code.ReviewerFan},
++		{leafFixerFan, code.FixerFan},
++		{leafAssistReviewerFan, code.AssistReviewerFan},
++	}
++	var library *lenses.Config
++	for _, fanKey := range fanKeys {
++		if _, held := block[fanKey.leaf]; !held {
++			continue
++		}
++		path := codeKeyPath(fanKey.leaf)
++		if len(fanKey.fans) == 0 {
++			return fmt.Errorf(`%s: the list is empty; write "" to run the round solo or with the single fixer`, path)
++		}
++		for i, name := range fanKey.fans {
++			if name == "" {
++				continue
++			}
++			if library == nil {
++				loaded, err := lenses.Load(dirs)
++				if err != nil {
++					return fmt.Errorf("%s: %w", path, err)
++				}
++				library = &loaded
++			}
++			if _, err := lenses.ResolveFan(*library, name); err != nil {
++				return fmt.Errorf("%s entry %d: %w", path, i+1, err)
++			}
++		}
++	}
++	return nil
++}
+diff --git a/internal/loomengine/config_test.go b/internal/loomengine/config_test.go
+index 66f1bd65d..adbda12aa 100644
+--- a/internal/loomengine/config_test.go
++++ b/internal/loomengine/config_test.go
+@@ -1213,13 +1213,14 @@ func TestLandingAndApprovalAccessors(t *testing.T) {
+ 	}
+ }
+ 
+-// TestApplyCodeBudget pins that a run profile block's Code-Review budget keys replace the layered ones.
++// TestApplyCodeProfile pins that every Code-Review key a run profile block holds replaces the layered one.
+ // That includes a null soft cap.
+ // A key the block leaves out keeps its layered value.
+ // A value that is no bounce count is refused naming its key.
+-func TestApplyCodeBudget(t *testing.T) {
++func TestApplyCodeProfile(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	dirs := configengine.Dirs{Anchor: t.TempDir()}
+ 	two, five := 2, 5
+ 	layered := Config{Code: CodeConfig{MaxBounces: &two, HardMaxBounces: 3, ReviewAskParent: true}}
+ 	codeBlock := func(keys map[string]any) map[string]any {
+@@ -1235,20 +1236,38 @@ func TestApplyCodeBudget(t *testing.T) {
+ 		{"both keys replace the layered budget", codeBlock(map[string]any{"max_bounces": 5, "hard_max_bounces": 6}), Config{Code: CodeConfig{MaxBounces: &five, HardMaxBounces: 6, ReviewAskParent: true}}, ""},
+ 		{"a null soft cap replaces the layered one", codeBlock(map[string]any{"max_bounces": nil}), Config{Code: CodeConfig{HardMaxBounces: 3, ReviewAskParent: true}}, ""},
+ 		{"the hard cap alone keeps the layered soft cap", codeBlock(map[string]any{"hard_max_bounces": 1}), Config{Code: CodeConfig{MaxBounces: &two, HardMaxBounces: 1, ReviewAskParent: true}}, ""},
++		{
++			"the reviewer model and fan replace the layered ones",
++			codeBlock(map[string]any{"reviewer_model": "opus[medium]", "reviewer_fan": []any{"review-code", ""}}),
++			Config{Code: CodeConfig{MaxBounces: &two, HardMaxBounces: 3, ReviewAskParent: true, ReviewerModel: burlerengine.ModelSpecList{"opus[medium]"}, ReviewerFan: lenses.FanList{"review-code", ""}}},
++			"",
++		},
+ 		{"a block without the keys keeps the layered budget", map[string]any{"darn": map[string]any{"writer": "sonnet"}}, layered, ""},
++		{"an unknown key is refused", codeBlock(map[string]any{"reviewr_fan": ""}), Config{}, "loom.code.reviewr_fan: yaml: unmarshal errors:\n  line 1: field reviewr_fan not found in type loomengine.CodeConfig"},
++		{"a model entry that is no model-spec is refused", codeBlock(map[string]any{"reviewer_model": "bad spec"}), Config{}, `loom.code.reviewer_model entry 1: modelspec: whitespace character ' ' at position 3 in spec "bad spec"`},
++		{"a reviewer model list with an empty entry is refused", codeBlock(map[string]any{"reviewer_model": []any{"opus", ""}}), Config{}, "loom.code.reviewer_model entry 2: modelspec: empty spec string"},
++		{
++			"an undefined fan is refused",
++			codeBlock(map[string]any{"reviewer_fan": "no-such-fan"}),
++			Config{},
++			`loom.code.reviewer_fan entry 1: lenses: unknown fan "no-such-fan" (known fans: discussion, fix-code, fix-discussion, fix-plan, full, plan, review-code, review-discussion, review-plan, standard, twill-discussion, twill-plan)`,
++		},
++		{"a parent review timeout below one is refused", codeBlock(map[string]any{"review_parent_timeout_min": 0}), Config{}, "loom.code.review_parent_timeout_min: must be at least 1, got 0"},
++		{"a null parent review timeout keeps the layered value", codeBlock(map[string]any{"review_parent_timeout_min": nil}), layered, ""},
++		{"a code area that is no mapping is refused", map[string]any{"loom": map[string]any{"code": 5}}, Config{}, "loom.code: want a mapping, got 5"},
+ 		{"a negative soft cap is refused", codeBlock(map[string]any{"max_bounces": -1}), Config{}, "loom.code.max_bounces: want a non-negative integer or null, got -1"},
+ 		{"a hard cap that is no integer is refused", codeBlock(map[string]any{"hard_max_bounces": "3"}), Config{}, `loom.code.hard_max_bounces: want a non-negative integer or null, got "3"`},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got, err := ApplyCodeBudget(layered, tt.settings)
++			got, err := ApplyCodeProfile(dirs, layered, tt.settings)
+ 			message := ""
+ 			if err != nil {
+ 				message = err.Error()
+ 			}
+ 			if message != tt.wantErr || !reflect.DeepEqual(got, tt.want) {
+-				t.Errorf("ApplyCodeBudget(layered, %v) = %+v, %q; want %+v, %q", tt.settings, got.Code, message, tt.want.Code, tt.wantErr)
++				t.Errorf("ApplyCodeProfile(dirs, layered, %v) = %+v, %q; want %+v, %q", tt.settings, got.Code, message, tt.want.Code, tt.wantErr)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/runprofile/doc.go b/internal/runprofile/doc.go
+index 83423be3e..0e03b26a0 100644
+--- a/internal/runprofile/doc.go
++++ b/internal/runprofile/doc.go
+@@ -15,9 +15,10 @@
+ // The block comes from the task's profile or else the recipe's default;
+ // the task's own `run_settings` are layered on top.
+ // A later change of the profile never reaches a run already seeded.
+-// The exception is the Code-Review budget of a profile picked by risk level.
++// The exception is the Code-Review settings of a profile picked by risk level.
++// Those settings are every loom.code key of its block for the recipe.
+ // The hub's `gate.risk` names that profile for the level of the run's change.
+-// A loom run reads the budget from the profile each time it needs it.
++// A loom run reads those settings from the profile each time it needs them.
+ // A task naming no profile, whose recipe has no default, runs on the hub's own config.
+ //
+ // The template's starting profiles are a ladder of review rounds per perch, `speed`, `light`, `solid` and `wide`.
