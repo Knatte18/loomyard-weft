@@ -1,6 +1,6 @@
 # tmux-tier tests fail in bulk on the farm
 
-`farm-tmux-tier-fails` · Task · bug, gate, farm · landing · Finalize
+`farm-tmux-tier-fails` · Task · bug, gate, farm · running · Friction-Reflect
 
 ## Seen (2026-12-02)
 
