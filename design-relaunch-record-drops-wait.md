@@ -1,6 +1,6 @@
 # A relaunch record write after two failures drops an ended usage-limit wait
 
-`relaunch-record-drops-wait` · Task · bug, dobby · starting · Open-IDE
+`relaunch-record-drops-wait` · Task · bug, dobby · running · Drift-Baseline
 
 ## Seen (2026-12-01)
 
