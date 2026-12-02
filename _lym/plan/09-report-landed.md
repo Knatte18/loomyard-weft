@@ -1,15 +1,15 @@
 # Card 9 — report-landed
 
 **Create:**
-- `plan:internal/reportengine#LandedRun` -> `type LandedRun struct`
-- `plan:internal/reportengine#ListLanded` -> `func ListLanded(src Sources) ([]LandedRun, error)`
-- `plan:internal/reportengine#TreeReader` -> `type TreeReader interface`
-- `plan:internal/reportengine#ExtractResult` -> `type ExtractResult struct`
-- `plan:internal/reportengine#ExtractLanded` -> `func ExtractLanded(tree TreeReader, run LandedRun, dir, cwd string) (ExtractResult, error)`
-- `plan:internal/reportcli#landedCommand` -> `func landedCommand() *cobra.Command`
-- `plan:internal/reportengine#TestListLanded` -> `func TestListLanded(t *testing.T)`
-- `plan:internal/reportengine#TestExtractLanded` -> `func TestExtractLanded(t *testing.T)`
-- `plan:internal/reportcli#TestLandedVerb` -> `func TestLandedVerb(t *testing.T)`
+- `internal/reportengine#LandedRun`
+- `internal/reportengine#ListLanded`
+- `internal/reportengine#TreeReader`
+- `internal/reportengine#ExtractResult`
+- `internal/reportengine#ExtractLanded`
+- `internal/reportcli#landedCommand`
+- `internal/reportengine#TestListLanded`
+- `internal/reportengine#TestExtractLanded`
+- `internal/reportcli#TestLandedVerb`
 
 **Edit:**
 - `internal/reportcli#Command`

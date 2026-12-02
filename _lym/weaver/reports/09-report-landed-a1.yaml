@@ -1,0 +1,20 @@
+status: OK
+head_sha: 368fafdfa93b7f22ce4d2aa2fe5ce5055710d345
+journal: |
+  Card 9 is committed; its card gate (tier0 card and guard) is green, and TestLandedVerb passed alone at tier 1.
+  LandedRun's tag fields are TagCommit and TagTime, and Commit and Landed are the derived landing's; it also carries KeptRecords, listed through the Reader's FilesInDirAtRevision and SubdirsAtRevision.
+  reportengine's import allowlist gained planparser and driftengine.
+  keptFiles() in landed_test.go is the shared kept-copies fixture, used by TestReadSegments_CodeSubdirAndItsArchivedGeneration too.
+reads:
+  - path: internal/reportengine/runs.go
+    lines: 248-294
+    holds: "readLoomRecords and its reason rules, which ListLanded reuses to sort an unindexed tag"
+  - path: internal/reportengine/fake_test.go
+    lines: 389-399
+    holds: "fullRun, tagWith and tagOver, the builders that put tags with extra files into a world"
+  - path: internal/reportengine/landings_test.go
+    lines: 37-47
+    holds: "finalizeDone, finalizeStuck and exactRun, which build a run the landings join maps"
+  - path: internal/reportcli/convergence_integration_test.go
+    lines: 35-52
+    holds: "the writeFile helper the landed integration test reuses"

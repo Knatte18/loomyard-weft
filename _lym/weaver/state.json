@@ -1,7 +1,7 @@
 {
   "runGuid": "f04ad4b94034aa308551dccef1c57617",
   "planRecordsCommit": "9096b8b38d9463191db8a1e4bac8357c3d20a659",
-  "planFingerprint": "213dc6cd3722027e72c0cabbc62c24d13408d913cdfa782f5b793087468d4389",
+  "planFingerprint": "4840bbf1e1ec6939ed6409e373c9516de07da29899d74cf4c4e4e1e746e1d9b7",
   "planFileHashes": {
     "00-overview.md": "d352d1c82e82f81f35f25430dc8ba44745878b0507c685405240428ff93dd639",
     "01-kept-directory.md": "a97d203aa7be9b1c5da5b7d13d917dda645b9bfa75ec3c0c5fb8d8c7f7cb7f8d",
@@ -12,7 +12,7 @@
     "06-find-landing.md": "f5e7b3ddc31943d0d6144b1c4446f1914de4a3ecadfe884dda93b661b0e41511",
     "07-finalize-index-row.md": "ad8fd84b554d16ed420ba6a62f536dccd1e6e37f2162f50602d35dbc86366eeb",
     "08-tree-entries.md": "56e59f13d85cb174d7b8589286f4ff0052f4eb6256bb40da5ec949db83fa04c9",
-    "09-report-landed.md": "5b4f415578567716dfad7584f4048ae1cd73a575aa3d169387ce74771c268930",
+    "09-report-landed.md": "4edf1b765d300d4230735b8239462954c8f74fc7792505b9e42b362af0076202",
     "10-pattern-retention.md": "991ac182fdcc9827ed783536a602d7d94248f1aaa22f914670a2d27c90a480c1"
   },
   "planOverviewFrameHash": "788c4a404769f2f8cbf2d7215a2a33e2c2f9f152b0a60e4d048b19c92dbdea4a",
@@ -471,6 +471,35 @@
       "cardShas": [
         "35837d4ce83f9bd70db3923a4e998a967e41dea4"
       ]
+    },
+    "9": {
+      "slug": "report-landed",
+      "cards": [
+        "09-report-landed"
+      ],
+      "cardHashes": {
+        "09-report-landed": "4edf1b765d300d4230735b8239462954c8f74fc7792505b9e42b362af0076202"
+      },
+      "startSha": "35837d4ce83f9bd70db3923a4e998a967e41dea4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-02T09:45:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-report-landed",
+        "status": "done",
+        "head_sha": "368fafdfa93b7f22ce4d2aa2fe5ce5055710d345",
+        "deviations": [
+          "internal/reportcli/landed.go",
+          "internal/reportcli/landed_integration_test.go",
+          "internal/reportengine/landed.go",
+          "internal/reportengine/landed_test.go",
+          "internal/reportengine/seam_enforcement_test.go"
+        ]
+      },
+      "cardShas": [
+        "368fafdfa93b7f22ce4d2aa2fe5ce5055710d345"
+      ]
     }
   },
   "attempts": [
@@ -523,6 +552,16 @@
       "strandName": "ly:keep-landed-run-records:weaver",
       "outcome": "done",
       "beganAt": "2026-12-02T09:33:35Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/keep-landed-run-records/_lym/weaver/reports/09-report-landed-a1.yaml",
+      "strandGuid": "c06c15a09c19498f1d54f8d4b3e55cdd",
+      "strandName": "ly:keep-landed-run-records:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-02T09:45:17Z"
     }
   ],
   "batchEnds": {
@@ -530,7 +569,8 @@
     "2": "8018cd7019ea61ac34601b0458ffaa393c19db1f",
     "3": "e8cceb3a948f63c08f94bc403bf312ec8c2bee40",
     "5": "be981f577bec659fd3247d9024fb77e314c66586",
-    "7": "35837d4ce83f9bd70db3923a4e998a967e41dea4"
+    "7": "35837d4ce83f9bd70db3923a4e998a967e41dea4",
+    "9": "368fafdfa93b7f22ce4d2aa2fe5ce5055710d345"
   },
-  "lastEnd": "35837d4ce83f9bd70db3923a4e998a967e41dea4"
+  "lastEnd": "368fafdfa93b7f22ce4d2aa2fe5ce5055710d345"
 }

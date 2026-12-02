@@ -78,3 +78,16 @@ Reads:
 - `internal/landingshed/finalize_queue.go` lines 131-195: landHeld and ownLandingCommit
 - `internal/landingshed/finalize_pr.go` lines 473-560: mergeOnGitHub, whose merge loop now keeps the SHA GitHub returns
 - `internal/loomcli/finalize_queue_integration_test.go` lines 59-160: queueHub fixture and its helpers; the new index row helpers and test sit before TestFinalizeQueue_LandsABatch
+
+## Batch 09-report-landed, attempt 1
+
+Card 9 is committed; its card gate (tier0 card and guard) is green, and TestLandedVerb passed alone at tier 1.
+LandedRun's tag fields are TagCommit and TagTime, and Commit and Landed are the derived landing's; it also carries KeptRecords, listed through the Reader's FilesInDirAtRevision and SubdirsAtRevision.
+reportengine's import allowlist gained planparser and driftengine.
+keptFiles() in landed_test.go is the shared kept-copies fixture, used by TestReadSegments_CodeSubdirAndItsArchivedGeneration too.
+
+Reads:
+- `internal/reportengine/runs.go` lines 248-294: readLoomRecords and its reason rules, which ListLanded reuses to sort an unindexed tag
+- `internal/reportengine/fake_test.go` lines 389-399: fullRun, tagWith and tagOver, the builders that put tags with extra files into a world
+- `internal/reportengine/landings_test.go` lines 37-47: finalizeDone, finalizeStuck and exactRun, which build a run the landings join maps
+- `internal/reportcli/convergence_integration_test.go` lines 35-52: the writeFile helper the landed integration test reuses
