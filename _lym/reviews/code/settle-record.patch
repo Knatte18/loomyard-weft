@@ -1,0 +1,1671 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 6f9b8e489..62deb74f2 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -26,7 +26,7 @@
+ - `PATTERN-pair-remote` — Detached pushes of lym's branches: one background pusher per target, records before code, owed pushes retried quietly; a push whose result its caller reads stays synchronous; a pair's remote steps hold the slug's teardown lock; teardown only via `internal/pairteardown`. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+ - `PATTERN-landing` — Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy. — [background](pattern/PATTERN-landing.md)
+-- `PATTERN-github-auth` — Calling GitHub: auth only via internal/githubclient; no other production package runs gh; only lym selfreport create files an issue; only PR-Review, Finalize, `lym beam pr` and pair teardown open, reopen, merge or close a pull request; `lym beam pr` never merges. (test)
++- `PATTERN-github-auth` — Calling GitHub: auth only via internal/githubclient; no other production package runs gh; only lym selfreport create files an issue; only PR-Review, Finalize, `lym beam pr`, `lym beam ready` under `beam.pull_request: review` and pair teardown open, reopen, merge or close a pull request; `lym beam pr` and `lym beam ready` never merge. (test)
+ 
+ ## Shed and loom
+ 
+diff --git a/cmd/lym/ghguard_test.go b/cmd/lym/ghguard_test.go
+index 06efe1c3e..a448fb5a8 100644
+--- a/cmd/lym/ghguard_test.go
++++ b/cmd/lym/ghguard_test.go
+@@ -112,7 +112,7 @@ var pullRequestImportAllowlist = []scankit.Entry{
+ 	{Key: "internal/landingshed/", Why: "PR-Review and Finalize hold the API"},
+ 	{Key: "internal/pairteardown/", Why: "a teardown closes the run's open pull request"},
+ 	{Key: "internal/loomcli/", Why: "wires the producers' seams and owns the pr-continue verb"},
+-	{Key: "internal/beamcli/", Why: "`lym beam pr` opens, edits and reopens a beam's pull request and never merges one"},
++	{Key: "internal/beamcli/", Why: "`lym beam pr`, and `lym beam ready` under a review pull request mode, open, edit and reopen a beam's pull request and never merge one"},
+ 	{Key: "internal/testkit/envkit/", Why: "its LandingDeps stub names pullrequest.API in the API seam's func literal"},
+ 	{Key: "internal/testkit/prkit/", Why: "the shared fake of pullrequest.API"},
+ }
+@@ -151,7 +151,7 @@ func TestPullRequestGuard_OnlyLandingAndTeardown(t *testing.T) {
+ 				failures = append(failures, fmt.Sprintf("%s: calls %s -- a pull request closes through its issue, so route it through internal/pullrequest instead", f.Rel, issueEditCall))
+ 			}
+ 			if strings.Contains(line, pullRequestImportLine) && !imports.Allowed(f.Rel) {
+-				failures = append(failures, fmt.Sprintf("%s: imports internal/pullrequest -- only PR-Review, Finalize and pair teardown, with the wiring that serves them, may open, merge or close a pull request", f.Rel))
++				failures = append(failures, fmt.Sprintf("%s: imports internal/pullrequest -- only PR-Review, Finalize, `lym beam pr`, `lym beam ready` and pair teardown, with the wiring that serves them, may open, merge or close a pull request", f.Rel))
+ 			}
+ 		}
+ 	})
+diff --git a/contracts/orchrole/role-autonomy.md b/contracts/orchrole/role-autonomy.md
+index d3622bdc3..50b46767c 100644
+--- a/contracts/orchrole/role-autonomy.md
++++ b/contracts/orchrole/role-autonomy.md
+@@ -157,6 +157,8 @@ On `[beam drained] <slug>`, take these steps from the first not done, for the be
+ 4. Read `lym beam pr status <slug>` and notify `[operator] merge ready <slug>:` with the pull request's URL and any blocker.
+ 
+ `lym beam ready <slug>` waits for the operator's word to land.
++Under `beam.pull_request: review` the landing then waits for the operator's approval of the beam's pull request,
++and `lym beam land <slug>` waits for the operator's word too.
+ 
+ ## Reaching Slack
+ 
+diff --git a/contracts/orchrole/role-beams.md b/contracts/orchrole/role-beams.md
+index 0d7b5da24..f6adf404e 100644
+--- a/contracts/orchrole/role-beams.md
++++ b/contracts/orchrole/role-beams.md
+@@ -64,6 +64,11 @@ Close one only when the operator chooses to land without it.
+ Run `lym beam ready <slug>` only when the operator is satisfied.
+ It is final: no verb takes the beam back to Beam-Await, and a member filed after it never starts.
+ It refuses what you can still fix, each refusal naming its way forward.
++Under `beam.pull_request: review` it opens or updates the beam's pull request,
++and the beam's dobby lands the beam once the operator approves or merges that pull request on GitHub.
++Under `trail` and `off` the dobby lands the beam at once.
++`lym beam land <slug>` merges the beam into its parent at once and ends that review:
++run it only on the operator's word, whatever the beam's autonomy.
+ Follow a halted Finalize with `lym beam start <slug>`, which brings your orch back and leaves the dobby down.
+ Then run `lym loom resume` in the beam's worktree after the fix the halt names.
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 4c1edc4a7..cec766f85 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -866,7 +866,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `--take-hold` moves another machine's hold over the same subjects here and is denied to agents.
+   It calls each owning module's function in-process and has no engine package of its own.
+   ✅ Implemented. See the `internal/adoptcli` package documentation.
+-- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, `lym beam ready <slug>`, which flags the beam ready to merge so its dobby writes the land request once nothing works under it, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, and `lym beam status`, from the prime and from any beam, and the hidden `lym beam dobby`).
++- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, `lym beam ready <slug>`, which flags the beam ready to merge so its dobby writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, and `lym beam status`, from the prime and from any beam, and the hidden `lym beam dobby`).
+   Create runs from the beam's parent worktree, claims the root when none is recorded, records this machine as a board project's owner with the beam flag and the pawl recipe, and starts the beam's pawl run as a detached first pass, whose Worktree-Create makes the pair, forked from the parent beam of a nested beam, whose Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`, and whose Beam-Up marks it.
+   Before it starts that run, create removes a done batten run under the same slug whose pair is gone and whose child ran motif, reporting `motif_run_cleared`;
+   any other done run is refused, naming `lym batten cleanup --apply`, until the parent's dobby removes it.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 8730e52cf..db2d0255b 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -14,6 +14,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/adoptcli"
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+@@ -279,10 +280,9 @@ func mergeParentCmd() *cobra.Command {
+ parent branch into the beam: its writer runs "lym fabric merge-in <parent branch>"
+ in the task's own worktree, settles the conflicts and the gate failures, and its
+ Code-Review perch, turned on through the task's run_settings, reviews the merge
+-alone. The task's run_settings set ` + pullRequestName() + ` to merge-in, so its landing
+-brings the merge into the beam as a true merge, with no pull request, whatever
+-the beam's own ` + pullRequestName() + `, so the beam keeps the parent's commit as an
+-ancestor; the beam's own pull request reviews the merge again. The
++alone. Its landing brings the merge into the beam as a true merge, with no pull
++request, whatever the beam's own ` + pullRequestName() + `, so the beam keeps the parent's
++commit as an ancestor; the beam's own pull request reviews the merge again. The
+ beam's dobby starts it as any member, at any time. The orch runs it before
+ "lym beam ready", which refuses while the parent holds commits the beam lacks;
+ Finalize merges the parent in again at landing.
+@@ -894,13 +894,19 @@ Example:
+ func landCmd() *cobra.Command {
+ 	return &cobra.Command{
+ 		Use:         "land <slug>",
+-		Short:       "ask a beam's pawl run to land the beam into its parent",
++		Short:       "merge a beam into its parent now, through its pawl run, ending any wait for review",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Asks the pawl run of the beam <slug> to land it: the verb writes a land request
+ naming that run into the beam worktree's .lym/beam directory, which the run's
+ Beam-Await row consumes. The run then lands what the orch described: it merges the
+-beam into its parent worktree's branch and removes the beam's pair, whose board entry
+-is then done. Follow the landing with "lym batten status <slug>".
++beam into its parent worktree's branch, through the beam's recorded pull request
++on GitHub when there is one, and removes the beam's pair, whose board entry is
++then done. Follow the landing with "lym batten status <slug>".
++
++Under ` + pullRequestName() + ` review the beam's dobby waits for the operator's
++approval of the beam's pull request before it asks for the landing; this verb
++asks at once, so it ends that review and runs only on the operator's word, from their
++shell or an orch; every other lym agent session is refused.
+ 
+ It runs anywhere in the hub, a task pair and the beam itself included, and refuses,
+ each naming its way forward:
+@@ -919,7 +925,9 @@ Example:
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			result, err := onHubLandDeps(cmd, "lym beam land", func(deps landDeps) (map[string]any, error) { return land(deps, args[0]) })
++			result, err := onHubLandDeps(cmd, "lym beam land", func(deps landDeps) (map[string]any, error) {
++				return land(deps, os.Getenv(agentname.StrandNameEnv), args[0])
++			})
+ 			return finishVerb(cmd, result, err)
+ 		},
+ 	}
+@@ -929,21 +937,28 @@ Example:
+ func readyCmd() *cobra.Command {
+ 	return &cobra.Command{
+ 		Use:         "ready <slug>",
+-		Short:       "flag a beam ready to be merged into its parent, so its dobby lands it",
++		Short:       "flag a beam ready to be merged into its parent, so its dobby lands it, under review once the operator approves",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Flags the beam <slug> ready to be merged into its parent: the verb writes a
+ ready record naming the beam into the beam worktree's _lym/landing directory,
+ beside the beam's change description, and commits it. The flag is final: no verb
+ removes the record, only Finalize's landing, Beam-Down and the retired-row move
+-end it, and a member filed after it never starts. The flag does not say the
+-project is finished: once it is set and nothing works under the beam, the beam's
+-dobby asks its pawl run to land it, as "lym beam land" does, and the landing
+-removes the beam's pair. Without the flag the dobby never lands the beam, and
+-"lym beam land" refuses it. A beam already flagged is reported as such.
++end it, and a member filed after it never starts. Once it is set and nothing
++works under the beam, the beam's dobby asks its pawl run to land it, as "lym beam
++land" does, and the landing merges the beam into its parent and removes the
++beam's pair. Without the flag the dobby never lands the beam.
++
++When the landing merges follows the beam's ` + pullRequestName() + `:
++  - trail and off: the dobby asks for the landing at once, which merges the
++    beam's pull request on GitHub, or merges the beam with no pull request
++  - review: the verb first opens the beam's pull request, or brings the recorded
++    one to the beam's head, and the dobby then waits until the operator approves
++    or merges it on GitHub; "lym beam land <slug>", run on the operator's word,
++    ends that wait. A beam with no commit beyond its parent, or no pull request
++    possible on its origin, lands with none
+ 
+ The beam's orch runs it with the operator, only when the operator is satisfied;
+-dobby never does. It runs from anywhere in the hub and refuses, each naming its
+-way forward:
++dobby never does. It runs anywhere in the hub and refuses, naming the way forward:
+   - an entry that is not an open beam project with a pair here
+   - a run that is not at Beam-Await
+   - open members or child pairs under the beam
+@@ -951,8 +966,9 @@ way forward:
+     brings them in
+   - a change description that is not written or fails validation
+   - a pull request that GitHub's rules demand, with none recorded
+-  - a recorded pull request that is closed, at a head other than the beam's, in a
+-    state that cannot merge now, or merged without a beam commit
++  - a recorded pull request that is closed, at another head, in a state that
++    cannot merge now, or merged without a beam commit; under review a pull
++    request GitHub blocks for the approval it still owes passes
+ 
+ Example:
+   lym beam ready payments`,
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 56aa2feed..e0e11a282 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -641,7 +641,8 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		deps.PrimeTidyShuttle = &runnerAgentShuttle{worktree: prime}
+ 		deps.CanLand = func() (dobbyengine.LandReading, error) { return beamLandReading(prime, geom.Slug) }
+ 		deps.Land = func() error {
+-			_, err := land(hubLandDeps(prime), geom.Slug)
++			// The dobby asks for the landing only once the review is over, so no agent strand judges the call.
++			_, err := land(hubLandDeps(prime), "", geom.Slug)
+ 			return err
+ 		}
+ 		deps.BeamReady = func() (bool, error) { return hubLandDeps(prime).Ready(geom.Slug) }
+@@ -1247,10 +1248,13 @@ func ensureSlackRelay(prime *lymcwd.Location, episodes *logger.EpisodeSet) error
+ 
+ // beamLandReading reads whether the beam slug can land.
+ // A beam can land once it is flagged ready and nothing works under it.
++// Under beam.pull_request review, it also waits for the operator's review of its recorded pull request,
++// and the reading then carries that pull request's address.
+ // For a beam that can land, it reports the owner of its parent when another machine holds it.
+ // That report also carries the subject `lym adopt` takes to move the beam.
+ func beamLandReading(prime *lymcwd.Location, slug string) (dobbyengine.LandReading, error) {
+-	ready, err := hubLandDeps(prime).Ready(slug)
++	deps := hubLandDeps(prime)
++	ready, err := deps.Ready(slug)
+ 	if err != nil || !ready {
+ 		return dobbyengine.LandReading{}, err
+ 	}
+@@ -1261,6 +1265,13 @@ func beamLandReading(prime *lymcwd.Location, slug string) (dobbyengine.LandReadi
+ 	if !blockers.Empty() {
+ 		return dobbyengine.LandReading{}, nil
+ 	}
++	awaits, err := reviewWait(context.Background(), deps, slug)
++	if err != nil {
++		return dobbyengine.LandReading{}, err
++	}
++	if awaits != "" {
++		return dobbyengine.LandReading{AwaitsReview: awaits}, nil
++	}
+ 	here, err := machinename.ReadIdentity()
+ 	if err != nil {
+ 		return dobbyengine.LandReading{}, err
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 2a932d1ab..6d167d3b1 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -59,6 +59,17 @@
+ // A beam whose `beam.pull_request` is `trail` passes with none recorded, since Finalize opens its own.
+ // That value is found by the per-task lookup up the board's project chain from the beam, as for any run.
+ // A beam with no commits beyond its parent also passes, since Finalize lands it with no pull request.
++//
++// Under `review`, the verb first brings the beam's pull request to the beam's head.
++// It does so before it checks the pull request conditions.
++// With none recorded it opens one through the `pr open` sequence.
++// A recorded one whose pushed head is not the beam's head is brought up to it through the `pr update` sequence.
++// A beam with no commits beyond its parent gets none, as a task does.
++// So does a beam whose origin lacks a fact a pull request needs.
++// A recorded pull request GitHub reports blocked then passes, since the approval it owes is what the landing waits for.
++// The beam's dobby holds the landing while its recorded pull request is neither merged nor approved at the beam's head.
++// It posts one notice naming the pull request and `lym beam land <slug>`, which ends the wait on the operator's word.
++// Under `trail` and `off` the dobby asks for the landing as soon as nothing works under the beam.
+ // The record names its beam because a pair forked from the beam inherits the beam's `_lym` records.
+ // The beam's orch or the operator runs it; dobby never does.
+ //
+@@ -123,6 +134,8 @@
+ // It never uses `battencli.ResolveBattenPrime`, which refuses a worktree that is neither the prime nor a beam.
+ // The request is a `pawlengine.LandRequest` that Beam-Await consumes.
+ // The beam's pair is removed only at the run's teardown.
++// It reads no review: under `beam.pull_request` `review` it ends the dobby's wait for the operator's approval,
++// so it runs only on the operator's word.
+ //
+ // It refuses, in order, each naming its way forward:
+ //   - an entry that is not an open beam project of this machine with a pair that carries the mark;
+@@ -157,7 +170,8 @@
+ // and a beam that holds an open merge task.
+ // A merge task is found by its project and its slug's `-merge-in` suffix.
+ // The new one takes the first such slug that no board entry, batten run directory or task branch holds.
+-// Its run_settings set `beam.pull_request` to `merge-in`, so it lands with no pull request by a true merge.
++// The per-task lookup reads its `beam.pull_request` as `merge-in`, so it lands with no pull request by a true merge.
++// No layer and no run_settings may set `merge-in`: the lookup answers it for a beam's merge task alone.
+ // The beam's dobby starts it as any member, and the orch runs it before `ready`, which refuses while the parent is ahead.
+ // Finalize brings the parent in again at the landing.
+ //
+diff --git a/internal/beamcli/land.go b/internal/beamcli/land.go
+index 3c051c469..bde725839 100644
+--- a/internal/beamcli/land.go
++++ b/internal/beamcli/land.go
+@@ -1,7 +1,8 @@
+ // land.go holds the `lym beam land` and `lym beam ready` sequences, which judge the named beam.
+ // land applies the refusals that stop a landing of a beam not flagged ready or with work remaining under it,
+ // and it writes the land request the beam's pawl run consumes at Beam-Await.
+-// ready writes the ready record.
++// ready writes the ready record, after opening or updating the beam's pull request when the beam lands under review.
++// reviewWait reads whether a flagged beam's landing waits at that pull request for the operator's review.
+ 
+ package beamcli
+ 
+@@ -11,6 +12,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -110,7 +112,13 @@ type landDeps struct {
+ // It returns the request's path and the command that follows the landing.
+ // The request is only a file: Beam-Await consumes it, and the beam's pair is removed at the run's teardown.
+ // So the verb runs from any worktree, the beam itself included.
+-func land(deps landDeps, slug string) (map[string]any, error) {
++// strand is the caller's agent name as reed exported it, empty for a shell reed did not spawn.
++// The verb ends a beam's wait for the operator's review.
++// A strand that is neither empty nor an orch is therefore refused before any read.
++func land(deps landDeps, strand, slug string) (map[string]any, error) {
++	if !landAdmitsStrand(strand) {
++		return nil, fmt.Errorf("lym beam land: this call runs in the lym agent session %s, and only the operator or an orch lands a beam on the operator's word; way forward: tell the operator the beam's pull request waits for their review, which they end by approving or merging it on GitHub, or by having the orch run `lym beam land %s`", strand, slug)
++	}
+ 	here, err := deps.Machine()
+ 	if err != nil {
+ 		return nil, fmt.Errorf("lym beam land: read this machine's name: %w", err)
+@@ -155,6 +163,20 @@ func land(deps landDeps, slug string) (map[string]any, error) {
+ 	}, nil
+ }
+ 
++// landAdmitsStrand reports whether the session strand names may land a beam on the operator's word.
++// The operator's shell, which carries no strand name, is admitted, and so is an orch, by the role its name carries.
++// A guardrail against a mistaken call, not a barrier.
++func landAdmitsStrand(strand string) bool {
++	if strand == "" {
++		return true
++	}
++	name, err := agentname.Parse(strand)
++	if err != nil {
++		return false
++	}
++	return agentname.MatchesRole(name.Role, agentname.RoleOrch)
++}
++
+ // markReady flags the beam slug ready to be merged into its parent.
+ // It returns the ready record's path and the command that follows the landing.
+ // A beam already flagged is reported as such and its record is not rewritten,
+@@ -180,9 +202,10 @@ func markReady(deps landDeps, slug string) (map[string]any, error) {
+ 		}
+ 	}
+ 	result := map[string]any{
+-		"slug":        slug,
+-		"already":     ready,
+-		"way_forward": fmt.Sprintf("the beam's dobby lands %s once nothing works under it; run `lym batten status %s` to follow the landing", slug, slug),
++		"slug":    slug,
++		"already": ready,
++		"way_forward": fmt.Sprintf("the beam's dobby merges %s into its parent, through its pull request when one is recorded, once nothing works under it; under %s review it first waits until the operator approves or merges the beam's pull request on GitHub, or runs `lym beam land %s` on their word; run `lym batten status %s` to follow the landing",
++			slug, pullRequestName(), slug, slug),
+ 	}
+ 	path, err := deps.MarkReady(slug, pawlengine.ReadyRecord{Slug: slug, SetAt: deps.Now().UTC()})
+ 	if err != nil {
+@@ -202,9 +225,12 @@ const (
+ // judgeReadyLanding refuses a beam whose landing the orch can still fix, each refusal naming its way forward.
+ // The checks run in this order:
+ // a run not at Beam-Await; open members and child pairs; a parent holding commits the beam lacks;
+-// a missing or invalid description; the pull request conditions.
++// a missing or invalid description; under beam.pull_request review, the opening or update of the pull request;
++// the pull request conditions.
+ // With no pull request recorded, GitHub's rules refuse the landing, naming `lym beam pr open`;
+ // with one recorded, it must be able to merge now or already be merged.
++// Under review, a pull request GitHub reports blocked passes too:
++// the approval GitHub's rules ask for is what the landing waits for.
+ func judgeReadyLanding(ctx context.Context, deps landDeps, slug string) error {
+ 	const verb = "lym beam ready"
+ 	if err := judgeAwaitingRun(deps, verb, slug); err != nil {
+@@ -220,10 +246,129 @@ func judgeReadyLanding(ctx context.Context, deps landDeps, slug string) error {
+ 	if err != nil {
+ 		return err
+ 	}
++	mode, rulesRequired, err := deps.PullRequestMode(slug)
++	if err != nil {
++		return rerunRefusal(verb, slug, "read the beam's "+pullRequestName(), err)
++	}
++	if mode == beamsetting.PullRequestReview {
++		if record, err = openForReview(ctx, deps, verb, slug, record); err != nil {
++			return err
++		}
++	}
+ 	if record.PullRequest == nil {
+-		return judgeNoPullRequest(deps, verb, slug)
++		return judgeNoPullRequest(deps, verb, slug, mode, rulesRequired)
++	}
++	return judgeRecordedPullRequest(ctx, deps, verb, slug, *record.PullRequest, mode)
++}
++
++// openForReview brings the beam's pull request to the beam's head for the operator's review.
++// It returns the landing record as it then stands.
++// With none recorded it opens one through the `pr open` sequence.
++// A beam with no commit beyond its parent gets none, and lands without one, as a task under review does.
++// So does a beam whose origin lacks a fact a pull request needs.
++// A recorded one whose pushed head is not the beam's head is updated through the `pr update` sequence.
++// That pushes the head and gives the pull request the description's text.
++// One GitHub reports closed or merged is left as it is, for the landing's own refusal.
++// A refusal of either step names the verb to run again.
++func openForReview(ctx context.Context, deps landDeps, verb, slug string, record pawlengine.LandingRecord) (pawlengine.LandingRecord, error) {
++	if record.PullRequest != nil {
++		head, err := deps.BeamHead(slug)
++		if err != nil {
++			return record, rerunRefusal(verb, slug, "read the beam's head", err)
++		}
++		if head == record.PullRequest.PushedHead {
++			return record, nil
++		}
++		updatable, err := recordedPullRequestUpdatable(ctx, deps, verb, slug, record.PullRequest.Number)
++		if err != nil {
++			return record, err
++		}
++		if !updatable {
++			return record, nil
++		}
++		if _, err := prUpdate(ctx, deps, slug); err != nil {
++			return record, fmt.Errorf("%s: update the beam's pull request for the operator's review: %w; then run `%s %s` again", verb, err, verb, slug)
++		}
++	} else {
++		hasCommits, err := deps.BeamHasCommits(slug)
++		if err != nil {
++			return record, rerunRefusal(verb, slug, "read the beam's commits", err)
++		}
++		side, err := deps.PullRequestSide(slug)
++		if err != nil {
++			return record, rerunRefusal(verb, slug, "read the beam's origin", err)
++		}
++		if !hasCommits || landingshed.OriginMissing(side.Origin) != "" {
++			return record, nil
++		}
++		if _, err := prOpen(ctx, deps, slug); err != nil {
++			return record, fmt.Errorf("%s: open the beam's pull request for the operator's review: %w; then run `%s %s` again", verb, err, verb, slug)
++		}
++	}
++	updated, _, err := deps.Landing(slug)
++	if err != nil {
++		return record, rerunRefusal(verb, slug, "read the landing record", err)
+ 	}
+-	return judgeRecordedPullRequest(ctx, deps, verb, slug, *record.PullRequest)
++	return updated, nil
++}
++
++// recordedPullRequestUpdatable reports whether an update has anything to change on the recorded pull request number.
++// It is false only for a pull request GitHub reports closed or merged.
++// An origin that allows no pull request, or a side with no API, reports true, so the update gives its own refusal.
++func recordedPullRequestUpdatable(ctx context.Context, deps landDeps, verb, slug string, number int) (bool, error) {
++	side, err := deps.PullRequestSide(slug)
++	if err != nil {
++		return false, rerunRefusal(verb, slug, "read the beam's origin", err)
++	}
++	if side.API == nil || landingshed.OriginMissing(side.Origin) != "" {
++		return true, nil
++	}
++	status, err := side.API.Status(ctx, number)
++	if err != nil {
++		return false, rerunRefusal(verb, slug, fmt.Sprintf("read pull request #%d", number), err)
++	}
++	return status.State == pullrequest.StateOpen, nil
++}
++
++// reviewWait returns the web address of the beam's pull request when the beam's landing waits there.
++// It returns "" when the landing need not wait.
++// A landing waits only under beam.pull_request review, with a pull request recorded and an origin it can reach.
++// It waits until GitHub reports that pull request merged.
++// It also ends the wait when the pull request is open and approved at the beam's head with no change requested.
++// A closed one keeps the landing waiting, since only the operator reopens it or lands the beam on their word.
++// It changes nothing.
++func reviewWait(ctx context.Context, deps landDeps, slug string) (string, error) {
++	mode, _, err := deps.PullRequestMode(slug)
++	if err != nil || mode != beamsetting.PullRequestReview {
++		return "", err
++	}
++	record, found, err := deps.Landing(slug)
++	if err != nil || !found || record.PullRequest == nil {
++		return "", err
++	}
++	side, err := deps.PullRequestSide(slug)
++	if err != nil {
++		return "", err
++	}
++	if landingshed.OriginMissing(side.Origin) != "" {
++		return "", nil
++	}
++	if side.API == nil {
++		return "", fmt.Errorf("open the pull request API: %w", side.APIErr)
++	}
++	head, err := deps.BeamHead(slug)
++	if err != nil {
++		return "", err
++	}
++	status, err := side.API.Status(ctx, record.PullRequest.Number)
++	if err != nil {
++		return "", err
++	}
++	approved := status.State == pullrequest.StateOpen && status.Approved && !status.ChangesRequested && status.HeadSHA == head
++	if status.State == pullrequest.StateMerged || approved {
++		return "", nil
++	}
++	return record.PullRequest.URL, nil
+ }
+ 
+ // judgeParentMerged refuses a beam whose parent branch holds commits the beam lacks.
+@@ -267,15 +412,12 @@ func judgeDescribed(deps landDeps, verb, slug string) (pawlengine.LandingRecord,
+ }
+ 
+ // judgeNoPullRequest refuses a beam with no pull request recorded when its landing needs one.
+-// GitHub's rules for the parent branch demand a pull request;
+-// an origin that lacks a fact the demand needs refuses the beam too.
++// mode is the beam's beam.pull_request.
++// rulesRequired reports whether GitHub's rules for the parent branch demand a pull request.
++// An origin that lacks a fact the demand needs refuses the beam too.
+ // A beam whose beam.pull_request is trail passes, since its landing opens its own pull request.
+ // A beam with no commits beyond its parent passes too.
+-func judgeNoPullRequest(deps landDeps, verb, slug string) error {
+-	mode, rulesRequired, err := deps.PullRequestMode(slug)
+-	if err != nil {
+-		return rerunRefusal(verb, slug, "read the beam's "+pullRequestName(), err)
+-	}
++func judgeNoPullRequest(deps landDeps, verb, slug, mode string, rulesRequired bool) error {
+ 	hasCommits, err := deps.BeamHasCommits(slug)
+ 	if err != nil {
+ 		return rerunRefusal(verb, slug, "read the beam's commits", err)
+@@ -301,7 +443,9 @@ func judgeNoPullRequest(deps landDeps, verb, slug string) error {
+ // judgeRecordedPullRequest refuses a beam whose recorded pull request GitHub would not merge now.
+ // That is a closed pull request, or an open one at a head other than the beam's or in a state that cannot merge;
+ // a merged pull request that lacks beam commits is refused too.
+-func judgeRecordedPullRequest(ctx context.Context, deps landDeps, verb, slug string, recorded pawlengine.LandingPullRequest) error {
++// Under mode review, an open one GitHub reports blocked and not a draft passes:
++// the beam's dobby holds the landing until the operator approves it, and the merge on GitHub judges any check still owed.
++func judgeRecordedPullRequest(ctx context.Context, deps landDeps, verb, slug string, recorded pawlengine.LandingPullRequest, mode string) error {
+ 	side, err := deps.PullRequestSide(slug)
+ 	if err != nil {
+ 		return rerunRefusal(verb, slug, "read the beam's origin", err)
+@@ -339,6 +483,9 @@ func judgeRecordedPullRequest(ctx context.Context, deps landDeps, verb, slug str
+ 	if merge.MergeableNow {
+ 		return nil
+ 	}
++	if mode == beamsetting.PullRequestReview && merge.MergeableState == mergeableBlocked && !merge.Draft {
++		return nil
++	}
+ 	var actions []string
+ 	if merge.Draft {
+ 		actions = append(actions, fmt.Sprintf("run `lym beam pr update %s`, which marks the draft ready for review", slug))
+diff --git a/internal/beamcli/land_test.go b/internal/beamcli/land_test.go
+index 2bedfa0e5..4e92cd8b6 100644
+--- a/internal/beamcli/land_test.go
++++ b/internal/beamcli/land_test.go
+@@ -244,11 +244,20 @@ func TestLand(t *testing.T) {
+ 		name  string
+ 		slug  string
+ 		setup func(w *landWorld)
++		// strand is the calling session's agent name, empty for the operator's shell.
++		strand string
+ 		// wantErr is empty for a land that writes its request, else every substring the refusal names.
+ 		wantErr []string
+ 		// wantRefusalRead says the work-remaining refusal was applied.
+ 		wantRefusalRead bool
+ 	}{
++		{
++			name:    "NonOrchAgentSessionRefusedBeforeAnyReadNamingTheOperator",
++			slug:    "b",
++			strand:  "ly:b:driver",
++			wantErr: []string{"ly:b:driver", "approving or merging it on GitHub", "lym beam land b"},
++		},
++		{name: "OrchSessionWritesOneRequest", slug: "b", strand: "ly:b:orch", wantRefusalRead: true},
+ 		{name: "AbsentEntryRefused", slug: "ghost", wantErr: []string{"not a beam", "lym board list"}},
+ 		{name: "NoteRefused", slug: "note1", wantErr: []string{"not a beam"}},
+ 		{name: "TaskRefusedNamingItsOwnLanding", slug: "task1", wantErr: []string{"lym batten run task1", "lym board upsert", "lym beam create <that slug>"}},
+@@ -385,7 +394,7 @@ func TestLand(t *testing.T) {
+ 				tt.setup(w)
+ 			}
+ 
+-			got, err := land(w.deps(), tt.slug)
++			got, err := land(w.deps(), tt.strand, tt.slug)
+ 
+ 			if len(tt.wantErr) > 0 {
+ 				if err == nil {
+@@ -445,6 +454,10 @@ func TestMarkReady(t *testing.T) {
+ 		wantMarkCalls int
+ 		// stripDeps removes seams from the deps, so a call to one panics.
+ 		stripDeps func(d *landDeps)
++		// wantUntouched asserts a refusal that pushed the beam and edited no pull request on GitHub.
++		wantUntouched bool
++		// check, when set, judges the fake hub after a ready that succeeds.
++		check func(t *testing.T, w *landWorld)
+ 	}{
+ 		{name: "TaskRefusedNamingItsOwnLanding", slug: "task1", wantErr: []string{"lym beam ready:", "lym batten run task1"}},
+ 		{name: "GroupingProjectRefusedNamingCreate", slug: "group", wantErr: []string{"lym beam ready:", "lym beam create group"}},
+@@ -520,11 +533,78 @@ func TestMarkReady(t *testing.T) {
+ 			name: "RulesRequiredOnParentWithNoneRecordedRefusedNamingOpen",
+ 			slug: "b",
+ 			setup: unflagged(func(w *landWorld) {
+-				w.mode = "review"
+ 				w.rulesRequired = true
+ 			}),
+ 			wantErr: []string{"lym beam pr open b"},
+ 		},
++		{
++			name: "ReviewWithNoneRecordedOpensThePullRequestAndWritesTheRecord",
++			slug: "b",
++			setup: unflagged(func(w *landWorld) {
++				w.mode = "review"
++				w.api.Script(prkit.MethodCreate, prkit.Answer{Ref: pullrequest.Ref{Number: 9, URL: "https://github.com/o/r/pull/9"}})
++				w.api.Script(prkit.MethodStatus, prkit.Answer{Status: openPullRequestAtBeamHead})
++			}),
++			wantMarkCalls: 1,
++			check: func(t *testing.T, w *landWorld) {
++				if calls := w.api.Calls(prkit.MethodCreate); len(calls) != 1 {
++					t.Errorf("Create calls = %q; want the beam's pull request opened once", calls)
++				}
++				if got := w.landing["b"].PullRequest; got == nil || got.Number != 9 || got.PushedHead != "head1" {
++					t.Errorf("landing pull request = %+v; want #9 recorded at the pushed head head1", got)
++				}
++			},
++		},
++		{
++			name: "ReviewWithARecordedOneBehindTheBeamsHeadPushesAndUpdatesIt",
++			slug: "b",
++			setup: unflagged(func(w *landWorld) {
++				w.mode = "review"
++				recordPullRequest(w)
++				w.api.Script(prkit.MethodStatus, prkit.Answer{Status: openPullRequestAtBeamHead})
++			}),
++			wantMarkCalls: 1,
++			check: func(t *testing.T, w *landWorld) {
++				if w.pushed != 1 || len(w.api.Calls(prkit.MethodEdit)) != 1 {
++					t.Errorf("pushes, Edit calls = %d, %q; want the beam pushed and the pull request's text set once", w.pushed, w.api.Calls(prkit.MethodEdit))
++				}
++				if got := w.landing["b"].PullRequest; got == nil || got.PushedHead != "head1" {
++					t.Errorf("landing pull request = %+v; want the pushed head head1 recorded", got)
++				}
++			},
++		},
++		{
++			name: "ReviewBlockedForItsApprovalWritesTheRecord",
++			slug: "b",
++			setup: unflagged(func(w *landWorld) {
++				w.mode = "review"
++				recordPullRequest(w)
++				w.landing["b"].PullRequest.PushedHead = "head1"
++				blocked := openPullRequestAtBeamHead
++				blocked.MergeableState = "blocked"
++				w.api.Script(prkit.MethodStatus, prkit.Answer{Status: blocked})
++			}),
++			wantMarkCalls: 1,
++			check: func(t *testing.T, w *landWorld) {
++				if w.pushed != 0 || len(w.api.Calls(prkit.MethodEdit)) != 0 {
++					t.Errorf("pushes, Edit calls = %d, %q; want a pull request already at the beam's head left as it is", w.pushed, w.api.Calls(prkit.MethodEdit))
++				}
++			},
++		},
++		{
++			name: "ReviewWithAnOriginThatAllowsNoPullRequestWritesTheRecordWithNone",
++			slug: "b",
++			setup: unflagged(func(w *landWorld) {
++				w.mode = "review"
++				w.origin = landingshed.Origin{URL: "/srv/hub.git", Upstream: true}
++			}),
++			wantMarkCalls: 1,
++			check: func(t *testing.T, w *landWorld) {
++				if calls := w.api.Calls(prkit.MethodCreate); len(calls) != 0 || w.landing["b"].PullRequest != nil {
++					t.Errorf("Create calls, landing pull request = %q, %+v; want none opened", calls, w.landing["b"].PullRequest)
++				}
++			},
++		},
+ 		{
+ 			name: "RulesRequiredWithNoUpstreamRefusedNamingTheFactAndReady",
+ 			slug: "b",
+@@ -601,6 +681,51 @@ func TestMarkReady(t *testing.T) {
+ 			}),
+ 			wantErr: []string{"required check ci", "lym beam pr status b"},
+ 		},
++		{
++			name: "ReviewBlockedDraftRefusedNamingUpdate",
++			slug: "b",
++			setup: unflagged(func(w *landWorld) {
++				w.mode = "review"
++				recordPullRequest(w)
++				w.landing["b"].PullRequest.PushedHead = "head1"
++				draft := openPullRequestAtBeamHead
++				draft.MergeableState = "blocked"
++				draft.Draft = true
++				w.api.Script(prkit.MethodStatus, prkit.Answer{Status: draft})
++			}),
++			wantErr: []string{"lym beam pr update b"},
++		},
++		{
++			name: "ReviewWithAFailingOpenRefusedNamingTheCauseAndReady",
++			slug: "b",
++			setup: unflagged(func(w *landWorld) {
++				w.mode = "review"
++				w.api.Script(prkit.MethodCreate, prkit.Answer{Err: errors.New("GitHub is down")})
++			}),
++			wantErr: []string{"GitHub is down", "then run `lym beam ready b` again"},
++		},
++		{
++			name: "ReviewWithAFailingUpdateRefusedNamingTheCauseAndReady",
++			slug: "b",
++			setup: unflagged(func(w *landWorld) {
++				w.mode = "review"
++				recordPullRequest(w)
++				w.api.Script(prkit.MethodStatus, prkit.Answer{Status: openPullRequestAtBeamHead})
++				w.api.Script(prkit.MethodEdit, prkit.Answer{Err: errors.New("GitHub is down")})
++			}),
++			wantErr: []string{"GitHub is down", "then run `lym beam ready b` again"},
++		},
++		{
++			name: "ReviewWithAClosedRecordedOneBehindTheHeadChangesNothingOnGitHub",
++			slug: "b",
++			setup: unflagged(func(w *landWorld) {
++				w.mode = "review"
++				recordPullRequest(w)
++				w.api.Script(prkit.MethodStatus, prkit.Answer{Status: pullrequest.Status{State: pullrequest.StateClosed, HeadSHA: "old"}})
++			}),
++			wantErr:       []string{"lym beam pr open b"},
++			wantUntouched: true,
++		},
+ 		{
+ 			name: "ClosedRefusedNamingOpenAndClose",
+ 			slug: "b",
+@@ -710,6 +835,9 @@ func TestMarkReady(t *testing.T) {
+ 				if len(w.marked) != 0 {
+ 					t.Errorf("markReady(%q) wrote %d records on a refusal; want none", tt.slug, len(w.marked))
+ 				}
++				if tt.wantUntouched && (w.pushed != 0 || len(w.api.Calls(prkit.MethodEdit)) != 0) {
++					t.Errorf("markReady(%q) pushes, Edit calls = %d, %q; want a refused pull request left as it is", tt.slug, w.pushed, w.api.Calls(prkit.MethodEdit))
++				}
+ 				if w.markCalls != tt.wantMarkCalls {
+ 					t.Errorf("markReady(%q) ran MarkReady %d times; want %d", tt.slug, w.markCalls, tt.wantMarkCalls)
+ 				}
+@@ -731,6 +859,73 @@ func TestMarkReady(t *testing.T) {
+ 			if !reflect.DeepEqual(w.marked, want) {
+ 				t.Errorf("markReady(%q) wrote records %v; want %v", tt.slug, w.marked, want)
+ 			}
++			if tt.check != nil {
++				tt.check(t, w)
++			}
++		})
++	}
++}
++
++func TestReviewWait(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	approved := openPullRequestAtBeamHead
++	approved.Approved = true
++	approvedOlderHead := approved
++	approvedOlderHead.HeadSHA = "old"
++	changesRequested := approved
++	changesRequested.ChangesRequested = true
++	// reviewing records the beam's pull request under review, whose status GitHub answers with status.
++	reviewing := func(status pullrequest.Status) func(w *landWorld) {
++		return func(w *landWorld) {
++			w.mode = "review"
++			recordPullRequest(w)
++			w.api.Script(prkit.MethodStatus, prkit.Answer{Status: status})
++		}
++	}
++	tests := []struct {
++		name  string
++		setup func(w *landWorld)
++		// want is the address the landing waits at, "" for none; wantErr says the read fails.
++		want    string
++		wantErr bool
++	}{
++		{name: "TrailNeverWaits", setup: func(w *landWorld) {
++			w.mode = "trail"
++			recordPullRequest(w)
++		}},
++		{name: "ReviewWithNoneRecordedDoesNotWait", setup: func(w *landWorld) { w.mode = "review" }},
++		{name: "ReviewWaitsAtAnOpenPullRequestWithNoApproval", setup: reviewing(openPullRequestAtBeamHead), want: recordedPullRequest.URL},
++		{name: "ReviewWaitsAtAnApprovalOfAnOlderHead", setup: reviewing(approvedOlderHead), want: recordedPullRequest.URL},
++		{name: "ReviewWaitsWhileAChangeIsRequested", setup: reviewing(changesRequested), want: recordedPullRequest.URL},
++		{name: "ReviewWaitsAtAClosedPullRequest", setup: reviewing(pullrequest.Status{State: pullrequest.StateClosed, HeadSHA: "head1"}), want: recordedPullRequest.URL},
++		{name: "ReviewEndsAtAnApprovalOfTheBeamsHead", setup: reviewing(approved)},
++		{name: "ReviewEndsAtAMergedPullRequest", setup: reviewing(pullrequest.Status{State: pullrequest.StateMerged, HeadSHA: "old"})},
++		{name: "ReviewWithAnOriginThatAllowsNoPullRequestDoesNotWait", setup: func(w *landWorld) {
++			reviewing(openPullRequestAtBeamHead)(w)
++			w.origin = landingshed.Origin{URL: "/srv/hub.git", Upstream: true}
++		}},
++		{name: "ReviewWithNoPullRequestAPIIsAnError", setup: func(w *landWorld) {
++			reviewing(openPullRequestAtBeamHead)(w)
++			w.apiErr = errors.New("no token")
++		}, wantErr: true},
++		{name: "AFailedStatusReadIsAnError", setup: func(w *landWorld) {
++			reviewing(openPullRequestAtBeamHead)(w)
++			w.api.Script(prkit.MethodStatus, prkit.Answer{Err: errors.New("GitHub is down")})
++		}, wantErr: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			w := newLandWorld()
++			tt.setup(w)
++
++			got, err := reviewWait(context.Background(), w.deps(), "b")
++
++			if (err != nil) != tt.wantErr || got != tt.want {
++				t.Errorf("reviewWait(b) = %q, %v; want %q, error %v", got, err, tt.want, tt.wantErr)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/beamcli/mergeparent.go b/internal/beamcli/mergeparent.go
+index b94720eb3..4b2410cdc 100644
+--- a/internal/beamcli/mergeparent.go
++++ b/internal/beamcli/mergeparent.go
+@@ -6,11 +6,9 @@ import (
+ 	"fmt"
+ 	"strconv"
+ 
+-	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/darnengine"
+-	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/reviewbudget"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -27,8 +25,8 @@ const mergeParentMinRounds = 1
+ // so the beam's dobby starts it as any member.
+ // Its run settings set the Code-Review budget to the hub's, or to one round when the hub's is lower.
+ // A hard cap sits above it.
+-// Its run settings also set beam.pull_request to merge-in, which lands it with no pull request, by a true merge,
+-// so the beam keeps the parent's commit as an ancestor.
++// The per-task lookup reads beam.pull_request as merge-in for a merge task.
++// That lands the task with no pull request, by a true merge, so the beam keeps the parent's commit as an ancestor.
+ func mergeParent(deps landDeps, slug string) (map[string]any, error) {
+ 	const verb = "lym beam merge-parent"
+ 	owners, err := deps.ReadOwners()
+@@ -84,9 +82,6 @@ func mergeParent(deps landDeps, slug string) (map[string]any, error) {
+ 				reviewbudget.SoftKey(perch): rounds,
+ 				reviewbudget.HardKey(perch): max(caps.Hard, rounds+1),
+ 			}),
+-			beamsetting.Module: map[string]any{
+-				dobbyengine.PullRequestKey: dobbyengine.PullRequestMergeIn,
+-			},
+ 		},
+ 	}
+ 	if err := deps.FileTask(fields); err != nil {
+diff --git a/internal/beamcli/mergeparent_test.go b/internal/beamcli/mergeparent_test.go
+index b4d62212f..1a6512577 100644
+--- a/internal/beamcli/mergeparent_test.go
++++ b/internal/beamcli/mergeparent_test.go
+@@ -120,7 +120,6 @@ func TestMergeParent(t *testing.T) {
+ 			}
+ 			wantSettings := map[string]any{
+ 				"loom": map[string]any{"code": map[string]any{"max_bounces": tt.wantRounds, "hard_max_bounces": tt.wantHard}},
+-				"beam": map[string]any{"pull_request": "merge-in"},
+ 			}
+ 			// Seed-Child runs this step over the filed settings, so they must load as a loom document.
+ 			documents, err := configreg.PrepareRunSettings(fields["run_settings"].(map[string]any))
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index b5618b246..df3550b86 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -75,8 +75,10 @@ const (
+ 	// PullRequestTrail lands through a pull request squash-merged on GitHub at once, with no review,
+ 	// so the parent branch keeps a trail of pull requests to backtrack through.
+ 	PullRequestTrail = "trail"
+-	// PullRequestMergeIn lands a task that merges its parent's parent branch into its parent with no pull request.
++	// PullRequestMergeIn lands a beam's merge task with no pull request.
++	// That task merges the beam's parent branch into the beam.
+ 	// It is a true merge that keeps the merged commit as a parent.
++	// No layer and no run_settings may set it: the per-task lookup answers it for a beam's merge task alone.
+ 	PullRequestMergeIn = "merge-in"
+ )
+ 
+@@ -105,9 +107,9 @@ func AutonomyValues() []string {
+ 	return []string{AutonomyOff, AutonomyOn, AutonomyFull}
+ }
+ 
+-// PullRequestValues returns every value beam.pull_request takes.
++// PullRequestValues returns every value a layer or a task's run_settings may set for beam.pull_request.
+ func PullRequestValues() []string {
+-	return []string{PullRequestReview, PullRequestOff, PullRequestTrail, PullRequestMergeIn}
++	return []string{PullRequestReview, PullRequestOff, PullRequestTrail}
+ }
+ 
+ // LandNoticeValues returns every value beam.land_notice takes.
+diff --git a/internal/configreg/configreg.go b/internal/configreg/configreg.go
+index fee62ba89..70369b06f 100644
+--- a/internal/configreg/configreg.go
++++ b/internal/configreg/configreg.go
+@@ -151,7 +151,7 @@ func Modules() []Module {
+ 		{Name: agentconfig.ModuleName, Template: agentconfig.ConfigTemplate, OpenMaps: agentconfig.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoad(agentconfig.Load), Spec: agentconfig.ConfigSpec},
+ 		{Name: "batcher", Template: batcher.ConfigTemplate, PerNameMaps: batcher.ConfigPerNameMaps(), CheckLoad: checkLoad(batcher.LoadProfiles), Reinterpretations: []Reinterpretation{{ID: batcher.RetiredActiveReinterpretationID, Rewrite: batcher.RetireActive}}, Spec: batcher.ConfigSpec},
+ 		{Name: "batten", Template: battenshed.ConfigTemplate, CheckValues: battenshed.ValidateLocalValues, CheckLoad: checkLoad(battenshed.LoadConfig), Spec: battenshed.ConfigSpec},
+-		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, DefaultDenied: dobbyengine.TaskSettingKeys(), CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyFull, RunsWithoutFile: true}}, Spec: dobbyengine.ConfigSpec},
++		{Name: beamsetting.Module, Template: dobbyengine.ConfigTemplate, DefaultDenied: dobbyengine.TaskSettingKeys(), CheckValues: dobbyengine.CheckLocalValues, CheckLoad: checkLoad(dobbyengine.LoadConfig), Reinterpretations: []Reinterpretation{{ID: dobbyengine.PerTaskSettingsReinterpretationID, Rewrite: dobbyengine.ReinterpretPerTaskSettings, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestModesReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestModes, RunsWithoutFile: true}, {ID: dobbyengine.AutonomyFullReinterpretationID, Rewrite: dobbyengine.ReinterpretAutonomyFull, RunsWithoutFile: true}, {ID: dobbyengine.PullRequestMergeInReinterpretationID, Rewrite: dobbyengine.ReinterpretPullRequestMergeIn, RunsWithoutFile: true}}, Spec: dobbyengine.ConfigSpec},
+ 		{Name: "board", Template: boardengine.ConfigTemplate, OpenMaps: boardengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoadNamed(boardengine.LoadConfig, "board"), Spec: boardengine.ConfigSpec},
+ 		{Name: "creel", Template: creelconfig.ConfigTemplate, HubWide: true, CheckLoad: checkLoad(creelconfig.LoadConfig), Spec: creelconfig.ConfigSpec},
+ 		{Name: "darn", Template: darnengine.ConfigTemplate, OpenMaps: darnengine.ConfigOpenMaps(), HubWide: true, CheckLoad: checkLoadNamed(darnengine.LoadConfig, "darn"), Spec: darnengine.ConfigSpec},
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 0fb8c2b2b..272f65f32 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -41,7 +41,7 @@ func TestLookup_BeamCarriesThePullRequestModesReinterpretationAfterThePerTaskOne
+ 			t.Errorf("reinterpretation %q has Rewrite nil %t, RunsWithoutFile %t; want a Rewrite and RunsWithoutFile set", change.ID, change.Rewrite == nil, change.RunsWithoutFile)
+ 		}
+ 	}
+-	want := []string{"beam-per-task-settings", "beam-pull-request-modes", "beam-autonomy-full"}
++	want := []string{"beam-per-task-settings", "beam-pull-request-modes", "beam-autonomy-full", "beam-pull-request-merge-in"}
+ 	if !slices.Equal(ids, want) {
+ 		t.Errorf("Lookup(beam).Reinterpretations IDs = %q; want %q", ids, want)
+ 	}
+diff --git a/internal/configreg/runsettings_test.go b/internal/configreg/runsettings_test.go
+index 03dc7a62d..ac9e2af0e 100644
+--- a/internal/configreg/runsettings_test.go
++++ b/internal/configreg/runsettings_test.go
+@@ -270,8 +270,8 @@ func TestPrepareRunSettings(t *testing.T) {
+ 		},
+ 		{
+ 			name:     "a task's beam pull_request and land_notice prepare into a beam local document",
+-			settings: map[string]any{"beam": map[string]any{"pull_request": "merge-in", "land_notice": "on"}},
+-			wantDocs: map[string]string{"beam": "land_notice: \"on\"\npull_request: merge-in\n"},
++			settings: map[string]any{"beam": map[string]any{"pull_request": "trail", "land_notice": "on"}},
++			wantDocs: map[string]string{"beam": "land_notice: \"on\"\npull_request: trail\n"},
+ 		},
+ 		{
+ 			name:     "a task's retired loom pr area is admitted",
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index cac7be736..749f17e54 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -67,7 +67,8 @@ const (
+ 	PullRequestOff = beamsetting.PullRequestOff
+ 	// PullRequestTrail lands through a pull request squash-merged on GitHub at once, with no review.
+ 	PullRequestTrail = beamsetting.PullRequestTrail
+-	// PullRequestMergeIn lands a task that merges its parent's parent branch into its parent with no pull request.
++	// PullRequestMergeIn lands a beam's merge task by a true merge with no pull request.
++	// No layer may set it: LookupPullRequest answers it for a beam's merge task alone.
+ 	PullRequestMergeIn = beamsetting.PullRequestMergeIn
+ )
+ 
+@@ -172,7 +173,7 @@ func ConfigSpec() configengine.Spec {
+ // A negative value is refused, naming its key.
+ // So is a beam.gate_hold_factor that is negative or not finite, and a beam.gate_hold_min or beam.halt_chase_min below 1.
+ // A resolved per-task key holding a value it does not take is refused too.
+-// beam.pull_request takes review, off, trail or merge-in, and beam.land_notice takes on or off.
++// beam.pull_request takes review, off or trail, and beam.land_notice takes on or off.
+ // beam.run_watch takes stops, rows or off, and beam.autonomy takes false, true or full.
+ // beam.window_placement takes "", off, same or next, and beam.plan_ahead takes true or false.
+ // beam.account takes default, auto or a positive account number.
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index 3aa597370..f0a659039 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -53,8 +53,8 @@ func TestLoadConfig(t *testing.T) {
+ 	}{
+ 		{name: "the template defaults", want: defaultsWith(func(*Config) {})},
+ 		{name: "a worktree layer's max_runs of 0 starts none", worktree: "max_runs: 0\n", want: defaultsWith(func(c *Config) { c.MaxRuns = 0 })},
+-		{name: "a worktree layer's pull_request of merge-in loads", worktree: "pull_request: merge-in\n", want: defaultsWith(func(*Config) {})},
+-		{name: "a local layer's pull_request of merge-in loads", local: "pull_request: merge-in\n", want: defaultsWith(func(*Config) {})},
++		{name: "a worktree layer's pull_request of merge-in is refused naming the values the key takes", worktree: "pull_request: merge-in\n", wantErr: []string{`"beam.pull_request"`, "merge-in", "[review off trail]", "lym config beam --set pull_request="}},
++		{name: "a local layer's pull_request of merge-in is refused naming the local layer's command", local: "pull_request: merge-in\n", wantErr: []string{`"beam.pull_request"`, "merge-in", "[review off trail]", "lym config beam --layer local --set pull_request="}},
+ 		{name: "a worktree layer's land_notice of on loads", worktree: "land_notice: \"on\"\n", want: defaultsWith(func(*Config) {})},
+ 		{name: "a local layer's land_notice of on loads", local: "land_notice: \"on\"\n", want: defaultsWith(func(*Config) {})},
+ 		{name: "a per-task value the default layer alone holds loads unchecked", board: "autonomy: unattended\nrun_watch: all\n", want: defaultsWith(func(*Config) {})},
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 8cf77768c..6b4ffe6c7 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -193,6 +193,9 @@
+ //     A refusal leaves the episode open and Land is asked again each tick.
+ //     A reading that does not pass clears the episode.
+ //     A failed post leaves the episode open.
++//   - A reading that awaits the operator's review of the beam's pull request asks for no landing.
++//     It posts one notice naming the pull request and `lym beam land <slug>`, and the episode stays open,
++//     so the landing is asked once a later reading passes.
+ //   - The step lands nothing by itself: Beam-Await re-checks the beam before anything lands.
+ //   - While Deps.BeamReady reads true, the start step starts no task of the worktree,
+ //     and each open member of the beam gets one notice naming `lym batten cancel <member> --remove`.
+diff --git a/internal/dobbyengine/land.go b/internal/dobbyengine/land.go
+index 9dab6aa38..acc7ca23b 100644
+--- a/internal/dobbyengine/land.go
++++ b/internal/dobbyengine/land.go
+@@ -1,6 +1,6 @@
+ // land.go is the landing step of a beam's dobby.
+ // When the beam is flagged ready and nothing works under it, the step asks the beam's pawl run to land.
+-// It posts a notice to the beam's orch when it cannot.
++// It posts a notice to the beam's orch when it cannot, and when the landing waits for the operator's review.
+ 
+ package dobbyengine
+ 
+@@ -15,10 +15,14 @@ import (
+ // Passes reports whether the beam is flagged ready to merge and the landing's refusal finds nothing working under it.
+ // ParentOwner and ParentSubject name the machine that owns the beam's parent and what `lym adopt` takes to move it.
+ // Both are empty unless another machine owns the parent.
++// AwaitsReview is the web address of the beam's pull request while the landing waits there for the operator's review.
++// It is empty otherwise.
++// Passes is false while it is set.
+ type LandReading struct {
+ 	Passes        bool
+ 	ParentOwner   string
+ 	ParentSubject string
++	AwaitsReview  string
+ }
+ 
+ // landBeam acts once per episode, where an episode runs from a passing reading to the next reading that does not pass.
+@@ -26,6 +30,9 @@ type LandReading struct {
+ // another machine owns the parent, or the landing was refused.
+ // A refusal is posted once, and the landing is asked again each tick.
+ // It may only wait on the run, so it is asked until it succeeds or the reading stops passing.
++// A reading that awaits the operator's review posts one notice naming the pull request and asks for no landing;
++// the landing is asked once a later reading passes.
++// Such a reading after the landing was asked for changes nothing, since that episode is closed.
+ // The prime's dobby, and a dobby without a landing reader, do nothing.
+ // A failed read or post is logged once per episode and changes nothing, so the next tick tries again.
+ func (d *daemon) landBeam(ctx context.Context) error {
+@@ -43,6 +50,12 @@ func (d *daemon) landBeam(ctx context.Context) error {
+ 	if err != nil {
+ 		return err
+ 	}
++	if reading.AwaitsReview != "" {
++		if record.Land != nil && (record.Land.ReviewWait || !record.Land.Refused) {
++			return nil
++		}
++		return d.postLandNotice(ctx, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, and it waits at its pull request %s for the operator's review; it lands once the operator approves or merges the pull request on GitHub, or on the operator's word through `lym beam land %s`", d.geom.Slug, reading.AwaitsReview, d.geom.Slug), LandState{ReviewWait: true})
++	}
+ 	if !reading.Passes {
+ 		if record.Land == nil {
+ 			return nil
+@@ -52,42 +65,42 @@ func (d *daemon) landBeam(ctx context.Context) error {
+ 			return nil
+ 		})
+ 	}
+-	if record.Land != nil && !record.Land.Refused {
++	if record.Land != nil && !record.Land.Refused && !record.Land.ReviewWait {
+ 		return nil
+ 	}
+ 
+ 	if reading.ParentOwner != "" {
+-		return d.postLandNotice(ctx, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but machine %s owns its parent, so it cannot land here; run `lym adopt %s` to take the parent over", d.geom.Slug, reading.ParentOwner, reading.ParentSubject), false)
++		return d.postLandNotice(ctx, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but machine %s owns its parent, so it cannot land here; run `lym adopt %s` to take the parent over", d.geom.Slug, reading.ParentOwner, reading.ParentSubject), LandState{})
+ 	}
+ 	if err := d.deps.Land(); err != nil {
+-		if record.Land != nil {
++		if record.Land != nil && record.Land.Refused {
+ 			return nil
+ 		}
+-		return d.postLandNotice(ctx, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but its dobby could not ask for the landing: %v", d.geom.Slug, err), true)
++		return d.postLandNotice(ctx, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but its dobby could not ask for the landing: %v", d.geom.Slug, err), LandState{Refused: true})
+ 	}
+ 	d.logOwn(d.deps.Now(), "dobby: asked the pawl run to land the beam")
+-	d.recordLand(false)
++	d.recordLand(LandState{})
+ 	return nil
+ }
+ 
+-// postLandNotice posts line to the beam's own orch and, once it went out, records the episode.
+-// When refused is set, the record leaves the landing open to a retry.
+-func (d *daemon) postLandNotice(ctx context.Context, line string, refused bool) error {
++// postLandNotice posts line to the beam's own orch and, once it went out, records the episode as step.
++func (d *daemon) postLandNotice(ctx context.Context, line string, step LandState) error {
+ 	if err := d.deps.Notice(ctx, line); err != nil {
+ 		d.landPost.Fail("dobbyengine: the landing notice did not go out; the next tick tries again", "worktree", d.geom.WorktreeName, "error", err)
+ 		return nil
+ 	}
+ 	d.landPost.Recover("dobbyengine: the landing notice goes out again", "worktree", d.geom.WorktreeName)
+-	d.recordLand(refused)
++	d.recordLand(step)
+ 	return nil
+ }
+ 
+-// recordLand records the episode as acted on when refused is false.
+-// Neither this dobby nor a restarted one then acts on it again.
+-func (d *daemon) recordLand(refused bool) {
+-	at := d.deps.Now()
++// recordLand records step, stamped with the dobby's clock, as the step taken in the episode.
++// A step that is neither a refusal nor a review wait closes the episode:
++// neither this dobby nor a restarted one then acts on it again.
++func (d *daemon) recordLand(step LandState) {
++	step.At = d.deps.Now()
+ 	if err := UpdateState(d.geom.StatePath, func(s *State) error {
+-		s.Land = &LandState{At: at, Refused: refused}
++		s.Land = &step
+ 		return nil
+ 	}); err != nil {
+ 		logger.Warn("dobbyengine: the landing step could not be recorded; the next tick acts again", "worktree", d.geom.WorktreeName, "error", err)
+diff --git a/internal/dobbyengine/land_test.go b/internal/dobbyengine/land_test.go
+index 19f248ebe..9ff361fe8 100644
+--- a/internal/dobbyengine/land_test.go
++++ b/internal/dobbyengine/land_test.go
+@@ -62,6 +62,49 @@ func TestLandBeam(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a reading that awaits review posts one notice and asks for the landing once a reading passes", func(t *testing.T) {
++		t.Parallel()
++		const url = "https://github.com/o/r/pull/5"
++		awaiting := landStep{reading: LandReading{AwaitsReview: url}}
++		h := newLandHarness(t, awaiting, awaiting, passing)
++		h.tick(false)
++		h.tick(false)
++		got := h.fake.notices
++		if h.lands != 0 || len(got) != 1 || !strings.Contains(got[0], url) || !strings.Contains(got[0], "lym beam land b") {
++			t.Fatalf("lands, notices = %d, %q; want no land and one notice naming %s and `lym beam land b`", h.lands, got, url)
++		}
++		h.tick(false)
++		h.tick(false)
++		if h.lands != 1 || len(h.fake.notices) != 1 {
++			t.Errorf("lands, notices = %d, %q after the review ended; want one land and no further notice", h.lands, h.fake.notices)
++		}
++	})
++
++	t.Run("a reading that awaits review after the landing was asked for posts nothing and asks for no second landing", func(t *testing.T) {
++		t.Parallel()
++		awaiting := landStep{reading: LandReading{AwaitsReview: "https://github.com/o/r/pull/5"}}
++		h := newLandHarness(t, passing, awaiting, passing)
++		h.tick(false)
++		h.tick(false)
++		h.tick(false)
++		if h.lands != 1 || len(h.fake.notices) != 0 {
++			t.Errorf("lands, notices = %d, %q; want the one landing and no review notice", h.lands, h.fake.notices)
++		}
++	})
++
++	t.Run("a landing refused after a review-wait notice posts its refusal", func(t *testing.T) {
++		t.Parallel()
++		const url = "https://github.com/o/r/pull/5"
++		h := newLandHarness(t, landStep{reading: LandReading{AwaitsReview: url}}, passing)
++		h.refusal = errors.New("lym beam land: refused")
++		h.tick(false)
++		h.tick(false)
++		got := h.fake.notices
++		if len(got) != 2 || !strings.Contains(got[0], url) || !strings.Contains(got[1], "lym beam land: refused") {
++			t.Errorf("notices = %q; want the review-wait notice, then one naming the landing's refusal", got)
++		}
++	})
++
+ 	t.Run("a reading that does not pass, as an unflagged beam's, asks for nothing and posts nothing", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newLandHarness(t, blocked)
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 38c7e923d..561353259 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -201,6 +201,7 @@ type Deps struct {
+ 	// Severe are the seams of the severe posts, the stall chase and the Slack reach warning; a nil Severe.Level runs none.
+ 	Severe SevereDeps
+ 	// CanLand reads whether the beam of this dobby is flagged ready with nothing working under it, and who owns its parent.
++	// It also reads whether the landing waits at the beam's pull request for the operator's review.
+ 	// A nil CanLand takes no landing step; the prime's dobby takes none whatever it returns.
+ 	CanLand func() (LandReading, error)
+ 	// Land asks the beam's pawl run to land the beam by writing its land request.
+diff --git a/internal/dobbyengine/reinterpret.go b/internal/dobbyengine/reinterpret.go
+index 88b179e14..bb360ab47 100644
+--- a/internal/dobbyengine/reinterpret.go
++++ b/internal/dobbyengine/reinterpret.go
+@@ -2,6 +2,8 @@
+ // It also carries a hub across the renaming of beam.pull_request's on to review and merge to trail.
+ // It carries a hub across the renaming of beam.autonomy's unattended to full as well.
+ // Each rewrites the hub's beam.yaml and flags each beam.yaml in the hub that still holds a retired value.
++// The withdrawal of beam.pull_request's merge-in as a settable value flags the worktree files that still set it.
++// It also drops the value from the run settings of the board's entries.
+ // The move also carries the beam settings the board's entries hold into the live worktrees that need them.
+ // The renaming of unattended also rewrites the local beam.yaml of a machine's worktrees.
+ // A renaming also renames the values the board's entries and the hub's run profiles hold in their run settings.
+@@ -87,6 +89,34 @@ func ReinterpretPullRequestModes(existing []byte, worktrees []configengine.HubWo
+ 	return rewritten, rewrote, append(flagged, worktreeFlags...), nil
+ }
+ 
++// PullRequestMergeInReinterpretationID names the change that took merge-in from the values a layer may set.
++// The key is beam.pull_request.
++const PullRequestMergeInReinterpretationID = "beam-pull-request-merge-in"
++
++// ReinterpretPullRequestMergeIn reports each worktree's own beam.yaml file that still sets beam.pull_request to merge-in.
++// No value stands in for merge-in, so nothing is rewritten:
++// each such file is flagged with the values the key takes and the command that sets one.
++// A merge-in in the hub file is reported by the hub reconcile's check of the per-task values that file holds.
++// A worktree whose files cannot be read is flagged too and never fails the reinterpretation.
++// The hub file's bytes come back unchanged.
++func ReinterpretPullRequestMergeIn(existing []byte, worktrees []configengine.HubWorktree) (rewritten []byte, rewrote, flagged []string, err error) {
++	for _, worktree := range worktrees {
++		label := worktreeLabel(worktree)
++		value, path, set, err := ownTaskSetting(configengine.Dirs{Anchor: worktree.Anchor}, PullRequestKey)
++		if err != nil {
++			flagged = append(flagged, fmt.Sprintf("the beam.yaml files of %s could not be read: %v; way forward: fix the file the error names", label, err))
++			continue
++		}
++		if !set || value != PullRequestMergeIn {
++			continue
++		}
++		local := path == configengine.LocalFile(worktree.Anchor, beamsetting.Module)
++		flagged = append(flagged, fmt.Sprintf("%s sets %s: %s, which no layer takes now, so beam.yaml stops loading there; way forward: run `%s --set %s=<%s>` in %s",
++			path, keyName(PullRequestKey), PullRequestMergeIn, beamSetCommand(local), PullRequestKey, strings.Join(beamsetting.PullRequestValues(), "|"), label))
++	}
++	return existing, nil, flagged, nil
++}
++
+ // AutonomyFullReinterpretationID names the change that renamed beam.autonomy's unattended to full.
+ const AutonomyFullReinterpretationID = "beam-autonomy-full"
+ 
+@@ -304,7 +334,10 @@ func RenameWorktreeValues(boardDir, anchor string) ([]string, error) {
+ // RenameRunSettingsValues replaces a renamed beam.pull_request or beam.autonomy value in run settings.
+ // It looks in the beam settings of a board entry's run_settings.
+ // The replacement is the value that now means the same, and no layer admits the renamed one.
+-// It returns the settings and one line per replaced value; settings with none come back as they were, with no line.
++// A beam.pull_request of merge-in has no replacement and is deleted.
++// The per-task lookup answers merge-in for a beam's merge task itself.
++// It returns the settings and one line per replaced or deleted value.
++// Settings with none come back as they were, with no line.
+ func RenameRunSettingsValues(settings map[string]any) (map[string]any, []string) {
+ 	beam, isMapping := settings[beamsetting.Module].(map[string]any)
+ 	if !isMapping {
+@@ -322,6 +355,10 @@ func RenameRunSettingsValues(settings map[string]any) (map[string]any, []string)
+ 			lines = append(lines, rewriteLine(key, value, replacement))
+ 		}
+ 	}
++	if beam[PullRequestKey] == PullRequestMergeIn {
++		delete(beam, PullRequestKey)
++		lines = append(lines, fmt.Sprintf("%s: %s is dropped, since the per-task lookup answers it for a beam's merge task itself", keyName(PullRequestKey), PullRequestMergeIn))
++	}
+ 	return settings, lines
+ }
+ 
+@@ -470,6 +507,7 @@ func retiredMeaning(key, retired string) string {
+ // An entry's settings are the beam.pull_request and beam.land_notice of its beam run settings,
+ // and its retired pull_request and notify_on_land entry keys while a save has not dropped them.
+ // A renamed beam.pull_request value is carried as the value that now means the same.
++// A merge-in is not carried, since no layer takes it.
+ // They go into the worktree named after the entry, among worktrees, and a project's into its own worktree.
+ // A setting the worktree's own files already set is left as it is.
+ // It returns one line per setting written.
+@@ -494,6 +532,9 @@ func CarryBeamTaskSettings(boardDir string, worktrees []configengine.HubWorktree
+ 		if replacement, renamed := renamedModes()[PullRequestKey][settings[PullRequestKey]]; renamed {
+ 			settings[PullRequestKey] = replacement
+ 		}
++		if settings[PullRequestKey] == PullRequestMergeIn {
++			delete(settings, PullRequestKey)
++		}
+ 		dirs := configengine.Dirs{Anchor: worktree.Anchor}
+ 		for _, key := range slices.Sorted(maps.Keys(settings)) {
+ 			_, _, set, err := ownTaskSetting(dirs, key)
+diff --git a/internal/dobbyengine/reinterpret_test.go b/internal/dobbyengine/reinterpret_test.go
+index d5cf9efde..8fbab68b7 100644
+--- a/internal/dobbyengine/reinterpret_test.go
++++ b/internal/dobbyengine/reinterpret_test.go
+@@ -70,8 +70,8 @@ func TestReinterpretPerTaskSettings(t *testing.T) {
+ 		},
+ 		{
+ 			name:       "current values are left alone beside a retired one",
+-			existing:   "pull_request: merge-in\nland_notice: per-task\n",
+-			wantValues: map[string]any{"pull_request": "merge-in", "land_notice": "off"},
++			existing:   "pull_request: trail\nland_notice: per-task\n",
++			wantValues: map[string]any{"pull_request": "trail", "land_notice": "off"},
+ 			wantRewrote: []string{
+ 				"land_notice: per-task is retired",
+ 			},
+@@ -229,6 +229,78 @@ func TestReinterpretPerTaskSettings_ToldWorktrees(t *testing.T) {
+ 	}
+ }
+ 
++func TestReinterpretPullRequestMergeIn(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const existing = "max_runs: 3\npull_request: merge-in\n"
++	tests := []struct {
++		name string
++		// worktreeFile and localFile are the own files of a worktree called beam-a, the local one written when set.
++		worktreeFile, localFile string
++		// wantFlagged holds the flagged lines, in order.
++		// {worktree} and {local} stand for the paths of the worktree's own file and local file.
++		wantFlagged []string
++	}{
++		{
++			name:         "a merge-in in a worktree's own file is flagged with the values the key takes",
++			worktreeFile: "pull_request: merge-in\n",
++			wantFlagged: []string{
++				"{worktree} sets beam.pull_request: merge-in, which no layer takes now, so beam.yaml stops loading there; " +
++					"way forward: run `lym config beam --set pull_request=<review|off|trail>` in the worktree beam-a",
++			},
++		},
++		{
++			name:      "a merge-in in a worktree's local file is flagged with the local layer's command",
++			localFile: "pull_request: merge-in\n",
++			wantFlagged: []string{
++				"{local} sets beam.pull_request: merge-in, which no layer takes now, so beam.yaml stops loading there; " +
++					"way forward: run `lym config beam --layer local --set pull_request=<review|off|trail>` in the worktree beam-a",
++			},
++		},
++		{name: "a kept value is not flagged", worktreeFile: "pull_request: trail\n"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			anchor := t.TempDir()
++			writeBeamLayer(t, anchor, tt.worktreeFile)
++			if tt.localFile != "" {
++				writeBeamLocalLayer(t, anchor, tt.localFile)
++			}
++			worktrees := []configengine.HubWorktree{{Name: "beam-a", Anchor: anchor}}
++
++			got, rewrote, flagged, err := ReinterpretPullRequestMergeIn([]byte(existing), worktrees)
++			if err != nil || string(got) != existing || len(rewrote) != 0 {
++				t.Errorf("ReinterpretPullRequestMergeIn() = %q, rewrote %q, %v; want the hub file back unchanged with nothing rewritten", got, rewrote, err)
++			}
++			replacer := strings.NewReplacer("{worktree}", configengine.ConfigFile(anchor, "beam"), "{local}", configengine.LocalFile(anchor, "beam"))
++			var wantFlagged []string
++			for _, line := range tt.wantFlagged {
++				wantFlagged = append(wantFlagged, replacer.Replace(line))
++			}
++			if !slices.Equal(flagged, wantFlagged) {
++				t.Errorf("ReinterpretPullRequestMergeIn() flagged = %q; want %q", flagged, wantFlagged)
++			}
++		})
++	}
++}
++
++func TestReinterpretPullRequestMergeIn_UnreadableFileIsFlagged(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	anchor := t.TempDir()
++	writeBeamLayer(t, anchor, "pull_request: [unclosed\n")
++
++	_, _, flagged, err := ReinterpretPullRequestMergeIn([]byte("max_runs: 3\n"), []configengine.HubWorktree{{Name: "beam-a", Anchor: anchor}})
++
++	const want = "the beam.yaml files of the worktree beam-a could not be read: "
++	if err != nil || len(flagged) != 1 || !strings.HasPrefix(flagged[0], want) {
++		t.Errorf("ReinterpretPullRequestMergeIn() flagged = %q, %v; want one line opening %q", flagged, err, want)
++	}
++}
++
+ func TestReinterpretPullRequestModes(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -271,8 +343,8 @@ func TestReinterpretPullRequestModes(t *testing.T) {
+ 		},
+ 		{
+ 			name:       "a hub file with only current values comes back unchanged",
+-			existing:   "# keep this\nmax_runs:   3\npull_request: merge-in\nland_notice: on\n",
+-			wantValues: map[string]any{"max_runs": 3, "pull_request": "merge-in", "land_notice": "on"},
++			existing:   "# keep this\nmax_runs:   3\npull_request: trail\nland_notice: on\n",
++			wantValues: map[string]any{"max_runs": 3, "pull_request": "trail", "land_notice": "on"},
+ 		},
+ 		{
+ 			name:       "a land_notice of on is not a renamed pull_request value",
+@@ -641,7 +713,6 @@ func TestCarryBeamTaskSettings(t *testing.T) {
+ 			}
+ 
+ 			wantCarried := [][]string{
+-				{"task-merge-parent", "pull_request: merge-in"},
+ 				{"task-merge-parent", "land_notice: on"},
+ 				{"proj", "land_notice: on"},
+ 				{"task-seeded", "land_notice: on"},
+@@ -666,7 +737,7 @@ func TestCarryBeamTaskSettings(t *testing.T) {
+ 				name, worktree, key, want string
+ 				set                       bool
+ 			}{
+-				{"merge-in carried to the merge-parent task", "task-merge-parent", PullRequestKey, "merge-in", true},
++				{"a merge-in carries nothing, since no layer takes it", "task-merge-parent", PullRequestKey, "", false},
+ 				{"the notice carried to the same task", "task-merge-parent", LandNoticeKey, "on", true},
+ 				{"the notice carried to the project's worktree", "proj", LandNoticeKey, "on", true},
+ 				{"the notice of the seeded task's run settings carried", "task-seeded", LandNoticeKey, "on", true},
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 21e2f65f2..35dc6579c 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -79,9 +79,12 @@ type ReadyHoldState struct {
+ // LandState is the landing step a beam's dobby took, which a restarted dobby reads so it takes no second one.
+ // Refused reports that Land refused and the refusal was posted.
+ // The step stays open: the next tick asks again, as a refusal may only wait on the run, and posts nothing more.
++// ReviewWait reports that the notice of a landing waiting for the operator's review was posted.
++// The step stays open too: the landing is asked once a reading passes, and the wait's notice is not posted again.
+ type LandState struct {
+-	At      time.Time `json:"at"`
+-	Refused bool      `json:"refused,omitempty"`
++	At         time.Time `json:"at"`
++	Refused    bool      `json:"refused,omitempty"`
++	ReviewWait bool      `json:"review_wait,omitempty"`
+ }
+ 
+ // RunState is dobby's record of one run it drives.
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index 8c5a4d4e1..b754021c5 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -44,6 +44,9 @@ type TaskSettingPlace struct {
+ 	// Absent marks a beam whose worktree is not on this machine.
+ 	// The lookup passes it over for every key but beam.account, which it refuses with an *AccountBeamAbsentError.
+ 	Absent bool
++	// MergeTask marks an entry whose slug names a merge task, the task that merges a beam's parent branch into the beam.
++	// The caller judges the slug, since the merge task's naming belongs to the darn recipe.
++	MergeTask bool
+ }
+ 
+ // AccountBeamAbsentError is the refusal of a beam.account lookup that reaches an absent beam.
+@@ -74,13 +77,28 @@ func TaskSettingKeys() []string {
+ 	return beamsetting.TaskKeys()
+ }
+ 
+-// LookupPullRequest returns the beam.pull_request the task at the chain's head lands by:
+-// on, off, merge or merge-in.
++// LookupPullRequest returns the beam.pull_request the task at the chain's head lands by: review, off or trail.
++// A beam's merge task lands by merge-in, a true merge with no pull request, whatever any place sets.
++// No place may set merge-in itself.
+ // A value the key does not take is refused, naming the place that set it.
+ func LookupPullRequest(chain TaskSettingChain) (string, error) {
++	if isBeamMergeTask(chain) {
++		return PullRequestMergeIn, nil
++	}
+ 	return lookupTaskSetting(chain, PullRequestKey)
+ }
+ 
++// isBeamMergeTask reports whether the chain's head is a beam's merge task:
++// an entry marked MergeTask, in a beam's project.
++// A beam's place is the one place in a chain that is neither a board entry's nor the prime's.
++func isBeamMergeTask(chain TaskSettingChain) bool {
++	if len(chain.Places) < 2 {
++		return false
++	}
++	head, project := chain.Places[0], chain.Places[1]
++	return head.Entry && head.MergeTask && !project.Entry && project.Name != ""
++}
++
+ // LookupLandNotice reports whether beam.land_notice is on for the task at the chain's head.
+ // A task with it on asks dobby for a line to the orch once its run lands or ends without landing.
+ // A value the key does not take is refused, naming the place that set it.
+diff --git a/internal/dobbyengine/tasksetting_test.go b/internal/dobbyengine/tasksetting_test.go
+index c32d0799a..4ef75289a 100644
+--- a/internal/dobbyengine/tasksetting_test.go
++++ b/internal/dobbyengine/tasksetting_test.go
+@@ -208,15 +208,48 @@ func TestLookupTaskSettings(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("pull_request merge-in and trail pass through as set", func(t *testing.T) {
++	t.Run("pull_request trail passes through as set and a set merge-in is refused", func(t *testing.T) {
+ 		t.Parallel()
+-		for _, value := range []string{PullRequestMergeIn, PullRequestTrail} {
+-			anchor := t.TempDir()
+-			writeBeamLayer(t, anchor, settingDocument(PullRequestKey, value))
+-			got, err := LookupPullRequest(anchorChain(anchor))
+-			if err != nil || got != value {
+-				t.Errorf("LookupPullRequest with %q set = %q, %v; want %q", value, got, err, value)
+-			}
++		anchor := t.TempDir()
++		writeBeamLayer(t, anchor, settingDocument(PullRequestKey, PullRequestTrail))
++		if got, err := LookupPullRequest(anchorChain(anchor)); err != nil || got != PullRequestTrail {
++			t.Errorf("LookupPullRequest with trail set = %q, %v; want trail", got, err)
++		}
++		refused := t.TempDir()
++		writeBeamLayer(t, refused, settingDocument(PullRequestKey, PullRequestMergeIn))
++		if got, err := LookupPullRequest(anchorChain(refused)); err == nil || !strings.Contains(err.Error(), "[review off trail]") {
++			t.Errorf("LookupPullRequest with merge-in set = %q, %v; want a refusal naming [review off trail]", got, err)
++		}
++	})
++
++	t.Run("a merge-in set in a board entry's run_settings is refused", func(t *testing.T) {
++		t.Parallel()
++		chain := TaskSettingChain{Places: []TaskSettingPlace{{Name: "t", Entry: true, RunSettings: beamRunSettings(PullRequestKey, PullRequestMergeIn)}, {}}}
++		if got, err := LookupPullRequest(chain); err == nil || !strings.Contains(err.Error(), "[review off trail]") {
++			t.Errorf("LookupPullRequest with merge-in in run_settings = %q, %v; want a refusal naming [review off trail]", got, err)
++		}
++	})
++
++	t.Run("a beam's merge task lands by merge-in whatever its places set", func(t *testing.T) {
++		t.Parallel()
++		setsOff := map[string]any{"beam": map[string]any{"pull_request": "off"}}
++		tests := []struct {
++			name  string
++			chain TaskSettingChain
++			want  string
++		}{
++			{"AMergeTaskInABeam", TaskSettingChain{Places: []TaskSettingPlace{{Name: "b-merge-in-2", Entry: true, MergeTask: true, RunSettings: setsOff}, {Name: "b"}, {}}}, PullRequestMergeIn},
++			{"AMergeTaskInAGroupingProjectReadsItsSetting", TaskSettingChain{Places: []TaskSettingPlace{{Name: "g-merge-in", Entry: true, MergeTask: true, RunSettings: setsOff}, {Name: "g", Entry: true}, {}}}, PullRequestOff},
++			{"AMergeTaskWithNoProjectReadsTheTemplate", TaskSettingChain{Places: []TaskSettingPlace{{Name: "x-merge-in", Entry: true, MergeTask: true}, {}}}, PullRequestReview},
++			{"AnEntryNotMarkedAMergeTaskInABeamReadsItsSetting", TaskSettingChain{Places: []TaskSettingPlace{{Name: "b-task", Entry: true, RunSettings: setsOff}, {Name: "b"}, {}}}, PullRequestOff},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				if got, err := LookupPullRequest(tt.chain); err != nil || got != tt.want {
++					t.Errorf("LookupPullRequest() = %q, %v; want %q", got, err, tt.want)
++				}
++			})
+ 		}
+ 	})
+ 
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index e1f78eb74..de0814b9e 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -3,7 +3,7 @@ hub_max_runs: 8  # the most runs the dobbies of the prime and every beam drive a
+ board_tidy_every: 5  # dobby starts the board-tidy agent after this many landings; 0 never tidies
+ board_tidy_timeout_min: 30  # the minutes the board-tidy agent may run before dobby gives up on it
+ task_headroom: 500  # the fewest free tasks under the cgroup task limit (pids.max) for dobby to start a run; 0 never holds a start
+-pull_request: "review"  # per task: whether a task's landing goes through a GitHub pull request: review (one that waits, whatever beam.autonomy says, with a PR-Review agent session in the task's window, until the operator approves or merges it on GitHub or lym loom pr-continue ends the review on the operator's word), off (none, unless GitHub's rules for the parent branch require one), trail (always, squash-merged on GitHub at once with no agent and no review, so the parent keeps a trail of pull requests to backtrack through) or merge-in (none, a true merge keeping the merged commit); the task's run_settings, else the nearest place up the board's project chain to the prime that sets it, else this template decides, so the prime's value is the hub's
++pull_request: "review"  # per task: whether a task's landing goes through a GitHub pull request: review (one that waits, whatever beam.autonomy says, with a PR-Review agent session in the task's window, until the operator approves or merges it on GitHub or lym loom pr-continue ends the review on the operator's word), off (none, unless GitHub's rules for the parent branch require one) or trail (always, squash-merged on GitHub at once with no agent and no review, so the parent keeps a trail of pull requests to backtrack through); the task's run_settings, else the nearest place up the board's project chain to the prime that sets it, else this template decides, so the prime's value is the hub's
+ land_notice: "off"  # per task: whether dobby posts a line to the orch once a task's run lands or ends without landing: on or off; a landed motif run's line, saying its entry is now a Sketch, goes whatever this reads; it is the one setting for landing mail, since no `[run watch]` line tells a landing; decided like beam.pull_request, so on in the prime's beam.yaml gives every task the notice, and a task turns its own off
+ autonomy: false  # per task: how far the orch settles the halts of the task's runs without the operator: false (it relays every halt it does not settle to the operator), true (it settles every halt and reaches the operator only for a severe halt, a merge-ready beam or a raddle split's approval) or full (it settles every halt and never asks the operator; only a severe halt reaches them); set full only once every machine of the hub runs a build that knows it, since an older build refuses the beam config while a layer holds it; decided like beam.pull_request
+ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for this worktree's subject between two hand adopts; 0 files none
+diff --git a/internal/hubgeom/tasksetting.go b/internal/hubgeom/tasksetting.go
+index 7361f679e..1f8547138 100644
+--- a/internal/hubgeom/tasksetting.go
++++ b/internal/hubgeom/tasksetting.go
+@@ -10,6 +10,7 @@ import (
+ 	"os"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/darnengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -70,6 +71,7 @@ func TaskSettingChainFromBoard(prime *lymcwd.Location, tasks []boardengine.Task,
+ 			place.Absent = !present
+ 		} else {
+ 			place.Entry = true
++			place.MergeTask = darnengine.IsMergeTaskSlug(slug)
+ 			place.RunSettings = entry.RunSettings
+ 			place.Account = entry.Account
+ 		}
+diff --git a/internal/hubgeom/tasksetting_integration_test.go b/internal/hubgeom/tasksetting_integration_test.go
+index cdbe95245..38259b8f1 100644
+--- a/internal/hubgeom/tasksetting_integration_test.go
++++ b/internal/hubgeom/tasksetting_integration_test.go
+@@ -24,13 +24,14 @@ import (
+ type chainPlace struct {
+ 	Name, Anchor, Account string
+ 	Entry, Absent         bool
++	MergeTask             bool
+ }
+ 
+ // placesOf returns the compared form of chain's places.
+ func placesOf(chain dobbyengine.TaskSettingChain) []chainPlace {
+ 	var places []chainPlace
+ 	for _, place := range chain.Places {
+-		places = append(places, chainPlace{Name: place.Name, Anchor: place.Anchor, Account: place.Account, Entry: place.Entry, Absent: place.Absent})
++		places = append(places, chainPlace{Name: place.Name, Anchor: place.Anchor, Account: place.Account, Entry: place.Entry, Absent: place.Absent, MergeTask: place.MergeTask})
+ 	}
+ 	return places
+ }
+@@ -60,6 +61,7 @@ func TestTaskSettingChain(t *testing.T) {
+ 		moved       = "ts-moved"
+ 		offBoard    = "ts-off-board"
+ 		danglingRef = "ts-dangling"
++		mergeTask   = beam + "-merge-in"
+ 	)
+ 	hubforge.AddPairWith(t, h, beam, fabricengine.AddOptions{SkipPush: true})
+ 	beamLocation, err := lymcwd.Resolve(fabricengine.WorktreePath(l, beam))
+@@ -86,6 +88,7 @@ func TestTaskSettingChain(t *testing.T) {
+ 		entry(`"id":9,"slug":"` + otherPlain + `","kind":"project"`),
+ 		entry(`"id":10,"slug":"` + moved + `","kind":"task","project":"` + otherPlain + `"`),
+ 		entry(`"id":11,"slug":"` + danglingRef + `","kind":"task","project":"ts-gone"`),
++		entry(`"id":12,"slug":"` + mergeTask + `","kind":"task","project":"` + beam + `"`),
+ 	}, ",") + `]}`
+ 	if err := os.WriteFile(filepath.Join(h.BoardDir(), "board.json"), []byte(board), 0o644); err != nil {
+ 		t.Fatalf("write board.json: %v", err)
+@@ -108,6 +111,7 @@ func TestTaskSettingChain(t *testing.T) {
+ 		{"MovedTaskReadsItsNewProjectsChain", moved, []chainPlace{{Name: moved, Anchor: fabricengine.WorktreePath(l, moved), Entry: true}, {Name: otherPlain, Entry: true}, prime}},
+ 		{"ProjectLinkTheBoardLacksEndsTheChainAtThePrime", danglingRef, []chainPlace{{Name: danglingRef, Entry: true}, prime}},
+ 		{"SlugTheBoardLacksWalksTheWorktreeParents", offBoard, []chainPlace{{Name: offBoard, Anchor: fabricengine.WorktreePath(l, offBoard), Entry: true}, beamPlace, prime}},
++		{"MergeTaskOfABeamIsMarkedOnItsHead", mergeTask, []chainPlace{{Name: mergeTask, Entry: true, MergeTask: true}, beamPlace, prime}},
+ 		{"EmptySlugIsThePrimeAlone", "", []chainPlace{prime}},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/hubreconcile/carry_test.go b/internal/hubreconcile/carry_test.go
+index c94dc7cdf..0745e0f8d 100644
+--- a/internal/hubreconcile/carry_test.go
++++ b/internal/hubreconcile/carry_test.go
+@@ -109,6 +109,16 @@ func TestCarryMovedRunSettings_RenamedBeamValuesAreRewritten(t *testing.T) {
+ 		{"pull_request_on", `"pull_request":"on"`, map[string]any{"pull_request": "review"}, []string{"pull_request: on"}},
+ 		{"pull_request_merge", `"pull_request":"merge"`, map[string]any{"pull_request": "trail"}, []string{"pull_request: merge"}},
+ 		{"autonomy_unattended", `"autonomy":"unattended"`, map[string]any{"autonomy": "full"}, []string{"autonomy: unattended"}},
++		{
++			"pull_request_merge_in_is_dropped", `"autonomy":"unattended","pull_request":"merge-in"`,
++			map[string]any{"autonomy": "full"},
++			[]string{"autonomy: unattended", "pull_request: merge-in"},
++		},
++		{
++			"pull_request_merge_in_alone_leaves_an_accepted_empty_beam", `"pull_request":"merge-in"`,
++			map[string]any{},
++			[]string{"pull_request: merge-in"},
++		},
+ 		{
+ 			"both_keys", `"autonomy":"unattended","pull_request":"merge"`,
+ 			map[string]any{"pull_request": "trail", "autonomy": "full"},
+@@ -177,13 +187,13 @@ func TestCarryBeamTaskSettings_RunsOncePerMachine(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	geom, worktrees := carryHub(t, `{"version":1,"entries":[{"id":0,"slug":"task-a","title":"A","kind":"task",`+
+-		`"run_settings":{"beam":{"pull_request":"merge-in"}}}]}`)
++		`"run_settings":{"beam":{"pull_request":"trail"}}}]}`)
+ 	local := configengine.LocalFile(worktrees[1].Anchor, "beam")
+ 
+ 	carryBeamTaskSettings(geom, worktrees, "build")
+ 
+-	if got, err := os.ReadFile(local); err != nil || !strings.Contains(string(got), "pull_request: merge-in") {
+-		t.Fatalf("local beam.yaml = %q, %v after the first carry; want it to set pull_request: merge-in", got, err)
++	if got, err := os.ReadFile(local); err != nil || !strings.Contains(string(got), "pull_request: trail") {
++		t.Fatalf("local beam.yaml = %q, %v after the first carry; want it to set pull_request: trail", got, err)
+ 	}
+ 	if _, err := os.Stat(geom.carriedMarker(dobbyengine.PerTaskSettingsReinterpretationID)); err != nil {
+ 		t.Errorf("Stat(marker) = %v; want the marker written", err)
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 0065be8db..2daed7ba0 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -5,7 +5,8 @@
+ // PR-Review and Finalize therefore cannot disagree.
+ // It reads no file: its callers tell it the `beam.pull_request` mode that the per-task lookup found for the landing.
+ // They also tell it the origin facts and whether the task branch has commits beyond its parent.
+-// A yes marked MergeAtOnce is opened and squash-merged at once with no review.
++// A yes marked MergeAtOnce is opened if need be and squash-merged at once when the landing runs.
++// The lookup answers a `merge-in` mode for a beam's merge task alone, and no layer may set it.
+ // A `merge-in` mode on a landing that is no beam's is a no marked TrueMerge.
+ // So the beam keeps the parent's commit as an ancestor.
+ // GitHub's rules that require a pull request count as required whatever beam.pull_request says.
+diff --git a/internal/landingshed/finalize_pr.go b/internal/landingshed/finalize_pr.go
+index 431f3322f..caabb102f 100644
+--- a/internal/landingshed/finalize_pr.go
++++ b/internal/landingshed/finalize_pr.go
+@@ -11,6 +11,7 @@ import (
+ 	"net/http"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/githubclient"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -50,7 +51,7 @@ type prLanding struct {
+ // beamModeUnreadableReason is the Stuck reason of a failed lookup of beam.pull_request for a landing.
+ // err is the lookup's error.
+ func beamModeUnreadableReason(err error) string {
+-	return fmt.Sprintf("%s for this landing could not be read: %v; way forward: fix the beam.yaml file the error names, with lym config beam --set pull_request=<review|off|trail|merge-in> run in that worktree, or in the prime's worktree for every task that inherits the prime's value, then run lym loom resume; a run_settings change applies from the next run", beamPullRequestName(), err)
++	return fmt.Sprintf("%s for this landing could not be read: %v; way forward: fix the beam.yaml file the error names, with lym config beam --set pull_request=<%s> run in that worktree, or in the prime's worktree for every task that inherits the prime's value, then run lym loom resume; a run_settings change applies from the next run", beamPullRequestName(), err, strings.Join(beamsetting.PullRequestValues(), "|"))
+ }
+ 
+ // pushHaltReason is the Stuck reason of a push of the task branch that failed for a reason other than a transient one.
+diff --git a/internal/landingshed/pullrequestmode.go b/internal/landingshed/pullrequestmode.go
+index 3eabe2142..3f42ce085 100644
+--- a/internal/landingshed/pullrequestmode.go
++++ b/internal/landingshed/pullrequestmode.go
+@@ -66,7 +66,7 @@ type BeamPullRequest struct {
+ 
+ // ResolvePullRequest decides whether a landing goes through a pull request.
+ // mode is beam.pull_request for this landing, found by the per-task lookup:
+-// one of review, off, trail or merge-in.
++// one of review, off or trail, or merge-in for a beam's merge task.
+ // A merge-in mode on a landing that is no beam's wants no pull request, whatever GitHub's rules say, and marks TrueMerge:
+ // a pull request squashes away the merged commit, and the merge is reviewed again in the beam's own pull request.
+ // On a beam, merge-in reads as off.
+@@ -77,7 +77,7 @@ type BeamPullRequest struct {
+ // It is also wanted when the mode is review and the landing is no beam's.
+ // Under review or off, a beam whose record holds none wants none.
+ // A pull request is marked MergeAtOnce when the mode is trail or the landing is a beam's.
+-// A beam always lands by squash on GitHub with no review.
++// A beam's pull request is squash-merged on GitHub at once once its landing is asked for.
+ // A wanted pull request needs, in this order:
+ // an origin on github.com, an origin whose URL names owner and repository, an upstream for the parent and no push skip.
+ // A missing fact is a Halt when a pull request is required or the beam's record holds one.
+diff --git a/internal/loomcli/finalize_queue_integration_test.go b/internal/loomcli/finalize_queue_integration_test.go
+index 296c1f3d9..03dbc6770 100644
+--- a/internal/loomcli/finalize_queue_integration_test.go
++++ b/internal/loomcli/finalize_queue_integration_test.go
+@@ -341,10 +341,12 @@ func TestFinalizeQueue_EntryAndOutcome(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			q := newQueueHub(t, "one")
++			deps := q.deps("one", tt.squash, "true")
++			// No layer takes merge-in, which the lookup answers for a beam's merge task alone, so the row tells it.
+ 			if tt.mode != "" {
+-				q.setPullRequestMode("one", tt.mode)
++				mode := tt.mode
++				deps.PullRequest.Mode = func() (string, error) { return mode, nil }
+ 			}
+-			deps := q.deps("one", tt.squash, "true")
+ 			head := q.taskHead("one")
+ 			var entry landingqueue.Entry
+ 			var records string
+diff --git a/pattern/PATTERN-landing.md b/pattern/PATTERN-landing.md
+index e0b2e59ea..90576bc82 100644
+--- a/pattern/PATTERN-landing.md
++++ b/pattern/PATTERN-landing.md
+@@ -44,5 +44,5 @@ Rule: Deciding if a landing uses a pull request: only landingshed's one resolver
+ A task whose `beam.pull_request` is `merge-in` is a no under every rule.
+ Its parent-side merge never squashes.
+ 
+-Rule: Ending a pull request's review: only on the operator's word, whatever the run's autonomy: an approval or a merge on GitHub, or `lym loom pr-continue`, which the operator runs or the run's PR-Review session or an orch runs when the operator says so; the verb refuses every other lym agent session.
++Rule: Ending a pull request's review: only on the operator's word, whatever the run's autonomy: an approval or a merge on GitHub, `lym loom pr-continue`, or a beam's `lym beam land`, which the operator runs or an orch runs when the operator says so, and the run's PR-Review session may run `lym loom pr-continue`; each verb refuses every other lym agent session.
+ Under `beam.pull_request: review` PR-Review waits for that ending with one interactive PR-Review session in the task's window, which never approves, merges or pushes; `trail` merges the pull request at once with no review.
