@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-02 13:11 UTC; every age below is as of then.
+Rendered 2026-12-02 13:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | starting · Seed-Child | neve |  | 2d<br>1h | webster |
+| T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | starting · Seed-IDE | neve |  | 2d<br>1h | webster |
 
 ## Layer A (2)
 
