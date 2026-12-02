@@ -30,3 +30,13 @@ Reads:
 - `internal/loomengine/config_test.go` lines 834-1000: TestLoadConfig_Refuses rows, including the per-layer moved-key and motif refusals
 - `internal/configengine/config.go` lines 335-367: warnUnknownKeys, the per-layer unknown-key warning and its reconcile way forward
 - `internal/configreg/runsettings.go`: crossMoveTable, MoveSettings and MoveRunSettings with the cross-module pass
+
+## Batch 05-jacquard-motif-prose, attempt 1
+
+Card 5 renamed every tapestry.<key> and loom.discussion.<key> in the stencil, spec, orch-role, overview and glossary prose.
+A grep for tapestry.<key>, loom.discussion, tapestry.yaml and config tapestry over those files now finds nothing.
+In docs/overview.md the loom.yaml paragraph now says motif.yaml holds the Discussion keys, and per-segment Code and Discussion keys are named separately.
+The card gate passed: tier0 card tests and guard tests green.
+
+Reads:
+- `docs/overview.md` lines 1555-1705: the loom, jacquard and motif config key prose, and the Discussion and plan producer descriptions

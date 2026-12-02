@@ -442,6 +442,30 @@
       "cardShas": [
         "5fd6190f712431dde8b5ef2019e84ded0b273ec4"
       ]
+    },
+    "5": {
+      "slug": "jacquard-motif-prose",
+      "cards": [
+        "05-jacquard-motif-prose"
+      ],
+      "cardHashes": {
+        "05-jacquard-motif-prose": "8c33747c4f1f78129e88cde4e51ec9b01ee4d9dccc1b4db099ba1ce6dd690825"
+      },
+      "startSha": "5fd6190f712431dde8b5ef2019e84ded0b273ec4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-02T19:25:20Z",
+      "begunAt": "2026-12-02T19:25:20Z",
+      "endedAt": "2026-12-02T19:27:41Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-jacquard-motif-prose",
+        "status": "done",
+        "head_sha": "e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0"
+      },
+      "cardShas": [
+        "e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0"
+      ]
     }
   },
   "attempts": [
@@ -475,11 +499,22 @@
       "strandName": "ly:motif-jacquard-config:weaver",
       "outcome": "done",
       "beganAt": "2026-12-02T19:23:02Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/05-jacquard-motif-prose-a1.yaml",
+      "strandGuid": "83fe71788230e44cd0007ab3951c127d",
+      "strandName": "ly:motif-jacquard-config:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-02T19:25:20Z"
     }
   ],
   "batchEnds": {
     "1": "404a8c82d7dfda5cd528e903c62050c3958807b6",
-    "4": "5fd6190f712431dde8b5ef2019e84ded0b273ec4"
+    "4": "5fd6190f712431dde8b5ef2019e84ded0b273ec4",
+    "5": "e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0"
   },
-  "lastEnd": "5fd6190f712431dde8b5ef2019e84ded0b273ec4"
+  "lastEnd": "e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0"
 }

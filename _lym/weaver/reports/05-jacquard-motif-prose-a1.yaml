@@ -1,0 +1,11 @@
+status: OK
+head_sha: e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0
+journal: |
+  Card 5 renamed every tapestry.<key> and loom.discussion.<key> in the stencil, spec, orch-role, overview and glossary prose.
+  A grep for tapestry.<key>, loom.discussion, tapestry.yaml and config tapestry over those files now finds nothing.
+  In docs/overview.md the loom.yaml paragraph now says motif.yaml holds the Discussion keys, and per-segment Code and Discussion keys are named separately.
+  The card gate passed: tier0 card tests and guard tests green.
+reads:
+  - path: docs/overview.md
+    lines: "1555-1705"
+    holds: "the loom, jacquard and motif config key prose, and the Discussion and plan producer descriptions"
