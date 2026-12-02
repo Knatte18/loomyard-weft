@@ -295,7 +295,7 @@
       "isolated": false,
       "brief": "Dobby runs intake on a timer, the orch bundles bug notes, and every action and choice lands in order in one hub record",
       "body": "Two parts, designed together because the second records what the first does:\nautomatic intake and bug triage under `beam.autonomy: full`, and one rolling event record per hub.\n\n## Operator decisions (2026-12-02)\n\n### Intake and triage\n\n- A `lym` verb starts intake: it opens an intake agent in its own window beside the orch, as board-tidy does.\n  The agent takes the hub's open GitHub issues onto the board as notes.\n- Under `beam.autonomy: full`, dobby starts intake on its own every N minutes, N set in config and shown on the board;\n  60 minutes is the proposed default.\n  Dobby checks for open issues first, at no model cost, and starts the agent only when there are any.\n- Bug triage follows right after an intake that filed new bug notes.\n- The orch triages, never a cold agent: it has the whole board and the runs in view.\n  Dobby tells the orch after such an intake, and the orch bundles the bug notes by package, chained against running and waiting tasks.\n- Triage avoids many small tasks: a bug note waits on the board until it can be bundled,\n  such as two or more notes on the same package, or until it has waited long, such as a day.\n\n### Event record\n\n- The operator can be away for a night, about 8 hours.\n  When back, they must see what was done, what was chosen and what was processed, without reading a long git log.\n- The record holds every event, whether the operator is present or not, not only unattended ones.\n- It is one file per hub, updated as events happen, in chronological order.\n- Old lines drop out as they age past a retention bound.\n- Intake and the orch's triage write their choices to it.\n\n## Seen\n\n### Intake and triage\n\n`full-autonomy-dobby-check` set out to make dobby take in the hub's GitHub issues and triage new bug notes on its own under `beam.autonomy: full`.\nIts Discussion spent three rounds and kept finding new defects on one path:\noutsider issue text reaching a note that triage reads as trusted, then a started task or an unattended board write\n(review finding `d13-provenance-rebuilt-from-issue-numbers`).\nThe operator took automatic intake and all automatic bug triage, notes filed by runs included, out of that task on 2026-11-30.\nUntil this lands, intake runs only on the operator's word.\n\nA draft design is in D10 to D16 of that task's decision record,\nas it stood before the record commit titled \"Drop automatic intake and triage (D10-D16)\".\n\n### Event record\n\nWhat happens on a hub is spread over many places today:\n\n- landings in git history and dobby's creel notices;\n- the orch's settlements, such as `lym loom circling continue` or `accept`, `lym loom decision add --by parent` and `lym loom resume`, in each run's records;\n- releases, promotions, chaining and removals the orch writes to the board, in Bolt's history;\n- account steering and config changes the orch makes, in config history;\n- halts and their settlements, in dobby's log and the runs' records;\n- severe halts, on Slack.\n\nNo one place lists them in order with the reason for each choice.\n\n## Idea for the event record\n\nOne append-only file of every event, each line with time, actor, the entry by handle and slug, what was done and why.\n\n- Dobby writes what it does itself: starts, landings, halts it saw, settlements it made, intake runs.\n- The orch writes its choices: releases, chaining, settled escalations with the option taken, account and config changes.\n  Every `lym` verb that settles a stop, writes the board or changes config writes its line itself, so none is forgotten.\n- Lines older than a retention bound set in config are pruned, such as by `lym cleanup`'s logs segment.\n- `lym report digest --since \u003ctime\u003e` renders a span of it as a short readable summary grouped by entry:\n  what landed, what is running or halted and on what, what was chosen and why, and what waits for the operator.\n\n## Open\n\n- Whether the orch's triage under `full` files its bundles as draft tasks the operator releases, or releases them itself;\n  the glossary says only the operator makes or promotes a task.\n- How provenance survives from an issue to a note, so triage can tell outsider text from text the hub wrote.\n  Proposed: automatic intake takes only issues by the operator and by lym's own selfreport, and leaves the rest for the operator.\n- What the orch's triage never starts on its own, such as raddle splits, projects, features, and darn solid or wide.\n- The exact bundling thresholds and the intake interval's default.\n- The event record's place: the prime's `.lym/`, or Bolt, so every machine of the hub sees one record.\n- The retention bound's default.\n",
-      "status": "running · Raddle-Write",
+      "status": "done",
       "created": "2026-11-30T16:00:03Z",
       "revised": "2026-12-02T16:14:56Z",
       "released": "2026-12-02T16:14:56Z",
@@ -1135,6 +1135,163 @@
       "created": "2026-12-02T16:15:26Z",
       "revised": "2026-12-02T16:15:26Z",
       "project": "gate-farm"
+    },
+    {
+      "id": 2156,
+      "handle": "T1",
+      "slug": "intake-agent-guard",
+      "title": "An intake agent started by lym board intake start, issue author trust, and a board guard and outsider mark for the intake strand",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "board",
+        "git",
+        "shuttle",
+        "stencil",
+        "orch",
+        "cwd"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "project-lanes",
+        "account-letters"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: The hub's issues through internal/hubissues and githubclient's token; the board's write section and its task-creation check (internal/boardengine/taskguard.go, board.go); the board-tidy agent's start through shuttle (internal/dobbyengine/tidy.go, beamcli's runnerAgentShuttle) as the model for the intake agent's launch; the intake verbs in internal/boardcli/intake.go and internal/boardengine/intake.go.\nDelivers: D1's reads, which D5's marks need: hubissues gains each issue's and comment's author login, the token's own login from GET /user through githubclient, and a trust verdict from a fresh read, an author that does not read making the issue untrusted; dobby-intake-triage lists D1 and builds its use in the dobby. D2 whole: internal/intakeagent with its record under the prime's .lym/beam/ named in internal/lymdirs and written under a lock (strand GUID, full agent name, start time, report path, starter, and the listing's issues with their untrusted flags), its start through shuttle as role intake with a 30-minute timeout extended by usage-limit waits and the nearest live orch as parent, its agentconfig role entry, its stencil under contracts/stencils/beam carrying the four outcomes, the refused-fold-imported-as-new-note rule and the done line, the conclude calls the dobby drives (stop the strand, read the report, clear the record), and lym board intake start over every open issue with its live-strand and owner-machine refusals; contracts/orchrole/role-intake.md keeps only the orch's part. D5 whole: the intake-strand guard in the write section beside checkTaskCreation, judging Config.StrandName against the record, with each refusal's way forward; list and import from the strand writing their verdicts into the record before any issue text prints or the board is written; GitHub reads before the write lock; the outsider_text field set by import, by intake-strand writes and by merge, no verb clearing it and no payload setting it, sticky in replayFields.\nExports: intakeagent's record read, its start taking an issue list and a starter, and its conclude call, which dobby-intake-triage drives; hubissues' trust verdict per issue, which the dobby's listing reads; the outsider_text field, which the dobby's triage reads.\n\nThe part changes these packages:\n\n- internal/hubissues (about 160 changed lines)\n- internal/githubclient (about 50 changed lines)\n- internal/intakeagent (about 450 changed lines)\n- internal/boardcli (about 280 changed lines)\n- internal/boardengine (about 380 changed lines)\n- internal/agentconfig (about 20 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- contracts/stencils/beam (about 90 changed lines)\n- contracts/orchrole (about 40 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-02T17:00:57Z",
+      "revised": "2026-12-02T17:00:57Z",
+      "profile": "light",
+      "project": "self-healing-autonomy",
+      "discussed": true,
+      "record_body_sha256": "d6b59014cad855a5020d320b104a43b3a7763d3a8c7247cf37a1fc7a001fd306"
+    },
+    {
+      "id": 2157,
+      "handle": "T5",
+      "slug": "dobby-intake-triage",
+      "title": "Under full autonomy the dobby starts intake on a timer, concludes the intake agent, and lists bug notes to the orch for triage",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "dobby",
+        "board",
+        "cwd"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "intake-agent-guard",
+        "config-version-skew"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: intake-agent-guard's intakeagent record, start and conclude calls, hubissues' trust verdict and the outsider_text field; dobbyengine.LookupAutonomy (internal/dobbyengine/tasksetting.go); the dobby's state record (internal/dobbyengine/state.go), tick and idleCeiling (internal/dobbyengine/loop.go) and the probe interval as project-lanes leaves them; the hub settings table (boardView.hubSettingsTable in internal/boardengine/beammodes.go).\nDelivers: D1's use in the dobby: a fresh trust read per listing, and the agent started over the trusted issues alone (intake-agent-guard builds D1's reads). D3 whole: beam.intake_interval_min in internal/dobbyengine/template.yaml, default 60, below 5 refused at load as beam.halt_chase_min is; one listing per interval in the prime's dobby on the owner machine under full; the last listing's time and the failed issue numbers in the state record. D4 whole: conclusion at every level on a done report, an ended strand or a passed deadline, the [dobby intake] line to the nearest live orch before the record clears. D6 whole with F21: beam.triage_wait_h, default 24, at least 1; the seen and held sets, the triage stamp, each tick's start, end, bug notes and prime level; the full-since and full-left times; the gap rule on every recording tick with the gap bound as one named constant, twice the longer of idleCeiling and the probe interval; the [dobby triage] line with new and due marks, a note entering the seen set only once the post succeeds. D11 whole: the README hub settings row with both keys as the prime resolves them and whether automatic intake runs.\nExports: the dobby's intake start, intake conclusion and triage-line sites, where hub-event-writers writes their events.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 950 changed lines)\n- internal/beamcli (about 150 changed lines)\n- internal/boardengine (about 60 changed lines)\n- internal/hubgeom (about 30 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-02T17:00:57Z",
+      "revised": "2026-12-02T17:00:57Z",
+      "profile": "light",
+      "project": "self-healing-autonomy",
+      "discussed": true,
+      "record_body_sha256": "655a0ee43559371a2f28f8bb881002b7a9d466e6afb2c2c82c7011ba153568de"
+    },
+    {
+      "id": 2158,
+      "handle": "T8",
+      "slug": "hub-event-record",
+      "title": "One rolling event record per hub in Bolt, written by every board write and every replay loss",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "fabric",
+        "board",
+        "batten",
+        "dobby",
+        "report",
+        "cwd",
+        "testkit",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "dobby-intake-triage",
+        "fabric-engine-comment-cut"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: fabricengine's Bolt as the fabric-core chain leaves it (bolt.go's Commit, CommitWritten, Push, PushRecorded, Pull and PullThenCommitWritten, replay.go's ReplayOutcome, boltreplay.go's RegisterBoltReplayer); the board's write section (Board.boardCriticalSectionRollingBack in internal/boardengine/board.go) and its pusher start; lock.AcquireWriteLockWithin; intake-agent-guard's intake import and the existing intake close.\nDelivers: D8 whole: internal/hubevents owning one JSON-lines file under Bolt's _lym named in internal/lymdirs, each line with UTC time, id, machine, actor, handle and slug, kind, what and why, unknown keys kept; an append under the board write lock its caller holds, or taken with a 5-second bounded wait, stamping time under the lock and committing the event file alone through a new fabricengine verb that commits a given path list under a held lock and takes none; git off under BOARD_SKIP_GIT; the Bolt pusher started; pruning past report.event_retention_days (internal/reportconfig/template.yaml, default 14, at least 1); a failed append logged, never failing its verb; the by-line-id BoltReplayer registered in cmd/lym beside the board's and in internal/testkit/boardkit; the PATTERN-hub-events line and hubevents in PATTERN-sole-parsers' background list. D9's first bullet: one event per committed board write in the write section, with actor and net change and the optional why payload key, intake imports with their outcome, and no event for SetRunStatus or writePushed writes. D9's replay-loss bullet whole with F22: Bolt.Push and PushRecorded return the lost and refused changes with their error across every retry's replay, and syncBoard, pushOwnerCommit, each boardengine caller of PullThenCommitWritten, pullBolt (internal/beamcli/dobbydeps.go) and pullBoltForCatchUp (internal/battencli/catchup.go) append one event per loss under a fresh lock, once per loss, before a failed push's error returns. D9's lym board intake close event with its reason.\nExports: hubevents' Append (actor, entry, kind, what, why) for a caller holding the board lock and for one that does not, and its span reader over the file, which hub-event-writers and hub-event-digest use.\n\nThe part changes these packages:\n\n- internal/hubevents (about 550 changed lines)\n- internal/fabricengine (about 250 changed lines)\n- internal/boardengine (about 380 changed lines)\n- internal/boardcli (about 60 changed lines)\n- internal/beamcli (about 40 changed lines)\n- internal/battencli (about 40 changed lines)\n- internal/reportconfig (about 20 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- cmd/lym (about 10 changed lines)\n- internal/testkit/boardkit (about 5 changed lines)\n- PATTERN.md (about 2 changed lines)\n- pattern (about 40 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-02T17:00:57Z",
+      "revised": "2026-12-02T17:00:57Z",
+      "profile": "solid",
+      "project": "self-healing-autonomy",
+      "discussed": true,
+      "record_body_sha256": "10458f4854fc3bdbc93e110ce663523a1992ba6fb7e91ec53780bc4e01c566f2"
+    },
+    {
+      "id": 2159,
+      "handle": "T10",
+      "slug": "hub-event-writers",
+      "title": "Config changes, stop-settling verbs, the dobby and Slack posts write hub events with a why, and the orch triages bug notes under full autonomy",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "config",
+        "reconcile",
+        "dobby",
+        "loom",
+        "tender",
+        "shed",
+        "creel",
+        "batten",
+        "orch",
+        "heddle"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "hub-event-record",
+        "heddle-renders-board-policy"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: hub-event-record's hubevents.Append and the board's why payload key; dobby-intake-triage's intake start, conclusion and triage-line sites; board-policy's text where heddle-renders-board-policy leaves it, which may be heddle's shipped layer (internal/heddleengine/board-policy.md) rather than plugins/ly/skills/board-policy/SKILL.md: D12's Tasks exception and its Review criterion then read at that place.\nDelivers: D9's bullets hub-event-record leaves: one event per changed key with key, old and new value, layer and actor from configcli's set, unset and editor save, and from hubreconcile's walk and the dobby's reinterpretations at their call sites, configengine importing no hubevents; events with an optional --why flag from lym loom circling continue and accept, decision add (its --rationale as the why) and replace, lym loom resume, a goto, lym tender's hold and its lift, and lym batten cancel; the dobby's events for a run start, a landing it notices, a halt once per halt with its settle stamp, a chase, a severe post, an intake start and conclusion, and a triage line, wired through beamcli's dobby deps; the settlements recorded through internal/sheddriver/settle.go; a creel post to \u003cshortname\u003e:SLACK with the entry read from its opening words. D7 whole in contracts/orchrole/role-autonomy.md: the triage rule for a [dobby triage] line from \u003cshortname\u003e:DOBBY, the class 2 sentence naming the exception, and a why on every settling, board and config call under autonomy. D12 whole: the glossary's intake agent, event record and task lines, and board-policy's Tasks exception pointing to the Full autonomy rules.\nExports: nothing new.\n\nThe part changes these packages:\n\n- internal/configcli (about 160 changed lines)\n- internal/hubreconcile (about 60 changed lines)\n- internal/dobbyengine (about 280 changed lines)\n- internal/beamcli (about 60 changed lines)\n- internal/loomcli (about 180 changed lines)\n- internal/tendercli (about 60 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/creelengine (about 60 changed lines)\n- internal/battencli (about 80 changed lines)\n- contracts/orchrole (about 60 changed lines)\n- internal/heddleengine (about 5 changed lines)\n- plugins/ly/skills/board-policy (about 8 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-02T17:00:57Z",
+      "revised": "2026-12-02T17:00:57Z",
+      "profile": "light",
+      "project": "self-healing-autonomy",
+      "discussed": true,
+      "record_body_sha256": "bcebc483d3ee05e519eafe11001797861f76cca0ba5986cf3af757b85c617d09"
+    },
+    {
+      "id": 2160,
+      "handle": "T11",
+      "slug": "hub-event-digest",
+      "title": "lym report digest renders a span of the hub event record as a short summary grouped by entry",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "report"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "hub-event-record"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `intake-under-full-autonomy`.\n\nTakes: hub-event-record's span reader over the event file, and the board.\nDelivers: D10 whole: lym report digest --since registered in internal/reportcli/cli.go, --since taking an RFC 3339 time or a duration back from now and defaulting to 12h; a summary grouped by entry of what landed, what runs or stands halted and at which row, what was chosen and why, and what waits for the operator (held runs, severe halts, merge-ready beams and split approvals from the span's Slack posts still open on the board); events with no entry in a group of their own; a span older than the retention bound printing what the record holds and where it starts.\nExports: nothing new.\n\nThe part changes these packages:\n\n- internal/reportengine (about 380 changed lines)\n- internal/reportcli (about 80 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-02T17:00:57Z",
+      "revised": "2026-12-02T17:00:57Z",
+      "profile": "light",
+      "project": "self-healing-autonomy",
+      "discussed": true,
+      "record_body_sha256": "7d8007970f48be8cdc1c3fc64187179051e3cfae509a1e9cad7d61e4d3e8eb56"
     }
   ],
   "prime_owner": "neve",
