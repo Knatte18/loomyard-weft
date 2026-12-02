@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 94% used, resets Dec 2 13:00 UTC, read 0m ago |
 | `account2` | 5h 91% used, resets Dec 2 12:00 UTC, read 8m ago · 7d 48% used, resets Dec 2 16:00 UTC, read 8m ago |
-| New worktree's account | `account1`: seven_day: 6% headroom, resets in 3h02m, 2.0%/h |
+| New worktree's account | `account1`: seven_day: 6% headroom, resets in 3h01m, 2.0%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -38,7 +38,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (1)
 
-`claude-accounts` · Age 20m · Owner `neve`
+`claude-accounts` · Age 21m · Owner `neve`
 
 ### Ready (1)
 
@@ -93,7 +93,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | darn | Code-Burler-Fix | neve |  | 19h<br>21m | dobby |
+| T10 | **A relaunch record write after two failures drops an ended usage-limit wait** | [`relaunch-record-drops-wait`](design-relaunch-record-drops-wait.md) | darn | Code-Bouncer | neve |  | 19h<br>21m | dobby |
 | T12 | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) | darn | Code-Burler-Review | neve |  | 1d<br>21m | loom |
 
 ### Ready (3)

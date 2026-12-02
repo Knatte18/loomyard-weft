@@ -1,6 +1,6 @@
 # A relaunch record write after two failures drops an ended usage-limit wait
 
-`relaunch-record-drops-wait` · Task · bug, dobby · running · Code-Burler-Fix
+`relaunch-record-drops-wait` · Task · bug, dobby · running · Code-Bouncer
 
 ## Seen (2026-12-01)
 
