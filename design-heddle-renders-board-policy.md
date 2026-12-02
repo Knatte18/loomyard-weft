@@ -1,6 +1,6 @@
 # Heddle renders skills such as board-policy, with repository rules beside lym defaults
 
-`heddle-renders-board-policy` · Task · feature, heddle, orch, board · running · Code-Burler-Review
+`heddle-renders-board-policy` · Task · feature, heddle, orch, board · running · Code-Burler-Fix
 
 ## Operator view (2026-12-02)
 
