@@ -1,11 +1,11 @@
 # Card 6 — configreg-old-names
 
 **Create:**
-- `plan:internal/configreg#RetiredModules` -> `func RetiredModules() map[string]string`
-- `plan:internal/configreg#CheckModuleName` -> `func CheckModuleName(name string) error`
-- `plan:internal/configreg#movedAcrossName` -> `func movedAcrossName(module, path string) (newName string, moved bool)`
-- `plan:internal/configreg#checkProfilesWrite` -> `func checkProfilesWrite(dirs configengine.Dirs) error`
-- `plan:internal/configreg#TestOldNamesRefusedOnWrite` -> `func TestOldNamesRefusedOnWrite(t *testing.T)`
+- `internal/configreg#RetiredModules`
+- `internal/configreg#CheckModuleName`
+- `internal/configreg#movedAcrossName`
+- `internal/configreg#checkProfilesWrite`
+- `internal/configreg#TestOldNamesRefusedOnWrite`
 
 **Edit:**
 - `internal/configreg#Module`

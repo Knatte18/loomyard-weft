@@ -1,7 +1,7 @@
 # Card 9 — hubreconcile-walk
 
 **Create:**
-- `plan:internal/hubreconcile_test#TestEnsure_MovesKeysAcrossModules` -> `func TestEnsure_MovesKeysAcrossModules(t *testing.T)`
+- `internal/hubreconcile_test#TestEnsure_MovesKeysAcrossModules`
 
 **Edit:**
 - `internal/hubreconcile#snapshotConfig`
@@ -12,7 +12,7 @@
 - `internal/hubreconcile/doc.go`
 
 **Uses:**
-- `plan:internal/configreg#RetiredModules`
+- `internal/configreg#RetiredModules`
 - `internal/configengine#CrossMove`
 - `internal/configreg#Modules`
 - `internal/hubreconcile_test#newStaleHub`

@@ -20,7 +20,7 @@
 - `internal/configcli/doc.go`
 
 **Uses:**
-- `plan:internal/configreg#CheckModuleName`
+- `internal/configreg#CheckModuleName`
 - `internal/configengine#MovedAwayName`
 - `internal/configreg#Module`
 - `internal/configsync#HubWideOptions`

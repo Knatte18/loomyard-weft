@@ -40,3 +40,22 @@ The card gate passed: tier0 card tests and guard tests green.
 
 Reads:
 - `docs/overview.md` lines 1555-1705: the loom, jacquard and motif config key prose, and the Discussion and plan producer descriptions
+
+## Batch 06-configreg-old-names, attempt 1
+
+Cards 6, 10 and 9 are committed and the batch gate (tier0 cards and guards) passed.
+TestEnsure_MovesKeysAcrossModules (tier1) is NOT green: the cross-module pass of Card 7 (configsync) is not in the tree yet,
+so a run of it fails on the unmoved values.
+It compiles and runs; re-run it with lym gate test --tier 1 ./internal/hubreconcile -- TestEnsure_MovesKeysAcrossModules after Card 7 lands,
+and expect to adjust its mail and file-state assertions to what the pass reports.
+The test asserts the board by its config dir alone, since the run_settings carry leaves board.json and the rendered files uncommitted.
+configreg.RetiredModules, CheckModuleName and CheckWrite exist for Card 8 (lym config tapestry refusal, lym config profiles --set).
+snapshotConfig covers each CrossMoves module's config and local file, which includes every retired module, so it does not call RetiredModules.
+TestPrepareRunSettings keeps its wantNoWayForward field though no row sets it now.
+
+Reads:
+- `internal/configreg/runsettings.go`: PrepareRunSettings, refuseMovedKeys, refuseMovedAcross, RetiredModules, movedAcrossName, checkProfiles and checkProfilesWrite
+- `internal/hubreconcile/walk.go` lines 248-322: reconcileHubWide, whose commit list now drops duplicates
+- `internal/hubreconcile/walk.go` lines 599-660: snapshotConfig and restoreConfig
+- `internal/hubreconcile/ensure_integration_test.go` lines 1352-1441: TestEnsure_MovesOldConfigKeysAndMailsTheMoves, the model for the cross-module walk test
+- `internal/battencli/runsettings.go`: prepareRunSettings, which now moves the task's settings and the profile block in memory

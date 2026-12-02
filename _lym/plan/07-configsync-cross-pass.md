@@ -21,7 +21,7 @@
 **Uses:**
 - `internal/yamlengine#AreaLeafMoves`
 - `internal/yamlengine#MoveBetween`
-- `plan:internal/configreg#RetiredModules`
+- `internal/configreg#RetiredModules`
 - `internal/configreg#Modules`
 - `internal/configengine#SparseBaseHeader`
 - `internal/configengine#KeyName`

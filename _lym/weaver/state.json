@@ -1,7 +1,7 @@
 {
   "runGuid": "7ba2e2588d26186b331d637d58bc1384",
   "planRecordsCommit": "dee095e6aa269566481e0324ec3f6edd546e97eb",
-  "planFingerprint": "c11c29df364a938a3a0861578e94493a888c0c4f3f9afc477bba368e04f1472f",
+  "planFingerprint": "da007b7dcd4aecd736d1571319f5dc6c5e8a3baff9ddc6e3241ae7ac489bc2ad",
   "planFileHashes": {
     "00-overview.md": "3c802fae34948f5006f09908f1ec15f605e3c07e27318bbbc966e63e2f7bac43",
     "01-yamlengine-area-moves.md": "5f82a061be550c9155b777ebe0d745163976d823b077edc5c6504ec225d1a6d6",
@@ -9,10 +9,10 @@
     "03-rename-jacquard-files.md": "a8d5c02696f50e26b52f79b57e79c193ef0b4f3aee2bf7107e8937d6a03185c8",
     "04-jacquard-motif-modules.md": "fc8a680554ce837abf7e87278774972153edbf4df39572231abf83241e700d7a",
     "05-jacquard-motif-prose.md": "8c33747c4f1f78129e88cde4e51ec9b01ee4d9dccc1b4db099ba1ce6dd690825",
-    "06-configreg-old-names.md": "ff7e8a3d9e8a7135f062405b2e0414d3432b712e2a8689ef381e9de64859b488",
-    "07-configsync-cross-pass.md": "bbcb822a2f25fc6c85b2dbcfb9fe877b376dbbbf547891f52ae5a41b7b7767c5",
-    "08-configcli-old-names.md": "8bad99d5c76535798d8315601c23d8ec69c5111c6d61d25c45f4cf17ef0dc11d",
-    "09-hubreconcile-walk.md": "86b1704d9adde3ea212ca452516b9e48a3a8b8985f78391e7c92093841e08b1c",
+    "06-configreg-old-names.md": "ab50824975053580727018379082885717017d17735b4cd650c6cbf44915520c",
+    "07-configsync-cross-pass.md": "1cb9f0444e08476d3a0495baaea0d52a776fc26486c6c721b55ce1108d1503e1",
+    "08-configcli-old-names.md": "c091edaf08b8c75e50db026c885528024b821c0ffe34c3dba17c8de47dfcfc84",
+    "09-hubreconcile-walk.md": "5698649809d36996560f2b88e90015a000781a2ddd144ea899f8273b429fb893",
     "10-batten-run-seed-moves.md": "1fb19df795375833c791dde2f125f2785b237ae04c9ad237438d07ba21cbb3eb"
   },
   "planOverviewFrameHash": "3224b15f586ddec0d456ec0bdbc74330b8e6fe8bdf8a1dc51b1c89f51fa843a4",
@@ -466,6 +466,39 @@
       "cardShas": [
         "e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0"
       ]
+    },
+    "6": {
+      "slug": "configreg-old-names",
+      "cards": [
+        "06-configreg-old-names",
+        "09-hubreconcile-walk",
+        "10-batten-run-seed-moves"
+      ],
+      "cardHashes": {
+        "06-configreg-old-names": "ab50824975053580727018379082885717017d17735b4cd650c6cbf44915520c",
+        "09-hubreconcile-walk": "5698649809d36996560f2b88e90015a000781a2ddd144ea899f8273b429fb893",
+        "10-batten-run-seed-moves": "1fb19df795375833c791dde2f125f2785b237ae04c9ad237438d07ba21cbb3eb"
+      },
+      "startSha": "e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0",
+      "kind": "strand",
+      "spawnedAt": "2026-12-02T19:27:42Z",
+      "begunAt": "2026-12-02T19:27:42Z",
+      "endedAt": "2026-12-02T19:39:39Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-configreg-old-names",
+        "status": "done",
+        "head_sha": "f219b61c3b04683e82045d5cc66d47c9c6088a6e",
+        "deviations": [
+          "internal/configreg/runsettings.go",
+          "internal/hubreconcile/ensure_crossmodule_integration_test.go",
+          "internal/hubreconcile/walk.go"
+        ]
+      },
+      "cardShas": [
+        "f219b61c3b04683e82045d5cc66d47c9c6088a6e"
+      ]
     }
   },
   "attempts": [
@@ -509,12 +542,23 @@
       "strandName": "ly:motif-jacquard-config:weaver",
       "outcome": "done",
       "beganAt": "2026-12-02T19:25:20Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/06-configreg-old-names-a1.yaml",
+      "strandGuid": "77dc0959fb5cb583188de86e7fcc836f",
+      "strandName": "ly:motif-jacquard-config:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-02T19:27:42Z"
     }
   ],
   "batchEnds": {
     "1": "404a8c82d7dfda5cd528e903c62050c3958807b6",
     "4": "5fd6190f712431dde8b5ef2019e84ded0b273ec4",
-    "5": "e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0"
+    "5": "e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0",
+    "6": "f219b61c3b04683e82045d5cc66d47c9c6088a6e"
   },
-  "lastEnd": "e51b8f915ccc71ae3ecb901f5e1a1e7708d5e5c0"
+  "lastEnd": "f219b61c3b04683e82045d5cc66d47c9c6088a6e"
 }
