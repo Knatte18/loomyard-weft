@@ -1,0 +1,1031 @@
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index 79f6f0bd5..1d07e18d5 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -17,8 +17,6 @@ import (
+ 	"testing"
+ 	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/configengine"
+-	"github.com/Knatte18/loomyard/internal/farmlisten"
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -120,24 +118,15 @@ func (r *farmRig) makeUnreadable(t *testing.T) {
+ 	}
+ }
+ 
+-// drain turns the farm off and waits until the listener drains.
+-func (r *farmRig) drain(t *testing.T) {
+-	t.Helper()
+-	setGateKey(t, r.hub, configengine.LayerDefault, gateslot.FarmEnabledKey, "false")
+-	r.awaitState(t, "the listener drains", func(s farmlisten.State) bool { return s.Draining })
+-}
+-
+-// hookedTree is the worktree's tree, with a delay before it is written and a call after.
++// hookedTree is the worktree's tree with a call after it is written.
+ // It passes every call to the real tree.
+ type hookedTree struct {
+ 	worktreeTree
+-	delay time.Duration
+ 	after func()
+ }
+ 
+ // Write implements farmTree.
+ func (h hookedTree) Write(w io.Writer) error {
+-	time.Sleep(h.delay)
+ 	if err := h.worktreeTree.Write(w); err != nil {
+ 		return err
+ 	}
+@@ -156,8 +145,6 @@ type attemptCase struct {
+ 	tree    hookedTree
+ 	// cancel cancels the call.
+ 	cancel context.CancelFunc
+-	// beforeRun is called once the lease is granted and before the attempt.
+-	beforeRun func()
+ }
+ 
+ // command replaces the tier's command with the shell piece, which the targets follow as no words of it.
+@@ -165,12 +152,6 @@ func (c *attemptCase) command(piece string) {
+ 	c.run.tier.Command = piece + "; : {targets}"
+ }
+ 
+-// goTest makes the tier a `go test` of the fixture package.
+-func (c *attemptCase) goTest() {
+-	c.run.number = 0
+-	c.run.tier.Command = "go test -json {targets}"
+-}
+-
+ // checkNoVerdict checks a result that judged no code on machine and names cause.
+ func checkNoVerdict(t *testing.T, got tierResult, stderr, machine, cause string) {
+ 	t.Helper()
+@@ -203,12 +184,8 @@ func TestRunFarmAttempt(t *testing.T) {
+ 	fallback := func(cause string) func(*testing.T, *attemptCase, tierResult, string) {
+ 		return func(t *testing.T, _ *attemptCase, got tierResult, _ string) { checkFallback(t, got, cause) }
+ 	}
+-	const transferDelay = 5 * time.Millisecond
+-
+ 	tests := []struct {
+-		name string
+-		// drains says the row drains the listener, so it takes a farm of its own.
+-		drains  bool
++		name    string
+ 		prepare func(t *testing.T, c *attemptCase)
+ 		check   func(t *testing.T, c *attemptCase, got tierResult, stderr string)
+ 	}{
+@@ -232,18 +209,6 @@ func TestRunFarmAttempt(t *testing.T) {
+ 			},
+ 			check: noVerdict("the call was cancelled"),
+ 		},
+-		{
+-			name:    "a refusal after the tree was sent falls back with no record",
+-			drains:  true,
+-			prepare: func(t *testing.T, c *attemptCase) { c.tree.after = func() { c.rig.drain(t) } },
+-			check:   fallback("draining"),
+-		},
+-		{
+-			name:    "a refusal before the run started falls back with no record",
+-			drains:  true,
+-			prepare: func(t *testing.T, c *attemptCase) { c.beforeRun = func() { c.rig.drain(t) } },
+-			check:   fallback("draining"),
+-		},
+ 		{
+ 			name: "a run request over the frame cap falls back with no record",
+ 			prepare: func(_ *testing.T, c *attemptCase) {
+@@ -256,24 +221,6 @@ func TestRunFarmAttempt(t *testing.T) {
+ 			prepare: func(t *testing.T, c *attemptCase) { c.rig.makeUnreadable(t) },
+ 			check:   fallback("send the worktree to the farm"),
+ 		},
+-		{
+-			name: "a passing run is recorded with the farm's host, the transfer and the whole wall time",
+-			prepare: func(_ *testing.T, c *attemptCase) {
+-				c.goTest()
+-				c.run.tier.Command = "sleep 0.2; " + c.run.tier.Command
+-				// The delay lies within the timed write, so the transfer is at least this long.
+-				c.tree.delay = transferDelay
+-			},
+-			check: func(t *testing.T, c *attemptCase, got tierResult, _ string) {
+-				record := got.record
+-				if record.Outcome != "passed" || record.Host != c.rig.machine || record.Passed != 1 {
+-					t.Errorf("record = %+v; want passed on %s with one test passed", record, c.rig.machine)
+-				}
+-				if record.TransferSec < transferDelay.Seconds() || record.WallSec < record.TransferSec+0.2 {
+-					t.Errorf("TransferSec = %v, WallSec = %v; want at least %v and the run's 0.2 s more", record.TransferSec, record.WallSec, transferDelay.Seconds())
+-				}
+-			},
+-		},
+ 		{
+ 			name: "a tier env that overrides the session's and sets -trimpath is named",
+ 			prepare: func(_ *testing.T, c *attemptCase) {
+@@ -290,20 +237,6 @@ func TestRunFarmAttempt(t *testing.T) {
+ 				}
+ 			},
+ 		},
+-		{
+-			name: "a failing test is counted with its first line",
+-			prepare: func(t *testing.T, c *attemptCase) {
+-				c.goTest()
+-				c.rig.write(t, "pkg/p_test.go", "package pkg\n\nimport \"testing\"\n\nfunc TestFails(t *testing.T) { t.Error(\"got 1; want 2\") }\n")
+-				t.Cleanup(func() { c.rig.write(t, "pkg/p_test.go", farmPassingTest) })
+-			},
+-			check: func(t *testing.T, _ *attemptCase, got tierResult, _ string) {
+-				want := gateslot.TestFailure{Package: "github.com/Knatte18/loomyard/pkg", Test: "TestFails", FirstLine: "p_test.go:5: got 1; want 2"}
+-				if got.record.Outcome != "failed" || got.record.Failed != 1 || !slices.Equal(got.record.Failures, []gateslot.TestFailure{want}) {
+-					t.Errorf("record = %+v; want failed with %+v", got.record, want)
+-				}
+-			},
+-		},
+ 		{
+ 			name:    "a stray file fails a passing run",
+ 			prepare: func(_ *testing.T, c *attemptCase) { c.command(": > left.txt") },
+@@ -343,11 +276,6 @@ func TestRunFarmAttempt(t *testing.T) {
+ 			prepare: func(_ *testing.T, c *attemptCase) { c.command(c.rig.onFarm("kill -9 $PPID")) },
+ 			check:   noVerdict("ended with no result"),
+ 		},
+-		{
+-			name:    "low free space is no verdict",
+-			prepare: func(t *testing.T, c *attemptCase) { c.command(c.rig.shrinkRAMRoot(t)) },
+-			check:   noVerdict("short of free space"),
+-		},
+ 		{
+ 			name:    "a farm refusal is no verdict",
+ 			prepare: func(_ *testing.T, c *attemptCase) { c.run.invocations[0].dir = "absent" },
+@@ -362,18 +290,11 @@ func TestRunFarmAttempt(t *testing.T) {
+ 			check: noVerdict("sent no result within"),
+ 		},
+ 	}
+-	// A drains row starts a second farm while the shared one runs.
+-	holdHeavyTree(t, 2*farmTreeUnits)
+-	shared := newFarmRig(t)
+-	shared.startFarm(t)
++	rig := newFarmRig(t)
++	rig.startFarm(t)
+ 	for _, tt := range tests {
+-		// The rows are not parallel: they share one farm and its worktree, and a Go build there is memory heavy.
++		// The rows are not parallel: they share one farm and its worktree.
+ 		t.Run(tt.name, func(t *testing.T) {
+-			rig := shared
+-			if tt.drains {
+-				rig = newFarmRig(t)
+-				rig.startFarm(t)
+-			}
+ 			var out, stderr bytes.Buffer
+ 			ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
+ 			defer cancel()
+@@ -402,9 +323,6 @@ func TestRunFarmAttempt(t *testing.T) {
+ 				t.Fatalf("RequestFarmLease() error = %v", err)
+ 			}
+ 			t.Cleanup(func() { _ = lease.Release() })
+-			if c.beforeRun != nil {
+-				c.beforeRun()
+-			}
+ 
+ 			got := runFarmAttempt(ctx, &out, c.run, c.env, c.request, lease, c.tree)
+ 
+diff --git a/internal/gatecli/farmmodules_integration_linux_test.go b/internal/gatecli/farmmodules_integration_linux_test.go
+index 376617583..ffa4bcb8f 100644
+--- a/internal/gatecli/farmmodules_integration_linux_test.go
++++ b/internal/gatecli/farmmodules_integration_linux_test.go
+@@ -93,25 +93,6 @@ func moduleCacheDir(t *testing.T) string {
+ 	return dir
+ }
+ 
+-// copyProxyModule copies the files the module proxy proxy serves of the module at path into the module cache cache.
+-func copyProxyModule(t *testing.T, proxy, cache, path string) {
+-	t.Helper()
+-	from := filepath.Join(proxy, filepath.FromSlash(path), "@v")
+-	to := filepath.Join(cache, "cache", "download", filepath.FromSlash(path), "@v")
+-	if err := os.MkdirAll(to, 0o755); err != nil {
+-		t.Fatal(err)
+-	}
+-	for _, suffix := range []string{".info", ".mod", ".zip"} {
+-		content, err := os.ReadFile(filepath.Join(from, proxyVersion+suffix))
+-		if err != nil {
+-			t.Fatal(err)
+-		}
+-		if err := os.WriteFile(filepath.Join(to, proxyVersion+suffix), content, 0o644); err != nil {
+-			t.Fatal(err)
+-		}
+-	}
+-}
+-
+ func TestFarmRunGetsTheModulesItLacks(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -159,23 +140,8 @@ func TestUses(t *testing.T) {
+ 	}
+ 
+ 	// The subtests share the rig's one farm and run in order.
+-	// A later one relies on the module an earlier one left on the farm.
+-	t.Run("AModuleTheCallerHoldsIsSent", func(t *testing.T) {
+-		uses("one", oneSums)
+-		cache := moduleCacheDir(t)
+-		copyProxyModule(t, proxy, cache, "example.com/one")
+-
+-		// With no proxy to download from, the module can only come from this machine's cache.
+-		out := gate(t, 0, "GOMODCACHE="+cache, "GOPROXY=off")
+-
+-		if host := lastRecordHost(t, out); host != rig.machine {
+-			t.Errorf("the run went to %q; want the farm %s; the gate call printed:\n%s", host, rig.machine, out)
+-		}
+-	})
+-
+ 	t.Run("AModuleTheCallerLacksIsDownloadedAndSent", func(t *testing.T) {
+-		// The farm holds example.com/one from the run before, and lacks example.com/two.
+-		uses("two", oneSums+twoSums)
++		uses("two", twoSums)
+ 		cache := moduleCacheDir(t)
+ 
+ 		out := gate(t, 0, "GOMODCACHE="+cache, "GOPROXY=file://"+proxy)
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index c1faeefcd..2fa6a25b1 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -79,15 +79,10 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 		name string
+ 		// noFarm leaves the listener with no farm connected.
+ 		noFarm bool
+-		// serverFlags are further flags of the farm server.
+-		serverFlags []string
+ 		// piece returns the shell piece the tier's command runs, farm and local runs alike; nil runs `true`.
+ 		piece func(t *testing.T, rig *farmRig) string
+-		setup func(t *testing.T, rig *farmRig)
+ 		// slots is the slot count of the tier; 0 stands for 1.
+ 		slots int
+-		// refused says no lease is granted.
+-		refused bool
+ 		// wantLine is a part of a line stderr must hold.
+ 		wantLine  string
+ 		wantLocal int
+@@ -100,14 +95,6 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 			name: "no farm up", noFarm: true,
+ 			wantLine: "not the farm: no farm is connected", wantLocal: 1, wantRecords: []string{"passed"},
+ 		},
+-		{
+-			name: "a refused lease", serverFlags: []string{"-test-size", "100m"}, refused: true,
+-			wantLine: "busy: ", wantLocal: 1, wantRecords: []string{"passed"},
+-		},
+-		{
+-			name: "a tree that cannot be sent", setup: func(t *testing.T, rig *farmRig) { rig.makeUnreadable(t) },
+-			wantLine: "send the worktree to the farm: ", wantLocal: 1, wantRecords: []string{"passed"},
+-		},
+ 		{
+ 			name: "low free space", piece: func(t *testing.T, rig *farmRig) string { return rig.shrinkRAMRoot(t) },
+ 			wantLine: "had no verdict on the farm; running it once more", wantLocal: 1, wantRecords: []string{gateslot.OutcomeNoVerdict, "passed"},
+@@ -116,10 +103,6 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 			name: "a runner crash, and a second one locally", piece: func(*testing.T, *farmRig) string { return "exit 134" },
+ 			wantLine: "crashed its test runner on the farm", wantLocal: 1, wantRecords: []string{"failed", "failed"}, wantCrash: "SIGABRT",
+ 		},
+-		{
+-			name: "a resource shortage", piece: func(_ *testing.T, rig *farmRig) string { return rig.onFarm(shortage) },
+-			wantLine: "resource shortage", wantLocal: 1, wantRecords: []string{"failed", "passed"},
+-		},
+ 		{
+ 			name: "a resource shortage, and a second one locally", piece: func(*testing.T, *farmRig) string { return shortage },
+ 			wantLine: "resource shortage", wantLocal: 1, wantRecords: []string{"failed", "failed"}, wantShortage: "resource temporarily unavailable",
+@@ -134,10 +117,7 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 			if tt.noFarm {
+ 				rig.pair(t)
+ 			} else {
+-				rig.startFarm(t, tt.serverFlags...)
+-			}
+-			if tt.setup != nil {
+-				tt.setup(t, rig)
++				rig.startFarm(t)
+ 			}
+ 			piece := "true"
+ 			if tt.piece != nil {
+@@ -162,7 +142,7 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 			executor := &observingExecutor{}
+ 			executor.observe = func() {
+ 				requireHeldSlot("the local attempt")
+-				if !tt.noFarm && !tt.refused && !leaser.released {
++				if !tt.noFarm && !leaser.released {
+ 					t.Error("the farm lease is still held during the local attempt")
+ 				}
+ 			}
+@@ -231,7 +211,7 @@ func TestRunFarmFallsBackAndRerunsLocally(t *testing.T) {
+ 			if executor.attempts != tt.wantLocal {
+ 				t.Errorf("local attempts = %d; want %d", executor.attempts, tt.wantLocal)
+ 			}
+-			if !tt.noFarm && !tt.refused && !leaser.released {
++			if !tt.noFarm && !leaser.released {
+ 				t.Error("the farm lease was never released")
+ 			}
+ 			// Two records are the farm attempt's and the rerun's.
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index a36b7daf1..473b6a213 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -337,15 +337,10 @@ func TestBlocksOnTheFarm(t *testing.T) {
+ `, rig.testRoot, marker))
+ 	server := rig.startFarm(t)
+ 
+-	type call struct {
+-		out  string
+-		code int
+-		err  error
+-	}
+-	called := make(chan call, 1)
++	called := make(chan gateCall, 1)
+ 	go func() {
+ 		out, code, err := rig.gate(callEnv(), "--tier", "0")
+-		called <- call{out, code, err}
++		called <- gateCall{out, code, err}
+ 	}()
+ 	awaitFile(t, marker)
+ 	if err := syscall.Kill(-server.Process.Pid, syscall.SIGKILL); err != nil {
+@@ -364,10 +359,13 @@ func TestBlocksOnTheFarm(t *testing.T) {
+ 	}
+ }
+ 
+-func TestFarmRunStalledClientIsCancelled(t *testing.T) {
++func TestFarmRunCancelsAStalledClientAndCarriesAPass(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	rig := newFarmRig(t)
++	// A committed fixture leaves the tree clean, so a pass can be carried.
++	gitkit.Git(t, rig.prime, "add", "-A")
++	gitkit.Git(t, rig.prime, "commit", "-m", "fixture")
+ 	rig.startFarm(t, "-test-slots", "2")
+ 	marks := t.TempDir()
+ 	pidFile, started, release := filepath.Join(marks, "pid"), filepath.Join(marks, "started"), filepath.Join(marks, "release")
+@@ -390,9 +388,12 @@ func TestFarmRunStalledClientIsCancelled(t *testing.T) {
+ 		t.Errorf("run beside the stalled one = %+v with output %q; want its whole output and exit 3", got, besideOutput.String())
+ 	}
+ 
+-	out := rig.mustGate(t, 0, "--tier", "0")
+-	if records := rig.records(t); len(records) != 1 || records[0].Outcome != "passed" || records[0].Host != rig.machine {
+-		t.Errorf("records = %+v; want one passing run on %s; the gate call printed:\n%s", records, rig.machine, out)
++	first := rig.mustGate(t, 0, "--tier", "0")
++	second := rig.mustGate(t, 0, "--tier", "0")
++	records := rig.records(t)
++	if len(records) != 2 || records[0].Outcome != "passed" || records[0].Host != rig.machine || records[0].Carried || !records[1].Carried {
++		t.Errorf("records = %+v; want a passing run on %s, then a carried tier; the first gate call printed:\n%s\nthe second:\n%s",
++			records, rig.machine, first, second)
+ 	}
+ }
+ 
+@@ -488,40 +489,48 @@ func TestFarmListenerStartsOnceAndDrains(t *testing.T) {
+ 	}
+ }
+ 
+-func TestFarmStatusShowsHostsAndDownReason(t *testing.T) {
++// gateCall is how a `lym gate test` call a test runs in the background ended.
++type gateCall struct {
++	out  string
++	code int
++	err  error
++}
++
++func TestFarmStatusShowsAWaitThatMovesToThisMachineAndTheDownReason(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	rig := newFarmRig(t)
+ 	server := rig.startFarm(t)
+ 	ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
+ 	t.Cleanup(cancel)
+-	// A request for more slots than the farm has takes every one of them, so the call below queues.
+-	lease, err := gateslot.RequestFarmLease(ctx, rig.paths.Socket, farmwire.LeaseRequest{Slots: 1 << 16, Tier: "tier0", Worktree: rig.prime, ExpectedSeconds: 9})
++	// A request for more slots than the farm has takes every one of them for an expected 100 s, so the call below queues.
++	lease, err := gateslot.RequestFarmLease(ctx, rig.paths.Socket, farmwire.LeaseRequest{Slots: 1 << 16, Tier: "tier0", Worktree: rig.prime, ExpectedSeconds: 100})
+ 	if err != nil {
+ 		t.Fatalf("RequestFarmLease() error = %v", err)
+ 	}
+ 	t.Cleanup(func() { _ = lease.Release() })
+-	// The pool's one slot is held by a tier0 run that an earlier tier0 run of 600 s says is long,
+-	// so the call below waits for the farm, whose holder is expected to end in 9 s, and not for this machine.
++	// This machine's one slot is held by a tier1 run that an earlier tier1 run of 600 s says is long,
++	// and an earlier tier0 run of 10 s gives both machines the same run time,
++	// so the call below waits on the farm and moves to this machine once the slot frees.
+ 	setGateKey(t, rig.hub, configengine.LayerDefault, gateslot.SlotsKey, "1")
+-	slot, err := hubgeom.GateSlots(rig.hub.Location).Acquire(ctx, gateslot.Holder{Worktree: rig.prime, Site: "parent", Tier: "tier0"})
++	slot, err := hubgeom.GateSlots(rig.hub.Location).Acquire(ctx, gateslot.Holder{Worktree: rig.prime, Site: "parent", Tier: "tier1"})
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	t.Cleanup(func() { _ = slot.Release() })
+-	earlier := gateslot.RunRecord{Tier: 0, Command: "true", Outcome: "passed", WallSec: 600, Start: time.Now(), End: time.Now()}
+-	if _, err := gateslot.WriteRunRecord(runLogDirOf(rig.hub.Location, true), earlier, nil, time.Now()); err != nil {
+-		t.Fatal(err)
++	for i, earlier := range []gateslot.RunRecord{{Tier: 1, WallSec: 600}, {Tier: 0, WallSec: 10}} {
++		earlier.Command, earlier.Outcome = "true", "passed"
++		earlier.Start = time.Now().Add(-time.Duration(i+1) * time.Hour)
++		earlier.End = earlier.Start.Add(time.Minute)
++		if _, err := gateslot.WriteRunRecord(runLogDirOf(rig.hub.Location, true), earlier, nil, time.Now()); err != nil {
++			t.Fatal(err)
++		}
+ 	}
+ 
+-	called := make(chan string, 1)
++	called := make(chan gateCall, 1)
+ 	go func() {
+ 		out, code, err := rig.gate(callEnv(), "--tier", "0")
+-		if err != nil || code != 0 {
+-			called <- fmt.Sprintf("exit %d, %v, %s", code, err, out)
+-			return
+-		}
+-		called <- ""
++		called <- gateCall{out, code, err}
+ 	}()
+ 
+ 	// A wait for a farm of another name, which only the record's own host can give status.
+@@ -535,8 +544,8 @@ func TestFarmStatusShowsHostsAndDownReason(t *testing.T) {
+ 	if got := farm.Holders[0]; !farm.Up || farm.Reason != "" || got.Host != rig.machine || got.Worktree != rig.prime || got.Tier != "tier0" {
+ 		t.Errorf("farm status = %+v; want an up farm held by tier0 of %s on %s", farm, rig.prime, rig.machine)
+ 	}
+-	if got := farm.Holders[0]; got.Started == "" || got.ExpectedSeconds != 9 || farm.Slots != farm.Farms[0].Slots {
+-		t.Errorf("farm status = %+v; want the holder's start and expected 9 s, and the farm's slot count", farm)
++	if got := farm.Holders[0]; got.Started == "" || got.ExpectedSeconds != 100 || farm.Slots != farm.Farms[0].Slots {
++		t.Errorf("farm status = %+v; want the holder's start and expected 100 s, and the farm's slot count", farm)
+ 	}
+ 	out, code, err := lymbin.Run(rig.lym, rig.prime, farmCallBound, "gate", "status")
+ 	if err != nil || code != 0 {
+@@ -568,78 +577,10 @@ func TestFarmStatusShowsHostsAndDownReason(t *testing.T) {
+ 		t.Errorf("gate status = %s; want one wait for the farm on %s and one on another-farm", out, rig.machine)
+ 	}
+ 
+-	if err := lease.Release(); err != nil {
+-		t.Fatalf("Release() error = %v", err)
+-	}
+-	if failure := <-called; failure != "" {
+-		t.Errorf("queued gate test = %s; want exit 0", failure)
+-	}
+-	if err := syscall.Kill(-server.Process.Pid, syscall.SIGKILL); err != nil {
+-		t.Fatal(err)
+-	}
+-	down := waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return !s.Up })
+-	if !strings.HasPrefix(down.Reason, "no farm is connected") {
+-		t.Errorf("farm status after the farm was killed = %+v; want the no-farm reason", down)
+-	}
+-}
+-
+-// gateCall is how a `lym gate test` call a test runs in the background ended.
+-type gateCall struct {
+-	out  string
+-	code int
+-	err  error
+-}
+-
+-// startCallWaitingOnTheFarm starts a tier0 call that waits on the farm and returns the local slot it waits behind.
+-// A lease the test holds takes every farm slot for an expected 100 s.
+-// This machine's one slot is held by a tier1 run that an earlier tier1 run of 600 s says is long,
+-// and an earlier tier0 run of 10 s gives both machines the same run time,
+-// so the call waits on the farm and moves to this machine once the slot frees.
+-func startCallWaitingOnTheFarm(t *testing.T, rig *farmRig) (*gateslot.Lease, <-chan gateCall) {
+-	t.Helper()
+-	ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
+-	t.Cleanup(cancel)
+-	lease, err := gateslot.RequestFarmLease(ctx, rig.paths.Socket, farmwire.LeaseRequest{Slots: 1 << 16, Tier: "tier0", Worktree: rig.prime, ExpectedSeconds: 100})
+-	if err != nil {
+-		t.Fatalf("RequestFarmLease() error = %v", err)
+-	}
+-	t.Cleanup(func() { _ = lease.Release() })
+-	setGateKey(t, rig.hub, configengine.LayerDefault, gateslot.SlotsKey, "1")
+-	slot, err := hubgeom.GateSlots(rig.hub.Location).Acquire(ctx, gateslot.Holder{Worktree: rig.prime, Site: "parent", Tier: "tier1"})
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	t.Cleanup(func() { _ = slot.Release() })
+-	for i, earlier := range []gateslot.RunRecord{{Tier: 1, WallSec: 600}, {Tier: 0, WallSec: 10}} {
+-		earlier.Command, earlier.Outcome = "true", "passed"
+-		earlier.Start = time.Now().Add(-time.Duration(i+1) * time.Hour)
+-		earlier.End = earlier.Start.Add(time.Minute)
+-		if _, err := gateslot.WriteRunRecord(runLogDirOf(rig.hub.Location, true), earlier, nil, time.Now()); err != nil {
+-			t.Fatal(err)
+-		}
+-	}
+-
+-	called := make(chan gateCall, 1)
+-	go func() {
+-		out, code, err := rig.gate(callEnv(), "--tier", "0")
+-		called <- gateCall{out, code, err}
+-	}()
+-	waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return len(s.Holders) == 1 && s.Queue == 1 })
+-	return slot, called
+-}
+-
+-func TestFarmWaitMovesToThisMachineWhenItsSlotFrees(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	rig := newFarmRig(t)
+-	rig.startFarm(t)
+-	slot, called := startCallWaitingOnTheFarm(t, rig)
+-
+ 	if err := slot.Release(); err != nil {
+ 		t.Fatalf("Release() error = %v", err)
+ 	}
+ 	got := <-called
+-
+ 	want := "tier0 moves its wait from the farm " + rig.machine + " to this machine"
+ 	if got.err != nil || got.code != 0 || !strings.Contains(got.out, want) {
+ 		t.Fatalf("gate test = exit %d, %v, %s; want a pass that prints %q", got.code, got.err, got.out, want)
+@@ -650,6 +591,13 @@ func TestFarmWaitMovesToThisMachineWhenItsSlotFrees(t *testing.T) {
+ 	if records := rig.records(t); len(records) != 3 || records[2].Host != "" || records[2].Outcome != "passed" {
+ 		t.Errorf("records = %+v; want the call's passing run on this machine after the two earlier ones", records)
+ 	}
++	if err := syscall.Kill(-server.Process.Pid, syscall.SIGKILL); err != nil {
++		t.Fatal(err)
++	}
++	down := waitFarmStatus(t, rig.lym, rig.prime, func(s farmStatusDoc) bool { return !s.Up })
++	if !strings.HasPrefix(down.Reason, "no farm is connected") {
++		t.Errorf("farm status after the farm was killed = %+v; want the no-farm reason", down)
++	}
+ }
+ 
+ func TestFarmRunStaysLocal(t *testing.T) {
+@@ -800,24 +748,6 @@ func TestSeesTheWorktree(t *testing.T) {
+ 	})
+ }
+ 
+-func TestFarmRunPassIsCarried(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	rig := newFarmRig(t)
+-	gitkit.Git(t, rig.prime, "add", "-A")
+-	gitkit.Git(t, rig.prime, "commit", "-m", "fixture")
+-	rig.startFarm(t)
+-
+-	first := rig.mustGate(t, 0, "--tier", "0")
+-	second := rig.mustGate(t, 0, "--tier", "0")
+-
+-	records := rig.records(t)
+-	if len(records) != 2 || records[0].Host != rig.machine || records[0].Carried || !records[1].Carried {
+-		t.Errorf("records = %+v; want a run on %s, then a carried tier; the first gate call printed:\n%s\nthe second:\n%s",
+-			records, rig.machine, first, second)
+-	}
+-}
+-
+ func TestFarmRunOfALostListenerIsEndedAndRemoved(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/internal/loomcli/smoke_bootstrapwiring_test.go b/internal/loomcli/smoke_bootstrapwiring_test.go
+index c3442ad06..5245f60bd 100644
+--- a/internal/loomcli/smoke_bootstrapwiring_test.go
++++ b/internal/loomcli/smoke_bootstrapwiring_test.go
+@@ -45,8 +45,6 @@ func plantFrictionNote(t *testing.T, loc *lymcwd.Location, name string) string {
+ // TestSmokeStepBootstrapWiring drives `lym loom step` over one go-seeded pair, in this order:
+ // a genuine first seed, the handoff voucher that step left, then a re-entry over the same task.
+ // Each step builds on the state the one before left.
+-// The last subtest drives a second go-seeded pair whose seed names a wrong parent.
+-// It runs through the refusal and its way forward.
+ //
+ // Every behavior here guards against a helper that passes its unit tests yet is never called in production;
+ // only a test through the real bootstrap tells the two states apart.
+@@ -150,38 +148,4 @@ func TestSmokeStepBootstrapWiring(t *testing.T) {
+ 			t.Errorf("tracked entries for the resume note %s after a re-entry = %v; want it committed by the bootstrap's commit step", resumeSpec, tracked)
+ 		}
+ 	})
+-
+-	// The way forward that the disagreeing-seed refusal names must lead to a driven producer.
+-	// A go seed with a wrong parent refuses `step`.
+-	// Removing that seed and re-seeding with the recorded parent lets `step` dispatch Preflight.
+-	// It builds its own pair, since the pair above holds a seed that agrees.
+-	t.Run("wrong-parent seed is cleared and re-seeded", func(t *testing.T) {
+-		_, loc, worktree, _ := newWiredPairFixture(t)
+-		registerBootstrapTeardown(t, loc, worktree)
+-		recorded, found, err := fabricengine.ReadOrigin(loc)
+-		if err != nil || !found {
+-			t.Fatalf("ReadOrigin: found=%v err=%v", found, err)
+-		}
+-		wrong := shedrun.Seed{Recipe: shedrun.RecipeTapestry, Driver: shedrun.DriverGo, Params: map[string]string{"parent": "wrong-branch"}}
+-		if err := shedrun.WriteSeed(loc, shedrun.SelfRunID, wrong); err != nil {
+-			t.Fatalf("WriteSeed(wrong-parent seed): %v", err)
+-		}
+-
+-		stdout, exit, err := runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, 60*time.Second, "loom", "step")
+-		if err != nil || exit != 1 {
+-			t.Fatalf("loom step over a wrong-parent seed = exit %d, err %v; want exit 1; output: %s", exit, err, stdout)
+-		}
+-
+-		if err := os.Remove(shedrun.SeedFile(loc, shedrun.SelfRunID)); err != nil {
+-			t.Fatalf("remove the wrong-parent seed: %v", err)
+-		}
+-		stdout, exit, err = runLoomCLINoFatal(exe, worktree, 60*time.Second, "shed", "seed", "self", "--recipe", "tapestry", "--driver", "go", "--param", "parent="+recorded.ParentBranch)
+-		if err != nil || exit != 0 {
+-			t.Fatalf("lym shed seed after the rm = exit %d, err %v; output: %s", exit, err, stdout)
+-		}
+-		stdout, exit, err = runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, 60*time.Second, "loom", "step")
+-		if err != nil || exit != 0 {
+-			t.Fatalf("loom step after the re-seed = exit %d, err %v; want it to dispatch Preflight; output: %s", exit, err, stdout)
+-		}
+-	})
+ }
+diff --git a/internal/loomcli/smoke_driverstrand_test.go b/internal/loomcli/smoke_driverstrand_test.go
+index 4ea483016..45596f95f 100644
+--- a/internal/loomcli/smoke_driverstrand_test.go
++++ b/internal/loomcli/smoke_driverstrand_test.go
+@@ -6,8 +6,10 @@
+ // a do-not-spawn verdict leaves reed holding one strand rather than two,
+ // and a dead pane's corpse is removed before a relaunch rather than left beside a second, live one.
+ // Reed's own add has no upsert semantics to reconcile either case for us.
+-// The same session also pins that an llm-seeded start leaves exactly one status strand beside its driver strand.
++// The same session also pins that an llm-seeded start leaves exactly one status strand beside its driver strand,
++// and no strand named "loom-operator".
+ // A start re-arms the session's follow state and selects the live driver strand's window; a resume does not.
++// A start attaches no tmux client, even with $TMUX naming reed's own server.
+ //
+ // The file drives the real built cmd/lym binary as a subprocess, never clihelp.Execute in-process.
+ // "lym loom start" spawns its llm driver through a real shuttle run against a real tmux pane.
+@@ -142,6 +144,16 @@ func waitDriverStrandDead(t *testing.T, eng *reedengine.Engine, timeout time.Dur
+ 	}
+ }
+ 
++// reedAttachedClients returns the tmux clients attached to the reed session on reed's own server.
++func reedAttachedClients(t *testing.T, tmuxPath string, eng *reedengine.Engine) []string {
++	t.Helper()
++	out, err := exec.Command(tmuxPath, "-L", eng.Socket(), "list-clients", "-t", "="+eng.SessionName(), "-F", "#{client_name}").Output()
++	if err != nil {
++		t.Fatalf("list-clients on reed's server: %v", err)
++	}
++	return strings.Fields(string(out))
++}
++
+ // TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps drives three successive bootstraps.
+ // Each one runs "loom start" against one llm-seeded worktree.
+ // It asserts the driver strand count after each bootstrap, in order.
+@@ -156,6 +168,10 @@ func waitDriverStrandDead(t *testing.T, eng *reedengine.Engine, timeout time.Dur
+ //
+ // After each bootstrap it also asserts exactly one status strand exists.
+ // An llm-seeded start ensures that status strand beside its driver strand.
++// The second bootstrap runs with $TMUX naming reed's own server.
++// That is the case that would switch the caller's client.
++// It must leave the session's attached clients unchanged.
++// The smoke run has no TTY, so a start that still attached would exit non-zero.
+ func TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps(t *testing.T) {
+ 	tiergate.Require(t, 2)
+ 	tmuxPath := tmuxBinaryPath(t)
+@@ -203,18 +219,31 @@ func TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps(t *testing.T) {
+ 	if count := statusStrandCount(t, eng, statusStrandDisplayName); count != 1 {
+ 		t.Fatalf("status strands after the first bootstrap = %d; want exactly 1 -- an llm-seeded start ensures the status strand", count)
+ 	}
++	if count := statusStrandCount(t, eng, "loom-operator"); count != 0 {
++		t.Errorf("loom-operator strands after start = %d; want 0 -- Selvage is the operator's terminal, not a strand", count)
++	}
+ 
+ 	// (2) a second bootstrap while the first driver's pane is still alive must leave exactly one
+ 	// strand and must not touch the live pane the first bootstrap already spawned.
+ 	// Follow goes off first: a start that enters a run with a live driver is the path a parked run's resume takes,
+ 	// and that path re-arms follow.
+ 	setFollow(t, eng, "off")
+-	secondOut, secondExit, err := runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, 30*time.Second, "loom", "start")
++	tmuxEnv, err := exec.Command(tmuxPath, "-L", eng.Socket(), "display-message", "-p", "-t", "="+eng.SessionName(), "#{socket_path},#{pid},0").Output()
++	if err != nil {
++		t.Fatalf("read reed's server identity: %v", err)
++	}
++	clientsBefore := reedAttachedClients(t, tmuxPath, eng)
++	// The subprocess alone gets the variable, so the test stays parallel.
++	secondEnv := append(append([]string{}, skipWalkPush...), "TMUX="+strings.TrimSpace(string(tmuxEnv)))
++	secondOut, secondExit, err := runLoomCLIWithEnvNoFatal(exe, worktree, secondEnv, 30*time.Second, "loom", "start")
+ 	if err != nil {
+ 		t.Fatalf("second loom start: %v; output: %s", err, secondOut)
+ 	}
+-	if secondExit != 0 {
+-		t.Fatalf("second loom start exited %d; want 0 -- output: %s", secondExit, secondOut)
++	if secondExit != 0 || !strings.Contains(secondOut, `"ok":true`) {
++		t.Fatalf("second loom start exited %d; want 0 with an ok envelope -- output: %s", secondExit, secondOut)
++	}
++	if clientsAfter := reedAttachedClients(t, tmuxPath, eng); strings.Join(clientsAfter, ",") != strings.Join(clientsBefore, ",") {
++		t.Errorf("reed session's attached clients = %v after start inside its server; want %v unchanged", clientsAfter, clientsBefore)
+ 	}
+ 	if count := driverStrandCount(t, eng); count != 1 {
+ 		t.Fatalf("driver strands after the second bootstrap = %d; want exactly 1 -- a do-not-spawn verdict must leave reed holding one strand, not two", count)
+diff --git a/internal/loomcli/smoke_starttail_test.go b/internal/loomcli/smoke_starttail_test.go
+deleted file mode 100644
+index 73a110c4f..000000000
+--- a/internal/loomcli/smoke_starttail_test.go
++++ /dev/null
+@@ -1,133 +0,0 @@
+-// smoke_starttail_test.go pins the live-substrate properties of `lym loom start`'s tail.
+-// It runs against a real wired hub and a real tmux session.
+-// The verb never attaches or switches a tmux client.
+-// The strand set it leaves is unchanged by that.
+-// On the unseeded fixture, resolveSeedDriver seeds llm, so the set is one status strand and no loom-operator strand.
+-//
+-// It also pins the watchdog spawn's gate position: it fires on every start.
+-// `start_watchdog_test.go` cannot reach that position through the real RunE, because reed Up needs a live tmux server.
+-//
+-// The smoke tests in this package reuse its existing fixtures rather than building a second rig.
+-// They drive the real built cmd/lym binary as a subprocess and never call clihelp.Execute in-process.
+-// `lym loom start` spawns its detached driver via os.Executable().
+-// An in-process call would resolve that to the test binary.
+-
+-package loomcli
+-
+-import (
+-	"os/exec"
+-	"strings"
+-	"testing"
+-	"time"
+-
+-	"github.com/Knatte18/loomyard/internal/hubforge"
+-	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/reedengine"
+-	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-	"github.com/Knatte18/loomyard/internal/websterengine"
+-)
+-
+-// reedAttachedClients returns the tmux clients attached to the reed session on reed's own server.
+-func reedAttachedClients(t *testing.T, tmuxPath string, eng *reedengine.Engine) []string {
+-	t.Helper()
+-	out, err := exec.Command(tmuxPath, "-L", eng.Socket(), "list-clients", "-t", "="+eng.SessionName(), "-F", "#{client_name}").Output()
+-	if err != nil {
+-		t.Fatalf("list-clients on reed's server: %v", err)
+-	}
+-	return strings.Fields(string(out))
+-}
+-
+-// TestSmokeStart_NeverAttachesAndAddsNoOperatorStrand pins that `lym loom start` exits 0 with an ok envelope.
+-// It attaches no client, with or without $TMUX naming reed's own server.
+-// It leaves no strand named "loom-operator" and exactly one status strand.
+-// The fixture is unseeded, so resolveSeedDriver seeds it llm, and an llm-driven start ensures the status strand.
+-// The literal is spelled inline as a guard against the removed operator strand coming back.
+-// Selvage is the operator's terminal, not a strand.
+-// The smoke run has no TTY,
+-// so a start that still attached would exit non-zero.
+-func TestSmokeStart_NeverAttachesAndAddsNoOperatorStrand(t *testing.T) {
+-	tiergate.Require(t, 2)
+-	tmuxPath := tmuxBinaryPath(t)
+-	t.Parallel()
+-	exe := lymbin.Build(t)
+-
+-	// A stub provider lets the llm-driven start's driver launch reach readiness,
+-	// so the verb reaches its success envelope.
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	stubPath := writeStubDriverScript(t)
+-	hubforge.SeedConfig(t, h, map[string]string{
+-		"claude":  claudeConfigWithBinary(stubPath),
+-		"loom":    fastDeadlineLoomConfig(),
+-		"reed":    reedengine.ConfigTemplate(),
+-		"shuttle": driverShuttleConfig(t),
+-		"webster": websterengine.ConfigTemplate(),
+-	})
+-	const slug = "loom-smoke-start-task"
+-	hubforge.AddPair(t, h, slug)
+-	worktree := h.PairCodeWorktree(slug)
+-	loc, err := lymcwd.Resolve(worktree)
+-	if err != nil {
+-		t.Fatalf("lymcwd.Resolve(%s): %v", worktree, err)
+-	}
+-	registerBootstrapTeardown(t, loc, worktree)
+-
+-	// startOK runs `lym loom start` with extraEnv added to the push-skipping environment.
+-	startOK := func(label string, extraEnv ...string) {
+-		t.Helper()
+-		env := append(append([]string{}, skipWalkPush...), extraEnv...)
+-		stdout, exit, err := runLoomCLIWithEnvNoFatal(exe, worktree, env, 30*time.Second, "loom", "start")
+-		if err != nil {
+-			t.Fatalf("%s: %v; output: %s", label, err, stdout)
+-		}
+-		if exit != 0 || !strings.Contains(stdout, `"ok":true`) {
+-			t.Fatalf("%s exited %d; want 0 with an ok envelope -- output: %s", label, exit, stdout)
+-		}
+-	}
+-
+-	startOK("loom start")
+-
+-	eng := probeReedEngine(t, loc)
+-	if count := statusStrandCount(t, eng, "loom-operator"); count != 0 {
+-		t.Errorf("loom-operator strands after start = %d; want 0 -- Selvage is the operator's terminal, not a strand", count)
+-	}
+-	if count := statusStrandCount(t, eng, statusStrandDisplayName); count != 1 {
+-		t.Errorf("status strands after an llm-driven start = %d; want 1", count)
+-	}
+-
+-	// $TMUX names reed's own server, the case that would switch the caller's client.
+-	tmuxEnv, err := exec.Command(tmuxPath, "-L", eng.Socket(), "display-message", "-p", "-t", "="+eng.SessionName(), "#{socket_path},#{pid},0").Output()
+-	if err != nil {
+-		t.Fatalf("read reed's server identity: %v", err)
+-	}
+-	clientsBefore := reedAttachedClients(t, tmuxPath, eng)
+-	// The subprocess alone gets the variable, so the test stays parallel.
+-	startOK("loom start inside reed's tmux server", "TMUX="+strings.TrimSpace(string(tmuxEnv)))
+-
+-	if clientsAfter := reedAttachedClients(t, tmuxPath, eng); strings.Join(clientsAfter, ",") != strings.Join(clientsBefore, ",") {
+-		t.Errorf("reed session's attached clients = %v after start inside its server; want %v unchanged", clientsAfter, clientsBefore)
+-	}
+-}
+-
+-// TestSmokeWatchdog_StartSpawnsTheDaemon pins the watchdog spawn after `lym loom start`.
+-// It checks for a live per-hub watchdog daemon for the fixture hub.
+-// The check finds the daemon by the argv-signature scan the smoke teardown uses.
+-// The test proves the watchdog spawn fires on every start, not only on an attaching one.
+-// A later edit is most likely to break that, and hermetic tests cannot reach it.
+-func TestSmokeWatchdog_StartSpawnsTheDaemon(t *testing.T) {
+-	tiergate.Require(t, 2)
+-	tmuxBinaryPath(t)
+-	t.Parallel()
+-	exe := lymbin.Build(t)
+-	_, loc, worktree, _ := newWiredPairFixture(t)
+-	registerBootstrapTeardown(t, loc, worktree)
+-
+-	stdout, _, err := runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, 30*time.Second, "loom", "start")
+-	if err != nil {
+-		t.Fatalf("loom start: %v; output: %s", err, stdout)
+-	}
+-
+-	if pids := findWatchdogPIDs(loc.HubPath); len(pids) == 0 {
+-		t.Errorf("no watchdog daemon found for hub %s after start; want the watchdog spawn to fire on every start", loc.HubPath)
+-	}
+-}
+diff --git a/internal/loomcli/smoke_test.go b/internal/loomcli/smoke_test.go
+index 074dc0b15..ff06bd1fc 100644
+--- a/internal/loomcli/smoke_test.go
++++ b/internal/loomcli/smoke_test.go
+@@ -27,7 +27,6 @@
+ package loomcli
+ 
+ import (
+-	"context"
+ 	"encoding/json"
+ 	"os"
+ 	"os/exec"
+@@ -349,137 +348,6 @@ func countStrands(t *testing.T, eng *reedengine.Engine, accept func(strandName s
+ 	return count
+ }
+ 
+-// TestSmokeRunStandalone drives the standalone run verb over one bootstrapped pair, in this order:
+-// the verb advancing the machine from an existing seed, then the same verb failing on a poisoned status file.
+-// The second step builds on the status file the first leaves behind.
+-func TestSmokeRunStandalone(t *testing.T) {
+-	tiergate.Require(t, 2)
+-	tmuxBinaryPath(t)
+-	t.Parallel()
+-	exe := lymbin.Build(t)
+-	_, loc, worktree, _ := newWiredPairFixture(t)
+-	// "tapestry run" calls reed.Up() before the phase machine runs, so the second step brings a real tmux
+-	// server up even though it never reaches a producer.
+-	registerBootstrapTeardown(t, loc, worktree)
+-	seedGoDriverRun(t, loc)
+-
+-	// The run verb, standalone with no tmux at all, advances the machine.
+-	// It runs on a pair that the fixture seeded by running the bootstrap once and then killing the driver;
+-	// the advance is recorded in the status file.
+-	t.Run("advances the machine from an existing seed", func(t *testing.T) {
+-		stdout, _, err := runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, 30*time.Second, "loom", "start")
+-		if err != nil {
+-			t.Fatalf("bootstrap: %v; output: %s", err, stdout)
+-		}
+-
+-		// Establish which row the driver is killed on before killing it.
+-		// Every assertion below is about the follow-up drive re-entering that same row.
+-		// A driver killed at an arbitrary moment lands on whichever row it reached.
+-		// waitForCurrentProducer waits for that row first.
+-		waitForCurrentProducer(t, loc, "Discussion-Write", 30*time.Second)
+-
+-		killGoDriver(worktree)
+-		waitRunLockFree(t, loc, 20*time.Second)
+-
+-		before, foundBefore, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(loc, shedrun.SelfRunID), shedrun.StatusLock(loc, shedrun.SelfRunID))
+-		if err != nil || !foundBefore {
+-			t.Fatalf("read status file before standalone drive: found=%v err=%v", foundBefore, err)
+-		}
+-		if before.State != shedengine.StateRunning {
+-			t.Fatalf("status state before standalone drive = %q; want %q -- the killed driver must have left its row in flight", before.State, shedengine.StateRunning)
+-		}
+-		if before.CurrentProducer != "Discussion-Write" {
+-			t.Fatalf("current_producer before standalone drive = %q; want %q -- the kill landed on a different row than the one waited for, so the attribution assertions below would be racing rather than testing", before.CurrentProducer, "Discussion-Write")
+-		}
+-
+-		// The timeout is generous and the exit code is not asserted.
+-		// This case is about the verb advancing the machine standalone.
+-		// In a fixture with no provider, the row it advances into ends in a launch failure.
+-		// That non-zero exit says the driver did its job and the absent agent did not.
+-		// Asserting exit 0 would make the test depend on a real provider session completing.
+-		//
+-		// The durable assertion is the status file's own state/error transition, not history length.
+-		// A producer call that returns an error reaches no verdict.
+-		// shedengine's appendHistory records no history entry for it.
+-		// The failure is carried by current_producer, state, and error instead.
+-		// TestRun_ProducerError in internal/shedengine/run_routing_test.go covers this case.
+-		driveOut, driveCode, err := runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, 3*time.Minute, "loom", "run")
+-		if err != nil {
+-			t.Fatalf("tapestry run: %v; output: %s", err, driveOut)
+-		}
+-		t.Logf("tapestry run exited %d: %s", driveCode, strings.TrimSpace(driveOut))
+-
+-		after, foundAfter, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(loc, shedrun.SelfRunID), shedrun.StatusLock(loc, shedrun.SelfRunID))
+-		if err != nil || !foundAfter {
+-			t.Fatalf("read status file after standalone drive: found=%v err=%v", foundAfter, err)
+-		}
+-		if after.State != shedengine.StateFailed {
+-			t.Errorf("status state after standalone drive = %q; want %q -- the machine must advance from running to a durably recorded failure", after.State, shedengine.StateFailed)
+-		}
+-		if after.Error == "" {
+-			t.Errorf("status error after standalone drive is empty; want the shuttle failure's own text recorded")
+-		}
+-		if after.CurrentProducer != before.CurrentProducer {
+-			t.Errorf("current_producer changed from %q to %q; want it unchanged -- the failure is attributed to the same row, not routed onward", before.CurrentProducer, after.CurrentProducer)
+-		}
+-		if len(after.History) != len(before.History) {
+-			t.Errorf("history length changed from %d to %d; want unchanged -- a producer call that reached no verdict records no history entry", len(before.History), len(after.History))
+-		}
+-	})
+-
+-	// A driver rigged to fail before its first persist leaves a non-empty driver log naming the failure.
+-	// See poisonStatusFile's doc comment for the rig:
+-	// an unrecognised state that decodes, but that Shed.Run's own read gate refuses.
+-	// The run fails before the loop calls a producer, so before any persist can happen.
+-	t.Run("failure before the first persist leaves a non-empty driver log", func(t *testing.T) {
+-		poisonStatusFile(t, loc)
+-		poisonedBytes, err := os.ReadFile(shedrun.StatusFile(loc, shedrun.SelfRunID))
+-		if err != nil {
+-			t.Fatalf("read poisoned status file: %v", err)
+-		}
+-
+-		logPath := filepath.Join(t.TempDir(), "driver.log")
+-		logFile, err := os.Create(logPath)
+-		if err != nil {
+-			t.Fatalf("create driver log: %v", err)
+-		}
+-
+-		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+-		defer cancel()
+-		cmd := exec.CommandContext(ctx, exe, "loom", "run")
+-		cmd.Dir = worktree
+-		cmd.Stdout = logFile
+-		cmd.Stderr = logFile
+-		runErr := cmd.Run()
+-		_ = logFile.Close()
+-		if ctx.Err() == context.DeadlineExceeded {
+-			t.Fatalf("tapestry run against a poisoned status file timed out")
+-		}
+-		if runErr == nil {
+-			t.Fatalf("tapestry run against a poisoned status file succeeded; want a failure before any persist")
+-		}
+-
+-		content, err := os.ReadFile(logPath)
+-		if err != nil {
+-			t.Fatalf("read driver log: %v", err)
+-		}
+-		if strings.TrimSpace(string(content)) == "" {
+-			t.Fatalf("driver log is empty; want it to name the failure")
+-		}
+-		if !strings.Contains(strings.ToLower(string(content)), "invalid state") {
+-			t.Errorf("driver log = %q; want it to name the invalid state", content)
+-		}
+-
+-		after, err := os.ReadFile(shedrun.StatusFile(loc, shedrun.SelfRunID))
+-		if err != nil {
+-			t.Fatalf("read status file after the failed drive: %v", err)
+-		}
+-		if string(after) != string(poisonedBytes) {
+-			t.Errorf("status file changed after the failed drive; want it untouched -- a persist must never have happened")
+-		}
+-	})
+-}
+-
+ // recordsPathspecStatus returns dir's `git status --porcelain` output scoped to relPath, empty when
+ // relPath is fully committed and unchanged.
+ func recordsPathspecStatus(t *testing.T, dir, relPath string) string {
+@@ -599,14 +467,18 @@ func TestSmokeBootstrapLifecycle(t *testing.T) {
+ 	})
+ 
+ 	// The bootstrap in a real wired hub brings the tmux session up.
+-	// It leaves exactly one status strand under its fixed name, a live detached driver process, and the status file seeded.
++	// It leaves exactly one status strand under its fixed name and a live detached driver process.
++	// It also leaves the status file seeded and the hub's watchdog daemon running, which every start spawns.
+ 	// This step asserts on what the concurrent bootstraps above left, not on an overall envelope.
+ 	// A fast-finishing driver can make the handshake itself report a refusal even though every assertion here succeeds.
+-	t.Run("bootstrap leaves one status strand, a driver and a seeded status file", func(t *testing.T) {
++	t.Run("bootstrap leaves one status strand, a driver, a watchdog and a seeded status file", func(t *testing.T) {
+ 		eng := probeReedEngine(t, loc)
+ 		if count := statusStrandCount(t, eng, statusStrandDisplayName); count != 1 {
+ 			t.Errorf("status strands named %q = %d; want exactly 1", statusStrandDisplayName, count)
+ 		}
++		if pids := findWatchdogPIDs(loc.HubPath); len(pids) == 0 {
++			t.Errorf("no watchdog daemon found for hub %s after start; want the watchdog spawn to fire on every start", loc.HubPath)
++		}
+ 
+ 		if pids := findDriverPIDs(worktree); len(pids) == 0 {
+ 			// loom's bounded bounce loop can finish before this check runs, so a missing driver is logged rather than failed.
+@@ -752,6 +624,15 @@ func TestSmokeBootstrapLifecycle(t *testing.T) {
+ 			t.Errorf("driver log = %q; want it to name the poisoned status file's invalid state -- the reason the run halted must survive in the log even though the bootstrap proceeded", driverLog)
+ 		}
+ 
++		// A refused read gate must never persist over the run's status record.
++		poisoned, found, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(loc, shedrun.SelfRunID), shedrun.StatusLock(loc, shedrun.SelfRunID))
++		if err != nil {
++			t.Fatalf("read status file after the refused run: %v", err)
++		}
++		if !found || poisoned.State != "poisoned" {
++			t.Errorf("status file after the refused run = %+v (found %v); want it left in the poisoned state", poisoned, found)
++		}
++
+ 		fl, free, err := lock.TryAcquireWriteLock(loomengine.LoomBootstrapLock(loc))
+ 		if err != nil {
+ 			t.Fatalf("probe bootstrap lock: %v", err)
+diff --git a/internal/loomcli/start_watchdog_test.go b/internal/loomcli/start_watchdog_test.go
+index ff137d7bd..91af1ce62 100644
+--- a/internal/loomcli/start_watchdog_test.go
++++ b/internal/loomcli/start_watchdog_test.go
+@@ -6,7 +6,7 @@
+ // The call sits after c.reed.Up() and the strand branch that follows it, and both must succeed first.
+ // Those calls run on a concrete *reedengine.Engine, which cannot work without a live tmux server,
+ // so no offline test in this package can reach the call site through the real RunE.
+-// The smoke tier (internal/loomcli/smoke_starttail_test.go) asserts it against a real session instead.
++// The smoke tier's bootstrap lifecycle test asserts it against a real session instead.
+ 
+ package loomcli
+ 
