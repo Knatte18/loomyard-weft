@@ -1,6 +1,6 @@
 # heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md
 
-`codex-file-copies-claude-md` · Task · bug, heddle, codex · landing · Finalize
+`codex-file-copies-claude-md` · Task · bug, heddle, codex · running · Friction-Reflect
 
 Imported from [issue #353](https://github.com/Knatte18/loomyard/issues/353).
 
