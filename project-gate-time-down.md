@@ -1,9 +1,9 @@
 # P1 Cut gate, test and verify time
 
-Rendered 2026-12-02 17:16 UTC; every age below is as of then.
+Rendered 2026-12-02 17:17 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-time-down`](design-gate-time-down.md) · Age 1d · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 2d · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
