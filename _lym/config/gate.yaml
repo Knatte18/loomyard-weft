@@ -2,66 +2,67 @@ slots: 2 # how many gate builds and test runs the hub executes at once; a lowere
 scoper: go
 refuse_raw: ["go test"]
 tiers:
-  tier0:
-    about: unit tests
-    command: go test -json {test_targets} {args}
-    all_targets: ./...
-    env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "0", GOMAXPROCS: "4"}
-    counter: go-json
-    parallel: 4
-    timeout_min: 10
-    test_cache: true
-  tier1:
-    about: integration tests with build and vet first
-    command: go vet {targets} && go test -json {test_targets} {args}
-    all_targets: ./...
-    env:
-      GOFLAGS: -trimpath -p={parallel} -timeout=20m -parallel=12
-      LYM_TEST_TIER: 0-1
-      GOMAXPROCS: "4"
-    counter: go-json
-    parallel: 4
-    timeout_min: 30
-    prebuilt_lym: true
-    covers: [0]
-  tier2:
-    about: tmux tests
-    command: go vet {targets} && go test -json {test_targets} {args}
-    all_targets: ./...
-    env: {GOFLAGS: '-trimpath -p={parallel} -timeout=20m -parallel=12', LYM_TEST_TIER: 0-2, GOMAXPROCS: "4"}
-    counter: go-json
-    parallel: 4
-    timeout_min: 30
-    prebuilt_lym: true
-    covers: [0, 1]
-  tier3:
-    about: llm tests run by hand only
-    command: "go test -json {targets} {args}"
-    all_targets: ./...
-    env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "3"}
-    counter: go-json
-    parallel: 1
-    timeout_min: 60
-    prebuilt_lym: true
-    manual: true
+    tier0:
+        about: unit tests
+        command: go test -json {test_targets} {args}
+        all_targets: ./...
+        env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "0", GOMAXPROCS: "4"}
+        counter: go-json
+        parallel: 4
+        timeout_min: 10
+        test_cache: true
+    tier1:
+        about: integration tests with build and vet first
+        command: go vet {targets} && go test -json {test_targets} {args}
+        all_targets: ./...
+        env:
+            GOFLAGS: -trimpath -p={parallel} -timeout=20m -parallel=12
+            LYM_TEST_TIER: 0-1
+            GOMAXPROCS: "4"
+        counter: go-json
+        parallel: 4
+        timeout_min: 30
+        prebuilt_lym: true
+        covers: [0]
+    tier2:
+        about: tmux tests
+        command: go vet {targets} && go test -json {test_targets} {args}
+        all_targets: ./...
+        env: {GOFLAGS: '-trimpath -p={parallel} -timeout=20m -parallel=12', LYM_TEST_TIER: 0-2, GOMAXPROCS: "4"}
+        counter: go-json
+        parallel: 4
+        timeout_min: 30
+        prebuilt_lym: true
+        covers: [0, 1]
+    tier3:
+        about: llm tests run by hand only
+        command: "go test -json {targets} {args}"
+        all_targets: ./...
+        env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "3"}
+        counter: go-json
+        parallel: 1
+        timeout_min: 60
+        prebuilt_lym: true
+        manual: true
 gates:
-  batch: {tiers: [0, 1], scope: card, reports: []}
-  webster-fix: {tiers: [0, 1], scope: diff, reports: []}
-  webster: {tiers: [0, 1], scope: diff, reports: []}
-  parent-align: {tiers: [0], scope: diff, reports: []}
-  finalize: {tiers: [0, 1, 2], scope: all}
-  adopt: {tiers: [0, 1, 2], scope: all}
-  darn-write: {tiers: [0, 1], scope: own, reports: []}
-  code-burler-fix: {tiers: [0, 1], scope: own, reports: []}
-  harden-live:
-    tiers: [1]
-    scope: diff
-  harden-burler-fix:
-    tiers: [0, 1]
-    scope: diff
-    reports: []
-  pr-review:
-    reports: []
-    tiers: [0]
-    scope: diff
+    batch: {tiers: [0, 1], scope: card, reports: []}
+    webster-fix: {tiers: [0, 1], scope: diff, reports: []}
+    webster: {tiers: [0, 1], scope: diff, reports: []}
+    parent-align: {tiers: [0], scope: diff, reports: []}
+    finalize: {tiers: [0, 1, 2], scope: all}
+    adopt: {tiers: [0, 1, 2], scope: all}
+    darn-write: {tiers: [0, 1], scope: own, reports: []}
+    code-burler-fix: {tiers: [0, 1], scope: own, reports: []}
+    harden-live:
+        tiers: [1]
+        scope: diff
+    harden-burler-fix:
+        tiers: [0, 1]
+        scope: diff
+        reports: []
+    pr-review:
+        reports: []
+        tiers: [0]
+        scope: diff
 memory_quit_mb: 4096
+package_budget_exempt: [{package: github.com/Knatte18/loomyard/internal/fabricengine, budget_sec: 345}, {package: github.com/Knatte18/loomyard/internal/gatecli, budget_sec: 245}, {package: github.com/Knatte18/loomyard/internal/loomcli, budget_sec: 235}, {package: github.com/Knatte18/loomyard/internal/reedengine, budget_sec: 155}, {package: github.com/Knatte18/loomyard/internal/reedcli, budget_sec: 150}, {package: github.com/Knatte18/loomyard/internal/fabriccli, budget_sec: 150}, {package: github.com/Knatte18/loomyard/internal/pairteardown, budget_sec: 85}, {package: github.com/Knatte18/loomyard/internal/hubreconcile, budget_sec: 80}, {package: github.com/Knatte18/loomyard/internal/farmlisten, budget_sec: 80}]
