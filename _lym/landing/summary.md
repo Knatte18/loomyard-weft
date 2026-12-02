@@ -21,7 +21,7 @@ The moved areas:
 - the remote-control client read and pane mark, the follow selection;
 - name repair over titled panes, the op lock's re-pin of an older build's bindings, the boot guard's identity and candidacy, the capability probe's call order.
 
-A case an existing tier2 test already pinned was deleted rather than moved; each such deletion names its covering test in its commit.
+A case an existing tier2 test already pinned was deleted rather than moved.
 
 ## What stays on the fake
 
@@ -52,10 +52,11 @@ The fake accepted the call, which hid the defect.
 
 - A case that only asserts the calls reed sends stays on the fake, since it checks no answer from tmux.
   This includes cases whose plumbing scripts a listing the assertion never reads.
+- `TestProbeCapabilityLocked_RunsVersionThenListCommandsThroughTmuxCmd` runs in tier2 although it asserts only the calls reed sends,
+  since a probe that bypasses `TmuxCmd` makes no call the recorder sees.
 - Assertions on tmux's own error wording were dropped where tmux versions differ (`can't find pane` against `no such pane`);
   the moved tests pin reed's part of the message.
-- The status test's engine pane is a shell pane that execs a long-running command,
-  since a pane run through a link named `claude` never read as `claude` in the foreground.
+- The status test's engine pane is a shell pane that runs a long-running foreground command (`foregroundPaneCommand`).
 
 ## Time
 
@@ -64,12 +65,21 @@ The tmux tier's run of `internal/reedengine` (`lym gate test --tier 2 ./internal
 | Run | Package elapsed | Load average (1, 5, 15 min) |
 |---|---|---|
 | Before, unchanged base | 39.8 s | 20.4, 29.3, 26.5 |
-| After, final tree | 53.3 s | 40.3, 35.5, 35.4 |
-| After, one commit earlier (one subtest failed) | 39.2 s | 27.8, 32.3, 34.5 |
+| After, tree before the last test-only fixes | 53.3 s | 40.3, 35.5, 35.4 |
 
-The machine ran other gates throughout, and earlier recorded runs of this package varied from 20 s to 120 s under load,
-so the difference is within that noise.
-The final run's 13.5 s growth is under the 30 s cap.
+The growth of 13.5 s is under the 30 s cap.
+The machine ran other work throughout, and the load average in the after run was about double the before run's,
+so the figures carry that load.
+The after run predates the last test-only fixes (header, order and subtest cleanups); no run was made on the final tree.
+
+## To check by hand
+
+- `TestListServerPanes_ReadsAServerThatIsNotRunningAsNoPane` in `serverpanes_integration_test.go`:
+  its `AServerKilledAfterItStarted` row may list panes before the killed server is gone, so confirm the row does not race the kill.
+- The set path of the shell-check-failed option, fixed in `windoworder.go`, has no test that fails on the old `=<name>` target.
+  Only the clear path is covered, by `TestEnsureShellWindow_ASucceedingCheckClosesAnOpenFailureEpisode` in `windoworder_integration_test.go`;
+  confirm whether a regression test for the set path is wanted.
+- Run `lym gate test --tier 2 ./internal/reedengine` on the final tree; the tmux tier is not part of the checks run before merge.
 
 ## Merge danger
 
