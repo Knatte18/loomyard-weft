@@ -11,5 +11,6 @@
       "title": "Run the moved tmux-tier tests before the after-measurement",
       "digest": "c139ece676918fbd93eea9e019d327bb575479f006aaa237b73cf0693ae8cdc1"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
