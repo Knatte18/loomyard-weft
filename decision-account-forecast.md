@@ -64,6 +64,17 @@ Decision: This design run is not ordered after config-version-skew (T7). When th
 
 Rationale: config-version-skew is a draft task the operator has not released, and this run lands no code, so ordering the design after it would stall the design; ordering the code parts that write letters after it closes the gap where it arises. Recording the deletion as a named edit lets the next round's fixer remove the stale bullet without asking again.
 
+### Added after Discussion (operator, 2026-12-02): One easily changed pick algorithm over named factors
+
+Decision: The account pick is one algorithm in one place, one function or table, that takes the factors below as named inputs, so adding a factor or changing its weight is a small edit there and nowhere else.
+The factors the operator steers by:
+spend every account's weekly quota before its reset, the earliest weekly reset first;
+spread that spending over the week's five-hour windows, pacing each window to end near the target and never overloading one;
+count weekly quota that the five-hour windows cannot reach before the weekly reset as lost, not as headroom;
+pick an account whose window has reset from the first launch after the reset, never from a stale reading.
+
+Rationale: The operator steers accounts by these factors by hand today and expects to change them; one small algorithm keeps that change cheap.
+
 ## Constraints
 
 - PATTERN-config-layers: every new key goes through `configengine` and is classified in its module's `ConfigSpec`; claude.account_numbers and the pacing keys are Machine keys, and claude.account_letters is refused in the worktree layer.

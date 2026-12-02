@@ -1,6 +1,6 @@
 # One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision
 
-`loom-stop-races` · Task · bug, loom, darn, shuttle · running · Darn-Write
+`loom-stop-races` · Task · bug, loom, darn, shuttle · running · Code-Bouncer
 
 # The arbiter and the orch both settle one Code-Review stop (`arbiter-orch-in-scope-race`)
 
