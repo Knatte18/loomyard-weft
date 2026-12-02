@@ -1,6 +1,6 @@
 # The snapshot reader serves pull, push, commit, merge, handover, replay, bolt, anchor change, landing and the exported reads
 
-`fabric-reader-rest` · Task · enhancement, fabric · starting · Worktree-Create
+`fabric-reader-rest` · Task · enhancement, fabric · starting · Seed-Child
 
 Decision record: [Sketch](decision-fabric-reader-rest.md)
 
