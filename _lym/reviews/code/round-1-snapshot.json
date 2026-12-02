@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "035457ea569b2c5507acecb910a27a4e2ccb2b06",
+  "added_decisions": [
+    {
+      "title": "Land config-version-skew first",
+      "digest": "9a15a808e5de78c5526ffdb9cdb05f95a3c668d2290f2156496846b658c2fd3a"
+    },
+    {
+      "title": "F4: editor saves refuse a moved-away key too",
+      "digest": "f0330b0a37753575de2f6ba582ccbd31eaf04016343bcd87c6ee369c2069d58f"
+    }
+  ]
+}
