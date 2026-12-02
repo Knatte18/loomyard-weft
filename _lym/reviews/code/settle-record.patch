@@ -1,0 +1,274 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 6f9b8e489..7f7ca59d2 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -15,7 +15,7 @@
+ - `PATTERN-cli-cobra` — Adding or wiring a CLI module: a cobra subtree under one root in `cmd/lym/main.go`; standalone wiring only through `internal/cliwire`; the farm server `cmd/lymfarm` (new) is the one other program. (test) — [background](pattern/PATTERN-cli-cobra.md)
+ - `PATTERN-config-layers` — Changing config: layers only via `configengine`; a hub base file holds only tuned units; a meaning change ships a reinterpretation, a key move a move table, both run by `hubreconcile`; a per-task setting is read only by `dobbyengine`'s one lookup up the board's project chain. — [background](pattern/PATTERN-config-layers.md)
+ - `PATTERN-config-key-names` — Naming a config key in a message, comment, doc or stencil: in full, `<module>.<dotted path>`, rendered in Go by `configengine`'s one key-name helper from named constants. (test)
+-- `PATTERN-refusal-way-forward` — Adding webster, shed or loom refusal: message names the way forward and a test reaches it; no refusal, stencil or spec names a step agents' settings deny. (test) — [background](pattern/PATTERN-refusal-way-forward.md)
++- `PATTERN-refusal-way-forward` — Adding webster, shed or loom refusal: message names the way forward; broad tests reach refusals, never one test per refusal; no refusal, stencil or spec names a step agents' settings deny. (test) — [background](pattern/PATTERN-refusal-way-forward.md)
+ 
+ ## Fabric and git
+ 
+@@ -57,7 +57,7 @@
+ 
+ ## Testing
+ 
+-- `PATTERN-test-speed` — Writing or running a test: via `lym gate test` by key; one `tiergate.Require` tier, lowest that fits; it pins behavior no other test covers; skips, clocks, `t.Parallel`, `//lym:seam`, `//lym:watch` and `//lym:only` per the background. (test) — [background](pattern/PATTERN-test-speed.md)
++- `PATTERN-test-speed` — Writing or running a test: via `lym gate test` by key; one `tiergate.Require` tier, lowest that fits; few broad tests, each pinning behavior no other test covers, and a case's own test only when it broke before or guards something critical; skips, clocks, `t.Parallel`, `//lym:seam`, `//lym:watch` and `//lym:only` per the background. (test) — [background](pattern/PATTERN-test-speed.md)
+ - `PATTERN-test-stand-ins` — A test's stand-in: never for a repository module's state, records, config or output; drive the real module or move the test there. For something outside: below the one module reaching it, one per boundary, answering only recordings, held to it by a contract test. — [background](pattern/PATTERN-test-stand-ins.md)
+ - `PATTERN-test-isolation` — Testing package: hermetic git and `tmuxkit.Main`; shared support in one `internal/testkit/<kit>/`; a read-only or unreadable directory via `permkit.Chmod`; hub fixtures via `hubforge`; a farm server started only through `lymbin.StartFarm`. (test) — [background](pattern/PATTERN-test-isolation.md)
+ - `PATTERN-test-only-code` — Writing a function only tests call: it lives in a `_test.go` file or a test-support package (`internal/testkit`, `gitkit`, `hubforge`), never a production file; every other function is reachable from a `main` package. (test) — [background](pattern/PATTERN-test-only-code.md)
+diff --git a/contracts/specs/refusal-spec.md b/contracts/specs/refusal-spec.md
+index 5a92c6826..11204e870 100644
+--- a/contracts/specs/refusal-spec.md
++++ b/contracts/specs/refusal-spec.md
+@@ -1,7 +1,7 @@
+ # Refusal contract: every refusal names its way forward
+ 
+-> **Status: Contract — kept on landing.** This doc defines the way forward a refusal names, the classes a refusal falls in, and which refusals a test must reach; `PATTERN-refusal-way-forward` names the modules it binds.
+-> The refusal messages themselves live in the code, each ending in its `way forward:` clause, and the test that reaches a refusal pins its message; this doc lists no refusal.
++> **Status: Contract — kept on landing.** This doc defines the way forward a refusal names, the classes a refusal falls in, and which refusals get a test of their own; `PATTERN-refusal-way-forward` names the modules it binds.
++> The refusal messages themselves live in the code, each ending in its `way forward:` clause; this doc lists no refusal.
+ > It is plain markdown, not registered in `contracts/specs/specs.go`.
+ 
+ ## What a way forward is
+@@ -40,9 +40,13 @@ A test run that ends in go's own exit code is not a refusal either.
+ 
+ ## Reaching tests
+ 
+-Every refusal a verb can return has a test that reaches it and asserts its message, way forward included;
++Refusals are tested broadly, never one test per refusal.
++A broad test drives a verb through the states a run produces and asserts the message of each refusal it meets, way forward included;
+ one table-driven test may reach many refusals.
+-Two kinds of refusal need no test of their own:
++A refusal gets a test or a row of its own only when it broke before, or when it guards something critical:
++a correctness halt whose miss would land wrong code, lose data or corrupt a record or run state.
++A refusal no test reaches is never a blocking review finding.
++Two kinds of refusal take no reaching test at all:
+ 
+ - a transient raw I/O failure (`stat`, `mkdir`, `read`, `write`, `rename`, `remove`) propagated with its context;
+ - a fail-loud wiring guard, which no on-disk state a run can produce reaches.
+diff --git a/contracts/stencils/burler/burler-fix-check-rubric.md b/contracts/stencils/burler/burler-fix-check-rubric.md
+index 715990d67..445b629a1 100644
+--- a/contracts/stencils/burler/burler-fix-check-rubric.md
++++ b/contracts/stencils/burler/burler-fix-check-rubric.md
+@@ -19,3 +19,8 @@ Text the fix did not touch and does not reach is out of scope, however wrong it
+ - A finding names the changed text it concerns (file and section, decision, card or line), what is wrong, and the evidence: a quote from the artifact, a `path:line` or glyph in the code, a `PATTERN` entry, or a test.
+ - A finding that only repeats a review finding the fixer already fixed is not a finding.
+ - A finding that proposes a further improvement the review never asked for, and that the fix did not make worse, is not a finding.
++- A fix that adds no test for a single case, branch, refusal or key is not a finding,
++  unless that case broke before or guards something critical and no test catches its break:
++  a break that lands wrong code, loses data, or corrupts a record or run state.
++- A fix that merges narrow tests into one broad test, or drops a narrow test a broad one already catches, is not a finding,
++  unless it leaves such a case uncaught.
+diff --git a/contracts/stencils/harden/harden-rubric-review.md b/contracts/stencils/harden/harden-rubric-review.md
+index 78eba0845..2a33f3715 100644
+--- a/contracts/stencils/harden/harden-rubric-review.md
++++ b/contracts/stencils/harden/harden-rubric-review.md
+@@ -108,6 +108,11 @@ and the paths of the round's focus file, the charter, and of the decision record
+ - **Record every finding, large or small.**
+   Severity decides how a finding is reported, never whether it is fixed.
+   A finding whose fix is large, such as a feature, a subsystem or a refactor outside the modules, is recorded like any other.
++- **No finding for a missing test alone.**
++  A case the drive found no fault in needs no test of its own, so a missing test is never a finding by itself.
++  A fault the drive found broke, so its fix carries a regression test,
++  as a row of an existing broad test where one fits.
++  A finding may ask to merge narrow tests into one broad test, or to drop a narrow test a broad one already catches.
+ 
+ ## The judge
+ 
+@@ -119,7 +124,7 @@ and the paths of the round's focus file, the charter, and of the decision record
+   It reads both from the round's facts.
+ - **Re-seed from the residue.**
+   The focus file derives the next round's assignment from what this round left standing, never "review it again":
+-  - the residual to close: each open finding with its site and scenario, fixed at the right layer with a regression test;
++  - the residual to close: each open finding with its site and scenario, fixed at the right layer with a regression test, a row of an existing broad test where one fits;
+   - an enumeration sweep when the open findings repeat a shape: every site of that shape counted, before the judge rules CIRCLING;
+   - the regions no round has driven, once the countable classes are closed;
+   - a safety pass once no residual is known: a clean-room pass to find what every round missed, or to confirm the campaign converged,
+diff --git a/contracts/stencils/loom/loom-block-plan-cards.md b/contracts/stencils/loom/loom-block-plan-cards.md
+index e24bb0ff0..3ab849431 100644
+--- a/contracts/stencils/loom/loom-block-plan-cards.md
++++ b/contracts/stencils/loom/loom-block-plan-cards.md
+@@ -45,8 +45,10 @@ A `**Custom:**` group may not be combined with a group of a different type.
+ A card that introduces a new verb, flag, escape hatch or routing edge, or removes, downgrades or makes bypassable a guard, states in its `**Intent:**` what the change can now skip or let through and what bounds it.
+ Plan-Review flags one left unbounded.
+ 
+-A card that prescribes a refusal or guard branch names in its `**Intent:**` the input that reaches it after every upstream check passes, and the test that reaches it.
+-A propagated raw I/O error, which `refusal-spec.md` exempts as transient, is exempt.
++A card that prescribes a refusal or guard branch names in its `**Intent:**` the input that reaches it after every upstream check passes.
++It names a test that reaches the refusal only when the refusal broke before or guards something critical;
++one broad test may reach many refusals, and no refusal needs a test of its own otherwise.
++A propagated raw I/O error, which `refusal-spec.md` exempts as transient, needs no named input and no test.
+ A branch that upstream validation already rules out is not prescribed: drop it, or, when it guards an invariant, write it as a fail-loud wiring guard in `refusal-spec.md`'s sense, which takes no reaching test.
+ A test that calls only the refusal's error constructor does not reach it.
+ 
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index ca26aea1f..ce2dc3a4b 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -137,6 +137,9 @@ Do not flag any of the following as a finding:
+   With a plan, the criteria are the decision record's `## Acceptance criteria`; with a decision record alone, they are what the amended board entry expects.
+   A wording the criterion asks for that the text does not carry is a finding naming the criterion; a test asserting the prose never stands in for this check.
+ - **Test economy.**
++  The repository keeps few broad tests, never one test per case.
++  A case gets a test of its own only when it broke before or guards something critical:
++  a break that lands wrong code, loses data, or corrupts a record or run state.
+   Each of these is a finding, and each names what grounds it:
+   - a new test that duplicates an existing test's coverage, naming the covering test;
+   - a per-helper test the public surface's test already covers, naming that public-surface test;
+@@ -145,8 +148,13 @@ Do not flag any of the following as a finding:
+   - a tautological test, whose expected value is computed the way the code computes it,
+     by calling the code under test, a helper it shares or the same formula,
+     naming the test and the independent value it should assert, from a literal, a worked example or the spec;
+-  - a behavior the diff adds with no coverage, naming the uncovered behavior; the static prose of a stencil, spec, doc or other text is exempt.
++  - narrow tests the diff adds or changes that one broad test could hold,
++    naming the tests and the broad test to merge them into, or the test that already catches what one to drop pins;
++  - a behavior the diff adds or fixes that broke before or guards something critical, with no test that would catch its break,
++    naming the uncovered behavior; the static prose of a stencil, spec, doc or other text is exempt;
++    such a finding is MEDIUM at most, never BLOCKING.
+ 
++  A missing test for any other single case, branch, refusal or key is no finding, so it is never BLOCKING.
+   A redundancy finding is raised only by naming the existing test that covers the behavior, so it cannot block on a vague suspicion.
+ 
+ ## Amendment
+diff --git a/contracts/stencils/loom/loom-rubric-discussion-review.md b/contracts/stencils/loom/loom-rubric-discussion-review.md
+index 9987f55eb..e13d5f069 100644
+--- a/contracts/stencils/loom/loom-rubric-discussion-review.md
++++ b/contracts/stencils/loom/loom-rubric-discussion-review.md
+@@ -23,6 +23,12 @@ Do not flag any of the following as a finding:
+   their absence from `decision-record.md` is by design, not an omission.
+ - **Incomplete call-site or cross-reference enumeration.**
+   That enumeration belongs to the compiler and to `Plan-Write`'s own quarry lookups, not to `Discussion-Review`.
++- **A missing test for a single case.**
++  A record that asks for no test of a single case, branch, refusal or key is not deficient,
++  unless that case broke before or guards something critical:
++  a break that lands wrong code, loses data, or corrupts a record or run state;
++  the finding it then raises is never BLOCKING.
++  The repository keeps few broad tests, never one test per case.
+ 
+ ## Also flag
+ 
+@@ -52,6 +58,10 @@ Do not flag any of the following as a finding:
+ - **A check left for the reviewer to infer.**
+   A record whose change must measure a figure, make a doc statement true or add a test, and whose `## Acceptance criteria` does not name the figure and its measured case, the doc statement, or the test's intent and tier, is a finding.
+   The fix names each in the criteria, as the discussion spec says.
++- **A test asked per case.**
++  A Decision or acceptance criterion that asks for a test of its own for each case, branch, refusal or key is a finding,
++  and so is one that asks for narrow tests one broad test could hold.
++  Its fix asks for the broad test, keeping a test of its own only for a case that broke before or guards something critical.
+ - **A Decision that edits the task's own board entry.**
+   A Decision that asks the run to change this task's own board entry's body or scope, through `lym board` or otherwise, is a finding, because the run's board lock refuses such a change.
+   A Decision that writes another entry, the entry's status or its `run_settings`, or changes board-module code is not flagged by this bullet.
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index 7210c07b0..79409e23e 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -88,9 +88,16 @@ Do not flag any of the following as a finding:
+   The reviewer runs the card's search, or one of its own when the card names none;
+   the finding names each instance the search finds outside the card's targets.
+ - **Test economy.**
+-  A card that plans a new test function or file for behavior an existing test already covers, or one test per symbol, is a finding; so is a card that plans a test asserting the static prose of a stencil, spec, doc or other text.
+-  The finding names the existing test that covers the behavior, or, for a per-symbol test, the public-surface test that covers the symbol;
++  A card that plans a new test function or file for behavior an existing test already covers, one test per symbol,
++  or a test or row per case, branch, refusal or key that one broad test could reach, is a finding;
++  so is a card that plans a test asserting the static prose of a stencil, spec, doc or other text.
++  The finding names the existing test that covers the behavior, for a per-symbol test the public-surface test that covers the symbol,
++  and for narrow tests the broad test to merge them into or the test that already catches what one to drop pins;
+   a vague "seems redundant" is not a finding.
++  A card that plans no test for a single case, branch, refusal or key is no finding, so it is never BLOCKING,
++  unless that case broke before or guards something critical:
++  a break that lands wrong code, loses data, or corrupts a record or run state;
++  the finding it then raises is never BLOCKING.
+   An acceptance criterion about wording in such text, whether or not its bullet opens with `Review:`, is met by the code review reading the text:
+   a card plans no test for it, a card that does is a finding whose fix cuts the test, and a criterion of that kind with no planned test is never a finding.
+   Before a finding relies on a claim, the plan's or the reviewer's own, that an existing scan or test already covers a wording, the reviewer reads that scan or test in the code and confirms it checks that wording;
+@@ -157,8 +164,10 @@ Do not flag any of the following as a finding:
+   For every new verb, flag, escape hatch or routing edge, and every guard that is removed, downgraded or bypassable, the card that introduces the change states in its `**Intent:**` what it can now skip or let through and what bounds it.
+   A card that introduces one with no stated bound is a finding.
+ - **Reachability of a prescribed refusal.**
+-  A card that prescribes a refusal or guard branch with no named input that reaches it, or no named test that reaches it, is a finding.
+-  So is one whose named input an upstream check rejects; the finding names that upstream check.
++  A card that prescribes a refusal or guard branch with no named input that reaches it is a finding.
++  A card whose named input an upstream check rejects is a finding too; the finding names that upstream check.
++  A card that names no test reaching the refusal is no finding, unless the refusal broke before or guards something critical:
++  one broad test may reach many refusals, and the finding it then raises is never BLOCKING.
+   A propagated raw I/O error, which `refusal-spec.md` exempts as transient, is exempt, and so is a fail-loud wiring guard in that file's sense, which takes no reaching test.
+   A test that calls only the refusal's error constructor does not reach the refusal.
+ - **The writer/reviewer symmetry note.**
+diff --git a/pattern/PATTERN-refusal-way-forward.md b/pattern/PATTERN-refusal-way-forward.md
+index 99b57f18b..718a9c0de 100644
+--- a/pattern/PATTERN-refusal-way-forward.md
++++ b/pattern/PATTERN-refusal-way-forward.md
+@@ -6,10 +6,12 @@ Another module joins by a change to this entry.
+ - Every refusal reachable through a bound module's verbs names its way forward in a trailing `way forward:` clause.
+   `contracts/specs/refusal-spec.md` defines that clause.
+ - A guard in a bound module that does not protect correctness warns and records rather than halts.
+-- A new refusal in a bound module lands with a test that reaches it and asserts its message, unless that spec exempts it;
+-  one table-driven test may reach many refusals.
+-- The message and its reaching test are the record: no table lists the refusals.
+-- Enforcement is review discipline plus the tests that reach each refusal; there is no scan.
++- Refusals are tested broadly, never one test per refusal:
++  a broad test drives a verb through the states a run produces and asserts the messages of the refusals it meets.
++  A refusal gets a test or a row of its own only when it broke before or guards something critical, per that spec.
++- A new refusal no test reaches is never a blocking review finding.
++- The message is the record: no table lists the refusals.
++- Enforcement is review discipline; there is no scan.
+ 
+ ## No denied recovery
+ 
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 2db2f479c..9af3c25bd 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -275,14 +275,23 @@ so every run takes its slots, its timeout and its log.
+ 
+ ## Test economy
+ 
++The repository keeps few broad tests that catch most breaks, never a test for every corner.
+ A test exists for a behavior, not for a symbol, and no two tests cover the same behavior.
+ Enforcement is review discipline, not a test.
+ The general rules live in `scribe:testing` and `scribe:golang-testing`;
+-this section keeps only what is project-specific or stricter here.
++this section keeps what is project-specific, and it wins where it differs from them:
++no rule here asks to cover every path, case or edge.
+ 
+-- A test targets behavior and contract at a module's public surface, not each helper.
++- A broad test drives a module's public surface through many behaviors, branches and refusals,
++  and it asserts what each one produces.
+   The surface is the exported API, a CLI verb or a file contract.
+   An unexported helper is tested through the surface that uses it.
++- A case gets a test or a row of its own only when it broke before or guards something critical.
++  Critical means a break that lands wrong code, loses data, or corrupts a record or run state.
++  Any other case, branch, refusal or key is caught by a broad test or goes untested.
++- A missing test for a single case, branch, refusal or key is never a blocking review finding,
++  and it is no finding at all unless that case broke before or guards something critical.
++  A review may ask to merge narrow tests into a broad one, or to drop a narrow test a broad one already catches.
+ - A behavior is tested at the lowest tier its real modules run in.
+   An in-memory or temp-dir fixture of the module's own state, or a stand-in for something outside the repository,
+   keeps it at `tier0`; such a behavior is never tested through a real hub.
+@@ -290,16 +299,17 @@ this section keeps only what is project-specific or stricter here.
+   when the real one spawns, the test takes its tier, per [PATTERN-test-stand-ins](PATTERN-test-stand-ins.md).
+ - A new test function or file must cover a behavior no existing test covers.
+   Otherwise it becomes a row in an existing table-driven test, or an assertion in an existing test of that behavior.
+-- Many items of one kind (refusals, claims, rows, verbs) are covered by one table-driven or contract-level test.
+-  They never get one test each.
++- Many items of one kind (refusals, claims, rows, verbs, keys) are covered by one table-driven or contract-level test.
++  They never get one test each, and that test need not hold a row for every item.
+ - No test pins a stencil's static prose.
+   A stencil test may pin only:
+   a marker set, a Fill round-trip or a Go-filled marker's position;
+   a value Go fills, reads or names, a fragment Go chooses, or a rule across a stencil family.
+   Review guards the wording.
+-- A review fix adds a test only when the finding is a coverage gap;
+-  for any other finding it corrects the existing test that asserted the wrong thing.
+-- A redundant test is a finding exactly as a missing one is.
++- A review fix adds a test only when the finding is a coverage gap:
++  a case that broke before or guards something critical, with no test that catches its break.
++  For any other finding it corrects the existing test that asserted the wrong thing.
++- A redundant test is a finding, as a missing test for a case that broke before or guards something critical is.
+   The finding names the existing test that already covers the behavior,
+   so it stays grounded and fixable by folding or deleting.
+ - `go run ./cmd/testtiming -redundancy` writes the per-test coverage report, `docs/benchmarks/test-redundancy.md`.
