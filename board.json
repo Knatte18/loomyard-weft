@@ -474,6 +474,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: `runRule`'s `snapshotRead` parameter in executor.go and the per-verb read methods of the steps and run structs; fabric-git-reads-typed's typed reads; fabric-core-last-rules' fact fields\nDelivers: D2's reader: one read function per fabriccore snapshot field, each field read once a phase and again only when an answer's `Reread` names it, read again under a later phase's lock; ref, `HEAD`, upstream, branch and worktree list reads in-process through `internal/dotgit` and gitrepo's go-git reads, falling back to git when `extensions.refStorage` is not `files`; a new gitrepo typed read of the repository-local `remote.*` and `branch.*` keys through go-git's `Repository.Config`, and one of `git rev-parse --git-path hooks`; `gitrepo.New` called in the reader for the verbs it serves, the reader holding the handles their lock callbacks use. The verbs add, clone, checkout, detach, cleanup and its remote warp, prune, remove and remote teardown, takeover, task-branch discard, reconcile and origin reconcile pass the reader to `runRule` and lose their own read closures; D8 and D9 bound the change\nExports: the reader type, its field registry and its handle accessors in internal/fabricengine, which fabric-reader-rest extends and the runner registry takes\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1150 changed lines)\n- internal/gitrepo (about 200 changed lines)\n- cmd/lym (about 20 changed lines)\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-02T07:32:49Z",
       "revised": "2026-12-02T07:32:49Z",
       "released": "2026-12-02T12:06:47Z",
@@ -1177,24 +1178,52 @@
     },
     {
       "id": 2165,
-      "handle": "B1",
+      "handle": "T7",
       "slug": "farm-run-shell-locale",
       "title": "A farm run gets SHELL and a UTF-8 locale, so tmux-tier tests pass on the farm",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
         "farm"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [
         "farm-tmux-tier-fails"
       ],
       "isolated": false,
-      "brief": "The farm runner sets SHELL=/bin/bash and LANG=C.UTF-8 for every run",
-      "body": "## Seen (2026-12-02)\n\n`farm-tmux-tier-fails` found why tmux-tier tests fail in bulk on Septim's farm; neither cause is in the sandbox:\n\n- A farm run has no `SHELL`, and `lymfarm-run`'s login shell is `/usr/sbin/nologin`, so tmux starts every first pane with `nologin`;\n  the pane exits, the session ends and the test's tmux server exits (`no server running`, `server exited unexpectedly`).\n- A farm run has no UTF-8 locale, so tmux writes a tab in `-F` output as `_`, and reed's tab-separated pane lists misparse.\n\nSingle real-tmux tests through the real farm runner fail, and pass with `SHELL=/bin/bash LANG=C.UTF-8`.\nThe report is in `docs/research/gate/` once that run lands.\n\n## Idea\n\nThe farm runner's base environment for every run sets `SHELL=/bin/bash` and `LANG=C.UTF-8`,\nand a test pins that a farm run's environment carries both.\n",
+      "brief": "The farm runner sets SHELL=/bin/sh and LANG=C.UTF-8 for every run",
+      "body": "## Seen (2026-12-02)\n\n`farm-tmux-tier-fails` found why tmux-tier tests fail in bulk on Septim's farm; neither cause is in the sandbox.\nIts report is `docs/research/gate/septim-farm-tmux-tier-2026-12-02.md`.\n\n- A farm run has no `SHELL`, and `lymfarm-run`'s login shell is `/usr/sbin/nologin`, so tmux starts every first pane with `nologin`;\n  the pane exits, the session ends and the test's tmux server exits (`no server running`, `server exited unexpectedly`).\n- A farm run has no UTF-8 locale, so tmux writes a tab in `-F` output as `_`, and reed's tab-separated pane lists misparse.\n\nSingle real-tmux tests through the real farm runner fail, and pass with `SHELL` and `LANG=C.UTF-8` set.\n\n## Work\n\n- In `internal/farmserve/runner.go`, add `SHELL=/bin/sh` and `LANG=C.UTF-8` to the runner's base environment,\n  so a sent entry can still override them.\n- Pin both in `TestRunnerMode`'s subtest `ACommandGetsTheRunsEnvironmentOverTheSentOne`.\n- Prove it on Septim's farm with 1 `lym gate test --tier 2 ./internal/reedengine --host farm` call\n  (or the farm choice the build offers), and record the pass and fail counts in the change description.\n",
       "created": "2026-12-02T18:19:19Z",
-      "revised": "2026-12-02T18:19:20Z",
+      "revised": "2026-12-02T18:29:16Z",
+      "released": "2026-12-02T18:29:19Z",
+      "profile": "light",
+      "project": "gate-farm"
+    },
+    {
+      "id": 2166,
+      "handle": "T9",
+      "slug": "farm-tmux-rest-diagnose",
+      "title": "Diagnose what the farm tmux fix leaves open",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "farm-run-shell-locale"
+      ],
+      "isolated": false,
+      "brief": "Whole tmux-tier packages on the farm after the SHELL/locale fix, the unrun tests, the idle binary and lymfarm signal 11",
+      "body": "## Seen (2026-12-02)\n\n`farm-tmux-tier-fails` (report `docs/research/gate/septim-farm-tmux-tier-2026-12-02.md`) left these open:\n\n- No whole package ran on the farm, so whether `SHELL` and a UTF-8 locale clear every failure of the trial is not measured.\n- `TestRunnerMode` and `TestSmokeStatusStrandAcrossDriverSeeds`, both in the trial's failure list, were not run.\n- A `reedengine.test` binary idled on the farm for over 16 minutes; what held it was not found.\n- What ends `lymfarm` with signal 11 in Septim's kernel log was not traced.\n\n## Work\n\nDiagnose and report only; change no lym code.\nThe report goes in `docs/research/gate/`, and each finding that needs a fix is named as a proposed fix.\n\n- Septim's WSL2 is reached as root with `ssh -p 2222 root@septim.lan`.\n  Never touch the farm's own tmux session `lymfarm` (socket `/tmp/tmux-0/default`), and never stop `lymfarm` without asking the parent.\n- Run any sampler or long watch loop with `run_in_background`, bounded to what it watches; never block the session on one.\n\n## Cap\n\n- 2 `lym gate test --tier 2` calls on the farm, each naming one tmux-tier package (`./internal/reedengine`, then one more the first run points at).\n- 1 `lym gate test --tier 1` call on the farm naming `./internal/farmserve` and the filter `TestRunnerMode`.\n- At most 10 runs of a single test (one `-run` filter each) on Septim over SSH, for the idle binary and the signal 11.\n",
+      "created": "2026-12-02T18:29:17Z",
+      "revised": "2026-12-02T18:29:18Z",
+      "released": "2026-12-02T18:29:19Z",
+      "profile": "docs",
       "project": "gate-farm"
     }
   ],
