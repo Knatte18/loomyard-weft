@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 92% used, resets Dec 2 13:00 UTC |
 | `account2` | 5h 36% used, resets Dec 2 12:00 UTC, read 0m ago · 7d 41% used, resets Dec 2 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: five_hour: 39% headroom, resets in 3h50m, 10.2%/h |
+| New worktree's account | `account2`: five_hour: 39% headroom, resets in 3h49m, 10.2%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -52,7 +52,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time** | [`chase-idle-gate-overrun`](design-chase-idle-gate-overrun.md)<br>[Sketch](decision-chase-idle-gate-overrun.md) | darn · light | Describe | neve |  | 1d<br>1d | dobby, batten |
+| T4 | **The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time** | [`chase-idle-gate-overrun`](design-chase-idle-gate-overrun.md)<br>[Sketch](decision-chase-idle-gate-overrun.md) | darn · light | PR-Review | neve |  | 1d<br>1d | dobby, batten |
 
 ### Layer A (1)
 
@@ -159,8 +159,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B6 |  | **Farm update refusals name a step that does not resend the update**<br>• Some update refusals tell the caller to start the farm again from its shortcut, which does not resend the update | [`farm-update-refusal-wording`](design-farm-update-refusal-wording.md) |  | 43m<br>43m | farm |
-| B7 |  | **The farm update record keeps only one refused build**<br>• The farm server records a single refused build, so an earlier refusal is lost when another build is refused | [`farm-update-keeps-one-refusal`](design-farm-update-keeps-one-refusal.md) |  | 43m<br>43m | farm |
+| B6 |  | **Farm update refusals name a step that does not resend the update**<br>• Some update refusals tell the caller to start the farm again from its shortcut, which does not resend the update | [`farm-update-refusal-wording`](design-farm-update-refusal-wording.md) |  | 44m<br>44m | farm |
+| B7 |  | **The farm update record keeps only one refused build**<br>• The farm server records a single refused build, so an earlier refusal is lost when another build is refused | [`farm-update-keeps-one-refusal`](design-farm-update-keeps-one-refusal.md) |  | 44m<br>44m | farm |
 
 ### Enhancements (1)
 
@@ -199,7 +199,7 @@ Owner `neve`
 | B3 |  | **Account choice forecasts use and paces sessions to fill each window by its reset**<br>• Replace hard window thresholds with a forecast from measured use per session, pacing sessions so each five-hour window ends near 80-90% at its reset | [`account-threshold-spreads-load`](design-account-threshold-spreads-load.md) |  | 11h<br>1m | claude |
 | B4 |  | **An orch session runs on the account lym picks for its prime or beam**<br>• Orch launches and relaunches export CLAUDE_CONFIG_DIR from beam.account, and a verb moves a running orch to another account | [`orch-follows-beam-account`](design-orch-follows-beam-account.md) |  | 1h<br>1h | claude, orch, batten |
 | B5 |  | **Plan gate: a Rename whose Old side a snapshot plan creates fails the glyph resolve pass** | [`plan-ahead-rename-old-side`](design-plan-ahead-rename-old-side.md) |  | 1d<br>1d | loom |
-| B8 |  | **A beam sets its orch's account and its tasks' account apart, both inherited**<br>• Two account settings per beam or project: its own orch session and the tasks under it, each inherited downward | [`task-account-not-inherited`](design-task-account-not-inherited.md) |  | 10m<br>8m | claude, config, batten |
+| B8 |  | **A beam sets its orch's account and its tasks' account apart, both inherited**<br>• Two account settings per beam or project: its own orch session and the tasks under it, each inherited downward | [`task-account-not-inherited`](design-task-account-not-inherited.md) |  | 10m<br>9m | claude, config, batten |
 | B10 |  | **Fix the launch-manifest-parity review findings left on main** | [`manifest-parity-review-leftovers`](design-manifest-parity-review-leftovers.md) |  | 1d<br>1d | shuttle, pattern |
 | B13 |  | **A run window opened on desktop B4 while B3 had room** | [`window-wrong-desktop`](design-window-wrong-desktop.md) |  | 1d<br>17h | termwindow, desktop |
 | B19 |  | **Gate and gate-fixer start while the writer still awaits a recorded decision; the writer commits the fixer's edit** | [`gate-fixer-overlaps-writer`](design-gate-fixer-overlaps-writer.md) |  | 23h<br>23h | darn, shuttle, loom |

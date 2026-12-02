@@ -1,6 +1,6 @@
 # The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time
 
-`chase-idle-gate-overrun` · Task · feature, dobby, batten · running · Describe
+`chase-idle-gate-overrun` · Task · feature, dobby, batten · running · PR-Review
 
 Decision record: [Sketch](decision-chase-idle-gate-overrun.md)
 
