@@ -690,7 +690,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `fabric-engine-redesign`.\n\nTakes: fabric-tests-locks' rig and assertion helpers; D1's table rows for the test count, the builder calls and the per-call trace2 counting run\nDelivers: D7's remaining flow tests: reconcile local and against origin, clone fresh and adopting, pull fast-forward and rewrite, push success and the rejection classes, commit of records scoped, merge landing and handover, takeover; the destruction gate's four checks as one table-driven test through the exported verbs that destroy; D1's per-verb-call `GIT_TRACE2_EVENT` directory, set for that call alone when a counting run asks for it and off otherwise; the deletion of every other engine test but `TestEngineTests_StayWithinTheBuilderCallCap` and `TestBuilderCalls`, with `builderCallCap` set to the measured total. This part's landing commit is D1's before side\nExports: the counting-run switch the broad tests read, documented in the rig, which fabric-redesign-measure runs on both sides\n\nThe part changes these packages:\n\n- internal/fabricengine (about 1500 changed lines)\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-02T07:32:49Z",
       "revised": "2026-12-02T07:32:49Z",
       "released": "2026-12-02T07:44:52Z",
