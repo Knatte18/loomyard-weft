@@ -1,6 +1,6 @@
 # Claude account usage moves machine-wide, and every launch's status line records its account, kind, model and launch in a session ledger and sample log
 
-`account-usage-ledger` · Task · feature, claude, cwd, shuttle, pattern · running · Code-Bouncer
+`account-usage-ledger` · Task · feature, claude, cwd, shuttle, pattern · halted · Code-Bouncer
 
 Decision record: [Sketch](decision-account-usage-ledger.md)
 
