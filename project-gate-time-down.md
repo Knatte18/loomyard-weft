@@ -3,7 +3,7 @@
 Rendered 2026-12-02 17:21 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-time-down`](design-gate-time-down.md) · Age 2d · Owner `neve`
+[`gate-time-down`](design-gate-time-down.md) · Age 2d · Lane `fast` · Owner `neve`
 
 The findings and fixes that bring gate, test and verify time back down
 
