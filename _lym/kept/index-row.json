@@ -1,0 +1,17 @@
+{
+  "slug": "motif-jacquard-config",
+  "handle": "T33",
+  "title": "Config modules motif and jacquard replace tapestry and loom.discussion, moved by a cross-module move table",
+  "recipe": "jacquard",
+  "parent_branch": "main",
+  "landing_commit": "0a6c8470254ef86bc828fafed6910b477bdd8edd",
+  "landing_time": "2026-12-02T20:39:22Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
