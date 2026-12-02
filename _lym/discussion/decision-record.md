@@ -31,6 +31,12 @@ Decision: The run makes no farm proof call before landing. The farm runs the ins
 
 Rationale: A proof before landing cannot reach the changed runner, and the follow-up task already holds the farm measurement with a cap.
 
+### Added after Discussion (parent, 2026-12-02): No test seam: the red-first overlay cannot reach the lymfarm binary TestRunnerMode builds
+
+Decision: The red-first gate's base run overlays the base's internal/farmserve files onto the package, but TestRunnerMode tests the runner through a lymfarm binary it builds itself with lymbin.BuildFarm, and that build never sees the overlay, so the base run exercises the fixed runner and passes. The new SHELL and LANG assertions in ACommandGetsTheRunsEnvironmentOverTheSentOne do fail against an unfixed binary, whose runner sets only PATH.
+
+Rationale: The runner's environment is observable only inside the built binary's namespaced run; running RunRunner in-process needs the namespaces, the gateslot pool and a lymtemp root, and testing an extracted environment helper would pin an internal.
+
 ## Constraints
 
 ## Auto-mode assumptions
