@@ -1,6 +1,6 @@
 # P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server
 
-Rendered 2026-12-02 16:15 UTC; every age below is as of then.
+Rendered 2026-12-02 16:17 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-farm`](design-gate-farm.md) · Age 3d · Owner `neve`
@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) |  | 0m<br>0m | gate |
+| E4 |  | **A farm lease hosts the budget re-run of its own attempt** | [`farm-lease-budget-rerun`](design-farm-lease-budget-rerun.md) |  | 2m<br>2m | gate |
 | E11 |  | **One desktop shortcut on Septim sets up SSH into the farm WSL** | [`septim-ssh-shortcut`](design-septim-ssh-shortcut.md) |  | 23h<br>19h | farm, gate |
 
 ## Features (2)
