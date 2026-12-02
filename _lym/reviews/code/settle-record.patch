@@ -1,0 +1,2235 @@
+diff --git a/contracts/orchrole/role-beams.md b/contracts/orchrole/role-beams.md
+index f6adf404e..28a904b5d 100644
+--- a/contracts/orchrole/role-beams.md
++++ b/contracts/orchrole/role-beams.md
+@@ -103,7 +103,7 @@ It holds four parts:
+ 
+ 1. Write the move note and hold the run.
+    - The live writer is the session of the row the run is in:
+-     the Discussion writer, the plan writer, or the Webster master during Webster.
++     the Discussion writer, the plan writer, or the Webster master during Weave.
+      While no pause covers the slug, ask it with `lym creel post --expect-reply <strand> "<text>"`
+      for the note's first three parts in its reply text, writing no file.
+      Ask before the hold, since a pause that covers a strand holds every delivery into its pane.
+diff --git a/contracts/recipes/jacquard-recipe.yaml b/contracts/recipes/jacquard-recipe.yaml
+index 0f5378188..6b6ba9a2e 100644
+--- a/contracts/recipes/jacquard-recipe.yaml
++++ b/contracts/recipes/jacquard-recipe.yaml
+@@ -10,7 +10,7 @@
+ # Its Record-Seed row stands for the record row, since the recipe writes no record of its own.
+ #
+ # The main line is Preflight, Record-Seed, Ahead-Check, Ahead-Await, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write,
+-# the Plan-Review ring, Dependency-Await, Drift-Await, Drift-Expect, Webster, Parent-Align, the Drift-Verify, the Code-Review ring, Drift-Recheck, Describe,
++# the Plan-Review ring, Dependency-Await, Drift-Await, Drift-Expect, Weave, Parent-Align, the Drift-Verify, the Code-Review ring, Drift-Recheck, Describe,
+ # PR-Review, Finalize and Friction-Reflect.
+ # Record-Seed writes the board entry's stored decision record when the run has no record,
+ # and writes nothing over a record the run's Discussion approved.
+@@ -33,7 +33,7 @@
+ # Those are not the whole escalate-to-a-human set, and the difference matters when auditing
+ # routing from this header.
+ # These PRODUCER rows also carry no on_stuck -- Record-Seed, Ahead-Check, Ahead-Await, Drift-Baseline, Parts-Write, Parts-Plan-Write,
+-# Plan-Write, Dependency-Await, Drift-Await, Drift-Expect, Webster, Drift-Verify, Drift-Recheck, Describe and PR-Review -- and their Stuck halts the whole run just
++# Plan-Write, Dependency-Await, Drift-Await, Drift-Expect, Weave, Drift-Verify, Drift-Recheck, Describe and PR-Review -- and their Stuck halts the whole run just
+ # as a gate's does.
+ # PR-Review carries no entry_gate either: whether it opens a pull request reads the parent's anchor, a
+ # board field and the origin, which the row decides in its own call.
+@@ -42,7 +42,7 @@
+ # a cold respawn that knows nothing about the complaint is strictly worse than stopping and telling
+ # someone.
+ #
+-# Webster's Stuck halts the run for a human too, with one exception: Webster declares on_reroute:
++# Weave's Stuck halts the run for a human too, with one exception: Weave declares on_reroute:
+ # Plan-Burler-Review, and its producer marks a Stuck Reroute only when begin-batch left a new
+ # plan-conflict record.
+ # Shed's reroute cap bounds that edge, and a reroute spends no bounce budget.
+@@ -53,7 +53,7 @@
+ # Friction-Reflect is outside the escalate-to-a-human set: it also carries no on_stuck, but it always
+ # returns Done and never Stuck.
+ #
+-# Parent-Align follows Webster and brings the parent's upstream tip into the task branch with no parent
++# Parent-Align follows Weave and brings the parent's upstream tip into the task branch with no parent
+ # lock, then hands to the Code-Review perch.
+ # Finalize is the only row that lands on the parent, under the parent lock.
+ #
+@@ -64,7 +64,7 @@
+ # Drift-Recheck follows the perch and runs the same engine over the code its fixes committed; it carries
+ # no on_stuck, so its Stuck halts the run as Drift-Verify's does.
+ # Drift-Await holds the run until the baseline capture passed or the parent deferred it.
+-# Drift-Expect has an agent write the expectation of the task's changes against the counted capture's real cases, and seals it before Webster starts.
++# Drift-Expect has an agent write the expectation of the task's changes against the counted capture's real cases, and seals it before Weave starts.
+ # A run parked before Drift-Expect reaches it, and one already past it has no seal and is checked against an empty expectation.
+ # A run parked at a Drift-Verify halt from before this change goes on with lym loom resume, which checks it under the new Drift.
+ #
+@@ -348,27 +348,27 @@ producers:
+ 
+   # Drift-Expect has an agent write expected.yaml: the changes the task is expected to make to the captured values,
+   # written against the counted capture's real cases and identities. Go seals the file when the agent's gate passes,
+-  # before Webster starts. Its Stuck halts the run, with the ways forward in its reason.
++  # before Weave starts. Its Stuck halts the run, with the ways forward in its reason.
+   - name: Drift-Expect
+     engine: DriftExpect
+     entry_gate: drift.enabled
+-    on_done: Webster
++    on_done: Weave
+     config:
+       subject: decision-record
+       gates:
+         - name: expectation
+           attempts: 3
+ 
+-  # Webster is the implementer row: its Implementer engine builds the row with the implementer
++  # Weave is the implementer row: its Implementer engine builds the row with the implementer
+   # tapestry.implementer names, and batching the plan is that implementer's own business. Every
+   # implementer builds this row with these edges, as contracts/specs/implementer-spec.md pins.
+-  - name: Webster
++  - name: Weave
+     engine: Implementer
+     on_done: Parent-Align
+     on_reroute: Plan-Burler-Review
+     config:
+       implementer_setting: tapestry.implementer
+-      # gates holds Merriam's run-level gate entries beside the plan-level verify gate Webster adds itself.
++      # gates holds Merriam's run-level gate entries beside the plan-level verify gate the implementer adds itself.
+       # The drift entry runs the drift check at Merriam's turn ends and fails on a change nothing expects
+       # or a current capture that did not pass; Drift-Verify repeats the check as the guarantee.
+       gates:
+@@ -385,7 +385,7 @@ producers:
+   # Drift-Verify checks the code after Parent-Align against the sealed expectation by code and spawns one
+   # judge on the expected changes whose exact old and new value no stored ruling covers. The judge edits
+   # no code, expectation or record; a change nothing expects is a Stuck whose way forward is the parent's
+-  # amendment or a fix through Webster, whose run-level drift entry meets the cells.
++  # amendment or a fix through Weave, whose run-level drift entry meets the cells.
+   - name: Drift-Verify
+     engine: DriftVerify
+     entry_gate: drift.enabled
+diff --git a/contracts/specs/implementer-spec.md b/contracts/specs/implementer-spec.md
+index f64366307..665ff4f53 100644
+--- a/contracts/specs/implementer-spec.md
++++ b/contracts/specs/implementer-spec.md
+@@ -6,7 +6,9 @@
+ 
+ ## The row
+ 
+-Tapestry's implementer row, the recipe's Webster row, is built by the `Implementer` engine.
++Tapestry's implementer row, the recipe's Weave row, is built by the `Implementer` engine.
++Its name is the act every implementer does, so it does not change with the implementer that runs it;
++the board status and the batten overview show that implementer beside it, as `Weave · Weaver`.
+ The engine builds the implementer that the `tapestry.implementer` key names.
+ The row reads that key through its `implementer_setting: tapestry.implementer`.
+ The key is settable per task through `run_settings`,
+diff --git a/contracts/specs/loom-plan-spec.md b/contracts/specs/loom-plan-spec.md
+index 47bb3f2c3..562a2db3b 100644
+--- a/contracts/specs/loom-plan-spec.md
++++ b/contracts/specs/loom-plan-spec.md
+@@ -18,7 +18,7 @@ The contract is split by need; read the file that covers what you are doing.
+ ## Producer and contract
+ 
+ `Plan-Write` produces the plan, and the gates of `Plan-Write` and `Plan-Burler-Fix` validate it.
+-`Plan-Review` reviews it, and `Webster` executes it.
++`Plan-Review` reviews it, and the `Weave` row's implementer executes it.
+ 
+ ## What a card is
+ 
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index 0ba5b0ed3..2dfd17862 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -77,7 +77,7 @@ It carries `state: "running"`, empty `history`, and a `product` with only `slug`
+   "product": {                                 // loom-owned, opaque to Shed
+     "slug": "loom-contracts",                  // board-task pointer (board owns title/description)
+     "parent": "main",                          // parent branch
+-    "start_sha": null                          // repo HEAD stamped when Webster begins (Raddle diff base)
++    "start_sha": null                          // repo HEAD stamped when Weave begins (Raddle diff base)
+   }
+ }
+ ```
+@@ -88,8 +88,8 @@ every other field is `Shed`'s, documented in `internal/shedengine`'s own package
+ 
+ - **`product.slug` / `product.parent`** — the only handoff pointers into the wider task record;
+   the board owns durable title/description, not this file.
+-- **`product.start_sha`** — the repo `HEAD` stamped when Webster begins, so Raddle can diff `start_sha..HEAD`.
+-  It is `null` until Webster starts.
++- **`product.start_sha`** — the repo `HEAD` stamped when Weave begins, so Raddle can diff `start_sha..HEAD`.
++  It is `null` until Weave starts.
+ - **`pause_before` / `pause_after`** — stop conditions an outside actor records through `lym loom pause --before|--after` or `lym shed pause --before|--after`.
+   Those are the loom pause verb's only forms, and both keys are absent when empty.
+   `pause_before` fires when `current_producer` equals it, before that producer is called.
+@@ -236,19 +236,19 @@ A **seed**, written by `lym loom start`'s own first invocation before it spawns
+ ```
+ 
+ A **mid-run** instance of the same file:
+-Preflight and Discussion-Write are done and Webster is blocked pending a human.
++Preflight and Discussion-Write are done and Weave is blocked pending a human.
+ 
+ ```jsonc
+ {
+-  "current_producer": "Webster",
++  "current_producer": "Weave",
+   "state": "blocked",
+   "error": "batch 3 still fails its tests after two fix rounds",
+   "pause_requested": false,
+-  "activity": {"now": "Webster", "last": "Webster → stuck", "wait": "batch 3 still fails its tests after two fix rounds"},
++  "activity": {"now": "Weave", "last": "Weave → stuck", "wait": "batch 3 still fails its tests after two fix rounds"},
+   "history": [
+     {"producer": "Preflight", "outcome": "done", "output": "", "at": "2026-07-17T10:01:30Z"},
+     {"producer": "Discussion-Write", "outcome": "done", "output": "_lym/discussion/decision-record.md", "at": "2026-07-17T10:22:14Z"},
+-    {"producer": "Webster", "outcome": "stuck", "output": "", "at": "2026-07-17T11:14:02Z"}
++    {"producer": "Weave", "outcome": "stuck", "output": "", "at": "2026-07-17T11:14:02Z"}
+   ],
+   "product": {
+     "slug": "loom-contracts",
+diff --git a/contracts/stencils/parent/parent-directive-parent.md b/contracts/stencils/parent/parent-directive-parent.md
+index 12d5bd210..ebe65691d 100644
+--- a/contracts/stencils/parent/parent-directive-parent.md
++++ b/contracts/stencils/parent/parent-directive-parent.md
+@@ -30,7 +30,7 @@ When you are the parent of a run yourself, keep its decision record current this
+ - change or withdraw an earlier decision on a run past its approval with `lym loom decision replace`, folding every added entry into the main decisions;
+   on a record whose `## Goal` is a fenced board body, as Record-Write renders it, the fold rewrites that body to carry the call, since darn and drift give precedence over the body to added entries alone;
+ - once a motif run has made a Sketch whose record holds added entries, fold them with `lym board upsert --record-file`;
+-- before sending a run back to a Webster row after a fold, record each folded call again with `lym loom decision add`;
++- before sending a run back to a Weave row after a fold, record each folded call again with `lym loom decision add`;
+   a call that carried `Drops Create:` lines passes the same targets again with `--drops-create`;
+   once the run's scope is closed no call is recorded again, so file what that send-back would miss as a board note;
+ - record every call before the run's first Code-Review round, where its scope closes and both verbs refuse until Finalize:
+diff --git a/docs/loomyard-overview.svg b/docs/loomyard-overview.svg
+index f9599f02f..eafacfca3 100644
+--- a/docs/loomyard-overview.svg
++++ b/docs/loomyard-overview.svg
+@@ -98,7 +98,7 @@
+     <text x="242" y="443" text-anchor="middle" class="s">flat card list</text>
+ 
+     <rect x="314" y="400" width="119" height="58" rx="8" fill="#bee3f8" stroke="#3182ce"/>
+-    <text x="373" y="423" text-anchor="middle" class="t">Webster</text>
++    <text x="373" y="423" text-anchor="middle" class="t">Weave</text>
+     <text x="373" y="443" text-anchor="middle" class="s">implementation</text>
+ 
+     <rect x="445" y="400" width="119" height="58" rx="8" fill="#bee3f8" stroke="#3182ce"/>
+diff --git a/docs/overview.md b/docs/overview.md
+index 77661f68c..839f0aa01 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -827,9 +827,11 @@ User-facing modules each get one `lym <module>` namespace:
+   and only a conflict whose fix would change what a card does ends the run stuck.
+   `recover-batch`, `fix-verify` and `fix-plan` boot the same private reed session `run` does, because each spawns a cold strand of its own;
+   the read-only verbs still boot nothing.
+-  Loom's `Webster` row runs webster when the `tapestry.implementer` key, settable per task through `run_settings`, names `webster`, its default, and runs weaver when it names `weaver`;
++  Loom's `Weave` row runs webster when the `tapestry.implementer` key, settable per task through `run_settings`, names `webster`, its default, and runs weaver when it names `weaver`;
+   the row's `Implementer` engine reads the key,
+   and webster partitions the plan itself at the row's start.
++  The board status and the batten overview show the run's active implementer beside the row, as `Weave · Weaver` or `Weave · Webster`;
++  the shown implementer is display only, and every decision reads the row alone.
+   See [webster-spec.md](../contracts/specs/webster-spec.md) and [implementer-spec.md](../contracts/specs/implementer-spec.md), the contract every implementer of that row keeps.
+ - **planparser** — the sole parser of the on-disk flat card-list plan format (`_lym/plan/`, see [loom-plan-spec.md](../contracts/specs/loom-plan-spec.md));
+   no other package reads that tree directly,
+@@ -1320,7 +1322,7 @@ User-facing modules each get one `lym <module>` namespace:
+   It writes the file as the record, changing or withdrawing earlier calls and folding added entries, and commits it with a `Lym-Record-Replaced` trailer.
+   The dropped-entry check reads the record's history back to the newest replace only.
+   It is refused unless the record at HEAD hashes to the base, and refuses a file that changes a carry-over block or inserts or rewrites an added entry.
+-  Before the Discussion approval, and between the plan's approval and the last Webster row, it is refused and `add` records the call.
++  Before the Discussion approval, and between the plan's approval and the last Weave row, it is refused and `add` records the call.
+   `add`, `replace`, `store` and the review carry-over writer hold one per-run decision lock.
+   `add` and `replace` refresh the board copy of every stored record, a raddle run's included, and `store` makes that copy by hand;
+   all three are refused on a raddle run whose filing is done.
+@@ -1402,7 +1404,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The run is resumed the same way, with `lym loom resume` in the task worktree.
+   `Plan-Bouncer` skips its judge only for an exempt generation:
+   one whose live cards are all `Prosa` on non-source files.
+-  The `Webster` row commits the plan directory alongside its run record.
++  The `Weave` row commits the plan directory alongside its run record.
+   `commit-records` commits the run's records through fabric and starts the pair's pusher, which pushes them and the task branch.
+   The records are the status file, the review round record, friction notes and drive reports.
+   The loom driver's end-of-session command runs it after the driver writes its stop report.
+@@ -1420,7 +1422,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym loom start` writes a handoff voucher before it spawns a driver,
+   so a deliberate resume never reads as a crash.
+   A tapestry run's tail is:
+-  `Webster → Parent-Align → Drift-Verify → Code-Review → Drift-Recheck → Describe → PR-Review → Finalize`.
++  `Weave → Parent-Align → Drift-Verify → Code-Review → Drift-Recheck → Describe → PR-Review → Finalize`.
+   `Code-Review` is the Code-Perch of `Code-Bouncer`, `Code-Burler-Review` and `Code-Burler-Fix`.
+   A darn run's tail is:
+   `Darn-Write → Drift-Verify → Code-Review → Drift-Recheck → Describe → PR-Review → Finalize`, with no `Parent-Align`.
+@@ -1433,7 +1435,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A hub that fails either gate records each of them skipped and spawns or runs nothing for them.
+   `Drift-Baseline` comes before `Parts-Write` in loom and before `Drift-Await` in darn.
+   `Drift-Await` comes before `Drift-Expect`.
+-  `Drift-Expect` comes before `Webster` in loom, before `Darn-Write` in darn and before `Sampler-Session` in sampler.
++  `Drift-Expect` comes before `Weave` in loom, before `Darn-Write` in darn and before `Sampler-Session` in sampler.
+   `Drift-Baseline` records the scope that `drift.scope` sets, with no agent.
+   It reads the setting from config, including a value in a task's `run_settings`.
+   Each Drift producer also reads `drift.enabled` at every pass.
+@@ -1496,7 +1498,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The status marks the halt `hand_back`.
+   On a loom run, tapestry, jacquard, darn, pawl or sampler, a fixer's escalate halts with `EscalateStopPrefix` instead.
+   It is not marked `hand_back`, and it goes to the arbiter first, reaching the orch only as the arbiter's hand-on.
+-  `Webster` reroutes to `Plan-Burler-Review` after begin-batch leaves a new plan conflict.
++  `Weave` reroutes to `Plan-Burler-Review` after begin-batch leaves a new plan conflict.
+   The plan fixer `lym webster fix-plan` could not clear that conflict.
+   `Describe` writes the change description at `_lym/landing/summary.md`, the single source for the landing commit.
+   Its `description` gate, `validate-description` and `lym beam describe` refuse each line that matches a `landing.describe_forbidden_terms` pattern.
+@@ -1516,6 +1518,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `Finalize` tolerates an already-landed parent and marks the board task `done` after the parent merge.
+   Every run transition before that writes the board task's status as `<state> · <producer>`.
+   An example is `awaiting · Code-Bouncer`.
++  At the implementer row it also shows the run's active implementer, as `running · Weave · Weaver`.
+   The run's start write is one of them and names its first row.
+   The board README shows where each run stands from these writes; a failed board write only warns.
+   Batten writes the same form for its own rows before `Run-Shed`, from its `Worktree-Create` claim on.
+diff --git a/docs/reference/weaving-glossary.md b/docs/reference/weaving-glossary.md
+index 3b6291beb..33ef81412 100644
+--- a/docs/reference/weaving-glossary.md
++++ b/docs/reference/weaving-glossary.md
+@@ -26,7 +26,7 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ 
+ - Package names under `internal/` and the module names `lym --help` lists.
+ - The recipe names in `contracts/recipes` and the row names in those recipes.
+-  Row names include Discussion, Plan, Webster, Describe, Finalize, Land and the Beam rows.
++  Row names include Discussion, Plan, Weave, Describe, Finalize, Land and the Beam rows.
+ - The `lym` verbs of every module.
+ - The role constants in Go code and the stencil families under the Bolt stencils directory.
+   Their seats are chair, advisor, writer, implementer, reviewer and fixer.
+@@ -40,7 +40,7 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ 
+ | English | Norwegian | Other | Meaning | Fits | In lym |
+ |---|---|---|---|---|---|
+-| loom | vevstol, vev | sv vävstol; da væv; fr métier à tisser; de Webstuhl | the frame that holds the warp and weaves it | module | Taken: `loom`, the module (`lym loom`) that drives one task's phase machine over a per-worktree status file, on the generic shed engine. It walks the producer rows from Discussion through Plan and Webster to Finalize. |
++| loom | vevstol, vev | sv vävstol; da væv; fr métier à tisser; de Webstuhl | the frame that holds the warp and weaves it | module | Taken: `loom`, the module (`lym loom`) that drives one task's phase machine over a per-worktree status file, on the generic shed engine. It walks the producer rows from Discussion through Plan and Weave to Finalize. |
+ | warp | renning, varp | sv varp; da kæde; fr chaîne; de Kette | the lengthwise threads held under tension | module, artifact | Taken: `warp`, the code-repository half of a fabric pair. Every warp worktree has a weft worktree beside it. |
+ | weft | veft, innslag, islett † | sv inslag; da islæt; fr trame; de Schuss | the crosswise thread woven through the warp | module, artifact | Taken: `weft`, the records-repository half of a fabric pair, kept in the `-weft` sibling directory of each warp worktree. |
+ | shed | skille, trådskille | sv fack; da fag; fr pas; de Fach | the opening between raised and lowered warp threads | module | Taken: `shed`, the phase-machine layer (`lym shed`) that drives an addressed run through the generic run, step, status, pause and goto verbs. Its recipes live in `contracts/recipes`. |
+@@ -75,7 +75,7 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ 
+ | English | Norwegian | Other | Meaning | Fits | In lym |
+ |---|---|---|---|---|---|
+-| weaving | veving | sv vävning; da vævning; fr tissage; de Weben | making cloth by crossing warp and weft | recipe, module | – |
++| weaving | veving | sv vävning; da vævning; fr tissage; de Weben | making cloth by crossing warp and weft | recipe, module | Taken: `Weave`, the implementer row of the tapestry and jacquard recipes, named for the act both its implementers, Webster and Weaver, do. The board and the overview show the implementer beside it, as `Weave · Weaver`. |
+ | warping | renning, å renne | sv varpning; fr ourdissage; de Schären | measuring and winding the warp onto the beam | recipe, verb | – |
+ | threading, drafting in | tråing †, inndraging † | sv solvning †; fr rentrage; de Einziehen | passing each warp thread through its heddle and the reed | recipe, verb | – |
+ | sleying | – † | fr passage au peigne; de Einlesen | passing the warp through the reed | verb | – |
+@@ -100,7 +100,7 @@ Agent nouns name the one who does the work.
+ 
+ | English | Norwegian | Other | Meaning | Fits | In lym |
+ |---|---|---|---|---|---|
+-| weaver | vever, veverske | sv vävare; da væver; fr tisserand; de Weber | works the loom | agent role | Taken: `Weaver`, a board note (F13) for a cold-start implementer beside Webster, a fresh agent per batch that escalates its model when an agent fails. Webster itself is the fork-based implementer loop. |
++| weaver | vever, veverske | sv vävare; da væver; fr tisserand; de Weber | works the loom | agent role | Taken: `Weaver`, the cold-start implementer beside Webster, a fresh agent per batch that escalates its model when an agent fails. Webster itself is the fork-based implementer loop. Either runs the `Weave` row. |
+ | warper | renner † | sv varpare †; fr ourdisseur; de Schärer | prepares the warp | agent role | – |
+ | drafter | mønstertegner † | sv mönsterritare †; fr dessinateur; de Musterzeichner | draws the pattern draft | agent role | Close: `draft`, the board status of a task that is not released: every new task takes it, bar a task a write releases, such as the raddle promotion, and a draft entry holds no run lock. |
+ | threader | – † | fr rentreur | draws the warp through heddles and reed | agent role | – |
+@@ -121,15 +121,15 @@ Agent nouns name the one who does the work.
+ 
+ | English | Norwegian | Other | Meaning | Fits | In lym |
+ |---|---|---|---|---|---|
+-| weave, binding | binding | sv bindning; fr armure; de Bindung | the crossing pattern of warp and weft | state, module | – |
++| weave, binding | binding | sv bindning; fr armure; de Bindung | the crossing pattern of warp and weft | state, module | Close: `Weave`, the implementer row described under weaving above. |
+ | plain weave, tabby | lerretsbinding, toskaftbinding | sv tuskaft; fr toile; de Leinwandbindung | over one, under one | state | – |
+ | twill | kypert, kypertbinding | sv kypert; da kipper; fr sergé; de Köper | diagonal ribs from a stepped binding | module, recipe | Taken: `twill`, the directive (rendered by `twilldirective`) that makes a writer which has settled its record review it through lenses, one fork per lens, before it ends. |
+ | satin | sateng, satengbinding | sv satäng; fr satin; de Atlas | long floats, smooth surface | recipe, state | – |
+ | damask | damask | sv damast; fr damas; de Damast | figured weave with a pattern in contrasting binding | artifact | – |
+-| jacquard weave | jacquard | fr jacquard | pictorial weave controlled thread by thread | artifact, recipe | Taken: `jacquard`, the recipe that builds a task from its stored decision record: tapestry's rows after Discussion, Plan, Webster, Code review, Describe and Finalize, which tapestry runs as its Jacquard block. Raddle files each part it splits from a Sketch under `jacquard` or `darn`. |
++| jacquard weave | jacquard | fr jacquard | pictorial weave controlled thread by thread | artifact, recipe | Taken: `jacquard`, the recipe that builds a task from its stored decision record: tapestry's rows after Discussion, Plan, Weave, Code review, Describe and Finalize, which tapestry runs as its Jacquard block. Raddle files each part it splits from a Sketch under `jacquard` or `darn`. |
+ | pile | flor †, polvarp (pile warp) | sv lugg; fr velours; de Flor | raised loops or cut ends on the surface | state | – |
+ | terry | frotté | fr éponge; de Frottee | pile of uncut loops | state | – |
+-| tapestry | billedvev, gobelenger (pl.) | sv gobelängvävnad; fr tapisserie; de Gobelin | weft-faced pictorial weave | recipe, artifact | Taken: `tapestry`, the full task recipe: motif followed by jacquard, its Motif block running Discussion and its Jacquard block Plan, Webster, Code review, Describe and Finalize, each review step followed by its own fix step. |
++| tapestry | billedvev, gobelenger (pl.) | sv gobelängvävnad; fr tapisserie; de Gobelin | weft-faced pictorial weave | recipe, artifact | Taken: `tapestry`, the full task recipe: motif followed by jacquard, its Motif block running Discussion and its Jacquard block Plan, Weave, Code review, Describe and Finalize, each review step followed by its own fix step. |
+ | arras | – | fr arras | a tapestry hung as a wall covering | recipe | Taken: `arras`, a recipe kept in code but not offered: no board entry may be given it, and no starting run profile covers it; `motif` serves a tapestry-sized note. It discusses the task and splits its decision record into board entries under the split perch's review, and the entry becomes the family's project. |
+ | overshot | – † | sv opphämta †; de Überschuss | pattern from long weft floats on a plain ground | state | – |
+ | rep, ribbed weave | rips † | fr reps; de Rips | weave with fine crosswise ribs | state | – |
+diff --git a/docs/sandbox-hub.md b/docs/sandbox-hub.md
+index df616a06f..da0f18773 100644
+--- a/docs/sandbox-hub.md
++++ b/docs/sandbox-hub.md
+@@ -245,7 +245,7 @@ The sandbox Hub serves as a **testbed for lym's core agent-driven workflows**.
+ Point lym's agent-driven orchestrator at the `lym-test` code repo and exercise the full pipeline:
+ 
+ - Init, board, fabric, and config operations.
+-- Phased runs (Setup → Discussion → Plan → Webster → Finalize).
++- Phased runs (Setup → Discussion → Plan → Weave → Finalize).
+ - Review gates and agent dispatch.
+ 
+ **If the orchestrator breaks on this known-good Hub, it is a LoomYard bug to be fixed.**
+diff --git a/internal/battencli/dobbyreading_test.go b/internal/battencli/dobbyreading_test.go
+index f7ac2c83b..4fc0d84cb 100644
+--- a/internal/battencli/dobbyreading_test.go
++++ b/internal/battencli/dobbyreading_test.go
+@@ -292,7 +292,7 @@ func TestDobbyTasks_ReadsTheStartRefusalOfAFinishedRunRecord(t *testing.T) {
+ func TestDobbyTasks_PlanAhead(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	const atWebster = `"kind":"task","recipe":"jacquard","status":"running · Webster"`
++	const atWeave = `"kind":"task","recipe":"jacquard","status":"running · Weave"`
+ 	tests := []struct {
+ 		name string
+ 		// task holds the fields of the released task b past its slug and depends_on.
+@@ -301,23 +301,23 @@ func TestDobbyTasks_PlanAhead(t *testing.T) {
+ 		dep  string
+ 		want bool
+ 	}{
+-		{name: "AJacquardTaskStartsAheadOfAJacquardDependencyAtWebster", task: `"recipe":"jacquard"`, dep: atWebster, want: true},
+-		{name: "ADiscussedTapestryTaskStartsAheadOfATapestryDependencyAtWebster", task: `"recipe":"tapestry","discussed":true`, dep: `"kind":"task","recipe":"tapestry","status":"running · Webster"`, want: true},
++		{name: "AJacquardTaskStartsAheadOfAJacquardDependencyAtWeave", task: `"recipe":"jacquard"`, dep: atWeave, want: true},
++		{name: "ADiscussedTapestryTaskStartsAheadOfATapestryDependencyAtWeave", task: `"recipe":"tapestry","discussed":true`, dep: `"kind":"task","recipe":"tapestry","status":"running · Weave"`, want: true},
+ 		{name: "ADependencyParkedAtDependencyAwaitWithNoMarkCountsAsPlanned", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"running · Dependency-Await"`, want: true},
+ 		{name: "ADarnDependencyHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"darn","status":"running · Darn-Write"`},
+-		{name: "AProjectDependencyHolds", task: `"recipe":"jacquard"`, dep: `"kind":"project","status":"running · Webster"`},
+-		{name: "ANoteDependencyHolds", task: `"recipe":"jacquard"`, dep: `"kind":"note","status":"running · Webster"`},
++		{name: "AProjectDependencyHolds", task: `"recipe":"jacquard"`, dep: `"kind":"project","status":"running · Weave"`},
++		{name: "ANoteDependencyHolds", task: `"recipe":"jacquard"`, dep: `"kind":"note","status":"running · Weave"`},
+ 		{name: "ADependencyAtPlanWriteHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"running · Plan-Write"`},
+ 		{name: "ADependencyAtPlanBouncerHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"running · Plan-Bouncer"`},
+ 		{name: "ADependencyAtPlanBurlerReviewHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"running · Plan-Burler-Review"`},
+ 		{name: "ADependencyAtPlanBurlerFixHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"blocked · Plan-Burler-Fix"`},
+ 		{name: "ADependencyWithNoRunStatusHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"jacquard","status":"draft"`},
+-		{name: "ADependencyCarryingAPlanAheadMarkHolds", task: `"recipe":"jacquard"`, dep: atWebster + `,"ahead_of":["z"]`},
+-		{name: "PlanAheadOffInTheTasksRunSettingsHolds", task: `"recipe":"jacquard","run_settings":{"beam":{"plan_ahead":false}}`, dep: atWebster},
+-		{name: "AnUndiscussedTapestryTaskIsHeld", task: `"recipe":"tapestry"`, dep: atWebster},
+-		{name: "ADarnTaskIsHeld", task: `"recipe":"darn"`, dep: atWebster},
++		{name: "ADependencyCarryingAPlanAheadMarkHolds", task: `"recipe":"jacquard"`, dep: atWeave + `,"ahead_of":["z"]`},
++		{name: "PlanAheadOffInTheTasksRunSettingsHolds", task: `"recipe":"jacquard","run_settings":{"beam":{"plan_ahead":false}}`, dep: atWeave},
++		{name: "AnUndiscussedTapestryTaskIsHeld", task: `"recipe":"tapestry"`, dep: atWeave},
++		{name: "ADarnTaskIsHeld", task: `"recipe":"darn"`, dep: atWeave},
+ 		// No such recipe is embedded, so reading the dependency's rows fails.
+-		{name: "AJudgmentThatDoesNotReadHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"nosuch","status":"running · Webster"`},
++		{name: "AJudgmentThatDoesNotReadHolds", task: `"recipe":"jacquard"`, dep: `"kind":"task","recipe":"nosuch","status":"running · Weave"`},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/battencli/overview.go b/internal/battencli/overview.go
+index 322a8778d..95770dfdf 100644
+--- a/internal/battencli/overview.go
++++ b/internal/battencli/overview.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomrecipe"
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+@@ -45,6 +46,8 @@ const (
+ 	overviewCodeTipFormat = "code tip %s missing on origin"
+ 	// overviewCodeTipLength is how many leading characters of the code tip the Owes text shows.
+ 	overviewCodeTipLength = 12
++	// overviewImplementerSeparator joins the implementer row and its implementer in a stage cell.
++	overviewImplementerSeparator = " · "
+ )
+ 
+ // overviewRun is what one poll learned about one batten run.
+@@ -63,6 +66,9 @@ type overviewRun struct {
+ 	Recipe string
+ 	// ChildRecipe is the recipe the child's seed names; empty when unknown.
+ 	ChildRecipe string
++	// ChildImplementer is the name of the child's active implementer while the child stands at the implementer row;
++	// empty at every other row.
++	ChildImplementer string
+ }
+ 
+ // RunCells is what a dobby's lines draw of one run between its slug and its pass cell.
+@@ -152,10 +158,14 @@ func overviewStage(recipe, row string) string {
+ 
+ // overviewChildStage draws the child's current row of a run in Run-Shed as `<Run-Shed's number>.<child number> <row>`;
+ // the row alone when either number cannot be read.
++// The child's implementer follows the row when it is known: `6.17 Weave · Weaver`.
+ func overviewChildStage(run overviewRun) string {
+ 	row := run.Child.Status.CurrentProducer
++	if run.ChildImplementer != "" {
++		row += overviewImplementerSeparator + run.ChildImplementer
++	}
+ 	parent, parentOK := overviewEntryNumber(run.Recipe, battenrecipe.NameRunShed)
+-	child, childOK := overviewEntryNumber(run.ChildRecipe, row)
++	child, childOK := overviewEntryNumber(run.ChildRecipe, run.Child.Status.CurrentProducer)
+ 	if !parentOK || !childOK {
+ 		return row
+ 	}
+@@ -207,6 +217,8 @@ type DobbyRunCells struct {
+ 	childStatus func(slug string) (string, error)
+ 	// childPair returns the task worktree location of slug; a test replaces it.
+ 	childPair func(slug string) (*lymcwd.Location, error)
++	// childImplementer returns the name of the active implementer of the task worktree of slug; a test replaces it.
++	childImplementer func(slug string) string
+ 
+ 	battenCaches map[string]*statuspane.StatusCache
+ 	childCaches  map[string]*statuspane.StatusCache
+@@ -234,6 +246,7 @@ func NewDobbyRunCells(prime *lymcwd.Location, pauseRecord string) *DobbyRunCells
+ 	}
+ 	r.childPair = r.resolveChildPair
+ 	r.childStatus = r.resolveChildStatus
++	r.childImplementer = r.resolveChildImplementer
+ 	return r
+ }
+ 
+@@ -311,6 +324,22 @@ func (r *DobbyRunCells) resolveChildStatus(slug string) (string, error) {
+ 	return shedrun.StatusFile(pair, shedrun.SelfRunID), nil
+ }
+ 
++// resolveChildImplementer returns the name of the active implementer of the task worktree of slug.
++// It is empty when the worktree does not resolve.
++// A seam refusal shows the setting's implementer and is logged.
++func (r *DobbyRunCells) resolveChildImplementer(slug string) string {
++	pair, err := r.childPair(slug)
++	if err != nil {
++		logger.Debug("batten: resolving a task worktree for the overview's implementer failed", "slug", slug, "err", err)
++		return ""
++	}
++	implementer, fallbackReason := pairImplementer(pair)
++	if fallbackReason != "" {
++		logger.Debug("batten: the overview shows the setting's implementer, the active one is unreadable", "slug", slug, "reason", fallbackReason)
++	}
++	return implementer.Title()
++}
++
+ // resolveChildRecipe returns the recipe the seed of the task worktree of slug names, empty when the seed is absent.
+ // resolveChildRecipe returns the recipe in the seed of the child run of slug.
+ // A recipe is cached by slug once read, and a child with no seed yields an empty recipe.
+@@ -331,7 +360,8 @@ func (r *DobbyRunCells) resolveChildRecipe(slug string) (string, error) {
+ }
+ 
+ // poll builds the overviewRun of slug from its seed and from batten's status.
+-// While batten's current producer is `battenrecipe.NameRunShed`, it adds the child's status and recipe.
++// While batten's current producer is `battenrecipe.NameRunShed`, it adds the child's status and recipe,
++// and the child's implementer while the child stands at the implementer row.
+ // Otherwise it drops the cached child pair and recipe.
+ func (r *DobbyRunCells) poll(slug string) overviewRun {
+ 	run := overviewRun{Slug: slug}
+@@ -366,6 +396,9 @@ func (r *DobbyRunCells) poll(slug string) overviewRun {
+ 		} else {
+ 			run.Child = cacheFor(r.childCaches, slug).Poll(path)
+ 		}
++		if run.Child.Found && run.Child.Status.CurrentProducer == loomshed.NameWeave {
++			run.ChildImplementer = r.childImplementer(slug)
++		}
+ 		recipe, err := r.resolveChildRecipe(slug)
+ 		if err != nil {
+ 			logger.Debug("batten: reading a child seed for the overview failed", "slug", slug, "err", err)
+diff --git a/internal/battencli/overview_test.go b/internal/battencli/overview_test.go
+index 85158291c..84b67f7eb 100644
+--- a/internal/battencli/overview_test.go
++++ b/internal/battencli/overview_test.go
+@@ -106,6 +106,15 @@ func TestOverviewRunCells(t *testing.T) {
+ 			},
+ 			want: RunCells{State: "running", Stage: "6.13 Plan-Burler-Review", InStage: "30m"},
+ 		},
++		{
++			name: "a child at the implementer row shows its implementer beside the row",
++			run: overviewRun{
++				StartedAt: minutesAgo(100), Recipe: shedrun.RecipeBatten, ChildRecipe: shedrun.RecipeTapestry, ChildImplementer: "Weaver",
++				Batten: foundStatus(shedengine.StateRunning, battenrecipe.NameRunShed, shedengine.HistoryEntry{At: stamp(minutesAgo(90))}),
++				Child:  foundStatus(shedengine.StateRunning, "Weave", shedengine.HistoryEntry{At: stamp(minutesAgo(30))}),
++			},
++			want: RunCells{State: "running", Stage: "6.17 Weave · Weaver", InStage: "30m"},
++		},
+ 		{
+ 			name: "a child row shows alone when the child recipe is unknown",
+ 			run: overviewRun{
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 21252bddf..6c39a4787 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -822,17 +822,7 @@ func gateProcessLive(taskLocation *lymcwd.Location, now time.Time) (bool, error)
+ func fixerTimeout(taskLocation *lymcwd.Location, role string) (timeout time.Duration, bounded bool, err error) {
+ 	dirs := fabricengine.ConfigDirs(taskLocation)
+ 	if agentname.MatchesRole(role, gatefixer.RoleVerifyFixer) {
+-		lookup := configreg.SettingLookup(dirs)
+-		implementer, _, fallbackReason := weaverengine.ActiveOrSetting(weaverengine.ActiveDeps{
+-			AnchorRoot: taskLocation.AnchorPath(),
+-			Setting: func() (string, error) {
+-				value, err := lookup("tapestry", "implementer")
+-				if err != nil {
+-					return "", err
+-				}
+-				return fmt.Sprint(value), nil
+-			},
+-		})
++		implementer, fallbackReason := pairImplementer(taskLocation)
+ 		if fallbackReason != "" {
+ 			logger.Warn("battencli: active implementer unreadable, bounding the verify fixer by the setting's implementer", "reason", fallbackReason)
+ 		}
+@@ -859,6 +849,24 @@ func fixerTimeout(taskLocation *lymcwd.Location, role string) (timeout time.Dura
+ 	return cfg.FixerTimeout(), true, nil
+ }
+ 
++// pairImplementer returns the active implementer of the task worktree at taskLocation.
++// It reads it through the advisory form of the implementer seam over the worktree's own `tapestry.implementer` setting.
++// The reason is the seam's refusal text when the setting's implementer stands in for the active one, and empty otherwise.
++func pairImplementer(taskLocation *lymcwd.Location) (weaverengine.Implementer, string) {
++	lookup := configreg.SettingLookup(fabricengine.ConfigDirs(taskLocation))
++	implementer, _, fallbackReason := weaverengine.ActiveOrSetting(weaverengine.ActiveDeps{
++		AnchorRoot: taskLocation.AnchorPath(),
++		Setting: func() (string, error) {
++			value, err := lookup("tapestry", "implementer")
++			if err != nil {
++				return "", err
++			}
++			return fmt.Sprint(value), nil
++		},
++	})
++	return implementer, fallbackReason
++}
++
+ // readNewestAgentEnd reads when the task worktree's newest ended shuttle run ended, or the zero time when none has.
+ func readNewestAgentEnd(taskLocation *lymcwd.Location) (time.Time, error) {
+ 	cfg, err := shuttleengine.LoadConfig(fabricengine.ConfigDirs(taskLocation), "shuttle")
+diff --git a/internal/boardengine/board.html b/internal/boardengine/board.html
+index ddb28c95d..a2fb909f8 100644
+--- a/internal/boardengine/board.html
++++ b/internal/boardengine/board.html
+@@ -280,7 +280,7 @@ textarea { min-height: 6rem; font-family: ui-monospace, SFMono-Regular, Menlo, m
+ 
+   function isRunStatus(status) {
+     var parts = status.split(' · ');
+-    return parts.length === 2 && parts[0] !== '' && parts[1] !== '';
++    return parts.length >= 2 && parts[0] !== '' && parts[1] !== '';
+   }
+ 
+   function fileHref(name) {
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 07ef8b396..69f67f789 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -214,6 +214,8 @@
+ //
+ // A run holds a board entry while the entry's status has the run-status form "<state> · <producer>".
+ // RunStatus composes that form and IsRunStatus recognizes it.
++// RunStatusShowing composes the same form with a display-only detail after the producer:
++// "<state> · <producer> · <detail>", which RunStatusProducer leaves out of the producer.
+ // Before the save, the write critical section refuses any write whose net change on a held entry removes it.
+ // The same refusal applies to a net change that touches a field other than status.
+ // The net change runs from the entries as loaded under the board file lock to the entries after the whole mutation,
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index b1b851da5..d507b825b 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -10,7 +10,7 @@ import (
+ 	"strings"
+ )
+ 
+-// runStatusSeparator joins the FSM state and the producer in a run status.
++// runStatusSeparator joins the FSM state, the producer and the shown detail in a run status.
+ const runStatusSeparator = " · "
+ 
+ // RunStatus composes the status of a board entry held by a run: the run's FSM state and the producer it stands at.
+@@ -19,19 +19,32 @@ func RunStatus(state, producer string) string {
+ 	return state + runStatusSeparator + producer
+ }
+ 
+-// IsRunStatus reports whether status is a run status: non-nil, with two non-empty halves around ` · `.
++// RunStatusShowing composes a run status that shows detail after the producer: `<state> · <producer> · <detail>`.
++// The implementer row shows its implementer this way.
++// The detail is display only, and an empty detail composes the status RunStatus does.
++func RunStatusShowing(state, producer, detail string) string {
++	if detail == "" {
++		return RunStatus(state, producer)
++	}
++	return RunStatus(state, producer) + runStatusSeparator + detail
++}
++
++// IsRunStatus reports whether status is a run status: non-nil, with non-empty state and producer fields around ` · `.
+ // Any other status, including nil, empty, `done` and a hand-set word, is not a run status.
+ func IsRunStatus(status *string) bool {
+ 	_, ok := RunStatusProducer(status)
+ 	return ok
+ }
+ 
+-// RunStatusProducer returns the producer half of a run status, and false for any other status.
++// RunStatusProducer returns the producer field of a run status.
++// The detail a status may show after the producer is not part of it.
++// It returns false for any other status.
+ func RunStatusProducer(status *string) (string, bool) {
+ 	if status == nil {
+ 		return "", false
+ 	}
+-	state, producer, found := strings.Cut(*status, runStatusSeparator)
++	state, rest, found := strings.Cut(*status, runStatusSeparator)
++	producer, _, _ := strings.Cut(rest, runStatusSeparator)
+ 	if !found || state == "" || producer == "" {
+ 		return "", false
+ 	}
+diff --git a/internal/boardengine/runlock_test.go b/internal/boardengine/runlock_test.go
+index 5935399d0..81bf21798 100644
+--- a/internal/boardengine/runlock_test.go
++++ b/internal/boardengine/runlock_test.go
+@@ -340,6 +340,16 @@ func TestRunLock(t *testing.T) {
+ 		if producer, ok := boardengine.RunStatusProducer(strPtr("running · Seed-Child")); producer != "Seed-Child" || !ok {
+ 			t.Errorf("RunStatusProducer = %q, %v; want %q, true", producer, ok, "Seed-Child")
+ 		}
++		shown := boardengine.RunStatusShowing("running", "Weave", "Weaver")
++		if shown != "running · Weave · Weaver" {
++			t.Errorf("RunStatusShowing = %q; want %q", shown, "running · Weave · Weaver")
++		}
++		if producer, ok := boardengine.RunStatusProducer(&shown); producer != "Weave" || !ok {
++			t.Errorf("RunStatusProducer(%q) = %q, %v; want %q, true", shown, producer, ok, "Weave")
++		}
++		if got := boardengine.RunStatusShowing("running", "Plan-Write", ""); got != "running · Plan-Write" {
++			t.Errorf("RunStatusShowing with no detail = %q; want %q", got, "running · Plan-Write")
++		}
+ 	})
+ }
+ 
+diff --git a/internal/driftengine/amend.go b/internal/driftengine/amend.go
+index 5ee8aa7dd..bdb0156a8 100644
+--- a/internal/driftengine/amend.go
++++ b/internal/driftengine/amend.go
+@@ -30,7 +30,7 @@ const amendForms = "--entries <file>, --restore or --discard"
+ 
+ // amendRows are the rows an amendment is admitted at while blocked:
+ // Drift-Expect for Restore alone, the writer rows, Drift-Verify and Drift-Recheck.
+-var amendRows = []string{expectRow, darnWriteRow, websterRow, verifyRow, recheckRow}
++var amendRows = []string{expectRow, darnWriteRow, weaveRow, verifyRow, recheckRow}
+ 
+ // AmendRequest is one amendment the run's parent asks for.
+ type AmendRequest struct {
+diff --git a/internal/driftengine/amend_test.go b/internal/driftengine/amend_test.go
+index 824e12fb7..427072b55 100644
+--- a/internal/driftengine/amend_test.go
++++ b/internal/driftengine/amend_test.go
+@@ -322,10 +322,10 @@ func TestAmend(t *testing.T) {
+ 		}{
+ 			{"ABlockedDriftExpectForDiscard", statusAt(expectRow, shedengine.StateBlocked, ""), []string{"Drift-Expect", "--restore"}},
+ 			{"ABlockedDarnWrite", statusAt(darnWriteRow, shedengine.StateBlocked, ""), nil},
+-			{"ABlockedWebster", statusAt(websterRow, shedengine.StateBlocked, ""), nil},
++			{"ABlockedWeave", statusAt(weaveRow, shedengine.StateBlocked, ""), nil},
+ 			{"ABlockedDriftRecheck", statusAt(recheckRow, shedengine.StateBlocked, ""), nil},
+ 			{"ARunningDriftVerify", statusAt(verifyRow, shedengine.StateRunning, ""), []string{"running", "lym loom status", "halt"}},
+-			{"ABlockedParentAlign", statusAt("Parent-Align", shedengine.StateBlocked, ""), []string{"Parent-Align", "Darn-Write", "Webster", "Drift-Verify", "Drift-Recheck"}},
++			{"ABlockedParentAlign", statusAt("Parent-Align", shedengine.StateBlocked, ""), []string{"Parent-Align", "Darn-Write", "Weave", "Drift-Verify", "Drift-Recheck"}},
+ 			{"ARowBeforeDriftExpect", statusAt("Drift-Await", shedengine.StateBlocked, ""), []string{"Drift-Await", "Darn-Write", "lym loom status"}},
+ 		}
+ 		for _, tt := range tests {
+diff --git a/internal/driftengine/doc.go b/internal/driftengine/doc.go
+index b3133adf3..4062f860b 100644
+--- a/internal/driftengine/doc.go
++++ b/internal/driftengine/doc.go
+@@ -280,7 +280,7 @@
+ //
+ // The route that fixes code, which every Stuck over a regression names, is derived from Deps.Rows:
+ // `lym loom goto --to Darn-Write` when the rows hold Darn-Write, `--to Sampler-Session` when they hold Sampler-Session;
+-// otherwise `--to Webster`.
++// otherwise `--to Weave`.
+ // Each is followed by `lym loom resume`.
+ // Every Stuck for the parent opens with shedadapters.DecisionHaltPrefix.
+ // One that names `lym drift defer` carries DeferHaltPrefix right after it.
+diff --git a/internal/driftengine/verbs.go b/internal/driftengine/verbs.go
+index 8b95d6ca2..894fe56a1 100644
+--- a/internal/driftengine/verbs.go
++++ b/internal/driftengine/verbs.go
+@@ -32,7 +32,7 @@ var errNoScope = errors.New("drift: no scope is recorded yet; way forward: lym l
+ 
+ // deferHaltRows are the rows past Drift-Await that a halt naming `lym drift defer`, or a failed baseline check, blocks:
+ // Drift-Expect, the writer rows, Drift-Verify and Drift-Recheck.
+-var deferHaltRows = []string{expectRow, darnWriteRow, websterRow, verifyRow, recheckRow}
++var deferHaltRows = []string{expectRow, darnWriteRow, weaveRow, verifyRow, recheckRow}
+ 
+ // Defer settles the baseline wait with no baseline taken,
+ // so the run goes on to code changes, and records `awaited_at` and `deferred` in the drift records.
+diff --git a/internal/driftengine/verify.go b/internal/driftengine/verify.go
+index bad759462..f9c4269e7 100644
+--- a/internal/driftengine/verify.go
++++ b/internal/driftengine/verify.go
+@@ -28,7 +28,7 @@ import (
+ const (
+ 	darnWriteRow      = "Darn-Write"
+ 	samplerSessionRow = "Sampler-Session"
+-	websterRow        = "Webster"
++	weaveRow          = "Weave"
+ )
+ 
+ // Reasons of Stuck passes that name no changed value; each states the parent's way forward.
+@@ -372,9 +372,9 @@ func (p *DriftVerify) cellsNoMatchReason(lead string, ruled []ruledCell) (string
+ 
+ // fixRoute returns the parent's route to the row that edits code.
+ // That row is Darn-Write or Sampler-Session when the run's rows hold it.
+-// Otherwise it is Webster, whose Master meets the cells in its run-level drift entry.
++// Otherwise it is Weave, whose implementer meets the cells in its run-level drift entry.
+ func (p *DriftVerify) fixRoute() string {
+-	row := websterRow
++	row := weaveRow
+ 	for _, writer := range []string{darnWriteRow, samplerSessionRow} {
+ 		if slices.Contains(p.deps.Rows, writer) {
+ 			row = writer
+diff --git a/internal/driftengine/verify_test.go b/internal/driftengine/verify_test.go
+index 5c9bbe5a5..27da4742c 100644
+--- a/internal/driftengine/verify_test.go
++++ b/internal/driftengine/verify_test.go
+@@ -109,7 +109,7 @@ var (
+ 	// darnRows, samplerRows and tapestryRows are the row orders a run of each recipe holds around the Drift rows.
+ 	darnRows     = []string{"Record-Write", "Drift-Baseline", "Drift-Await", expectRow, darnWriteRow, "Drift-Verify", "Drift-Recheck"}
+ 	samplerRows  = []string{"Record-Write", "Drift-Baseline", "Drift-Await", expectRow, samplerSessionRow, "Drift-Verify", "Code-Bouncer", "Drift-Recheck"}
+-	tapestryRows = []string{"Drift-Baseline", "Drift-Await", expectRow, websterRow, "Parent-Align", "Drift-Verify", "Code-Bouncer", "Drift-Recheck"}
++	tapestryRows = []string{"Drift-Baseline", "Drift-Await", expectRow, weaveRow, "Parent-Align", "Drift-Verify", "Code-Bouncer", "Drift-Recheck"}
+ 
+ 	passingCompare = CompareResult{Passed: true}
+ 	failingCompare = CompareResult{ExitCode: 1, Log: "compare-1.log", Reason: "exit 1; log compare-1.log"}
+@@ -665,7 +665,7 @@ func TestDriftVerify(t *testing.T) {
+ 				prepare: func(f *verifyFixture) {
+ 					f.seedChanged(expectsX)
+ 				},
+-				fragments: []string{`key "y"`, "lym drift amend <slug>", "lym loom goto --to Webster then lym loom resume"},
++				fragments: []string{`key "y"`, "lym drift amend <slug>", "lym loom goto --to Weave then lym loom resume"},
+ 				absent:    []string{"Darn-Write"},
+ 			},
+ 			{
+@@ -675,7 +675,7 @@ func TestDriftVerify(t *testing.T) {
+ 					f.seedChanged(expectsX)
+ 				},
+ 				fragments: []string{`key "y"`, "lym drift amend <slug>", "lym loom goto --to Sampler-Session then lym loom resume"},
+-				absent:    []string{"Darn-Write", "Webster"},
++				absent:    []string{"Darn-Write", "Weave"},
+ 			},
+ 			{
+ 				name: "AStoredRulingOfDoesNotMatch",
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index 08ac3e195..232a3dd7b 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -18,8 +18,10 @@ A term settled that this list lacks is added here, in lym's repository at `inter
+ - **jacquard**: the recipe that builds a task from its stored decision record: tapestry's rows after Discussion.
+ - **row**: one step of a recipe, run by one producer and checked by its gates. Never: stage.
+ - **run**: one recipe walked for one task in the task's worktree. Never: job, build.
+-- **plan**: the cards the Plan row writes for Webster to implement.
+-- **card**: one unit of a plan, which Webster implements in a batch. Never for an entry.
++- **plan**: the cards the Plan row writes for the Weave row to implement.
++- **card**: one unit of a plan, which the Weave row's implementer builds in a batch. Never for an entry.
++- **Weave**: the row of tapestry and jacquard that implements the approved plan; its implementer, Webster or Weaver, shows beside it, as `Weave · Weaver`. Never: Webster row, Weaver row, Webster for the row.
++- **implementer**: the engine that runs the Weave row, Webster or Weaver, as `tapestry.implementer` names. Never: Weave for the implementer.
+ - **gate**: a mechanical check a row's output passes before the run moves on. Never: review.
+ - **change description**: the title and body a run lands under. Never: summary, log.
+ - **landing**: the merge of a run's task branch into its parent branch, in Finalize. Never: deploy, release.
+diff --git a/internal/loomcli/aheadawait_integration_test.go b/internal/loomcli/aheadawait_integration_test.go
+index ec43cb944..bf794f3f7 100644
+--- a/internal/loomcli/aheadawait_integration_test.go
++++ b/internal/loomcli/aheadawait_integration_test.go
+@@ -85,7 +85,7 @@ func newAwaitHub(t *testing.T) *awaitHub {
+ 		slug, status string
+ 		depends      []string
+ 	}{
+-		{awaitDependency, "running · Webster", nil},
++		{awaitDependency, "running · Weave", nil},
+ 		{hubforge.TemplatePairSlug, "running · Ahead-Await", []string{awaitDependency}},
+ 	} {
+ 		payload := map[string]any{"slug": entry.slug, "title": "Title of " + entry.slug, "kind": "task", "labels": []string{"bug"}, "recipe": shedrun.RecipeJacquard}
+diff --git a/internal/loomcli/aheadwiring_integration_test.go b/internal/loomcli/aheadwiring_integration_test.go
+index 924bbecd2..b11ac321f 100644
+--- a/internal/loomcli/aheadwiring_integration_test.go
++++ b/internal/loomcli/aheadwiring_integration_test.go
+@@ -151,7 +151,7 @@ func TestAheadCheckDeps_OverRealHub(t *testing.T) {
+ 		depends              []string
+ 	}{
+ 		{landed, "running · Finalize", shedrun.RecipeTapestry, nil},
+-		{dependency, "running · Webster", shedrun.RecipeTapestry, nil},
++		{dependency, "running · Weave", shedrun.RecipeTapestry, nil},
+ 		{bare, "running · Finalize", "", nil},
+ 		{caller, "running · Ahead-Check", shedrun.RecipeTapestry, []string{dependency, landed, bare}},
+ 	} {
+@@ -220,7 +220,7 @@ func TestAheadCheckDeps_OverRealHub(t *testing.T) {
+ 			t.Fatalf("send the dependency back to Plan-Write: %v", err)
+ 		}
+ 		t.Cleanup(func() {
+-			if err := board.SetRunStatus(dependency, "running · Webster"); err != nil {
++			if err := board.SetRunStatus(dependency, "running · Weave"); err != nil {
+ 				t.Errorf("restore the dependency's status: %v", err)
+ 			}
+ 		})
+diff --git a/internal/loomcli/amendduringwebster_test.go b/internal/loomcli/amendduringwebster_test.go
+index 695a871b6..6d35b0b1d 100644
+--- a/internal/loomcli/amendduringwebster_test.go
++++ b/internal/loomcli/amendduringwebster_test.go
+@@ -68,7 +68,7 @@ func TestAmendsPlanDuringWebster_KeepsDoneBatches(t *testing.T) {
+ 	f.implementerSeam = weaverengine.ActiveDeps{AnchorRoot: anchorPath}
+ 	f.amendmentPath = filepath.Join(anchorPath, "amendment.yaml")
+ 	f.found = true
+-	f.status = shedengine.Status{CurrentProducer: loomshed.NameWebster, State: shedengine.StateBlocked}
++	f.status = shedengine.Status{CurrentProducer: loomshed.NameWeave, State: shedengine.StateBlocked}
+ 	deps := f.deps()
+ 	deps.approvedPlan = planApprovedReader(anchorPath)
+ 	input := goodDecisionInput()
+@@ -82,13 +82,13 @@ func TestAmendsPlanDuringWebster_KeepsDoneBatches(t *testing.T) {
+ 	statusPath := filepath.Join(runDir, "status.json")
+ 	statusLockPath := filepath.Join(runDir, "status.json.lock")
+ 	writeStatusFixture(t, statusPath, statusLockPath, shedengine.Status{
+-		CurrentProducer: loomshed.NameWebster,
++		CurrentProducer: loomshed.NameWeave,
+ 		State:           shedengine.StateBlocked,
+ 		History: []shedengine.HistoryEntry{
+ 			{Producer: loomshed.NamePlanBurlerReview, Outcome: shedengine.Stuck, At: "2026-01-01T00:00:00Z"},
+ 			{Producer: loomshed.NamePlanBurlerFix, Outcome: shedengine.Stuck, At: "2026-01-01T00:00:01Z"},
+ 			{Producer: loomshed.NamePlanBouncer, Outcome: shedengine.Done, At: "2026-01-01T00:00:02Z"},
+-			{Producer: loomshed.NameWebster, Outcome: shedengine.Stuck, At: "2026-01-01T00:00:03Z"},
++			{Producer: loomshed.NameWeave, Outcome: shedengine.Stuck, At: "2026-01-01T00:00:03Z"},
+ 		},
+ 		Product: productJSON(t, loomengine.Status{Slug: "task-a", Parent: "main"}),
+ 	})
+@@ -97,10 +97,10 @@ func TestAmendsPlanDuringWebster_KeepsDoneBatches(t *testing.T) {
+ 		LockPath:       filepath.Join(runDir, "run.lock"),
+ 		StatusLockPath: statusLockPath,
+ 		Producers: []shedengine.ProducerDef{
+-			{Name: loomshed.NamePlanBouncer, OnStuck: loomshed.NamePlanBurlerReview, OnDone: loomshed.NameWebster},
++			{Name: loomshed.NamePlanBouncer, OnStuck: loomshed.NamePlanBurlerReview, OnDone: loomshed.NameWeave},
+ 			{Name: loomshed.NamePlanBurlerReview, OnStuck: loomshed.NamePlanBurlerFix},
+ 			{Name: loomshed.NamePlanBurlerFix, OnStuck: loomshed.NamePlanBouncer},
+-			{Name: loomshed.NameWebster},
++			{Name: loomshed.NameWeave},
+ 		},
+ 		Target: loomshed.NamePlanBurlerReview,
+ 	}); err != nil {
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index 0f01ad50a..f6fdda860 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -382,7 +382,7 @@ var loomVerbTexts = shedverbs.VerbTexts{
+ no detached driver. It is the escape hatch for debugging and CI.
+ 
+ run is NOT tmux-free. Every LLM row underneath it -- among them
+-Discussion-Write, Plan-Write, Webster, Describe and the review segments --
++Discussion-Write, Plan-Write, Weave, Describe and the review segments --
+ spawns its agent through shuttle into a reed pane, so a live tmux session is
+ required. run
+ ensures that session itself, exactly as "lym loom start" does, rather than
+@@ -546,7 +546,7 @@ run's seed records. The tapestry recipe's main steps are, in order:
+   Discussion and its review (skipped for an already discussed entry)
+   Preflight and Record-Seed
+   Plan and its review
+-  Webster, which implements the plan
++  Weave, which implements the plan
+   Parent-Align, which merges in the parent branch, then the code review
+   Describe, PR-Review, Finalize and Friction-Reflect
+ 
+diff --git a/internal/loomcli/decision.go b/internal/loomcli/decision.go
+index 221c6b308..938e0a468 100644
+--- a/internal/loomcli/decision.go
++++ b/internal/loomcli/decision.go
+@@ -343,7 +343,7 @@ type decisionDeps struct {
+ 	// headCarries reports whether HEAD is a commit whose replace trailer carries value.
+ 	headCarries func(value string) (bool, error)
+ 	// implementerSpan reports whether the run at currentRow stands past its plan's approval.
+-	// It answers false past the recipe's last Webster row.
++	// It answers false past the recipe's last Weave row.
+ 	implementerSpan func(currentRow string) (bool, error)
+ 	// boardRecordStored reports whether the run's board entry carries a stored decision record.
+ 	// It answers false for a run whose record is a beam's project record.
+@@ -1526,8 +1526,8 @@ func replaceFileRefusal(current, file []byte) string {
+ // It takes the caller guards of decisionVerb and is refused on every run decisionVerb refuses.
+ // It holds the run's decision lock from its first precondition through its board copy.
+ // It is also refused before a Discussion approval the recipe has.
+-// It is refused between the plan's approval and the last Webster row too.
+-// Each fresh Webster prompt there renders only added entries.
++// It is refused between the plan's approval and the last Weave row too.
++// Each fresh implementer prompt there renders only added entries.
+ // It is refused once the run's task scope is closed, as decisionVerb is.
+ // The record committed at HEAD must hash to --base-sha256 and equal the working copy, so no concurrent write is lost.
+ // The file must pass replaceFileRefusal; a refused file leaves the record as it was.
+@@ -1595,7 +1595,7 @@ func decisionReplaceVerb(out io.Writer, slug string, deps decisionDeps, input re
+ 		return refuse("read the run's recipe: %s; %s", err, replaceWayRetry)
+ 	}
+ 	if inSpan {
+-		return refuse(`the run stands at %s, past its plan's approval and not past its last Webster row, where each fresh Webster prompt renders only the record's Added after Discussion entries, so a fold would hide a call from every Webster session spawned later; %s, whose notice reaches Webster inline, and fold it with "lym loom decision replace" once the run has left its Webster rows`, currentRow, replaceWayAdd)
++		return refuse(`the run stands at %s, past its plan's approval and not past its last Weave row, where each fresh implementer prompt renders only the record's Added after Discussion entries, so a fold would hide a call from every implementer session spawned later; %s, whose notice reaches the implementer inline, and fold it with "lym loom decision replace" once the run has left its Weave rows`, currentRow, replaceWayAdd)
+ 	}
+ 	recordRow, rowWritten, err := deps.recordRow()
+ 	if err != nil {
+@@ -2337,7 +2337,7 @@ bullets, never insert or rewrite one. A new call is recorded with "add".
+ 
+ The callers are "add"'s. It is refused while Discussion-Write runs, before a
+ Discussion approval the recipe has, between the plan's approval and the last
+-Webster row, once the task's scope is closed at its first Code-Review round,
++Weave row, once the task's scope is closed at its first Code-Review round,
+ as for "add", and on a raddle run whose filing is done. It refreshes the board
+ copy as "add" does and tells each live agent to re-read the record whole.
+ 
+diff --git a/internal/loomcli/decisionreplace_test.go b/internal/loomcli/decisionreplace_test.go
+index 0a50f4eac..42e76fe25 100644
+--- a/internal/loomcli/decisionreplace_test.go
++++ b/internal/loomcli/decisionreplace_test.go
+@@ -171,14 +171,14 @@ func TestDecisionReplaceVerb_Refusals(t *testing.T) {
+ 			want: []string{"has not passed its Discussion approval", "way forward:", `"lym loom decision add"`},
+ 		},
+ 		{
+-			name: "AtAWebsterRow",
++			name: "AtAWeaveRow",
+ 			setup: func(f *decisionFake, _ *replaceInput) {
+-				f.atPastRow("Webster").implementerRows = map[string]bool{"Webster": true}
++				f.atPastRow("Weave").implementerRows = map[string]bool{"Weave": true}
+ 			},
+-			want: []string{"stands at Webster", "past its plan's approval", "way forward:", `"lym loom decision add"`, "once the run has left its Webster rows"},
++			want: []string{"stands at Weave", "past its plan's approval", "way forward:", `"lym loom decision add"`, "once the run has left its Weave rows"},
+ 		},
+ 		{
+-			name: "BetweenPlanApprovalAndWebster",
++			name: "BetweenPlanApprovalAndWeave",
+ 			setup: func(f *decisionFake, _ *replaceInput) {
+ 				f.atPastRow("Drift-Await").implementerRows = map[string]bool{"Drift-Await": true}
+ 			},
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 9d549fc72..6fa885d50 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -34,6 +34,7 @@
+ // a recipe with a Beam-Await row keeps the beam's project record under the beam's slug,
+ // and every other recipe keeps the discussion record.
+ // Each status transition writes `<FSM state> · <producer>` on the run's board entry.
++// At the implementer row the status also shows the run's active implementer: `running · Weave · Weaver`.
+ // A finished run writes nothing when its recipe has a Finalize row, whose landing marked the entry done;
+ // it writes nothing with a RaddleFile row, whose filing ended the entry or turned it into its project.
+ // A finished motif run makes its entry a Sketch, a note of the built-in type `sketch`, with its record stored.
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index 04d2eb61b..af6fb6b76 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -145,7 +145,7 @@ func tacklerFor(dirs configengine.Dirs, recipe string, reg modelspec.Registry) (
+ // webster reports a batch it cannot carry on only as a stuck outcome.
+ // A landing merge fixer reports an escalate as a halt of its own.
+ // So the arbiter, not the tackler, judges these stops first:
+-// a blocked stop at the webster row and a landing escalate, before either reaches the parent.
++// a blocked stop at the weave row and a landing escalate, before either reaches the parent.
+ // No other stop is marked.
+ // An undecided review escalation its Bouncer recorded as the operator's alone is marked for the driver to relay at once.
+ func loomArbiterSeam(arbiterDeps shedarbiter.Deps, runID string) *sheddriver.ArbiterSeam {
+@@ -153,7 +153,7 @@ func loomArbiterSeam(arbiterDeps shedarbiter.Deps, runID string) *sheddriver.Arb
+ 		return arbiterstop.EscalationEligible(producer, arbiterDeps.Stop)
+ 	})
+ 	seam.JudgesFirst = func(producer, reason string) bool {
+-		return producer == loomshed.NameWebster || landingshed.EscalateHalt(producer, reason)
++		return producer == loomshed.NameWeave || landingshed.EscalateHalt(producer, reason)
+ 	}
+ 	seam.BudgetEscalation = func(producer string) (bool, error) {
+ 		if arbiterDeps.Stop.PendingEscalation == nil {
+diff --git a/internal/loomcli/drivewiring_test.go b/internal/loomcli/drivewiring_test.go
+index 9049c9365..a9b31076d 100644
+--- a/internal/loomcli/drivewiring_test.go
++++ b/internal/loomcli/drivewiring_test.go
+@@ -80,7 +80,7 @@ func TestLoomPark(t *testing.T) {
+ 
+ // TestLoomArbiterSeam_JudgesFirst covers the arbiter seam loom hands the driver.
+ // The seam's arbiter-first marking is set.
+-// It marks the Webster row with any reason.
++// It marks the Weave row with any reason.
+ // It marks a landing row only for an escalate reason and marks no other stop.
+ func TestLoomArbiterSeam_JudgesFirst(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -91,8 +91,8 @@ func TestLoomArbiterSeam_JudgesFirst(t *testing.T) {
+ 		reason   string
+ 		want     bool
+ 	}{
+-		{loomshed.NameWebster, "", true},
+-		{loomshed.NameWebster, "stuck: a batch failed", true},
++		{loomshed.NameWeave, "", true},
++		{loomshed.NameWeave, "stuck: a batch failed", true},
+ 		{loomshed.NameFinalize, landingshed.EscalateStopPrefix + "the fixer needs a decision", true},
+ 		{loomshed.NameParentAlign, landingshed.EscalateStopPrefix + "the fixer needs a decision", true},
+ 		{loomshed.NameFinalize, landingshed.LandingStopPrefix + "a cap was reached", false},
+@@ -136,7 +136,7 @@ func TestLoomArbiterSeam_BudgetEscalation(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			seam := loomArbiterSeam(shedarbiter.Deps{Stop: arbiterstop.Readers{PendingEscalation: tt.reading}}, "run-1")
+-			if got, err := seam.BudgetEscalation(loomshed.NameWebster); got != tt.want || err != nil {
++			if got, err := seam.BudgetEscalation(loomshed.NameWeave); got != tt.want || err != nil {
+ 				t.Errorf("BudgetEscalation() = (%t, %v); want (%t, nil)", got, err, tt.want)
+ 			}
+ 		})
+@@ -167,7 +167,7 @@ func TestLoomArbiterSeam_AwaitsOperator(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			seam := loomArbiterSeam(shedarbiter.Deps{Stop: arbiterstop.Readers{EscalationFacts: tt.reading}}, "run-1")
+-			if got, err := seam.AwaitsOperator(loomshed.NameWebster); got != tt.want || err != nil {
++			if got, err := seam.AwaitsOperator(loomshed.NameWeave); got != tt.want || err != nil {
+ 				t.Errorf("AwaitsOperator() = (%t, %v); want (%t, nil)", got, err, tt.want)
+ 			}
+ 		})
+diff --git a/internal/loomcli/finalizeguard_test.go b/internal/loomcli/finalizeguard_test.go
+index a130eb8e0..eb9db6e53 100644
+--- a/internal/loomcli/finalizeguard_test.go
++++ b/internal/loomcli/finalizeguard_test.go
+@@ -108,7 +108,7 @@ func TestFinalizeDirtGuard(t *testing.T) {
+ 		c := &loomCLI{
+ 			location: loc,
+ 			routing: shedengine.Routing{Producers: []shedengine.ProducerDef{
+-				{Name: "Plan-Bouncer", Segment: "Plan-Review", OnStuck: "Plan-Burler-Review", OnDone: "Webster"},
++				{Name: "Plan-Bouncer", Segment: "Plan-Review", OnStuck: "Plan-Burler-Review", OnDone: "Weave"},
+ 				{Name: "Plan-Burler-Review", Segment: "Plan-Review", OnStuck: "Plan-Bouncer", OnDone: "Plan-Bouncer"},
+ 			}},
+ 			parentCodeDirt: func() (string, []string, bool, error) { return dirtyCheckout, dirtyPaths, false, nil },
+diff --git a/internal/loomcli/halt_test.go b/internal/loomcli/halt_test.go
+index f80c80954..7fff86327 100644
+--- a/internal/loomcli/halt_test.go
++++ b/internal/loomcli/halt_test.go
+@@ -141,11 +141,11 @@ func TestWriteHaltNote_NamesAnomalyProducerReasonAndHistory(t *testing.T) {
+ 
+ 	history := []shedengine.HistoryEntry{
+ 		{Producer: "Preflight", Outcome: shedengine.Done, At: "2026-01-01T00:00:00Z"},
+-		{Producer: loomshed.NameWebster, Outcome: shedengine.Stuck, At: "2026-01-01T00:00:01Z", RoutedTo: "Plan-Write"},
++		{Producer: loomshed.NameWeave, Outcome: shedengine.Stuck, At: "2026-01-01T00:00:01Z", RoutedTo: "Plan-Write"},
+ 	}
+ 	historyRows := []string{
+ 		"- Preflight / " + string(shedengine.Done) + " / 2026-01-01T00:00:00Z\n",
+-		"- " + loomshed.NameWebster + " / " + string(shedengine.Stuck) + " / 2026-01-01T00:00:01Z / routed to Plan-Write\n",
++		"- " + loomshed.NameWeave + " / " + string(shedengine.Stuck) + " / 2026-01-01T00:00:01Z / routed to Plan-Write\n",
+ 	}
+ 	tests := []struct {
+ 		name     string
+@@ -192,7 +192,7 @@ func TestWriteHaltNote_NamesAnomalyProducerReasonAndHistory(t *testing.T) {
+ 			t.Parallel()
+ 
+ 			dir := t.TempDir()
+-			n := haltNote{Producer: loomshed.NameWebster, State: tt.state, Reason: tt.reason, History: tt.history, TraceFile: "/logs/trace.log"}
++			n := haltNote{Producer: loomshed.NameWeave, State: tt.state, Reason: tt.reason, History: tt.history, TraceFile: "/logs/trace.log"}
+ 			if err := writeHaltNote(dir, n); err != nil {
+ 				t.Fatalf("writeHaltNote() = %v; want nil", err)
+ 			}
+@@ -204,7 +204,7 @@ func TestWriteHaltNote_NamesAnomalyProducerReasonAndHistory(t *testing.T) {
+ 			got := readNote(t, notes[0])
+ 			want := append([]string{
+ 				"anomaly: " + string(tt.wantKind),
+-				"producer: " + loomshed.NameWebster,
++				"producer: " + loomshed.NameWeave,
+ 				"state: " + string(tt.state),
+ 				tt.reason,
+ 				"trace_file: /logs/trace.log",
+@@ -252,7 +252,7 @@ func TestLoomAfterStep_WritesNothing(t *testing.T) {
+ 			t.Parallel()
+ 
+ 			f := newHaltFixture(t)
+-			f.seedStatus(t, loomshed.NameWebster, shedengine.StateFailed, "an older failure")
++			f.seedStatus(t, loomshed.NameWeave, shedengine.StateFailed, "an older failure")
+ 
+ 			if got := f.c.loomAfterStep(context.Background(), tt.res, tt.err); got != frictionengine.StatusSkipped {
+ 				t.Errorf("loomAfterStep() = %q; want %q", got, frictionengine.StatusSkipped)
+@@ -292,7 +292,7 @@ func TestLoomAfterStep_UnwritableFrictionDirectory_StillReturnsAStatus(t *testin
+ 	}
+ 	f.c.frictionDir = filepath.Join(blocker, "friction")
+ 
+-	res := shedengine.StepResult{Producer: loomshed.NameWebster, State: shedengine.StateBlocked, Reason: shedengine.ReasonBounceBudgetExhausted}
++	res := shedengine.StepResult{Producer: loomshed.NameWeave, State: shedengine.StateBlocked, Reason: shedengine.ReasonBounceBudgetExhausted}
+ 	if got := f.c.loomAfterStep(context.Background(), res, nil); got == "" {
+ 		t.Error("loomAfterStep() = \"\"; want a status")
+ 	}
+@@ -319,7 +319,7 @@ func TestLoomPostRun_HaltNotes(t *testing.T) {
+ 				t.Parallel()
+ 
+ 				f := newHaltFixture(t)
+-				res := shedengine.Result{Outcome: shedengine.RunBlocked, HaltedProducer: loomshed.NameWebster, Reason: tt.reason, History: make([]shedengine.HistoryEntry, 2)}
++				res := shedengine.Result{Outcome: shedengine.RunBlocked, HaltedProducer: loomshed.NameWeave, Reason: tt.reason, History: make([]shedengine.HistoryEntry, 2)}
+ 
+ 				if got := f.c.loomPostRun(context.Background(), res, nil)["friction"]; got != frictionengine.StatusSkipped {
+ 					t.Fatalf("friction = %v; want %q", got, frictionengine.StatusSkipped)
+@@ -339,7 +339,7 @@ func TestLoomPostRun_HaltNotes(t *testing.T) {
+ 		t.Parallel()
+ 
+ 		f := newHaltFixture(t)
+-		f.seedStatus(t, loomshed.NameWebster, shedengine.StateFailed, "producer exploded")
++		f.seedStatus(t, loomshed.NameWeave, shedengine.StateFailed, "producer exploded")
+ 
+ 		if got := f.c.loomPostRun(context.Background(), shedengine.Result{}, errors.New("producer exploded"))["friction"]; got != frictionengine.StatusSkipped {
+ 			t.Fatalf("friction = %v; want %q", got, frictionengine.StatusSkipped)
+@@ -354,7 +354,7 @@ func TestLoomPostRun_HaltNotes(t *testing.T) {
+ 		t.Parallel()
+ 
+ 		f := newHaltFixture(t)
+-		f.seedStatus(t, loomshed.NameWebster, shedengine.StateFailed, "an older failure")
++		f.seedStatus(t, loomshed.NameWeave, shedengine.StateFailed, "an older failure")
+ 
+ 		if got := f.c.loomPostRun(context.Background(), shedengine.Result{}, errors.New("a newer failure"))["friction"]; got != frictionengine.StatusSkipped {
+ 			t.Errorf("friction = %v; want %q", got, frictionengine.StatusSkipped)
+@@ -392,7 +392,7 @@ func TestLoomPostRun_HaltNotes(t *testing.T) {
+ 				t.Parallel()
+ 
+ 				f := newHaltFixture(t)
+-				f.seedStatus(t, loomshed.NameWebster, shedengine.StateFailed, "fetch failed")
++				f.seedStatus(t, loomshed.NameWeave, shedengine.StateFailed, "fetch failed")
+ 				p := f.c.shedPaths
+ 				err := state.UpdateJSON[shedengine.Status](p.StatusPath, p.StatusLockPath, func(cur shedengine.Status, found bool) (shedengine.Status, error) {
+ 					cur.Transient = string(tt.class)
+@@ -448,7 +448,7 @@ func TestLoomStatusExtras(t *testing.T) {
+ 		t.Errorf("waiting with no record = %v; want the key absent", got)
+ 	}
+ 
+-	want := sheddriver.DriveWait{Producer: loomshed.NameWebster, Class: string(shedengine.TransientGitTransport), Since: time.Date(2026, 10, 25, 11, 0, 0, 0, time.UTC)}
++	want := sheddriver.DriveWait{Producer: loomshed.NameWeave, Class: string(shedengine.TransientGitTransport), Since: time.Date(2026, 10, 25, 11, 0, 0, 0, time.UTC)}
+ 	recordPath := shedrun.DriveWaitRecord(f.c.location, f.c.runID)
+ 	if err := state.WriteJSON(recordPath, recordPath+".lock", want); err != nil {
+ 		t.Fatalf("WriteJSON(%q) = %v; want nil", recordPath, err)
+@@ -470,12 +470,12 @@ func (fn funcProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine
+ }
+ 
+ // stepEnvelopeOver drives the generic step body over f.c.specFor("step") with PreStep cleared.
+-// BuildShed is replaced by a one-row shed whose Webster producer is p.
++// BuildShed is replaced by a one-row shed whose Weave producer is p.
+ func (f *haltFixture) stepEnvelopeOver(t *testing.T, p shedengine.ShedProducer) (map[string]any, int) {
+ 	t.Helper()
+ 
+-	f.seedStatus(t, loomshed.NameWebster, shedengine.StateRunning, "")
+-	return f.stepOver(t, nil, []shedengine.ProducerDef{{Name: loomshed.NameWebster, Producer: p}})
++	f.seedStatus(t, loomshed.NameWeave, shedengine.StateRunning, "")
++	return f.stepOver(t, nil, []shedengine.ProducerDef{{Name: loomshed.NameWeave, Producer: p}})
+ }
+ 
+ // stepOver drives the generic step body over f.c.specFor("step") against the status file as it stands.
+diff --git a/internal/loomcli/landingdeps_test.go b/internal/loomcli/landingdeps_test.go
+index a679ac6a8..9da21816e 100644
+--- a/internal/loomcli/landingdeps_test.go
++++ b/internal/loomcli/landingdeps_test.go
+@@ -217,7 +217,7 @@ func TestRowEntry(t *testing.T) {
+ 		want    int
+ 	}{
+ 		{"EmptyHistory", nil, 0},
+-		{"OwnResumedEntries", []shedengine.HistoryEntry{entry("Webster"), entry("Parent-Align"), entry("Parent-Align")}, 1},
++		{"OwnResumedEntries", []shedengine.HistoryEntry{entry("Weave"), entry("Parent-Align"), entry("Parent-Align")}, 1},
+ 		{"ReachedAgainFromAnotherRow", []shedengine.HistoryEntry{entry("Parent-Align"), entry("Finalize"), entry("Parent-Align")}, 2},
+ 		{"OnlyOwnEntries", []shedengine.HistoryEntry{entry("Parent-Align"), entry("Parent-Align")}, 0},
+ 	}
+diff --git a/internal/loomcli/looplock_test.go b/internal/loomcli/looplock_test.go
+index 1208912af..2725b130d 100644
+--- a/internal/loomcli/looplock_test.go
++++ b/internal/loomcli/looplock_test.go
+@@ -64,7 +64,7 @@ func TestLoopLockExit(t *testing.T) {
+ 		wantOwner parentlock.Owner
+ 		wantFound bool
+ 	}{
+-		{"blocked", loopOwner, shedverbs.LoopStopHalted, shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Webster"}, parentlock.Owner{}, false},
++		{"blocked", loopOwner, shedverbs.LoopStopHalted, shedengine.Status{State: shedengine.StateBlocked, CurrentProducer: "Weave"}, parentlock.Owner{}, false},
+ 		{"failed", loopOwner, shedverbs.LoopStopError, shedengine.Status{State: shedengine.StateFailed, CurrentProducer: "Publish"}, parentlock.Owner{}, false},
+ 		{"paused", loopOwner, shedverbs.LoopStopHalted, shedengine.Status{State: shedengine.StatePaused, CurrentProducer: "Publish"}, parentlock.Owner{}, false},
+ 		{"stop condition", loopOwner, shedverbs.LoopStopCondition, shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Publish"}, parentlock.Owner{}, false},
+diff --git a/internal/loomcli/settledguard_test.go b/internal/loomcli/settledguard_test.go
+index 4d8390bcd..21d3a8b00 100644
+--- a/internal/loomcli/settledguard_test.go
++++ b/internal/loomcli/settledguard_test.go
+@@ -23,10 +23,10 @@ func TestSettledSegmentGuard(t *testing.T) {
+ 	producers := []shedengine.ProducerDef{
+ 		{Name: "Parts-Plan-Write", OnDone: "Plan-Write"},
+ 		{Name: "Plan-Write", OnDone: "Plan-Bouncer"},
+-		{Name: "Plan-Bouncer", Segment: "Plan-Review", OnStuck: "Plan-Burler-Review", OnDone: "Webster"},
++		{Name: "Plan-Bouncer", Segment: "Plan-Review", OnStuck: "Plan-Burler-Review", OnDone: "Weave"},
+ 		{Name: "Plan-Burler-Review", Segment: "Plan-Review", OnStuck: "Plan-Burler-Fix", OnDone: "Plan-Burler-Fix"},
+ 		{Name: "Plan-Burler-Fix", Segment: "Plan-Review", OnStuck: "Plan-Bouncer", OnDone: "Plan-Bouncer"},
+-		{Name: "Webster", OnDone: "Parent-Align"},
++		{Name: "Weave", OnDone: "Parent-Align"},
+ 		{Name: "Parent-Align", OnDone: "Code-Bouncer"},
+ 		{Name: "Code-Bouncer", Segment: "Code-Review", OnStuck: "Code-Burler-Review", OnDone: "Describe"},
+ 		{Name: "Code-Burler-Review", Segment: "Code-Review", OnStuck: "Code-Burler-Fix", OnDone: "Code-Burler-Fix"},
+diff --git a/internal/loomcli/status_test.go b/internal/loomcli/status_test.go
+index 2d454c187..06b426a59 100644
+--- a/internal/loomcli/status_test.go
++++ b/internal/loomcli/status_test.go
+@@ -28,7 +28,7 @@ import (
+ // It asserts that the emitted envelope's top-level key set equals exactly the payload keys plus "ok" in both directions.
+ // A renamed, added or removed key therefore fails the test.
+ // It also tables interrupt_policy's value across the three shapes InterruptPolicyFor returns.
+-// The policy is "handback" for NameWebster, "reinvoke" for another row, or empty for a current_producer naming none.
++// The policy is "handback" for NameWeave, "reinvoke" for another row, or empty for a current_producer naming none.
+ func TestStatusCmd_EnvelopeKeySet(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -38,10 +38,10 @@ func TestStatusCmd_EnvelopeKeySet(t *testing.T) {
+ 		wantPolicy      string
+ 		covered         bool
+ 	}{
+-		{"HandbackForWebster", loomshed.NameWebster, shedverbs.InterruptPolicyHandback, false},
++		{"HandbackForWeave", loomshed.NameWeave, shedverbs.InterruptPolicyHandback, false},
+ 		{"ReinvokeForAnotherRow", loomshed.NameDiscussionWrite, shedverbs.InterruptPolicyReinvoke, false},
+ 		{"EmptyForUnknownRow", "not-a-real-row", "", false},
+-		{"PausedSinceForACoveredRun", loomshed.NameWebster, shedverbs.InterruptPolicyHandback, true},
++		{"PausedSinceForACoveredRun", loomshed.NameWeave, shedverbs.InterruptPolicyHandback, true},
+ 	}
+ 
+ 	for _, tt := range tests {
+diff --git a/internal/loomcli/step_test.go b/internal/loomcli/step_test.go
+index 87bb69a2b..4d8f7a658 100644
+--- a/internal/loomcli/step_test.go
++++ b/internal/loomcli/step_test.go
+@@ -27,7 +27,7 @@ import (
+ 
+ // TestStepEnvelope_NextInterruptPolicyMatchesTable asserts next_interrupt_policy equals the table:
+ // loomshed.InterruptPolicyFor(res.Next).
+-// The test drives it over a reinvoke row, the handback row (loomshed.NameWebster), and an empty res.Next.
++// The test drives it over a reinvoke row, the handback row (loomshed.NameWeave), and an empty res.Next.
+ //
+ //testtiming:keep pins next_interrupt_policy against the interrupt-policy table over a reinvoke row, the handback row and an empty next; the covering step tests assert other envelope keys
+ func TestStepEnvelope_NextInterruptPolicyMatchesTable(t *testing.T) {
+@@ -39,7 +39,7 @@ func TestStepEnvelope_NextInterruptPolicyMatchesTable(t *testing.T) {
+ 		want string
+ 	}{
+ 		{"ReinvokeRow", loomshed.NamePlanWrite, shedverbs.InterruptPolicyReinvoke},
+-		{"HandbackRow", loomshed.NameWebster, shedverbs.InterruptPolicyHandback},
++		{"HandbackRow", loomshed.NameWeave, shedverbs.InterruptPolicyHandback},
+ 		{"EmptyNext", "", ""},
+ 	}
+ 
+@@ -117,7 +117,7 @@ func TestStepCmd_BusyRefusal_BeforeBootstrap(t *testing.T) {
+ 	}
+ 	recordHandoffVoucher(handoffPath, loomengine.LoomHandoffVoucherLock(c.location), 1, shedengine.StateRunning)
+ 	writeStatusFixture(t, c.shedPaths.StatusPath, c.shedPaths.StatusLockPath, shedengine.Status{
+-		CurrentProducer: loomshed.NameWebster,
++		CurrentProducer: loomshed.NameWeave,
+ 		State:           shedengine.StateRunning,
+ 		History:         make([]shedengine.HistoryEntry, 1),
+ 	})
+@@ -137,7 +137,7 @@ func TestStepCmd_BusyRefusal_BeforeBootstrap(t *testing.T) {
+ 	if !strings.Contains(out.String(), `"transient":""`) {
+ 		t.Errorf("stepCmd() output missing transient:\"\"; got: %q", out.String())
+ 	}
+-	if !strings.Contains(out.String(), "lym loom pause --after "+loomshed.NameWebster) {
++	if !strings.Contains(out.String(), "lym loom pause --after "+loomshed.NameWeave) {
+ 		t.Errorf("stepCmd() output missing the lym loom pause --after remedy; got: %q", out.String())
+ 	}
+ 
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index d6171de1a..0a214fdb6 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -86,6 +86,9 @@ type commitStatusDeps struct {
+ 	// SetBoardStatus writes status onto the run's board entry, leaving an entry that is absent or already done untouched.
+ 	// Nil writes nothing.
+ 	SetBoardStatus func(status string) error
++	// Implementer returns the name of the run's active implementer, which the board status shows beside the implementer row.
++	// Nil shows the row alone.
++	Implementer func() string
+ 	// Finish writes the board change a finished run leaves on its entry; nil writes none.
+ 	Finish func() error
+ }
+@@ -241,6 +244,13 @@ func loomCommitStatusDeps(location *lymcwd.Location, runID string) commitStatusD
+ 			}
+ 			return board.SetRunStatus(shedrun.ResolveRunID(location, runID), status)
+ 		},
++		Implementer: func() string {
++			implementer, _, fallbackReason := weaverengine.ActiveOrSetting(anchorImplementerSeam(location))
++			if fallbackReason != "" {
++				logger.Warn("loomcli: active implementer unreadable, the board status shows the setting's implementer", "reason", fallbackReason)
++			}
++			return implementer.Title()
++		},
+ 	}
+ }
+ 
+@@ -329,6 +339,7 @@ func sketchRefusedNotice(slug string, refusal error) string {
+ 
+ // newCommitStatusSeam builds the shedengine.Shed.CommitStatus closure from deps.
+ // It first writes the run's board status, `<FSM state> · <producer>`, when that status changed.
++// At the implementer row the status also shows the run's active implementer: `running · Weave · Weaver`.
+ // The FSM state is runfsm.TransitionState's word: running, landing at Finalize, paused or halted.
+ // On the run's finish it calls Finish until it succeeds once;
+ // a failed board write only warns, and the next transition retries it;
+@@ -356,7 +367,11 @@ func newCommitStatusSeam(deps commitStatusDeps) func(producer, state string) err
+ 			}
+ 		case deps.SetBoardStatus != nil:
+ 			display := runfsm.TransitionState(shedengine.State(state), true, producer == loomshed.NameFinalize)
+-			if status := boardengine.RunStatus(string(display), producer); status != lastBoardStatus {
++			implementer := ""
++			if producer == loomshed.NameWeave && deps.Implementer != nil {
++				implementer = deps.Implementer()
++			}
++			if status := boardengine.RunStatusShowing(string(display), producer, implementer); status != lastBoardStatus {
+ 				if err := deps.SetBoardStatus(status); err != nil {
+ 					logger.Warn("loomcli: board status write failed, next transition retries", "status", status, "error", err)
+ 				} else {
+diff --git a/internal/loomcli/wiring_commitstatus_test.go b/internal/loomcli/wiring_commitstatus_test.go
+index 2a505c7f6..35e51dd5f 100644
+--- a/internal/loomcli/wiring_commitstatus_test.go
++++ b/internal/loomcli/wiring_commitstatus_test.go
+@@ -78,6 +78,7 @@ func TestNewCommitStatusSeam_OrdinaryPath(t *testing.T) {
+ 
+ // TestNewCommitStatusSeam_BoardStatus asserts the seam's board status write.
+ // The status reads "<FSM state> · <producer>" and is written only when it changed.
++// At the implementer row it also shows the run's active implementer.
+ // A running transition at Finalize reads landing, a paused one paused and an awaiting one halted.
+ // It writes nothing for a finished run.
+ // It retries a failed write on the next transition and still commits when the board write fails.
+@@ -106,6 +107,7 @@ func TestNewCommitStatusSeam_BoardStatus(t *testing.T) {
+ 			written = append(written, status)
+ 			return nil
+ 		},
++		Implementer: func() string { return "Weaver" },
+ 	}
+ 
+ 	seam := newCommitStatusSeam(deps)
+@@ -117,6 +119,7 @@ func TestNewCommitStatusSeam_BoardStatus(t *testing.T) {
+ 		{"Plan-Write", "running", false},
+ 		{"Plan-Review", "running", true},
+ 		{"Plan-Review", "running", false},
++		{loomshed.NameWeave, "running", false},
+ 		{"PR-Gate", "awaiting", false},
+ 		{"Finalize", "running", false},
+ 		{"Finalize", "paused", false},
+@@ -129,7 +132,7 @@ func TestNewCommitStatusSeam_BoardStatus(t *testing.T) {
+ 		}
+ 	}
+ 
+-	want := []string{"running · Plan-Write", "running · Plan-Review", "halted · PR-Gate", "landing · Finalize", "paused · Finalize"}
++	want := []string{"running · Plan-Write", "running · Plan-Review", "running · Weave · Weaver", "halted · PR-Gate", "landing · Finalize", "paused · Finalize"}
+ 	if !reflect.DeepEqual(written, want) {
+ 		t.Errorf("board writes = %q; want %q", written, want)
+ 	}
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index 1439749a2..0cc7954b6 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -1491,7 +1491,7 @@ func TestLoomRerouteCapWayForward_IsRowNeutral(t *testing.T) {
+ 	}
+ }
+ 
+-// TestLoomRerouteCapWayForward proves that a loom shed rerouting Webster past the cap halts blocked at Webster.
++// TestLoomRerouteCapWayForward proves that a loom shed rerouting Weave past the cap halts blocked at Weave.
+ // The told clause names the plan amendment route and the resume.
+ func TestLoomRerouteCapWayForward(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -1501,7 +1501,7 @@ func TestLoomRerouteCapWayForward(t *testing.T) {
+ 	statusPath := filepath.Join(dir, "status.json")
+ 	statusLockPath := filepath.Join(dir, "status.lock")
+ 	err := state.UpdateJSON(statusPath, statusLockPath, func(cur shedengine.Status, found bool) (shedengine.Status, error) {
+-		cur.CurrentProducer = loomshed.NameWebster
++		cur.CurrentProducer = loomshed.NameWeave
+ 		cur.State = shedengine.StateRunning
+ 		return cur, nil
+ 	})
+@@ -1513,8 +1513,8 @@ func TestLoomRerouteCapWayForward(t *testing.T) {
+ 	})
+ 	shed := &shedengine.Shed{
+ 		Producers: []shedengine.ProducerDef{
+-			{Name: loomshed.NamePlanBurlerReview, Producer: doneProducer, OnDone: loomshed.NameWebster},
+-			{Name: loomshed.NameWebster, Producer: reroute, OnReroute: loomshed.NamePlanBurlerReview},
++			{Name: loomshed.NamePlanBurlerReview, Producer: doneProducer, OnDone: loomshed.NameWeave},
++			{Name: loomshed.NameWeave, Producer: reroute, OnReroute: loomshed.NamePlanBurlerReview},
+ 		},
+ 		StatusPath:           statusPath,
+ 		LockPath:             filepath.Join(dir, "run.lock"),
+@@ -1526,8 +1526,8 @@ func TestLoomRerouteCapWayForward(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("Run() error = %v; want nil", err)
+ 	}
+-	if res.Outcome != shedengine.RunBlocked || res.HaltedProducer != loomshed.NameWebster {
+-		t.Fatalf("Run() = %q at %q; want blocked at %q", res.Outcome, res.HaltedProducer, loomshed.NameWebster)
++	if res.Outcome != shedengine.RunBlocked || res.HaltedProducer != loomshed.NameWeave {
++		t.Fatalf("Run() = %q at %q; want blocked at %q", res.Outcome, res.HaltedProducer, loomshed.NameWeave)
+ 	}
+ 	if !strings.HasPrefix(res.Reason, shedengine.ReasonRerouteCapReached) {
+ 		t.Errorf("Run() reason = %q; want it to start with %q", res.Reason, shedengine.ReasonRerouteCapReached)
+diff --git a/internal/loomengine/tapestry.go b/internal/loomengine/tapestry.go
+index 8337355c9..1a51e8437 100644
+--- a/internal/loomengine/tapestry.go
++++ b/internal/loomengine/tapestry.go
+@@ -27,7 +27,7 @@ const tapestryModule = "tapestry"
+ 
+ // TapestryConfig is the resolved plan-perch configuration from tapestry.yaml.
+ // It holds the model-specs, timeout, lens fans and review settings.
+-// The tapestry.implementer key is read where the recipe builds the Webster row, never here.
++// The tapestry.implementer key is read where the recipe builds the Weave row, never here.
+ type TapestryConfig struct {
+ 	Plan      PlanConfig      `yaml:"plan"`
+ 	Parts     PartsConfig     `yaml:"parts"`
+diff --git a/internal/loomengine/tapestry.yaml b/internal/loomengine/tapestry.yaml
+index 0841f4e49..1563ea5e6 100644
+--- a/internal/loomengine/tapestry.yaml
++++ b/internal/loomengine/tapestry.yaml
+@@ -19,7 +19,7 @@ plan_ahead:
+   check_model: ""  # model-spec for the Ahead-Check session, which reads the task's decision record and each unlanded dependency's snapshot and judges whether the task plans ahead of them or waits; empty, the default, takes tapestry.plan.reviewer_model, its first entry when that is a list
+   snapshot_wait_min: 60  # minutes Ahead-Check waits from its first look at a dependency snapshot whose plan is not yet approved, while that dependency counts as planned, before it gives the verdict wait; at least 1
+   realign_cap: 8  # the most plan cards the decision entries Dependency-Await's re-align fixer proposes may change, an entry naming no card counting as one; at or under it Go records the entries as plan amendments, and over it Go records none and the run stops for its parent; at least 1
+-implementer: webster  # engine of the Webster row, the implementer that builds the approved plan on the task branch and batches it its own way; webster, the default, runs the Merriam session with one fork per batch; weaver runs each batch as a cold strand per attempt, climbing the weaver.ladder model ladder when an attempt fails; a task chooses its own implementer through its run_settings, and once either implementer has begun a batch the run keeps it, whatever this key says
++implementer: webster  # engine of the Weave row, the implementer that builds the approved plan on the task branch and batches it its own way; webster, the default, runs the Merriam session with one fork per batch; weaver runs each batch as a cold strand per attempt, climbing the weaver.ladder model ladder when an attempt fails; a task chooses its own implementer through its run_settings, and once either implementer has begun a batch the run keeps it, whatever this key says
+ parts:
+   depth: light  # reading depth of the Parts-Write agent: light reads the decision record, relevant.md and lym quarry glyphs over the packages the record names; medium adds lym quarry toc of each package the task touches and lym quarry expand of the types the record names
+   max: 6  # the most parts a parts file may hold; the parts check refuses more
+diff --git a/internal/loomrecipe/gatequiescence_test.go b/internal/loomrecipe/gatequiescence_test.go
+index 9dd8e70b5..5eec94f3a 100644
+--- a/internal/loomrecipe/gatequiescence_test.go
++++ b/internal/loomrecipe/gatequiescence_test.go
+@@ -183,7 +183,7 @@ func TestNoGatedRowAuthorizesForkSubagents(t *testing.T) {
+ 		{
+ 			name: "gated Implementer row with no fan",
+ 			recipe: shedbuild.Recipe{Producers: []shedbuild.Row{{
+-				Name: "Webster", Engine: "Implementer", Config: map[string]any{"gates": []any{map[string]any{"name": "drift"}}},
++				Name: "Weave", Engine: "Implementer", Config: map[string]any{"gates": []any{map[string]any{"name": "drift"}}},
+ 			}}},
+ 		},
+ 	}
+diff --git a/internal/loomrecipe/implementerspan.go b/internal/loomrecipe/implementerspan.go
+index 6cfa66664..72a98b323 100644
+--- a/internal/loomrecipe/implementerspan.go
++++ b/internal/loomrecipe/implementerspan.go
+@@ -9,7 +9,7 @@ import "github.com/Knatte18/loomyard/internal/shedbuild"
+ const (
+ 	// planWriteEngine is the engine of the row that writes a recipe's plan.
+ 	planWriteEngine = "PlanWrite"
+-	// implementerEngine is the engine of a recipe's Webster rows.
++	// implementerEngine is the engine of a recipe's Weave rows.
+ 	implementerEngine = "Implementer"
+ )
+ 
+diff --git a/internal/loomrecipe/implementerspan_test.go b/internal/loomrecipe/implementerspan_test.go
+index 7fc366871..4e0607755 100644
+--- a/internal/loomrecipe/implementerspan_test.go
++++ b/internal/loomrecipe/implementerspan_test.go
+@@ -9,7 +9,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestInImplementerSpan pins which rows of each recipe stand past the plan's approval and not past the last Webster row.
++// TestInImplementerSpan pins which rows of each recipe stand past the plan's approval and not past the last Weave row.
+ func TestInImplementerSpan(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -23,10 +23,10 @@ func TestInImplementerSpan(t *testing.T) {
+ 		{"ThePlanWriteRow", shedrun.RecipeTapestry, "Plan-Write", false},
+ 		{"TheApprovalRow", shedrun.RecipeTapestry, "Plan-Bouncer", false},
+ 		{"InsideTheApprovalSegment", shedrun.RecipeTapestry, "Plan-Burler-Fix", false},
+-		{"BetweenApprovalAndWebster_DriftAwait", shedrun.RecipeTapestry, "Drift-Await", true},
+-		{"BetweenApprovalAndWebster_DriftExpect", shedrun.RecipeTapestry, "Drift-Expect", true},
+-		{"TheWebsterRow", shedrun.RecipeTapestry, "Webster", true},
+-		{"PastTheLastWebsterRow", shedrun.RecipeTapestry, "Parent-Align", false},
++		{"BetweenApprovalAndWeave_DriftAwait", shedrun.RecipeTapestry, "Drift-Await", true},
++		{"BetweenApprovalAndWeave_DriftExpect", shedrun.RecipeTapestry, "Drift-Expect", true},
++		{"TheWeaveRow", shedrun.RecipeTapestry, "Weave", true},
++		{"PastTheLastWeaveRow", shedrun.RecipeTapestry, "Parent-Align", false},
+ 		{"NoStatusFile", shedrun.RecipeTapestry, "", false},
+ 		{"RowTheRecipeLacks", shedrun.RecipeTapestry, "No-Such-Row", false},
+ 		{"DarnHasNoPlan", shedrun.RecipeDarn, "Darn-Write", false},
+@@ -40,7 +40,7 @@ func TestInImplementerSpan(t *testing.T) {
+ 			}
+ 		})
+ 	}
+-	if _, err := InImplementerSpan("no-such-recipe", "Webster"); err == nil {
++	if _, err := InImplementerSpan("no-such-recipe", "Weave"); err == nil {
+ 		t.Error("InImplementerSpan(unknown recipe) error = nil; want a refusal")
+ 	}
+ }
+diff --git a/internal/loomrecipe/progress_test.go b/internal/loomrecipe/progress_test.go
+index 74ca0260b..47ba02225 100644
+--- a/internal/loomrecipe/progress_test.go
++++ b/internal/loomrecipe/progress_test.go
+@@ -16,7 +16,7 @@ import (
+ // Every row maps to a step; each review segment's three rows share one step.
+ // A Burler row reports its segment's step name.
+ // Friction-Reflect is the last main-line step.
+-// The rows after Webster follow the recipe's tail order and reroute edges.
++// The rows after Weave follow the recipe's tail order and reroute edges.
+ //
+ //testtiming:keep pins the exact reroute table of the tapestry tail, which the covering tests do not assert
+ func TestRouting_ProgressAt(t *testing.T) {
+@@ -59,14 +59,14 @@ func TestRouting_ProgressAt(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("the tail after Webster runs Parent-Align, Drift-Verify, the Code-Review perch, Drift-Recheck, Describe, PR-Review and Finalize", func(t *testing.T) {
++	t.Run("the tail after Weave runs Parent-Align, Drift-Verify, the Code-Review perch, Drift-Recheck, Describe, PR-Review and Finalize", func(t *testing.T) {
+ 		t.Parallel()
+ 		rows := map[string]struct{ done, stuck, reroute string }{}
+ 		for _, def := range routing.Producers {
+ 			rows[def.Name] = struct{ done, stuck, reroute string }{def.OnDone, def.OnStuck, def.OnReroute}
+ 		}
+ 		for _, want := range []struct{ row, done, stuck, reroute string }{
+-			{loomshed.NameWebster, loomshed.NameParentAlign, "", loomshed.NamePlanBurlerReview},
++			{loomshed.NameWeave, loomshed.NameParentAlign, "", loomshed.NamePlanBurlerReview},
+ 			{loomshed.NameParentAlign, loomshed.NameDriftVerify, "", ""},
+ 			{loomshed.NameDriftVerify, loomshed.NameCodeBouncer, "", ""},
+ 			{loomshed.NameCodeBouncer, loomshed.NameDriftRecheck, loomshed.NameCodeBurlerReview, ""},
+@@ -86,7 +86,7 @@ func TestRouting_ProgressAt(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("Drift-Await hands to Drift-Expect, which hands to Webster", func(t *testing.T) {
++	t.Run("Drift-Await hands to Drift-Expect, which hands to Weave", func(t *testing.T) {
+ 		t.Parallel()
+ 		onDone := map[string]string{}
+ 		for _, def := range routing.Producers {
+@@ -94,7 +94,7 @@ func TestRouting_ProgressAt(t *testing.T) {
+ 		}
+ 		for _, want := range []struct{ row, done string }{
+ 			{loomshed.NameDriftAwait, loomshed.NameDriftExpect},
+-			{loomshed.NameDriftExpect, loomshed.NameWebster},
++			{loomshed.NameDriftExpect, loomshed.NameWeave},
+ 		} {
+ 			if got := onDone[want.row]; got != want.done {
+ 				t.Errorf("%s OnDone = %q; want %q", want.row, got, want.done)
+diff --git a/internal/loomrecipe/recipe_test.go b/internal/loomrecipe/recipe_test.go
+index de3511a7f..4ccf3f35d 100644
+--- a/internal/loomrecipe/recipe_test.go
++++ b/internal/loomrecipe/recipe_test.go
+@@ -307,12 +307,12 @@ func TestPastPlanApproval(t *testing.T) {
+ 		row    string
+ 		want   bool
+ 	}{
+-		{shedrun.RecipeJacquard, loomshed.NameWebster, true},
++		{shedrun.RecipeJacquard, loomshed.NameWeave, true},
+ 		{shedrun.RecipeJacquard, loomshed.NameDriftAwait, true},
+ 		{shedrun.RecipeJacquard, loomshed.NameDependencyAwait, true},
+ 		{shedrun.RecipeJacquard, loomshed.NameAheadAwait, false},
+ 		{shedrun.RecipeJacquard, loomshed.NameFinalize, true},
+-		{shedrun.RecipeTapestry, loomshed.NameWebster, true},
++		{shedrun.RecipeTapestry, loomshed.NameWeave, true},
+ 		{shedrun.RecipeJacquard, loomshed.NameCodeBurlerReview, true},
+ 		{shedrun.RecipeJacquard, loomshed.NameCodeBurlerFix, true},
+ 		{shedrun.RecipeTapestry, loomshed.NameCodeBurlerFix, true},
+@@ -330,7 +330,7 @@ func TestPastPlanApproval(t *testing.T) {
+ 		}
+ 	}
+ 
+-	if _, err := PastPlanApproval("no-such-recipe", loomshed.NameWebster); err == nil || !strings.Contains(err.Error(), "no-such-recipe") {
++	if _, err := PastPlanApproval("no-such-recipe", loomshed.NameWeave); err == nil || !strings.Contains(err.Error(), "no-such-recipe") {
+ 		t.Errorf("PastPlanApproval(%q) error = %v; want a refusal naming the recipe", "no-such-recipe", err)
+ 	}
+ }
+@@ -392,7 +392,7 @@ func TestEntryNumbers(t *testing.T) {
+ 			"Plan-Bouncer": 13, "Plan-Burler-Review": 13, "Plan-Burler-Fix": 13,
+ 			"Dependency-Await": 14,
+ 			"Drift-Await":      15, "Drift-Expect": 16,
+-			"Webster": 17, "Parent-Align": 18,
++			"Weave": 17, "Parent-Align": 18,
+ 			"Drift-Verify": 19,
+ 			"Code-Bouncer": 20, "Code-Burler-Review": 20, "Code-Burler-Fix": 20,
+ 			"Drift-Recheck": 21, "Describe": 22, "PR-Review": 23, "Finalize": 24, "Friction-Reflect": 25,
+@@ -494,7 +494,7 @@ func TestRecipe_PRReviewDeclaresNoReroute(t *testing.T) {
+ }
+ 
+ // TestRecipe_WebsterReroutesToPlanReview pins the edge a Webster plan conflict travels.
+-// The Webster row reroutes to Plan-Burler-Review.
++// The Weave row reroutes to Plan-Burler-Review.
+ // Its fasit instructions name the conflict record by the path that websterengine declares.
+ func TestRecipe_WebsterReroutesToPlanReview(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -504,8 +504,8 @@ func TestRecipe_WebsterReroutesToPlanReview(t *testing.T) {
+ 		t.Fatalf("New() error = %v; want nil", err)
+ 	}
+ 	for _, p := range shed.Producers {
+-		if p.Name == loomshed.NameWebster && p.OnReroute != loomshed.NamePlanBurlerReview {
+-			t.Errorf("Webster.OnReroute = %q; want %q", p.OnReroute, loomshed.NamePlanBurlerReview)
++		if p.Name == loomshed.NameWeave && p.OnReroute != loomshed.NamePlanBurlerReview {
++			t.Errorf("Weave.OnReroute = %q; want %q", p.OnReroute, loomshed.NamePlanBurlerReview)
+ 		}
+ 	}
+ 
+diff --git a/internal/loomrecipe/resume_test.go b/internal/loomrecipe/resume_test.go
+index f82ed94b5..645e098a3 100644
+--- a/internal/loomrecipe/resume_test.go
++++ b/internal/loomrecipe/resume_test.go
+@@ -50,14 +50,14 @@ func resetCurrentProducer(t *testing.T, statusPath, statusLockPath, currentProdu
+ 	}
+ }
+ 
+-// TestResume_DoesNotRestartAtRowOne drives a run to shedengine.RunBlocked at Webster.
++// TestResume_DoesNotRestartAtRowOne drives a run to shedengine.RunBlocked at Weave.
+ // The real Webster producer genuinely fails on a malformed batcher config, so its OnStuck is empty.
+ // No substituted fake row stands in for it.
+ // The test fixes that on-disk cause.
+-// It then asserts that a freshly constructed Shed over the same status file re-calls Webster directly.
++// It then asserts that a freshly constructed Shed over the same status file re-calls Weave directly.
+ // It does not restart the whole list at Preflight.
+ // The fixed second run blocks again at Merge-In, where the fixture's verdict is Stuck.
+-// Resuming past Webster, not reaching Done, is this test's own point.
++// Resuming past Weave, not reaching Done, is this test's own point.
+ func TestResume_DoesNotRestartAtRowOne(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	_, env, paths := buildSequenceFixture(t)
+@@ -75,8 +75,8 @@ func TestResume_DoesNotRestartAtRowOne(t *testing.T) {
+ 	if result1.Outcome != shedengine.RunBlocked {
+ 		t.Fatalf("first Run() outcome = %q; want %q (reason: %s)", result1.Outcome, shedengine.RunBlocked, result1.Reason)
+ 	}
+-	if result1.HaltedProducer != loomshed.NameWebster {
+-		t.Fatalf("first Run() HaltedProducer = %q; want %q", result1.HaltedProducer, loomshed.NameWebster)
++	if result1.HaltedProducer != loomshed.NameWeave {
++		t.Fatalf("first Run() HaltedProducer = %q; want %q", result1.HaltedProducer, loomshed.NameWeave)
+ 	}
+ 
+ 	writeBatcherConfig(t, env.AnchorPath, "profiles: {}\n")
+@@ -98,7 +98,7 @@ func TestResume_DoesNotRestartAtRowOne(t *testing.T) {
+ 	}
+ 
+ 	// result2.History is the full persisted history: it includes the first run's own entries.
+-	// So the proof is Preflight appearing exactly once across both runs, not History[0] naming Webster.
++	// So the proof is Preflight appearing exactly once across both runs, not History[0] naming Weave.
+ 	preflightCount := 0
+ 	for _, e := range result2.History {
+ 		if e.Producer == loomshed.NamePreflight {
+@@ -170,7 +170,7 @@ func TestResume_CrashRecoveryRecallsUnconditionally(t *testing.T) {
+ func TestResume_PauseStopsAtBoundaryAndClearsFlag(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	_, env, paths := buildSequenceFixture(t)
+-	resetCurrentProducer(t, paths.StatusPath, paths.StatusLockPath, loomshed.NameWebster, true)
++	resetCurrentProducer(t, paths.StatusPath, paths.StatusLockPath, loomshed.NameWeave, true)
+ 
+ 	shed1, err := New(shedrun.RecipeTapestry, env, paths)
+ 	if err != nil {
+@@ -184,8 +184,8 @@ func TestResume_PauseStopsAtBoundaryAndClearsFlag(t *testing.T) {
+ 	if result1.Outcome != shedengine.RunPaused {
+ 		t.Fatalf("first Run() outcome = %q; want %q", result1.Outcome, shedengine.RunPaused)
+ 	}
+-	if result1.HaltedProducer != loomshed.NameWebster {
+-		t.Fatalf("first Run() HaltedProducer = %q; want %q", result1.HaltedProducer, loomshed.NameWebster)
++	if result1.HaltedProducer != loomshed.NameWeave {
++		t.Fatalf("first Run() HaltedProducer = %q; want %q", result1.HaltedProducer, loomshed.NameWeave)
+ 	}
+ 	if len(result1.History) != 0 {
+ 		t.Errorf("first Run() History = %+v; want empty -- pause is checked before the halted producer is ever called", result1.History)
+@@ -204,8 +204,8 @@ func TestResume_PauseStopsAtBoundaryAndClearsFlag(t *testing.T) {
+ 	if got.PauseRequested {
+ 		t.Errorf("persisted PauseRequested = true; want false -- the flag must clear in the same persist that records the paused state")
+ 	}
+-	if got.CurrentProducer != loomshed.NameWebster {
+-		t.Errorf("persisted CurrentProducer = %q; want %q", got.CurrentProducer, loomshed.NameWebster)
++	if got.CurrentProducer != loomshed.NameWeave {
++		t.Errorf("persisted CurrentProducer = %q; want %q", got.CurrentProducer, loomshed.NameWeave)
+ 	}
+ 
+ 	shed2, err := New(shedrun.RecipeTapestry, env, paths)
+@@ -289,8 +289,8 @@ func TestBounceRouting_EmptyTargetBlocksInstead(t *testing.T) {
+ 	if result.Outcome != shedengine.RunBlocked {
+ 		t.Fatalf("Run() outcome = %q; want %q", result.Outcome, shedengine.RunBlocked)
+ 	}
+-	if result.HaltedProducer != loomshed.NameWebster {
+-		t.Errorf("Run() HaltedProducer = %q; want %q", result.HaltedProducer, loomshed.NameWebster)
++	if result.HaltedProducer != loomshed.NameWeave {
++		t.Errorf("Run() HaltedProducer = %q; want %q", result.HaltedProducer, loomshed.NameWeave)
+ 	}
+ 	// The block reason carries the batcher fault's own cause, not a generic missing-OnStuck message.
+ 	const wantPrefix = "batchifier did not resolve: "
+diff --git a/internal/loomrecipe/scopeline_test.go b/internal/loomrecipe/scopeline_test.go
+index b07a90385..4cc7c8b59 100644
+--- a/internal/loomrecipe/scopeline_test.go
++++ b/internal/loomrecipe/scopeline_test.go
+@@ -29,7 +29,7 @@ func TestInClosedScope(t *testing.T) {
+ 		{"DarnFinalizeIsOutside", shedrun.RecipeDarn, "Finalize", true, false},
+ 		{"DarnPastFinalize", shedrun.RecipeDarn, "Friction-Reflect", false, false},
+ 		{"DarnWriterAfterAStartedRound", shedrun.RecipeDarn, "Darn-Write", true, true},
+-		{"TapestryWebsterBeforeTheLine", shedrun.RecipeTapestry, "Webster", false, false},
++		{"TapestryWeaveBeforeTheLine", shedrun.RecipeTapestry, "Weave", false, false},
+ 		{"TapestryPlanReviewIsNoCodeReview", shedrun.RecipeTapestry, "Plan-Bouncer", false, false},
+ 		{"TapestryDescribe", shedrun.RecipeTapestry, "Describe", false, true},
+ 		{"NoStatusFile", shedrun.RecipeDarn, "", false, false},
+diff --git a/internal/loomrecipe/sequence_test.go b/internal/loomrecipe/sequence_test.go
+index 1892e1a8b..e1639ac76 100644
+--- a/internal/loomrecipe/sequence_test.go
++++ b/internal/loomrecipe/sequence_test.go
+@@ -87,7 +87,7 @@ func deriveSequenceOrder() []wantSequenceEntry {
+ 	return order
+ }
+ 
+-// TestSequence_FullRunBlocksAtMergeIn runs the built row list of an undiscussed entry from Motif through Webster.
++// TestSequence_FullRunBlocksAtMergeIn runs the built row list of an undiscussed entry from Motif through Weave.
+ // The run walks Motif, the Discussion rows, Jacquard and Preflight.
+ // It then walks Record-Seed, Ahead-Check, Ahead-Await and Drift-Baseline.
+ // Record-Seed writes nothing, Ahead-Check finds no dependency, and Ahead-Await finds no plan-ahead record.
+diff --git a/internal/loomrecipe/shape_test.go b/internal/loomrecipe/shape_test.go
+index 22fe64c7c..dbfdbe04e 100644
+--- a/internal/loomrecipe/shape_test.go
++++ b/internal/loomrecipe/shape_test.go
+@@ -105,7 +105,7 @@ var wantProducerTable = []wantProducerRow{
+ 	{loomshed.NameDependencyAwait, "DependencyAwait", dependencyAwaitType},
+ 	{loomshed.NameDriftAwait, "DriftAwait", driftAwaitType},
+ 	{loomshed.NameDriftExpect, "DriftExpect", driftExpectType},
+-	{loomshed.NameWebster, "Implementer", reflect.TypeOf(loomshed.NewWebsterProducer("", configengine.Dirs{}, nil, websterengine.RunDeps{}, nil, weaverengine.ActiveDeps{}))},
++	{loomshed.NameWeave, "Implementer", reflect.TypeOf(loomshed.NewWebsterProducer("", configengine.Dirs{}, nil, websterengine.RunDeps{}, nil, weaverengine.ActiveDeps{}))},
+ 	{loomshed.NameParentAlign, "ParentAlign", reflect.TypeOf(&landingshed.ParentAlign{})},
+ 	{loomshed.NameDriftVerify, "DriftVerify", driftVerifyType},
+ 	{loomshed.NameCodeBouncer, "Bouncer", bouncerType},
+diff --git a/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml b/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
+index 79726138b..cac2b4501 100644
+--- a/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
++++ b/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
+@@ -5,7 +5,7 @@
+ # The recipe declares contract: loom, so Shed checks the loom contract when it builds it.
+ #
+ # The main line is Preflight, Discussion-Write, the Discussion-Review ring,
+-# Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write, the Plan-Review ring, Drift-Await, Drift-Expect, Webster, Parent-Align, the
++# Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write, the Plan-Review ring, Drift-Await, Drift-Expect, Weave, Parent-Align, the
+ # Drift-Verify, the Code-Review ring, Drift-Recheck, Describe, PR-Review, Finalize and Friction-Reflect.
+ # The Drift rows carry entry_gate: drift.enabled, so a hub that leaves regression off records
+ # each of them Skipped and spawns or runs nothing for them.
+@@ -26,7 +26,7 @@
+ # Those are not the whole escalate-to-a-human set, and the difference matters when auditing
+ # routing from this header.
+ # These PRODUCER rows also carry no on_stuck -- Discussion-Write, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write,
+-# Drift-Await, Drift-Expect, Webster, Drift-Verify, Drift-Recheck, Describe and PR-Review -- and their Stuck halts the whole run just
++# Drift-Await, Drift-Expect, Weave, Drift-Verify, Drift-Recheck, Describe and PR-Review -- and their Stuck halts the whole run just
+ # as a gate's does.
+ # PR-Review carries no entry_gate either: whether it opens a pull request reads the parent's anchor, a
+ # board field and the origin, which the row decides in its own call.
+@@ -35,7 +35,7 @@
+ # a cold respawn that knows nothing about the complaint is strictly worse than stopping and telling
+ # someone.
+ #
+-# Webster's Stuck halts the run for a human too, with one exception: Webster declares on_reroute:
++# Weave's Stuck halts the run for a human too, with one exception: Weave declares on_reroute:
+ # Plan-Burler-Review, and its producer marks a Stuck Reroute only when begin-batch left a new
+ # plan-conflict record.
+ # Shed's reroute cap bounds that edge, and a reroute spends no bounce budget.
+@@ -45,7 +45,7 @@
+ # Friction-Reflect is outside the escalate-to-a-human set: it also carries no on_stuck, but it always
+ # returns Done and never Stuck.
+ #
+-# Parent-Align follows Webster and brings the parent's upstream tip into the task branch with no parent
++# Parent-Align follows Weave and brings the parent's upstream tip into the task branch with no parent
+ # lock, then hands to the Code-Review perch.
+ # Finalize takes the parent lock first and is the only row that lands on the parent.
+ #
+@@ -56,7 +56,7 @@
+ # Drift-Recheck follows the perch and runs the same engine over the code its fixes committed; it carries
+ # no on_stuck, so its Stuck halts the run as Drift-Verify's does.
+ # Drift-Await holds the run until the baseline capture passed or the parent deferred it.
+-# Drift-Expect has an agent write the expectation of the task's changes against the counted capture's real cases, and seals it before Webster starts.
++# Drift-Expect has an agent write the expectation of the task's changes against the counted capture's real cases, and seals it before Weave starts.
+ # A run parked before Drift-Expect reaches it, and one already past it has no seal and is checked against an empty expectation.
+ #
+ # An in-flight run parked on a row this recipe removed or renamed -- Webster-Bouncer and its
+@@ -90,7 +90,7 @@
+ # An in-flight run parked on one of the retired Discussion-Burler or Plan-Burler rows is restarted,
+ # not migrated, as it is for the retired rows above.
+ #
+-# So is a run parked on the retired Batchifier row: the Webster row's implementer partitions the
++# So is a run parked on the retired Batchifier row: the Weave row's implementer partitions the
+ # plan itself, and Preflight's batcher.yaml load keeps the early failure the row gave.
+ #
+ # The Bouncer, review and fix rows of those segments declare no max_bounces: their budget is the
+@@ -421,21 +421,21 @@ producers:
+ 
+   # Drift-Expect has an agent write expected.yaml: the changes the task is expected to make to the captured values,
+   # written against the counted capture's real cases and identities. Go seals the file when the agent's gate passes,
+-  # before Webster starts. Its Stuck halts the run, with the ways forward in its reason.
++  # before Weave starts. Its Stuck halts the run, with the ways forward in its reason.
+   - name: Drift-Expect
+     engine: DriftExpect
+     entry_gate: drift.enabled
+-    on_done: Webster
++    on_done: Weave
+     config:
+       subject: decision-record
+       gates:
+         - name: expectation
+           attempts: 3
+ 
+-  # Webster is the implementer row: its Implementer engine builds the row with the implementer
++  # Weave is the implementer row: its Implementer engine builds the row with the implementer
+   # tapestry.implementer names, and batching the plan is that implementer's own business. Every
+   # implementer builds this row with these edges, as contracts/specs/implementer-spec.md pins.
+-  - name: Webster
++  - name: Weave
+     engine: Implementer
+     on_done: Parent-Align
+     on_reroute: Plan-Burler-Review
+@@ -455,7 +455,7 @@ producers:
+   # Drift-Verify checks the code after Parent-Align against the sealed expectation by code and spawns one
+   # judge on the expected changes whose exact old and new value no stored ruling covers. The judge edits
+   # no code, expectation or record; a change nothing expects is a Stuck whose way forward is the parent's
+-  # amendment or a fix through Webster, whose run-level drift entry meets the cells.
++  # amendment or a fix through Weave, whose run-level drift entry meets the cells.
+   - name: Drift-Verify
+     engine: DriftVerify
+     entry_gate: drift.enabled
+diff --git a/internal/loomshed/cancellation_test.go b/internal/loomshed/cancellation_test.go
+index dc0b1d29c..4ae18bc1f 100644
+--- a/internal/loomshed/cancellation_test.go
++++ b/internal/loomshed/cancellation_test.go
+@@ -45,7 +45,7 @@ func TestCancellation_RealProducersReturnErrorNotStuck(t *testing.T) {
+ 			Call(context.Context) (shedengine.Outcome, shedengine.OutputPointer, error)
+ 		}
+ 	}{
+-		{NameWebster, NewWebsterProducer(NameWebster, configengine.Dirs{Anchor: fx.AnchorPath}, (&fakeWebsterRun{}).run, websterengine.RunDeps{}, func() error { return nil }, weaverengine.ActiveDeps{AnchorRoot: fx.AnchorPath})},
++		{NameWeave, NewWebsterProducer(NameWeave, configengine.Dirs{Anchor: fx.AnchorPath}, (&fakeWebsterRun{}).run, websterengine.RunDeps{}, func() error { return nil }, weaverengine.ActiveDeps{AnchorRoot: fx.AnchorPath})},
+ 	}
+ 
+ 	for _, tt := range producers {
+diff --git a/internal/loomshed/interruptpolicy.go b/internal/loomshed/interruptpolicy.go
+index 0dc8f8fca..f144b13c1 100644
+--- a/internal/loomshed/interruptpolicy.go
++++ b/internal/loomshed/interruptpolicy.go
+@@ -14,18 +14,18 @@ import (
+ // The table is keyed by the row name constants rather than by repeated string literals.
+ // The constants are each row's durable on-disk identity; renaming one would silently desynchronize this table.
+ //
+-// Every row maps to shedverbs.InterruptPolicyReinvoke except Webster, which maps to shedverbs.InterruptPolicyHandback.
+-// On every row but Webster and Friction-Reflect, re-invoking an interrupted row does not double-spawn.
++// Every row maps to shedverbs.InterruptPolicyReinvoke except Weave, which maps to shedverbs.InterruptPolicyHandback.
++// On every row but Weave and Friction-Reflect, re-invoking an interrupted row does not double-spawn.
+ // Each spawning adapter probes for a live agent with the step's own output files first.
+ // So a re-invocation reattaches to the live agent rather than spawning a second one.
+ //
+ // Friction-Reflect probes for a live reflection agent and archives a finished reflection's notes instead of spawning.
+ // So re-invoking an interrupted step never double-files.
+ //
+-// Webster is the exception: its entry-time reclaim stops a leftover Master rather than attaching to it;
+-// so re-invoking an interrupted Webster step kills the in-flight Master and restarts the batch run from state.json.
++// Weave is the exception: its entry-time reclaim stops a leftover Master rather than attaching to it;
++// so re-invoking an interrupted Weave step kills the in-flight Master and restarts the batch run from state.json.
+ // Correctness survives that restart, since recovery from state.json is the reason the reclaim exists.
+-// The cost is a different matter: Webster is the most expensive row in the list.
++// The cost is a different matter: Weave is the most expensive row in the list.
+ // Accepting that cost is the operator's call, not the supervisor's.
+ var InterruptPolicies = map[string]string{
+ 	NamePreflight:         shedverbs.InterruptPolicyReinvoke,
+@@ -33,7 +33,7 @@ var InterruptPolicies = map[string]string{
+ 	NameDiscussionBouncer: shedverbs.InterruptPolicyReinvoke,
+ 	NamePlanWrite:         shedverbs.InterruptPolicyReinvoke,
+ 	NamePlanBouncer:       shedverbs.InterruptPolicyReinvoke,
+-	NameWebster:           shedverbs.InterruptPolicyHandback,
++	NameWeave:             shedverbs.InterruptPolicyHandback,
+ 	NameCodeBouncer:       shedverbs.InterruptPolicyReinvoke,
+ 	NameDescribe:          shedverbs.InterruptPolicyReinvoke,
+ 	NameParentAlign:       shedverbs.InterruptPolicyReinvoke, // spawns only the conflict session the resolver reattaches
+diff --git a/internal/loomshed/interruptpolicy_test.go b/internal/loomshed/interruptpolicy_test.go
+index ac631ad82..295beb245 100644
+--- a/internal/loomshed/interruptpolicy_test.go
++++ b/internal/loomshed/interruptpolicy_test.go
+@@ -20,7 +20,7 @@ func TestInterruptPolicyFor(t *testing.T) {
+ 		row  string
+ 		want string
+ 	}{
+-		{"webster handback", NameWebster, shedverbs.InterruptPolicyHandback},
++		{"weave handback", NameWeave, shedverbs.InterruptPolicyHandback},
+ 		{"gate reinvoke", NamePreflight, shedverbs.InterruptPolicyReinvoke},
+ 		{"writer reinvoke", NameDiscussionWrite, shedverbs.InterruptPolicyReinvoke},
+ 		{"parts write reinvoke", NamePartsWrite, shedverbs.InterruptPolicyReinvoke},
+diff --git a/internal/loomshed/loomshed.go b/internal/loomshed/loomshed.go
+index ec40dc976..aa94eed6b 100644
+--- a/internal/loomshed/loomshed.go
++++ b/internal/loomshed/loomshed.go
+@@ -24,7 +24,7 @@ const (
+ 	NamePartsWrite        = "Parts-Write"
+ 	NamePartsPlanWrite    = "Parts-Plan-Write"
+ 	NamePlanBouncer       = "Plan-Bouncer"
+-	NameWebster           = "Webster"
++	NameWeave             = "Weave"
+ 	NameDescribe          = "Describe"
+ 	NameParentAlign       = "Parent-Align"
+ 	NameDarnWrite         = "Darn-Write"
+diff --git a/internal/reportengine/timing_test.go b/internal/reportengine/timing_test.go
+index 7d3c66181..fcc70bedd 100644
+--- a/internal/reportengine/timing_test.go
++++ b/internal/reportengine/timing_test.go
+@@ -288,7 +288,7 @@ var loomRowPhases = []struct{ row, phase string }{
+ 	{loomshed.NamePlanWrite, PhasePlan},
+ 	{loomshed.NamePlanBouncer, PhasePlan},
+ 	{loomshed.NameDriftVerify, PhaseWebster},
+-	{loomshed.NameWebster, PhaseWebster},
++	{loomshed.NameWeave, PhaseWebster},
+ 	{loomshed.NameDriftRecheck, PhaseWebster},
+ 	{loomshed.NameDescribe, PhaseWebster},
+ 	{loomshed.NameParentAlign, PhaseMerge},
+@@ -386,7 +386,7 @@ func TestComputeTiming(t *testing.T) {
+ 					entryAt(loomshed.NamePreflight, secondsAfter(run, 300)),
+ 					entryAt(loomshed.NameDiscussionWrite, secondsAfter(run, 600)),
+ 					entryAt(loomshed.NamePlanWrite, secondsAfter(run, 1200)),
+-					entryAt(loomshed.NameWebster, secondsAfter(run, 1800)),
++					entryAt(loomshed.NameWeave, secondsAfter(run, 1800)),
+ 					entryAt(loomshed.NameParentAlign, secondsAfter(run, 2040)),
+ 					entryAt(loomshed.NameFrictionReflect, secondsAfter(run, 2160)),
+ 					entryAt(loomshed.NameFinalize, secondsAfter(run, 2280)),
+@@ -412,7 +412,7 @@ func TestComputeTiming(t *testing.T) {
+ 					PhaseSetup: 300, PhaseDiscussion: 300, PhasePlan: 660, PhaseWebster: 300,
+ 					PhaseMerge: 240, PhasePublishFinalize: 360, PhaseLand: 360,
+ 				})
+-				// The blocked change at 1500 waits until the Webster row at 1800.
++				// The blocked change at 1500 waits until the Weave row at 1800.
+ 				if got1.SpanSeconds != 2760 || got1.SleepSeconds != 240 || got1.ActiveSeconds != 2220 {
+ 					t.Errorf("span, sleep, active = %d, %d, %d; want 2760, 240, 2220", got1.SpanSeconds, got1.SleepSeconds, got1.ActiveSeconds)
+ 				}
+@@ -493,13 +493,26 @@ func TestComputeTiming(t *testing.T) {
+ 				landedRun(w, "disorder", "t1", 3, seedStartedAt(run), []shedengine.HistoryEntry{
+ 					entryAt(loomshed.NamePreflight, secondsAfter(run, 600)),
+ 					entryAt(loomshed.NamePlanWrite, secondsAfter(run, 1800)),
+-					entryAt(loomshed.NameWebster, secondsAfter(run, 1200)),
++					entryAt(loomshed.NameWeave, secondsAfter(run, 1200)),
+ 					entryAt(loomshed.NameFinalize, secondsAfter(run, 2400)),
+ 				})
+ 			},
+ 			check: func(t *testing.T, got TimingReport) {
+ 				wantPhases(t, runOf(t, got, "disorder"), map[string]int64{PhaseSetup: 600, PhasePlan: 1200, PhaseWebster: 0, PhasePublishFinalize: 600})
+-				wantFindings(t, got, [2]string{tagName("disorder", "t1"), "row Webster is stamped"})
++				wantFindings(t, got, [2]string{tagName("disorder", "t1"), "row Weave is stamped"})
++			},
++		},
++		{
++			name: "a history row named Webster, from before the row was named Weave, counts under the implementer phase",
++			setup: func(w *world) {
++				landedRun(w, "legacy", "t1", 3, seedStartedAt(run), []shedengine.HistoryEntry{
++					entryAt(loomshed.NamePreflight, secondsAfter(run, 600)),
++					entryAt("Webster", secondsAfter(run, 1200)),
++					entryAt(loomshed.NameFinalize, secondsAfter(run, 1800)),
++				})
++			},
++			check: func(t *testing.T, got TimingReport) {
++				wantPhases(t, runOf(t, got, "legacy"), map[string]int64{PhaseSetup: 600, PhaseWebster: 600, PhasePublishFinalize: 600})
+ 			},
+ 		},
+ 		{
+@@ -591,7 +604,7 @@ func TestComputeTiming(t *testing.T) {
+ 			setup: func(w *world) {
+ 				landedRun(w, "newtail", "t1", 3, seedStartedAt(run), []shedengine.HistoryEntry{
+ 					entryAt(loomshed.NamePreflight, secondsAfter(run, 600)),
+-					entryAt(loomshed.NameWebster, secondsAfter(run, 1200)),
++					entryAt(loomshed.NameWeave, secondsAfter(run, 1200)),
+ 					entryAt(loomshed.NameParentAlign, secondsAfter(run, 1260)),
+ 					entryAt(loomshed.NameCodeBouncer, secondsAfter(run, 1320)),
+ 					entryAt(loomshed.NameCodeBurlerReview, secondsAfter(run, 1380)),
+@@ -617,7 +630,7 @@ func TestComputeTiming(t *testing.T) {
+ 				skipped.Reason = "review budget is 0"
+ 				landedRun(w, "skipdesc", "t1", 3, seedStartedAt(run), []shedengine.HistoryEntry{
+ 					entryAt(loomshed.NamePreflight, secondsAfter(run, 600)),
+-					entryAt(loomshed.NameWebster, secondsAfter(run, 1200)),
++					entryAt(loomshed.NameWeave, secondsAfter(run, 1200)),
+ 					skipped,
+ 					entryAt(loomshed.NamePRReview, secondsAfter(run, 1320)),
+ 					entryAt(loomshed.NameFinalize, secondsAfter(run, 1380)),
+@@ -1196,7 +1209,7 @@ func TestComputeTiming(t *testing.T) {
+ 					changeAt("child awaiting → running", secondsAfter(run, 400)),
+ 					changeAt("child running → blocked at "+loomshed.NamePlanWrite, secondsAfter(run, 500)),
+ 					changeAt("child blocked → running", secondsAfter(run, 600)),
+-					changeAt("child running → failed at "+loomshed.NameWebster, secondsAfter(run, 700)),
++					changeAt("child running → failed at "+loomshed.NameWeave, secondsAfter(run, 700)),
+ 					changeAt("child failed → running", secondsAfter(run, 800)),
+ 					entryAt(battenrecipe.NameLand, secondsAfter(run, 900)),
+ 				)
+@@ -1435,8 +1448,8 @@ func TestComputeTiming(t *testing.T) {
+ 					entryAt(loomshed.NamePreflight, secondsAfter(run, 100)),
+ 					stuckAt(loomshed.NamePlanWrite, secondsAfter(run, 990)),
+ 					entryAt(loomshed.NamePlanWrite, secondsAfter(run, 1100)),
+-					stuckAt(loomshed.NameWebster, secondsAfter(run, 1990)),
+-					entryAt(loomshed.NameWebster, secondsAfter(run, 2100)),
++					stuckAt(loomshed.NameWeave, secondsAfter(run, 1990)),
++					entryAt(loomshed.NameWeave, secondsAfter(run, 2100)),
+ 					stuckAt(loomshed.NameParentAlign, secondsAfter(run, 2990)),
+ 					entryAt(loomshed.NameParentAlign, secondsAfter(run, 3200)),
+ 					stuckAt(loomshed.NamePartsWrite, secondsAfter(run, 3990)),
+@@ -1451,7 +1464,7 @@ func TestComputeTiming(t *testing.T) {
+ 					entryAt(loomshed.NameDescribe, secondsAfter(run, 8100)),
+ 					entryAt(loomshed.NameFinalize, secondsAfter(run, 8500)),
+ 				}
+-				halted := []string{loomshed.NamePlanWrite, loomshed.NameWebster, loomshed.NameParentAlign, loomshed.NamePartsWrite, loomshed.NamePartsPlanWrite, loomshed.NamePreflight, loomshed.NameDiscussionWrite, loomshed.NameDescribe}
++				halted := []string{loomshed.NamePlanWrite, loomshed.NameWeave, loomshed.NameParentAlign, loomshed.NamePartsWrite, loomshed.NamePartsPlanWrite, loomshed.NamePreflight, loomshed.NameDiscussionWrite, loomshed.NameDescribe}
+ 				batten := []shedengine.HistoryEntry{entryAt(battenrecipe.NameWorktreeCreate, run)}
+ 				extra := arbiterAttemptFiles(w.t, "settlers", 1, loomengine.ArbiterAttempt{
+ 					StopKey:   shedrun.StopKey{CurrentProducer: loomshed.NameParentAlign, State: "blocked"},
+@@ -1469,7 +1482,7 @@ func TestComputeTiming(t *testing.T) {
+ 				stopRun(w, "settlers", loom, batten, []shedrun.SettleRecord{
+ 					settleRecord(loomshed.NamePlanWrite, 2, "blocked", shedrun.SettlerGoRule, shedrun.SettleOpened),
+ 					settleRecord(loomshed.NamePlanWrite, 2, "blocked", shedrun.SettlerGoRule, shedrun.SettleRestep),
+-					settleRecord(loomshed.NameWebster, 4, "blocked", shedrun.SettlerTackler, shedrun.SettleRestep),
++					settleRecord(loomshed.NameWeave, 4, "blocked", shedrun.SettlerTackler, shedrun.SettleRestep),
+ 					settleRecord(loomshed.NamePartsPlanWrite, 10, "blocked", shedrun.SettlerGoRule, shedrun.SettleMoved),
+ 					settleRecord(loomshed.NameDescribe, 16, "blocked", shedrun.SettlerGoRule, shedrun.SettleVerifyRetry),
+ 				}, nil, extra)
+@@ -1513,7 +1526,7 @@ func TestComputeTiming(t *testing.T) {
+ 		{
+ 			name: "a record that settles nothing by itself leaves the stop to the entry that moved it on, here a goto by operator",
+ 			setup: func(w *world) {
+-				producers := []string{loomshed.NamePlanWrite, loomshed.NameWebster, loomshed.NameDescribe, loomshed.NamePartsPlanWrite, loomshed.NamePreflight, loomshed.NameDiscussionWrite}
++				producers := []string{loomshed.NamePlanWrite, loomshed.NameWeave, loomshed.NameDescribe, loomshed.NamePartsPlanWrite, loomshed.NamePreflight, loomshed.NameDiscussionWrite}
+ 				records := []shedrun.SettleRecord{
+ 					settleRecord(producers[0], 2, "blocked", shedrun.SettlerGoRule, shedrun.SettleBusyExit),
+ 					settleRecord(producers[1], 4, "blocked", shedrun.SettlerGoRule, shedrun.SettleRunningExit),
+@@ -1586,18 +1599,18 @@ func TestComputeTiming(t *testing.T) {
+ 			setup: func(w *world) {
+ 				stopRun(w, "restepped", []shedengine.HistoryEntry{
+ 					entryAt(loomshed.NamePreflight, secondsAfter(run, 100)),
+-					stuckAt(loomshed.NameWebster, secondsAfter(run, 200)),
+-					stuckAt(loomshed.NameWebster, secondsAfter(run, 300)),
+-					entryAt(loomshed.NameWebster, secondsAfter(run, 400)),
++					stuckAt(loomshed.NameWeave, secondsAfter(run, 200)),
++					stuckAt(loomshed.NameWeave, secondsAfter(run, 300)),
++					entryAt(loomshed.NameWeave, secondsAfter(run, 400)),
+ 					entryAt(loomshed.NameFinalize, secondsAfter(run, 500)),
+ 				}, []shedengine.HistoryEntry{
+ 					entryAt(battenrecipe.NameWorktreeCreate, run),
+-					changeAt("child running → blocked at "+loomshed.NameWebster, secondsAfter(run, 350)),
++					changeAt("child running → blocked at "+loomshed.NameWeave, secondsAfter(run, 350)),
+ 					entryAt(battenrecipe.NameLand, secondsAfter(run, 600)),
+ 				}, []shedrun.SettleRecord{
+-					settleRecord(loomshed.NameWebster, 2, "blocked", shedrun.SettlerGoRule, shedrun.SettleRestep),
+-					settleRecord(loomshed.NameWebster, 3, "blocked", shedrun.SettlerTackler, shedrun.SettleRestep),
+-				}, nil, blockedNote("loom-halt.md", loomshed.NameWebster))
++					settleRecord(loomshed.NameWeave, 2, "blocked", shedrun.SettlerGoRule, shedrun.SettleRestep),
++					settleRecord(loomshed.NameWeave, 3, "blocked", shedrun.SettlerTackler, shedrun.SettleRestep),
++				}, nil, blockedNote("loom-halt.md", loomshed.NameWeave))
+ 			},
+ 			check: func(t *testing.T, got TimingReport) {
+ 				wantSettlers(t, runOf(t, got, "restepped"), StopKindStop, SettledByTackler)
+diff --git a/internal/reportengine/timingspans.go b/internal/reportengine/timingspans.go
+index fb5705749..94c2c8dd6 100644
+--- a/internal/reportengine/timingspans.go
++++ b/internal/reportengine/timingspans.go
+@@ -43,13 +43,17 @@ func tapestryPhaseTable() phaseTable {
+ 	return table
+ }
+ 
++// legacyImplementerRow is the implementer row's name in the history of runs recorded before the row was named Weave.
++const legacyImplementerRow = "Webster"
++
+ // jacquardPhaseTable returns the phase table of a jacquard run, which plans, builds and lands with no Discussion row.
+ func jacquardPhaseTable() phaseTable {
+ 	return phaseTable{
+ 		exact: loomPhases(),
+ 		families: map[string]string{
+ 			rowFamily(loomshed.NamePlanWrite):   PhasePlan,
+-			rowFamily(loomshed.NameWebster):     PhaseWebster,
++			rowFamily(loomshed.NameWeave):       PhaseWebster,
++			rowFamily(legacyImplementerRow):     PhaseWebster,
+ 			rowFamily(loomshed.NameCodeBouncer): PhaseWebster,
+ 			rowFamily(loomshed.NameParentAlign): PhaseMerge,
+ 		},
+diff --git a/internal/shedrecipe/entries_simple.go b/internal/shedrecipe/entries_simple.go
+index 6df8898de..72b0dfe26 100644
+--- a/internal/shedrecipe/entries_simple.go
++++ b/internal/shedrecipe/entries_simple.go
+@@ -136,7 +136,7 @@ func stubEntry(row RowIdentity, cfg Config, _ Env) (shedengine.ShedProducer, err
+ // The gate is resolved here for the same reason the other gated rows resolve theirs here:
+ // one key means one thing at every gated site,
+ // and a reader of the recipe can see which validator guards each row without opening Go.
+-// The shipped "Webster" row carries no "gates" key, so resolveGateSpec returns the zero GateSpec.
++// The shipped "Weave" row carries no "gates" key, so resolveGateSpec returns the zero GateSpec.
+ // `websterengine.Run` adds the plan-level `verify` entry to the Webster spec itself;
+ // it refuses a `deps.Gate` that already names `verify`, so a recipe row cannot add a second one beside it.
+ //
+diff --git a/internal/weaverengine/active.go b/internal/weaverengine/active.go
+index 912d8c187..6504973db 100644
+--- a/internal/weaverengine/active.go
++++ b/internal/weaverengine/active.go
+@@ -25,6 +25,15 @@ const (
+ 	ImplementerWeaver Implementer = "weaver"
+ )
+ 
++// Title returns the implementer's name as the board and the overview show it beside the implementer row:
++// Weaver for weaver, and Webster for webster.
++func (i Implementer) Title() string {
++	if i == ImplementerWeaver {
++		return "Weaver"
++	}
++	return "Webster"
++}
++
+ // BatchStrandRole is the reed role of Weaver's batch strands.
+ const BatchStrandRole = "weaver"
+ 
+diff --git a/internal/webstercli/acceptaudit.go b/internal/webstercli/acceptaudit.go
+index 9a3c6ade0..a592a0b9e 100644
+--- a/internal/webstercli/acceptaudit.go
++++ b/internal/webstercli/acceptaudit.go
+@@ -15,7 +15,7 @@ import (
+ 
+ // absentContractNext is the envelope's next step when accept-audit accepted on an absent contract file:
+ // the run is still in flight, and only a Master that writes both files again ends it.
+-const absentContractNext = "re-run `lym webster run` (in a shed-driven run, re-step the Webster row); a fresh Master resumes from state.json and writes outcome.yaml and summary.md"
++const absentContractNext = "re-run `lym webster run` (in a shed-driven run, re-step the Weave row); a fresh Master resumes from state.json and writes outcome.yaml and summary.md"
+ 
+ // acceptAuditCmd builds the `accept-audit` subcommand.
+ func (c *websterCLI) acceptAuditCmd() *cobra.Command {
+diff --git a/internal/websterengine/auditengine.go b/internal/websterengine/auditengine.go
+index 4a4b00939..0909491d0 100644
+--- a/internal/websterengine/auditengine.go
++++ b/internal/websterengine/auditengine.go
+@@ -36,7 +36,7 @@ func roleAuditEngine(engines AuditEngines, role Role, choice shuttleengine.Model
+ 	if name == "" {
+ 		name = engines.DefaultName()
+ 	}
+-	const wayForward = "set %s in webster.yaml to an alias whose engine audits forks with lym config webster, then re-run the verb, or under the Webster row re-step the row"
++	const wayForward = "set %s in webster.yaml to an alias whose engine audits forks with lym config webster, then re-run the verb, or under the Weave row re-step the row"
+ 	engine, err := engines.Lookup(choice.Engine)
+ 	if err != nil {
+ 		return fmt.Errorf("webster: the %s role's engine %q is not held by this lym: %w; way forward: "+wayForward, role, name, err, keyName(string(role)))
+@@ -83,14 +83,14 @@ func sessionAuditEngine(engines AuditEngines, session, recorded string) (AuditEn
+ 		if recorded == "" {
+ 			return nil, fmt.Errorf("webster: resolve the default engine for session %s, which records none: %w", session, err)
+ 		}
+-		return nil, fmt.Errorf("webster: session %s ran under engine %q, which this lym does not hold: %w; way forward: re-run the verb, or under the Webster row re-step the row, with a lym whose engine set holds %q", session, recorded, err, recorded)
++		return nil, fmt.Errorf("webster: session %s ran under engine %q, which this lym does not hold: %w; way forward: re-run the verb, or under the Weave row re-step the row, with a lym whose engine set holds %q", session, recorded, err, recorded)
+ 	}
+ 	auditEngine, ok := engine.(AuditEngine)
+ 	if ok {
+ 		return auditEngine, nil
+ 	}
+ 	if recorded == "" {
+-		return nil, fmt.Errorf("webster: session %s records no engine, and %s %q cannot audit forks, which webster needs; way forward: set %s in shuttle.yaml back to an engine with fork audit, then re-run the verb, or under the Webster row re-step the row", session, shuttleEngineKeyName(), engines.DefaultName(), shuttleEngineKeyName())
++		return nil, fmt.Errorf("webster: session %s records no engine, and %s %q cannot audit forks, which webster needs; way forward: set %s in shuttle.yaml back to an engine with fork audit, then re-run the verb, or under the Weave row re-step the row", session, shuttleEngineKeyName(), engines.DefaultName(), shuttleEngineKeyName())
+ 	}
+ 	return nil, fmt.Errorf("webster: internal error: session %s ran under engine %q, which cannot audit forks", session, recorded)
+ }
+diff --git a/internal/websterengine/autorebaseline.go b/internal/websterengine/autorebaseline.go
+index ae8960aa0..992e35388 100644
+--- a/internal/websterengine/autorebaseline.go
++++ b/internal/websterengine/autorebaseline.go
+@@ -1,4 +1,4 @@
+-// autorebaseline.go implements the Webster row's rebaseline on run entry.
++// autorebaseline.go implements the Weave row's rebaseline on run entry.
+ // Behind RunOptions.AutoRebaseline, Run rebaselines a changed plan itself:
+ // it calls Rebaseline with every changed card named, as the operator's verb does, and reports it as a warning.
+ 
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index c76952cb7..ce382488c 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -130,7 +130,7 @@
+ // Only the Card Index of 00-overview.md may change, held to the card-set rule:
+ // cards before the last begun batch keep their number and slug.
+ // Every refusal is keyed on RebaselineDeps.Step, so no text on the loom path names a verb to run by hand.
+-// Only the loom's Webster row sets RunOptions.AutoRebaseline.
++// Only the loom's Weave row sets RunOptions.AutoRebaseline.
+ // It runs Rebaseline on entry for every changed card file; its errors wrap ErrAutoRebaseline.
+ // Run renders every `Added after Discussion` decision entry into the master prompt's `parent_decisions` marker.
+ // The entries are numbered `Decision 1:` onward in record order,
+diff --git a/internal/websterengine/runlevel.go b/internal/websterengine/runlevel.go
+index 028d5e3cf..c13a970e8 100644
+--- a/internal/websterengine/runlevel.go
++++ b/internal/websterengine/runlevel.go
+@@ -241,7 +241,7 @@ func newRunGUID() (string, error) {
+ const runExitWayForward = "; way forward: re-run `lym webster run`; a fresh Master resumes from state.json and re-drives every batch without a done record"
+ 
+ // masterRerunWayForward is the trailing way-forward clause of the Master-ended-early errors.
+-const masterRerunWayForward = "; way forward: re-run `lym webster run` (re-step the Webster row); a fresh Master resumes from state.json"
++const masterRerunWayForward = "; way forward: re-run `lym webster run` (re-step the Weave row); a fresh Master resumes from state.json"
+ 
+ // MasterDiedError marks a Master spawn whose shuttle outcome was OutcomeDied.
+ // The Master pane died, or never became ready, before it reached its outcome-file final action.
+@@ -441,7 +441,7 @@ func Run(deps RunDeps, opts RunOptions) (_ RunResult, err error) {
+ 	// Run adds the `verify` entry itself, so a caller's gate naming one would run beside it.
+ 	for _, e := range deps.Gate {
+ 		if e.Name == verifyGateName {
+-			return RunResult{}, fmt.Errorf("webster: RunDeps.Gate already names an entry %q; Run adds the plan-level verify gate itself; way forward: drop the %q entry from the Webster row's gates", verifyGateName, verifyGateName)
++			return RunResult{}, fmt.Errorf("webster: RunDeps.Gate already names an entry %q; Run adds the plan-level verify gate itself; way forward: drop the %q entry from the Weave row's gates", verifyGateName, verifyGateName)
+ 		}
+ 	}
+ 	fingerprint, err := runplan.Fingerprint(deps.Geom.PlanDir)
+diff --git a/internal/websterengine/runlevel_test.go b/internal/websterengine/runlevel_test.go
+index ca7c988a4..4cb52d2e1 100644
+--- a/internal/websterengine/runlevel_test.go
++++ b/internal/websterengine/runlevel_test.go
+@@ -1921,7 +1921,7 @@ func TestRun_MasterEndedEarly(t *testing.T) {
+ 
+ 			_, err := websterengine.Run(fx.Deps, websterengine.RunOptions{})
+ 			tt.check(t, err, session, runDir)
+-			requireWayForward(t, err, "lym webster run", "re-step the Webster row", "resumes from state.json")
++			requireWayForward(t, err, "lym webster run", "re-step the Weave row", "resumes from state.json")
+ 
+ 			runToDone(t, fx, strand, session, forkReports(1), 1)
+ 		})
+diff --git a/internal/websterengine/verifygate_test.go b/internal/websterengine/verifygate_test.go
+index bd506d19d..7afb9fd79 100644
+--- a/internal/websterengine/verifygate_test.go
++++ b/internal/websterengine/verifygate_test.go
+@@ -712,7 +712,7 @@ func TestVerifyGateStuckReason_TerminalRejectionEndsInResetToPreFix(t *testing.T
+ 	gate := &shuttleengine.GateOutcome{Reason: "Commit mergeabc is rejected.\nIt is not on the parent branch."}
+ 	for _, tc := range []struct{ reentry, want string }{
+ 		{"lym webster run", "way forward: 1) lym webster reset --to pre-fix; 2) lym webster run"},
+-		{"re-step the Webster row", "way forward: 1) lym webster reset --to pre-fix; 2) re-step the Webster row"},
++		{"re-step the Weave row", "way forward: 1) lym webster reset --to pre-fix; 2) re-step the Weave row"},
+ 	} {
+ 		got := verifyGateStuckReason(t.TempDir(), gate, tc.reentry)
+ 		if !strings.HasSuffix(got, tc.want) || strings.Contains(got, "\n") {
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index 62f1be7e8..dc87df243 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -209,7 +209,8 @@ lym board prune --apply
+ 
+ ## Claimed entries
+ 
+-An entry whose status reads `<state> · <producer>`, such as `running · Webster`, is claimed by a run.
++An entry whose status reads `<state> · <producer>`, such as `running · Plan-Write`, is claimed by a run.
++At the implementer row the status also shows the implementer, as `running · Weave · Weaver`.
+ A claimed entry takes no scope edits: a write that changes anything but its status, or removes it, is refused.
+ Record a new finding as a note of its own with `lym board upsert` and `"kind":"note"`.
+ The refusal names the way to unlock an abandoned run's entry.
+diff --git a/tools/sandbox/SANDBOX-CORE-SUITE.md b/tools/sandbox/SANDBOX-CORE-SUITE.md
+index 44b41bb77..943158ce5 100644
+--- a/tools/sandbox/SANDBOX-CORE-SUITE.md
++++ b/tools/sandbox/SANDBOX-CORE-SUITE.md
+@@ -338,7 +338,7 @@ Then write both fixtures and continue.
+ Does `lym loom status` round-trip the fixture's `slug`/`parent`/`current_producer`/`state`/`activity`/`history` values?
+ They must come back unchanged through its JSON envelope, which also pins that envelope against the status contract.
+ Does the same envelope carry an `interrupt_policy` matching the fixture's `current_producer`?
+-The value is `handback` for `Webster` and `reinvoke` for every other row name.
++The value is `handback` for `Weave` and `reinvoke` for every other row name.
+ It is absent for a name that is no row at all.
+ Does a bare `lym loom pause` refuse and leave the status file unchanged?
+ The refusal must name both ways forward:
