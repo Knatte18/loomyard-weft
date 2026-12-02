@@ -319,8 +319,10 @@ Set or clear the lane with `lym board upsert '{"slug":"<project>","lane":"fast"}
 Every account's quota is to be used before its window resets: quota left at a reset is waste.
 Spend first the account whose weekly window resets first, and pace sessions so a five-hour window ends near 80–90% at its reset,
 never at its limit (operator, 2026-12-02).
-Until lym forecasts this itself, steer it with `beam.max_runs`, the prime's `beam.account`,
-and `lym claude account set <n>` in a task worktree.
+Until `account-pick-admission` lands and lym forecasts this itself, steer it by hand:
+read `lym claude account show` about every hour,
+and move sessions with `beam.max_runs`, the prime's `beam.account`, and `lym claude account set <n>` in a task worktree.
+A pin takes effect at the worktree's next launch, so pin worktrees that are starting or about to start an agent.
 
 ## Board reads
 
