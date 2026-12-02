@@ -1,6 +1,6 @@
 # Projects carry a lane, and the dobby keeps a fast-lane project running
 
-`project-lanes` · Task · feature, board, dobby · running · Describe
+`project-lanes` · Task · feature, board, dobby · running · PR-Review
 
 ## Operator decisions (2026-12-02)
 
