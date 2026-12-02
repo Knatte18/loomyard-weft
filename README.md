@@ -18,7 +18,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 98% used, resets Dec 2 13:00 UTC, read 1h ago |
-| `account2` | 5h 38% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 54% used, resets Dec 2 16:00 UTC, read 0m ago |
+| `account2` | 5h 39% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 54% used, resets Dec 2 16:00 UTC, read 0m ago |
 | New worktree's account | `account2`: seven_day: 31% headroom, resets in 3h27m, 9.0%/h |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -34,7 +34,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A budget-only gate result is never rerun, bisected or handed to a fixer, and every row gate halts on it** | [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)<br>[Sketch](decision-budget-only-verdict-sites.md) | darn · light | Code-Burler-Review | neve |  | 1h<br>1h | gate, landing, webster, weaver, loom |
+| T2 | **A budget-only gate result is never rerun, bisected or handed to a fixer, and every row gate halts on it** | [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)<br>[Sketch](decision-budget-only-verdict-sites.md) | darn · light | Code-Burler-Fix | neve |  | 1h<br>1h | gate, landing, webster, weaver, loom |
 
 ### Layer A (1)
 
@@ -235,9 +235,9 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Overview shows the implementer row's batches: cards, done, time, left**<br>• The overview shows each batch of Webster or Weaver with its cards, state, duration and how many remain | [`implementer-batch-progress`](design-implementer-batch-progress.md) | darn | Describe | neve |  | 2h<br>57m | webster, weaver, cli |
-| T9 | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) | motif | starting · Worktree-Create | neve |  | 49m<br>0m | config, loom, weaver, webster |
+| T9 | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md) | motif | starting · Seed-Child | neve |  | 49m<br>0m | config, loom, weaver, webster |
 | T12 | **No board verb lists a project's members, so sessions guess from JSON greps** | [`board-project-members`](design-board-project-members.md) | darn · light | landing · Finalize | neve |  | 21h<br>22m | board |
-| T17 | **Research: why darn writers hand a red gate to the fixer far more often**<br>• 78% of darn runs needed the gate fixer since 2026-11-25 against 50%; find the causes in 30 runs | [`darn-red-gate-rate`](design-darn-red-gate-rate.md) | darn · docs | starting · Seed-Child | neve |  | 39m<br>21m | loom, gate |
+| T17 | **Research: why darn writers hand a red gate to the fixer far more often**<br>• 78% of darn runs needed the gate fixer since 2026-11-25 against 50%; find the causes in 30 runs | [`darn-red-gate-rate`](design-darn-red-gate-rate.md) | darn · docs | starting · Open-Window | neve |  | 39m<br>21m | loom, gate |
 
 ### Layer A (1)
 
