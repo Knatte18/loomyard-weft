@@ -1,6 +1,6 @@
 # The gate fails a Go test package over its 60 s time budget
 
-`test-package-time-budget` · Task · enhancement, gate, testkit · running · Discussion-Bouncer
+`test-package-time-budget` · Task · enhancement, gate, testkit · running · Discussion-Burler-Review
 
 ## Seen (2026-12-01)
 
