@@ -1,6 +1,6 @@
 # Each gate chooses where it runs: auto, local or farm
 
-`gate-host-choice` · Task · enhancement, gate, farm · running · Friction-Reflect
+`gate-host-choice` · Task · enhancement, gate, farm · done
 
 ## Seen (2026-12-02)
 
