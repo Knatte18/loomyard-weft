@@ -1,6 +1,8 @@
 # Keep each gate fixer episode's start, end, outcome and reason durably
 
-`fixer-outcome-record` · Note · enhancement, gate, report
+`fixer-outcome-record` · Task · enhancement, gate, report · draft
+
+Depends on: [`budget-package-check`](design-budget-package-check.md)
 
 ## Seen (2026-12-02)
 
