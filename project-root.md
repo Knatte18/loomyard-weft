@@ -21,8 +21,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md)<br>[Sketch](decision-recipe-config-by-recipe.md) | raddle |  | 1 |  | 1h<br>4m | config, loom, weaver, webster |
-| T4 | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) | darn |  | 2 |  | 1d<br>0m | reed, testkit |
+| T2 | **Name recipe config files after motif and jacquard** | [`recipe-config-by-recipe`](design-recipe-config-by-recipe.md)<br>[Sketch](decision-recipe-config-by-recipe.md) | raddle |  | 1 |  | 1h<br>5m | config, loom, weaver, webster |
+| T4 | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) | darn |  | 2 |  | 1d<br>1m | reed, testkit |
 | T9 | **Heddle renders skills such as board-policy, with repository rules beside lym defaults**<br>• Move board-policy into heddle as a rendered skill so a hub keeps its own board rules, the motif rule first | [`heddle-renders-board-policy`](design-heddle-renders-board-policy.md) | darn · solid |  | 3 |  | 3h<br>0m | heddle, orch, board |
 
 ## Layer A (1)
