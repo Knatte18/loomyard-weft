@@ -1,11 +1,11 @@
 {
-  "current_producer": "Drift-Recheck",
+  "current_producer": "Describe",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Drift-Recheck",
-    "last": "Code-Bouncer → done",
+    "now": "Describe",
+    "last": "Drift-Recheck → skipped",
     "wait": ""
   },
   "history": [
@@ -162,6 +162,13 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/farm-run-shell-locale/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-02T18:47:19Z",
       "started_at": "2026-12-02T18:47:02Z"
+    },
+    {
+      "producer": "Drift-Recheck",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-02T18:47:19Z",
+      "reason": "drift.enabled = false"
     }
   ],
   "product": {
