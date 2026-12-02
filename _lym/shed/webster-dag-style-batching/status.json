@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -202,6 +202,52 @@
       "output": "",
       "at": "2026-12-02T13:29:00Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/webster-dag-style-batching/_lym/landing/summary.md",
+      "at": "2026-12-02T13:30:12Z",
+      "started_at": "2026-12-02T13:29:00Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T13:29:36.635875387Z",
+          "end": "2026-12-02T13:29:36.635942613Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T13:30:10.661420101Z",
+          "end": "2026-12-02T13:30:10.661489961Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T13:29:36.711565398Z",
+          "end": "2026-12-02T13:29:36.711753089Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-02T13:29:36.746300691Z",
+          "end": "2026-12-02T13:29:58.680144698Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-02T13:29:59.180383331Z",
+          "end": "2026-12-02T13:30:10.26978835Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T13:30:10.770709843Z",
+          "end": "2026-12-02T13:30:10.770738526Z"
+        }
+      ]
     }
   ],
   "product": {
