@@ -1,6 +1,6 @@
 # Cold gate fixer updates a stale allowlist entry instead of changing behaviour
 
-`cold-fixer-changes-behaviour` · Task · bug, gate · starting · Open-IDE
+`cold-fixer-changes-behaviour` · Task · bug, gate · running · Record-Write
 
 Makes the cold gate fixer update a stale allowlist entry, or report the choice, instead of changing product behaviour to satisfy a guard.
 
