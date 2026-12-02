@@ -1,6 +1,6 @@
 # Research: why darn writers hand a red gate to the fixer far more often
 
-`darn-red-gate-rate` · Note · research, loom, gate
+`darn-red-gate-rate` · Task · research, loom, gate · draft
 
 ## Seen (2026-12-02)
 
