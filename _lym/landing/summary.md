@@ -1,73 +1,58 @@
-# Farm update refusals retry and keep each build; tier counts per farm
+# Farm update refusals name a way forward; tier counts keyed per farm
 
-Three fixes to the gate farm's update path and its per-tier parallel setting.
+Three fixes in the farm server (`internal/farmserve`) and the gate's farm caller (`internal/gatecli`, `internal/gateslot`).
 
-## Update refusals name a way forward that works
+## Update refusals name a working way forward
 
-When the farm server could not receive an update or put it in place, it refused the caller's runs.
-The refusal told the operator to start the farm again from its shortcut.
-That step does not resend the update.
-With a server running, the shortcut's start hands its pairing to that server and exits,
-so the refused connection stays open and the caller never sends its binary again.
+Three update refusals told the caller to start the farm again from its shortcut, and that step does not resend the update.
+They are the failed temp-file creation, the failed rename of the server's own binary to the previous one, and the failed rename of the received binary into place.
+Each cause lies on the farm machine, so the refusal now names the cause to fix there.
+Its way forward is that the farm closes the caller's connection after `updateRetryAfter` (five minutes), and the caller's next connection sends the update again.
+The server closes the connection at that time through `closeAt`, and the refusal text carries the closing time in RFC 3339.
 
-These refusals now lift on their own.
-The farm closes the caller's connection after a retry span, `updateRetryAfter` (5 min), and the caller's next connection sends the update again.
-The refusal names that time, after the fix on the farm machine: free disk space, or fix the cause of the failed rename.
-This covers three refusals in `internal/farmserve/update.go`:
-the install directory refuses the temp file, the server's own binary cannot be kept as the previous one, or the new binary cannot be put in place.
-`swap` returns the retry time beside the refusal, and `await` closes the connection at it once the update is given up.
-None of these refusals is recorded for good, so the retry runs the whole update again.
+A refusal after a failed probe keeps its way forward, which is to deploy a new build, since the same build fails again.
 
 ## The update record keeps each refused build
 
-The install directory's update record held one refused build and its cause, and each refusal overwrote them.
-A caller whose build was refused before another build's refusal then met no refusal for its own build.
-Its update ran again and was refused again.
+`update.json` held one refused build, so a second refusal overwrote the first and a caller of the first build met the second build's cause.
+The record now holds `refused_builds`, a list of build and cause pairs, oldest first.
+`refuse` replaces the cause of a build refused before and makes it the newest.
+The list is bounded by `maxRefusedBuilds` (eight); a further refusal drops the oldest, and that build is then judged afresh when it is next sent.
+A refusal now names the cause of the caller's own build.
 
-The record now holds a list, `refused_builds`, of build and cause pairs, oldest first, bounded by `maxRefusedBuilds` (8).
-A build refused again takes its new cause and moves to the end; past the bound the oldest are dropped.
-`updateRefusal`, `swap` and `restorePrevious` read and write through `updateRecord.refusal` and `updateRecord.refuse`.
+The old `refused` and `cause` fields are no longer read.
+A refusal recorded under them before this change is forgotten, and that build is probed again when it is next sent.
 
-## `gate.farm.tier_parallel` is keyed by farm machine
+## `gate.farm.tier_parallel` is keyed to the farm
 
-The key was one map of tier to count, applied to whichever farm the hub held,
-so a second farm paired later would take the first farm's counts.
-It is now `gate.farm.tier_parallel.<farm machine>.<tier>`.
-A tier run on a farm reads the counts under the machine name that farm's Hello names, which `lym gate status` shows,
-and falls back to that farm's thread count as before.
-`placement` carries the farm view's machine name beside its thread count, through `runFarm` into `farmTierRun`.
-The key gets an open-map shape, so `lym config gate --layer machine --set farm.tier_parallel.<farm machine>.tier1=8` reaches one count.
-An entry keyed by tier alone, the old form, is refused with an error naming the per-farm form.
+The key was one map of tier name to count, which every farm the hub held inherited.
+It is now `gate.farm.tier_parallel.<farm machine>.<tier>`, where the farm machine is the name `lym gate status` shows.
+The tier run reads the entry of the farm it holds (`farmTierRun` takes the machine name, which the placement now carries), and falls back to that farm's thread count from its Hello.
+A farm paired later takes none of another farm's counts.
 
-## Design decisions
+Decisions to check:
 
-- Of the two options for keying the counts to the farm, the hub-side map with the farm machine as a level was chosen.
-  The farm server reads no config of its own: it is set up from the pairing and runs from its install directory.
-  A farm-side setting would need a new settings file and a way to edit it on the farm machine.
-  The hub map stays a machine-override key under the existing config layers.
-- No config reinterpretation ships for the reshaped key.
-  It landed in the previous change and no hub file sets it.
-  A file that still holds the tier-only form fails to load with an error naming the per-farm form.
-- The update record's list takes a new JSON key, `refused_builds`.
-  A record written by the previous build keeps its `refused` and `cause` keys, which this build ignores, so it forgets that one refused build.
-  Such a build is then refused again at its next update.
-- The retry closes only the refused caller's connection.
-  That caller's runs are refused meanwhile, so the close cuts none of its work.
+- The hub's map gained the farm machine as a level.
+  The alternative, a per-tier setting on the farm machine sent in its Hello, was not taken, so the override stays on the hub machine's layer.
+- A layer's entry for a farm replaces that farm's whole tier mapping from the layer below.
+  A machine file sets every tier count it wants for that farm.
+  This is documented in `docs/gate-farm.md` and the template.
+- A count for a tier the hub does not declare is dropped with a warning, as before, and a farm left with no entry is left out.
+  A farm entry that is no mapping fails to load, and the error shows `gate.farm.tier_parallel.<farm machine>.<tier>` as the shape.
+- A reinterpretation, `gate-farm-tier-parallel-per-farm`, flags each entry of an existing `gate.yaml` that is a bare count under a tier name.
+  It never rewrites the file, since the hub's file does not know the farm machine's name.
+  Each flagged line names the per-farm form as the way forward.
 
-## Tests
+## To check by hand
 
-- `TestUpdateRefusal` gains a row where the record holds two refused builds and the second names its own cause.
-- `TestTheUpdateRecordKeepsEachRefusedBuildWithinItsBound` refuses one build past the bound and one build twice.
-  It checks the oldest is dropped, the twice-refused build keeps its newest cause, and every other build keeps its own.
-- `TestACallerRefusedForAWhileIsClosedWhenTheRefusalLifts` is the earlier test of the swap-bound refusal, now a table.
-  Its new row is an update the farm cannot receive, whose caller's connection closes after `updateRetryAfter`.
-- `TestFarmTierRun` gains a row where an entry for another farm leaves the thread count, and its rows key counts by farm.
-- The gate config table loads counts for two farms and refuses an entry keyed by tier alone.
+- A swap retry on a real farm machine: the retry-close test runs in the Linux integration tier, where the script probes run.
+  Check that a failed rename closes the caller's connection after the wait and that its next connection resends the update.
+- The refusal for a tier-only `gate.farm.tier_parallel` entry in `internal/gateslot/config.go`: it shows `gate.farm.tier_parallel.<farm machine>.<tier>` as its example key.
+  Check that the example reads right for a `gate.yaml` in the old shape.
+- A farm entry from a machine layer merges whole.
+  Check that no layer is expected to add one tier to another layer's entry for the same farm.
 
 ## Merge danger
 
 **Door:** one-way
 **Blast radius:** farm
-
-The update record's format changes, and an older farm server binary, such as the kept previous one, reads it.
-A per-farm `gate.farm.tier_parallel` entry written after this change fails the config load of an older build.
