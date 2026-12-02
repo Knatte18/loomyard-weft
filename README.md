@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 08:04 UTC; every age below is as of then.
+Rendered 2026-12-02 08:05 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,8 +18,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 92% used, resets Dec 2 13:00 UTC |
-| `account2` | 5h 31% used, resets Dec 2 12:00 UTC, read 0m ago · 7d 40% used, resets Dec 2 16:00 UTC, read 0m ago |
-| New worktree's account | `account2`: five_hour: 44% headroom, resets in 3h55m, 11.2%/h |
+| `account2` | 5h 32% used, resets Dec 2 12:00 UTC, read 0m ago · 7d 40% used, resets Dec 2 16:00 UTC, read 0m ago |
+| New worktree's account | `account2`: five_hour: 43% headroom, resets in 3h55m, 11.0%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -52,7 +52,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time** | [`chase-idle-gate-overrun`](design-chase-idle-gate-overrun.md)<br>[Sketch](decision-chase-idle-gate-overrun.md) | darn · light | Code-Bouncer | neve |  | 1d<br>1d | dobby, batten |
+| T4 | **The dobby chases idle agents with no recorded wait, a gate or verify past its budget and a row that overran its usual time** | [`chase-idle-gate-overrun`](design-chase-idle-gate-overrun.md)<br>[Sketch](decision-chase-idle-gate-overrun.md) | darn · light | halted · Code-Bouncer | neve |  | 1d<br>1d | dobby, batten |
 
 ### Layer A (1)
 
