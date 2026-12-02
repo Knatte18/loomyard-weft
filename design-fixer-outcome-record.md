@@ -1,6 +1,6 @@
 # Keep each gate fixer episode's start, end, outcome and reason durably
 
-`fixer-outcome-record` · Task · enhancement, gate, report · running · Code-Burler-Review
+`fixer-outcome-record` · Task · enhancement, gate, report · running · Code-Burler-Fix
 
 ## Seen (2026-12-02)
 
