@@ -1,6 +1,6 @@
 # tmux-tier tests fail in bulk on the farm
 
-`farm-tmux-tier-fails` · Task · bug, gate, farm · starting · Open-Window
+`farm-tmux-tier-fails` · Task · bug, gate, farm · starting · Seed-IDE
 
 ## Seen (2026-12-02)
 
