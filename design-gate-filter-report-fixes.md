@@ -1,6 +1,6 @@
 # lym gate test selects one test of any tier, prints every finding and names memory holders
 
-`gate-filter-report-fixes` · Task · bug, gate, dotnet · running · Code-Burler-Fix
+`gate-filter-report-fixes` · Task · bug, gate, dotnet · running · Code-Bouncer
 
 Lets `lym gate test` select one test of any tier, an `[Explicit]` test included,
 and makes its failure and memory-kill lines show every finding and the processes that held the memory.
