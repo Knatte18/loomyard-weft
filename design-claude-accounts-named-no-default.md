@@ -7,10 +7,13 @@
 - lym keeps the default login out of its account handling: every session lym starts, an orch's included, runs on a numbered account, `~/.claude-account<n>`, and never on the default `~/.claude` login.
   `~/.claude` stays the shared directory the account directories link their settings, plugins and `CLAUDE.md` from.
 - Only the numbered accounts are logged in and kept logged in; they are per machine.
-- A hub names its accounts with universal names, such as `primary` and `secondary`, the same on every machine.
-  Each machine maps each name to an account number, per hub, and may map two names to the same account.
+- Two layers of names:
+  - On the machine, an account is its number, `1`, `2`, `3`, the number of its directory `~/.claude-account<n>`.
+  - In a hub's config and on its board, an account is a letter, `A`, `B`, `C`, the same on every machine.
+    Each machine maps each letter to an account number, per hub, and may map two letters to the same account.
+    For example, Neve maps `A` to 1 and `B` to 2, while OSL46, with one Team account, maps both `A` and `B` to 1.
 - Logging in is one simple step per account: a verb starts Claude with the account's `CLAUDE_CONFIG_DIR` set,
-  given the account's number or name, and asks which account when given none.
+  given the account's number or letter, and asks which account when given none.
 
 ## Seen (2026-12-02)
 
@@ -22,9 +25,9 @@ Account numbers differ from machine to machine, so a hub's config cannot name an
 
 ## Idea
 
-- Drop `default` from `beam.account`: it takes `auto` or an account name.
-- The hub's config lists its account names; the machine layer maps each name to a number of `claude.registered_accounts`.
-- `lym claude login [<name>|<n>]` starts Claude on that account's config directory for `/login`,
+- Drop `default` from `beam.account`: it takes `auto` or an account letter.
+- The hub's config lists its account letters; the machine layer maps each letter to a number of `claude.registered_accounts`.
+- `lym claude login [<letter>|<n>]` starts Claude on that account's config directory for `/login`,
   and lists the accounts and asks when given none.
-- `lym claude run [<name>|<n>]` starts an operator's own Claude session on an account the same way.
-- `lym claude account show` names each account by its name and number.
+- `lym claude run [<letter>|<n>]` starts an operator's own Claude session on an account the same way.
+- `lym claude account show` names each account by its letter and number.
