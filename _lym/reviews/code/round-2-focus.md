@@ -1,0 +1,14 @@
+---
+round: 2
+focus:
+  - "internal/beamcli/land.go `land` and landCmd in internal/beamcli/cli.go: settle whether `lym beam land` refuses every lym agent session except the orch before it ends a beam's review under beam.pull_request review, with a refusal that names the way forward, and whether pattern/PATTERN-landing.md and its background name the verb among those that end a review."
+  - "internal/beamcli/land.go `openForReview`: settle whether `lym beam ready` opening (API.Create) or updating (push and API.Edit) a pull request stays within PATTERN-github-auth's list of verbs allowed to do so, or is covered by a declared PATTERN change or a Pattern-Departure trailer in the range's commits."
+  - "internal/dobbyengine/land.go `landBeam` and `recordLand`: settle whether a reading that awaits review, arriving after the landing was asked for, leaves the closed episode closed and never posts a review-wait notice or calls Land a second time."
+  - "internal/dobbyengine/reinterpret.go `RenameRunSettingsValues`, `PrepareRunSettings` and CheckLocalValues: settle whether a board entry's run_settings holding beam.pull_request merge-in is dropped or reported by the walk, so an open merge task filed before this change still seeds its run."
+  - "internal/dobbyengine/template.yaml, internal/landingshed/pullrequestmode.go `ResolvePullRequest`, internal/landingshed/doc.go, internal/landingshed/finalize_pr.go `beamModeUnreadableReason` and docs/overview.md: settle whether each text matches the merge-in removal and the review wait the diff makes, and whether the value list is derived from beamsetting.PullRequestValues rather than a literal."
+  - "internal/hubgeom/tasksetting.go `parentOfChain` and `isBeamMergeTask`, with internal/hubgeom/tasksetting_integration_test.go `TestTaskSettingChain`: settle whether a merge-suffixed head whose parent is a task pair can land by a true merge, and whether a test fails when the chain builder stops marking a merge-task slug."
+  - "internal/beamcli/land_test.go `TestMarkReady`, `TestReviewWait`, internal/dobbyengine/land_test.go `TestLandBeam`, and the reinterpretation and LookupTaskSettings tests: settle whether each new review-path branch (blocked draft, prOpen or prUpdate failure, nil API, unreadable beam.yaml, run_settings merge-in, refusal posted after a review-wait notice) has a row that fails when the branch breaks."
+  - "internal/beamcli/land.go `markReady` and `openForReview`: settle whether ready's way-forward line says the landing merges the beam into its parent, whether a prOpen or prUpdate refusal ends by telling the caller to run `lym beam ready` again, and whether a closed or merged recorded pull request is left unchanged on GitHub before it is refused."
+---
+
+Targets the code the first round's findings touched, so a fix is judged by a fresh reading.
