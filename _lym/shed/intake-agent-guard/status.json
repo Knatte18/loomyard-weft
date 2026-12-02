@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -140,6 +140,78 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/intake-agent-guard/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-02T19:25:14Z",
+      "started_at": "2026-12-02T19:11:43Z",
+      "gate_attempts": 2,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-02T19:23:46.347343634Z",
+          "end": "2026-12-02T19:23:46.359912417Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-02T19:24:20.254728427Z",
+          "end": "2026-12-02T19:24:20.264314153Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-02T19:25:12.726115731Z",
+          "end": "2026-12-02T19:25:12.739848Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T19:23:46.415496038Z",
+          "end": "2026-12-02T19:23:46.686290792Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-02T19:23:47.10510453Z",
+          "end": "2026-12-02T19:24:20.227138935Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T19:24:20.309422605Z",
+          "end": "2026-12-02T19:25:04.83643117Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-02T19:25:12.795025983Z",
+          "end": "2026-12-02T19:25:13.194687436Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-02T19:25:05.058703468Z",
+          "end": "2026-12-02T19:25:05.062982499Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "rework",
+          "start": "2026-12-02T19:25:05.458261377Z",
+          "end": "2026-12-02T19:25:12.494657366Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-02T19:25:13.404892237Z",
+          "end": "2026-12-02T19:25:13.405700128Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
