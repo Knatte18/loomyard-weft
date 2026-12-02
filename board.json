@@ -1001,7 +1001,7 @@
       "isolated": false,
       "brief": "The overview shows each batch of Webster or Weaver with its cards, state, duration and how many remain",
       "body": "## Seen (2026-12-02)\n\nWhile Webster or Weaver implements, neither the overview nor the implementer pane shows how far the row has come.\nWeaver runs one agent per batch, as it should, but gives no sign of which batch it is on or how many are left.\nWebster shows the same gap.\n\n## Idea\n\nUnder the implementer row in the overview, such as `Weave: Weaver` once `implement-row-name` lands, show per batch:\n\n- the cards it holds;\n- whether it has run, is running or waits;\n- how long each finished batch took;\n- how many batches are left.\n\nBoth implementers, Webster and Weaver, show it the same way.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-02T09:47:23Z",
       "revised": "2026-12-02T11:35:39Z",
       "released": "2026-12-02T12:09:57Z"
