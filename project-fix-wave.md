@@ -25,9 +25,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T7 | `draft` **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) | darn |  |  |  | 16h<br>1h | config, gate, reconcile, docs, pattern |
 | T8 | `draft` **One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision** | [`loom-stop-races`](design-loom-stop-races.md) | darn |  |  |  | 1d<br>1h | loom, darn, shuttle |
 | T9 | `draft` **Raddle files fewer, larger parts, and review lenses stop asking for a test row per branch** | [`raddle-and-lens-cost`](design-raddle-and-lens-cost.md) | darn |  |  |  | 1d<br>1h | stencil, loom, lenses |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T20 | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 19h<br>1h | heddle, codex |

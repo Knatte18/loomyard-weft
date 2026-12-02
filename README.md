@@ -98,12 +98,6 @@ The findings and fixes that bring gate, test and verify time back down
 | T8 | `draft` **One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision** | [`loom-stop-races`](design-loom-stop-races.md) | darn |  |  |  | 1d<br>1h | loom, darn, shuttle |
 | T9 | `draft` **Raddle files fewer, larger parts, and review lenses stop asking for a test row per branch** | [`raddle-and-lens-cost`](design-raddle-and-lens-cost.md) | darn |  |  |  | 1d<br>1h | stencil, loom, lenses |
 
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T20 | **heddle renders CLAUDE.md into AGENTS.override.md when the repository has no AGENTS.md** | [`codex-file-copies-claude-md`](design-codex-file-copies-claude-md.md) |  | 19h<br>1h | heddle, codex |
-
 ## [P7 A closed area per hub: one Landlock ABI 9 domain, its supervisor outside](project-closed-area.md) (2)
 
 [`closed-area`](design-closed-area.md) · Age 5d · Owner `neve`
