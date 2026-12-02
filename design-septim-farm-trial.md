@@ -1,6 +1,6 @@
 # Septim farm trial
 
-`septim-farm-trial` · Task · farm, gate, research · starting · Seed-Child
+`septim-farm-trial` · Task · farm, gate, research · running · Preflight
 
 The trial of the gate farm on Septim, which only the operator can start (D21 of the farm's design).
 The operator started it on 2026-12-02.
