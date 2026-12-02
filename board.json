@@ -1504,6 +1504,26 @@
       "body": "## Operator decisions (2026-12-02)\n\n- A project or beam can put itself and every task under it on one account, such as P1 and all its tasks on account 2, or the prime (P0) and everything under it on account 1, and the setting is then inherited all the way down.\n- It can also put its own orch session on one account and leave its tasks to `auto` or another account: the orch's account must not force the tasks'.\n\n## Seen (2026-12-02)\n\nOn the scribe hub, `beam.account` set to 1 on the prime (P0) put every task under it on account 1: the board showed T1 `account 1 (inherited)`. The orch's account and its tasks' account cannot be set apart.\n\n## Idea\n\nTwo settings, each inherited down the project and beam tree:\n\n- `account`: the account of the beam's or prime's own orch session.\n- `task_account`: the account of the tasks under it; unset, it follows `account`, so one setting still puts a project and all its tasks on one account.\n\nA nearer project or beam overrides either setting for its subtree, and a task worktree's own row, set with `lym claude account set`, wins over both.",
       "created": "2026-12-02T07:59:35Z",
       "revised": "2026-12-02T08:01:13Z"
+    },
+    {
+      "id": 2123,
+      "handle": "B9",
+      "slug": "land-deploy-waits-for-push",
+      "title": "Land pushes the landed tip to origin before its deploy",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "batten",
+        "landing",
+        "deploy"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Land deployed before the landing pusher had pushed main, and halted; it should push now and wait for origin first",
+      "body": "## Seen (2026-12-02)\n\n`gate-filter-report-fixes` landed 8eae748d0 on the prime's `main`, and its batten Land row ran the deploy at 08:57 UTC.\nThe deploy refused: \"HEAD 8eae748d0 is not on origin/main; push it to main before deploying to production\".\nThe landing pusher (`lym loom pusher --landing`) was running, started about ten minutes before, but had not pushed:\nit was waiting out its interval.\nThe orch ran `lym loom pusher --worktree \u003cprime\u003e --landing --push-now`, origin took the commit at once,\nand `lym batten run gate-filter-report-fixes` resumed Land.\n\n## Idea\n\n- Land marks the landing target push-now before its deploy, and waits for origin's `main` to hold the landed tip,\n  up to a bound, before it runs the deploy.\n- A deploy refused only because the tip is not yet on origin retries after the push, rather than halting the run for the orch.\n",
+      "created": "2026-12-02T08:59:21Z",
+      "revised": "2026-12-02T08:59:21Z"
     }
   ],
   "prime_owner": "neve",
