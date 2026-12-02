@@ -2,8 +2,6 @@
 
 `cut-slow-test-packages` · Task · enhancement, testkit
 
-Depends on: [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md)
-
 ## Seen (2026-12-01)
 
 Go test time in gate runs grew over the last two weeks.

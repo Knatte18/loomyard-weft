@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-fabric-engine-comment-cut.md)
 
-Depends on: [`fabric-runners-rest`](design-fabric-runners-rest.md), [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md), [`beam-pull-request-modes`](design-beam-pull-request-modes.md)
+Depends on: [`fabric-runners-rest`](design-fabric-runners-rest.md), [`beam-pull-request-modes`](design-beam-pull-request-modes.md)
 
 Filed from the Sketch `fabric-engine-redesign`.
 

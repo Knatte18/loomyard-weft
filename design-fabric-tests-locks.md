@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-fabric-tests-locks.md)
 
-Depends on: [`keep-landed-run-records`](design-keep-landed-run-records.md), [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md)
+Depends on: [`keep-landed-run-records`](design-keep-landed-run-records.md)
 
 Filed from the Sketch `fabric-engine-redesign`.
 

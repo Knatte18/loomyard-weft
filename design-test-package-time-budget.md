@@ -2,8 +2,6 @@
 
 `test-package-time-budget` · Task · enhancement, gate, testkit
 
-Depends on: [`tests-broad-not-every-corner`](design-tests-broad-not-every-corner.md)
-
 ## Seen (2026-12-01)
 
 The operator's aim for gate time is that no Go test package takes more than one minute.
