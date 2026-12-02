@@ -1,6 +1,6 @@
 # The gate fails a touched Go test package over its time budget after one re-run, with hub-set exemptions
 
-`budget-package-check` · Task · feature, gate, pattern · landing · Finalize
+`budget-package-check` · Task · feature, gate, pattern · running · Friction-Reflect
 
 Decision record: [Sketch](decision-budget-package-check.md)
 
