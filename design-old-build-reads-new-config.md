@@ -36,3 +36,41 @@ Finalize counted this as a failed landing gate. The fixer had no turn left, so t
 - Do not charge a fixer attempt, or halt for a human, on a config load error.
 
 Provenance: task `area-creel-identity`, note `loom-halt-2.md`.
+
+
+## From issue #364
+
+Imported from [issue #364](https://github.com/Knatte18/loomyard/issues/364).
+
+Import note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/logs/trace-20261201T180101Z-3bde80c27565be31-2344438.log`.
+
+The loom run halted `failed` at Code-Burler-Fix (anomaly `producer-hard-failure`) because the hub's gate config held an unknown scope value.
+The step's gate read refused with:
+
+```
+config key "gate.gates.code-burler-fix": scope "own"; want card, diff, all or marked; fix it with "lym config gate" from the prime
+```
+
+The refusal arrived while the Code-Burler-Fix agent had been running about 26 minutes.
+Earlier gate reads in the same run passed, and the fix agent's own `lym gate test` call failed once with the same message.
+Its immediate re-run loaded the config without complaint.
+So the same `gate.gates.code-burler-fix` entry read as invalid at one moment and valid at the next.
+
+This is abnormal for two reasons.
+A config value that is rejected once and accepted on the next read points to a transient or racy config state, such as a concurrent rewrite of the gate config, or a read of a half-written file.
+A single failed gate read also halted the whole run as a hard failure, not a retry.
+
+What to do:
+- find out why `gate.gates.code-burler-fix` can hold or read as scope `own`, and which writer produces that value;
+- make the config read tolerant of a concurrent rewrite, or have the loom step retry the gate read once before it halts the run.
+
+Trace lines (from `.lym/logs/trace-20261201T180101Z-3bde80c27565be31-2344438.log`):
+
+```
+level=WARN msg="hubgeom: gate.slots did not read, the board files show it as not read" error="config key \"gate.gates.code-burler-fix\": scope \"own\"; want card, diff, all or marked; ..."
+level=WARN msg="shed: step refused" kind=producer transient="" error="shedadapters: Code-Burler-Fix (burler-fix): round 1 attempt 1: fix: burler: shuttle run: seatengine: chair wait: shuttle: gate: loomshed: verify gate: read the verify command: config key \"gate.gates.code-burler-fix\": scope \"own\"; ..."
+```
+
+The same trace also logged a `creel: no daemon answers` warning shortly before, when the reply probe failed.
+
+Provenance: task `fabric-rules-into-core`; notes `loom-halt.md` and `burler-code-r1.md`.
