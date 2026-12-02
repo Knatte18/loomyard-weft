@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 11% used, resets Dec 9 13:00 UTC, read 0m ago |
 | `account2` | 5h 18% used, resets Dec 2 22:00 UTC, read 16m ago · 7d 2% used, resets Dec 9 16:00 UTC, read 16m ago |
-| New worktree's account | `account2`: five_hour: 82% headroom, resets in 3h22m, 24.4%/h |
+| New worktree's account | `account2`: five_hour: 82% headroom, resets in 3h21m, 24.4%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -50,7 +50,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **beam.task_account sets the tasks' account apart from the orch's, and the board shows the account a running task uses** | [`account-task-account`](design-account-task-account.md)<br>[Sketch](decision-account-task-account.md) | darn · light | Code-Bouncer | neve |  | 6h<br>6h | dobby, cwd, board, claude, batten, config, pattern |
+| T22 | **beam.task_account sets the tasks' account apart from the orch's, and the board shows the account a running task uses** | [`account-task-account`](design-account-task-account.md)<br>[Sketch](decision-account-task-account.md) | darn · light | halted · Code-Bouncer | neve |  | 6h<br>6h | dobby, cwd, board, claude, batten, config, pattern |
 
 ### Layer A (1)
 
@@ -177,19 +177,19 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **tmux-tier tests fail in bulk on the farm**<br>• Real-tmux tests lose their servers under the farm runner on Septim; keep tier2 off the farm until fixed | [`farm-tmux-tier-fails`](design-farm-tmux-tier-fails.md) | darn · docs | landing · Finalize | neve | `1` | 33m<br>30m | gate, farm |
+| T3 | **tmux-tier tests fail in bulk on the farm**<br>• Real-tmux tests lose their servers under the farm runner on Septim; keep tier2 off the farm until fixed | [`farm-tmux-tier-fails`](design-farm-tmux-tier-fails.md) | darn · docs | landing · Finalize | neve | `1` | 34m<br>31m | gate, farm |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A farm run gets SHELL and a UTF-8 locale, so tmux-tier tests pass on the farm**<br>• The farm runner sets SHELL=/bin/sh and LANG=C.UTF-8 for every run | [`farm-run-shell-locale`](design-farm-run-shell-locale.md) | darn · light | T3 |  |  | 18m<br>8m | gate, farm |
+| T7 | **A farm run gets SHELL and a UTF-8 locale, so tmux-tier tests pass on the farm**<br>• The farm runner sets SHELL=/bin/sh and LANG=C.UTF-8 for every run | [`farm-run-shell-locale`](design-farm-run-shell-locale.md) | darn · light | T3 |  |  | 19m<br>9m | gate, farm |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Diagnose what the farm tmux fix leaves open**<br>• Whole tmux-tier packages on the farm after the SHELL/locale fix, the unrun tests, the idle binary and lymfarm signal 11 | [`farm-tmux-rest-diagnose`](design-farm-tmux-rest-diagnose.md) | darn · docs | T7 |  |  | 8m<br>8m | gate, farm |
+| T9 | **Diagnose what the farm tmux fix leaves open**<br>• Whole tmux-tier packages on the farm after the SHELL/locale fix, the unrun tests, the idle binary and lymfarm signal 11 | [`farm-tmux-rest-diagnose`](design-farm-tmux-rest-diagnose.md) | darn · docs | T7 |  |  | 9m<br>9m | gate, farm |
 
 ### Enhancements (2)
 
@@ -233,4 +233,4 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>1h | weaver |
-| E6 |  | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) |  |  | 59m<br>24m | fabric, shuttle, gate |
+| E6 |  | **A network-tier test runs the PR-review verb against real GitHub when its code changes**<br>• Finalize runs a real-GitHub end-to-end test of the PR-review verb only when a landing touches its packages | [`prreview-real-github-test`](design-prreview-real-github-test.md) |  |  | 1h<br>24m | fabric, shuttle, gate |
