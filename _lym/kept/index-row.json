@@ -1,0 +1,17 @@
+{
+  "slug": "account-letters",
+  "handle": "T20",
+  "title": "A hub names Claude accounts by letter, each machine maps a letter to a number, and every launch runs on a registered numbered account",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b5b78cc140a75155b5d9e1b3f36097de5d153854",
+  "landing_time": "2026-12-02T18:08:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
