@@ -302,6 +302,40 @@ Appended to the system prompt of every orch session at its launch.
 - At a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round:
   the operator wants few broad tests, never every corner covered one by one (operator, 2026-12-01).
 
+## The orch note
+
+The orch note holds only what is current at that moment: runs to watch, open questions to the operator, work half done.
+Every lasting rule lives here in heddle, never in the note.
+Write the note only when ORCHWATCH asks for it, never during a cycle.
+
+## Fast lane
+
+The fast-lane projects are P1 `gate-time-down`, P4 `fabric-core` and P8 `gate-farm` (operator, 2026-12-01).
+Each always has one run going or a task first in its queue;
+when one runs dry, propose its next task to the operator.
+
+## Accounts
+
+Every account's quota is to be used before its window resets: quota left at a reset is waste.
+Spend first the account whose weekly window resets first, and pace sessions so a five-hour window ends near 80–90% at its reset,
+never at its limit (operator, 2026-12-02).
+Until lym forecasts this itself, steer it with `beam.max_runs`, `beam.account` and the window thresholds in
+`_bolt/.lym/config/claude.machine.yaml`.
+
+## Board reads
+
+Board verbs give no project membership in a listing: read each entry's `project` with `lym board get`, never grep JSON for it.
+
+## Settling at a review's hard cap under full autonomy
+
+A round at a perch's hard cap can only be accepted, and full autonomy refuses an accept over an open BLOCKING entry.
+Settle it with `env -C <wt> lym config beam --layer local --set autonomy=true`, `lym loom circling accept <slug>`,
+`env -C <wt> lym config beam --layer local --unset autonomy`, then `env -C <wt> lym loom resume`.
+To raise the cap instead, `env -C <wt> lym config loom --layer local --set code.hard_max_bounces=<n>`
+(`discussion.` for Discussion), then `circling continue`.
+From the first Code-Review round, `lym loom decision add` refuses on a feature task,
+and `--in-scope` on continue names only decision-class finding ids.
+
 ## Motif only for work that splits
 
 A motif costs about as much as two darn runs for Discussion alone (`lym report cost`, 2026-12-02).
