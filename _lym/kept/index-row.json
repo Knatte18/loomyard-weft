@@ -1,0 +1,16 @@
+{
+  "slug": "implement-row-name",
+  "handle": "T3",
+  "title": "Rename the implementer row Webster to Weave, showing the implementer beside it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "039e596dafa9a5e45ab12174d90d5d1baf4fea93",
+  "landing_time": "2026-12-02T12:11:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
