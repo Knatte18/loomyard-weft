@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 20:02 UTC; every age below is as of then.
+Rendered 2026-12-02 20:03 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -89,7 +89,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **The snapshot reader serves pull, push, commit, merge, handover, replay, bolt, anchor change, landing and the exported reads** | [`fabric-reader-rest`](design-fabric-reader-rest.md)<br>[Sketch](decision-fabric-reader-rest.md) | darn · solid | starting · Open-IDE | neve | `auto → B` | 12h<br>12h | fabric |
+| T21 | **The snapshot reader serves pull, push, commit, merge, handover, replay, bolt, anchor change, landing and the exported reads** | [`fabric-reader-rest`](design-fabric-reader-rest.md)<br>[Sketch](decision-fabric-reader-rest.md) | darn · solid | Record-Write | neve | `auto → B` | 12h<br>12h | fabric |
 
 ### Layer A (1)
 
