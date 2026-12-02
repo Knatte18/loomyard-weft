@@ -1,6 +1,6 @@
 # A gate tier can stay off the farm
 
-`gate-tier-local-only` · Task · enhancement, gate · running · Code-Burler-Review
+`gate-tier-local-only` · Task · enhancement, gate · running · Code-Burler-Fix
 
 ## Seen (2026-12-02)
 
