@@ -1,0 +1,615 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index bdd742756..e53f21855 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -775,7 +775,7 @@ User-facing modules each get one `lym <module>` namespace:
+   the subagent passage and `agents.default_subagent_reasoning_effort` carry the effort `agents.efforts` gives the role when `codex.efforts` lists it, and `agents.max_concurrent_threads_per_session` carries `codex.max_subagent_threads`;
+   the user's Claude setup comes through the claude engine's user-setup source: the global `CLAUDE.md` and each `CLAUDE.md` above the repository root with its `@` imports expanded, the skills the session scope turns on, and the context of each plugin `SessionStart` command hook of a plugin it turns on, each hook bounded by its own timeout, or by `codex.plugin_hook_timeout` when it sets none;
+   `project_doc_max_bytes` is raised to the size of the files Codex reads from the checkout root down to its anchor, never below Codex's own default, and `CLAUDE.md` is a fallback instruction file;
+-  heddle's `codex-file` render writes `AGENTS.override.md` carrying `AGENTS.md` and the import-expanded `CLAUDE.md`, and the pointers name each `CLAUDE.md` Codex does not read itself;
++  heddle's `codex-file` render writes `AGENTS.override.md` opening with `AGENTS.md` and never carrying `CLAUDE.md`, and the pointers name each `CLAUDE.md` Codex does not read itself, bar the one beside that render;
+   it has no fork audit, and the model registry's `sol`, `astra` and `luna` aliases name it.
+   `lym shuttle run --model` takes the model spec `lym shuttle open` takes,
+   so an alias picks its engine from the model registry and the bracket the effort;
+diff --git a/internal/heddlecli/cli_integration_test.go b/internal/heddlecli/cli_integration_test.go
+index ed974b369..92f85a1e8 100644
+--- a/internal/heddlecli/cli_integration_test.go
++++ b/internal/heddlecli/cli_integration_test.go
+@@ -781,29 +781,6 @@ func TestHeddleCLI(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("RenderRecordsTheImportsInsideTheWorktreeRoot", func(t *testing.T) {
+-		t.Parallel()
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		cwd := primeCwd(h)
+-		seedStore(t, h, map[string][]string{"rules": {"codex-file"}})
+-		writeFile(t, filepath.Join(h.PrimeWorktree(), "CLAUDE.md"), "@docs/imported.md\n")
+-		if err := os.MkdirAll(filepath.Join(h.PrimeWorktree(), "docs"), 0o755); err != nil {
+-			t.Fatalf("MkdirAll: %v", err)
+-		}
+-		writeFile(t, filepath.Join(h.PrimeWorktree(), "docs", "imported.md"), "imported text\n")
+-
+-		requireOK(t, runVerb((&recorder{}).cli(), cwd, "", "render"))
+-
+-		event, err := fabricengine.EventFor(h.Location, nil)
+-		if err != nil {
+-			t.Fatalf("EventFor: %v", err)
+-		}
+-		record, err := os.ReadFile(filepath.Join(event.ScratchDir, "heddle", "codex-file-imports.json"))
+-		if err != nil || !strings.Contains(string(record), `"docs/imported.md"`) {
+-			t.Errorf("import record = %q, %v; want it to list docs/imported.md, which only a render given the worktree root records", record, err)
+-		}
+-	})
+-
+ 	t.Run("RenderWarnsOfAnUnmarkedFile", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+diff --git a/internal/heddlecli/verbs.go b/internal/heddlecli/verbs.go
+index 8895db3c4..8d9b0ce10 100644
+--- a/internal/heddlecli/verbs.go
++++ b/internal/heddlecli/verbs.go
+@@ -351,7 +351,9 @@ func (c *heddleCLI) showCmd() *cobra.Command {
+ 		Short:       "print what a target renders to now for the current worktree",
+ 		Annotations: operatorAnnotation,
+ 		Long: `Prints the text the named target renders to now for the current worktree and
+-writes nothing. agents-file and agents-prompt are refused, since their entries
++writes nothing. codex-file opens with the anchor's AGENTS.md when there is one
++and never carries its CLAUDE.md; claude-file imports the anchor's AGENTS.md
++when it holds no CLAUDE.md. agents-file and agents-prompt are refused, since their entries
+ render into other targets: claude-file and codex-file, or claude-prompt and
+ codex-prompt; show one of those instead.
+ 
+@@ -555,7 +557,6 @@ func (c *heddleCLI) renderInto(location *lymcwd.Location) (heddleengine.Report,
+ 	}
+ 	return c.renderer.Render(heddleengine.RenderRequest{
+ 		Anchor:     event.Anchor,
+-		Root:       event.Root,
+ 		ScratchDir: event.ScratchDir,
+ 		BoltDir:    event.BoltDir,
+ 		Excluded:   event.Excluded,
+diff --git a/internal/heddleengine/doc.go b/internal/heddleengine/doc.go
+index ec2993214..30b9218fb 100644
+--- a/internal/heddleengine/doc.go
++++ b/internal/heddleengine/doc.go
+@@ -11,9 +11,8 @@
+ // The claude-file target renders into CLAUDE.local.md, which a Claude session reads.
+ // The codex-file target renders into AGENTS.override.md, which a Codex session reads.
+ // The agents-file target is shared: it has no file of its own, and its entries render into both files.
+-// The codex-file target carries the anchor's AGENTS.md and its CLAUDE.md both, with CLAUDE.md's imports expanded.
+-// Its render records the imported files that lie inside the worktree in the scratch directory's heddle directory,
+-// so a take-in of one of them re-renders the file.
++// The codex-file target opens with the anchor's AGENTS.md when it exists.
++// It never carries the anchor's CLAUDE.md, which is written for Claude Code alone.
+ //
+ // The claude-settings target is a JSON-object target, rendered into the anchor's `.claude/settings.local.json`:
+ // the settings every Claude session started in the worktree loads, one started by hand included.
+diff --git a/internal/heddleengine/importrecord.go b/internal/heddleengine/importrecord.go
+deleted file mode 100644
+index a2f9f3b92..000000000
+--- a/internal/heddleengine/importrecord.go
++++ /dev/null
+@@ -1,70 +0,0 @@
+-// importrecord.go records the files the codex-file render imported from the repository's CLAUDE.md.
+-// A take-in of one of them re-renders AGENTS.override.md, which carries their text.
+-
+-package heddleengine
+-
+-import (
+-	"fmt"
+-	"path/filepath"
+-	"slices"
+-	"strings"
+-
+-	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/lymdirs"
+-	"github.com/Knatte18/loomyard/internal/state"
+-)
+-
+-const (
+-	// importRecordFile is the name of the import record, in the scratch directory's heddle directory.
+-	importRecordFile = "codex-file-imports.json"
+-	// importRecordLockSuffix ends the name of the lock file beside the import record.
+-	importRecordLockSuffix = ".lock"
+-)
+-
+-// importRecord is the content of the import record.
+-// Paths are the slash-separated, worktree-root-relative paths of the imported files that lie inside the worktree, sorted.
+-type importRecord struct {
+-	Paths []string `json:"paths"`
+-}
+-
+-// importRecordPath returns the path of the import record under scratchDir.
+-func importRecordPath(scratchDir string) string {
+-	return filepath.Join(scratchDir, lymdirs.HeddleDirName, importRecordFile)
+-}
+-
+-// recordImports writes the import record of req's worktree from imports, the absolute paths the render imported.
+-// An import outside req.Root is left out: it raises no worktree event, so the record could not match it.
+-// The record is rewritten whole, so an empty imports list clears a dropped import.
+-func recordImports(req RenderRequest, imports []string) error {
+-	paths := []string{}
+-	for _, imported := range imports {
+-		rel, err := filepath.Rel(req.Root, imported)
+-		if err != nil {
+-			continue
+-		}
+-		rel = filepath.ToSlash(rel)
+-		if rel == ".." || strings.HasPrefix(rel, "../") {
+-			continue
+-		}
+-		paths = append(paths, rel)
+-	}
+-	slices.Sort(paths)
+-	path := importRecordPath(req.ScratchDir)
+-	if err := state.WriteJSON(path, path+importRecordLockSuffix, importRecord{Paths: paths}); err != nil {
+-		return fmt.Errorf("the import record %s was not written, so an edit to an imported file re-renders nothing: %w", path, err)
+-	}
+-	return nil
+-}
+-
+-// recordedImports returns the root-relative paths the last codex-file render under scratchDir imported.
+-// An absent record gives none.
+-// An unreadable one gives none with a Warn log naming the file and the render verb that rewrites it.
+-func recordedImports(scratchDir string) []string {
+-	path := importRecordPath(scratchDir)
+-	record, _, err := state.ReadJSON[importRecord](path, path+importRecordLockSuffix)
+-	if err != nil {
+-		logger.Warn("heddleengine: the import record is unreadable (non-fatal)", "file", path, "error", err, "way_forward", "run `"+renderVerb+"`, which rewrites it")
+-		return nil
+-	}
+-	return record.Paths
+-}
+diff --git a/internal/heddleengine/render.go b/internal/heddleengine/render.go
+index dfb185f6e..3c4097a5d 100644
+--- a/internal/heddleengine/render.go
++++ b/internal/heddleengine/render.go
+@@ -12,7 +12,6 @@ import (
+ 	"strings"
+ 	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/claudeimports"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -41,14 +40,12 @@ const (
+ // Anchor is the worktree's anchor directory, where the file targets render.
+ // The repository's own CLAUDE and AGENTS files are read there too.
+ // It is the worktree's root when the worktree has no anchor.
+-// Root is the worktree's root, which the files an import resolves to are placed in.
+ // ScratchDir is the pair's never-tracked directory.
+ // BoltDir is the Bolt checkout holding the store.
+ // Excluded lists the anchor-relative paths that fabric's exclude list names.
+ // Only names the file targets to render, all of them when empty.
+ type RenderRequest struct {
+ 	Anchor     string
+-	Root       string
+ 	ScratchDir string
+ 	BoltDir    string
+ 	Excluded   []string
+@@ -122,15 +119,10 @@ func (r Renderer) Render(req RenderRequest) (Report, error) {
+ 			}
+ 			continue
+ 		}
+-		text, imports, held, err := fileText(target, req.Anchor, entries)
++		text, held, err := fileText(target, req.Anchor, entries)
+ 		if err != nil {
+ 			return report, err
+ 		}
+-		if target.Name == codexFileTarget {
+-			if err := recordImports(req, imports); err != nil {
+-				report.warn(fmt.Sprintf("%v; way forward: run `%s` once the cause is fixed", err, renderVerb))
+-			}
+-		}
+ 		path := filepath.Join(req.Anchor, target.File)
+ 		existing, err := os.ReadFile(path)
+ 		if err != nil && !errors.Is(err, os.ErrNotExist) {
+@@ -273,11 +265,9 @@ func removeTempDir(dir string) error {
+ // The repository's texts follow them, under a heading of their own only when shipped texts precede them.
+ // The claude-file target imports the AGENTS.md files the anchor holds when the anchor holds no CLAUDE.md.
+ // The codex-file target opens with the anchor's AGENTS.md when it exists.
+-// It then carries the anchor's CLAUDE.md with its imports expanded.
+-// It opens with neither file when the anchor holds neither.
+-// imports lists the absolute paths of the files the CLAUDE.md imports, and is empty for every other target.
++// It never carries the anchor's CLAUDE.md, which is written for Claude Code alone.
+ // An entry reaches the target when it names it, or names a shared target that renders into it.
+-func fileText(target Target, anchor string, entries []LayeredEntry) (text string, imports []string, held bool, err error) {
++func fileText(target Target, anchor string, entries []LayeredEntry) (text string, held bool, err error) {
+ 	var shipped, repository []string
+ 	for _, entry := range entries {
+ 		if !reachesFileTarget(target.Name, entry.Targets) {
+@@ -299,7 +289,7 @@ func fileText(target Target, anchor string, entries []LayeredEntry) (text string
+ 	}
+ 	texts = append(texts, repository...)
+ 	if len(texts) == 0 {
+-		return "", nil, false, nil
++		return "", false, nil
+ 	}
+ 	parts := []string{Marker}
+ 	switch target.Name {
+@@ -321,18 +311,10 @@ func fileText(target Target, anchor string, entries []LayeredEntry) (text string
+ 		case err == nil:
+ 			parts = append(parts, strings.Trim(string(agents), "\n"))
+ 		case !errors.Is(err, os.ErrNotExist):
+-			return "", nil, false, fmt.Errorf("read AGENTS.md: %w", err)
+-		}
+-		claude, err := claudeimports.Expand(filepath.Join(anchor, "CLAUDE.md"))
+-		switch {
+-		case err == nil:
+-			parts = append(parts, strings.Trim(claude.Text, "\n"))
+-			imports = claude.Files
+-		case !errors.Is(err, os.ErrNotExist):
+-			return "", nil, false, fmt.Errorf("read CLAUDE.md: %w", err)
++			return "", false, fmt.Errorf("read AGENTS.md: %w", err)
+ 		}
+ 	}
+-	return strings.Join(append(parts, texts...), "\n\n") + "\n", imports, true, nil
++	return strings.Join(append(parts, texts...), "\n\n") + "\n", true, nil
+ }
+ 
+ // fileExists reports whether path names an existing file or directory.
+@@ -374,7 +356,7 @@ func (r Renderer) Show(boltDir, target, anchor string) (string, error) {
+ 		}
+ 		return encodeObject(folded)
+ 	}
+-	text, _, _, err := fileText(named, anchor, layers.Ordered())
++	text, _, err := fileText(named, anchor, layers.Ordered())
+ 	return text, err
+ }
+ 
+diff --git a/internal/heddleengine/render_integration_test.go b/internal/heddleengine/render_integration_test.go
+index 4089ae708..fee629af1 100644
+--- a/internal/heddleengine/render_integration_test.go
++++ b/internal/heddleengine/render_integration_test.go
+@@ -46,7 +46,7 @@ func TestRender_WritesAtTheAnchorAndLeavesNoUntrackedFile(t *testing.T) {
+ 				t.Fatalf("EventFor() = %v", err)
+ 			}
+ 			report, err := heddleengine.Renderer{}.Render(heddleengine.RenderRequest{
+-				Anchor: event.Anchor, Root: event.Root, ScratchDir: event.ScratchDir, BoltDir: event.BoltDir, Excluded: event.Excluded,
++				Anchor: event.Anchor, ScratchDir: event.ScratchDir, BoltDir: event.BoltDir, Excluded: event.Excluded,
+ 			})
+ 			if err != nil {
+ 				t.Fatalf("Render() = %v", err)
+diff --git a/internal/heddleengine/render_test.go b/internal/heddleengine/render_test.go
+index 86d933e92..8f50342ac 100644
+--- a/internal/heddleengine/render_test.go
++++ b/internal/heddleengine/render_test.go
+@@ -43,7 +43,7 @@ func newRenderFixture(t *testing.T, store Store) renderFixture {
+ }
+ 
+ func (f renderFixture) request(only ...string) RenderRequest {
+-	return RenderRequest{Anchor: f.anchor, Root: f.anchor, ScratchDir: f.scratch, BoltDir: f.bolt, Excluded: f.excluded, Only: only}
++	return RenderRequest{Anchor: f.anchor, ScratchDir: f.scratch, BoltDir: f.bolt, Excluded: f.excluded, Only: only}
+ }
+ 
+ func (f renderFixture) writeAnchor(t *testing.T, rel, content string) {
+@@ -388,7 +388,7 @@ func TestRender(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("CodexFileOpensWithRootAgents", func(t *testing.T) {
++	t.Run("CodexFileOpensWithRootAgentsAndNeverCarriesClaudeMd", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name  string
+@@ -396,9 +396,8 @@ func TestRender(t *testing.T) {
+ 			want  string
+ 		}{
+ 			{"RootAgents", map[string]string{"AGENTS.md": "repository rules\n"}, codexFileWant("repository rules", "codex text")},
+-			{"ClaudeMdWhenNoAgents", map[string]string{"CLAUDE.md": "claude rules\n"}, codexFileWant("claude rules", "codex text")},
+-			{"BothFiles", map[string]string{"AGENTS.md": "repository rules\n", "CLAUDE.md": "claude rules\n"}, codexFileWant("repository rules\n\nclaude rules", "codex text")},
+-			{"ClaudeMdImport", map[string]string{"CLAUDE.md": "@docs/rules.md\n", "docs/rules.md": "imported rules\n"}, codexFileWant("imported rules", "codex text")},
++			{"ClaudeMdAlone", map[string]string{"CLAUDE.md": "claude rules\n"}, codexFileWant("", "codex text")},
++			{"BothFiles", map[string]string{"AGENTS.md": "repository rules\n", "CLAUDE.md": "claude rules\n"}, codexFileWant("repository rules", "codex text")},
+ 			{"NeitherFile", nil, codexFileWant("", "codex text")},
+ 		}
+ 		for _, tt := range tests {
+@@ -416,71 +415,6 @@ func TestRender(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("CodexFileRecordsItsImports", func(t *testing.T) {
+-		t.Parallel()
+-		newCodexFixture := func(t *testing.T) renderFixture {
+-			t.Helper()
+-			f := newRenderFixture(t, Store{Entries: []Entry{entryFor("c", "codex text", 1, "codex-file")}})
+-			f.writeAnchor(t, "docs/rules.md", "imported rules\n")
+-			return f
+-		}
+-
+-		t.Run("InsideTheWorktree", func(t *testing.T) {
+-			t.Parallel()
+-			f := newCodexFixture(t)
+-			f.writeAnchor(t, "CLAUDE.md", "@docs/rules.md\n")
+-			mustRender(t, f)
+-			if got := recordedImports(f.scratch); !slices.Equal(got, []string{"docs/rules.md"}) {
+-				t.Errorf("recordedImports() = %v; want [docs/rules.md]", got)
+-			}
+-		})
+-
+-		t.Run("OutsideTheWorktree", func(t *testing.T) {
+-			t.Parallel()
+-			f := newCodexFixture(t)
+-			outside := filepath.Join(t.TempDir(), "outside.md")
+-			if err := os.WriteFile(outside, []byte("outside rules\n"), 0o644); err != nil {
+-				t.Fatal(err)
+-			}
+-			f.writeAnchor(t, "CLAUDE.md", "@"+outside+"\n")
+-			mustRender(t, f)
+-			if !strings.Contains(f.readAnchor(t, "AGENTS.override.md"), "outside rules") {
+-				t.Error("AGENTS.override.md lacks the imported text of the file outside the worktree")
+-			}
+-			if got := recordedImports(f.scratch); len(got) != 0 {
+-				t.Errorf("recordedImports() = %v; want none, since the import lies outside the worktree", got)
+-			}
+-		})
+-
+-		t.Run("DroppedImport", func(t *testing.T) {
+-			t.Parallel()
+-			f := newCodexFixture(t)
+-			f.writeAnchor(t, "CLAUDE.md", "@docs/rules.md\n")
+-			mustRender(t, f)
+-			f.writeAnchor(t, "CLAUDE.md", "no imports\n")
+-			mustRender(t, f)
+-			if got := recordedImports(f.scratch); len(got) != 0 {
+-				t.Errorf("recordedImports() after the import was dropped = %v; want none", got)
+-			}
+-		})
+-
+-		t.Run("RecordUnwritable", func(t *testing.T) {
+-			t.Parallel()
+-			f := newCodexFixture(t)
+-			f.writeAnchor(t, "CLAUDE.md", "@docs/rules.md\n")
+-			if err := os.MkdirAll(importRecordPath(f.scratch), 0o755); err != nil {
+-				t.Fatal(err)
+-			}
+-			report := mustRender(t, f)
+-			if len(report.Warnings) != 1 || !strings.Contains(report.Warnings[0], "lym heddle render") {
+-				t.Errorf("warnings = %v; want one naming lym heddle render", report.Warnings)
+-			}
+-			if !strings.Contains(f.readAnchor(t, "AGENTS.override.md"), "imported rules") {
+-				t.Error("AGENTS.override.md was not written although the record was not")
+-			}
+-		})
+-	})
+-
+ 	t.Run("BothFilesHoldTheShippedLayerWithNoEntry", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newRenderFixture(t, Store{})
+diff --git a/internal/heddleengine/seam.go b/internal/heddleengine/seam.go
+index 0b5a28054..e43586fe9 100644
+--- a/internal/heddleengine/seam.go
++++ b/internal/heddleengine/seam.go
+@@ -42,7 +42,6 @@ func (s Seam) Made(ev fabriclayout.WorktreeEvent) error {
+ 
+ // TookIn renders the file targets whose re-render paths match one of the event's root-relative paths.
+ // Each re-render path is taken under the event's anchor.
+-// The codex-file target is also rendered when a changed path is one its last render imported into the file.
+ // With none selected it renders nothing and takes no lock.
+ func (s Seam) TookIn(ev fabriclayout.WorktreeEvent) error {
+ 	anchorRel, err := filepath.Rel(ev.Root, ev.Anchor)
+@@ -50,15 +49,12 @@ func (s Seam) TookIn(ev fabriclayout.WorktreeEvent) error {
+ 		return fmt.Errorf("place the anchor %s within the worktree %s: %w", ev.Anchor, ev.Root, err)
+ 	}
+ 	anchorPrefix := filepath.ToSlash(anchorRel)
+-	imported := recordedImports(ev.ScratchDir)
+ 	var selected []string
+ 	for _, target := range targetTable {
+ 		if target.Delivery != DeliveryFile {
+ 			continue
+ 		}
+-		rebuiltFromPath := slices.ContainsFunc(target.ReRender, func(rel string) bool { return slices.Contains(ev.Paths, path.Join(anchorPrefix, rel)) })
+-		rebuiltFromImport := target.Name == codexFileTarget && slices.ContainsFunc(ev.Paths, func(changed string) bool { return slices.Contains(imported, changed) })
+-		if rebuiltFromPath || rebuiltFromImport {
++		if slices.ContainsFunc(target.ReRender, func(rel string) bool { return slices.Contains(ev.Paths, path.Join(anchorPrefix, rel)) }) {
+ 			selected = append(selected, target.Name)
+ 		}
+ 	}
+@@ -79,8 +75,8 @@ func (s Seam) render(req RenderRequest) (Report, error) {
+ 	return report, err
+ }
+ 
+-// requestOf copies the event's root, anchor, scratch directory, Bolt checkout and exclude list into a render request.
++// requestOf copies the event's anchor, scratch directory, Bolt checkout and exclude list into a render request.
+ // The only list names the targets to render, and nil renders every target.
+ func requestOf(ev fabriclayout.WorktreeEvent, only []string) RenderRequest {
+-	return RenderRequest{Anchor: ev.Anchor, Root: ev.Root, ScratchDir: ev.ScratchDir, BoltDir: ev.BoltDir, Excluded: ev.Excluded, Only: only}
++	return RenderRequest{Anchor: ev.Anchor, ScratchDir: ev.ScratchDir, BoltDir: ev.BoltDir, Excluded: ev.Excluded, Only: only}
+ }
+diff --git a/internal/heddleengine/seam_test.go b/internal/heddleengine/seam_test.go
+index fddf8ba22..ca9685f28 100644
+--- a/internal/heddleengine/seam_test.go
++++ b/internal/heddleengine/seam_test.go
+@@ -5,7 +5,6 @@ package heddleengine
+ 
+ import (
+ 	"os"
+-	"path"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+@@ -116,8 +115,8 @@ func TestSeam(t *testing.T) {
+ 			{"UnrelatedPath", ".", []string{"src/x.go"}, false, false},
+ 			{"ClaudeDirClaudeMd", ".", []string{".claude/CLAUDE.md"}, true, false},
+ 			{"AnchoredAgentsMd", "src/app", []string{"src/app/AGENTS.md"}, true, true},
+-			{"ClaudeMd", ".", []string{"CLAUDE.md"}, true, true},
+-			{"AnchoredClaudeMd", "src/app", []string{"src/app/CLAUDE.md"}, true, true},
++			{"ClaudeMd", ".", []string{"CLAUDE.md"}, true, false},
++			{"AnchoredClaudeMd", "src/app", []string{"src/app/CLAUDE.md"}, true, false},
+ 			{"ClaudeMdAboveTheAnchor", "src/app", []string{"CLAUDE.md"}, false, false},
+ 			{"AgentsMdAboveTheAnchor", "src/app", []string{"AGENTS.md"}, false, false},
+ 		}
+@@ -137,39 +136,4 @@ func TestSeam(t *testing.T) {
+ 			})
+ 		}
+ 	})
+-
+-	t.Run("TookInRendersTheCodexFileOnAChangedImport", func(t *testing.T) {
+-		t.Parallel()
+-		tests := []struct {
+-			name            string
+-			anchorRel       string
+-			malformedRecord bool
+-			wantOverride    bool
+-		}{
+-			{"NoAnchor", ".", false, true},
+-			{"Anchored", "src/app", false, true},
+-			{"MalformedRecord", ".", true, false},
+-		}
+-		for _, tt := range tests {
+-			t.Run(tt.name, func(t *testing.T) {
+-				t.Parallel()
+-				f := newSeamFixture(t, tt.anchorRel)
+-				f.writeAnchor(t, "CLAUDE.md", "@docs/rules.md\n")
+-				f.writeAnchor(t, "docs/rules.md", "imported rules\n")
+-				if err := (Seam{}).Made(f.event); err != nil {
+-					t.Fatalf("Made() = %v", err)
+-				}
+-				if tt.malformedRecord {
+-					if err := os.WriteFile(importRecordPath(f.scratch), []byte("{not json"), 0o644); err != nil {
+-						t.Fatal(err)
+-					}
+-				}
+-				f.tookInAfterClearing(t, path.Join(filepath.ToSlash(tt.anchorRel), "docs/rules.md"))
+-				if f.anchorHas("AGENTS.override.md") != tt.wantOverride || f.anchorHas("CLAUDE.local.md") {
+-					t.Errorf("after TookIn over the import: AGENTS.override.md present = %v, CLAUDE.local.md present = %v; want %v and false",
+-						f.anchorHas("AGENTS.override.md"), f.anchorHas("CLAUDE.local.md"), tt.wantOverride)
+-				}
+-			})
+-		}
+-	})
+ }
+diff --git a/internal/heddleengine/target.go b/internal/heddleengine/target.go
+index c1afe4d09..494a86a56 100644
+--- a/internal/heddleengine/target.go
++++ b/internal/heddleengine/target.go
+@@ -76,7 +76,7 @@ type Target struct {
+ // targetTable holds one row per target; a further target is one new row.
+ var targetTable = []Target{
+ 	{Name: claudeFileTarget, Delivery: DeliveryFile, File: ClaudeLocalInstructionsFile, ReRender: []string{ClaudeLocalInstructionsFile, "AGENTS.md", "CLAUDE.md", ".claude/AGENTS.md", ".claude/CLAUDE.md"}, Engine: claudeEngine},
+-	{Name: codexFileTarget, Delivery: DeliveryFile, File: CodexOverrideInstructionsFile, ReRender: []string{"AGENTS.md", "CLAUDE.md", CodexOverrideInstructionsFile}, Engine: codexEngine},
++	{Name: codexFileTarget, Delivery: DeliveryFile, File: CodexOverrideInstructionsFile, ReRender: []string{"AGENTS.md", CodexOverrideInstructionsFile}, Engine: codexEngine},
+ 	{Name: agentsFileTarget, Delivery: DeliveryFile, RendersInto: []string{claudeFileTarget, codexFileTarget}},
+ 	{Name: claudeSettingsTarget, Delivery: DeliveryFile, File: ClaudeSettingsFile, JSONObject: true},
+ 	{Name: "claude-prompt", Delivery: DeliveryPrompt, Engine: claudeEngine},
+diff --git a/internal/shuttleengine/codexengine/doc.go b/internal/shuttleengine/codexengine/doc.go
+index 4158572c8..5f532f7ec 100644
+--- a/internal/shuttleengine/codexengine/doc.go
++++ b/internal/shuttleengine/codexengine/doc.go
+@@ -71,6 +71,8 @@
+ //
+ // Codex reads one instruction file in each directory from the checkout root down to the engine's anchor.
+ // The developer instructions also name the CLAUDE.md files of the worktree that Codex does not read itself.
++// The one beside a heddle-rendered AGENTS.override.md in the working directory is left out.
++// That render holds the instructions written for Codex, and a CLAUDE.md is written for Claude Code.
+ //
+ // Prepare also writes the launch manifest into the run directory through shuttleengine.WriteManifest.
+ // The manifest is read back from the launch line, so a delivery dropped anywhere in Prepare drops its item.
+diff --git a/internal/shuttleengine/codexengine/instructionfiles.go b/internal/shuttleengine/codexengine/instructionfiles.go
+index ed2d9f492..35287f4fd 100644
+--- a/internal/shuttleengine/codexengine/instructionfiles.go
++++ b/internal/shuttleengine/codexengine/instructionfiles.go
+@@ -71,13 +71,15 @@ func projectDocMaxBytes(found checkout, workDir string) (int, error) {
+ 	return max(total, defaultProjectDocMaxBytes), nil
+ }
+ 
+-// unreadClaudeFiles returns, sorted, the absolute path of each CLAUDE.md in the checkout that Codex does not read itself.
++// unreadClaudeFiles returns the sorted absolute paths of the CLAUDE.md files in the checkout.
++// It lists those that Codex does not read itself and that the session is pointed to.
+ // The walk starts at the checkout root, follows no link and skips the directories in unreadScanSkippedDirectories.
+ // It never skips the root or a directory that holds workDir, since a session working there reads its files.
+ // A CLAUDE.md is unread when it lies in a directory below workDir.
+ // It is also unread when it sits beside an AGENTS.md.
+ // The exception is workDir when the AGENTS.override.md there opens with heddleengine.Marker.
+-// Heddle's render carries the CLAUDE.md, imports expanded, in that case, whether or not an AGENTS.md is there.
++// Heddle's render then holds the instructions written for Codex.
++// The CLAUDE.md beside it is written for Claude Code and is never pointed to, whether or not an AGENTS.md is there.
+ // An override without the marker is the repository's own, so the CLAUDE.md beside it stays unread.
+ // A CLAUDE.md on the path from the root to workDir that Codex reads, whose imports resolve to files, is unread too:
+ // Codex reads it without expanding them.
+@@ -107,7 +109,8 @@ func (c *Codex) unreadClaudeFiles(found checkout, workDir string) []string {
+ 	return unread
+ }
+ 
+-// claudeFileIsUnread reports whether the CLAUDE.md at path is a file Codex does not read itself in a session in workDir.
++// claudeFileIsUnread reports whether the CLAUDE.md at path is one the session is pointed to.
++// It is, when Codex does not read the file itself in a session in workDir.
+ func claudeFileIsUnread(path, workDir string) bool {
+ 	directory := filepath.Dir(path)
+ 	if directory != workDir && isWithin(workDir, directory) {
+diff --git a/internal/shuttleengine/codexengine/manifest.go b/internal/shuttleengine/codexengine/manifest.go
+index 5dd64d107..a3e63f125 100644
+--- a/internal/shuttleengine/codexengine/manifest.go
++++ b/internal/shuttleengine/codexengine/manifest.go
+@@ -308,13 +308,24 @@ func setupCandidates(launched launchFacts) []manifestCandidate {
+ // A key is the file's slash-separated path relative to the root, outermost first.
+ // A file the instruction-file pointers name is delivered when the developer instructions hold its line;
+ // one Codex reads itself is native.
++// The working directory's file beside a heddle-rendered override is omitted:
++// Codex reads the override instead, and the render does not carry the file.
+ func claudeFileCandidates(launched launchFacts) []manifestCandidate {
+ 	var candidates []manifestCandidate
+ 	for dir := launched.workDir; ; dir = filepath.Dir(dir) {
+ 		file := filepath.Join(dir, instructionFallbackFile)
+ 		if info, err := os.Stat(file); err == nil && info.Mode().IsRegular() {
+ 			if relative, err := filepath.Rel(launched.found.root, file); err == nil {
+-				candidates = append(candidates, claudeFileCandidate(filepath.ToSlash(relative), file, slices.Contains(launched.unread, file)))
++				key := filepath.ToSlash(relative)
++				pointed := slices.Contains(launched.unread, file)
++				if dir == launched.workDir && !pointed && heddleRendered(filepath.Join(dir, agentsOverrideFile)) {
++					candidates = append(candidates, manifestCandidate{item: shuttleengine.ManifestItem{
++						Channel: shuttleengine.ChannelInstructionSource, Key: key, Delivery: shuttleengine.DeliveryOmitted,
++						Reason: "written for Claude Code; heddle's codex-file render holds the instructions written for Codex",
++					}})
++				} else {
++					candidates = append(candidates, claudeFileCandidate(key, file, pointed))
++				}
+ 			}
+ 		}
+ 		if dir == launched.found.root || dir == filepath.Dir(dir) {
+diff --git a/internal/shuttleengine/codexengine/manifest_test.go b/internal/shuttleengine/codexengine/manifest_test.go
+index 5e58abf1b..31b9f584c 100644
+--- a/internal/shuttleengine/codexengine/manifest_test.go
++++ b/internal/shuttleengine/codexengine/manifest_test.go
+@@ -108,7 +108,7 @@ func TestPrepare_WritesTheManifest(t *testing.T) {
+ 				delivered(shuttleengine.ChannelNotice, "subagent-passage"),
+ 				nudge,
+ 				delivered(shuttleengine.ChannelInstructionSource, globalFile),
+-				item(shuttleengine.ChannelInstructionSource, "CLAUDE.md", shuttleengine.DeliveryNative),
++				item(shuttleengine.ChannelInstructionSource, "CLAUDE.md", shuttleengine.DeliveryOmitted),
+ 				delivered(shuttleengine.ChannelSkillListing, "scribe:prose"),
+ 				delivered(shuttleengine.ChannelSkillListing, "mine"),
+ 				delivered(shuttleengine.ChannelPluginContext, "p@m/emit"),
+@@ -240,6 +240,9 @@ func TestPrepare_WritesTheManifest(t *testing.T) {
+ 				t.Errorf("manifest items plugin-context/q@m/slow = %+v; want one omitted with reason %q", omitted, "exit status 3")
+ 			}
+ 			wantVerdict := []string{"q@m/slow"}
++			if !tt.unmarked {
++				wantVerdict = []string{"CLAUDE.md", "q@m/slow"}
++			}
+ 			for _, hook := range tt.extraOmitted {
+ 				wantVerdict = append(wantVerdict, hook.Name)
+ 			}
+@@ -248,7 +251,7 @@ func TestPrepare_WritesTheManifest(t *testing.T) {
+ 				gotVerdict = append(gotVerdict, verdict.Key)
+ 			}
+ 			if !slices.Equal(gotVerdict, wantVerdict) {
+-				t.Errorf("Verdict keys = %v; want %v, the omitted plugin hooks alone", gotVerdict, wantVerdict)
++				t.Errorf("Verdict keys = %v; want %v, the omitted CLAUDE.md and plugin hooks alone", gotVerdict, wantVerdict)
+ 			}
+ 			for _, key := range []string{sandboxModeKey, instructionsSizeKey} {
+ 				settings := manifestItemsOf(got, shuttleengine.ChannelSettings, key)
+diff --git a/pattern/PATTERN-engine-parity.md b/pattern/PATTERN-engine-parity.md
+index e937bc192..2ee759724 100644
+--- a/pattern/PATTERN-engine-parity.md
++++ b/pattern/PATTERN-engine-parity.md
+@@ -18,6 +18,9 @@ The record is `manifest.json` in the run directory.
+ - An item's delivery is delivered, native or omitted.
+   A native item is one the provider loads itself, listed from the engine's resolution of it.
+   An omitted item carries its reason, and the record's verdict lists every omitted item.
++- A repository `CLAUDE.md` beside a heddle-rendered `AGENTS.override.md` in a Codex session's working directory is written for Claude Code alone.
++  A Codex launch omits it: the render does not carry it and the instruction-file pointers do not name it.
++  The manifest lists it as an omitted instruction-source item with its reason.
+ - An item is read back from the artifacts the launch wrote: each engine lists every candidate with the exact text or hook command its delivery writes,
+   and keeps it only when the artifact as written holds it.
+   Dropping a delivery anywhere in `Prepare` therefore drops its item.

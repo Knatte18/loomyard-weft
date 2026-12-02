@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "31aaace3048b9f7d92710834861e30b508cf0ae4",
+  "post_fix_target_id": "2cad9e60f867218e954f0f223e074c9486bea0f2",
   "added_decisions": [
     {
       "title": "Codex gets no CLAUDE.md in a heddle-rendered worktree",
