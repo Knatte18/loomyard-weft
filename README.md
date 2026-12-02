@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 18:46 UTC; every age below is as of then.
+Rendered 2026-12-02 18:47 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -192,7 +192,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **A farm run gets SHELL and a UTF-8 locale, so tmux-tier tests pass on the farm**<br>• The farm runner sets SHELL=/bin/sh and LANG=C.UTF-8 for every run | [`farm-run-shell-locale`](design-farm-run-shell-locale.md) | darn · light | Code-Burler-Fix | neve |  | 27m<br>17m | gate, farm |
+| T7 | **A farm run gets SHELL and a UTF-8 locale, so tmux-tier tests pass on the farm**<br>• The farm runner sets SHELL=/bin/sh and LANG=C.UTF-8 for every run | [`farm-run-shell-locale`](design-farm-run-shell-locale.md) | darn · light | Code-Bouncer | neve |  | 27m<br>17m | gate, farm |
 
 ### Layer A (1)
 

@@ -1092,7 +1092,7 @@
       "isolated": false,
       "brief": "The farm runner sets SHELL=/bin/sh and LANG=C.UTF-8 for every run",
       "body": "## Seen (2026-12-02)\n\n`farm-tmux-tier-fails` found why tmux-tier tests fail in bulk on Septim's farm; neither cause is in the sandbox.\nIts report is `docs/research/gate/septim-farm-tmux-tier-2026-12-02.md`.\n\n- A farm run has no `SHELL`, and `lymfarm-run`'s login shell is `/usr/sbin/nologin`, so tmux starts every first pane with `nologin`;\n  the pane exits, the session ends and the test's tmux server exits (`no server running`, `server exited unexpectedly`).\n- A farm run has no UTF-8 locale, so tmux writes a tab in `-F` output as `_`, and reed's tab-separated pane lists misparse.\n\nSingle real-tmux tests through the real farm runner fail, and pass with `SHELL` and `LANG=C.UTF-8` set.\n\n## Work\n\n- In `internal/farmserve/runner.go`, add `SHELL=/bin/sh` and `LANG=C.UTF-8` to the runner's base environment,\n  so a sent entry can still override them.\n- Pin both in `TestRunnerMode`'s subtest `ACommandGetsTheRunsEnvironmentOverTheSentOne`.\n- Prove it on Septim's farm with 1 `lym gate test --tier 2 ./internal/reedengine --host farm` call\n  (or the farm choice the build offers), and record the pass and fail counts in the change description.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-02T18:19:19Z",
       "revised": "2026-12-02T18:29:16Z",
       "released": "2026-12-02T18:29:19Z",
