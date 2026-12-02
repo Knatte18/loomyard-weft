@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -232,6 +232,52 @@
       "output": "",
       "at": "2026-12-02T20:19:15Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-intake-triage/_lym/landing/summary.md",
+      "at": "2026-12-02T20:21:11Z",
+      "started_at": "2026-12-02T20:19:15Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T20:20:06.616235686Z",
+          "end": "2026-12-02T20:20:06.616692981Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-02T20:21:09.642144949Z",
+          "end": "2026-12-02T20:21:09.642212806Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T20:20:06.672915937Z",
+          "end": "2026-12-02T20:20:06.673028778Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-02T20:20:06.699564279Z",
+          "end": "2026-12-02T20:20:54.771053228Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-02T20:20:55.186624783Z",
+          "end": "2026-12-02T20:21:09.44317633Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-02T20:21:09.712299638Z",
+          "end": "2026-12-02T20:21:09.712320898Z"
+        }
+      ]
     }
   ],
   "product": {
