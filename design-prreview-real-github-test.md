@@ -1,6 +1,6 @@
 # A tier3 test runs the PR-review verb against real GitHub
 
-`prreview-github-recordings` · Note · enhancement, fabric, shuttle
+`prreview-real-github-test` · Note · enhancement, fabric, shuttle
 
 ## Seen (2026-12-02)
 

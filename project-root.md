@@ -34,4 +34,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
 | E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>1h | weaver |
-| E6 |  | **A tier3 test runs the PR-review verb against real GitHub**<br>• One tier3 end-to-end test of the PR-review verb on a dedicated GitHub test repository, instead of recordings | [`prreview-github-recordings`](design-prreview-github-recordings.md) |  |  | 33m<br>0m | fabric, shuttle |
+| E6 |  | **A tier3 test runs the PR-review verb against real GitHub**<br>• One tier3 end-to-end test of the PR-review verb on a dedicated GitHub test repository, instead of recordings | [`prreview-real-github-test`](design-prreview-real-github-test.md) |  |  | 33m<br>0m | fabric, shuttle |

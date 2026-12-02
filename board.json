@@ -1111,7 +1111,7 @@
     {
       "id": 2162,
       "handle": "E6",
-      "slug": "prreview-github-recordings",
+      "slug": "prreview-real-github-test",
       "title": "A tier3 test runs the PR-review verb against real GitHub",
       "kind": "note",
       "labels": [
