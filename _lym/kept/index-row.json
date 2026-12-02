@@ -1,0 +1,17 @@
+{
+  "slug": "fabric-git-reads-typed",
+  "handle": "T6",
+  "title": "Engine git-output parsers move into internal/gitrepo typed reads, with one ahead-and-behind count per pair",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ef009db5de37ad0b6b8828d5e4950c7ac6fa0beb",
+  "landing_time": "2026-12-02T13:16:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
