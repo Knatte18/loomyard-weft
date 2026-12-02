@@ -24,7 +24,17 @@ then to steer new sessions to account 2: a threshold cannot say "use this up bef
 On 2026-12-02 the scribe hub, newly set to `auto` on the same machine, started a task on account 1, whose weekly quota was nearly spent:
 the usage readings are recorded per hub, the scribe hub had none, and an unread account counts as unused, a tie going to the lower number.
 
-## Idea
+## Built (aecd18158, 2026-12-02)
+
+The `auto` pick no longer takes the lowest use.
+It takes the account whose quota would go unused first:
+a window's headroom is its threshold (100 without one) less its used percentage,
+its pace is that headroom over the hours left to its reset, and the account with the fastest pace wins.
+A window under a longer window gets no more headroom than the longer one has left.
+This covers the weekly-window point below in part.
+What is not built: measured use rates, the forecast, pacing how many sessions run, the target at reset, and readings shared by every hub.
+
+## Idea (what is left)
 
 - An account's usage is a fact of the machine, not of a hub: every hub on the machine reads and records the same readings.
 
