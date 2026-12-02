@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 09:43 UTC; every age below is as of then.
+Rendered 2026-12-02 09:44 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -19,7 +19,7 @@ As read on `neve`.
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 93% used, resets Dec 2 13:00 UTC, read 0m ago |
 | `account2` | 5h 90% used, resets Dec 2 12:00 UTC, read 0m ago · 7d 48% used, resets Dec 2 16:00 UTC, read 0m ago |
-| New worktree's account | `account1`: seven_day: 7% headroom, resets in 3h17m, 2.1%/h |
+| New worktree's account | `account1`: seven_day: 7% headroom, resets in 3h16m, 2.1%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -44,13 +44,13 @@ The findings and fixes that bring gate, test and verify time back down
 
 ## [P2 Claude accounts: named accounts, forecast pacing, per-beam and per-task accounts, shown on the board](project-claude-accounts.md) (1)
 
-`claude-accounts` · Age 5m · Owner `neve`
+`claude-accounts` · Age 6m · Owner `neve`
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | `draft` **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md) | motif |  |  |  | 1d<br>1m | claude, config, board, orch, desktop |
+| T22 | `draft` **Claude accounts: lettered hub accounts over numbered machine accounts, forecast pacing, orch and task accounts inherited, shown on the board** | [`claude-accounts-design`](design-claude-accounts-design.md) | motif |  |  |  | 1d<br>2m | claude, config, board, orch, desktop |
 
 ## [P3 Autonomy settles known run stops itself, so lym runs overnight and only severe halts reach the operator on Slack](project-self-healing-autonomy.md) (1)
 
@@ -115,10 +115,10 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **Land pushes before its deploy, and a Finalize halt names the log of the failure it judged** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn |  |  |  | 44m<br>6m | batten, landing, deploy, gate |
-| T7 | `draft` **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) | darn |  |  |  | 15h<br>6m | config, gate, reconcile, docs, pattern |
-| T8 | `draft` **One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision** | [`loom-stop-races`](design-loom-stop-races.md) | darn |  |  |  | 1d<br>6m | loom, darn, shuttle |
-| T9 | `draft` **Raddle files fewer, larger parts, and review lenses stop asking for a test row per branch** | [`raddle-and-lens-cost`](design-raddle-and-lens-cost.md) | darn |  |  |  | 1d<br>6m | stencil, loom, lenses |
+| T5 | `draft` **Land pushes before its deploy, and a Finalize halt names the log of the failure it judged** | [`landing-halt-fixes`](design-landing-halt-fixes.md) | darn |  |  |  | 44m<br>7m | batten, landing, deploy, gate |
+| T7 | `draft` **A running older build survives a newer build's config, and reinterpretation can move a pin to a new default** | [`config-version-skew`](design-config-version-skew.md) | darn |  |  |  | 15h<br>7m | config, gate, reconcile, docs, pattern |
+| T8 | `draft` **One settler per Code-Review stop, and gate and fixer wait for the writer's recorded decision** | [`loom-stop-races`](design-loom-stop-races.md) | darn |  |  |  | 1d<br>7m | loom, darn, shuttle |
+| T9 | `draft` **Raddle files fewer, larger parts, and review lenses stop asking for a test row per branch** | [`raddle-and-lens-cost`](design-raddle-and-lens-cost.md) | darn |  |  |  | 1d<br>7m | stencil, loom, lenses |
 
 ## [P6 Intake motifs: run watch, landed records, closed area](project-intake-motifs.md) (1)
 
@@ -190,7 +190,7 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A loomcli smoke test failed once on a git index.lock left in its rig** | [`smoke-bootstrap-index-lock-flake`](design-smoke-bootstrap-index-lock-flake.md) |  | 1d<br>1d | testkit |
-| B2 |  | **Rename the implementer row Webster to Implement, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; one shared row name, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) |  | 1m<br>1m | shed, loom, webster, weaver |
+| B2 |  | **Rename the implementer row Webster to Weave, showing the implementer beside it**<br>• The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it | [`implement-row-name`](design-implement-row-name.md) |  | 2m<br>0m | shed, loom, webster, weaver |
 
 ### Enhancements (10)
 
@@ -215,4 +215,4 @@ Owner `neve`
 | F4 | L | **Shed gains a row that repeats or unfolds into rows from a list, so a producer such as Weaver runs one step per batch** | [`shed-dynamic-rows`](design-shed-dynamic-rows.md) |  | 3d<br>1d | shed, weaver |
 | F5 |  | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) |  | 1d<br>1d | fabric, shuttle |
 | F6 |  | **Heddle renders skills such as board-policy, with repository rules beside lym defaults**<br>• Move board-policy into heddle as a rendered skill so a hub keeps its own board rules, the motif rule first | [`heddle-renders-board-policy`](design-heddle-renders-board-policy.md) |  | 17m<br>17m | heddle, orch, board |
-| F7 |  | **Projects carry a lane, and the dobby keeps a fast-lane project running**<br>• A project lane field such as fast makes the dobby keep one run going per fast-lane project and tell the orch when one runs dry | [`project-lanes`](design-project-lanes.md) |  | 12m<br>12m | board, dobby |
+| F7 |  | **Projects carry a lane, and the dobby keeps a fast-lane project running**<br>• A project lane field such as fast makes the dobby keep one run going per fast-lane project and tell the orch when one runs dry | [`project-lanes`](design-project-lanes.md) |  | 13m<br>13m | board, dobby |

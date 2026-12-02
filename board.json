@@ -1329,7 +1329,7 @@
       "id": 2133,
       "handle": "B2",
       "slug": "implement-row-name",
-      "title": "Rename the implementer row Webster to Implement, showing the implementer beside it",
+      "title": "Rename the implementer row Webster to Weave, showing the implementer beside it",
       "kind": "note",
       "labels": [
         "bug",
@@ -1341,10 +1341,10 @@
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "The row shows Webster while Weaver runs it; one shared row name, the implementer shown beside it",
-      "body": "## Operator decision (2026-12-02)\n\nThe implementer row gets one shared name that fits both implementers, rather than a name that changes with the implementer.\n\n## Seen (2026-12-02)\n\n`keep-landed-run-records` was implemented by Weaver, but the board and the run's overview showed its state as `Webster`.\nTapestry's implementer row is named `Webster` (`NameWebster` in `internal/loomshed/loomshed.go`),\nwhile the row runs either Webster or Weaver (`internal/weaverengine/doc.go`).\n\n## Idea\n\n- Rename the row `Webster` to `Implement`, which says what happens, as `Plan-Write`, `Darn-Write` and `Finalize` do.\n- The overview and the board show the implementer beside the row, such as `Implement · Weaver`.\n- The rename is a task of its own: mechanical, by script, run alone with no other run in flight,\n  since the row name sits in status files, recipe config, history and stencils.\n",
+      "brief": "The row shows Webster while Weaver runs it; the shared row name Weave, the implementer shown beside it",
+      "body": "## Operator decisions (2026-12-02)\n\n- The implementer row gets one shared name that fits both implementers, rather than a name that changes with the implementer.\n- The name is `Weave`, from `docs/reference/weaving-glossary.md`: the act both Webster and Weaver do.\n  It sits close to `Weaver`, and the operator took it anyway, since the implementer shown beside it tells them apart.\n\n## Seen (2026-12-02)\n\n`keep-landed-run-records` was implemented by Weaver, but the board and the run's overview showed its state as `Webster`.\nTapestry's implementer row is named `Webster` (`NameWebster` in `internal/loomshed/loomshed.go`),\nwhile the row runs either Webster or Weaver (`internal/weaverengine/doc.go`).\n\n## Idea\n\n- Rename the row `Webster` to `Weave`.\n- The overview and the board show the implementer beside the row: `Weave · Weaver` or `Weave · Webster`.\n- `docs/reference/weaving-glossary.md` marks `weaving` taken by the row, and lym's glossary gains the row's term.\n- The rename is a task of its own: mechanical, by script, run alone with no other run in flight,\n  since the row name sits in status files, recipe config, history and stencils.\n",
       "created": "2026-12-02T09:41:44Z",
-      "revised": "2026-12-02T09:41:44Z"
+      "revised": "2026-12-02T09:44:12Z"
     },
     {
       "id": 2134,
