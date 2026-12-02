@@ -358,7 +358,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-01)\n\n`internal/reedengine`'s tests drive a hand-written `fakeTmux` that types tmux's answers by hand, across many test files.\n`creel-daemon-idle-cpu` (`b3823ba6e`) added more cases on it in `serverpanes_test.go`.\n`pattern/PATTERN-test-stand-ins.md` says a test drives the real module and that no change adds such a stand-in.\n\n## Idea\n\nMove the cases that check tmux's answers onto the real tmux in the tmux tier, and keep `fakeTmux` only where the real one cannot be driven into the case, or remove it.\n\n## Time cap (operator, 2026-12-02)\n\nThe moved cases share tmux servers and sessions where they can, so the tmux tier's run of `internal/reedengine` grows by no more than 30 seconds.\nThe change description states the package's tmux-tier time before and after.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-01T08:37:21Z",
       "revised": "2026-12-02T13:21:41Z",
       "released": "2026-12-02T13:21:51Z"
@@ -745,7 +745,7 @@
       "isolated": false,
       "brief": "A project lane field such as fast makes the dobby keep one run going per fast-lane project and tell the orch when one runs dry",
       "body": "## Operator decisions (2026-12-02)\n\n- Lanes such as `fast` become a board feature, so the fast lane is no longer a rule the orch must remember.\n- The fast lane never starts a run past `max_runs`, which keeps the gates from overload; it only takes the first free slot.\n- A fast-lane project whose released tasks all wait on other entries counts as dry, and the orch gets the notice.\n- When several fast-lane projects lack a run at once, they take free slots among themselves in plain queue order.\n- When this lands, the fast-lane rule in heddle is removed or rewritten to point at the lane field.\n\n## Seen (2026-12-02)\n\nThe operator keeps a fast lane: P1 `gate-time-down`, P4 `fabric-core` and P8 `gate-farm` each always have one run going or a task first in the queue.\nIt lives only as an orch rule in heddle: the orch checks it by hand after each landing,\nand the dobby starts the release queue in queue order with no regard to it.\nWhich projects are in the lane changes over time, but the rule itself does not.\n\n## Design\n\n- A project carries a `lane` field, set with a board write; `fast` is the first lane.\n- When a slot under `max_runs` frees, a startable released task of a fast-lane project with no run going starts before the rest of the queue.\n- When a fast-lane project has no startable released task left, the dobby posts the orch a notice naming it,\n  so the orch proposes its next task to the operator.\n- `lym board list --text` and the README show each project's lane.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-02T09:30:52Z",
       "revised": "2026-12-02T13:26:41Z",
       "released": "2026-12-02T13:26:41Z",
