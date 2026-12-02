@@ -21,3 +21,14 @@ The part changes these packages:
 - internal/hubgeom (about 40 changed lines)
 - internal/claudecli (about 30 changed lines)
 - internal/shuttleengine (about 40 changed lines)
+
+## Operator decision (2026-12-02)
+
+- One algorithm picks the account for a launch from the factors the operator wants, and its code is easy to change:
+  one function or table in one place, with the factors as named inputs, so a new factor or weight is a small edit.
+- The factors the operator steers by today:
+  - Spend every account's weekly quota before its reset, the earliest weekly reset first.
+  - Pace each account's five-hour window to end near 80-90%, never overloading it.
+  - A quota left in the week that the five-hour window cannot reach before the weekly reset counts as lost, not as headroom.
+  - An account whose window has reset is picked from the first launch after the reset, never from a stale reading.
+  - A run keeps the account it started on; new launches move to the newly picked account.
