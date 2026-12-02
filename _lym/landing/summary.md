@@ -1,69 +1,76 @@
-# Dobby chases idle agents, overlong gates and verifies, and row overruns
+# dobby: chase idle agents, a gate or verify past budget, a row overrun
 
-Under `beam.autonomy` `true` or `full`, the dobby's stall chase now reads three stalls of a running run whose driver is at work.
-Before, such a run reached the orch only through informational notices: an idle child got a quiet notice that asks for no action,
-a gate hold past its bound got a gate-hold notice, a verify that hung got nothing, and a row that ran for hours got nothing.
+Under `beam.autonomy` true or full, the dobby now opens and chases three more kinds of stall of a running run.
+Before, an idle agent with no recorded wait reached the orch only as the quiet notice, which asks for no action,
+and a gate hold past its bound only as the gate-hold notice.
+A verify past its budget and a row far over its usual time reached no one.
 
 ## What changes
 
 - **Idle stall.**
-  The quiet notice's condition (every agent idle for the quiet window, driver alive, no wait live) opens a stall on the probe tick it holds.
-  The stall is chased `beam.halt_chase_min` of awake time after it opens, so the two bounds add up.
+  It opens when the quiet notice's condition holds for a run: every agent idle for the quiet window, the driver alive, no wait live.
+  It is chased `beam.halt_chase_min` of awake time after it opens.
   A zero quiet window opens none, and the quiet notice itself is unchanged.
-  The chase line names the row, the idle start and the action: ask the idle agent through creel, and hold the run with `lym tender pause --hold` when it does not move.
 - **Gate and verify stalls.**
-  A gate hold of the run past the gate-hold notice's bound opens a gate stall,
-  and a verify of the run's task worktree running past `beam.gate_hold_min` of awake time since its marker's `Started` opens a verify stall.
-  Each is chased on the probe tick it opens; the gate chase line carries the notice's facts (slots, tier, bound, process tree).
-  A `beam.gate_hold_factor` of 0 opens no gate stall and leaves the verify stall on.
-  The stall chase runs before the gate-hold notice in the tick, and a hold whose gate stall's chase was sent gets no notice, so one hold sends one line.
-  A run at `false`, a chase held by a pause and a chase whose send failed still get the notice.
-  Under `full` either stall is posted as severe one `beam.halt_chase_min` interval after its chase.
+  A gate hold of the run past the gate-hold bound opens a gate stall.
+  A verify marker of the run's tree that reads running opens a verify stall once `beam.gate_hold_min` of awake time has passed since its `Started`.
+  Both are chased on the probe tick they open.
+  A `beam.gate_hold_factor` of 0 turns the gate stall off and leaves the verify stall on.
+  The stall chase runs before the gate-hold notice in the tick.
+  For autonomy true or full, a hold whose chase line was sent gets no notice, so one hold sends one line.
+  While a pause holds the chase or its send fails, the notice goes as before.
+  A run at autonomy false gets the notice as before.
 - **Row-overrun stall.**
-  A running child at one row and history length past the row's bound, measured less machine sleep and pauses, opens a stall chased `beam.halt_chase_min` later.
-  The bound is three times the median per-run seconds of the phase holding the row, over the landed runs of the run's recipe in the last 30 days, never under 60 minutes.
-  A phase with fewer than 5 such runs, a recipe with no phases and a row no phase holds take 180 minutes.
-  The medians come from `reportengine.ComputeTiming`'s `TimingReport.Phases`, through a new `TimingMedians` seam wired in `internal/beamcli`.
-  The dobby state record keeps them with their time under `timing_medians`, recomputes them once 6 hours old, and keeps the earlier ones when a computation fails.
-  The run's recipe comes from its child-recipe record, read into `ChildReading.Recipe`.
-- **Declared wait.**
-  `declaredWait` in `internal/dobbyengine/runstall.go` holds the idle and row-overrun stalls off while the run is parked,
-  or its child runs at a wait-reminder row, at `Beam-Await` (the new `Severe.AwaitRows`),
-  or at a row whose records `battencli.DeclaredWait` reads as waiting: the plan-ahead record's park mark,
-  or `Raddle-Write` in interactive mode with a passing proposal at the current session and no approval recorded.
-- **Never posted.**
-  Idle and row-overrun stalls are slowness alone: they are chased and never posted as severe.
-  Every new kind counts its intervals on awake time.
-- **Readers and shared code.**
-  `battencli.VerifyRunning` reads the task worktree's verify marker.
-  `reportcli.ComputeTiming` now holds the timing report's computation, which the `report timing` verb and the dobby's seam share,
-  and `reportengine.RowPhase`, formerly `childRowPhase`, is exported for the seam.
-- **Docs.**
-  The `internal/dobbyengine` package doc, the beam config doc and `template.yaml` describe the new stalls.
+  It opens when the child's current row and status history length have not changed for longer than the row's bound,
+  less machine sleep and pauses.
+  The bound is three times the median per-run seconds of the phase holding the row, over the landed runs of the run's recipe, and never under 60 minutes.
+  A phase with fewer than 5 landed runs in the window, a recipe the timing report holds no phases for, and a row no phase holds take 180 minutes.
+  The medians are `reportengine.ComputeTiming`'s `TimingReport.Phases` over the 30 days before the computation.
+  Because a phase sums every row of that phase in a run, the bound is a coarse ceiling that flags only a clear overrun.
+- **Declared waits.**
+  An idle or row-overrun stall is held off while the run is parked, while its child runs at a wait-reminder row or `Beam-Await`,
+  while the plan-ahead record's `parked` mark is set,
+  or at `Raddle-Write` in interactive mode while a proposal of the current session waits with no approval recorded.
+- **Severe post.**
+  Under full autonomy a gate or verify stall is posted as severe `beam.halt_chase_min` after its chase.
+  An idle or row-overrun stall is chased and never posted, and its chase covers no stall of a severe kind.
 
 ## Design decisions
 
-- No new loop or ticker: every read runs on the dobby's probe tick.
-  The idle stall takes the quiet finding the run notices made earlier in the same tick, so the agents are read once.
-- The medians are computed only once a row has stood the 60-minute floor, since no bound is shorter.
-  A failed computation waits 30 minutes (`timingMediansRetry`) before the next try, because it reads the whole run archive and spawns journalctl.
-- A row's clock starts at the child status's write time when the dobby first sees the row and history length, and the sight is kept in the run's severe memory, through pauses too.
-- The gate stall uses the gate-hold notice's own bound, so a holder with no tier is bounded by `beam.gate_hold_min`, as its notice is.
-- A gate stall counts as chased once its chase line was sent; under `full` a chase that found no orch strand counts as sent, as the existing chase does, and the notice is then skipped too.
-- A run may stand in several of these stalls at once, such as a gate stall and a row overrun; the precedence among stall kinds is not part of this change.
-- A failed read keeps the recorded stalls of the kinds it decides: a declared-wait read keeps idle and overrun stalls, a holder read keeps gate stalls, a verify-marker read keeps the verify stall.
-- The change reaches `internal/reportengine` and `internal/reportcli` beyond the dobby's packages, for the exported row-phase lookup and the shared timing computation.
+- The timing medians come through a seam, `SevereDeps.TimingMedians`, wired in `internal/beamcli`,
+  because the `internal/dobbyengine` seam allowlist keeps `reportengine` out.
+  `reportcli.ComputeTiming` now holds the computation `lym report timing` ran inline, so the dobby and the command share it.
+  `reportengine.RowPhase` is the former `childRowPhase`, exported for the row-to-phase lookup.
+- The medians and the time they were computed are kept in the state record as `timing_medians`.
+  They are recomputed once 6 hours old, and only while a row has stood the 60-minute floor, since the computation reads the whole run archive.
+  A failed computation keeps the earlier medians and is retried no sooner than 30 minutes later.
+- The state record's per-run memory gains a `row` sight, the row and history length first seen and when, which the overrun clock measures from.
+  A pause keeps it, because the clock leaves paused intervals out.
+- A failed read of a declared wait, of the quiet notice's inputs, of the gate holders or a hold's task worktree, or of the verify marker
+  keeps the recorded stalls of the kinds it decides and chases none of them on that tick.
+- Stall durations of the new kinds, and of arbiter and unsettled-halt stalls, count awake time;
+  halt, driver and question stalls still count wall time (`stallElapsed`).
+- Named constants for the overrun factor, floor, sample count, fallback, window and age live in `internal/dobbyengine/runstall.go`.
+  They are not config keys.
+- `battencli` gains `DeclaredWait` and `VerifyRunning`, and the child reading now carries the run's recipe.
+  An unreadable recipe reads as none and takes the fallback bound.
+- `beam.gate_hold_factor`, `beam.gate_hold_min` and `beam.halt_chase_min` keep their keys and defaults;
+  their template comments and `internal/dobbyengine/doc.go` describe the new reach.
 
 ## To check by hand
 
-- Nothing here ran against a live hub; the tier0 tests in `internal/dobbyengine` and `internal/battencli` cover the stalls and readers.
-- Check how long the first timing-median computation takes on a real hub, since it runs inside a probe tick of the dobby.
-- Check a gate hold past its bound under `beam.autonomy` `true` sends the chase and no gate-hold notice.
+- Confirm that the hand-written raddle approval file and verify marker in `internal/battencli/dobbynotice_test.go`,
+  and the faked foreign seams in `internal/dobbyengine/runstall_test.go`, match the real record formats.
+- `lym report timing` now runs through the extracted `reportcli.ComputeTiming`; confirm its output is unchanged.
+- Run a dobby against a run that sits idle past the quiet window with no wait, and one holding a gate past its bound,
+  and confirm each sends one chase line and the gate hold sends no notice beside it.
+  The timing computation against a real hub archive was not run.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** dobby
 
-The dobby's state record gains `timing_medians` and a run's `severe.row`; an older binary ignores both keys.
-The radius is the stall chase and the gate-hold notice in `internal/dobbyengine`, their wiring in `internal/beamcli` and `internal/battencli`, and the `report timing` verb's computation, now shared.
+A mistake reaches the dobby's chases and posts in `internal/dobbyengine`, the `timing_medians` and `row` fields of its state record,
+the readers in `internal/battencli` and `internal/beamcli`,
+and `lym report timing`, whose body moved into `reportcli.ComputeTiming`.
