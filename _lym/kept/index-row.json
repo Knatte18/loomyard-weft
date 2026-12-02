@@ -1,0 +1,16 @@
+{
+  "slug": "budget-only-verdict-sites",
+  "handle": "T2",
+  "title": "A budget-only gate result is never rerun, bisected or handed to a fixer, and every row gate halts on it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "856e0c1d160eb033cd4618f23e99cd26031683fc",
+  "landing_time": "2026-12-02T12:55:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
