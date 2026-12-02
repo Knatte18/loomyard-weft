@@ -1090,12 +1090,14 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "dobby-intake-triage"
+      ],
       "isolated": false,
       "brief": "Upkeep: takeRecord is reached by no main",
       "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.takeRecord` (`internal/intakeagent/record.go:97`) as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
       "created": "2026-12-02T19:39:50Z",
-      "revised": "2026-12-02T19:39:58Z"
+      "revised": "2026-12-02T19:40:32Z"
     },
     {
       "id": 2176,
@@ -1109,12 +1111,14 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "dobby-intake-triage"
+      ],
       "isolated": false,
       "brief": "Upkeep: UsageLimitWaitWithin is reached by no main",
       "body": "## Seen (2026-12-02)\n\nUpkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) names `internal/intakeagent.Shuttle.UsageLimitWaitWithin` (`internal/intakeagent/shuttle.go:44`) as reached by no main package.\n\n## Idea\n\nRemove it with the tests that test only it, or give it its first caller. `dobby-intake-triage` (T5) concludes the intake agent and may supply that caller; check it before removing.\n",
       "created": "2026-12-02T19:39:59Z",
-      "revised": "2026-12-02T19:39:59Z"
+      "revised": "2026-12-02T19:40:32Z"
     }
   ],
   "prime_owner": "neve",
