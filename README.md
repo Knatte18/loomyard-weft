@@ -18,9 +18,9 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
-| `A [1]` | 5h absent · 7d 16% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 88% |
+| `A [1]` | 5h absent · 7d 16% used, resets Dec 9 13:00 UTC, read 0m ago, forecast 85% |
 | `B [2]` | 5h 89% used, resets Dec 2 22:00 UTC, read 41m ago, forecast 89% · 7d 12% used, resets Dec 9 16:00 UTC, read 41m ago, forecast 12% |
-| New worktree's account | `A [1]`: no account with a login admits the session, and it ranks first of them though seven_day forecasts 89.4% with the session, over the target of 85%; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
+| New worktree's account | `A [1]`: no account with a login admits the session, and it ranks first of them though seven_day forecasts 86.4% with the session, over the target of 85%; total 0.52: weekly_spend 0.52 × 1, window_room 0 × 1 |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -34,7 +34,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | darn · light | Code-Burler-Fix | neve | `A` | 2h<br>17m | board, claude |
-| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | Drift-Baseline | neve | `A` | 8h<br>2h | claude, shuttle, dobby, batten, docs |
+| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | Darn-Write | neve | `A` | 8h<br>2h | claude, shuttle, dobby, batten, docs |
 
 ### Layer A (1)
 
