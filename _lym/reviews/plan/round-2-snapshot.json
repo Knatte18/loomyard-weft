@@ -1,0 +1,17 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "b169fdd239b01e69fa0523ef8d30539ee0be3f6a3e70b68e06bde6e4c0afe2c6",
+  "added_decisions": [
+    {
+      "title": "Land config-version-skew first",
+      "digest": "9a15a808e5de78c5526ffdb9cdb05f95a3c668d2290f2156496846b658c2fd3a"
+    },
+    {
+      "title": "F4: editor saves refuse a moved-away key too",
+      "digest": "f0330b0a37753575de2f6ba582ccbd31eaf04016343bcd87c6ee369c2069d58f"
+    }
+  ]
+}

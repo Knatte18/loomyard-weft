@@ -1,0 +1,14 @@
+_lym/plan/00-overview.md
+_lym/plan/02-configengine-cross-moves.md
+_lym/plan/04-jacquard-motif-modules.md
+_lym/plan/05-configreg-old-names.md
+_lym/plan/05-jacquard-motif-prose.md
+_lym/plan/06-configreg-old-names.md
+_lym/plan/06-configsync-cross-pass.md
+_lym/plan/07-configcli-old-names.md
+_lym/plan/07-configsync-cross-pass.md
+_lym/plan/08-configcli-old-names.md
+_lym/plan/08-hubreconcile-walk.md
+_lym/plan/09-batten-run-seed-moves.md
+_lym/plan/09-hubreconcile-walk.md
+_lym/plan/10-batten-run-seed-moves.md
