@@ -34,5 +34,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Record area cgroup cases from a booted area** | [`area-scope-recordings`](design-area-scope-recordings.md) | T14 |  | 1d<br>1d | testkit |
-| E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>58m | weaver |
-| E6 |  | **Replay recorded GitHub answers in the PR-review verb tests**<br>• Swap pr-review-pair-verb tests hand-written GitHub answers for recordings from one approved tier3 run | [`prreview-github-recordings`](design-prreview-github-recordings.md) |  |  | 12m<br>12m | fabric, shuttle |
+| E3 | L | **Weaver runs independent batches in parallel, each in its own worktree** | [`weaver-parallel-cards`](design-weaver-parallel-cards.md) |  |  | 3d<br>59m | weaver |
+| E6 |  | **Replay recorded GitHub answers in the PR-review verb tests**<br>• Swap pr-review-pair-verb tests hand-written GitHub answers for recordings from one approved tier3 run | [`prreview-github-recordings`](design-prreview-github-recordings.md) |  |  | 13m<br>13m | fabric, shuttle |
