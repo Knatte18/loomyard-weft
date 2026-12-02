@@ -29,9 +29,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | `auto` | 9h<br>9h | farm, docs |
 | F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | `auto` | 9h<br>9h | farm, dotnet |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T3 | **A farm takes a new server build without the 10-minute gap**<br>• Drop DefaultUpdateEvery: a deploy reaches the farm as soon as its runs drain | [`farm-update-no-gap`](design-farm-update-no-gap.md) |  | 26m<br>20m | farm, gate |

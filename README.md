@@ -18,8 +18,8 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 13% used, resets Dec 9 13:00 UTC, read 0m ago |
-| `account2` | 5h 58% used, resets Dec 2 22:00 UTC, read 1m ago · 7d 8% used, resets Dec 9 16:00 UTC, read 1m ago |
-| New worktree's account | `account2`: five_hour: 42% headroom, resets in 2h27m, 17.2%/h |
+| `account2` | 5h 58% used, resets Dec 2 22:00 UTC, read 0m ago · 7d 8% used, resets Dec 9 16:00 UTC, read 0m ago |
+| New worktree's account | `account2`: five_hour: 42% headroom, resets in 2h26m, 17.2%/h |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -50,7 +50,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | T26 |  | `auto` | 7h<br>44m | claude, shuttle, dobby, batten, docs |
+| T30 | **Dobby starts a run only while a Claude account admits it, and an auto account is picked per fresh session** | [`account-pick-admission`](design-account-pick-admission.md)<br>[Sketch](decision-account-pick-admission.md) | darn · light | T26 |  | `auto` | 7h<br>45m | claude, shuttle, dobby, batten, docs |
 
 ### Layer C (1)
 
@@ -189,12 +189,6 @@ The findings and fixes that bring gate, test and verify time back down
 | --- | --- | --- | --- | --- | --- | --- |
 | F3 |  | **Reach the Septim farm from away over a private network such as Tailscale**<br>• Neve uses the farm when away from home, over Tailscale rather than an open port | [`farm-over-private-net`](design-farm-over-private-net.md) | `auto` | 9h<br>9h | farm, docs |
 | F8 |  | **Farm language seam: Go and .NET as implementations, shaped for Python later**<br>• The farm gains one seam per language for toolchain, caches, packages and run environment; .NET with NuGet first beside Go | [`farm-language-seam`](design-farm-language-seam.md) | `auto` | 9h<br>9h | farm, dotnet |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T3 | **A farm takes a new server build without the 10-minute gap**<br>• Drop DefaultUpdateEvery: a deploy reaches the farm as soon as its runs drain | [`farm-update-no-gap`](design-farm-update-no-gap.md) |  | 26m<br>20m | farm, gate |
 
 ## [P0 Root: entries under no project](project-root.md) (9)
 

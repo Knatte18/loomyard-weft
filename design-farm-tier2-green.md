@@ -2,8 +2,6 @@
 
 `farm-tier2-green` · Note · bug, farm, gate, reed, loom
 
-Depends on: [`farm-update-no-gap`](design-farm-update-no-gap.md)
-
 ## Seen (2026-12-02)
 
 `farm-tmux-rest-diagnose` (report `docs/research/gate/farm-tmux-rest-2026-12-02.md`) ran whole packages on Septim's farm after `farm-run-shell-locale`:
