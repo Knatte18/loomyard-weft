@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -99,6 +99,30 @@
       "at": "2026-12-02T09:31:15Z",
       "started_at": "2026-12-02T09:30:55Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-refusals-and-tier-counts/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-02T09:35:21Z",
+      "started_at": "2026-12-02T09:31:15Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-02T09:35:20.41077883Z",
+          "end": "2026-12-02T09:35:20.41153227Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-02T09:35:20.471338617Z",
+          "end": "2026-12-02T09:35:20.471801233Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
