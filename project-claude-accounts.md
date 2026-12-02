@@ -18,7 +18,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | darn · light |  | 4 | `A` | 2h<br>0m | board, claude |
+| T4 | **Every board view shows the account a running task uses**<br>• Always show the account number a running task runs on, with its current letter, as A [1] | [`board-account-always`](design-board-account-always.md) | darn · light |  | 3 | `A` | 2h<br>0m | board, claude |
 
 ## Layer A (1)
 
