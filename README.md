@@ -34,7 +34,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A budget-only gate result is never rerun, bisected or handed to a fixer, and every row gate halts on it** | [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)<br>[Sketch](decision-budget-only-verdict-sites.md) | darn · light | Darn-Write | neve |  | 56m<br>56m | gate, landing, webster, weaver, loom |
+| T2 | **A budget-only gate result is never rerun, bisected or handed to a fixer, and every row gate halts on it** | [`budget-only-verdict-sites`](design-budget-only-verdict-sites.md)<br>[Sketch](decision-budget-only-verdict-sites.md) | darn · light | halted · Darn-Write | neve |  | 56m<br>56m | gate, landing, webster, weaver, loom |
 
 ### Layer A (1)
 
@@ -66,8 +66,8 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Automatic intake and bug triage under full autonomy** | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md) |  | 1d<br>1m | dobby, board, orch |
-| F2 |  | **An autonomy digest lists every unattended action and choice, readable after a night away**<br>• One record per hub of what dobby and the orch did and chose under autonomy, rendered by lym report digest --since | [`autonomy-digest`](design-autonomy-digest.md) |  | 0m<br>0m | dobby, orch, report |
+| F1 |  | **Automatic intake and bug triage under full autonomy** | [`intake-under-full-autonomy`](design-intake-under-full-autonomy.md) |  | 1d<br>2m | dobby, board, orch |
+| F2 |  | **One rolling event record per hub lists every action and choice in order, readable after a night away**<br>• A chronological file of what dobby, the orch and lym verbs did and chose, pruned by age, rendered by lym report digest --since | [`autonomy-digest`](design-autonomy-digest.md) |  | 1m<br>0m | dobby, orch, report |
 
 ## [P4 Fabric split into a git-free core, a layout package and a thin git engine](project-fabric-core.md) (8)
 
@@ -165,7 +165,7 @@ The findings and fixes that bring gate, test and verify time back down
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 21h<br>35m | tools |
+| E17 |  | **machinecost: measure the cost of a Landlock ruleset per process start and file access** | [`machinecost-landlock-cost`](design-machinecost-landlock-cost.md) |  | 21h<br>36m | tools |
 
 ## [P8 Gate tier runs on a farm: Septim's WSL2 takes gate slots through a farm server](project-gate-farm.md) (4)
 
@@ -205,7 +205,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | T2 |  |  | 2d<br>8m | webster |
+| T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | T2 |  |  | 2d<br>9m | webster |
 
 ### Layer B (1)
 
