@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-02 13:37 UTC; every age below is as of then.
+Rendered 2026-12-02 13:38 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Default recipe | `darn` |
 | Default profiles | darn `light`, jacquard `solid`, motif `solid`, raddle `light`, tapestry `solid` |
 | `account1` | 5h not reported · 7d 2% used, resets Dec 9 13:00 UTC, read 0m ago |
-| `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 0m ago · 7d 62% used, resets Dec 2 16:00 UTC, read 0m ago |
+| `account2` | 5h 100% used, resets Dec 2 17:00 UTC, read 1m ago · 7d 62% used, resets Dec 2 16:00 UTC, read 1m ago |
 | New worktree's account | `account1`: seven_day: 88% headroom, resets in 167h22m, 0.5%/h |
 
 Tasks are grouped by dependency layer and notes by type.
@@ -228,7 +228,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Close three gaps around a parked run: an undecodable plan-ahead record, the hub slot, and a paused parked run** | [`parked-run-gaps`](design-parked-run-gaps.md) | darn | Darn-Write | neve |  | 1d<br>1h | loom, dobby, batten, tender |
 | T4 | **reedengine tests type tmux answers by hand into fakeTmux** | [`reed-faketmux-stand-in`](design-reed-faketmux-stand-in.md) | darn | Darn-Write | neve |  | 1d<br>16m | reed, testkit |
-| T9 | **Heddle renders skills such as board-policy, with repository rules beside lym defaults**<br>• Move board-policy into heddle as a rendered skill so a hub keeps its own board rules, the motif rule first | [`heddle-renders-board-policy`](design-heddle-renders-board-policy.md) | darn · solid | starting · Seed-IDE | neve |  | 4h<br>15m | heddle, orch, board |
+| T9 | **Heddle renders skills such as board-policy, with repository rules beside lym defaults**<br>• Move board-policy into heddle as a rendered skill so a hub keeps its own board rules, the motif rule first | [`heddle-renders-board-policy`](design-heddle-renders-board-policy.md) | darn · solid | Darn-Write | neve |  | 4h<br>15m | heddle, orch, board |
 | T11 | **Webster batches by dependency and shared code, not only adjacent cards** | [`webster-dag-style-batching`](design-webster-dag-style-batching.md) | darn · light | landing · Finalize | neve |  | 2d<br>1h | webster |
 | T13 | **One verb to check out a colleague's pull request in a pair and open a review agent on it** | [`pr-review-pair-verb`](design-pr-review-pair-verb.md) | darn · solid | Darn-Write | neve |  | 1d<br>1h | fabric, shuttle |
 

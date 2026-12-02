@@ -1,6 +1,6 @@
 # Heddle renders skills such as board-policy, with repository rules beside lym defaults
 
-`heddle-renders-board-policy` · Task · feature, heddle, orch, board · starting · Seed-IDE
+`heddle-renders-board-policy` · Task · feature, heddle, orch, board · running · Darn-Write
 
 ## Operator view (2026-12-02)
 
