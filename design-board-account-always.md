@@ -10,8 +10,6 @@ Depends on: [`account-task-account`](design-account-task-account.md)
 and adds `runs on 2` only when the worktree's row differs from it.
 A task that runs on the account it inherits shows no account it runs on, and no view shows the hub letter.
 A letter's number is the machine's map and can change, so a bare number does not say which account a task uses.
-`account-task-account` left the live page `lym board open` serves showing each entry's own account field (its review's F1, accepted):
-`Board.View` passes `nil` where the render passes its BeamModes reader.
 `account-task-account` adds the resolved setting and the latest session's letter, such as `auto → B`, to the README, board.html and `--text`.
 
 ## Idea
