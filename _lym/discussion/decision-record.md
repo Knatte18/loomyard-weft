@@ -30,6 +30,12 @@ With no `AGENTS.md`, the `codex-file` render holds only the heddle entries aimed
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-02): Codex gets no CLAUDE.md in a heddle-rendered worktree
+
+Decision: Option B: keep the claudeFileIsUnread exception in internal/shuttleengine/codexengine/instructionfiles.go and reword it, so a Codex session in a worktree whose AGENTS.override.md is heddle-rendered gets no CLAUDE.md, neither copied into the override nor pointed to as unread.
+
+Rationale: The operator's rule is that each instruction file holds only what is written for its own engine. Pointing Codex at CLAUDE.md would bring the Claude-only text back by another route; heddle's codex-file render already carries what is written for Codex.
+
 ## Constraints
 
 ## Auto-mode assumptions
