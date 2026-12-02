@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Cause `decision`, round 1, below the hard cap, no BLOCKING findings, live gate not red, no refusal named.
+  The one decision finding, F1, asks whether the live board page served by `lym board open` must show the resolved account cell (such as `auto → B`) or may keep each entry's own account field.
+  The decision record settles this. D14 says `board.html` shows a task's resolved setting, plus the latest session's letter when the task has a row on the rendering machine.
+  The live page is that same `board.html`, fed by `Board.View` (internal/boardserve/server.go and write.go call `s.cfg.Board.View()`).
+  `Board.View` (internal/boardengine/board.go:428) passes `nil` modes to `buildView`, so the live page shows the entry's own field instead of the resolved cell.
+  So the record already asks for option (b), and the task's scope stays the same.
+  I ruled F1 in scope with `continue --in-scope F1`, so the next round's fixer builds it.
+  The continue is also needed for its own sake: the judge returned CONTINUE on the gating design findings F2 and F4, whose fixes round 2 has to re-review.
+verbs:
+  - |-
+    lym loom circling continue account-task-account --in-scope F1
