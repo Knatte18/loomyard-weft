@@ -1,12 +1,12 @@
 {
   "current_producer": "Land",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "deploy failed: exit code 1; log: /home/knatte/Code/loomyard-LYMHUB/loomyard/.lym/shed/gate-filter-report-fixes/Land-deploy.log; way forward: fix the cause, then run \"lym batten run gate-filter-report-fixes\" from the prime",
   "pause_requested": false,
   "activity": {
     "now": "Land",
-    "last": "Run-Shed → done",
-    "wait": ""
+    "last": "Land → stuck",
+    "wait": "deploy failed: exit code 1; log: /home/knatte/Code/loomyard-LYMHUB/loomyard/.lym/shed/gate-filter-report-fixes/Land-deploy.log; way forward: fix the cause, then run \"lym batten run gate-filter-report-fixes\" from the prime"
   },
   "history": [
     {
@@ -65,6 +65,15 @@
       "output": "",
       "at": "2026-12-02T08:54:43Z",
       "started_at": "2026-12-02T08:54:43Z",
+      "machine": "neve"
+    },
+    {
+      "producer": "Land",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-02T08:57:22Z",
+      "started_at": "2026-12-02T08:56:21Z",
+      "budget_exempt": true,
       "machine": "neve"
     }
   ]
