@@ -1,48 +1,49 @@
-# A covering gate tier reuses a covered tier's go test result cache
+# gatecli: let a covering tier reuse a covered tier's test result cache
 
-A tier that lists lower tiers in `gate.tiers.<tier>.covers` runs their tests inside its own command, with its own env and `-count=1`.
-A package whose tests all belong to tier0 therefore never reuses the result a tier0 run kept,
-and a landing gate that runs only tier2 reruns every such package even when an earlier gate already passed the same tree.
+A tier whose `covers` lists lower tiers executes their tests too, but it kept no `go test` result cache of its own.
+A run of only that tier, such as `lym gate test --tier 2`, therefore reran every covered test that an earlier run of the same tree had already passed.
+
+Now a tier that covers a tier with `test_cache: true` hands that tier's packages to the covered tier's own command and env.
+`go test` then finds the results the covered tier's earlier runs kept, and only the other packages run under the covering tier's own command.
 
 ## What changes
 
-- In a run of a covering tier, the packages that its `{test_targets}` keeps are split.
-  A package whose tests belong to one covered tier alone, among the tiers the run executes, runs first under that covered tier's own command and env.
-  This happens only when the covered tier sets `gate.tiers.<tier>.test_cache` and the call lets it cache.
-  `go test` then sees the same cache flag and env a run of the covered tier sees, so it reuses that tier's cached result.
-- The covering tier's own command takes the other packages in `{test_targets}`, and its `{targets}` stays the invocation's whole target list.
-- A test function that opens with no `tiergate.Require` counts for every tier, so its package stays with the covering command.
-- A covered tier is split off only when its command takes targets and it has the covering tier's counter.
-- A run that must start its tests splits off nothing: a `--no-carry` or `--copies` call, a key with `reuse: false`,
-  a `carry: false` or manual covering or covered tier, and the billed tier.
-- When every package of an invocation goes to a covered tier, the covering command does not run there, and a stderr line says so.
-- The covering tier's own packages keep `-count=1` unless that tier sets `test_cache` itself, so tier1 and tier2 tests stay uncached.
+- `runInvocations` in `internal/gatecli/tierrun.go` splits each invocation whose command holds `{test_targets}`.
+  A package whose tests belong to exactly one covered caching tier, among the tiers the run executes, runs first under that tier's command, cache flag and env.
+  Every other package, including any target that names no directory, stays with the covering tier's own command.
+- A test function without `tiergate.Require` counts for every tier, so its package stays with the covering tier's own command.
+- A covered tier takes a share only when its `test_cache` is true, its counter equals the covering tier's, and its command holds `{targets}` and `{args}`.
+- The run does not split when it must start its tests: a `--no-carry` call, a call that runs live, a manual tier, the billed tier, or a `carry: false` tier.
+- An invocation whose packages would all go to covered tiers runs unsplit under the covering tier's own command.
+  This keeps anything else that command runs, such as a `go vet` step, covering those packages.
+- `planTierRuns` in `internal/gatecli/tiers.go` carries each covered tier's declaration on the run as `coveredTiers`.
+- The body of `runInvocations` moved into `runCommandStep` so one invocation can run several commands, each with its own env.
+- `tierCommandEnv` now builds only the covering tier's env; a covered tier's share gets `numberedTierEnv` for its own number and tier.
+- The `covers` description in `internal/gateslot/tiers.go` and `internal/gateslot/template.yaml` now reads "whose tests its run executes too".
+  The `test_cache` description there states the split and its conditions.
+  `internal/gatecli/doc.go` documents the same.
 
 ## Design decisions
 
-- The split is per package, since `go test` caches one result per package.
-  A package that holds tests of both tier0 and tier1 stays with the covering command, so no test runs twice.
-- Runs sent to the farm are not split: the farm's run request carries one env for all its commands.
-- No config reinterpretation ships.
-  `test_cache: true` on a tier still means that tier's tests keep their results.
-  What changes is that a covering tier now runs those packages as runs of the covered tier.
-- A covering command whose packages all went to covered tiers is skipped, along with its other steps, such as `go vet`.
-  On a whole-tree run the covering tier always keeps packages of its own, so this happens only in narrow scopes.
-- The green-record fingerprint of the covering tier does not include the covered tier's declaration.
-  A tier0 command change on an unchanged tree therefore does not stop a carried tier2 pass.
-  That is unchanged from before: a tier2 pass already covered tier0 tests run under tier2's command.
-- No timing figures are given: the saving depends on how many packages hold tier0 tests alone and on cache hits across runs.
+- The split is per package, not per test: `splitCachedCovered` assigns whole packages, and a package mixing tiers stays with the covering tier's own command.
+- A covered tier's own command, flags and env run its share, so its cache entries are the ones its own runs write.
+  No new cache key is introduced.
+- `mustStartTests` now also counts a tier's own `NoCarry` as a reason to run with `-count=1`.
+  Before, only a live call, a manual tier and the billed tier did.
+  Check that this matches the documented `--no-carry` behavior for tiers you run.
 
-## Tests
+## To check
 
-`TestRunInvocationsCoveredTierShares` in `internal/gatecli/testtargets_test.go` drives `runInvocations` over a module with a tier1 package, a tier0 package and a mixed package.
-It checks four cases:
-- the tier0 package runs under the covered command with `-skip=^tier0$`, and the rest run under the covering command with `-count=1`;
-- a covered tier without `test_cache` splits nothing;
-- a call that must start its tests splits nothing;
-- an invocation of only tier0 packages runs no covering command and prints the stderr line.
+- `cachedCoveredTiers` in `internal/gatecli/tierrun.go` admits a covered tier by its `{args}` and `{targets}` placeholders.
+  A covered tier whose command lacks `{args}` must run inside the covering tier's command, as `TestRunInvocationsCoveredTierShares` pins;
+  check that the condition there rejects it in every path.
+- A real Finalize on a tree that an earlier tier0 gate already passed was not run.
+  Run `lym gate test --tier 2` on such a tree and confirm the tier0 packages report cached results.
+  No before and after timing was taken.
 
 ## Merge danger
 
+The `internal/gateslot` changes are comments and the config template's text only.
+
 **Door:** two-way
-**Blast radius:** gate
+**Blast radius:** gatecli
