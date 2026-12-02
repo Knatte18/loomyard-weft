@@ -1,0 +1,16 @@
+{
+  "slug": "plan-lenses-profile-key",
+  "handle": "T33",
+  "title": "A run profile can set the plan writer lens fan, or turn it off",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b9f1e399de6d16f90ece85b3e7894db6d97b9ecf",
+  "landing_time": "2026-12-02T12:55:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
