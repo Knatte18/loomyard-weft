@@ -1,0 +1,16 @@
+{
+  "slug": "septim-farm-trial",
+  "handle": "T3",
+  "title": "Septim farm trial",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "232ef963c8a97c2925da0e70cda90623446deb60",
+  "landing_time": "2026-12-02T18:02:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
