@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "d6d694cc023890c5b8855ab00c731e6dacb5e677",
+  "added_decisions": [
+    {
+      "title": "No test seam: the fix is internal/battencli's own TestMain",
+      "digest": "35ecd0d487162f68bd5b840251658341640b3f4b7e16ae5b96e9062e62b7f204"
+    }
+  ]
+}
