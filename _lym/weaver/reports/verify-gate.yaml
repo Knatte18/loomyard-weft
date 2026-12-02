@@ -1,0 +1,17 @@
+attempt: 1
+cap: 2
+command: lym gate test --wait --gate webster
+exit_code: 1
+failures:
+    - id: github.com/Knatte18/loomyard/cmd/lym.TestCLIForm_EveryCommand
+      kind: test
+      package: github.com/Knatte18/loomyard/cmd/lym
+      tail: 'cmd/lym/clitree_test.go:413: lym config: Long is 2002 bytes; the cap is 2000, so move the long page into the package doc'
+    - id: github.com/Knatte18/loomyard/internal/hubreconcile.TestEnsure_MovesKeysAcrossModules
+      kind: test
+      package: github.com/Knatte18/loomyard/internal/hubreconcile
+      tail: 'internal/hubreconcile/ensure_crossmodule_integration_test.go:158: light.jacquard holds a motif module; want the derived block to leave the discussion settings out'
+log_path: /home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/.lym/verify/verify-9.log
+hint:
+    - 06-configreg-old-names
+fixer: verify fixer

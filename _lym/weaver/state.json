@@ -637,5 +637,26 @@
     "7": "31648fedaeea1fece68db8893323aac4031c9dd2",
     "8": "f854dfc8178741fd1562d138fbac064d4105b038"
   },
-  "lastEnd": "f854dfc8178741fd1562d138fbac064d4105b038"
+  "lastEnd": "f854dfc8178741fd1562d138fbac064d4105b038",
+  "fixers": [
+    {
+      "number": 1,
+      "replyPath": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/fix-1.md",
+      "rung": 0,
+      "record": {
+        "strandGuid": "c0556a31452dd718628d355db5bc3e5f",
+        "sessionId": "4c66e1e5-13d6-49dd-8616-6e579a7c5bd0",
+        "engine": "claude",
+        "spawnedAt": "2026-12-02T20:03:02Z",
+        "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/.lym/shuttle/b5e9c5030703b82a23dc1f65bb2dd7df",
+        "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/.lym/shuttle/b5e9c5030703b82a23dc1f65bb2dd7df/events.jsonl",
+        "eventsOffset": 2357,
+        "reportPath": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/verify-gate.yaml",
+        "replyPath": "/home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/_lym/weaver/reports/fix-1.md",
+        "status": "done"
+      },
+      "outcome": "done",
+      "findings": "Weaver hands this failure to a verify fixer, which fixes it and commits; Weaver then runs the verify again.\nVerify gate failed (evaluation 1; the session may be re-prompted 2 time(s)).\nFailing identities:\n- github.com/Knatte18/loomyard/cmd/lym.TestCLIForm_EveryCommand (test)\n    cmd/lym/clitree_test.go:413: lym config: Long is 2002 bytes; the cap is 2000, so move the long page into the package doc\n- github.com/Knatte18/loomyard/internal/hubreconcile.TestEnsure_MovesKeysAcrossModules (test)\n    internal/hubreconcile/ensure_crossmodule_integration_test.go:158: light.jacquard holds a motif module; want the derived block to leave the discussion settings out\nFull log: /home/knatte/Code/loomyard-LYMHUB/motif-jacquard-config/.lym/verify/verify-9.log\nCards whose commits touched a failing package: 06-configreg-old-names\n"
+    }
+  ]
 }
