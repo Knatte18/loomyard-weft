@@ -1,11 +1,11 @@
 {
-  "current_producer": "Parent-Align",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Parent-Align",
-    "last": "Weave → done",
+    "now": "Drift-Verify",
+    "last": "Parent-Align → done",
     "wait": ""
   },
   "history": [
@@ -246,6 +246,13 @@
           "end": "2026-12-02T20:09:11.176416301Z"
         }
       ]
+    },
+    {
+      "producer": "Parent-Align",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-02T20:16:02Z",
+      "started_at": "2026-12-02T20:09:12Z"
     }
   ],
   "product": {
