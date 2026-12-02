@@ -1,0 +1,12 @@
+internal/frictionengine/deps.go
+internal/frictionengine/spec.go
+internal/landingshed/deps.go
+internal/landingshed/finalize.go
+internal/landingshed/parentalign.go
+internal/landingshed/parentmerge.go
+internal/landingshed/prsession.go
+internal/loomcli/run.go
+internal/mergeresolve/deps.go
+internal/mergeresolve/spec.go
+internal/shuttleengine/claudeengine/accountenv_test.go
+internal/shuttleengine/claudeengine/statusline_test.go
